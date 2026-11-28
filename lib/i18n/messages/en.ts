@@ -1687,6 +1687,16 @@ export const en: Record<keyof typeof ar, string> = {
   'workforce.checkin.followStatus.late': 'Late',
   'workforce.checkin.followStatus.disputed': 'Disputed',
   'workforce.checkin.dispute.resolveTitle': 'Resolve follow-up dispute',
+  'workforce.checkin.dispute.reason.follow_up_not_recorded':
+    'Follow-up happened but was not recorded.',
+  'workforce.checkin.dispute.reason.recorded_time_incorrect':
+    'Recorded follow-up time is wrong.',
+  'workforce.checkin.dispute.reason.client_unreachable':
+    'Client was unreachable or contact details were wrong.',
+  'workforce.checkin.dispute.reason.wrong_trainer_attributed':
+    'Follow-up attributed to the wrong Trainer.',
+  'workforce.checkin.dispute.reason.system_or_technical_issue':
+    'System or technical issue.',
   'workforce.checkin.dispute.resolve.valid': 'Valid follow-up',
   'workforce.checkin.dispute.resolve.falseFollowUp': 'False follow-up',
   'workforce.checkin.dispute.resolve.additionalPenalty':

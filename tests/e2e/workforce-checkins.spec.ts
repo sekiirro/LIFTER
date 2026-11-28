@@ -387,10 +387,20 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
               name: messages['workforce.checkin.title'],
             }),
           ).toBeVisible();
+          const disputeRow = page.getByTestId(`followup-dispute-${disputeId}`);
+          await expect(disputeRow).toBeVisible();
           await expect(
-            page.getByTestId(`followup-dispute-${disputeId}`),
+            page.getByText(
+              messages[
+                'workforce.checkin.dispute.reason.follow_up_not_recorded'
+              ],
+            ),
           ).toBeVisible();
-          await expect(page.getByText('follow_up_not_recorded')).toBeVisible();
+          await expect(disputeRow).not.toContainText(
+            /\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/i,
+          );
+          await expect(disputeRow).not.toContainText(/follow_up_not_recorded/i);
+          await expect(disputeRow).not.toContainText(/\bopen\b|\bresolved\b/i);
           await expect(
             page.getByTestId(`resolve-dispute-${disputeId}`),
           ).toBeVisible();

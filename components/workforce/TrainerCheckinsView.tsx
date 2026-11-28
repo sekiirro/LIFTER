@@ -4,7 +4,7 @@ import { useState, useTransition, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Locale } from '../../lib/design/preferences';
 import { numberingLocale } from '../../lib/i18n/format';
-import { getMessages, type Messages } from '../../lib/i18n';
+import { getMessages, type MessageKey, type Messages } from '../../lib/i18n';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { EmptyState, NoResults, ErrorState } from '../ui/States';
@@ -36,6 +36,12 @@ export type FollowupDispute = {
 };
 
 type DisputeOutcome = 'valid' | 'falseFollowUp' | 'additionalPenalty';
+
+// S73-PO-8 approved labels; unknown codes show no raw identifier.
+function getDisputeReasonLabel(messages: Messages, code: string): string {
+  const key = `workforce.checkin.dispute.reason.${code}` as MessageKey;
+  return messages[key] ?? '—';
+}
 
 export function formatCairoDateTime(
   isoString: string | null | undefined,
@@ -877,50 +883,18 @@ export function TrainerCheckinsView({
                   <div>
                     <dt>{messages['workforce.report.ledger.column.reason']}</dt>
                     <dd>
-                      <Bidi>{dispute.reason_code}</Bidi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{messages['staff.clientDirectory.assignment']}</dt>
-                    <dd>
-                      <Bidi>{dispute.assignment_id}</Bidi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{messages['registration.workspace']}</dt>
-                    <dd>
-                      <Bidi>{dispute.workspace_id}</Bidi>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{messages['workforce.report.ledger.column.actor']}</dt>
-                    <dd>
-                      <Bidi>{dispute.opened_by_user_id}</Bidi>
+                      {getDisputeReasonLabel(messages, dispute.reason_code)}
                     </dd>
                   </div>
                   <div>
                     <dt>{messages['registration.opened']}</dt>
                     <dd>{formatCairoDateTime(dispute.opened_at, locale)}</dd>
                   </div>
-                  <div>
-                    <dt>{messages['reports.column.status']}</dt>
-                    <dd>
-                      <Bidi>{dispute.state}</Bidi>
-                    </dd>
-                  </div>
-                  {dispute.responsible_trainer_id && (
+                  {dispute.state === 'open' && (
                     <div>
-                      <dt>{messages['forms.staffRole.trainer']}</dt>
+                      <dt>{messages['reports.column.status']}</dt>
                       <dd>
-                        <Bidi>{dispute.responsible_trainer_id}</Bidi>
-                      </dd>
-                    </div>
-                  )}
-                  {dispute.outcome && (
-                    <div>
-                      <dt>{messages['reports.column.kind']}</dt>
-                      <dd>
-                        <Bidi>{dispute.outcome}</Bidi>
+                        {messages['workforce.checkin.followStatus.disputed']}
                       </dd>
                     </div>
                   )}
@@ -938,34 +912,6 @@ export function TrainerCheckinsView({
                       </dd>
                     </div>
                   )}
-                  {dispute.resolved_at && (
-                    <div>
-                      <dt>
-                        {messages['workforce.checkin.column.followedUpAt']}
-                      </dt>
-                      <dd>
-                        {formatCairoDateTime(dispute.resolved_at, locale)}
-                      </dd>
-                    </div>
-                  )}
-                  {dispute.resolved_by_user_id && (
-                    <div>
-                      <dt>
-                        {messages['workforce.report.ledger.column.actor']}
-                      </dt>
-                      <dd>
-                        <Bidi>{dispute.resolved_by_user_id}</Bidi>
-                      </dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>
-                      {messages['workforce.checkin.dispute.resolveTitle']}
-                    </dt>
-                    <dd>
-                      <Bidi>{dispute.dispute_id}</Bidi>
-                    </dd>
-                  </div>
                 </dl>
                 {dispute.state === 'open' && resolveDispute && (
                   <Button

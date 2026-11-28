@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
 import { act } from 'react';
 import { createElement, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -37,6 +38,12 @@ function renderView(props: TrainerCheckinsViewProps) {
       createElement(TrainerCheckinsView, props),
     ),
   );
+}
+
+function disputePanelText(html: string): string {
+  const start = html.indexOf('data-testid="followup-disputes"');
+  const end = html.indexOf('</section>', start);
+  return html.slice(start, end).replace(/<[^>]*>/g, ' ');
 }
 
 const mocks = vi.hoisted(() => ({
@@ -142,7 +149,7 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
       assignment_id: 'assignment-1',
       workspace_id: 'ws-1',
       responsible_trainer_id: 'trainer-1',
-      reason_code: 'no_contact',
+      reason_code: 'follow_up_not_recorded',
       state: 'open',
       outcome: null,
       additional_amount: null,
@@ -155,7 +162,7 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
       ...dispute,
       dispute_id: 'dispute-2',
       assignment_id: 'assignment-2',
-      reason_code: 'no_contact',
+      reason_code: 'follow_up_not_recorded',
       state: 'resolved',
       outcome: 'falseFollowUp',
       opened_at: '2026-11-19T09:30:00Z',
@@ -173,10 +180,24 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
 
     expect(poView).toContain('data-testid="followup-disputes"');
     expect(poView).toContain('dispute-1');
-    expect(poView).toContain('no_contact');
-    expect(poView).toContain('assignment-1');
-    expect(poView).toContain('assignment-2');
-    expect(poView).toContain('falseFollowUp');
+    expect(poView).toContain('Follow-up happened but was not recorded.');
+    expect(poView).toContain('Disputed');
+    const panel = disputePanelText(poView);
+    for (const raw of [
+      'no_contact',
+      'follow_up_not_recorded',
+      'assignment-1',
+      'assignment-2',
+      'ws-1',
+      'trainer-1',
+      'po-1',
+      'po-2',
+      'falseFollowUp',
+      'open',
+      'resolved',
+    ]) {
+      expect(panel).not.toContain(raw);
+    }
     expect(poView).not.toContain('resolve-dispute-dispute-2');
 
     const trainerView = renderView({
@@ -785,4 +806,117 @@ describe('T037 PO follow-up dispute resolution', () => {
       expect(keys.map((key) => messages[key])).toEqual(expected);
     },
   );
+});
+
+describe('T037 dispute panel shows approved labels only (UI-01..03)', () => {
+  // Byte-exact from specs/027-workforce-management/copy-approved-cb02-cb04-cb05.md
+  // section "S73-PO-8 — follow-up dispute reason codes" and its CB-05 REUSE rows.
+  const REASON_CODES = [
+    {
+      code: 'follow_up_not_recorded',
+      en: 'Follow-up happened but was not recorded.',
+      ar: 'اتواصلت مع العميل بس المتابعة متسجلتش.',
+    },
+    {
+      code: 'recorded_time_incorrect',
+      en: 'Recorded follow-up time is wrong.',
+      ar: 'وقت التواصل المتسجل غلط.',
+    },
+    {
+      code: 'client_unreachable',
+      en: 'Client was unreachable or contact details were wrong.',
+      ar: 'معرفتش أوصل للعميل أو بيانات التواصل غلط.',
+    },
+    {
+      code: 'wrong_trainer_attributed',
+      en: 'Follow-up attributed to the wrong Trainer.',
+      ar: 'التواصل المفروض يكون مع مدرب تاني.',
+    },
+    {
+      code: 'system_or_technical_issue',
+      en: 'System or technical issue.',
+      ar: 'مشكلة في السيستم.',
+    },
+  ] as const;
+
+  const dispute = {
+    dispute_id: '22222222-2222-4222-8222-222222222222',
+    assignment_id: '55555555-5555-4555-8555-555555555555',
+    workspace_id: '11111111-1111-4111-8111-111111111111',
+    responsible_trainer_id: '66666666-6666-4666-8666-666666666666',
+    reason_code: 'follow_up_not_recorded',
+    state: 'open' as const,
+    outcome: null,
+    additional_amount: null,
+    opened_at: '2026-11-20T09:30:00Z',
+    resolved_at: null,
+    opened_by_user_id: '77777777-7777-4777-8777-777777777777',
+    resolved_by_user_id: null,
+  };
+  const resolvedDispute = {
+    ...dispute,
+    dispute_id: '88888888-8888-4888-8888-888888888888',
+    state: 'resolved' as const,
+    outcome: 'falseFollowUp' as const,
+    additional_amount: '1.20',
+    resolved_at: '2026-11-21T09:30:00Z',
+    resolved_by_user_id: '99999999-9999-4999-8999-999999999999',
+  };
+
+  function panelText(locale: 'en' | 'ar'): string {
+    return disputePanelText(
+      renderView({
+        workspaceId: dispute.workspace_id,
+        locale,
+        checkins: [],
+        confirmFollowup: async () => ({ status: 'ok' }),
+        disputes: [dispute, resolvedDispute],
+        resolveDispute: async () => ({ status: 'ok' }),
+      }),
+    );
+  }
+
+  it.each([
+    ['en', 'Follow-up happened but was not recorded.', 'Disputed', 'Opened'],
+    ['ar', 'اتواصلت مع العميل بس المتابعة متسجلتش.', 'عليها اعتراض', 'تم فتحه'],
+  ] as const)(
+    'renders no UUIDs, no raw reason/status codes and approved labels in %s',
+    (locale, approvedReason, approvedStatus, approvedOpened) => {
+      const text = panelText(locale);
+      expect(text).not.toMatch(
+        /\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/i,
+      );
+      for (const { code } of REASON_CODES) expect(text).not.toContain(code);
+      expect(text).not.toMatch(/\bopen\b|\bresolved\b/i);
+      expect(text).not.toContain('falseFollowUp');
+      expect(text).not.toContain('additionalPenalty');
+      expect(text).toContain(approvedReason);
+      expect(text).toContain(approvedStatus);
+      expect(text).toContain(approvedOpened);
+    },
+  );
+
+  it.each([
+    ['en', 'Reason'],
+    ['ar', 'السبب'],
+  ] as const)('uses an approved reason field label in %s', (locale, label) => {
+    expect(panelText(locale)).toContain(label);
+  });
+
+  it('ships all five S73-PO-8 reason-code labels byte-exact in EN and AR', () => {
+    const approval = readFileSync(
+      'specs/027-workforce-management/copy-approved-cb02-cb04-cb05.md',
+      'utf8',
+    ).split('\n');
+    const en = getMessages('en') as Record<string, string>;
+    const ar = getMessages('ar') as Record<string, string>;
+    for (const { code, en: enText, ar: arText } of REASON_CODES) {
+      const key = `workforce.checkin.dispute.reason.${code}`;
+      expect(en[key]).toBe(enText);
+      expect(ar[key]).toBe(arText);
+      expect(
+        approval.some((row) => row.includes(enText) && row.includes(arText)),
+      ).toBe(true);
+    }
+  });
 });
