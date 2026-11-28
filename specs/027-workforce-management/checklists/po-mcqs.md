@@ -93,4 +93,20 @@ Applied to: FR-004, FR-006, FR-018, FR-020; T036.
 ## Decision status (updated 2026-11-28)
 
 - Open product MCQs: 0.
-- PENDING-PO requirements: none. PDN-07 reason-code code list and EN/AR labels approved under S73-PO-8; PDN-09 outcome-to-ledger action mapping resolved under S74-PO-1; PDN-10 additionalPenalty amount resolved under S74-PO-4.
+- PENDING-PO requirements: none. PDN-07 reason-code code list and EN/AR labels approved under S73-PO-8; PDN-09 outcome-to-ledger action mapping resolved under S74-PO-1; PDN-10 additionalPenalty amount resolved under S74-PO-4; T036-01 resolved under S76-PO-3; CB02-LEDGER-01 resolved under S76-PO-4.
+
+## S76-PO-3 - T036-01 (follow-up dispute precondition) - RESOLVED (2026-11-28)
+
+PO source: `C:/Users/NEW LAP/.lifter/runs/s76-po/s76-po-3.verbatim.txt` ("T036-01 : C"; cited verbatim, never rewritten).
+
+- **T036-01** (dispute of a Followed Up with no -0.5 entry): RESOLVED by option C. A follow-up dispute may be opened only when its -0.5 `checkin_delay` ledger entry exists; otherwise the request is refused with no change. A `valid` resolution always appends the +0.5 reversal.
+
+Applied to: FR-004, FR-006, T036, T037; ledger entry point in the PO workforce report.
+
+## S76-PO-4 - CB02-LEDGER-01 (ledger dispute task ownership) - RESOLVED (2026-11-28)
+
+PO source: `C:/Users/NEW LAP/.lifter/runs/s76-po/s76-po-4.verbatim.txt` ("T037 : A"; architect mapping S76-R40, recorded in `C:/Users/NEW LAP/.lifter/runs/s76-rulings.md`). The question text (CB02-LEDGER-01) was whether the five approved CB-02 keys `workforce.report.dispute.{action,hint,reason,status,success}` had no owning task; option A adds them to T037.
+
+- **CB02-LEDGER-01**: RESOLVED by option A. T037 owns the PO workforce-report ledger dispute entry point: the PO opens a dispute from the -0.5 check-in-delay ledger row using those five approved CB-02 keys and resolves it with the existing CB-05 resolution keys. The five keys are approved strings in `specs/027-workforce-management/copy-approved-cb02-cb04-cb05.md`; no new copy or role is created.
+
+Applied to: FR-004, FR-006, FR-029, T037, copy-table.md.
