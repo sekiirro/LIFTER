@@ -51,7 +51,7 @@ insert into app_private.retention_purge_allowlist(table_oid,can_delete,can_updat
 values ('app_private.workforce_checkin_dispute_resolutions'::regclass,true,false,true);
 
 create function app_private.guard_workforce_checkin_dispute_history() returns trigger
-language plpgsql security definer set search_path = '' as $$
+language plpgsql set search_path = '' as $$
 begin
   if tg_op='DELETE' and app_private.retention_purge_context_allows(tg_relid,'DELETE') then return old; end if;
   raise exception 'workforce check-in dispute history is append-only' using errcode='23514';
@@ -64,7 +64,7 @@ create trigger workforce_checkin_disputes_append_only before update or delete on
 create trigger workforce_checkin_dispute_resolutions_append_only before update or delete on app_private.workforce_checkin_dispute_resolutions
   for each row execute function app_private.guard_workforce_checkin_dispute_history();
 create function app_private.guard_workforce_checkin_dispute_truncate() returns trigger
-language plpgsql security definer set search_path = '' as $$
+language plpgsql set search_path = '' as $$
 begin
   raise exception 'workforce check-in dispute history is append-only' using errcode='23514';
 end
