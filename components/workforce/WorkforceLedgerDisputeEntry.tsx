@@ -138,7 +138,12 @@ export function WorkforceLedgerDisputeEntry({
             </select>
           </label>
           <div className={styles.disputeFormActions}>
-            <Button type="submit" loading={submitting} disabled={!reasonCode}>
+            <Button
+              className={styles.disputeSubmit}
+              type="submit"
+              loading={submitting}
+              disabled={!reasonCode}
+            >
               {messages['workforce.report.dispute.action']}
             </Button>
             <Button

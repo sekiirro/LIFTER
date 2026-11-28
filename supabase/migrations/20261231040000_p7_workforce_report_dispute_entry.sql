@@ -301,5 +301,3 @@ $$;
 alter function public.p7_workforce_report(uuid,date) owner to postgres;
 revoke all on function public.p7_workforce_report(uuid,date) from public, anon, service_role;
 grant execute on function public.p7_workforce_report(uuid,date) to authenticated;
-
-\n

@@ -447,11 +447,10 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
   }
 
   const directory =
-    'C:\\Users\\NEW LAP\\.lifter\\runs\\s77-luna-t037ledger\\screenshots';
+    'C:\\Users\\NEW LAP\\.lifter\\runs\\s77-luna-sync473\\screenshots';
   mkdirSync(directory, { recursive: true });
   await signIn(context, f.po.client);
 
-  let opened = false;
   for (const locale of locales) {
     for (const theme of themes) {
       for (const [viewportName, viewport] of Object.entries(viewports) as [
@@ -487,38 +486,26 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
           hasText: messages['workforce.report.ledger.category.checkinDelay'],
         });
         await expect(row).toBeVisible();
-        if (!opened) {
-          await row
-            .getByRole('button', {
-              name: messages['workforce.report.dispute.action'],
-            })
-            .click();
-          await expect(
-            row.getByText(messages['workforce.report.dispute.hint']),
-          ).toBeVisible();
-          const reason = row.getByRole('combobox', {
-            name: messages['workforce.report.dispute.reason'],
-          });
-          await reason.selectOption('follow_up_not_recorded');
-          await row
-            .getByRole('button', {
-              name: messages['workforce.report.dispute.action'],
-            })
-            .last()
-            .click();
-          await expect(
-            row.getByText(messages['workforce.report.dispute.success']),
-          ).toBeVisible();
-          opened = true;
-        }
-        const statusLink = row.getByRole('link', {
-          name: messages['workforce.report.dispute.status'],
+        await row
+          .getByRole('button', {
+            name: messages['workforce.report.dispute.action'],
+          })
+          .click();
+        await expect(
+          row.getByText(messages['workforce.report.dispute.hint']),
+        ).toBeVisible();
+        const reason = row.getByRole('combobox', {
+          name: messages['workforce.report.dispute.reason'],
         });
-        await expect(statusLink).toBeVisible();
-        await expect(statusLink).toHaveAttribute(
-          'href',
-          `/workforce/check-ins?workspace=${f.wsA.id}`,
-        );
+        await reason.selectOption('follow_up_not_recorded');
+        await expect(reason).toHaveValue('follow_up_not_recorded');
+        const submit = row
+          .getByRole('button', {
+            name: messages['workforce.report.dispute.action'],
+          })
+          .last();
+        await expect(submit).toBeEnabled();
+        await expect(submit).toHaveCSS('opacity', '1');
         await expect(row).not.toContainText('checkin_delay');
         await expect(row).not.toContainText(assignmentId);
 
@@ -542,6 +529,29 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
       }
     }
   }
+
+  const messages = getMessages('ar');
+  const ledger = page.locator('[role="region"][aria-label]').filter({
+    hasText: messages['workforce.report.ledger.title'],
+  });
+  const row = ledger.getByRole('row').filter({
+    hasText: messages['workforce.report.ledger.category.checkinDelay'],
+  });
+  await row
+    .getByRole('button', { name: messages['workforce.report.dispute.action'] })
+    .last()
+    .click();
+  await expect(
+    row.getByText(messages['workforce.report.dispute.success']),
+  ).toBeVisible();
+  const statusLink = row.getByRole('link', {
+    name: messages['workforce.report.dispute.status'],
+  });
+  await expect(statusLink).toBeVisible();
+  await expect(statusLink).toHaveAttribute(
+    'href',
+    `/workforce/check-ins?workspace=${f.wsA.id}`,
+  );
 
   await signIn(context, f.salesA.client);
   await setPreferences(context, 'en', 'light');
