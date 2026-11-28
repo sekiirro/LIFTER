@@ -250,7 +250,7 @@ it('T009 introduces no dispute-derived retention hold for expiry notices', async
       'app_private.workforce_checkin_dispute_resolutions',
     ]),
   );
-  expect(catalog!.functions).toHaveLength(6);
+  expect(catalog!.functions).toHaveLength(7);
   expect(catalog!.functions).toEqual(
     expect.arrayContaining([
       'app_private.guard_workforce_checkin_dispute_history',
@@ -258,6 +258,7 @@ it('T009 introduces no dispute-derived retention hold for expiry notices', async
       'app_private.p7_retention_has_open_dispute',
       'app_private.purge_retention_candidates_pre_p7_dispute_hold',
       'public.open_workforce_checkin_dispute',
+      'public.p7_list_followup_disputes',
       'public.resolve_workforce_checkin_dispute',
     ]),
   );
