@@ -72,6 +72,7 @@ describe('Spec 028 T008 expiry scan idempotency', () => {
       const started = Date.now();
       const handles = Array.from({ length: SCAN_CONCURRENCY }, () => sql());
       let next = 0;
+      let executedScanInvocations = 0;
       try {
         await Promise.all(
           handles.map(async (db) => {
@@ -81,6 +82,7 @@ describe('Spec 028 T008 expiry scan idempotency', () => {
               const at = run % 2 === 0 ? t3 : expiry;
               await db`select app_private.f23_subscription_expiry_notices_run(
                 ${at.toISOString()}::timestamptz, 250)`;
+              executedScanInvocations++;
             }
           }),
         );
@@ -91,7 +93,7 @@ describe('Spec 028 T008 expiry scan idempotency', () => {
       console.log(
         `028 T008: ${SCAN_RUNS} scans at concurrency ${SCAN_CONCURRENCY} in ${elapsedMs} ms`,
       );
-      expect(elapsedMs).toBeGreaterThan(0);
+      expect(executedScanInvocations).toBe(SCAN_RUNS);
 
       const [expectedRow] = await p.db`
         select coalesce(array_agg(distinct user_id order by user_id), '{}'::uuid[]) as users from (

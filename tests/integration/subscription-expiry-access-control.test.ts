@@ -129,11 +129,13 @@ describe('Spec 028 T001/T002 DB clauses', () => {
       p_offset: 0,
       p_assignment: null,
     };
-    for (const client of [
-      p.fixture.trainerB.client,
-      p.fixture.salesA.client,
-      anonClient(),
-    ]) {
+    // On Stack C, a foreign Trainer and Sales actor receive an empty staff page;
+    // anonymous callers are denied with SQLSTATE 42501.
+    for (const [actor, client] of [
+      ['foreign trainer', p.fixture.trainerB.client],
+      ['sales', p.fixture.salesA.client],
+      ['anonymous', anonClient()],
+    ] as const) {
       const listed = await client.rpc('staff_client_directory', directoryArgs);
       expect(listed.error?.code).toBe('42501');
       expect(listed.data).toBeNull();
@@ -141,12 +143,11 @@ describe('Spec 028 T001/T002 DB clauses', () => {
         p_limit: 100,
         p_before: null,
       });
-      if (notices.error) {
-        expect(notices.error.code).toBe('42501');
+      if (actor === 'anonymous') {
+        expect(notices.error?.code).toBe('42501');
         expect(notices.data).toBeNull();
       } else {
-        // Staff readers are recipient-scoped: an unauthorized actor receives
-        // an empty page, never another recipient's row, id, name or count.
+        expect(notices.error).toBeNull();
         expect(notices.data).toMatchObject({ status: 'ok', notices: [] });
       }
     }
