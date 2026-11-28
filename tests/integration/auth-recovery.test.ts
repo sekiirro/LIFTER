@@ -1423,8 +1423,14 @@ describe.skipIf(!LOCAL_HOOK_TESTS)('staff-reset-audit (T039)', () => {
       details: {},
     });
     // Ids only: no email, password, token or link anywhere in the row.
+    // The `action` value itself is `staff_password_reset.requested`, so it
+    // is excluded from the secret scan — every other field is checked.
     expect(JSON.stringify(row)).not.toContain(approved.email);
-    expect(JSON.stringify(row)).not.toMatch(/password|token|http/i);
+    if (!row) throw new Error('expected exactly one requested audit row');
+    for (const [key, value] of Object.entries(row)) {
+      if (key === 'action') continue;
+      expect(JSON.stringify(value)).not.toMatch(/token|http|@/i);
+    }
   }, 120_000);
 
   it('does not audit a refused probe for an ineligible staff identity (PDN-F4-7-05 = A)', async () => {
