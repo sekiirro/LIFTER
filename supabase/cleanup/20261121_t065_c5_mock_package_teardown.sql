@@ -58,8 +58,11 @@
 --   5. Captured `app_private.package_c5_preflight(package_ids)` JSON output (`deletable = true`) with
 --      `preflight_captured_utc` and independent synthetic-workspace verification for `workspace_ids`.
 --   6. Per-table before-counts (`packages`, `package_offers`, `package_versions`, named `audit_events`).
---   7. Re-derived `expected_triggers` inventory from the target stack's current migration state (C7/D11)
---      and recorded timeout parameters (`lock_timeout = 5s`, `statement_timeout = 120s`, D3/D9).
+--   7. `expected_triggers`: the inventory re-derived from pg_trigger on the target stack's current
+--      migration state (non-internal triggers on the four protected tables, `<table>.<trigger>:O`,
+--      sorted by name) and pinned here (C7/D11), plus the recorded timeout parameters
+--      (`lock_timeout = 5s`, `statement_timeout = 120s`, D3/D9). The script also asserts the named
+--      required guards independently of this pinned inventory.
 --   8. For `non_local` stacks: explicit PO approval (`po_approval_ref`) and backup + restore test (`backup_restore_ref`).
 --
 -- A refusal raises SQLSTATE C5001 with message 'c5_refused:<code>', writes nothing (D5 rollback-invariant:
@@ -134,30 +137,37 @@ declare
   audit_named_hash_before text;
   audit_named_count_after int;
   audit_named_hash_after text;
-  -- C7: explicit expected user-trigger set on the protected tables (name:state), re-derived from
-  -- target-stack migrations and pinned in the run record. Internal FK (RI) triggers are matched
-  -- separately by constraint and function, see below.
-  expected_triggers constant text[] := array[
-    'audit_events.audit_events_f18_allowlist:O',
-    'audit_events.audit_events_immutable:O',
-    'audit_events.audit_events_no_truncate:O',
-    'audit_events.f17_workout_export_audit_allowlist:O',
-    'package_offers.audit_package_offers:O',
-    'package_offers.package_offers_guard:O',
-    'package_offers.package_offers_no_delete:O',
-    'package_offers.package_offers_no_truncate:O',
-    'package_offers.package_offers_z_category_guard:O',
-    'package_versions.audit_package_versions:O',
-    'package_versions.package_versions_insert_guard:O',
-    'package_versions.package_versions_market_guard:O',
-    'package_versions.package_versions_no_delete:O',
-    'package_versions.package_versions_no_truncate:O',
-    'package_versions.package_versions_no_update:O',
-    'packages.audit_packages:O',
-    'packages.packages_no_delete:O',
-    'packages.packages_no_truncate:O',
-    'packages.packages_no_update:O'];
+  -- C7/D11: the inventory is NOT hard-coded here. It is re-derived from pg_trigger with the
+  -- same rule (the four protected tables, non-internal user triggers) and pinned as
+  -- expected_triggers in the run record; the script asserts exact set/state equality against it.
+  -- The named guards below are an independent invariant: each must exist and be enabled
+  -- whatever the pinned inventory says. Internal FK (RI) triggers are matched separately
+  -- by constraint and function, see below.
+  required_triggers constant text[] := array[
+    'audit_events.audit_events_f18_allowlist',
+    'audit_events.audit_events_immutable',
+    'audit_events.audit_events_no_truncate',
+    'audit_events.f17_workout_export_audit_allowlist',
+    'package_offers.audit_package_offers',
+    'package_offers.package_offers_guard',
+    'package_offers.package_offers_no_delete',
+    'package_offers.package_offers_no_truncate',
+    'package_offers.package_offers_z_category_guard',
+    'package_versions.audit_package_versions',
+    'package_versions.package_versions_insert_guard',
+    'package_versions.package_versions_market_guard',
+    'package_versions.package_versions_no_delete',
+    'package_versions.package_versions_no_truncate',
+    'package_versions.package_versions_no_update',
+    'packages.audit_packages',
+    'packages.packages_no_delete',
+    'packages.packages_no_truncate',
+    'packages.packages_no_update'];
+  v_expected_triggers jsonb;
+  expected_triggers text[];
   actual_triggers text[];
+  deleted_versions uuid[];
+  deleted_offers uuid[];
 begin
   -- D1: one transaction only.
   if current_setting('c5.in_tx', true) is distinct from '1' then
@@ -242,6 +252,21 @@ begin
   then
     raise exception 'c5_refused:run_record_mismatch' using errcode = 'C5001';
   end if;
+  -- C7/D11: pin the catalog-derived inventory from the reviewed run record. Every entry must be
+  -- an enabled (<table>.<trigger>:O) user trigger on one of the four protected tables.
+  v_expected_triggers := v_run_record -> 'expected_triggers';
+  if jsonb_typeof(v_expected_triggers) is distinct from 'array'
+     or jsonb_array_length(v_expected_triggers) = 0
+  then
+    raise exception 'c5_refused:trigger_set_or_state_unexpected' using errcode = 'C5001';
+  end if;
+  select coalesce(array_agg(e.entry order by e.entry collate "C"), '{}')
+    into expected_triggers
+    from jsonb_array_elements_text(v_expected_triggers) as e(entry)
+   where e.entry ~ '^(packages|package_offers|package_versions|audit_events)\.[A-Za-z0-9_]+:O$';
+  if cardinality(expected_triggers) <> jsonb_array_length(v_expected_triggers) then
+    raise exception 'c5_refused:trigger_set_or_state_unexpected' using errcode = 'C5001';
+  end if;
   begin
     v_run_ts := v_run_utc::timestamptz;
     v_preflight_ts := v_preflight_utc::timestamptz;
@@ -309,7 +334,22 @@ begin
   -- C9: EXCLUSIVE lock in a fixed order (timeouts were set before this block).
   lock table public.packages, public.package_offers, public.package_versions in exclusive mode;
 
-  -- C6/C7: trigger/FK/rule state, refuse (never repair).
+  -- C6/C7: trigger/FK/rule state, refuse (never repair). The required guards are asserted
+  -- independently: a run record that pins a truncated inventory cannot drop one of them.
+  if exists (
+    select 1 from unnest(required_triggers) as r(name)
+     where not exists (
+       select 1 from pg_catalog.pg_trigger t
+         join pg_catalog.pg_class c on c.oid = t.tgrelid
+        where c.oid in ('public.packages'::regclass, 'public.package_offers'::regclass,
+                        'public.package_versions'::regclass, 'public.audit_events'::regclass)
+          and not t.tgisinternal
+          and c.relname::text || '.' || t.tgname::text = r.name
+          and t.tgenabled = 'O'
+     )
+  ) then
+    raise exception 'c5_refused:trigger_set_or_state_unexpected' using errcode = 'C5001';
+  end if;
   select coalesce(array_agg(c.relname::text || '.' || t.tgname::text || ':' || t.tgenabled::text order by (c.relname::text || '.' || t.tgname::text) collate "C"), '{}')
     into actual_triggers
     from pg_catalog.pg_trigger t
@@ -317,7 +357,7 @@ begin
    where t.tgrelid in ('public.packages'::regclass, 'public.package_offers'::regclass,
                        'public.package_versions'::regclass, 'public.audit_events'::regclass)
      and not t.tgisinternal;
-  if actual_triggers is distinct from (select array_agg(x order by split_part(x, ':', 1) collate "C") from unnest(expected_triggers) x) then
+  if actual_triggers is distinct from expected_triggers then
     raise exception 'c5_refused:trigger_set_or_state_unexpected' using errcode = 'C5001';
   end if;
   if exists (
@@ -457,9 +497,11 @@ begin
     delete from public.package_versions v using pg_temp.c5_versions c
      where v.workspace_id = c.workspace_id and v.id = c.id
     returning v.id)
-  select count(*) into m from d;
+  select coalesce(array_agg(id order by id), '{}') into deleted_versions from d;
   alter table public.package_versions enable trigger package_versions_no_delete;
-  if m <> (select count(*) from pg_temp.c5_versions) then
+  -- D2: identity set-equality, not merely equal counts (the refusal code name is kept
+  -- stable because it is pinned in the T065 conformance matrix).
+  if deleted_versions is distinct from (select coalesce(array_agg(id order by id), '{}') from pg_temp.c5_versions) then
     raise exception 'c5_refused:version_delete_count_mismatch' using errcode = 'C5001';
   end if;
 
@@ -468,9 +510,9 @@ begin
     delete from public.package_offers o using pg_temp.c5_offers c
      where o.workspace_id = c.workspace_id and o.id = c.id
     returning o.id)
-  select count(*) into m from d;
+  select coalesce(array_agg(id order by id), '{}') into deleted_offers from d;
   alter table public.package_offers enable trigger package_offers_no_delete;
-  if m <> (select count(*) from pg_temp.c5_offers) then
+  if deleted_offers is distinct from (select coalesce(array_agg(id order by id), '{}') from pg_temp.c5_offers) then
     raise exception 'c5_refused:offer_delete_count_mismatch' using errcode = 'C5001';
   end if;
 
@@ -498,7 +540,7 @@ begin
    where t.tgrelid in ('public.packages'::regclass, 'public.package_offers'::regclass,
                        'public.package_versions'::regclass, 'public.audit_events'::regclass)
      and not t.tgisinternal;
-  if actual_triggers is distinct from (select array_agg(x order by split_part(x, ':', 1) collate "C") from unnest(expected_triggers) x) then
+  if actual_triggers is distinct from expected_triggers then
     raise exception 'c5_refused:post_trigger_state_unexpected' using errcode = 'C5001';
   end if;
   select md5(string_agg(pg_catalog.pg_get_functiondef(p.oid), '|' order by p.proname, p.oid))
