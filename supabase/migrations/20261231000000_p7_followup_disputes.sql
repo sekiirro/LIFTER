@@ -50,6 +50,12 @@ create policy workforce_checkin_dispute_resolutions_postgres_only on app_private
 insert into app_private.retention_purge_allowlist(table_oid,can_delete,can_update,traverse)
 values ('app_private.workforce_checkin_dispute_resolutions'::regclass,true,false,true);
 
+alter table public.p7_adjustment_entries
+  add column reversal_of_entry_id uuid references public.p7_adjustment_entries(id) on delete restrict;
+create unique index p7_adjustment_entries_single_reversal_per_source_idx
+  on public.p7_adjustment_entries(workspace_id,reversal_of_entry_id)
+  where reversal_of_entry_id is not null;
+
 create index workforce_checkin_disputes_workspace_page_idx
   on app_private.workforce_checkin_disputes(workspace_id,opened_at desc,id desc);
 
@@ -135,9 +141,7 @@ begin
     return jsonb_build_object('status','missing_checkin_penalty');
   end if;
   if exists (select 1 from app_private.workforce_checkin_disputes d
-      left join app_private.workforce_checkin_dispute_resolutions r
-        on r.workspace_id=d.workspace_id and r.dispute_id=d.id
-      where d.workspace_id=p_workspace_id and d.assignment_id=p_assignment_id and r.id is null) then
+      where d.workspace_id=p_workspace_id and d.assignment_id=p_assignment_id) then
     return jsonb_build_object('status','duplicate');
   end if;
   insert into app_private.workforce_checkin_disputes(workspace_id,assignment_id,reason_code,actor_user_id,idempotency_key,request_hash)
@@ -161,7 +165,7 @@ create function public.resolve_workforce_checkin_dispute(
 ) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare actor uuid:=auth.uid(); d app_private.workforce_checkin_disputes%rowtype;
   prior app_private.workforce_checkin_dispute_resolutions%rowtype; request_hash text; staff_id uuid;
-  target_month date; entry_result jsonb; entry_id uuid; signed_points text;
+  target_month date; entry_result jsonb; entry_id uuid; signed_points text; penalty_entry_id uuid;
 begin
   if actor is null or not app_private.is_platform_owner()
     or not app_private.has_workspace_access(p_workspace_id,null) then raise exception 'not_permitted' using errcode='42501'; end if;
@@ -187,7 +191,7 @@ begin
   if not found then return jsonb_build_object('status','not_found'); end if;
   if exists(select 1 from app_private.workforce_checkin_dispute_resolutions r where r.workspace_id=p_workspace_id and r.dispute_id=p_dispute_id)
     then return jsonb_build_object('status','already_resolved'); end if;
-  select e.staff_user_id into staff_id from public.p7_adjustment_entries e
+  select e.staff_user_id,e.id into staff_id,penalty_entry_id from public.p7_adjustment_entries e
     where e.workspace_id=p_workspace_id and e.source_key=d.assignment_id and e.reason_code='checkin_delay' and e.points=-0.50;
   if not found then return jsonb_build_object('status','missing_checkin_penalty'); end if;
   if p_outcome='valid' then
@@ -203,9 +207,9 @@ begin
     if auth.uid() is distinct from actor or not app_private.is_platform_owner()
       or not app_private.has_workspace_access(p_workspace_id,null) then raise exception 'not_permitted' using errcode='42501'; end if;
     insert into public.p7_adjustment_entries(workspace_id,staff_user_id,points,effective_month,
-      source_key,source_hash,reason_code,reason,actor_user_id,operation,idempotency_key)
+      source_key,source_hash,reason_code,reason,actor_user_id,operation,idempotency_key,reversal_of_entry_id)
     values(p_workspace_id,staff_id,0.50,target_month,p_idempotency_key,request_hash,null,
-      'Follow-up dispute '||p_dispute_id::text||' outcome valid',actor,'add',p_idempotency_key)
+      'Follow-up dispute '||p_dispute_id::text||' outcome valid',actor,'add',p_idempotency_key,penalty_entry_id)
     returning id into entry_id;
     insert into public.audit_events(actor_user_id,action,target_table,target_id,workspace_id,details)
       values(actor,'workforce.point_adjustment_recorded','p7_adjustment_entries',entry_id,p_workspace_id,

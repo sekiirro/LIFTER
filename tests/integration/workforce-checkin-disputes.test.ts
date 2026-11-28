@@ -622,6 +622,113 @@ describe('T036 rollback-scoped fixture group', () => {
       }
     });
 
+    it('refuses reopening a resolved assignment dispute and keeps one valid reversal', async () => {
+      const f = await clientContext();
+      const rollback = new Error(
+        'rollback T036 resolved-dispute reopen fixture',
+      );
+      try {
+        await db.begin(async (tx) => {
+          const { followups } = await lateFollowups(tx, f);
+          const followup = followups[0]!;
+          const opened = await openDispute(
+            tx,
+            f.po.userId,
+            f.wsA.id,
+            followup.assignmentId,
+            randomUUID(),
+          );
+          expect(opened.status).toBe('ok');
+          const resolved = await resolveDispute(
+            tx,
+            f.po.userId,
+            f.wsA.id,
+            opened.dispute_id!,
+            'valid',
+            null,
+            randomUUID(),
+          );
+          expect(resolved.status).toBe('ok');
+
+          const reopened = await openDispute(
+            tx,
+            f.po.userId,
+            f.wsA.id,
+            followup.assignmentId,
+            randomUUID(),
+          );
+          expect(reopened.status).toBe('duplicate');
+          const [state] = await tx`
+            select
+              (select count(*)::int from app_private.workforce_checkin_disputes
+                where workspace_id=${f.wsA.id} and assignment_id=${followup.assignmentId}) as disputes,
+              (select count(*)::int
+                from app_private.workforce_checkin_dispute_resolutions r
+                join app_private.workforce_checkin_disputes d
+                  on d.workspace_id=r.workspace_id and d.id=r.dispute_id
+                join public.p7_adjustment_entries e on e.id=r.ledger_entry_id
+                where d.workspace_id=${f.wsA.id} and d.assignment_id=${followup.assignmentId}
+                  and r.outcome='valid' and e.points=0.50) as valid_reversals
+          `;
+          expect(state).toEqual({ disputes: 1, valid_reversals: 1 });
+          throw rollback;
+        });
+      } catch (error) {
+        if (error !== rollback) throw error;
+      }
+    });
+
+    it('rejects a second direct ledger reversal for the original penalty source', async () => {
+      const f = await clientContext();
+      const rollback = new Error(
+        'rollback T036 direct duplicate reversal fixture',
+      );
+      try {
+        await db.begin(async (tx) => {
+          const { followups } = await lateFollowups(tx, f);
+          const followup = followups[0]!;
+          const opened = await openDispute(
+            tx,
+            f.po.userId,
+            f.wsA.id,
+            followup.assignmentId,
+            randomUUID(),
+          );
+          expect(opened.status).toBe('ok');
+          const resolved = await resolveDispute(
+            tx,
+            f.po.userId,
+            f.wsA.id,
+            opened.dispute_id!,
+            'valid',
+            null,
+            randomUUID(),
+          );
+          expect(resolved.status).toBe('ok');
+          const [penalty] = await tx`
+            select id from public.p7_adjustment_entries
+            where workspace_id=${f.wsA.id} and source_key=${followup.assignmentId}
+              and reason_code='checkin_delay' and points=-0.50
+          `;
+          expect(penalty).toBeDefined();
+
+          await expect(tx`
+            insert into public.p7_adjustment_entries(
+              workspace_id,staff_user_id,points,effective_month,source_key,source_hash,
+              reason,actor_user_id,operation,idempotency_key,reversal_of_entry_id
+            ) values (
+              ${f.wsA.id},${f.trainerA.userId},0.50,date_trunc('month',clock_timestamp())::date,
+              ${randomUUID()},${'b'.repeat(64)},'Follow-up dispute duplicate reversal test',
+              ${f.po.userId},'add',${randomUUID()},${penalty!.id}
+            )
+          `).rejects.toMatchObject({ code: '23505' });
+          throw rollback;
+        });
+      } catch (error) {
+        if (error !== rollback) throw error;
+      }
+    });
+
     it('holds F26 client erasure while a dispute is open and for 30 days after resolution', async () => {
       const f = await clientContext();
       const rollback = new Error('rollback T036 retention fixture');
