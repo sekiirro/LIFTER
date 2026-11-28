@@ -19,6 +19,7 @@ import { getMessages } from '../../../../lib/i18n';
 import { Alert } from '../../../../components/ui/Alert';
 import { Bidi } from '../../../../components/ui/Bidi';
 import { Button } from '../../../../components/ui/Button';
+import { NutritionPlanFrame } from '../../../../components/client-portal/NutritionPlanFrame';
 import { SubscriptionFacts } from '../../../../components/client-portal/SubscriptionFacts';
 import {
   formatCount,
@@ -187,11 +188,9 @@ export default async function ClientPlanPage({
           aria-label={m['client.portal.nutrition']}
           data-testid="client-nutrition-plan"
         >
-          {/* F18 print document: static HTML + inline CSS, sandboxed (no scripts, forms or navigation). */}
-          <iframe
-            className={styles.planFrame}
+          {/* F18 print document: static HTML + inline CSS, sandboxed (no scripts, forms or navigation). F22 P3 sizes it to content via allow-same-origin. */}
+          <NutritionPlanFrame
             title={m['client.portal.nutrition']}
-            sandbox=""
             srcDoc={renderNutritionPrintHtml(nutrition.projection, locale)}
           />
           <p className={styles.pager}>
