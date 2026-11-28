@@ -15,6 +15,7 @@ export type ConfirmDialogProps = {
   onCancel: () => void;
   children?: ReactNode;
   loading?: boolean;
+  confirmDisabled?: boolean;
 };
 
 export function ConfirmDialog({
@@ -28,6 +29,7 @@ export function ConfirmDialog({
   onCancel,
   children,
   loading = false,
+  confirmDisabled = false,
 }: ConfirmDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -111,6 +113,7 @@ export function ConfirmDialog({
           variant={tone === 'destructive' ? 'destructive' : 'primary'}
           data-testid="dialog-confirm"
           loading={loading}
+          disabled={confirmDisabled}
           onClick={onConfirm}
         >
           {confirmLabel}
