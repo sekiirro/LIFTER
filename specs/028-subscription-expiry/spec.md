@@ -62,11 +62,11 @@ As a PO, WO, or authorized Trainer, I can review expiring and expired clients us
 
 - No effective expiry exists before activation: do not calculate or send a notice.
 - Subscription has less than 72 hours remaining when first eligible: send the T-3 notice immediately once, then send the expiry notice at its current due instant.
-- Freeze, early renewal, extension, date correction, cancellation/refund, deactivation, or dispute hold changes eligibility before a stage: recompute against the current F13 entitlement projection, suppress obsolete due instants, and retain delivered rows unchanged.
+- Freeze, early renewal, extension, date correction, cancellation/refund, deactivation, or dispute hold (only when an approved dispute source exists, citing S76-PO-1 1C; currently none) changes eligibility before a stage: recompute against the current F13 entitlement projection, suppress obsolete due instants, and retain delivered rows unchanged.
 - F13 supplies an exclusive Cairo service-end date, not an expiry timestamp. Convert that date to the first existing Africa/Cairo instant using the existing F13 boundary rule, then define T-3 as 72 elapsed hours before that instant. Keep all eligibility comparisons on instants and display in Africa/Cairo.
 - Stage evaluation is late: enqueue at most once when due, unless a changed effective expiry makes that stage no longer due.
 - Recipient is revoked between evaluation and read: suppress delivery or deny current read; do not reveal existence.
-- Client account remains active after subscription expiry: retain its notices under the active-account rule. After account closure/deletion, use F26's 30-day relationship-end clock and tied refund/dispute hold; audit events retain their separate 30-day-from-creation clock.
+- Client account remains active after subscription expiry: retain its notices under the active-account rule. After account closure/deletion, use F26's 30-day relationship-end clock and tied refund hold (dispute hold applies only when an approved dispute source exists, citing S76-PO-1 1C; currently none); audit events retain their separate 30-day-from-creation clock.
 
 ### Notice eligibility by F13 state
 

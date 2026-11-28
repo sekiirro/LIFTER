@@ -1,10 +1,11 @@
 ﻿# Analyze Checklist: Subscription expiry notices and scoped client list
 
 **Created**: 2026-11-27 01:14 UTC
+**Analyze rerun — 2026-11-29 00:47 UTC**: Spec Kit requirements, edge cases, data-model, research, tasks, and traceability consistency analysis following S77-R38 dispute-hold qualification (spec.md lines 65, 69, data-model.md line 25, research.md line 25 qualified as applying only when an approved dispute source exists citing S76-PO-1 1C; currently none) and S77-R48 / S77-R50 T016 design-gate verification (dg028c 40-cell matrix, PR #441, PR #471). All 13 FRs, 7 SCs, tasks T001-T018 ticked with verified evidence; T019 remains unticked. Counts: **0 open CRITICAL, 0 open HIGH, 0 open MEDIUM.**
 **Date-only status revalidation — 2026-11-28 UTC**: task ticks only on merged PRs with exact-head CI and test files present on origin/main (S74, docs-only); no FR/SC/plan/requirement text, copy or PO decision changed, so no full Analyze rerun is required (S54 R6). **0 open CRITICAL, 0 open HIGH.**
 **Analyze rerun — 2026-11-28 15:47 UTC**: Spec Kit requirements, plan, tasks, and PO decisions consistency analysis following S76-PO-1 / S76-R6 updates (FR-011, plan, T009/T017, po-mcqs 028-06 and 028-R1; F26 cross-reference to specs/026-retention-purge/spec.md FR-004 / S70-R47; currently NO dispute retention hold per 1C; 2A/3A/4A/5B recorded as conditions when an approved dispute source exists). Counts: **0 open CRITICAL, 0 open HIGH, 0 open MEDIUM.**
 **Analyze run**: 2026-11-27 09:37 UTC; in-session cross-artifact review using the repository's Analyze checklist structure.
-**Spec/plan/tasks last changed**: 2026-11-28 15:47 UTC
+**Spec/plan/tasks last changed**: 2026-11-29 00:47 UTC
 **Independent critique**: Sol Medium, recorded in [critique-sol-medium.md](critique-sol-medium.md); 3 HIGH and 3 MEDIUM findings corrected.
 **Purpose**: Spec Kit post-Tasks requirements consistency and traceability analysis.
 
