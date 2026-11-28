@@ -14,6 +14,7 @@ import { WorkforceReportView } from '../../../../components/workforce/WorkforceR
 import {
   postPointAdjustmentAction,
   reattributePointEntryAction,
+  openWorkforceCheckinDisputeAction,
 } from './actions';
 import strikeNavStyles from '../../../../components/workforce/StrikeNav.module.css';
 
@@ -149,6 +150,7 @@ export default async function WorkforceReportPage({
         salesFunnel={salesFunnel}
         postPointAdjustment={postPointAdjustmentAction}
         reattributePointEntry={reattributePointEntryAction}
+        openWorkforceCheckinDispute={openWorkforceCheckinDisputeAction}
       />
     </>
   );

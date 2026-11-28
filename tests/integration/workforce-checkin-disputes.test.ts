@@ -220,6 +220,30 @@ describe('T036 rollback-scoped fixture group', () => {
           const falseId = opened[1]!.dispute_id!;
           const additionalId = opened[2]!.dispute_id!;
 
+          const [reportRow] = await asUser(
+            tx,
+            { userId: f.po.userId },
+            (sp) =>
+              sp`select public.p7_workforce_report(
+                ${f.wsA.id},
+                date_trunc('month',clock_timestamp() at time zone 'Africa/Cairo')::date
+              ) as result`,
+          );
+          const reportLedger = (
+            reportRow!.result as {
+              ledger: Array<Record<string, unknown>>;
+            }
+          ).ledger;
+          expect(
+            reportLedger.find(
+              (entry) => entry.dispute_assignment_id === valid!.assignmentId,
+            ),
+          ).toMatchObject({
+            points: '-0.50',
+            reason_code: 'checkin_delay',
+            is_disputed: true,
+          });
+
           const replay = await openDispute(
             tx,
             f.po.userId,

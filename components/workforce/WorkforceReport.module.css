@@ -249,6 +249,72 @@
   font-size: var(--text-sm);
 }
 
+.disputeEntry {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  white-space: normal;
+}
+
+.disputeForm {
+  display: grid;
+  inline-size: min(22rem, 100%);
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  white-space: normal;
+}
+
+.disputeHint,
+.disputeSuccess {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--line-height-body);
+}
+
+.disputeHint {
+  color: var(--color-text-muted);
+}
+
+.disputeSuccess {
+  color: var(--color-success-fg);
+}
+
+.disputeReasonLabel {
+  display: grid;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.disputeReasonLabel select {
+  inline-size: 100%;
+  min-block-size: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-button);
+  background: var(--color-card);
+  color: var(--color-text);
+  font-size: var(--text-base);
+  white-space: normal;
+}
+
+.disputeFormActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.disputeStatus {
+  color: var(--color-link);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .pointForm {
   display: grid;
   gap: var(--space-4);

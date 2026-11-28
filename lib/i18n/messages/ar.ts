@@ -1580,6 +1580,12 @@ export const ar = {
   'workforce.report.refund.emptyQueue':
     'مفيش طلبات استرداد فلوس في انتظار المراجعة.',
   'workforce.report.ledger.column.reason': 'السبب',
+  'workforce.report.dispute.action': 'اعترض على القيد ده',
+  'workforce.report.dispute.hint':
+    'الاعتراض المفتوح بيوقّف حذف سجل العميل المرتبط لحد ما يتقفل.',
+  'workforce.report.dispute.reason': 'سبب الاعتراض',
+  'workforce.report.dispute.status': 'عليه اعتراض',
+  'workforce.report.dispute.success': 'اتسجل الاعتراض.',
   'workforce.strike.correction.action': 'صحّح تأخير الخطة',
   'workforce.strike.correction.void': 'إلغي التأخير',
   'workforce.strike.correction.reinstate': 'رجّع التأخير',
