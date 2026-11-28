@@ -895,3 +895,185 @@ describe('Staff notice parser table-driven and fail-closed tests (B8, B13)', () 
     },
   );
 });
+
+describe('028-DG-01: isolate client name in staff notice text', () => {
+  const arabicClientName = 'كريم حسام';
+  const englishClientName = 'Karim Hossam';
+  const sampleExpiry = '2026-11-26T10:00:00Z';
+
+  it('renders Arabic client name in isolated <bdi> run in EN UI with LTR order (028-DG-01)', () => {
+    const notice: UnifiedStaffNotification = {
+      type: 'staff_notice',
+      id: 'dg01-exp-1',
+      kind: 'subscription_expired',
+      workspaceId: 'ws-1',
+      sourceKey: 'sk-1',
+      createdAt: '2026-11-27T10:00:00Z',
+      readAt: null,
+      clientName: arabicClientName,
+      expiryDate: sampleExpiry,
+    };
+
+    const html = renderToStaticMarkup(
+      <StaffNotifications
+        messages={getMessages('en')}
+        locale="en"
+        initialOpen={true}
+        initialNotifications={[notice]}
+      />,
+    );
+    const dom = new JSDOM(html);
+    const item = dom.window.document.querySelector(
+      '[data-testid="notification-item-dg01-exp-1"]',
+    );
+    expect(item).not.toBeNull();
+
+    const p = item?.querySelector('p');
+    expect(p).not.toBeNull();
+
+    // Assert the client name is isolated in its own <bdi> element
+    const bdiElements = Array.from(p?.querySelectorAll('bdi') || []);
+    const nameBdi = bdiElements.find(
+      (el) => el.textContent === arabicClientName,
+    );
+    expect(
+      nameBdi,
+      'client name must be in its own isolated <bdi> run',
+    ).toBeDefined();
+
+    // Assert the date is also isolated in its own <bdi> element
+    const dateBdi = bdiElements.find((el) => el.textContent === '26 Nov 2026');
+    expect(
+      dateBdi,
+      'expiry date must be in its own isolated <bdi> run',
+    ).toBeDefined();
+
+    // Assert the outer container has dir="ltr" in EN locale so the sentence order starts Left-to-Right
+    const outerBidi = p?.querySelector('bdi');
+    expect(outerBidi?.getAttribute('dir')).toBe('ltr');
+
+    // Assert visible text content order: name comes first, then 's subscription expired on 26 Nov 2026
+    expect(p?.textContent).toBe(
+      "كريم حسام's subscription expired on 26 Nov 2026",
+    );
+  });
+
+  it('isolates client name and date across all 3 expiry kinds in EN locale', () => {
+    const kinds = [
+      {
+        kind: 'subscription_expiring_t3' as const,
+        expectedText:
+          "كريم حسام's subscription expires in 3 days (26 Nov 2026)",
+      },
+      {
+        kind: 'subscription_expiring_t3_short_lead' as const,
+        expectedText: "كريم حسام's subscription expires soon (26 Nov 2026)",
+      },
+      {
+        kind: 'subscription_expired' as const,
+        expectedText: "كريم حسام's subscription expired on 26 Nov 2026",
+      },
+    ];
+
+    for (const { kind, expectedText } of kinds) {
+      const notice: UnifiedStaffNotification = {
+        type: 'staff_notice',
+        id: `dg01-${kind}`,
+        kind,
+        workspaceId: 'ws-1',
+        sourceKey: 'sk-1',
+        createdAt: '2026-11-27T10:00:00Z',
+        readAt: null,
+        clientName: arabicClientName,
+        expiryDate: sampleExpiry,
+      };
+
+      const html = renderToStaticMarkup(
+        <StaffNotifications
+          messages={getMessages('en')}
+          locale="en"
+          initialOpen={true}
+          initialNotifications={[notice]}
+        />,
+      );
+      const dom = new JSDOM(html);
+      const p = dom.window.document.querySelector(
+        `[data-testid="notification-item-dg01-${kind}"] p`,
+      );
+      expect(p).not.toBeNull();
+
+      const bdiElements = Array.from(p?.querySelectorAll('bdi') || []);
+      const nameBdi = bdiElements.find(
+        (el) => el.textContent === arabicClientName,
+      );
+      expect(
+        nameBdi,
+        `client name must be in isolated <bdi> for ${kind}`,
+      ).toBeDefined();
+
+      const dateBdi = bdiElements.find(
+        (el) => el.textContent === '26 Nov 2026',
+      );
+      expect(
+        dateBdi,
+        `expiry date must be in isolated <bdi> for ${kind}`,
+      ).toBeDefined();
+
+      const outerBidi = p?.querySelector('bdi');
+      expect(outerBidi?.getAttribute('dir')).toBe('ltr');
+      expect(p?.textContent).toBe(expectedText);
+    }
+  });
+
+  it('renders correctly in Egyptian Arabic locale with RTL direction and isolated runs', () => {
+    const notice: UnifiedStaffNotification = {
+      type: 'staff_notice',
+      id: 'dg01-ar-1',
+      kind: 'subscription_expired',
+      workspaceId: 'ws-1',
+      sourceKey: 'sk-1',
+      createdAt: '2026-11-27T10:00:00Z',
+      readAt: null,
+      clientName: englishClientName,
+      expiryDate: sampleExpiry,
+    };
+
+    const formattedArDate = formatCairoDate(sampleExpiry, 'ar');
+    const html = renderToStaticMarkup(
+      <StaffNotifications
+        messages={getMessages('ar')}
+        locale="ar"
+        initialOpen={true}
+        initialNotifications={[notice]}
+      />,
+    );
+    const dom = new JSDOM(html);
+    const p = dom.window.document.querySelector(
+      '[data-testid="notification-item-dg01-ar-1"] p',
+    );
+    expect(p).not.toBeNull();
+
+    const bdiElements = Array.from(p?.querySelectorAll('bdi') || []);
+    const nameBdi = bdiElements.find(
+      (el) => el.textContent === englishClientName,
+    );
+    expect(
+      nameBdi,
+      'English client name in AR must be isolated in <bdi>',
+    ).toBeDefined();
+
+    const dateBdi = bdiElements.find(
+      (el) => el.textContent === formattedArDate,
+    );
+    expect(
+      dateBdi,
+      'Arabic expiry date must be isolated in <bdi>',
+    ).toBeDefined();
+
+    const outerBidi = p?.querySelector('bdi');
+    expect(outerBidi?.getAttribute('dir')).toBe('rtl');
+    expect(p?.textContent).toBe(
+      `اشتراك Karim Hossam انتهى يوم ${formattedArDate}`,
+    );
+  });
+});

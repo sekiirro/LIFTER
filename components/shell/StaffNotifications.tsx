@@ -1,6 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { Locale } from '../../lib/design/preferences';
 import type { Messages } from '../../lib/i18n';
 import { interpolateNumbers } from '../../lib/i18n/format';
@@ -161,6 +167,59 @@ export function getNotificationText(
     `[StaffNotifications] Unknown staff notice kind omitted: ${item.kind}`,
   );
   return null;
+}
+
+export function renderIsolatedTemplate(
+  template: string,
+  clientName: string,
+  expiryDate: string,
+): ReactNode[] {
+  const parts = template.split(/(\{clientName\}|\{expiryDate\})/g);
+  return parts.map((part, index) => {
+    if (part === '{clientName}') {
+      return <bdi key={`client-name-${index}`}>{clientName}</bdi>;
+    }
+    if (part === '{expiryDate}') {
+      return <bdi key={`expiry-date-${index}`}>{expiryDate}</bdi>;
+    }
+    return part;
+  });
+}
+
+export function renderNotificationMessage(
+  item: UnifiedStaffNotification,
+  messages: Messages,
+  locale: Locale = 'en',
+): ReactNode {
+  if (
+    item.type === 'staff_notice' &&
+    (item.kind === 'subscription_expiring_t3' ||
+      item.kind === 'subscription_expiring_t3_short_lead' ||
+      item.kind === 'subscription_expired')
+  ) {
+    if (!item.clientName || !item.expiryDate) {
+      return null;
+    }
+    const templateKey =
+      item.kind === 'subscription_expiring_t3'
+        ? 'staff.notices.expiryT3'
+        : item.kind === 'subscription_expiring_t3_short_lead'
+          ? 'staff.notices.expiryT3ShortLead'
+          : 'staff.notices.expired';
+    const template = messages[templateKey];
+    if (!template) return null;
+    const expiryDate = formatCairoDate(item.expiryDate, locale);
+    return (
+      <Bidi dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+        {renderIsolatedTemplate(template, item.clientName, expiryDate)}
+      </Bidi>
+    );
+  }
+
+  const text = getNotificationText(item, messages, locale);
+  return text ? (
+    <Bidi dir={locale === 'ar' ? 'rtl' : 'ltr'}>{text}</Bidi>
+  ) : null;
 }
 
 export function StaffNotifications({
@@ -406,7 +465,7 @@ export function StaffNotifications({
         data-testid="staff-notifications-list"
         role="list"
       >
-        {visibleItems.map(({ item, text }, index) => {
+        {visibleItems.map(({ item }, index) => {
           const isUnread = item.readAt === null;
           return (
             <li
@@ -416,7 +475,7 @@ export function StaffNotifications({
               data-testid={`notification-item-${item.id}`}
             >
               <p className={styles.itemMessage}>
-                <Bidi>{text}</Bidi>
+                {renderNotificationMessage(item, messages, locale)}
               </p>
               <div className={styles.itemFooter}>
                 <span>
