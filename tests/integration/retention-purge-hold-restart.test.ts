@@ -214,6 +214,8 @@ it('T031 keeps the P7 purge hold extension compatible with refund reviews', asyn
     expect(models!.names).toEqual([
       'p7_refund_fault_review_resolutions',
       'p7_refund_fault_reviews',
+      'workforce_checkin_dispute_resolutions',
+      'workforce_checkin_disputes',
     ]);
 
     const signature = 'app_private.p7_retention_has_open_dispute(uuid,uuid)';

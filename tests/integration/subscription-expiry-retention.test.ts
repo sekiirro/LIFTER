@@ -243,11 +243,25 @@ it('T009 introduces no dispute-derived retention hold for expiry notices', async
         where n.nspname in ('public', 'app_private')
           and p.proname ilike '%dispute%') as functions
   `;
-  expect(catalog!.relations).toEqual([]);
-  expect(catalog!.functions).toEqual([
-    'app_private.p7_retention_has_open_dispute',
-    'app_private.purge_retention_candidates_pre_p7_dispute_hold',
-  ]);
+  expect(catalog!.relations).toHaveLength(2);
+  expect(catalog!.relations).toEqual(
+    expect.arrayContaining([
+      'app_private.workforce_checkin_disputes',
+      'app_private.workforce_checkin_dispute_resolutions',
+    ]),
+  );
+  expect(catalog!.functions).toHaveLength(7);
+  expect(catalog!.functions).toEqual(
+    expect.arrayContaining([
+      'app_private.guard_workforce_checkin_dispute_history',
+      'app_private.guard_workforce_checkin_dispute_truncate',
+      'app_private.p7_retention_has_open_dispute',
+      'app_private.purge_retention_candidates_pre_p7_dispute_hold',
+      'public.open_workforce_checkin_dispute',
+      'public.p7_list_followup_disputes',
+      'public.resolve_workforce_checkin_dispute',
+    ]),
+  );
 
   const allowlist = await db`
     select c.relname as relation, a.can_delete, a.can_update, a.traverse
