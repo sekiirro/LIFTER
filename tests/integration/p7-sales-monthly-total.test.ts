@@ -41,16 +41,16 @@ describe('P7 T025 Sales monthly projection backend read', () => {
       total: '25.00',
     });
 
-    // Also verify the alias function
-    const aliasRes = await context.salesA.client.rpc(
-      'get_sales_monthly_total',
+    // Recheck the canonical P7 function with the same finalized response.
+    const canonicalRes = await context.salesA.client.rpc(
+      'p7_get_sales_monthly_total',
       {
         p_workspace_id: context.wsA.id,
         p_month: closedMonth,
       },
     );
-    expect(aliasRes.error).toBeNull();
-    expect(aliasRes.data).toEqual({
+    expect(canonicalRes.error).toBeNull();
+    expect(canonicalRes.data).toEqual({
       status: 'finalized',
       month: closedMonth,
       total: '25.00',

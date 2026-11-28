@@ -33,7 +33,6 @@ export async function finalizeMonthAction(input: {
     revalidatePath('/reports');
     revalidatePath('/workforce/report');
     revalidatePath('/workforce/sales-projection');
-    revalidatePath('/sales-projection');
   }
 
   return result;

@@ -2,6 +2,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
 import { afterAll, expect, it } from 'vitest';
 import { clientContext, graph, sql } from './registration-approval-fixture';
+import { checked } from './harness';
+import { issue } from './registration-links-fixture';
 
 // Spec 028 T009 (FR-011 / FR-012 / SC-006): expiry notice rows reuse F26's
 // retention clocks and allowlist. All principals and records are synthetic.
@@ -84,12 +86,16 @@ it('T009 keeps expiry notices on active/inside-window accounts and purges linked
     await db.begin(async (tx) => {
       const ids = await graph(tx, f);
       const notices = await seedNoticeRows(tx, f, ids);
+      const otherLinkId = checked(await issue(f)) as string;
+      const otherIds = await graph(tx, f, { linkId: otherLinkId });
+      const otherNotices = await seedNoticeRows(tx, f, otherIds);
 
       expect(await noticeCandidates(tx, ids.client)).toEqual([]);
       await closeAt(tx, ids, 29);
       expect(await noticeCandidates(tx, ids.client)).toEqual([]);
 
       await closeAt(tx, ids, 60);
+      await closeAt(tx, otherIds, 60);
       const eligible = await noticeCandidates(tx, ids.client);
       expect(eligible).toEqual(
         expect.arrayContaining([
@@ -105,7 +111,20 @@ it('T009 keeps expiry notices on active/inside-window accounts and purges linked
           }),
         ]),
       );
-      expect(eligible.every((row) => row.client_id === ids.client)).toBe(true);
+      expect(
+        eligible.map((row) => `${row.data_class}:${row.record_id}`).sort(),
+      ).toEqual(
+        [
+          `client_notice:${notices.clientNoticeId}`,
+          `staff_notice:${notices.staffNoticeId}`,
+        ].sort(),
+      );
+      expect(eligible.map((row) => row.record_id)).not.toEqual(
+        expect.arrayContaining([
+          otherNotices.clientNoticeId,
+          otherNotices.staffNoticeId,
+        ]),
+      );
 
       const result = await applyPurge(tx, f.po.userId, randomUUID());
       expect(result).toMatchObject({ status: 'applied' });
@@ -198,7 +217,6 @@ it('T009 pauses the notice clock for open refund lockouts and restarts 30 days o
           if (error !== rollback) throw error;
         });
       expect(leaked).toBe(2);
-      expect(() => expect(leaked).toBe(0)).toThrow();
       const [after] = await tx`
         select pg_catalog.pg_get_functiondef(${signature}::regprocedure) as definition
       `;
@@ -220,7 +238,17 @@ it('T009 pauses the notice clock for open refund lockouts and restarts 30 days o
         where client_id = ${ids.client}::uuid
       `;
       expect((await noticeCandidates(tx, ids.client)).length).toBe(2);
-      expect(notices.clientNoticeId).toBeTruthy();
+      const restoredCandidates = await noticeCandidates(tx, ids.client);
+      expect(
+        restoredCandidates
+          .map((row) => `${row.data_class}:${row.record_id}`)
+          .sort(),
+      ).toEqual(
+        [
+          `client_notice:${notices.clientNoticeId}`,
+          `staff_notice:${notices.staffNoticeId}`,
+        ].sort(),
+      );
       throw rollback;
     });
   } catch (error) {
