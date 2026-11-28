@@ -78,7 +78,9 @@ create trigger workforce_checkin_dispute_resolutions_no_truncate before truncate
 
 create or replace function app_private.p7_retention_has_open_dispute(p_workspace_id uuid,p_client_id uuid)
 returns boolean language sql stable security invoker set search_path = '' as $$
-  select exists (
+  select exists(select 1 from public.p7_refund_fault_reviews r
+    where r.workspace_id=p_workspace_id and r.client_id=p_client_id and r.state='open')
+    or exists (
     select 1 from app_private.workforce_checkin_disputes d
     join public.form_assignments a on a.workspace_id=d.workspace_id and a.id=d.assignment_id
     left join app_private.workforce_checkin_dispute_resolutions r
@@ -261,7 +263,12 @@ begin
     select a.workspace_id, a.id as assignment_id, a.client_id, a.occurrence_key,
       a.created_at as scheduled_at, a.client_deadline_at, c.name as client_name,
       c.phone_e164, c.username_normalized, c.telegram_username,
-      app_private.current_assigned_trainer(a.workspace_id, a.client_id) as responsible_trainer_id,
+      case when s.submitted_at is null then app_private.current_assigned_trainer(a.workspace_id, a.client_id)
+        else (select h.trainer_user_id from public.client_trainer_assignments h
+          where h.workspace_id=a.workspace_id and h.client_id=a.client_id
+            and h.assigned_at <= s.submitted_at and (h.ended_at is null or h.ended_at > s.submitted_at)
+          order by h.assigned_at desc,h.id desc limit 1)
+      end as responsible_trainer_id,
       s.submitted_at,
       case
         when substring(a.occurrence_key from 16)::date > (clock_timestamp() at time zone 'Africa/Cairo')::date then 'Scheduled'
@@ -312,6 +319,9 @@ begin
          where c.submitted_at is not null and clock_timestamp() > c.followup_due_at
            and not exists (select 1 from app_private.workforce_checkin_transitions t
              where t.workspace_id=c.workspace_id and t.assignment_id=c.assignment_id and t.status='Late')
+           and not exists (select 1 from app_private.workforce_checkin_transitions t
+             where t.workspace_id=c.workspace_id and t.assignment_id=c.assignment_id
+               and t.status='Followed Up' and t.occurred_at <= c.followup_due_at)
           union all
           select 'Resolved: '||r.outcome,r.actor_user_id,r.resolved_at,r.id
           from app_private.workforce_checkin_disputes d join app_private.workforce_checkin_dispute_resolutions r
