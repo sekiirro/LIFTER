@@ -289,6 +289,7 @@ describe('F14 definer function privileges', () => {
       { signature: 'public.po_export_finalize(uuid, uuid, text, bigint)' },
       { signature: 'public.po_export_snapshot(uuid, uuid)' },
       { signature: 'public.prepare_f15_telegram_delivery(uuid, uuid)' },
+      { signature: 'public.record_po_export_retrieval_failure(uuid)' },
       {
         signature:
           'public.retry_account_deletion_intent(uuid, uuid, integer, timestamp with time zone, text)',
