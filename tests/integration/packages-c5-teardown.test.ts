@@ -43,6 +43,38 @@ const replicaOk = await db.begin(async (tx) => {
   }
 });
 
+// N3: the six synthetic-dependency fixtures need the owner to set replica role while arranging
+// rows, then switch back to origin before the preflight. On CI a stack that cannot arrange that
+// precondition must fail loudly instead of silently dropping the cases.
+function assertReplicaPrerequisite(
+  available: boolean,
+  ci = Boolean(process.env.CI),
+) {
+  if (ci && !available)
+    throw new Error(
+      'T065 financial-dependency cases require session_replication_role=replica; CI must not silently skip them',
+    );
+}
+function requireReplica() {
+  if (!replicaOk)
+    throw new Error(
+      'T065 financial-dependency cases require session_replication_role=replica (no silent skip)',
+    );
+}
+assertReplicaPrerequisite(replicaOk);
+
+// C7/D11: the four-table non-internal trigger inventory is re-derived from pg_trigger and pinned
+// in the operator run record; the script still asserts the required guards independently.
+async function triggerInventory(q: Sql | TransactionSql) {
+  const rows = await q`
+    select c.relname::text || '.' || t.tgname::text || ':' || t.tgenabled::text as name
+      from pg_trigger t join pg_class c on c.oid = t.tgrelid
+     where c.relname in ('packages', 'package_offers', 'package_versions', 'audit_events')
+       and not t.tgisinternal
+     order by (c.relname::text || '.' || t.tgname::text) collate "C"`;
+  return rows.map((r) => r.name as string);
+}
+
 type Args = {
   pkgs: string[] | null;
   rawPkgs?: string;
@@ -120,6 +152,7 @@ async function settings(q: Sql | TransactionSql, a: Args) {
     workspace_ids: a.ws.slice().sort(),
     preflight_captured_utc: preflightCapturedUtc,
     preflight,
+    expected_triggers: await triggerInventory(q),
     po_approval_ref: poApprovalRef,
     backup_restore_ref: backupRestoreRef,
   };
@@ -203,6 +236,24 @@ async function triggerStates() {
      order by 1`;
   return rows.map((r) => `${r.name}:${r.state}`);
 }
+
+describe('T065 N3: no silent skips for financial-dependency fixtures', () => {
+  it('fails loudly in CI when the replica precondition is unavailable', () => {
+    expect(() => assertReplicaPrerequisite(false, true)).toThrow(
+      /CI must not silently skip them/,
+    );
+    expect(() => assertReplicaPrerequisite(true, true)).not.toThrow();
+    expect(() => assertReplicaPrerequisite(false, false)).not.toThrow();
+  });
+
+  it('the financial-dependency cases are registered without skipIf', () => {
+    const source = readFileSync(
+      'tests/integration/packages-c5-teardown.test.ts',
+      'utf8',
+    );
+    expect(source).not.toMatch(/it\.skipIf\(!replicaOk\)/);
+  });
+});
 
 const GUARD_FN_NAMES = [
   'forbid_delete',
@@ -804,7 +855,7 @@ describe('T065 guard-state refusals and trigger inventory (C6)', () => {
       'audit_events',
     ] as const) {
       await expectRefused(
-        { pkgs: [mock.id], ws: [f.wsA.id] },
+        { pkgs: [mock.id], ws: [f.wsA.id], prepareAfterSettings: true },
         'trigger_set_or_state_unexpected',
         async (tx) => {
           await tx.unsafe(
@@ -817,20 +868,50 @@ describe('T065 guard-state refusals and trigger inventory (C6)', () => {
     expect(await triggerStates()).toEqual(triggersBefore);
   });
 
-  it.skipIf(!replicaOk)(
-    'refuses session_replication_role = replica (real setting; runs only where the owner can set it)',
-    async () => {
-      const mock = await legacyMock();
-      await expectRefused(
-        { pkgs: [mock.id], ws: [f.wsA.id] },
-        'replication_role_not_origin',
-        async (tx) => {
-          await tx.unsafe(`set local session_replication_role = 'replica'`);
-        },
-      );
-      expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
-    },
-  );
+  it('a re-derived extra trigger is accepted when every required guard is still enabled', async () => {
+    const mock = await legacyMock();
+    await db`
+      create trigger t065_reread_extra before update on public.packages
+      for each row execute function pg_catalog.suppress_redundant_updates_trigger()`;
+    try {
+      await teardown({ pkgs: [mock.id], ws: [f.wsA.id] });
+      expect(await counts(mock.id)).toEqual({ p: 0, o: 0, v: 0 });
+      expect(await triggerStates()).toContain('packages.t065_reread_extra:O');
+    } finally {
+      await db`drop trigger if exists t065_reread_extra on public.packages`;
+    }
+  });
+
+  it('asserts required triggers even if the pinned catalog inventory omits one', async () => {
+    const mock = await legacyMock();
+    const inventory = await triggerInventory(db);
+    const omitted = inventory.filter(
+      (x) => !x.startsWith('packages.packages_no_delete:'),
+    );
+    expect(omitted).toHaveLength(inventory.length - 1);
+    await expectRefused(
+      {
+        pkgs: [mock.id],
+        ws: [f.wsA.id],
+        runRecord: { expected_triggers: omitted },
+      },
+      'trigger_set_or_state_unexpected',
+    );
+    expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
+  });
+
+  it('refuses session_replication_role = replica (real setting; owner can set it)', async () => {
+    requireReplica();
+    const mock = await legacyMock();
+    await expectRefused(
+      { pkgs: [mock.id], ws: [f.wsA.id] },
+      'replication_role_not_origin',
+      async (tx) => {
+        await tx.unsafe(`set local session_replication_role = 'replica'`);
+      },
+    );
+    expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
+  });
 
   it('the replica refusal branch is reachable (mutation: pretend the setting is replica)', async () => {
     const mock = await legacyMock();
@@ -947,6 +1028,34 @@ describe('T065 mutation checks on the script controls (Section 7 items 5, 6, 12)
       'package_delete_set_mismatch',
       undefined,
       CORE.replace(needle, 'if true then'),
+    );
+    expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
+  });
+
+  it('a version delete that reports the wrong id is refused (identity, not count)', async () => {
+    const mock = await legacyMock();
+    await expectRefused(
+      { pkgs: [mock.id], ws: [f.wsA.id] },
+      'version_delete_count_mismatch',
+      undefined,
+      mutate(
+        'returning v.id)',
+        "returning '00000000-0000-4000-8000-000000000009'::uuid as id)",
+      ),
+    );
+    expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
+  });
+
+  it('an offer delete that reports the wrong id is refused (identity, not count)', async () => {
+    const mock = await legacyMock();
+    await expectRefused(
+      { pkgs: [mock.id], ws: [f.wsA.id] },
+      'offer_delete_count_mismatch',
+      undefined,
+      mutate(
+        'where o.workspace_id = c.workspace_id and o.id = c.id\n    returning o.id)',
+        "where o.workspace_id = c.workspace_id and o.id = c.id\n    returning '00000000-0000-4000-8000-00000000000a'::uuid as id)",
+      ),
     );
     expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
   });
@@ -1476,25 +1585,23 @@ describe('T065 dependent-category refusals (nothing is written)', () => {
          values ('7f000000-0000-4000-8000-000000000005','@ws','${SUB_ID}','${INST_ID}',1,1,null,'collection',null,100,'USD',10,date '2026-01-01',date '2026-01-01','@po','${OP_ID}')`,
     ],
   ];
-  it.skipIf(!replicaOk).each(replicaCases)(
-    '%s refuses',
-    async (_label, edge, kind, insert) => {
-      await refusesWith(
-        edge,
-        kind,
-        async (tx, x) => {
-          await tx.unsafe(
-            insert
-              .replaceAll('@ws', x.ws)
-              .replaceAll('@ver', x.ver)
-              .replaceAll('@offer', x.offer)
-              .replaceAll('@po', f.po.userId),
-          );
-        },
-        true,
-      );
-    },
-  );
+  it.each(replicaCases)('%s refuses', async (_label, edge, kind, insert) => {
+    requireReplica();
+    await refusesWith(
+      edge,
+      kind,
+      async (tx, x) => {
+        await tx.unsafe(
+          insert
+            .replaceAll('@ws', x.ws)
+            .replaceAll('@ver', x.ver)
+            .replaceAll('@offer', x.offer)
+            .replaceAll('@po', f.po.userId),
+        );
+      },
+      true,
+    );
+  });
 });
 
 describe('T065 lock and concurrency (control C9)', () => {
@@ -1599,8 +1706,8 @@ describe('T065 mutation checks on scoping and post-conditions', () => {
         'where v.workspace_id = c.workspace_id',
       ),
       mutate(
-        'where o.workspace_id = c.workspace_id and o.id = c.id\n    returning o.id)\n  select count(*) into m from d;\n  alter table public.package_offers enable trigger package_offers_no_delete;',
-        'where o.workspace_id = c.workspace_id\n    returning o.id)\n  select count(*) into m from d;\n  alter table public.package_offers enable trigger package_offers_no_delete;',
+        "where o.workspace_id = c.workspace_id and o.id = c.id\n    returning o.id)\n  select coalesce(array_agg(id order by id), '{}') into deleted_offers from d;\n  alter table public.package_offers enable trigger package_offers_no_delete;",
+        "where o.workspace_id = c.workspace_id\n    returning o.id)\n  select coalesce(array_agg(id order by id), '{}') into deleted_offers from d;\n  alter table public.package_offers enable trigger package_offers_no_delete;",
       ),
       mutate(
         'where p.id = any(v_pkgs) and p.workspace_id is null',
