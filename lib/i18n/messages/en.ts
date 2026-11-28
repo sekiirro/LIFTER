@@ -1686,6 +1686,20 @@ export const en: Record<keyof typeof ar, string> = {
   'workforce.checkin.followStatus.followedUp': 'Followed up',
   'workforce.checkin.followStatus.late': 'Late',
   'workforce.checkin.followStatus.disputed': 'Disputed',
+  'workforce.checkin.dispute.resolveTitle': 'Resolve follow-up dispute',
+  'workforce.checkin.dispute.resolve.valid': 'Valid follow-up',
+  'workforce.checkin.dispute.resolve.falseFollowUp': 'False follow-up',
+  'workforce.checkin.dispute.resolve.additionalPenalty':
+    'Additional penalty (optional)',
+  'workforce.checkin.dispute.resolve.hint': 'Your decision closes the dispute.',
+  'workforce.checkin.dispute.resolve.confirmTitle': 'Resolve this dispute?',
+  'workforce.checkin.dispute.resolve.success': 'Dispute resolved.',
+  'workforce.checkin.dispute.resolve.duplicate':
+    'This dispute was already resolved.',
+  'workforce.checkin.dispute.resolve.error':
+    'Could not resolve the dispute. Try again.',
+  'workforce.checkin.dispute.resolve.denied':
+    'Only the Platform Owner can resolve follow-up disputes.',
   'workforce.checkin.followUp.action': 'Mark followed up',
   'workforce.checkin.followUp.confirmTitle': 'Confirm follow-up?',
   'workforce.checkin.followUp.confirmBody':

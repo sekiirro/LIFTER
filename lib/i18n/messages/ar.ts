@@ -1628,6 +1628,18 @@ export const ar = {
   'workforce.checkin.followStatus.followedUp': 'اتواصل',
   'workforce.checkin.followStatus.late': 'متأخر',
   'workforce.checkin.followStatus.disputed': 'عليها اعتراض',
+  'workforce.checkin.dispute.resolveTitle': 'اقفل اعتراض التواصل',
+  'workforce.checkin.dispute.resolve.valid': 'التواصل صحيح',
+  'workforce.checkin.dispute.resolve.falseFollowUp': 'التواصل مش صحيح',
+  'workforce.checkin.dispute.resolve.additionalPenalty': 'خصم إضافي (اختياري)',
+  'workforce.checkin.dispute.resolve.hint': 'قرارك بيقفل الاعتراض.',
+  'workforce.checkin.dispute.resolve.confirmTitle': 'تقفل الاعتراض ده؟',
+  'workforce.checkin.dispute.resolve.success': 'اتقفل الاعتراض.',
+  'workforce.checkin.dispute.resolve.duplicate': 'الاعتراض ده اتقفل خلاص.',
+  'workforce.checkin.dispute.resolve.error':
+    'مقدرناش نقفل الاعتراض. حاول تاني.',
+  'workforce.checkin.dispute.resolve.denied':
+    'مالك المنصة بس اللي يقدر يقفل اعتراضات التواصل.',
   'workforce.checkin.followUp.action': 'سجّل إنك اتواصلت',
   'workforce.checkin.followUp.confirmTitle': 'تأكيد التواصل؟',
   'workforce.checkin.followUp.confirmBody':

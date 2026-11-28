@@ -8,7 +8,9 @@ import { readTrainerCheckins } from '../../../../lib/workforce/checkins';
 import { TrainerCheckinsView } from '../../../../components/workforce/TrainerCheckinsView';
 import {
   confirmTrainerFollowupAction,
+  listFollowupDisputesAction,
   loadMoreTrainerCheckinsAction,
+  resolveFollowupDisputeAction,
 } from './actions';
 import { createSessionClient } from '../../../../lib/supabase/server';
 
@@ -172,6 +174,11 @@ export default async function TrainerCheckinsPage({
     );
   }
 
+  const disputePage =
+    actor.role === 'platform_owner'
+      ? await listFollowupDisputesAction(activeWorkspace.id)
+      : undefined;
+
   return (
     <ToastProvider dismissLabel={messages['toast.dismiss']}>
       <TrainerCheckinsView
@@ -194,6 +201,24 @@ export default async function TrainerCheckinsPage({
           to: toDate,
         })}
         confirmFollowup={confirmTrainerFollowupAction}
+        disputes={
+          disputePage?.status === 'ok'
+            ? (disputePage.disputes ?? [])
+            : undefined
+        }
+        disputesHasMore={
+          disputePage?.status === 'ok' && disputePage.hasMore === true
+        }
+        onLoadMoreDisputes={
+          actor.role === 'platform_owner'
+            ? listFollowupDisputesAction.bind(null, activeWorkspace.id)
+            : undefined
+        }
+        resolveDispute={
+          actor.role === 'platform_owner'
+            ? resolveFollowupDisputeAction
+            : undefined
+        }
       />
     </ToastProvider>
   );

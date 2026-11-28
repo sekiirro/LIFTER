@@ -14,7 +14,11 @@ import { ToastProvider } from '../../components/ui/Toast';
 import type { TrainerCheckinRow } from '../../lib/workforce/types';
 import TrainerCheckinsPage from '../../app/(app)/workforce/check-ins/page';
 import TrainerCheckinsLoading from '../../app/(app)/workforce/check-ins/loading';
-import { loadMoreTrainerCheckinsAction } from '../../app/(app)/workforce/check-ins/actions';
+import {
+  listFollowupDisputesAction,
+  loadMoreTrainerCheckinsAction,
+  resolveFollowupDisputeAction,
+} from '../../app/(app)/workforce/check-ins/actions';
 
 const TestToastProvider = ToastProvider as unknown as (props: {
   dismissLabel: string;
@@ -44,6 +48,10 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('server-only', () => ({}));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn(), refresh: vi.fn() }));
 vi.mock('../../lib/auth/actor', () => ({ requireActor: mocks.actor }));
 vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: mocks.session,
@@ -128,6 +136,59 @@ const sampleCheckins: TrainerCheckinRow[] = [
 ];
 
 describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
+  it('shows the separate dispute read projection only when supplied by the PO page', () => {
+    const dispute = {
+      dispute_id: 'dispute-1',
+      assignment_id: 'assignment-1',
+      workspace_id: 'ws-1',
+      responsible_trainer_id: 'trainer-1',
+      reason_code: 'no_contact',
+      state: 'open',
+      outcome: null,
+      additional_amount: null,
+      opened_at: '2026-11-20T09:30:00Z',
+      resolved_at: null,
+      opened_by_user_id: 'po-1',
+      resolved_by_user_id: null,
+    };
+    const resolvedDispute = {
+      ...dispute,
+      dispute_id: 'dispute-2',
+      assignment_id: 'assignment-2',
+      reason_code: 'no_contact',
+      state: 'resolved',
+      outcome: 'falseFollowUp',
+      opened_at: '2026-11-19T09:30:00Z',
+      resolved_at: '2026-11-20T10:00:00Z',
+      resolved_by_user_id: 'po-2',
+    };
+    const poView = renderView({
+      workspaceId: 'ws-1',
+      locale: 'en',
+      checkins: [],
+      confirmFollowup: vi.fn(),
+      disputes: [dispute, resolvedDispute],
+      resolveDispute: vi.fn(),
+    } as unknown as TrainerCheckinsViewProps);
+
+    expect(poView).toContain('data-testid="followup-disputes"');
+    expect(poView).toContain('dispute-1');
+    expect(poView).toContain('no_contact');
+    expect(poView).toContain('assignment-1');
+    expect(poView).toContain('assignment-2');
+    expect(poView).toContain('falseFollowUp');
+    expect(poView).not.toContain('resolve-dispute-dispute-2');
+
+    const trainerView = renderView({
+      workspaceId: 'ws-1',
+      locale: 'en',
+      checkins: [],
+      confirmFollowup: vi.fn(),
+    });
+    expect(trainerView).not.toContain('followup-disputes');
+    expect(trainerView).not.toContain('dispute-1');
+  });
+
   it.each([
     ['en', 'Weekly check-ins', 'Mark followed up', 'Actions'],
     ['ar', 'المتابعات الأسبوعية', 'سجّل إنك اتواصلت', 'الإجراءات'],
@@ -497,6 +558,231 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
       expect(html).toContain('Weekly check-ins');
       expect(html).toContain('Ahmed Youssef');
       expect(html).toContain('Sara Karim');
+      expect(html).not.toContain('followup-disputes');
+    });
+
+    it('loads dispute identifiers only for the Platform Owner page', async () => {
+      mocks.actor.mockResolvedValue({
+        role: 'platform_owner',
+        activeWorkspaceIds: [],
+      });
+      mocks.cookies.mockResolvedValue({ get: () => ({ value: 'en' }) });
+      const workspaceId = '44444444-4444-4444-8444-444444444444';
+      const rpc = vi.fn().mockResolvedValue({ data: [], error: null });
+      mocks.session.mockResolvedValue({
+        from: () => ({
+          select: () => ({
+            order: () =>
+              Promise.resolve({
+                data: [{ id: workspaceId, name: 'Alpha Gym' }],
+                error: null,
+              }),
+          }),
+        }),
+        rpc,
+      });
+      mocks.readTrainerCheckins.mockResolvedValue({
+        status: 'ok',
+        checkins: sampleCheckins,
+      });
+      const page = await TrainerCheckinsPage({
+        searchParams: Promise.resolve({ workspace: workspaceId }),
+      });
+      const html = renderToStaticMarkup(page);
+
+      expect(rpc).toHaveBeenCalledWith('p7_list_followup_disputes', {
+        p_workspace_id: workspaceId,
+        p_limit: 51,
+        p_after_opened_at: null,
+        p_after_dispute_id: null,
+      });
+      expect(html).toContain('data-testid="followup-disputes"');
     });
   });
+});
+
+describe('T037 PO follow-up dispute resolution', () => {
+  const workspaceId = '11111111-1111-4111-8111-111111111111';
+  const disputeId = '22222222-2222-4222-8222-222222222222';
+  const idempotencyKey = '33333333-3333-4333-8333-333333333333';
+
+  it('keeps dispute listing and resolution PO-only', async () => {
+    mocks.actor.mockResolvedValue({ role: 'trainer' });
+    const rpc = vi.fn();
+    mocks.session.mockResolvedValue({ rpc });
+
+    expect(await listFollowupDisputesAction(workspaceId)).toEqual({
+      status: 'denied',
+    });
+    expect(
+      await resolveFollowupDisputeAction({
+        workspaceId,
+        disputeId,
+        outcome: 'valid',
+        additionalAmount: null,
+        idempotencyKey,
+      }),
+    ).toEqual({ status: 'denied' });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('bounds PO dispute pages and sends the T036 keyset cursor', async () => {
+    mocks.actor.mockResolvedValue({ role: 'platform_owner' });
+    const rows = Array.from({ length: 51 }, (_, index) => ({
+      dispute_id: `00000000-0000-4000-8000-${index.toString(16).padStart(12, '0')}`,
+      assignment_id: '55555555-5555-4555-8555-555555555555',
+      workspace_id: workspaceId,
+      responsible_trainer_id: null,
+      reason_code: 'follow_up_not_recorded',
+      state: 'open',
+      outcome: null,
+      additional_amount: null,
+      opened_at: '2026-11-20T09:30:00Z',
+      resolved_at: null,
+      opened_by_user_id: '66666666-6666-4666-8666-666666666666',
+      resolved_by_user_id: null,
+    }));
+    const rpc = vi.fn().mockResolvedValue({ data: rows, error: null });
+    mocks.session.mockResolvedValue({ rpc });
+
+    const result = await listFollowupDisputesAction(workspaceId, {
+      afterOpenedAt: '2026-11-21T09:30:00Z',
+      afterDisputeId: disputeId,
+    });
+
+    expect(result).toMatchObject({ status: 'ok', hasMore: true });
+    expect(result.disputes).toHaveLength(50);
+    expect(rpc).toHaveBeenCalledWith('p7_list_followup_disputes', {
+      p_workspace_id: workspaceId,
+      p_limit: 51,
+      p_after_opened_at: '2026-11-21T09:30:00Z',
+      p_after_dispute_id: disputeId,
+    });
+  });
+
+  it.each([
+    ['valid', null],
+    ['falseFollowUp', null],
+    ['additionalPenalty', '1.20'],
+  ] as const)(
+    'submits the approved %s resolution through T036',
+    async (outcome, amount) => {
+      mocks.actor.mockResolvedValue({ role: 'platform_owner' });
+      const rpc = vi.fn().mockResolvedValue({
+        data: { status: 'ok' },
+        error: null,
+      });
+      mocks.session.mockResolvedValue({ rpc });
+
+      const result = await resolveFollowupDisputeAction({
+        workspaceId,
+        disputeId,
+        outcome,
+        additionalAmount: outcome === 'additionalPenalty' ? '1.2' : amount,
+        idempotencyKey,
+      });
+
+      expect(result).toEqual({ status: 'ok' });
+      expect(rpc).toHaveBeenCalledWith('resolve_workforce_checkin_dispute', {
+        p_workspace_id: workspaceId,
+        p_dispute_id: disputeId,
+        p_outcome: outcome,
+        p_additional_amount: amount,
+        p_idempotency_key: idempotencyKey,
+      });
+    },
+  );
+
+  it.each(['0', '100000000.00', '-1.00', '1.234', '01.00'])(
+    'rejects a T013 deduction amount outside the canonical range: %s',
+    async (amount) => {
+      mocks.actor.mockResolvedValue({ role: 'platform_owner' });
+      const rpc = vi.fn();
+      mocks.session.mockResolvedValue({ rpc });
+      await expect(
+        resolveFollowupDisputeAction({
+          workspaceId,
+          disputeId,
+          outcome: 'additionalPenalty',
+          additionalAmount: amount,
+          idempotencyKey,
+        }),
+      ).resolves.toEqual({ status: 'invalid_input' });
+      expect(rpc).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['missing_checkin_penalty', 'missing_checkin_penalty'],
+    ['already_resolved', 'already_resolved'],
+    ['transport failure', 'error'],
+  ] as const)(
+    'preserves the T036 refusal/result status: %s',
+    async (rpcStatus, expected) => {
+      mocks.actor.mockResolvedValue({ role: 'platform_owner' });
+      const rpc = vi
+        .fn()
+        .mockResolvedValue(
+          rpcStatus === 'transport failure'
+            ? { data: null, error: { code: 'XX000' } }
+            : { data: { status: rpcStatus }, error: null },
+        );
+      mocks.session.mockResolvedValue({ rpc });
+      const result = await resolveFollowupDisputeAction({
+        workspaceId,
+        disputeId,
+        outcome: 'valid',
+        additionalAmount: null,
+        idempotencyKey,
+      });
+      expect(result).toEqual({ status: expected });
+    },
+  );
+
+  it.each([
+    [
+      'en',
+      'Resolve follow-up dispute',
+      'Valid follow-up',
+      'False follow-up',
+      'Additional penalty (optional)',
+      'Your decision closes the dispute.',
+      'Resolve this dispute?',
+      'Dispute resolved.',
+      'This dispute was already resolved.',
+      'Could not resolve the dispute. Try again.',
+      'Only the Platform Owner can resolve follow-up disputes.',
+    ],
+    [
+      'ar',
+      'اقفل اعتراض التواصل',
+      'التواصل صحيح',
+      'التواصل مش صحيح',
+      'خصم إضافي (اختياري)',
+      'قرارك بيقفل الاعتراض.',
+      'تقفل الاعتراض ده؟',
+      'اتقفل الاعتراض.',
+      'الاعتراض ده اتقفل خلاص.',
+      'مقدرناش نقفل الاعتراض. حاول تاني.',
+      'مالك المنصة بس اللي يقدر يقفل اعتراضات التواصل.',
+    ],
+  ] as const)(
+    'uses the byte-exact approved ten keys in %s',
+    (locale, ...expected) => {
+      const messages = getMessages(locale);
+      const keys = [
+        'workforce.checkin.dispute.resolveTitle',
+        'workforce.checkin.dispute.resolve.valid',
+        'workforce.checkin.dispute.resolve.falseFollowUp',
+        'workforce.checkin.dispute.resolve.additionalPenalty',
+        'workforce.checkin.dispute.resolve.hint',
+        'workforce.checkin.dispute.resolve.confirmTitle',
+        'workforce.checkin.dispute.resolve.success',
+        'workforce.checkin.dispute.resolve.duplicate',
+        'workforce.checkin.dispute.resolve.error',
+        'workforce.checkin.dispute.resolve.denied',
+      ] as const;
+      expect(keys.map((key) => messages[key])).toEqual(expected);
+    },
+  );
 });

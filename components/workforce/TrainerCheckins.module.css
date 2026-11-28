@@ -181,6 +181,137 @@
   margin: 0;
 }
 
+.disputesSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.disputesTitle {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-xl, 1.25rem);
+  line-height: var(--line-height-heading, 1.25);
+}
+
+.disputeRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.disputeRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-4);
+  color: var(--color-text);
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.disputeMetadata {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+
+.disputeMetadata > div {
+  min-inline-size: 0;
+}
+
+.disputeMetadata dt {
+  margin-block-end: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 600;
+}
+
+.disputeMetadata dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-sm, 0.875rem);
+}
+
+.disputesPagination {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.disputeFeedback {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-error-fg);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-sm);
+}
+
+.disputeOutcomes {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.disputeOutcomes legend {
+  padding-inline: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm, 0.875rem);
+}
+
+.disputeOutcome {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.disputeOutcome input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  accent-color: var(--brand-fill);
+}
+
+.disputeAmountLabel {
+  display: block;
+  margin-block-end: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: 600;
+}
+
+.disputeAmountInput {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.disputeAmountInput:focus-visible,
+.disputeOutcome input:focus-visible {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: 2px;
+}
+
+.disputeAmountInput[aria-invalid='true'] {
+  border-color: var(--color-error-border);
+}
+
 /* Responsive breakpoint for mobile */
 @media (max-width: 860px) {
   .tableWrapper {
