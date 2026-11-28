@@ -1635,6 +1635,16 @@ export const ar = {
   'workforce.checkin.followStatus.late': 'متأخر',
   'workforce.checkin.followStatus.disputed': 'عليها اعتراض',
   'workforce.checkin.dispute.resolveTitle': 'اقفل اعتراض التواصل',
+  'workforce.checkin.dispute.reason.follow_up_not_recorded':
+    'اتواصلت مع العميل بس المتابعة متسجلتش.',
+  'workforce.checkin.dispute.reason.recorded_time_incorrect':
+    'وقت التواصل المتسجل غلط.',
+  'workforce.checkin.dispute.reason.client_unreachable':
+    'معرفتش أوصل للعميل أو بيانات التواصل غلط.',
+  'workforce.checkin.dispute.reason.wrong_trainer_attributed':
+    'التواصل المفروض يكون مع مدرب تاني.',
+  'workforce.checkin.dispute.reason.system_or_technical_issue':
+    'مشكلة في السيستم.',
   'workforce.checkin.dispute.resolve.valid': 'التواصل صحيح',
   'workforce.checkin.dispute.resolve.falseFollowUp': 'التواصل مش صحيح',
   'workforce.checkin.dispute.resolve.additionalPenalty': 'خصم إضافي (اختياري)',

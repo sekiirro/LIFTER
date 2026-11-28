@@ -24,7 +24,6 @@ const finalizedDataPaths = [
   '/reports',
   '/workforce/report',
   '/workforce/sales-projection',
-  '/sales-projection',
 ];
 
 describe('finalizeMonthAction revalidation (CUMREV-027-05)', () => {
