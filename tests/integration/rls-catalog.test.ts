@@ -2779,6 +2779,14 @@ describe('P7 T022/T023 Sales refund security catalog', () => {
       service_role: false,
     });
     expect(proc!.proconfig).toContain('search_path=""');
+
+    const legacyAlias = await db`
+      select p.oid
+      from pg_catalog.pg_proc p
+      join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.proname = 'get_sales_monthly_total'
+        and p.pronargs = 3`;
+    expect(legacyAlias).toHaveLength(0);
   });
 });
 
