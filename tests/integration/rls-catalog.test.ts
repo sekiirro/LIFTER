@@ -3966,6 +3966,7 @@ describe('P7 T036 follow-up dispute security catalog', () => {
     for (const signature of [
       'public.open_workforce_checkin_dispute(uuid,uuid,text,uuid)',
       'public.resolve_workforce_checkin_dispute(uuid,uuid,text,text,uuid)',
+      'public.p7_list_followup_disputes(uuid,integer,timestamptz,uuid)',
     ]) {
       const [fn] = await db`
         select p.prosecdef,p.proconfig,pg_catalog.pg_get_userbyid(p.proowner) as owner,

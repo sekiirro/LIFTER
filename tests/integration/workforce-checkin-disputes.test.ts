@@ -442,6 +442,36 @@ describe('T036 rollback-scoped fixture group', () => {
         `;
           expect(positiveAfterRepeat!.count).toBe(positiveBefore!.count + 1);
 
+          const mixedStateList = await asUser(
+            tx,
+            { userId: f.po.userId },
+            (sp) => sp`
+            select * from public.p7_list_followup_disputes(${f.wsA.id},50,null,null)
+          `,
+          );
+          expect(mixedStateList).toHaveLength(3);
+          expect(mixedStateList).toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({
+                dispute_id: validId,
+                state: 'resolved',
+                outcome: 'valid',
+              }),
+              expect.objectContaining({
+                dispute_id: falseId,
+                state: 'open',
+                outcome: null,
+                resolved_at: null,
+              }),
+              expect.objectContaining({
+                dispute_id: additionalId,
+                state: 'open',
+                outcome: null,
+                resolved_at: null,
+              }),
+            ]),
+          );
+
           const falseResolved = await resolveDispute(
             tx,
             f.po.userId,
@@ -462,6 +492,102 @@ describe('T036 rollback-scoped fixture group', () => {
             randomUUID(),
           );
           expect(additionalResolved.status).toBe('ok');
+
+          const list = (
+            actorId: string,
+            limit = 50,
+            afterOpenedAt: string | null = null,
+            afterId: string | null = null,
+          ) =>
+            asUser(
+              tx,
+              { userId: actorId },
+              (sp) => sp`
+              select * from public.p7_list_followup_disputes(
+                ${f.wsA.id},${limit},${afterOpenedAt}::timestamptz,${afterId}::uuid
+              )
+            `,
+            );
+          const listed = await list(f.po.userId);
+          expect(listed).toHaveLength(3);
+          expect(listed).toEqual(
+            expect.arrayContaining([
+              expect.objectContaining({
+                dispute_id: validId,
+                assignment_id: valid!.assignmentId,
+                workspace_id: f.wsA.id,
+                responsible_trainer_id: f.trainerA.userId,
+                reason_code: 'follow_up_not_recorded',
+                state: 'resolved',
+                outcome: 'valid',
+                additional_amount: null,
+                opened_by_user_id: f.po.userId,
+                resolved_by_user_id: f.po.userId,
+              }),
+              expect.objectContaining({
+                dispute_id: falseId,
+                state: 'resolved',
+                outcome: 'falseFollowUp',
+                additional_amount: null,
+                resolved_by_user_id: f.po.userId,
+              }),
+              expect.objectContaining({
+                dispute_id: additionalId,
+                state: 'resolved',
+                outcome: 'additionalPenalty',
+                additional_amount: '125.40',
+                resolved_by_user_id: f.po.userId,
+              }),
+            ]),
+          );
+          const firstPage = await list(f.po.userId, 2);
+          expect(firstPage).toHaveLength(2);
+          const nextPage = await list(
+            f.po.userId,
+            2,
+            firstPage[1]!.opened_at as string,
+            firstPage[1]!.dispute_id as string,
+          );
+          expect(nextPage).toHaveLength(1);
+          expect(nextPage[0]!.dispute_id).not.toBe(firstPage[0]!.dispute_id);
+          await expect(list(f.po.userId, 101)).rejects.toMatchObject({
+            code: '22023',
+          });
+          await expect(list(f.po.userId, 0)).rejects.toMatchObject({
+            code: '22023',
+          });
+          await expect(
+            list(f.po.userId, 50, '2026-01-01T00:00:00Z', null),
+          ).rejects.toMatchObject({ code: '22023' });
+          await denied(
+            tx,
+            { userId: randomUUID(), role: 'anon' },
+            (sp) => sp`
+            select * from public.p7_list_followup_disputes(${f.wsA.id},50,null,null)
+          `,
+          );
+          for (const actor of [
+            f.trainerA.userId,
+            f.salesA.userId,
+            f.woA.userId,
+            valid!.clientUserId,
+            f.trainerB.userId,
+          ]) {
+            await denied(
+              tx,
+              { userId: actor },
+              (sp) => sp`
+              select * from public.p7_list_followup_disputes(${f.wsA.id},50,null,null)
+            `,
+            );
+          }
+          await denied(
+            tx,
+            { userId: f.trainerA.userId },
+            (sp) => sp`
+            select * from public.p7_list_followup_disputes(${f.wsB.id},50,null,null)
+          `,
+          );
 
           const [entries] = await tx`
           select

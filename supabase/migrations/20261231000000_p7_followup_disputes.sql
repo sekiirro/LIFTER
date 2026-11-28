@@ -50,6 +50,9 @@ create policy workforce_checkin_dispute_resolutions_postgres_only on app_private
 insert into app_private.retention_purge_allowlist(table_oid,can_delete,can_update,traverse)
 values ('app_private.workforce_checkin_dispute_resolutions'::regclass,true,false,true);
 
+create index workforce_checkin_disputes_workspace_page_idx
+  on app_private.workforce_checkin_disputes(workspace_id,opened_at desc,id desc);
+
 create function app_private.guard_workforce_checkin_dispute_history() returns trigger
 language plpgsql set search_path = '' as $$
 begin
@@ -227,6 +230,74 @@ $$;
 alter function public.resolve_workforce_checkin_dispute(uuid,uuid,text,text,uuid) owner to postgres;
 revoke all on function public.resolve_workforce_checkin_dispute(uuid,uuid,text,text,uuid) from public,anon,authenticated,service_role;
 grant execute on function public.resolve_workforce_checkin_dispute(uuid,uuid,text,text,uuid) to authenticated;
+
+-- PO-only read projection. Dispute identifiers and reason codes stay out of the
+-- trainer-facing get_trainer_checkins contract.
+create function public.p7_list_followup_disputes(
+  p_workspace_id uuid,
+  p_limit integer default 50,
+  p_after_opened_at timestamptz default null,
+  p_after_dispute_id uuid default null
+) returns table (
+  dispute_id uuid,
+  assignment_id uuid,
+  workspace_id uuid,
+  responsible_trainer_id uuid,
+  reason_code text,
+  state text,
+  outcome text,
+  additional_amount text,
+  opened_at timestamptz,
+  resolved_at timestamptz,
+  opened_by_user_id uuid,
+  resolved_by_user_id uuid
+) language plpgsql stable security definer set search_path = '' as $$
+declare actor uuid := auth.uid();
+begin
+  if actor is null or not app_private.is_platform_owner()
+    or not app_private.has_workspace_access(p_workspace_id,null) then
+    raise exception 'not_permitted' using errcode='42501';
+  end if;
+  if p_workspace_id is null or p_limit is null or p_limit < 1 or p_limit > 100
+    or ((p_after_opened_at is null)<>(p_after_dispute_id is null)) then
+    raise exception 'invalid_input' using errcode='22023';
+  end if;
+
+  return query
+  select d.id,d.assignment_id,d.workspace_id,
+    coalesce((select h.trainer_user_id
+      from public.client_trainer_assignments h
+      join public.form_assignments a on a.workspace_id=h.workspace_id and a.client_id=h.client_id
+      join app_private.form_submissions s on s.workspace_id=a.workspace_id and s.assignment_id=a.id
+      where a.workspace_id=d.workspace_id and a.id=d.assignment_id
+        and h.assigned_at<=s.submitted_at and (h.ended_at is null or h.ended_at>s.submitted_at)
+      order by h.assigned_at desc,h.id desc limit 1),
+      (select app_private.current_assigned_trainer(d.workspace_id,a.client_id)
+       from public.form_assignments a where a.workspace_id=d.workspace_id and a.id=d.assignment_id)),
+    d.reason_code,
+    case when r.dispute_id is null then 'open' else 'resolved' end,
+    r.outcome,
+    case when r.outcome='additionalPenalty' then abs(e.points)::text else null end,
+    d.opened_at,r.resolved_at,d.actor_user_id,r.actor_user_id
+  from app_private.workforce_checkin_disputes d
+  left join app_private.workforce_checkin_dispute_resolutions r
+    on r.workspace_id=d.workspace_id and r.dispute_id=d.id
+  left join public.p7_adjustment_entries e
+    on e.workspace_id=r.workspace_id and e.id=r.ledger_entry_id
+  where d.workspace_id=p_workspace_id
+    and (p_after_opened_at is null or (d.opened_at,d.id)<(p_after_opened_at,p_after_dispute_id))
+  order by d.opened_at desc,d.id desc
+  limit p_limit;
+
+  if auth.uid() is distinct from actor or not app_private.is_platform_owner()
+    or not app_private.has_workspace_access(p_workspace_id,null) then
+    raise exception 'not_permitted' using errcode='42501';
+  end if;
+end
+$$;
+alter function public.p7_list_followup_disputes(uuid,integer,timestamptz,uuid) owner to postgres;
+revoke all on function public.p7_list_followup_disputes(uuid,integer,timestamptz,uuid) from public,anon,authenticated,service_role;
+grant execute on function public.p7_list_followup_disputes(uuid,integer,timestamptz,uuid) to authenticated;
 
 -- The open display comes from the unresolved immutable dispute row. After a
 -- resolution it falls back to the earlier Followed Up/Late history; the
