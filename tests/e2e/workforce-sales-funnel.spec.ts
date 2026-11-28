@@ -19,7 +19,9 @@ const viewports = {
 } as const;
 
 function screenshotsDir() {
-  const directory = join(tmpdir(), 's75-luna-merge3', 'sales-funnel-matrix');
+  const directory =
+    process.env.SCREENSHOTS_DIR ||
+    join(tmpdir(), 's75-luna-merge3', 'sales-funnel-matrix');
   mkdirSync(directory, { recursive: true });
   return directory;
 }
@@ -161,6 +163,10 @@ test('PO Sales funnel renders and passes axe across locale, theme, and viewport'
           }),
         ).toBeVisible();
         await expect(funnel.getByText('-1.25')).toBeVisible();
+        await expect(funnel.getByText('Test Staff Fixture')).toBeVisible();
+        await expect(page.locator(`text=${fixture.salesA.userId}`)).toHaveCount(
+          0,
+        );
 
         const axe = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

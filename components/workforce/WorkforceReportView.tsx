@@ -319,9 +319,9 @@ export function WorkforceReportView({
                         {filteredTrainers.map((staff) => (
                           <tr key={staff.staff_user_id}>
                             <td id={`staff-total-${staff.staff_user_id}`}>
-                              {staff.display_name || (
-                                <Bidi dir="ltr">{staff.staff_user_id}</Bidi>
-                              )}
+                              {staff.display_name ? (
+                                <Bidi dir="auto">{staff.display_name}</Bidi>
+                              ) : null}
                               <div className={styles.pointActions}>
                                 <Button
                                   variant="secondary"
@@ -422,9 +422,9 @@ export function WorkforceReportView({
                         {filteredSales.map((staff) => (
                           <tr key={staff.staff_user_id}>
                             <td id={`staff-total-${staff.staff_user_id}`}>
-                              {staff.display_name || (
-                                <Bidi dir="ltr">{staff.staff_user_id}</Bidi>
-                              )}
+                              {staff.display_name ? (
+                                <Bidi dir="auto">{staff.display_name}</Bidi>
+                              ) : null}
                               <div className={styles.pointActions}>
                                 <Button
                                   variant="secondary"
@@ -579,10 +579,17 @@ export function WorkforceReportView({
                           </thead>
                           <tbody>
                             {salesFunnel.rows.map((row) => {
-                              const staff = sales.find(
-                                (candidate) =>
-                                  candidate.staff_user_id === row.sales_user_id,
-                              );
+                              const staff =
+                                sales.find(
+                                  (candidate) =>
+                                    candidate.staff_user_id ===
+                                    row.sales_user_id,
+                                ) ??
+                                staffOptions.find(
+                                  (candidate) =>
+                                    candidate.staff_user_id ===
+                                    row.sales_user_id,
+                                );
                               const metric = (
                                 count: number,
                                 points?: string,
@@ -606,9 +613,11 @@ export function WorkforceReportView({
                               return (
                                 <tr key={row.sales_user_id}>
                                   <td className={styles.funnelName}>
-                                    {staff?.display_name || (
-                                      <Bidi dir="ltr">{row.sales_user_id}</Bidi>
-                                    )}
+                                    {staff?.display_name ? (
+                                      <Bidi dir="auto">
+                                        {staff.display_name}
+                                      </Bidi>
+                                    ) : null}
                                   </td>
                                   <td className={styles.numericCell}>
                                     {metric(row.link_count)}
