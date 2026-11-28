@@ -9,18 +9,7 @@ import {
   parseLocale,
 } from '../../../../../lib/design/preferences';
 import { isShowcaseEnabled } from '../../../../../lib/design/showcase';
-
-function policySections(report: string, locale: 'ar' | 'en') {
-  const heading =
-    locale === 'ar' ? '## Draft Egyptian Arabic' : '## Draft English';
-  const start = report.indexOf(heading);
-  const rest = report.slice(start + heading.length);
-  const end = rest.search(/^## /m);
-  const body = (end === -1 ? rest : rest.slice(0, end)).trim();
-  return [
-    ...body.matchAll(/^### (.+)\r?\n\r?\n([\s\S]*?)(?=\r?\n### |$)/gm),
-  ].map(([, title, text]) => ({ title: title!.trim(), body: text!.trim() }));
-}
+import { policySections } from '../../../../../lib/forms/policy-sections';
 
 export default async function S14ConsentShowcasePage({
   searchParams,
