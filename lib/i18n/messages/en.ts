@@ -1631,6 +1631,10 @@ export const en: Record<keyof typeof ar, string> = {
     'This refund review was already recorded.',
   'workforce.report.refund.emptyQueue': 'No refund reviews are waiting.',
   'workforce.report.ledger.column.reason': 'Reason',
+  // S78-PO-13 approved labels for automatic penalties without written notes.
+  'workforce.report.ledger.reason.checkin_delay': 'Check-in delay',
+  'workforce.report.ledger.reason.plan_delay': 'Plan delay',
+  'workforce.report.ledger.reason.refund_reversal': 'Refund reversal',
   'workforce.report.dispute.action': 'Dispute this entry',
   'workforce.report.dispute.hint':
     'An open dispute pauses deletion of the linked client record until it is resolved.',

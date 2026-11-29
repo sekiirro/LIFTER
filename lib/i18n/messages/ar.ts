@@ -1579,6 +1579,10 @@ export const ar = {
   'workforce.report.refund.duplicate': 'مراجعة الاسترداد دي متسجّلة خلاص.',
   'workforce.report.refund.emptyQueue':
     'مفيش طلبات استرداد فلوس في انتظار المراجعة.',
+  // S78-PO-13 approved labels for automatic penalties without written notes.
+  'workforce.report.ledger.reason.checkin_delay': 'تأخر التواصل',
+  'workforce.report.ledger.reason.plan_delay': 'تأخر الخطة',
+  'workforce.report.ledger.reason.refund_reversal': 'استرداد ملغي',
   'workforce.report.ledger.column.reason': 'السبب',
   'workforce.report.dispute.action': 'اعترض على القيد ده',
   'workforce.report.dispute.hint':
