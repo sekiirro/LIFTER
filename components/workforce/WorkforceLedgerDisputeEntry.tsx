@@ -45,6 +45,8 @@ export function WorkforceLedgerDisputeEntry({
   locale,
   messages,
   openDispute,
+  initialOpen = false,
+  initialReasonCode = '',
 }: {
   workspaceId: string;
   assignmentId: string | null | undefined;
@@ -52,9 +54,13 @@ export function WorkforceLedgerDisputeEntry({
   locale: 'ar' | 'en';
   messages: Messages;
   openDispute?: OpenDisputeAction;
+  initialOpen?: boolean;
+  initialReasonCode?: DisputeReasonCode | '';
 }) {
-  const [formOpen, setFormOpen] = useState(false);
-  const [reasonCode, setReasonCode] = useState<DisputeReasonCode | ''>('');
+  const [formOpen, setFormOpen] = useState(initialOpen);
+  const [reasonCode, setReasonCode] = useState<DisputeReasonCode | ''>(
+    initialReasonCode,
+  );
   const [submitting, setSubmitting] = useState(false);
   const [recorded, setRecorded] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -117,8 +123,9 @@ export function WorkforceLedgerDisputeEntry({
             {messages['workforce.report.dispute.hint']}
           </p>
           <label className={styles.disputeReasonLabel}>
-            {messages['workforce.report.dispute.reason']}
+            <span>{messages['workforce.report.dispute.reason']}</span>
             <select
+              aria-label={messages['workforce.report.dispute.reason']}
               required
               value={reasonCode}
               onChange={(event) =>
@@ -136,6 +143,15 @@ export function WorkforceLedgerDisputeEntry({
                 ),
               )}
             </select>
+            {reasonCode && (
+              <span
+                className={styles.disputeSelectedReason}
+                data-testid="dispute-selected-reason"
+                aria-live="polite"
+              >
+                {WORKFORCE_DISPUTE_REASON_LABELS[reasonCode][locale]}
+              </span>
+            )}
           </label>
           <div className={styles.disputeFormActions}>
             <Button

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -10,6 +11,7 @@ import { clientContext } from '../integration/client-accounts-fixture';
 import { graph } from '../integration/registration-approval-fixture';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
+import { WORKFORCE_DISPUTE_REASON_LABELS } from '../../components/workforce/WorkforceLedgerDisputeEntry';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
 const locales = ['en', 'ar'] as const;
@@ -24,9 +26,21 @@ type Theme = (typeof themes)[number];
 type Viewport = keyof typeof viewports;
 
 function screenshotsDir(): string {
-  const dir =
-    process.env.SCREENSHOTS_DIR ||
-    'C:\\Users\\NEW LAP\\.lifter\\runs\\s78-luna-ext475\\screenshots';
+  const custom = process.env.SCREENSHOTS_DIR;
+  if (custom) {
+    mkdirSync(custom, { recursive: true });
+    return custom;
+  }
+  const s78Dir =
+    'C:/Users/NEW LAP/.lifter/runs/s78-gemini-dropdown/screenshots';
+  if (existsSync(s78Dir)) {
+    return s78Dir;
+  }
+  const s78Ext = 'C:/Users/NEW LAP/.lifter/runs/s78-luna-ext475/screenshots';
+  if (existsSync(s78Ext)) {
+    return s78Ext;
+  }
+  const dir = join(tmpdir(), 'lifter-workforce-checkins');
   mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -459,9 +473,7 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
     await db.end();
   }
 
-  const directory =
-    'C:\\Users\\NEW LAP\\.lifter\\runs\\s77-luna-sync473\\screenshots';
-  mkdirSync(directory, { recursive: true });
+  const directory = screenshotsDir();
   await signIn(context, f.po.client);
 
   for (const locale of locales) {
@@ -512,6 +524,11 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
         });
         await reason.selectOption('follow_up_not_recorded');
         await expect(reason).toHaveValue('follow_up_not_recorded');
+        const selectedReason = row.getByTestId('dispute-selected-reason');
+        await expect(selectedReason).toBeVisible();
+        await expect(selectedReason).toHaveText(
+          WORKFORCE_DISPUTE_REASON_LABELS.follow_up_not_recorded[locale],
+        );
         const submit = row
           .getByRole('button', {
             name: messages['workforce.report.dispute.action'],

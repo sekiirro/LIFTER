@@ -259,7 +259,9 @@
 
 .disputeForm {
   display: grid;
-  inline-size: min(22rem, 100%);
+  inline-size: min(32rem, 100%);
+  max-inline-size: 100%;
+  box-sizing: border-box;
   gap: var(--space-3);
   padding: var(--space-3);
   border: 1px solid var(--color-border);
@@ -287,10 +289,14 @@
   display: grid;
   gap: var(--space-2);
   font-weight: 600;
+  inline-size: 100%;
+  max-inline-size: 100%;
 }
 
 .disputeReasonLabel select {
   inline-size: 100%;
+  max-inline-size: 100%;
+  box-sizing: border-box;
   min-block-size: var(--touch-min);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-border-strong);
@@ -299,6 +305,16 @@
   color: var(--color-text);
   font-size: var(--text-base);
   white-space: normal;
+}
+
+.disputeSelectedReason {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: var(--line-height-body);
+  color: var(--color-text);
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .disputeFormActions {
