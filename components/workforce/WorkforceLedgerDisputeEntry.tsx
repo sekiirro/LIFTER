@@ -29,41 +29,145 @@ export const WORKFORCE_DISPUTE_REASON_LABELS = {
   },
 } as const;
 
-type DisputeReasonCode = keyof typeof WORKFORCE_DISPUTE_REASON_LABELS;
+export type DisputeReasonCode = keyof typeof WORKFORCE_DISPUTE_REASON_LABELS;
 
-type OpenDisputeAction = (input: {
+export type OpenDisputeAction = (input: {
   workspaceId: string;
   assignmentId: string;
   reasonCode: DisputeReasonCode;
   idempotencyKey: string;
 }) => Promise<{ status: string }>;
 
+export function WorkforceLedgerDisputeForm({
+  workspaceId,
+  assignmentId,
+  locale,
+  messages,
+  openDispute,
+  initialReasonCode = '',
+  onClose,
+  onSuccess,
+}: {
+  workspaceId: string;
+  assignmentId: string;
+  locale: 'ar' | 'en';
+  messages: Messages;
+  openDispute?: OpenDisputeAction;
+  initialReasonCode?: DisputeReasonCode | '';
+  onClose: () => void;
+  onSuccess: (status: 'ok' | 'duplicate') => void;
+}) {
+  const [reasonCode, setReasonCode] = useState<DisputeReasonCode | ''>(
+    initialReasonCode,
+  );
+  const [submitting, setSubmitting] = useState(false);
+
+  return (
+    <form
+      className={styles.disputeForm}
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (!openDispute || !reasonCode || submitting) return;
+        setSubmitting(true);
+        try {
+          const result = await openDispute({
+            workspaceId,
+            assignmentId,
+            reasonCode,
+            idempotencyKey: crypto.randomUUID(),
+          });
+          if (result.status === 'ok' || result.status === 'duplicate') {
+            onSuccess(result.status as 'ok' | 'duplicate');
+          }
+        } catch {
+          // Keep the form available for a retry without exposing RPC details.
+        } finally {
+          setSubmitting(false);
+        }
+      }}
+    >
+      <p className={styles.disputeHint}>
+        {messages['workforce.report.dispute.hint']}
+      </p>
+      <label className={styles.disputeReasonLabel}>
+        <span>{messages['workforce.report.dispute.reason']}</span>
+        <select
+          aria-label={messages['workforce.report.dispute.reason']}
+          required
+          value={reasonCode}
+          onChange={(event) =>
+            setReasonCode(event.target.value as DisputeReasonCode | '')
+          }
+        >
+          <option value="" disabled>
+            {messages['workforce.report.dispute.reason']}
+          </option>
+          {Object.entries(WORKFORCE_DISPUTE_REASON_LABELS).map(
+            ([code, labels]) => (
+              <option key={code} value={code}>
+                {labels[locale]}
+              </option>
+            ),
+          )}
+        </select>
+        {reasonCode && (
+          <span
+            className={styles.disputeSelectedReason}
+            data-testid="dispute-selected-reason"
+            aria-live="polite"
+          >
+            {WORKFORCE_DISPUTE_REASON_LABELS[reasonCode][locale]}
+          </span>
+        )}
+      </label>
+      <div className={styles.disputeFormActions}>
+        <Button
+          className={styles.disputeSubmit}
+          type="submit"
+          loading={submitting}
+          disabled={!reasonCode}
+        >
+          {messages['workforce.report.dispute.action']}
+        </Button>
+        <Button type="button" variant="secondary" onClick={onClose}>
+          {messages['dialog.cancel']}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 export function WorkforceLedgerDisputeEntry({
   workspaceId,
   assignmentId,
   isDisputed,
+  isRecorded,
   locale,
   messages,
   openDispute,
   initialOpen = false,
   initialReasonCode = '',
+  isOpen,
+  onToggle,
 }: {
   workspaceId: string;
   assignmentId: string | null | undefined;
   isDisputed: boolean;
+  isRecorded?: boolean;
   locale: 'ar' | 'en';
   messages: Messages;
   openDispute?: OpenDisputeAction;
   initialOpen?: boolean;
   initialReasonCode?: DisputeReasonCode | '';
+  isOpen?: boolean;
+  onToggle?: () => void;
 }) {
-  const [formOpen, setFormOpen] = useState(initialOpen);
-  const [reasonCode, setReasonCode] = useState<DisputeReasonCode | ''>(
-    initialReasonCode,
-  );
-  const [submitting, setSubmitting] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(initialOpen);
+  const formOpen = isOpen !== undefined ? isOpen : internalOpen;
+  const toggleForm = onToggle ?? (() => setInternalOpen((current) => !current));
   const [recorded, setRecorded] = useState(false);
   const [opened, setOpened] = useState(false);
+  const showRecorded = isRecorded ?? recorded;
 
   if (!assignmentId || (!isDisputed && !opened && !openDispute)) return null;
 
@@ -71,7 +175,7 @@ export function WorkforceLedgerDisputeEntry({
     const href = `/workforce/check-ins?workspace=${encodeURIComponent(workspaceId)}`;
     return (
       <div className={styles.disputeEntry}>
-        {recorded && (
+        {showRecorded && (
           <p role="status" className={styles.disputeSuccess}>
             {messages['workforce.report.dispute.success']}
           </p>
@@ -89,88 +193,25 @@ export function WorkforceLedgerDisputeEntry({
         variant="secondary"
         className={styles.rowAction}
         aria-expanded={formOpen}
-        onClick={() => setFormOpen((current) => !current)}
+        onClick={toggleForm}
       >
         {messages['workforce.report.dispute.action']}
       </Button>
-      {formOpen && (
-        <form
-          className={styles.disputeForm}
-          onSubmit={async (event) => {
-            event.preventDefault();
-            if (!openDispute || !reasonCode || submitting) return;
-            setSubmitting(true);
-            try {
-              const result = await openDispute({
-                workspaceId,
-                assignmentId,
-                reasonCode,
-                idempotencyKey: crypto.randomUUID(),
-              });
-              if (result.status === 'ok' || result.status === 'duplicate') {
-                setFormOpen(false);
-                setOpened(true);
-                setRecorded(result.status === 'ok');
-              }
-            } catch {
-              // Keep the form available for a retry without exposing RPC details.
-            } finally {
-              setSubmitting(false);
-            }
+      {formOpen && isOpen === undefined && (
+        <WorkforceLedgerDisputeForm
+          workspaceId={workspaceId}
+          assignmentId={assignmentId}
+          locale={locale}
+          messages={messages}
+          openDispute={openDispute}
+          initialReasonCode={initialReasonCode}
+          onClose={() => setInternalOpen(false)}
+          onSuccess={(status) => {
+            setInternalOpen(false);
+            setOpened(true);
+            setRecorded(status === 'ok');
           }}
-        >
-          <p className={styles.disputeHint}>
-            {messages['workforce.report.dispute.hint']}
-          </p>
-          <label className={styles.disputeReasonLabel}>
-            <span>{messages['workforce.report.dispute.reason']}</span>
-            <select
-              aria-label={messages['workforce.report.dispute.reason']}
-              required
-              value={reasonCode}
-              onChange={(event) =>
-                setReasonCode(event.target.value as DisputeReasonCode | '')
-              }
-            >
-              <option value="" disabled>
-                {messages['workforce.report.dispute.reason']}
-              </option>
-              {Object.entries(WORKFORCE_DISPUTE_REASON_LABELS).map(
-                ([code, labels]) => (
-                  <option key={code} value={code}>
-                    {labels[locale]}
-                  </option>
-                ),
-              )}
-            </select>
-            {reasonCode && (
-              <span
-                className={styles.disputeSelectedReason}
-                data-testid="dispute-selected-reason"
-                aria-live="polite"
-              >
-                {WORKFORCE_DISPUTE_REASON_LABELS[reasonCode][locale]}
-              </span>
-            )}
-          </label>
-          <div className={styles.disputeFormActions}>
-            <Button
-              className={styles.disputeSubmit}
-              type="submit"
-              loading={submitting}
-              disabled={!reasonCode}
-            >
-              {messages['workforce.report.dispute.action']}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setFormOpen(false)}
-            >
-              {messages['dialog.cancel']}
-            </Button>
-          </div>
-        </form>
+        />
       )}
     </div>
   );

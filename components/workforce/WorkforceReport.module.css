@@ -165,6 +165,50 @@
   inline-size: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.tableWrapper::-webkit-scrollbar {
+  block-size: 6px;
+  inline-size: 6px;
+}
+
+.tableWrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tableWrapper::-webkit-scrollbar-thumb {
+  background-color: var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.tableWrapper:focus-visible {
+  outline: 2px solid var(--brand-ring);
+  outline-offset: 2px;
+}
+
+.ledgerTable {
+  min-inline-size: max-content;
+}
+
+.ledgerStaffCell {
+  white-space: nowrap;
+}
+
+.ledgerCategoryCell {
+  white-space: nowrap;
+}
+
+.ledgerActorCell {
+  white-space: nowrap;
+}
+
+.ledgerMonthCell {
+  white-space: nowrap;
 }
 
 .funnelSection {
@@ -241,25 +285,44 @@
 .pointActions {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
   gap: var(--space-2);
   margin-block-start: var(--space-3);
 }
 
 .rowAction {
   font-size: var(--text-sm);
+  align-self: flex-start;
+  min-block-size: var(--touch-min);
+  block-size: auto;
 }
 
 .disputeEntry {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-2);
-  margin-block-start: var(--space-2);
+  display: inline-flex;
+  align-items: flex-start;
   white-space: normal;
+}
+
+.disputeRow {
+  background: var(--color-bg);
+}
+
+.disputeCell {
+  padding: var(--space-3) var(--space-4) !important;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.disputeContainer {
+  position: sticky;
+  inset-inline-start: 0;
+  inline-size: 100%;
+  max-inline-size: min(32rem, calc(100vw - 3rem));
+  box-sizing: border-box;
 }
 
 .disputeForm {
   display: grid;
-  inline-size: min(32rem, 100%);
+  inline-size: 100%;
   max-inline-size: 100%;
   box-sizing: border-box;
   gap: var(--space-3);
