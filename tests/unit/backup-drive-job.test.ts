@@ -71,9 +71,6 @@ function fixture(
         });
       return '';
     },
-    restoreTest: async () => {
-      order.push('restore-test');
-    },
     verifyLocal: async () => ({ files: { 'data.sql.age': 'fixture' } }),
     now: () => new Date('2026-11-29T12:00:00Z'),
   };
@@ -88,7 +85,7 @@ const config = (root: string) => ({
   statePath: join(root, 'state.json'),
   recipientFile: join(root, 'age-recipient.txt'),
   dbUrl: 'postgres://safe.test/db',
-  identityFile: join(root, 'identity.txt'),
+  restoreLogPath: join(root, 'restore-tests.log'),
 });
 
 it('does not write or upload when backup rejects Storage objects', async () => {
@@ -109,9 +106,9 @@ it('uploads completed encrypted artifacts only after backup and verifies the rem
   const { calls, order, deps } = fixture();
   await runDriveBackupJob(config(root), deps);
   expect(order.indexOf('backup')).toBeLessThan(order.indexOf('copy'));
-  expect(order.indexOf('restore-test')).toBeLessThan(order.indexOf('lsjson'));
-  expect(await readFile(join(root, 'state.json'), 'utf8')).toContain(
-    'lastRestorePass',
+  expect(order).not.toContain('restore-test');
+  expect(await readFile(join(root, 'job.log'), 'utf8')).toMatch(
+    /RESTORE_EVIDENCE_MISSING/,
   );
   expect(calls.find((args) => args[0] === 'copy')?.slice(1)).toEqual([
     join(root, 'out', '2026-11-29T01-02-03-004Z'),
@@ -175,17 +172,16 @@ it('returns non-zero-visible failure when uploaded manifest integrity mismatches
   );
 });
 
-it('logs and fails when the periodic restore test fails without exposing token-like values', async () => {
+it('never copies token-like values from the PO-attended restore log into the job log', async () => {
   const root = await temp();
   const { deps } = fixture();
-  deps.restoreTest = async () => {
-    throw new Error('access_token=SECRET-OAUTH-123');
-  };
-  await expect(runDriveBackupJob(config(root), deps)).rejects.toThrow(
-    'RESTORE_FAILED',
+  await writeFile(
+    join(root, 'restore-tests.log'),
+    'access_token=SECRET-OAUTH-123\n',
   );
+  await runDriveBackupJob(config(root), deps);
   const log = await readFile(join(root, 'job.log'), 'utf8');
-  expect(log).toMatch(/FAIL.*RESTORE_FAILED/);
+  expect(log).toMatch(/RESTORE_EVIDENCE_MISSING/);
   expect(log).not.toContain('SECRET-OAUTH-123');
 });
 

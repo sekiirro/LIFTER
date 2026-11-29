@@ -1,10 +1,4 @@
-import {
-  appendFile,
-  mkdir,
-  readFile,
-  readdir,
-  writeFile,
-} from 'node:fs/promises';
+import { appendFile, mkdir, readFile, readdir } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { redact } from './redact.mjs';
@@ -106,34 +100,32 @@ async function defaultRclone(args) {
   return run(process.env.RCLONE_BIN || 'rclone', args);
 }
 
-async function defaultRestoreTest(config, backupDir) {
-  if (!config.identityFile) throw new DriveJobError('RESTORE_CONFIG_MISSING');
-  await run(process.execPath, [
-    join(SCRIPT_DIR, 'restore-test.mjs'),
-    '--backup',
-    backupDir,
-    '--identity-file',
-    config.identityFile,
-    '--log',
-    config.restoreLogPath || join(config.outRoot, 'restore-tests.log'),
-  ]);
-}
-
-function restoreIsDue(state, now, intervalDays) {
-  if (!state?.lastRestorePass) return true;
-  const then = Date.parse(state.lastRestorePass);
-  return (
-    !Number.isFinite(then) || now.getTime() - then >= intervalDays * 86400000
-  );
-}
-
-async function readState(path) {
+// The nightly job never handles the age identity. Restore verification is an
+// explicit PO-attended action (dpapi-launch.ps1 -Mode RestoreTest) that appends
+// `timestamp<TAB>backup-id<TAB>PASS<TAB>OK` to the restore log. The nightly job
+// only records that evidence; it never reads or requires the private key.
+async function restoreEvidence(config, now) {
+  if (!config.restoreLogPath) return null;
+  let text;
   try {
-    return JSON.parse(await readFile(path, 'utf8'));
+    text = await readFile(config.restoreLogPath, 'utf8');
   } catch (error) {
-    if (error.code === 'ENOENT') return {};
-    throw new DriveJobError('STATE_READ_FAILED');
+    if (error.code === 'ENOENT') return null;
+    throw new DriveJobError('RESTORE_EVIDENCE_READ_FAILED');
   }
+  const intervalDays =
+    config.restoreIntervalDays || DEFAULT_RESTORE_INTERVAL_DAYS;
+  let latest = null;
+  for (const line of text.split(/\r?\n/)) {
+    const [timestamp, , status, code] = line.split('\t');
+    if (status !== 'PASS' || code !== 'OK') continue;
+    const when = Date.parse(timestamp || '');
+    if (!Number.isFinite(when)) continue;
+    if (latest === null || when > latest) latest = when;
+  }
+  if (latest === null || now.getTime() - latest >= intervalDays * 86400000)
+    return null;
+  return new Date(latest).toISOString();
 }
 
 async function pruneRemote(config, rclone, now) {
@@ -167,7 +159,6 @@ async function pruneRemote(config, rclone, now) {
 export async function runDriveBackupJob(config, overrides = {}) {
   const backup = overrides.backup || defaultBackup;
   const rclone = overrides.rclone || defaultRclone;
-  const restoreTest = overrides.restoreTest || defaultRestoreTest;
   const verifyLocal = overrides.verifyLocal || verifyManifest;
   const now = (overrides.now || (() => new Date()))();
   const root = remoteRoot(config);
@@ -216,21 +207,19 @@ export async function runDriveBackupJob(config, overrides = {}) {
     if (!manifest.files || Object.keys(manifest.files).length === 0)
       throw new DriveJobError(stage);
 
-    const state = await readState(config.statePath);
-    if (
-      restoreIsDue(
-        state,
-        now,
-        config.restoreIntervalDays || DEFAULT_RESTORE_INTERVAL_DAYS,
-      )
-    ) {
-      stage = 'RESTORE_FAILED';
-      await restoreTest(config, backupDir);
-      await writeFile(
-        config.statePath,
-        JSON.stringify({ lastRestorePass: now.toISOString() }) + '\n',
-        { mode: 0o600 },
+    // Identity-free custody: record the result of the PO-attended restore test
+    // instead of running it (and therefore never reading the private key here).
+    stage = 'RESTORE_EVIDENCE_FAILED';
+    const evidence = await restoreEvidence(config, now);
+    if (evidence) {
+      await appendLog(
+        config.logPath,
+        'PASS',
+        'RESTORE_EVIDENCE',
+        `at=${evidence}`,
       );
+    } else {
+      await appendLog(config.logPath, 'INFO', 'RESTORE_EVIDENCE_MISSING');
     }
     stage = 'RETENTION_FAILED';
     await pruneRemote(config, rclone, now);
@@ -267,7 +256,6 @@ export function parseDriveJobConfig(
     statePath: env.BACKUP_JOB_STATE,
     recipientFile: env.BACKUP_RECIPIENT_FILE,
     dbUrl: env.BACKUP_DB_URL,
-    identityFile: env.BACKUP_IDENTITY_FILE,
     restoreLogPath: env.BACKUP_RESTORE_LOG,
     dryRun,
   };

@@ -27,6 +27,8 @@
     "test:integration": "vitest run --config vitest.integration.config.ts --configLoader=runner",
     "backup": "node scripts/backup/backup.mjs",
     "backup:drive": "node scripts/backup/drive-backup.mjs",
+    "backup:dpapi": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/backup/dpapi-launch.ps1 -RepositoryRoot . -Mode Backup",
+    "backup:dpapi-restore": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/backup/dpapi-launch.ps1 -RepositoryRoot . -Mode RestoreTest",
     "backup:restore-test": "node scripts/backup/restore-test.mjs",
     "backup:keygen": "node scripts/backup/keygen.mjs",
     "free-tier:db": "node scripts/free-tier/db-usage.mjs",
