@@ -44,7 +44,6 @@ export function WorkforceLedgerDisputeForm({
   locale,
   messages,
   openDispute,
-  initialReasonCode = '',
   onClose,
   onSuccess,
 }: {
@@ -53,13 +52,10 @@ export function WorkforceLedgerDisputeForm({
   locale: 'ar' | 'en';
   messages: Messages;
   openDispute?: OpenDisputeAction;
-  initialReasonCode?: DisputeReasonCode | '';
   onClose: () => void;
   onSuccess: (status: 'ok' | 'duplicate') => void;
 }) {
-  const [reasonCode, setReasonCode] = useState<DisputeReasonCode | ''>(
-    initialReasonCode,
-  );
+  const [reasonCode, setReasonCode] = useState<DisputeReasonCode | ''>('');
   const [submitting, setSubmitting] = useState(false);
 
   return (
@@ -145,8 +141,6 @@ export function WorkforceLedgerDisputeEntry({
   locale,
   messages,
   openDispute,
-  initialOpen = false,
-  initialReasonCode = '',
   isOpen,
   onToggle,
 }: {
@@ -157,12 +151,10 @@ export function WorkforceLedgerDisputeEntry({
   locale: 'ar' | 'en';
   messages: Messages;
   openDispute?: OpenDisputeAction;
-  initialOpen?: boolean;
-  initialReasonCode?: DisputeReasonCode | '';
   isOpen?: boolean;
   onToggle?: () => void;
 }) {
-  const [internalOpen, setInternalOpen] = useState(initialOpen);
+  const [internalOpen, setInternalOpen] = useState(false);
   const formOpen = isOpen !== undefined ? isOpen : internalOpen;
   const toggleForm = onToggle ?? (() => setInternalOpen((current) => !current));
   const [recorded, setRecorded] = useState(false);
@@ -204,7 +196,6 @@ export function WorkforceLedgerDisputeEntry({
           locale={locale}
           messages={messages}
           openDispute={openDispute}
-          initialReasonCode={initialReasonCode}
           onClose={() => setInternalOpen(false)}
           onSuccess={(status) => {
             setInternalOpen(false);

@@ -1,5 +1,10 @@
+/**
+ * @vitest-environment jsdom
+ */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import WorkforceReportPage from '../../app/(app)/workforce/report/page';
@@ -539,35 +544,49 @@ describe('WorkforceReportView', () => {
   });
 
   it('renders the full approved dispute reason label in readable wrapping text when selected', () => {
-    const enHtml = renderToStaticMarkup(
-      createElement(WorkforceLedgerDisputeEntry, {
-        workspaceId: wsId,
-        assignmentId: '44444444-4444-4444-4444-444444444444',
-        isDisputed: false,
-        locale: 'en',
-        messages: enMessages,
-        openDispute: async () => ({ status: 'ok' }),
-        initialOpen: true,
-        initialReasonCode: 'client_unreachable',
-      }),
-    );
+    const renderSelected = (locale: 'en' | 'ar') => {
+      const messages = locale === 'en' ? enMessages : arMessages;
+      const container = document.createElement('div');
+      document.body.appendChild(container);
+      const root = createRoot(container);
+      act(() => {
+        root.render(
+          createElement(WorkforceLedgerDisputeEntry, {
+            workspaceId: wsId,
+            assignmentId: '44444444-4444-4444-4444-444444444444',
+            isDisputed: false,
+            locale,
+            messages,
+            openDispute: async () => ({ status: 'ok' }),
+          }),
+        );
+      });
+      const openButton = container.querySelector('button');
+      act(() => {
+        openButton?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+      const select = container.querySelector('select');
+      act(() => {
+        if (select) {
+          select.value = 'client_unreachable';
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+      const html = container.innerHTML;
+      act(() => {
+        root.unmount();
+      });
+      container.remove();
+      return html;
+    };
+
+    const enHtml = renderSelected('en');
     expect(enHtml).toContain('data-testid="dispute-selected-reason"');
     expect(enHtml).toContain(
       WORKFORCE_DISPUTE_REASON_LABELS.client_unreachable.en,
     );
 
-    const arHtml = renderToStaticMarkup(
-      createElement(WorkforceLedgerDisputeEntry, {
-        workspaceId: wsId,
-        assignmentId: '44444444-4444-4444-4444-444444444444',
-        isDisputed: false,
-        locale: 'ar',
-        messages: arMessages,
-        openDispute: async () => ({ status: 'ok' }),
-        initialOpen: true,
-        initialReasonCode: 'client_unreachable',
-      }),
-    );
+    const arHtml = renderSelected('ar');
     expect(arHtml).toContain('data-testid="dispute-selected-reason"');
     expect(arHtml).toContain(
       WORKFORCE_DISPUTE_REASON_LABELS.client_unreachable.ar,
