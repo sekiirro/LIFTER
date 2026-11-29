@@ -38,4 +38,34 @@ describe('readStaffDisplayNames', () => {
       readStaffDisplayNames({ rpc } as unknown as SupabaseClient, [id]),
     ).resolves.toEqual({});
   });
+
+  it('limits concurrent reads when many staff names are needed', async () => {
+    let active = 0;
+    let maxActive = 0;
+    const rpc = vi.fn(
+      async (_name: string, args: { p_target_user_id: string }) => {
+        active++;
+        maxActive = Math.max(maxActive, active);
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        active--;
+        return {
+          data: `Staff ${args.p_target_user_id.slice(0, 8)}`,
+          error: null,
+        };
+      },
+    );
+    const ids = Array.from(
+      { length: 25 },
+      (_, index) =>
+        `${String(index + 1).padStart(8, '0')}-1111-4111-8111-111111111111`,
+    );
+
+    const names = await readStaffDisplayNames(
+      { rpc } as unknown as SupabaseClient,
+      ids,
+    );
+
+    expect(Object.keys(names)).toHaveLength(ids.length);
+    expect(maxActive).toBeLessThanOrEqual(10);
+  });
 });
