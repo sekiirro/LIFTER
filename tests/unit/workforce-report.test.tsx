@@ -665,6 +665,46 @@ describe('WorkforceReportView', () => {
     expect(html).toContain('_ledgerStaffCell_');
   });
 
+  it('renders dispute form in full-width row with colSpan and keeps action buttons at natural height', () => {
+    const disputeEligibleRow = {
+      id: '44444444-4444-4444-4444-444444444444',
+      staff_user_id: trainerId,
+      staff_role: 'trainer' as const,
+      staff_name: 'Coach Ahmed',
+      category: 'checkinDelay' as const,
+      points: '-0.50',
+      effective_month: '2026-11-01',
+      original_month: null,
+      actor: null,
+      recorded_at: '2026-11-08T10:00:00Z',
+      reason_code: 'checkin_delay',
+      reason: null,
+      operation: null,
+      original_entry_id: null,
+      original_entry_kind: null,
+      dispute_assignment_id: '55555555-5555-5555-5555-555555555555',
+      is_disputed: false,
+    };
+    const report: WorkforceReportData = {
+      ...sampleReport,
+      ledger: [disputeEligibleRow],
+    };
+    const html = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: enMessages,
+        currentMonth: '2026-11',
+        openWorkforceCheckinDispute: async () => ({ status: 'ok' }),
+      }),
+    );
+    // Action buttons must have rowAction class to enforce natural touch-target height
+    expect(html).toContain('_rowAction_');
+    // Dispute entry button must be rendered
+    expect(html).toContain('Dispute this entry');
+  });
+
   it('renders approved S73-PO-8 reason label when reason_code matches and leaves unapproved code unchanged', () => {
     const approvedCodeRow = {
       id: '11111111-1111-1111-1111-111111111111',

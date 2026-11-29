@@ -22,7 +22,10 @@ import type {
 import { PointActionDialog } from './PointActionDialog';
 import styles from './WorkforceReport.module.css';
 import { RefundFaultReviewPanel } from './RefundFaultReviewPanel';
-import { WorkforceLedgerDisputeEntry } from './WorkforceLedgerDisputeEntry';
+import {
+  WorkforceLedgerDisputeEntry,
+  WorkforceLedgerDisputeForm,
+} from './WorkforceLedgerDisputeEntry';
 
 type OpenWorkforceCheckinDispute = (input: {
   workspaceId: string;
@@ -66,6 +69,12 @@ export function WorkforceReportView({
   const [roleFilter, setRoleFilter] = useState<'all' | StaffRole>('all');
   const [pointDialog, setPointDialog] = useState<PointDialogState | null>(null);
   const [pointFeedback, setPointFeedback] = useState<'success' | null>(null);
+  const [openDisputeRowId, setOpenDisputeRowId] = useState<
+    string | number | null
+  >(null);
+  const [recordedDisputes, setRecordedDisputes] = useState<
+    Record<string, boolean>
+  >({});
 
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
@@ -747,139 +756,189 @@ export function WorkforceReportView({
                       const showOriginalMonth =
                         entry.original_month &&
                         entry.original_month !== entry.effective_month;
+                      const isRecorded = entry.dispute_assignment_id
+                        ? Boolean(recordedDisputes[entry.dispute_assignment_id])
+                        : false;
+                      const isDisputed =
+                        entry.is_disputed === true || isRecorded;
+                      const isDisputeFormOpen =
+                        isDisputeEntry &&
+                        openDisputeRowId === rowIdentifier &&
+                        !isDisputed;
 
                       return (
-                        <tr key={entry.id}>
-                          <td className={styles.numericCell}>
-                            <span
-                              className={
-                                isNegative ? styles.negativePoints : undefined
-                              }
-                            >
-                              <Bidi dir="ltr">{entry.points}</Bidi>
-                            </span>
-                            <div className={styles.pointActions}>
-                              <Button
-                                variant="secondary"
-                                className={styles.rowAction}
-                                aria-describedby={`ledger-staff-${rowIdentifier}`}
-                                data-testid={`points-correct-${rowIdentifier}`}
-                                disabled={
-                                  !postPointAdjustment || pointDialog !== null
+                        <React.Fragment key={entry.id}>
+                          <tr>
+                            <td className={styles.numericCell}>
+                              <span
+                                className={
+                                  isNegative ? styles.negativePoints : undefined
                                 }
-                                onClick={() => {
-                                  setPointFeedback(null);
-                                  setPointDialog({
-                                    operation: 'correct',
-                                    staff: staffForEntry(entry),
-                                    entry,
-                                  });
-                                }}
                               >
-                                {m['workforce.report.points.correct']}
-                              </Button>
-                              <Button
-                                variant="secondary"
-                                className={styles.rowAction}
-                                aria-describedby={`ledger-staff-${rowIdentifier}`}
-                                data-testid={`points-reattribute-${rowIdentifier}`}
-                                disabled={
-                                  !reattributePointEntry ||
-                                  pointDialog !== null ||
-                                  targetsForEntry(entry).length === 0
-                                }
-                                onClick={() => {
-                                  setPointFeedback(null);
-                                  setPointDialog({
-                                    operation: 'reattribute',
-                                    entry,
-                                  });
-                                }}
-                              >
-                                {m['workforce.report.points.reattribute']}
-                              </Button>
-                              {isDisputeEntry && (
-                                <WorkforceLedgerDisputeEntry
-                                  workspaceId={report?.workspace_id ?? ''}
-                                  assignmentId={entry.dispute_assignment_id}
-                                  isDisputed={entry.is_disputed === true}
-                                  locale={locale}
-                                  messages={m}
-                                  openDispute={openWorkforceCheckinDispute}
-                                />
-                              )}
-                            </div>
-                          </td>
-                          <td>{categoryLabel(entry.category)}</td>
-                          <td
-                            id={`ledger-staff-${rowIdentifier}`}
-                            className={styles.ledgerStaffCell}
-                          >
-                            {entry.staff_name ? (
-                              <Bidi dir="auto">{entry.staff_name}</Bidi>
-                            ) : null}
-                          </td>
-                          <td className={styles.metaText}>
-                            {entry.reason ? (
-                              <Bidi dir="auto">{entry.reason}</Bidi>
-                            ) : entry.reason_code && !isDisputeEntry ? (
-                              reasonLabel(entry.reason_code) ? (
-                                <Bidi dir="auto">
-                                  {reasonLabel(entry.reason_code)}
-                                </Bidi>
-                              ) : (
-                                <Bidi dir="ltr">{entry.reason_code}</Bidi>
-                              )
-                            ) : null}
-                            {entry.operation && (
-                              <div>
-                                <Bidi dir="auto">
-                                  {operationLabel(entry.operation)}
-                                </Bidi>
+                                <Bidi dir="ltr">{entry.points}</Bidi>
+                              </span>
+                              <div className={styles.pointActions}>
+                                <Button
+                                  variant="secondary"
+                                  className={styles.rowAction}
+                                  aria-describedby={`ledger-staff-${rowIdentifier}`}
+                                  data-testid={`points-correct-${rowIdentifier}`}
+                                  disabled={
+                                    !postPointAdjustment || pointDialog !== null
+                                  }
+                                  onClick={() => {
+                                    setPointFeedback(null);
+                                    setPointDialog({
+                                      operation: 'correct',
+                                      staff: staffForEntry(entry),
+                                      entry,
+                                    });
+                                  }}
+                                >
+                                  {m['workforce.report.points.correct']}
+                                </Button>
+                                <Button
+                                  variant="secondary"
+                                  className={styles.rowAction}
+                                  aria-describedby={`ledger-staff-${rowIdentifier}`}
+                                  data-testid={`points-reattribute-${rowIdentifier}`}
+                                  disabled={
+                                    !reattributePointEntry ||
+                                    pointDialog !== null ||
+                                    targetsForEntry(entry).length === 0
+                                  }
+                                  onClick={() => {
+                                    setPointFeedback(null);
+                                    setPointDialog({
+                                      operation: 'reattribute',
+                                      entry,
+                                    });
+                                  }}
+                                >
+                                  {m['workforce.report.points.reattribute']}
+                                </Button>
+                                {isDisputeEntry && (
+                                  <WorkforceLedgerDisputeEntry
+                                    workspaceId={report?.workspace_id ?? ''}
+                                    assignmentId={entry.dispute_assignment_id}
+                                    isDisputed={isDisputed}
+                                    isRecorded={isRecorded}
+                                    locale={locale}
+                                    messages={m}
+                                    openDispute={openWorkforceCheckinDispute}
+                                    isOpen={isDisputeFormOpen}
+                                    onToggle={() =>
+                                      setOpenDisputeRowId((current) =>
+                                        current === rowIdentifier
+                                          ? null
+                                          : rowIdentifier,
+                                      )
+                                    }
+                                  />
+                                )}
                               </div>
-                            )}
-                            {!isDisputeEntry &&
-                              entry.original_entry_id &&
-                              entry.original_entry_kind && (
+                            </td>
+                            <td>{categoryLabel(entry.category)}</td>
+                            <td
+                              id={`ledger-staff-${rowIdentifier}`}
+                              className={styles.ledgerStaffCell}
+                            >
+                              {entry.staff_name ? (
+                                <Bidi dir="auto">{entry.staff_name}</Bidi>
+                              ) : null}
+                            </td>
+                            <td className={styles.metaText}>
+                              {entry.reason ? (
+                                <Bidi dir="auto">{entry.reason}</Bidi>
+                              ) : entry.reason_code && !isDisputeEntry ? (
+                                reasonLabel(entry.reason_code) ? (
+                                  <Bidi dir="auto">
+                                    {reasonLabel(entry.reason_code)}
+                                  </Bidi>
+                                ) : (
+                                  <Bidi dir="ltr">{entry.reason_code}</Bidi>
+                                )
+                              ) : null}
+                              {entry.operation && (
                                 <div>
                                   <Bidi dir="auto">
-                                    {categoryLabel(
-                                      entry.original_entry_kind === 'earned'
-                                        ? 'earned'
-                                        : 'poAdjustment',
-                                    )}
-                                  </Bidi>{' '}
-                                  <Bidi dir="ltr">
-                                    {entry.original_entry_id}
+                                    {operationLabel(entry.operation)}
                                   </Bidi>
                                 </div>
                               )}
-                          </td>
-                          <td
-                            className={`${styles.metaText} ${styles.ledgerActorCell}`}
-                          >
-                            {entry.actor ? (
-                              <Bidi dir="ltr">{entry.actor}</Bidi>
-                            ) : (
-                              '—'
-                            )}
-                          </td>
-                          <td className={styles.ledgerMonthCell}>
-                            <Bidi dir="ltr">{entry.effective_month}</Bidi>
-                            {showOriginalMonth && (
-                              <span className={styles.originalMonthBadge}>
-                                <Bidi dir="auto">
-                                  {m[
-                                    'workforce.report.ledger.originalMonth'
-                                  ].replace(
-                                    '{month}',
-                                    entry.original_month ?? '',
-                                  )}
-                                </Bidi>
-                              </span>
-                            )}
-                          </td>
-                        </tr>
+                              {!isDisputeEntry &&
+                                entry.original_entry_id &&
+                                entry.original_entry_kind && (
+                                  <div>
+                                    <Bidi dir="auto">
+                                      {categoryLabel(
+                                        entry.original_entry_kind === 'earned'
+                                          ? 'earned'
+                                          : 'poAdjustment',
+                                      )}
+                                    </Bidi>{' '}
+                                    <Bidi dir="ltr">
+                                      {entry.original_entry_id}
+                                    </Bidi>
+                                  </div>
+                                )}
+                            </td>
+                            <td
+                              className={`${styles.metaText} ${styles.ledgerActorCell}`}
+                            >
+                              {entry.actor ? (
+                                <Bidi dir="ltr">{entry.actor}</Bidi>
+                              ) : (
+                                '—'
+                              )}
+                            </td>
+                            <td className={styles.ledgerMonthCell}>
+                              <Bidi dir="ltr">{entry.effective_month}</Bidi>
+                              {showOriginalMonth && (
+                                <span className={styles.originalMonthBadge}>
+                                  <Bidi dir="auto">
+                                    {m[
+                                      'workforce.report.ledger.originalMonth'
+                                    ].replace(
+                                      '{month}',
+                                      entry.original_month ?? '',
+                                    )}
+                                  </Bidi>
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                          {isDisputeFormOpen && entry.dispute_assignment_id && (
+                            <tr
+                              key={`${entry.id}-dispute-row`}
+                              className={styles.disputeRow}
+                              data-testid={`dispute-row-${rowIdentifier}`}
+                            >
+                              <td colSpan={6} className={styles.disputeCell}>
+                                <div className={styles.disputeContainer}>
+                                  <WorkforceLedgerDisputeForm
+                                    workspaceId={report?.workspace_id ?? ''}
+                                    assignmentId={entry.dispute_assignment_id}
+                                    locale={locale}
+                                    messages={m}
+                                    openDispute={openWorkforceCheckinDispute}
+                                    onClose={() => setOpenDisputeRowId(null)}
+                                    onSuccess={(status) => {
+                                      setOpenDisputeRowId(null);
+                                      if (entry.dispute_assignment_id) {
+                                        setRecordedDisputes((prev) => ({
+                                          ...prev,
+                                          [entry.dispute_assignment_id!]:
+                                            status === 'ok',
+                                        }));
+                                      }
+                                    }}
+                                  />
+                                </div>
+                              </td>
+                            </tr>
+                          )}
+                        </React.Fragment>
                       );
                     })}
                   </tbody>

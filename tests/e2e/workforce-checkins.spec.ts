@@ -31,6 +31,11 @@ function screenshotsDir(): string {
     mkdirSync(custom, { recursive: true });
     return custom;
   }
+  const s78Mobile2Dir =
+    'C:/Users/NEW LAP/.lifter/runs/s78-gemini-ledgermobile2/screenshots';
+  if (existsSync(s78Mobile2Dir)) {
+    return s78Mobile2Dir;
+  }
   const s78MobileDir =
     'C:/Users/NEW LAP/.lifter/runs/s78-gemini-ledgermobile/screenshots';
   if (existsSync(s78MobileDir)) {
@@ -528,20 +533,23 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
             name: messages['workforce.report.dispute.action'],
           })
           .click();
+        const disputeRow = ledger.locator('[data-testid^="dispute-row-"]');
         await expect(
-          row.getByText(messages['workforce.report.dispute.hint']),
+          disputeRow.getByText(messages['workforce.report.dispute.hint']),
         ).toBeVisible();
-        const reason = row.getByRole('combobox', {
+        const reason = disputeRow.getByRole('combobox', {
           name: messages['workforce.report.dispute.reason'],
         });
         await reason.selectOption('follow_up_not_recorded');
         await expect(reason).toHaveValue('follow_up_not_recorded');
-        const selectedReason = row.getByTestId('dispute-selected-reason');
+        const selectedReason = disputeRow.getByTestId(
+          'dispute-selected-reason',
+        );
         await expect(selectedReason).toBeVisible();
         await expect(selectedReason).toHaveText(
           WORKFORCE_DISPUTE_REASON_LABELS.follow_up_not_recorded[locale],
         );
-        const submit = row
+        const submit = disputeRow
           .getByRole('button', {
             name: messages['workforce.report.dispute.action'],
           })
@@ -550,6 +558,25 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
         await expect(submit).toHaveCSS('opacity', '1');
         await expect(row).not.toContainText('checkin_delay');
         await expect(row).not.toContainText(assignmentId);
+
+        if (viewportName === 'mobile') {
+          const submitBox = await submit.boundingBox();
+          expect(submitBox).not.toBeNull();
+          expect(submitBox!.x).toBeGreaterThanOrEqual(0);
+          expect(submitBox!.x + submitBox!.width).toBeLessThanOrEqual(
+            viewport.width,
+          );
+
+          // Action buttons must not be taller than touch-min (44px) by more than 1.5x (66px)
+          const actionButtons = row.locator('button');
+          const count = await actionButtons.count();
+          for (let i = 0; i < count; i++) {
+            const btnBox = await actionButtons.nth(i).boundingBox();
+            if (btnBox && btnBox.height > 0) {
+              expect(btnBox.height).toBeLessThanOrEqual(44 * 1.5);
+            }
+          }
+        }
 
         const axe = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -579,7 +606,8 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
   const row = ledger.getByRole('row').filter({
     hasText: messages['workforce.report.ledger.category.checkinDelay'],
   });
-  await row
+  const disputeRow = ledger.locator('[data-testid^="dispute-row-"]');
+  await disputeRow
     .getByRole('button', { name: messages['workforce.report.dispute.action'] })
     .last()
     .click();
