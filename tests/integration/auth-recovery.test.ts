@@ -1372,6 +1372,128 @@ describe.skipIf(!LOCAL_HOOK_TESTS)('staff-reset-delivery-cap (T038b)', () => {
   }, 120_000);
 });
 
+describe.skipIf(!LOCAL_HOOK_TESTS)('staff-reset-audit (T039)', () => {
+  // Request half only. T039's completion sentences (completion_started /
+  // completed / completion_reconciled / completion_aborted) need the intent
+  // RPCs and audit transitions that T050a implements (FR-025 (a)-(g));
+  // T050a is BLOCKED pre-production (S67-PO-9), so those cases are deferred
+  // to T050a — see ~/workspace/s76/deferred-tests.md. T049d already holds
+  // the RED coverage for the begin/complete/abort/reconcile machinery.
+  async function requestedAuditCount(userId: string) {
+    const [rows] = await db<{ count: number }[]>`
+      select count(*)::int as count
+      from public.audit_events
+      where action = 'staff_password_reset.requested'
+        and target_id = ${userId}
+    `;
+    return rows?.count ?? 0;
+  }
+
+  it('writes exactly one requested audit row with ids only for an accepted request', async () => {
+    const approved = await ensureApprovedResetStaff();
+    await resetHookRequests();
+    const auditsBefore = await requestedAuditCount(approved.userId);
+    const messagesBefore = await capturedMessageCount();
+    expect(await appReset(approved.email)).toEqual({ status: 'ok' });
+    expect(await capturedMessageCount()).toBe(messagesBefore + 1);
+    expect(await requestedAuditCount(approved.userId)).toBe(auditsBefore + 1);
+    const [row] = await db<
+      {
+        actor_user_id: string | null;
+        action: string;
+        target_table: string;
+        target_id: string;
+        workspace_id: string | null;
+        details: unknown;
+      }[]
+    >`
+      select actor_user_id, action, target_table, target_id, workspace_id, details
+      from public.audit_events
+      where action = 'staff_password_reset.requested'
+        and target_id = ${approved.userId}
+      order by id desc
+      limit 1
+    `;
+    expect(row).toEqual({
+      actor_user_id: null,
+      action: 'staff_password_reset.requested',
+      target_table: 'auth.users',
+      target_id: approved.userId,
+      workspace_id: null,
+      details: {},
+    });
+    // Ids only: no email, password, token or link anywhere in the row.
+    // The `action` value itself is `staff_password_reset.requested`, so it
+    // is excluded from the secret scan — every other field is checked.
+    expect(JSON.stringify(row)).not.toContain(approved.email);
+    if (!row) throw new Error('expected exactly one requested audit row');
+    for (const [key, value] of Object.entries(row)) {
+      if (key === 'action') continue;
+      expect(JSON.stringify(value)).not.toMatch(/token|http|@/i);
+    }
+  }, 120_000);
+
+  it('does not audit a refused probe for an ineligible staff identity (PDN-F4-7-05 = A)', async () => {
+    const staff = await createStaff('trainer', 'reset-audit-refused');
+    const auditsBefore = await requestedAuditCount(staff.userId);
+    const messagesBefore = await capturedMessageCount();
+    expect(await appReset(staff.email)).toEqual({ status: 'ok' });
+    expect(await capturedMessageCount()).toBe(messagesBefore);
+    expect(await requestedAuditCount(staff.userId)).toBe(auditsBefore);
+    const [request] = await db<{ outcome: string }[]>`
+      select outcome
+      from app_private.staff_password_reset_hook_requests
+      where auth_user_id = ${staff.userId}
+      order by occurred_at desc
+      limit 1
+    `;
+    expect(request?.outcome).toBe('denied');
+  }, 120_000);
+
+  it('does not audit an unknown-address probe', async () => {
+    const email = `unknown-${randomUUID()}@example.test`;
+    const [before] = await db<{ count: number }[]>`
+      select count(*)::int as count
+      from public.audit_events
+      where action = 'staff_password_reset.requested'
+    `;
+    const messagesBefore = await capturedMessageCount();
+    const result = await directAuthRecover(email);
+    expect(result.status).toBe(200);
+    expect(JSON.parse(result.body)).toEqual({});
+    expect(await capturedMessageCount()).toBe(messagesBefore);
+    const [after] = await db<{ count: number }[]>`
+      select count(*)::int as count
+      from public.audit_events
+      where action = 'staff_password_reset.requested'
+    `;
+    expect(after?.count).toBe(before?.count);
+    // The unknown probe skips the hook entirely (S65-PO-3).
+    const targetHash = createHash('sha256').update(email).digest('hex');
+    const [requests] = await db<{ count: number }[]>`
+      select count(*)::int as count
+      from app_private.staff_password_reset_hook_requests
+      where target_hash = decode(${targetHash}, 'hex')
+    `;
+    expect(requests?.count).toBe(0);
+  }, 120_000);
+
+  it('sends no email when the requested audit append fails (fail closed)', async () => {
+    const approved = await ensureApprovedResetStaff();
+    await resetHookRequests();
+    const auditsBefore = await requestedAuditCount(approved.userId);
+    const messagesBefore = await capturedMessageCount();
+    await db`revoke execute on function public.staff_password_reset_hook_audit(text) from service_role`;
+    try {
+      await directAuthRecover(approved.email);
+      expect(await capturedMessageCount()).toBe(messagesBefore);
+      expect(await requestedAuditCount(approved.userId)).toBe(auditsBefore);
+    } finally {
+      await db`grant execute on function public.staff_password_reset_hook_audit(text) to service_role`;
+    }
+  }, 120_000);
+});
+
 describe('staff-reset-sessions (T049e)', () => {
   // Control C implementation is blocked by T050a/S67-PO-9; retain the exact
   // expected local Auth/Data API revocation failure as RED coverage.
