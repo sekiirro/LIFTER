@@ -4,7 +4,7 @@
 **Created**: 2026-10-27
 **Status**: Draft
 **Input**: D-14 (encrypted local DB + storage exports with restore testing, $0). Architecture v3 § Backups. Constitution Platform constraints: "A failed or missing restore test blocks production migrations." Roadmap production gate.
-**Amended**: 2026-11-29 (S78-PO-6/7/8/9/11; S78-R30/R32/R37) — nightly encrypted Google Drive delivery for DB backups, 120-day Drive-copy retention, and an open legal/privacy confirmation item.
+**Amended**: 2026-11-29 (S78-PO-6/7/8/9/11/18; S78-R30/R32/R37/R68) — nightly encrypted Google Drive delivery for DB backups, 120-day Drive-copy retention, an open legal/privacy confirmation item, and encrypted definitions for empty Storage buckets.
 
 ## User Scenarios & Testing _(mandatory)_
 
@@ -67,6 +67,20 @@ The operator runs a restore test with a backup folder and the offline private ke
 3. **Given** the wrong private key, **When** run, **Then** it fails clearly (FAIL).
 4. **Given** the restore test, **When** it runs, **Then** the developer's normal local stack and its data are untouched.
 
+### User Story 5 - Preserve empty Storage bucket definitions (Priority: P1)
+
+The operator can back up and restore bucket definitions while Storage objects remain unsupported. Bucket rows are included in the encrypted backup; schema-dump Storage RLS policies are preserved. Any Storage object row blocks the backup before it can be completed or uploaded.
+
+**Independent Test**: Hermetically test zero buckets, multiple empty buckets, and a Storage object row. On the local stack, back up and restore empty buckets, compare all captured definition fields, verify every restored bucket is private and there are no objects, then mutate a captured field and confirm restore-test fails.
+
+**Acceptance Scenarios**:
+
+1. **Given** no Storage buckets, **When** backup runs, **Then** it succeeds and captures an empty bucket-definition set.
+2. **Given** N empty Storage buckets, **When** backup and restore-test run, **Then** each bucket is recreated with equal captured definitions, is private, and has no objects.
+3. **Given** any row in `storage.objects`, **When** backup runs, **Then** it exits non-zero with `STORAGE_OBJECTS_UNSUPPORTED`, leaves no complete backup, and the Drive job makes no upload call.
+4. **Given** a captured bucket definition is changed, **When** restore-test runs, **Then** verification fails.
+5. **Given** Storage RLS policies represented by the current schema, **When** the backup schema dump is created and restored, **Then** those policies remain present.
+
 ### User Story 4 - Scheduled encrypted Google Drive backup (Priority: P1)
 
 The PO configures a nightly Windows Task Scheduler job on the PO laptop to run the existing backup tooling and upload each completed encrypted database backup to the PO's dedicated LIFTER backup folder in Google Drive using rclone authenticated with the PO's own Google OAuth login. Age encryption completes before upload; plaintext database content never leaves the laptop. The job supports a dry run, records a local log, returns non-zero on failure, and removes only backup files older than 120 days inside that dedicated Drive folder. S78-PO-11 confirms deleted client data may remain in Drive backup copies for up to 120 days while live-data retention remains 30 days. Record legal/privacy review as the Open confirmation item DP-09 in `docs/13-production-readiness.md`.
@@ -83,7 +97,8 @@ The PO configures a nightly Windows Task Scheduler job on the PO laptop to run t
 
 ### Edge Cases
 
-- No storage buckets exist yet. The storage export step reports "0 buckets" and is extended when the first bucket feature lands.
+- No storage buckets exist: the backup records an empty bucket-definition set and reports "0 buckets".
+- Empty Storage buckets may be backed up by recording their definitions. Any row in `storage.objects`, across any bucket, makes backup fail closed with the fixed code `STORAGE_OBJECTS_UNSUPPORTED`; no backup is completed or uploaded until full Storage object backup/restore exists.
 - Very large dumps: streaming encryption; memory stays bounded.
 - Windows and Linux both supported for the operator (Docker required for the restore test).
 
@@ -104,6 +119,9 @@ The PO configures a nightly Windows Task Scheduler job on the PO laptop to run t
 - **FR-013**: The workflow MUST provide a dry-run mode that performs no remote upload or deletion and reports the planned actions.
 - **FR-014**: The workflow MUST write a local, redacted job log and return a non-zero exit status for dump, encryption, upload, integrity, retention, or restore-test failures.
 - **FR-015**: Hermetic tests MUST use fake dump and rclone executables injected through PATH shims. Tests MUST assert encryption precedes upload, dry-run has no remote side effects, failure visibility is correct, and no path outside the dedicated backup folder is ever deleted.
+- **FR-016**: The encrypted backup MUST capture every Storage bucket definition (`id`, `name`, `public`, `file_size_limit`, `allowed_mime_types`, and `owner`/`owner_id` when present), including the empty set when no buckets exist. Storage RLS policies included in the schema dump MUST remain present in that dump; analysis MUST verify that the dump captures them.
+- **FR-017**: Before creating a completed backup, the workflow MUST check `storage.objects` across all buckets. If any object row exists, it MUST fail closed with the fixed code `STORAGE_OBJECTS_UNSUPPORTED`, remove any incomplete local backup folder, and prevent the Drive job from uploading anything. This restriction remains until full Storage object backup and restore are implemented.
+- **FR-018**: The restore test MUST recreate captured bucket definitions and verify exact equality of the captured fields, that every restored bucket is private, and that `storage.objects` contains zero rows. It MUST fail if any definition differs.
 
 ## Success Criteria _(mandatory)_
 
@@ -115,6 +133,8 @@ The PO configures a nightly Windows Task Scheduler job on the PO laptop to run t
 - **SC-006**: Retention tests prove that only files older than 120 days inside the dedicated LIFTER backup folder are deleted; a sentinel outside that folder and files at or newer than the cutoff remain untouched.
 - **SC-007**: Dry-run tests observe zero upload and deletion calls; each injected operational failure produces a local redacted log entry and non-zero exit.
 - **SC-008**: The scheduled job verifies uploaded manifest hashes and records a successful periodic restore-test result before the production backup gate can be closed.
+- **SC-009**: Local round trips with zero buckets and with N empty buckets pass; the encrypted backup contains the exact captured definitions, and restore-test confirms definition equality, private buckets, and zero objects. A mutated captured definition makes restore-test fail.
+- **SC-010**: A hermetic test with at least one `storage.objects` row in any bucket exits non-zero with `STORAGE_OBJECTS_UNSUPPORTED`, leaves no completed backup, and observes zero Drive upload calls.
 
 ## Assumptions
 
@@ -122,5 +142,5 @@ The PO configures a nightly Windows Task Scheduler job on the PO laptop to run t
 - Running against staging or prod requires the PO to supply the connection string at run time. No remote run happens in this feature.
 - RPO ≤ 24 h and RTO ≤ 4 h are operational targets checked later in a drill against a fresh Free project (needs PO approval).
 - GitHub Actions as an optional runner is out of scope. It would need a secret, which needs PO approval.
-- The existing F7 implementation covers database dumps only: when Storage buckets exist it currently fails with `STORAGE_EXPORT_UNSUPPORTED`. This amendment does not claim Storage backup coverage; a separate scoped amendment must add and verify it before BR-01 can be considered complete for Storage.
+- The existing F7 implementation covers database dumps only. This amendment covers empty Storage bucket definitions, but not Storage objects. Any object row remains a fail-closed condition; BR-04 remains Open until full Storage object backup and restore, including integrity/recovery evidence, exists.
 - The 120-day Drive retention is explicitly limited to Drive backup copies under S78-PO-8 and S78-PO-11. Deleted client data may remain in those copies for up to 120 days while live data retains the separate 30-day rule. Legal/privacy review is an Open confirmation item DP-09; this amendment records that review item and does not close it.
