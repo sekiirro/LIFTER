@@ -8,31 +8,92 @@ remote using the PO's Google OAuth login. Keep rclone's token in its local
 configuration; do not copy it into repository files, command arguments, or logs.
 Choose a dedicated folder inside that Drive remote for LIFTER backup copies.
 
-Generate the age key pair with `npm run backup:keygen` on the operator machine.
-Keep the identity (private key) offline and protected; place only the recipient
-(public key) in a local file available to the scheduled account. Set the job's
-account environment values: `BACKUP_DRIVE_REMOTE` (rclone remote name),
-`BACKUP_DRIVE_FOLDER` (dedicated relative folder), `BACKUP_OUT_ROOT`,
-`BACKUP_RECIPIENT_FILE`, `BACKUP_DB_URL`, `BACKUP_IDENTITY_FILE`,
-`BACKUP_JOB_LOG`, and `BACKUP_JOB_STATE`. The database URL, identity path, and
-OAuth config stay local to the PO laptop.
+**Key custody (PO-22).** The nightly scheduled job uses ONLY the age recipient
+(public key). The age identity (private key) is never needed by the nightly job:
+it stays in the PO's external backup and in one DPAPI-protected file on the PO
+laptop, used only for an explicitly PO-attended restore verification. The
+database URL is already DPAPI-protected at `%LOCALAPPDATA%\LIFTER-Secure\db-url.dpapi`.
+No plaintext persistent credential is written by the tooling and no secret is
+printed to stdout/logs.
 
-First run `npm run backup:drive -- --dry-run` from the repository with those
-values set. Dry-run performs the local encrypted backup and verifies its local
-manifest, but makes no rclone calls. Review the redacted `BACKUP_JOB_LOG`, then
-run `npm run backup:drive` once interactively and confirm upload, integrity, and
-restore-test success before scheduling.
+Exact PO steps, in order:
 
-To preview Windows Task Scheduler setup, run
-`scripts/backup/register-task.ps1 -RepositoryRoot <repo> -ScheduleTime HH:mm`.
-Review its daily task name, account, start folder, and time. On the PO laptop,
-add `-Register` only when ready to create the task; this repository change does
-not register a task. Keep the schedule time operator-configured. The job verifies
-uploaded bytes against the local manifest, runs the existing restore-test at
-least every 30 days, and removes only Drive files older than 120 days inside the
-configured dedicated folder. A failed or missing restore test continues to
-block production migrations. DP-09 legal/privacy confirmation for 120-day Drive
-copies remains Open in [the current readiness register](13-production-readiness.md).
+1. **Create the identity DPAPI file.** From a PowerShell prompt running as the PO
+   user, with the age identity in a file the PO already keeps offline:
+
+   ```powershell
+   Add-Type -AssemblyName System.Security
+   $identity = [System.IO.File]::ReadAllBytes('C:\path\to\age-identity.txt')
+   $protected = [System.Security.Cryptography.ProtectedData]::Protect($identity, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser)
+   [System.IO.File]::WriteAllBytes("$env:LOCALAPPDATA\LIFTER-Secure\age-identity.dpapi", $protected)
+   Remove-Variable identity, protected
+   ```
+
+   Confirm the external backup first, then delete the plaintext source from the
+   laptop. Keep the recipient (public key) in `BACKUP_RECIPIENT_FILE`.
+
+2. **Set the PO user environment:** `BACKUP_DRIVE_REMOTE` (rclone remote name),
+   `BACKUP_DRIVE_FOLDER` (dedicated relative folder), `BACKUP_OUT_ROOT`,
+   `BACKUP_RECIPIENT_FILE`, `BACKUP_JOB_LOG`, `BACKUP_JOB_STATE`, and optionally
+   `BACKUP_RESTORE_LOG`. Do **not** set `BACKUP_DB_URL` or `BACKUP_IDENTITY_FILE`:
+   the launcher supplies the DB URL to the child process from DPAPI, and the
+   identity is only passed by the attended restore launcher.
+
+3. **Register the task with `-Register`** (preview without it first):
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts\backup\register-task.ps1 -RepositoryRoot . -ScheduleTime 02:00 -Register
+   ```
+
+   The task runs as the PO user with **Interactive logon** ("Run only when user
+   is logged on"). DPAPI `CurrentUser` keys live in the PO user profile; an S4U /
+   service logon does not load that profile, so `Unprotect` would fail. The task
+   invokes `scripts/backup/dpapi-launch.ps1`, which decrypts the DB URL in-process,
+   sets `BACKUP_DB_URL` only in the child process environment, and clears it on
+   exit. Nothing is registered by this repository change; the time is
+   operator-configured.
+
+4. **Dry run** (no upload or deletion):
+
+   ```powershell
+   npm run backup:dpapi -- -DryRun
+   ```
+
+   Confirm the redacted `BACKUP_JOB_LOG` shows `DRY_RUN` / `PLAN_READY` and that
+   no rclone upload or delete occurred.
+
+5. **First real upload** (PO present):
+
+   ```powershell
+   npm run backup:dpapi
+   ```
+
+   Confirm only encrypted artifacts and the plaintext manifest were uploaded,
+   integrity verification passed, and only Drive files older than 120 days in
+   the dedicated folder were pruned.
+
+6. **Restore verification** (PO-attended): download the chosen backup folder from
+   Drive with rclone under the PO's OAuth login, then run:
+
+   ```powershell
+   npm run backup:dpapi-restore -- -IdentityFile "$env:LOCALAPPDATA\LIFTER-Secure\age-identity.dpapi" -BackupDir <downloaded-folder> -RestoreLogPath <path>
+   ```
+
+   The launcher decrypts the identity in memory into a temporary file with a
+   user-only ACL and deletes it after the child exits. `restore-test.mjs` verifies
+   hashes, restores into an isolated local stack, compares checks, and appends a
+   PASS/FAIL line to the restore log. A failed or missing restore test continues
+   to block production migrations; the nightly job merely records a recent PASS
+   from that log as `RESTORE_EVIDENCE` and never reads the private key.
+
+7. **Nightly schedule:** once steps 4-6 pass, let the registered daily task run
+   at the configured time. It uses the recipient file only and logs a redacted
+   outcome; a missing file or undecryptable DPAPI value fails closed with a fixed
+   stage code.
+
+**BR-04 stays Open** until the PO records the first real encrypted backup and a
+successful restore verification. DP-09 legal/privacy confirmation for 120-day
+Drive copies remains Open in [the current readiness register](13-production-readiness.md).
 
 The table below records the PO-approved gates as they stood on 2026-10-27, except the recovery link expiry and recovery-session window rows, which record the PO's ND-F4-3 decisions of 2026-10-29, and the pilot-volumes row, which records the later S31-PO-4 decision of 2026-11-04; its statuses are historical, not a current readiness report. Use [docs/13-production-readiness.md](13-production-readiness.md) for current status and Go-Live sign-off. These gates do not block local development or ordinary PR merges. Any deployment, cloud migration or paid service separately requires explicit PO approval.
 
