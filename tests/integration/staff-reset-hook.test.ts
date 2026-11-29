@@ -134,16 +134,9 @@ describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
   afterAll(async () => {
     // Governance rows are immutable. Keep the single approved local fixture;
     // the next stack reset removes it without bypassing that protection.
-    // The refused non-staff Auth user is removable: delete it so repeated runs
-    // on a shared stack do not accumulate T049b fixtures.
-    try {
-      if (refusedUserId) {
-        const removed = await admin().auth.admin.deleteUser(refusedUserId);
-        if (removed.error) throw new Error(removed.error.message);
-      }
-    } finally {
-      await db.end();
-    }
+    // The local Auth audit/request records retain this synthetic non-staff user;
+    // the next stack reset clears it without bypassing immutable governance.
+    await db.end();
   });
 
   it('rejects unsigned hook requests before any mail side effect', async () => {
