@@ -1,5 +1,39 @@
 # LIFTER — Production Readiness (outstanding)
 
+## PO laptop: encrypted Google Drive backup
+
+The F7 job backs up database content only; Storage export is still unsupported.
+On the PO laptop, install rclone and run `rclone config` to create a Google Drive
+remote using the PO's Google OAuth login. Keep rclone's token in its local
+configuration; do not copy it into repository files, command arguments, or logs.
+Choose a dedicated folder inside that Drive remote for LIFTER backup copies.
+
+Generate the age key pair with `npm run backup:keygen` on the operator machine.
+Keep the identity (private key) offline and protected; place only the recipient
+(public key) in a local file available to the scheduled account. Set the job's
+account environment values: `BACKUP_DRIVE_REMOTE` (rclone remote name),
+`BACKUP_DRIVE_FOLDER` (dedicated relative folder), `BACKUP_OUT_ROOT`,
+`BACKUP_RECIPIENT_FILE`, `BACKUP_DB_URL`, `BACKUP_IDENTITY_FILE`,
+`BACKUP_JOB_LOG`, and `BACKUP_JOB_STATE`. The database URL, identity path, and
+OAuth config stay local to the PO laptop.
+
+First run `npm run backup:drive -- --dry-run` from the repository with those
+values set. Dry-run performs the local encrypted backup and verifies its local
+manifest, but makes no rclone calls. Review the redacted `BACKUP_JOB_LOG`, then
+run `npm run backup:drive` once interactively and confirm upload, integrity, and
+restore-test success before scheduling.
+
+To preview Windows Task Scheduler setup, run
+`scripts/backup/register-task.ps1 -RepositoryRoot <repo> -ScheduleTime HH:mm`.
+Review its daily task name, account, start folder, and time. On the PO laptop,
+add `-Register` only when ready to create the task; this repository change does
+not register a task. Keep the schedule time operator-configured. The job verifies
+uploaded bytes against the local manifest, runs the existing restore-test at
+least every 30 days, and removes only Drive files older than 120 days inside the
+configured dedicated folder. A failed or missing restore test continues to
+block production migrations. DP-09 legal/privacy confirmation for 120-day Drive
+copies remains Open in [the current readiness register](13-production-readiness.md).
+
 The table below records the PO-approved gates as they stood on 2026-10-27, except the recovery link expiry and recovery-session window rows, which record the PO's ND-F4-3 decisions of 2026-10-29, and the pilot-volumes row, which records the later S31-PO-4 decision of 2026-11-04; its statuses are historical, not a current readiness report. Use [docs/13-production-readiness.md](13-production-readiness.md) for current status and Go-Live sign-off. These gates do not block local development or ordinary PR merges. Any deployment, cloud migration or paid service separately requires explicit PO approval.
 
 D-20 approves Frankfurt (`eu-central-1`), including the legal question: YBS previously operated using German hosting without issues. The dedicated LIFTER org (`qsxknusdawhqqhnqfalf`, plan free verified via API) has one cloud project, `lifter-prod` (`aaxswvjjxdmwbhgcgjyo`, ACTIVE_HEALTHY). Development/testing use local Docker; there is no cloud staging project. Both PO Free slots are used (YBS 1 + LIFTER 1). D-21 fixes the Cloudflare target to the LIFTER Free account (`c3a2ab30d3888eda7071b02916732b69`), PO-confirmed with no paid subscription and pinned in both Wrangler configs; the personal account is never used. Nothing deployed; no cloud migrations.

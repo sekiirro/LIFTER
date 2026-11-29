@@ -100,3 +100,8 @@ backup/
 backups/
 *.age
 age-identity*.txt
+!scripts/backup/
+!scripts/backup/*.mjs
+!scripts/backup/*.ps1
+!scripts/backup/lib/*.mjs
+!scripts/backup/lib/*.d.mts
