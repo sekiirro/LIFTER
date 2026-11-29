@@ -193,7 +193,7 @@ Authority record: `C:/Users/NEW LAP/.lifter/runs/s70-po/s70-po-1.verbatim.txt`, 
 | PI-05             | Open                  | S19                       |
 | PI-07             | Open                  | S01                       |
 | AI-01             | Open                  | S05                       |
-| AI-02             | Open                  | S06                       |
+| AI-02             | Done                  | S06 [^ai02]               |
 | AI-03             | Open                  | S08                       |
 | AI-04             | Open                  | S05                       |
 | ND-F4-3           | Open                  | S05, S08                  |
@@ -227,6 +227,8 @@ Authority record: `C:/Users/NEW LAP/.lifter/runs/s70-po/s70-po-1.verbatim.txt`, 
 | BR-04             | Open                  | S14                       |
 
 **Open gates covered: 38 / 38.** Excluded (not open, per the register's status legend): `PI-01` (Done), `PI-06` (Done).
+
+[^ai02]: [S78 AI-02 hosted verification (2026-11-29)](evidence/hosted-lifter-prod-baseline.md#s78-ai-02-hosted-verification-2026-11-29); S78-PO-16/19/20; #495 (e7c405ee), #496 (8064e1d1).
 
 ## Coverage table — hosted-Supabase setup steps (S70-PO-1 item 6)
 

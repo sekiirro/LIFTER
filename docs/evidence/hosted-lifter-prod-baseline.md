@@ -69,3 +69,38 @@ Before cleanup, the five tagged users had 5 `auth.identities`, 3 `auth.sessions`
 Under the one-time bypass authorized by S70-PO-11, one linked SQL transaction snapshotted the exact five lane-tagged Auth IDs, disabled only the 11 blocking protection triggers listed below, deleted only those IDs and the two workspaces plus their dependent synthetic rows, re-enabled the same triggers, asserted all target counts were zero and every trigger returned to `tgenabled='O'`, then committed. A fresh query verified `auth.users=0`, workspace slugs=0, synthetic client email matches=0, and all 11 protection triggers enabled. The transaction's per-ID/per-workspace assertions covered every Auth, claim, deactivation/lockout, staff, workspace/membership, client/assignment, package/offer/version, registration-link/installment, forms/answer, and audit table listed above; all were zero before commit.
 
 Protection triggers temporarily disabled and restored (`tgenabled='O'` before and after): `app_private.account_identifier_claims.signup_no_delete`, `public.clients.signup_no_delete`, `public.audit_events.audit_events_immutable`, `public.package_offers.package_offers_no_delete`, `public.package_versions.package_versions_no_delete`, `public.packages.packages_no_delete`, `public.registration_links.registration_links_no_delete`, `public.staff_profiles.staff_profiles_no_delete`, `public.staff_profiles.staff_profiles_00_owner_count_guard`, `public.workspace_memberships.workspace_memberships_no_delete`, and `public.workspaces.workspaces_no_delete`. This was the S70-PO-11 one-time bypass; no other triggers or hosted settings were changed.
+
+## S78 AI-02 hosted verification (2026-11-29)
+
+Authority: S78-PO-19 and S78-PO-20 (verbatim hosted read-only checks) and architect acceptance S78-R70. No secret values were exposed or recorded.
+
+Permissions:
+
+- anon: all five columns false.
+- authenticated: all five columns false.
+- authenticator: all five columns false.
+- service_role: all five columns true (approved platform-managed exception).
+
+Ownership:
+
+- Both `vault.secrets` and `vault.decrypted_secrets` are owned by `supabase_admin`.
+- `postgres`: DELETE, REFERENCES, SELECT, TRUNCATE.
+- `service_role`: DELETE, SELECT.
+- Grantor: `supabase_admin` for all returned grants.
+
+Hosted Data API exposure and RPC catalog:
+
+- Exposed schemas: public and graphql_public only.
+- Anonymous Vault API request: HTTP 406.
+- Exactly 7 Vault-reading functions.
+- All 7: `security_definer=true`, `owner=postgres`.
+- All 5 `app_private` functions: anon/authenticated/service_role execution = false.
+- `client_signup` and `client_signup_admit`: anon/authenticated = true, service_role = false.
+
+Architect repository verification (origin/main, S78-R70; file:line citations copied verbatim):
+
+- `20261031123700:17-98` — `client_signup_admit` returns only fixed status literals or `{status:'admitted', admission_ticket:<uuid>}`.
+- `20261203000000:49-217` — `client_signup` returns only fixed status literals.
+- Vault values are held in local variables used only for hmac/attestation checks; raised errors/logs carry fixed codes only.
+- Key custody: the service_role key is server-only (Cloudflare Worker secret, not yet provisioned); the coordinated key-rotation procedure is in the specs/011 contract (PR #495).
+- Merged: #495 (e7c405ee) and #496 (8064e1d1). The service_role Worker secret provisioning is tracked by the deployment runbook, not part of AI-02 closure.
