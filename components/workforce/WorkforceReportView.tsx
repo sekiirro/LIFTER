@@ -780,10 +780,12 @@ export function WorkforceReportView({
                         entry.is_disputed === true || isRecorded;
                       const displayReason = entry.reason
                         ? entry.reason
-                        : (automaticPenaltyReasonLabel(entry) ??
-                          (entry.reason_code
-                            ? reasonLabel(entry.reason_code)
-                            : null));
+                        : isDisputeEntry
+                          ? null
+                          : (automaticPenaltyReasonLabel(entry) ??
+                            (entry.reason_code
+                              ? reasonLabel(entry.reason_code)
+                              : null));
                       const isDisputeFormOpen =
                         isDisputeEntry &&
                         openDisputeRowId === rowIdentifier &&

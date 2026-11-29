@@ -621,6 +621,9 @@ describe('WorkforceReportView', () => {
     )?.[1];
     expect(targetRow).toBeDefined();
     expect(targetRow).not.toContain('checkin_delay');
+    expect(targetRow).not.toContain(
+      `<bdi dir="auto">${enMessages['workforce.report.ledger.reason.checkin_delay']}</bdi>`,
+    );
     expect(targetRow).not.toContain(trainerId);
     expect(targetRow).not.toContain(eligibleRow.id);
     expect(targetRow).not.toContain(eligibleRow.dispute_assignment_id);

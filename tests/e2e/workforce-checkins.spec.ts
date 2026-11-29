@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -25,13 +26,12 @@ type Theme = (typeof themes)[number];
 type Viewport = keyof typeof viewports;
 
 function screenshotsDir(): string {
-  const custom = process.env.SCREENSHOTS_DIR;
+  const custom = process.env.LIFTER_SCREENSHOT_DIR;
   if (custom) {
     mkdirSync(custom, { recursive: true });
     return custom;
   }
-  const dir =
-    'C:/Users/NEW LAP/.lifter/runs/s78-luna-reasonlabels2/screenshots';
+  const dir = join(tmpdir(), 'lifter-workforce-checkins');
   mkdirSync(dir, { recursive: true });
   return dir;
 }
