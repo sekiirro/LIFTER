@@ -12,7 +12,7 @@ vi.mock('next/navigation', () => ({
 
 const localizedTrainers: StrikeTrainerSummary[] = [
   {
-    userId: 'trainer-2',
+    userId: 'c7be199a-6a9f-4a89-8d46-4c01f90dc002',
     displayName: 'Coach Tariq',
     count: 7,
     reviewThreshold: 3,
@@ -20,7 +20,7 @@ const localizedTrainers: StrikeTrainerSummary[] = [
       {
         strikeId: 'strike-2',
         breachAt: '2026-11-27T10:00:00.000Z',
-        trainerUserId: 'trainer-2',
+        trainerUserId: 'c7be199a-6a9f-4a89-8d46-4c01f90dc002',
         voided: false,
         eligibleTrainers: [],
         corrections: [],
@@ -53,6 +53,8 @@ function renderLocalized(locale: 'en' | 'ar') {
 describe('strike review numeral localization', () => {
   it('renders Arabic-locale digits for count and threshold in AR', () => {
     const html = renderLocalized('ar');
+    expect(html).toContain('Coach Tariq');
+    expect(html).not.toContain('c7be199a-6a9f-4a89-8d46-4c01f90dc002');
     const formattedCount = new Intl.NumberFormat('ar-u-nu-arab').format(7);
     const formattedThreshold = new Intl.NumberFormat('ar-u-nu-arab').format(3);
     expect(html).toContain(`<bdi dir="ltr">${formattedCount}</bdi>`);

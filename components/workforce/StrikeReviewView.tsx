@@ -175,9 +175,7 @@ export function StrikeReviewView({
             <section className={styles.trainerSection} key={trainer.userId}>
               <header className={styles.trainerHeader}>
                 <h2 className={styles.trainerName}>
-                  <Bidi dir="auto">
-                    {trainer.displayName || trainer.userId}
-                  </Bidi>
+                  <Bidi dir="auto">{trainer.displayName}</Bidi>
                 </h2>
                 <span
                   className={styles.count}
@@ -384,7 +382,7 @@ export function StrikeReviewView({
                   </option>
                   {dialog.eligibleTrainers.map((trainer) => (
                     <option key={trainer.userId} value={trainer.userId}>
-                      {trainer.displayName || trainer.userId}
+                      {trainer.displayName}
                     </option>
                   ))}
                 </select>

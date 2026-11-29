@@ -37,6 +37,7 @@ export type MonthlyQualityViewProps = {
   messages: Messages;
   workspaces: Array<{ id: string; name: string }>;
   trainers: StaffTotal[];
+  staffNames?: Record<string, string>;
   workspaceId: string;
   trainerId: string;
   month: string;
@@ -65,6 +66,7 @@ export function MonthlyQualityView({
   messages: m,
   workspaces,
   trainers,
+  staffNames = {},
   workspaceId,
   trainerId,
   month,
@@ -408,12 +410,13 @@ export function MonthlyQualityView({
       ? m['workforce.quality.category.feedback']
       : m['workforce.quality.category.transformation'];
   const trainerName = (id: string) =>
-    trainers.find((trainer) => trainer.staff_user_id === id)?.display_name;
+    trainers.find((trainer) => trainer.staff_user_id === id)?.display_name ??
+    staffNames[id];
   const latestIds = new Set(effectiveRows.map((row) => row.id));
   const history = [...revisionRows].sort(
     (a, b) =>
-      (trainerName(a.trainer_id) ?? a.trainer_id).localeCompare(
-        trainerName(b.trainer_id) ?? b.trainer_id,
+      (trainerName(a.trainer_id) ?? '').localeCompare(
+        trainerName(b.trainer_id) ?? '',
       ) ||
       a.category.localeCompare(b.category) ||
       b.revision - a.revision,
@@ -471,12 +474,12 @@ export function MonthlyQualityView({
     latestIds.has(row.id)
       ? m['workforce.quality.revision.effective']
       : m['workforce.quality.revision.earlier'];
-  const actorRef = (id: string) => (
-    <span className={styles.actor} title={id}>
-      <Bidi dir="ltr">{id.slice(0, 8)}</Bidi>
-      <span className={styles.srOnly}>{id}</span>
-    </span>
-  );
+  const actorRef = (id: string) =>
+    staffNames[id] ? (
+      <span className={styles.actor}>
+        <Bidi dir="auto">{staffNames[id]}</Bidi>
+      </span>
+    ) : null;
   const revisionNumber = (value: number) => (
     <Bidi dir="ltr">#{localizeUiDigits(String(value), locale)}</Bidi>
   );
@@ -566,11 +569,7 @@ export function MonthlyQualityView({
                     key={trainer.staff_user_id}
                     value={trainer.staff_user_id}
                   >
-                    {trainer.display_name ? (
-                      <Bidi dir="auto">{trainer.display_name}</Bidi>
-                    ) : (
-                      <Bidi dir="ltr">{trainer.staff_user_id}</Bidi>
-                    )}
+                    {trainer.display_name ?? ''}
                   </option>
                 ))}
               </select>
@@ -831,9 +830,7 @@ export function MonthlyQualityView({
                                   <Bidi dir="auto">
                                     {trainerName(row.trainer_id)}
                                   </Bidi>
-                                ) : (
-                                  <Bidi dir="ltr">{row.trainer_id}</Bidi>
-                                )}
+                                ) : null}
                               </span>
                               <span className={styles.tableCategory}>
                                 {categoryLabel(row.category)}
@@ -868,9 +865,7 @@ export function MonthlyQualityView({
                             <Bidi dir="auto">
                               {trainerName(row.trainer_id)}
                             </Bidi>
-                          ) : (
-                            <Bidi dir="ltr">{row.trainer_id}</Bidi>
-                          )}
+                          ) : null}
                         </h3>
                         <span
                           className={

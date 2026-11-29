@@ -14,6 +14,7 @@ import type { StaffTotal } from '../../../../lib/workforce/report-types';
 import { MonthlyQualityView } from '../../../../components/workforce/MonthlyQualityView';
 import { ToastProvider } from '../../../../components/ui/Toast';
 import { recordMonthlyQualityAction } from './actions';
+import { readStaffDisplayNames } from '../../../../lib/staff/display-names';
 
 type Search = {
   workspace?: string | string[];
@@ -139,6 +140,12 @@ export default async function MonthlyQualityPage({
     );
   }
 
+  const qualityRows = [...quality.effective, ...quality.revisions];
+  const staffNames = await readStaffDisplayNames(
+    client,
+    qualityRows.flatMap((row) => [row.trainer_id, row.created_by]),
+  );
+
   const trainerMap = new Map<string, StaffTotal>(
     report.data.trainers.map((trainer) => [trainer.staff_user_id, trainer]),
   );
@@ -147,16 +154,14 @@ export default async function MonthlyQualityPage({
       trainerMap.set(row.trainer_id, {
         staff_user_id: row.trainer_id,
         role: 'trainer',
-        display_name: null,
+        display_name: staffNames[row.trainer_id] ?? null,
         points: '0.00',
         is_negative: false,
       });
     }
   }
   const trainers = [...trainerMap.values()].sort((a, b) =>
-    (a.display_name ?? a.staff_user_id).localeCompare(
-      b.display_name ?? b.staff_user_id,
-    ),
+    (a.display_name ?? '').localeCompare(b.display_name ?? ''),
   );
   if (params.trainer !== undefined && typeof params.trainer !== 'string')
     notFound();
@@ -178,6 +183,7 @@ export default async function MonthlyQualityPage({
           messages={messages}
           workspaces={workspaces}
           trainers={[]}
+          staffNames={staffNames}
           workspaceId={workspaceId}
           trainerId=""
           month={month}
@@ -199,6 +205,7 @@ export default async function MonthlyQualityPage({
         messages={messages}
         workspaces={workspaces}
         trainers={trainers}
+        staffNames={staffNames}
         workspaceId={workspaceId}
         trainerId={trainerId}
         month={month}

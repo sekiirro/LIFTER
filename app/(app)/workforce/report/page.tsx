@@ -17,6 +17,7 @@ import {
   openWorkforceCheckinDisputeAction,
 } from './actions';
 import strikeNavStyles from '../../../../components/workforce/StrikeNav.module.css';
+import { readStaffDisplayNames } from '../../../../lib/staff/display-names';
 
 type Search = { workspace?: string | string[]; month?: string | string[] };
 
@@ -131,6 +132,30 @@ export default async function WorkforceReportPage({
     );
   }
 
+  let salesFunnelWithNames = salesFunnel;
+  if (salesFunnel.status === 'ok') {
+    const knownNames = new Map(
+      reportRes.data.totals.map((staff) => [
+        staff.staff_user_id,
+        staff.display_name,
+      ]),
+    );
+    const names = await readStaffDisplayNames(
+      client,
+      salesFunnel.rows
+        .filter((row) => !knownNames.has(row.sales_user_id))
+        .map((row) => row.sales_user_id),
+    );
+    salesFunnelWithNames = {
+      ...salesFunnel,
+      rows: salesFunnel.rows.map((row) => ({
+        ...row,
+        display_name:
+          knownNames.get(row.sales_user_id) ?? names[row.sales_user_id] ?? null,
+      })),
+    };
+  }
+
   return (
     <>
       <nav
@@ -147,7 +172,7 @@ export default async function WorkforceReportPage({
         locale={locale}
         messages={m}
         currentMonth={month}
-        salesFunnel={salesFunnel}
+        salesFunnel={salesFunnelWithNames}
         postPointAdjustment={postPointAdjustmentAction}
         reattributePointEntry={reattributePointEntryAction}
         openWorkforceCheckinDispute={openWorkforceCheckinDisputeAction}

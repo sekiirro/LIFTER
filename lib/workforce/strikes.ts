@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { readStaffDisplayNames } from '../staff/display-names';
 
 export type StrikeReasonCode =
   | 'client_caused_delay'
@@ -11,7 +12,7 @@ export type StrikeOperation = 'void' | 'reinstate' | 'reattribute';
 
 export type EligibleStrikeTrainer = {
   userId: string;
-  displayName: string | null;
+  displayName: string;
 };
 
 export type StrikeCorrection = {
@@ -32,7 +33,7 @@ export type StrikeRecord = {
 
 export type StrikeTrainerSummary = {
   userId: string;
-  displayName: string | null;
+  displayName: string;
   count: number;
   reviewThreshold: 0 | 3 | 6 | 9;
   strikes: StrikeRecord[];
@@ -79,11 +80,18 @@ export async function loadStrikeReview(
   if (memberIds.length === 0) return { status: 'ok', trainers: [] };
   const { data: profiles, error: profilesError } = await client
     .from('staff_profiles')
-    .select('user_id, role, display_name')
+    .select('user_id, role')
     .in('user_id', memberIds)
     .eq('role', 'trainer');
   if (profilesError) return { status: 'error' };
   const trainers = profiles ?? [];
+  const displayNames = await readStaffDisplayNames(
+    client,
+    trainers.map((trainer) => trainer.user_id),
+  );
+  if (trainers.some((trainer) => !displayNames[trainer.user_id])) {
+    return { status: 'error' };
+  }
 
   const summaries = await Promise.all(
     trainers.map(async (trainer): Promise<StrikeTrainerSummary | null> => {
@@ -130,7 +138,7 @@ export async function loadStrikeReview(
                 )
                 .map((candidate) => ({
                   userId: candidate.user_id,
-                  displayName: candidate.display_name,
+                  displayName: displayNames[candidate.user_id]!,
                 })),
             };
           },
@@ -140,7 +148,7 @@ export async function loadStrikeReview(
       const threshold = payload.review_threshold;
       return {
         userId: trainer.user_id,
-        displayName: trainer.display_name,
+        displayName: displayNames[trainer.user_id]!,
         count: payload.count ?? 0,
         reviewThreshold:
           threshold === 3 || threshold === 6 || threshold === 9 ? threshold : 0,

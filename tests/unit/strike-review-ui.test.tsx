@@ -37,7 +37,7 @@ const approvedReasons = {
 
 const trainers: StrikeTrainerSummary[] = [
   {
-    userId: 'trainer-1',
+    userId: 'c7be199a-6a9f-4a89-8d46-4c01f90dc001',
     displayName: 'Coach Samira',
     count: 1,
     reviewThreshold: 0,
@@ -45,7 +45,7 @@ const trainers: StrikeTrainerSummary[] = [
       {
         strikeId: 'strike-1',
         breachAt: '2026-11-27T10:00:00.000Z',
-        trainerUserId: 'trainer-1',
+        trainerUserId: 'c7be199a-6a9f-4a89-8d46-4c01f90dc001',
         voided: false,
         eligibleTrainers: [],
         corrections: reasonCodes.map((reasonCode, index) => ({
@@ -104,6 +104,8 @@ describe('strike correction history UI', () => {
     expect(html).toContain('Recorded by');
     expect(html).toContain('2026');
     expect(html).toContain('Platform Owner');
+    expect(html).toContain('Coach Samira');
+    expect(html).not.toContain('c7be199a-6a9f-4a89-8d46-4c01f90dc001');
     approvedReasons.en.forEach((label) => expect(html).toContain(label));
   });
 

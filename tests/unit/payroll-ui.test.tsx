@@ -67,7 +67,11 @@ describe('Payroll UI: Page & Components', () => {
       mocks.getEligible.mockResolvedValue({
         status: 'ok',
         employees: [
-          { userId: '00000000-0000-0000-0000-000000000001', role: 'trainer' },
+          {
+            userId: '00000000-0000-0000-0000-000000000001',
+            displayName: 'Coach Samira',
+            role: 'trainer',
+          },
         ],
       });
       mocks.getPayrollMonth.mockResolvedValue({ status: 'unavailable' });
@@ -88,7 +92,11 @@ describe('Payroll UI: Page & Components', () => {
       mocks.getEligible.mockResolvedValue({
         status: 'ok',
         employees: [
-          { userId: '00000000-0000-0000-0000-000000000001', role: 'trainer' },
+          {
+            userId: '00000000-0000-0000-0000-000000000001',
+            displayName: 'Coach Samira',
+            role: 'trainer',
+          },
         ],
       });
 
@@ -117,6 +125,7 @@ describe('Payroll UI: Page & Components', () => {
             initialEmployees={[
               {
                 userId: '00000000-0000-0000-0000-000000000001',
+                displayName: 'Coach Samira',
                 role: 'trainer',
               },
             ]}
@@ -143,6 +152,10 @@ describe('Payroll UI: Page & Components', () => {
       expect(html).toContain(en['workforce.payroll.input.currencyLocked']);
       expect(html).toContain(en['workforce.payroll.review.title']);
       expect(html).toContain(en['workforce.payroll.review.empty']);
+      expect(html).toContain('Coach Samira');
+      const employeeOption =
+        html.match(/<option[^>]*>(.*?)<\/option>/)?.[1] ?? '';
+      expect(employeeOption).not.toContain('00000000');
       expect(html).not.toContain('Client unavailable');
       expect(html).not.toContain('Invalid effective month');
       expect(html).not.toContain('Please select an employee.');
@@ -157,6 +170,7 @@ describe('Payroll UI: Page & Components', () => {
             initialEmployees={[
               {
                 userId: '00000000-0000-0000-0000-000000000001',
+                displayName: 'Coach Samira',
                 role: 'trainer',
               },
             ]}

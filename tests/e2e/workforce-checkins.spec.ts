@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -25,7 +24,9 @@ type Theme = (typeof themes)[number];
 type Viewport = keyof typeof viewports;
 
 function screenshotsDir(): string {
-  const dir = join(tmpdir(), 'lifter-workforce-checkins');
+  const dir =
+    process.env.SCREENSHOTS_DIR ||
+    'C:\\Users\\NEW LAP\\.lifter\\runs\\s78-luna-ext475\\screenshots';
   mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -229,6 +230,7 @@ async function axeClean(page: Page) {
       (v) => v.impact === 'serious' || v.impact === 'critical',
     ),
   ).toEqual([]);
+  return results;
 }
 
 test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
@@ -401,12 +403,23 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
           );
           await expect(disputeRow).not.toContainText(/follow_up_not_recorded/i);
           await expect(disputeRow).not.toContainText(/\bopen\b|\bresolved\b/i);
+          const checkinRow = page.getByTestId(`checkin-row-${assignmentId}`);
+          await expect(checkinRow).not.toContainText(f.trainerA.userId);
           await expect(
             page.getByTestId(`resolve-dispute-${disputeId}`),
           ).toBeVisible();
 
           // Axe accessibility check
-          await axeClean(page);
+          const axe = await axeClean(page);
+          expect(axe.violations).toEqual([]);
+          writeFileSync(
+            join(dir, `checkins-${locale}-${theme}-${vpName}-axe.json`),
+            JSON.stringify(
+              { violations: axe.violations.length, passes: axe.passes.length },
+              null,
+              2,
+            ),
+          );
 
           // Take screenshot
           const shotPath = join(

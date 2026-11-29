@@ -68,6 +68,7 @@ export type WorkforceReportResponse =
 export type SalesFunnelRow = {
   month: string;
   sales_user_id: string;
+  display_name?: string | null;
   link_count: number;
   registration_count: number;
   approval_count: number;
