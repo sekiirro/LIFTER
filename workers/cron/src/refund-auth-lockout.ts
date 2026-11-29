@@ -87,7 +87,6 @@ export async function drainRefundAuthLockouts(
           signal: AbortSignal.timeout(30_000),
           headers: {
             apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({ ban_duration: AUTH_LOCKOUT_BAN_DURATION }),

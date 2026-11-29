@@ -1,5 +1,7 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
+import { omitApiKeyBearer } from '../supabase/api-key-fetch';
+import { readPublishableKey } from '../supabase/public-key';
 import { isSecureUrl } from '../supabase/env';
 export type PublicBrandingProjection = {
   name: { ar: string; en: string };
@@ -99,7 +101,7 @@ export async function openRegistrationLink(
     return { status: 'invalid' };
   try {
     const url = process.env.SUPABASE_URL,
-      key = process.env.SUPABASE_ANON_KEY;
+      key = readPublishableKey();
     if (!url || !key || !isSecureUrl(url)) return { status: 'invalid' };
     const client = createClient(url, key, {
       auth: {
@@ -108,7 +110,9 @@ export async function openRegistrationLink(
         detectSessionInUrl: false,
       },
       global: {
-        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+        fetch: omitApiKeyBearer(key, (input, init) =>
+          fetch(input, { ...init, cache: 'no-store' }),
+        ),
       },
     });
     const result = await client.rpc('registration_link_open', { token });

@@ -276,13 +276,17 @@ describe('cron edge wiring', () => {
     try {
       const gc = createBrandingGc({
         SUPABASE_URL: 'https://example.test',
-        SUPABASE_SERVICE_ROLE_KEY: 'test-runtime-key',
+        SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_cron-fixture',
       });
       await gc.claim(1);
       await gc.remove('branding-staging', 'workspace/staging/upload');
       expect(fetchMock).toHaveBeenCalledTimes(2);
-      for (const [, init] of fetchMock.mock.calls)
+      for (const [, init] of fetchMock.mock.calls) {
         expect(init?.signal).toBeInstanceOf(AbortSignal);
+        const headers = new Headers(init?.headers);
+        expect(headers.get('apikey')).toBe('sb_secret_cron-fixture');
+        expect(headers.has('Authorization')).toBe(false);
+      }
     } finally {
       vi.unstubAllGlobals();
     }
@@ -301,7 +305,7 @@ describe('cron edge wiring', () => {
     ).not.toThrow();
   });
 
-  it('POSTs scoped RPC arguments using runtime secrets', async () => {
+  it('POSTs scoped RPC arguments with only the secret API key header', async () => {
     const fetchMock = vi
       .fn<typeof fetch>()
       .mockResolvedValue(Response.json([]));
@@ -309,7 +313,7 @@ describe('cron edge wiring', () => {
     try {
       const rpc = createRpc({
         SUPABASE_URL: 'https://example.test/',
-        SUPABASE_SERVICE_ROLE_KEY: 'test-runtime-key',
+        SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_test-fixture',
       });
       expect(
         await rpc('jobs_claim', {
@@ -323,8 +327,7 @@ describe('cron edge wiring', () => {
           method: 'POST',
           redirect: 'manual',
           headers: {
-            apikey: 'test-runtime-key',
-            Authorization: 'Bearer test-runtime-key',
+            apikey: 'sb_secret_test-fixture',
             'Content-Type': 'application/json',
           },
           body: '{"batch":3,"allowed_kinds":["system.noop"]}',

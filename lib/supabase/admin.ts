@@ -1,6 +1,7 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { readServerEnv } from './env';
+import { omitApiKeyBearer } from './api-key-fetch';
 
 export function createAdminClient() {
   const env = readServerEnv();
@@ -12,7 +13,9 @@ export function createAdminClient() {
       detectSessionInUrl: false,
     },
     global: {
-      fetch: (input, init) => fetch(input, { ...init, redirect: 'manual' }),
+      fetch: omitApiKeyBearer(env.serviceRoleKey, (input, init) =>
+        fetch(input, { ...init, redirect: 'manual' }),
+      ),
     },
   });
 }

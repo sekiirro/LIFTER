@@ -2,12 +2,14 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { readServerEnv } from './env';
+import { omitApiKeyBearer } from './api-key-fetch';
 
 export async function createSessionClient() {
   const env = readServerEnv();
   if (!env) return null;
   const store = await cookies();
   return createServerClient(env.url, env.anonKey, {
+    global: { fetch: omitApiKeyBearer(env.anonKey) },
     cookies: {
       getAll: () => store.getAll(),
       setAll(values) {

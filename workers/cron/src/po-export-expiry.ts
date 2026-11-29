@@ -19,7 +19,6 @@ export async function purgeExpiredPoExports(
           redirect: 'manual',
           headers: {
             apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-            Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
           },
         },
       );

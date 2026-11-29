@@ -21,6 +21,16 @@ import { parseArgs, requireArgs } from '../backup/lib/args.mjs';
 import { isMain, output, run } from './lib/cli.mjs';
 import { assertLocalStackTarget, selectStack } from '../local-stack.mjs';
 
+const omitApiKeyBearer =
+  (apiKey) =>
+  (fetcher = fetch) =>
+  (input, init) => {
+    const headers = new Headers(init?.headers ?? input?.headers);
+    if (headers.get('authorization') === `Bearer ${apiKey}`)
+      headers.delete('authorization');
+    return fetcher(input, { ...init, headers });
+  };
+
 const roundUp = (value, step, floor) =>
   Math.max(floor, Math.ceil(value / step) * step);
 
@@ -32,13 +42,14 @@ export function pilotVolumeReport(volumes) {
   };
 }
 
-function sessionClientOptions() {
+function sessionClientOptions(apiKey) {
   return {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+    global: { fetch: omitApiKeyBearer(apiKey) },
   };
 }
 
@@ -63,7 +74,11 @@ async function createSyntheticSession(role, apiUrl, anonKey, admin) {
       if (profile.error)
         throw new Error('Could not create synthetic PO baseline profile');
     }
-    const identity = createClient(apiUrl, anonKey, sessionClientOptions());
+    const identity = createClient(
+      apiUrl,
+      anonKey,
+      sessionClientOptions(anonKey),
+    );
     const signedIn = await identity.auth.signInWithPassword({
       email,
       password,
@@ -73,6 +88,7 @@ async function createSyntheticSession(role, apiUrl, anonKey, admin) {
 
     const collected = [];
     const serverClient = createServerClient(apiUrl, anonKey, {
+      global: { fetch: omitApiKeyBearer(anonKey) },
       cookies: {
         getAll: () => [],
         setAll: (values) => collected.push(...values),
@@ -97,14 +113,23 @@ async function createSyntheticSession(role, apiUrl, anonKey, admin) {
 async function createSyntheticSessions() {
   const stack = selectStack();
   const apiUrl = process.env.API_URL ?? process.env.SUPABASE_URL;
-  const anonKey = process.env.ANON_KEY ?? process.env.SUPABASE_ANON_KEY;
+  const anonKey =
+    process.env.PUBLISHABLE_KEY ||
+    process.env.ANON_KEY ||
+    process.env.SUPABASE_ANON_KEY;
   const serviceRoleKey =
-    process.env.SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SECRET_KEY ||
+    process.env.SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
   const dbUrl = process.env.DB_URL ?? process.env.SUPABASE_DB_URL;
   if (!apiUrl || !anonKey || !serviceRoleKey || !dbUrl)
     throw new Error('Safe local stack environment is incomplete');
   assertLocalStackTarget({ stack, apiUrl, dbUrl });
-  const admin = createClient(apiUrl, serviceRoleKey, sessionClientOptions());
+  const admin = createClient(
+    apiUrl,
+    serviceRoleKey,
+    sessionClientOptions(serviceRoleKey),
+  );
   const cookiesByRole = {};
   const userIds = [];
   let workspaceId;

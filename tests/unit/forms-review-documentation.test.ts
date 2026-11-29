@@ -18,16 +18,15 @@ const tasks = readFileSync(
 
 it('preserves defined targets and never assigns undefined environment values', () => {
   const normalizedServerScript = serverScript.replace(/\s+/gu, ' ');
-  for (const [target, source] of [
-    ['SUPABASE_URL', 'API_URL'],
-    ['SUPABASE_ANON_KEY', 'ANON_KEY'],
-    ['SUPABASE_SERVICE_ROLE_KEY', 'SERVICE_ROLE_KEY'],
-  ]) {
-    expect(normalizedServerScript).toContain(
-      `process.env.${target} === undefined && process.env.${source} !== undefined`,
-    );
-  }
-  expect(serverScript).not.toContain('??= process.env.');
+  expect(normalizedServerScript).toContain(
+    'process.env.SUPABASE_URL === undefined && process.env.API_URL !== undefined',
+  );
+  expect(normalizedServerScript).toContain(
+    'process.env.SUPABASE_ANON_KEY ??= process.env.PUBLISHABLE_KEY || process.env.ANON_KEY',
+  );
+  expect(normalizedServerScript).toContain(
+    'process.env.SUPABASE_SERVICE_ROLE_KEY ??= process.env.SECRET_KEY || process.env.SERVICE_ROLE_KEY',
+  );
 });
 
 it('documents portable runtime inputs for local setup and image provenance', () => {

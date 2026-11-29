@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 import { loadEnv, sql } from './harness';
 import {
   issue,
@@ -37,7 +38,10 @@ export async function credential(
   });
   const client = createClient(env.apiUrl, env.anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${jwt}` } },
+    global: {
+      headers: { Authorization: `Bearer ${jwt}` },
+      fetch: omitApiKeyBearer(env.anonKey),
+    },
   });
   return { id, jwt, claims, client };
 }

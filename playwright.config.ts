@@ -48,6 +48,14 @@ function loadPlaywrightStackEnvironment() {
     ['SUPABASE_SERVICE_ROLE_KEY', 'SERVICE_ROLE_KEY'],
     ['SUPABASE_DB_URL', 'DB_URL'],
   ];
+  for (const [target, source] of [
+    ['ANON_KEY', 'PUBLISHABLE_KEY'],
+    ['SERVICE_ROLE_KEY', 'SECRET_KEY'],
+    ['SUPABASE_ANON_KEY', 'PUBLISHABLE_KEY'],
+    ['SUPABASE_SERVICE_ROLE_KEY', 'SECRET_KEY'],
+  ] as const) {
+    if (process.env[source]) process.env[target] = process.env[source];
+  }
   for (const [target, source] of aliases) {
     if (process.env[target] === undefined && process.env[source])
       process.env[target] = process.env[source];

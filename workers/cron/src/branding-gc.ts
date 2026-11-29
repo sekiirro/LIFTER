@@ -63,7 +63,6 @@ export function createBrandingGc(env: {
   const base = env.SUPABASE_URL.replace(/\/$/, '');
   const headers = {
     apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
     'Content-Type': 'application/json',
   };
   const rpc = async <T>(name: string, args: object): Promise<T> => {

@@ -5,6 +5,8 @@ const patterns = [
   ['service_role', /service_role/],
   ['SUPABASE_SERVICE_ROLE_KEY', /SUPABASE_SERVICE_ROLE_KEY/],
   ['SERVICE_ROLE', /SERVICE_ROLE/],
+  ['SECRET_KEY', /SECRET_KEY/],
+  ['sb_secret_', /sb_secret_[A-Za-z0-9_-]+/],
   ['JWT', /eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}/],
 ];
 let roots = 0;

@@ -126,11 +126,18 @@ it('forces no-store on the public RPC transport', async () => {
   await options.global.fetch('https://example.test/rpc', {
     method: 'POST',
     cache: 'force-cache',
+    headers: {
+      apikey: 'test-anon',
+      Authorization: 'Bearer test-anon',
+    },
   });
-  expect(fetchSpy).toHaveBeenCalledExactlyOnceWith('https://example.test/rpc', {
-    method: 'POST',
-    cache: 'no-store',
-  });
+  expect(fetchSpy).toHaveBeenCalledOnce();
+  const [url, init] = fetchSpy.mock.calls[0]!;
+  expect(url).toBe('https://example.test/rpc');
+  expect(init).toMatchObject({ method: 'POST', cache: 'no-store' });
+  const headers = new Headers(init.headers);
+  expect(headers.get('apikey')).toBe('test-anon');
+  expect(headers.has('Authorization')).toBe(false);
 });
 it('malformed token never reaches env, client or RPC', async () => {
   vi.stubEnv('SUPABASE_URL', 'http://localhost:54321');

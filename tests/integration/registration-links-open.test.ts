@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { anonClient, loadEnv } from './harness';
 import {
@@ -206,7 +207,10 @@ it('has no IP dependency for valid or invalid opens', async () => {
         autoRefreshToken: false,
         detectSessionInUrl: false,
       },
-      global: { headers: { 'x-forwarded-for': ip, 'x-real-ip': ip } },
+      global: {
+        headers: { 'x-forwarded-for': ip, 'x-real-ip': ip },
+        fetch: omitApiKeyBearer(env.anonKey),
+      },
     });
   const s = secret();
   const id = checked(await issue(f, f.salesA.client, { token_hash: s.hash }));

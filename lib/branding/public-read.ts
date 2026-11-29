@@ -1,6 +1,8 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
+import { omitApiKeyBearer } from '../supabase/api-key-fetch';
 import { isSecureUrl } from '../supabase/env';
+import { readPublishableKey } from '../supabase/public-key';
 import { readBrandingCredential } from './credentials';
 import type { BrandingProxyAsset } from './proxy-response';
 
@@ -10,7 +12,7 @@ function proxyClient() {
   try {
     const jwt = readBrandingCredential('branding_proxy');
     const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_ANON_KEY;
+    const key = readPublishableKey();
     if (!jwt || !url || !key || !isSecureUrl(url)) return null;
     return createClient(url, key, {
       auth: {
@@ -20,7 +22,9 @@ function proxyClient() {
       },
       global: {
         headers: { Authorization: `Bearer ${jwt}` },
-        fetch: (input, init) => fetch(input, { ...init, cache: 'no-store' }),
+        fetch: omitApiKeyBearer(key, (input, init) =>
+          fetch(input, { ...init, cache: 'no-store' }),
+        ),
       },
     });
   } catch {
@@ -92,7 +96,7 @@ export async function downloadBrandingAsset(
   try {
     const jwt = readBrandingCredential('branding_proxy');
     const url = process.env.SUPABASE_URL;
-    const key = process.env.SUPABASE_ANON_KEY;
+    const key = readPublishableKey();
     const limit = context.slot === 'logo' ? 4 * 1024 * 1024 : 8 * 1024 * 1024;
     if (!jwt || !url || !key || !isSecureUrl(url) || asset.byteSize > limit)
       return null;
