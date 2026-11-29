@@ -36,8 +36,7 @@ function screenshotsDir(): string {
   if (existsSync(s78Dir)) {
     return s78Dir;
   }
-  const s78Ext =
-    'C:/Users/NEW LAP/.lifter/runs/s78-luna-ext475/screenshots';
+  const s78Ext = 'C:/Users/NEW LAP/.lifter/runs/s78-luna-ext475/screenshots';
   if (existsSync(s78Ext)) {
     return s78Ext;
   }
