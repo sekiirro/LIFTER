@@ -1,3 +1,7 @@
+## S78 date-only status revalidation — 2026-11-29 UTC
+
+Revalidated after the status-only task ticks for T037 and T035 acceptance (S78-R23) evidenced by PR #473 MERGED `b3b96de0f1734c5f7fe259ebd3ae7acfc6de5198`, exact-head CI `46215121601` on `d8258936e4ca5c04db4a1f3fac9cc543df67b35e`: task ticks and traceability updates only; no requirement text changed. FR/SC requirement text, plan and approved copy are unchanged, so no full Analyze rerun is required for this status-only update. **0 open CRITICAL / 0 open HIGH.**
+
 ## S77-PO-6 cross-feature invariant — 2026-11-29
 
 Plan note re-analyzed: F21 now guarantees a valid staff display name on every `staff_profiles` row using database NOT NULL (S77-PO-6 option D). The P7 workforce name projection already reads that field; this does not add a role, name read surface, or behavior to P7. S71-R10 confirms zero real clients, so no historical-data handling is needed. No FR, SC, acceptance scenario, or task changed. **0 open CRITICAL / 0 open HIGH; no open ambiguity.**
