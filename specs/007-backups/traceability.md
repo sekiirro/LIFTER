@@ -22,3 +22,21 @@ Analyzed source commit: `ed88574ae09c722b1f6ded4fc0b66122bbeb4f13`. Tests were i
 
 - Test files and exact titles above were checked against the `ed88574` source tree. No suite was run.
 - Storage support gap was confirmed by static inspection of `backup.mjs` and merged storage-bucket migrations.
+
+## S78 amendment traceability (planned; not implemented or verified)
+
+| Requirement | Task(s) | Planned assertion/evidence | Status |
+|---|---|---|---|
+| FR-009 | T008,T011,T015 | Hermetic scheduler/job-runner tests with fake commands; operator documentation | PENDING |
+| FR-010 | T008,T011 | Encryption-before-upload ordering and token/log redaction assertions | PENDING |
+| FR-011 | T009,T012 | Fake Drive tree retention boundary and outside-folder deletion sentinels | PENDING |
+| FR-012 | T010,T013 | Uploaded-manifest integrity and periodic restore-test orchestration assertions | PENDING |
+| FR-013 | T008,T011,T014 | Dry-run has zero upload and deletion calls | PENDING |
+| FR-014 | T008,T010,T011,T013,T014 | Failure-stage log and non-zero-exit assertions | PENDING |
+| FR-015 | T008,T009,T014 | PATH shims, hermetic execution, and no out-of-folder deletion assertions | PENDING |
+| SC-005 | T008,T011,T014 | Encrypted upload ordering and secret/token absence | PENDING |
+| SC-006 | T009,T012 | 120-day cutoff and folder-boundary sentinels | PENDING |
+| SC-007 | T008,T011,T014 | Zero-side-effect dry-run and failure visibility | PENDING |
+| SC-008 | T010,T013 | Integrity verification and recorded periodic restore result | PENDING |
+
+No task checkboxes or test evidence are asserted for the S78 amendment in this docs-only change.

@@ -1,6 +1,7 @@
 # Implementation Plan: Encrypted Backups & Restore Test (P0-F7)
 
 **Branch**: `007-backups` (from `main`, independent of the stack) | **Spec**: [spec.md](spec.md)
+**Amended**: 2026-11-29 (S78-PO-6/7/8/9/11; S78-R30/R32/R37)
 
 ## Summary
 
@@ -13,12 +14,16 @@ This feature adds Node ESM operator scripts in `scripts/backup/`:
 
 They use the pinned Supabase CLI (`npx supabase@2.122.0`) for dumps, `age-encryption` for streaming encryption, `postgres` for verification queries, and `docker exec` with `psql` inside the isolated restore stack's DB container for restores. This follows the Supabase CLI backup/restore procedure: roles → schema → `SET session_replication_role = replica` → data, in a single transaction with `ON_ERROR_STOP`.
 
+The scheduled delivery extends the existing backup command with an operator-configured Windows Task Scheduler nightly invocation and an rclone Google Drive upload. Configure rclone on the PO laptop with the PO's OAuth login; its token stays in the local rclone config. Upload is allowed only after the age-encrypted backup and manifest are complete and verified. A dedicated LIFTER backup folder is the sole root for Drive retention: prune backup files older than 120 days there, leaving all other Drive paths untouched. This retention applies to Drive copies only; local backup retention remains FR-004, and live data remains governed by its 30-day rule. Add explicit dry-run mode, local redacted job logging, non-zero operational failure exits, upload integrity verification, and periodic restore-test invocation/evidence.
+
 ## Technical Context
 
 - **Runtime**: Node 24.
 - **New dependencies (exact)**: `age-encryption@0.3.1` (BSD-3-Clause, devDependency, operator tooling only) and `postgres@3.4.9` (devDependency, already used by F3 on another branch).
 - **Restore target**: a temporary Supabase workdir in the OS temp folder with `project_id = "lifter-restore"` and every port shifted by +1000. `supabase start --workdir <tmp>` without migrations, then the dumps are applied. Afterwards `supabase stop --no-backup --workdir <tmp>` and the temp folder is deleted.
 - **Testing**: unit tests (`tests/unit/backup-*.test.ts`) for retention, manifest building/verification, checksum comparison, CLI arg parsing and log redaction. The end-to-end test is run by the reviewer (Docker).
+- **Scheduled job tests**: hermetic integration tests create temporary PATH shims for fake `pg_dump` and rclone executables. Capture arguments and stdin/file payloads to establish that encryption completes before upload; provide a fake Drive tree and verify only expired files within the dedicated LIFTER backup folder can be removed. Cover dry-run with zero upload/delete calls, token redaction, integrity mismatch, and non-zero/log behavior for each failure stage. Tests must not call the real dump or rclone executable or access the network.
+- **Scheduling**: document a Windows Task Scheduler action and nightly trigger configured by the operator on the PO laptop. Do not embed credentials in task arguments, repository files, or logs. The operator-configured time is not fixed by this spec.
 
 ## Design
 
@@ -54,6 +59,8 @@ They use the pinned Supabase CLI (`npx supabase@2.122.0`) for dumps, `age-encryp
 
 - ND-F7-1: The backup folder location on the PO machine, and the key custody procedure. Documented as operator inputs.
 - ND-F7-2: The first real backup and restore drill against staging. Needs a staging project, which is a deploy-time PO approval.
+- ND-F7-3: Legal/privacy review confirming the 120-day maximum persistence of deleted client data in Google Drive backup copies remains Open in `docs/13-production-readiness.md` DP-09. S78-PO-11 confirms the 120-day Drive-copy period and separate 30-day live-data rule; it records the review item without closing it.
+- Storage exports are not covered by the existing implementation; this amendment remains database-only. The storage export/restore gap must be separately scoped and verified before claiming Storage backup readiness.
 
 ## Structure
 
