@@ -1,9 +1,9 @@
 import { spawnSync } from 'node:child_process';
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHmac, randomBytes, randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
 import { afterAll, expect, it } from 'vitest';
 import manifest from '../fixtures/client-accounts-auth-schema.json';
-import { sql } from './harness';
+import { loadEnv, sql } from './harness';
 import { localSupabaseContainer } from '../../scripts/local-stack.mjs';
 
 const db = sql();
@@ -129,8 +129,11 @@ it('Vault keys are provisioned for the definer owner', async () => {
   expect(provisioned?.count).toBe(2);
 });
 
-it('Vault keys are inaccessible to API roles, including service_role', async () => {
-  for (const role of ['anon', 'authenticated', 'service_role']) {
+it('client API roles lack Vault privileges and the service_role grant is platform-managed', async () => {
+  for (const role of ['anon', 'authenticated']) {
+    const [schema] =
+      await db`select has_schema_privilege(${role},'vault','usage') as usable`;
+    expect(schema?.usable).toBe(false);
     for (const table of ['secrets', 'decrypted_secrets']) {
       const [row] =
         await db`select has_table_privilege(${role},${'vault.' + table},'select') as readable`;
@@ -141,6 +144,107 @@ it('Vault keys are inaccessible to API roles, including service_role', async () 
       where n.nspname='vault' and has_function_privilege(${role},p.oid,'execute')) as callable`;
     expect(privilege?.callable).toBe(false);
   }
+
+  for (const table of ['secrets', 'decrypted_secrets']) {
+    const [grant] = await db`
+      select owner.rolname as owner,
+        (select grantor.rolname
+         from aclexplode(c.relacl) acl
+         join pg_roles grantee on grantee.oid=acl.grantee
+         join pg_roles grantor on grantor.oid=acl.grantor
+         where grantee.rolname='service_role' and acl.privilege_type='SELECT'
+         order by grantor.rolname limit 1) as grantor,
+        has_table_privilege('service_role',c.oid,'select') as readable
+      from pg_class c
+      join pg_namespace n on n.oid=c.relnamespace
+      join pg_roles owner on owner.oid=c.relowner
+      where n.nspname='vault' and c.relname=${table}`;
+    expect(grant).toMatchObject({
+      owner: 'supabase_admin',
+      grantor: 'supabase_admin',
+      readable: true,
+    });
+  }
+  const [schema] =
+    await db`select has_schema_privilege('service_role','vault','usage') as usable`;
+  expect(schema?.usable).toBe(true);
+});
+
+it('Vault is not a PostgREST profile for anon, authenticated, or service_role', async () => {
+  const { apiUrl, anonKey, serviceRoleKey } = loadEnv();
+  const jwtSecret = process.env.JWT_SECRET;
+  expect(jwtSecret, 'local integration JWT secret is present').toBeTruthy();
+  const header = Buffer.from(
+    JSON.stringify({ alg: 'HS256', typ: 'JWT' }),
+  ).toString('base64url');
+  const payload = Buffer.from(
+    JSON.stringify({
+      role: 'authenticated',
+      sub: randomUUID(),
+      iat: Math.floor(Date.now() / 1000),
+      exp: Math.floor(Date.now() / 1000) + 60,
+    }),
+  ).toString('base64url');
+  const unsigned = `${header}.${payload}`;
+  const authenticatedToken = `${unsigned}.${createHmac('sha256', jwtSecret!)
+    .update(unsigned)
+    .digest('base64url')}`;
+  const tokens = [
+    ['anon', anonKey, anonKey],
+    ['authenticated', authenticatedToken, anonKey],
+    ['service_role', serviceRoleKey, serviceRoleKey],
+  ] as const;
+  for (const [role, token, apiKey] of tokens) {
+    for (const relation of ['secrets', 'decrypted_secrets']) {
+      const response = await fetch(
+        `${apiUrl}/rest/v1/${relation}?select=name`,
+        {
+          headers: {
+            apikey: apiKey,
+            Authorization: `Bearer ${token}`,
+            'Accept-Profile': 'vault',
+          },
+        },
+      );
+      expect(response.status, `${role} ${relation} status`).toBe(406);
+      const body = (await response.json()) as { code?: string };
+      expect(body.code, `${role} ${relation} PostgREST error`).toBe('PGRST106');
+    }
+  }
+});
+
+it('anon/authenticated-callable signup RPCs have no key-material result columns', async () => {
+  const rows = await db`
+    select p.proname, pg_get_function_result(p.oid) as result_type,
+      t.typtype as result_type_kind,
+      coalesce((select array_agg(a.attname::text order by a.attnum)
+        from pg_attribute a where a.attrelid=p.prorettype
+          and a.attnum>0 and not a.attisdropped), array[]::text[]) as result_columns,
+      has_function_privilege('anon',p.oid,'execute') as anon_callable,
+      has_function_privilege('authenticated',p.oid,'execute') as authenticated_callable
+    from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    join pg_type t on t.oid=p.prorettype
+    where n.nspname='public' and p.proname in ('client_signup','client_signup_admit')
+    order by p.proname`;
+  expect(rows).toEqual([
+    expect.objectContaining({
+      proname: 'client_signup',
+      result_type: 'jsonb',
+      result_type_kind: 'b',
+      result_columns: [],
+      anon_callable: true,
+      authenticated_callable: true,
+    }),
+    expect.objectContaining({
+      proname: 'client_signup_admit',
+      result_type: 'jsonb',
+      result_type_kind: 'b',
+      result_columns: [],
+      anon_callable: true,
+      authenticated_callable: true,
+    }),
+  ]);
 });
 
 it('DB link_key verification binds canonical token_hash independently of attestation', async () => {

@@ -94,8 +94,11 @@ execFileSync(
     stdio: ['pipe', 'ignore', 'ignore'],
     input: `
       begin;
-      revoke all on all tables in schema vault from public, anon, authenticated, service_role;
-      revoke all on all functions in schema vault from public, anon, authenticated, service_role;
+      -- Preserve client-role isolation. Supabase's service_role Vault grant is
+      -- platform-managed by supabase_admin and is verified as an exception;
+      -- Data API exposure is tested separately rather than claiming this can revoke it.
+      revoke all on all tables in schema vault from public, anon, authenticated;
+      revoke all on all functions in schema vault from public, anon, authenticated;
       do $provision$
       declare key_name text;
       begin
