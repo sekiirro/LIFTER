@@ -109,6 +109,7 @@ async function seedCheckinFixture() {
   const db = sql();
   try {
     const res = await db.begin(async (tx) => {
+      await tx`set transaction isolation level repeatable read`;
       const ids = await graph(tx, f);
       const [clock] = await tx`
         select (clock_timestamp() at time zone 'Africa/Cairo')::date::text as today
@@ -122,12 +123,9 @@ async function seedCheckinFixture() {
         ${randomUUID()},'po_override'
       )`;
 
-      const [termsRow] = await tx`
-        select version from app_private.terms_policy_versions
-        where status = 'published' and policy_kind = 'terms'
-        order by created_at desc limit 1
-      `;
-      const terms = (termsRow?.version as string) ?? 'terms.v1';
+      const terms = `p7-e2e-${randomUUID()}`;
+      await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
+        values(${terms},'terms','published')`;
       const formId = randomUUID();
       await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${f.wsA.id},'P7 e2e synthetic check-in')`;
@@ -164,6 +162,48 @@ async function seedCheckinFixture() {
       return { f, assignmentId, client: ids.client };
     });
     return res;
+  } finally {
+    await db.end();
+  }
+}
+
+async function seedOpenDispute(
+  f: Awaited<ReturnType<typeof clientContext>>,
+  assignmentId: string,
+) {
+  const db = sql();
+  const key = randomUUID();
+  try {
+    const [row] = await db.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`insert into app_private.workforce_checkin_transitions(
+        workspace_id,assignment_id,status,occurred_at
+      ) values(
+        ${f.wsA.id},${assignmentId},'Late',clock_timestamp()-interval '1 hour'
+      )`;
+      await tx`insert into public.p7_adjustment_entries(
+        workspace_id,staff_user_id,points,effective_month,source_key,source_hash,reason_code
+      ) values(
+        ${f.wsA.id},${f.trainerA.userId},-0.50,
+        date_trunc('month',clock_timestamp())::date,${assignmentId},${'a'.repeat(64)},'checkin_delay'
+      )`;
+      await tx`set local session_replication_role = origin`;
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.po.userId, role: 'authenticated' })},true)`;
+      await tx`set local role authenticated`;
+      const opened = await tx`select public.open_workforce_checkin_dispute(
+        ${f.wsA.id},${assignmentId},'follow_up_not_recorded',${key}::uuid
+      ) as result`;
+      await tx`reset role`;
+      return opened;
+    });
+    const opened = row?.result as
+      { status?: string; dispute_id?: string } | undefined;
+    if (opened?.status !== 'ok' || !opened.dispute_id) {
+      throw new Error(
+        'Could not seed an open check-in dispute for the UI gate',
+      );
+    }
+    return opened.dispute_id;
   } finally {
     await db.end();
   }
@@ -271,6 +311,7 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
 
     // Data table is NOT disclosed
     await expect(page.locator('table')).not.toBeVisible();
+    await expect(page.getByTestId('followup-disputes')).toHaveCount(0);
     await expect(
       page.getByRole('button', {
         name: enMessages['workforce.checkin.followUp.action'],
@@ -278,16 +319,55 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
     ).not.toBeVisible();
   });
 
+  test('PO validates and resolves an additional-penalty dispute', async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(120_000);
+    const { f, assignmentId } = await seedCheckinFixture();
+    const disputeId = await seedOpenDispute(f, assignmentId);
+    await signIn(context, f.po.client);
+    await setPreferences(context, 'en', 'light');
+    await page.goto(
+      `/workforce/check-ins?workspace=${encodeURIComponent(f.wsA.id)}`,
+    );
+
+    await page.getByTestId(`resolve-dispute-${disputeId}`).click();
+    const messages = getMessages('en');
+    const additionalPenalty = page
+      .getByLabel(
+        messages['workforce.checkin.dispute.resolve.additionalPenalty'],
+        { exact: true },
+      )
+      .first();
+    await additionalPenalty.check();
+    const amount = page.getByTestId('dispute-additional-amount');
+    await amount.fill('0');
+    const resolveDialog = page.getByRole('dialog').filter({
+      hasText: messages['workforce.checkin.dispute.resolve.confirmTitle'],
+    });
+    const confirm = resolveDialog.getByTestId('dialog-confirm');
+    await expect(confirm).toBeDisabled();
+    await amount.fill('1.2');
+    await expect(confirm).toBeEnabled();
+    await axeClean(page);
+    await confirm.click();
+    await expect(
+      page.getByText(messages['workforce.checkin.dispute.resolve.success']),
+    ).toBeVisible();
+  });
+
   test('Screenshot and Axe matrix across {AR, EN} x {light, dark} x {mobile, desktop}', async ({
     page,
     context,
   }) => {
     test.setTimeout(180_000);
-    const { f } = await seedCheckinFixture();
+    const { f, assignmentId } = await seedCheckinFixture();
+    const disputeId = await seedOpenDispute(f, assignmentId);
     const dir = screenshotsDir();
 
-    // Sign in as Trainer A
-    await signIn(context, f.trainerA.client);
+    // The matrix exercises the PO-only dispute projection.
+    await signIn(context, f.po.client);
 
     for (const locale of locales) {
       for (const theme of themes) {
@@ -307,6 +387,23 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
               name: messages['workforce.checkin.title'],
             }),
           ).toBeVisible();
+          const disputeRow = page.getByTestId(`followup-dispute-${disputeId}`);
+          await expect(disputeRow).toBeVisible();
+          await expect(
+            page.getByText(
+              messages[
+                'workforce.checkin.dispute.reason.follow_up_not_recorded'
+              ],
+            ),
+          ).toBeVisible();
+          await expect(disputeRow).not.toContainText(
+            /\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/i,
+          );
+          await expect(disputeRow).not.toContainText(/follow_up_not_recorded/i);
+          await expect(disputeRow).not.toContainText(/\bopen\b|\bresolved\b/i);
+          await expect(
+            page.getByTestId(`resolve-dispute-${disputeId}`),
+          ).toBeVisible();
 
           // Axe accessibility check
           await axeClean(page);
@@ -321,4 +418,152 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
       }
     }
   });
+});
+
+test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and mobile/desktop', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(240_000);
+  const { f, assignmentId } = await seedCheckinFixture();
+  const db = sql();
+  try {
+    await db.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`insert into app_private.workforce_checkin_transitions(
+        workspace_id,assignment_id,status,occurred_at
+      ) values(${f.wsA.id},${assignmentId},'Late',clock_timestamp()-interval '1 hour')`;
+      await tx`insert into public.p7_adjustment_entries(
+        workspace_id,staff_user_id,points,effective_month,source_key,source_hash,reason_code
+      ) values(
+        ${f.wsA.id},${f.trainerA.userId},-0.50,
+        date_trunc('month',clock_timestamp() at time zone 'Africa/Cairo')::date,
+        ${assignmentId},${'a'.repeat(64)},'checkin_delay'
+      )`;
+      await tx`set local session_replication_role = origin`;
+    });
+  } finally {
+    await db.end();
+  }
+
+  const directory =
+    'C:\\Users\\NEW LAP\\.lifter\\runs\\s77-luna-sync473\\screenshots';
+  mkdirSync(directory, { recursive: true });
+  await signIn(context, f.po.client);
+
+  for (const locale of locales) {
+    for (const theme of themes) {
+      for (const [viewportName, viewport] of Object.entries(viewports) as [
+        Viewport,
+        (typeof viewports)[Viewport],
+      ][]) {
+        await page.setViewportSize(viewport);
+        await setPreferences(context, locale, theme);
+        const month = new Intl.DateTimeFormat('en', {
+          timeZone: 'Africa/Cairo',
+          year: 'numeric',
+          month: '2-digit',
+        })
+          .formatToParts(new Date())
+          .reduce(
+            (result, part) =>
+              part.type === 'year'
+                ? { ...result, year: part.value }
+                : part.type === 'month'
+                  ? { ...result, month: part.value }
+                  : result,
+            { year: '', month: '' },
+          );
+        await page.goto(
+          `/workforce/report?workspace=${encodeURIComponent(f.wsA.id)}&month=${month.year}-${month.month}`,
+        );
+
+        const messages = getMessages(locale);
+        const ledger = page.locator('[role="region"][aria-label]').filter({
+          hasText: messages['workforce.report.ledger.title'],
+        });
+        const row = ledger.getByRole('row').filter({
+          hasText: messages['workforce.report.ledger.category.checkinDelay'],
+        });
+        await expect(row).toBeVisible();
+        await row
+          .getByRole('button', {
+            name: messages['workforce.report.dispute.action'],
+          })
+          .click();
+        await expect(
+          row.getByText(messages['workforce.report.dispute.hint']),
+        ).toBeVisible();
+        const reason = row.getByRole('combobox', {
+          name: messages['workforce.report.dispute.reason'],
+        });
+        await reason.selectOption('follow_up_not_recorded');
+        await expect(reason).toHaveValue('follow_up_not_recorded');
+        const submit = row
+          .getByRole('button', {
+            name: messages['workforce.report.dispute.action'],
+          })
+          .last();
+        await expect(submit).toBeEnabled();
+        await expect(submit).toHaveCSS('opacity', '1');
+        await expect(row).not.toContainText('checkin_delay');
+        await expect(row).not.toContainText(assignmentId);
+
+        const axe = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .include('main')
+          .analyze();
+        expect(
+          axe.violations.filter(
+            (violation) =>
+              violation.impact === 'serious' || violation.impact === 'critical',
+          ),
+        ).toEqual([]);
+        await page.screenshot({
+          path: join(
+            directory,
+            `workforce-ledger-dispute-${locale}-${theme}-${viewportName}.png`,
+          ),
+          fullPage: true,
+        });
+      }
+    }
+  }
+
+  const messages = getMessages('ar');
+  const ledger = page.locator('[role="region"][aria-label]').filter({
+    hasText: messages['workforce.report.ledger.title'],
+  });
+  const row = ledger.getByRole('row').filter({
+    hasText: messages['workforce.report.ledger.category.checkinDelay'],
+  });
+  await row
+    .getByRole('button', { name: messages['workforce.report.dispute.action'] })
+    .last()
+    .click();
+  await expect(
+    row.getByText(messages['workforce.report.dispute.success']),
+  ).toBeVisible();
+  const statusLink = row.getByRole('link', {
+    name: messages['workforce.report.dispute.status'],
+  });
+  await expect(statusLink).toBeVisible();
+  await expect(statusLink).toHaveAttribute(
+    'href',
+    `/workforce/check-ins?workspace=${f.wsA.id}`,
+  );
+
+  await signIn(context, f.salesA.client);
+  await setPreferences(context, 'en', 'light');
+  await page.goto(
+    `/workforce/report?workspace=${encodeURIComponent(f.wsA.id)}`,
+  );
+  await expect(
+    page.getByText(getMessages('en')['workforce.report.denied']),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', {
+      name: getMessages('en')['workforce.report.dispute.action'],
+    }),
+  ).toHaveCount(0);
 });

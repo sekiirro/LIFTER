@@ -1631,6 +1631,12 @@ export const en: Record<keyof typeof ar, string> = {
     'This refund review was already recorded.',
   'workforce.report.refund.emptyQueue': 'No refund reviews are waiting.',
   'workforce.report.ledger.column.reason': 'Reason',
+  'workforce.report.dispute.action': 'Dispute this entry',
+  'workforce.report.dispute.hint':
+    'An open dispute pauses deletion of the linked client record until it is resolved.',
+  'workforce.report.dispute.reason': 'Dispute reason',
+  'workforce.report.dispute.status': 'Disputed',
+  'workforce.report.dispute.success': 'Dispute recorded.',
   'workforce.strike.correction.action': 'Correct strike',
   'workforce.strike.correction.void': 'Void strike',
   'workforce.strike.correction.reinstate': 'Reinstate strike',
@@ -1686,6 +1692,30 @@ export const en: Record<keyof typeof ar, string> = {
   'workforce.checkin.followStatus.followedUp': 'Followed up',
   'workforce.checkin.followStatus.late': 'Late',
   'workforce.checkin.followStatus.disputed': 'Disputed',
+  'workforce.checkin.dispute.resolveTitle': 'Resolve follow-up dispute',
+  'workforce.checkin.dispute.reason.follow_up_not_recorded':
+    'Follow-up happened but was not recorded.',
+  'workforce.checkin.dispute.reason.recorded_time_incorrect':
+    'Recorded follow-up time is wrong.',
+  'workforce.checkin.dispute.reason.client_unreachable':
+    'Client was unreachable or contact details were wrong.',
+  'workforce.checkin.dispute.reason.wrong_trainer_attributed':
+    'Follow-up attributed to the wrong Trainer.',
+  'workforce.checkin.dispute.reason.system_or_technical_issue':
+    'System or technical issue.',
+  'workforce.checkin.dispute.resolve.valid': 'Valid follow-up',
+  'workforce.checkin.dispute.resolve.falseFollowUp': 'False follow-up',
+  'workforce.checkin.dispute.resolve.additionalPenalty':
+    'Additional penalty (optional)',
+  'workforce.checkin.dispute.resolve.hint': 'Your decision closes the dispute.',
+  'workforce.checkin.dispute.resolve.confirmTitle': 'Resolve this dispute?',
+  'workforce.checkin.dispute.resolve.success': 'Dispute resolved.',
+  'workforce.checkin.dispute.resolve.duplicate':
+    'This dispute was already resolved.',
+  'workforce.checkin.dispute.resolve.error':
+    'Could not resolve the dispute. Try again.',
+  'workforce.checkin.dispute.resolve.denied':
+    'Only the Platform Owner can resolve follow-up disputes.',
   'workforce.checkin.followUp.action': 'Mark followed up',
   'workforce.checkin.followUp.confirmTitle': 'Confirm follow-up?',
   'workforce.checkin.followUp.confirmBody':

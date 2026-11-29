@@ -522,7 +522,7 @@ it('T004 applies Cairo month boundaries and package filters before source aggreg
   expect(new Set(seen.map((row) => row.event_id)).size).toBe(7);
 });
 
-it('T004 returns the same safe denial for foreign and unknown workspace identifiers', async () => {
+it('T008 returns the same safe denial for foreign and unknown workspace identifiers', async () => {
   const unknownWorkspace = '00000000-0000-0000-0000-000000000001';
   for (const workspaceId of [f.wsB.id, unknownWorkspace]) {
     const result = await sourceRows(f.actors.woA.client, workspaceId);

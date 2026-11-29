@@ -1,13 +1,15 @@
 'use client';
 
 import { useState, useTransition, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import type { Locale } from '../../lib/design/preferences';
 import { numberingLocale } from '../../lib/i18n/format';
-import { getMessages, type Messages } from '../../lib/i18n';
+import { getMessages, type MessageKey, type Messages } from '../../lib/i18n';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { EmptyState, NoResults, ErrorState } from '../ui/States';
 import { Bidi } from '../ui/Bidi';
+import { canonicalPointInput } from '../../lib/workforce/manual-points';
 import { useToast } from '../ui/Toast';
 import type {
   TrainerCheckinRow,
@@ -17,6 +19,29 @@ import type {
   FollowupStatusFilter,
 } from '../../lib/workforce/types';
 import styles from './TrainerCheckins.module.css';
+
+export type FollowupDispute = {
+  dispute_id: string;
+  assignment_id: string;
+  workspace_id: string;
+  responsible_trainer_id: string | null;
+  reason_code: string;
+  state: 'open' | 'resolved';
+  outcome: 'valid' | 'falseFollowUp' | 'additionalPenalty' | null;
+  additional_amount: string | null;
+  opened_at: string;
+  resolved_at: string | null;
+  opened_by_user_id: string;
+  resolved_by_user_id: string | null;
+};
+
+type DisputeOutcome = 'valid' | 'falseFollowUp' | 'additionalPenalty';
+
+// S73-PO-8 approved labels; unknown codes show no raw identifier.
+function getDisputeReasonLabel(messages: Messages, code: string): string {
+  const key = `workforce.checkin.dispute.reason.${code}` as MessageKey;
+  return messages[key] ?? '—';
+}
 
 export function formatCairoDateTime(
   isoString: string | null | undefined,
@@ -57,6 +82,23 @@ export type TrainerCheckinsViewProps = {
     assignmentId: string;
     currentFollowupStatus: string;
   }) => Promise<{ status: string; transitionId?: string }>;
+  disputes?: FollowupDispute[];
+  disputesHasMore?: boolean;
+  onLoadMoreDisputes?: (cursor: {
+    afterOpenedAt: string;
+    afterDisputeId: string;
+  }) => Promise<{
+    status: 'ok' | 'denied' | 'error';
+    disputes?: FollowupDispute[];
+    hasMore?: boolean;
+  }>;
+  resolveDispute?: (input: {
+    workspaceId: string;
+    disputeId: string;
+    outcome: DisputeOutcome;
+    additionalAmount: string | null;
+    idempotencyKey: string;
+  }) => Promise<{ status: string }>;
 };
 
 export function TrainerCheckinsView({
@@ -69,9 +111,14 @@ export function TrainerCheckinsView({
   hasMore = false,
   onLoadMore,
   confirmFollowup,
+  disputes: initialDisputes,
+  disputesHasMore = false,
+  onLoadMoreDisputes,
+  resolveDispute,
 }: TrainerCheckinsViewProps) {
   const messages: Messages = getMessages(locale);
   const toast = useToast();
+  const router = useRouter();
 
   const [rowsState, setRowsState] = useState({
     workspaceId,
@@ -113,6 +160,57 @@ export function TrainerCheckinsView({
     null,
   );
   const [isPending, startTransition] = useTransition();
+  const [disputesState, setDisputesState] = useState({
+    workspaceId,
+    locale,
+    source: initialDisputes,
+    items: initialDisputes ?? [],
+    hasMore: disputesHasMore,
+  });
+  const disputesMatchProps =
+    disputesState.workspaceId === workspaceId &&
+    disputesState.locale === locale &&
+    disputesState.source === initialDisputes;
+  const disputes = disputesMatchProps
+    ? disputesState.items
+    : (initialDisputes ?? []);
+  const disputesHaveMore = disputesMatchProps
+    ? disputesState.hasMore
+    : disputesHasMore;
+  const [isLoadingDisputes, setIsLoadingDisputes] = useState(false);
+  const [selectedDispute, setSelectedDispute] =
+    useState<FollowupDispute | null>(null);
+  const [disputeOutcome, setDisputeOutcome] = useState<DisputeOutcome>('valid');
+  const [additionalAmount, setAdditionalAmount] = useState('');
+  const [disputeResult, setDisputeResult] = useState<
+    'success' | 'duplicate' | 'error' | 'denied' | null
+  >(null);
+  const replaceDisputes = (
+    update: (rows: FollowupDispute[]) => FollowupDispute[],
+    hasMore?: boolean,
+  ) => {
+    setDisputesState((state) => {
+      const current =
+        state.workspaceId === workspaceId &&
+        state.locale === locale &&
+        state.source === initialDisputes
+          ? state.items
+          : (initialDisputes ?? []);
+      return {
+        workspaceId,
+        locale,
+        source: initialDisputes,
+        items: update(current),
+        hasMore:
+          hasMore ??
+          (disputesMatchProps ? disputesState.hasMore : disputesHasMore),
+      };
+    });
+  };
+  const canonicalAdditionalAmount = canonicalPointInput(
+    additionalAmount,
+    'deduct',
+  );
 
   const filteredItems = useMemo(() => {
     return items.filter((item) => {
@@ -239,6 +337,69 @@ export function TrainerCheckinsView({
     } finally {
       setIsLoadingMore(false);
     }
+  };
+
+  const handleLoadMoreDisputes = async () => {
+    const last = disputes.at(-1);
+    if (!last || !onLoadMoreDisputes || isLoadingDisputes) return;
+    setIsLoadingDisputes(true);
+    setDisputeResult(null);
+    try {
+      const result = await onLoadMoreDisputes({
+        afterOpenedAt: last.opened_at,
+        afterDisputeId: last.dispute_id,
+      });
+      if (result.status === 'ok') {
+        replaceDisputes((current) => {
+          const existing = new Set(current.map((item) => item.dispute_id));
+          return [
+            ...current,
+            ...(result.disputes ?? []).filter(
+              (item) => !existing.has(item.dispute_id),
+            ),
+          ];
+        }, result.hasMore === true);
+      } else {
+        setDisputeResult(result.status === 'denied' ? 'denied' : 'error');
+      }
+    } catch {
+      setDisputeResult('error');
+    } finally {
+      setIsLoadingDisputes(false);
+    }
+  };
+
+  const handleResolveDispute = () => {
+    if (!selectedDispute || !resolveDispute) return;
+    if (disputeOutcome === 'additionalPenalty' && !canonicalAdditionalAmount)
+      return;
+    startTransition(async () => {
+      try {
+        const result = await resolveDispute({
+          workspaceId,
+          disputeId: selectedDispute.dispute_id,
+          outcome: disputeOutcome,
+          additionalAmount:
+            disputeOutcome === 'additionalPenalty'
+              ? canonicalAdditionalAmount
+              : null,
+          idempotencyKey: crypto.randomUUID(),
+        });
+        if (result.status === 'ok') {
+          setDisputeResult('success');
+          setSelectedDispute(null);
+          router.refresh();
+        } else if (result.status === 'already_resolved') {
+          setDisputeResult('duplicate');
+        } else if (result.status === 'denied') {
+          setDisputeResult('denied');
+        } else {
+          setDisputeResult('error');
+        }
+      } catch {
+        setDisputeResult('error');
+      }
+    });
   };
 
   const getFormStatusLabel = (status: FormStatus) => {
@@ -682,6 +843,107 @@ export function TrainerCheckinsView({
         </div>
       )}
 
+      {initialDisputes !== undefined && (
+        <section
+          className={styles.disputesSection}
+          aria-labelledby="followup-disputes-title"
+          data-testid="followup-disputes"
+        >
+          <h2 id="followup-disputes-title" className={styles.disputesTitle}>
+            {messages['workforce.checkin.dispute.resolveTitle']}
+          </h2>
+          {disputeResult && (
+            <p
+              className={styles.disputeFeedback}
+              role={disputeResult === 'success' ? 'status' : 'alert'}
+              data-testid="dispute-feedback"
+            >
+              {
+                messages[
+                  disputeResult === 'success'
+                    ? 'workforce.checkin.dispute.resolve.success'
+                    : disputeResult === 'duplicate'
+                      ? 'workforce.checkin.dispute.resolve.duplicate'
+                      : disputeResult === 'denied'
+                        ? 'workforce.checkin.dispute.resolve.denied'
+                        : 'workforce.checkin.dispute.resolve.error'
+                ]
+              }
+            </p>
+          )}
+          <div className={styles.disputeRows}>
+            {disputes.map((dispute) => (
+              <article
+                className={styles.disputeRow}
+                key={dispute.dispute_id}
+                data-testid={`followup-dispute-${dispute.dispute_id}`}
+                data-state={dispute.state}
+              >
+                <dl className={styles.disputeMetadata}>
+                  <div>
+                    <dt>{messages['workforce.report.ledger.column.reason']}</dt>
+                    <dd>
+                      {getDisputeReasonLabel(messages, dispute.reason_code)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{messages['registration.opened']}</dt>
+                    <dd>{formatCairoDateTime(dispute.opened_at, locale)}</dd>
+                  </div>
+                  {dispute.state === 'open' && (
+                    <div>
+                      <dt>{messages['reports.column.status']}</dt>
+                      <dd>
+                        {messages['workforce.checkin.followStatus.disputed']}
+                      </dd>
+                    </div>
+                  )}
+                  {dispute.additional_amount && (
+                    <div>
+                      <dt>
+                        {
+                          messages[
+                            'workforce.checkin.dispute.resolve.additionalPenalty'
+                          ]
+                        }
+                      </dt>
+                      <dd>
+                        <Bidi>{dispute.additional_amount}</Bidi>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                {dispute.state === 'open' && resolveDispute && (
+                  <Button
+                    data-testid={`resolve-dispute-${dispute.dispute_id}`}
+                    onClick={() => {
+                      setSelectedDispute(dispute);
+                      setDisputeOutcome('valid');
+                      setAdditionalAmount('');
+                      setDisputeResult(null);
+                    }}
+                  >
+                    {messages['workforce.checkin.dispute.resolveTitle']}
+                  </Button>
+                )}
+              </article>
+            ))}
+          </div>
+          {disputesHaveMore && onLoadMoreDisputes && (
+            <div className={styles.disputesPagination}>
+              <Button
+                variant="secondary"
+                data-testid="followup-disputes-next-page"
+                loading={isLoadingDisputes}
+                onClick={handleLoadMoreDisputes}
+              >
+                {messages['registrationApproval.nextPage']}
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Confirmation Dialog */}
       <ConfirmDialog
         open={rowsMatchProps && selectedItem !== null}
@@ -693,6 +955,66 @@ export function TrainerCheckinsView({
         onConfirm={handleConfirm}
         onCancel={() => setSelectedItem(null)}
       />
+      <ConfirmDialog
+        open={selectedDispute !== null}
+        title={messages['workforce.checkin.dispute.resolve.confirmTitle']}
+        description={messages['workforce.checkin.dispute.resolve.hint']}
+        confirmLabel={messages['dialog.confirm']}
+        cancelLabel={messages['dialog.cancel']}
+        loading={isPending}
+        confirmDisabled={
+          disputeOutcome === 'additionalPenalty' && !canonicalAdditionalAmount
+        }
+        onConfirm={handleResolveDispute}
+        onCancel={() => setSelectedDispute(null)}
+      >
+        <fieldset className={styles.disputeOutcomes}>
+          <legend>{messages['workforce.checkin.dispute.resolveTitle']}</legend>
+          {(
+            [
+              ['valid', 'workforce.checkin.dispute.resolve.valid'],
+              [
+                'falseFollowUp',
+                'workforce.checkin.dispute.resolve.falseFollowUp',
+              ],
+              [
+                'additionalPenalty',
+                'workforce.checkin.dispute.resolve.additionalPenalty',
+              ],
+            ] as const
+          ).map(([value, key]) => (
+            <label className={styles.disputeOutcome} key={value}>
+              <input
+                type="radio"
+                name="dispute-outcome"
+                value={value}
+                checked={disputeOutcome === value}
+                onChange={() => setDisputeOutcome(value)}
+              />
+              <span>{messages[key]}</span>
+            </label>
+          ))}
+        </fieldset>
+        <label
+          className={styles.disputeAmountLabel}
+          htmlFor="dispute-additional-amount"
+        >
+          {messages['workforce.checkin.dispute.resolve.additionalPenalty']}
+        </label>
+        <input
+          id="dispute-additional-amount"
+          className={styles.disputeAmountInput}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={additionalAmount}
+          onChange={(event) => setAdditionalAmount(event.currentTarget.value)}
+          aria-invalid={
+            disputeOutcome === 'additionalPenalty' && !canonicalAdditionalAmount
+          }
+          data-testid="dispute-additional-amount"
+        />
+      </ConfirmDialog>
     </main>
   );
 }

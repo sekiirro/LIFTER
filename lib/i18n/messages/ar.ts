@@ -1580,6 +1580,12 @@ export const ar = {
   'workforce.report.refund.emptyQueue':
     'مفيش طلبات استرداد فلوس في انتظار المراجعة.',
   'workforce.report.ledger.column.reason': 'السبب',
+  'workforce.report.dispute.action': 'اعترض على القيد ده',
+  'workforce.report.dispute.hint':
+    'الاعتراض المفتوح بيوقّف حذف سجل العميل المرتبط لحد ما يتقفل.',
+  'workforce.report.dispute.reason': 'سبب الاعتراض',
+  'workforce.report.dispute.status': 'عليه اعتراض',
+  'workforce.report.dispute.success': 'اتسجل الاعتراض.',
   'workforce.strike.correction.action': 'صحّح تأخير الخطة',
   'workforce.strike.correction.void': 'إلغي التأخير',
   'workforce.strike.correction.reinstate': 'رجّع التأخير',
@@ -1628,6 +1634,28 @@ export const ar = {
   'workforce.checkin.followStatus.followedUp': 'اتواصل',
   'workforce.checkin.followStatus.late': 'متأخر',
   'workforce.checkin.followStatus.disputed': 'عليها اعتراض',
+  'workforce.checkin.dispute.resolveTitle': 'اقفل اعتراض التواصل',
+  'workforce.checkin.dispute.reason.follow_up_not_recorded':
+    'اتواصلت مع العميل بس المتابعة متسجلتش.',
+  'workforce.checkin.dispute.reason.recorded_time_incorrect':
+    'وقت التواصل المتسجل غلط.',
+  'workforce.checkin.dispute.reason.client_unreachable':
+    'معرفتش أوصل للعميل أو بيانات التواصل غلط.',
+  'workforce.checkin.dispute.reason.wrong_trainer_attributed':
+    'التواصل المفروض يكون مع مدرب تاني.',
+  'workforce.checkin.dispute.reason.system_or_technical_issue':
+    'مشكلة في السيستم.',
+  'workforce.checkin.dispute.resolve.valid': 'التواصل صحيح',
+  'workforce.checkin.dispute.resolve.falseFollowUp': 'التواصل مش صحيح',
+  'workforce.checkin.dispute.resolve.additionalPenalty': 'خصم إضافي (اختياري)',
+  'workforce.checkin.dispute.resolve.hint': 'قرارك بيقفل الاعتراض.',
+  'workforce.checkin.dispute.resolve.confirmTitle': 'تقفل الاعتراض ده؟',
+  'workforce.checkin.dispute.resolve.success': 'اتقفل الاعتراض.',
+  'workforce.checkin.dispute.resolve.duplicate': 'الاعتراض ده اتقفل خلاص.',
+  'workforce.checkin.dispute.resolve.error':
+    'مقدرناش نقفل الاعتراض. حاول تاني.',
+  'workforce.checkin.dispute.resolve.denied':
+    'مالك المنصة بس اللي يقدر يقفل اعتراضات التواصل.',
   'workforce.checkin.followUp.action': 'سجّل إنك اتواصلت',
   'workforce.checkin.followUp.confirmTitle': 'تأكيد التواصل؟',
   'workforce.checkin.followUp.confirmBody':

@@ -22,6 +22,14 @@ import type {
 import { PointActionDialog } from './PointActionDialog';
 import styles from './WorkforceReport.module.css';
 import { RefundFaultReviewPanel } from './RefundFaultReviewPanel';
+import { WorkforceLedgerDisputeEntry } from './WorkforceLedgerDisputeEntry';
+
+type OpenWorkforceCheckinDispute = (input: {
+  workspaceId: string;
+  assignmentId: string;
+  reasonCode: string;
+  idempotencyKey: string;
+}) => Promise<{ status: string }>;
 
 type PointDialogState =
   | { operation: 'add' | 'deduct'; staff: StaffTotal }
@@ -38,6 +46,7 @@ export type WorkforceReportViewProps = {
   onRetry?: () => void;
   postPointAdjustment?: PostPointAdjustmentAction;
   reattributePointEntry?: ReattributePointAction;
+  openWorkforceCheckinDispute?: OpenWorkforceCheckinDispute;
   salesFunnel?: SalesFunnelResponse;
 };
 
@@ -51,6 +60,7 @@ export function WorkforceReportView({
   onRetry,
   postPointAdjustment,
   reattributePointEntry,
+  openWorkforceCheckinDispute,
   salesFunnel,
 }: WorkforceReportViewProps) {
   const [roleFilter, setRoleFilter] = useState<'all' | StaffRole>('all');
@@ -708,8 +718,15 @@ export function WorkforceReportView({
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredLedger.map((entry) => {
+                    {filteredLedger.map((entry, ledgerIndex) => {
                       const isNegative = entry.points.startsWith('-');
+                      const isDisputeEntry =
+                        entry.category === 'checkinDelay' &&
+                        entry.points === '-0.50' &&
+                        entry.reason_code === 'checkin_delay';
+                      const rowIdentifier = isDisputeEntry
+                        ? ledgerIndex
+                        : entry.id;
                       const showOriginalMonth =
                         entry.original_month &&
                         entry.original_month !== entry.effective_month;
@@ -728,8 +745,8 @@ export function WorkforceReportView({
                               <Button
                                 variant="secondary"
                                 className={styles.rowAction}
-                                aria-describedby={`ledger-staff-${entry.id}`}
-                                data-testid={`points-correct-${entry.id}`}
+                                aria-describedby={`ledger-staff-${rowIdentifier}`}
+                                data-testid={`points-correct-${rowIdentifier}`}
                                 disabled={
                                   !postPointAdjustment || pointDialog !== null
                                 }
@@ -747,8 +764,8 @@ export function WorkforceReportView({
                               <Button
                                 variant="secondary"
                                 className={styles.rowAction}
-                                aria-describedby={`ledger-staff-${entry.id}`}
-                                data-testid={`points-reattribute-${entry.id}`}
+                                aria-describedby={`ledger-staff-${rowIdentifier}`}
+                                data-testid={`points-reattribute-${rowIdentifier}`}
                                 disabled={
                                   !reattributePointEntry ||
                                   pointDialog !== null ||
@@ -764,22 +781,31 @@ export function WorkforceReportView({
                               >
                                 {m['workforce.report.points.reattribute']}
                               </Button>
+                              {isDisputeEntry && (
+                                <WorkforceLedgerDisputeEntry
+                                  workspaceId={report?.workspace_id ?? ''}
+                                  assignmentId={entry.dispute_assignment_id}
+                                  isDisputed={entry.is_disputed === true}
+                                  locale={locale}
+                                  messages={m}
+                                  openDispute={openWorkforceCheckinDispute}
+                                />
+                              )}
                             </div>
                           </td>
                           <td>{categoryLabel(entry.category)}</td>
-                          <td id={`ledger-staff-${entry.id}`}>
-                            {entry.staff_name || (
-                              <Bidi dir="ltr">{entry.staff_user_id}</Bidi>
-                            )}
+                          <td id={`ledger-staff-${rowIdentifier}`}>
+                            {entry.staff_name ||
+                              (isDisputeEntry ? null : (
+                                <Bidi dir="ltr">{entry.staff_user_id}</Bidi>
+                              ))}
                           </td>
                           <td className={styles.metaText}>
                             {entry.reason ? (
                               <Bidi dir="auto">{entry.reason}</Bidi>
-                            ) : entry.reason_code ? (
+                            ) : entry.reason_code && !isDisputeEntry ? (
                               <Bidi dir="ltr">{entry.reason_code}</Bidi>
-                            ) : (
-                              '—'
-                            )}
+                            ) : null}
                             {entry.operation && (
                               <div>
                                 <Bidi dir="auto">
@@ -787,7 +813,8 @@ export function WorkforceReportView({
                                 </Bidi>
                               </div>
                             )}
-                            {entry.original_entry_id &&
+                            {!isDisputeEntry &&
+                              entry.original_entry_id &&
                               entry.original_entry_kind && (
                                 <div>
                                   <Bidi dir="auto">

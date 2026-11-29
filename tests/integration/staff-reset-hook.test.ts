@@ -101,6 +101,31 @@ async function ensureApprovedStaffFixture() {
   `;
 }
 
+async function ensureRefusedStaffFixture() {
+  if (refusedUserId) return;
+  const existingUsers = await admin().auth.admin.listUsers({
+    page: 1,
+    perPage: 1000,
+  });
+  if (existingUsers.error)
+    throw new Error('Refused reset fixture lookup failed');
+  const existing = existingUsers.data.users.find(
+    (user) => user.email?.toLowerCase() === REFUSED_TEST_EMAIL,
+  );
+  if (existing) {
+    refusedUserId = existing.id;
+  } else {
+    const created = await admin().auth.admin.createUser({
+      email: REFUSED_TEST_EMAIL,
+      password: `Reset-${randomUUID()}-aA1!`,
+      email_confirm: true,
+    });
+    if (created.error) throw new Error('Refused reset fixture creation failed');
+    refusedUserId = created.data.user.id;
+  }
+  // No staff_profiles row: the hook must refuse this account as ineligible.
+}
+
 describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
   beforeAll(() => {
     loadEnv();
@@ -247,6 +272,29 @@ describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
     expect(await capturedMessageCount()).toBe(messagesBefore);
   });
 
+  it('T049b direct Auth policy refusal is generic, records denied, and sends no mail', async () => {
+    await ensureRefusedStaffFixture();
+    const messagesBefore = await capturedMessageCount();
+    const result = await directAuthRecover(REFUSED_TEST_EMAIL);
+    process.stdout.write(
+      `T049b direct Auth policy-refusal response: ${JSON.stringify({ status: result.status, body: result.body })}\n`,
+    );
+    expect(result.status).toBe(200);
+    expect(JSON.parse(result.body)).toEqual({});
+    expect(result.body).not.toMatch(
+      /staff-reset-refused@example\.test|token|secret/i,
+    );
+    const [request] = await db<{ outcome: string }[]>`
+      select outcome
+      from app_private.staff_password_reset_hook_requests
+      where auth_user_id = ${refusedUserId}
+      order by occurred_at desc
+      limit 1
+    `;
+    expect(request?.outcome).toBe('denied');
+    expect(await capturedMessageCount()).toBe(messagesBefore);
+  });
+
   it('fails closed before mail when the requested-audit RPC is unavailable', async () => {
     if (!testUserId) throw new Error('Approved reset fixture is missing');
     const messagesBefore = await capturedMessageCount();
@@ -255,6 +303,54 @@ describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
       await anonClient().auth.resetPasswordForEmail(TEST_RECIPIENT, {
         redirectTo: recoveryRedirect('en'),
       });
+      expect(await capturedMessageCount()).toBe(messagesBefore);
+    } finally {
+      await db`grant execute on function public.staff_password_reset_hook_audit(text) to service_role`;
+    }
+  });
+
+  it('T049b direct Auth audit-append failure records caller status and body, sends no mail, and writes no requested audit', async () => {
+    await ensureApprovedStaffFixture();
+    if (!testUserId) throw new Error('Approved reset fixture is missing');
+    const messagesBefore = await capturedMessageCount();
+    // Clear prior hook-request rows for this user so the claim below is not
+    // delivery-limited by an earlier run on a stack that was not reset.
+    await db`
+      delete from app_private.staff_password_reset_hook_requests
+      where auth_user_id = ${testUserId}
+    `;
+    const [auditRowsBefore] = await db<{ count: string }[]>`
+      select count(*)::text as count
+      from public.audit_events
+      where action = 'staff_password_reset.requested'
+        and target_id = ${testUserId}
+    `;
+    const auditsBefore = Number(auditRowsBefore?.count ?? 0);
+    await db`revoke execute on function public.staff_password_reset_hook_audit(text) from service_role`;
+    try {
+      const result = await directAuthRecover(TEST_RECIPIENT);
+      process.stdout.write(
+        `T049b direct Auth audit-failure response: ${JSON.stringify({ status: result.status, body: result.body })}\n`,
+      );
+      expect(result.body).not.toMatch(
+        /staff-reset@example\.test|token|secret/i,
+      );
+      const [auditRows] = await db<{ count: string }[]>`
+        select count(*)::text as count
+        from public.audit_events
+        where action = 'staff_password_reset.requested'
+          and target_id = ${testUserId}
+      `;
+      expect(Number(auditRows?.count ?? 0)).toBe(auditsBefore);
+      const [latest] = await db<{ outcome: string; audit_written: boolean }[]>`
+        select outcome, audit_written
+        from app_private.staff_password_reset_hook_requests
+        where auth_user_id = ${testUserId}
+        order by occurred_at desc
+        limit 1
+      `;
+      expect(latest?.outcome).toBe('accepted');
+      expect(latest?.audit_written).toBe(false);
       expect(await capturedMessageCount()).toBe(messagesBefore);
     } finally {
       await db`grant execute on function public.staff_password_reset_hook_audit(text) to service_role`;

@@ -191,6 +191,12 @@ const COMMIT_REQUIRED = [
       'F23 Playwright fixture: the running Next server reads the committed check-in form and terms rows on separate connections; cannot be rolled back',
   },
   {
+    file: 'tests/e2e/workforce-checkins.spec.ts',
+    signature: /p7-e2e-/,
+    reason:
+      'P7 Playwright fixture: the running Next server reads the committed check-in form and terms rows on separate connections; cannot be rolled back',
+  },
+  {
     file: 'tests/integration/workforce-checkins.test.ts',
     signature: /P7 synthetic check-in/,
     reason:
