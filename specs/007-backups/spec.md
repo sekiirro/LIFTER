@@ -79,7 +79,8 @@ The operator can back up and restore bucket definitions while Storage objects re
 2. **Given** N empty Storage buckets, **When** backup and restore-test run, **Then** each bucket is recreated with equal captured definitions, is private, and has no objects.
 3. **Given** any row in `storage.objects`, **When** backup runs, **Then** it exits non-zero with `STORAGE_OBJECTS_UNSUPPORTED`, leaves no complete backup, and the Drive job makes no upload call.
 4. **Given** a captured bucket definition is changed, **When** restore-test runs, **Then** verification fails.
-5. **Given** Storage RLS policies represented by the current schema, **When** the backup schema dump is created and restored, **Then** those policies remain present.
+5. **Given** Storage RLS policies in `pg_policies`, **When** backup and restore-test run, **Then** every policy definition is encrypted, recreated, and compared with the captured set.
+6. **Given** any policies in `pg_policies` for schema `storage`, **When** backup and restore-test run, **Then** all policy definitions are encrypted in the backup, recreated on restore, and compared with the captured policy set; dropping or altering one restored policy makes restore-test fail.
 
 ### User Story 4 - Scheduled encrypted Google Drive backup (Priority: P1)
 
@@ -119,9 +120,10 @@ The PO configures a nightly Windows Task Scheduler job on the PO laptop to run t
 - **FR-013**: The workflow MUST provide a dry-run mode that performs no remote upload or deletion and reports the planned actions.
 - **FR-014**: The workflow MUST write a local, redacted job log and return a non-zero exit status for dump, encryption, upload, integrity, retention, or restore-test failures.
 - **FR-015**: Hermetic tests MUST use fake dump and rclone executables injected through PATH shims. Tests MUST assert encryption precedes upload, dry-run has no remote side effects, failure visibility is correct, and no path outside the dedicated backup folder is ever deleted.
-- **FR-016**: The encrypted backup MUST capture every Storage bucket definition (`id`, `name`, `public`, `file_size_limit`, `allowed_mime_types`, and `owner`/`owner_id` when present), including the empty set when no buckets exist. Storage RLS policies included in the schema dump MUST remain present in that dump; analysis MUST verify that the dump captures them.
+- **FR-016**: The encrypted backup MUST capture every Storage bucket definition (`id`, `name`, `public`, `file_size_limit`, `allowed_mime_types`, and `owner`/`owner_id` when present), including the empty set when no buckets exist.
 - **FR-017**: Before creating a completed backup, the workflow MUST check `storage.objects` across all buckets. If any object row exists, it MUST fail closed with the fixed code `STORAGE_OBJECTS_UNSUPPORTED`, remove any incomplete local backup folder, and prevent the Drive job from uploading anything. This restriction remains until full Storage object backup and restore are implemented.
 - **FR-018**: The restore test MUST recreate captured bucket definitions and verify exact equality of the captured fields, that every restored bucket is private, and that `storage.objects` contains zero rows. It MUST fail if any definition differs.
+- **FR-019**: The encrypted backup MUST capture every Storage RLS policy exposed by `pg_policies` for schema `storage`, including schema, table, policy name, permissive mode, roles, command, `qual`, and `with_check`. Restore-test MUST recreate the captured policies and compare the restored policy set with the captured set; a missing or altered policy MUST fail verification.
 
 ## Success Criteria _(mandatory)_
 
@@ -135,6 +137,7 @@ The PO configures a nightly Windows Task Scheduler job on the PO laptop to run t
 - **SC-008**: The scheduled job verifies uploaded manifest hashes and records a successful periodic restore-test result before the production backup gate can be closed.
 - **SC-009**: Local round trips with zero buckets and with N empty buckets pass; the encrypted backup contains the exact captured definitions, and restore-test confirms definition equality, private buckets, and zero objects. A mutated captured definition makes restore-test fail.
 - **SC-010**: A hermetic test with at least one `storage.objects` row in any bucket exits non-zero with `STORAGE_OBJECTS_UNSUPPORTED`, leaves no completed backup, and observes zero Drive upload calls.
+- **SC-011**: The encrypted backup captures all Storage policy definitions, restore-test recreates and compares them, and a policy drop or alteration causes restore-test to fail.
 
 ## Assumptions
 
