@@ -352,6 +352,19 @@ describe('tenancy security catalog (T007)', () => {
   );
 
   it('staff profile identity columns remain readable while names use the scoped RPC', async () => {
+    const [displayNameColumn] = await db`
+      select attnotnull from pg_catalog.pg_attribute
+      where attrelid = 'public.staff_profiles'::regclass
+        and attname = 'display_name' and not attisdropped`;
+    expect(displayNameColumn?.attnotnull).toBe(true);
+    const [nameValidityConstraint] = await db`
+      select exists (
+        select 1 from pg_catalog.pg_constraint
+        where conrelid = 'public.staff_profiles'::regclass
+          and conname = 'staff_profiles_display_name_valid'
+          and convalidated
+      ) as present`;
+    expect(nameValidityConstraint?.present).toBe(true);
     for (const column of ['user_id', 'role', 'created_at']) {
       const [row] = await db`
         select has_column_privilege('authenticated', 'public.staff_profiles', ${column}, 'SELECT') as allowed`;
