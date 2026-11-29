@@ -1,3 +1,7 @@
+## S78 date-only status revalidation — 2026-11-29 UTC
+
+Revalidated after the status-only task ticks for T041 and T049b, evidenced by PR #469 MERGED `97c5c6c0b089d702633ec35d860ee3c3834b4329` (exact-head CI `46215457446`) and PR #472 MERGED `9eaace6b583c147d280a500c1883209213648254` (exact-head CI `46194904688`): task ticks and traceability evidence only; no FR/SC requirement text, acceptance scenario, plan design or approved copy changed, so no full Analyze rerun is required for this status-only update. The T045 post-reset redirect assertion and T049b control-D subset remain blocked/deferred under S67-PO-9 and are not claimed by these ticks. **0 open CRITICAL / 0 open HIGH; no new ambiguity.**
+
 # Spec Kit Analyze — F4 Authentication, S39 round 7
 
 ## S70 documentation re-analysis — 2026-11-23 UTC

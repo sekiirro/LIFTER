@@ -1,3 +1,7 @@
+## S78 date-only status revalidation — 2026-11-29 UTC (T036)
+
+Revalidated after the status-only T036 tick and traceability evidence, evidenced by PR #459 MERGED `085d6d7489661b1087c4fbc802275b24997365c2`, exact-head CI `46192382356` on `c92f21e1b6dd371849d5361e4751ae5b37e0c4c1`: task tick and traceability rows only; no FR/SC requirement text, plan or approved copy changed, so no full Analyze rerun is required for this status-only update. The FR-018 traceability note that no dispute model existed is superseded by the merged T036 model. **0 open CRITICAL / 0 open HIGH.**
+
 ## S78 date-only status revalidation — 2026-11-29 UTC
 
 Revalidated after the status-only task ticks for T037 and T035 acceptance (S78-R23) evidenced by PR #473 MERGED `b3b96de0f1734c5f7fe259ebd3ae7acfc6de5198`, exact-head CI `46215121601` on `d8258936e4ca5c04db4a1f3fac9cc543df67b35e`: task ticks and traceability updates only; no requirement text changed. FR/SC requirement text, plan and approved copy are unchanged, so no full Analyze rerun is required for this status-only update. **0 open CRITICAL / 0 open HIGH.**

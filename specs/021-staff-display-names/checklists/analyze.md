@@ -1,3 +1,7 @@
+## S78 date-only status revalidation — 2026-11-29 UTC
+
+Revalidated after status-only task ticks for T014/T015 evidenced by PR #480 MERGED `751dab3e2bdce11a035045b5c1dfd9fef7df7270`, exact-head CI `46218513142` on `be9e92da77e60e53bbceec3c703775a60a6bf0cf`: task ticks and traceability evidence only; no FR/SC requirement text, plan or approved copy changed, so no full Analyze rerun is required for this status-only update. The earlier statement in this file that T014/T015 "remain unticked" is superseded by those ticks. **0 open CRITICAL / 0 open HIGH.**
+
 # Analyze: F21 Staff Display Names
 
 Date: 2026-11-29. Full re-Analyze after S77-PO-6 option D changed FR-001, Story 1 acceptance scenario 4, SC-001, the implementation plan and tasks. The decision requires a database NOT NULL invariant for every staff account; S71-R10 confirms zero real clients, so no historical-data handling is in scope.
