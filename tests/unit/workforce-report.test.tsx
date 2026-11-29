@@ -4,7 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import WorkforceReportPage from '../../app/(app)/workforce/report/page';
 import { WorkforceReportView } from '../../components/workforce/WorkforceReportView';
-import { WORKFORCE_DISPUTE_REASON_LABELS } from '../../components/workforce/WorkforceLedgerDisputeEntry';
+import {
+  WorkforceLedgerDisputeEntry,
+  WORKFORCE_DISPUTE_REASON_LABELS,
+} from '../../components/workforce/WorkforceLedgerDisputeEntry';
 import {
   cairoCurrentMonth,
   isValidMonth,
@@ -508,6 +511,42 @@ describe('WorkforceReportView', () => {
         ar: 'مشكلة في السيستم.',
       },
     });
+  });
+
+  it('renders the full approved dispute reason label in readable wrapping text when selected', () => {
+    const enHtml = renderToStaticMarkup(
+      createElement(WorkforceLedgerDisputeEntry, {
+        workspaceId: wsId,
+        assignmentId: '44444444-4444-4444-4444-444444444444',
+        isDisputed: false,
+        locale: 'en',
+        messages: enMessages,
+        openDispute: async () => ({ status: 'ok' }),
+        initialOpen: true,
+        initialReasonCode: 'client_unreachable',
+      }),
+    );
+    expect(enHtml).toContain('data-testid="dispute-selected-reason"');
+    expect(enHtml).toContain(
+      WORKFORCE_DISPUTE_REASON_LABELS.client_unreachable.en,
+    );
+
+    const arHtml = renderToStaticMarkup(
+      createElement(WorkforceLedgerDisputeEntry, {
+        workspaceId: wsId,
+        assignmentId: '44444444-4444-4444-4444-444444444444',
+        isDisputed: false,
+        locale: 'ar',
+        messages: arMessages,
+        openDispute: async () => ({ status: 'ok' }),
+        initialOpen: true,
+        initialReasonCode: 'client_unreachable',
+      }),
+    );
+    expect(arHtml).toContain('data-testid="dispute-selected-reason"');
+    expect(arHtml).toContain(
+      WORKFORCE_DISPUTE_REASON_LABELS.client_unreachable.ar,
+    );
   });
 
   it('shows the entry action only for an identified -0.5 check-in-delay row and keeps identifiers private', () => {
