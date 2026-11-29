@@ -127,6 +127,23 @@ export function WorkforceReportView({
     return key && m[key] ? m[key] : null;
   };
 
+  const automaticPenaltyReasonLabel = (entry: LedgerEntry): string | null => {
+    const codeByCategory: Partial<Record<LedgerEntry['category'], string>> = {
+      checkinDelay: 'checkin_delay',
+      planDelay: 'plan_delay',
+      refundReversal: 'refund_reversal',
+    };
+    if (codeByCategory[entry.category] !== entry.reason_code) return null;
+
+    const keyByCode: Record<string, keyof Messages> = {
+      checkin_delay: 'workforce.report.ledger.reason.checkin_delay',
+      plan_delay: 'workforce.report.ledger.reason.plan_delay',
+      refund_reversal: 'workforce.report.ledger.reason.refund_reversal',
+    };
+    const key = entry.reason_code ? keyByCode[entry.reason_code] : undefined;
+    return key ? m[key] : null;
+  };
+
   const trainers = report?.trainers ?? [];
   const sales = report?.sales ?? [];
   const ledger = report?.ledger ?? [];
@@ -761,6 +778,12 @@ export function WorkforceReportView({
                         : false;
                       const isDisputed =
                         entry.is_disputed === true || isRecorded;
+                      const displayReason = entry.reason
+                        ? entry.reason
+                        : (automaticPenaltyReasonLabel(entry) ??
+                          (entry.reason_code
+                            ? reasonLabel(entry.reason_code)
+                            : null));
                       const isDisputeFormOpen =
                         isDisputeEntry &&
                         openDisputeRowId === rowIdentifier &&
@@ -848,16 +871,8 @@ export function WorkforceReportView({
                               ) : null}
                             </td>
                             <td className={styles.metaText}>
-                              {entry.reason ? (
-                                <Bidi dir="auto">{entry.reason}</Bidi>
-                              ) : entry.reason_code && !isDisputeEntry ? (
-                                reasonLabel(entry.reason_code) ? (
-                                  <Bidi dir="auto">
-                                    {reasonLabel(entry.reason_code)}
-                                  </Bidi>
-                                ) : (
-                                  <Bidi dir="ltr">{entry.reason_code}</Bidi>
-                                )
+                              {displayReason ? (
+                                <Bidi dir="auto">{displayReason}</Bidi>
                               ) : null}
                               {entry.operation && (
                                 <div>

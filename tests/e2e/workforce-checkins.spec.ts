@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -31,26 +30,8 @@ function screenshotsDir(): string {
     mkdirSync(custom, { recursive: true });
     return custom;
   }
-  const s78Mobile2Dir =
-    'C:/Users/NEW LAP/.lifter/runs/s78-gemini-ledgermobile2/screenshots';
-  if (existsSync(s78Mobile2Dir)) {
-    return s78Mobile2Dir;
-  }
-  const s78MobileDir =
-    'C:/Users/NEW LAP/.lifter/runs/s78-gemini-ledgermobile/screenshots';
-  if (existsSync(s78MobileDir)) {
-    return s78MobileDir;
-  }
-  const s78Dir =
-    'C:/Users/NEW LAP/.lifter/runs/s78-gemini-dropdown/screenshots';
-  if (existsSync(s78Dir)) {
-    return s78Dir;
-  }
-  const s78Ext = 'C:/Users/NEW LAP/.lifter/runs/s78-luna-ext475/screenshots';
-  if (existsSync(s78Ext)) {
-    return s78Ext;
-  }
-  const dir = join(tmpdir(), 'lifter-workforce-checkins');
+  const dir =
+    'C:/Users/NEW LAP/.lifter/runs/s78-luna-reasonlabels2/screenshots';
   mkdirSync(dir, { recursive: true });
   return dir;
 }

@@ -350,7 +350,7 @@ describe('T013 PO manual points UI', () => {
       expect(html).toContain(originalKindLabel);
       expect(html).toContain('55555555-5555-4000-8000-555555555555');
       expect(html).toContain('Nour Ahmed');
-      expect(html).toContain('<bdi dir="ltr">p7-activation-v1</bdi>');
+      expect(html).not.toContain('p7-activation-v1');
     },
   );
 

@@ -350,7 +350,7 @@ describe('WorkforceReportView', () => {
     expect(html).toContain('PO adjustment');
     expect(html).toContain('Refund reversal');
     expect(html).toContain('Original month: 2026-10-01');
-    expect(html).toContain('p7-activation-v1');
+    expect(html).not.toContain('p7-activation-v1');
   });
 
   it('renders closed month badge and Arabic approved copy in AR', () => {
@@ -748,8 +748,8 @@ describe('WorkforceReportView', () => {
     );
     expect(enHtml).toContain('Follow-up happened but was not recorded.');
     expect(enHtml).not.toContain('follow_up_not_recorded');
-    // Unapproved code remains unchanged
-    expect(enHtml).toContain('checkin_delay');
+    // Unknown or mismatched codes never leak as raw codes.
+    expect(enHtml).not.toContain('checkin_delay');
 
     // AR check
     const arHtml = renderToStaticMarkup(
@@ -763,7 +763,123 @@ describe('WorkforceReportView', () => {
     );
     expect(arHtml).toContain('اتواصلت مع العميل بس المتابعة متسجلتش.');
     expect(arHtml).not.toContain('follow_up_not_recorded');
-    expect(arHtml).toContain('checkin_delay');
+    expect(arHtml).not.toContain('checkin_delay');
+  });
+
+  it('renders approved automatic penalty reason labels in EN and AR without exposing raw codes', () => {
+    const automaticRows = [
+      {
+        category: 'checkinDelay' as const,
+        points: '-0.50',
+        reason_code: 'checkin_delay',
+        english: 'Check-in delay',
+        arabic: 'تأخر التواصل',
+      },
+      {
+        category: 'planDelay' as const,
+        points: '-1.00',
+        reason_code: 'plan_delay',
+        english: 'Plan delay',
+        arabic: 'تأخر الخطة',
+      },
+      {
+        category: 'refundReversal' as const,
+        points: '-1.00',
+        reason_code: 'refund_reversal',
+        english: 'Refund reversal',
+        arabic: 'استرداد ملغي',
+      },
+    ];
+    const ledger = automaticRows.map((row, index) => ({
+      id: `${index}`,
+      staff_user_id: trainerId,
+      staff_role: 'trainer' as const,
+      staff_name: 'Coach Ahmed',
+      effective_month: '2026-11-01',
+      original_month: null,
+      actor: null,
+      recorded_at: '2026-11-08T10:00:00Z',
+      reason: null,
+      operation: null,
+      original_entry_id: null,
+      original_entry_kind: null,
+      dispute_assignment_id: null,
+      is_disputed: false,
+      ...row,
+    }));
+    const report: WorkforceReportData = { ...sampleReport, ledger };
+
+    const enHtml = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: enMessages,
+        currentMonth: '2026-11',
+      }),
+    );
+    const arHtml = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'ar',
+        messages: arMessages,
+        currentMonth: '2026-11',
+      }),
+    );
+
+    for (const row of automaticRows) {
+      expect(enHtml).toContain(row.english);
+      expect(arHtml).toContain(row.arabic);
+      expect(enHtml).not.toContain(row.reason_code);
+      expect(arHtml).not.toContain(row.reason_code);
+    }
+  });
+
+  it('keeps written notes and hides unknown ledger reason codes', () => {
+    const rows = [
+      {
+        id: 'written',
+        category: 'checkinDelay' as const,
+        points: '-0.50',
+        reason_code: 'checkin_delay',
+        reason: 'Reviewed by the owner',
+      },
+      {
+        id: 'unknown',
+        category: 'poAdjustment' as const,
+        points: '-0.25',
+        reason_code: 'unapproved_internal_code',
+        reason: null,
+      },
+    ].map((row) => ({
+      staff_user_id: trainerId,
+      staff_role: 'trainer' as const,
+      staff_name: 'Coach Ahmed',
+      effective_month: '2026-11-01',
+      original_month: null,
+      actor: null,
+      recorded_at: '2026-11-08T10:00:00Z',
+      operation: null,
+      original_entry_id: null,
+      original_entry_kind: null,
+      dispute_assignment_id: null,
+      is_disputed: false,
+      ...row,
+    }));
+    const report: WorkforceReportData = { ...sampleReport, ledger: rows };
+    const html = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: enMessages,
+        currentMonth: '2026-11',
+      }),
+    );
+
+    expect(html).toContain('Reviewed by the owner');
+    expect(html).not.toContain('unapproved_internal_code');
   });
 });
 
