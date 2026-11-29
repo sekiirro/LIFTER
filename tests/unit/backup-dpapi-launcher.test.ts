@@ -136,43 +136,65 @@ it('nightly mode never passes an identity file even when one is supplied', async
   expect(child.identity).toBeNull();
 });
 
-it('restore mode decrypts the identity to a temporary file and deletes it after the child exits', async () => {
+async function verifyRestoreMode(readonlyIsWindows: boolean) {
   const root = await temp();
   const decryptor = await fakeDecryptor(root);
   await writeFile(join(root, 'identity.dpapi'), Buffer.from(IDENTITY));
   const trace = join(root, 'trace.json');
-  const { cmd, prefix } = shell();
-  const result = spawnSync(
-    cmd,
-    [
-      ...prefix,
-      '-File',
-      launcher,
-      '-RepositoryRoot',
-      root,
-      '-Mode',
-      'RestoreTest',
-      '-IdentityFile',
-      join(root, 'identity.dpapi'),
-      '-DecryptScript',
-      decryptor,
-      '-NodeBin',
-      process.execPath,
-      '-JobScript',
-      fakeJob,
-      '-BackupDir',
-      join(root, 'backup'),
-      '-ReportEnvState',
-    ],
-    {
+  const restoreArgs = [
+    '-RepositoryRoot',
+    root,
+    '-Mode',
+    'RestoreTest',
+    '-IdentityFile',
+    join(root, 'identity.dpapi'),
+    '-DecryptScript',
+    decryptor,
+    '-NodeBin',
+    process.execPath,
+    '-JobScript',
+    fakeJob,
+    '-BackupDir',
+    join(root, 'backup'),
+    '-ReportEnvState',
+  ];
+  let result;
+  if (readonlyIsWindows) {
+    const wrapper = join(root, 'pwsh-readonly-iswindows.ps1');
+    const q = (value: string) => `'${value.replace(/'/g, "''")}'`;
+    const rendered = restoreArgs
+      .map((a) => (a.startsWith('-') ? a : q(a)))
+      .join(' ');
+    await writeFile(
+      wrapper,
+      [
+        'if (-not (Get-Variable -Name IsWindows -ErrorAction SilentlyContinue)) {',
+        '  Set-Variable -Name IsWindows -Value $false -Option ReadOnly,AllScope',
+        '}',
+        `& ${q(launcher)} ${rendered}`,
+        'exit $LASTEXITCODE',
+      ].join('\n'),
+    );
+    const { cmd, prefix } = shell();
+    result = spawnSync(cmd, [...prefix, '-File', wrapper], {
       encoding: 'utf8',
       env: { ...process.env, DPAPI_TEST_TRACE: trace },
-    },
-  );
+    });
+  } else {
+    result = invoke(restoreArgs, { DPAPI_TEST_TRACE: trace });
+  }
   expect(result.status).toBe(0);
   const child = JSON.parse(await readFile(trace, 'utf8'));
   expect(child.identity.trim()).toBe(IDENTITY);
   expect(child.args).toContain('--identity-file');
   expect(result.stdout).not.toContain(IDENTITY);
   await expect(readFile(child.identityPath, 'utf8')).rejects.toThrow();
+}
+
+it('restore mode decrypts the identity to a temporary file and deletes it after the child exits', async () => {
+  await verifyRestoreMode(false);
+});
+
+it('restore mode succeeds when $IsWindows is a read-only automatic variable', async () => {
+  await verifyRestoreMode(true);
 });

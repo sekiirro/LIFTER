@@ -138,8 +138,9 @@ try {
         "lifter-age-identity-$([guid]::NewGuid().ToString('N'))"
       )
       [System.IO.File]::WriteAllText($tempIdentity, $secret.Trim() + "`n")
-      $isWindows = $PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows
-      if ($isWindows) {
+      # PowerShell Core defines $IsWindows as a ReadOnly automatic variable (case-insensitive).
+      $onWindows = $PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows
+      if ($onWindows) {
         $acl = Get-Acl -LiteralPath $tempIdentity
         $acl.SetAccessRuleProtection($true, $false)
         $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
