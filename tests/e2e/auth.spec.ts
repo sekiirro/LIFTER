@@ -260,6 +260,12 @@ async function hookRequestCount() {
 
 async function requestReset(page: Page, email: string) {
   const m = getMessages('en');
+  // Start from a clean form: a success alert left by an earlier submission
+  // would satisfy the status assertion immediately, while the submit button
+  // is still busy. The next click is then swallowed by the button's loading
+  // guard, so the GoTrue recovery request is never sent (and never reaches
+  // the send-email hook). Reloading makes each probe wait for its own result.
+  await page.goto('/login');
   const resetRegion = page.getByRole('region', {
     name: m['auth.staffResetTitle'],
   });
@@ -344,23 +350,26 @@ test.describe.serial('staff reset recovery e2e (T041)', () => {
 
   test.afterAll(async () => {
     if (!HOOK_E2E_ENABLED || createdUserIds.length === 0) return;
-    const { admin, sql } = await import('../integration/harness');
-    const db = sql();
-    try {
-      // staff_profiles.user_id references auth.users(id) on delete
-      // restrict, so the profile rows go first, then the auth users.
-      for (const userId of createdUserIds) {
-        await db`delete from public.staff_profiles where user_id = ${userId}`;
-      }
-    } finally {
-      await db.end();
-    }
+    const { admin } = await import('../integration/harness');
+    // public.staff_profiles is an audited governance table: the no-delete
+    // guard (20261027150100_audited_tables_no_delete.sql) rejects deletes,
+    // and its FK to auth.users is ON DELETE RESTRICT. Leave those fixture
+    // rows in place — every run uses unique emails — and delete only the
+    // auth users that have no staff profile.
+    const { data: profiles, error: lookupError } = await admin()
+      .from('staff_profiles')
+      .select('user_id')
+      .in('user_id', createdUserIds);
+    if (lookupError)
+      throw new Error(`T041 fixture lookup failed: ${lookupError.message}`);
+    const withProfile = new Set((profiles ?? []).map((row) => row.user_id));
     for (const userId of createdUserIds) {
-      const deleted = await admin().auth.admin.deleteUser(userId);
-      if (deleted.error)
-        throw new Error(
-          `T041 fixture cleanup failed for ${userId}: ${deleted.error.message}`,
-        );
+      if (withProfile.has(userId)) continue;
+      // GoTrue keeps account_identifier_claims rows that reference auth.users
+      // with ON DELETE RESTRICT, so some auth users cannot be deleted by a
+      // test. Every fixture email is unique per run, so leaving such a user
+      // behind is harmless; do not fail the suite on best-effort cleanup.
+      await admin().auth.admin.deleteUser(userId);
     }
   });
 
