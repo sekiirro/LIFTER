@@ -1,14 +1,14 @@
 # Analyze: F21 Staff Display Names
 
-Date: 2026-11-14. Date update only: task status/traceability; no requirement text changed (constitution 1.16.0). Scope: spec-only artifacts for `specs/021-staff-display-names/`. This analysis follows the final spec, plan, and task edits in this pass, which encode architect ruling S52-R10 (post-purge retry path) and resolve the Greptile review thread `PRRT_kwDOVYgYQ8623T4y` on `specs/021-staff-display-names/spec.md:100` (FR-016). It also carries forward the PO S52-PO-2 encoding of NAME-17..NAME-20 and the two earlier thread fixes.
+Date: 2026-11-29. Full re-Analyze after S77-PO-6 option D changed FR-001, Story 1 acceptance scenario 4, SC-001, the implementation plan and tasks. The decision requires a database NOT NULL invariant for every staff account; S71-R10 confirms zero real clients, so no historical-data handling is in scope.
 
 ## Entry check
 
-- `specs/021-staff-display-names/spec.md` has numbered FRs (FR-001..FR-016), measurable SCs (SC-001..SC-013), and Given/When/Then acceptance scenarios for provisioning, validation, backfill, access, Client Notes author-line use, audit, lifecycle, retry, late retry after the request-key purge, concurrency, and out-of-scope surfaces: PASS.
-- PO clarifications and source evidence are recorded: NAME-1..NAME-8 from S51-PO-4; NAME-9..NAME-13 from S51-PO-7; NAME-14..NAME-16 from S51-PO-8; NAME-17..NAME-20 from S52-PO-2. All four source verbatims and SHA-256 values are in `specs/021-staff-display-names/spec.md`, and the NAME-17..NAME-20 entry records the PO answer file `C:/Users/NEW LAP/.lifter/runs/s52-po/s52-po-2.verbatim.txt` with its SHA-256 `ceb4357d4db1b57f0e0acae17da160f1f02f59f37a297dfaba75602f87731628`. The post-purge retry behavior is recorded as architect ruling S52-R10 (derived from NAME-16=B, NAME-18=B, NAME-19=A) and is labelled as a ruling, not as a PO decision. No unresolved choice is encoded as settled, and no product decision is open: PASS.
-- `specs/021-staff-display-names/plan.md` covers the scope; `specs/021-staff-display-names/tasks.md` has task IDs T001..T013 tagged with their FR IDs, and migration/RLS/SECURITY DEFINER work is marked Luna-only: PASS.
+- `specs/021-staff-display-names/spec.md` has numbered FRs (FR-001..FR-016), measurable SCs (SC-001..SC-013), and Given/When/Then scenarios. Story 1 scenario 4 now tests that omitted and NULL names are rejected by the database; no backfill path is required (S77-PO-6; S71-R10): PASS.
+- PO clarifications and source evidence are recorded, including S77-PO-6 WF-UUID-01-NAME option D. The earlier NAME-11 backfill decision is explicitly superseded for persisted rows; the scoped decision has no open ambiguity: PASS.
+- `specs/021-staff-display-names/plan.md` covers mandatory names and database NOT NULL; `tasks.md` adds T014 for migration/RED/mutation and T015 for all insert paths and fixtures, tagged FR-001/SC-001: PASS.
 - `specs/021-staff-display-names/checklists/analyze.md` is dated after the last change to spec/plan/tasks: PASS.
-- `specs/021-staff-display-names/traceability.md` has a row for every FR in FR-001..FR-016, maps SC-013 to FR-014/FR-015/FR-016 and T012, and claims no ticked task and no implementation evidence: PASS.
+- `specs/021-staff-display-names/traceability.md` maps the existing FR-001..FR-016 work; T014/T015 remain unticked until implementation tests pass: PASS.
 
 ## Findings
 
@@ -16,6 +16,14 @@ Date: 2026-11-14. Date update only: task status/traceability; no requirement tex
 - Open HIGH: 0.
 - Open product decisions: none. NAME-17 (request-key origin), NAME-18 (stale-rejection response shape), NAME-19 (request-key record contents and retention, and the retried outcome) and NAME-20 (which code points "space" denotes inside the allowed set) are resolved by PO S52-PO-2 and encoded in FR-002, FR-011, FR-014, FR-015, FR-016, SC-010, SC-011, SC-012, Story 1 scenario 7 and Story 4 scenarios 4-6. The post-purge retry outcome is not a product decision: it follows necessarily from NAME-16=B, NAME-18=B and NAME-19=A and is recorded as architect ruling S52-R10.
 - No code, migration, schema, or database changes are part of this pass.
+
+## S77-PO-6 option D re-analysis
+
+- Requirement: every `public.staff_profiles` row must have a valid `display_name`; PostgreSQL NOT NULL rejects omitted inserts and updates setting it to NULL.
+- Compatibility: S71-R10 establishes zero real clients. No backfill migration, default, or historical-data procedure is needed. Provisioning RPCs that already require names remain unchanged; other insert paths and fixtures must supply valid names.
+- Verification: RED integration assertions cover omitted and explicit NULL writes and must fail on main before the migration. A rolled-back NOT NULL-drop mutation must make the assertions detect the regression. Existing name-validity CHECK and guard remain in force.
+- Cross-feature consistency: spec 027 records that workforce projections may rely on staff display names being present.
+- Findings: Open CRITICAL: 0. Open HIGH: 0. Open product decisions for this change: none. Migration and insert-path updates are implementation work in the dependent PR.
 
 ## Architect ruling S52-R10 — gap closed in this pass
 
