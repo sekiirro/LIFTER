@@ -25,17 +25,16 @@ export async function purgeExpiredPoExports(
       );
       // A failed object stays queued, while later artifacts keep progressing.
       if (!response.ok && response.status !== 404) {
-        console.error('po_export_expiry_storage_failed', artifact.job_id);
+        console.error('po_export_expiry_storage_failed');
         continue;
       }
       const marked = await rpc('po_export_expired_mark', {
         p_job_id: artifact.job_id,
         p_object_path: artifact.object_path,
       });
-      if (!marked)
-        console.error('po_export_expiry_mark_failed', artifact.job_id);
+      if (!marked) console.error('po_export_expiry_mark_failed');
     } catch {
-      console.error('po_export_expiry_item_failed', artifact.job_id);
+      console.error('po_export_expiry_item_failed');
     }
   }
 }

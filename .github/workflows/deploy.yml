@@ -1,0 +1,102 @@
+name: Manual Cloudflare deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref_sha:
+        description: Full 40-character commit SHA to build and deploy
+        required: true
+        type: string
+      mode:
+        description: Build only, or deploy after production approval
+        required: true
+        default: build-only
+        type: choice
+        options:
+          - build-only
+          - deploy
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.ref_sha }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.ref_sha }}
+          fetch-depth: 0
+      - name: Validate requested release revision
+        shell: bash
+        env:
+          REF_SHA: ${{ inputs.ref_sha }}
+        run: |
+          if [[ ! "$REF_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo 'ref_sha must be a full 40-character hexadecimal commit SHA' >&2
+            exit 1
+          fi
+          head_sha=$(git rev-parse HEAD)
+          if [[ "$head_sha" != "$REF_SHA" ]]; then
+            echo "Requested ref $REF_SHA does not match checked-out HEAD $head_sha" >&2
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$REF_SHA" FETCH_HEAD; then
+            echo "Requested ref $REF_SHA is not an ancestor of origin/main" >&2
+            exit 1
+          fi
+          echo "Validated release revision $head_sha is an ancestor of origin/main"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:edge
+      - name: Report web Worker upload size
+        run: npx wrangler deploy --dry-run --config wrangler.jsonc
+      - run: npm run build:cron
+
+  deploy:
+    if: ${{ inputs.mode == 'deploy' }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.ref_sha }}
+          fetch-depth: 0
+      - name: Validate requested release revision
+        shell: bash
+        env:
+          REF_SHA: ${{ inputs.ref_sha }}
+        run: |
+          if [[ ! "$REF_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || [[ "$(git rev-parse HEAD)" != "$REF_SHA" ]]; then
+            echo 'ref_sha must be a full SHA matching checked-out HEAD' >&2
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$REF_SHA" FETCH_HEAD || {
+            echo "Requested ref $REF_SHA is not an ancestor of origin/main" >&2
+            exit 1
+          }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:edge
+      - run: npm run build:cron
+      - name: Deploy web Worker
+        run: npx wrangler deploy --config wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy cron Worker
+        run: npx wrangler deploy --config workers/cron/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
