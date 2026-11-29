@@ -10,7 +10,8 @@ import { issue } from './registration-links-fixture';
 const db = sql();
 const rollback = new Error('rollback expiry retention fixture');
 const day = 24 * 60 * 60 * 1000;
-const sampledAt = new Date('2026-11-28T12:00:00.000Z');
+// Keep the fixture window aligned with purge_retention_apply's live clock.
+const sampledAt = new Date();
 afterAll(() => db.end());
 
 type Fixture = Awaited<ReturnType<typeof clientContext>>;
