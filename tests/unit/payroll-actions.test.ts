@@ -102,7 +102,19 @@ describe('Payroll Service & RPC Action Handlers', () => {
           }),
         }),
       });
-      mocks.rpc.mockResolvedValue({ data: 'Test Employee', error: null });
+      mocks.rpc.mockResolvedValue({
+        data: [
+          {
+            user_id: '11111111-1111-1111-1111-111111111111',
+            display_name: 'Test Employee',
+          },
+          {
+            user_id: '22222222-2222-2222-2222-222222222222',
+            display_name: 'Test Employee',
+          },
+        ],
+        error: null,
+      });
 
       const result = await getEligibleEmployees();
       expect(result).toEqual({
