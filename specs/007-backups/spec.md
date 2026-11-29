@@ -4,8 +4,9 @@
 **Created**: 2026-10-27
 **Status**: Draft
 **Input**: D-14 (encrypted local DB + storage exports with restore testing, $0). Architecture v3 § Backups. Constitution Platform constraints: "A failed or missing restore test blocks production migrations." Roadmap production gate.
+**Amended**: 2026-11-29 (S78-PO-6/7/8/9/11; S78-R30/R32/R37) — nightly encrypted Google Drive delivery for DB backups, 120-day Drive-copy retention, and an open legal/privacy confirmation item.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 Actors: **Operator** (the PO, or someone acting on the PO's machine), **Reviewer**.
 
@@ -66,13 +67,27 @@ The operator runs a restore test with a backup folder and the offline private ke
 3. **Given** the wrong private key, **When** run, **Then** it fails clearly (FAIL).
 4. **Given** the restore test, **When** it runs, **Then** the developer's normal local stack and its data are untouched.
 
+### User Story 4 - Scheduled encrypted Google Drive backup (Priority: P1)
+
+The PO configures a nightly Windows Task Scheduler job on the PO laptop to run the existing backup tooling and upload each completed encrypted database backup to the PO's dedicated LIFTER backup folder in Google Drive using rclone authenticated with the PO's own Google OAuth login. Age encryption completes before upload; plaintext database content never leaves the laptop. The job supports a dry run, records a local log, returns non-zero on failure, and removes only backup files older than 120 days inside that dedicated Drive folder. S78-PO-11 confirms deleted client data may remain in Drive backup copies for up to 120 days while live-data retention remains 30 days. Record legal/privacy review as the Open confirmation item DP-09 in `docs/13-production-readiness.md`.
+
+**Independent Test**: Use PATH shims for fake `pg_dump` and rclone executables with temporary local directories; verify command order, encryption before upload, dry-run behavior, failure reporting, and that retention deletes only expired files under the configured backup folder.
+
+**Acceptance Scenarios**:
+
+1. **Given** valid age and rclone configuration on the PO laptop, **When** the scheduled job runs, **Then** it creates a complete encrypted DB backup, uploads only encrypted backup artifacts, logs the outcome locally, and exits 0.
+2. **Given** a dump, encryption, upload, integrity, or pruning failure, **When** the job runs, **Then** it logs a redacted failure and exits non-zero; no incomplete backup is treated as uploaded or complete.
+3. **Given** Drive backups both inside and outside the dedicated LIFTER backup folder, **When** retention runs, **Then** only files older than 120 days inside that folder are eligible for deletion.
+4. **Given** dry-run mode, **When** the job runs, **Then** it reports planned backup, upload, and deletion actions without uploading or deleting Drive content.
+5. **Given** a scheduled task setup, **When** configured on the PO laptop, **Then** Windows Task Scheduler runs the job nightly at the operator-configured time and rclone uses the PO's OAuth credentials from the PO's local rclone configuration.
+
 ### Edge Cases
 
 - No storage buckets exist yet. The storage export step reports "0 buckets" and is extended when the first bucket feature lands.
 - Very large dumps: streaming encryption; memory stays bounded.
 - Windows and Linux both supported for the operator (Docker required for the restore test).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 - **FR-001**: The backup MUST dump roles, schema and data with the pinned database CLI, encrypting each stream to a recipient public key before it touches disk.
 - **FR-002**: The backup MUST record per-table row counts and deterministic content checksums for all application tables (non-system schemas created by migrations, plus auth users), encrypted alongside.
@@ -82,13 +97,24 @@ The operator runs a restore test with a backup folder and the offline private ke
 - **FR-006**: Private keys, connection strings and backup folders MUST never be committed (gitignore) or printed.
 - **FR-007**: The scheduling of daily runs on the operator machine is documented (Windows Task Scheduler and cron), not automated by this feature.
 - **FR-008**: The retention logic and verification comparisons MUST be unit-tested. The end-to-end backup → restore → tamper flow MUST be verified locally by the reviewer.
+- **FR-009**: The PO laptop backup workflow MUST support a nightly Windows Task Scheduler invocation of the existing backup tooling and rclone upload to the dedicated LIFTER backup folder in the PO's Google Drive, authenticated with the PO's own OAuth login. The schedule time is operator-configured.
+- **FR-010**: The workflow MUST encrypt database dump streams with age before any backup content leaves the laptop; only a completed backup's encrypted artifacts and non-sensitive manifest may be uploaded. Plaintext dumps and OAuth tokens MUST NOT be uploaded, committed, or written to logs. The rclone OAuth token MUST remain in the PO's local rclone configuration.
+- **FR-011**: Drive retention MUST automatically delete only backup files older than 120 days and only within the dedicated LIFTER backup folder. It MUST NOT apply the existing local 14-day / 8-week / 12-month policy to Drive copies. Live data keeps its separate 30-day retention rule. Failed/incomplete backups MUST NOT trigger pruning.
+- **FR-012**: The backup workflow MUST verify uploaded artifact integrity against the local manifest and support a periodic restore test using the existing restore-test tooling. A missing or failed restore test continues to block production migrations.
+- **FR-013**: The workflow MUST provide a dry-run mode that performs no remote upload or deletion and reports the planned actions.
+- **FR-014**: The workflow MUST write a local, redacted job log and return a non-zero exit status for dump, encryption, upload, integrity, retention, or restore-test failures.
+- **FR-015**: Hermetic tests MUST use fake dump and rclone executables injected through PATH shims. Tests MUST assert encryption precedes upload, dry-run has no remote side effects, failure visibility is correct, and no path outside the dedicated backup folder is ever deleted.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 - **SC-001**: A local end-to-end run yields PASS with 100% of tables matching.
 - **SC-002**: The tamper and wrong-key cases yield FAIL 100% of the time.
 - **SC-003**: 0 plaintext dump bytes are found on disk after a backup.
 - **SC-004**: The retention unit tests cover ≥ 18 months of synthetic history.
+- **SC-005**: A hermetic scheduled-job test proves that uploaded database content is encrypted before transfer and that the PO OAuth token never appears in repository files or captured logs.
+- **SC-006**: Retention tests prove that only files older than 120 days inside the dedicated LIFTER backup folder are deleted; a sentinel outside that folder and files at or newer than the cutoff remain untouched.
+- **SC-007**: Dry-run tests observe zero upload and deletion calls; each injected operational failure produces a local redacted log entry and non-zero exit.
+- **SC-008**: The scheduled job verifies uploaded manifest hashes and records a successful periodic restore-test result before the production backup gate can be closed.
 
 ## Assumptions
 
@@ -96,3 +122,5 @@ The operator runs a restore test with a backup folder and the offline private ke
 - Running against staging or prod requires the PO to supply the connection string at run time. No remote run happens in this feature.
 - RPO ≤ 24 h and RTO ≤ 4 h are operational targets checked later in a drill against a fresh Free project (needs PO approval).
 - GitHub Actions as an optional runner is out of scope. It would need a secret, which needs PO approval.
+- The existing F7 implementation covers database dumps only: when Storage buckets exist it currently fails with `STORAGE_EXPORT_UNSUPPORTED`. This amendment does not claim Storage backup coverage; a separate scoped amendment must add and verify it before BR-01 can be considered complete for Storage.
+- The 120-day Drive retention is explicitly limited to Drive backup copies under S78-PO-8 and S78-PO-11. Deleted client data may remain in those copies for up to 120 days while live data retains the separate 30-day rule. Legal/privacy review is an Open confirmation item DP-09; this amendment records that review item and does not close it.
