@@ -43,17 +43,18 @@ The scheduled delivery extends the existing backup command with an operator-conf
   9. Tear down in `finally`.
 
   Exit codes: 0 PASS, 1 FAIL, 2 usage.
+
 - **Keygen.** `keygen.mjs --out <path>` writes the identity, refusing to overwrite, and prints only the public recipient.
 - **Scripts.** `backup`, `backup:restore-test` and `backup:keygen` in package.json.
 - **Gitignore.** `backups/`, `*.age`, `age-identity*.txt`.
 
 ## Constitution Check
 
-| Principle | Status |
-|---|---|
-| VII Privacy | Encryption before disk. The private key stays offline. Logs are redacted. ✅ |
-| Platform (D-14, restore gate) | Delivers the backup and the restore test. $0. ✅ |
-| IV Scope | Exactly D-14 and the Architecture design. Nothing deployed or scheduled automatically. ✅ |
+| Principle                     | Status                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| VII Privacy                   | Encryption before disk. The private key stays offline. Logs are redacted. ✅              |
+| Platform (D-14, restore gate) | Delivers the backup and the restore test. $0. ✅                                          |
+| IV Scope                      | Exactly D-14 and the Architecture design. Nothing deployed or scheduled automatically. ✅ |
 
 ## NEEDS DECISION
 

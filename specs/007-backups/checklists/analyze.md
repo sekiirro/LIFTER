@@ -13,26 +13,26 @@
 - `tasks.md` defines T008..T015. T008..T010 are RED-first; all amendment tasks remain unchecked for the implementation lane.
 - Existing FR-001..FR-008 and SC-001..SC-004 remain mapped to existing tasks. New requirements map as follows:
 
-| Requirement | Task coverage |
-|---|---|
-| FR-009 | T008, T011, T015 |
-| FR-010 | T008, T011, T015 |
-| FR-011 | T009, T012, T015 |
-| FR-012 | T010, T013, T015 |
-| FR-013 | T008, T011, T014, T015 |
-| FR-014 | T008, T010, T011, T013, T014, T015 |
-| FR-015 | T008, T009, T014, T015 |
+| Requirement | Task coverage                      |
+| ----------- | ---------------------------------- |
+| FR-009      | T008, T011, T015                   |
+| FR-010      | T008, T011, T015                   |
+| FR-011      | T009, T012, T015                   |
+| FR-012      | T010, T013, T015                   |
+| FR-013      | T008, T011, T014, T015             |
+| FR-014      | T008, T010, T011, T013, T014, T015 |
+| FR-015      | T008, T009, T014, T015             |
 
 - SC-005 → T008/T011/T014; SC-006 → T009/T012; SC-007 → T008/T011/T014; SC-008 → T010/T013.
 - Task ordering makes new hermetic tests precede their implementation tasks. Tests are planned, not present or executed in this docs-only amendment.
 
 ## Findings
 
-| ID | Category | Severity | Location | Finding | Disposition |
-|---|---|---|---|---|---|
-| A1 | Privacy/legal | MEDIUM | `docs/13-production-readiness.md` DP-09; `spec.md` FR-011 | S78-PO-11 confirms deleted client data may persist in Drive backup copies up to 120 days while live-data retention remains 30 days. Legal/privacy review confirmation remains Open. | Recorded in DP-09 as an Open confirmation item. Technical retention scope is decided; no further product decision is needed for this docs amendment. |
-| A2 | Scope/coverage | MEDIUM | `scripts/backup/backup.mjs`; `spec.md` Storage clarification; docs BR-01 | Current F7 rejects non-empty Storage buckets (`STORAGE_EXPORT_UNSUPPORTED`); storage export/restore is not already covered. The conditional scope remains database-only and marks Storage readiness as an explicit gap. | Clarified in spec and readiness register; separate Storage scope is not added or inferred. |
-| A3 | Verification | LOW | `tasks.md` T008..T015 | Implementation and RED-first tests do not exist in this docs-only PR, so runtime behavior cannot be validated here. | Tasks remain unchecked and specify tests first; validate in the authorized implementation lane. |
+| ID  | Category       | Severity | Location                                                                 | Finding                                                                                                                                                                                                                 | Disposition                                                                                                                                          |
+| --- | -------------- | -------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1  | Privacy/legal  | MEDIUM   | `docs/13-production-readiness.md` DP-09; `spec.md` FR-011                | S78-PO-11 confirms deleted client data may persist in Drive backup copies up to 120 days while live-data retention remains 30 days. Legal/privacy review confirmation remains Open.                                     | Recorded in DP-09 as an Open confirmation item. Technical retention scope is decided; no further product decision is needed for this docs amendment. |
+| A2  | Scope/coverage | MEDIUM   | `scripts/backup/backup.mjs`; `spec.md` Storage clarification; docs BR-01 | Current F7 rejects non-empty Storage buckets (`STORAGE_EXPORT_UNSUPPORTED`); storage export/restore is not already covered. The conditional scope remains database-only and marks Storage readiness as an explicit gap. | Clarified in spec and readiness register; separate Storage scope is not added or inferred.                                                           |
+| A3  | Verification   | LOW      | `tasks.md` T008..T015                                                    | Implementation and RED-first tests do not exist in this docs-only PR, so runtime behavior cannot be validated here.                                                                                                     | Tasks remain unchecked and specify tests first; validate in the authorized implementation lane.                                                      |
 
 ## PO decision status
 

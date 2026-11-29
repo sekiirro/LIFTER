@@ -6,7 +6,7 @@
 **Input**: D-14 (encrypted local DB + storage exports with restore testing, $0). Architecture v3 § Backups. Constitution Platform constraints: "A failed or missing restore test blocks production migrations." Roadmap production gate.
 **Amended**: 2026-11-29 (S78-PO-6/7/8/9/11; S78-R30/R32/R37) — nightly encrypted Google Drive delivery for DB backups, 120-day Drive-copy retention, and an open legal/privacy confirmation item.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 Actors: **Operator** (the PO, or someone acting on the PO's machine), **Reviewer**.
 
@@ -87,7 +87,7 @@ The PO configures a nightly Windows Task Scheduler job on the PO laptop to run t
 - Very large dumps: streaming encryption; memory stays bounded.
 - Windows and Linux both supported for the operator (Docker required for the restore test).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 - **FR-001**: The backup MUST dump roles, schema and data with the pinned database CLI, encrypting each stream to a recipient public key before it touches disk.
 - **FR-002**: The backup MUST record per-table row counts and deterministic content checksums for all application tables (non-system schemas created by migrations, plus auth users), encrypted alongside.
@@ -105,7 +105,7 @@ The PO configures a nightly Windows Task Scheduler job on the PO laptop to run t
 - **FR-014**: The workflow MUST write a local, redacted job log and return a non-zero exit status for dump, encryption, upload, integrity, retention, or restore-test failures.
 - **FR-015**: Hermetic tests MUST use fake dump and rclone executables injected through PATH shims. Tests MUST assert encryption precedes upload, dry-run has no remote side effects, failure visibility is correct, and no path outside the dedicated backup folder is ever deleted.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 - **SC-001**: A local end-to-end run yields PASS with 100% of tables matching.
 - **SC-002**: The tamper and wrong-key cases yield FAIL 100% of the time.
