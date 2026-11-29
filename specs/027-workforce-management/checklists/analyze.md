@@ -1,3 +1,7 @@
+## S78 date-only status revalidation — 2026-11-29 UTC (copy-only, S78-PO-13)
+
+Revalidated after recording the approved ledger reason labels (S78-PO-13) in `copy-approved-cb02-cb04-cb05.md` and the FR-029 traceability evidence line: copy-only approved strings; no FR/SC requirement text, plan or task changed. Keys proposed: `workforce.report.ledger.reason.checkin_delay`, `workforce.report.ledger.reason.plan_delay`, `workforce.report.ledger.reason.refund_reversal`. **0 open CRITICAL / 0 open HIGH.**
+
 ## S78 date-only status revalidation — 2026-11-29 UTC (T036)
 
 Revalidated after the status-only T036 tick and traceability evidence, evidenced by PR #459 MERGED `085d6d7489661b1087c4fbc802275b24997365c2`, exact-head CI `46192382356` on `c92f21e1b6dd371849d5361e4751ae5b37e0c4c1`: task tick and traceability rows only; no FR/SC requirement text, plan or approved copy changed, so no full Analyze rerun is required for this status-only update. The FR-018 traceability note that no dispute model existed is superseded by the merged T036 model. **0 open CRITICAL / 0 open HIGH.**

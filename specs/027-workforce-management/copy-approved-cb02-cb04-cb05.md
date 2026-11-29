@@ -251,3 +251,17 @@ Key names: key: assigned in the quality UI PR
 | `client_unreachable`        | Client was unreachable or contact details were wrong. | معرفتش أوصل للعميل أو بيانات التواصل غلط. |
 | `wrong_trainer_attributed`  | Follow-up attributed to the wrong Trainer.            | التواصل المفروض يكون مع مدرب تاني.        |
 | `system_or_technical_issue` | System or technical issue.                            | مشكلة في السيستم.                         |
+
+---
+
+## S78-PO-13 — ledger reason labels for automatic penalties
+
+**Status**: APPROVED — S78-PO-13 (2026-11-29) approved three short EN/AR labels for the automatic penalty ledger rows that carry no written note (check-in delay, plan delay, refund reversal). Source: `C:/Users/NEW LAP/.lifter/runs/s78-po/s78-po-13.verbatim.txt`. Feature: `specs/027-workforce-management`. These keys are proposed under the existing ledger key family (`workforce.report.ledger.reason.*`) and are recorded here verbatim; no shipped string is changed by this record.
+
+| Key                                              | EN              | AR           |
+| ------------------------------------------------ | --------------- | ------------ |
+| `workforce.report.ledger.reason.checkin_delay`   | Check-in delay  | تأخر التواصل |
+| `workforce.report.ledger.reason.plan_delay`      | Plan delay      | تأخر الخطة   |
+| `workforce.report.ledger.reason.refund_reversal` | Refund reversal | استرداد ملغي |
+
+Counts: 3 rows.
