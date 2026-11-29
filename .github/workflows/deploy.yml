@@ -8,13 +8,19 @@ on:
         required: true
         type: string
       mode:
-        description: Build only, or deploy after production approval
+        description: Build only, deploy the web Worker, or deploy the cron Worker
         required: true
         default: build-only
         type: choice
         options:
           - build-only
-          - deploy
+          - deploy-web
+          - deploy-cron
+      provision_secrets:
+        description: Upload temporary runtime secrets with this Worker deployment
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -25,6 +31,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ inputs.mode == 'build-only' || inputs.mode == 'deploy-web' || inputs.mode == 'deploy-cron' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -60,9 +67,11 @@ jobs:
       - name: Report web Worker upload size
         run: npx wrangler deploy --dry-run --config wrangler.jsonc
       - run: npm run build:cron
+      - name: Report cron Worker upload size
+        run: npx wrangler deploy --dry-run --config workers/cron/wrangler.jsonc
 
-  deploy:
-    if: ${{ inputs.mode == 'deploy' }}
+  deploy-web:
+    if: ${{ inputs.mode == 'deploy-web' }}
     needs: build
     runs-on: ubuntu-latest
     environment: production
@@ -91,12 +100,76 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build:edge
-      - run: npm run build:cron
+      - name: Write temporary web Worker secrets file
+        if: ${{ inputs.provision_secrets }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          APP_ORIGIN: ${{ secrets.APP_ORIGIN }}
+          SIGNUP_RATE_KEY: ${{ secrets.SIGNUP_RATE_KEY }}
+          SIGNUP_ATTEST_KEY: ${{ secrets.SIGNUP_ATTEST_KEY }}
+        run: node scripts/worker-secrets-file.mjs --worker web --output "$RUNNER_TEMP/lifter-web-secrets.json"
       - name: Deploy web Worker
-        run: npx wrangler deploy --config wrangler.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROVISION_SECRETS: ${{ inputs.provision_secrets }}
+        run: |
+          if [[ "$PROVISION_SECRETS" == "true" ]]; then
+            npx wrangler deploy --config wrangler.jsonc --secrets-file "$RUNNER_TEMP/lifter-web-secrets.json"
+          else
+            npx wrangler deploy --config wrangler.jsonc
+          fi
+      - name: Remove temporary web Worker secrets file
+        if: ${{ always() }}
+        run: rm -f -- "$RUNNER_TEMP/lifter-web-secrets.json"
+
+  deploy-cron:
+    if: ${{ inputs.mode == 'deploy-cron' }}
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.ref_sha }}
+          fetch-depth: 0
+      - name: Validate requested release revision
+        shell: bash
+        env:
+          REF_SHA: ${{ inputs.ref_sha }}
+        run: |
+          if [[ ! "$REF_SHA" =~ ^[0-9a-fA-F]{40}$ ]] || [[ "$(git rev-parse HEAD)" != "$REF_SHA" ]]; then
+            echo 'ref_sha must be a full SHA matching checked-out HEAD' >&2
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$REF_SHA" FETCH_HEAD || {
+            echo "Requested ref $REF_SHA is not an ancestor of origin/main" >&2
+            exit 1
+          }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:cron
+      - name: Write temporary cron Worker secrets file
+        if: ${{ inputs.provision_secrets }}
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/worker-secrets-file.mjs --worker cron --output "$RUNNER_TEMP/lifter-cron-secrets.json"
       - name: Deploy cron Worker
-        run: npx wrangler deploy --config workers/cron/wrangler.jsonc
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROVISION_SECRETS: ${{ inputs.provision_secrets }}
+        run: |
+          if [[ "$PROVISION_SECRETS" == "true" ]]; then
+            npx wrangler deploy --config workers/cron/wrangler.jsonc --secrets-file "$RUNNER_TEMP/lifter-cron-secrets.json"
+          else
+            npx wrangler deploy --config workers/cron/wrangler.jsonc
+          fi
+      - name: Remove temporary cron Worker secrets file
+        if: ${{ always() }}
+        run: rm -f -- "$RUNNER_TEMP/lifter-cron-secrets.json"
