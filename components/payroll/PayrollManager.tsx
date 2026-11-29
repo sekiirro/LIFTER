@@ -527,7 +527,7 @@ export function PayrollManager({
                 {emp.role === 'trainer'
                   ? messages['staff.clientDirectory.assignment']
                   : messages['forms.staffRole.sales']}{' '}
-                ({emp.userId.slice(0, 8)})
+                (<Bidi dir="auto">{emp.displayName}</Bidi>)
               </option>
             ))}
           </select>

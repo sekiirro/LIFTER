@@ -125,6 +125,19 @@ describe('Monthly quality UI (T034 / FR-009 / FR-023)', () => {
     expect(html).toContain('اتسجلت في');
   });
 
+  it('shows approved staff names in quality history without exposing actor UUIDs', () => {
+    const html = render({
+      ...props(),
+      staffNames: { [actorId]: 'Platform Owner Amina' },
+    } as MonthlyQualityViewProps);
+    const text = html.replace(/<[^>]*>/g, ' ');
+
+    expect(text).toContain('Trainer A');
+    expect(text).toContain('Platform Owner Amina');
+    expect(text).not.toContain(actorId);
+    expect(text).not.toContain(actorId.slice(0, 8));
+  });
+
   it('omits negative fields for transformation and disables finalized months', () => {
     const transformationHtml = render(
       props({

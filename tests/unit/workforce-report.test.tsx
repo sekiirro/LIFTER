@@ -205,13 +205,38 @@ describe('WorkforceReportView', () => {
   const enMessages = getMessages('en');
   const arMessages = getMessages('ar');
 
+  it('renders a ledger staff name without falling back to the staff UUID', () => {
+    const report = {
+      ...sampleReport,
+      ledger: [
+        {
+          ...sampleReport.ledger[0]!,
+          staff_name: null,
+        },
+      ],
+    };
+    const html = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: enMessages,
+        currentMonth: '2026-11',
+      }),
+    );
+    const text = html.replace(/<[^>]*>/g, ' ');
+
+    expect(text).toContain('Coach Ahmed');
+    expect(text).not.toContain(trainerId);
+  });
+
   it('renders loading state', () => {
     const html = renderToStaticMarkup(
       createElement(WorkforceReportView, {
         report: null,
         status: 'loading',
         locale: 'en',
-        messages: enMessages,
+        messages: getMessages('en'),
         currentMonth: '2026-11',
       }),
     );
@@ -225,7 +250,7 @@ describe('WorkforceReportView', () => {
         report: null,
         status: 'denied',
         locale: 'en',
-        messages: enMessages,
+        messages: getMessages('en'),
         currentMonth: '2026-11',
       }),
     );
@@ -249,7 +274,7 @@ describe('WorkforceReportView', () => {
         report: null,
         status: 'error',
         locale: 'en',
-        messages: enMessages,
+        messages: getMessages('en'),
         currentMonth: '2026-11',
       }),
     );
@@ -273,7 +298,7 @@ describe('WorkforceReportView', () => {
         },
         status: 'ok',
         locale: 'en',
-        messages: enMessages,
+        messages: getMessages('en'),
         currentMonth: '2026-11',
       }),
     );
@@ -286,7 +311,7 @@ describe('WorkforceReportView', () => {
         report: sampleReport,
         status: 'ok',
         locale: 'en',
-        messages: enMessages,
+        messages: getMessages('en'),
         currentMonth: '2026-11',
       }),
     );
@@ -428,7 +453,7 @@ describe('WorkforceReportView', () => {
         report: qualityReport,
         status: 'ok',
         locale: 'en',
-        messages: enMessages,
+        messages: getMessages('en'),
         currentMonth: '2026-11',
       }),
     );
@@ -454,7 +479,7 @@ describe('WorkforceReportView', () => {
         report: sampleReport,
         status: 'ok',
         locale: 'en',
-        messages: enMessages,
+        messages: getMessages('en'),
         currentMonth: '2026-11',
       }),
     );
@@ -689,5 +714,179 @@ describe('WorkforceReportPage server route', () => {
     const html = renderToStaticMarkup(page);
     expect(html).toContain('Workforce report');
     expect(html).toContain('Coach Ahmed');
+  });
+
+  it('WF-UUID-01: renders staff display names and no raw UUIDs in totals and sales tables (EN/AR)', () => {
+    const uuidPattern =
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+    const testData: Array<{
+      locale: 'en' | 'ar';
+      trainerName: string;
+      salesName: string;
+    }> = [
+      { locale: 'en', trainerName: 'Coach Ahmed', salesName: 'Sales Rep Sara' },
+      { locale: 'ar', trainerName: 'كابتن أحمد', salesName: 'سارة مبيعات' },
+    ];
+
+    for (const { locale, trainerName, salesName } of testData) {
+      const messages = getMessages(locale);
+      const report: WorkforceReportData = {
+        ...sampleReport,
+        totals: [
+          {
+            staff_user_id: trainerId,
+            role: 'trainer',
+            display_name: trainerName,
+            points: '5.00',
+            is_negative: false,
+          },
+          {
+            staff_user_id: salesId,
+            role: 'sales',
+            display_name: salesName,
+            points: '8.00',
+            is_negative: false,
+          },
+        ],
+        trainers: [
+          {
+            staff_user_id: trainerId,
+            role: 'trainer',
+            display_name: trainerName,
+            points: '5.00',
+            is_negative: false,
+          },
+        ],
+        sales: [
+          {
+            staff_user_id: salesId,
+            role: 'sales',
+            display_name: salesName,
+            points: '8.00',
+            is_negative: false,
+          },
+        ],
+        ledger: [],
+      };
+
+      const html = renderToStaticMarkup(
+        createElement(WorkforceReportView, {
+          report,
+          status: 'ok',
+          locale,
+          messages,
+          currentMonth: '2026-11',
+          salesFunnel: {
+            status: 'ok',
+            rows: [
+              {
+                month: '2026-11-01',
+                sales_user_id: salesId,
+                link_count: 5,
+                registration_count: 3,
+                approval_count: 2,
+                first_payment_count: 2,
+                acquisition_point_count: 2,
+                acquisition_points: '2.00',
+                refund_reversal_count: 0,
+                refund_reversal_points: '0.00',
+                point_deduction_count: 0,
+                point_deduction_points: '0.00',
+                po_adjustment_count: 0,
+                po_adjustment_points: '0.00',
+              },
+            ],
+          },
+        }),
+      );
+
+      // Display names must be rendered
+      expect(html).toContain(trainerName);
+      expect(html).toContain(salesName);
+
+      // Visible text in totals and sales tables must not contain raw UUID
+      const visibleText = html.replace(/<[^>]+>/g, ' ');
+      expect(visibleText).not.toMatch(uuidPattern);
+    }
+  });
+
+  it('WF-UUID-01: renders no raw UUIDs in totals and sales tables when staff display name is null', () => {
+    const uuidPattern =
+      /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+    const reportWithoutNames: WorkforceReportData = {
+      ...sampleReport,
+      totals: [
+        {
+          staff_user_id: trainerId,
+          role: 'trainer',
+          display_name: null,
+          points: '5.00',
+          is_negative: false,
+        },
+        {
+          staff_user_id: salesId,
+          role: 'sales',
+          display_name: null,
+          points: '8.00',
+          is_negative: false,
+        },
+      ],
+      trainers: [
+        {
+          staff_user_id: trainerId,
+          role: 'trainer',
+          display_name: null,
+          points: '5.00',
+          is_negative: false,
+        },
+      ],
+      sales: [
+        {
+          staff_user_id: salesId,
+          role: 'sales',
+          display_name: null,
+          points: '8.00',
+          is_negative: false,
+        },
+      ],
+      ledger: [],
+    };
+
+    const html = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report: reportWithoutNames,
+        status: 'ok',
+        locale: 'en',
+        messages: getMessages('en'),
+        currentMonth: '2026-11',
+        salesFunnel: {
+          status: 'ok',
+          rows: [
+            {
+              month: '2026-11-01',
+              sales_user_id: salesId,
+              link_count: 5,
+              registration_count: 3,
+              approval_count: 2,
+              first_payment_count: 2,
+              acquisition_point_count: 2,
+              acquisition_points: '2.00',
+              refund_reversal_count: 0,
+              refund_reversal_points: '0.00',
+              point_deduction_count: 0,
+              point_deduction_points: '0.00',
+              po_adjustment_count: 0,
+              po_adjustment_points: '0.00',
+            },
+          ],
+        },
+      }),
+    );
+
+    // Visible text in rendered output must not contain raw UUID
+    const visibleText = html.replace(/<[^>]+>/g, ' ');
+    expect(visibleText).not.toMatch(uuidPattern);
   });
 });

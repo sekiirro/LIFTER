@@ -329,9 +329,9 @@ export function WorkforceReportView({
                         {filteredTrainers.map((staff) => (
                           <tr key={staff.staff_user_id}>
                             <td id={`staff-total-${staff.staff_user_id}`}>
-                              {staff.display_name || (
-                                <Bidi dir="ltr">{staff.staff_user_id}</Bidi>
-                              )}
+                              {staff.display_name ? (
+                                <Bidi dir="auto">{staff.display_name}</Bidi>
+                              ) : null}
                               <div className={styles.pointActions}>
                                 <Button
                                   variant="secondary"
@@ -432,9 +432,9 @@ export function WorkforceReportView({
                         {filteredSales.map((staff) => (
                           <tr key={staff.staff_user_id}>
                             <td id={`staff-total-${staff.staff_user_id}`}>
-                              {staff.display_name || (
-                                <Bidi dir="ltr">{staff.staff_user_id}</Bidi>
-                              )}
+                              {staff.display_name ? (
+                                <Bidi dir="auto">{staff.display_name}</Bidi>
+                              ) : null}
                               <div className={styles.pointActions}>
                                 <Button
                                   variant="secondary"
@@ -589,10 +589,19 @@ export function WorkforceReportView({
                           </thead>
                           <tbody>
                             {salesFunnel.rows.map((row) => {
-                              const staff = sales.find(
-                                (candidate) =>
-                                  candidate.staff_user_id === row.sales_user_id,
-                              );
+                              const staff =
+                                sales.find(
+                                  (candidate) =>
+                                    candidate.staff_user_id ===
+                                    row.sales_user_id,
+                                ) ??
+                                staffOptions.find(
+                                  (candidate) =>
+                                    candidate.staff_user_id ===
+                                    row.sales_user_id,
+                                );
+                              const displayName =
+                                staff?.display_name ?? row.display_name;
                               const metric = (
                                 count: number,
                                 points?: string,
@@ -616,9 +625,9 @@ export function WorkforceReportView({
                               return (
                                 <tr key={row.sales_user_id}>
                                   <td className={styles.funnelName}>
-                                    {staff?.display_name || (
-                                      <Bidi dir="ltr">{row.sales_user_id}</Bidi>
-                                    )}
+                                    {displayName ? (
+                                      <Bidi dir="auto">{displayName}</Bidi>
+                                    ) : null}
                                   </td>
                                   <td className={styles.numericCell}>
                                     {metric(row.link_count)}
@@ -786,10 +795,7 @@ export function WorkforceReportView({
                           </td>
                           <td>{categoryLabel(entry.category)}</td>
                           <td id={`ledger-staff-${rowIdentifier}`}>
-                            {entry.staff_name ||
-                              (isDisputeEntry ? null : (
-                                <Bidi dir="ltr">{entry.staff_user_id}</Bidi>
-                              ))}
+                            {entry.staff_name}
                           </td>
                           <td className={styles.metaText}>
                             {entry.reason ? (

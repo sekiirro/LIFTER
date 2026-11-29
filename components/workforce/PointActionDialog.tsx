@@ -272,8 +272,12 @@ export function PointActionDialog({
               }}
             >
               {targets.map((target) => (
-                <option key={target.staff_user_id} value={target.staff_user_id}>
-                  {target.display_name || target.staff_user_id} ·{' '}
+                <option
+                  key={target.staff_user_id}
+                  value={target.staff_user_id}
+                  dir="auto"
+                >
+                  {target.display_name ?? ''} ·{' '}
                   {target.role === 'trainer'
                     ? messages['staff.clientDirectory.assignment']
                     : messages['forms.staffRole.sales']}

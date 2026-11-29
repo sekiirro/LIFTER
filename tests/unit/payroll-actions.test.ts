@@ -89,22 +89,61 @@ describe('Payroll Service & RPC Action Handlers', () => {
         select: vi.fn().mockReturnValue({
           in: vi.fn().mockResolvedValue({
             data: [
-              { user_id: 'trainer-1', role: 'trainer' },
-              { user_id: 'sales-1', role: 'sales' },
+              {
+                user_id: '11111111-1111-1111-1111-111111111111',
+                role: 'trainer',
+              },
+              {
+                user_id: '22222222-2222-2222-2222-222222222222',
+                role: 'sales',
+              },
             ],
             error: null,
           }),
         }),
       });
+      mocks.rpc.mockResolvedValue({ data: 'Test Employee', error: null });
 
       const result = await getEligibleEmployees();
       expect(result).toEqual({
         status: 'ok',
         employees: [
-          { userId: 'trainer-1', role: 'trainer' },
-          { userId: 'sales-1', role: 'sales' },
+          {
+            userId: '11111111-1111-1111-1111-111111111111',
+            displayName: 'Test Employee',
+            role: 'trainer',
+          },
+          {
+            userId: '22222222-2222-2222-2222-222222222222',
+            displayName: 'Test Employee',
+            role: 'sales',
+          },
         ],
       });
+    });
+
+    it('does not expose payroll employees when an approved name read fails', async () => {
+      mocks.actor.mockResolvedValue({
+        userId: 'po-1',
+        role: 'platform_owner',
+        activeWorkspaceIds: [],
+      });
+      mocks.from.mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          in: vi.fn().mockResolvedValue({
+            data: [
+              {
+                user_id: '11111111-1111-1111-1111-111111111111',
+                role: 'trainer',
+              },
+            ],
+            error: null,
+          }),
+        }),
+      });
+      mocks.rpc.mockResolvedValue({ data: null, error: { message: 'denied' } });
+
+      expect(await getEligibleEmployees()).toEqual({ status: 'unavailable' });
     });
   });
 

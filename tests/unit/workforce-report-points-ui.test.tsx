@@ -4,6 +4,7 @@ import { act, createElement } from 'react';
 import type { Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { WorkforceReportView } from '../../components/workforce/WorkforceReportView';
+import { listOpenRefundFaultReviewsAction } from '../../app/(app)/workforce/report/refund-fault-actions';
 import { getMessages } from '../../lib/i18n';
 import type {
   PointAdjustmentInput,
@@ -219,6 +220,35 @@ afterEach(async () => {
 });
 
 describe('T013 PO manual points UI', () => {
+  it('renders a refund fault staff choice by display name only', async () => {
+    const reviewId = '44444444-4444-4000-8000-444444444444';
+    const purchaseId = '55555555-5555-4000-8000-555555555555';
+    vi.mocked(listOpenRefundFaultReviewsAction).mockResolvedValueOnce({
+      status: 'ok',
+      reviews: [
+        {
+          review_id: reviewId,
+          acquisition_key: 'acquisition-key',
+          purchase_id: purchaseId,
+          opened_at: '2026-11-28T00:00:00Z',
+        },
+      ],
+    });
+
+    await renderView();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await click(
+      host.querySelector<HTMLInputElement>(
+        `input[name="staff-fault-${reviewId}"]`,
+      )!,
+    );
+
+    expect(host.textContent).toContain('Aleksandra Wiśniewska-Kowalczyk');
+    expect(host.textContent).not.toContain(trainerId);
+  });
+
   it('ships the approved CB-02 point copy byte-exact in EN and AR', () => {
     expect(getMessages('en')).toMatchObject({
       'workforce.report.points.add': 'Add points',

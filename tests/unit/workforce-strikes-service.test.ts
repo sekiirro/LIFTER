@@ -9,6 +9,8 @@ const strikeId = '22222222-2222-2222-2222-222222222222';
 describe('loadStrikeReview correction history', () => {
   it('loads the PO correction projection for each strike without extra identifiers', async () => {
     const rpc = vi.fn(async (name: string) => {
+      if (name === 'get_staff_display_name')
+        return { data: 'Coach Samira', error: null };
       if (name === 'get_workforce_strikes')
         return {
           data: {
@@ -75,10 +77,14 @@ describe('loadStrikeReview correction history', () => {
     } as unknown as SupabaseClient;
 
     const result = await loadStrikeReview(client, workspaceId);
+    expect(rpc).toHaveBeenCalledWith('get_staff_display_name', {
+      p_target_user_id: trainerId,
+    });
     expect(result).toMatchObject({
       status: 'ok',
       trainers: [
         {
+          displayName: 'Coach Samira',
           strikes: [
             {
               strikeId,

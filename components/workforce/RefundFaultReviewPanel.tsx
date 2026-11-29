@@ -282,9 +282,9 @@ export function RefundFaultReviewPanel({
                               }}
                             />
                             <span>
-                              {person.display_name || (
-                                <Bidi dir="ltr">{person.staff_user_id}</Bidi>
-                              )}
+                              {person.display_name ? (
+                                <Bidi dir="auto">{person.display_name}</Bidi>
+                              ) : null}
                             </span>
                           </label>
                           {selected && (
@@ -302,7 +302,11 @@ export function RefundFaultReviewPanel({
                                 value={
                                   decision.points[person.staff_user_id] ?? ''
                                 }
-                                aria-label={`${m['workforce.report.ledger.column.points']}: ${person.display_name ?? person.staff_user_id}`}
+                                aria-label={
+                                  person.display_name
+                                    ? `${m['workforce.report.ledger.column.points']}: ${person.display_name}`
+                                    : m['workforce.report.ledger.column.points']
+                                }
                                 onChange={(event) =>
                                   updateDecision(review.review_id, {
                                     ...decision,

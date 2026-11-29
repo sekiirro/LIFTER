@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { getActor } from '../auth/actor';
 import { createSessionClient } from '../supabase/server';
+import { readStaffDisplayNames } from '../staff/display-names';
 import {
   decimalToMinorUnits,
   isAllowedCurrencyForMarket,
@@ -13,6 +14,7 @@ export type PayrollAdjustmentCategory =
 
 export type EligibleEmployee = {
   userId: string;
+  displayName: string;
   role: 'trainer' | 'sales';
 };
 
@@ -205,8 +207,17 @@ export async function getEligibleEmployees(): Promise<
     return { status: 'unavailable' };
   }
 
-  const employees: EligibleEmployee[] = (data ?? []).map((row) => ({
+  const rows = data ?? [];
+  const displayNames = await readStaffDisplayNames(
+    client,
+    rows.map((row) => row.user_id),
+  );
+  if (rows.some((row) => !displayNames[row.user_id])) {
+    return { status: 'unavailable' };
+  }
+  const employees: EligibleEmployee[] = rows.map((row) => ({
     userId: row.user_id,
+    displayName: displayNames[row.user_id]!,
     role: row.role as 'trainer' | 'sales',
   }));
 

@@ -53,6 +53,7 @@ async function renderManager() {
           initialEmployees: [
             {
               userId: '00000000-0000-0000-0000-000000000001',
+              displayName: 'Coach Samira',
               role: 'trainer',
             },
           ],

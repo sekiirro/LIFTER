@@ -11,6 +11,7 @@ export type TrainerCheckinRow = {
   username_normalized: string | null;
   telegram_username: string | null;
   responsible_trainer_id: string | null;
+  responsible_trainer_name?: string | null;
   scheduled_at: string;
   submitted_at: string | null;
   followup_due_at: string | null;
