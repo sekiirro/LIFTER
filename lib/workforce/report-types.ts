@@ -34,6 +34,8 @@ export type LedgerEntry = {
   operation: LedgerOperation | null;
   original_entry_id: string | null;
   original_entry_kind: 'earned' | 'adjustment' | null;
+  dispute_assignment_id?: string | null;
+  is_disputed?: boolean;
 };
 
 export type MonthSnapshot = {

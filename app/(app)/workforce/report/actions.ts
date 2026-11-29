@@ -1,6 +1,6 @@
 'use server';
 
-import { refresh } from 'next/cache';
+import { refresh, revalidatePath } from 'next/cache';
 import { requireActor } from '../../../../lib/auth/actor';
 import { createSessionClient } from '../../../../lib/supabase/server';
 import {
@@ -149,5 +149,70 @@ export async function reattributePointEntryAction(
     return result;
   } catch {
     return { status: 'error' };
+  }
+}
+
+const disputeReasonCodes = new Set([
+  'follow_up_not_recorded',
+  'recorded_time_incorrect',
+  'client_unreachable',
+  'wrong_trainer_attributed',
+  'system_or_technical_issue',
+]);
+
+export async function openWorkforceCheckinDisputeAction(input: {
+  workspaceId: string;
+  assignmentId: string;
+  reasonCode: string;
+  idempotencyKey: string;
+}) {
+  const actor = await requireActor();
+  if (actor.role !== 'platform_owner') return { status: 'denied' as const };
+  if (
+    !input ||
+    !isUuid(input.workspaceId) ||
+    !isUuid(input.assignmentId) ||
+    !isUuid(input.idempotencyKey) ||
+    !disputeReasonCodes.has(input.reasonCode)
+  ) {
+    return { status: 'invalid_input' as const };
+  }
+
+  const client = await createSessionClient();
+  if (!client) return { status: 'error' as const };
+  try {
+    const { data, error } = await client.rpc('open_workforce_checkin_dispute', {
+      p_workspace_id: input.workspaceId,
+      p_assignment_id: input.assignmentId,
+      p_reason_code: input.reasonCode,
+      p_idempotency_key: input.idempotencyKey,
+    });
+    if (error) {
+      return {
+        status:
+          error.code === '42501' ? ('denied' as const) : ('error' as const),
+      };
+    }
+    if (!data || typeof data !== 'object' || !('status' in data)) {
+      return { status: 'error' as const };
+    }
+    const resultStatus = (data as { status?: unknown }).status;
+    if (resultStatus === 'ok') {
+      revalidatePath('/workforce/report');
+      return { status: 'ok' as const };
+    }
+    if (
+      resultStatus === 'missing_checkin_penalty' ||
+      resultStatus === 'duplicate' ||
+      resultStatus === 'invalid_state' ||
+      resultStatus === 'not_found' ||
+      resultStatus === 'invalid_input' ||
+      resultStatus === 'key_conflict'
+    ) {
+      return { status: resultStatus };
+    }
+    return { status: 'error' as const };
+  } catch {
+    return { status: 'error' as const };
   }
 }

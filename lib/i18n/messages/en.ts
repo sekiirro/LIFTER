@@ -1631,6 +1631,12 @@ export const en: Record<keyof typeof ar, string> = {
     'This refund review was already recorded.',
   'workforce.report.refund.emptyQueue': 'No refund reviews are waiting.',
   'workforce.report.ledger.column.reason': 'Reason',
+  'workforce.report.dispute.action': 'Dispute this entry',
+  'workforce.report.dispute.hint':
+    'An open dispute pauses deletion of the linked client record until it is resolved.',
+  'workforce.report.dispute.reason': 'Dispute reason',
+  'workforce.report.dispute.status': 'Disputed',
+  'workforce.report.dispute.success': 'Dispute recorded.',
   'workforce.strike.correction.action': 'Correct strike',
   'workforce.strike.correction.void': 'Void strike',
   'workforce.strike.correction.reinstate': 'Reinstate strike',

@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import WorkforceReportPage from '../../app/(app)/workforce/report/page';
 import { WorkforceReportView } from '../../components/workforce/WorkforceReportView';
+import { WORKFORCE_DISPUTE_REASON_LABELS } from '../../components/workforce/WorkforceLedgerDisputeEntry';
 import {
   cairoCurrentMonth,
   isValidMonth,
@@ -464,6 +465,102 @@ describe('WorkforceReportView', () => {
       ),
     );
   });
+
+  it('uses the five approved ledger dispute strings byte-for-byte in EN and AR', () => {
+    const approved = {
+      action: ['Dispute this entry', 'اعترض على القيد ده'],
+      hint: [
+        'An open dispute pauses deletion of the linked client record until it is resolved.',
+        'الاعتراض المفتوح بيوقّف حذف سجل العميل المرتبط لحد ما يتقفل.',
+      ],
+      reason: ['Dispute reason', 'سبب الاعتراض'],
+      status: ['Disputed', 'عليه اعتراض'],
+      success: ['Dispute recorded.', 'اتسجل الاعتراض.'],
+    } as const;
+    const en = enMessages as unknown as Record<string, string>;
+    const ar = arMessages as unknown as Record<string, string>;
+    for (const [key, values] of Object.entries(approved)) {
+      expect(en[`workforce.report.dispute.${key}`]).toBe(values[0]);
+      expect(ar[`workforce.report.dispute.${key}`]).toBe(values[1]);
+    }
+  });
+
+  it('uses the approved S73-PO-8 reason labels for all five controlled codes', () => {
+    expect(WORKFORCE_DISPUTE_REASON_LABELS).toEqual({
+      follow_up_not_recorded: {
+        en: 'Follow-up happened but was not recorded.',
+        ar: 'اتواصلت مع العميل بس المتابعة متسجلتش.',
+      },
+      recorded_time_incorrect: {
+        en: 'Recorded follow-up time is wrong.',
+        ar: 'وقت التواصل المتسجل غلط.',
+      },
+      client_unreachable: {
+        en: 'Client was unreachable or contact details were wrong.',
+        ar: 'معرفتش أوصل للعميل أو بيانات التواصل غلط.',
+      },
+      wrong_trainer_attributed: {
+        en: 'Follow-up attributed to the wrong Trainer.',
+        ar: 'التواصل المفروض يكون مع مدرب تاني.',
+      },
+      system_or_technical_issue: {
+        en: 'System or technical issue.',
+        ar: 'مشكلة في السيستم.',
+      },
+    });
+  });
+
+  it('shows the entry action only for an identified -0.5 check-in-delay row and keeps identifiers private', () => {
+    const eligibleRow = {
+      id: '33333333-3333-3333-3333-333333333333',
+      staff_user_id: trainerId,
+      staff_role: 'trainer' as const,
+      staff_name: 'Coach Ahmed',
+      category: 'checkinDelay' as const,
+      points: '-0.50',
+      effective_month: '2026-11-01',
+      original_month: null,
+      actor: null,
+      recorded_at: '2026-11-08T10:00:00Z',
+      reason_code: 'checkin_delay',
+      reason: null,
+      operation: null,
+      original_entry_id: null,
+      original_entry_kind: null,
+      dispute_assignment_id: '44444444-4444-4444-4444-444444444444',
+      is_disputed: false,
+    };
+    const nonEligibleRow = {
+      ...eligibleRow,
+      id: '55555555-5555-5555-5555-555555555555',
+      points: '-0.25',
+      dispute_assignment_id: null,
+    };
+    const report: WorkforceReportData = {
+      ...sampleReport,
+      ledger: [eligibleRow, nonEligibleRow],
+    };
+    const html = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: enMessages,
+        currentMonth: '2026-11',
+        openWorkforceCheckinDispute: async () => ({ status: 'ok' }),
+      }),
+    );
+    expect(html.match(/Dispute this entry/g)).toHaveLength(1);
+    const ledgerHtml = html.slice(html.lastIndexOf('<tbody>'));
+    const targetRow = [...ledgerHtml.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].find(
+      ([, row]) => row?.includes('-0.50'),
+    )?.[1];
+    expect(targetRow).toBeDefined();
+    expect(targetRow).not.toContain('checkin_delay');
+    expect(targetRow).not.toContain(trainerId);
+    expect(targetRow).not.toContain(eligibleRow.id);
+    expect(targetRow).not.toContain(eligibleRow.dispute_assignment_id);
+  });
 });
 
 describe('WorkforceReportPage server route', () => {
@@ -517,6 +614,21 @@ describe('WorkforceReportPage server route', () => {
     });
     const html = renderToStaticMarkup(page);
     expect(html).toContain(enMessages['workforce.report.denied']);
+  });
+
+  it('denies sales role without exposing PO ledger actions', async () => {
+    mocks.actor.mockResolvedValue({
+      userId: salesId,
+      role: 'sales',
+      activeWorkspaceIds: [wsId],
+    });
+
+    const page = await WorkforceReportPage({
+      searchParams: Promise.resolve({ workspace: wsId }),
+    });
+    const html = renderToStaticMarkup(page);
+    expect(html).toContain(enMessages['workforce.report.denied']);
+    expect(html).not.toContain(enMessages['workforce.report.dispute.action']);
   });
 
   it('allows platform_owner role and renders the report', async () => {
