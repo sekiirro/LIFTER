@@ -1,3 +1,6 @@
+import { readPublishableKey } from './public-key';
+import { readSecretKey } from './secret-key';
+
 export function isSecureUrl(value: string): boolean {
   try {
     const url = new URL(value);
@@ -13,8 +16,8 @@ export function isSecureUrl(value: string): boolean {
 
 export function readServerEnv() {
   const url = process.env.SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const anonKey = readPublishableKey();
+  const serviceRoleKey = readSecretKey();
   const appOrigin = process.env.APP_ORIGIN;
   if (
     !url ||

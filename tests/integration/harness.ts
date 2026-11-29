@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 import postgres from 'postgres';
 import type { Role } from '../../lib/auth/capabilities';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
@@ -13,9 +14,16 @@ export function loadEnv() {
   const stack = selectStack();
   loadSelectedStackEnv();
   const apiUrl = process.env.API_URL || process.env.SUPABASE_URL;
-  const anonKey = process.env.ANON_KEY || process.env.SUPABASE_ANON_KEY;
+  const anonKey =
+    process.env.PUBLISHABLE_KEY ||
+    process.env.ANON_KEY ||
+    process.env.SUPABASE_ANON_KEY;
   const serviceRoleKey =
-    process.env.SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
+    process.env.SECRET_KEY ||
+    process.env.SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (anonKey) process.env.SUPABASE_ANON_KEY = anonKey;
+  if (serviceRoleKey) process.env.SUPABASE_SERVICE_ROLE_KEY = serviceRoleKey;
   const dbUrl = process.env.DB_URL || process.env.SUPABASE_DB_URL;
   const hasCompleteEnvironment = Boolean(
     apiUrl && anonKey && serviceRoleKey && dbUrl,
@@ -44,11 +52,17 @@ const options = {
 };
 
 export function admin(): SupabaseClient {
-  return createClient(env.apiUrl, env.serviceRoleKey, options);
+  return createClient(env.apiUrl, env.serviceRoleKey, {
+    ...options,
+    global: { fetch: omitApiKeyBearer(env.serviceRoleKey) },
+  });
 }
 
 export function anonClient(): SupabaseClient {
-  return createClient(env.apiUrl, env.anonKey, options);
+  return createClient(env.apiUrl, env.anonKey, {
+    ...options,
+    global: { fetch: omitApiKeyBearer(env.anonKey) },
+  });
 }
 
 export function sql(): postgres.Sql {

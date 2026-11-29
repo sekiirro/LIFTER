@@ -1,6 +1,8 @@
 'use server';
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { omitApiKeyBearer } from '../../../lib/supabase/api-key-fetch';
+import { readPublishableKey } from '../../../lib/supabase/public-key';
 import { authorize } from '../../../lib/auth/authorize';
 import { loadActorRows } from '../../../lib/auth/actor';
 import { createSupabaseBrandingUploadRepository } from '../../../lib/branding/repository';
@@ -110,7 +112,7 @@ export async function uploadBrandingAsset(
     if (validator) return validator;
     const jwt = readBrandingCredential('branding_validator');
     const url = process.env.SUPABASE_URL;
-    const anonKey = process.env.SUPABASE_ANON_KEY;
+    const anonKey = readPublishableKey();
     if (!jwt || !url || !anonKey || !isSecureUrl(url))
       throw codedError('server_error');
     validator = createClient(url, anonKey, {
@@ -119,7 +121,10 @@ export async function uploadBrandingAsset(
         autoRefreshToken: false,
         detectSessionInUrl: false,
       },
-      global: { headers: { Authorization: `Bearer ${jwt}` } },
+      global: {
+        headers: { Authorization: `Bearer ${jwt}` },
+        fetch: omitApiKeyBearer(anonKey),
+      },
     });
     return validator;
   };

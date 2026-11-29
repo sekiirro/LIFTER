@@ -61,7 +61,6 @@ export function createHandlers(
             redirect: 'manual',
             headers: {
               apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-              Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
               'Content-Type': 'text/csv; charset=utf-8',
             },
             body: csv,
@@ -85,7 +84,6 @@ export function createHandlers(
                 redirect: 'manual',
                 headers: {
                   apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-                  Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
                 },
               },
             );

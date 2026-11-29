@@ -1,5 +1,9 @@
 const apiUrl = process.env.API_URL || process.env.SUPABASE_URL || '';
-const anonKey = process.env.ANON_KEY || process.env.SUPABASE_ANON_KEY || '';
+const anonKey =
+  process.env.PUBLISHABLE_KEY ||
+  process.env.ANON_KEY ||
+  process.env.SUPABASE_ANON_KEY ||
+  '';
 
 if (!apiUrl || !anonKey) {
   console.error(
@@ -11,7 +15,7 @@ if (!apiUrl || !anonKey) {
 for (let attempt = 0; attempt < 40; attempt += 1) {
   try {
     const response = await fetch(`${apiUrl}/storage/v1/bucket`, {
-      headers: { apikey: anonKey, authorization: `Bearer ${anonKey}` },
+      headers: { apikey: anonKey },
       signal: AbortSignal.timeout(1000),
     });
     let message = '';

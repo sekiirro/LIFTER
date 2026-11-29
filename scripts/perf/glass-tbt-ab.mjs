@@ -8,6 +8,16 @@ import { createClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import postgres from 'postgres';
 
+const omitApiKeyBearer =
+  (apiKey) =>
+  (fetcher = fetch) =>
+  (input, init) => {
+    const headers = new Headers(init?.headers ?? input?.headers);
+    if (headers.get('authorization') === `Bearer ${apiKey}`)
+      headers.delete('authorization');
+    return fetcher(input, { ...init, headers });
+  };
+
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const afterRoot = path.resolve(
   process.env.GLASS_AFTER_ROOT ?? path.join(scriptDir, '../..'),
@@ -44,14 +54,11 @@ if (new URL(beforeUrl).port === '3300' || new URL(afterUrl).port === '3300')
   throw new Error('Port 3300 is forbidden');
 if (new URL(beforeUrl).port !== '4356' || new URL(afterUrl).port !== '4355')
   throw new Error('Use the assigned ports: before 4356, after 4355');
-if (
-  !process.env.DB_URL ||
-  !process.env.API_URL ||
-  !process.env.ANON_KEY ||
-  !process.env.SERVICE_ROLE_KEY
-)
+const anonKey = process.env.PUBLISHABLE_KEY || process.env.ANON_KEY;
+const serviceRoleKey = process.env.SECRET_KEY || process.env.SERVICE_ROLE_KEY;
+if (!process.env.DB_URL || !process.env.API_URL || !anonKey || !serviceRoleKey)
   throw new Error(
-    'DB_URL, API_URL, ANON_KEY and SERVICE_ROLE_KEY are required',
+    'DB_URL, API_URL, PUBLISHABLE_KEY and SECRET_KEY are required',
   );
 const apiEndpoint = new URL(process.env.API_URL);
 const dbEndpoint = new URL(process.env.DB_URL);
@@ -98,17 +105,14 @@ function spawnServer(root, url, label) {
 }
 
 async function existingRouteFixture() {
-  const admin = createClient(
-    process.env.API_URL,
-    process.env.SERVICE_ROLE_KEY,
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
+  const admin = createClient(process.env.API_URL, serviceRoleKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
     },
-  );
+    global: { fetch: omitApiKeyBearer(serviceRoleKey) },
+  });
   const users = [];
   for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({
@@ -187,17 +191,14 @@ async function existingRouteFixture() {
 }
 
 async function existingSession(email) {
-  const admin = createClient(
-    process.env.API_URL,
-    process.env.SERVICE_ROLE_KEY,
-    {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-        detectSessionInUrl: false,
-      },
+  const admin = createClient(process.env.API_URL, serviceRoleKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
     },
-  );
+    global: { fetch: omitApiKeyBearer(serviceRoleKey) },
+  });
   const { data, error } = await admin.auth.admin.generateLink({
     type: 'magiclink',
     email,
@@ -207,12 +208,13 @@ async function existingSession(email) {
     throw new Error(
       `Could not issue in-memory Stack B session: ${error?.message ?? 'missing token hash'}`,
     );
-  const anon = createClient(process.env.API_URL, process.env.ANON_KEY, {
+  const anon = createClient(process.env.API_URL, anonKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+    global: { fetch: omitApiKeyBearer(anonKey) },
   });
   const verified = await anon.auth.verifyOtp({
     token_hash: tokenHash,
@@ -226,12 +228,13 @@ async function existingSession(email) {
 }
 
 async function verifyExistingLinks(fixture, session) {
-  const userClient = createClient(process.env.API_URL, process.env.ANON_KEY, {
+  const userClient = createClient(process.env.API_URL, anonKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+    global: { fetch: omitApiKeyBearer(anonKey) },
   });
   const set = await userClient.auth.setSession({
     access_token: session.access_token,
@@ -288,7 +291,8 @@ function cookieForBrowser(cookie, origin) {
 
 async function installSession(context, origin, session) {
   const cookies = [];
-  const client = createServerClient(process.env.API_URL, process.env.ANON_KEY, {
+  const client = createServerClient(process.env.API_URL, anonKey, {
+    global: { fetch: omitApiKeyBearer(anonKey) },
     cookies: { getAll: () => [], setAll: (values) => cookies.push(...values) },
   });
   const result = await client.auth.setSession({

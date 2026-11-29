@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 import { expect, test } from '@playwright/test';
 import { LOCALE_COOKIE } from '../../lib/design/preferences';
 import { storageReadinessDisposition } from './storage-readiness';
@@ -82,6 +83,7 @@ test('a real pending-client JWT cannot read or write Storage', async ({
       autoRefreshToken: false,
       detectSessionInUrl: false,
     },
+    global: { fetch: omitApiKeyBearer(serviceRoleKey) },
   });
   const createdBucket = await admin.storage.createBucket(bucket, {
     public: false,
@@ -137,6 +139,7 @@ test('a real pending-client JWT cannot read or write Storage', async ({
         autoRefreshToken: false,
         detectSessionInUrl: false,
       },
+      global: { fetch: omitApiKeyBearer(anonKey) },
     });
     const signedIn = await pending.auth.signInWithPassword({ email, password });
     expect(signedIn.error === null && !!signedIn.data.session).toBe(true);

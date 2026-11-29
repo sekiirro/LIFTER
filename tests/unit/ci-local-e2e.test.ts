@@ -61,8 +61,8 @@ it('runs a file-level Playwright shard on every integration shard', () => {
   expect(integration).toContain("LOCAL_SUPABASE_STORAGE_TEST: 'true'");
   expect(integration).toContain("LOCAL_SUPABASE_PROVIDER_FAULT_TEST: 'true'");
   expect(integration).toContain('SUPABASE_URL=$API_URL');
-  expect(integration).toContain('SUPABASE_ANON_KEY=$ANON_KEY');
-  expect(integration).toContain('SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY');
+  expect(integration).toContain('SUPABASE_ANON_KEY=$PUBLISHABLE_KEY');
+  expect(integration).toContain('SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY');
   expect(integration).toContain('APP_ORIGIN=http://localhost:3000');
 
   // Same ordered preconditions on every shard.

@@ -79,7 +79,9 @@ export async function runTiming() {
   assert.equal(target.port, '54322');
   process.env.SUPABASE_URL = 'http://127.0.0.1:54321';
   process.env.SUPABASE_ANON_KEY =
-    process.env.ANON_KEY || process.env.SUPABASE_ANON_KEY;
+    process.env.PUBLISHABLE_KEY ||
+    process.env.ANON_KEY ||
+    process.env.SUPABASE_ANON_KEY;
   const f = await registrationFixture(),
     db = sql();
   const run = randomUUID(),

@@ -1,5 +1,7 @@
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
+import { omitApiKeyBearer } from '../supabase/api-key-fetch';
+import { readPublishableKey } from '../supabase/public-key';
 import { buildAdmission } from './admission';
 import { normalizePhone } from './phone';
 import { trustedIp } from './trusted-ip';
@@ -28,9 +30,10 @@ type SignupServiceInput = {
 
 function createSignupRpcClient(): SignupRpcClient | null {
   const url = process.env.SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY;
+  const anonKey = readPublishableKey();
   if (!url || !anonKey) return null;
   return createClient(url, anonKey, {
+    global: { fetch: omitApiKeyBearer(anonKey) },
     auth: {
       persistSession: false,
       autoRefreshToken: false,

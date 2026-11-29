@@ -69,7 +69,6 @@ function checkedIntent(value: unknown): ClaimedDeletionIntent {
 function authAdminHeaders(env: Env): Record<string, string> {
   return {
     apikey: env.SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
     'Content-Type': 'application/json',
   };
 }

@@ -2,11 +2,17 @@ import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
 import { randomBytes } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
+import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
+const screenshotDir =
+  process.env.LIFTER_SCREENSHOT_DIR ??
+  join(tmpdir(), 'lifter-s78-newkeys-screenshots');
 const local = Boolean(process.env.DB_URL || process.env.SUPABASE_DB_URL);
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 
@@ -78,6 +84,7 @@ async function signIn(
   if (!session) throw new Error('fixture session missing');
   const collected: SessionCookie[] = [];
   const client = createServerClient(env.apiUrl, env.anonKey, {
+    global: { fetch: omitApiKeyBearer(env.anonKey) },
     cookies: {
       getAll: () => [],
       setAll: (values) => {
@@ -387,11 +394,9 @@ test.describe('required local authenticated registration acceptance', () => {
           expect(await options.count()).toBe(1);
         }
         if (role === 'salesA') {
-          await mkdir('.wrangler/f10-verification/screens', {
-            recursive: true,
-          });
+          await mkdir(screenshotDir, { recursive: true });
           await page.screenshot({
-            path: `.wrangler/f10-verification/screens/${locale}-dark.png`,
+            path: join(screenshotDir, `${locale}-dark.png`),
             fullPage: true,
           });
         }
@@ -452,7 +457,7 @@ test.describe('required local authenticated registration acceptance', () => {
         await page.reload();
         if (role === 'salesA')
           await page.screenshot({
-            path: `.wrangler/f10-verification/screens/${locale}-light-mobile.png`,
+            path: join(screenshotDir, `${locale}-light-mobile.png`),
             fullPage: true,
           });
         expect(await violations(page)).toEqual([]);

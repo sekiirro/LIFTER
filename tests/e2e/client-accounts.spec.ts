@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
+import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 import { createHash, randomUUID } from 'node:crypto';
 import {
   serverLogRawPath,
@@ -1399,6 +1400,7 @@ for (const locale of ['ar', 'en'] as const) {
             collected.push(...(values as SessionCookie[]));
           },
         },
+        global: { fetch: omitApiKeyBearer(process.env.ANON_KEY!) },
       },
     );
     const set = await client.auth.setSession({

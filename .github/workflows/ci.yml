@@ -285,8 +285,8 @@ jobs:
       - name: Export app server environment
         run: |
           echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
-          echo "SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
-          echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
           echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
           echo "STAFF_RESET_LOCAL_SMTP_PORT=54325" >> "$GITHUB_ENV"
       - name: Provision local Vault signup keys
@@ -707,8 +707,8 @@ jobs:
       - name: Export app server environment
         run: |
           echo "SUPABASE_URL=$API_URL" >> "$GITHUB_ENV"
-          echo "SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
-          echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$PUBLISHABLE_KEY" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$SECRET_KEY" >> "$GITHUB_ENV"
           echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
       - name: Wait for Storage readiness
         run: node scripts/wait-storage-ready.mjs

@@ -1,6 +1,8 @@
 import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { omitApiKeyBearer } from './api-key-fetch';
+import { readPublishableKey } from './public-key';
 
 function isSecureUrl(value: string): boolean {
   try {
@@ -18,10 +20,11 @@ function isSecureUrl(value: string): boolean {
 /** Cookie-backed anon client used only to inspect the visitor's normal session. */
 export async function createPublicSessionClient() {
   const url = process.env.SUPABASE_URL;
-  const anonKey = process.env.SUPABASE_ANON_KEY;
+  const anonKey = readPublishableKey();
   if (!url || !anonKey || !isSecureUrl(url)) return null;
   const store = await cookies();
   return createServerClient(url, anonKey, {
+    global: { fetch: omitApiKeyBearer(anonKey) },
     cookies: {
       getAll: () => store.getAll(),
       setAll(values) {

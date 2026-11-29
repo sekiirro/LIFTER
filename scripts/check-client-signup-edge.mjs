@@ -31,7 +31,8 @@ const envValues = Object.fromEntries(
       return match ? [[match[1], match[2]]] : [];
     }),
 );
-const serviceRoleKey = envValues.SUPABASE_SERVICE_ROLE_KEY;
+const serviceRoleKey =
+  envValues.SECRET_KEY || envValues.SUPABASE_SERVICE_ROLE_KEY;
 const signupValues = Object.entries(envValues)
   .filter(
     ([name, value]) =>
