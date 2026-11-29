@@ -89,3 +89,24 @@ it('fails on a missing required value without creating a file or exposing values
   );
   await expect(readFile(outputPath)).rejects.toMatchObject({ code: 'ENOENT' });
 });
+
+it('rejects non-own worker names without creating a file', async () => {
+  const outputPath = await createOutputPath();
+  const env = {
+    SUPABASE_URL: 'https://unit.invalid',
+    SUPABASE_SERVICE_ROLE_KEY: 'synthetic-cron-service-value',
+  };
+
+  await expect(
+    writeWorkerSecretsFile('constructor', outputPath, env),
+  ).rejects.toThrow('Worker must be "web" or "cron"');
+  await expect(readFile(outputPath)).rejects.toMatchObject({ code: 'ENOENT' });
+
+  const secondOutputPath = await createOutputPath();
+  await expect(
+    writeWorkerSecretsFile('__proto__', secondOutputPath, env),
+  ).rejects.toThrow('Worker must be "web" or "cron"');
+  await expect(readFile(secondOutputPath)).rejects.toMatchObject({
+    code: 'ENOENT',
+  });
+});

@@ -18,8 +18,10 @@ export async function writeWorkerSecretsFile(
   outputPath,
   env = process.env,
 ) {
+  if (!Object.hasOwn(REQUIRED_SECRETS, worker)) {
+    throw new Error('Worker must be "web" or "cron"');
+  }
   const requiredNames = REQUIRED_SECRETS[worker];
-  if (!requiredNames) throw new Error('Worker must be "web" or "cron"');
 
   const secrets = {};
   const missingNames = [];

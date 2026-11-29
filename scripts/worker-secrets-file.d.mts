@@ -1,7 +1,7 @@
 export type WorkerMode = 'web' | 'cron';
 
 export function writeWorkerSecretsFile(
-  worker: WorkerMode,
+  worker: string,
   outputPath: string,
   env?: Record<string, string | undefined>,
 ): Promise<void>;
