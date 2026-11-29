@@ -1,7 +1,7 @@
 # Feature Specification: F21 — Staff Display Names
 
 **Feature Branch**: `021-staff-display-names`
-**Status**: Spec-only. NAME-1..NAME-20 are resolved by PO S51-PO-4, S51-PO-7, S51-PO-8 and S52-PO-2 (see Clarifications). The post-purge retry behavior is fixed by architect ruling S52-R10, derived from NAME-16=B, NAME-18=B and NAME-19=A; it is not a PO decision. No implementation is authorized by this spec-only change.
+**Status**: Spec-only. NAME-1..NAME-20 are resolved by PO S51-PO-4, S51-PO-7, S51-PO-8 and S52-PO-2 (see Clarifications). S77-PO-6 selects WF-UUID-01-NAME option D: every staff account must have a display name, enforced by a database NOT NULL constraint; zero real clients exist, so no historical-data handling is required. The post-purge retry behavior is fixed by architect ruling S52-R10, derived from NAME-16=B, NAME-18=B and NAME-19=A; it is not a PO decision. No implementation is authorized by this spec-only change.
 **Scope**: Add a server-owned staff display-name source and authorized read path. The first implementation uses the name in the Client Notes author line only, including search or sort there only if those controls already exist. Other existing and future surfaces, including other displays, search, sorting, and exports, are out of scope and require separate proposals. This does not change roles, tenant boundaries, or account-closure behavior.
 
 ## Binding source quotations
@@ -27,14 +27,14 @@ Architect MCQ source for NAME-1..NAME-8: S51 chat after S51-PO-3 (`#90 question 
 
 A Workspace Owner or Platform Owner sets a required display name when provisioning a staff account. The name becomes the authorized server-owned identity label for that staff member.
 
-**Independent test**: Provision synthetic staff accounts under PO and WO fixtures and assert new accounts require a valid name, existing accounts can be backfilled by the designated owner without access being blocked, and unauthorized writes fail.
+**Independent test**: Provision synthetic staff accounts under PO and WO fixtures and assert every account requires a valid name, the database rejects missing or NULL names, and unauthorized writes fail.
 
 **Acceptance scenarios**
 
 1. **Given** a Platform Owner or a Workspace Owner provisioning a staff account, **When** they submit a valid name and the Workspace Owner controls that staff member's workspace, **Then** the name is stored as the staff member's required server-owned display name (NAME-1; NAME-3; NAME-12; FR-001; FR-002).
 2. **Given** a Workspace Owner provisioning a staff account outside their own workspace, **When** the request is made, **Then** the request is denied; a Platform Owner may provision it (NAME-12; FR-005).
 3. **Given** a name consisting only of Unicode letters, combining marks, U+0020 SPACE characters, hyphens, apostrophes, and periods whose trimmed, NFC-normalized form contains 1-80 code points, **When** provisioning is attempted, **Then** the name is accepted and stored in its trimmed, NFC-normalized form; a value whose trimmed, NFC-normalized form contains a disallowed character or falls outside the 1-80 code-point range is refused and no name is persisted (NAME-3; NAME-13; NAME-14; NAME-20; FR-002; SC-007).
-4. **Given** an existing staff account without a name, **When** its own Workspace Owner backfills it, or the Platform Owner backfills a platform/PO-owned account, **Then** the name is saved and the staff member retains access while backfill is pending (NAME-11; NAME-12; FR-001).
+4. **Given** any staff account insert or update, **When** `display_name` is omitted or set to NULL, **Then** the database rejects the write with a not-null violation; every persisted staff account has a valid display name (S77-PO-6 option D; FR-001).
 5. **Given** a client, Sales actor, Trainer, or anonymous caller, **When** they attempt to set or change a staff name, **Then** the request is denied by both application and database boundaries (NAME-1; FR-005; FR-010).
 6. **Given** an existing surface other than the Client Notes author line, **When** the first implementation is delivered, **Then** that surface and its search/sort/export behavior remain unchanged and out of scope (NAME-10; FR-013).
 7. **Given** a submitted name whose trimmed, NFC-normalized form contains a Unicode White_Space code point other than U+0020 SPACE at an interior position — an interior tab, non-breaking space, line break, form feed or any other White_Space code point — **When** provisioning or a name change is attempted, **Then** the request is refused, no name is persisted and the stored name is unchanged; the same code points are removed and the value accepted only when they occur at the ends and the remaining value satisfies FR-002 (NAME-13; NAME-14; NAME-20; FR-002; SC-010).
@@ -83,7 +83,7 @@ Name changes and lifecycle events are audited without exposing old or new name v
 
 ## Functional Requirements
 
-- **FR-001**: The system MUST require a server-owned staff display name when a new staff account is provisioned by a Workspace Owner for staff in that owner's own workspace or by a Platform Owner in any workspace (NAME-1; NAME-3; NAME-12). Existing staff accounts without a name MUST be backfilled by their own Workspace Owner, or by the Platform Owner for platform/PO-owned accounts, without blocking the staff member's access while backfill is pending (NAME-11).
+- **FR-001**: Every staff account MUST have a server-owned staff display name. Provisioning by a Workspace Owner for staff in that owner's own workspace or by a Platform Owner in any workspace MUST supply a valid name (NAME-1; NAME-3; NAME-12). The database MUST enforce `public.staff_profiles.display_name NOT NULL`, so inserts omitting the name and updates setting it to NULL fail with a not-null violation (S77-PO-6 option D). Existing rows require no historical-data handling because there are zero real clients (S71-R10).
 - **FR-002**: A staff display name MUST allow only Unicode letters, combining marks, U+0020 SPACE, hyphens, apostrophes, and periods; MUST be trimmed by removing leading and trailing Unicode White_Space; and MUST contain 1-80 Unicode code points after trimming and NFC normalization. The trimmed value MUST be normalized to Unicode NFC before validation and before storage, so the stored value is the NFC form of the trimmed input and the character and length checks apply to that NFC form (NAME-3; NAME-13; NAME-14). No Unicode White_Space code point other than U+0020 SPACE may appear inside a name: an interior tab, non-breaking space, line break, form feed or any other White_Space code point MUST be refused with no name persisted and the stored name unchanged, while those same code points are removed when they occur only at the ends (NAME-20). Names need not be unique. A value failing the resolved rule MUST be refused and no name persisted.
 - **FR-003**: A staff display name MUST be readable only by staff with active membership in the same workspace and by the Platform Owner; clients, Sales actors, anonymous callers, revoked staff, and foreign-workspace staff MUST be denied (NAME-2; FR-005; FR-010).
 - **FR-004**: Platform Owner read access MUST follow the existing merged F3 platform-wide `app_private.has_workspace_access` rule, including its Platform Owner branch without a membership row, and no constitution change is made (FR-003; `specs/020-client-notes/spec.md:92`; `specs/020-client-notes/plan.md:22`).
@@ -102,7 +102,7 @@ Name changes and lifecycle events are audited without exposing old or new name v
 
 ## Success Criteria
 
-- **SC-001**: 100% of valid new-account provisioning attempts by an authorized Workspace Owner for their own workspace or Platform Owner persist one server-owned name; 100% of invalid, unauthorized, or out-of-scope attempts are refused with no persisted name. 100% of existing unnamed staff accounts remain usable while backfill is pending and can be backfilled only by their own Workspace Owner or Platform Owner for platform/PO-owned accounts.
+- **SC-001**: 100% of valid new-account provisioning attempts by an authorized Workspace Owner for their own workspace or Platform Owner persist one server-owned name; 100% of invalid, unauthorized, or out-of-scope attempts are refused with no persisted name. Database integration tests prove that an omitted name and an explicit NULL both fail with a not-null violation, and that every persisted staff account has a valid display name.
 - **SC-002**: 100% of authorized same-workspace staff and Platform Owner reads return the name; 100% of client, Sales, anonymous, revoked, and foreign-workspace reads are denied through application authorization and RLS.
 - **SC-003**: 100% of Client Notes author lines for authors with an authorized server-owned name use that name; 100% without such a source retain `clientNotes.unavailableAuthor`; 100% never render a UUID or auth metadata value. No other surface is changed.
 - **SC-004**: 100% of successful name changes produce exactly one metadata-only audit event with actor and timestamp and no old/new name values; 100% of failed or unauthorized changes produce no successful name-change event.
@@ -134,7 +134,7 @@ NAME-5=B: used for display AND search, sorting and exports.
 NAME-6=A: name change is audited with actor + timestamp, without old/new name values.
 NAME-7=A: on deactivation/closure the name is kept; past notes show it marked "(deactivated)".
 NAME-8=A: retention follows the existing open retention decision DP-02; no new retention decision now.
-Open (not decided by PO): exact copy of the "(deactivated)" marker in EN/AR; which exports/search/sort surfaces exist today (5=B covers them only where those surfaces exist); whether existing staff without a name need a backfill and who supplies it; Workspace Owner may only name staff in their own workspace (derived from least-privilege, confirm).
+Open (not decided by PO): exact copy of the "(deactivated)" marker in EN/AR; which exports/search/sort surfaces exist today (5=B covers them only where those surfaces exist). The earlier question about backfill is resolved by S77-PO-6 option D; there are zero real clients (S71-R10), so no historical-data handling is required. Workspace Owner provisioning remains limited to their own workspace (NAME-12).
 ```
 
 Verbatim S51-PO-7 decision source, copied byte-for-byte from `C:/Users/NEW LAP/.lifter/runs/s51-arch/pdn-s51-names-2.txt` (SHA-256 `24d61a7ab75ffdf067eace524b2178289c5128a1101e4a99ab026c499fb76bbc`):
@@ -206,6 +206,7 @@ This ruling answers the finding raised in review thread `PRRT_kwDOVYgYQ8623T4y` 
 - NAME-1..NAME-20 are resolved by S51-PO-4, S51-PO-7, S51-PO-8 and S52-PO-2 and are encoded in FR-001..FR-016 above.
 - The post-purge retry behavior is fixed by architect ruling S52-R10 (derived from NAME-16=B, NAME-18=B and NAME-19=A) and is encoded in FR-014, FR-015, FR-016, SC-013, Story 4 scenario 7 and T012. It is an architect ruling, not a PO decision, and it is not recorded as one.
 - F20's unavailable-author fallback remains valid until an authorized name source exists (`specs/020-client-notes/spec.md:90`).
+- S77-PO-6 resolves WF-UUID-01-NAME as option D: every staff account requires a display name enforced by database NOT NULL. This supersedes the earlier NAME-11 backfill path; zero real clients exist (S71-R10), so no historical-data handling is required.
 - No product decision is open in this feature: the PO-DECISION-NEEDED list is empty.
 
 ### Constraints and evidence notes

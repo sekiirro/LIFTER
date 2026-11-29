@@ -4,7 +4,7 @@
 
 ## Summary
 
-Add a server-owned staff display-name source with authorized reads, then consume it in the Client Notes author line only. Search or sort may use the name only if that behavior already exists within Client Notes. All other surfaces and their search, sorting, and exports are out of scope and require separate proposals. The first implementation should add a name column or equivalent server-owned source to `public.staff_profiles` or a closely related staff identity table, enforce the approved character set and 1-80 code-point limit, require a name for new provisioning, support owner-assigned backfill of existing accounts without blocking access, and expose it only through same-workspace/PO read paths. Name changes and lifecycle events are audited without old/new values.
+Add a server-owned staff display-name source with authorized reads, then consume it in the Client Notes author line only. Search or sort may use the name only if that behavior already exists within Client Notes. All other surfaces and their search, sorting, and exports are out of scope and require separate proposals. The first implementation should add a name column or equivalent server-owned source to `public.staff_profiles` or a closely related staff identity table, enforce the approved character set and 1-80 code-point limit, require a name for every staff account, and enforce `public.staff_profiles.display_name NOT NULL` in the database (S77-PO-6 option D). Zero real clients exist (S71-R10), so no historical-data handling is required. Expose names only through same-workspace/PO read paths. Name changes and lifecycle events are audited without old/new values.
 
 ## Technical context
 
@@ -16,6 +16,10 @@ Add a server-owned staff display-name source with authorized reads, then consume
 - High-risk database work (migration, RLS, SECURITY DEFINER, grants/revokes, CHECK constraints) is Luna-only implementation work and requires independent architect review plus mutation tests.
 
 ## Design
+
+### S77-PO-6 decision update
+
+Every staff account has a valid display name. The database enforces `public.staff_profiles.display_name NOT NULL`; omitted inserts and NULL updates fail with a not-null violation. This decision supersedes the earlier NAME-11 backfill plan. S71-R10 confirms there are zero real clients, so this feature requires no historical-data handling.
 
 ### Authorization and data
 

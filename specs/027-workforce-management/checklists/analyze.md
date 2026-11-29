@@ -1,3 +1,7 @@
+## S77-PO-6 cross-feature invariant — 2026-11-29
+
+Plan note re-analyzed: F21 now guarantees a valid staff display name on every `staff_profiles` row using database NOT NULL (S77-PO-6 option D). The P7 workforce name projection already reads that field; this does not add a role, name read surface, or behavior to P7. S71-R10 confirms zero real clients, so no historical-data handling is needed. No FR, SC, acceptance scenario, or task changed. **0 open CRITICAL / 0 open HIGH; no open ambiguity.**
+
 ## S76-SPEC037 re-Analyze — 2026-11-28 18:43 UTC: re-ran Analyze after the T037 ledger entry-point requirement changes (spec FR-004/FR-006/FR-029 + US1 scenario, plan UI surface, T037 text, PO decision register, copy-table ownership); S76-PO-3 T036-01 C and S76-PO-4 CB02-LEDGER-01 A cited verbatim and recorded RESOLVED; cross-artifact FR/task/SC identifiers consistent, no new copy/state/role invented, no task ticked; 0 open CRITICAL / 0 open HIGH; no remaining ambiguity.
 
 ## S74 sync387 re-check - 2026-11-28 11:53 UTC: merged spec re-checked (union of origin/main + #387) with 0 open CRITICAL/HIGH.

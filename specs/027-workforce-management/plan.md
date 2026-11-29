@@ -122,3 +122,7 @@ Additional checklists: checklists/requirements.md and checklists/critique.md.
 S70-R95 findings SOL-01..24 are dispositioned in [checklists/critique.md](checklists/critique.md). Key implementation decisions: durable non-PII P7 earned-point facts are authoritative after qualification; Sales productivity units reuse issuance-time role and are idempotently backfilled; any completed refund reverses once; revisions count latest effective value only; due evaluator and confirmation share a key; trigger-month uses Cairo occurrence; corrections to a closed month go to current open month; global monthly salary belongs to platform PO; manual money inputs and one-version-bound payroll approval are explicit; F26 purge/hold, protected audit payloads, all channel probes, and the shared period fence are required.
 
 Constitution C1/C2 remain recorded as CRITICAL governance dependencies, resolved by the pending Constitution 1.20.0 amendment PR in lane s70-gemini-const120. This lane only updates proposed wording; it does not edit the Constitution.
+
+## Cross-feature identity invariant
+
+Every staff account has a valid display name, enforced by `public.staff_profiles.display_name NOT NULL` (S77-PO-6 option D; F21, `specs/021-staff-display-names/spec.md`). Workforce projections may rely on a staff display name being present. There are zero real clients, so no historical-data handling is required (S71-R10).
