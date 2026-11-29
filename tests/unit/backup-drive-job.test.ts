@@ -10,7 +10,11 @@ import {
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { runDriveBackupJob } from '../../scripts/backup/lib/drive-job.mjs';
+import {
+  DriveJobError,
+  runDriveBackupJob,
+} from '../../scripts/backup/lib/drive-job.mjs';
+import { FILES } from '../../scripts/backup/lib/manifest.mjs';
 
 const roots: string[] = [];
 async function temp() {
@@ -39,12 +43,7 @@ function fixture(
       order.push('backup');
       const dir = join(outRoot, '2026-11-29T01-02-03-004Z');
       await mkdir(dir, { recursive: true });
-      for (const name of [
-        'roles.sql.age',
-        'schema.sql.age',
-        'data.sql.age',
-        'checks.json.age',
-      ])
+      for (const name of FILES)
         await writeFile(join(dir, name), Buffer.from([0, 255, 3]));
       await writeFile(
         join(dir, 'manifest.json'),
@@ -90,6 +89,19 @@ const config = (root: string) => ({
   recipientFile: join(root, 'age-recipient.txt'),
   dbUrl: 'postgres://safe.test/db',
   identityFile: join(root, 'identity.txt'),
+});
+
+it('does not write or upload when backup rejects Storage objects', async () => {
+  const root = await temp();
+  const { calls, deps } = fixture();
+  deps.backup = async () => {
+    throw new DriveJobError('STORAGE_OBJECTS_UNSUPPORTED');
+  };
+  await expect(runDriveBackupJob(config(root), deps)).rejects.toThrow(
+    'STORAGE_OBJECTS_UNSUPPORTED',
+  );
+  expect(calls).toEqual([]);
+  expect(await readFile(join(root, 'out')).catch(() => null)).toBeNull();
 });
 
 it('uploads completed encrypted artifacts only after backup and verifies the remote manifest', async () => {
@@ -267,12 +279,7 @@ it('uses fake pg_dump and rclone PATH shims only; plaintext never reaches the up
     expect(plaintext).toContain('PLAINTEXT_TEST_SENTINEL');
     const dir = join(outRoot, '2026-11-29T01-02-03-004Z');
     await mkdir(dir, { recursive: true });
-    for (const name of [
-      'roles.sql.age',
-      'schema.sql.age',
-      'data.sql.age',
-      'checks.json.age',
-    ])
+    for (const name of FILES)
       await writeFile(
         join(dir, name),
         Buffer.from('AGE_CIPHERTEXT_TEST_FIXTURE'),
