@@ -32,7 +32,8 @@ Reviews checked diffs and CI on seeded data. No one owned the integrated, render
   - §4 (empty states without calls to action).
 
   Phase 5 rewrites DESIGN.md as V2 (FR-020).
-- **I and III (isolation, least privilege)**: no change to permissions, RLS or authorization. Navigation and creation actions only *reflect* existing server-side permissions (FR-031).
+
+- **I and III (isolation, least privilege)**: no change to permissions, RLS or authorization. Navigation and creation actions only _reflect_ existing server-side permissions (FR-031).
 - **IV (approved scope)**: P9 is a PO-approved program (S79-PO-12). Any UX simplification beyond the visual redesign needs separate PO approval (FR-045).
 - **VII (privacy)**: synthetic data only. No real client data appears in audits, screenshots, references or mockups.
 - **Workflow**:
@@ -47,10 +48,12 @@ Reviews checked diffs and CI on seeded data. No one owned the integrated, render
 The PO can see which skills and tools agents use, at which pinned versions, why, and in which phase. Each one was security-reviewed, and the architect read its full documentation before adopting it.
 
 **Independent Test**: Inspect `matrices/skill-responsibility.md` and `matrices/skills.lock.json`.
+
 - Every listed skill has a pinned commit SHA, a license, a security verdict, a documentation-read record, a role, a precedence and its phases.
 - Codex and Gemini both load the shared skills from one repository path.
 
 **Acceptance Scenarios**:
+
 1. Given a skill in the matrix, when its lock entry is checked, then:
    - the installed files match the pinned SHA;
    - the security review recorded no unreviewed scripts, install hooks, secret access or network calls.
@@ -61,6 +64,7 @@ The PO can see which skills and tools agents use, at which pinned versions, why,
 The PO receives five separate, evidence-based audit reports (Platform Owner, Workspace Owner, Trainer, Sales, Client) and one role navigation and permission map. Agents produce them by exploring the running app in a real browser.
 
 **Independent Test**: Each report lists every route and shared surface the role can reach. Every finding has:
+
 - a severity;
 - screenshots covering desktop and mobile, Arabic and English, light and dark, empty and seeded data;
 - a recommendation;
@@ -69,6 +73,7 @@ The PO receives five separate, evidence-based audit reports (Platform Owner, Wor
 No finding lacks a screenshot.
 
 **Acceptance Scenarios**:
+
 1. Given a role, when its report is checked against the route inventory, then it covers 100% of reachable routes and auth screens.
 2. Given a finding, when the architect verifies it, then the screenshot reproduces it on the stated dataset state.
 
@@ -87,6 +92,7 @@ The PO sees an ADR that selects the component and styling architecture after a m
 ### User Story 5: Platform visual direction (Priority: P1, Phase 4)
 
 The PO chooses one of three platform-wide directions. Each direction is an interactive prototype with motion, shown on four anchor screens:
+
 - login;
 - the Workspace Owner dashboard;
 - the trainer day view;
@@ -99,6 +105,7 @@ Each anchor screen covers desktop and mobile, Arabic and English, light and dark
 ### User Story 6: Design System V2 (Priority: P1, Phase 5)
 
 The PO approves Design System V2, which consists of:
+
 - a rewritten DESIGN.md;
 - tokens: the Lime scale, semantic colors separate from the brand, and light and dark themes;
 - typography for Arabic and Latin scripts;
@@ -162,6 +169,7 @@ After all portals pass, a final visual, motion, accessibility and functional aud
   - its known conflicts.
 
   Design System V2 is the sole aesthetic authority.
+
 - **FR-005** Standard synthetic datasets exist for every role in four states (empty, sparse, full, overflow). They load on a local stack through the safe wrapper.
 - **FR-006** Agent Browser is installed and verified against a local stack for desktop, tablet and mobile capture.
 
@@ -184,6 +192,7 @@ After all portals pass, a final visual, motion, accessibility and functional aud
   - Fontpool for typography.
 
   Up to 3 candidates per library per portal, subject to availability.
+
 - **FR-011** Agents explore accessible candidates live with Agent Browser. Each candidate has a URL, screenshots, patterns, rationale and a suitability assessment.
 - **FR-012** The architect selects exactly three final references per portal. The shared library lives in `references/`.
 
@@ -222,6 +231,7 @@ After all portals pass, a final visual, motion, accessibility and functional aud
   - reduced-motion behavior.
 
   Combining tools is allowed when each tool has a justified, non-overlapping role and the route stays within the FR-014 budgets.
+
 - **FR-025** Glisse Liquid Glass usage is re-evaluated beyond the public Hero (S21-PO-1/2 floating surfaces; S79-PO-12) and recorded per surface. Dense data, forms and financial content stay legible.
 - **FR-026** Per-portal mockups offer several layout options inside the approved identity, covering representative workflows. The PO approves one per portal.
 

@@ -10,6 +10,7 @@
   - task-specific: <…>
 
   DESIGN.md overrides any skill's aesthetic advice.
+
 - **Motion and visual requirements**: <motion tokens/patterns; tools allowed for this task; reduced-motion behavior; assets and their placeholders>
 - **Data**: synthetic datasets <states> on Stack <X> via the safe wrapper. Serving slot: <time> per matrices/serving-schedule.md.
 - **Acceptance criteria**: <numbered, testable; linked to FR/RD IDs>
