@@ -234,6 +234,38 @@ jobs:
               raise SystemExit("expected one local [auth] section without site_url")
           config.write_text(text.replace(marker, marker + 'site_url = "http://localhost:3000"\n', 1))
           PY
+      - name: Provision ephemeral local send-email hook secret
+        run: |
+          python3 - <<'PY'
+          import base64
+          import os
+          import re
+          import secrets
+          from pathlib import Path
+
+          config = Path("supabase/config.toml")
+          text = config.read_text()
+          marker = "[auth.hook.send_email]"
+          start = text.index(marker) + len(marker)
+          end = text.find("\n[", start)
+          if end < 0:
+              end = len(text)
+          section = text[start:end]
+          secret = "v1,whsec_" + base64.b64encode(secrets.token_bytes(32)).decode()
+          if section.count("secrets =") != 1:
+              raise SystemExit("expected one send-email hook secret")
+          section = re.sub(
+              r'(?m)^secrets\s*=\s*"[^"]*"\s*$',
+              'secrets = "' + secret + '"',
+              section,
+              count=1,
+          )
+          text = text[:start] + section + text[end:]
+          config.write_text(text)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write("STAFF_RESET_HOOK_SECRET=" + secret + "\n")
+          print("::add-mask::" + secret)
+          PY
       - run: supabase start -x studio,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
       - name: Export local stack environment
         run: supabase status -o env | sed -E 's/="(.*)"$/=\1/' >> "$GITHUB_ENV"
@@ -256,10 +288,7 @@ jobs:
           echo "SUPABASE_ANON_KEY=$ANON_KEY" >> "$GITHUB_ENV"
           echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY" >> "$GITHUB_ENV"
           echo "APP_ORIGIN=http://localhost:3000" >> "$GITHUB_ENV"
-          hook_secret="$(sed -n '/^\[auth\.hook\.send_email\]/,/^\[/s/^[[:space:]]*secrets[[:space:]]*=[[:space:]]*\"\([^\"]*\)\".*/\1/p' supabase/config.toml)"
-          test -n "$hook_secret"
-          echo "::add-mask::$hook_secret"
-          printf 'STAFF_RESET_HOOK_SECRET=%s\n' "$hook_secret" >> "$GITHUB_ENV"
+          echo "STAFF_RESET_LOCAL_SMTP_PORT=54325" >> "$GITHUB_ENV"
       - name: Provision local Vault signup keys
         run: node tests/integration/client-accounts-provision.mjs
       - name: Wait for Storage readiness
@@ -300,6 +329,7 @@ jobs:
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/playwright-report.json
           LOCAL_SUPABASE_STORAGE_TEST: 'true'
           LOCAL_SUPABASE_PROVIDER_FAULT_TEST: 'true'
+          LOCAL_HOOK_TESTS: '1'
       - name: Upload shard ${{ matrix.shard }} test reports
         if: always()
         uses: actions/upload-artifact@v4

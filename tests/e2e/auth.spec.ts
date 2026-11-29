@@ -176,15 +176,9 @@ test('staff reset request visual matrix stays accessible', async ({
 // The post-reset redirect to /login without auto-login is T045 behaviour;
 // until T045 lands, the redirect assertions in the full-flow test are
 // marked as expected failure with test.fail(...) (setNewPassword currently
-// redirects to '/' with the session alive). Runs only on a hook-enabled
-// local stack (Stack C/D, LOCAL_HOOK_TESTS=1): CI provisions Inbucket and
-// starts the hook receiver, but the receiver's SMTP port defaults to Stack
-// D's 45425 while CI's Inbucket SMTP is 54325
-// (STAFF_RESET_LOCAL_SMTP_PORT is never set in CI), so the hook cannot
-// deliver mail in CI. See the PR body.
-const LOCAL_HOOK_E2E =
-  ['c', 'd'].includes(process.env.LIFTER_SUPABASE_STACK ?? '') &&
-  process.env.LOCAL_HOOK_TESTS === '1';
+// redirects to '/' with the session alive). Runs only when the caller
+// explicitly enables the provisioned local hook environment.
+const LOCAL_HOOK_E2E = process.env.LOCAL_HOOK_TESTS === '1';
 const STACK_ENV = {
   apiUrl: process.env.API_URL || process.env.SUPABASE_URL || '',
   anonKey: process.env.ANON_KEY || process.env.SUPABASE_ANON_KEY || '',
@@ -290,7 +284,7 @@ test.describe.serial('staff reset recovery e2e (T041)', () => {
   test.beforeAll(async () => {
     test.skip(
       !HOOK_E2E_ENABLED,
-      'Requires the hook-enabled local Supabase stack (Stack C/D with LOCAL_HOOK_TESTS=1).',
+      'Requires the hook-enabled local Supabase stack (LOCAL_HOOK_TESTS=1).',
     );
     const { admin, createStaff } = await import('../integration/harness');
     oldPassword = `T041-old-${randomUUID()}-aA1!`;
