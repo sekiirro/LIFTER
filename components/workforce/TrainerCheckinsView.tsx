@@ -642,7 +642,13 @@ export function TrainerCheckinsView({
                         </Bidi>
                       </td>
                       <td data-field="trainer">
-                        <Bidi>{item.responsible_trainer_id ?? '—'}</Bidi>
+                        {item.responsible_trainer_name ? (
+                          <Bidi dir="auto">
+                            {item.responsible_trainer_name}
+                          </Bidi>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                       <td data-field="action">
                         {canFollowUp && (
@@ -800,7 +806,11 @@ export function TrainerCheckinsView({
                       {messages['staff.clientDirectory.assignment']}
                     </span>
                     <span className={styles.cardValue}>
-                      <Bidi>{item.responsible_trainer_id ?? '—'}</Bidi>
+                      {item.responsible_trainer_name ? (
+                        <Bidi dir="auto">{item.responsible_trainer_name}</Bidi>
+                      ) : (
+                        '—'
+                      )}
                     </span>
                   </div>
 

@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
@@ -21,7 +20,7 @@ const viewports = {
 function screenshotsDir() {
   const directory =
     process.env.SCREENSHOTS_DIR ||
-    join(tmpdir(), 's75-luna-merge3', 'sales-funnel-matrix');
+    'C:\\Users\\NEW LAP\\.lifter\\runs\\s78-luna-ext475\\screenshots';
   mkdirSync(directory, { recursive: true });
   return directory;
 }
@@ -173,11 +172,19 @@ test('PO Sales funnel renders and passes axe across locale, theme, and viewport'
           .include('[role="region"][aria-label]')
           .analyze();
         expect(axe.violations).toEqual([]);
+        writeFileSync(
+          join(directory, `report-${locale}-${theme}-${viewportName}-axe.json`),
+          JSON.stringify(
+            { violations: axe.violations.length, passes: axe.passes.length },
+            null,
+            2,
+          ),
+        );
 
         await page.screenshot({
           path: join(
             directory,
-            `sales-funnel-${locale}-${theme}-${viewportName}.png`,
+            `report-${locale}-${theme}-${viewportName}.png`,
           ),
           fullPage: true,
         });
@@ -189,7 +196,7 @@ test('PO Sales funnel renders and passes axe across locale, theme, and viewport'
         await page.screenshot({
           path: join(
             directory,
-            `sales-funnel-${locale}-${theme}-${viewportName}-tail.png`,
+            `report-${locale}-${theme}-${viewportName}-tail.png`,
           ),
           fullPage: true,
         });

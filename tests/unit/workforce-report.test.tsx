@@ -202,6 +202,31 @@ describe('WorkforceReportView', () => {
   const enMessages = getMessages('en');
   const arMessages = getMessages('ar');
 
+  it('renders a ledger staff name without falling back to the staff UUID', () => {
+    const report = {
+      ...sampleReport,
+      ledger: [
+        {
+          ...sampleReport.ledger[0]!,
+          staff_name: null,
+        },
+      ],
+    };
+    const html = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: enMessages,
+        currentMonth: '2026-11',
+      }),
+    );
+    const text = html.replace(/<[^>]*>/g, ' ');
+
+    expect(text).toContain('Coach Ahmed');
+    expect(text).not.toContain(trainerId);
+  });
+
   it('renders loading state', () => {
     const html = renderToStaticMarkup(
       createElement(WorkforceReportView, {

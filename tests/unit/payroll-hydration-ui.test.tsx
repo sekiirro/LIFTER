@@ -110,9 +110,9 @@ async function renderManager(initialPayrollMonth = hydratedMonth) {
           locale: 'en',
           messages: en,
           initialEmployees: [
-            { userId: employeeA, role: 'trainer' },
-            { userId: employeeB, role: 'sales' },
-            { userId: employeeC, role: 'trainer' },
+            { userId: employeeA, displayName: 'Trainer A', role: 'trainer' },
+            { userId: employeeB, displayName: 'Sales B', role: 'sales' },
+            { userId: employeeC, displayName: 'Trainer C', role: 'trainer' },
           ],
           initialMonth: '2026-11',
           initialPayrollMonth,

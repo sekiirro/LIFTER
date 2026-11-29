@@ -600,6 +600,8 @@ export function WorkforceReportView({
                                     candidate.staff_user_id ===
                                     row.sales_user_id,
                                 );
+                              const displayName =
+                                staff?.display_name ?? row.display_name;
                               const metric = (
                                 count: number,
                                 points?: string,
@@ -623,10 +625,8 @@ export function WorkforceReportView({
                               return (
                                 <tr key={row.sales_user_id}>
                                   <td className={styles.funnelName}>
-                                    {staff?.display_name ? (
-                                      <Bidi dir="auto">
-                                        {staff.display_name}
-                                      </Bidi>
+                                    {displayName ? (
+                                      <Bidi dir="auto">{displayName}</Bidi>
                                     ) : null}
                                   </td>
                                   <td className={styles.numericCell}>
@@ -795,10 +795,7 @@ export function WorkforceReportView({
                           </td>
                           <td>{categoryLabel(entry.category)}</td>
                           <td id={`ledger-staff-${rowIdentifier}`}>
-                            {entry.staff_name ||
-                              (isDisputeEntry ? null : (
-                                <Bidi dir="ltr">{entry.staff_user_id}</Bidi>
-                              ))}
+                            {entry.staff_name}
                           </td>
                           <td className={styles.metaText}>
                             {entry.reason ? (

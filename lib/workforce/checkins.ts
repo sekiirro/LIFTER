@@ -1,4 +1,5 @@
 import { createSessionClient } from '../supabase/server';
+import { readStaffDisplayNames } from '../staff/display-names';
 import type { TrainerCheckinRow } from './types';
 
 export type ReadCheckinsResult =
@@ -29,7 +30,22 @@ export async function readTrainerCheckins(params: {
     return { status: 'error', message: error.message };
   }
 
-  return { status: 'ok', checkins: (data as TrainerCheckinRow[]) ?? [] };
+  const checkins = (data as TrainerCheckinRow[]) ?? [];
+  const names = await readStaffDisplayNames(
+    client,
+    checkins.flatMap((row) =>
+      row.responsible_trainer_id ? [row.responsible_trainer_id] : [],
+    ),
+  );
+  return {
+    status: 'ok',
+    checkins: checkins.map((row) => ({
+      ...row,
+      responsible_trainer_name: row.responsible_trainer_id
+        ? (names[row.responsible_trainer_id] ?? null)
+        : null,
+    })),
+  };
 }
 
 export type ConfirmFollowupResult =

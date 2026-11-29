@@ -135,6 +135,33 @@ describe('PO Sales funnel UI', () => {
     expect(html).not.toContain('Sales funnel</h2>');
   });
 
+  it('renders a sales funnel row by its resolved display name when report totals omit that staff member', () => {
+    const unmatchedSalesId = '33333333-3333-4333-8333-333333333333';
+    const html = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: getMessages('en'),
+        currentMonth: '2026-11',
+        salesFunnel: {
+          status: 'ok',
+          rows: [
+            {
+              ...sampleRow,
+              sales_user_id: unmatchedSalesId,
+              display_name: 'Sales Rep Mariam',
+            } as SalesFunnelRow,
+          ],
+        },
+      }),
+    );
+    const text = html.replace(/<[^>]*>/g, ' ');
+
+    expect(text).toContain('Sales Rep Mariam');
+    expect(text).not.toContain(unmatchedSalesId);
+  });
+
   it('renders approved empty, error, and denied states in English and Arabic', () => {
     for (const locale of ['en', 'ar'] as const) {
       const m = getMessages(locale);

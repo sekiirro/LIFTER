@@ -143,6 +143,26 @@ const sampleCheckins: TrainerCheckinRow[] = [
 ];
 
 describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
+  it('renders the responsible trainer name in desktop and mobile views, not the UUID', () => {
+    const trainerId = '11111111-1111-4111-8111-111111111111';
+    const html = renderView({
+      workspaceId: 'ws-1',
+      locale: 'en',
+      checkins: [
+        {
+          ...sampleCheckins[0]!,
+          responsible_trainer_id: trainerId,
+          responsible_trainer_name: 'Trainer Amina',
+        },
+      ],
+      confirmFollowup: vi.fn(),
+    } as unknown as TrainerCheckinsViewProps);
+    const text = html.replace(/<[^>]*>/g, ' ');
+
+    expect(text).toContain('Trainer Amina');
+    expect(text).not.toContain(trainerId);
+  });
+
   it('shows the separate dispute read projection only when supplied by the PO page', () => {
     const dispute = {
       dispute_id: 'dispute-1',
