@@ -162,7 +162,7 @@ No approved constitutional violation. Narrow definer public admission follows F1
 
 ## Production blockers
 
-Vault keys `SIGNUP_RATE_KEY`/`SIGNUP_ATTEST_KEY` and Vault API-role grant revocation are applied by a local-only provisioning script (supabase_admin); hosted environments need a PO-approved provisioning procedure (with C4) before deployment.
+Vault keys `SIGNUP_RATE_KEY`/`SIGNUP_ATTEST_KEY` are provisioned by the local-only script (`supabase_admin`); hosted values require the approved provisioning procedure before deployment. AI-02 hosted evidence must show that `vault` is absent from Data API exposed schemas; `anon` and `authenticated` have no Vault schema usage or object privileges; no `anon`/`authenticated`-callable function returns key material; the `service_role` Vault grant from `supabase_admin` is recorded as a platform-managed exception; the `service_role` key remains server-only in a Cloudflare Worker secret; and the documented coordinated key-rotation procedure is followed. Keep AI-02 Open until the PO's hosted checks are recorded. Never claim the platform-managed grant was revoked or record secret values.
 
 Option (i) verified on local stack only; hosted Supabase Auth version/DML permission and upgrade allowlist must be re-verified before any deployment (PO approval)
 
