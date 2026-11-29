@@ -753,3 +753,7 @@ No new findings. CI evidence: PR #264, head f8fb5963e8b2ee3f8f8e95ad44077db8ad4e
 ### Gate verdict
 
 CRITICAL open: 0. HIGH open: 0.
+
+## S78-PO-16 AI-02 compensating-control re-analysis - 2026-11-29
+
+Re-analyzed after the AI-02 production-blocker requirement and key-custody/evidence contract changed under architect ruling S78-R63 and PO approval S78-PO-16. The approved evidence now records that Vault is not exposed through the Data API; anon/authenticated have no Vault schema usage or object privileges; no anon/authenticated-callable function returns key material; the platform-managed service_role grant from supabase_admin is an exception; its key remains server-only in a Cloudflare Worker secret; and coordinated key rotation is documented. AI-02 remains Open until the PO's hosted checks are recorded. No additional behavior, access policy, or secret-handling requirement is inferred. No task status changed. No open CRITICAL or HIGH findings; no open product ambiguity for this approved wording change.

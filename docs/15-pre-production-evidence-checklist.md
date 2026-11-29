@@ -61,13 +61,13 @@ Authority record: `C:/Users/NEW LAP/.lifter/runs/s70-po/s70-po-1.verbatim.txt`, 
 - **Evidence artifact:** Hosted Auth version, required DML permissions and upgrade-allowlist evidence; PO approval; record that merged `otp_expiry = 3600` and the boundary test are intact; hosted email-OTP expiry verification; and evidence that recovery-session lifetime is enforced across authenticated routes/actions and Auth API, the session is terminated at expiry, and GoTrue reauthentication settings are verified.
 - **Pass criterion:** Hosted Auth version/permissions/upgrade allowlist are recorded with PO approval; hosted OTP expiry matches 60 minutes; session lifetime cannot be bypassed by a direct GoTrue `updateUser`; the ND-F4-3 security blocker is either closed with this evidence or explicitly tracked open by PO decision (record discrepancy RD-1).
 
-### S06 — Provision hosted Vault values and revoke API-role grants
+### S06 — Provision hosted Vault values and verify compensating controls
 
 - **Depends on:** S02, S03.
 - **Gates cited:** AI-02.
 - **Owner:** Agent (platform/security) with PO-approved provisioning procedure.
-- **Evidence artifact:** PO-approved provisioning procedure, proof of least privilege, and proof that Vault API-role grants are revoked; **never** record secret values (`SIGNUP_RATE_KEY`, `SIGNUP_ATTEST_KEY`).
-- **Pass criterion:** Both Vault values exist on the hosted project, grants are revoked, and the procedure and revocation are evidenced without exposing secrets.
+- **Evidence artifact:** PO-approved hosted provisioning procedure and checks that Vault is absent from Data API exposed schemas; `anon`/`authenticated` have no Vault schema usage or object privileges; no anon/authenticated-callable function returns key material; the `service_role` grant by `supabase_admin` is recorded as a platform-managed exception; the `service_role` key is server-only in a Cloudflare Worker secret; and the coordinated key-rotation procedure is documented and evidenced. **Never** record secret values (`SIGNUP_RATE_KEY`, `SIGNUP_ATTEST_KEY`). See the [F11 key-rotation procedure](../specs/011-client-accounts/contracts/client-signup-surface.md#key-rotation-procedure).
+- **Pass criterion:** Record the approved hosted checks and compensating-control evidence without exposing secrets. Keep AI-02 Open until the PO's hosted checks are recorded; do not claim the platform-managed grant was revoked.
 
 ### S07 — Verify and enable the Custom Access Token hook
 
