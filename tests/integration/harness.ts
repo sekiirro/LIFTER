@@ -22,6 +22,8 @@ export function loadEnv() {
     process.env.SECRET_KEY ||
     process.env.SERVICE_ROLE_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (anonKey) process.env.SUPABASE_ANON_KEY = anonKey;
+  if (serviceRoleKey) process.env.SUPABASE_SERVICE_ROLE_KEY = serviceRoleKey;
   const dbUrl = process.env.DB_URL || process.env.SUPABASE_DB_URL;
   const hasCompleteEnvironment = Boolean(
     apiUrl && anonKey && serviceRoleKey && dbUrl,

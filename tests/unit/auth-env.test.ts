@@ -23,7 +23,7 @@ it('requires all four values and secure URLs', () => {
   expect(readServerEnv()).toBeNull();
 });
 
-it('prefers the CLI publishable and secret keys while retaining stable server env names', () => {
+it('reads stable runtime key names even when CLI aliases are also present', () => {
   vi.stubEnv('SUPABASE_URL', 'http://localhost:54321');
   vi.stubEnv('SUPABASE_ANON_KEY', 'legacy-anon-fixture');
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'legacy-service-fixture');
@@ -33,8 +33,24 @@ it('prefers the CLI publishable and secret keys while retaining stable server en
 
   expect(readServerEnv()).toEqual({
     url: 'http://localhost:54321',
-    anonKey: 'sb_publishable_unit-fixture',
-    serviceRoleKey: 'sb_secret_unit-fixture',
+    anonKey: 'legacy-anon-fixture',
+    serviceRoleKey: 'legacy-service-fixture',
+    appOrigin: 'https://example.test',
+  });
+});
+
+it('uses the documented runtime keys when local CLI aliases are also present', () => {
+  vi.stubEnv('SUPABASE_URL', 'http://localhost:54321');
+  vi.stubEnv('SUPABASE_ANON_KEY', 'sb_publishable-runtime-key');
+  vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'sb_secret-runtime-key');
+  vi.stubEnv('PUBLISHABLE_KEY', 'decoy-publishable-key');
+  vi.stubEnv('SECRET_KEY', 'decoy-secret-key');
+  vi.stubEnv('APP_ORIGIN', 'https://example.test');
+
+  expect(readServerEnv()).toEqual({
+    url: 'http://localhost:54321',
+    anonKey: 'sb_publishable-runtime-key',
+    serviceRoleKey: 'sb_secret-runtime-key',
     appOrigin: 'https://example.test',
   });
 });
