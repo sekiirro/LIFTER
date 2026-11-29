@@ -121,6 +121,30 @@ describe('Payroll Service & RPC Action Handlers', () => {
         ],
       });
     });
+
+    it('does not expose payroll employees when an approved name read fails', async () => {
+      mocks.actor.mockResolvedValue({
+        userId: 'po-1',
+        role: 'platform_owner',
+        activeWorkspaceIds: [],
+      });
+      mocks.from.mockReturnValue({
+        select: vi.fn().mockReturnValue({
+          in: vi.fn().mockResolvedValue({
+            data: [
+              {
+                user_id: '11111111-1111-1111-1111-111111111111',
+                role: 'trainer',
+              },
+            ],
+            error: null,
+          }),
+        }),
+      });
+      mocks.rpc.mockResolvedValue({ data: null, error: { message: 'denied' } });
+
+      expect(await getEligibleEmployees()).toEqual({ status: 'unavailable' });
+    });
   });
 
   describe('getPayrollMonth', () => {
