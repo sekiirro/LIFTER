@@ -625,6 +625,106 @@ describe('WorkforceReportView', () => {
     expect(targetRow).not.toContain(eligibleRow.id);
     expect(targetRow).not.toContain(eligibleRow.dispute_assignment_id);
   });
+
+  it('renders mobile-readable ledger table with ledgerTable and ledgerStaffCell classes', () => {
+    const row = {
+      id: '33333333-3333-3333-3333-333333333333',
+      staff_user_id: trainerId,
+      staff_role: 'trainer' as const,
+      staff_name: 'Coach Ahmed Hassan',
+      category: 'earned' as const,
+      points: '10.00',
+      effective_month: '2026-11-01',
+      original_month: null,
+      actor: null,
+      recorded_at: '2026-11-08T10:00:00Z',
+      reason_code: null,
+      reason: 'Plan approved',
+      operation: null,
+      original_entry_id: null,
+      original_entry_kind: null,
+      dispute_assignment_id: null,
+      is_disputed: false,
+    };
+    const report: WorkforceReportData = {
+      ...sampleReport,
+      ledger: [row],
+    };
+    const html = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: enMessages,
+        currentMonth: '2026-11',
+      }),
+    );
+    // Ledger table must have the ledgerTable class for horizontal scrolling on mobile
+    expect(html).toContain('_ledgerTable_');
+    // Staff cell in ledger must have ledgerStaffCell class to prevent clipping
+    expect(html).toContain('_ledgerStaffCell_');
+  });
+
+  it('renders approved S73-PO-8 reason label when reason_code matches and leaves unapproved code unchanged', () => {
+    const approvedCodeRow = {
+      id: '11111111-1111-1111-1111-111111111111',
+      staff_user_id: trainerId,
+      staff_role: 'trainer' as const,
+      staff_name: 'Coach Ahmed',
+      category: 'poAdjustment' as const,
+      points: '0.50',
+      effective_month: '2026-11-01',
+      original_month: null,
+      actor: null,
+      recorded_at: '2026-11-08T10:00:00Z',
+      reason_code: 'follow_up_not_recorded',
+      reason: null,
+      operation: null,
+      original_entry_id: null,
+      original_entry_kind: null,
+      dispute_assignment_id: null,
+      is_disputed: false,
+    };
+    const unapprovedCodeRow = {
+      ...approvedCodeRow,
+      id: '22222222-2222-2222-2222-222222222222',
+      points: '-0.25',
+      reason_code: 'checkin_delay',
+    };
+    const report: WorkforceReportData = {
+      ...sampleReport,
+      ledger: [approvedCodeRow, unapprovedCodeRow],
+    };
+
+    // EN check
+    const enHtml = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'en',
+        messages: enMessages,
+        currentMonth: '2026-11',
+      }),
+    );
+    expect(enHtml).toContain('Follow-up happened but was not recorded.');
+    expect(enHtml).not.toContain('follow_up_not_recorded');
+    // Unapproved code remains unchanged
+    expect(enHtml).toContain('checkin_delay');
+
+    // AR check
+    const arHtml = renderToStaticMarkup(
+      createElement(WorkforceReportView, {
+        report,
+        status: 'ok',
+        locale: 'ar',
+        messages: arMessages,
+        currentMonth: '2026-11',
+      }),
+    );
+    expect(arHtml).toContain('اتواصلت مع العميل بس المتابعة متسجلتش.');
+    expect(arHtml).not.toContain('follow_up_not_recorded');
+    expect(arHtml).toContain('checkin_delay');
+  });
 });
 
 describe('WorkforceReportPage server route', () => {

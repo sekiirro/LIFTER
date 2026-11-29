@@ -101,6 +101,23 @@ export function WorkforceReportView({
     }
   };
 
+  const disputeReasonKeys: Record<string, keyof Messages> = {
+    follow_up_not_recorded:
+      'workforce.checkin.dispute.reason.follow_up_not_recorded',
+    recorded_time_incorrect:
+      'workforce.checkin.dispute.reason.recorded_time_incorrect',
+    client_unreachable: 'workforce.checkin.dispute.reason.client_unreachable',
+    wrong_trainer_attributed:
+      'workforce.checkin.dispute.reason.wrong_trainer_attributed',
+    system_or_technical_issue:
+      'workforce.checkin.dispute.reason.system_or_technical_issue',
+  };
+
+  const reasonLabel = (code: string): string | null => {
+    const key = disputeReasonKeys[code];
+    return key && m[key] ? m[key] : null;
+  };
+
   const trainers = report?.trainers ?? [];
   const sales = report?.sales ?? [];
   const ledger = report?.ledger ?? [];
@@ -695,7 +712,7 @@ export function WorkforceReportView({
                 tabIndex={0}
                 aria-label={m['workforce.report.ledger.title']}
               >
-                <table className={styles.table}>
+                <table className={`${styles.table} ${styles.ledgerTable}`}>
                   <thead>
                     <tr>
                       <th scope="col">
@@ -794,14 +811,25 @@ export function WorkforceReportView({
                             </div>
                           </td>
                           <td>{categoryLabel(entry.category)}</td>
-                          <td id={`ledger-staff-${rowIdentifier}`}>
-                            {entry.staff_name}
+                          <td
+                            id={`ledger-staff-${rowIdentifier}`}
+                            className={styles.ledgerStaffCell}
+                          >
+                            {entry.staff_name ? (
+                              <Bidi dir="auto">{entry.staff_name}</Bidi>
+                            ) : null}
                           </td>
                           <td className={styles.metaText}>
                             {entry.reason ? (
                               <Bidi dir="auto">{entry.reason}</Bidi>
                             ) : entry.reason_code && !isDisputeEntry ? (
-                              <Bidi dir="ltr">{entry.reason_code}</Bidi>
+                              reasonLabel(entry.reason_code) ? (
+                                <Bidi dir="auto">
+                                  {reasonLabel(entry.reason_code)}
+                                </Bidi>
+                              ) : (
+                                <Bidi dir="ltr">{entry.reason_code}</Bidi>
+                              )
                             ) : null}
                             {entry.operation && (
                               <div>
@@ -827,14 +855,16 @@ export function WorkforceReportView({
                                 </div>
                               )}
                           </td>
-                          <td className={styles.metaText}>
+                          <td
+                            className={`${styles.metaText} ${styles.ledgerActorCell}`}
+                          >
                             {entry.actor ? (
                               <Bidi dir="ltr">{entry.actor}</Bidi>
                             ) : (
                               '—'
                             )}
                           </td>
-                          <td>
+                          <td className={styles.ledgerMonthCell}>
                             <Bidi dir="ltr">{entry.effective_month}</Bidi>
                             {showOriginalMonth && (
                               <span className={styles.originalMonthBadge}>

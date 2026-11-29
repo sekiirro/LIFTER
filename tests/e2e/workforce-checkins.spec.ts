@@ -31,6 +31,11 @@ function screenshotsDir(): string {
     mkdirSync(custom, { recursive: true });
     return custom;
   }
+  const s78MobileDir =
+    'C:/Users/NEW LAP/.lifter/runs/s78-gemini-ledgermobile/screenshots';
+  if (existsSync(s78MobileDir)) {
+    return s78MobileDir;
+  }
   const s78Dir =
     'C:/Users/NEW LAP/.lifter/runs/s78-gemini-dropdown/screenshots';
   if (existsSync(s78Dir)) {
@@ -511,6 +516,13 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
           hasText: messages['workforce.report.ledger.category.checkinDelay'],
         });
         await expect(row).toBeVisible();
+        if (viewportName === 'mobile') {
+          const ledgerTable = ledger.locator('table');
+          await expect(ledgerTable).toHaveClass(/ledgerTable/);
+          const staffCell = row.locator('[id^="ledger-staff-"]');
+          await expect(staffCell).toBeVisible();
+          await expect(staffCell).toHaveClass(/ledgerStaffCell/);
+        }
         await row
           .getByRole('button', {
             name: messages['workforce.report.dispute.action'],
