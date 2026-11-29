@@ -80,7 +80,13 @@ async function defaultBackup(config, outputRoot) {
     '--recipient-file',
     config.recipientFile,
   ];
-  await run(process.execPath, command);
+  try {
+    await run(process.execPath, command);
+  } catch (error) {
+    if (error?.stderr?.includes('STORAGE_OBJECTS_UNSUPPORTED'))
+      throw new DriveJobError('STORAGE_OBJECTS_UNSUPPORTED', error);
+    throw error;
+  }
   const entries = await (
     await import('node:fs/promises')
   ).readdir(outputRoot, {
@@ -168,7 +174,6 @@ export async function runDriveBackupJob(config, overrides = {}) {
   const outputRoot = resolve(config.outRoot);
   let stage = 'CONFIG_INVALID';
   try {
-    await mkdir(outputRoot, { recursive: true });
     stage = 'BACKUP_FAILED';
     const backupDir = await backup(config, outputRoot);
     const backupId = basename(backupDir);

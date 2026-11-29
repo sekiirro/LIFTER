@@ -245,6 +245,29 @@ export async function run(
   return captured;
 }
 export async function supabase(args, options) {
+  if (
+    process.env.SUPABASE_SAFE_CLI &&
+    process.env.SUPABASE_SAFE_WRAPPER &&
+    process.env.LIFTER_SUPABASE_STACK &&
+    !args.includes('--workdir')
+  ) {
+    const [command, argv] = await npxCommand(args);
+    return run(
+      process.execPath,
+      [
+        process.env.SUPABASE_SAFE_WRAPPER,
+        '--workdir',
+        process.cwd(),
+        '--stack',
+        process.env.LIFTER_SUPABASE_STACK.toUpperCase(),
+        'exec',
+        '--',
+        command,
+        ...argv,
+      ],
+      options,
+    );
+  }
   const [command, argv] = await npxCommand(args);
   return run(command, argv, {
     timeoutMs: ['start', 'stop'].includes(args[0])

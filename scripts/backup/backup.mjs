@@ -1,12 +1,5 @@
 import { createWriteStream } from 'node:fs';
-import {
-  access,
-  mkdir,
-  readFile,
-  writeFile,
-  readdir,
-  rm,
-} from 'node:fs/promises';
+import { access, readFile, writeFile, readdir, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -19,6 +12,10 @@ import {
   UsageError,
 } from './lib/args.mjs';
 import { collectChecks } from './lib/checks.mjs';
+import {
+  captureStoragePolicies,
+  prepareStorageBackup,
+} from './lib/storage.mjs';
 import { buildManifest, verifyManifest } from './lib/manifest.mjs';
 import { selectRetained, shouldPrune } from './lib/retention.mjs';
 import { supabase } from './lib/exec.mjs';
@@ -44,19 +41,18 @@ try {
   const now = new Date();
   const id = now.toISOString().replace(/[:.]/g, '-');
   const root = resolve(args['out-root']);
-  await mkdir(root, { recursive: true, mode: 0o700 });
-  const target = join(root, id);
-  await mkdir(target, { mode: 0o700 });
-  folder = target;
   sql = postgres(args['db-url'], {
     max: 1,
     connect_timeout: 15,
     onnotice: () => {},
   });
-  const [{ count }] =
-    await sql`select count(*)::text as count from storage.buckets`;
-  if (count !== '0') throw new Error('STORAGE_EXPORT_UNSUPPORTED');
-  console.log('Storage: 0 buckets');
+  const target = join(root, id);
+  const bucketDefinitions = await prepareStorageBackup(sql, root, target);
+  folder = target;
+  const storagePolicies = await captureStoragePolicies(sql);
+  console.log(
+    `Storage: ${bucketDefinitions.length} empty buckets, ${storagePolicies.length} policies`,
+  );
   for (const [name, flags] of [
     ['roles', ['--role-only']],
     ['schema', []],
@@ -78,6 +74,16 @@ try {
   await writeFile(
     join(folder, 'checks.json.age'),
     await encrypter.encrypt(JSON.stringify(checks)),
+    { flag: 'wx', mode: 0o600 },
+  );
+  await writeFile(
+    join(folder, 'storage-buckets.json.age'),
+    await encrypter.encrypt(JSON.stringify(bucketDefinitions)),
+    { flag: 'wx', mode: 0o600 },
+  );
+  await writeFile(
+    join(folder, 'storage-policies.json.age'),
+    await encrypter.encrypt(JSON.stringify(storagePolicies)),
     { flag: 'wx', mode: 0o600 },
   );
   await writeFile(
@@ -137,9 +143,11 @@ try {
 } catch (error) {
   if (folder && !complete) await rm(folder, { recursive: true, force: true });
   console.error(
-    error instanceof UsageError
-      ? 'Usage: backup --out-root <path> --recipient <public key> [--db-url <url> | BACKUP_DB_URL] [--no-prune] [--timeout-minutes <minutes>]'
-      : 'BACKUP_FAILED',
+    error?.code === 'STORAGE_OBJECTS_UNSUPPORTED'
+      ? 'BACKUP_FAILED STORAGE_OBJECTS_UNSUPPORTED'
+      : error instanceof UsageError
+        ? 'Usage: backup --out-root <path> --recipient <public key> [--db-url <url> | BACKUP_DB_URL] [--no-prune] [--timeout-minutes <minutes>]'
+        : 'BACKUP_FAILED',
   );
   process.exitCode = error instanceof UsageError ? 2 : 1;
 } finally {

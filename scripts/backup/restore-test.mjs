@@ -20,6 +20,10 @@ import {
   UsageError,
 } from './lib/args.mjs';
 import { collectChecks, compareChecks } from './lib/checks.mjs';
+import {
+  restoreStorageDefinitions,
+  restoreStoragePolicies,
+} from './lib/storage.mjs';
 import { FILES, verifyManifest } from './lib/manifest.mjs';
 import { docker, supabase } from './lib/exec.mjs';
 import { restoreConfig } from './lib/config.mjs';
@@ -79,6 +83,12 @@ try {
     plaintext[name] = Buffer.from(await new Response(stream).arrayBuffer());
   }
   const expected = JSON.parse(plaintext['checks.json.age'].toString('utf8'));
+  const expectedBuckets = JSON.parse(
+    plaintext['storage-buckets.json.age'].toString('utf8'),
+  );
+  const expectedStoragePolicies = JSON.parse(
+    plaintext['storage-policies.json.age'].toString('utf8'),
+  );
   code = 'STACK_EXISTS';
   const containers = await docker(
     ['ps', '-a', '--format', '{{.Names}}'],
@@ -154,6 +164,11 @@ try {
     connect_timeout: 15,
     onnotice: () => {},
   });
+  code = 'STORAGE_VERIFY_FAILED';
+  await restoreStorageDefinitions(sql, expectedBuckets);
+  code = 'STORAGE_POLICY_VERIFY_FAILED';
+  await restoreStoragePolicies(sql, expectedStoragePolicies);
+  code = 'CHECKS_FAILED';
   const actual = await collectChecks(sql);
   if (!compareChecks(expected, actual).ok) throw new Error(code);
   code = 'SMOKE_FAILED';
@@ -167,6 +182,8 @@ try {
   code = 'OK';
 } catch (error) {
   if (error instanceof UsageError) code = 'USAGE';
+  else if (typeof error?.code === 'string' && error.code.startsWith('STORAGE_'))
+    code = error.code;
   else if (['TIMEOUT', 'INTERRUPTED'].includes(error?.code)) code = error.code;
   diagnostic = firstErrorLine(error?.stderr);
 } finally {

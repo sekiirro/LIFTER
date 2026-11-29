@@ -8,6 +8,8 @@ export const FILES = [
   'schema.sql.age',
   'data.sql.age',
   'checks.json.age',
+  'storage-buckets.json.age',
+  'storage-policies.json.age',
 ];
 export const CLI_VERSION = '2.122.0';
 export async function sha256(path) {
