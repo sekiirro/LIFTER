@@ -292,7 +292,9 @@ it('T014 rolls back client deletion and run evidence when audit row counts do no
       let applyError: unknown;
       try {
         await tx.savepoint(async (inner) => {
-          await inner`select app_private.purge_retention_apply(${runId}::uuid,'apply')`;
+          await inner`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.po.userId, role: 'authenticated' })},true)`;
+          await inner`set local role authenticated`;
+          await inner`select app_private.purge_retention_for_platform_owner(${runId}::uuid,'apply')`;
         });
       } catch (error) {
         applyError = error;

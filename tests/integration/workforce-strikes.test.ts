@@ -1071,8 +1071,12 @@ it('keeps non-PII strike history outside the F26 client purge closure', async ()
       ) returns boolean language sql stable security invoker set search_path='' as $$
         select p_client_id <> '${fixture.ids.client}'::uuid
       $$`);
-      const [purge] =
-        await tx`select app_private.purge_retention_apply(${randomUUID()},'apply') as result`;
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: fixture.context.po.userId, role: 'authenticated' })},true)`;
+      await tx`set local role authenticated`;
+      const [purge] = await tx`
+        select app_private.purge_retention_for_platform_owner(${randomUUID()},'apply') as result
+      `;
+      await tx`reset role`;
       expect(purge?.result).toMatchObject({ status: 'applied' });
       const [client] =
         await tx`select id from public.clients where id=${fixture.ids.client}`;

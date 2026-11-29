@@ -10,6 +10,7 @@ let doubleClick: {
   clientId: string;
   assignmentId: string;
   trainers: string[];
+  poUserId: string;
 };
 afterAll(() => db.end());
 
@@ -104,6 +105,7 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         clientId: ids.client,
         assignmentId,
         trainers: [f.trainerA.userId, f.trainerB.userId],
+        poUserId: f.po.userId,
       };
       await tx`insert into public.form_answer_revisions(workspace_id,assignment_id,revision,answer_values)
         values
@@ -449,6 +451,7 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         ) as definition
       `;
       expect(guardAfter!.definition).toBe(guardBefore!.definition);
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: doubleClick.poUserId, role: 'authenticated' })},true)`;
       await tx`insert into app_private.retention_purge_runs(run_id,request_fingerprint,status)
         values(${runId},${'a'.repeat(64)},'running')`;
       await expect(
@@ -681,9 +684,12 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
       $$`);
 
         const runId = randomUUID();
+        await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: doubleClick.poUserId, role: 'authenticated' })},true)`;
+        await tx`set local role authenticated`;
         const [purge] = await tx`
-        select app_private.purge_retention_apply(${runId},'apply') as result
+        select app_private.purge_retention_for_platform_owner(${runId},'apply') as result
       `;
+        await tx`reset role`;
         expect(purge!.result).toMatchObject({ status: 'applied' });
         expect(
           (purge!.result as { eligible_clients: number }).eligible_clients,

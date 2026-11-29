@@ -1265,6 +1265,39 @@ describe('F26 retention eligibility security catalog', () => {
       service_role_execute: false,
     });
 
+    const [context] = await db`
+      select p.prosecdef,pg_catalog.pg_get_userbyid(p.proowner) as owner,
+        has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute,
+        has_function_privilege('anon',p.oid,'EXECUTE') as anon_execute,
+        has_function_privilege('service_role',p.oid,'EXECUTE') as service_role_execute,
+        pg_catalog.pg_get_functiondef(p.oid) as definition
+      from pg_catalog.pg_proc p
+      where p.oid='app_private.retention_purge_context_allows(oid,text)'::regprocedure
+    `;
+    expect(context).toMatchObject({
+      prosecdef: true,
+      owner: 'postgres',
+      // These grants are needed by the existing invoker DELETE trigger guards;
+      // direct calls still return false without a PO-owned running purge row.
+      authenticated_execute: true,
+      anon_execute: true,
+      service_role_execute: true,
+    });
+    expect(context!.definition).toContain('auth.uid()');
+    expect(context!.definition).toContain('app_private.is_platform_owner()');
+    expect(context!.definition).toContain('r.started_by_user_id = auth.uid()');
+
+    const [identity] = await db`
+      select a.atttypid = 'uuid'::regtype as uuid_type,
+        pg_catalog.pg_get_expr(d.adbin,d.adrelid) as default_expression
+      from pg_catalog.pg_attribute a
+      join pg_catalog.pg_attrdef d on d.adrelid=a.attrelid and d.adnum=a.attnum
+      where a.attrelid='app_private.retention_purge_runs'::regclass
+        and a.attname='started_by_user_id' and not a.attisdropped
+    `;
+    expect(identity).toMatchObject({ uuid_type: true });
+    expect(identity!.default_expression).toMatch(/auth\.uid\(\)/);
+
     for (const relation of [
       'app_private.retention_purge_runs',
       'app_private.retention_purge_allowlist',
