@@ -129,6 +129,8 @@ const p7Private = [
   'p7_reject_refund_review_truncate',
   'p7_route_closed_period',
   'p7_retention_has_open_dispute',
+  'guard_workforce_checkin_dispute_history',
+  'guard_workforce_checkin_dispute_truncate',
 ];
 // T033 private strike helpers have a dedicated catalog list.
 const p7StrikePrivate = [
@@ -2777,6 +2779,14 @@ describe('P7 T022/T023 Sales refund security catalog', () => {
       service_role: false,
     });
     expect(proc!.proconfig).toContain('search_path=""');
+
+    const legacyAlias = await db`
+      select p.oid
+      from pg_catalog.pg_proc p
+      join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public' and p.proname = 'get_sales_monthly_total'
+        and p.pronargs = 3`;
+    expect(legacyAlias).toHaveLength(0);
   });
 });
 
@@ -3929,5 +3939,77 @@ describe('P7 T002/T004 check-in transition security catalog', () => {
         tgenabled: 'O',
       },
     ]);
+  });
+});
+
+describe('P7 T036 follow-up dispute security catalog', () => {
+  it('keeps dispute and resolution history private, append-only and in the F26 purge allowlist', async () => {
+    for (const tableName of [
+      'workforce_checkin_disputes',
+      'workforce_checkin_dispute_resolutions',
+    ]) {
+      const [table] = await db`
+        select c.relrowsecurity,c.relforcerowsecurity,
+          has_table_privilege('authenticated',c.oid,'SELECT') as authenticated_select,
+          has_table_privilege('service_role',c.oid,'SELECT') as service_role_select
+        from pg_catalog.pg_class c
+        where c.oid=${`app_private.${tableName}`}::regclass`;
+      expect(table).toEqual({
+        relrowsecurity: true,
+        relforcerowsecurity: true,
+        authenticated_select: false,
+        service_role_select: false,
+      });
+      const [allowlist] = await db`
+        select can_delete,can_update,traverse from app_private.retention_purge_allowlist
+        where table_oid=${`app_private.${tableName}`}::regclass`;
+      expect(allowlist).toEqual({
+        can_delete: true,
+        can_update: false,
+        traverse: true,
+      });
+      const triggers = await db`
+        select p.proname,t.tgtype::int as tgtype,t.tgenabled
+        from pg_catalog.pg_trigger t join pg_catalog.pg_proc p on p.oid=t.tgfoid
+        where t.tgrelid=${`app_private.${tableName}`}::regclass and not t.tgisinternal`;
+      expect(triggers).toHaveLength(2);
+      expect(triggers).toEqual(
+        expect.arrayContaining([
+          {
+            proname: 'guard_workforce_checkin_dispute_history',
+            tgtype: 27,
+            tgenabled: 'O',
+          },
+          {
+            proname: 'guard_workforce_checkin_dispute_truncate',
+            tgtype: 34,
+            tgenabled: 'O',
+          },
+        ]),
+      );
+    }
+  });
+
+  it('exposes dispute RPCs only to authenticated callers through hardened definer functions', async () => {
+    for (const signature of [
+      'public.open_workforce_checkin_dispute(uuid,uuid,text,uuid)',
+      'public.resolve_workforce_checkin_dispute(uuid,uuid,text,text,uuid)',
+      'public.p7_list_followup_disputes(uuid,integer,timestamptz,uuid)',
+    ]) {
+      const [fn] = await db`
+        select p.prosecdef,p.proconfig,pg_catalog.pg_get_userbyid(p.proowner) as owner,
+          has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated,
+          has_function_privilege('anon',p.oid,'EXECUTE') as anon,
+          has_function_privilege('service_role',p.oid,'EXECUTE') as service_role
+        from pg_catalog.pg_proc p where p.oid=${signature}::regprocedure`;
+      expect(fn, signature).toMatchObject({
+        prosecdef: true,
+        owner: 'postgres',
+        authenticated: true,
+        anon: false,
+        service_role: false,
+      });
+      expect(fn?.proconfig).toContain('search_path=""');
+    }
   });
 });

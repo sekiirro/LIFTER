@@ -636,6 +636,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
         and p.prokind = 'f'
         and p.proname not in (
           'get_trainer_checkins', 'confirm_trainer_checkin_followup',
+          'open_workforce_checkin_dispute', 'resolve_workforce_checkin_dispute',
           'p7_set_basic_salary', 'p7_post_monetary_payroll_input',
           'p7_create_payroll_snapshot', 'p7_approve_external_payroll',
           'p7_get_own_compensation', 'p7_get_payroll_month',

@@ -109,6 +109,7 @@ async function seedCheckinFixture() {
   const db = sql();
   try {
     const res = await db.begin(async (tx) => {
+      await tx`set transaction isolation level repeatable read`;
       const ids = await graph(tx, f);
       const [clock] = await tx`
         select (clock_timestamp() at time zone 'Africa/Cairo')::date::text as today
@@ -122,12 +123,9 @@ async function seedCheckinFixture() {
         ${randomUUID()},'po_override'
       )`;
 
-      const [termsRow] = await tx`
-        select version from app_private.terms_policy_versions
-        where status = 'published' and policy_kind = 'terms'
-        order by created_at desc limit 1
-      `;
-      const terms = (termsRow?.version as string) ?? 'terms.v1';
+      const terms = `p7-e2e-${randomUUID()}`;
+      await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
+        values(${terms},'terms','published')`;
       const formId = randomUUID();
       await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${f.wsA.id},'P7 e2e synthetic check-in')`;
@@ -164,6 +162,48 @@ async function seedCheckinFixture() {
       return { f, assignmentId, client: ids.client };
     });
     return res;
+  } finally {
+    await db.end();
+  }
+}
+
+async function seedOpenDispute(
+  f: Awaited<ReturnType<typeof clientContext>>,
+  assignmentId: string,
+) {
+  const db = sql();
+  const key = randomUUID();
+  try {
+    const [row] = await db.begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`insert into app_private.workforce_checkin_transitions(
+        workspace_id,assignment_id,status,occurred_at
+      ) values(
+        ${f.wsA.id},${assignmentId},'Late',clock_timestamp()-interval '1 hour'
+      )`;
+      await tx`insert into public.p7_adjustment_entries(
+        workspace_id,staff_user_id,points,effective_month,source_key,source_hash,reason_code
+      ) values(
+        ${f.wsA.id},${f.trainerA.userId},-0.50,
+        date_trunc('month',clock_timestamp())::date,${assignmentId},${'a'.repeat(64)},'checkin_delay'
+      )`;
+      await tx`set local session_replication_role = origin`;
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.po.userId, role: 'authenticated' })},true)`;
+      await tx`set local role authenticated`;
+      const opened = await tx`select public.open_workforce_checkin_dispute(
+        ${f.wsA.id},${assignmentId},'follow_up_not_recorded',${key}::uuid
+      ) as result`;
+      await tx`reset role`;
+      return opened;
+    });
+    const opened = row?.result as
+      { status?: string; dispute_id?: string } | undefined;
+    if (opened?.status !== 'ok' || !opened.dispute_id) {
+      throw new Error(
+        'Could not seed an open check-in dispute for the UI gate',
+      );
+    }
+    return opened.dispute_id;
   } finally {
     await db.end();
   }
@@ -271,6 +311,7 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
 
     // Data table is NOT disclosed
     await expect(page.locator('table')).not.toBeVisible();
+    await expect(page.getByTestId('followup-disputes')).toHaveCount(0);
     await expect(
       page.getByRole('button', {
         name: enMessages['workforce.checkin.followUp.action'],
@@ -278,16 +319,55 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
     ).not.toBeVisible();
   });
 
+  test('PO validates and resolves an additional-penalty dispute', async ({
+    page,
+    context,
+  }) => {
+    test.setTimeout(120_000);
+    const { f, assignmentId } = await seedCheckinFixture();
+    const disputeId = await seedOpenDispute(f, assignmentId);
+    await signIn(context, f.po.client);
+    await setPreferences(context, 'en', 'light');
+    await page.goto(
+      `/workforce/check-ins?workspace=${encodeURIComponent(f.wsA.id)}`,
+    );
+
+    await page.getByTestId(`resolve-dispute-${disputeId}`).click();
+    const messages = getMessages('en');
+    const additionalPenalty = page
+      .getByLabel(
+        messages['workforce.checkin.dispute.resolve.additionalPenalty'],
+        { exact: true },
+      )
+      .first();
+    await additionalPenalty.check();
+    const amount = page.getByTestId('dispute-additional-amount');
+    await amount.fill('0');
+    const resolveDialog = page.getByRole('dialog').filter({
+      hasText: messages['workforce.checkin.dispute.resolve.confirmTitle'],
+    });
+    const confirm = resolveDialog.getByTestId('dialog-confirm');
+    await expect(confirm).toBeDisabled();
+    await amount.fill('1.2');
+    await expect(confirm).toBeEnabled();
+    await axeClean(page);
+    await confirm.click();
+    await expect(
+      page.getByText(messages['workforce.checkin.dispute.resolve.success']),
+    ).toBeVisible();
+  });
+
   test('Screenshot and Axe matrix across {AR, EN} x {light, dark} x {mobile, desktop}', async ({
     page,
     context,
   }) => {
     test.setTimeout(180_000);
-    const { f } = await seedCheckinFixture();
+    const { f, assignmentId } = await seedCheckinFixture();
+    const disputeId = await seedOpenDispute(f, assignmentId);
     const dir = screenshotsDir();
 
-    // Sign in as Trainer A
-    await signIn(context, f.trainerA.client);
+    // The matrix exercises the PO-only dispute projection.
+    await signIn(context, f.po.client);
 
     for (const locale of locales) {
       for (const theme of themes) {
@@ -306,6 +386,23 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
             page.getByRole('heading', {
               name: messages['workforce.checkin.title'],
             }),
+          ).toBeVisible();
+          const disputeRow = page.getByTestId(`followup-dispute-${disputeId}`);
+          await expect(disputeRow).toBeVisible();
+          await expect(
+            page.getByText(
+              messages[
+                'workforce.checkin.dispute.reason.follow_up_not_recorded'
+              ],
+            ),
+          ).toBeVisible();
+          await expect(disputeRow).not.toContainText(
+            /\b[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b/i,
+          );
+          await expect(disputeRow).not.toContainText(/follow_up_not_recorded/i);
+          await expect(disputeRow).not.toContainText(/\bopen\b|\bresolved\b/i);
+          await expect(
+            page.getByTestId(`resolve-dispute-${disputeId}`),
           ).toBeVisible();
 
           // Axe accessibility check
