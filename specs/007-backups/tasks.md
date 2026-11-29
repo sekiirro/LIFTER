@@ -1,7 +1,7 @@
 # Tasks: Encrypted Backups & Restore Test (P0-F7)
 
 **Input**: [spec.md](spec.md), [plan.md](plan.md) (the Design section is binding).
-**Amended**: 2026-11-29 (S78-PO-6/7/8/9/11/18; S78-R30/R32/R37/R68). T008-T015 and T016-T018 are RED-first: add and run each asserting test before implementing its behavior; keep all new tasks unchecked until their tests pass on the implementation head.
+**Amended**: 2026-11-29 (S78-PO-6/7/8/9/11/18; S78-R30/R32/R37/R68). T008-T010, T016, and T019 are RED-first: add and run each asserting test before implementing its behavior; keep all new tasks unchecked until their tests pass on the implementation head.
 **Coder rules**: No dependencies other than `age-encryption@0.3.1` and `postgres@3.4.9` (the reviewer installs both). Never write plaintext dumps to disk. Never print connection strings or keys. Don't touch `LIFTER_Claude_Files/`, `DESIGN.md`, `docs/`, `.specify/` or `specs/` (except checking tasks off). The reviewer runs the Docker end-to-end test.
 
 - [x] T001 [FR-001] (Claude) Install the devDeps `age-encryption@0.3.1` and `postgres@3.4.9`.
@@ -21,5 +21,5 @@
 - [ ] T015 [FR-009, FR-010, FR-011, FR-012, FR-013, FR-014] Update operator documentation for PO-laptop rclone OAuth setup, Windows Task Scheduler nightly invocation, dry-run, log/failure handling, Drive integrity and restore checks, 120-day Drive-only retention, and explicit Storage object-backup limitations.
 - [ ] T016 [FR-016, FR-017, SC-009, SC-010] RED-first: add hermetic tests for zero buckets, N empty bucket definitions, and any `storage.objects` row across all buckets. Assert exact captured definition fields, fixed `STORAGE_OBJECTS_UNSUPPORTED`, no completed local artifact, and zero Drive upload calls; run against current behavior and record expected failures.
 - [ ] T017 [FR-016, FR-017, FR-018, SC-009, SC-010] Implement encrypted bucket-definition capture, fail-closed object detection, restore recreation and exact-definition/private/zero-object verification. Add a captured-definition mutation test that fails restore-test.
-- [ ] T018 [FR-016, FR-018, SC-009] Run a local Stack C round trip with three private empty buckets named `branding-staging`, `branding-validated`, and `po-export-artifacts`; confirm backup definitions, restore equality, privacy, zero objects, and schema-dump policy preservation. Do not connect to or modify hosted projects.
+- [ ] T018 [FR-016, FR-018, FR-019, SC-009, SC-011] Run a local Stack C round trip with three private empty buckets named `branding-staging`, `branding-validated`, and `po-export-artifacts`; confirm backup definitions, restore equality, privacy, zero objects, and capture, recreation, and comparison of all Storage policies from `pg_policies`. Do not connect to or modify hosted projects.
 - [ ] T019 [FR-019, SC-011] RED-first: add hermetic tests for capturing all Storage policy rows, recreating and comparing them during restore-test, and detecting a policy drop or alteration. Run the mutation test against current behavior and record the expected failure before implementation.

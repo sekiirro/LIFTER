@@ -69,7 +69,7 @@ The operator runs a restore test with a backup folder and the offline private ke
 
 ### User Story 5 - Preserve empty Storage bucket definitions (Priority: P1)
 
-The operator can back up and restore bucket definitions while Storage objects remain unsupported. Bucket rows are included in the encrypted backup; schema-dump Storage RLS policies are preserved. Any Storage object row blocks the backup before it can be completed or uploaded.
+The operator can back up and restore bucket definitions while Storage objects remain unsupported. Bucket rows are included in the encrypted backup. Because schema-dump omits Storage RLS policies, those policies are captured from `pg_policies` for schema `storage`, encrypted, recreated, and compared. Any Storage object row blocks the backup before it can be completed or uploaded.
 
 **Independent Test**: Hermetically test zero buckets, multiple empty buckets, and a Storage object row. On the local stack, back up and restore empty buckets, compare all captured definition fields, verify every restored bucket is private and there are no objects, then mutate a captured field and confirm restore-test fails.
 
@@ -79,8 +79,7 @@ The operator can back up and restore bucket definitions while Storage objects re
 2. **Given** N empty Storage buckets, **When** backup and restore-test run, **Then** each bucket is recreated with equal captured definitions, is private, and has no objects.
 3. **Given** any row in `storage.objects`, **When** backup runs, **Then** it exits non-zero with `STORAGE_OBJECTS_UNSUPPORTED`, leaves no complete backup, and the Drive job makes no upload call.
 4. **Given** a captured bucket definition is changed, **When** restore-test runs, **Then** verification fails.
-5. **Given** Storage RLS policies in `pg_policies`, **When** backup and restore-test run, **Then** every policy definition is encrypted, recreated, and compared with the captured set.
-6. **Given** any policies in `pg_policies` for schema `storage`, **When** backup and restore-test run, **Then** all policy definitions are encrypted in the backup, recreated on restore, and compared with the captured policy set; dropping or altering one restored policy makes restore-test fail.
+5. **Given** any Storage RLS policies in `pg_policies` for schema `storage`, **When** backup and restore-test run, **Then** every policy definition is encrypted in the backup, recreated on restore, and compared with the captured set; dropping or altering one restored policy makes restore-test fail.
 
 ### User Story 4 - Scheduled encrypted Google Drive backup (Priority: P1)
 
