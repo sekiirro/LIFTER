@@ -108,62 +108,73 @@ describe('F21 staff display-name database foundation', () => {
     expect(afterAccepted.display_name).toBe('Café Staff');
   });
 
-  it('requires a name on new staff profiles and does not grant direct name reads', async () => {
+  it('rejects an omitted staff display name with a not-null violation', async () => {
     const unprofiled = await createStaff(null, 'display-name-required');
-    const missingName = await admin().from('staff_profiles').insert({
-      user_id: unprofiled.userId,
-      role: 'trainer',
-    });
-    expect(missingName.error?.code).toBe('23514');
+    let errorCode: string | undefined;
+    try {
+      await db`insert into public.staff_profiles(user_id, role)
+        values (${unprofiled.userId}, 'trainer'::public.staff_role)`;
+    } catch (error) {
+      errorCode = (error as { code?: string }).code;
+    }
+    expect(errorCode).toBe('23502');
+  });
 
+  it('rejects updating a staff display name to NULL with a not-null violation', async () => {
+    let errorCode: string | undefined;
+    try {
+      await db`update public.staff_profiles set display_name = null
+        where user_id = ${f.trainerA.userId}`;
+    } catch (error) {
+      errorCode = (error as { code?: string }).code;
+    }
+    expect(errorCode).toBe('23502');
+  });
+
+  it('kill-test: the insert and update assertions detect a dropped NOT NULL constraint', async () => {
+    const unprofiled = await createStaff(
+      null,
+      'display-name-not-null-mutation',
+    );
+    const insertMutation = await db
+      .begin(async (tx) => {
+        await tx`alter table public.staff_profiles alter column display_name drop not null`;
+        let errorCode: string | undefined;
+        try {
+          await tx`insert into public.staff_profiles(user_id, role)
+            values (${unprofiled.userId}, 'trainer'::public.staff_role)`;
+        } catch (error) {
+          errorCode = (error as { code?: string }).code;
+        }
+        expect(errorCode).toBe('23502');
+      })
+      .catch((error: Error) => error);
+    expect(insertMutation).toBeInstanceOf(Error);
+    expect(String(insertMutation)).toMatch(/expected undefined.*23502/i);
+
+    const updateMutation = await db
+      .begin(async (tx) => {
+        await tx`alter table public.staff_profiles alter column display_name drop not null`;
+        let errorCode: string | undefined;
+        try {
+          await tx`update public.staff_profiles set display_name = null
+            where user_id = ${f.trainerA.userId}`;
+        } catch (error) {
+          errorCode = (error as { code?: string }).code;
+        }
+        expect(errorCode).toBe('23502');
+      })
+      .catch((error: Error) => error);
+    expect(updateMutation).toBeInstanceOf(Error);
+    expect(String(updateMutation)).toMatch(/expected undefined.*23502/i);
+  });
+
+  it('does not grant direct name reads', async () => {
     const directRead = await f.trainerA.client
       .from('staff_profiles')
       .select('display_name')
       .eq('user_id', f.trainerA.userId);
     expect(directRead.error?.code).toBe('42501');
-  });
-
-  it('backfills a pre-existing unnamed profile without revoking its workspace access', async () => {
-    const legacy = await createStaff(null, 'display-name-legacy');
-    await db.begin(async (tx) => {
-      await tx`alter table public.staff_profiles disable trigger staff_profiles_guard_display_name`;
-      try {
-        await tx`insert into public.staff_profiles(user_id, role)
-          values (${legacy.userId}, 'trainer'::public.staff_role)`;
-      } finally {
-        await tx`alter table public.staff_profiles enable trigger staff_profiles_guard_display_name`;
-      }
-    });
-    checked(
-      await admin().from('workspace_memberships').insert({
-        workspace_id: f.wsA.id,
-        user_id: legacy.userId,
-        granted_by: f.po.userId,
-      }),
-    );
-    expect((await profile(legacy.userId)).display_name).toBeNull();
-    const backfill = await updateName(
-      f.woA.client,
-      legacy.userId,
-      'Legacy Staff',
-      0,
-    );
-    expect(backfill.error).toBeNull();
-    expect(backfill.data).toEqual({ status: 'ok' });
-    expect(await profile(legacy.userId)).toEqual({
-      display_name: 'Legacy Staff',
-      display_name_version: 1,
-    });
-    const membership = await admin()
-      .from('workspace_memberships')
-      .select('revoked_at')
-      .eq('workspace_id', f.wsA.id)
-      .eq('user_id', legacy.userId)
-      .single();
-    expect(membership).toMatchObject({
-      data: { revoked_at: null },
-      error: null,
-    });
   });
 
   it('keeps name read and write RPCs owned by postgres with an empty search path', async () => {
