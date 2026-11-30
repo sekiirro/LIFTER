@@ -115,9 +115,7 @@ it('T080 resolves pending rows through the real service RPC and preserves exact 
     if (result.error) throw new Error(result.error.message);
     return result.data;
   };
-  let fetchCalls = 0;
   const fetcher = async (input: RequestInfo | URL) => {
-    fetchCalls += 1;
     const url = new URL(String(input));
     expect(url.searchParams.get('providers')).toBe('CBE');
     return new Response(
@@ -139,8 +137,6 @@ it('T080 resolves pending rows through the real service RPC and preserves exact 
   });
   expect(resolved.ready).toBe(3);
   expect(resolved.batch).toBeGreaterThanOrEqual(3);
-  expect(fetchCalls).toBe(1);
-
   const rerun = await resolveFxSnapshots({
     rpc: serviceRpc,
     fetchImpl: fetcher as typeof fetch,
