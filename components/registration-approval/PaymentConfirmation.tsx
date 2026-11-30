@@ -5,6 +5,8 @@ import type { Messages } from '../../lib/i18n';
 import { Button } from '../ui/Button';
 import { Bidi } from '../ui/Bidi';
 import styles from './registration-approval.module.css';
+import type { Locale } from '../../lib/design/preferences';
+import { formatMinorUnits } from '../../lib/packages/money';
 
 export function PaymentConfirmation({
   amountMinor,
@@ -14,6 +16,7 @@ export function PaymentConfirmation({
   submitLabel,
   pending = false,
   messages,
+  locale = 'en',
 }: {
   amountMinor: string;
   currency: string;
@@ -22,15 +25,14 @@ export function PaymentConfirmation({
   submitLabel?: string;
   pending?: boolean;
   messages: Messages;
+  locale?: Locale;
 }) {
   const [confirmed, setConfirmed] = useState(false);
   return (
     <div className={styles.confirmation} data-confirmation-required="true">
       <p>
         {messages['registrationApproval.amount']}:{' '}
-        <Bidi>
-          {amountMinor} {currency}
-        </Bidi>
+        <Bidi>{formatMinorUnits(amountMinor, currency, locale)}</Bidi>
       </p>
       <label className={styles.check}>
         <input

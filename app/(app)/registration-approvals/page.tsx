@@ -95,7 +95,12 @@ export default async function RegistrationApprovalsPage({
         </Button>
       </form>
       <p>{m['registrationApproval.intro']}</p>
-      <ApprovalQueue items={items} workspaceId={workspaceId} messages={m} />
+      <ApprovalQueue
+        items={items}
+        workspaceId={workspaceId}
+        messages={m}
+        locale={locale}
+      />
       {nextCursor && (
         <form method="get">
           <input type="hidden" name="workspace" value={workspaceId} />

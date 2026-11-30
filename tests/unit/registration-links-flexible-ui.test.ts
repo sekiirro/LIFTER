@@ -85,6 +85,7 @@ const props = {
   versionId: version,
   tierLabel: 'Gold',
   priceMinor: '1200',
+  currency: 'USD',
   canSchedule: true,
   locale: 'en' as const,
   onClose: vi.fn(),
@@ -211,7 +212,7 @@ it('full-price upfront yields count 1 with no zero remainder row', async () => {
   const ctx = rendered.ctx;
   let tree = setDefaultSplit(ctx, true);
   tree = setField(ctx, m['registration.upfrontAmount'], 0, '1200');
-  expect(text(tree)).toContain('1200 / 1200');
+  expect(text(tree)).toContain('12.00 USD / 12.00 USD');
   await confirm(tree);
   expect(actions.issue).toHaveBeenCalledExactlyOnceWith({
     workspaceId: ws,

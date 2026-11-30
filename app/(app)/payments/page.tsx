@@ -25,7 +25,8 @@ export default async function PaymentsPage({
   if (!actor.role || !roleHasCapability(actor.role, 'record_payment'))
     notFound();
   const store = await cookies();
-  const m = getMessages(parseLocale(store.get(LOCALE_COOKIE)?.value));
+  const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
+  const m = getMessages(locale);
   const workspaces = await loadWorkspaces(
     actor.role === 'platform_owner' ? undefined : actor.activeWorkspaceIds,
   );
@@ -87,7 +88,12 @@ export default async function PaymentsPage({
         </Button>
       </form>
       <p>{m['registrationApproval.paymentIntro']}</p>
-      <PaymentQueue items={items} workspaceId={workspaceId} messages={m} />
+      <PaymentQueue
+        items={items}
+        workspaceId={workspaceId}
+        messages={m}
+        locale={locale}
+      />
       {nextCursor && (
         <form method="get">
           <input type="hidden" name="workspace" value={workspaceId} />

@@ -33,7 +33,8 @@ export default async function PaymentDetailPage({
     subscriptionId,
   });
   const store = await cookies();
-  const m = getMessages(parseLocale(store.get(LOCALE_COOKIE)?.value));
+  const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
+  const m = getMessages(locale);
   if (result.status !== 'ok')
     return (
       <main className={styles.main}>
@@ -76,6 +77,7 @@ export default async function PaymentDetailPage({
         role={actor.role}
         commissionEvents={commissionEvents}
         messages={m}
+        locale={locale}
       />
     </main>
   );

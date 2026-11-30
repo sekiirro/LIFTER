@@ -37,7 +37,8 @@ export default async function RegistrationApprovalReviewPage({
   )
     notFound();
   const store = await cookies();
-  const m = getMessages(parseLocale(store.get(LOCALE_COOKIE)?.value));
+  const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
+  const m = getMessages(locale);
   const result = await readRegistrationApprovalReview({
     workspaceId: workspace,
     clientId,
@@ -73,6 +74,7 @@ export default async function RegistrationApprovalReviewPage({
         workspaceId={workspace}
         role={actor.role}
         messages={m}
+        locale={locale}
         correctionContext={
           correctionResult?.status === 'ok' ? correctionResult : null
         }

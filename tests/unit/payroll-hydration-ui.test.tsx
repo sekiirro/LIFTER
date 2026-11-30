@@ -161,7 +161,7 @@ describe('Payroll month hydration and scope reset', () => {
     expect(inputValue('#salary-market-select')).toBe('International');
     expect(inputValue('#salary-currency-select')).toBe('USD');
     expect(inputValue('#salary-amount-input')).toBe('1000.00');
-    expect(host.textContent).toContain('1025.00 USD');
+    expect(host.textContent).toContain('1,025.00 USD');
     expect(host.querySelector('[data-testid="snapshot-details"]')).toBeTruthy();
     expect(
       host.querySelector<HTMLButtonElement>(

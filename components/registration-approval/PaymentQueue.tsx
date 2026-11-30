@@ -1,19 +1,22 @@
-import type { Messages } from '../../lib/i18n';
+﻿import type { Messages } from '../../lib/i18n';
 import type { WorkspacePaymentQueueItem } from '../../lib/registration-approval/read';
 import { Bidi } from '../ui/Bidi';
 import { EmptyState } from '../ui/States';
 import { StatusBadge } from './StatusBadge';
 import styles from './registration-approval.module.css';
-import { formatMinorUnits } from '../../lib/registration-approval/money';
+import type { Locale } from '../../lib/design/preferences';
+import { formatMinorUnits } from '../../lib/packages/money';
 
 export function PaymentQueue({
   items,
   workspaceId,
   messages,
+  locale = 'en',
 }: {
   items: WorkspacePaymentQueueItem[];
   workspaceId: string;
   messages: Messages;
+  locale?: Locale;
 }) {
   if (!items.length)
     return <EmptyState title={messages['registrationApproval.paymentEmpty']} />;
@@ -43,14 +46,18 @@ export function PaymentQueue({
               </td>
               <td>
                 <Bidi>
-                  {item.price_minor} {item.currency}
+                  {formatMinorUnits(item.price_minor, item.currency, locale)}
                 </Bidi>
               </td>
               <td>
                 {item.unpaid_by_currency.map((amount) => (
                   <div key={amount.currency}>
                     <Bidi>
-                      {formatMinorUnits(amount.unpaid_minor)} {amount.currency}
+                      {formatMinorUnits(
+                        amount.unpaid_minor,
+                        amount.currency,
+                        locale,
+                      )}
                     </Bidi>
                   </div>
                 ))}

@@ -19,6 +19,8 @@ import {
   createPaymentRequestKeyStore,
 } from './payment-request-keys';
 import styles from './registration-approval.module.css';
+import type { Locale } from '../../lib/design/preferences';
+import { formatMinorUnits } from '../../lib/packages/money';
 
 type Obligation = {
   seq: number;
@@ -46,6 +48,7 @@ export function PaymentHistory({
   workspaceId,
   clientId,
   subscriptionId,
+  locale = 'en',
 }: {
   obligations: Obligation[];
   role: string;
@@ -54,6 +57,7 @@ export function PaymentHistory({
   workspaceId?: string;
   clientId?: string;
   subscriptionId?: string;
+  locale?: Locale;
 }) {
   const commission =
     role === 'platform_owner' || role === 'workspace_owner'
@@ -183,7 +187,11 @@ export function PaymentHistory({
               </td>
               <td>
                 <Bidi>
-                  {obligation.amount_minor} {obligation.currency}
+                  {formatMinorUnits(
+                    obligation.amount_minor,
+                    obligation.currency,
+                    locale,
+                  )}
                 </Bidi>
               </td>
               <td>
@@ -219,6 +227,7 @@ export function PaymentHistory({
                     <PaymentConfirmation
                       amountMinor={obligation.amount_minor}
                       currency={obligation.currency}
+                      locale={locale}
                       requestKey=""
                       pending={
                         pendingRequest ===
@@ -252,7 +261,13 @@ export function PaymentHistory({
                       .filter(
                         (event) => event.installment_seq === obligation.seq,
                       )
-                      .map((event) => event.commission_minor)
+                      .map((event) =>
+                        formatMinorUnits(
+                          event.commission_minor,
+                          obligation.currency,
+                          locale,
+                        ),
+                      )
                       .join(', ')}
                   </Bidi>
                 </td>

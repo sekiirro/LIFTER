@@ -28,6 +28,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { EmptyState } from '../ui/States';
 import { useToast } from '../ui/Toast';
 import styles from './payroll.module.css';
+import { formatMinorUnits } from '../../lib/packages/money';
 
 export type PayrollSnapshotState = {
   id: string;
@@ -788,7 +789,11 @@ export function PayrollManager({
                   {payrollInputs.map((input) => (
                     <option key={input.id} value={input.id}>
                       {categoryLabels[input.category]}{' '}
-                      {minorUnitsToDecimal(input.amountMinor)} {input.currency}{' '}
+                      {formatMinorUnits(
+                        input.amountMinor,
+                        input.currency,
+                        locale,
+                      )}{' '}
                       ({input.id.slice(0, 8)})
                     </option>
                   ))}
@@ -900,8 +905,11 @@ export function PayrollManager({
                 </span>
                 <span className={styles.totalHighlight}>
                   <Bidi dir="ltr">
-                    {minorUnitsToDecimal(snapshot.amountMinor)}{' '}
-                    {snapshot.currency}
+                    {formatMinorUnits(
+                      snapshot.amountMinor,
+                      snapshot.currency,
+                      locale,
+                    )}
                   </Bidi>
                 </span>
               </div>
