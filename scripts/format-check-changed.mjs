@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -46,6 +47,55 @@ export function resolveFormatBase(options = {}) {
   return null;
 }
 
+const VENDORED_MANIFEST_PATH = '.agents/skills/P9-SKILLS-LOCK.json';
+
+function isNormalizedVendoredPath(file) {
+  if (typeof file !== 'string' || file.includes('\\')) return false;
+  const segments = file.split('/');
+  return (
+    file.startsWith('.agents/skills/') &&
+    segments.length >= 4 &&
+    segments.every((segment) => segment && segment !== '.' && segment !== '..')
+  );
+}
+
+/** Parses and validates all installed-file provenance entries; invalid data fails closed. */
+export function parseVendoredManifest(text) {
+  try {
+    const parsed = JSON.parse(String(text).replace(/^\uFEFF/, ''));
+    if (!parsed || !Array.isArray(parsed.skills)) return null;
+    const files = new Map();
+    for (const skill of parsed.skills) {
+      if (!skill || !Array.isArray(skill.installed_files)) return null;
+      for (const entry of skill.installed_files) {
+        if (
+          !entry ||
+          !isNormalizedVendoredPath(entry.path) ||
+          typeof entry.upstream_sha256 !== 'string' ||
+          !/^[a-f0-9]{64}$/.test(entry.upstream_sha256) ||
+          files.has(entry.path)
+        )
+          return null;
+        files.set(entry.path, entry.upstream_sha256);
+      }
+    }
+    return files;
+  } catch {
+    return null;
+  }
+}
+
+/** Pure decision: skip only a listed, normalized vendored file with an exact hash match. */
+export function shouldSkipVendoredFile(file, currentSha256, manifest) {
+  if (
+    file === VENDORED_MANIFEST_PATH ||
+    !isNormalizedVendoredPath(file) ||
+    !(manifest instanceof Map)
+  )
+    return false;
+  return manifest.get(file) === currentSha256;
+}
+
 /** Checks changed Markdown, YAML, and JSON files without honoring broad ignore rules. */
 async function main() {
   const repo = process.cwd();
@@ -73,23 +123,39 @@ async function main() {
     { cwd: repo, encoding: 'buffer' },
   );
   const candidates = formatCandidatesFromStatus(changed);
-  if (!candidates.length) {
-    console.log('No changed Markdown, YAML, or JSON files.');
-    return;
-  }
+  let vendoredSkipped = 0;
   const failures = [];
+  let vendoredManifest = null;
+  try {
+    vendoredManifest = parseVendoredManifest(
+      readFileSync(VENDORED_MANIFEST_PATH, 'utf8'),
+    );
+  } catch {
+    // Missing or unreadable manifests never grant exemptions.
+  }
   for (const file of candidates) {
-    const text = readFileSync(file, 'utf8');
+    const bytes = readFileSync(file);
+    const currentSha256 = createHash('sha256').update(bytes).digest('hex');
+    if (shouldSkipVendoredFile(file, currentSha256, vendoredManifest)) {
+      vendoredSkipped++;
+      continue;
+    }
+    const text = bytes.toString('utf8');
     const options = (await prettier.resolveConfig(file)) ?? {};
     if (!(await prettier.check(text, { ...options, filepath: file })))
       failures.push(file);
   }
+  console.log(
+    `format-check-changed: ${vendoredSkipped} vendored files skipped (byte-identical to pinned upstream)`,
+  );
   if (failures.length) {
     console.error(
       `Prettier check failed for changed files:\n${failures.join('\n')}`,
     );
     process.exitCode = 1;
-  } else
+  } else if (candidates.length === 0)
+    console.log('No changed Markdown, YAML, or JSON files.');
+  else
     console.log(
       `Prettier check passed for ${candidates.length} changed Markdown/YAML/JSON files.`,
     );
