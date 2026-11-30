@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { admin, anonClient, sql } from './harness';
 import { seedDataset } from '../../scripts/p9/seed-dataset.mjs';
+import { loadActorRows } from '../../lib/auth/actor';
 
 const expected = {
   empty: {
     users: 5,
-    profiles: 0,
+    profiles: 4,
     workspaces: 0,
     memberships: 0,
     packages: 0,
@@ -407,6 +408,33 @@ describe.skipIf(process.env.LIFTER_SUPABASE_STACK?.toUpperCase() !== 'C')(
         expect(first.clients).toBe(expected[state].clients);
         expect(first.plans).toBe(expected[state].plans);
         expect(first.payments).toBe(expected[state].payments);
+        if (state === 'empty') {
+          const elevated = admin();
+          const { data: authUsers, error: listError } =
+            await elevated.auth.admin.listUsers({ page: 1, perPage: 1000 });
+          if (listError) throw listError;
+          const staffRoleMap = {
+            'p9-owner-': 'platform_owner',
+            'p9-workspace-owner-': 'workspace_owner',
+            'p9-trainer-': 'trainer',
+            'p9-sales-': 'sales',
+          } as const;
+          for (const [prefix, expectedRole] of Object.entries(staffRoleMap)) {
+            const user = (authUsers?.users ?? []).find((u) =>
+              u.email?.includes(prefix),
+            );
+            expect(
+              user,
+              `user with email matching ${prefix} exists`,
+            ).toBeDefined();
+            const actor = await loadActorRows(elevated, user!.id);
+            expect(actor?.role, `role for ${prefix}`).toBe(expectedRole);
+            expect(
+              actor?.activeWorkspaceIds,
+              `active workspaces for ${prefix} in empty state`,
+            ).toEqual([]);
+          }
+        }
         expect(secondCounts, `${state} repeat counts`).toEqual(expected[state]);
         expect(firstCounts, `${state} initial counts`).toEqual(expected[state]);
         expect(secondCounts, `${state} idempotence`).toEqual(firstCounts);

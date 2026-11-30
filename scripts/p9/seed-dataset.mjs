@@ -355,8 +355,7 @@ export async function seedDataset({
   for (const [role] of ROLES) {
     try {
       users[role] = await getOrCreateAuthUser(admin, credentials[role], role);
-      if (role !== 'client' && state !== 'empty')
-        await ensureProfile(admin, users[role], role);
+      if (role !== 'client') await ensureProfile(admin, users[role], role);
       const auth =
         authClientFactory?.() ??
         createClient(url, anonKey, clientOptions(anonKey));
