@@ -261,3 +261,10 @@ Disposable transactional probes in `tests/integration/stack-b-mutations.tmp.test
 - `lib/packages/reporting.ts`: removing the app PO/WO role check caused `tests/unit/packages-reporting.test.ts` to fail 3 denial cases (Sales, Trainer, Client) and prove RPC setup was reached (KILLED); source restored byte-for-byte in `finally`.
 
 All three database function mutations rolled back at transaction end; the app source mutation restored byte-for-byte. The final Stack B reporting suite and app-wall unit suite passed on the restored implementation.
+
+## T080 FX snapshot resolver (2026-11-30, Stack B)
+
+- Green: `tests/unit/fx-snapshot-resolver.test.ts` plus `tests/unit/packages-fx.test.ts` (58/58); full unit suite (4,906/4,906); `tests/integration/packages-fx-resolver.test.ts` (2/2), `tests/integration/rls-catalog.test.ts` (76/76), and `tests/integration/packages-reporting.test.ts` (11/11) after restored migration reset and provisioning.
+- Role-guard mutation: removed `auth.role() = 'service_role'` guard from `list_pending_package_reporting_fx_snapshots`; focused integration failed because anon/authenticated JWT claims retrieved two pending rows. Restored migration SHA-256 `F6B6FB15CEA76F9D6BDBFBC4F7958AD190F6CF643A0587ADC703C1C0C48903C3`; zero diff, clean reset/provision, focused integration green.
+- Request minimization/payload privacy: unit assertions cover one request per provider/date window and exclude workspace/payment identifiers from provider requests. Resolver rerun finds no pending rows and makes no second provider request.
+- Migration `20270101000000_packages_reporting_fx_resolver.sql` applied successfully on Stack B; it is bounded to 100 pending rows, oldest first, and executable only by `service_role`.

@@ -5,6 +5,10 @@ import { drainRefundAuthLockouts } from './refund-auth-lockout';
 import { drainAccountDeletions } from './account-deletion';
 import { purgeExpiredPoExports } from './po-export-expiry';
 import { createBrandingGc, runBrandingGc } from './branding-gc';
+import {
+  resolveFxSnapshots,
+  shouldRunFxSnapshotResolverAt,
+} from './fx-snapshot-resolver';
 import type { ExecutionContext, ScheduledController } from './types';
 
 type ScheduledJob = {
@@ -66,6 +70,14 @@ const worker = {
         {
           name: 'po_export_expiry',
           run: () => purgeExpiredPoExports(env),
+        },
+        {
+          name: 'fx_snapshot_resolver',
+          run: async () => {
+            const now = new Date();
+            if (!shouldRunFxSnapshotResolverAt(now)) return;
+            await resolveFxSnapshots({ rpc: createRpc(env), now });
+          },
         },
       ]),
     );
