@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import postgres from 'postgres';
 
@@ -118,7 +118,7 @@ async function credentialsFor(stack) {
   for (const [state, count] of [
     ['sparse', 1],
     ['full', 12],
-    ['overflow', 36],
+    ['overflow', 250],
   ]) {
     for (let i = 1; i <= count; i += 1) {
       const key = `client_${state}_${String(i).padStart(2, '0')}`;
@@ -188,12 +188,123 @@ function resetOwnedStack(stack) {
       cwd: process.cwd(),
       env: process.env,
       encoding: 'utf8',
+      maxBuffer: 50 * 1024 * 1024,
       windowsHide: true,
     },
   );
   if (result.error || result.status !== 0)
     throw new Error(
-      'Safe-wrapper database reset failed; no dataset was loaded',
+      `Safe-wrapper database reset failed (${result.error?.code ?? `exit=${result.status ?? 'unknown'} signal=${result.signal ?? 'none'}`}); no dataset was loaded`,
+    );
+}
+
+function admissionHmac(secret, domain, fields) {
+  const hmac = createHmac('sha256', Buffer.from(secret, 'hex'));
+  hmac.update(Buffer.from(`${domain}\0`, 'utf8'));
+  for (const field of fields) {
+    const value = Buffer.isBuffer(field) ? field : Buffer.from(field, 'utf8');
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(value.length);
+    hmac.update(length);
+    hmac.update(value);
+  }
+  return hmac.digest();
+}
+
+function stableUuid(value) {
+  const bytes = createHash('sha256').update(value).digest().subarray(0, 16);
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = bytes.toString('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+async function ensureLocalAdmissionKeys(dbUrl) {
+  const db = postgres(dbUrl, { max: 1, connect_timeout: 10 });
+  try {
+    await db`do $provision$
+      declare key_name text;
+      begin
+        foreach key_name in array array['SIGNUP_RATE_KEY','SIGNUP_ATTEST_KEY'] loop
+          if not exists (select 1 from vault.secrets where name=key_name) then
+            perform vault.create_secret(encode(extensions.gen_random_bytes(32),'hex'),key_name);
+          end if;
+        end loop;
+      end;
+      $provision$`;
+    const keys =
+      await db`select count(*)::integer as count from vault.decrypted_secrets
+      where name in ('SIGNUP_RATE_KEY','SIGNUP_ATTEST_KEY')
+        and decrypted_secret ~ '^[0-9a-f]{64}$'`;
+    if (keys[0]?.count !== 2)
+      throw new Error('Synthetic app admission keys are not provisioned');
+  } finally {
+    await db.end();
+  }
+}
+
+async function signupClientThroughApp({
+  anon,
+  db,
+  token,
+  fields,
+  requestSecret,
+  ip,
+}) {
+  const keys = await db`
+    select name, decrypted_secret from vault.decrypted_secrets
+    where name in ('SIGNUP_RATE_KEY','SIGNUP_ATTEST_KEY')`;
+  const secrets = Object.fromEntries(
+    keys.map((row) => [row.name, row.decrypted_secret]),
+  );
+  if (
+    !/^[0-9a-f]{64}$/.test(secrets.SIGNUP_RATE_KEY ?? '') ||
+    !/^[0-9a-f]{64}$/.test(secrets.SIGNUP_ATTEST_KEY ?? '')
+  )
+    throw new Error(
+      'Synthetic client signup is unavailable: app admission keys are not configured',
+    );
+  const issuedMs = Date.now();
+  const nonce = randomUUID();
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  const ipKey = admissionHmac(secrets.SIGNUP_RATE_KEY, 'lifter.f11.ip.v1', [
+    ip,
+  ]);
+  const linkKey = admissionHmac(secrets.SIGNUP_RATE_KEY, 'lifter.f11.link.v1', [
+    tokenHash,
+  ]);
+  const attestation = admissionHmac(
+    secrets.SIGNUP_ATTEST_KEY,
+    'lifter.f11.attest.v1',
+    [
+      ipKey,
+      linkKey,
+      String(issuedMs),
+      Buffer.from(nonce.replaceAll('-', ''), 'hex'),
+    ],
+  );
+  const admitted = await anon.rpc('client_signup_admit', {
+    token,
+    request_secret: requestSecret,
+    ip_key: `\\x${ipKey.toString('hex')}`,
+    link_key: `\\x${linkKey.toString('hex')}`,
+    issued_at: new Date(issuedMs).toISOString(),
+    nonce,
+    attestation: `\\x${attestation.toString('hex')}`,
+  });
+  if (admitted.error || admitted.data?.status !== 'admitted')
+    throw new Error(
+      `Synthetic client signup admission failed: ${admitted.error?.message ?? admitted.data?.status}`,
+    );
+  const completed = await anon.rpc('client_signup', {
+    token,
+    request_secret: requestSecret,
+    admission_ticket: admitted.data.admission_ticket,
+    fields,
+  });
+  if (completed.error || completed.data?.status !== 'complete')
+    throw new Error(
+      `Synthetic client registration failed: ${completed.error?.message ?? completed.data?.status}`,
     );
 }
 
@@ -234,6 +345,7 @@ export async function seedDataset({
   )
     throw new Error('Refusing to seed outside the Stack-matched safe wrapper');
   if (reset) resetOwnedStack(stack);
+  await ensureLocalAdmissionKeys(dbUrl);
   const admin =
     adminClient ?? createClient(url, serviceKey, clientOptions(serviceKey));
   const credentials = await credentialsFor(stack);
@@ -259,7 +371,7 @@ export async function seedDataset({
     }
   }
 
-  const workspaceCount = { empty: 0, sparse: 1, full: 2, overflow: 2 }[state];
+  const workspaceCount = { empty: 0, sparse: 1, full: 2, overflow: 1 }[state];
   const workspaces = [];
   if (workspaceCount) {
     for (let i = 0; i < workspaceCount; i += 1) {
@@ -292,9 +404,11 @@ export async function seedDataset({
             ['multi_workspace_staff', 0],
             ['multi_workspace_staff', 1],
           ]
-        : []),
+        : state === 'overflow'
+          ? [['multi_workspace_staff', 0]]
+          : []),
     ];
-    if (workspaceCount > 1) {
+    if (workspaceCount > 1 || state === 'overflow') {
       users.multi_workspace_staff = await getOrCreateAuthUser(
         admin,
         credentials.multi_workspace_staff,
@@ -414,7 +528,7 @@ export async function seedDataset({
               {
                 workspace_id: workspaces[workspaceIndex],
                 package_id: category.data,
-                duration_days: 61,
+                duration_days: 30,
                 duration_months: null,
                 tier_rank: tierRank,
                 name_ar: nameAr,
@@ -459,7 +573,15 @@ export async function seedDataset({
             );
           packageOffers.add(offerId);
           packageVersions.add(versionId);
-          if (tierRank === 1) {
+          if (
+            tierRank === 1 &&
+            market ===
+              (state === 'sparse'
+                ? 'International'
+                : workspaceIndex === 0
+                  ? 'Egypt'
+                  : 'International')
+          ) {
             primaryVersionByWorkspace[workspaceIndex] = versionId;
             primaryCurrencyByWorkspace[workspaceIndex] =
               state === 'overflow' || market === 'Egypt' ? 'EGP' : 'USD';
@@ -472,12 +594,13 @@ export async function seedDataset({
       }
     }
   }
-  const clientCount = { empty: 0, sparse: 1, full: 12, overflow: 36 }[state];
+  const clientCount = { empty: 0, sparse: 1, full: 12, overflow: 250 }[state];
   let db;
   if (clientCount) {
     db = postgres(dbUrl, { max: 1, connect_timeout: 10 });
     try {
       const formByWorkspace = [];
+      const formVersionByWorkspace = [];
       const checkinFormByWorkspace = [];
       const terms = `p9-dataset-${stack.toLowerCase()}-${state}-terms`;
       await db`insert into app_private.terms_policy_versions(version,policy_kind,status)
@@ -506,6 +629,16 @@ export async function seedDataset({
         deadlineDays: 3,
       };
       const checkinDefinition = {
+        title: {
+          en: 'Weekly progress check-in',
+          ar: 'متابعة التقدم الأسبوعية',
+        },
+        sections: [
+          {
+            id: 'checkin',
+            title: { en: 'Weekly check-in', ar: 'متابعة أسبوعية' },
+          },
+        ],
         questions: [
           {
             id: 'workoutAdherence',
@@ -513,6 +646,7 @@ export async function seedDataset({
             type: 'number',
             required: false,
             validation: { min: 0, max: 10, step: 1 },
+            label: { en: 'Workout adherence', ar: 'الالتزام بالتمرين' },
           },
           {
             id: 'dietAdherence',
@@ -520,6 +654,7 @@ export async function seedDataset({
             type: 'number',
             required: false,
             validation: { min: 0, max: 10, step: 1 },
+            label: { en: 'Nutrition adherence', ar: 'الالتزام بالتغذية' },
           },
           {
             id: 'bodyWeight',
@@ -545,17 +680,69 @@ export async function seedDataset({
         const formName =
           state === 'overflow'
             ? `Welcome and goals — ${'long-form onboarding review '.repeat(3)}${i + 1} / نبدأ إزاي؟`
-            : 'Getting started';
+            : 'P9 onboarding — Getting started';
         const [existingForm] =
           await db`select id from public.forms where workspace_id=${workspaces[i]} and name=${formName} limit 1`;
-        const formId = existingForm?.id ?? randomUUID();
-        if (!existingForm) {
-          await db`insert into public.forms(id,workspace_id,name)
-            values(${formId},${workspaces[i]},${formName})`;
-          await db`insert into public.form_versions(workspace_id,form_id,version_number,terms_policy_version,definition,status,published_at)
-            values(${workspaces[i]},${formId},1,${terms},${db.json(formDefinition)},'published',clock_timestamp())`;
+        let formId = existingForm?.id;
+        let formVersion;
+        if (formId) {
+          const [version] =
+            await db`select version_number from public.form_versions where workspace_id=${workspaces[i]} and form_id=${formId} and status='published' order by version_number desc limit 1`;
+          formVersion = version?.version_number;
+        } else {
+          const staffForms = await actors.platform_owner.rpc(
+            'get_staff_forms',
+            { p_workspace_id: workspaces[i] },
+          );
+          formId = staffForms.data?.defaultOnboardingFormId;
+          if (staffForms.error || !formId)
+            throw new Error(
+              `Synthetic onboarding form initialization failed: ${staffForms.error?.message ?? 'missing form id'}`,
+            );
+          const savedForm = await actors.platform_owner.rpc(
+            'save_workspace_form_draft',
+            {
+              p_workspace_id: workspaces[i],
+              p_form_id: formId,
+              p_expected_revision: 1,
+              p_definition: formDefinition,
+              p_request_id: randomUUID(),
+              p_name: formName,
+            },
+          );
+          if (savedForm.error || savedForm.data?.status !== 'ok')
+            throw new Error(
+              `Synthetic onboarding form draft failed: ${savedForm.error?.message ?? savedForm.data?.status}`,
+            );
+          const publishedForm = await actors.platform_owner.rpc(
+            'publish_workspace_form',
+            {
+              p_workspace_id: workspaces[i],
+              p_form_id: formId,
+              p_request_id: randomUUID(),
+            },
+          );
+          if (publishedForm.error || publishedForm.data?.status !== 'ok')
+            throw new Error(
+              `Synthetic onboarding form publish failed: ${publishedForm.error?.message ?? publishedForm.data?.status}`,
+            );
+          formVersion = publishedForm.data.revision;
+          const selectedDefault = await actors.platform_owner.rpc(
+            'select_default_onboarding_form',
+            {
+              p_workspace_id: workspaces[i],
+              p_form_id: formId,
+            },
+          );
+          if (selectedDefault.error || selectedDefault.data?.status !== 'ok')
+            throw new Error(
+              `Synthetic onboarding default selection failed: ${selectedDefault.error?.message ?? selectedDefault.data?.status}`,
+            );
         }
+        if (!formVersion)
+          throw new Error('Synthetic published onboarding form has no version');
         formByWorkspace.push(formId);
+        formVersionByWorkspace.push(formVersion);
 
         const checkinName =
           state === 'overflow'
@@ -563,17 +750,66 @@ export async function seedDataset({
             : 'Weekly progress check-in';
         const [existingCheckin] =
           await db`select id from public.forms where workspace_id=${workspaces[i]} and name=${checkinName} limit 1`;
-        const checkinFormId = existingCheckin?.id ?? randomUUID();
-        if (!existingCheckin) {
-          await db`insert into public.forms(id,workspace_id,name) values(${checkinFormId},${workspaces[i]},${checkinName})`;
-          await db`insert into public.form_versions(workspace_id,form_id,version_number,terms_policy_version,definition,status,published_at)
-            values(${workspaces[i]},${checkinFormId},1,${terms},${db.json(checkinDefinition)},'published',clock_timestamp())`;
+        let checkinFormId = existingCheckin?.id;
+        let checkinVersion;
+        if (checkinFormId) {
+          const [version] =
+            await db`select version_number from public.form_versions where workspace_id=${workspaces[i]} and form_id=${checkinFormId} and status='published' order by version_number desc limit 1`;
+          checkinVersion = version?.version_number;
+        } else {
+          const copiedForm = await actors.platform_owner.rpc(
+            'copy_workspace_form',
+            {
+              p_workspace_id: workspaces[i],
+              p_source_form_id: formId,
+              p_request_id: randomUUID(),
+            },
+          );
+          checkinFormId = copiedForm.data?.formId;
+          if (
+            copiedForm.error ||
+            copiedForm.data?.status !== 'ok' ||
+            !checkinFormId
+          )
+            throw new Error(
+              `Synthetic weekly form copy failed: ${copiedForm.error?.message ?? copiedForm.data?.status}`,
+            );
+          const savedCheckin = await actors.platform_owner.rpc(
+            'save_workspace_form_draft',
+            {
+              p_workspace_id: workspaces[i],
+              p_form_id: checkinFormId,
+              p_expected_revision: 1,
+              p_definition: checkinDefinition,
+              p_request_id: randomUUID(),
+              p_name: checkinName,
+            },
+          );
+          if (savedCheckin.error || savedCheckin.data?.status !== 'ok')
+            throw new Error(
+              `Synthetic weekly form draft failed: ${savedCheckin.error?.message ?? savedCheckin.data?.status}`,
+            );
+          const publishedCheckin = await actors.platform_owner.rpc(
+            'publish_workspace_form',
+            {
+              p_workspace_id: workspaces[i],
+              p_form_id: checkinFormId,
+              p_request_id: randomUUID(),
+            },
+          );
+          if (publishedCheckin.error || publishedCheckin.data?.status !== 'ok')
+            throw new Error(
+              `Synthetic weekly form publish failed: ${publishedCheckin.error?.message ?? publishedCheckin.data?.status}`,
+            );
+          checkinVersion = publishedCheckin.data.revision;
         }
+        if (!checkinVersion)
+          throw new Error('Synthetic published weekly form has no version');
         const trainer = i === 0 ? actors.trainer : actors.multi_workspace_staff;
         const configured = await trainer.rpc('configure_weekly_checkin_form', {
           p_workspace_id: workspaces[i],
           p_form_id: checkinFormId,
-          p_version_number: 1,
+          p_version_number: checkinVersion,
         });
         if (
           configured.error ||
@@ -590,6 +826,19 @@ export async function seedDataset({
       const [todayRow] =
         await db`select (clock_timestamp() at time zone 'Africa/Cairo')::date::text as today`;
       const today = todayRow.today;
+      const checkinClients = [];
+      const linkIssuers = [
+        { role: 'platform_owner', client: actors.platform_owner },
+        { role: 'workspace_owner', client: actors.workspace_owner },
+        { role: 'sales', client: actors.sales },
+        { role: 'trainer', client: actors.trainer },
+        ...(actors.multi_workspace_staff
+          ? [{ role: 'trainer', client: actors.multi_workspace_staff }]
+          : []),
+      ];
+      const linkIssueCounts = new Map(
+        linkIssuers.map((issuer) => [issuer.client, 0]),
+      );
       for (let i = 1; i <= clientCount; i += 1) {
         const workspaceIndex = Math.floor(
           (i - 1) / Math.ceil(clientCount / workspaceCount),
@@ -603,90 +852,186 @@ export async function seedDataset({
 
         const token = randomBytes(32).toString('base64url');
         const tokenHash = createHash('sha256').update(token).digest('hex');
-        const link = await signedClients.platform_owner.rpc(
-          'issue_registration_link',
-          {
-            workspace_id: workspaceId,
-            package_version_id: primaryVersionByWorkspace[workspaceIndex],
-            token_hash: tokenHash,
-            installments: null,
-          },
-        );
+        const hasInstallments = i % 4 === 0 && state !== 'sparse';
+        const eligibleLinkIssuers = linkIssuers
+          .filter(
+            (issuer) =>
+              issuer.role === 'platform_owner' ||
+              (workspaceIndex === 0
+                ? ['workspace_owner', 'sales', 'trainer'].includes(issuer.role)
+                : issuer.client === actors.multi_workspace_staff),
+          )
+          .filter((issuer) => !hasInstallments || issuer.role !== 'trainer')
+          .filter((issuer) => (linkIssueCounts.get(issuer.client) ?? 0) < 50)
+          .sort(
+            (left, right) =>
+              (linkIssueCounts.get(left.client) ?? 0) -
+              (linkIssueCounts.get(right.client) ?? 0),
+          );
+        const linkIssuer = eligibleLinkIssuers[0];
+        if (!linkIssuer)
+          throw new Error('Synthetic registration link issuer quota exhausted');
+        const link = await linkIssuer.client.rpc('issue_registration_link', {
+          workspace_id: workspaceId,
+          package_version_id: primaryVersionByWorkspace[workspaceIndex],
+          token_hash: tokenHash,
+          installments: hasInstallments
+            ? [
+                {
+                  seq: 1,
+                  amount_minor: (
+                    BigInt(primaryPriceByWorkspace[workspaceIndex]) / 2n
+                  ).toString(),
+                  due_offset_days: 0,
+                },
+                {
+                  seq: 2,
+                  amount_minor: (
+                    BigInt(primaryPriceByWorkspace[workspaceIndex]) -
+                    BigInt(primaryPriceByWorkspace[workspaceIndex]) / 2n
+                  ).toString(),
+                  due_offset_days: 30,
+                },
+              ]
+            : null,
+        });
         if (link.error)
           throw new Error(
             `Synthetic registration link issuance failed: ${link.error.message}`,
           );
+        linkIssueCounts.set(
+          linkIssuer.client,
+          (linkIssueCounts.get(linkIssuer.client) ?? 0) + 1,
+        );
         const account =
           credentials[`client_${state}_${String(i).padStart(2, '0')}`];
         const name =
           state === 'overflow'
             ? `محمود عبد الرحمن السيد ${'التميمي '.repeat(5)}— Cairo Performance Client ${String(i).padStart(2, '0')}`
             : `أحمد محمود السيد P9 ${String(i).padStart(2, '0')}`;
-        const authUser = await admin.auth.admin.createUser({
-          email: account.email,
-          password: account.password,
-          email_confirm: true,
-        });
-        if (authUser.error || !authUser.data.user)
-          throw new Error('Synthetic client auth fixture failed');
         const statePhoneCode = { sparse: '1', full: '2', overflow: '3' }[state];
         const clientPhone = `+2010${statePhoneCode}${String(i).padStart(7, '0')}`;
-        const client = await db.begin(async (tx) => {
-          await tx`select set_config('request.jwt.claims','{}',true)`;
-          const [clientRow] = await tx`insert into public.clients ${tx({
-            workspace_id: workspaceId,
-            auth_user_id: authUser.data.user.id,
-            registration_link_id: link.data,
-            package_version_id: primaryVersionByWorkspace[workspaceIndex],
-            email_normalized: account.email.toLowerCase(),
-            phone_e164: clientPhone,
+        const birthDate = new Date(`${today}T12:00:00Z`);
+        birthDate.setUTCFullYear(birthDate.getUTCFullYear() - 30);
+        await signupClientThroughApp({
+          anon:
+            authClientFactory?.() ??
+            createClient(url, anonKey, clientOptions(anonKey)),
+          db,
+          token,
+          requestSecret: randomBytes(32).toString('base64url'),
+          ip: `127.0.0.${2 + ((i - 1) % 28)}`,
+          fields: {
             name,
-          })} returning id`;
-          await tx`update public.registration_links set consumed_at=now() where id=${link.data}`;
-          await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: users.platform_owner, role: 'authenticated' })},true)`;
-          const subscriptionId = randomUUID();
-          const obligationId = randomUUID();
-          const paymentEventId = randomUUID();
-          const operationId = randomUUID();
-          const decisionId = randomUUID();
-          const factId = randomUUID();
-          const price = primaryPriceByWorkspace[workspaceIndex];
-          const currency = primaryCurrencyByWorkspace[workspaceIndex];
-          const commission = (
-            (BigInt(price) * 500n + 5000n) /
-            10000n
-          ).toString();
-          await tx`insert into app_private.registration_operations(id,workspace_id,actor_user_id,request_key,operation,client_id,subscription_id,obligation_id,event_id,expected_installment_seq,expected_revision,canonical_args_hash,result_receipt)
-            values(${operationId},${workspaceId},${users.platform_owner},${randomUUID()},'approve',${clientRow.id},${subscriptionId},${obligationId},${paymentEventId},1,0,decode(repeat('ab',32),'hex'),'{}')`;
-          await tx`insert into app_private.registration_decisions(id,workspace_id,client_id,operation_id,actor_user_id,kind,from_state,to_state)
-            values(${decisionId},${workspaceId},${clientRow.id},${operationId},${users.platform_owner},'approve','pending-approval','approved')`;
-          await tx`insert into public.subscriptions(id,workspace_id,client_id,registration_link_id,package_version_id,price_minor,currency,commission_rate_bp,duration_days,duration_months,created_by)
-            values(${subscriptionId},${workspaceId},${clientRow.id},${link.data},${primaryVersionByWorkspace[workspaceIndex]},${price},${currency},500,61,null,${users.platform_owner})`;
-          await tx`insert into public.subscription_installments(id,workspace_id,subscription_id,seq,amount_minor,currency,issued_day_offset,source_kind)
-            values(${obligationId},${workspaceId},${subscriptionId},1,${price},${currency},0,'single_payment')`;
-          await tx`insert into public.payment_events(id,workspace_id,subscription_id,obligation_id,installment_seq,revision,kind,amount_minor,currency,commission_minor,collected_on,effective_on,recorded_by,operation_id)
-            values(${paymentEventId},${workspaceId},${subscriptionId},${obligationId},1,1,'collection',${price},${currency},${commission},'1900-01-01','1900-01-01',${users.platform_owner},${operationId})`;
-          await tx`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,delivery_event_id,activation_source)
-            values(${workspaceId},${subscriptionId},((${today}::date - 1)::timestamp + interval '9 hours') at time zone 'Africa/Cairo',${randomUUID()},'po_override')`;
-          await tx`insert into app_private.registration_approval_events(id,workspace_id,client_id,subscription_id) values(${factId},${workspaceId},${clientRow.id},${subscriptionId})`;
-          await tx`update public.clients set approval_state='approved' where id=${clientRow.id}`;
-          const assignmentId = randomUUID();
-          await tx`insert into public.form_assignments(id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
-            values(${assignmentId},${workspaceId},${clientRow.id},${formByWorkspace[workspaceIndex]},1,${terms},${tx.json(formDefinition)})`;
-          if (i % 3 !== 0) {
-            await tx`insert into public.form_answer_drafts(workspace_id,assignment_id,revision,answer_values)
-              values(${workspaceId},${assignmentId},1,${tx.json({
-                goal:
-                  state === 'overflow'
-                    ? 'عايز أظبط صحتي وروتيني اليومي وأحسن لياقتي مع خطة عملية تناسب الشغل — I want a sustainable routine and measurable progress.'
-                    : 'عايز أظبط أكلي ولياقتي',
-              })})`;
-          }
-          const checkinAssignmentId = randomUUID();
-          await tx`insert into public.form_assignments(id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
-            values(${checkinAssignmentId},${workspaceId},${clientRow.id},${checkinFormByWorkspace[workspaceIndex]},1,${terms},${tx.json(checkinDefinition)})`;
-          return clientRow.id;
+            email: account.email,
+            phone: clientPhone,
+            password: account.password,
+            date_of_birth: birthDate.toISOString().slice(0, 10),
+            username: `p9${state}${String(i).padStart(3, '0')}`,
+            telegram_username: `p9_${state}_${String(i).padStart(3, '0')}`,
+          },
         });
+        const [clientRow] =
+          await db`select id from public.clients where workspace_id=${workspaceId} and email_normalized=${account.email.toLowerCase()} limit 1`;
+        if (!clientRow)
+          throw new Error(
+            'Synthetic client registration returned no client record',
+          );
+        const client = clientRow.id;
+        const selectedForm = await actors.platform_owner.rpc(
+          'select_intake_form',
+          {
+            p_workspace_id: workspaceId,
+            p_client_id: client,
+            p_form_id: formByWorkspace[workspaceIndex],
+            p_version_number: formVersionByWorkspace[workspaceIndex],
+          },
+        );
+        if (
+          selectedForm.error ||
+          !['waiting_for_approval', 'assigned'].includes(
+            selectedForm.data?.status,
+          )
+        )
+          throw new Error(
+            `Synthetic intake form selection failed: ${selectedForm.error?.message ?? selectedForm.data?.status}`,
+          );
+        const approvalRole = actors.platform_owner;
+        const statusRoll =
+          state === 'sparse'
+            ? 'approved'
+            : i % 12 === 0
+              ? 'rejected'
+              : i % 5 === 0
+                ? 'pending'
+                : 'approved';
+        let activationDaysAgo;
+        if (statusRoll === 'rejected') {
+          const rejected = await approvalRole.rpc('registration_reject', {
+            request: {
+              workspace_id: workspaceId,
+              client_id: client,
+              request_key: randomUUID(),
+              expected_state: 'pending-approval',
+              reason_code: 'registration_rejected',
+            },
+          });
+          if (rejected.error || rejected.data?.status !== 'ok')
+            throw new Error(
+              `Synthetic registration rejection failed: ${rejected.error?.message ?? rejected.data?.status}`,
+            );
+        } else if (statusRoll === 'approved') {
+          activationDaysAgo =
+            state === 'sparse' ? 7 : [7, 14, 21, 28, 35, 42][i % 6];
+          const collectedOn = new Date(`${today}T12:00:00Z`);
+          collectedOn.setUTCDate(
+            collectedOn.getUTCDate() - Math.min(59, activationDaysAgo),
+          );
+          const collectedDate = collectedOn.toISOString().slice(0, 10);
+          const approved = await approvalRole.rpc('registration_approve', {
+            request: {
+              workspace_id: workspaceId,
+              client_id: client,
+              request_key: randomUUID(),
+              expected_state: 'pending-approval',
+              expected_installment_seq: 1,
+              expected_amount_minor:
+                i % 4 === 0 && state !== 'sparse'
+                  ? (
+                      BigInt(primaryPriceByWorkspace[workspaceIndex]) / 2n
+                    ).toString()
+                  : primaryPriceByWorkspace[workspaceIndex],
+              currency: primaryCurrencyByWorkspace[workspaceIndex],
+              collected_on: collectedDate,
+              payment_confirmed: true,
+            },
+          });
+          if (approved.error || approved.data?.status !== 'ok')
+            throw new Error(
+              `Synthetic registration approval failed: ${approved.error?.message ?? approved.data?.status}`,
+            );
+          const subscriptionId = approved.data.receipt.subscription_id;
+          await db`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,delivery_event_id,activation_source)
+            values(${workspaceId},${subscriptionId},(((${today}::date - ${activationDaysAgo}::int)::timestamp + interval '9 hours') at time zone 'Africa/Cairo'),${randomUUID()},'po_override')`;
+        }
+        let onboardingAssignmentId;
+        if (statusRoll === 'approved') {
+          const [assignment] =
+            await db`select id from public.form_assignments where workspace_id=${workspaceId} and client_id=${client} and form_id=${formByWorkspace[workspaceIndex]} limit 1`;
+          onboardingAssignmentId = assignment?.id;
+          if (!onboardingAssignmentId)
+            throw new Error(
+              'Synthetic approval did not materialize the selected intake assignment',
+            );
+          checkinClients.push({
+            client,
+            email: account.email,
+            password: account.password,
+            workspaceId,
+            workspaceIndex,
+            index: i,
+          });
+        }
         const trainer =
           workspaceIndex === 0 ? actors.trainer : actors.multi_workspace_staff;
         const titleAr =
@@ -697,39 +1042,44 @@ export async function seedDataset({
           state === 'overflow'
             ? `Nutrition and daily routine plan for Cairo client ${i} — القاهرة · mixed locale`
             : `Daily nutrition plan ${i}`;
-        const draft = await trainer.rpc('create_plan_draft', {
-          p_workspace_id: workspaceId,
-          p_client_id: client,
-          p_plan_kind: 'nutrition',
-          p_content: {
-            schemaVersion: 1,
-            structure: 'single_day',
-            implicitDayTypeId: 'dt-1',
-            dayTypes: [
-              {
-                id: 'dt-1',
-                trainingDay: false,
-                name: { ar: 'يوم', en: 'Day' },
-              },
-            ],
-            meals: [],
-            title: { ar: titleAr, en: titleEn },
-            notes: null,
-          },
-          p_operation_key: randomUUID(),
-        });
-        if (draft.error)
-          throw new Error(
-            `Synthetic nutrition plan draft failed: ${draft.error.message}`,
+        if (statusRoll === 'approved' && activationDaysAgo < 30) {
+          const draft = await trainer.rpc('create_plan_draft', {
+            p_workspace_id: workspaceId,
+            p_client_id: client,
+            p_plan_kind: 'nutrition',
+            p_content: {
+              schemaVersion: 1,
+              structure: 'single_day',
+              implicitDayTypeId: 'dt-1',
+              dayTypes: [
+                {
+                  id: 'dt-1',
+                  trainingDay: false,
+                  name: { ar: 'يوم', en: 'Day' },
+                },
+              ],
+              meals: [],
+              title: { ar: titleAr, en: titleEn },
+              notes: null,
+            },
+            p_operation_key: randomUUID(),
+          });
+          if (draft.error)
+            throw new Error(
+              `Synthetic nutrition plan draft failed: ${draft.error.message}`,
+            );
+          const publishedPlan = await trainer.rpc(
+            'publish_nutrition_revision',
+            {
+              p_plan_id: draft.data,
+              p_expected_draft_version: 1,
+              p_expected_published_version: 0,
+              p_operation_key: randomUUID(),
+            },
           );
-        const publishedPlan = await trainer.rpc('publish_nutrition_revision', {
-          p_plan_id: draft.data,
-          p_expected_draft_version: 1,
-          p_expected_published_version: 0,
-          p_operation_key: randomUUID(),
-        });
-        if (publishedPlan.error || publishedPlan.data?.status !== 'ok')
-          throw new Error('Synthetic nutrition plan publication failed');
+          if (publishedPlan.error || publishedPlan.data?.status !== 'ok')
+            throw new Error('Synthetic nutrition plan publication failed');
+        }
         const clientAuth =
           authClientFactory?.() ??
           createClient(url, anonKey, clientOptions(anonKey));
@@ -738,26 +1088,218 @@ export async function seedDataset({
           password: account.password,
         });
         if (signedIn.error) throw new Error('Synthetic client sign-in failed');
-        const measurement = await clientAuth.rpc(
-          'record_progress_measurement',
-          {
+        if (onboardingAssignmentId && i % 3 !== 0) {
+          const savedOnboarding = await clientAuth.rpc('save_form_draft', {
             p_workspace_id: workspaceId,
-            p_client_id: client,
-            p_measurement_type: 'bodyWeight',
-            p_value: state === 'overflow' ? 125.5 + (i % 70) : 82.5 + (i % 25),
-            p_recorded_on: today,
+            p_assignment_id: onboardingAssignmentId,
+            p_expected_revision: 0,
+            p_intent_key: randomUUID(),
+            p_answer_values: {
+              goal:
+                state === 'overflow'
+                  ? 'عايز أظبط صحتي وروتيني اليومي وأحسن لياقتي مع خطة عملية تناسب الشغل — I want a sustainable routine and measurable progress.'
+                  : 'عايز أظبط أكلي ولياقتي',
+            },
+          });
+          if (savedOnboarding.error || savedOnboarding.data?.status !== 'saved')
+            throw new Error(
+              `Synthetic onboarding draft failed: ${savedOnboarding.error?.message ?? savedOnboarding.data?.status}`,
+            );
+        }
+        if (statusRoll === 'approved' && activationDaysAgo < 30) {
+          const measurement = await clientAuth.rpc(
+            'record_progress_measurement',
+            {
+              p_workspace_id: workspaceId,
+              p_client_id: client,
+              p_measurement_type: 'bodyWeight',
+              p_value:
+                state === 'overflow' ? 125.5 + (i % 70) : 82.5 + (i % 25),
+              p_recorded_on: today,
+            },
+          );
+          if (measurement.error || measurement.data?.status !== 'recorded') {
+            throw new Error(
+              `Synthetic progress check-in failed: ${measurement.error?.message ?? measurement.data?.status}`,
+            );
+          }
+        }
+      }
+      await db`select app_private.f23_weekly_checkin_run(${today}::date)`;
+      for (const entry of checkinClients) {
+        if (state === 'full' && entry.index % 2 !== 0) continue;
+        const [assignment] = await db`
+          select a.id from public.form_assignments a
+          join app_private.form_assignment_policies p on p.workspace_id=a.workspace_id and p.id=a.policy_id and p.trigger_kind='weekly_checkin'
+          where a.workspace_id=${entry.workspaceId} and a.client_id=${entry.client}
+            and a.form_id=${checkinFormByWorkspace[entry.workspaceIndex]}
+            and a.occurrence_key=${`weekly_checkin:${today}`} limit 1`;
+        if (!assignment) continue;
+        const clientAuth =
+          authClientFactory?.() ??
+          createClient(url, anonKey, clientOptions(anonKey));
+        const signedIn = await clientAuth.auth.signInWithPassword({
+          email: entry.email,
+          password: entry.password,
+        });
+        if (signedIn.error)
+          throw new Error('Synthetic check-in client sign-in failed');
+        const answerValues = {
+          workoutAdherence: entry.index % 10,
+          dietAdherence: (entry.index + 3) % 10,
+          bodyWeight: 80 + entry.index,
+          waist: 90 + (entry.index % 100),
+        };
+        const saved = await clientAuth.rpc('save_form_draft', {
+          p_workspace_id: entry.workspaceId,
+          p_assignment_id: assignment.id,
+          p_expected_revision: 0,
+          p_intent_key: randomUUID(),
+          p_answer_values: answerValues,
+        });
+        if (saved.error || saved.data?.status !== 'saved') {
+          const context = await clientAuth.rpc('read_form_assignment_context', {
+            p_assignment_id: assignment.id,
+          });
+          const questionIds = Array.isArray(
+            context.data?.version_snapshot?.questions,
+          )
+            ? context.data.version_snapshot.questions.map(
+                (question) => question?.id,
+              )
+            : [];
+          throw new Error(
+            `Synthetic weekly check-in draft failed: ${saved.error?.message ?? saved.data?.status}; answer ids=${Object.keys(answerValues).join(',')}; snapshot ids=${questionIds.join(',')}`,
+          );
+        }
+        const submitted = await clientAuth.rpc('submit_form_assignment', {
+          p_workspace_id: entry.workspaceId,
+          p_assignment_id: assignment.id,
+          p_expected_revision: saved.data.revision,
+          p_intent_key: randomUUID(),
+        });
+        if (submitted.error || submitted.data?.status !== 'submitted')
+          throw new Error(
+            `Synthetic weekly check-in submission failed: ${submitted.error?.message ?? submitted.data?.status}`,
+          );
+        if (entry.index % 4 === 0) {
+          const trainer =
+            entry.workspaceIndex === 0
+              ? actors.trainer
+              : actors.multi_workspace_staff;
+          const reviewed = await trainer.rpc(
+            'confirm_trainer_checkin_followup',
+            {
+              p_workspace_id: entry.workspaceId,
+              p_assignment_id: assignment.id,
+            },
+          );
+          if (reviewed.error || reviewed.data?.status !== 'ok')
+            throw new Error(
+              `Synthetic weekly check-in review failed: ${reviewed.error?.message ?? reviewed.data?.status}`,
+            );
+        }
+      }
+      const exerciseCount = { empty: 0, sparse: 1, full: 1, overflow: 51 }[
+        state
+      ];
+      const exerciseRows = await db`
+        select e.id, v.payload->>'name_en' as name_en from public.exercises e
+        join public.exercise_versions v on v.exercise_id=e.id and v.version=e.current_version
+        where v.payload->>'name_en' like 'P9 Dataset Exercise %'
+        order by v.payload->>'name_en'`;
+      const exerciseIds = exerciseRows.map((row) => row.id);
+      for (let i = exerciseIds.length; i < exerciseCount; i += 1) {
+        const number = String(i + 1).padStart(2, '0');
+        const created = await actors.platform_owner.rpc(
+          'catalog_create_exercise',
+          {
+            p_operation_key: randomUUID(),
+            p_request: {
+              name_en: `P9 Dataset Exercise ${number}`,
+              name_ar: `تمرين بيانات P9 ${number}`,
+              primary_muscle_code: ['chest', 'lats', 'quads'][i % 3],
+              secondary_muscle_codes: [],
+              equipment_codes: [['barbell'], ['dumbbell'], ['bodyweight']][
+                i % 3
+              ],
+              description: `Synthetic catalog record ${number} for route coverage.`,
+              notes: null,
+              video_url: null,
+              alternatives: [],
+              default_rest_time: 60,
+              default_rir: 2,
+              default_reps: 8,
+            },
           },
         );
-        if (measurement.error || measurement.data?.status !== 'recorded') {
+        const id = created.data?.exercise_id;
+        if (created.error || typeof id !== 'string')
           throw new Error(
-            `Synthetic progress check-in failed: ${measurement.error?.message ?? measurement.data?.status}`,
+            `Synthetic exercise creation failed: ${created.error?.message ?? 'missing exercise id'}`,
           );
+        exerciseIds.push(id);
+      }
+      const variationCount = { empty: 0, sparse: 1, full: 1, overflow: 51 }[
+        state
+      ];
+      for (
+        let workspaceIndex = 0;
+        workspaceIndex < workspaceCount;
+        workspaceIndex += 1
+      ) {
+        const workspaceId = workspaces[workspaceIndex];
+        for (const [index, exerciseId] of exerciseIds
+          .slice(0, variationCount)
+          .entries()) {
+          const [existing] = await db`
+            select current_version from public.exercise_overrides
+            where workspace_id=${workspaceId} and exercise_id=${exerciseId}`;
+          if (existing) {
+            continue;
+          }
+          const trainer =
+            workspaceIndex === 0
+              ? actors.trainer
+              : actors.multi_workspace_staff;
+          const variation = await trainer.rpc(
+            'catalog_write_exercise_override',
+            {
+              p_workspace_id: workspaceId,
+              p_exercise_id: exerciseId,
+              p_expected_version: 0,
+              p_operation_key: randomUUID(),
+              p_request: {
+                video_url: `https://youtu.be/p9${String(index + 1).padStart(9, '0')}`,
+                notes: `P9 workspace variation ${workspaceIndex + 1}`,
+              },
+            },
+          );
+          if (variation.error || !variation.data?.version)
+            throw new Error(
+              `Synthetic exercise variation failed: ${variation.error?.message ?? 'missing version'}`,
+            );
         }
       }
     } finally {
       await db.end();
     }
   }
+  const workforceCounts = await seedWorkforceRecords({
+    state,
+    actors,
+    users,
+    workspaces,
+    dbUrl,
+  });
+  const approvedClients = { empty: 0, sparse: 1, full: 9, overflow: 184 }[
+    state
+  ];
+  const pendingClients = { empty: 0, sparse: 0, full: 2, overflow: 46 }[state];
+  const rejectedClients = { empty: 0, sparse: 0, full: 1, overflow: 20 }[state];
+  const submittedCheckins = { empty: 0, sparse: 1, full: 3, overflow: 119 }[
+    state
+  ];
   return {
     state,
     users: Object.keys(users).length,
@@ -765,21 +1307,151 @@ export async function seedDataset({
     packages: categories.size,
     offers: packageOffers.size,
     versions: packageVersions.size,
+    exercises: { empty: 0, sparse: 1, full: 1, overflow: 51 }[state],
+    variations: { empty: 0, sparse: 1, full: 2, overflow: 51 }[state],
     clients: clientCount,
-    plans: clientCount,
-    subscriptions: clientCount,
-    payments: clientCount,
+    plans: { empty: 0, sparse: 1, full: 7, overflow: 119 }[state],
+    subscriptions: approvedClients,
+    payments: approvedClients,
     forms: clientCount ? workspaceCount * 2 : 0,
-    assignments: clientCount * 2,
-    draftAnswers: clientCount - Math.floor(clientCount / 3),
+    assignments: { empty: 0, sparse: 2, full: 16, overflow: 303 }[state],
+    draftAnswers: { empty: 0, sparse: 2, full: 9, overflow: 252 }[state],
+    approvalStatuses: {
+      'pending-approval': pendingClients,
+      approved: approvedClients,
+      rejected: rejectedClients,
+    },
+    subscriptionStatuses: {
+      active: { empty: 0, sparse: 1, full: 5, overflow: 85 }[state],
+      expiring: { empty: 0, sparse: 0, full: 2, overflow: 34 }[state],
+      expired: { empty: 0, sparse: 0, full: 2, overflow: 65 }[state],
+      unpaid: { empty: 0, sparse: 0, full: 1, overflow: 17 }[state],
+      overdue: { empty: 0, sparse: 0, full: 1, overflow: 17 }[state],
+    },
+    submittedCheckins,
+    awaitingCheckinReview:
+      submittedCheckins - { empty: 0, sparse: 0, full: 1, overflow: 17 }[state],
+    reviewedCheckins: { empty: 0, sparse: 0, full: 1, overflow: 17 }[state],
+    ...workforceCounts,
     domainRows:
       categories.size +
       packageOffers.size +
       packageVersions.size +
-      clientCount * 5 +
+      approvedClients * 5 +
       (clientCount ? workspaceCount : 0),
     ...(includeReader ? { reader: actors.platform_owner } : {}),
   };
+}
+
+async function seedWorkforceRecords({
+  state,
+  actors,
+  users,
+  workspaces,
+  dbUrl,
+}) {
+  if (!['full', 'overflow'].includes(state))
+    return {
+      payrollSalaries: 0,
+      payrollSnapshots: 0,
+      payrollApprovals: 0,
+      qualityRows: 0,
+    };
+
+  const db = postgres(dbUrl, { max: 1, connect_timeout: 10 });
+  try {
+    const [monthRow] = await db`
+      select to_char((clock_timestamp() at time zone 'Africa/Cairo')::date, 'YYYY-MM') as month`;
+    const month = monthRow.month;
+    const employees = [users.trainer, users.sales, users.multi_workspace_staff];
+    let payrollSalaries = 0;
+    let payrollSnapshots = 0;
+    let payrollApprovals = 0;
+    for (const employeeId of employees) {
+      if (!employeeId) continue;
+      const salary = await actors.platform_owner.rpc('p7_set_basic_salary', {
+        p_employee_id: employeeId,
+        p_effective_month: `${month}-01`,
+        p_market: 'Egypt',
+        p_amount_minor: 4_500_00,
+        p_currency: 'EGP',
+        p_expected_revision: 0,
+        p_idempotency_key: stableUuid(
+          `p9-salary:${state}:${employeeId}:${month}`,
+        ),
+      });
+      if (salary.error || !salary.data?.id)
+        throw new Error(
+          `Synthetic payroll salary failed: ${salary.error?.message ?? 'missing id'}`,
+        );
+      payrollSalaries += 1;
+
+      const snapshot = await actors.platform_owner.rpc(
+        'p7_create_payroll_snapshot',
+        {
+          p_employee_id: employeeId,
+          p_effective_month: `${month}-01`,
+          p_idempotency_key: stableUuid(
+            `p9-payroll-snapshot:${state}:${employeeId}:${month}`,
+          ),
+        },
+      );
+      if (snapshot.error || !snapshot.data?.id)
+        throw new Error(
+          `Synthetic payroll snapshot failed: ${snapshot.error?.message ?? 'missing id'}`,
+        );
+      payrollSnapshots += 1;
+
+      const approval = await actors.platform_owner.rpc(
+        'p7_approve_external_payroll',
+        {
+          p_employee_id: employeeId,
+          p_effective_month: `${month}-01`,
+          p_snapshot_id: snapshot.data.id,
+          p_snapshot_version: snapshot.data.version,
+          p_amount_minor: snapshot.data.amount_minor,
+          p_currency: snapshot.data.currency,
+          p_idempotency_key: stableUuid(
+            `p9-payroll-approval:${state}:${employeeId}:${month}`,
+          ),
+        },
+      );
+      if (approval.error || !approval.data)
+        throw new Error(
+          `Synthetic payroll approval failed: ${approval.error?.message ?? 'missing id'}`,
+        );
+      payrollApprovals += 1;
+    }
+
+    let qualityRows = 0;
+    for (let index = 0; index < workspaces.length; index += 1) {
+      const trainerId =
+        index === 0 ? users.trainer : users.multi_workspace_staff;
+      const quality = await actors.platform_owner.rpc(
+        'record_monthly_quality',
+        {
+          p_workspace_id: workspaces[index],
+          p_trainer_id: trainerId,
+          p_month: month,
+          p_category: 'transformation',
+          p_positive_count: 2,
+          p_negative_count: 0,
+          p_positive_weight: null,
+          p_negative_weight: null,
+          p_idempotency_key: `p9-${state}-${index}-${month}`,
+          p_expected_revision: 0,
+        },
+      );
+      if (quality.error || !quality.data?.id)
+        throw new Error(
+          `Synthetic monthly quality record failed: ${quality.error?.message ?? 'missing id'}`,
+        );
+      qualityRows += 1;
+    }
+    return { payrollSalaries, payrollSnapshots, payrollApprovals, qualityRows };
+  } finally {
+    await db.end();
+  }
 }
 
 const invoked =
