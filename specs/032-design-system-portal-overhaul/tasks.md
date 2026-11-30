@@ -3,6 +3,7 @@
 Phases 0–1 are fully specified. Phases 2–7 are listed at their gate level. Phases 8–10 are generated in Phase 7 from the approved mockups (no implementation tasks exist before then). `[P]` marks tasks that can run in parallel.
 
 ## Phase 0: Governance and environment
+
 - [x] T001 (FR-001) Record S79-PO-11/12 and ruling S78-R121. Evidence: `~/.lifter/runs/s79-po/s79-po-11.verbatim.txt`, `s79-po-12.verbatim.txt`, `~/.lifter/runs/s77-rulings.md` S78-R121 (2026-11-30).
 - [ ] T002 [P] (FR-002, FR-003) Skill and tool acquisition into quarantine:
   - list the identity, SHA, license, manifest, scripts, hooks, network calls and env reads of every listed skill, tool and MCP server;
@@ -24,6 +25,7 @@ Phases 0–1 are fully specified. Phases 2–7 are listed at their gate level. P
 **Gate 0**: every lock entry and matrix row is verified by the architect; datasets load; Agent Browser captures work.
 
 ## Phase 1: Portal audits (read-only)
+
 - [ ] T020 [P] (FR-007, FR-008) Audit the Workspace Owner portal → `audits/workspace-owner.md`.
 - [ ] T021 [P] (FR-007, FR-008) Audit the Platform Owner portal → `audits/platform-owner.md`.
 - [ ] T022 [P] (FR-007, FR-008) Audit the Trainer portal → `audits/trainer.md`.
@@ -37,6 +39,7 @@ Each audit report uses one schema: a route coverage table, then per finding: ID,
 **Gate 1**: all six reports are verified, and the PO is informed.
 
 ## Phases 2–7 (gate level)
+
 - [ ] T030 [P] (FR-010..FR-012; parallel with T040 after Gate 1) References, one research task per portal; the architect picks 3 finals per portal.
 - [ ] T040 [P] (FR-013, FR-014; parallel with T030 after Gate 1) UI architecture spikes and the ADR; performance baseline and proposed budgets (PO approval).
 - [ ] T050 (FR-015, FR-016) Three platform directions on the four anchor screens (**PO pick**).
