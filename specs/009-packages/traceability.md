@@ -236,3 +236,13 @@ Implementation commit: `4dc87511c968d3a1c9e65f3f716ea7bc958de9ed` (Task T079; FR
 Accepted baseline: `b39e3c4bd8aea5ffd43f3069d9a3b5d0e7e4973a`. T032 is closed by PR #306 and the 8/8 quickstart section 4 mutant kills plus clean Stack C rerun; T051 is ACCEPTED by independent read-only review `s69-luna-009rev`; T063 and T071 are closed by the final Analyze and complete FR-001..FR-036 / SC-001..SC-026 reconciliation. Cumulative evidence includes PRs #288, #290, #295, #296, #297, #299, #300, #304, #306, and #307. SC-023 is explicitly covered by FR-032/033 and T074.
 
 The repo-wide migration-version check passes across 330 remote refs: all 14 F9 migrations (`20261029120000` through `20261218010000`), zero conflicts. T059 remains unticked for its pre-production provider terms-of-use gate per S65-R7. ND-F9-2/3/5, BLOCKED-COPY, and S68-PO-3 F-1 accepted SAMA provenance residual risk remain tracked.
+
+## S80-PO-2 FX resolver task mapping (2026-11-30)
+
+| Requirement | Task and evidence | Status |
+| --- | --- | --- |
+| FR-026 exact pinned FX selection, settle and plausibility rules; FR-031 immutable ready snapshots | T080; resolver unit/integration evidence will be recorded in `tests/integration/packages-verification.md` and this table after the implementation tests pass. | NOT-IMPLEMENTED |
+| FR-027 provider request minimisation and data exclusion | T080; request-count and request-payload tests will be recorded after implementation verification. | NOT-IMPLEMENTED |
+| SC-017 publication calendar, exact-line conversion and half-up aggregate | T080; existing reporting integration patterns plus resolver/save end-to-end coverage. | NOT-IMPLEMENTED |
+| SC-018 provider request minimisation | T080; fake-fetch request minimisation and payload assertions. | NOT-IMPLEMENTED |
+| SC-022 reporting reconciliation with pending FX retry | T080; Stack B reporting integration and resolver end-to-end coverage. | NOT-IMPLEMENTED |
