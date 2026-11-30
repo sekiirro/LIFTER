@@ -165,54 +165,59 @@ async function counts(client: ReturnType<typeof anonClient>) {
   };
 }
 
-describe('P9 T007 synthetic datasets on Stack C', () => {
-  it('loads all four states in order, idempotently, with documented counts', async () => {
-    for (const state of ['empty', 'sparse', 'full', 'overflow'] as const) {
-      let first: Awaited<ReturnType<typeof seedDataset>>;
-      let firstCounts: Awaited<ReturnType<typeof counts>>;
-      let secondCounts: Awaited<ReturnType<typeof counts>>;
-      let phase = 'first seed';
-      try {
-        first = await seedDataset({
-          stack: 'C',
-          state,
-          reset: true,
-          includeReader: true,
-          adminClient: admin(),
-          authClientFactory: anonClient,
-        });
-        phase = 'first count';
-        firstCounts = await counts(first.reader);
-        phase = 'repeat seed';
-        const second = await seedDataset({
-          stack: 'C',
-          state,
-          reset: false,
-          includeReader: true,
-          adminClient: admin(),
-          authClientFactory: anonClient,
-        });
-        phase = 'repeat count';
-        secondCounts = await counts(second.reader);
-      } catch (error) {
-        const details =
-          error instanceof Error
-            ? `${error.name}: ${error.message}${'code' in error ? ` [${String(error.code)}]` : ''}`
-            : JSON.stringify(error);
-        throw new Error(`State ${state}, ${phase}: ${details}`);
+// This test resets its selected local stack four times. CI shares Stack A across
+// integration shards, so run this destructive loader check only on owned Stack C.
+describe.skipIf(process.env.LIFTER_SUPABASE_STACK?.toUpperCase() !== 'C')(
+  'P9 T007 synthetic datasets on Stack C',
+  () => {
+    it('loads all four states in order, idempotently, with documented counts', async () => {
+      for (const state of ['empty', 'sparse', 'full', 'overflow'] as const) {
+        let first: Awaited<ReturnType<typeof seedDataset>>;
+        let firstCounts: Awaited<ReturnType<typeof counts>>;
+        let secondCounts: Awaited<ReturnType<typeof counts>>;
+        let phase = 'first seed';
+        try {
+          first = await seedDataset({
+            stack: 'C',
+            state,
+            reset: true,
+            includeReader: true,
+            adminClient: admin(),
+            authClientFactory: anonClient,
+          });
+          phase = 'first count';
+          firstCounts = await counts(first.reader);
+          phase = 'repeat seed';
+          const second = await seedDataset({
+            stack: 'C',
+            state,
+            reset: false,
+            includeReader: true,
+            adminClient: admin(),
+            authClientFactory: anonClient,
+          });
+          phase = 'repeat count';
+          secondCounts = await counts(second.reader);
+        } catch (error) {
+          const details =
+            error instanceof Error
+              ? `${error.name}: ${error.message}${'code' in error ? ` [${String(error.code)}]` : ''}`
+              : JSON.stringify(error);
+          throw new Error(`State ${state}, ${phase}: ${details}`);
+        }
+        expect(first.workspaces, `${state} seed workspaces`).toBe(
+          expected[state].workspaces,
+        );
+        expect(first.packages).toBe(expected[state].packages);
+        expect(first.offers).toBe(expected[state].offers);
+        expect(first.versions).toBe(expected[state].versions);
+        expect(first.clients).toBe(expected[state].clients);
+        expect(first.plans).toBe(expected[state].plans);
+        expect(first.payments).toBe(expected[state].payments);
+        expect(secondCounts, `${state} repeat counts`).toEqual(expected[state]);
+        expect(firstCounts, `${state} initial counts`).toEqual(expected[state]);
+        expect(secondCounts, `${state} idempotence`).toEqual(firstCounts);
       }
-      expect(first.workspaces, `${state} seed workspaces`).toBe(
-        expected[state].workspaces,
-      );
-      expect(first.packages).toBe(expected[state].packages);
-      expect(first.offers).toBe(expected[state].offers);
-      expect(first.versions).toBe(expected[state].versions);
-      expect(first.clients).toBe(expected[state].clients);
-      expect(first.plans).toBe(expected[state].plans);
-      expect(first.payments).toBe(expected[state].payments);
-      expect(secondCounts, `${state} repeat counts`).toEqual(expected[state]);
-      expect(firstCounts, `${state} initial counts`).toEqual(expected[state]);
-      expect(secondCounts, `${state} idempotence`).toEqual(firstCounts);
-    }
-  }, 480_000);
-});
+    }, 480_000);
+  },
+);
