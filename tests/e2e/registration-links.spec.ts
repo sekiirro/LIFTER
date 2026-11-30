@@ -8,6 +8,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
+import { formatMinorUnits } from '../../lib/packages/money';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
 const screenshotDir =
@@ -385,7 +386,9 @@ test.describe('required local authenticated registration acceptance', () => {
             .slice(0, 300)}`,
         ).toBeVisible();
         await expect(
-          page.getByText('12.00 USD', { exact: false }),
+          page.getByText(formatMinorUnits('1200', 'USD', locale), {
+            exact: false,
+          }),
         ).toBeVisible();
         if (role !== 'po') {
           const options = page
