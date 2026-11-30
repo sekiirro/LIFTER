@@ -1053,13 +1053,15 @@
       "source_path": "skills/taste-skill",
       "install_path": ".agents/skills/design-taste-frontend",
       "include": ["SKILL.md", "references/**", "LICENSE*"],
-      "transform": "remove the `hooks:` block from SKILL.md frontmatter (no Stop hook)",
+      "transform": "hooks block removed (S78-R132) + prettier",
       "review": "research/skill-reviews/taste-skill.md",
       "installed_files": [
         {
           "path": ".agents/skills/design-taste-frontend/SKILL.md",
-          "sha256": "e199946dd027d0a68a1b8321d2184ad844da9b74bcdd534029f85b7863270db9",
-          "upstream_sha256": "dfd1190acb78995c35294bc8bdd36aa14ce54aee9b0707ce9d6d12524209721f"
+          "sha256": "69fdc96123d6b32abdd0e219bfdfdf204dd5bb4420ffc58c7538a4472f49b9e2",
+          "upstream_sha256": "dfd1190acb78995c35294bc8bdd36aa14ce54aee9b0707ce9d6d12524209721f",
+          "installed_sha256": "69fdc96123d6b32abdd0e219bfdfdf204dd5bb4420ffc58c7538a4472f49b9e2",
+          "transform": "hooks block removed (S78-R132) + prettier"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/backgrounds.md",
