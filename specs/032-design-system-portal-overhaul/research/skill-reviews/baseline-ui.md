@@ -1,0 +1,8 @@
+# Skill review: baseline-ui (ibelick/ui-skills @ 8185e64690b8f5e4e7a18df600ea2e67cf3a7128, MIT)
+
+Read by architect 2026-11-30: skills/baseline-ui/SKILL.md (85 l) in full (single file).
+**What it does**: opinionated MUST/SHOULD/NEVER code baseline + `/baseline-ui <file>` review (violation quote, why, fix). Stack assumptions: Tailwind defaults, `motion/react`, tw-animate-css, `cn` (clsx+tailwind-merge), accessible primitives (Base UI preferred, React Aria, Radix; never mixed per surface). Rules: AlertDialog for destructive actions, structural skeletons, `h-dvh`, safe-area insets, inline errors, compositor-only animation, ≤200 ms feedback, pause off-screen loops, reduced motion, text-balance/pretty, tabular-nums for data, fixed z-index scale, no gradients/glows by default, one accent per view, empty states with one clear next action.
+**Security verdict**: CLEAN — docs only. ADOPT, pinned SHA (copy only skills/baseline-ui).
+**Role in LIFTER**: RULE-CHECK (code-level lint lens) for Phase 8–10 implementation and PR review; Phase 1 audit uses it only for code-level findings.
+**Applicability depends on ADR-0001**: Stack lines (Tailwind, motion/react, Base UI, cn) bind only if the ADR selects them; otherwise the ADR's equivalents replace them.
+**Conflicts (DS V2 wins)**: "NEVER add animation unless explicitly requested" / "no custom easing" / "≤200 ms" vs P9 motion mandate (S79-PO-12) — DS V2 motion tokens are the explicit request and define the easings/durations; feedback ≤200 ms still applies to interaction feedback. "NEVER animate large blur/backdrop-filter" — Glisse surfaces stay static or animate transform/opacity only. "No gradients unless requested" — DS V2 decides. Empty-state rule matches D1.

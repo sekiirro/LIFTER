@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "date": "2026-11-30",
+  "authority": "S79-PO-12; spec 032 FR-002/FR-003; architect reviews in research/skill-reviews/",
+  "skills": [
+    {
+      "name": "impeccable",
+      "repo": "pbakaus/impeccable",
+      "sha": "89dd7ea1627fa5a68fc528212293fa9e46ee8972",
+      "license": "Apache-2.0",
+      "source_path": ".agents/skills/impeccable",
+      "install_path": ".agents/skills/impeccable",
+      "review": "research/skill-reviews/impeccable.md",
+      "notes": "launcher downloads checksum-verified engine; hooks off; no account sign-in"
+    },
+    {
+      "name": "hallmark",
+      "repo": "Nutlope/hallmark",
+      "sha": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "license": "MIT",
+      "source_path": "skills/hallmark",
+      "install_path": ".agents/skills/hallmark",
+      "exclude": [
+        "scripts/imagegen.mjs",
+        "scripts/install.mjs",
+        "scripts/install-hook.mjs",
+        "scripts/lint-hook.mjs",
+        "references/themes/**/*.jpg",
+        "references/themes/**/*.png",
+        "references/themes/**/*.webp"
+      ],
+      "review": "research/skill-reviews/hallmark.md"
+    },
+    {
+      "name": "design-taste-frontend",
+      "repo": "Leonxlnx/taste-skill",
+      "sha": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "license": "MIT",
+      "source_path": "skills/taste-skill",
+      "install_path": ".agents/skills/design-taste-frontend",
+      "include": ["SKILL.md", "references/**", "LICENSE*"],
+      "transform": "remove the `hooks:` block from SKILL.md frontmatter (no Stop hook)",
+      "review": "research/skill-reviews/taste-skill.md"
+    },
+    {
+      "name": "baseline-ui",
+      "repo": "ibelick/ui-skills",
+      "sha": "8185e64690b8f5e4e7a18df600ea2e67cf3a7128",
+      "license": "MIT",
+      "source_path": "skills/baseline-ui",
+      "install_path": ".agents/skills/baseline-ui",
+      "review": "research/skill-reviews/baseline-ui.md"
+    },
+    {
+      "name": "better-suite",
+      "repo": "jakubkrehel/skills",
+      "sha": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
+      "license": "MIT",
+      "source_paths": [
+        "skills/better-interface",
+        "skills/better-accessibility",
+        "skills/better-layout",
+        "skills/better-writing",
+        "skills/better-typography",
+        "skills/better-colors",
+        "skills/better-ui",
+        "skills/better-motion",
+        "skills/interface-review"
+      ],
+      "install_path": ".agents/skills/<same name>",
+      "review": "research/skill-reviews/better-interface-suite.md"
+    },
+    {
+      "name": "agent-browser",
+      "repo": "vercel-labs/agent-browser",
+      "sha": "3f43a2affd9944298104b7bb39d5f241aef85e91",
+      "license": "Apache-2.0",
+      "npm": "agent-browser@0.45.0",
+      "source_path": "skills/agent-browser",
+      "install_path": ".agents/skills/agent-browser",
+      "notes": "global CLI pinned to 0.45.0; `agent-browser install` downloads Chrome for Testing; guides served by `agent-browser skills get core`",
+      "review": "research/skill-reviews/agent-browser.md"
+    }
+  ],
+  "not_yet_adopted": [
+    "nextlevelbuilder/ui-ux-pro-max-skill",
+    "emilkowalski/skills",
+    "Nutlope/inspo",
+    "referodesign/refero_skill",
+    "travisvaleri/fontpool",
+    "akkikumar72/motionsites-free-prompt-library",
+    "INSANE0777/Awwwards-mcp",
+    "AThevon/genjutsu",
+    "greensock/gsap-skills",
+    "motiondivision/ai-kit",
+    "LottieFiles/motion-design-skill",
+    "neonwatty/css-animation-skill",
+    "cloudai-x/threejs-skills",
+    "remotion-dev/skills",
+    "heygen-com/hyperframes",
+    "zanwei/design-dna",
+    "expo/skills"
+  ]
+}
