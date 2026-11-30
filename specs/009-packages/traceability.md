@@ -239,10 +239,10 @@ The repo-wide migration-version check passes across 330 remote refs: all 14 F9 m
 
 ## S80-PO-2 FX resolver task mapping (2026-11-30)
 
-| Requirement | Task and evidence | Status |
-| --- | --- | --- |
+| Requirement                                                                                       | Task and evidence                                                                                                                                             | Status          |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
 | FR-026 exact pinned FX selection, settle and plausibility rules; FR-031 immutable ready snapshots | T080; resolver unit/integration evidence will be recorded in `tests/integration/packages-verification.md` and this table after the implementation tests pass. | NOT-IMPLEMENTED |
-| FR-027 provider request minimisation and data exclusion | T080; request-count and request-payload tests will be recorded after implementation verification. | NOT-IMPLEMENTED |
-| SC-017 publication calendar, exact-line conversion and half-up aggregate | T080; existing reporting integration patterns plus resolver/save end-to-end coverage. | NOT-IMPLEMENTED |
-| SC-018 provider request minimisation | T080; fake-fetch request minimisation and payload assertions. | NOT-IMPLEMENTED |
-| SC-022 reporting reconciliation with pending FX retry | T080; Stack B reporting integration and resolver end-to-end coverage. | NOT-IMPLEMENTED |
+| FR-027 provider request minimisation and data exclusion                                           | T080; request-count and request-payload tests will be recorded after implementation verification.                                                             | NOT-IMPLEMENTED |
+| SC-017 publication calendar, exact-line conversion and half-up aggregate                          | T080; existing reporting integration patterns plus resolver/save end-to-end coverage.                                                                         | NOT-IMPLEMENTED |
+| SC-018 provider request minimisation                                                              | T080; fake-fetch request minimisation and payload assertions.                                                                                                 | NOT-IMPLEMENTED |
+| SC-022 reporting reconciliation with pending FX retry                                             | T080; Stack B reporting integration and resolver end-to-end coverage.                                                                                         | NOT-IMPLEMENTED |
