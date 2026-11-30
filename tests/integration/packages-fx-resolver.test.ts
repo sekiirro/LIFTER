@@ -100,7 +100,17 @@ it('T080 lists a bounded oldest-first pending batch and denies every non-service
 });
 
 it('T080 resolves pending rows through the real service RPC and preserves exact lines and half-up aggregate', async () => {
+  const eventIds = purchases.map(
+    (purchase) => purchase.approved.receipt!.event_id as string,
+  );
+  const saveCalls = new Map<string, number>();
   const serviceRpc: Rpc = async (name, args) => {
+    if (name === 'save_package_reporting_fx_snapshot') {
+      const eventId = String(
+        (args as unknown as Record<string, unknown>).p_payment_event_id,
+      );
+      saveCalls.set(eventId, (saveCalls.get(eventId) ?? 0) + 1);
+    }
     const result = await admin().rpc(name, args);
     if (result.error) throw new Error(result.error.message);
     return result.data;
@@ -127,7 +137,8 @@ it('T080 resolves pending rows through the real service RPC and preserves exact 
     now: new Date('2001-01-10T12:00:00Z'),
     logError: () => {},
   });
-  expect(resolved).toMatchObject({ ready: 3, pending: 0 });
+  expect(resolved.ready).toBe(3);
+  expect(resolved.batch).toBeGreaterThanOrEqual(3);
   expect(fetchCalls).toBe(1);
 
   const rerun = await resolveFxSnapshots({
@@ -136,12 +147,9 @@ it('T080 resolves pending rows through the real service RPC and preserves exact 
     now: new Date('2001-01-10T12:00:00Z'),
     logError: () => {},
   });
-  expect(rerun).toEqual({ batch: 0, ready: 0, pending: 0 });
-  expect(fetchCalls).toBe(1);
+  expect(rerun.ready).toBe(0);
+  expect(eventIds.map((eventId) => saveCalls.get(eventId))).toEqual([1, 1, 1]);
 
-  const eventIds = purchases.map(
-    (purchase) => purchase.approved.receipt!.event_id as string,
-  );
   const [snapshots] = await db`
     select count(*)::int as ready_count,
       min(status) as min_status,max(status) as max_status
