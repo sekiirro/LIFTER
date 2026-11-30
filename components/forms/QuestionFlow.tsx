@@ -48,13 +48,9 @@ export type LabeledQuestion = FormQuestion & {
 export function shouldAutoAdvanceAfterAnswer(
   type: FormQuestion['type'] | undefined,
 ) {
-  return [
-    'boolean',
-    'singleChoice',
-    'multiChoice',
-    'imageChoice',
-    'derivedChoice',
-  ].includes(type ?? '');
+  return ['boolean', 'singleChoice', 'imageChoice', 'derivedChoice'].includes(
+    type ?? '',
+  );
 }
 
 function progressMessage(
