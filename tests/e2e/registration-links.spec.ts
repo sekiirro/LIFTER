@@ -385,7 +385,7 @@ test.describe('required local authenticated registration acceptance', () => {
             .slice(0, 300)}`,
         ).toBeVisible();
         await expect(
-          page.getByText('1200 USD', { exact: false }),
+          page.getByText('12.00 USD', { exact: false }),
         ).toBeVisible();
         if (role !== 'po') {
           const options = page
@@ -649,7 +649,7 @@ test.describe('required local authenticated registration acceptance', () => {
     ).toHaveCount(0);
     await page.getByRole('button', { name: 'Reload', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByText('1300 USD', { exact: false })).toBeVisible();
+    await expect(page.getByText('13.00 USD', { exact: false })).toBeVisible();
   });
   test('copy failure preserves manual selection; late clipboard completion cannot affect a reopened dialog', async ({
     page,
