@@ -9,6 +9,7 @@ import { Button } from '../ui/Button';
 import { EmptyState } from '../ui/States';
 import { RegistrationLinkDialog } from './RegistrationLinkDialog';
 import styles from './registration-links.module.css';
+import { formatMinorUnits } from '../../lib/packages/money';
 export function RegistrationLinksManager({
   workspaceId,
   workspaces,
@@ -80,7 +81,11 @@ export function RegistrationLinksManager({
                 <p>
                   {m['registration.price']}:{' '}
                   <bdi>
-                    {version.price_minor} {version.currency}
+                    {formatMinorUnits(
+                      version.price_minor,
+                      version.currency,
+                      locale,
+                    )}
                   </bdi>
                 </p>
                 <Button onClick={() => setDialog(true)}>
@@ -109,7 +114,7 @@ export function RegistrationLinksManager({
                 </p>
                 <p>
                   <bdi>
-                    {l.price_minor} {l.currency}
+                    {formatMinorUnits(l.price_minor, l.currency, locale)}
                   </bdi>{' '}
                   · {l.duration_days} {m['registration.days']}
                 </p>
@@ -145,7 +150,11 @@ export function RegistrationLinksManager({
                             {r.seq === 1 &&
                               `${m['registration.upfrontAmount']}: `}
                             <bdi>
-                              {r.amount_minor} {l.currency}
+                              {formatMinorUnits(
+                                r.amount_minor,
+                                l.currency,
+                                locale,
+                              )}
                             </bdi>{' '}
                             · {m['registration.offset']}: {r.due_offset_days}
                           </li>
@@ -165,6 +174,7 @@ export function RegistrationLinksManager({
           versionId={version.id}
           tierLabel={tierLabel(version.tier_rank, locale)}
           priceMinor={version.price_minor}
+          currency={version.currency}
           locale={locale}
           canSchedule={canSchedule}
           onClose={() => setDialog(false)}

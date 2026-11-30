@@ -3,6 +3,8 @@ import { Bidi } from '../ui/Bidi';
 import { EmptyState } from '../ui/States';
 import { StatusBadge } from './StatusBadge';
 import styles from './registration-approval.module.css';
+import type { Locale } from '../../lib/design/preferences';
+import { formatMinorUnits } from '../../lib/packages/money';
 
 type Item = {
   client_id: string;
@@ -18,10 +20,12 @@ export function ApprovalQueue({
   items,
   workspaceId,
   messages,
+  locale = 'en',
 }: {
   items: Item[];
   workspaceId: string;
   messages: Messages;
+  locale?: Locale;
 }) {
   if (!items.length)
     return <EmptyState title={messages['registrationApproval.empty']} />;
@@ -53,7 +57,7 @@ export function ApprovalQueue({
               <td>{item.offer_version_label}</td>
               <td>
                 <Bidi>
-                  {item.price_minor} {item.currency}
+                  {formatMinorUnits(item.price_minor, item.currency, locale)}
                 </Bidi>
               </td>
               <td>

@@ -89,6 +89,7 @@ const props = {
   versionId: version,
   tierLabel: 'Gold',
   priceMinor: '1200',
+  currency: 'EGP',
   canSchedule: true,
   locale: 'en' as const,
   onClose: vi.fn(),
@@ -237,7 +238,7 @@ it('validates the exact live sum, sequence and increasing offsets before issue',
   ).toBe(true);
   tree = setField(ctx, m['registration.amount'], 0, '400');
   tree = setField(ctx, m['registration.offset'], 0, '0');
-  expect(text(tree)).toContain('400 / 1200');
+  expect(text(tree)).toContain('4.00 EGP / 12.00 EGP');
   expect(
     elements(tree).alerts.some(
       (a) => a.props.title === m['registration.invalid_input'],
@@ -247,7 +248,7 @@ it('validates the exact live sum, sequence and increasing offsets before issue',
   tree = rerender(ctx, props);
   tree = setField(ctx, m['registration.amount'], 1, '800');
   tree = setField(ctx, m['registration.offset'], 1, '12');
-  expect(text(tree)).toContain('1200 / 1200');
+  expect(text(tree)).toContain('12.00 EGP / 12.00 EGP');
   expect(elements(tree).alerts).toHaveLength(0);
   tree = setField(ctx, m['registration.offset'], 1, '0');
   expect(
@@ -301,14 +302,14 @@ it('removes an installment row, clears its sum feedback and issues a null schedu
   tree = rerender(ctx, props);
   tree = setField(ctx, m['registration.amount'], 0, '400');
   tree = setField(ctx, m['registration.offset'], 0, '2');
-  expect(text(tree)).toContain('400 / 1200');
+  expect(text(tree)).toContain('4.00 EGP / 12.00 EGP');
   clickButton(tree, `${m['registration.remove']} 1`);
   tree = rerender(ctx, props);
   expect(elements(tree).fields.map((field) => field.props.label)).toEqual([
     m['registration.defaultSplit'],
     m['registration.paymentCount'],
   ]);
-  expect(text(tree)).not.toContain('400 / 1200');
+  expect(text(tree)).not.toContain('4.00 EGP / 12.00 EGP');
   await confirm(tree);
   expect(actions.issue).toHaveBeenCalledExactlyOnceWith({
     workspaceId: ws,
@@ -524,7 +525,7 @@ it('keeps entered amounts intact when the installment count changes', () => {
   tree = rerender(ctx, props);
   tree = setField(ctx, m['registration.amount'], 2, '500');
   tree = setField(ctx, m['registration.offset'], 2, '30');
-  expect(text(tree)).toContain('1200 / 1200');
+  expect(text(tree)).toContain('12.00 EGP / 12.00 EGP');
   expect(fieldValue(tree, m['registration.paymentCount'])).toBe(3);
   clickButton(tree, `${m['registration.remove']} 2`);
   tree = rerender(ctx, props);
@@ -635,7 +636,7 @@ it('renders the approved upfront, payment-count, default-split and Cairo timing 
   ).toContain(m['registration.upfrontAmount']);
   expect(fieldValue(defaultTree, m['registration.paymentCount'])).toBe(1);
   expect(text(defaultTree)).toContain(m['registration.timingAnchorNote']);
-  expect(text(defaultTree)).toContain('1200 / 1200');
+  expect(text(defaultTree)).toContain('12.00 EGP / 12.00 EGP');
 });
 
 it('shows the upfront amount and payment count in recent link terms', () => {
@@ -680,5 +681,5 @@ it('shows the upfront amount and payment count in recent link terms', () => {
   }) as ReactElement;
   hooks.ctx = null;
   expect(text(tree)).toContain(`${m['registration.paymentCount']}: 2`);
-  expect(text(tree)).toContain(`${m['registration.upfrontAmount']}: 400 USD`);
+  expect(text(tree)).toContain(`${m['registration.upfrontAmount']}: 4.00 USD`);
 });

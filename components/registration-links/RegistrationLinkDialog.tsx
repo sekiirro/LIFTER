@@ -18,11 +18,13 @@ import {
 } from '../../lib/registration-links/validation';
 import { issueRegistrationLinkAction } from '../../app/(app)/registration-links/actions';
 import styles from './registration-links.module.css';
+import { formatMinorUnits } from '../../lib/packages/money';
 export function RegistrationLinkDialog({
   workspaceId,
   versionId,
   tierLabel,
   priceMinor,
+  currency,
   canSchedule,
   locale,
   onClose,
@@ -31,6 +33,7 @@ export function RegistrationLinkDialog({
   versionId: string;
   tierLabel: string;
   priceMinor: string;
+  currency: string;
   canSchedule: boolean;
   locale: Locale;
   onClose: () => void;
@@ -102,6 +105,12 @@ export function RegistrationLinkDialog({
     )
     .toString();
   const displayedTotal = schedule === null ? priceMinor : total;
+  const formattedTotal = exactAmount(displayedTotal)
+    ? formatMinorUnits(displayedTotal, currency, locale)
+    : displayedTotal;
+  const formattedPrice = exactAmount(priceMinor)
+    ? formatMinorUnits(priceMinor, currency, locale)
+    : priceMinor;
   const paymentCount = schedule?.length ?? 1;
   const issue = async () => {
     if (pendingRef.current || !valid || link) return;
@@ -296,7 +305,7 @@ export function RegistrationLinkDialog({
               <p className={styles.total} aria-live="polite">
                 {m['registration.total']}:{' '}
                 <bdi>
-                  {displayedTotal} / {priceMinor}
+                  {formattedTotal} / {formattedPrice}
                 </bdi>{' '}
                 —{' '}
                 {

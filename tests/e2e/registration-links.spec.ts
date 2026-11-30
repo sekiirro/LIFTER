@@ -8,6 +8,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
+import { formatMinorUnits } from '../../lib/packages/money';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
 const screenshotDir =
@@ -385,7 +386,9 @@ test.describe('required local authenticated registration acceptance', () => {
             .slice(0, 300)}`,
         ).toBeVisible();
         await expect(
-          page.getByText('1200 USD', { exact: false }),
+          page.getByText(formatMinorUnits('1200', 'USD', locale), {
+            exact: false,
+          }),
         ).toBeVisible();
         if (role !== 'po') {
           const options = page
@@ -649,7 +652,7 @@ test.describe('required local authenticated registration acceptance', () => {
     ).toHaveCount(0);
     await page.getByRole('button', { name: 'Reload', exact: true }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.getByText('1300 USD', { exact: false })).toBeVisible();
+    await expect(page.getByText('13.00 USD', { exact: false })).toBeVisible();
   });
   test('copy failure preserves manual selection; late clipboard completion cannot affect a reopened dialog', async ({
     page,

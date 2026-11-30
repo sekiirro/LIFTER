@@ -101,7 +101,7 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    expect(html).toContain('120000');
+    expect(html).toContain('1,200.00 EGP');
     expect(html).toContain('readOnly=""');
     expect(html).toContain('type="date"');
     expect(html).toContain('registration_rejected');
@@ -136,8 +136,8 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    expect(html).toContain('400 USD');
-    expect(html).not.toContain('1200 USD');
+    expect(html).toContain('4.00 USD');
+    expect(html).not.toContain('12.00 USD');
   });
   it('hides correction and reconsideration controls from non-PO staff', () => {
     const html = renderToStaticMarkup(
@@ -175,7 +175,7 @@ describe('registration approval controls', () => {
       }),
     );
     expect(html).toContain('type="checkbox"');
-    expect(html).toContain('120000');
+    expect(html).toContain('1,200.00 EGP');
     expect(html).toContain('aria-live="polite"');
   });
   it('uses semantic badge states and Bidi safe money/date content', () => {

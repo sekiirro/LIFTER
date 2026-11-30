@@ -17,6 +17,8 @@ import { PaymentConfirmation } from './PaymentConfirmation';
 import { PaymentHistory } from './PaymentHistory';
 import { createApprovalRequestKeyStore } from './approval-request-keys';
 import styles from './registration-approval.module.css';
+import type { Locale } from '../../lib/design/preferences';
+import { formatMinorUnits } from '../../lib/packages/money';
 
 const subscribeToHydration = () => () => {};
 const getHydratedSnapshot = () => true;
@@ -53,12 +55,14 @@ export function ApprovalReview({
   role,
   messages,
   correctionContext = null,
+  locale = 'en',
 }: {
   item: Item;
   workspaceId: string;
   role: Role;
   messages: Messages;
   correctionContext?: CorrectionContext | null;
+  locale?: Locale;
 }) {
   const firstInstallment = item.installments[0];
   const amountDue = firstInstallment?.amount_minor ?? item.price_minor;
@@ -145,7 +149,7 @@ export function ApprovalReview({
       <Field
         label={messages['registrationApproval.amount']}
         inputProps={{
-          value: `${amountDue} ${currencyDue}`,
+          value: formatMinorUnits(amountDue, currencyDue, locale),
           readOnly: true,
         }}
       />
@@ -164,6 +168,7 @@ export function ApprovalReview({
           <PaymentConfirmation
             amountMinor={amountDue}
             currency={currencyDue}
+            locale={locale}
             requestKey=""
             pending={pending}
             onConfirm={(confirmed) => {
@@ -185,6 +190,7 @@ export function ApprovalReview({
         <PaymentConfirmation
           amountMinor={amountDue}
           currency={currencyDue}
+          locale={locale}
           requestKey=""
           pending={pending}
           submitLabel={messages['registrationApproval.reconsider']}
@@ -228,6 +234,7 @@ export function ApprovalReview({
         })}
         role={role}
         messages={messages}
+        locale={locale}
         workspaceId={
           correctionContext?.subscriptionId ? workspaceId : undefined
         }
