@@ -508,6 +508,12 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
           const staffCell = row.locator('[id^="ledger-staff-"]');
           await expect(staffCell).toBeVisible();
           await expect(staffCell).toHaveClass(/ledgerStaffCell/);
+          const staffBox = await staffCell.boundingBox();
+          expect(staffBox).not.toBeNull();
+          expect(staffBox!.x).toBeGreaterThanOrEqual(0);
+          expect(staffBox!.x + staffBox!.width).toBeLessThanOrEqual(
+            viewport.width,
+          );
         }
         await row
           .getByRole('button', {
@@ -545,6 +551,26 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
           expect(submitBox).not.toBeNull();
           expect(submitBox!.x).toBeGreaterThanOrEqual(0);
           expect(submitBox!.x + submitBox!.width).toBeLessThanOrEqual(
+            viewport.width,
+          );
+
+          const hint = disputeRow.getByText(
+            messages['workforce.report.dispute.hint'],
+          );
+          const hintBox = await hint.boundingBox();
+          expect(hintBox).not.toBeNull();
+          expect(hintBox!.x).toBeGreaterThanOrEqual(0);
+          expect(hintBox!.x + hintBox!.width).toBeLessThanOrEqual(
+            viewport.width,
+          );
+
+          const reasonSelect = disputeRow.getByRole('combobox', {
+            name: messages['workforce.report.dispute.reason'],
+          });
+          const selectBox = await reasonSelect.boundingBox();
+          expect(selectBox).not.toBeNull();
+          expect(selectBox!.x).toBeGreaterThanOrEqual(0);
+          expect(selectBox!.x + selectBox!.width).toBeLessThanOrEqual(
             viewport.width,
           );
 

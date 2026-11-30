@@ -163,7 +163,8 @@
 
 .tableWrapper {
   inline-size: 100%;
-  overflow-x: auto;
+  max-inline-size: 100%;
+  overflow-inline: auto;
   -webkit-overflow-scrolling: touch;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
@@ -197,6 +198,8 @@
 
 .ledgerStaffCell {
   white-space: nowrap;
+  min-inline-size: 10rem;
+  padding-inline-end: var(--space-3);
 }
 
 .ledgerCategoryCell {
@@ -316,8 +319,9 @@
   position: sticky;
   inset-inline-start: 0;
   inline-size: 100%;
-  max-inline-size: min(32rem, calc(100vw - 3rem));
+  max-inline-size: min(32rem, calc(100vw - 2rem));
   box-sizing: border-box;
+  padding-inline: var(--space-2);
 }
 
 .disputeForm {
@@ -338,10 +342,13 @@
   margin: 0;
   font-size: var(--text-sm);
   line-height: var(--line-height-body);
+  overflow-wrap: break-word;
+  min-inline-size: 0;
 }
 
 .disputeHint {
   color: var(--color-text-muted);
+  padding-inline-start: var(--space-1);
 }
 
 .disputeSuccess {
@@ -362,6 +369,7 @@
   box-sizing: border-box;
   min-block-size: var(--touch-min);
   padding: var(--space-2) var(--space-3);
+  padding-inline-start: var(--space-4);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-button);
   background: var(--color-card);
