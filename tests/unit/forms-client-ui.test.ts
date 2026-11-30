@@ -1,4 +1,7 @@
-import { createElement } from 'react';
+// @vitest-environment jsdom
+
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -15,6 +18,8 @@ import {
   applicableClientAnswers,
   setClientAnswer,
 } from '../../lib/forms/client-answer-state';
+
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const adapter = {
   reloadDraft: vi.fn(async () => ({
@@ -169,6 +174,98 @@ describe('QuestionFlow', () => {
     expect(shouldAutoAdvanceAfterAnswer('number')).toBe(false);
     expect(shouldAutoAdvanceAfterAnswer('singleChoice')).toBe(true);
     expect(shouldAutoAdvanceAfterAnswer('derivedChoice')).toBe(true);
+    expect(shouldAutoAdvanceAfterAnswer('multiChoice')).toBe(false);
+  });
+
+  it('allows selecting multiple checkboxes without auto-advancing away from the question', async () => {
+    const multiChoiceQuestions: readonly LabeledQuestion[] = [
+      {
+        id: 'multi-q',
+        sectionId: 'preferences',
+        type: 'multiChoice',
+        required: true,
+        title: { en: 'Select your goals', ar: 'اختر أهدافك' },
+        choices: ['strength', 'hypertrophy', 'endurance'],
+        optionLabels: [
+          { en: 'Strength', ar: 'القوة' },
+          { en: 'Hypertrophy', ar: 'تضخيم العضلات' },
+          { en: 'Endurance', ar: 'التحمل' },
+        ],
+      },
+      {
+        id: 'next-q',
+        sectionId: 'preferences',
+        type: 'shortText',
+        required: true,
+        title: { en: 'Next question', ar: 'السؤال التالي' },
+      },
+    ];
+
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+
+    try {
+      await act(async () => {
+        root.render(
+          createElement(QuestionFlow, {
+            locale: 'en',
+            questions: multiChoiceQuestions,
+            adapter,
+            assignmentId: 'test-multichoice',
+            initialAnswers: {},
+            initialState: 'ready',
+          }),
+        );
+      });
+
+      // Question 1 should be active
+      expect(container.querySelector('h2')?.textContent).toBe(
+        'Select your goals',
+      );
+
+      const checkboxes = container.querySelectorAll<HTMLInputElement>(
+        'input[type="checkbox"]',
+      );
+      expect(checkboxes.length).toBe(3);
+
+      // Select first checkbox
+      await act(async () => {
+        checkboxes[0]!.click();
+      });
+
+      // Without auto-advance, question must remain on the multiChoice question
+      expect(container.querySelector('h2')?.textContent).toBe(
+        'Select your goals',
+      );
+
+      const updatedCheckboxes = container.querySelectorAll<HTMLInputElement>(
+        'input[type="checkbox"]',
+      );
+      expect(updatedCheckboxes.length).toBe(3);
+      expect(updatedCheckboxes[0]!.checked).toBe(true);
+
+      // Select second checkbox
+      await act(async () => {
+        updatedCheckboxes[1]!.click();
+      });
+
+      // Still on the same question, and both checkboxes are checked
+      expect(container.querySelector('h2')?.textContent).toBe(
+        'Select your goals',
+      );
+      const finalCheckboxes = container.querySelectorAll<HTMLInputElement>(
+        'input[type="checkbox"]',
+      );
+      expect(finalCheckboxes[0]!.checked).toBe(true);
+      expect(finalCheckboxes[1]!.checked).toBe(true);
+      expect(finalCheckboxes[2]!.checked).toBe(false);
+    } finally {
+      await act(async () => {
+        root.unmount();
+      });
+      container.remove();
+    }
   });
 
   it('shows a required question when submitting with a missing answer', () => {
