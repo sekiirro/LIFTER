@@ -1,4 +1,5 @@
 # Skill review: baseline-ui (ibelick/ui-skills @ 8185e64690b8f5e4e7a18df600ea2e67cf3a7128, MIT)
+
 Read by architect 2026-11-30: skills/baseline-ui/SKILL.md (85 l) in full (single file).
 **What it does**: opinionated MUST/SHOULD/NEVER code baseline + `/baseline-ui <file>` review (violation quote, why, fix). Stack assumptions: Tailwind defaults, `motion/react`, tw-animate-css, `cn` (clsx+tailwind-merge), accessible primitives (Base UI preferred, React Aria, Radix; never mixed per surface). Rules: AlertDialog for destructive actions, structural skeletons, `h-dvh`, safe-area insets, inline errors, compositor-only animation, ≤200 ms feedback, pause off-screen loops, reduced motion, text-balance/pretty, tabular-nums for data, fixed z-index scale, no gradients/glows by default, one accent per view, empty states with one clear next action.
 **Security verdict**: CLEAN — docs only. ADOPT, pinned SHA (copy only skills/baseline-ui).
