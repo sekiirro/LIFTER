@@ -129,7 +129,7 @@ describe('T036 rollback-scoped fixture group', () => {
         workspace_id,staff_user_id,points,effective_month,source_key,source_hash,reason_code
       ) values(
         ${f.wsA.id},${f.trainerA.userId},-0.50,
-        date_trunc('month',clock_timestamp())::date,
+        date_trunc('month',clock_timestamp() at time zone 'Africa/Cairo')::date,
         ${assignmentId},${'a'.repeat(64)},'checkin_delay'
       )`;
       }

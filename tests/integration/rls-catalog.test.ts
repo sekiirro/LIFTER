@@ -4059,3 +4059,32 @@ describe('P7 T036 follow-up dispute security catalog', () => {
     }
   });
 });
+
+describe('T080 pending FX resolver RPC catalog', () => {
+  it('is SECURITY DEFINER with a fixed search path and EXECUTE granted only to service_role', async () => {
+    const [fn] = await db`
+      select p.prosecdef,
+        p.proconfig,
+        pg_catalog.pg_get_userbyid(p.proowner) as owner,
+        exists (
+          select 1 from pg_catalog.aclexplode(
+            coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))
+          ) acl where acl.grantee=0 and acl.privilege_type='EXECUTE'
+        ) as public_execute,
+        has_function_privilege('anon',p.oid,'EXECUTE') as anon_execute,
+        has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute,
+        has_function_privilege('service_role',p.oid,'EXECUTE') as service_role_execute
+      from pg_catalog.pg_proc p
+      where p.oid='public.list_pending_package_reporting_fx_snapshots(integer)'::regprocedure`;
+
+    expect(fn).toEqual({
+      prosecdef: true,
+      proconfig: ['search_path=""'],
+      owner: 'postgres',
+      public_execute: false,
+      anon_execute: false,
+      authenticated_execute: false,
+      service_role_execute: true,
+    });
+  });
+});
