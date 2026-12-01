@@ -5,25 +5,13 @@ import { getMessages } from '../../../../lib/i18n';
 import { ToastProvider } from '../../../../components/ui/Toast';
 import {
   readOwnBasicSalary,
+  getDefaultSalesMonth,
   readSalesMonthlyTotal,
 } from '../../../../lib/workforce/sales-projection';
 import {
   SalesMonthlyTotalView,
   type SalesProjectionState,
 } from '../../../../components/workforce/SalesMonthlyTotalView';
-
-export function getDefaultSalesMonth(): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Africa/Cairo',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
-  const [y, m] = parts.split('-').map(Number);
-  // Default to previous Cairo month (the most recently completed month)
-  const prevMonthDate = new Date(Date.UTC(y!, m! - 2, 1));
-  return prevMonthDate.toISOString().slice(0, 10);
-}
 
 export default async function SalesMonthlyTotalPage({
   searchParams,
