@@ -129,7 +129,7 @@ describe('T036 rollback-scoped fixture group', () => {
         workspace_id,staff_user_id,points,effective_month,source_key,source_hash,reason_code
       ) values(
         ${f.wsA.id},${f.trainerA.userId},-0.50,
-        date_trunc('month',clock_timestamp() at time zone 'Africa/Cairo')::date,
+        date_trunc('month',${today}::date)::date,
         ${assignmentId},${'a'.repeat(64)},'checkin_delay'
       )`;
       }
@@ -198,7 +198,7 @@ describe('T036 rollback-scoped fixture group', () => {
       const rollback = new Error('rollback T036 dispute fixtures');
       try {
         await db.begin(async (tx) => {
-          const { followups } = await lateFollowups(tx, f);
+          const { today, followups } = await lateFollowups(tx, f);
           const valid = followups[0]!;
           const missingPenalty = followups[3]!;
           const keys = [randomUUID(), randomUUID(), randomUUID()];
@@ -226,7 +226,7 @@ describe('T036 rollback-scoped fixture group', () => {
             (sp) =>
               sp`select public.p7_workforce_report(
                 ${f.wsA.id},
-                date_trunc('month',clock_timestamp() at time zone 'Africa/Cairo')::date
+                date_trunc('month',${today}::date)::date
               ) as result`,
           );
           const reportLedger = (

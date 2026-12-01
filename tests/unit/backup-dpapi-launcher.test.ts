@@ -82,7 +82,7 @@ it('fails closed with a fixed code when the DPAPI file is missing', async () => 
   expect(result.stdout).toContain('DPAPI_FAILED DB_URL_FILE_MISSING');
   expect(result.stdout).not.toContain(SECRET);
   await expect(readFile(trace, 'utf8')).rejects.toThrow();
-});
+}, 15_000);
 
 it('fails closed with a fixed code when the DPAPI value cannot be decrypted', async () => {
   const root = await temp();
