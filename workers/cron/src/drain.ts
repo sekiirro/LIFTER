@@ -142,6 +142,27 @@ type RpcMethods = {
     };
     result: boolean;
   };
+  list_pending_package_reporting_fx_snapshots: {
+    args: { p_limit: number };
+    result: Array<{
+      workspace_id: string;
+      payment_event_id: string;
+      source_currency: 'USD' | 'SAR';
+      transaction_at: string;
+      provider_key: 'CBE' | 'SAMA';
+    }>;
+  };
+  save_package_reporting_fx_snapshot: {
+    args: {
+      p_workspace_id: string;
+      p_payment_event_id: string;
+      p_status: 'ready';
+      p_provider_key: 'CBE' | 'SAMA';
+      p_rate: string;
+      p_publication_date: string;
+    };
+    result: { status: string };
+  };
 };
 
 export type Rpc = <Name extends keyof RpcMethods>(

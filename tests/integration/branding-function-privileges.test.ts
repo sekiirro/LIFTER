@@ -285,6 +285,10 @@ describe('F14 definer function privileges', () => {
       { signature: 'public.finish_f15_telegram_delivery(uuid, text)' },
       { signature: 'public.handle_client_trainer_distribution(uuid, uuid)' },
       { signature: 'public.handle_quality_monthly_reminder(uuid, uuid)' },
+      {
+        signature:
+          'public.list_pending_package_reporting_fx_snapshots(integer)',
+      },
       { signature: 'public.po_export_failed(uuid, uuid)' },
       { signature: 'public.po_export_finalize(uuid, uuid, text, bigint)' },
       { signature: 'public.po_export_snapshot(uuid, uuid)' },
