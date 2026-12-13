@@ -46,7 +46,7 @@ export async function fetchWorkforceReport(
     if (error.code === '42501' || error.message?.includes('not_permitted')) {
       return { status: 'denied' };
     }
-    return { status: 'error', message: error.message };
+    return { status: 'error', message: 'unavailable' }; // never send raw Postgres text to the browser (audit APP-04)
   }
 
   return {

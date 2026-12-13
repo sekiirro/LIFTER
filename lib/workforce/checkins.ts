@@ -27,7 +27,7 @@ export async function readTrainerCheckins(params: {
 
   if (error) {
     if (error.code === '42501') return { status: 'denied' };
-    return { status: 'error', message: error.message };
+    return { status: 'error', message: 'unavailable' }; // never send raw Postgres text to the browser (audit APP-04)
   }
 
   const checkins = (data as TrainerCheckinRow[]) ?? [];
@@ -73,7 +73,7 @@ export async function confirmTrainerCheckinFollowup(params: {
 
   if (error) {
     if (error.code === '42501') return { status: 'denied' };
-    return { status: 'error', message: error.message };
+    return { status: 'error', message: 'unavailable' }; // never send raw Postgres text to the browser (audit APP-04)
   }
 
   const res = data as { status?: string; transition_id?: string } | null;
