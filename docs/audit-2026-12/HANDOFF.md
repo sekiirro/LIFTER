@@ -14,9 +14,9 @@
 | 1. Discovery, inventory, coverage ledger | done (COVERAGE-LEDGER.md) |
 | 1. Baseline (tests/lint/typecheck/build) | done (BASELINE.md) |
 | 2. Security | static pass done; headers/cookies, CI classifier, error text, payroll after-approval flag fixed; rest in progress |
-| 3. Database / RLS | not started |
-| 4. Architecture / code quality | not started |
-| 5. Performance | not started |
+| 3. Database / RLS | automated catalog checks done (PHASES-3-5-NOTES.md) |
+| 4. Architecture / code quality | static checks done (PHASES-3-5-NOTES.md) |
+| 5. Performance | index checks done (PHASES-3-5-NOTES.md) |
 | 6. Fixes, verification, draft PR | not started |
 
 ## Where to resume
