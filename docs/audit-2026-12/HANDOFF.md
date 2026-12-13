@@ -13,7 +13,7 @@
 |---|---|
 | 1. Discovery, inventory, coverage ledger | done (COVERAGE-LEDGER.md) |
 | 1. Baseline (tests/lint/typecheck/build) | done (BASELINE.md) |
-| 2. Security | static pass done on app/API, SQL final state, workers/CI/deps; fixes in progress |
+| 2. Security | static pass done; headers/cookies, CI classifier, error text, payroll after-approval flag fixed; rest in progress |
 | 3. Database / RLS | not started |
 | 4. Architecture / code quality | not started |
 | 5. Performance | not started |
@@ -31,4 +31,6 @@ failing test first.
 
 ## Production actions (not applied)
 
-None yet.
+- Migration 20270101005000_audit_payroll_after_approval_flag.sql ships with this branch (read-only
+  change to p7_get_payroll_month; no data change).
+- Further production steps are listed in the private handoff.
