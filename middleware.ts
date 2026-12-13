@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { readServerEnv } from './lib/supabase/env';
 import { omitApiKeyBearer } from './lib/supabase/api-key-fetch';
+import { SESSION_COOKIE_OPTIONS } from './lib/supabase/cookie-options';
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -11,6 +12,7 @@ export async function middleware(request: NextRequest) {
     try {
       const client = createServerClient(env.url, env.anonKey, {
         global: { fetch: omitApiKeyBearer(env.anonKey) },
+        cookieOptions: SESSION_COOKIE_OPTIONS,
         cookies: {
           getAll: () => request.cookies.getAll(),
           setAll(values) {
