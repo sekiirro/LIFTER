@@ -142,6 +142,8 @@ export type PayrollMonthInput = {
   category: PayrollAdjustmentCategory;
   amountMinor: string;
   currency: string;
+  /** Written after the month was approved as paid; not in the approved amount. */
+  afterApproval: boolean;
 };
 
 export type PayrollMonthApproval = {
@@ -159,6 +161,7 @@ export type PayrollMonthState = {
     amountMinor: string;
     currency: string;
     market: PayrollMarket;
+    afterApproval: boolean;
   } | null;
   inputs: PayrollMonthInput[];
   snapshot: PayrollMonthSnapshot | null;
@@ -251,12 +254,14 @@ export async function getPayrollMonth(
       amount_minor: string;
       currency: string;
       market: PayrollMarket;
+      after_approval?: boolean;
     } | null;
     inputs: Array<{
       id: string;
       category: PayrollAdjustmentCategory;
       amount_minor: string;
       currency: string;
+      after_approval?: boolean;
     }>;
     snapshot: {
       id: string;
@@ -283,6 +288,7 @@ export async function getPayrollMonth(
             amountMinor: row.salary.amount_minor,
             currency: row.salary.currency,
             market: row.salary.market,
+            afterApproval: row.salary.after_approval === true,
           }
         : null,
       inputs: (row.inputs ?? []).map((input) => ({
@@ -290,6 +296,7 @@ export async function getPayrollMonth(
         category: input.category,
         amountMinor: input.amount_minor,
         currency: input.currency,
+        afterApproval: input.after_approval === true,
       })),
       snapshot: row.snapshot
         ? {

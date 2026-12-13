@@ -235,6 +235,7 @@ describe('minor-unit money display', () => {
                 category: 'incentive',
                 amountMinor: '150000',
                 currency: 'EGP',
+                afterApproval: false,
               },
             ],
             snapshot: {
