@@ -1,5 +1,7 @@
 # Coverage ledger
 
+Base: main @ b5614e5. One row per tracked file. Status: `todo` / `static-pass` (one reviewer pass, phase 2) / `reviewed+fixed` / `excluded`. `static-pass` means a reviewer read the file for security issues; it is not a full code-quality review.
+
 | Category | Files | Scope |
 |---|---|---|
 | test | 857 | P2 |
@@ -338,16 +340,16 @@
 | `.claude/skills/speckit-specify/SKILL.md` | agent-tooling | excluded-tooling | 348 | excluded | |
 | `.claude/skills/speckit-tasks/SKILL.md` | agent-tooling | excluded-tooling | 218 | excluded | |
 | `.claude/skills/speckit-taskstoissues/SKILL.md` | agent-tooling | excluded-tooling | 120 | excluded | |
-| `.coderabbit.yaml` | config | P1 | 8 | todo | |
-| `.env.example` | config | P1 | 6 | todo | |
-| `.env.stack-b.example` | config | P1 | 14 | todo | |
-| `.gitattributes` | config | P1 | 2 | todo | |
-| `.github/workflows/ci.yml` | ci | P1 | 739 | todo | |
-| `.github/workflows/deploy.yml` | ci | P1 | 175 | todo | |
-| `.gitignore` | config | P1 | 107 | todo | |
-| `.nvmrc` | config | P1 | 1 | todo | |
-| `.prettierignore` | config | P1 | 15 | todo | |
-| `.prettierrc` | config | P1 | 4 | todo | |
+| `.coderabbit.yaml` | config | P1 | 8 | static-pass | static pass A/C |
+| `.env.example` | config | P1 | 6 | static-pass | static pass A/C |
+| `.env.stack-b.example` | config | P1 | 14 | static-pass | static pass A/C |
+| `.gitattributes` | config | P1 | 2 | static-pass | static pass A/C |
+| `.github/workflows/ci.yml` | ci | P1 | 739 | static-pass | static pass A/C |
+| `.github/workflows/deploy.yml` | ci | P1 | 175 | static-pass | static pass A/C |
+| `.gitignore` | config | P1 | 107 | static-pass | static pass A/C |
+| `.nvmrc` | config | P1 | 1 | static-pass | static pass A/C |
+| `.prettierignore` | config | P1 | 15 | static-pass | static pass A/C |
+| `.prettierrc` | config | P1 | 4 | static-pass | static pass A/C |
 | `.specify/.gitignore` | agent-tooling | excluded-tooling | 14 | excluded | |
 | `.specify/init-options.json` | agent-tooling | excluded-tooling | 10 | excluded | |
 | `.specify/integration.json` | agent-tooling | excluded-tooling | 15 | excluded | |
@@ -374,119 +376,119 @@
 | `LIFTER_Claude_Files/LIFTER_BRD_PRD_Claude_Master.md` | docs-spec | read-for-context | 360 | todo | |
 | `LIFTER_Claude_Files/LIFTER_Claude_Kickoff_Prompt.txt` | docs-spec | read-for-context | 20 | todo | |
 | `README.md` | docs-spec | read-for-context | 531 | todo | |
-| `app/(app)/actions.ts` | app-route | P1-server-code | 15 | todo | |
+| `app/(app)/actions.ts` | app-route | P1-server-code | 15 | static-pass | static pass A (server code) |
 | `app/(app)/catalog-variations/catalog-variations.module.css` | app-route | P1-server-code | 14 | todo | |
 | `app/(app)/catalog-variations/page.tsx` | app-route | P1-server-code | 100 | todo | |
-| `app/(app)/check-ins/actions.ts` | app-route | P1-server-code | 11 | todo | |
+| `app/(app)/check-ins/actions.ts` | app-route | P1-server-code | 11 | static-pass | static pass A (server code) |
 | `app/(app)/check-ins/page.tsx` | app-route | P1-server-code | 75 | todo | |
 | `app/(app)/clients/[clientId]/ClientDetailsTabs.module.css` | app-route | P1-server-code | 50 | todo | |
 | `app/(app)/clients/[clientId]/ClientDetailsTabs.tsx` | app-route | P1-server-code | 130 | todo | |
-| `app/(app)/clients/[clientId]/actions.ts` | app-route | P1-server-code | 78 | todo | |
+| `app/(app)/clients/[clientId]/actions.ts` | app-route | P1-server-code | 78 | static-pass | static pass A (server code) |
 | `app/(app)/clients/[clientId]/error.tsx` | app-route | P1-server-code | 32 | todo | |
-| `app/(app)/clients/[clientId]/goal-actions.ts` | app-route | P1-server-code | 33 | todo | |
+| `app/(app)/clients/[clientId]/goal-actions.ts` | app-route | P1-server-code | 33 | static-pass | static pass A (server code) |
 | `app/(app)/clients/[clientId]/page.tsx` | app-route | P1-server-code | 93 | todo | |
-| `app/(app)/clients/[clientId]/progress/actions.ts` | app-route | P1-server-code | 18 | todo | |
+| `app/(app)/clients/[clientId]/progress/actions.ts` | app-route | P1-server-code | 18 | static-pass | static pass A (server code) |
 | `app/(app)/clients/[clientId]/progress/page.tsx` | app-route | P1-server-code | 89 | todo | |
 | `app/(app)/clients/page.tsx` | app-route | P1-server-code | 389 | todo | |
 | `app/(app)/exercise-library/ExerciseAuthoringForm.tsx` | app-route | P1-server-code | 98 | todo | |
 | `app/(app)/exercise-library/ExerciseLibraryResults.tsx` | app-route | P1-server-code | 78 | todo | |
 | `app/(app)/exercise-library/[exerciseId]/edit/page.tsx` | app-route | P1-server-code | 96 | todo | |
 | `app/(app)/exercise-library/[exerciseId]/page.tsx` | app-route | P1-server-code | 223 | todo | |
-| `app/(app)/exercise-library/actions.ts` | app-route | P1-server-code | 476 | todo | |
+| `app/(app)/exercise-library/actions.ts` | app-route | P1-server-code | 476 | static-pass | static pass A (server code) |
 | `app/(app)/exercise-library/exercise-library.module.css` | app-route | P1-server-code | 73 | todo | |
 | `app/(app)/exercise-library/new/page.tsx` | app-route | P1-server-code | 133 | todo | |
 | `app/(app)/exercise-library/page.tsx` | app-route | P1-server-code | 212 | todo | |
 | `app/(app)/forms/ProductionFormsConsole.tsx` | app-route | P1-server-code | 61 | todo | |
-| `app/(app)/forms/actions.ts` | app-route | P1-server-code | 108 | todo | |
+| `app/(app)/forms/actions.ts` | app-route | P1-server-code | 108 | static-pass | static pass A (server code) |
 | `app/(app)/forms/page.tsx` | app-route | P1-server-code | 50 | todo | |
 | `app/(app)/layout.tsx` | app-route | P1-server-code | 69 | todo | |
-| `app/(app)/notifications/actions.ts` | app-route | P1-server-code | 138 | todo | |
+| `app/(app)/notifications/actions.ts` | app-route | P1-server-code | 138 | static-pass | static pass A (server code) |
 | `app/(app)/packages/PackagesManager.tsx` | app-route | P1-server-code | 772 | todo | |
-| `app/(app)/packages/actions.ts` | app-route | P1-server-code | 28 | todo | |
+| `app/(app)/packages/actions.ts` | app-route | P1-server-code | 28 | static-pass | static pass A (server code) |
 | `app/(app)/packages/error.tsx` | app-route | P1-server-code | 30 | todo | |
 | `app/(app)/packages/loading.tsx` | app-route | P1-server-code | 15 | todo | |
 | `app/(app)/packages/packages.module.css` | app-route | P1-server-code | 208 | todo | |
 | `app/(app)/packages/page.tsx` | app-route | P1-server-code | 70 | todo | |
-| `app/(app)/packages/tier-names-actions.ts` | app-route | P1-server-code | 13 | todo | |
+| `app/(app)/packages/tier-names-actions.ts` | app-route | P1-server-code | 13 | static-pass | static pass A (server code) |
 | `app/(app)/page.tsx` | app-route | P1-server-code | 62 | todo | |
 | `app/(app)/payments/[subscriptionId]/page.tsx` | app-route | P1-server-code | 84 | todo | |
 | `app/(app)/payments/error.tsx` | app-route | P1-server-code | 32 | todo | |
 | `app/(app)/payments/loading.tsx` | app-route | P1-server-code | 22 | todo | |
 | `app/(app)/payments/page.tsx` | app-route | P1-server-code | 120 | todo | |
-| `app/(app)/payroll/actions.ts` | app-route | P1-server-code | 62 | todo | |
+| `app/(app)/payroll/actions.ts` | app-route | P1-server-code | 62 | static-pass | static pass A (server code) |
 | `app/(app)/payroll/page.tsx` | app-route | P1-server-code | 74 | todo | |
-| `app/(app)/plans/actions.ts` | app-route | P1-server-code | 14 | todo | |
-| `app/(app)/plans/publish-actions.ts` | app-route | P1-server-code | 14 | todo | |
+| `app/(app)/plans/actions.ts` | app-route | P1-server-code | 14 | static-pass | static pass A (server code) |
+| `app/(app)/plans/publish-actions.ts` | app-route | P1-server-code | 14 | static-pass | static pass A (server code) |
 | `app/(app)/registration-approvals/[clientId]/page.tsx` | app-route | P1-server-code | 99 | todo | |
-| `app/(app)/registration-approvals/actions.ts` | app-route | P1-server-code | 56 | todo | |
+| `app/(app)/registration-approvals/actions.ts` | app-route | P1-server-code | 56 | static-pass | static pass A (server code) |
 | `app/(app)/registration-approvals/error.tsx` | app-route | P1-server-code | 32 | todo | |
 | `app/(app)/registration-approvals/loading.tsx` | app-route | P1-server-code | 22 | todo | |
 | `app/(app)/registration-approvals/page.tsx` | app-route | P1-server-code | 127 | todo | |
-| `app/(app)/registration-links/actions.ts` | app-route | P1-server-code | 13 | todo | |
+| `app/(app)/registration-links/actions.ts` | app-route | P1-server-code | 13 | static-pass | static pass A (server code) |
 | `app/(app)/registration-links/error.tsx` | app-route | P1-server-code | 20 | todo | |
 | `app/(app)/registration-links/loading.tsx` | app-route | P1-server-code | 13 | todo | |
 | `app/(app)/registration-links/page.tsx` | app-route | P1-server-code | 76 | todo | |
 | `app/(app)/reports/ExportSection.tsx` | app-route | P1-server-code | 316 | todo | |
 | `app/(app)/reports/ReportsView.tsx` | app-route | P1-server-code | 961 | todo | |
-| `app/(app)/reports/actions.ts` | app-route | P1-server-code | 97 | todo | |
+| `app/(app)/reports/actions.ts` | app-route | P1-server-code | 97 | static-pass | static pass A (server code) |
 | `app/(app)/reports/page.tsx` | app-route | P1-server-code | 383 | todo | |
 | `app/(app)/reports/reports.module.css` | app-route | P1-server-code | 298 | todo | |
 | `app/(app)/staff-brand-scope.module.css` | app-route | P1-server-code | 10 | todo | |
 | `app/(app)/trainer-check-ins/page.tsx` | app-route | P1-server-code | 1 | todo | |
-| `app/(app)/workforce/check-ins/actions.ts` | app-route | P1-server-code | 239 | todo | |
+| `app/(app)/workforce/check-ins/actions.ts` | app-route | P1-server-code | 239 | static-pass | static pass A (server code) |
 | `app/(app)/workforce/check-ins/loading.tsx` | app-route | P1-server-code | 24 | todo | |
 | `app/(app)/workforce/check-ins/page.tsx` | app-route | P1-server-code | 225 | todo | |
-| `app/(app)/workforce/finalize/actions.ts` | app-route | P1-server-code | 39 | todo | |
+| `app/(app)/workforce/finalize/actions.ts` | app-route | P1-server-code | 39 | static-pass | static pass A (server code) |
 | `app/(app)/workforce/finalize/page.tsx` | app-route | P1-server-code | 106 | todo | |
-| `app/(app)/workforce/quality/actions.ts` | app-route | P1-server-code | 13 | todo | |
+| `app/(app)/workforce/quality/actions.ts` | app-route | P1-server-code | 13 | static-pass | static pass A (server code) |
 | `app/(app)/workforce/quality/loading.tsx` | app-route | P1-server-code | 24 | todo | |
 | `app/(app)/workforce/quality/page.tsx` | app-route | P1-server-code | 220 | todo | |
-| `app/(app)/workforce/report/actions.ts` | app-route | P1-server-code | 218 | todo | |
+| `app/(app)/workforce/report/actions.ts` | app-route | P1-server-code | 218 | static-pass | static pass A (server code) |
 | `app/(app)/workforce/report/page.tsx` | app-route | P1-server-code | 182 | todo | |
-| `app/(app)/workforce/report/refund-fault-actions.ts` | app-route | P1-server-code | 120 | todo | |
+| `app/(app)/workforce/report/refund-fault-actions.ts` | app-route | P1-server-code | 120 | static-pass | static pass A (server code) |
 | `app/(app)/workforce/sales-projection/page.tsx` | app-route | P1-server-code | 102 | todo | |
-| `app/(app)/workforce/strikes/actions.ts` | app-route | P1-server-code | 63 | todo | |
+| `app/(app)/workforce/strikes/actions.ts` | app-route | P1-server-code | 63 | static-pass | static pass A (server code) |
 | `app/(app)/workforce/strikes/loading.tsx` | app-route | P1-server-code | 10 | todo | |
 | `app/(app)/workforce/strikes/page.tsx` | app-route | P1-server-code | 65 | todo | |
 | `app/(app)/workspace-leaderboard/WorkspacePicker.tsx` | app-route | P1-server-code | 42 | todo | |
-| `app/(app)/workspace-leaderboard/actions.ts` | app-route | P1-server-code | 68 | todo | |
+| `app/(app)/workspace-leaderboard/actions.ts` | app-route | P1-server-code | 68 | static-pass | static pass A (server code) |
 | `app/(app)/workspace-leaderboard/error.tsx` | app-route | P1-server-code | 12 | todo | |
 | `app/(app)/workspace-leaderboard/page.tsx` | app-route | P1-server-code | 68 | todo | |
 | `app/(app)/workspace-leaderboard/review/ApproveForm.tsx` | app-route | P1-server-code | 182 | todo | |
 | `app/(app)/workspace-leaderboard/review/page.tsx` | app-route | P1-server-code | 82 | todo | |
 | `app/(app)/workspace-leaderboard/workspaces.ts` | app-route | P1-server-code | 33 | todo | |
 | `app/(app)/workspaces/WorkspacesManager.tsx` | app-route | P1-server-code | 147 | todo | |
-| `app/(app)/workspaces/actions.ts` | app-route | P1-server-code | 23 | todo | |
+| `app/(app)/workspaces/actions.ts` | app-route | P1-server-code | 23 | static-pass | static pass A (server code) |
 | `app/(app)/workspaces/page.tsx` | app-route | P1-server-code | 12 | todo | |
 | `app/(app)/workspaces/workspaces.module.css` | app-route | P1-server-code | 25 | todo | |
 | `app/(client)/account/settings/LeaderboardSettingsForms.tsx` | app-route | P1-server-code | 141 | todo | |
-| `app/(client)/account/settings/actions.ts` | app-route | P1-server-code | 44 | todo | |
+| `app/(client)/account/settings/actions.ts` | app-route | P1-server-code | 44 | static-pass | static pass A (server code) |
 | `app/(client)/account/settings/error.tsx` | app-route | P1-server-code | 12 | todo | |
 | `app/(client)/account/settings/page.tsx` | app-route | P1-server-code | 72 | todo | |
-| `app/(client)/account/status/actions.ts` | app-route | P1-server-code | 38 | todo | |
+| `app/(client)/account/status/actions.ts` | app-route | P1-server-code | 38 | static-pass | static pass A (server code) |
 | `app/(client)/account/status/error.tsx` | app-route | P1-server-code | 32 | todo | |
 | `app/(client)/account/status/loading.tsx` | app-route | P1-server-code | 22 | todo | |
 | `app/(client)/account/status/page.tsx` | app-route | P1-server-code | 26 | todo | |
 | `app/(client)/forms/[assignmentId]/loading.tsx` | app-route | P1-server-code | 19 | todo | |
 | `app/(client)/forms/[assignmentId]/page.tsx` | app-route | P1-server-code | 37 | todo | |
 | `app/(client)/leaderboard/page.tsx` | app-route | P1-server-code | 10 | todo | |
-| `app/(client)/plans/[planId]/export/route.ts` | app-route | P1-server-code | 135 | todo | |
+| `app/(client)/plans/[planId]/export/route.ts` | app-route | P1-server-code | 135 | static-pass | static pass A (server code) |
 | `app/(client)/plans/[planId]/page.tsx` | app-route | P1-server-code | 216 | todo | |
 | `app/(client)/plans/[planId]/print/page.tsx` | app-route | P1-server-code | 49 | todo | |
-| `app/(client)/plans/actions.ts` | app-route | P1-server-code | 51 | todo | |
+| `app/(client)/plans/actions.ts` | app-route | P1-server-code | 51 | static-pass | static pass A (server code) |
 | `app/(client)/plans/page.tsx` | app-route | P1-server-code | 94 | todo | |
-| `app/(client)/progress/actions.ts` | app-route | P1-server-code | 22 | todo | |
+| `app/(client)/progress/actions.ts` | app-route | P1-server-code | 22 | static-pass | static pass A (server code) |
 | `app/(client)/progress/error.tsx` | app-route | P1-server-code | 31 | todo | |
 | `app/(client)/progress/page.tsx` | app-route | P1-server-code | 113 | todo | |
 | `app/(client)/subscription-expired/page.tsx` | app-route | P1-server-code | 17 | todo | |
 | `app/(client)/welcome/page.tsx` | app-route | P1-server-code | 69 | todo | |
 | `app/(dashboard)/branding/WorkspaceSwitcher.tsx` | app-route | P1-server-code | 106 | todo | |
-| `app/(dashboard)/branding/actions.ts` | app-route | P1-server-code | 91 | todo | |
+| `app/(dashboard)/branding/actions.ts` | app-route | P1-server-code | 91 | static-pass | static pass A (server code) |
 | `app/(dashboard)/branding/branding.module.css` | app-route | P1-server-code | 144 | todo | |
 | `app/(dashboard)/branding/page.tsx` | app-route | P1-server-code | 228 | todo | |
-| `app/(dashboard)/branding/upload-actions.ts` | app-route | P1-server-code | 278 | todo | |
-| `app/(dashboard)/catalog-foods/actions.ts` | app-route | P1-server-code | 190 | todo | |
-| `app/(dashboard)/catalog-variations/actions.ts` | app-route | P1-server-code | 166 | todo | |
+| `app/(dashboard)/branding/upload-actions.ts` | app-route | P1-server-code | 278 | static-pass | static pass A (server code) |
+| `app/(dashboard)/catalog-foods/actions.ts` | app-route | P1-server-code | 190 | static-pass | static pass A (server code) |
+| `app/(dashboard)/catalog-variations/actions.ts` | app-route | P1-server-code | 166 | static-pass | static pass A (server code) |
 | `app/(dev)/print-sample/page.tsx` | app-dev-only | P2 | 84 | todo | |
 | `app/(dev)/print-sample/print.module.css` | app-dev-only | P2 | 68 | todo | |
 | `app/(dev)/showcase/ComponentDemos.tsx` | app-dev-only | P2 | 245 | todo | |
@@ -527,41 +529,41 @@
 | `app/(dev)/showcase/page.tsx` | app-dev-only | P2 | 275 | todo | |
 | `app/(dev)/showcase/shell/page.tsx` | app-dev-only | P2 | 54 | todo | |
 | `app/(dev)/showcase/showcase.module.css` | app-dev-only | P2 | 143 | todo | |
-| `app/api/branding/[token]/[role]/route.ts` | api-route | P1 | 53 | todo | |
-| `app/api/branding/draft-image/route.ts` | api-route | P1 | 100 | todo | |
-| `app/api/branding/draft/route.ts` | api-route | P1 | 42 | todo | |
-| `app/api/forms/alerts/route.ts` | api-route | P1 | 80 | todo | |
-| `app/api/forms/assignments/[assignmentId]/corrections/route.ts` | api-route | P1 | 165 | todo | |
-| `app/api/forms/assignments/[assignmentId]/draft/route.ts` | api-route | P1 | 138 | todo | |
-| `app/api/forms/assignments/[assignmentId]/submit/route.ts` | api-route | P1 | 97 | todo | |
-| `app/api/forms/telegram/link/route.ts` | api-route | P1 | 22 | todo | |
-| `app/api/forms/telegram/unlink/route.ts` | api-route | P1 | 19 | todo | |
-| `app/api/health/route.ts` | api-route | P1 | 14 | todo | |
-| `app/api/internal/forms/telegram-worker/route.ts` | api-route | P1 | 26 | todo | |
-| `app/api/internal/staff-reset-hook/route.ts` | api-route | P1 | 134 | todo | |
-| `app/api/progress-coaching/food-replacement/approve/route.ts` | api-route | P1 | 7 | todo | |
-| `app/api/progress-coaching/food-replacement/reject/route.ts` | api-route | P1 | 7 | todo | |
-| `app/api/progress-coaching/food-replacement/requests/route.ts` | api-route | P1 | 22 | todo | |
-| `app/api/progress-coaching/food-replacement/select/route.ts` | api-route | P1 | 7 | todo | |
-| `app/api/reports/po-export/[jobId]/route.ts` | api-route | P1 | 76 | todo | |
-| `app/api/reports/po-export/route.ts` | api-route | P1 | 47 | todo | |
-| `app/api/telegram/webhook/route.ts` | api-route | P1 | 38 | todo | |
-| `app/api/workouts/copy-prompt/route.ts` | api-route | P1 | 39 | todo | |
-| `app/api/workouts/print/route.ts` | api-route | P1 | 22 | todo | |
+| `app/api/branding/[token]/[role]/route.ts` | api-route | P1 | 53 | static-pass | static pass A/C |
+| `app/api/branding/draft-image/route.ts` | api-route | P1 | 100 | static-pass | static pass A/C |
+| `app/api/branding/draft/route.ts` | api-route | P1 | 42 | static-pass | static pass A/C |
+| `app/api/forms/alerts/route.ts` | api-route | P1 | 80 | static-pass | static pass A/C |
+| `app/api/forms/assignments/[assignmentId]/corrections/route.ts` | api-route | P1 | 165 | static-pass | static pass A/C |
+| `app/api/forms/assignments/[assignmentId]/draft/route.ts` | api-route | P1 | 138 | static-pass | static pass A/C |
+| `app/api/forms/assignments/[assignmentId]/submit/route.ts` | api-route | P1 | 97 | static-pass | static pass A/C |
+| `app/api/forms/telegram/link/route.ts` | api-route | P1 | 22 | static-pass | static pass A/C |
+| `app/api/forms/telegram/unlink/route.ts` | api-route | P1 | 19 | static-pass | static pass A/C |
+| `app/api/health/route.ts` | api-route | P1 | 14 | static-pass | static pass A/C |
+| `app/api/internal/forms/telegram-worker/route.ts` | api-route | P1 | 26 | static-pass | static pass A/C |
+| `app/api/internal/staff-reset-hook/route.ts` | api-route | P1 | 134 | static-pass | static pass A/C |
+| `app/api/progress-coaching/food-replacement/approve/route.ts` | api-route | P1 | 7 | static-pass | static pass A/C |
+| `app/api/progress-coaching/food-replacement/reject/route.ts` | api-route | P1 | 7 | static-pass | static pass A/C |
+| `app/api/progress-coaching/food-replacement/requests/route.ts` | api-route | P1 | 22 | static-pass | static pass A/C |
+| `app/api/progress-coaching/food-replacement/select/route.ts` | api-route | P1 | 7 | static-pass | static pass A/C |
+| `app/api/reports/po-export/[jobId]/route.ts` | api-route | P1 | 76 | static-pass | static pass A/C |
+| `app/api/reports/po-export/route.ts` | api-route | P1 | 47 | static-pass | static pass A/C |
+| `app/api/telegram/webhook/route.ts` | api-route | P1 | 38 | static-pass | static pass A/C |
+| `app/api/workouts/copy-prompt/route.ts` | api-route | P1 | 39 | static-pass | static pass A/C |
+| `app/api/workouts/print/route.ts` | api-route | P1 | 22 | static-pass | static pass A/C |
 | `app/auth/recovery/RecoveryForm.tsx` | app-route | P1-server-code | 70 | todo | |
-| `app/auth/recovery/actions.ts` | app-route | P1-server-code | 65 | todo | |
-| `app/auth/recovery/generate-action.ts` | app-route | P1-server-code | 7 | todo | |
+| `app/auth/recovery/actions.ts` | app-route | P1-server-code | 65 | static-pass | static pass A (server code) |
+| `app/auth/recovery/generate-action.ts` | app-route | P1-server-code | 7 | static-pass | static pass A (server code) |
 | `app/auth/recovery/page.tsx` | app-route | P1-server-code | 24 | todo | |
 | `app/auth/recovery/recovery.module.css` | app-route | P1-server-code | 11 | todo | |
 | `app/globals.css` | app-route | P1-server-code | 83 | todo | |
 | `app/layout.tsx` | app-route | P1-server-code | 72 | todo | |
 | `app/login/LoginForm.tsx` | app-route | P1-server-code | 53 | todo | |
 | `app/login/StaffResetRequestForm.tsx` | app-route | P1-server-code | 55 | todo | |
-| `app/login/actions.ts` | app-route | P1-server-code | 76 | todo | |
+| `app/login/actions.ts` | app-route | P1-server-code | 76 | static-pass | static pass A (server code) |
 | `app/login/login.module.css` | app-route | P1-server-code | 11 | todo | |
 | `app/login/page.tsx` | app-route | P1-server-code | 26 | todo | |
 | `app/register/[token]/SignupForm.tsx` | app-route | P1-server-code | 716 | todo | |
-| `app/register/[token]/actions.ts` | app-route | P1-server-code | 69 | todo | |
+| `app/register/[token]/actions.ts` | app-route | P1-server-code | 69 | static-pass | static pass A (server code) |
 | `app/register/[token]/error.tsx` | app-route | P1-server-code | 19 | todo | |
 | `app/register/[token]/loading.tsx` | app-route | P1-server-code | 13 | todo | |
 | `app/register/[token]/page.tsx` | app-route | P1-server-code | 93 | todo | |
@@ -759,36 +761,36 @@
 | `docs/15-pre-production-evidence-checklist.md` | docs-spec | read-for-context | 248 | todo | |
 | `docs/SECURITY_EXCEPTIONS.md` | docs-spec | read-for-context | 15 | todo | |
 | `docs/evidence/hosted-lifter-prod-baseline.md` | docs-spec | read-for-context | 106 | todo | |
-| `eslint.config.mjs` | config | P1 | 68 | todo | |
-| `lib/auth/actor.ts` | lib | P1 | 60 | todo | |
-| `lib/auth/authorize.ts` | lib | P1 | 23 | todo | |
-| `lib/auth/capabilities.ts` | lib | P1 | 65 | todo | |
-| `lib/auth/password-policy.ts` | lib | P1 | 22 | todo | |
-| `lib/auth/recovery-link.ts` | lib | P1 | 67 | todo | |
-| `lib/auth/recovery-session.ts` | lib | P1 | 41 | todo | |
-| `lib/auth/redirect.ts` | lib | P1 | 20 | todo | |
-| `lib/auth/results.ts` | lib | P1 | 20 | todo | |
-| `lib/auth/staff-reset-hook.ts` | lib | P1 | 137 | todo | |
-| `lib/auth/staff-reset.ts` | lib | P1 | 60 | todo | |
-| `lib/branding/client-contract.ts` | lib | P1 | 68 | todo | |
-| `lib/branding/client-image-validation.ts` | lib | P1 | 22 | todo | |
-| `lib/branding/credentials.ts` | lib | P1 | 16 | todo | |
-| `lib/branding/image-limits.ts` | lib | P1 | 38 | todo | |
-| `lib/branding/image-validation.ts` | lib | P1 | 407 | todo | |
-| `lib/branding/object-path.ts` | lib | P1 | 20 | todo | |
-| `lib/branding/portal-contract.ts` | lib | P1 | 25 | todo | |
-| `lib/branding/proxy-response.ts` | lib | P1 | 147 | todo | |
-| `lib/branding/public-read.ts` | lib | P1 | 159 | todo | |
-| `lib/branding/reconciliation.ts` | lib | P1 | 69 | todo | |
-| `lib/branding/registration-name.ts` | lib | P1 | 15 | todo | |
-| `lib/branding/repository.ts` | lib | P1 | 224 | todo | |
-| `lib/branding/rpc-contract.ts` | lib | P1 | 85 | todo | |
-| `lib/branding/service.ts` | lib | P1 | 176 | todo | |
-| `lib/branding/upload-service.ts` | lib | P1 | 357 | todo | |
-| `lib/branding/upload-state.ts` | lib | P1 | 198 | todo | |
-| `lib/branding/validation.ts` | lib | P1 | 140 | todo | |
-| `lib/branding/workspace-response.ts` | lib | P1 | 19 | todo | |
-| `lib/branding/workspaces.ts` | lib | P1 | 10 | todo | |
+| `eslint.config.mjs` | config | P1 | 68 | static-pass | static pass A/C |
+| `lib/auth/actor.ts` | lib | P1 | 60 | static-pass | static pass A |
+| `lib/auth/authorize.ts` | lib | P1 | 23 | static-pass | static pass A |
+| `lib/auth/capabilities.ts` | lib | P1 | 65 | static-pass | static pass A |
+| `lib/auth/password-policy.ts` | lib | P1 | 22 | static-pass | static pass A |
+| `lib/auth/recovery-link.ts` | lib | P1 | 67 | static-pass | static pass A |
+| `lib/auth/recovery-session.ts` | lib | P1 | 41 | static-pass | static pass A |
+| `lib/auth/redirect.ts` | lib | P1 | 20 | static-pass | static pass A |
+| `lib/auth/results.ts` | lib | P1 | 20 | static-pass | static pass A |
+| `lib/auth/staff-reset-hook.ts` | lib | P1 | 137 | static-pass | static pass A |
+| `lib/auth/staff-reset.ts` | lib | P1 | 60 | static-pass | static pass A |
+| `lib/branding/client-contract.ts` | lib | P1 | 68 | static-pass | static pass A |
+| `lib/branding/client-image-validation.ts` | lib | P1 | 22 | static-pass | static pass A |
+| `lib/branding/credentials.ts` | lib | P1 | 16 | static-pass | static pass A |
+| `lib/branding/image-limits.ts` | lib | P1 | 38 | static-pass | static pass A |
+| `lib/branding/image-validation.ts` | lib | P1 | 407 | static-pass | static pass A |
+| `lib/branding/object-path.ts` | lib | P1 | 20 | static-pass | static pass A |
+| `lib/branding/portal-contract.ts` | lib | P1 | 25 | static-pass | static pass A |
+| `lib/branding/proxy-response.ts` | lib | P1 | 147 | static-pass | static pass A |
+| `lib/branding/public-read.ts` | lib | P1 | 159 | static-pass | static pass A |
+| `lib/branding/reconciliation.ts` | lib | P1 | 69 | static-pass | static pass A |
+| `lib/branding/registration-name.ts` | lib | P1 | 15 | static-pass | static pass A |
+| `lib/branding/repository.ts` | lib | P1 | 224 | static-pass | static pass A |
+| `lib/branding/rpc-contract.ts` | lib | P1 | 85 | static-pass | static pass A |
+| `lib/branding/service.ts` | lib | P1 | 176 | static-pass | static pass A |
+| `lib/branding/upload-service.ts` | lib | P1 | 357 | static-pass | static pass A |
+| `lib/branding/upload-state.ts` | lib | P1 | 198 | static-pass | static pass A |
+| `lib/branding/validation.ts` | lib | P1 | 140 | static-pass | static pass A |
+| `lib/branding/workspace-response.ts` | lib | P1 | 19 | static-pass | static pass A |
+| `lib/branding/workspaces.ts` | lib | P1 | 10 | static-pass | static pass A |
 | `lib/catalog/exercise-editor.ts` | lib | P1 | 398 | todo | |
 | `lib/catalog/exercise-input.ts` | lib | P1 | 143 | todo | |
 | `lib/catalog/exercise-options.ts` | lib | P1 | 38 | todo | |
@@ -803,22 +805,22 @@
 | `lib/catalog/snapshot.ts` | lib | P1 | 915 | todo | |
 | `lib/catalog/uuid.ts` | lib | P1 | 8 | todo | |
 | `lib/catalog/video-variation.ts` | lib | P1 | 60 | todo | |
-| `lib/client-access/authorize.ts` | lib | P1 | 16 | todo | |
-| `lib/client-access/notices-projection.ts` | lib | P1 | 174 | todo | |
-| `lib/client-access/notices.ts` | lib | P1 | 90 | todo | |
-| `lib/client-access/nutrition-projection.ts` | lib | P1 | 154 | todo | |
-| `lib/client-access/plan-export.ts` | lib | P1 | 142 | todo | |
-| `lib/client-access/portal-projection.ts` | lib | P1 | 321 | todo | |
-| `lib/client-access/portal.ts` | lib | P1 | 94 | todo | |
-| `lib/client-access/routes.ts` | lib | P1 | 27 | todo | |
-| `lib/client-access/status.ts` | lib | P1 | 57 | todo | |
-| `lib/client-accounts/admission.ts` | lib | P1 | 128 | todo | |
-| `lib/client-accounts/deletion-policy.ts` | lib | P1 | 87 | todo | |
-| `lib/client-accounts/phone.ts` | lib | P1 | 65 | todo | |
-| `lib/client-accounts/results.ts` | lib | P1 | 57 | todo | |
-| `lib/client-accounts/service.ts` | lib | P1 | 186 | todo | |
-| `lib/client-accounts/trusted-ip.ts` | lib | P1 | 57 | todo | |
-| `lib/client-accounts/validation.ts` | lib | P1 | 164 | todo | |
+| `lib/client-access/authorize.ts` | lib | P1 | 16 | static-pass | static pass A |
+| `lib/client-access/notices-projection.ts` | lib | P1 | 174 | static-pass | static pass A |
+| `lib/client-access/notices.ts` | lib | P1 | 90 | static-pass | static pass A |
+| `lib/client-access/nutrition-projection.ts` | lib | P1 | 154 | static-pass | static pass A |
+| `lib/client-access/plan-export.ts` | lib | P1 | 142 | static-pass | static pass A |
+| `lib/client-access/portal-projection.ts` | lib | P1 | 321 | static-pass | static pass A |
+| `lib/client-access/portal.ts` | lib | P1 | 94 | static-pass | static pass A |
+| `lib/client-access/routes.ts` | lib | P1 | 27 | static-pass | static pass A |
+| `lib/client-access/status.ts` | lib | P1 | 57 | static-pass | static pass A |
+| `lib/client-accounts/admission.ts` | lib | P1 | 128 | static-pass | static pass A |
+| `lib/client-accounts/deletion-policy.ts` | lib | P1 | 87 | static-pass | static pass A |
+| `lib/client-accounts/phone.ts` | lib | P1 | 65 | static-pass | static pass A |
+| `lib/client-accounts/results.ts` | lib | P1 | 57 | static-pass | static pass A |
+| `lib/client-accounts/service.ts` | lib | P1 | 186 | static-pass | static pass A |
+| `lib/client-accounts/trusted-ip.ts` | lib | P1 | 57 | static-pass | static pass A |
+| `lib/client-accounts/validation.ts` | lib | P1 | 164 | static-pass | static pass A |
 | `lib/client-directory/query.ts` | lib | P1 | 387 | todo | |
 | `lib/client-directory/service.ts` | lib | P1 | 49 | todo | |
 | `lib/client-notes/client-details-context.ts` | lib | P1 | 27 | todo | |
@@ -831,38 +833,38 @@
 | `lib/design/showcase.ts` | lib | P1 | 5 | todo | |
 | `lib/design/tokens-css.ts` | lib | P1 | 77 | todo | |
 | `lib/design/tokens.ts` | lib | P1 | 80 | todo | |
-| `lib/exports/contract.ts` | lib | P1 | 80 | todo | |
-| `lib/forms/alert-inbox.ts` | lib | P1 | 76 | todo | |
-| `lib/forms/authorization.ts` | lib | P1 | 87 | todo | |
-| `lib/forms/authorized-client-adapter.ts` | lib | P1 | 171 | todo | |
-| `lib/forms/autosave-timing.ts` | lib | P1 | 48 | todo | |
-| `lib/forms/cairo-deadline.ts` | lib | P1 | 177 | todo | |
-| `lib/forms/client-answer-state.ts` | lib | P1 | 86 | todo | |
-| `lib/forms/client-assignment.ts` | lib | P1 | 157 | todo | |
-| `lib/forms/corrections.ts` | lib | P1 | 133 | todo | |
-| `lib/forms/drafts.ts` | lib | P1 | 45 | todo | |
-| `lib/forms/erasure-targets.ts` | lib | P1 | 160 | todo | |
-| `lib/forms/mock-client-adapter.ts` | lib | P1 | 66 | todo | |
-| `lib/forms/mock-staff-adapter.ts` | lib | P1 | 301 | todo | |
-| `lib/forms/n11-feedback.ts` | lib | P1 | 22 | todo | |
-| `lib/forms/persisted-staff-adapter.ts` | lib | P1 | 205 | todo | |
-| `lib/forms/policy-sections.ts` | lib | P1 | 16 | todo | |
-| `lib/forms/privacy-contract.ts` | lib | P1 | 41 | todo | |
-| `lib/forms/profile-prefill.ts` | lib | P1 | 35 | todo | |
-| `lib/forms/progression.ts` | lib | P1 | 206 | todo | |
-| `lib/forms/s14-starter-content.json` | lib | P1 | 766 | todo | |
-| `lib/forms/signup-policy.ts` | lib | P1 | 120 | todo | |
-| `lib/forms/staff-contracts.ts` | lib | P1 | 90 | todo | |
-| `lib/forms/staff-policy.ts` | lib | P1 | 50 | todo | |
-| `lib/forms/submissions.ts` | lib | P1 | 52 | todo | |
-| `lib/forms/telegram-delivery.ts` | lib | P1 | 243 | todo | |
-| `lib/forms/telegram-link.ts` | lib | P1 | 15 | todo | |
-| `lib/forms/telegram-webhook.ts` | lib | P1 | 54 | todo | |
-| `lib/forms/telegram-worker.ts` | lib | P1 | 15 | todo | |
-| `lib/forms/terms-consent.ts` | lib | P1 | 92 | todo | |
-| `lib/forms/types.ts` | lib | P1 | 90 | todo | |
-| `lib/forms/validation.ts` | lib | P1 | 935 | todo | |
-| `lib/forms/workspace-brand-source.ts` | lib | P1 | 24 | todo | |
+| `lib/exports/contract.ts` | lib | P1 | 80 | static-pass | static pass A |
+| `lib/forms/alert-inbox.ts` | lib | P1 | 76 | static-pass | static pass A |
+| `lib/forms/authorization.ts` | lib | P1 | 87 | static-pass | static pass A |
+| `lib/forms/authorized-client-adapter.ts` | lib | P1 | 171 | static-pass | static pass A |
+| `lib/forms/autosave-timing.ts` | lib | P1 | 48 | static-pass | static pass A |
+| `lib/forms/cairo-deadline.ts` | lib | P1 | 177 | static-pass | static pass A |
+| `lib/forms/client-answer-state.ts` | lib | P1 | 86 | static-pass | static pass A |
+| `lib/forms/client-assignment.ts` | lib | P1 | 157 | static-pass | static pass A |
+| `lib/forms/corrections.ts` | lib | P1 | 133 | static-pass | static pass A |
+| `lib/forms/drafts.ts` | lib | P1 | 45 | static-pass | static pass A |
+| `lib/forms/erasure-targets.ts` | lib | P1 | 160 | static-pass | static pass A |
+| `lib/forms/mock-client-adapter.ts` | lib | P1 | 66 | static-pass | static pass A |
+| `lib/forms/mock-staff-adapter.ts` | lib | P1 | 301 | static-pass | static pass A |
+| `lib/forms/n11-feedback.ts` | lib | P1 | 22 | static-pass | static pass A |
+| `lib/forms/persisted-staff-adapter.ts` | lib | P1 | 205 | static-pass | static pass A |
+| `lib/forms/policy-sections.ts` | lib | P1 | 16 | static-pass | static pass A |
+| `lib/forms/privacy-contract.ts` | lib | P1 | 41 | static-pass | static pass A |
+| `lib/forms/profile-prefill.ts` | lib | P1 | 35 | static-pass | static pass A |
+| `lib/forms/progression.ts` | lib | P1 | 206 | static-pass | static pass A |
+| `lib/forms/s14-starter-content.json` | lib | P1 | 766 | static-pass | static pass A |
+| `lib/forms/signup-policy.ts` | lib | P1 | 120 | static-pass | static pass A |
+| `lib/forms/staff-contracts.ts` | lib | P1 | 90 | static-pass | static pass A |
+| `lib/forms/staff-policy.ts` | lib | P1 | 50 | static-pass | static pass A |
+| `lib/forms/submissions.ts` | lib | P1 | 52 | static-pass | static pass A |
+| `lib/forms/telegram-delivery.ts` | lib | P1 | 243 | static-pass | static pass A |
+| `lib/forms/telegram-link.ts` | lib | P1 | 15 | static-pass | static pass A |
+| `lib/forms/telegram-webhook.ts` | lib | P1 | 54 | static-pass | static pass A |
+| `lib/forms/telegram-worker.ts` | lib | P1 | 15 | static-pass | static pass A |
+| `lib/forms/terms-consent.ts` | lib | P1 | 92 | static-pass | static pass A |
+| `lib/forms/types.ts` | lib | P1 | 90 | static-pass | static pass A |
+| `lib/forms/validation.ts` | lib | P1 | 935 | static-pass | static pass A |
+| `lib/forms/workspace-brand-source.ts` | lib | P1 | 24 | static-pass | static pass A |
 | `lib/health.ts` | lib | P1 | 3 | todo | |
 | `lib/i18n/format-digits.ts` | lib | P1 | 19 | todo | |
 | `lib/i18n/format.ts` | lib | P1 | 38 | todo | |
@@ -899,12 +901,12 @@
 | `lib/packages/tier-label.ts` | lib | P1 | 12 | todo | |
 | `lib/packages/tier-names.ts` | lib | P1 | 153 | todo | |
 | `lib/packages/validation.ts` | lib | P1 | 148 | todo | |
-| `lib/payments/refund-allocation.ts` | lib | P1 | 165 | todo | |
-| `lib/payments/refund-auth-lockout-policy.ts` | lib | P1 | 33 | todo | |
-| `lib/payments/refund-auth-lockout-store.ts` | lib | P1 | 117 | todo | |
-| `lib/payments/refund-auth-lockout.ts` | lib | P1 | 158 | todo | |
-| `lib/payments/refund-ledger.ts` | lib | P1 | 184 | todo | |
-| `lib/payments/refund-service.ts` | lib | P1 | 184 | todo | |
+| `lib/payments/refund-allocation.ts` | lib | P1 | 165 | static-pass | static pass A |
+| `lib/payments/refund-auth-lockout-policy.ts` | lib | P1 | 33 | static-pass | static pass A |
+| `lib/payments/refund-auth-lockout-store.ts` | lib | P1 | 117 | static-pass | static pass A |
+| `lib/payments/refund-auth-lockout.ts` | lib | P1 | 158 | static-pass | static pass A |
+| `lib/payments/refund-ledger.ts` | lib | P1 | 184 | static-pass | static pass A |
+| `lib/payments/refund-service.ts` | lib | P1 | 184 | static-pass | static pass A |
 | `lib/plans/client-contract.ts` | lib | P1 | 98 | todo | |
 | `lib/plans/client-projection.ts` | lib | P1 | 44 | todo | |
 | `lib/plans/copy.ts` | lib | P1 | 159 | todo | |
@@ -918,8 +920,8 @@
 | `lib/plans/nutrition/types.ts` | lib | P1 | 77 | todo | |
 | `lib/plans/publish.ts` | lib | P1 | 108 | todo | |
 | `lib/plans/ready-and-publish.ts` | lib | P1 | 149 | todo | |
-| `lib/po-export/csv.ts` | lib | P1 | 55 | todo | |
-| `lib/po-export/manifest.ts` | lib | P1 | 25 | todo | |
+| `lib/po-export/csv.ts` | lib | P1 | 55 | static-pass | static pass A |
+| `lib/po-export/manifest.ts` | lib | P1 | 25 | static-pass | static pass A |
 | `lib/productivity/points.ts` | lib | P1 | 24 | todo | |
 | `lib/progress-coaching/adherence.ts` | lib | P1 | 101 | todo | |
 | `lib/progress-coaching/checkins/configuration-types.ts` | lib | P1 | 75 | todo | |
@@ -939,22 +941,22 @@
 | `lib/progress-coaching/parse.ts` | lib | P1 | 126 | todo | |
 | `lib/progress-coaching/service.ts` | lib | P1 | 224 | todo | |
 | `lib/progress-coaching/types.ts` | lib | P1 | 36 | todo | |
-| `lib/registration-approval/money.ts` | lib | P1 | 31 | todo | |
-| `lib/registration-approval/read.ts` | lib | P1 | 479 | todo | |
-| `lib/registration-approval/results.ts` | lib | P1 | 46 | todo | |
-| `lib/registration-approval/service.ts` | lib | P1 | 358 | todo | |
-| `lib/registration-approval/validation.ts` | lib | P1 | 121 | todo | |
-| `lib/registration-links/grace.ts` | lib | P1 | 29 | todo | |
-| `lib/registration-links/open.ts` | lib | P1 | 123 | todo | |
-| `lib/registration-links/read.ts` | lib | P1 | 181 | todo | |
-| `lib/registration-links/results.ts` | lib | P1 | 16 | todo | |
-| `lib/registration-links/service.ts` | lib | P1 | 94 | todo | |
-| `lib/registration-links/token.ts` | lib | P1 | 48 | todo | |
-| `lib/registration-links/validation.ts` | lib | P1 | 124 | todo | |
+| `lib/registration-approval/money.ts` | lib | P1 | 31 | static-pass | static pass A |
+| `lib/registration-approval/read.ts` | lib | P1 | 479 | static-pass | static pass A |
+| `lib/registration-approval/results.ts` | lib | P1 | 46 | static-pass | static pass A |
+| `lib/registration-approval/service.ts` | lib | P1 | 358 | static-pass | static pass A |
+| `lib/registration-approval/validation.ts` | lib | P1 | 121 | static-pass | static pass A |
+| `lib/registration-links/grace.ts` | lib | P1 | 29 | static-pass | static pass A |
+| `lib/registration-links/open.ts` | lib | P1 | 123 | static-pass | static pass A |
+| `lib/registration-links/read.ts` | lib | P1 | 181 | static-pass | static pass A |
+| `lib/registration-links/results.ts` | lib | P1 | 16 | static-pass | static pass A |
+| `lib/registration-links/service.ts` | lib | P1 | 94 | static-pass | static pass A |
+| `lib/registration-links/token.ts` | lib | P1 | 48 | static-pass | static pass A |
+| `lib/registration-links/validation.ts` | lib | P1 | 124 | static-pass | static pass A |
 | `lib/retention-purge/clocks.ts` | lib | P1 | 33 | todo | |
-| `lib/staff/display-name-unicode-ranges.ts` | lib | P1 | 755 | todo | |
-| `lib/staff/display-name.ts` | lib | P1 | 47 | todo | |
-| `lib/staff/display-names.ts` | lib | P1 | 32 | todo | |
+| `lib/staff/display-name-unicode-ranges.ts` | lib | P1 | 755 | static-pass | static pass A |
+| `lib/staff/display-name.ts` | lib | P1 | 47 | static-pass | static pass A |
+| `lib/staff/display-names.ts` | lib | P1 | 32 | static-pass | static pass A |
 | `lib/subscriptions/entitlement.ts` | lib | P1 | 162 | todo | |
 | `lib/subscriptions/freeze-dates.ts` | lib | P1 | 12 | todo | |
 | `lib/subscriptions/freeze-service.ts` | lib | P1 | 356 | todo | |
@@ -962,13 +964,13 @@
 | `lib/subscriptions/overdue.ts` | lib | P1 | 95 | todo | |
 | `lib/subscriptions/renewal-dates.ts` | lib | P1 | 116 | todo | |
 | `lib/subscriptions/renewal-service.ts` | lib | P1 | 225 | todo | |
-| `lib/supabase/admin.ts` | lib | P1 | 21 | todo | |
-| `lib/supabase/api-key-fetch.ts` | lib | P1 | 13 | todo | |
-| `lib/supabase/env.ts` | lib | P1 | 32 | todo | |
-| `lib/supabase/public-key.ts` | lib | P1 | 3 | todo | |
-| `lib/supabase/public-session.ts` | lib | P1 | 40 | todo | |
-| `lib/supabase/secret-key.ts` | lib | P1 | 3 | todo | |
-| `lib/supabase/server.ts` | lib | P1 | 25 | todo | |
+| `lib/supabase/admin.ts` | lib | P1 | 21 | static-pass | static pass A |
+| `lib/supabase/api-key-fetch.ts` | lib | P1 | 13 | static-pass | static pass A |
+| `lib/supabase/env.ts` | lib | P1 | 32 | static-pass | static pass A |
+| `lib/supabase/public-key.ts` | lib | P1 | 3 | static-pass | static pass A |
+| `lib/supabase/public-session.ts` | lib | P1 | 40 | static-pass | static pass A |
+| `lib/supabase/secret-key.ts` | lib | P1 | 3 | static-pass | static pass A |
+| `lib/supabase/server.ts` | lib | P1 | 25 | static-pass | static pass A |
 | `lib/time/cairo-calendar.ts` | lib | P1 | 165 | todo | |
 | `lib/workforce/checkins.ts` | lib | P1 | 88 | todo | |
 | `lib/workforce/finalize.ts` | lib | P1 | 109 | todo | |
@@ -1004,13 +1006,13 @@
 | `lib/workout-planner/performance-benchmark.ts` | lib | P1 | 20 | todo | |
 | `lib/workout-planner/schema-registry.ts` | lib | P1 | 41 | todo | |
 | `lib/workout-planner/volume.ts` | lib | P1 | 94 | todo | |
-| `lib/workspaces/create.ts` | lib | P1 | 99 | todo | |
-| `middleware.ts` | config | P1 | 89 | todo | |
-| `next.config.ts` | config | P1 | 23 | todo | |
-| `open-next.config.ts` | config | P1 | 3 | todo | |
+| `lib/workspaces/create.ts` | lib | P1 | 99 | static-pass | static pass A |
+| `middleware.ts` | config | P1 | 89 | static-pass | static pass A/C |
+| `next.config.ts` | config | P1 | 23 | static-pass | static pass A/C |
+| `open-next.config.ts` | config | P1 | 3 | static-pass | static pass A/C |
 | `package-lock.json` | generated | excluded-generated | 13881 | excluded | |
-| `package.json` | config | P1 | 83 | todo | |
-| `playwright.config.ts` | config | P1 | 157 | todo | |
+| `package.json` | config | P1 | 83 | static-pass | static pass A/C |
+| `playwright.config.ts` | config | P1 | 157 | static-pass | static pass A/C |
 | `public/dev/f14-banner-neutral.png` | binary | excluded-binary | 7 | excluded | |
 | `public/dev/f14-hero/desktop.webp` | binary | excluded-binary | 562 | excluded | |
 | `public/dev/f14-hero/mobile.webp` | binary | excluded-binary | 475 | excluded | |
@@ -1156,7 +1158,7 @@
 | `scripts/wait-storage-ready.mjs` | script | P2 | 45 | todo | |
 | `scripts/worker-secrets-file.d.mts` | script | P2 | 7 | todo | |
 | `scripts/worker-secrets-file.mjs` | script | P2 | 75 | todo | |
-| `skills-lock.json` | config | P1 | 23 | todo | |
+| `skills-lock.json` | config | P1 | 23 | static-pass | static pass A/C |
 | `specs/001-project-scaffold-ci/checklists/analyze.md` | docs-spec | read-for-context | 306 | todo | |
 | `specs/001-project-scaffold-ci/checklists/requirements.md` | docs-spec | read-for-context | 34 | todo | |
 | `specs/001-project-scaffold-ci/contracts/health.md` | docs-spec | read-for-context | 11 | todo | |
@@ -1659,426 +1661,426 @@
 | `specs/032-design-system-portal-overhaul/spec.md` | docs-spec | read-for-context | 326 | todo | |
 | `specs/032-design-system-portal-overhaul/tasks.md` | docs-spec | read-for-context | 48 | todo | |
 | `specs/032-design-system-portal-overhaul/templates/agent-task.md` | docs-spec | read-for-context | 23 | todo | |
-| `supabase-stack-b/supabase/config.toml` | config | P1 | 52 | todo | |
-| `supabase-stack-c/supabase/config.toml` | config | P1 | 48 | todo | |
-| `supabase-stack-d/supabase/config.toml` | config | P1 | 56 | todo | |
-| `supabase/.gitignore` | config | P1 | 5 | todo | |
-| `supabase/cleanup/20261111_t077_legacy_package_offers.sql` | db-sql | P1 | 49 | todo | |
-| `supabase/cleanup/20261121_t065_c5_mock_package_teardown.sql` | db-sql | P1 | 599 | todo | |
-| `supabase/config.toml` | config | P1 | 57 | todo | |
-| `supabase/migrations/20261027120000_tenancy.sql` | db-migration | P1 | 144 | todo | |
-| `supabase/migrations/20261027130000_workspaces_update_columns.sql` | db-migration | P1 | 8 | todo | |
-| `supabase/migrations/20261027140000_access_capability_for_po.sql` | db-migration | P1 | 18 | todo | |
-| `supabase/migrations/20261027150000_audit_log.sql` | db-migration | P1 | 110 | todo | |
-| `supabase/migrations/20261027150100_audited_tables_no_delete.sql` | db-migration | P1 | 25 | todo | |
-| `supabase/migrations/20261027160000_jobs.sql` | db-migration | P1 | 139 | todo | |
-| `supabase/migrations/20261027160100_audit_jobs.sql` | db-migration | P1 | 70 | todo | |
-| `supabase/migrations/20261028120000_auth_recovery_links.sql` | db-migration | P1 | 195 | todo | |
-| `supabase/migrations/20261029120000_packages.sql` | db-migration | P1 | 355 | todo | |
-| `supabase/migrations/20261030120000_registration_links.sql` | db-migration | P1 | 353 | todo | |
-| `supabase/migrations/20261031120000_client_accounts.sql` | db-migration | P1 | 113 | todo | |
-| `supabase/migrations/20261031121000_client_accounts_model.sql` | db-migration | P1 | 329 | todo | |
-| `supabase/migrations/20261031122000_client_accounts_signup.sql` | db-migration | P1 | 271 | todo | |
-| `supabase/migrations/20261031123000_signup_password_parity.sql` | db-migration | P1 | 147 | todo | |
-| `supabase/migrations/20261031123500_signup_duplicate_result.sql` | db-migration | P1 | 122 | todo | |
-| `supabase/migrations/20261031123600_client_accounts_admission.sql` | db-migration | P1 | 173 | todo | |
-| `supabase/migrations/20261031123700_signup_admission_po_decisions.sql` | db-migration | P1 | 99 | todo | |
-| `supabase/migrations/20261031124000_client_accounts_recovery.sql` | db-migration | P1 | 6 | todo | |
-| `supabase/migrations/20261031125000_client_signup_admission_before_bcrypt.sql` | db-migration | P1 | 129 | todo | |
-| `supabase/migrations/20261031130000_purge_scheduling_pg_cron.sql` | db-migration | P1 | 47 | todo | |
-| `supabase/migrations/20261101120000_registration_approval_model.sql` | db-migration | P1 | 594 | todo | |
-| `supabase/migrations/20261101121000_registration_approval_operations.sql` | db-migration | P1 | 224 | todo | |
-| `supabase/migrations/20261101122000_payment_operations.sql` | db-migration | P1 | 148 | todo | |
-| `supabase/migrations/20261101123000_registration_approval_reads.sql` | db-migration | P1 | 142 | todo | |
-| `supabase/migrations/20261101125000_registration_approval_correction_read.sql` | db-migration | P1 | 75 | todo | |
-| `supabase/migrations/20261101130000_registration_approval_correction_ambiguity.sql` | db-migration | P1 | 91 | todo | |
-| `supabase/migrations/20261101131000_flexible_registration_link_terms_forward.sql` | db-migration | P1 | 97 | todo | |
-| `supabase/migrations/20261101132000_registration_approval_unpaid_state_forward.sql` | db-migration | P1 | 65 | todo | |
-| `supabase/migrations/20261102120000_workspace_branding_identities.sql` | db-migration | P1 | 102 | todo | |
-| `supabase/migrations/20261102121000_workspace_branding_render_handles.sql` | db-migration | P1 | 83 | todo | |
-| `supabase/migrations/20261102122000_workspace_branding_asset_resolve.sql` | db-migration | P1 | 74 | todo | |
-| `supabase/migrations/20261102123000_workspace_branding_definer_owner.sql` | db-migration | P1 | 224 | todo | |
-| `supabase/migrations/20261102124000_workspace_branding_validator_upload_binding.sql` | db-migration | P1 | 87 | todo | |
-| `supabase/migrations/20261102125000_workspace_branding_validator_binding_acl.sql` | db-migration | P1 | 84 | todo | |
-| `supabase/migrations/20261102130000_workspace_branding_remove_superseded_binding.sql` | db-migration | P1 | 41 | todo | |
-| `supabase/migrations/20261102131000_manage_branding_capability.sql` | db-migration | P1 | 33 | todo | |
-| `supabase/migrations/20261102132000_workspace_branding_owner_operations.sql` | db-migration | P1 | 367 | todo | |
-| `supabase/migrations/20261102132100_workspace_branding_gc_claim_concurrency.sql` | db-migration | P1 | 45 | todo | |
-| `supabase/migrations/20261102132200_workspace_branding_gc_and_owner_acl.sql` | db-migration | P1 | 50 | todo | |
-| `supabase/migrations/20261102132300_workspace_branding_definer_storage_access.sql` | db-migration | P1 | 5 | todo | |
-| `supabase/migrations/20261102132400_workspace_branding_actor_claim.sql` | db-migration | P1 | 135 | todo | |
-| `supabase/migrations/20261102132500_workspace_branding_jwt_subject_fallback.sql` | db-migration | P1 | 14 | todo | |
-| `supabase/migrations/20261102132600_workspace_branding_validator_gc_guard.sql` | db-migration | P1 | 37 | todo | |
-| `supabase/migrations/20261102132700_workspace_branding_published_asset_paths.sql` | db-migration | P1 | 8 | todo | |
-| `supabase/migrations/20261102132800_workspace_branding_gc_cron_rpc.sql` | db-migration | P1 | 17 | todo | |
-| `supabase/migrations/20261102132900_workspace_branding_gc_reference_serialization.sql` | db-migration | P1 | 285 | todo | |
-| `supabase/migrations/20261102133000_branding_gc_service_role_isolation.sql` | db-migration | P1 | 33 | todo | |
-| `supabase/migrations/20261102134000_branding_upload_recovery.sql` | db-migration | P1 | 216 | todo | |
-| `supabase/migrations/20261102135000_branding_public_projection.sql` | db-migration | P1 | 53 | todo | |
-| `supabase/migrations/20261102136000_branding_projection_acl.sql` | db-migration | P1 | 14 | todo | |
-| `supabase/migrations/20261102137000_branding_scoped_draft_read.sql` | db-migration | P1 | 127 | todo | |
-| `supabase/migrations/20261102138000_branding_draft_read_without_write.sql` | db-migration | P1 | 70 | todo | |
-| `supabase/migrations/20261102139000_workspace_branding_audit_extension.sql` | db-migration | P1 | 203 | todo | |
-| `supabase/migrations/20261102140000_branding_gc_attached_uploads.sql` | db-migration | P1 | 46 | todo | |
-| `supabase/migrations/20261102141000_branding_publish_expired_claim_and_alt_guards.sql` | db-migration | P1 | 68 | todo | |
-| `supabase/migrations/20261102142000_branding_gc_generation_safe_paths.sql` | db-migration | P1 | 63 | todo | |
-| `supabase/migrations/20261102143000_branding_validator_gc_serialized_guard.sql` | db-migration | P1 | 9 | todo | |
-| `supabase/migrations/20261102144000_branding_rpc_field_validation_and_stale_status.sql` | db-migration | P1 | 47 | todo | |
-| `supabase/migrations/20261102145000_branding_require_nonblank_name.sql` | db-migration | P1 | 25 | todo | |
-| `supabase/migrations/20261102150000_branding_draft_read_global_access.sql` | db-migration | P1 | 62 | todo | |
-| `supabase/migrations/20261102151000_branding_current_only_version_retention.sql` | db-migration | P1 | 134 | todo | |
-| `supabase/migrations/20261102152000_branding_shared_asset_retention.sql` | db-migration | P1 | 157 | todo | |
-| `supabase/migrations/20261103120000_refund_auth_lockout_hook.sql` | db-migration | P1 | 53 | todo | |
-| `supabase/migrations/20261103121000_f13_capability_scope.sql` | db-migration | P1 | 24 | todo | |
-| `supabase/migrations/20261103122000_f13_freeze.sql` | db-migration | P1 | 306 | todo | |
-| `supabase/migrations/20261103123000_f13_refund_ledger.sql` | db-migration | P1 | 240 | todo | |
-| `supabase/migrations/20261103124000_f13_entitlement.sql` | db-migration | P1 | 97 | todo | |
-| `supabase/migrations/20261103125000_f13_refund_operations.sql` | db-migration | P1 | 422 | todo | |
-| `supabase/migrations/20261103126000_f13_renewal.sql` | db-migration | P1 | 466 | todo | |
-| `supabase/migrations/20261103127000_f13_renewal_package_lookup_fix.sql` | db-migration | P1 | 187 | todo | |
-| `supabase/migrations/20261103127900_f13_unpaid_obligations_boolean_forward.sql` | db-migration | P1 | 78 | todo | |
-| `supabase/migrations/20261103128000_f13_authorization_before_validation.sql` | db-migration | P1 | 328 | todo | |
-| `supabase/migrations/20261103129000_f13_refund_lockout_alerts.sql` | db-migration | P1 | 173 | todo | |
-| `supabase/migrations/20261103129100_f13_refund_alert_reader_fail_closed.sql` | db-migration | P1 | 31 | todo | |
-| `supabase/migrations/20261103129200_f13_f14_capability_reconciliation.sql` | db-migration | P1 | 36 | todo | |
-| `supabase/migrations/20261103130000_f13_review_guards_projection.sql` | db-migration | P1 | 201 | todo | |
-| `supabase/migrations/20261103130100_f13_stop_after_remove_guard.sql` | db-migration | P1 | 25 | todo | |
-| `supabase/migrations/20261103130200_f13_stop_remove_date_bounds.sql` | db-migration | P1 | 26 | todo | |
-| `supabase/migrations/20261103130300_f13_renewal_activation_freeze_seam.sql` | db-migration | P1 | 209 | todo | |
-| `supabase/migrations/20261103130400_f13_reject_chained_unstarted_renewal.sql` | db-migration | P1 | 159 | todo | |
-| `supabase/migrations/20261103130500_f13_reject_deactivated_client_operations.sql` | db-migration | P1 | 187 | todo | |
-| `supabase/migrations/20261103130600_f13_renewal_lineage_tail.sql` | db-migration | P1 | 191 | todo | |
-| `supabase/migrations/20261103130700_f13_renewal_required_keys.sql` | db-migration | P1 | 158 | todo | |
-| `supabase/migrations/20261104001000_f15_signup_profile.sql` | db-migration | P1 | 175 | todo | |
-| `supabase/migrations/20261106090000_catalog_taxonomy.sql` | db-migration | P1 | 95 | todo | |
-| `supabase/migrations/20261106091000_catalog_global_identities.sql` | db-migration | P1 | 145 | todo | |
-| `supabase/migrations/20261106092000_catalog_workspace_exercises.sql` | db-migration | P1 | 85 | todo | |
-| `supabase/migrations/20261106093000_catalog_food_versions_and_servings.sql` | db-migration | P1 | 85 | todo | |
-| `supabase/migrations/20261106094000_catalog_food_alternatives.sql` | db-migration | P1 | 31 | todo | |
-| `supabase/migrations/20261106095000_catalog_search_read.sql` | db-migration | P1 | 81 | todo | |
-| `supabase/migrations/20261106100000_catalog_operation_keys.sql` | db-migration | P1 | 177 | todo | |
-| `supabase/migrations/20261106101000_catalog_privileges.sql` | db-migration | P1 | 46 | todo | |
-| `supabase/migrations/20261106102000_catalog_rls.sql` | db-migration | P1 | 63 | todo | |
-| `supabase/migrations/20261106103000_catalog_search_indexes.sql` | db-migration | P1 | 173 | todo | |
-| `supabase/migrations/20261106104000_catalog_private_projections.sql` | db-migration | P1 | 79 | todo | |
-| `supabase/migrations/20261106104100_catalog_search_payload_compat.sql` | db-migration | P1 | 117 | todo | |
-| `supabase/migrations/20261106105000_catalog_video_resolution.sql` | db-migration | P1 | 37 | todo | |
-| `supabase/migrations/20261106110000_catalog_exercise_operations.sql` | db-migration | P1 | 146 | todo | |
-| `supabase/migrations/20261106111000_catalog_workspace_exercise_operations.sql` | db-migration | P1 | 78 | todo | |
-| `supabase/migrations/20261106112000_catalog_variation_operations.sql` | db-migration | P1 | 146 | todo | |
-| `supabase/migrations/20261106113000_catalog_exercise_lifecycle_merge.sql` | db-migration | P1 | 161 | todo | |
-| `supabase/migrations/20261106114000_catalog_food_duplicate_keys.sql` | db-migration | P1 | 116 | todo | |
-| `supabase/migrations/20261106115000_catalog_food_operations.sql` | db-migration | P1 | 234 | todo | |
-| `supabase/migrations/20261106115100_catalog_food_lifecycle_merge.sql` | db-migration | P1 | 165 | todo | |
-| `supabase/migrations/20261106115200_catalog_food_addition_limits.sql` | db-migration | P1 | 100 | todo | |
-| `supabase/migrations/20261106115300_catalog_search_auth_first.sql` | db-migration | P1 | 130 | todo | |
-| `supabase/migrations/20261106115400_catalog_search_browse_perf.sql` | db-migration | P1 | 161 | todo | |
-| `supabase/migrations/20261106120000_catalog_food_version_authorization.sql` | db-migration | P1 | 25 | todo | |
-| `supabase/migrations/20261106121000_catalog_food_defaults_and_search.sql` | db-migration | P1 | 514 | todo | |
-| `supabase/migrations/20261106122000_catalog_food_alternatives_bounds.sql` | db-migration | P1 | 107 | todo | |
-| `supabase/migrations/20261106123000_catalog_round3_fixes.sql` | db-migration | P1 | 262 | todo | |
-| `supabase/migrations/20261106124000_catalog_food_near_duplicate_index.sql` | db-migration | P1 | 80 | todo | |
-| `supabase/migrations/20261107032002_branding_function_convergence.sql` | db-migration | P1 | 244 | todo | |
-| `supabase/migrations/20261108100000_catalog_exercise_detail.sql` | db-migration | P1 | 156 | todo | |
-| `supabase/migrations/20261108100100_catalog_workspace_exercise_remove.sql` | db-migration | P1 | 189 | todo | |
-| `supabase/migrations/20261108230000_signup_username_unavailable.sql` | db-migration | P1 | 197 | todo | |
-| `supabase/migrations/20261111170857_packages_tier_rank.sql` | db-migration | P1 | 107 | todo | |
-| `supabase/migrations/20261111170858_f13_continuous_renewal.sql` | db-migration | P1 | 552 | todo | |
-| `supabase/migrations/20261111170859_f13_refund_renewal_purchase_selection.sql` | db-migration | P1 | 187 | todo | |
-| `supabase/migrations/20261111221000_f13_manual_date_adjustment.sql` | db-migration | P1 | 138 | todo | |
-| `supabase/migrations/20261111222000_f13_trainer_productivity_points.sql` | db-migration | P1 | 44 | todo | |
-| `supabase/migrations/20261111222100_f13_manual_date_projection.sql` | db-migration | P1 | 169 | todo | |
-| `supabase/migrations/20261111233600_f13_subscription_upgrades.sql` | db-migration | P1 | 313 | todo | |
-| `supabase/migrations/20261112005000_client_notes.sql` | db-migration | P1 | 240 | todo | |
-| `supabase/migrations/20261112010200_f13_refund_upgrade_purchase_selection.sql` | db-migration | P1 | 356 | todo | |
-| `supabase/migrations/20261112012100_client_notes_mutations.sql` | db-migration | P1 | 131 | todo | |
-| `supabase/migrations/20261112015500_f13_review_continuity_commission_fixes.sql` | db-migration | P1 | 484 | todo | |
-| `supabase/migrations/20261112020000_f15_terms_consent.sql` | db-migration | P1 | 152 | todo | |
-| `supabase/migrations/20261112020100_f15_s14_forms.sql` | db-migration | P1 | 161 | todo | |
-| `supabase/migrations/20261112020200_f15_s14_privacy.sql` | db-migration | P1 | 239 | todo | |
-| `supabase/migrations/20261112020300_f15_auth_identity_collisions_and_reader_policies.sql` | db-migration | P1 | 200 | todo | |
-| `supabase/migrations/20261112020400_f15_workspace_composite_form_key.sql` | db-migration | P1 | 17 | todo | |
-| `supabase/migrations/20261112020500_f15_single_audited_answer_reader.sql` | db-migration | P1 | 72 | todo | |
-| `supabase/migrations/20261112020600_f15_approval_selection_assignment_consumer.sql` | db-migration | P1 | 221 | todo | |
-| `supabase/migrations/20261112020700_f15_answer_draft_autosave.sql` | db-migration | P1 | 93 | todo | |
-| `supabase/migrations/20261112020800_f15_server_validation_contract.sql` | db-migration | P1 | 114 | todo | |
-| `supabase/migrations/20261112020900_f15_atomic_form_submission.sql` | db-migration | P1 | 247 | todo | |
-| `supabase/migrations/20261112021000_f15_lifecycle_purge_submissions.sql` | db-migration | P1 | 76 | todo | |
-| `supabase/migrations/20261112021100_f15_immutable_answer_corrections.sql` | db-migration | P1 | 221 | todo | |
-| `supabase/migrations/20261112021200_f15_purge_correction_content.sql` | db-migration | P1 | 109 | todo | |
-| `supabase/migrations/20261112021300_f15_immutable_answer_revisions.sql` | db-migration | P1 | 23 | todo | |
-| `supabase/migrations/20261112021400_f15_workspace_default_onboarding.sql` | db-migration | P1 | 164 | todo | |
-| `supabase/migrations/20261112021500_f15_default_retirement_guard.sql` | db-migration | P1 | 149 | todo | |
-| `supabase/migrations/20261112021600_f15_persisted_form_builder.sql` | db-migration | P1 | 607 | todo | |
-| `supabase/migrations/20261112021700_f15_default_provisioning_configuration.sql` | db-migration | P1 | 191 | todo | |
-| `supabase/migrations/20261112021800_f15_shared_forms_capability_reconciliation.sql` | db-migration | P1 | 38 | todo | |
-| `supabase/migrations/20261112021900_f15_recheck_assignment_authorization_after_wait.sql` | db-migration | P1 | 64 | todo | |
-| `supabase/migrations/20261112022000_f15_form_assignment_policy.sql` | db-migration | P1 | 165 | todo | |
-| `supabase/migrations/20261112022100_f15_assignment_occurrence_binding.sql` | db-migration | P1 | 8 | todo | |
-| `supabase/migrations/20261112022200_f15_initial_assignment_occurrence_conflict.sql` | db-migration | P1 | 46 | todo | |
-| `supabase/migrations/20261112022300_f15_assignment_s25_r2_eligibility.sql` | db-migration | P1 | 64 | todo | |
-| `supabase/migrations/20261112022400_f15_assignment_occurrence_audit.sql` | db-migration | P1 | 68 | todo | |
-| `supabase/migrations/20261112022500_f15_cohort_recurrence.sql` | db-migration | P1 | 100 | todo | |
-| `supabase/migrations/20261112022600_f15_renewal_service_start_idempotency.sql` | db-migration | P1 | 64 | todo | |
-| `supabase/migrations/20261112022700_f15_assignment_evaluation_date_core.sql` | db-migration | P1 | 76 | todo | |
-| `supabase/migrations/20261112022800_f15_alert_schedules.sql` | db-migration | P1 | 308 | todo | |
-| `supabase/migrations/20261112022900_f15_alert_evaluation_scope.sql` | db-migration | P1 | 154 | todo | |
-| `supabase/migrations/20261112023000_f15_alert_authorization_audit.sql` | db-migration | P1 | 95 | todo | |
-| `supabase/migrations/20261112023100_f15_alert_in_app_inbox.sql` | db-migration | P1 | 188 | todo | |
-| `supabase/migrations/20261112023200_f15_telegram_links.sql` | db-migration | P1 | 74 | todo | |
-| `supabase/migrations/20261112023300_f15_telegram_delivery_worker.sql` | db-migration | P1 | 43 | todo | |
-| `supabase/migrations/20261112023400_f15_alert_jobs_claim.sql` | db-migration | P1 | 23 | todo | |
-| `supabase/migrations/20261112023500_f15_staff_alert_rpc_guard.sql` | db-migration | P1 | 27 | todo | |
-| `supabase/migrations/20261112023600_f15_telegram_link_client_guard.sql` | db-migration | P1 | 16 | todo | |
-| `supabase/migrations/20261112023700_f15_telegram_webhook_replay.sql` | db-migration | P1 | 27 | todo | |
-| `supabase/migrations/20261112023800_f15_telegram_delivery_retry_state.sql` | db-migration | P1 | 63 | todo | |
-| `supabase/migrations/20261112023900_f15_client_assignment_route.sql` | db-migration | P1 | 69 | todo | |
-| `supabase/migrations/20261112024000_f15_client_route_destination_ambiguity_fix.sql` | db-migration | P1 | 35 | todo | |
-| `supabase/migrations/20261112024100_f15_closure_retention_facts.sql` | db-migration | P1 | 185 | todo | |
-| `supabase/migrations/20261112024200_f15_purge_owner_consumer.sql` | db-migration | P1 | 101 | todo | |
-| `supabase/migrations/20261112024300_f15_client_profile_prefill.sql` | db-migration | P1 | 25 | todo | |
-| `supabase/migrations/20261112024400_f15_submission_completion_contract.sql` | db-migration | P1 | 24 | todo | |
-| `supabase/migrations/20261112024500_f15_answer_purge_trigger_auth.sql` | db-migration | P1 | 42 | todo | |
-| `supabase/migrations/20261112024600_f15_purge_completion_ledger.sql` | db-migration | P1 | 115 | todo | |
-| `supabase/migrations/20261112024700_f15_alert_candidate_filter.sql` | db-migration | P1 | 171 | todo | |
-| `supabase/migrations/20261112024800_f15_telegram_active_chat_uniqueness.sql` | db-migration | P1 | 7 | todo | |
-| `supabase/migrations/20261112024900_f15_review_fixes.sql` | db-migration | P1 | 504 | todo | |
-| `supabase/migrations/20261112025000_f15_approval_assignment_facts_fix.sql` | db-migration | P1 | 55 | todo | |
-| `supabase/migrations/20261112025100_f15_slider_middle_label_required.sql` | db-migration | P1 | 289 | todo | |
-| `supabase/migrations/20261112025200_f15_builder_n12_b06_selector.sql` | db-migration | P1 | 289 | todo | |
-| `supabase/migrations/20261112025300_f15_telegram_active_chat_conflict_result.sql` | db-migration | P1 | 34 | todo | |
-| `supabase/migrations/20261112025400_f15_telegram_stale_delivery_recovery.sql` | db-migration | P1 | 129 | todo | |
-| `supabase/migrations/20261112025500_f15_correction_context_reader.sql` | db-migration | P1 | 32 | todo | |
-| `supabase/migrations/20261112025600_f15_active_client_initial_occurrences.sql` | db-migration | P1 | 121 | todo | |
-| `supabase/migrations/20261112025700_f15_retirement_default_lock.sql` | db-migration | P1 | 64 | todo | |
-| `supabase/migrations/20261112025800_f15_allowlisted_job_error_codes.sql` | db-migration | P1 | 49 | todo | |
-| `supabase/migrations/20261112025900_f15_signup_username_character_policy.sql` | db-migration | P1 | 166 | todo | |
-| `supabase/migrations/20261112030000_f15_builder_selector_null_safety.sql` | db-migration | P1 | 292 | todo | |
-| `supabase/migrations/20261112030100_f15_reject_autosave_after_submission.sql` | db-migration | P1 | 108 | todo | |
-| `supabase/migrations/20261112030200_f15_correction_note_bounds.sql` | db-migration | P1 | 105 | todo | |
-| `supabase/migrations/20261112030300_f15_cancel_alerts_after_lifecycle_end.sql` | db-migration | P1 | 328 | todo | |
-| `supabase/migrations/20261112030400_f15_reject_unknown_draft_answer_keys.sql` | db-migration | P1 | 109 | todo | |
-| `supabase/migrations/20261112030500_f15_correct_answer_snapshot_keys.sql` | db-migration | P1 | 32 | todo | |
-| `supabase/migrations/20261112030600_f15_n08_budget_answer_consistency.sql` | db-migration | P1 | 51 | todo | |
-| `supabase/migrations/20261112030700_f15_signup_name_component_count.sql` | db-migration | P1 | 167 | todo | |
-| `supabase/migrations/20261112030800_f15_builder_slider_validation_guard.sql` | db-migration | P1 | 292 | todo | |
-| `supabase/migrations/20261112030900_f15_builder_slider_validation_guard_localized.sql` | db-migration | P1 | 289 | todo | |
-| `supabase/migrations/20261112031000_f15_signup_main_reconciliation.sql` | db-migration | P1 | 214 | todo | |
-| `supabase/migrations/20261112031100_f15_client_late_owner_notices.sql` | db-migration | P1 | 168 | todo | |
-| `supabase/migrations/20261112031200_f15_prewrite_answer_bounds.sql` | db-migration | P1 | 257 | todo | |
-| `supabase/migrations/20261112031300_f15_review16_forward_fixes.sql` | db-migration | P1 | 221 | todo | |
-| `supabase/migrations/20261112031400_f15_review16_followup.sql` | db-migration | P1 | 328 | todo | |
-| `supabase/migrations/20261112031500_f15_po12_decisions.sql` | db-migration | P1 | 491 | todo | |
-| `supabase/migrations/20261112031600_f15_direct_rpc_answer_validation.sql` | db-migration | P1 | 516 | todo | |
-| `supabase/migrations/20261112031700_f15_correction_required_answer_guard.sql` | db-migration | P1 | 167 | todo | |
-| `supabase/migrations/20261112031800_f15_explicit_correction_removals.sql` | db-migration | P1 | 204 | todo | |
-| `supabase/migrations/20261112035000_client_notes_route_and_uniform_denial.sql` | db-migration | P1 | 161 | todo | |
-| `supabase/migrations/20261112050000_f13_upgrade_coverage_commission.sql` | db-migration | P1 | 240 | todo | |
-| `supabase/migrations/20261112130000_catalog_canonical_exercise_video.sql` | db-migration | P1 | 126 | todo | |
-| `supabase/migrations/20261112130001_catalog_video_host_policy.sql` | db-migration | P1 | 10 | todo | |
-| `supabase/migrations/20261112130002_catalog_exercise_overrides.sql` | db-migration | P1 | 61 | todo | |
-| `supabase/migrations/20261112130003_catalog_exercise_override_alternatives.sql` | db-migration | P1 | 135 | todo | |
-| `supabase/migrations/20261112130004_catalog_exercise_audit_allowlist.sql` | db-migration | P1 | 200 | todo | |
-| `supabase/migrations/20261112130005_catalog_exercise_override_write.sql` | db-migration | P1 | 176 | todo | |
-| `supabase/migrations/20261112130006_catalog_canonical_exercise_description.sql` | db-migration | P1 | 60 | todo | |
-| `supabase/migrations/20261112130007_catalog_exercise_version_storage.sql` | db-migration | P1 | 142 | todo | |
-| `supabase/migrations/20261112130008_catalog_exercise_effective_resolution.sql` | db-migration | P1 | 334 | todo | |
-| `supabase/migrations/20261112130009_catalog_exercise_video_source.sql` | db-migration | P1 | 144 | todo | |
-| `supabase/migrations/20261112130010_catalog_private_video_read_filter.sql` | db-migration | P1 | 50 | todo | |
-| `supabase/migrations/20261112130011_catalog_exercise_cutover.sql` | db-migration | P1 | 280 | todo | |
-| `supabase/migrations/20261112130012_catalog_search_invoker_security.sql` | db-migration | P1 | 76 | todo | |
-| `supabase/migrations/20261112130013_catalog_exercise_payload_contract.sql` | db-migration | P1 | 252 | todo | |
-| `supabase/migrations/20261112130014_catalog_workspace_private_exercise_contract.sql` | db-migration | P1 | 200 | todo | |
-| `supabase/migrations/20261112130015_catalog_workspace_library.sql` | db-migration | P1 | 169 | todo | |
-| `supabase/migrations/20261112130016_catalog_search_effective_names_and_variation_pagination.sql` | db-migration | P1 | 258 | todo | |
-| `supabase/migrations/20261112130017_catalog_detail_override_version.sql` | db-migration | P1 | 58 | todo | |
-| `supabase/migrations/20261112130018_catalog_override_alternative_carry_forward.sql` | db-migration | P1 | 87 | todo | |
-| `supabase/migrations/20261112130019_catalog_exercise_notes_video_text_cap.sql` | db-migration | P1 | 61 | todo | |
-| `supabase/migrations/20261112130020_catalog_exercise_payload_text_cap.sql` | db-migration | P1 | 869 | todo | |
-| `supabase/migrations/20261112133858_f13_settled_upgrade_guard.sql` | db-migration | P1 | 159 | todo | |
-| `supabase/migrations/20261112152326_f13_upgrade_receipt_commission_omission.sql` | db-migration | P1 | 160 | todo | |
-| `supabase/migrations/20261112175511_f13_review_integrity_corrections.sql` | db-migration | P1 | 735 | todo | |
-| `supabase/migrations/20261112234800_f13_unconsumed_freeze_removal.sql` | db-migration | P1 | 145 | todo | |
-| `supabase/migrations/20261113000200_catalog_workspace_variation_editor_state.sql` | db-migration | P1 | 63 | todo | |
-| `supabase/migrations/20261113023322_client_notes_list_order_index.sql` | db-migration | P1 | 2 | todo | |
-| `supabase/migrations/20261113024100_f13_payment_queue_currency_totals.sql` | db-migration | P1 | 48 | todo | |
-| `supabase/migrations/20261113060900_f13_review_findings.sql` | db-migration | P1 | 326 | todo | |
-| `supabase/migrations/20261113073600_client_notes_lock_reauthorization.sql` | db-migration | P1 | 215 | todo | |
-| `supabase/migrations/20261113082500_f13_payment_queue_currency_details.sql` | db-migration | P1 | 64 | todo | |
-| `supabase/migrations/20261113101500_f13_bound_freeze_removal_renewal_reflow.sql` | db-migration | P1 | 148 | todo | |
-| `supabase/migrations/20261113120000_catalog_workspace_detail_alternative_filter.sql` | db-migration | P1 | 73 | todo | |
-| `supabase/migrations/20261113130000_f13_freeze_removal_per_event.sql` | db-migration | P1 | 148 | todo | |
-| `supabase/migrations/20261113130100_f15_renewal_assignment_ids.sql` | db-migration | P1 | 72 | todo | |
-| `supabase/migrations/20261113130200_f13_freeze_removal_term_floor.sql` | db-migration | P1 | 161 | todo | |
-| `supabase/migrations/20261113130300_f13_freeze_removal_no_renewal_floor.sql` | db-migration | P1 | 165 | todo | |
-| `supabase/migrations/20261113140100_f13_reflow_carried_freeze_removal.sql` | db-migration | P1 | 140 | todo | |
-| `supabase/migrations/20261114120000_f19_plan_roots_drafts_revisions.sql` | db-migration | P1 | 391 | todo | |
-| `supabase/migrations/20261114120100_f15_default_n11_slider_reconciliation.sql` | db-migration | P1 | 85 | todo | |
-| `supabase/migrations/20261114130000_staff_display_names.sql` | db-migration | P1 | 305 | todo | |
-| `supabase/migrations/20261114140000_staff_display_name_final_slice.sql` | db-migration | P1 | 137 | todo | |
-| `supabase/migrations/20261114150000_f19_continuity_delivery_projection.sql` | db-migration | P1 | 508 | todo | |
-| `supabase/migrations/20261118000000_f9_package_markets_types_currency.sql` | db-migration | P1 | 200 | todo | |
-| `supabase/migrations/20261118010000_f19_initial_activation_units.sql` | db-migration | P1 | 316 | todo | |
-| `supabase/migrations/20261118010100_f19_platform_owner_override.sql` | db-migration | P1 | 177 | todo | |
-| `supabase/migrations/20261118100000_f22_client_portal_directory.sql` | db-migration | P1 | 241 | todo | |
-| `supabase/migrations/20261118100100_f22_client_notice_inbox.sql` | db-migration | P1 | 162 | todo | |
-| `supabase/migrations/20261118100200_f22_refund_scope_status.sql` | db-migration | P1 | 167 | todo | |
-| `supabase/migrations/20261118120000_f11_responsible_trainer_assignment.sql` | db-migration | P1 | 200 | todo | |
-| `supabase/migrations/20261118120100_f11_defer_unassigned_client_list.sql` | db-migration | P1 | 2 | todo | |
-| `supabase/migrations/20261118200000_f23_weekly_checkin_policy_and_adherence.sql` | db-migration | P1 | 163 | todo | |
-| `supabase/migrations/20261118200100_f23_progress_measurements.sql` | db-migration | P1 | 205 | todo | |
-| `supabase/migrations/20261118200200_f23_weekly_checkin_schedule.sql` | db-migration | P1 | 166 | todo | |
-| `supabase/migrations/20261118200300_f23_measurement_operations.sql` | db-migration | P1 | 204 | todo | |
-| `supabase/migrations/20261118200400_f23_client_timeline.sql` | db-migration | P1 | 85 | todo | |
-| `supabase/migrations/20261118200500_f23_adherence_store_and_contract_grants.sql` | db-migration | P1 | 196 | todo | |
-| `supabase/migrations/20261118200600_f23_contract_readers_no_owner_bypass.sql` | db-migration | P1 | 115 | todo | |
-| `supabase/migrations/20261118200700_f23_measurement_question_title.sql` | db-migration | P1 | 50 | todo | |
-| `supabase/migrations/20261118200800_f23_client_measurement_edit_and_checkin_config.sql` | db-migration | P1 | 163 | todo | |
-| `supabase/migrations/20261118220000_f19_override_operations_force_rls.sql` | db-migration | P1 | 4 | todo | |
-| `supabase/migrations/20261118220001_f9_legacy_package_publication_compatibility.sql` | db-migration | P1 | 113 | todo | |
-| `supabase/migrations/20261118220100_f11_assignment_workspace_serialization.sql` | db-migration | P1 | 101 | todo | |
-| `supabase/migrations/20261118220200_f19_renewal_continuity_guard.sql` | db-migration | P1 | 135 | todo | |
-| `supabase/migrations/20261118220300_f11_unassigned_client_read.sql` | db-migration | P1 | 48 | todo | |
-| `supabase/migrations/20261119010000_f18_nutrition_plan_version_contents.sql` | db-migration | P1 | 67 | todo | |
-| `supabase/migrations/20261119010500_f18_nutrition_compute_values.sql` | db-migration | P1 | 328 | todo | |
-| `supabase/migrations/20261119020000_f17_workout_templates_identities_versions.sql` | db-migration | P1 | 271 | todo | |
-| `supabase/migrations/20261119030000_f18_nutrition_templates.sql` | db-migration | P1 | 579 | todo | |
-| `supabase/migrations/20261119040000_f17_workout_plan_content.sql` | db-migration | P1 | 114 | todo | |
-| `supabase/migrations/20261119050000_f19_template_plan_copy.sql` | db-migration | P1 | 257 | todo | |
-| `supabase/migrations/20261119050100_f19_template_plan_copy_fixes.sql` | db-migration | P1 | 191 | todo | |
-| `supabase/migrations/20261119060000_f18_publish_nutrition_revision.sql` | db-migration | P1 | 419 | todo | |
-| `supabase/migrations/20261119060100_f18_block_generic_nutrition_publish.sql` | db-migration | P1 | 298 | todo | |
-| `supabase/migrations/20261119070000_f18_template_assignment_promotion.sql` | db-migration | P1 | 281 | todo | |
-| `supabase/migrations/20261119080000_f17_workout_template_rpcs_governance.sql` | db-migration | P1 | 396 | todo | |
-| `supabase/migrations/20261119081000_f17_workspace_template_private_ref_tenancy.sql` | db-migration | P1 | 97 | todo | |
-| `supabase/migrations/20261119090000_f17_workout_template_assignment_ledgers.sql` | db-migration | P1 | 212 | todo | |
-| `supabase/migrations/20261119110000_f17_add_workout_exercise_rpc.sql` | db-migration | P1 | 535 | todo | |
-| `supabase/migrations/20261119110100_f17_add_exercise_auth_order.sql` | db-migration | P1 | 336 | todo | |
-| `supabase/migrations/20261119110200_f17_dedup_foreign_private_ref_helper.sql` | db-migration | P1 | 38 | todo | |
-| `supabase/migrations/20261119130000_f19_nutrition_template_copy.sql` | db-migration | P1 | 314 | todo | |
-| `supabase/migrations/20261119140000_f18_nutrition_alternative_selections.sql` | db-migration | P1 | 493 | todo | |
-| `supabase/migrations/20261119140100_f18_selection_self_read_policy_definer.sql` | db-migration | P1 | 58 | todo | |
-| `supabase/migrations/20261119150000_f18_nutrition_selection_carry_forward.sql` | db-migration | P1 | 224 | todo | |
-| `supabase/migrations/20261120090000_f10_registration_link_issuance_limit.sql` | db-migration | P1 | 14 | todo | |
-| `supabase/migrations/20261120110100_f18_nutrition_audit_allowlist.sql` | db-migration | P1 | 123 | todo | |
-| `supabase/migrations/20261120110200_f18_selection_audit_verified_ids.sql` | db-migration | P1 | 94 | todo | |
-| `supabase/migrations/20261120170000_f17_workout_template_assign_run.sql` | db-migration | P1 | 272 | todo | |
-| `supabase/migrations/20261120180000_f19_plan_revision_contributors.sql` | db-migration | P1 | 389 | todo | |
-| `supabase/migrations/20261120190001_f17_promote_workspace_template.sql` | db-migration | P1 | 148 | todo | |
-| `supabase/migrations/20261120200100_f18_uuid_item_alternative_ids.sql` | db-migration | P1 | 246 | todo | |
-| `supabase/migrations/20261120210000_f18_nutrition_export_audit.sql` | db-migration | P1 | 243 | todo | |
-| `supabase/migrations/20261121000000_f17_workout_publish_intake_gate.sql` | db-migration | P1 | 50 | todo | |
-| `supabase/migrations/20261121010000_f17_load_workout_template_version.sql` | db-migration | P1 | 169 | todo | |
-| `supabase/migrations/20261121100000_f9_c5_package_preflight.sql` | db-migration | P1 | 269 | todo | |
-| `supabase/migrations/20261121110000_f9_c5_package_preflight_v2.sql` | db-migration | P1 | 332 | todo | |
-| `supabase/migrations/20261121200000_f18_export_audit_uuid_guard.sql` | db-migration | P1 | 125 | todo | |
-| `supabase/migrations/20261122000000_f17_workout_assignment_idempotency.sql` | db-migration | P1 | 293 | todo | |
-| `supabase/migrations/20261122010000_f17_workout_export_audit.sql` | db-migration | P1 | 167 | todo | |
-| `supabase/migrations/20261122030000_f17_revision_contributor_actions.sql` | db-migration | P1 | 71 | todo | |
-| `supabase/migrations/20261122040000_f3_governance_and_departure.sql` | db-migration | P1 | 126 | todo | |
-| `supabase/migrations/20261122060000_auth_recovery_limits_t031.sql` | db-migration | P1 | 87 | todo | |
-| `supabase/migrations/20261122120000_f15_copy_remap_question_references.sql` | db-migration | P1 | 127 | todo | |
-| `supabase/migrations/20261123000000_f22_client_nutrition_plan_view.sql` | db-migration | P1 | 81 | todo | |
-| `supabase/migrations/20261124020000_f9_package_promotion_periods.sql` | db-migration | P1 | 156 | todo | |
-| `supabase/migrations/20261124040000_f11_client_trainer_distribution.sql` | db-migration | P1 | 227 | todo | |
-| `supabase/migrations/20261124090000_trainer_recovery_link_capability.sql` | db-migration | P1 | 47 | todo | |
-| `supabase/migrations/20261124110000_f9_package_version_market_reads.sql` | db-migration | P1 | 82 | todo | |
-| `supabase/migrations/20261124120000_f12_approval_distribution_job_emit.sql` | db-migration | P1 | 65 | todo | |
-| `supabase/migrations/20261124130000_f17_client_workout_projection.sql` | db-migration | P1 | 472 | todo | |
-| `supabase/migrations/20261125010000_f11_client_code.sql` | db-migration | P1 | 126 | todo | |
-| `supabase/migrations/20261125020000_f13_overdue_access_input.sql` | db-migration | P1 | 130 | todo | |
-| `supabase/migrations/20261125030000_f23_food_replacement_requests.sql` | db-migration | P1 | 523 | todo | |
-| `supabase/migrations/20261125030100_f23_timeline_replacement_events.sql` | db-migration | P1 | 69 | todo | |
-| `supabase/migrations/20261125030200_f23_notifications.sql` | db-migration | P1 | 263 | todo | |
-| `supabase/migrations/20261125030300_f23_measurements_overdue_restriction.sql` | db-migration | P1 | 20 | todo | |
-| `supabase/migrations/20261125030400_f23_review_fixes.sql` | db-migration | P1 | 322 | todo | |
-| `supabase/migrations/20261203000000_f24_client_leaderboard.sql` | db-migration | P1 | 828 | todo | |
-| `supabase/migrations/20261203000100_f24_client_goal_types.sql` | db-migration | P1 | 145 | todo | |
-| `supabase/migrations/20261203000200_f24_full_ranking.sql` | db-migration | P1 | 152 | todo | |
-| `supabase/migrations/20261203000300_f24_goal_read_no_answer_tables.sql` | db-migration | P1 | 33 | todo | |
-| `supabase/migrations/20261203000400_f24_private_rank_eligible.sql` | db-migration | P1 | 58 | todo | |
-| `supabase/migrations/20261203000500_f24_dashboard_notice_once.sql` | db-migration | P1 | 45 | todo | |
-| `supabase/migrations/20261203000600_f24_overdue_gating.sql` | db-migration | P1 | 74 | todo | |
-| `supabase/migrations/20261215010000_f11_account_deletion.sql` | db-migration | P1 | 2204 | todo | |
-| `supabase/migrations/20261215010100_f11_account_deletion_fixes.sql` | db-migration | P1 | 183 | todo | |
-| `supabase/migrations/20261215010200_f11_f24_username_guard_composition.sql` | db-migration | P1 | 122 | todo | |
-| `supabase/migrations/20261215020000_branding_upload_application_seam.sql` | db-migration | P1 | 114 | todo | |
-| `supabase/migrations/20261215020100_branding_upload_terminalize.sql` | db-migration | P1 | 56 | todo | |
-| `supabase/migrations/20261215030000_f15_d1_privacy_erasure.sql` | db-migration | P1 | 615 | todo | |
-| `supabase/migrations/20261215040000_staff_password_reset_hook_limits.sql` | db-migration | P1 | 141 | todo | |
-| `supabase/migrations/20261215050000_f9_workspace_package_categories_init.sql` | db-migration | P1 | 49 | todo | |
-| `supabase/migrations/20261215060000_packages_reporting.sql` | db-migration | P1 | 294 | todo | |
-| `supabase/migrations/20261215060100_packages_reporting_fx_save_fix.sql` | db-migration | P1 | 62 | todo | |
-| `supabase/migrations/20261215090000_f11_financial_confirmation_null_guard.sql` | db-migration | P1 | 45 | todo | |
-| `supabase/migrations/20261216030000_f9_tier_display_names.sql` | db-migration | P1 | 162 | todo | |
-| `supabase/migrations/20261216030001_f9_tier_display_name_limits_and_po_overrides.sql` | db-migration | P1 | 86 | todo | |
-| `supabase/migrations/20261217010000_f13_sales_productivity_units.sql` | db-migration | P1 | 144 | todo | |
-| `supabase/migrations/20261218010000_f9_reporting_po_wo_client_names.sql` | db-migration | P1 | 97 | todo | |
-| `supabase/migrations/20261223020000_f11_distribution_terminal_role_change.sql` | db-migration | P1 | 160 | todo | |
-| `supabase/migrations/20261223050000_f22_overdue_plan_restriction.sql` | db-migration | P1 | 521 | todo | |
-| `supabase/migrations/20261223050100_f22_delivery_notice_hook.sql` | db-migration | P1 | 225 | todo | |
-| `supabase/migrations/20261223050200_f22_directory_assignment_filter.sql` | db-migration | P1 | 135 | todo | |
-| `supabase/migrations/20261223050300_f22_nutrition_export_audit_overdue.sql` | db-migration | P1 | 130 | todo | |
-| `supabase/migrations/20261223050400_f22_directory_username_search.sql` | db-migration | P1 | 129 | todo | |
-| `supabase/migrations/20261223060000_t057_client_late_trainer_alert.sql` | db-migration | P1 | 369 | todo | |
-| `supabase/migrations/20261223070000_retention_purge_eligibility.sql` | db-migration | P1 | 67 | todo | |
-| `supabase/migrations/20261223070001_retention_purge_authz.sql` | db-migration | P1 | 15 | todo | |
-| `supabase/migrations/20261223090000_f22_directory_new_check_ins.sql` | db-migration | P1 | 144 | todo | |
-| `supabase/migrations/20261223100000_retention_purge_refund_hold.sql` | db-migration | P1 | 45 | todo | |
-| `supabase/migrations/20261223100100_retention_purge_apply.sql` | db-migration | P1 | 396 | todo | |
-| `supabase/migrations/20261223110000_retention_purge_audit_pseudonymization.sql` | db-migration | P1 | 214 | todo | |
-| `supabase/migrations/20261225010000_p7_checkin_followup_transitions.sql` | db-migration | P1 | 245 | todo | |
-| `supabase/migrations/20261225020100_p7_earned_points.sql` | db-migration | P1 | 121 | todo | |
-| `supabase/migrations/20261225030000_p7_payroll_money.sql` | db-migration | P1 | 477 | todo | |
-| `supabase/migrations/20261225080000_p7_retention_purge.sql` | db-migration | P1 | 61 | todo | |
-| `supabase/migrations/20261225100000_p7_own_compensation_read.sql` | db-migration | P1 | 67 | todo | |
-| `supabase/migrations/20261225120000_p7_month_close_and_period_fence.sql` | db-migration | P1 | 152 | todo | |
-| `supabase/migrations/20261225130000_p7_monthly_quality_and_reminders.sql` | db-migration | P1 | 821 | todo | |
-| `supabase/migrations/20261225135000_p7_quality_review_fixes.sql` | db-migration | P1 | 593 | todo | |
-| `supabase/migrations/20261225140000_workforce_strikes.sql` | db-migration | P1 | 385 | todo | |
-| `supabase/migrations/20261225150000_p7_sales_earned_points.sql` | db-migration | P1 | 118 | todo | |
-| `supabase/migrations/20261225190000_p7_channels_audit_exclusion.sql` | db-migration | P1 | 18 | todo | |
-| `supabase/migrations/20261225200000_p7_workforce_report.sql` | db-migration | P1 | 236 | todo | |
-| `supabase/migrations/20261225210000_p7_checkin_delay_penalty.sql` | db-migration | P1 | 213 | todo | |
-| `supabase/migrations/20261225220000_p7_sales_monthly_projection.sql` | db-migration | P1 | 91 | todo | |
-| `supabase/migrations/20261226020000_po_reporting_drilldown.sql` | db-migration | P1 | 204 | todo | |
-| `supabase/migrations/20261226030000_po_export_backend.sql` | db-migration | P1 | 354 | todo | |
-| `supabase/migrations/20261226100000_workforce_strike_reason_codes.sql` | db-migration | P1 | 142 | todo | |
-| `supabase/migrations/20261226110000_s72_p7_s1_forward_fixes.sql` | db-migration | P1 | 199 | todo | |
-| `supabase/migrations/20261226120000_p7_checkin_history_forward_fix.sql` | db-migration | P1 | 108 | todo | |
-| `supabase/migrations/20261226130000_p7_payroll_resume_and_currency_fix.sql` | db-migration | P1 | 159 | todo | |
-| `supabase/migrations/20261226140000_p7_quality_access_and_lock_order.sql` | db-migration | P1 | 51 | todo | |
-| `supabase/migrations/20261226160000_p7_sales_funnel_read.sql` | db-migration | P1 | 85 | todo | |
-| `supabase/migrations/20261226170000_p7_sales_refund_reversal.sql` | db-migration | P1 | 308 | todo | |
-| `supabase/migrations/20261226180000_workforce_plan_delay.sql` | db-migration | P1 | 188 | todo | |
-| `supabase/migrations/20261226180100_workforce_plan_delay_reattribution.sql` | db-migration | P1 | 172 | todo | |
-| `supabase/migrations/20261226200000_po_reporting_refunds_counts.sql` | db-migration | P1 | 318 | todo | |
-| `supabase/migrations/20261226201000_f23_subscription_expiry_notices.sql` | db-migration | P1 | 432 | todo | |
-| `supabase/migrations/20261226202000_f22_client_expiry_notices.sql` | db-migration | P1 | 676 | todo | |
-| `supabase/migrations/20261227020000_f23_reattached_expiry_min_activation.sql` | db-migration | P1 | 218 | todo | |
-| `supabase/migrations/20261227020100_p7_strike_correction_history_read.sql` | db-migration | P1 | 52 | todo | |
-| `supabase/migrations/20261227030000_p7_manual_point_adjustments.sql` | db-migration | P1 | 332 | todo | |
-| `supabase/migrations/20261227040000_p7_workforce_report_manual_lineage.sql` | db-migration | P1 | 252 | todo | |
-| `supabase/migrations/20261229000000_p7_revoke_anon_own_compensation.sql` | db-migration | P1 | 6 | todo | |
-| `supabase/migrations/20261230000000_po_export_review_fixes.sql` | db-migration | P1 | 30 | todo | |
-| `supabase/migrations/20261230000100_po_reporting_rounding.sql` | db-migration | P1 | 195 | todo | |
-| `supabase/migrations/20261230000200_po_reporting_page_size.sql` | db-migration | P1 | 127 | todo | |
-| `supabase/migrations/20261230010000_p7_quality_net_points.sql` | db-migration | P1 | 346 | todo | |
-| `supabase/migrations/20261230120000_p7_quality_finalized_month_fence.sql` | db-migration | P1 | 230 | todo | |
-| `supabase/migrations/20261230130000_export_guards_and_reporting_source_cleanup.sql` | db-migration | P1 | 216 | todo | |
-| `supabase/migrations/20261230140000_p7_sales_funnel_event_facts.sql` | db-migration | P1 | 194 | todo | |
-| `supabase/migrations/20261230160000_po_export_retrieval_failure_audit.sql` | db-migration | P1 | 27 | todo | |
-| `supabase/migrations/20261230170000_p7_sales_refund_reversal_category.sql` | db-migration | P1 | 283 | todo | |
-| `supabase/migrations/20261230190000_expiry_notice_retention.sql` | db-migration | P1 | 51 | todo | |
-| `supabase/migrations/20261230210000_po_export_retrieval_failure_server_only.sql` | db-migration | P1 | 30 | todo | |
-| `supabase/migrations/20261230220000_p7_workforce_report_ordered_aggregates.sql` | db-migration | P1 | 285 | todo | |
-| `supabase/migrations/20261231000000_p7_followup_disputes.sql` | db-migration | P1 | 427 | todo | |
-| `supabase/migrations/20261231010000_p7_drop_legacy_sales_monthly_alias.sql` | db-migration | P1 | 2 | todo | |
-| `supabase/migrations/20261231020000_p7_workforce_report_dispute_entry.sql` | db-migration | P1 | 303 | todo | |
-| `supabase/migrations/20261231030000_retention_purge_po_identity.sql` | db-migration | P1 | 45 | todo | |
-| `supabase/migrations/20261231040000_staff_display_name_required.sql` | db-migration | P1 | 40 | todo | |
-| `supabase/migrations/20261231050000_staff_display_names_batch.sql` | db-migration | P1 | 25 | todo | |
-| `supabase/migrations/20270101000000_packages_reporting_fx_resolver.sql` | db-migration | P1 | 41 | todo | |
+| `supabase-stack-b/supabase/config.toml` | config | P1 | 52 | static-pass | static pass A/C |
+| `supabase-stack-c/supabase/config.toml` | config | P1 | 48 | static-pass | static pass A/C |
+| `supabase-stack-d/supabase/config.toml` | config | P1 | 56 | static-pass | static pass A/C |
+| `supabase/.gitignore` | config | P1 | 5 | static-pass | static pass A/C |
+| `supabase/cleanup/20261111_t077_legacy_package_offers.sql` | db-sql | P1 | 49 | static-pass | static pass B (final-state scan) |
+| `supabase/cleanup/20261121_t065_c5_mock_package_teardown.sql` | db-sql | P1 | 599 | static-pass | static pass B (final-state scan) |
+| `supabase/config.toml` | config | P1 | 57 | static-pass | static pass A/C |
+| `supabase/migrations/20261027120000_tenancy.sql` | db-migration | P1 | 144 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261027130000_workspaces_update_columns.sql` | db-migration | P1 | 8 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261027140000_access_capability_for_po.sql` | db-migration | P1 | 18 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261027150000_audit_log.sql` | db-migration | P1 | 110 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261027150100_audited_tables_no_delete.sql` | db-migration | P1 | 25 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261027160000_jobs.sql` | db-migration | P1 | 139 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261027160100_audit_jobs.sql` | db-migration | P1 | 70 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261028120000_auth_recovery_links.sql` | db-migration | P1 | 195 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261029120000_packages.sql` | db-migration | P1 | 355 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261030120000_registration_links.sql` | db-migration | P1 | 353 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031120000_client_accounts.sql` | db-migration | P1 | 113 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031121000_client_accounts_model.sql` | db-migration | P1 | 329 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031122000_client_accounts_signup.sql` | db-migration | P1 | 271 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031123000_signup_password_parity.sql` | db-migration | P1 | 147 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031123500_signup_duplicate_result.sql` | db-migration | P1 | 122 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031123600_client_accounts_admission.sql` | db-migration | P1 | 173 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031123700_signup_admission_po_decisions.sql` | db-migration | P1 | 99 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031124000_client_accounts_recovery.sql` | db-migration | P1 | 6 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031125000_client_signup_admission_before_bcrypt.sql` | db-migration | P1 | 129 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261031130000_purge_scheduling_pg_cron.sql` | db-migration | P1 | 47 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261101120000_registration_approval_model.sql` | db-migration | P1 | 594 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261101121000_registration_approval_operations.sql` | db-migration | P1 | 224 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261101122000_payment_operations.sql` | db-migration | P1 | 148 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261101123000_registration_approval_reads.sql` | db-migration | P1 | 142 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261101125000_registration_approval_correction_read.sql` | db-migration | P1 | 75 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261101130000_registration_approval_correction_ambiguity.sql` | db-migration | P1 | 91 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261101131000_flexible_registration_link_terms_forward.sql` | db-migration | P1 | 97 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261101132000_registration_approval_unpaid_state_forward.sql` | db-migration | P1 | 65 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102120000_workspace_branding_identities.sql` | db-migration | P1 | 102 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102121000_workspace_branding_render_handles.sql` | db-migration | P1 | 83 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102122000_workspace_branding_asset_resolve.sql` | db-migration | P1 | 74 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102123000_workspace_branding_definer_owner.sql` | db-migration | P1 | 224 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102124000_workspace_branding_validator_upload_binding.sql` | db-migration | P1 | 87 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102125000_workspace_branding_validator_binding_acl.sql` | db-migration | P1 | 84 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102130000_workspace_branding_remove_superseded_binding.sql` | db-migration | P1 | 41 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102131000_manage_branding_capability.sql` | db-migration | P1 | 33 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132000_workspace_branding_owner_operations.sql` | db-migration | P1 | 367 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132100_workspace_branding_gc_claim_concurrency.sql` | db-migration | P1 | 45 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132200_workspace_branding_gc_and_owner_acl.sql` | db-migration | P1 | 50 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132300_workspace_branding_definer_storage_access.sql` | db-migration | P1 | 5 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132400_workspace_branding_actor_claim.sql` | db-migration | P1 | 135 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132500_workspace_branding_jwt_subject_fallback.sql` | db-migration | P1 | 14 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132600_workspace_branding_validator_gc_guard.sql` | db-migration | P1 | 37 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132700_workspace_branding_published_asset_paths.sql` | db-migration | P1 | 8 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132800_workspace_branding_gc_cron_rpc.sql` | db-migration | P1 | 17 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102132900_workspace_branding_gc_reference_serialization.sql` | db-migration | P1 | 285 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102133000_branding_gc_service_role_isolation.sql` | db-migration | P1 | 33 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102134000_branding_upload_recovery.sql` | db-migration | P1 | 216 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102135000_branding_public_projection.sql` | db-migration | P1 | 53 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102136000_branding_projection_acl.sql` | db-migration | P1 | 14 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102137000_branding_scoped_draft_read.sql` | db-migration | P1 | 127 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102138000_branding_draft_read_without_write.sql` | db-migration | P1 | 70 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102139000_workspace_branding_audit_extension.sql` | db-migration | P1 | 203 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102140000_branding_gc_attached_uploads.sql` | db-migration | P1 | 46 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102141000_branding_publish_expired_claim_and_alt_guards.sql` | db-migration | P1 | 68 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102142000_branding_gc_generation_safe_paths.sql` | db-migration | P1 | 63 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102143000_branding_validator_gc_serialized_guard.sql` | db-migration | P1 | 9 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102144000_branding_rpc_field_validation_and_stale_status.sql` | db-migration | P1 | 47 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102145000_branding_require_nonblank_name.sql` | db-migration | P1 | 25 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102150000_branding_draft_read_global_access.sql` | db-migration | P1 | 62 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102151000_branding_current_only_version_retention.sql` | db-migration | P1 | 134 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261102152000_branding_shared_asset_retention.sql` | db-migration | P1 | 157 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103120000_refund_auth_lockout_hook.sql` | db-migration | P1 | 53 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103121000_f13_capability_scope.sql` | db-migration | P1 | 24 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103122000_f13_freeze.sql` | db-migration | P1 | 306 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103123000_f13_refund_ledger.sql` | db-migration | P1 | 240 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103124000_f13_entitlement.sql` | db-migration | P1 | 97 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103125000_f13_refund_operations.sql` | db-migration | P1 | 422 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103126000_f13_renewal.sql` | db-migration | P1 | 466 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103127000_f13_renewal_package_lookup_fix.sql` | db-migration | P1 | 187 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103127900_f13_unpaid_obligations_boolean_forward.sql` | db-migration | P1 | 78 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103128000_f13_authorization_before_validation.sql` | db-migration | P1 | 328 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103129000_f13_refund_lockout_alerts.sql` | db-migration | P1 | 173 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103129100_f13_refund_alert_reader_fail_closed.sql` | db-migration | P1 | 31 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103129200_f13_f14_capability_reconciliation.sql` | db-migration | P1 | 36 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103130000_f13_review_guards_projection.sql` | db-migration | P1 | 201 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103130100_f13_stop_after_remove_guard.sql` | db-migration | P1 | 25 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103130200_f13_stop_remove_date_bounds.sql` | db-migration | P1 | 26 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103130300_f13_renewal_activation_freeze_seam.sql` | db-migration | P1 | 209 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103130400_f13_reject_chained_unstarted_renewal.sql` | db-migration | P1 | 159 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103130500_f13_reject_deactivated_client_operations.sql` | db-migration | P1 | 187 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103130600_f13_renewal_lineage_tail.sql` | db-migration | P1 | 191 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261103130700_f13_renewal_required_keys.sql` | db-migration | P1 | 158 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261104001000_f15_signup_profile.sql` | db-migration | P1 | 175 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106090000_catalog_taxonomy.sql` | db-migration | P1 | 95 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106091000_catalog_global_identities.sql` | db-migration | P1 | 145 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106092000_catalog_workspace_exercises.sql` | db-migration | P1 | 85 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106093000_catalog_food_versions_and_servings.sql` | db-migration | P1 | 85 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106094000_catalog_food_alternatives.sql` | db-migration | P1 | 31 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106095000_catalog_search_read.sql` | db-migration | P1 | 81 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106100000_catalog_operation_keys.sql` | db-migration | P1 | 177 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106101000_catalog_privileges.sql` | db-migration | P1 | 46 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106102000_catalog_rls.sql` | db-migration | P1 | 63 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106103000_catalog_search_indexes.sql` | db-migration | P1 | 173 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106104000_catalog_private_projections.sql` | db-migration | P1 | 79 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106104100_catalog_search_payload_compat.sql` | db-migration | P1 | 117 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106105000_catalog_video_resolution.sql` | db-migration | P1 | 37 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106110000_catalog_exercise_operations.sql` | db-migration | P1 | 146 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106111000_catalog_workspace_exercise_operations.sql` | db-migration | P1 | 78 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106112000_catalog_variation_operations.sql` | db-migration | P1 | 146 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106113000_catalog_exercise_lifecycle_merge.sql` | db-migration | P1 | 161 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106114000_catalog_food_duplicate_keys.sql` | db-migration | P1 | 116 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106115000_catalog_food_operations.sql` | db-migration | P1 | 234 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106115100_catalog_food_lifecycle_merge.sql` | db-migration | P1 | 165 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106115200_catalog_food_addition_limits.sql` | db-migration | P1 | 100 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106115300_catalog_search_auth_first.sql` | db-migration | P1 | 130 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106115400_catalog_search_browse_perf.sql` | db-migration | P1 | 161 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106120000_catalog_food_version_authorization.sql` | db-migration | P1 | 25 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106121000_catalog_food_defaults_and_search.sql` | db-migration | P1 | 514 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106122000_catalog_food_alternatives_bounds.sql` | db-migration | P1 | 107 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106123000_catalog_round3_fixes.sql` | db-migration | P1 | 262 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261106124000_catalog_food_near_duplicate_index.sql` | db-migration | P1 | 80 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261107032002_branding_function_convergence.sql` | db-migration | P1 | 244 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261108100000_catalog_exercise_detail.sql` | db-migration | P1 | 156 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261108100100_catalog_workspace_exercise_remove.sql` | db-migration | P1 | 189 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261108230000_signup_username_unavailable.sql` | db-migration | P1 | 197 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261111170857_packages_tier_rank.sql` | db-migration | P1 | 107 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261111170858_f13_continuous_renewal.sql` | db-migration | P1 | 552 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261111170859_f13_refund_renewal_purchase_selection.sql` | db-migration | P1 | 187 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261111221000_f13_manual_date_adjustment.sql` | db-migration | P1 | 138 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261111222000_f13_trainer_productivity_points.sql` | db-migration | P1 | 44 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261111222100_f13_manual_date_projection.sql` | db-migration | P1 | 169 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261111233600_f13_subscription_upgrades.sql` | db-migration | P1 | 313 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112005000_client_notes.sql` | db-migration | P1 | 240 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112010200_f13_refund_upgrade_purchase_selection.sql` | db-migration | P1 | 356 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112012100_client_notes_mutations.sql` | db-migration | P1 | 131 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112015500_f13_review_continuity_commission_fixes.sql` | db-migration | P1 | 484 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020000_f15_terms_consent.sql` | db-migration | P1 | 152 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020100_f15_s14_forms.sql` | db-migration | P1 | 161 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020200_f15_s14_privacy.sql` | db-migration | P1 | 239 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020300_f15_auth_identity_collisions_and_reader_policies.sql` | db-migration | P1 | 200 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020400_f15_workspace_composite_form_key.sql` | db-migration | P1 | 17 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020500_f15_single_audited_answer_reader.sql` | db-migration | P1 | 72 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020600_f15_approval_selection_assignment_consumer.sql` | db-migration | P1 | 221 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020700_f15_answer_draft_autosave.sql` | db-migration | P1 | 93 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020800_f15_server_validation_contract.sql` | db-migration | P1 | 114 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112020900_f15_atomic_form_submission.sql` | db-migration | P1 | 247 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021000_f15_lifecycle_purge_submissions.sql` | db-migration | P1 | 76 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021100_f15_immutable_answer_corrections.sql` | db-migration | P1 | 221 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021200_f15_purge_correction_content.sql` | db-migration | P1 | 109 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021300_f15_immutable_answer_revisions.sql` | db-migration | P1 | 23 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021400_f15_workspace_default_onboarding.sql` | db-migration | P1 | 164 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021500_f15_default_retirement_guard.sql` | db-migration | P1 | 149 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021600_f15_persisted_form_builder.sql` | db-migration | P1 | 607 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021700_f15_default_provisioning_configuration.sql` | db-migration | P1 | 191 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021800_f15_shared_forms_capability_reconciliation.sql` | db-migration | P1 | 38 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112021900_f15_recheck_assignment_authorization_after_wait.sql` | db-migration | P1 | 64 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022000_f15_form_assignment_policy.sql` | db-migration | P1 | 165 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022100_f15_assignment_occurrence_binding.sql` | db-migration | P1 | 8 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022200_f15_initial_assignment_occurrence_conflict.sql` | db-migration | P1 | 46 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022300_f15_assignment_s25_r2_eligibility.sql` | db-migration | P1 | 64 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022400_f15_assignment_occurrence_audit.sql` | db-migration | P1 | 68 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022500_f15_cohort_recurrence.sql` | db-migration | P1 | 100 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022600_f15_renewal_service_start_idempotency.sql` | db-migration | P1 | 64 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022700_f15_assignment_evaluation_date_core.sql` | db-migration | P1 | 76 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022800_f15_alert_schedules.sql` | db-migration | P1 | 308 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112022900_f15_alert_evaluation_scope.sql` | db-migration | P1 | 154 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023000_f15_alert_authorization_audit.sql` | db-migration | P1 | 95 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023100_f15_alert_in_app_inbox.sql` | db-migration | P1 | 188 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023200_f15_telegram_links.sql` | db-migration | P1 | 74 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023300_f15_telegram_delivery_worker.sql` | db-migration | P1 | 43 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023400_f15_alert_jobs_claim.sql` | db-migration | P1 | 23 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023500_f15_staff_alert_rpc_guard.sql` | db-migration | P1 | 27 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023600_f15_telegram_link_client_guard.sql` | db-migration | P1 | 16 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023700_f15_telegram_webhook_replay.sql` | db-migration | P1 | 27 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023800_f15_telegram_delivery_retry_state.sql` | db-migration | P1 | 63 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112023900_f15_client_assignment_route.sql` | db-migration | P1 | 69 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024000_f15_client_route_destination_ambiguity_fix.sql` | db-migration | P1 | 35 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024100_f15_closure_retention_facts.sql` | db-migration | P1 | 185 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024200_f15_purge_owner_consumer.sql` | db-migration | P1 | 101 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024300_f15_client_profile_prefill.sql` | db-migration | P1 | 25 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024400_f15_submission_completion_contract.sql` | db-migration | P1 | 24 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024500_f15_answer_purge_trigger_auth.sql` | db-migration | P1 | 42 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024600_f15_purge_completion_ledger.sql` | db-migration | P1 | 115 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024700_f15_alert_candidate_filter.sql` | db-migration | P1 | 171 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024800_f15_telegram_active_chat_uniqueness.sql` | db-migration | P1 | 7 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112024900_f15_review_fixes.sql` | db-migration | P1 | 504 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025000_f15_approval_assignment_facts_fix.sql` | db-migration | P1 | 55 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025100_f15_slider_middle_label_required.sql` | db-migration | P1 | 289 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025200_f15_builder_n12_b06_selector.sql` | db-migration | P1 | 289 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025300_f15_telegram_active_chat_conflict_result.sql` | db-migration | P1 | 34 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025400_f15_telegram_stale_delivery_recovery.sql` | db-migration | P1 | 129 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025500_f15_correction_context_reader.sql` | db-migration | P1 | 32 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025600_f15_active_client_initial_occurrences.sql` | db-migration | P1 | 121 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025700_f15_retirement_default_lock.sql` | db-migration | P1 | 64 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025800_f15_allowlisted_job_error_codes.sql` | db-migration | P1 | 49 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112025900_f15_signup_username_character_policy.sql` | db-migration | P1 | 166 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030000_f15_builder_selector_null_safety.sql` | db-migration | P1 | 292 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030100_f15_reject_autosave_after_submission.sql` | db-migration | P1 | 108 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030200_f15_correction_note_bounds.sql` | db-migration | P1 | 105 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030300_f15_cancel_alerts_after_lifecycle_end.sql` | db-migration | P1 | 328 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030400_f15_reject_unknown_draft_answer_keys.sql` | db-migration | P1 | 109 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030500_f15_correct_answer_snapshot_keys.sql` | db-migration | P1 | 32 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030600_f15_n08_budget_answer_consistency.sql` | db-migration | P1 | 51 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030700_f15_signup_name_component_count.sql` | db-migration | P1 | 167 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030800_f15_builder_slider_validation_guard.sql` | db-migration | P1 | 292 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112030900_f15_builder_slider_validation_guard_localized.sql` | db-migration | P1 | 289 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031000_f15_signup_main_reconciliation.sql` | db-migration | P1 | 214 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031100_f15_client_late_owner_notices.sql` | db-migration | P1 | 168 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031200_f15_prewrite_answer_bounds.sql` | db-migration | P1 | 257 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031300_f15_review16_forward_fixes.sql` | db-migration | P1 | 221 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031400_f15_review16_followup.sql` | db-migration | P1 | 328 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031500_f15_po12_decisions.sql` | db-migration | P1 | 491 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031600_f15_direct_rpc_answer_validation.sql` | db-migration | P1 | 516 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031700_f15_correction_required_answer_guard.sql` | db-migration | P1 | 167 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112031800_f15_explicit_correction_removals.sql` | db-migration | P1 | 204 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112035000_client_notes_route_and_uniform_denial.sql` | db-migration | P1 | 161 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112050000_f13_upgrade_coverage_commission.sql` | db-migration | P1 | 240 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130000_catalog_canonical_exercise_video.sql` | db-migration | P1 | 126 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130001_catalog_video_host_policy.sql` | db-migration | P1 | 10 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130002_catalog_exercise_overrides.sql` | db-migration | P1 | 61 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130003_catalog_exercise_override_alternatives.sql` | db-migration | P1 | 135 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130004_catalog_exercise_audit_allowlist.sql` | db-migration | P1 | 200 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130005_catalog_exercise_override_write.sql` | db-migration | P1 | 176 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130006_catalog_canonical_exercise_description.sql` | db-migration | P1 | 60 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130007_catalog_exercise_version_storage.sql` | db-migration | P1 | 142 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130008_catalog_exercise_effective_resolution.sql` | db-migration | P1 | 334 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130009_catalog_exercise_video_source.sql` | db-migration | P1 | 144 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130010_catalog_private_video_read_filter.sql` | db-migration | P1 | 50 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130011_catalog_exercise_cutover.sql` | db-migration | P1 | 280 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130012_catalog_search_invoker_security.sql` | db-migration | P1 | 76 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130013_catalog_exercise_payload_contract.sql` | db-migration | P1 | 252 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130014_catalog_workspace_private_exercise_contract.sql` | db-migration | P1 | 200 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130015_catalog_workspace_library.sql` | db-migration | P1 | 169 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130016_catalog_search_effective_names_and_variation_pagination.sql` | db-migration | P1 | 258 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130017_catalog_detail_override_version.sql` | db-migration | P1 | 58 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130018_catalog_override_alternative_carry_forward.sql` | db-migration | P1 | 87 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130019_catalog_exercise_notes_video_text_cap.sql` | db-migration | P1 | 61 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112130020_catalog_exercise_payload_text_cap.sql` | db-migration | P1 | 869 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112133858_f13_settled_upgrade_guard.sql` | db-migration | P1 | 159 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112152326_f13_upgrade_receipt_commission_omission.sql` | db-migration | P1 | 160 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112175511_f13_review_integrity_corrections.sql` | db-migration | P1 | 735 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261112234800_f13_unconsumed_freeze_removal.sql` | db-migration | P1 | 145 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113000200_catalog_workspace_variation_editor_state.sql` | db-migration | P1 | 63 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113023322_client_notes_list_order_index.sql` | db-migration | P1 | 2 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113024100_f13_payment_queue_currency_totals.sql` | db-migration | P1 | 48 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113060900_f13_review_findings.sql` | db-migration | P1 | 326 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113073600_client_notes_lock_reauthorization.sql` | db-migration | P1 | 215 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113082500_f13_payment_queue_currency_details.sql` | db-migration | P1 | 64 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113101500_f13_bound_freeze_removal_renewal_reflow.sql` | db-migration | P1 | 148 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113120000_catalog_workspace_detail_alternative_filter.sql` | db-migration | P1 | 73 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113130000_f13_freeze_removal_per_event.sql` | db-migration | P1 | 148 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113130100_f15_renewal_assignment_ids.sql` | db-migration | P1 | 72 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113130200_f13_freeze_removal_term_floor.sql` | db-migration | P1 | 161 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113130300_f13_freeze_removal_no_renewal_floor.sql` | db-migration | P1 | 165 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261113140100_f13_reflow_carried_freeze_removal.sql` | db-migration | P1 | 140 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261114120000_f19_plan_roots_drafts_revisions.sql` | db-migration | P1 | 391 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261114120100_f15_default_n11_slider_reconciliation.sql` | db-migration | P1 | 85 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261114130000_staff_display_names.sql` | db-migration | P1 | 305 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261114140000_staff_display_name_final_slice.sql` | db-migration | P1 | 137 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261114150000_f19_continuity_delivery_projection.sql` | db-migration | P1 | 508 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118000000_f9_package_markets_types_currency.sql` | db-migration | P1 | 200 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118010000_f19_initial_activation_units.sql` | db-migration | P1 | 316 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118010100_f19_platform_owner_override.sql` | db-migration | P1 | 177 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118100000_f22_client_portal_directory.sql` | db-migration | P1 | 241 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118100100_f22_client_notice_inbox.sql` | db-migration | P1 | 162 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118100200_f22_refund_scope_status.sql` | db-migration | P1 | 167 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118120000_f11_responsible_trainer_assignment.sql` | db-migration | P1 | 200 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118120100_f11_defer_unassigned_client_list.sql` | db-migration | P1 | 2 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200000_f23_weekly_checkin_policy_and_adherence.sql` | db-migration | P1 | 163 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200100_f23_progress_measurements.sql` | db-migration | P1 | 205 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200200_f23_weekly_checkin_schedule.sql` | db-migration | P1 | 166 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200300_f23_measurement_operations.sql` | db-migration | P1 | 204 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200400_f23_client_timeline.sql` | db-migration | P1 | 85 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200500_f23_adherence_store_and_contract_grants.sql` | db-migration | P1 | 196 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200600_f23_contract_readers_no_owner_bypass.sql` | db-migration | P1 | 115 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200700_f23_measurement_question_title.sql` | db-migration | P1 | 50 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118200800_f23_client_measurement_edit_and_checkin_config.sql` | db-migration | P1 | 163 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118220000_f19_override_operations_force_rls.sql` | db-migration | P1 | 4 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118220001_f9_legacy_package_publication_compatibility.sql` | db-migration | P1 | 113 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118220100_f11_assignment_workspace_serialization.sql` | db-migration | P1 | 101 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118220200_f19_renewal_continuity_guard.sql` | db-migration | P1 | 135 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261118220300_f11_unassigned_client_read.sql` | db-migration | P1 | 48 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119010000_f18_nutrition_plan_version_contents.sql` | db-migration | P1 | 67 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119010500_f18_nutrition_compute_values.sql` | db-migration | P1 | 328 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119020000_f17_workout_templates_identities_versions.sql` | db-migration | P1 | 271 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119030000_f18_nutrition_templates.sql` | db-migration | P1 | 579 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119040000_f17_workout_plan_content.sql` | db-migration | P1 | 114 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119050000_f19_template_plan_copy.sql` | db-migration | P1 | 257 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119050100_f19_template_plan_copy_fixes.sql` | db-migration | P1 | 191 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119060000_f18_publish_nutrition_revision.sql` | db-migration | P1 | 419 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119060100_f18_block_generic_nutrition_publish.sql` | db-migration | P1 | 298 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119070000_f18_template_assignment_promotion.sql` | db-migration | P1 | 281 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119080000_f17_workout_template_rpcs_governance.sql` | db-migration | P1 | 396 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119081000_f17_workspace_template_private_ref_tenancy.sql` | db-migration | P1 | 97 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119090000_f17_workout_template_assignment_ledgers.sql` | db-migration | P1 | 212 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119110000_f17_add_workout_exercise_rpc.sql` | db-migration | P1 | 535 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119110100_f17_add_exercise_auth_order.sql` | db-migration | P1 | 336 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119110200_f17_dedup_foreign_private_ref_helper.sql` | db-migration | P1 | 38 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119130000_f19_nutrition_template_copy.sql` | db-migration | P1 | 314 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119140000_f18_nutrition_alternative_selections.sql` | db-migration | P1 | 493 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119140100_f18_selection_self_read_policy_definer.sql` | db-migration | P1 | 58 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261119150000_f18_nutrition_selection_carry_forward.sql` | db-migration | P1 | 224 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261120090000_f10_registration_link_issuance_limit.sql` | db-migration | P1 | 14 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261120110100_f18_nutrition_audit_allowlist.sql` | db-migration | P1 | 123 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261120110200_f18_selection_audit_verified_ids.sql` | db-migration | P1 | 94 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261120170000_f17_workout_template_assign_run.sql` | db-migration | P1 | 272 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261120180000_f19_plan_revision_contributors.sql` | db-migration | P1 | 389 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261120190001_f17_promote_workspace_template.sql` | db-migration | P1 | 148 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261120200100_f18_uuid_item_alternative_ids.sql` | db-migration | P1 | 246 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261120210000_f18_nutrition_export_audit.sql` | db-migration | P1 | 243 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261121000000_f17_workout_publish_intake_gate.sql` | db-migration | P1 | 50 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261121010000_f17_load_workout_template_version.sql` | db-migration | P1 | 169 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261121100000_f9_c5_package_preflight.sql` | db-migration | P1 | 269 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261121110000_f9_c5_package_preflight_v2.sql` | db-migration | P1 | 332 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261121200000_f18_export_audit_uuid_guard.sql` | db-migration | P1 | 125 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261122000000_f17_workout_assignment_idempotency.sql` | db-migration | P1 | 293 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261122010000_f17_workout_export_audit.sql` | db-migration | P1 | 167 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261122030000_f17_revision_contributor_actions.sql` | db-migration | P1 | 71 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261122040000_f3_governance_and_departure.sql` | db-migration | P1 | 126 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261122060000_auth_recovery_limits_t031.sql` | db-migration | P1 | 87 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261122120000_f15_copy_remap_question_references.sql` | db-migration | P1 | 127 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261123000000_f22_client_nutrition_plan_view.sql` | db-migration | P1 | 81 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261124020000_f9_package_promotion_periods.sql` | db-migration | P1 | 156 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261124040000_f11_client_trainer_distribution.sql` | db-migration | P1 | 227 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261124090000_trainer_recovery_link_capability.sql` | db-migration | P1 | 47 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261124110000_f9_package_version_market_reads.sql` | db-migration | P1 | 82 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261124120000_f12_approval_distribution_job_emit.sql` | db-migration | P1 | 65 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261124130000_f17_client_workout_projection.sql` | db-migration | P1 | 472 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261125010000_f11_client_code.sql` | db-migration | P1 | 126 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261125020000_f13_overdue_access_input.sql` | db-migration | P1 | 130 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261125030000_f23_food_replacement_requests.sql` | db-migration | P1 | 523 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261125030100_f23_timeline_replacement_events.sql` | db-migration | P1 | 69 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261125030200_f23_notifications.sql` | db-migration | P1 | 263 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261125030300_f23_measurements_overdue_restriction.sql` | db-migration | P1 | 20 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261125030400_f23_review_fixes.sql` | db-migration | P1 | 322 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261203000000_f24_client_leaderboard.sql` | db-migration | P1 | 828 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261203000100_f24_client_goal_types.sql` | db-migration | P1 | 145 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261203000200_f24_full_ranking.sql` | db-migration | P1 | 152 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261203000300_f24_goal_read_no_answer_tables.sql` | db-migration | P1 | 33 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261203000400_f24_private_rank_eligible.sql` | db-migration | P1 | 58 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261203000500_f24_dashboard_notice_once.sql` | db-migration | P1 | 45 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261203000600_f24_overdue_gating.sql` | db-migration | P1 | 74 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215010000_f11_account_deletion.sql` | db-migration | P1 | 2204 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215010100_f11_account_deletion_fixes.sql` | db-migration | P1 | 183 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215010200_f11_f24_username_guard_composition.sql` | db-migration | P1 | 122 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215020000_branding_upload_application_seam.sql` | db-migration | P1 | 114 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215020100_branding_upload_terminalize.sql` | db-migration | P1 | 56 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215030000_f15_d1_privacy_erasure.sql` | db-migration | P1 | 615 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215040000_staff_password_reset_hook_limits.sql` | db-migration | P1 | 141 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215050000_f9_workspace_package_categories_init.sql` | db-migration | P1 | 49 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215060000_packages_reporting.sql` | db-migration | P1 | 294 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215060100_packages_reporting_fx_save_fix.sql` | db-migration | P1 | 62 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261215090000_f11_financial_confirmation_null_guard.sql` | db-migration | P1 | 45 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261216030000_f9_tier_display_names.sql` | db-migration | P1 | 162 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261216030001_f9_tier_display_name_limits_and_po_overrides.sql` | db-migration | P1 | 86 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261217010000_f13_sales_productivity_units.sql` | db-migration | P1 | 144 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261218010000_f9_reporting_po_wo_client_names.sql` | db-migration | P1 | 97 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223020000_f11_distribution_terminal_role_change.sql` | db-migration | P1 | 160 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223050000_f22_overdue_plan_restriction.sql` | db-migration | P1 | 521 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223050100_f22_delivery_notice_hook.sql` | db-migration | P1 | 225 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223050200_f22_directory_assignment_filter.sql` | db-migration | P1 | 135 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223050300_f22_nutrition_export_audit_overdue.sql` | db-migration | P1 | 130 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223050400_f22_directory_username_search.sql` | db-migration | P1 | 129 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223060000_t057_client_late_trainer_alert.sql` | db-migration | P1 | 369 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223070000_retention_purge_eligibility.sql` | db-migration | P1 | 67 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223070001_retention_purge_authz.sql` | db-migration | P1 | 15 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223090000_f22_directory_new_check_ins.sql` | db-migration | P1 | 144 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223100000_retention_purge_refund_hold.sql` | db-migration | P1 | 45 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223100100_retention_purge_apply.sql` | db-migration | P1 | 396 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261223110000_retention_purge_audit_pseudonymization.sql` | db-migration | P1 | 214 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225010000_p7_checkin_followup_transitions.sql` | db-migration | P1 | 245 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225020100_p7_earned_points.sql` | db-migration | P1 | 121 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225030000_p7_payroll_money.sql` | db-migration | P1 | 477 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225080000_p7_retention_purge.sql` | db-migration | P1 | 61 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225100000_p7_own_compensation_read.sql` | db-migration | P1 | 67 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225120000_p7_month_close_and_period_fence.sql` | db-migration | P1 | 152 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225130000_p7_monthly_quality_and_reminders.sql` | db-migration | P1 | 821 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225135000_p7_quality_review_fixes.sql` | db-migration | P1 | 593 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225140000_workforce_strikes.sql` | db-migration | P1 | 385 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225150000_p7_sales_earned_points.sql` | db-migration | P1 | 118 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225190000_p7_channels_audit_exclusion.sql` | db-migration | P1 | 18 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225200000_p7_workforce_report.sql` | db-migration | P1 | 236 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225210000_p7_checkin_delay_penalty.sql` | db-migration | P1 | 213 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261225220000_p7_sales_monthly_projection.sql` | db-migration | P1 | 91 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226020000_po_reporting_drilldown.sql` | db-migration | P1 | 204 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226030000_po_export_backend.sql` | db-migration | P1 | 354 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226100000_workforce_strike_reason_codes.sql` | db-migration | P1 | 142 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226110000_s72_p7_s1_forward_fixes.sql` | db-migration | P1 | 199 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226120000_p7_checkin_history_forward_fix.sql` | db-migration | P1 | 108 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226130000_p7_payroll_resume_and_currency_fix.sql` | db-migration | P1 | 159 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226140000_p7_quality_access_and_lock_order.sql` | db-migration | P1 | 51 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226160000_p7_sales_funnel_read.sql` | db-migration | P1 | 85 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226170000_p7_sales_refund_reversal.sql` | db-migration | P1 | 308 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226180000_workforce_plan_delay.sql` | db-migration | P1 | 188 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226180100_workforce_plan_delay_reattribution.sql` | db-migration | P1 | 172 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226200000_po_reporting_refunds_counts.sql` | db-migration | P1 | 318 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226201000_f23_subscription_expiry_notices.sql` | db-migration | P1 | 432 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261226202000_f22_client_expiry_notices.sql` | db-migration | P1 | 676 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261227020000_f23_reattached_expiry_min_activation.sql` | db-migration | P1 | 218 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261227020100_p7_strike_correction_history_read.sql` | db-migration | P1 | 52 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261227030000_p7_manual_point_adjustments.sql` | db-migration | P1 | 332 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261227040000_p7_workforce_report_manual_lineage.sql` | db-migration | P1 | 252 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261229000000_p7_revoke_anon_own_compensation.sql` | db-migration | P1 | 6 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230000000_po_export_review_fixes.sql` | db-migration | P1 | 30 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230000100_po_reporting_rounding.sql` | db-migration | P1 | 195 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230000200_po_reporting_page_size.sql` | db-migration | P1 | 127 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230010000_p7_quality_net_points.sql` | db-migration | P1 | 346 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230120000_p7_quality_finalized_month_fence.sql` | db-migration | P1 | 230 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230130000_export_guards_and_reporting_source_cleanup.sql` | db-migration | P1 | 216 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230140000_p7_sales_funnel_event_facts.sql` | db-migration | P1 | 194 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230160000_po_export_retrieval_failure_audit.sql` | db-migration | P1 | 27 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230170000_p7_sales_refund_reversal_category.sql` | db-migration | P1 | 283 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230190000_expiry_notice_retention.sql` | db-migration | P1 | 51 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230210000_po_export_retrieval_failure_server_only.sql` | db-migration | P1 | 30 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261230220000_p7_workforce_report_ordered_aggregates.sql` | db-migration | P1 | 285 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261231000000_p7_followup_disputes.sql` | db-migration | P1 | 427 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261231010000_p7_drop_legacy_sales_monthly_alias.sql` | db-migration | P1 | 2 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261231020000_p7_workforce_report_dispute_entry.sql` | db-migration | P1 | 303 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261231030000_retention_purge_po_identity.sql` | db-migration | P1 | 45 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261231040000_staff_display_name_required.sql` | db-migration | P1 | 40 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20261231050000_staff_display_names_batch.sql` | db-migration | P1 | 25 | static-pass | static pass B (final-state scan) |
+| `supabase/migrations/20270101000000_packages_reporting_fx_resolver.sql` | db-migration | P1 | 41 | static-pass | static pass B (final-state scan) |
 | `tests/contract/refund-operation.contract.test.ts` | test | P2 | 96 | todo | |
 | `tests/contracts/f19-plan-copy.test.ts` | test | P2 | 251 | todo | |
 | `tests/contracts/f19-plan-core-client.test.ts` | test | P2 | 78 | todo | |
@@ -3112,7 +3114,7 @@
 | `tests/unit/workout-template-manager.test.tsx` | test | P2 | 174 | todo | |
 | `tests/unit/workout-volume-ui.test.tsx` | test | P2 | 227 | todo | |
 | `tests/unit/workout-volume.test.ts` | test | P2 | 165 | todo | |
-| `tsconfig.json` | config | P1 | 32 | todo | |
+| `tsconfig.json` | config | P1 | 32 | static-pass | static pass A/C |
 | `vendor/glisse/LICENSE` | vendored | excluded-vendored | 21 | excluded | |
 | `vendor/glisse/NOTICE.md` | vendored | excluded-vendored | 8 | excluded | |
 | `vendor/glisse/README.md` | vendored | excluded-vendored | 34 | excluded | |
@@ -3122,17 +3124,17 @@
 | `vendor/glisse/dist/index.js` | vendored | excluded-vendored | 2677 | excluded | |
 | `vendor/glisse/dist/styles.css` | vendored | excluded-vendored | 1083 | excluded | |
 | `vendor/glisse/package.json` | vendored | excluded-vendored | 55 | excluded | |
-| `vitest.config.ts` | config | P1 | 14 | todo | |
-| `vitest.integration.config.ts` | config | P1 | 13 | todo | |
-| `workers/cron/src/account-deletion.ts` | worker | P1 | 328 | todo | |
-| `workers/cron/src/branding-gc.ts` | worker | P1 | 101 | todo | |
-| `workers/cron/src/drain.ts` | worker | P1 | 245 | todo | |
-| `workers/cron/src/fx-snapshot-resolver.ts` | worker | P1 | 233 | todo | |
-| `workers/cron/src/handlers.ts` | worker | P1 | 134 | todo | |
-| `workers/cron/src/index.ts` | worker | P1 | 87 | todo | |
-| `workers/cron/src/po-export-expiry.ts` | worker | P1 | 39 | todo | |
-| `workers/cron/src/refund-auth-lockout.ts` | worker | P1 | 142 | todo | |
-| `workers/cron/src/rpc.ts` | worker | P1 | 59 | todo | |
-| `workers/cron/src/types.ts` | worker | P1 | 10 | todo | |
-| `workers/cron/wrangler.jsonc` | worker | P1 | 10 | todo | |
-| `wrangler.jsonc` | config | P1 | 12 | todo | |
+| `vitest.config.ts` | config | P1 | 14 | static-pass | static pass A/C |
+| `vitest.integration.config.ts` | config | P1 | 13 | static-pass | static pass A/C |
+| `workers/cron/src/account-deletion.ts` | worker | P1 | 328 | static-pass | static pass A/C |
+| `workers/cron/src/branding-gc.ts` | worker | P1 | 101 | static-pass | static pass A/C |
+| `workers/cron/src/drain.ts` | worker | P1 | 245 | static-pass | static pass A/C |
+| `workers/cron/src/fx-snapshot-resolver.ts` | worker | P1 | 233 | static-pass | static pass A/C |
+| `workers/cron/src/handlers.ts` | worker | P1 | 134 | static-pass | static pass A/C |
+| `workers/cron/src/index.ts` | worker | P1 | 87 | static-pass | static pass A/C |
+| `workers/cron/src/po-export-expiry.ts` | worker | P1 | 39 | static-pass | static pass A/C |
+| `workers/cron/src/refund-auth-lockout.ts` | worker | P1 | 142 | static-pass | static pass A/C |
+| `workers/cron/src/rpc.ts` | worker | P1 | 59 | static-pass | static pass A/C |
+| `workers/cron/src/types.ts` | worker | P1 | 10 | static-pass | static pass A/C |
+| `workers/cron/wrangler.jsonc` | worker | P1 | 10 | static-pass | static pass A/C |
+| `wrangler.jsonc` | config | P1 | 12 | static-pass | static pass A/C |

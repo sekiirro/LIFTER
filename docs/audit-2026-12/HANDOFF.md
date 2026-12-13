@@ -11,9 +11,9 @@
 
 | Phase | State |
 |---|---|
-| 1. Discovery, inventory, coverage ledger | in progress |
-| 1. Baseline (tests/lint/typecheck/build) | not started |
-| 2. Security | not started |
+| 1. Discovery, inventory, coverage ledger | done (COVERAGE-LEDGER.md) |
+| 1. Baseline (tests/lint/typecheck/build) | done (BASELINE.md) |
+| 2. Security | static pass done on app/API, SQL final state, workers/CI/deps; fixes in progress |
 | 3. Database / RLS | not started |
 | 4. Architecture / code quality | not started |
 | 5. Performance | not started |
@@ -21,7 +21,13 @@
 
 ## Where to resume
 
-Next step: baseline.
+Local test stack: `supabase start` (CLI 2.122.0) then
+`eval "$(supabase status -o env | sed 's/^/export /')"; export LIFTER_SUPABASE_STACK=a`
+and `npx vitest run --config vitest.integration.config.ts --configLoader=runner <files>`.
+
+Detailed findings are kept outside this public repository until fixed (the repo is public);
+the PO has the full reports. Next step: fix the confirmed findings one by one, each with a
+failing test first.
 
 ## Production actions (not applied)
 
