@@ -34,3 +34,8 @@ failing test first.
 - Migration 20270101005000_audit_payroll_after_approval_flag.sql ships with this branch (read-only
   change to p7_get_payroll_month; no data change).
 - Further production steps are listed in the private handoff.
+
+## PO decisions
+
+- 2026-12-14: Telegram webhook and worker routes stay blocked by middleware until Telegram goes
+  live. When it does, add only the two exact paths to the public list and keep the secret checks.
