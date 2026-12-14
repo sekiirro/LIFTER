@@ -6,17 +6,17 @@ Nothing here needs a production change unless stated.
 
 ## Phase 3: database and RLS (automated catalog checks)
 
-| Check | Result |
-|---|---|
-| `public` tables without RLS | none |
-| Tables or functions granting anything to `anon` | only `client_signup`, `client_signup_admit`, `registration_link_open` (public signup/registration by design) |
-| `SECURITY DEFINER` functions in `public`/`app_private` without `search_path` | none; all pin `search_path=''` |
-| Policies with `using (true)` | only for the internal `branding_definer` role |
-| Policies for `anon`/`PUBLIC` | none |
-| Exposed API schemas | `public`, `graphql_public` only (`app_private` is not exposed) |
-| `public` definer RPCs callable by `authenticated` | 206; every one checks `auth.uid()`/a role or capability guard itself or delegates to a guarded overload/`app_private` core (21 without an obvious guard keyword were read one by one) |
-| Direct table writes for `authenticated` | only `staff_profiles`, `workspace_memberships`, `workspaces`, each limited by column grants and Platform Owner policies |
-| Storage buckets | private; branding buckets have no size/MIME limit (Low, see private report) |
+| Check                                                                        | Result                                                                                                                                                                                |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public` tables without RLS                                                  | none                                                                                                                                                                                  |
+| Tables or functions granting anything to `anon`                              | only `client_signup`, `client_signup_admit`, `registration_link_open` (public signup/registration by design)                                                                          |
+| `SECURITY DEFINER` functions in `public`/`app_private` without `search_path` | none; all pin `search_path=''`                                                                                                                                                        |
+| Policies with `using (true)`                                                 | only for the internal `branding_definer` role                                                                                                                                         |
+| Policies for `anon`/`PUBLIC`                                                 | none                                                                                                                                                                                  |
+| Exposed API schemas                                                          | `public`, `graphql_public` only (`app_private` is not exposed)                                                                                                                        |
+| `public` definer RPCs callable by `authenticated`                            | 206; every one checks `auth.uid()`/a role or capability guard itself or delegates to a guarded overload/`app_private` core (21 without an obvious guard keyword were read one by one) |
+| Direct table writes for `authenticated`                                      | only `staff_profiles`, `workspace_memberships`, `workspaces`, each limited by column grants and Platform Owner policies                                                               |
+| Storage buckets                                                              | private; branding buckets have no size/MIME limit (Low, see private report)                                                                                                           |
 
 ## Phase 4: code quality (static)
 
