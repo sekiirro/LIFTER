@@ -39,3 +39,9 @@ failing test first.
 
 - 2026-12-14: Telegram webhook and worker routes stay blocked by middleware until Telegram goes
   live. When it does, add only the two exact paths to the public list and keep the secret checks.
+
+## Cloudflare security-audit skill pass (2026-12-15)
+
+A second, tool-driven pass with Cloudflare's security-audit skill is in progress. Its working
+files and findings are kept private, outside this repository. Paused by the owner during phase 2
+(second check); resume from the private handoff notes.
