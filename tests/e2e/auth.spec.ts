@@ -281,7 +281,11 @@ async function requestReset(page: Page, email: string) {
     .getByRole('button', { name: m['auth.requestReset'] })
     .click();
   const status = resetRegion.getByRole('status');
-  await expect(status).toContainText(m['auth.staffResetConfirm']);
+  // The permitted address waits for the send-email hook to deliver the mail
+  // ("Sending…" until then), which can exceed the default 5 s on CI.
+  await expect(status).toContainText(m['auth.staffResetConfirm'], {
+    timeout: 30_000,
+  });
   return (await status.textContent())?.trim() ?? '';
 }
 

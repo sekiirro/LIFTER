@@ -188,6 +188,9 @@ for (const locale of ['ar', 'en'] as const) {
         page,
       }) => {
         test.skip(!local, 'Requires the selected local Supabase stack.');
+        // Library, add, edit and detail with four axe passes exceed the
+        // default 30 s test budget on CI runners.
+        test.setTimeout(120_000);
         await page.setViewportSize({
           width: viewport.width,
           height: viewport.height,
