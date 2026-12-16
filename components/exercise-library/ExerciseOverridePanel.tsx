@@ -7,7 +7,7 @@
  * closed (nothing claimed saved). Empty alternatives is a valid save, not a reset. Actions and validation are unchanged.
  */
 import { useRouter } from 'next/navigation';
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, useSyncExternalStore } from 'react';
 import {
   resetExerciseOverrideFieldAction,
   saveExerciseOverrideAction,
@@ -37,6 +37,8 @@ import {
   RepsInputs,
   TextArea,
 } from './ExerciseFields';
+
+const subscribeNever = () => () => {};
 
 export function ExerciseOverridePanel({
   locale,
@@ -187,7 +189,15 @@ export function ExerciseOverridePanel({
       ) : null}
     </span>
   );
+  // Text fields stay disabled until hydration: a pre-hydration edit is otherwise
+  // merged with the server-rendered textarea text (typed value + Global description).
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
   const disabled = busy !== null || saving;
+  const textDisabled = disabled || !hydrated;
 
   return (
     <section
@@ -232,7 +242,7 @@ export function ExerciseOverridePanel({
               dir="ltr"
               lang="en"
               maxLength={200}
-              disabled={disabled}
+              disabled={textDisabled}
               error={err('name')}
               onChange={(e) =>
                 patch(
@@ -248,7 +258,7 @@ export function ExerciseOverridePanel({
               dir="rtl"
               lang="ar"
               maxLength={200}
-              disabled={disabled}
+              disabled={textDisabled}
               onChange={(e) =>
                 patch(
                   { names: { ...draft.names, ar: e.currentTarget.value } },
@@ -266,7 +276,7 @@ export function ExerciseOverridePanel({
             id={id('description')}
             label={m['catalog.editorDescription']}
             value={draft.description}
-            disabled={disabled}
+            disabled={textDisabled}
             error={err('description')}
             onChange={(e) =>
               patch({ description: e.currentTarget.value }, 'description')
@@ -282,7 +292,7 @@ export function ExerciseOverridePanel({
             label={m['catalog.editorNotes']}
             value={draft.notes}
             rows={3}
-            disabled={disabled}
+            disabled={textDisabled}
             error={err('notes')}
             onChange={(e) => patch({ notes: e.currentTarget.value }, 'notes')}
           />
@@ -300,7 +310,7 @@ export function ExerciseOverridePanel({
             inputMode="url"
             placeholder="https://"
             value={draft.videoUrl}
-            disabled={disabled}
+            disabled={textDisabled}
             error={err('video')}
             onChange={(e) =>
               patch({ videoUrl: e.currentTarget.value }, 'video')
@@ -359,7 +369,7 @@ export function ExerciseOverridePanel({
             inputMode="numeric"
             dir="ltr"
             value={draft.restSeconds}
-            disabled={disabled}
+            disabled={textDisabled}
             error={err('default_rest_time')}
             className="max-w-48"
             onChange={(e) =>
@@ -378,7 +388,7 @@ export function ExerciseOverridePanel({
             inputMode="numeric"
             dir="ltr"
             value={draft.rir}
-            disabled={disabled}
+            disabled={textDisabled}
             error={err('default_rir')}
             className="max-w-48"
             onChange={(e) =>
