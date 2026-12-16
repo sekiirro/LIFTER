@@ -61,6 +61,9 @@ for (const locale of ['ar', 'en'] as const) {
             { exact: true },
           ),
         ).toHaveCount(1);
+        // Enter animations can restart after hydration; measure the resting
+        // page, not a mid-fade frame.
+        await settleAnimations(page);
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze();

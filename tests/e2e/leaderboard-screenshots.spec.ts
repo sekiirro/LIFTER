@@ -475,22 +475,34 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     ]);
     await installLeaderboardSession(context, f.trainerA.client);
     await page.goto(path);
-    await page
-      .getByRole('button', {
-        name: `${m['s92.rec.edit']}: ${m['clientGoals.goalType']}`,
-      })
-      .click();
-    await page
-      .getByLabel(m['clientGoals.goalType'], { exact: true })
-      .selectOption('fat_loss');
+    const goalSelect = page.getByLabel(m['clientGoals.goalType'], {
+      exact: true,
+    });
+    // A click that lands before hydration is lost on CI runners: retry the
+    // edit click until the goal select is shown.
+    await expect(async () => {
+      await page
+        .getByRole('button', {
+          name: `${m['s92.rec.edit']}: ${m['clientGoals.goalType']}`,
+        })
+        .click({ timeout: 5_000 });
+      await expect(goalSelect).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 60_000 });
+    await goalSelect.selectOption('fat_loss');
     await page.getByRole('button', { name: m['s92.rec.save'] }).click();
     await expect(
       page.getByRole('status').filter({ hasText: m['clientGoals.saved'] }),
     ).toBeVisible();
     await page.reload();
+    // The saved goal shows in the overview card and in the profile record.
+    await expect(
+      page
+        .getByRole('region', { name: m['s100.cl.subscription'] })
+        .getByText(m['clientGoals.goalType.fatLoss'], { exact: true }),
+    ).toBeVisible();
     await expect(
       page.getByText(m['clientGoals.goalType.fatLoss'], { exact: true }),
-    ).toBeVisible();
+    ).toHaveCount(2);
   });
 
   test.afterAll(async () => {
