@@ -89,7 +89,8 @@ const DAY_TYPE_KEYS = ['id', 'name', 'trainingDay', 'targets'] as const;
 
 const TARGETS_KEYS = ['kcal', 'protein', 'carbs', 'fat'] as const;
 
-const DAY_KEYS = ['dayIndex', 'dayTypeId', 'meals'] as const;
+const DAY_KEYS = ['dayIndex', 'dayTypeId', 'meals', 'note'] as const;
+export const NUTRITION_MAX_CYCLES = 14;
 
 const MEAL_KEYS = ['id', 'name', 'note', 'recipeUrl', 'items'] as const;
 
@@ -584,11 +585,15 @@ export function validateNutritionDocument(
   }
 
   const structure = doc.structure;
-  if (structure !== 'single_day' && structure !== 'seven_day') {
+  if (
+    structure !== 'single_day' &&
+    structure !== 'seven_day' &&
+    structure !== 'cycle'
+  ) {
     throw new NutritionDocumentError(
       'structure',
       'structure',
-      'structure must be single_day or seven_day',
+      'structure must be single_day, seven_day or cycle',
     );
   }
 
@@ -639,6 +644,21 @@ export function validateNutritionDocument(
         'seven_day must not carry a top-level meals array',
       );
     }
+    const cycle = structure === 'cycle';
+    if (
+      cycle &&
+      Array.isArray(doc.days) &&
+      (doc.days.length < 1 || doc.days.length > NUTRITION_MAX_CYCLES)
+    ) {
+      throw new NutritionDocumentError(
+        'day_index',
+        'days',
+        'cycle requires 1-14 days',
+      );
+    }
+    const lastIndex = cycle
+      ? (Array.isArray(doc.days) ? doc.days.length : 0) - 1
+      : 6;
     if (!Array.isArray(doc.days)) {
       throw new NutritionDocumentError(
         'structure',
@@ -656,12 +676,12 @@ export function validateNutritionDocument(
         typeof dayIndex !== 'number' ||
         !Number.isInteger(dayIndex) ||
         dayIndex < 0 ||
-        dayIndex > 6
+        dayIndex > lastIndex
       ) {
         throw new NutritionDocumentError(
           'day_index',
           `${dayField}.dayIndex`,
-          'dayIndex must be an integer 0-6',
+          `dayIndex must be an integer 0-${lastIndex}`,
         );
       }
       if (seen.has(dayIndex)) {
@@ -685,13 +705,24 @@ export function validateNutritionDocument(
         context,
         idRegistry,
       );
-      return {
+      const day: NutritionDay = {
         dayIndex,
         dayTypeId: obj.dayTypeId,
         meals: dayMeals,
       };
+      if (obj.note !== undefined && obj.note !== null) {
+        if (!cycle || typeof obj.note !== 'string' || obj.note.length > 2000) {
+          throw new NutritionDocumentError(
+            'note',
+            `${dayField}.note`,
+            'a cycle note must be a string of at most 2000 characters',
+          );
+        }
+        day.note = obj.note;
+      }
+      return day;
     });
-    if (seen.size !== 7) {
+    if (!cycle && seen.size !== 7) {
       throw new NutritionDocumentError(
         'day_index',
         'days',

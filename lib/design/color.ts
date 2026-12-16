@@ -14,7 +14,7 @@ export type BrandVariants = {
   source: Hex;
   adjusted: boolean;
 };
-export const DEFAULT_BRAND: Hex = '#059669';
+export const DEFAULT_BRAND: Hex = '#0071E3';
 const DARK_LABEL: Hex = '#0B0C0E';
 
 export function parseHex(input: string): Hex | null {

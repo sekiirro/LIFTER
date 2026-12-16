@@ -1,4 +1,76 @@
+## S96 final-tree consistency revalidation (2026-12-16)
+
+Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
+
+## S93-PO-7 page-size analysis — 2026-12-07 02:14 +02:00
+
+### Spec Kit entry check
+
+- PASS — `spec.md` FR-031 and SC-025 include measurable page-size, server-side pagination, C42 pager and cross-query selection requirements with Given/When/Then coverage in the directory story.
+- PASS — Clarifications cite S93-PO-7 and explicitly close the page-size/pagination/selection decisions; no open ambiguity remains.
+- PASS — `plan.md` covers the changed directory slice; `tasks.md` T076 is tagged FR-031/SC-025 and remains unticked pending tests.
+- PASS — this analysis follows all spec, contract, plan and task changes. 0 open CRITICAL, 0 open HIGH.
+
+### Findings
+
+- PASS — default page-size owners are `DIRECTORY_PAGE_SIZE` and `CLIENTS_PAGE_SIZE`; the supplied RPC already supports `p_limit` and offset and will remain unchanged.
+- PASS — existing C42 Morphing Page Dots remains the pager; validate its dots/page count against server results without changing component appearance or behavior.
+- PASS — selection must persist across pagination, search and filters; tests will verify page 1 → 2 → 1 and selection-bar count.
+- PASS — the export contract's 50-ID request maximum is distinct from page size and remains unchanged.
+
+**Result:** Entry PASS for T076; **0 open CRITICAL, 0 open HIGH; no open ambiguity.**
+
+## S92 directory RPC reconciliation analysis � 2026-12-06
+
+### Spec Kit entry check
+
+- PASS � `spec.md` has numbered FR-031, measurable SC-031 and a Given/When/Then scenario covering badge filtering, Trainer composition and the unchanged authorization boundary. The source is S92 architect ruling 3 in `C:/Users/NEW LAP/.lifter/p9/s91/tasks/P04/NOTES.md`.
+- PASS � Clarifications explicitly state badge-to-lifecycle mapping, that F13/F28 lifecycle is unchanged, and that Other is filterable; no open ambiguity remains.
+- PASS � `plan.md` defines the forward-only composition and Stack C verification. `tasks.md` T075 is tagged FR-031/FR-035/SC-031, and traceability has a pending evidence row.
+- PASS � this Analyze entry follows the latest spec, contract, plan, task and traceability edits. No CRITICAL/HIGH finding remains.
+
+### Findings
+
+- PASS � The current version-order winner contains BE-07 trainer parsing and the OR predicate but its Status predicate also matches raw approval/source values; the earlier P04c definition contains badge mapping but not trainer filtering. T075 composes both in one superseding definition.
+- PASS � Status wire values remain explicit and bounded: Pending=`pending-approval`; Active=`active`/`future`; Expiring=`expiring`; Expired=`expired`; Frozen=`frozen`; Awaiting activation=`awaiting_activation`; Refunded=`refunded`; Other=`other`. Only lifecycle/badge state determines matches.
+- PASS � Trainer IDs and Unassigned stay OR-ed within Trainer; all remaining categories, including Status, stay AND-ed. Authorization remains authenticated plus the existing `coaching_work` workspace check.
+- PASS � Tests use valid workspace arguments for role/foreign/revoked/pending-session authorization probes and include the existing workspace-predicate mutation proof. A normalized `pg_get_functiondef` comparison checks the full live body against the migration.
+
+**Result:** Entry PASS for T075; **0 open CRITICAL, 0 open HIGH; no open ambiguity.**
+
 # Analyze — F11 client accounts
+
+## S92 BE-07 Trainer facet analysis — 2026-12-06 (revalidated after migration allocation)
+
+### Spec Kit entry check
+
+- PASS — `spec.md` has numbered FR-035, measurable SC-030 and a Given/When/Then acceptance scenario for the Trainer facet; authority is S91-PO-1 directive §7 CT-FLT-1 and S92 architect ruling 2 in P04 NOTES.
+- PASS — Clarifications specify returned fields, generic denial, same `coaching_work` directory authorization, and OR-within Trainer semantics; no open ambiguity for this backend scope.
+- PASS — `plan.md` covers the facet RPC, server boundary, directory filter, grants and catalog/drift checks; `tasks.md` T074 is tagged FR-035/SC-030.
+- PASS — this Analyze entry is dated after the spec, plan and task edits below; no CRITICAL/HIGH finding remains for implementation.
+
+### Findings
+
+- PASS — authorization repeats `staff_client_directory_v2`'s `has_workspace_access(workspace, 'coaching_work')` wall in SQL and the application action; malformed input is not used to prove denial.
+- PASS — facet derives only from same-workspace directory source rows, existing assignment resolver and trainer display names; no staff profile grants or RLS changes.
+- PASS — selected trainer IDs and `includeUnassigned` share one OR predicate; all other categories remain AND-ed.
+- PASS — integration tests will exercise authorized WO output, foreign workspace, role without the existing capability, revoked membership, pending JWT and a rollback-only workspace-predicate mutation.
+- PASS — the migration allocation follows the actual Stack C/P04c head at `20270106100000`; the BE-04 rejected migration is acknowledged as an applied history entry whose migration file is intentionally absent.
+
+**Result:** Entry PASS for T074; **0 open CRITICAL, 0 open HIGH; no open ambiguity.**
+
+### S92 BE-07 final implementation and gate recheck — 2026-12-06
+
+- PASS — code commit `295eeb46` implements the facet through `public.staff_client_trainer_facets(uuid)` and `loadClientTrainerFacetsAction`; both forward migrations were applied on Stack C. The RPC returns only trainers derivable from authorized directory rows and the unassigned count. No `staff_profiles` table grants or RLS changed.
+- PASS — unit tests passed 15/15. The three changed Stack C integration files passed 82/82 on each of three consecutive runs, including the valid-argument authorization probes and workspace-predicate mutation proof. Catalog ACL/search-path checks and function drift checks passed.
+- PASS — full static gate passed on the implementation head: 461 files / 5,023 tests, lint, typecheck, format, migration timestamps, changed-document format and diffcheck. Production build passed.
+- Finding — after the three-run Step 0 six-file baseline passed, an idle rerun of the F23 expiry-notice integration timed out at its existing 30-second limit. Stack C had 432,073 staff notices and 783 eligible clients; a representative EXPLAIN used the existing `staff_inbox_notices_revision_stage_dedup` index-only scan. No timeout change or BE-07 database change was justified by that plan. The BE-07 touched integration gate remained green for three consecutive runs.
+
+**Final result:** PASS for T074; **0 open CRITICAL, 0 open HIGH; no open ambiguity.**
+
+## S91 corrected urgency analysis — 2026-12-05
+
+Re-analyzed the S91 directory scope after correcting item 3 from the complete S91-PO-4 record and encoding item 2's approved CSV limits in FR-033/SC-027. The projection now specifies one active PLAN or REVIEW deadline: PLAN reuses the persisted F15 D-03 SLA from the first intake submission and clears on authoritative first-pair delivery; REVIEW reuses the existing 24-hour check-in review window and clears on the coach's reviewed transition. Earlier-of-two behavior is explicit for defensive fixtures, and awaiting activation remains LOW. Export root selection and CSV caps/partial commits are marked PO-approved items 1 and 2. Removed the superseded plan-due ambiguity. FR-031, SC-029, plan and T073 cross-reference the scope. Static spec consistency review: IDs and cross-references align; **0 open CRITICAL, 0 open HIGH; no open ambiguity in this S91 scope.** This analysis follows the latest spec/plan/tasks edits and precedes implementation.
 
 ## S70 date-only status revalidation — 2026-11-24 UTC
 
@@ -757,3 +829,36 @@ CRITICAL open: 0. HIGH open: 0.
 ## S78-PO-16 AI-02 compensating-control re-analysis - 2026-11-29
 
 Re-analyzed after the AI-02 production-blocker requirement and key-custody/evidence contract changed under architect ruling S78-R63 and PO approval S78-PO-16. The approved evidence now records that Vault is not exposed through the Data API; anon/authenticated have no Vault schema usage or object privileges; no anon/authenticated-callable function returns key material; the platform-managed service_role grant from supabase_admin is an exception; its key remains server-only in a Cloudflare Worker secret; and coordinated key rotation is documented. AI-02 remains Open until the PO's hosted checks are recorded. No additional behavior, access policy, or secret-handling requirement is inferred. No task status changed. No open CRITICAL or HIGH findings; no open product ambiguity for this approved wording change.
+
+## S88 C10 manual Add Client analysis — 2026-12-03
+
+Reviewed FR-030/SC-024, the PO-cited clarification, User Story 9, F11 plan/data model, and T065-T067. C10 is limited to PO/WO manual creation in an authorized workspace, all existing signup fields/validation, current package terms, F10 installment constraints, pending state, no payment/activation, and atomic audit. F12 FR-030 owns approval from exactly one immutable source. The plan retains link-backed signup and requires a distinct manual terms source; F12 and every touched consumer must preserve `registration_link_id` compatibility. Authorization is required in both the Server Action and SQL/RLS. RED, independent role/membership/snapshot/audit mutations, Stack C integration and RLS-catalog checks are explicit and remain unticked until evidence exists. No new product behavior or capability is introduced. **CRITICAL open: 0. HIGH open: 0. No open ambiguities for the PO-approved C10 scope. Entry PASS for implementation after the required RED tests are added and observed failing.**
+
+## S91 BE-01 Analyze — 2026-12-05
+
+### Entry check
+
+- PASS — `spec.md`: FR-031–FR-034, SC-025–SC-028 and User Story 10 add measurable directory, preference, import and assignment requirements with Given/When/Then scenarios; the S91 clarification cites CT requirements and A1–A7.
+- PASS — Clarifications cite S91-PO-1 and identify the open CSV maximum row count and reversible bulk-current-published-revision assumption.
+- PASS — `plan.md` S91 BE-01 covers projection/query, preferences, CSV, reassignment, bulk export and additive migration allocation; `tasks.md` T068–T072 are tagged to the new FR/SC ids.
+- PASS — this entry is dated after specification, plan and task changes. No CRITICAL/HIGH finding remains for the independent implementation scope.
+
+### Findings and disposition
+
+- PASS — directory reads retain the app `coaching_work` wall and authenticated `staff_client_directory` SQL wall; filtering, sorting and pagination are server-side, with client id tie-break.
+- PASS — projection derives lifecycle, expiry and next-due values from existing authoritative sources. Awaiting activation is LOW urgency without synthetic SLA breaches. Package rank is catalog order; no new lifecycle/SLA source is introduced.
+- PASS — preference ownership is `(workspace_id, user_id, table_key)` with forced RLS and reset-as-delete.
+- PASS — trainer reassignment uses the existing RPC and PO-only application boundary; no permission/capability is expanded.
+- PASS — workout/nutrition bulk export stays within F17/F18 readers and their authorization, RLS, formula safety, selection integrity and audit; each selected client has an explicit outcome. Single-revision export remains unchanged.
+- BLOCKED (product decision) — CSV row cap and behavior when a row fails after preview have no approved value/semantics. T070 parsing/preview may proceed; choosing a limit, batch partial-success rule, and enabling commit remain blocked. Record in the lane report as PO-DECISION-NEEDED.
+- ASSUMPTION (reversible) — bulk export uses each client's current published revision per A5; pending PO decision as directed by the brief.
+
+**Result:** Entry PASS for T068, T069, T071 and bulk export after required RED tests exist. T070 preview may proceed; cap enforcement and commit behavior remain blocked. **CRITICAL open: 0. HIGH open: 0.**
+
+## S91 BE-01 due-source and CSV decision reanalysis — 2026-12-05
+
+Historical analysis before the corrected S91-PO-4 item 3. Superseded on 2026-12-05 by the corrected urgency analysis at the top of this file: F15 persists the D-03 deadline for the first intake submission, and the directory reuses that authoritative fact. This earlier source-ambiguity finding is closed by the corrected PO rule and implementation plan.
+
+## S91 BE-01 CSV default reanalysis (2026-12-05)
+
+Revalidated FR-033, SC-027, plan, T070 and the frontend contract after choosing reversible operational defaults of 500 data rows / 1 MB and independent per-row commit outcomes. The preview RPC is read-only and repeats workspace authorization, package-currentness and uniqueness checks; commit routes each valid row through the existing audited manual-create path. PO confirmation/change remains recorded as an open decision. The directory's next-plan deadline remains blocked on an authoritative source. **CRITICAL 0; HIGH 0.**

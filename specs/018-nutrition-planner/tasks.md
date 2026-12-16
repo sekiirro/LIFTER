@@ -111,3 +111,7 @@ T001–T006 fix the original contracts. T007–T015 build persistence and RPCs a
 | F18-SC-010  | T016                               |
 | F18-SC-011  | T002, T025 (half-up tie fixtures)  |
 | F18-SC-012  | T001, T005, T025                   |
+
+## S91 BE-01 bulk nutrition export (F18-FR-024 / F18-SC-013)
+
+- [x] T030 [F18-FR-024, F18-SC-013] Add per-client current-published-revision nutrition export for F11 bulk orchestration. Preserve single-client explicit/historical-revision selection. Test per-client authorization, RLS, audit success/denial, missing revision, no drafts, selected content and PDF/Excel output handles on Stack C. Verified on Stack C: `tests/integration/client-directory-v2.test.ts` checks current nutrition publication, missing revision and per-format success/denial audits; `tests/integration/nutrition-export.test.ts` passed 18/18.

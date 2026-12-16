@@ -1,8 +1,13 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import Page from '../../app/(app)/exercise-library/[exerciseId]/page';
-import EditPage from '../../app/(app)/exercise-library/[exerciseId]/edit/page';
+
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
+import Page from '../../app/(app)/(gated)/exercise-library/[exerciseId]/page';
+import EditPage from '../../app/(app)/(gated)/exercise-library/[exerciseId]/edit/page';
 import { en } from '../../lib/i18n/messages/en';
 
 const m = vi.hoisted(() => ({
@@ -24,8 +29,8 @@ vi.mock('../../lib/catalog/server', () => ({
   alternativePickerOptions: m.pickerOptions,
   exerciseOverrideVersion: m.overrideVersion,
 }));
-vi.mock('../../components/catalog/ExerciseOverrideEditor', () => ({
-  ExerciseOverrideEditor: (props: {
+vi.mock('../../components/exercise-library/ExerciseOverridePanel', () => ({
+  ExerciseOverridePanel: (props: {
     workspaceId: string;
     expectedVersion: number;
   }) =>
@@ -45,7 +50,9 @@ vi.mock('../../app/(app)/exercise-library/ExerciseAuthoringForm', () => ({
 vi.mock('next/headers', () => ({ cookies: m.cookies }));
 vi.mock('next/navigation', () => ({
   notFound: m.notFound,
+  forbidden: m.notFound,
   redirect: vi.fn(),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
 }));
 
 const id = '33333333-3333-4333-8333-333333333333';
@@ -378,7 +385,7 @@ describe('production exercise detail route', () => {
       }),
     );
     expect(globalHtml).toContain(
-      `<option value="" selected="">${en['catalog.editorNone']}</option>`,
+      `<option value="__none" selected="">${en['catalog.editorNone']}</option>`,
     );
 
     const workspaceHtml = renderToStaticMarkup(
@@ -390,11 +397,12 @@ describe('production exercise detail route', () => {
         }),
       }),
     );
+    // Rebuilt UI: scope is carried in the URL and shown as a pill (no GET form hidden input).
     expect(workspaceHtml).toContain(
-      '<input type="hidden" name="scope" value="workspace"/>',
+      en['s93.ex.scopeWorkspace' as keyof typeof en] as string,
     );
     expect(workspaceHtml).not.toContain(
-      `<option value="">${en['catalog.editorNone']}</option>`,
+      `<option value="__none" selected="">${en['catalog.editorNone']}</option>`,
     );
   });
 

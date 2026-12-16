@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type postgres from 'postgres';
 import {
@@ -348,5 +349,74 @@ describe('F18 nutrition template operations', () => {
     } catch (error) {
       if ((error as Error).message !== marker) throw error;
     }
+  });
+});
+
+describe('workspace nutrition template draft assignment', () => {
+  it('copies an exact version atomically, checks workspace scope, and replays without a second draft', async () => {
+    const migration = await readFile(
+      new URL(
+        '../../supabase/migrations/20270116100000_wo_nutrition_template_draft.sql',
+        import.meta.url,
+      ),
+      'utf8',
+    );
+    const rollback = new Error('rollback assignment fixture');
+    await expect(
+      db.begin(async (tx) => {
+        const installed =
+          await tx`select to_regprocedure('public.create_nutrition_draft_from_template(uuid,uuid,uuid,integer,uuid,uuid)') is not null as present`;
+        if (!installed[0]?.present) await tx.unsafe(migration);
+        const ws = plan.context.wsA.id;
+        const client = plan.clientId;
+        const staff = plan.context.trainerA.userId;
+        const [created] = await asActor(
+          tx,
+          staff,
+          () => tx`
+        select public.create_nutrition_workspace_template(
+          ${ws}, 'Assignment fixture', ${tx.json(document('assigned'))}, 1, ${randomUUID()}
+        ) as result
+      `,
+        );
+        const template = created?.result.template_id as string;
+        const key = randomUUID();
+        const call = (sp: Tx, id: string, operation: string) => sp`
+        select public.create_nutrition_draft_from_template(${ws}, ${client}, ${id}, 1, ${operation}, ${operation}) as id
+      `;
+        await expectRejected(
+          tx,
+          (sp) =>
+            asActor(sp, f.trainerB.userId, () =>
+              call(sp, template, randomUUID()),
+            ),
+          { code: '42501' },
+        );
+        const roots = () =>
+          tx`select id from public.plan_roots where workspace_id=${ws} and client_id=${client} order by id`;
+        const before = await roots();
+        await expectRejected(
+          tx,
+          (sp) =>
+            asActor(sp, staff, () => call(sp, randomUUID(), randomUUID())),
+          { code: '42501' },
+        );
+        expect(await roots()).toEqual(before);
+        const [first] = await asActor(tx, staff, () => call(tx, template, key));
+        const [second] = await asActor(tx, staff, () =>
+          call(tx, template, key),
+        );
+        expect(second?.id).toBe(first?.id);
+        expect(await roots()).toHaveLength(before.length + 1);
+        const [draft] =
+          await tx`select content from public.plan_drafts where workspace_id=${ws} and plan_id=${first?.id}`;
+        expect(draft?.content.meals[0].name.en).toBe('Meal');
+        expect(draft?.content.meals[0].id).not.toBe('meal-assigned');
+        expect(
+          await tx`select plan_id from public.plan_deliveries where plan_id=${first?.id}`,
+        ).toEqual([]);
+        throw rollback;
+      }),
+    ).rejects.toBe(rollback);
   });
 });

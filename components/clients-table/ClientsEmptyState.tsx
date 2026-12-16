@@ -1,0 +1,123 @@
+'use client';
+
+/*
+ * P04c C10 empty directory (arihantcodes table-empty, "Overlay" variant): the table keeps its real column header and six ghost
+ * rows so the shape of the page is visible; the overlay fades in over them with the upstream spring and carries the two actions
+ * of CT-LD-2: Add Client and CSV Import. Adapted to the Apple tokens; icons are lucide (upstream inlines Iconly paths).
+ */
+import { useCallback, useRef, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { motion, useReducedMotion } from 'motion/react';
+import { FileText, Plus, Upload } from 'lucide-react';
+import type { Locale } from '../../lib/design/preferences';
+import { numberingLocale } from '../../lib/i18n/format';
+import { clientsActionsCopy } from '../../lib/client-directory/table-actions-copy';
+import { clientsTableCopy } from '../../lib/client-directory/table-copy';
+import { CLIENT_COLUMNS } from '../../lib/client-directory/table-columns';
+import { buttonVariants } from '../ds/Button';
+import { CsvImportDialog } from './CsvImportDialog';
+import './clients-table.css';
+
+const SPRING_FLUID = { type: 'spring', stiffness: 300, damping: 30 } as const;
+
+export function ClientsEmptyState({
+  locale,
+  workspaceId,
+  canAdd,
+}: {
+  locale: Locale;
+  workspaceId: string;
+  canAdd: boolean;
+}) {
+  const copy = clientsActionsCopy(locale);
+  const tableCopy = clientsTableCopy(locale);
+  const reduced = Boolean(useReducedMotion());
+  const router = useRouter();
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const [importing, setImporting] = useState(false);
+  const importBtnRef = useRef<HTMLButtonElement>(null);
+  const fmt = useCallback(
+    (n: number) =>
+      new Intl.NumberFormat(numberingLocale(locale), {
+        useGrouping: false,
+      }).format(n),
+    [locale],
+  );
+  const columns = CLIENT_COLUMNS.filter((column) => column.id !== 'client');
+  return (
+    <section
+      className="ct-empty"
+      dir={dir}
+      data-testid="clients-empty"
+      aria-label={tableCopy.tableLabel}
+    >
+      <div className="ct-empty-head" aria-hidden="true">
+        <span>{tableCopy.columns.client}</span>
+        {columns.map((column) => (
+          <span key={column.id}>{tableCopy.columns[column.id]}</span>
+        ))}
+      </div>
+      <div className="ct-empty-ghosts" aria-hidden="true">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div className="ct-empty-ghost" key={index}>
+            {Array.from({ length: columns.length + 1 }).map((__, cell) => (
+              <motion.span
+                key={cell}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: Math.max(0.1, 0.34 - index * 0.05) }}
+                transition={reduced ? { duration: 0 } : SPRING_FLUID}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <motion.div
+        className="ct-empty-overlay"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={reduced ? { duration: 0 } : SPRING_FLUID}
+      >
+        <div className="ct-empty-card">
+          <span className="ct-empty-medallion" aria-hidden="true">
+            <FileText />
+          </span>
+          <h2 className="ct-empty-title">{copy.empty.title}</h2>
+          <p className="ct-empty-body">{copy.empty.description}</p>
+          {canAdd ? (
+            <div className="ct-empty-actions">
+              <Link
+                className={buttonVariants({ variant: 'filled', size: 'md' })}
+                href={`/clients/add?workspace=${workspaceId}`}
+              >
+                <Plus size={16} aria-hidden />
+                {copy.empty.add}
+              </Link>
+              <button
+                ref={importBtnRef}
+                type="button"
+                className={buttonVariants({ variant: 'gray', size: 'md' })}
+                onClick={() => setImporting(true)}
+              >
+                <Upload size={16} aria-hidden />
+                {copy.empty.import}
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </motion.div>
+      {canAdd ? (
+        <CsvImportDialog
+          open={importing}
+          onOpenChange={setImporting}
+          workspaceId={workspaceId}
+          dir={dir}
+          copy={copy}
+          fmt={fmt}
+          onImported={() => router.refresh()}
+          returnFocusRef={importBtnRef}
+        />
+      ) : null}
+    </section>
+  );
+}

@@ -1,5 +1,9 @@
 import { drain } from './drain';
-import { createHandlers, createSubscriptionExpiryHandler } from './handlers';
+import {
+  createHandlers,
+  createSubscriptionExpiryHandler,
+  createTrainerDeadlineNoticeHandler,
+} from './handlers';
 import { createRpc, type Env } from './rpc';
 import { drainRefundAuthLockouts } from './refund-auth-lockout';
 import { drainAccountDeletions } from './account-deletion';
@@ -50,6 +54,13 @@ const worker = {
           run: async () => {
             const rpc = createRpc(env);
             await createSubscriptionExpiryHandler(rpc)();
+          },
+        },
+        {
+          name: 'trainer_deadline_notices',
+          run: async () => {
+            const rpc = createRpc(env);
+            await createTrainerDeadlineNoticeHandler(rpc)();
           },
         },
         {

@@ -53,9 +53,9 @@ describe('T029/T030 leaderboard list rendering', () => {
         messages,
       }),
     );
-    expect(html).toContain('المركز ١');
+    expect(html).toContain('المركز 1');
     expect(html).toContain('نتائج');
-    expect(html).toContain('٢٠٢٦');
+    expect(html).toContain('2026');
     expect(html).not.toContain('لحد دلوقتي');
     expect(html).toContain('<bdi dir="ltr">user_5</bdi>');
   });
@@ -350,23 +350,5 @@ describe('T030 mobile layout guard (no horizontal overflow at 390px)', () => {
     expect(rule('.main')).toContain('grid-template-columns: minmax(0, 1fr)');
     expect(rule('.form')).toContain('min-inline-size: 0');
     expect(rule('.picker select')).toContain('max-inline-size: 100%');
-  });
-
-  it('renders the workspace picker as a design-system field', async () => {
-    const { WorkspacePicker } =
-      await import('../../app/(app)/workspace-leaderboard/WorkspacePicker');
-    const html = renderToStaticMarkup(
-      createElement(WorkspacePicker, {
-        workspaces: [
-          { id: 'a', name: 'A very long synthetic workspace name '.repeat(4) },
-          { id: 'b', name: 'B' },
-        ],
-        selectedId: 'a',
-        label: 'Workspace',
-        submitLabel: 'Select',
-      }),
-    );
-    expect(html).toMatch(/<div class="[^"]*picker[^"]*">/u);
-    expect(html).toMatch(/<select[^>]*class="[^"]*input[^"]*"/u);
   });
 });

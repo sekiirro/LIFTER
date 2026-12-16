@@ -1,0 +1,54 @@
+{
+  "name": "Settings Sidebar Accordion",
+  "slug": "settings-sidebar-accordion",
+  "sourceUrl": "https://21st.dev/@cnippet-dev/components/settings-sidebar-accordion",
+  "id": 24875,
+  "componentId": 12109,
+  "demoName": "Default",
+  "author": "cnippet-dev",
+  "licence": "Not declared in 21st get payload",
+  "licenceEvidence": null,
+  "reuseDisposition": "R1: proceed with mandatory source; pending third-party GIF tracked separately",
+  "accessTier": "paid",
+  "itemTier": "21st item tier not disclosed; account tier is not a component licence",
+  "isPublic": true,
+  "dependencies": {
+    "@base-ui/react": {
+      "sourceVersion": "latest",
+      "appPackageVersion": null,
+      "versionNote": "Unpinned registry declaration"
+    },
+    "lucide-react": {
+      "sourceVersion": "latest",
+      "appPackageVersion": null,
+      "versionNote": "Unpinned registry declaration"
+    },
+    "react": {
+      "sourceVersion": null,
+      "appPackageVersion": "19.3.1",
+      "versionNote": "Import inferred; source does not pin a version"
+    }
+  },
+  "localAliases": [
+    "@/components/ui/accordion",
+    "@/components/ui/settings-sidebar-accordion",
+    "@/lib/utils"
+  ],
+  "externalUrls": [],
+  "stylingRuntime": "Tailwind-style utilities where present; no version pinned in source; app has no direct Tailwind dependency",
+  "files": {
+    "component.tsx": {
+      "sha256": "dddaff78836b44d3ece253285833bf602dca584dcb62d8cfb6abef4db4ea684e",
+      "bytes": 2322
+    },
+    "demo.tsx": {
+      "sha256": "bcbf5b553d384772f17eaabf8f0ffa0fb0d26a71e25a2ce210f45259f8bd171f",
+      "bytes": 230
+    },
+    "registry/components/ui/accordion.tsx": {
+      "sha256": "0afe2cb531e71a2f09313c7271293e4cf4f4c3cac450942aa16c50adbca80712",
+      "bytes": 2076
+    }
+  },
+  "integrationStatus": "source retrieved / not yet implemented"
+}

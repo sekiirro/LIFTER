@@ -1,0 +1,48 @@
+/* S93 P09W (W9 rebuild) Needs approval: Egyptian colloquial copy for the queue pager, review page and installment schedule. */
+export const s93ApprwAr = {
+  's93.apw.pager.label': 'صفحات القايمة',
+  's93.apw.pager.prev': 'الصفحة اللي فاتت',
+  's93.apw.pager.next': 'الصفحة الجاية',
+  's93.apw.pager.page': 'صفحة {n} من {total}',
+  's93.apw.pager.pageMore': 'صفحة {n} من {total}+',
+  's93.apw.queue.count': '{n} في الصفحة دي',
+  's93.apw.kbd.inList': 'جوه القايمة:',
+  's93.apw.kbd.enter': 'إدخال',
+  's93.apw.row.open': 'افتح {name}',
+  's93.apw.back': 'ارجع للموافقات',
+  's93.apw.decision.pending': 'وافق على التسجيل ده',
+  's93.apw.decision.pendingBody':
+    'أكّد إنك استلمت أول دفعة وإمتى وصلت. الموافقة بتعمل الاشتراك من الشروط اللي اتصدرت.',
+  's93.apw.decision.rejected': 'التسجيل ده اترفض',
+  's93.apw.decision.rejectedBody':
+    'العميل مش هيدخل. بصفتك مالك المنصة تقدر تعيد النظر فيه لما تأكّد أول دفعة.',
+  's93.apw.decision.rejectedStaff':
+    'العميل مش هيدخل. مالك المنصة بس هو اللي يقدر يعيد النظر في تسجيل مرفوض.',
+  's93.apw.decision.approved': 'التسجيل ده اتوافق عليه',
+  's93.apw.decision.approvedBody':
+    'أول دفعة اتسجلت. الأقساط الجاية بتتسجل تحت بعد ما الخطط تتسلّم.',
+  's93.apw.decision.approvedSuccess': 'اتوافق على التسجيل وأول دفعة اتسجلت.',
+  's93.apw.paymentContext.unavailable':
+    'معرفناش نحمّل سجل الدفعات دلوقتي. حدّث الصفحة وجرّب تاني.',
+  's93.apw.paymentContext.retry': 'حدّث الصفحة',
+  's93.apw.firstPayment': 'أول دفعة، مطلوبة دلوقتي',
+  's93.apw.details': 'التفاصيل',
+  's93.apw.schedule': 'جدول الدفعات',
+  's93.apw.schedule.body': 'مبالغ وتواريخ الأقساط ثابتة حسب شروط الباقة.',
+  's93.apw.step.dueAtApproval': 'بتتحصّل لما توافق',
+  's93.apw.step.dueAfter': 'بعد {n} يوم من التفعيل',
+  's93.apw.step.dueAfterOne': 'بعد يوم من التفعيل',
+  's93.apw.step.dueOn': 'ميعادها {date}',
+  's93.apw.step.paidOn': 'اتسجلت بتاريخ {date}',
+  's93.apw.step.waiting': 'متاح بعد ما قسط {n} يتسجل.',
+  's93.apw.step.recordHeading': 'سجّل الدفعة دي',
+  's93.apw.step.recordBody': 'سجّلها بعد ما الفلوس تتحصّل برّه LIFTER.',
+  's93.apw.step.uncertainReset': 'غيّر التاريخ',
+  's93.apw.step.commission': 'العمولة {amount}',
+  's93.apw.step.commissionReversed': 'العمولة {amount} · اتعكست',
+  's93.apw.step.pastDue': 'متأخر',
+  's93.apw.step.due': 'ميعادها {date}',
+  's93.apw.step.next': 'الجاي',
+  's93.apw.step.planned': 'مخطّط',
+  's93.apw.errorTitle': 'معرفناش نحمّل التسجيل ده',
+} as const;

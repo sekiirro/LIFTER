@@ -321,3 +321,20 @@ describe('nutrition editor model (F18-FR-002, F18-FR-006, F18-FR-021)', () => {
     ).toHaveLength(0);
   });
 });
+
+describe('drag reorder (Sortable) shares the durable order contract', () => {
+  it('applies a dropped meal order to the one day that owns those ids only', async () => {
+    const { reorderMeals } =
+      await import('../../components/plans/nutrition/model');
+    const doc = singleDay();
+    const next = reorderMeals(doc, ['b', 'a']);
+    expect(next.meals?.map((entry) => entry.id)).toEqual(['b', 'a']);
+    expect(doc.meals?.map((entry) => entry.id)).toEqual(['a', 'b']);
+    const week = reorderMeals(sevenDay(), ['rest-b', 'rest-a']);
+    expect(week.days?.[2]?.meals.map((entry) => entry.id)).toEqual([
+      'rest-b',
+      'rest-a',
+    ]);
+    expect(week.days?.[0]).toEqual(sevenDay().days?.[0]);
+  });
+});

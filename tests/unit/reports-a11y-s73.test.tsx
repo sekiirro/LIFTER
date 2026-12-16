@@ -13,6 +13,7 @@ import {
   type DrilldownData,
   type ReportsData,
 } from '../../app/(app)/reports/ReportsView';
+import { ExportStatusPanel } from '../../app/(app)/reports/ExportSection';
 import { StaffNotifications } from '../../components/shell/StaffNotifications';
 import type { UnifiedStaffNotification } from '../../app/(app)/notifications/actions';
 import { cairoDate } from '../../lib/time/cairo-calendar';
@@ -123,38 +124,79 @@ describe('S73 Reports and Accessibility Unit Tests', () => {
         workspaceId: 'all',
         platformData: samplePlatformData,
       });
-      expect(arHtml).toContain('<bdi dir="auto">٤٢</bdi>');
-      expect(arHtml).toContain('<bdi dir="auto">٣٨</bdi>');
-      expect(arHtml).toContain('<bdi dir="auto">٢٨</bdi>');
-      expect(arHtml).toContain('<bdi dir="auto">٢٥</bdi>');
+      // S83-PO-10: Arabic UI uses Western digits.
+      for (const n of ['42', '38', '28', '25'])
+        expect(arHtml).toContain('<bdi dir="auto">' + n + '</bdi>');
     });
   });
 
-  describe('S73-UIQA-F16: Focus-Visible Ring on .exportDownload in CSS', () => {
-    it('specifies outline: 2px solid var(--brand-ring) and outline-offset: 2px for .exportDownload:focus-visible', () => {
+  describe('S73-UIQA-F16: Focus-visible ring on the export download action', () => {
+    it('renders the ready download as a ds button and the global :focus-visible rule draws a 2px ring with offset', () => {
+      const html = renderToStaticMarkup(
+        createElement(ExportStatusPanel, {
+          status: 'ready',
+          jobId: 'job-1',
+          messages: getMessages('en'),
+          onRetry: () => undefined,
+        }),
+      );
+      expect(html).toMatch(
+        /<a[^>]*class="[^"]*ds-press[^"]*"[^>]*data-testid="export-download"/,
+      );
+      expect(html).not.toMatch(/outline-none|focus:outline-none/);
       const css = readFileSync(
-        join(__dirname, '../../app/(app)/reports/reports.module.css'),
+        join(__dirname, '../../app/globals.css'),
         'utf8',
       );
       expect(css).toMatch(
-        /\.exportDownload:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--brand-ring\);[^}]*outline-offset:\s*2px;[^}]*\}/s,
+        /:focus-visible\s*\{[^}]*outline:\s*var\(--focus-width\) solid var\(--ring\);[^}]*outline-offset:\s*var\(--focus-offset\);[^}]*\}/s,
       );
     });
   });
 
-  describe('S73-UIQA-F19: Logical Margins on .sectionHeader p in CSS', () => {
-    it('uses logical margin properties on .sectionHeader p instead of physical shorthand', () => {
-      const css = readFileSync(
-        join(__dirname, '../../app/(app)/reports/reports.module.css'),
-        'utf8',
-      );
-      expect(css).not.toMatch(
-        /\.sectionHeader p\s*\{[^}]*margin:\s*var\(--space-2\)\s+0\s+0;[^}]*\}/s,
-      );
-      expect(css).toMatch(
-        /\.sectionHeader p\s*\{[^}]*margin-block(?:-start)?:\s*var\(--space-2\)/s,
-      );
-      expect(css).toMatch(/\.sectionHeader p\s*\{[^}]*margin-inline:\s*0/s);
+  describe('S73-UIQA-F19: Logical spacing only in the reports surface', () => {
+    it('uses no physical left/right margin, padding, position or text-align utilities (RTL-safe)', () => {
+      for (const file of [
+        'reports/ReportsView.tsx',
+        'reports/ExportSection.tsx',
+        '(gated)/reports/page.tsx',
+      ]) {
+        const src = readFileSync(
+          join(__dirname, '../../app/(app)', file),
+          'utf8',
+        );
+        expect(src).not.toMatch(/\b(?:ml|mr|pl|pr|left|right)-(?:\d|\[)/);
+        expect(src).not.toMatch(/text-(?:left|right)\b/);
+      }
+    });
+  });
+
+  describe('P19W: long report lists are revealed in pages (C52 Load more)', () => {
+    it('renders only the first 10 collection rows plus a Load more control with the remaining count; short lists render all with no control', () => {
+      const base = sampleReportsData.collections as Extract<
+        typeof sampleReportsData.collections,
+        { status: 'ok' }
+      >;
+      const row = (i: number) => ({
+        ...base.rows[0]!,
+        id: 'col-' + i,
+        clientName: 'Client ' + i,
+      });
+      const many = {
+        ...sampleReportsData,
+        collections: {
+          ...base,
+          rows: Array.from({ length: 25 }, (_, i) => row(i + 1)),
+        },
+      };
+      const long = renderReports({ locale: 'en', data: many });
+      expect(long).toContain('Client 10');
+      expect(long).not.toContain('Client 11');
+      expect(long).toContain('(15)');
+      expect(long).toContain(getMessages('en')['s93.rep.showMore']);
+      const short = renderReports({ locale: 'en' });
+      expect(short).toContain('Mona');
+      expect(short).not.toContain(getMessages('en')['s93.rep.showMore']);
     });
   });
 

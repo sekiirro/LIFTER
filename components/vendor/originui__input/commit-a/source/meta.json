@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@originui/components/input/input-with-password-strength-indicator",
+ "author": "originui",
+ "slug": "input",
+ "id": 167,
+ "name": "Input",
+ "preview": "https://cdn.21st.dev/user_originui/input/input-with-character-limit/preview.png?v=1",
+ "video": "https://cdn.21st.dev/user_originui/input/input-with-character-limit/video.mp4?v=1",
+ "deps": "react",
+ "lines": 79,
+ "err": ""
+}

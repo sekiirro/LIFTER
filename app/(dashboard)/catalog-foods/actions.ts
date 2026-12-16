@@ -2,6 +2,7 @@
 
 import {
   createFood,
+  versionFood,
   foodDuplicateCandidates,
   type CatalogResult,
 } from '../../../lib/catalog/server';
@@ -12,6 +13,7 @@ import {
 } from '../../../lib/catalog/food-editor';
 import { MAX_FOOD_ALTERNATIVES } from '../../../lib/catalog/schemas';
 import { isUuidV4 } from '../../../lib/catalog/uuid';
+import { createSessionClient } from '../../../lib/supabase/server';
 
 export type FoodDuplicateReviewResult =
   | { status: 'none'; candidates: [] }
@@ -85,6 +87,8 @@ function isFoodDraft(value: unknown): value is FoodEditorDraft {
 
 export async function reviewFoodDuplicatesAction(
   draft: unknown,
+  excludeId?: string,
+  includeDetails = false,
 ): Promise<FoodDuplicateReviewResult> {
   if (!isFoodDraft(draft)) return { status: 'invalid', candidates: [] };
   const food = buildFoodEditorInput(draft);
@@ -122,6 +126,7 @@ export async function reviewFoodDuplicatesAction(
   for (const row of rows) {
     if (
       typeof row.food_id !== 'string' ||
+      row.food_id === excludeId ||
       typeof row.match_type !== 'string' ||
       typeof row.kcal !== 'number' ||
       !Number.isFinite(row.kcal)
@@ -132,7 +137,11 @@ export async function reviewFoodDuplicatesAction(
       ...(typeof row.name_ar === 'string' ? { ar: row.name_ar } : {}),
       ...(typeof row.name_en === 'string' ? { en: row.name_en } : {}),
     };
+    const match = row.match_type === 'exact' ? 'exact' : 'near';
+    if (unique.get(row.food_id)?.match === 'exact') continue;
     unique.set(row.food_id, {
+      match,
+      version: typeof row.version === 'number' ? row.version : undefined,
       id: row.food_id,
       names,
       basis: food.basis,
@@ -140,6 +149,35 @@ export async function reviewFoodDuplicatesAction(
     });
   }
   const candidates = [...unique.values()];
+  if (includeDetails && candidates.length) {
+    const session = await createSessionClient();
+    const details = await session
+      ?.from('catalog_food_versions_safe')
+      .select(
+        'food_id,version,product_identity_norm,preparation_identity_norm,weighing_state,protein_g,carbohydrate_g,fat_g',
+      )
+      .in(
+        'food_id',
+        candidates.map(({ id }) => id),
+      )
+      .in('version', [
+        ...new Set(
+          candidates.flatMap(({ version }) => (version ? [version] : [])),
+        ),
+      ]);
+    for (const entry of details?.data ?? []) {
+      const candidate = unique.get(entry.food_id);
+      if (!candidate || candidate.version !== entry.version) continue;
+      candidate.record = {
+        productIdentity: entry.product_identity_norm,
+        preparationIdentity: entry.preparation_identity_norm,
+        weighingState: entry.weighing_state,
+        protein: String(entry.protein_g),
+        carbs: String(entry.carbohydrate_g),
+        fat: String(entry.fat_g),
+      };
+    }
+  }
   return candidates.length
     ? { status: exact ? 'exact' : 'near', candidates }
     : { status: 'none', candidates: [] };
@@ -150,6 +188,7 @@ export async function saveCatalogFoodAction(
   workspaceId: unknown,
   confirmNearMatch: unknown,
   operationKey: unknown,
+  edit?: { id: string; version: number },
 ): Promise<CatalogFoodSaveResult> {
   if (
     !isFoodDraft(draft) ||
@@ -182,6 +221,39 @@ export async function saveCatalogFoodAction(
     })),
     confirm_near_match: confirmNearMatch,
   };
+  if (edit) {
+    if (
+      !isUuidV4(edit.id) ||
+      !Number.isSafeInteger(edit.version) ||
+      edit.version < 1
+    )
+      return { status: 'invalid' };
+    const session = await createSessionClient();
+    if (!session) return { status: 'unavailable' };
+    const { data, error } = await session
+      .from('food_default_alternatives')
+      .select(
+        'alternative_food_id,alternative_version,source_basis,source_portion,alternative_portion',
+      )
+      .eq('food_id', edit.id)
+      .eq('food_version', edit.version)
+      .order('position');
+    if (error) return { status: 'unavailable' };
+    if (data.some((entry) => entry.source_basis !== food.basis))
+      return { status: 'unsupported_alternatives' };
+    return versionFood({
+      id: edit.id,
+      expectedVersion: edit.version,
+      operationKey,
+      request,
+      alternatives: data.map((entry) => ({
+        foodId: entry.alternative_food_id,
+        version: entry.alternative_version,
+        sourcePortion: entry.source_portion,
+        alternativePortion: entry.alternative_portion,
+      })),
+    });
+  }
   return createFood({
     operationKey,
     workspaceId: workspaceId ?? undefined,

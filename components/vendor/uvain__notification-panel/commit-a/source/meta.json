@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@uvain/components/notification-panel",
+ "author": "uvain",
+ "slug": "notification-panel",
+ "id": 27135,
+ "name": "Notification Panel",
+ "preview": "https://cdn.21st.dev/user_3AAcYdXInfTxs5akkUBbQIUQdhX/notification-panel/default/preview.1789373086886.png",
+ "video": "https://cdn.21st.dev/user_3AAcYdXInfTxs5akkUBbQIUQdhX/notification-panel/default/video.1789373138999.mp4",
+ "deps": "react react-dom framer-motion lucide-react",
+ "lines": 910,
+ "err": ""
+}

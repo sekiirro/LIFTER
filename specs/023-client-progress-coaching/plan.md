@@ -4,6 +4,8 @@
 
 ## Summary
 
+S87-PO-11 C4 consolidates the existing check-in configuration under Forms > Sending rules and authorizes the legacy `/check-ins` route to redirect to `/forms?tab=rules`. For this lane, implementation is restricted to that route redirect; configuration and reminder behavior remain unchanged.
+
 P5 Progress coaching loop: weekly check-ins (P5-A), measurements (P5-B), food replacement requests (P5-C), client timeline (P5-E), with trainer notes reused from F20 (P5-D). Reuses F13 freeze, F15 forms/scheduler/notifications, F18 alternatives, F19 publish, F20 notes/audit, F21 bylines. Client leaderboard is a separate spec (024) that consumes `workoutAdherence` and `dietAdherence`. All work is spec-only in this lane; implementation requires a future lane. Feature flags are cancelled while LIFTER is not live (PO S56-PO-4); this work proceeds without a flag; flags are reconsidered before production.
 
 ## Technical context

@@ -420,6 +420,7 @@ export async function buildNutritionWorkbook(
     dayLabel: string;
     dayTypeLabel: string;
     dayKey: string;
+    note?: string | null;
     meals: NutritionMeal[];
   }> = [];
 
@@ -446,10 +447,14 @@ export async function buildNutritionWorkbook(
           ? (dt.name.ar ?? dt.name.en)
           : (dt.name.en ?? dt.name.ar)
         : '';
-      const dayLabel = L.day.replace('{n}', String(day.dayIndex));
+      /* A cycle is known by its own name, not by a day number. */
+      const cycle = doc.structure === 'cycle';
       dayGroups.push({
-        dayLabel,
-        dayTypeLabel,
+        dayLabel: cycle
+          ? (dayTypeLabel ?? '')
+          : L.day.replace('{n}', String(day.dayIndex)),
+        dayTypeLabel: cycle ? '' : dayTypeLabel,
+        note: day.note,
         dayKey: String(day.dayIndex),
         meals: day.meals ?? [],
       });
@@ -590,7 +595,7 @@ export async function buildNutritionWorkbook(
     }
 
     // Day totals row (for seven_day structure)
-    if (doc.structure === 'seven_day') {
+    if (doc.structure !== 'single_day') {
       const dayMacros =
         selectedValues?.days[group.dayKey] ?? computedValues.days[group.dayKey];
       if (dayMacros) {
@@ -672,6 +677,7 @@ export function renderNutritionPrintHtml(
     dayLabel: string;
     dayTypeLabel: string;
     dayKey: string;
+    note?: string | null;
     meals: NutritionMeal[];
   }> = [];
 
@@ -698,10 +704,14 @@ export function renderNutritionPrintHtml(
           ? (dt.name.ar ?? dt.name.en)
           : (dt.name.en ?? dt.name.ar)
         : '';
-      const dayLabel = L.day.replace('{n}', String(day.dayIndex));
+      /* A cycle is known by its own name, not by a day number. */
+      const cycle = doc.structure === 'cycle';
       dayGroups.push({
-        dayLabel,
-        dayTypeLabel,
+        dayLabel: cycle
+          ? (dayTypeLabel ?? '')
+          : L.day.replace('{n}', String(day.dayIndex)),
+        dayTypeLabel: cycle ? '' : dayTypeLabel,
+        note: day.note,
         dayKey: String(day.dayIndex),
         meals: day.meals ?? [],
       });
@@ -713,7 +723,7 @@ export function renderNutritionPrintHtml(
   for (const group of dayGroups) {
     let dayHeading = '';
     if (group.dayLabel || group.dayTypeLabel) {
-      dayHeading = `<header class="day-header"><h2>${escapeHtml(group.dayLabel)} ${group.dayTypeLabel ? `<span class="day-type">(${escapeHtml(group.dayTypeLabel)})</span>` : ''}</h2></header>`;
+      dayHeading = `<header class="day-header"><h2>${escapeHtml(group.dayLabel)} ${group.dayTypeLabel ? `<span class="day-type">(${escapeHtml(group.dayTypeLabel)})</span>` : ''}</h2>${group.note ? `<p class="meal-notes">${escapeHtml(group.note)}</p>` : ''}</header>`;
     }
 
     let groupMealsHtml = '';
@@ -872,7 +882,7 @@ export function renderNutritionPrintHtml(
 
     // Day totals (seven_day)
     let dayTotalsHtml = '';
-    if (doc.structure === 'seven_day') {
+    if (doc.structure !== 'single_day') {
       const dayMacros =
         selectedValues?.days[group.dayKey] ?? computedValues.days[group.dayKey];
       if (dayMacros) {

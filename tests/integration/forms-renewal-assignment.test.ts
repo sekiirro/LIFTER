@@ -264,11 +264,12 @@ it('materializes each renewal separately when continuous renewal reuses the subs
 });
 
 it('kills the renewal occurrence lookup that reuses subscription identity', async () => {
+  // ARCH-003 uses spaced SQL operators; mutate the same identity predicate.
   await withCrashSafeFunctionMutant(
     'app_private.materialize_intake_assignment_occurrence_core(uuid,uuid,text,date)',
     (definition) =>
       definition.replace(
-        'where r.workspace_id=p_workspace_id and r.id=renewal_id;',
+        /where r\.workspace_id\s*=\s*p_workspace_id and r\.id\s*=\s*renewal_id;/,
         'where r.workspace_id=p_workspace_id and r.subscription_id=renewal_id;',
       ),
     async () =>

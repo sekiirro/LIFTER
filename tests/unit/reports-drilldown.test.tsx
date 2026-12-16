@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Page from '../../app/(app)/reports/page';
+import Page from '../../app/(app)/(gated)/reports/page';
 import {
   ReportsView,
   type DrilldownData,
@@ -24,6 +24,24 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('server-only', () => ({}));
+vi.mock('../../components/ui/Select', () => ({
+  Select: ({
+    label,
+    value,
+    data,
+  }: {
+    label: string;
+    value?: string;
+    data: readonly { value: string; label: string }[];
+  }) =>
+    createElement(
+      'select',
+      { 'aria-label': label, defaultValue: value },
+      data.map((d) =>
+        createElement('option', { key: d.value, value: d.value }, d.label),
+      ),
+    ),
+}));
 vi.mock('../../lib/auth/actor', () => ({ requireActor: mocks.actor }));
 vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: mocks.session,
@@ -36,7 +54,12 @@ vi.mock('../../lib/packages/reporting', () => ({
   getWorkspaceDrilldownRows: mocks.drilldownRows,
 }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mocks.push }),
+  notFound: () => {
+    throw new Error('NEXT_NOT_FOUND');
+  },
+}));
 
 const wsId1 = '00000000-0000-0000-0000-000000000001';
 const wsId2 = '00000000-0000-0000-0000-000000000002';
@@ -386,8 +409,10 @@ describe('Spec 029: Platform Owner Reporting Drill-Down UI', () => {
       (locale, label) => {
         const { html, messages } = renderSourceRow('completed', locale);
 
-        expect(html).toContain(
-          `<dt>${messages['reports.column.status']}</dt><dd>${label}</dd>`,
+        expect(html).toMatch(
+          new RegExp(
+            `<dt[^>]*>${messages['reports.column.status']}</dt><dd[^>]*>${label}</dd>`,
+          ),
         );
         expect(html).not.toContain('completed');
       },
@@ -399,8 +424,10 @@ describe('Spec 029: Platform Owner Reporting Drill-Down UI', () => {
         const status = 'unexpected_internal_status';
         const { html, messages } = renderSourceRow(status, locale);
 
-        expect(html).toContain(
-          `<dt>${messages['reports.column.status']}</dt><dd></dd>`,
+        expect(html).toMatch(
+          new RegExp(
+            `<dt[^>]*>${messages['reports.column.status']}</dt><dd[^>]*></dd>`,
+          ),
         );
         expect(html).not.toContain(status);
       },
@@ -513,12 +540,11 @@ describe('Spec 029: Platform Owner Reporting Drill-Down UI', () => {
         activeWorkspaceIds: [wsId1],
       });
 
-      const response = await Page({
-        searchParams: Promise.resolve({ workspace: 'all' }),
-      });
-      const html = renderToStaticMarkup(response);
-      const messages = getMessages('en');
-      expect(html).toContain(messages['reports.denied']);
+      await expect(
+        Page({ searchParams: Promise.resolve({ workspace: 'all' }) }),
+      ).rejects.toThrow('NEXT_NOT_FOUND');
+      expect(mocks.session).not.toHaveBeenCalled();
+      expect(mocks.platformReport).not.toHaveBeenCalled();
     });
 
     it('denies workspace_owner when attempting to drill down into foreign workspace', async () => {
@@ -528,12 +554,11 @@ describe('Spec 029: Platform Owner Reporting Drill-Down UI', () => {
         activeWorkspaceIds: [wsId1],
       });
 
-      const response = await Page({
-        searchParams: Promise.resolve({ drilldown: wsId2 }),
-      });
-      const html = renderToStaticMarkup(response);
-      const messages = getMessages('en');
-      expect(html).toContain(messages['reports.denied']);
+      await expect(
+        Page({ searchParams: Promise.resolve({ drilldown: wsId2 }) }),
+      ).rejects.toThrow('NEXT_NOT_FOUND');
+      expect(mocks.session).not.toHaveBeenCalled();
+      expect(mocks.drilldownRows).not.toHaveBeenCalled();
     });
 
     it('denies non-staff roles without disclosure', async () => {

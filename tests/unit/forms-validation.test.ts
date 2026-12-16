@@ -111,7 +111,181 @@ describe('restored form definition validation coverage', () => {
     ).toContain('too_many_questions');
   });
 
-  it('accepts typed acyclic definitions with known references', () => {
+  it('accepts nested N05 branches and validates N08 budget-derived option sets', () => {
+    const questions: FormQuestion[] = [
+      { id: 'N05', sectionId: 'nutrition', type: 'boolean', required: false },
+      {
+        id: 'N05.medications',
+        sectionId: 'nutrition',
+        type: 'longText',
+        required: false,
+        when: {
+          mode: 'all',
+          conditions: [],
+          groups: [
+            {
+              mode: 'any',
+              conditions: [
+                { questionId: 'N05', operator: 'equals', value: true },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        id: 'N05.supplement_suggestion',
+        sectionId: 'nutrition',
+        type: 'boolean',
+        required: false,
+        when: {
+          mode: 'any',
+          conditions: [],
+          groups: [
+            {
+              mode: 'all',
+              conditions: [
+                { questionId: 'N05', operator: 'equals', value: false },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        id: 'N08',
+        sectionId: 'nutrition',
+        type: 'singleChoice',
+        required: false,
+        choices: ['low', 'medium', 'high'],
+      },
+      {
+        id: 'N08.foods',
+        sectionId: 'nutrition',
+        type: 'multiChoice',
+        required: false,
+        choices: [
+          'low:cottage-cheese',
+          'low:plant-protein',
+          'low:eggs',
+          'low:baladi-bread',
+          'medium:eggs',
+          'medium:chicken',
+          'medium:meat',
+          'medium:toast',
+          'medium:fish',
+          'high:salmon',
+          'high:smoked-turkey',
+          'high:steak',
+          'high:ribeye',
+        ],
+        derivedOptions: {
+          sourceQuestionId: 'N08',
+          optionSets: {
+            low: [
+              'low:cottage-cheese',
+              'low:plant-protein',
+              'low:eggs',
+              'low:baladi-bread',
+            ],
+            medium: [
+              'medium:eggs',
+              'medium:chicken',
+              'medium:meat',
+              'medium:toast',
+              'medium:fish',
+            ],
+            high: [
+              'high:salmon',
+              'high:smoked-turkey',
+              'high:steak',
+              'high:ribeye',
+            ],
+          },
+        },
+      },
+    ];
+    expect(validateFormDefinition(questions)).toEqual([]);
+    expect(
+      validateAnswerSet(questions, { N08: 'low', 'N08.foods': ['low:eggs'] }),
+    ).toEqual([]);
+    expect(
+      validateAnswerSet(questions, {
+        N08: 'low',
+        'N08.foods': ['high:salmon'],
+      }),
+    ).toContainEqual(
+      expect.objectContaining({
+        code: 'invalid_choice',
+        questionId: 'N08.foods',
+      }),
+    );
+  });
+
+  it('enforces the per-question condition ceiling inside nested groups', () => {
+    const nested: FormQuestion[] = [
+      { id: 'source', sectionId: 's', type: 'boolean', required: false },
+      {
+        id: 'dependent',
+        sectionId: 's',
+        type: 'boolean',
+        required: false,
+        when: {
+          mode: 'all',
+          conditions: [],
+          groups: [
+            {
+              mode: 'any',
+              conditions: Array.from({ length: 17 }, () => ({
+                questionId: 'source',
+                operator: 'isAnswered' as const,
+              })),
+            },
+          ],
+        },
+      },
+    ];
+    expect(validateFormDefinition(nested)).toContainEqual(
+      expect.objectContaining({
+        code: 'invalid_applicability',
+        questionId: 'dependent',
+      }),
+    );
+  });
+
+  it('rejects dependency cycles nested inside condition groups', () => {
+    const cyclic: FormQuestion[] = [
+      {
+        id: 'a',
+        sectionId: 's',
+        type: 'boolean',
+        required: false,
+        when: {
+          mode: 'all',
+          conditions: [],
+          groups: [
+            {
+              mode: 'any',
+              conditions: [{ questionId: 'b', operator: 'isAnswered' }],
+            },
+          ],
+        },
+      },
+      {
+        id: 'b',
+        sectionId: 's',
+        type: 'boolean',
+        required: false,
+        when: {
+          mode: 'all',
+          conditions: [{ questionId: 'a', operator: 'isAnswered' }],
+        },
+      },
+    ];
+    expect(validateFormDefinition(cyclic)).toContainEqual(
+      expect.objectContaining({ code: 'cyclic_applicability' }),
+    );
+  });
+
+  it('keeps the existing flat all/any rule shape valid without migration', () => {
     expect(validateFormDefinition(legacyCoverageQuestions)).toEqual([]);
   });
 

@@ -42,10 +42,10 @@ describe('hex colors', () => {
 
 describe('brand derivation', () => {
   it.each([undefined, null, '', 'invalid', '#1234'])(
-    'defaults %j to emerald',
+    'defaults %j to the Apple tint',
     (input) => {
       expect(deriveBrand(input)).toEqual(deriveBrand(DEFAULT_BRAND));
-      expect(deriveBrand(input).source).toBe('#059669');
+      expect(deriveBrand(input).source).toBe('#0071E3');
     },
   );
   it.each(['#059669', '#FFFF00', '#000000', '#fff', '#E11D48'])(

@@ -1,0 +1,64 @@
+.copy {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: 5.5rem;
+  min-block-size: 28px;
+  padding-inline: var(--space-3);
+  border: 0;
+  background: var(--fill-3);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-leading);
+  font-weight: 500;
+  cursor: pointer;
+}
+.sizer {
+  grid-area: 1 / 1;
+  display: inline-grid;
+  visibility: hidden;
+  pointer-events: none;
+}
+.sizerRow {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.copy[data-copied] {
+  background: var(--tinted-green);
+  color: var(--sys-green-text);
+}
+.copy[data-failed] {
+  background: var(--tinted-red);
+  color: var(--sys-red-text);
+}
+.copy:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (pointer: coarse) {
+  .copy {
+    min-block-size: var(--hit-min);
+    min-inline-size: var(--hit-min);
+  }
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  will-change: opacity, filter;
+}
+.icon {
+  display: flex;
+  align-items: center;
+}

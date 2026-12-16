@@ -88,6 +88,14 @@ Do not grant base-table reads or writes to browser roles. Definer readers return
 
 Client access uses a separate app helper and self-status RPC with no target ID parameter. An indexed `auth_user_id = auth.uid()` lookup provides only the current approval state. An internal client-access helper reads that association directly without recursive client RLS. Per-request memoization only; no cross-request cache/JWT state. Poll/refresh an authenticated status surface; no intake UI, staff role, or other client permissions are created. Its standalone Pending/Approved/Rejected presentation and automatic/manual navigation are decided in PA-F12-6; see the bounded polling/redirect contract.
 
+### S93 BE-12 queue and explicit eligibility amendment
+
+R-P09W-1..3 are implemented as an additive F12 read-contract amendment, without changing the existing PO/WO authorization boundary or FR-027 collection RPC. Add a forward-only migration timestamp >= `20270108120000`: replace the queue RPC with a status-required, status-filtered cursor reader that returns the selected status page plus exact counts for pending-approval/approved/rejected within the same authorized workspace. Validate the filter against the three allowed states; filter before cursor ordering/limit; derive next cursor from the filtered set. Revoke default execute and grant only authenticated callers as before. Update typed readers, route query parsing, tab navigation, server totals and pager data together.
+
+The payment-context reader computes `activation_eligible` per obligation from persisted activation plus all earlier obligations currently paid. The app parses this as a required boolean; UI recording affordance uses only this explicit server result (plus existing role/route/mutation guards), never a client-side inference from due dates or row ordering. Keep Sales projection free of commission. Commission history wording must be localized as amount + “reversed” status for reversed events in EN and Egyptian AR, not a list of signed amounts.
+
+Verify in Stack C with RED→GREEN role/scope integrations and mutation probes that remove status filtering, cross-workspace scoping, exact totals, or activation/prior-payment predicate; these probes must fail when the relevant guard is mutated. Unit assertions cover RPC argument shape, strict result parsing, status/tab wiring, totals, flag-only UI behavior, single-page hidden dots and reversal copy. See FR-032 / SC-015 / T060-T062 in tasks.md.
+
 ### Approval and activation handoffs
 
 The immutable `registration_approval_events` fact is inserted once with client/workspace/subscription identity and event ID/version in the approval transaction. P2 later consumes it idempotently and owns automatic assignment, selected form version, mandatory Basic/Workout/Nutrition sections and login presentation (REQ-P2-01). Do not enqueue an unhandled generic job that would exhaust retries before P2 exists; P2 can backfill durable facts when its consumer lands. No delivery guarantee is claimed before that consumer exists.
@@ -224,3 +232,15 @@ INSERT, deferred identity/consumption correspondence, DELETE/TRUNCATE, Auth,
 admission and recovery behavior remain authoritative. No new F11/F12 product
 policy conflict was found; the historical claim that PR #14 is unmerged and the
 B-only execution assumption above are superseded by these recorded facts.
+
+## S93 BE-11 — later-installment recording on registration review (FR-031 / SC-014)
+
+PO decision S93-PO-10 authorizes PO, WO and Sales to record paid later installments only. Add a workspace-scoped authorized payment-context read for the approved client's subscription and wire that context into the existing full-page `ApprovalReview` → `PaymentHistory` path. Reuse the existing `recordInstallmentAction`/`installment_collect` path; do not add a write RPC or mutable payment path. Payment obligations expose only required installment/collection state to Sales; commission remains a separate PO/WO-only projection. Collection remains immutable append-only recording; Sales and WO cannot correct/reverse, and PO-only correction remains unchanged. Deny Trainer, Client, and foreign workspace access. Preserve FR-027 activation and sequential payment checks at the database mutation boundary. Create a forward-only migration version >= 20270108100000; never alter prior migrations or the 20270107* lane. Verify with authenticated integration role/scope tests and mutations for every authorization gate.
+
+## S88 C10 — approve manual clients from captured terms (FR-030 / SC-013)
+
+Extend the existing F12 serialized approval transaction to resolve a client's terms from exactly one source: an F10 registration-link snapshot or the immutable F11 manual-client terms snapshot. For manual clients, require the authorized actor to confirm the exact first obligation amount/currency and use the same subscription, installment, collection, commission, approval-event and audit writes as the link path. Preserve idempotency, lock order, stale-state behavior, and no-partial-write guarantees. The F12 approval write is registration approval after payment confirmation; it does not activate the subscription. Existing plan publication/activation rules are unchanged.
+
+## S93 BE-16 payment contract completion (FR-033 / SC-016)
+
+Complete the P13W payment reader gaps on top of FR-031: keep Trainer denied by both application capability and RPC authorization; filter queue statuses before cursor pagination and return exact workspace totals; expose client and Latin package context plus existing refund/cancellation facts in the payment-detail contract. Keep corrections/refunds PO-only and later collection append-only. New status tabs are wired to the existing filter controls without layout redesign. Forward migration starts at 20270108170100.

@@ -1,0 +1,48 @@
+{
+  "name": "Profile Selector",
+  "slug": "profile-selector",
+  "sourceUrl": "https://21st.dev/@ravikatiyar162/components/profile-selector",
+  "id": 8834,
+  "componentId": 5973,
+  "demoName": "default.tsx",
+  "author": "ravikatiyar162",
+  "licence": "Not declared in 21st get payload",
+  "licenceEvidence": null,
+  "reuseDisposition": "R1: proceed with mandatory source; pending third-party GIF tracked separately",
+  "accessTier": "paid",
+  "itemTier": "21st item tier not disclosed; account tier is not a component licence",
+  "isPublic": true,
+  "dependencies": {
+    "lucide-react": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "react": {
+      "sourceVersion": null,
+      "appPackageVersion": "19.3.1",
+      "versionNote": "Import inferred; source does not pin a version"
+    }
+  },
+  "localAliases": [
+    "@/components/ui/profile-selector",
+    "@/lib/utils"
+  ],
+  "externalUrls": [
+    "https://cdn.21st.dev/assets/mirror/07/0751fdebf5247cf9eb922b8e04e61adc56845770aa86e5c96268150aa6e0c1c7.jpg",
+    "https://cdn.21st.dev/assets/mirror/b5/b53ee43974b480634d03d5bd5a4244aba56f7ef731c244fbef72747494732047.jpg",
+    "https://cdn.21st.dev/assets/mirror/c9/c9babfd70e9056d8223e9d2eda28c4c7cc6c3555d666e10ef656b70a49f67a48.png"
+  ],
+  "stylingRuntime": "Tailwind-style utilities where present; no version pinned in source; app has no direct Tailwind dependency",
+  "files": {
+    "component.tsx": {
+      "sha256": "06268b80a5b291fbce53037eb8d2afa63c3082806aef40c9101e9dfddb38b5fc",
+      "bytes": 3318
+    },
+    "demo.tsx": {
+      "sha256": "52a0c73c5b56388aaf0ca61e5ae21130cba9e26ed47aff357778817437302db0",
+      "bytes": 1703
+    }
+  },
+  "integrationStatus": "source retrieved / not yet implemented"
+}

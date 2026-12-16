@@ -77,6 +77,7 @@ describe('staff Client Details Notes route surface', () => {
       window: dom.window,
       document: dom.window.document,
       HTMLElement: dom.window.HTMLElement,
+      Element: dom.window.Element,
       HTMLTextAreaElement: dom.window.HTMLTextAreaElement,
       Event: dom.window.Event,
       IS_REACT_ACT_ENVIRONMENT: true,

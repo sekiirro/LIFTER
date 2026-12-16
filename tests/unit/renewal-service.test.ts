@@ -33,29 +33,53 @@ const receipt = {
 };
 
 describe('recordRenewal', () => {
-  it('authorizes Trainer renewal confirmation before calling the RPC and returns only the safe snapshot receipt', async () => {
-    const rpc = vi.fn(async () => ({
-      data: { status: 'ok', receipt },
-      error: null,
-    }));
+  const trainer = {
+    userId: 'trainer-1',
+    role: 'trainer' as const,
+    activeWorkspaceIds: [ws],
+  };
+  const okRpc = () =>
+    vi.fn(async () => ({ data: { status: 'ok', receipt }, error: null }));
+
+  it('lets a Trainer confirm one full renewal payment (TP-PO-1 #2)', async () => {
+    const rpc = okRpc();
+    const result = await recordRenewal(
+      { ...request, paymentReceived: true },
+      { actor: trainer, client: { rpc } },
+    );
+
+    expect(result.status).toBe('ok');
+    expect(rpc).toHaveBeenCalledWith('record_renewal', {
+      request: expect.objectContaining({
+        payment_received: true,
+        installments: null,
+      }),
+    });
+  });
+
+  it('denies a Trainer any installment configuration', async () => {
+    const rpc = okRpc();
+    const result = await recordRenewal(
+      {
+        ...request,
+        installments: [{ amountMinor: '30000', dueOffsetDays: 9 }],
+      },
+      { actor: trainer, client: { rpc } },
+    );
+
+    expect(rpc).not.toHaveBeenCalled();
+    expect(result).toEqual({ status: 'not_permitted' });
+  });
+
+  it('denies a Trainer outside their workspace', async () => {
+    const rpc = okRpc();
     const result = await recordRenewal(request, {
-      actor: { userId: 'trainer-1', role: 'trainer', activeWorkspaceIds: [ws] },
+      actor: { ...trainer, activeWorkspaceIds: [] },
       client: { rpc },
     });
 
-    expect(rpc).toHaveBeenCalledWith('record_renewal', {
-      request: {
-        workspace_id: ws,
-        client_id: client,
-        predecessor_subscription_id: predecessor,
-        package_offer_id: offer,
-        request_key: key,
-        expected_revision: 0,
-        renewal_confirmed: true,
-        installments: null,
-      },
-    });
-    expect(result).toEqual({ status: 'ok', receipt });
+    expect(rpc).not.toHaveBeenCalled();
+    expect(result).toEqual({ status: 'not_permitted' });
   });
 
   it('normalizes uppercase UUID inputs before RPC and accepts the canonical receipt', async () => {
@@ -72,7 +96,11 @@ describe('recordRenewal', () => {
       error: null,
     }));
     const result = await recordRenewal(upper, {
-      actor: { userId: 'trainer-1', role: 'trainer', activeWorkspaceIds: [ws] },
+      actor: {
+        userId: 'owner-1',
+        role: 'workspace_owner',
+        activeWorkspaceIds: [ws],
+      },
       client: { rpc },
     });
     expect(rpc).toHaveBeenCalledWith(
@@ -99,7 +127,11 @@ describe('recordRenewal', () => {
       error: null,
     }));
     const result = await recordRenewal(request, {
-      actor: { userId: 'trainer-1', role: 'trainer', activeWorkspaceIds: [ws] },
+      actor: {
+        userId: 'owner-1',
+        role: 'workspace_owner',
+        activeWorkspaceIds: [ws],
+      },
       client: { rpc },
     });
 

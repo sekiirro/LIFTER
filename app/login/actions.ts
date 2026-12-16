@@ -9,6 +9,7 @@ import {
   isLocalStaffResetEnvironment,
 } from '../../lib/auth/staff-reset';
 import { safeReturnTo } from '../../lib/auth/redirect';
+import { parseLocale } from '../../lib/design/preferences';
 import type { SignInResult } from '../../lib/auth/results';
 
 export async function signIn(
@@ -30,6 +31,17 @@ export async function signIn(
             ? 'unavailable'
             : 'invalid_credentials',
       };
+    if (typeof client.rpc === 'function') {
+      const { data: selfStatus } = await client.rpc('client_self_status');
+      if (
+        selfStatus &&
+        typeof selfStatus === 'object' &&
+        (selfStatus as { status?: unknown }).status === 'workspace_suspended'
+      ) {
+        await client.auth.signOut({ scope: 'local' });
+        return { status: 'workspace_suspended' };
+      }
+    }
   } catch {
     return { status: 'unavailable' };
   }
@@ -63,9 +75,14 @@ export async function requestStaffReset(
   try {
     const env = readServerEnv();
     const client = await createSessionClient();
+    const locale = parseLocale(
+      typeof form.get('locale') === 'string'
+        ? (form.get('locale') as string)
+        : undefined,
+    );
     if (env && client && isLocalStaffResetEnvironment(env.url, env.appOrigin)) {
       await client.auth.resetPasswordForEmail(email, {
-        redirectTo: buildStaffResetRedirectTo(env.appOrigin),
+        redirectTo: buildStaffResetRedirectTo(env.appOrigin, locale),
       });
     }
   } catch {

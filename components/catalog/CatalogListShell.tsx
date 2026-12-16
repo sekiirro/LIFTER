@@ -1,5 +1,6 @@
 'use client';
 
+import { LabSelect } from '../workout-planner/LabSelect';
 import { useId, useReducer, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Bidi } from '../ui/Bidi';
@@ -43,6 +44,7 @@ export type CatalogListShellProps = {
   emptyActionHref?: string;
   emptyActionLabel?: string;
   itemHref?: (item: CatalogListItem) => string;
+  hideHeader?: boolean;
 };
 
 const noop = () => {};
@@ -60,10 +62,10 @@ export function CatalogListShell({
   emptyActionHref,
   emptyActionLabel,
   itemHref,
+  hideHeader = false,
 }: CatalogListShellProps) {
   const m = getMessages(locale);
   const titleId = useId();
-  const filterIdBase = useId();
   const [state, dispatch] = useReducer(reduceCatalogShellState, undefined, () =>
     initialCatalogShellState(kind, initialQuery, initialFilters),
   );
@@ -110,12 +112,15 @@ export function CatalogListShell({
       data-catalog-locale={locale}
       data-catalog-kind={kind}
       data-testid="catalog-shell"
-      aria-labelledby={titleId}
+      aria-labelledby={hideHeader ? undefined : titleId}
+      aria-label={hideHeader ? m[`catalog.${kind}Title`] : undefined}
     >
-      <header className={styles.header}>
-        <h2 id={titleId}>{m[`catalog.${kind}Title`]}</h2>
-        <p>{m[`catalog.${kind}Intro`]}</p>
-      </header>
+      {!hideHeader && (
+        <header className={styles.header}>
+          <h2 id={titleId}>{m[`catalog.${kind}Title`]}</h2>
+          <p>{m[`catalog.${kind}Intro`]}</p>
+        </header>
+      )}
 
       <form
         role="search"
@@ -163,34 +168,35 @@ export function CatalogListShell({
       <fieldset className={styles.filters}>
         <legend>{m['catalog.filters']}</legend>
         {filterKeys.map((key) => {
-          const id = `${filterIdBase}-${key}`;
           const value =
             key === 'basis'
               ? (state.filters.basis ?? '')
               : (state.filters[key] ?? '');
           return (
             <div key={key} className={styles.filter}>
-              <label htmlFor={id}>{filterLabels[key]}</label>
-              <select
-                id={id}
+              <span>{filterLabels[key]}</span>
+              <LabSelect
+                locale={locale}
+                label={filterLabels[key]}
                 value={value}
-                onChange={(event) =>
-                  applyFilter(key, event.currentTarget.value)
-                }
-              >
-                <option value="">{m['catalog.all']}</option>
-                {CATALOG_FILTER_OPTIONS[key].map((option) => (
-                  <option key={option} value={option}>
-                    {key === 'muscleGroup'
-                      ? m[`catalog.taxonomy.muscle.${option}` as keyof typeof m]
-                      : key === 'equipment'
+                onChange={(selectedValue) => applyFilter(key, selectedValue)}
+                options={[
+                  { value: '', label: m['catalog.all'] },
+                  ...CATALOG_FILTER_OPTIONS[key].map((option) => ({
+                    value: option,
+                    label:
+                      key === 'muscleGroup'
                         ? m[
-                            `catalog.taxonomy.equipment.${option}` as keyof typeof m
+                            `catalog.taxonomy.muscle.${option}` as keyof typeof m
                           ]
-                        : option}
-                  </option>
-                ))}
-              </select>
+                        : key === 'equipment'
+                          ? m[
+                              `catalog.taxonomy.equipment.${option}` as keyof typeof m
+                            ]
+                          : option,
+                  })),
+                ]}
+              />
             </div>
           );
         })}

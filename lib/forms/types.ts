@@ -41,10 +41,14 @@ export type ApplicabilityCondition =
   | { questionId: string; operator: 'contains'; value: string }
   | { questionId: string; operator: 'isAnswered' };
 
-export type ApplicabilityRule = {
+export type ApplicabilityGroup = {
   mode: 'all' | 'any';
   conditions: readonly ApplicabilityCondition[];
+  groups?: readonly ApplicabilityGroup[];
 };
+
+/** Legacy flat rules remain assignable and load without normalization. */
+export type ApplicabilityRule = ApplicabilityGroup;
 
 export type FormValidationRules = {
   minLength?: number;
@@ -68,6 +72,8 @@ export type FormQuestion = {
   charLimit?: number;
   choices?: readonly string[];
   optionLabels?: readonly LocalizedFormText[];
+  /** Optional per-choice supporting copy, aligned by index with choices. */
+  optionDescriptions?: readonly LocalizedFormText[];
   validation?: FormValidationRules;
   when?: ApplicabilityRule;
   privacy?: 'personal' | 'health';
@@ -85,6 +91,9 @@ export type FormQuestion = {
   dateOfBirthField?: 'dateOfBirth';
   derivedOptions?: {
     sourceQuestionId: string;
-    fixedChoices: readonly string[];
+    /** Legacy N07 choices appended to the count-derived meal options. */
+    fixedChoices?: readonly string[];
+    /** Per-source-answer option fixtures, used for dynamic/budget-derived sets. */
+    optionSets?: Readonly<Record<string, readonly string[]>>;
   };
 };

@@ -3,8 +3,23 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { readServerEnv } from './lib/supabase/env';
 import { omitApiKeyBearer } from './lib/supabase/api-key-fetch';
 
+/**
+ * Forward the request URL to server components (R-NOTFOUND-200): layouts do not receive
+ * search params, and the route gate must run in `app/(app)/layout.tsx`. Always overwritten
+ * here, so a client-supplied value can never reach the layout.
+ */
+function withGateHeaders(request: NextRequest) {
+  const forwarded = new Headers(request.headers);
+  forwarded.set('x-lifter-pathname', request.nextUrl.pathname);
+  forwarded.set('x-lifter-search', request.nextUrl.search.replace(/^\?/, ''));
+  return NextResponse.next({ request: { headers: forwarded } });
+}
+
+const LEGACY_WORKSPACE_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  let response = withGateHeaders(request);
   const env = readServerEnv();
   let authenticated = false;
   if (env) {
@@ -16,7 +31,7 @@ export async function middleware(request: NextRequest) {
           setAll(values) {
             for (const { name, value } of values)
               request.cookies.set(name, value);
-            response = NextResponse.next({ request });
+            response = withGateHeaders(request);
             for (const { name, value, options } of values)
               response.cookies.set(name, value, options);
           },
@@ -39,7 +54,16 @@ export async function middleware(request: NextRequest) {
   const brandingProxyPath = /^\/api\/branding\/[^/]+\/(?:logo|banner)$/.test(
     path,
   );
+  const primitivesPreviewPath = path === '/dev/primitives';
+  const mobileNavPreviewPath =
+    process.env.NODE_ENV !== 'production' && path === '/dev/mobile-nav';
+  const vendorPreviewPath =
+    process.env.NODE_ENV !== 'production' &&
+    (path.startsWith('/dev/vendor/') || path === '/dev/foundations');
   const publicPath =
+    primitivesPreviewPath ||
+    mobileNavPreviewPath ||
+    vendorPreviewPath ||
     registrationPath ||
     brandingProxyPath ||
     [
@@ -71,6 +95,21 @@ export async function middleware(request: NextRequest) {
       redirect.cookies.set(cookie);
     if (registrationTree || brandingProxyTree)
       setRegistrationPrivacyHeaders(redirect);
+    return redirect;
+  }
+  // D02-009: the legacy check-ins route is a plain 307 (no timed meta refresh from a streamed
+  // redirect). Only a UUID-shaped single workspace is forwarded; Forms re-validates it like any URL.
+  if (authenticated && /^\/check-ins\/?$/.test(path)) {
+    const url = request.nextUrl.clone();
+    const workspaces = request.nextUrl.searchParams.getAll('workspace');
+    url.pathname = '/forms';
+    url.search = '';
+    url.searchParams.set('tab', 'rules');
+    if (workspaces.length === 1 && LEGACY_WORKSPACE_RE.test(workspaces[0]!))
+      url.searchParams.set('workspace', workspaces[0]!);
+    const redirect = NextResponse.redirect(url, 307);
+    for (const cookie of response.cookies.getAll())
+      redirect.cookies.set(cookie);
     return redirect;
   }
   if (registrationTree || brandingProxyTree)

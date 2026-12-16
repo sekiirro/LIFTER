@@ -1,0 +1,968 @@
+/* P07 Workout Lab: flat Apple surfaces, canonical tokens only; shares the P06 LabFrame. */
+.wl-root {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+.wl-muted {
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.wl-pad {
+  padding: var(--space-3) var(--space-4);
+}
+.wl-error {
+  margin: 0;
+  color: var(--sys-red-text);
+  font-size: var(--type-footnote-size);
+  overflow-wrap: anywhere;
+}
+.wl-subhead {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  color: var(--label-2-solid);
+}
+.wl-subhead-inline {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  color: var(--label);
+}
+
+/* Toolbar: stable wrapping geometry so long validation copy never collides with actions (P07-S02). */
+.wl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-inline-size: 0;
+}
+.wl-toolbar-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+.wl-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.wl-toolbar-actions > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.wl-empty {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-7) var(--space-5);
+  text-align: center;
+  justify-items: center;
+}
+.wl-empty-quiet {
+  padding: var(--space-6) var(--space-4);
+}
+.wl-empty-quiet .wl-empty-title {
+  color: var(--label-2-solid);
+}
+.wl-empty-title {
+  margin: 0;
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+}
+.wl-empty-body {
+  margin: 0;
+  max-inline-size: 28ch;
+  color: var(--label-2-solid);
+  font-size: var(--type-subheadline-size);
+}
+.wl-plans-empty-cta {
+  margin-block-start: var(--space-2);
+}
+
+.wl-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+.wl-plans {
+  min-inline-size: 0;
+}
+.wl-plans-new {
+  padding: var(--space-3) var(--space-3) var(--space-1);
+}
+.wl-create-btn {
+  inline-size: 100%;
+}
+.wl-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: var(--space-12);
+  padding: var(--space-2) var(--space-4);
+  border-block-end: 0.5px solid var(--separator);
+  color: var(--label);
+  text-decoration: none;
+}
+.wl-plan:hover {
+  background: var(--fill-4);
+}
+.wl-plan[data-selected] {
+  background: var(--tinted-blue);
+}
+.wl-plan[data-selected] [data-tone='gray'] {
+  background: var(--bg) !important;
+}
+.wl-plan:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+.wl-plan-main {
+  display: grid;
+  gap: var(--space-0_5);
+  min-inline-size: 0;
+  font-size: var(--type-subheadline-size);
+}
+.wl-plan-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.wl-chevron {
+  color: var(--label-3);
+  flex: none;
+}
+:dir(rtl) .wl-chevron {
+  transform: scaleX(-1);
+}
+/* Hide redundant chevron on desktop where side-by-side selection already communicates the relationship (P07-S11). */
+@container lab (min-width: 900px) {
+  .wl-chevron {
+    display: none;
+  }
+}
+
+.wl-daylist {
+  container: wldays / inline-size;
+}
+.wl-daylist,
+.wl-exlist {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.wl-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  min-inline-size: 0;
+}
+.wl-daylist .wl-row-head {
+  justify-content: flex-start;
+}
+
+.wl-day-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+  padding-inline: var(--space-1) var(--space-2);
+  border-block-end: 0.5px solid var(--separator);
+  min-inline-size: 0;
+}
+.wl-day-row[data-selected] {
+  background: var(--tinted-blue);
+}
+.wl-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--control-lg);
+  min-block-size: var(--control-lg);
+  border: 0;
+  background: transparent;
+  color: var(--label-3);
+  cursor: grab;
+  touch-action: none;
+}
+.wl-day-main {
+  flex: 1 1 0;
+  display: grid;
+  gap: var(--space-0_5);
+  min-inline-size: 0;
+  min-block-size: var(--space-11);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wl-day-main:focus-visible,
+.wl-handle:focus-visible,
+.wl-icon:focus-visible,
+.wl-link:focus-visible,
+.wl-desc-toggle:focus-visible,
+.wl-result:focus-visible,
+.wl-note-trigger:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+.wl-day-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--type-body-size);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wl-day-invalid-dot {
+  display: inline-block;
+  flex: none;
+  inline-size: var(--space-2);
+  block-size: var(--space-2);
+  border-radius: var(--radius-capsule);
+  background: var(--sys-red);
+}
+.wl-day-actions {
+  flex-basis: 100%;
+  display: flex;
+  gap: var(--space-0_5);
+  justify-content: flex-end;
+  padding-block-end: var(--space-1);
+}
+.wl-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--control-md);
+  min-block-size: var(--control-md);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--label-2-solid);
+  cursor: pointer;
+  flex: none;
+}
+.wl-icon:hover:not(:disabled) {
+  background: var(--fill-4);
+}
+.wl-icon[data-active='true'],
+.wl-note-trigger-compact[data-active='true'] {
+  color: var(--tint-text);
+  background: var(--tint-fill);
+}
+.wl-exercise-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.wl-action-popover {
+  position: relative;
+  flex: none;
+}
+.wl-action-pop {
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  width: min(21rem, calc(100vw - var(--space-8)));
+  max-height: min(24rem, calc(100dvh - var(--space-16)));
+  display: grid;
+  gap: var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.wl-alternative-order {
+  display: grid;
+  gap: var(--space-0_5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-alternative-order li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding-inline-start: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+}
+.wl-alternative-order li > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.wl-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.wl-icon-danger {
+  color: var(--sys-red-text);
+}
+.wl-drag {
+  display: grid;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--bg-tertiary);
+  border: 0.5px solid var(--separator);
+  box-shadow: var(--shadow-popover);
+}
+
+/* Keep selected day header + summary pinned while the search dock is open. */
+.wl-ex-head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  background: var(--bg);
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-block-end: 0.5px solid var(--separator);
+  min-inline-size: 0;
+}
+.wl-ex-headrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.wl-input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--control-md);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-variant-numeric: tabular-nums;
+}
+.wl-input:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 1px;
+}
+.wl-input[aria-invalid='true'] {
+  outline: var(--focus-width) solid var(--sys-red);
+}
+.wl-title-input {
+  flex: 1 1 10rem;
+  min-inline-size: 0;
+  min-block-size: var(--control-lg);
+  font-size: var(--type-title-3-size);
+  font-weight: 700;
+}
+.wl-kind {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+.wl-link {
+  min-block-size: var(--control-md);
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--tint-text);
+  font: inherit;
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wl-note {
+  display: inline-flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.wl-note-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  max-inline-size: 100%;
+  min-block-size: var(--control-md);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--fill-4);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--type-footnote-size);
+  cursor: pointer;
+}
+.wl-note-trigger-compact {
+  width: var(--control-md);
+  min-width: var(--control-md);
+  height: var(--control-md);
+  min-height: var(--control-md);
+  justify-content: center;
+  padding: 0;
+  border-radius: var(--radius-md);
+}
+.wl-note-label {
+  font-weight: 600;
+  flex: none;
+}
+.wl-note-preview {
+  color: var(--label-2-solid);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 18ch;
+}
+.wl-note-pop {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: min(22rem, calc(100vw - var(--space-12)));
+  display: grid;
+  gap: var(--space-2);
+  background: var(--bg-tertiary);
+}
+.wl-daylist .wl-note-pop {
+  inline-size: min(20rem, calc(100cqi - var(--space-6)));
+}
+.wl-note-pop-end {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.wl-note-pop-up {
+  inset-block-start: auto;
+  inset-block-end: 0;
+}
+.wl-note-field {
+  display: grid;
+  gap: var(--space-1);
+}
+.wl-note-field textarea {
+  inline-size: 100%;
+  resize: vertical;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--type-body-size);
+}
+.wl-note-field textarea:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+}
+.wl-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.wl-picker-dock {
+  border-block: 0.5px solid var(--separator);
+  background: var(--bg-secondary);
+  min-inline-size: 0;
+}
+.wl-picker {
+  display: grid;
+  min-inline-size: 0;
+}
+.wl-picker-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-2) var(--space-1);
+  padding-inline: var(--space-3) var(--space-1);
+  min-inline-size: 0;
+}
+.wl-picker-meta {
+  padding: 0 var(--space-3) var(--space-1);
+}
+.wl-search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  min-block-size: var(--control-lg);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--fill-3);
+  color: var(--label-2-solid);
+}
+.wl-search-input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-size: var(--type-body-size);
+  outline: none;
+}
+.wl-search:focus-within {
+  outline: var(--focus-width) solid var(--ring);
+}
+.wl-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: calc(var(--space-16) * 3.5);
+  overflow-y: auto;
+}
+.wl-result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-block-size: var(--space-11);
+  padding: var(--space-1) var(--space-4);
+  border: 0;
+  border-block-end: 0.5px solid var(--separator);
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wl-result:hover {
+  background: var(--fill-4);
+}
+.wl-result[data-selected] {
+  background: var(--tinted-blue);
+}
+.wl-result-name {
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+.wl-result-add {
+  flex: none;
+  color: var(--tint-text);
+}
+
+/* Plan summary header */
+.wl-plan-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-1);
+  min-inline-size: 0;
+}
+.wl-summary {
+  margin: 0;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact Hevy-style routine row (AR-4, P07-S02, P07-S06, P07-S11) */
+.wl-ex {
+  container: wlex / inline-size;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 0.5px solid var(--separator);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.wl-ex-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.wl-ex-top .wl-handle {
+  margin-inline-start: calc(var(--space-1) * -1);
+}
+.wl-ex-title {
+  flex: 1 1 8rem;
+  display: grid;
+  gap: var(--space-0_5);
+  min-inline-size: 0;
+}
+.wl-ex-name {
+  font-size: var(--type-body-size);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wl-ex-actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-0_5);
+  margin-inline-start: auto;
+}
+
+/* Saved snapshot description (P07-S05) */
+.wl-ex-desc-wrap {
+  display: grid;
+  gap: var(--space-0_5);
+  min-inline-size: 0;
+}
+.wl-ex-desc {
+  margin: 0;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  line-height: var(--type-footnote-leading);
+  overflow-wrap: anywhere;
+}
+.wl-ex-desc-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.wl-desc-toggle {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tint-text);
+  font: inherit;
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Prescription strip: compact inline on desktop, clean 2-col grid on mobile (no right-edge clip at 320px). */
+.wl-presc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 0.75fr);
+  align-items: end;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.wl-presc-reps {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+.wl-presc-reps:has(> .wl-muted) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.65fr) auto minmax(0, 0.65fr);
+}
+.wl-field {
+  display: grid;
+  gap: var(--space-0_5);
+  min-inline-size: 0;
+}
+.wl-field-error,
+.wl-set-error {
+  margin: 0;
+}
+
+/* Dense Hevy-style set table (AR-4 / P07-S06): single line on desktop across ALL three-pane widths (>= 400px). */
+.wl-sets {
+  display: grid;
+  gap: var(--space-1);
+  border-radius: var(--radius-lg);
+  background: var(--fill-4);
+  padding: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+}
+.wl-nosets {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+}
+.wl-set-head {
+  display: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-1);
+  color: var(--label-2-solid);
+  font-size: var(--type-caption-1-size);
+  font-weight: 600;
+}
+.wl-set {
+  display: grid;
+  grid-template-columns: var(--control-md) minmax(0, 1fr) minmax(0, 1fr) var(
+      --control-md
+    );
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-md);
+  min-inline-size: 0;
+}
+.wl-set-no {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--control-md);
+  block-size: var(--control-md);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-3);
+  color: var(--label);
+  font-size: var(--type-footnote-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.wl-set[data-warmup] .wl-set-no {
+  background: var(--tinted-orange);
+  color: var(--sys-orange-text);
+}
+.wl-set-type,
+.wl-set-mode,
+.wl-set-val,
+.wl-set-unit {
+  min-inline-size: 0;
+}
+.wl-set-dash {
+  display: none;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  text-align: center;
+}
+.wl-set-reps {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  font-variant-numeric: tabular-nums;
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+.wl-set-reps-lbl {
+  font-size: var(--type-caption-1-size);
+}
+.wl-set-error {
+  grid-column: 1 / -1;
+}
+
+/* Mobile set grid (< 400px container, e.g. 320px/390px viewports): two compact rows, zero overflow (P07-S02). */
+@container wlex (max-width: 399px) {
+  .wl-ex-top {
+    row-gap: var(--space-1);
+  }
+  .wl-ex-actions {
+    flex-basis: 100%;
+    justify-content: flex-end;
+    margin-inline-start: 0;
+  }
+  .wl-presc {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .wl-presc-reps {
+    grid-column: 1 / -1;
+  }
+  .wl-set {
+    grid-template-columns: var(--control-md) minmax(0, 1fr) minmax(0, 1fr) var(
+        --control-md
+      );
+  }
+  .wl-set-no {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .wl-set-type {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .wl-set-mode {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .wl-set > .wl-icon {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .wl-set-val {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .wl-set-unit {
+    grid-column: 3;
+    grid-row: 2;
+  }
+  .wl-set-reps {
+    grid-column: 2 / 4;
+    grid-row: 3;
+  }
+  .wl-set[data-bw] .wl-set-reps {
+    grid-row: 2;
+  }
+}
+
+/* Desktop one-line Hevy set row across ALL three-pane widths (>= 400px container, AR-4 / P07-S06). */
+@container wlex (min-width: 400px) {
+  .wl-set-head {
+    display: grid;
+    grid-template-columns:
+      var(--control-md)
+      minmax(0, 1.05fr)
+      minmax(0, 1.35fr)
+      minmax(0, 0.8fr)
+      minmax(0, 0.7fr)
+      minmax(0, 0.65fr)
+      var(--control-md);
+  }
+  .wl-set {
+    grid-template-columns:
+      var(--control-md)
+      minmax(0, 1.05fr)
+      minmax(0, 1.35fr)
+      minmax(0, 0.8fr)
+      minmax(0, 0.7fr)
+      minmax(0, 0.65fr)
+      var(--control-md);
+    padding: var(--space-0_5) var(--space-1);
+  }
+  .wl-set-dash {
+    display: block;
+  }
+  .wl-set-reps {
+    justify-content: center;
+  }
+  .wl-set-reps-lbl {
+    display: none;
+  }
+}
+
+/* Compact fine-pointer selects & inputs inside exercise rows (AR-4 / P07-S06 / P07-S11). */
+.wl-ex [data-field] > button,
+.wl-ex-head [data-field] > button {
+  min-block-size: var(--control-md);
+  padding-block: 0;
+  padding-inline: var(--space-2);
+  font-size: var(--type-footnote-size);
+  max-inline-size: 100%;
+}
+.wl-ex .wl-input {
+  min-block-size: var(--control-md);
+}
+.wl-ex-head .wl-input {
+  min-block-size: var(--control-lg);
+}
+
+.wl-add-set {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  justify-self: start;
+}
+.wl-ex-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.wl-move {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.wl-alts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+}
+.wl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: var(--control-md);
+  padding-inline: var(--space-2) var(--space-1);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-4);
+  font-size: var(--type-footnote-size);
+  max-inline-size: 100%;
+}
+.wl-chip-x {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--control-md);
+  min-block-size: var(--control-md);
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: transparent;
+  color: var(--label-2-solid);
+  cursor: pointer;
+}
+.wl-chip-x:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+}
+.wl-ex .wl-handle:focus-visible,
+.wl-ex .wl-icon:focus-visible {
+  outline-offset: -2px;
+}
+
+.wl-plan[data-selected] .wl-muted,
+.wl-day-row[data-selected] .wl-muted,
+.wl-result[data-selected] .wl-muted {
+  color: var(--label);
+  opacity: 0.78;
+}
+
+/* Coarse pointer: 44pt minimum targets on every interactive control without bloating desktop. */
+@media (pointer: coarse) {
+  .wl-icon,
+  .wl-handle,
+  .wl-chip-x {
+    min-inline-size: var(--hit-min);
+    min-block-size: var(--hit-min);
+  }
+  .wl-input,
+  .wl-link,
+  .wl-note-trigger,
+  .wl-search,
+  .wl-ex [data-field] > button,
+  .wl-ex-head [data-field] > button,
+  .wl-ex .wl-input,
+  .wl-ex-head .wl-input {
+    min-block-size: var(--hit-min);
+  }
+}
+
+/* Reserve bottom-nav inset on mobile and prevent toolbar action collision at 320px (P07-S02). */
+@media (max-width: 767px) {
+  .wl-root {
+    padding-block-end: calc(
+      var(--space-16) + var(--space-6) + env(safe-area-inset-bottom, 0px)
+    );
+  }
+  .wl-toolbar-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    inline-size: 100%;
+  }
+  .wl-toolbar-actions > * {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+}
+@media (max-width: 380px) {
+  .wl-toolbar-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

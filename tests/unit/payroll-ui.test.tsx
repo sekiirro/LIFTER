@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Page from '../../app/(app)/payroll/page';
+import Page from '../../app/(app)/(gated)/payroll/page';
 import { PayrollManager } from '../../components/payroll/PayrollManager';
 import { ToastProvider } from '../../components/ui/Toast';
 import { en } from '../../lib/i18n/messages/en';
@@ -78,9 +78,12 @@ describe('Payroll UI: Page & Components', () => {
 
       const html = renderToStaticMarkup(await Page());
 
+      // P9-4 (prompt3): the PO gets PayrollStudio; on a failed month read it renders the
+      // scope error and no payroll step (salary/adjust/freeze/approve) controls at all.
+      expect(html).toContain('data-testid="payroll-studio"');
       expect(html).toContain('data-testid="payroll-scope-error"');
-      expect(html).toContain(en['workforce.payroll.review.error']);
-      expect(html).toMatch(/<button[^>]*disabled=""/);
+      expect(html).not.toContain('data-testid="payroll-steps"');
+      expect(html).not.toContain('po-pr-step-head');
     });
 
     it('grants access to platform_owner and renders payroll manager', async () => {
@@ -104,10 +107,11 @@ describe('Payroll UI: Page & Components', () => {
       const html = renderToStaticMarkup(element);
 
       expect(html).not.toContain('data-testid="payroll-denied"');
-      expect(html).toContain('data-testid="payroll-manager"');
-      expect(html).toContain(en['workforce.salary.title']);
-      expect(html).toContain(en['workforce.payroll.input.title']);
-      expect(html).toContain(en['workforce.payroll.review.title']);
+      // P9-4 (prompt3): PayrollStudio with all four steps (salary, adjustments, freeze, approve).
+      expect(html).toContain('data-testid="payroll-studio"');
+      expect(html).toContain('data-testid="payroll-steps"');
+      expect(html.match(/po-pr-step-head/g)).toHaveLength(4);
+      expect(html).toContain('Coach Samira');
       expect(mocks.getPayrollMonth).toHaveBeenCalledWith({
         employeeId: '00000000-0000-0000-0000-000000000001',
         effectiveMonth: expect.stringMatching(/^\d{4}-\d{2}$/),

@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from 'react';
-import styles from './Card.module.css';
+import { Surface } from './Surface';
 
 export function Card({
   as: Tag = 'div',
@@ -11,11 +11,11 @@ export function Card({
   elevated?: boolean;
 }) {
   return (
-    <Tag
+    <Surface
+      as={Tag}
       {...props}
-      className={[styles.card, elevated && styles.elevated, className]
-        .filter(Boolean)
-        .join(' ')}
+      tone={elevated ? 'raised' : 'default'}
+      className={['p-4 sm:p-6', className].filter(Boolean).join(' ')}
     />
   );
 }

@@ -1,7 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Page from '../../app/(app)/exercise-library/new/page';
+import Page from '../../app/(app)/(gated)/exercise-library/new/page';
 
 const m = vi.hoisted(() => ({
   actor: vi.fn(),
@@ -18,8 +23,8 @@ vi.mock('../../lib/catalog/server', () => ({
 }));
 vi.mock('next/headers', () => ({ cookies: m.cookies }));
 vi.mock('next/navigation', () => ({ notFound: m.notFound }));
-vi.mock('../../app/(app)/exercise-library/ExerciseAuthoringForm', () => ({
-  ExerciseAuthoringForm: (props: {
+vi.mock('../../components/exercise-library/ExerciseFormView', () => ({
+  ExerciseFormView: (props: {
     role: string;
     scope: string;
     workspaceId: string | null;

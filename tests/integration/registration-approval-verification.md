@@ -1311,3 +1311,35 @@ Both required mutations executed on Stack B against `tests/integration/registrat
 
 - Initial pull_request run `44428733115` tested head `51615e58223a2df3c773aa24468cd61929d04778`. Integration shards 1–3, storage, docs-only and the summary integration job passed. `validate` failed only because `checklists/analyze.md` predated the T044 task-status/evidence update. Added the constitution-required dated status-only revalidation for 2026-11-19; no requirement or plan text changed. The follow-up head/run is recorded after CI completes.
 - Follow-up run `44432184641` tested head `39bb951e27267e43c456a4009ebc6b607af39b93`. Analyze date consistency passed; the changed-Markdown format step then caught whitespace alignment in the updated `traceability.md`. The base-aware local formatter (`FORMAT_BASE_SHA=$(git merge-base HEAD origin/main) node scripts/format-check-changed.mjs`) identified and formatted only that file. Final exact-head runs are now recorded and verified: PR #279 head `7f9e3325cf84daf81cb46ba698f884853e92da9c` — `pull_request` run `44433383880` (conclusion `success`), and PR #281 head `2d2e0117eb30d0d9fe80372302037887c126da0b` — `pull_request` run `44459777458` (conclusion `success`). Both runs had every required job (`validate`, `docs-only`, integration shards 1/3, 2/3, 3/3, `storage`, `integration`) `success` with executed steps > 0, confirmed with `gh run view <id> --json jobs`. Run `44432184641` is not counted as final-head evidence.
+
+# S93 BE-12 — Stack C verification
+
+## Scope and environment
+
+- Change: FR-032 / SC-015, status-filtered registration-approval pagination, exact status totals, payment activation eligibility, and bilingual reversed-commission copy.
+- Integration head includes merge `49ee9293` (`a7dc3de0` merged first).
+- Stack: C, project `lifter-stack-c`; local API `35421`, DB `35422`. Commands used `supabase-safe.mjs` / `run-gates.mjs`; `supabase/config.toml` was restored before static/build gates. No credentials are recorded here.
+- Migration: `supabase/migrations/20270108120000_s93_be12_registration_queue.sql`, applied to Stack C.
+
+## Focused evidence
+
+- `tests/integration/registration-approval-reads.test.ts`: **20/20 passed** on Stack C.
+  - Covers status-filtered pages, exact workspace totals, status-scoped cursor traversal, invalid filters, workspace authorization, activation and prior-payment eligibility.
+  - Transactional mutation probes demonstrate failures when removing the status predicate, workspace scope, or activation/prior-payment predicates, and when corrupting an exact status total. Probe transactions roll back.
+- Focused unit suites: **57/57 passed**. Full unit gate: **5,258/5,258 passed**.
+- `run-gates.mjs static --stack C`: passed (unit, lint, typecheck, format, migration timestamp, changed-file format, diff check).
+- `run-gates.mjs build --stack C`: passed (`next build`, including TypeScript).
+- A broader four-file integration run reported 49 passed / 2 failed. The failures are in catalog-wide RPC expectations for `read_priorities` and `set_priority_read_state`, which return structured authorization results rather than the catalog test's expected error shape; the BE-12 reads suite and the other three files passed. These are not marked as BE-12 passes or waived.
+
+## Cairo Studio captures and fixture discrepancy
+
+Authenticated captures were taken by signing in through `/login` using the Stack C workspace-owner fixture, selecting P9 Cairo Studio, and opening Pending page 1:
+
+- `C:/Users/NEW LAP/.lifter/p9/s91/evidence/P09W/luna-be12/pending-en-1440-light.png`
+- `C:/Users/NEW LAP/.lifter/p9/s91/evidence/P09W/luna-be12/pending-ar-390-dark.png`
+
+The actual P9 Cairo Studio Stack C fixture has **40 pending, 37 approved, and 6 rejected** registrations. With the current page size of 20, both captures show 20 Pending rows and a second page; the totals match the database. This does **not** satisfy T065's requested 15-row, single-page Pending capture. The fixture was seeded with the existing `scripts/s91/seed-rich.mjs` path, but its idempotent output retained 40 pending registrations. No approval states were rewritten to manufacture a screenshot.
+
+## Exit status
+
+T063/T064 implementation and focused verification are recorded above. T065 remains unticked: the required 15-row/single-page capture is blocked by the current Stack C Cairo fixture, and the broader catalog integration run still has the two unrelated failures described above. No waiver is claimed.

@@ -1,24 +1,33 @@
 import { cookies } from 'next/headers';
-import { AuthPreferences } from '../../../components/auth/AuthPreferences';
-import { LOCALE_COOKIE, parseLocale } from '../../../lib/design/preferences';
-import { getMessages } from '../../../lib/i18n';
+import { SmokeAuthPreferences } from '../../../components/auth/SmokeAuthPreferences';
+import { SmokeLoginShell } from '../../../components/auth/SmokeLogin';
+import { LOCALE_COOKIE, resolveLocale } from '../../../lib/design/preferences';
+import { LocaleProvider } from '../../../lib/i18n/LocaleProvider';
 import { RecoveryForm } from './RecoveryForm';
-import styles from './recovery.module.css';
 
 export default async function RecoveryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token_hash?: string | string[] }>;
+  searchParams: Promise<{
+    token_hash?: string | string[];
+    locale?: string | string[];
+    flow?: string | string[];
+  }>;
 }) {
   const store = await cookies();
-  const m = getMessages(parseLocale(store.get(LOCALE_COOKIE)?.value));
   const params = await searchParams;
+  const locale = resolveLocale(
+    typeof params.locale === 'string' ? params.locale : undefined,
+    store.get(LOCALE_COOKIE)?.value,
+  );
   const hash = typeof params.token_hash === 'string' ? params.token_hash : null;
+  const isStaffFlow = params.flow === 'staff';
+
   return (
-    <main className={styles.main}>
-      <h1>{m['auth.setPassword']}</h1>
-      <RecoveryForm tokenHash={hash} messages={m} />
-      <AuthPreferences />
-    </main>
+    <LocaleProvider initialLocale={locale}>
+      <SmokeLoginShell locale={locale} preferences={<SmokeAuthPreferences />}>
+        <RecoveryForm tokenHash={hash} isStaffFlow={isStaffFlow} />
+      </SmokeLoginShell>
+    </LocaleProvider>
   );
 }

@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Page from '../../app/(app)/clients/[clientId]/page';
-import ErrorPage from '../../app/(app)/clients/[clientId]/error';
+import Page from '../../app/(app)/(gated)/clients/[clientId]/page';
+import ErrorPage from '../../app/(app)/(gated)/clients/[clientId]/error';
 import { getMessages } from '../../lib/i18n';
 
 const mocks = vi.hoisted(() => ({

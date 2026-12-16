@@ -11,10 +11,28 @@ import {
 const db = sql();
 let f: PackagesFixture;
 
+// Tier names refuse DELETE, and the global table is shared by the whole stack, so
+// rows from an earlier run break this suite. Remove only rows written by fixture
+// accounts (f3+…@example.test); the trigger stays off for this transaction only.
+async function removeFixtureTierNames() {
+  await db.begin(async (tx) => {
+    for (const table of ['package_tier_names', 'package_tier_name_overrides']) {
+      const trigger = tx(`${table}_no_delete`);
+      const target = tx(`public.${table}`);
+      await tx`alter table ${target} disable trigger ${trigger}`;
+      await tx`delete from ${target} where updated_by in (
+        select id from auth.users where email like 'f3+%@example.test')`;
+      await tx`alter table ${target} enable trigger ${trigger}`;
+    }
+  });
+}
+
 beforeAll(async () => {
+  await removeFixtureTierNames();
   f = await packagesFixture();
 });
 afterAll(async () => {
+  await removeFixtureTierNames();
   await db.end();
 });
 

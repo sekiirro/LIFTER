@@ -189,6 +189,60 @@ describe('Client directory expiring/expired filter query parsing (CB-P8-01, FR-0
   });
 });
 
+describe('Spec 028 WO home expiry projection mapper (FR-015)', () => {
+  const homeRow = {
+    client_id: clientId,
+    name: 'Synthetic client',
+    approval_state: 'approved',
+    subscription_status: 'active',
+    refund_scope: null,
+    plans_waiting_for_delivery: 0,
+    pending_food_replacements: 0,
+    subscription_id: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+    effective_expiry: '2026-04-23T22:00:00+00:00',
+    expiry_state: 'expiring',
+  };
+
+  it('maps the F13 subscription id, exact instant, and state without date conversion', () => {
+    expect(
+      parseDirectoryResult(
+        { status: 'ok', clients: [homeRow], has_more: false },
+        null,
+      ),
+    ).toMatchObject({
+      status: 'ok',
+      rows: [
+        {
+          clientId,
+          subscriptionId: homeRow.subscription_id,
+          effectiveExpiry: homeRow.effective_expiry,
+          expiryState: 'expiring',
+        },
+      ],
+    });
+  });
+
+  it('fails closed on a partial or invalid home expiry projection', () => {
+    for (const invalid of [
+      { ...homeRow, effective_expiry: 'not-an-instant' },
+      { ...homeRow, expiry_state: 'future' },
+      { ...homeRow, subscription_id: null },
+      (() => {
+        const partial: Record<string, unknown> = { ...homeRow };
+        delete partial.expiry_state;
+        return partial;
+      })(),
+    ]) {
+      expect(
+        parseDirectoryResult(
+          { status: 'ok', clients: [invalid], has_more: false },
+          null,
+        ).status,
+      ).toBe('unavailable');
+    }
+  });
+});
+
 describe('Screen 2 approved copy strings (CB-P8-01, S71-PO-9)', () => {
   it('verifies exact approved keys and English copy', () => {
     const en = getMessages('en');

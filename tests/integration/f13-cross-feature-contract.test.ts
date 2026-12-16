@@ -25,6 +25,7 @@ const requiredCapabilities: Record<Role, string[]> = {
     'configure_installment_schedule',
     'approve_registration',
     'record_payment',
+    'confirm_renewal_payment',
     'manage_freeze',
     'record_refund',
     'delete_client',
@@ -42,6 +43,7 @@ const requiredCapabilities: Record<Role, string[]> = {
     'configure_installment_schedule',
     'approve_registration',
     'record_payment',
+    'confirm_renewal_payment',
     'manage_freeze',
     'coaching_work',
     'assign_intake_form',
@@ -50,8 +52,7 @@ const requiredCapabilities: Record<Role, string[]> = {
   ],
   trainer: [
     'generate_recovery_link',
-    'generate_registration_link',
-    'record_payment',
+    'confirm_renewal_payment',
     'manage_freeze',
     'coaching_work',
     'assign_intake_form',
@@ -76,7 +77,7 @@ it(`T017 expectation set ${expectationSet}: TypeScript capability union`, () => 
       [...requiredCapabilities[role]].sort(),
     );
   }
-  expect(roleHasCapability('trainer', 'record_payment')).toBe(true);
+  expect(roleHasCapability('trainer', 'record_payment')).toBe(false);
   expect(roleHasCapability('trainer', 'manage_freeze')).toBe(true);
   expect(roleHasCapability('trainer', 'record_refund')).toBe(false);
   expect(roleHasCapability('sales', 'approve_registration')).toBe(false);

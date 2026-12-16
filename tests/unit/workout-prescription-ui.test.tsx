@@ -218,7 +218,7 @@ describe('F17 default copy/override UI (T033; FR-004, FR-005; SC-001)', () => {
     expect(html).not.toContain('aria-readonly');
   });
 
-  it('renders Arabic RTL fields with the approved labels and Arabic-Indic digits', () => {
+  it('renders Arabic RTL fields with the approved labels and Western digits (S83-PO-10)', () => {
     const entry = addTimeEntry({
       default_rest_time: 120,
       default_rir: 1,
@@ -242,8 +242,8 @@ describe('F17 default copy/override UI (T033; FR-004, FR-005; SC-001)', () => {
     for (const number of [120, 1, 8, 12]) {
       expect(html).toContain(`value="${formatUiNumber(number, 'ar')}"`);
     }
-    expect(html).not.toContain('value="120"');
-    expect(formatUiNumber(120, 'ar')).not.toBe('120');
+    expect(html).toContain('value="120"');
+    expect(formatUiNumber(120, 'ar')).toBe('120');
   });
 
   it('edits the copied values through the ordinary inputs', async () => {

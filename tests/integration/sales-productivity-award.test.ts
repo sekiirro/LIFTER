@@ -638,10 +638,10 @@ it('343-R17 kill-test: restoring the PO-only post-wait guard breaks Workspace Ow
   try {
     const f = await clientContext();
     const target = await registered(f, null, undefined, f.salesA.client);
-    // Under the PO-only mutant this WO approval is rolled back with 42501
-    // and surfaces as `unavailable`; the canonical guard is what lets it pass.
+    // ND-F12-1 permits only PO/WO approval. The PO-only mutant therefore
+    // returns the documented authorization denial for this WO action.
     const result = await call(f.woA.client, 'approve', request(f, target));
-    expect(result).toMatchObject({ status: 'unavailable' });
+    expect(result).toMatchObject({ status: 'not_permitted' });
   } finally {
     await db.unsafe(definition);
   }

@@ -128,10 +128,13 @@ async function addReturningHistory(
   }
   if (addUnit) {
     await db`alter table public.productivity_units disable trigger productivity_units_immutable`;
-    await db`insert into public.productivity_units(workspace_id,client_id,subscription_id,activation_id,
-      recipient_trainer_user_id)
-      values(${context.wsA.id},${clientId},${priorSubscriptionId},${priorActivationId},${context.trainerA.userId})`;
-    await db`alter table public.productivity_units enable trigger productivity_units_immutable`;
+    try {
+      await db`insert into public.productivity_units(workspace_id,client_id,subscription_id,activation_id,
+        recipient_trainer_user_id)
+        values(${context.wsA.id},${clientId},${priorSubscriptionId},${priorActivationId},${context.trainerA.userId})`;
+    } finally {
+      await db`alter table public.productivity_units enable trigger productivity_units_immutable`;
+    }
   }
   return { priorSubscriptionId, priorActivationId };
 }

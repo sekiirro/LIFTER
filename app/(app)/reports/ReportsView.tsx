@@ -1,16 +1,30 @@
 'use client';
 
+/*
+ * P19W /reports (WO + PO, inside the WO shell). W9 from-scratch rebuild: header + one filter row, then reports grouped by
+ * category (Platform, Payments, Data) as flat list rows (C55 Item rows, not cards). Empty sections keep their header and say
+ * "No data for this range". Selects = C42, errors = C16 alert, export = ExportSection (C41 / beUI badge / C09).
+ * Functionality is unchanged: filters navigate via the URL, drill-down is PO-only, money stays exact minor units.
+ */
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useMemo } from 'react';
-import { Alert } from '../../../components/ui/Alert';
-import { EmptyState } from '../../../components/ui/States';
-import { Button } from '../../../components/ui/Button';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Button } from '../../../components/ds/Button';
+import { AlertNotification } from '../../../components/ui/AlertNotification';
 import { Bidi } from '../../../components/ui/Bidi';
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemGroup,
+  ItemTitle,
+} from '../../../components/ui/Item';
+import { LoadMore } from '../../../components/priorities/LoadMore';
+import { Select } from '../../../components/ui/Select';
 import { cairoDate } from '../../../lib/time/cairo-calendar';
 import { formatMinorUnits } from '../../../lib/packages/money';
 import type { Messages } from '../../../lib/i18n';
 import { ExportSection } from './ExportSection';
-import styles from './reports.module.css';
 
 export type ReportPackage = {
   id: string;
@@ -144,7 +158,9 @@ export function packageLabel(item: ReportPackage | null, locale: 'ar' | 'en') {
 }
 
 function formatCount(value: number, locale: 'ar' | 'en'): string {
-  return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en').format(value);
+  return new Intl.NumberFormat(
+    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en',
+  ).format(value);
 }
 
 export function kindLabel(kind: string, m: Messages): string {
@@ -176,7 +192,7 @@ function drilldownStatusLabel(status: string, m: Messages) {
 
 function exactAmount(value: string, currency: string, locale: 'ar' | 'en') {
   if (value === '0') {
-    const numberLocale = locale === 'ar' ? 'ar-EG' : 'en';
+    const numberLocale = locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en';
     const places =
       new Intl.NumberFormat('en', {
         style: 'currency',
@@ -189,16 +205,16 @@ function exactAmount(value: string, currency: string, locale: 'ar' | 'en') {
       new Intl.NumberFormat(numberLocale)
         .formatToParts(1.1)
         .find((part) => part.type === 'decimal')?.value ?? '.';
-    const zeros = locale === 'ar' ? '٠'.repeat(places) : '0'.repeat(places);
+    const zeros = '0'.repeat(places);
     const amount = `${integer}${places ? `${separator}${zeros}` : ''} ${currency}`;
-    return locale === 'ar' ? `\u2068${amount}\u2069` : amount;
+    return locale === 'ar' ? `⁨${amount}⁩` : amount;
   }
   const isNegative = value.startsWith('-');
   const absValue = isNegative ? value.slice(1) : value;
   const formatted = formatMinorUnits(absValue, currency, locale);
   if (isNegative) {
     return locale === 'ar'
-      ? `\u2068−${formatted.replace(/^[\u2068\u2069]/g, '')}\u2069`
+      ? `⁨−${formatted.replace(/^[⁨⁩]/g, '')}⁩`
       : `−${formatted}`;
   }
   return formatted;
@@ -217,20 +233,23 @@ function exactConvertedAmount(value: string, locale: 'ar' | 'en') {
     .slice(-decimalPlaces)
     .replace(/0+$/, '')
     .padEnd(2, '0');
-  const integer = new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en', {
+  const numberLocale = locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en';
+  const integer = new Intl.NumberFormat(numberLocale, {
     maximumFractionDigits: 0,
   }).format(BigInt(majorWhole));
-  const digits = (input: string) =>
-    locale === 'ar'
-      ? input.replace(/\d/g, (digit) =>
-          String.fromCharCode(0x0660 + Number(digit)),
-        )
-      : input;
   const decimal =
-    new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en')
+    new Intl.NumberFormat(numberLocale)
       .formatToParts(1.1)
       .find((part) => part.type === 'decimal')?.value ?? '.';
-  return `${negative ? '−' : ''}${integer}${decimal}${digits(majorFraction)} EGP`;
+  return `${negative ? '−' : ''}${integer}${decimal}${majorFraction} EGP`;
+}
+
+function Pending({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center rounded-full bg-orange-tinted px-2 py-0.5 text-footnote font-medium text-orange-text">
+      {children}
+    </span>
+  );
 }
 
 function AmountOrPending({
@@ -246,12 +265,17 @@ function AmountOrPending({
 }) {
   const pending = pendingFxCount ?? 0;
   if (pending > 0 && (amountMinor === '0' || amountMinor == null)) {
-    return <span className={styles.pending}>{pendingLabel}</span>;
+    return <Pending>{pendingLabel}</Pending>;
   }
   return (
     <>
-      {exactConvertedAmount(amountMinor ?? '0', locale)}
-      {pending > 0 && <span className={styles.pending}> {pendingLabel}</span>}
+      <Bidi>{exactConvertedAmount(amountMinor ?? '0', locale)}</Bidi>
+      {pending > 0 && (
+        <>
+          {' '}
+          <Pending>{pendingLabel}</Pending>
+        </>
+      )}
     </>
   );
 }
@@ -260,6 +284,191 @@ function nextMonth(month: string, offset: number) {
   const [year, number] = month.split('-').map(Number);
   const date = new Date(Date.UTC(year!, number! - 1 + offset, 1));
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+}
+
+/** One labelled value inside a report row: small label above, value below. Real <dt>/<dd> so labels are announced. */
+function Fact({
+  label,
+  children,
+  strong = false,
+}: {
+  label: string;
+  children: ReactNode;
+  strong?: boolean;
+}) {
+  return (
+    <div className="grid min-w-0 gap-0.5">
+      <dt className="text-footnote text-label-secondary">{label}</dt>
+      <dd
+        className={
+          strong
+            ? 'm-0 min-w-0 break-words text-body font-semibold tabular-nums text-label'
+            : 'm-0 min-w-0 break-words text-subheadline tabular-nums text-label'
+        }
+      >
+        {children}
+      </dd>
+    </div>
+  );
+}
+
+function FactList({ children }: { children: ReactNode }) {
+  return (
+    <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-4 gap-y-2.5">
+      {children}
+    </dl>
+  );
+}
+
+function ReportRow({
+  title,
+  badge,
+  action,
+  children,
+}: {
+  title: ReactNode;
+  badge?: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <Item
+      className="items-start gap-x-4 gap-y-2.5 border-0 border-b border-separator-opaque px-0 py-4 last:border-b-0"
+      data-report-row=""
+    >
+      <ItemContent className="basis-full gap-2.5">
+        <ItemTitle>
+          <span className="min-w-0 break-words">{title}</span>
+          {badge}
+        </ItemTitle>
+        {children}
+      </ItemContent>
+      {action ? <ItemActions className="w-full">{action}</ItemActions> : null}
+    </Item>
+  );
+}
+
+const REVEAL_PAGE = 10;
+
+/** Flat list that reveals REVEAL_PAGE rows at a time (C52 Load More). All rows stay in the data; this only limits the DOM/scroll. */
+function Revealed<T>({
+  items,
+  render,
+  labels,
+}: {
+  items: readonly T[];
+  render: (item: T, index: number) => ReactNode;
+  labels: { idle: string; loading: string; error: string; end: string };
+}) {
+  const [visible, setVisible] = useState(REVEAL_PAGE);
+  const hasMore = visible < items.length;
+  return (
+    <>
+      <ItemGroup>{items.slice(0, visible).map(render)}</ItemGroup>
+      {hasMore ? (
+        <div className="border-t border-separator-opaque py-2">
+          <LoadMore
+            auto={false}
+            hasMore={hasMore}
+            labels={{
+              ...labels,
+              idle: `${labels.idle} (${items.length - visible})`,
+            }}
+            onLoad={() => {
+              setVisible((count) => count + REVEAL_PAGE);
+              return visible + REVEAL_PAGE < items.length;
+            }}
+          />
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function ReportSection({
+  id,
+  title,
+  help,
+  count,
+  action,
+  children,
+}: {
+  id: string;
+  title: string;
+  help?: string;
+  count?: string;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="grid gap-1"
+      data-report-section={id}
+    >
+      <header className="flex items-end justify-between gap-4 pb-2">
+        <div className="grid min-w-0 gap-0.5">
+          <h2 id={id} className="m-0 text-title-3 font-semibold text-label">
+            {title}
+          </h2>
+          {help ? (
+            <p className="m-0 text-subheadline text-label-secondary">{help}</p>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          {count ? (
+            <span className="text-footnote text-label-secondary tabular-nums">
+              {count}
+            </span>
+          ) : null}
+          {action}
+        </div>
+      </header>
+      <div className="border-t border-separator-opaque">{children}</div>
+    </section>
+  );
+}
+
+function NoData({ children }: { children: ReactNode }) {
+  return (
+    <p
+      className="m-0 py-6 text-subheadline text-label-secondary"
+      data-no-data=""
+    >
+      {children}
+    </p>
+  );
+}
+
+function CategoryHeading({ children }: { children: ReactNode }) {
+  return (
+    <p className="m-0 text-footnote font-semibold uppercase tracking-wide text-label-secondary">
+      {children}
+    </p>
+  );
+}
+
+function SectionError({
+  title,
+  description,
+  retryLabel,
+  onRetry,
+}: {
+  title: string;
+  description?: string;
+  retryLabel: string;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="grid justify-items-start gap-3 py-4">
+      <AlertNotification tone="error" title={title} dismissible={false}>
+        {description}
+      </AlertNotification>
+      <Button variant="gray" onClick={onRetry} data-testid="retry-button">
+        {retryLabel}
+      </Button>
+    </div>
+  );
 }
 
 export function ReportsView({
@@ -288,6 +497,7 @@ export function ReportsView({
   drilldownData?: DrilldownData | null;
 }) {
   const router = useRouter();
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const isPlatformOwner = role === 'platform_owner';
   const pendingCount =
     data.collections.status === 'ok'
@@ -297,6 +507,20 @@ export function ReportsView({
     () => (item: ReportPackage | null) => packageLabel(item, locale),
     [locale],
   );
+  const monthOptions = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(
+      locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en',
+      { month: 'long', year: 'numeric', timeZone: 'UTC' },
+    );
+    return Array.from({ length: 25 }, (_, index) => {
+      const value = nextMonth(month, index - 12);
+      const [year, number] = value.split('-').map(Number);
+      return {
+        value,
+        label: formatter.format(new Date(Date.UTC(year!, number! - 1, 1))),
+      };
+    });
+  }, [locale, month]);
 
   function navigate(next: {
     month?: string;
@@ -309,7 +533,7 @@ export function ReportsView({
     const query = new URLSearchParams();
     query.set('month', next.month !== undefined ? next.month : month);
     const ws = next.workspace !== undefined ? next.workspace : workspaceId;
-    if (ws && ws !== 'all') query.set('workspace', ws);
+    if (ws) query.set('workspace', ws);
     const bd =
       next.breakdown !== undefined ? next.breakdown : (breakdown ?? 'month');
     if (bd && bd !== 'month') query.set('breakdown', bd);
@@ -348,20 +572,17 @@ export function ReportsView({
 
   function handleNextPage() {
     if (!drilldownData?.nextCursor || !drilldownData.hasMore) return;
-    const newHistory = [...cursorHistory, currentCursor];
     navigate({
       cursor: drilldownData.nextCursor,
-      cursorHistory: newHistory,
+      cursorHistory: [...cursorHistory, currentCursor],
     });
   }
 
   function handlePreviousPage() {
     if (cursorHistory.length === 0) return;
-    const previousCursor = cursorHistory[cursorHistory.length - 1];
-    const newHistory = cursorHistory.slice(0, -1);
     navigate({
-      cursor: previousCursor,
-      cursorHistory: newHistory,
+      cursor: cursorHistory[cursorHistory.length - 1],
+      cursorHistory: cursorHistory.slice(0, -1),
     });
   }
 
@@ -380,572 +601,620 @@ export function ReportsView({
     kind: m['reports.column.kind'],
     status: m['reports.column.status'],
   };
+  const convertedOrPending = (value: string | null) =>
+    value === null ? (
+      <Pending>{m['reports.statusPendingRate']}</Pending>
+    ) : (
+      <Bidi>{exactConvertedAmount(value, locale)}</Bidi>
+    );
+  const revealLabels = {
+    idle: m['s93.rep.showMore'],
+    loading: m['button.loading'],
+    error: m['states.retry'],
+    end: m['s93.rep.allShown'],
+  };
+  const rowsLabel = (count: number) =>
+    m['s93.rep.rows'].replace('{count}', formatCount(count, locale));
+  const retryHere = () => navigate({});
+  const retryDrilldown = () =>
+    navigate({ drilldown: drilldownData?.workspaceId ?? '' });
 
   return (
     <main
-      className={styles.main}
+      className="mx-auto grid w-full max-w-5xl min-w-0 gap-8 px-4 pt-6 pb-24 sm:px-6 md:pb-10"
       lang={locale}
-      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+      dir={dir}
+      data-reports-page=""
     >
-      <header className={styles.header}>
-        <h1>{m['reports.title']}</h1>
+      <header className="grid gap-1">
+        <h1 className="m-0 text-title-1 text-label">{m['reports.title']}</h1>
+        <p className="m-0 text-subheadline text-label-secondary">
+          {m['s93.rep.subtitle']}
+        </p>
       </header>
 
-      <section className={styles.controls} aria-label={m['reports.title']}>
-        <label className={styles.control}>
-          <span>{m['reports.month']}</span>
-          <input
-            type="month"
-            value={month}
-            onChange={(event) => navigate({ month: event.currentTarget.value })}
-          />
-        </label>
-        <div className={styles.monthButtons}>
+      <section
+        aria-label={m['s93.rep.filters']}
+        className="flex flex-wrap items-end gap-x-3 gap-y-3 border-b border-separator-opaque pb-6"
+        data-reports-filters=""
+      >
+        <div className="flex items-end gap-1.5">
           <Button
-            variant="secondary"
+            variant="gray"
+            size="lg"
+            aria-label={m['reports.previousMonth']}
             onClick={() => navigate({ month: nextMonth(month, -1) })}
           >
-            {m['reports.previousMonth']}
+            <ChevronLeft
+              className={dir === 'rtl' ? 'size-5 rotate-180' : 'size-5'}
+              aria-hidden
+            />
           </Button>
+          <div className="w-[min(14rem,calc(100vw-9rem))]">
+            <Select
+              triggerClassName="[&>span]:min-w-0 [&>span]:truncate"
+              label={m['reports.month']}
+              closeLabel={m['auth.close']}
+              dir={dir}
+              value={month}
+              onChange={(next) => navigate({ month: next })}
+              data={monthOptions}
+            />
+          </div>
           <Button
-            variant="secondary"
+            variant="gray"
+            size="lg"
+            aria-label={m['reports.nextMonth']}
             onClick={() => navigate({ month: nextMonth(month, 1) })}
           >
-            {m['reports.nextMonth']}
+            <ChevronRight
+              className={dir === 'rtl' ? 'size-5 rotate-180' : 'size-5'}
+              aria-hidden
+            />
           </Button>
         </div>
-        <label className={styles.control}>
-          <span>{m['packages.workspace']}</span>
-          <select
+        <div className="w-full min-w-[12rem] sm:w-56">
+          <Select
+            triggerClassName="[&>span]:min-w-0 [&>span]:truncate"
+            label={m['packages.workspace']}
+            closeLabel={m['auth.close']}
+            dir={dir}
             value={workspaceId}
-            onChange={(event) =>
-              navigate({ workspace: event.currentTarget.value })
-            }
-          >
-            {isPlatformOwner && <option value="all">{m['catalog.all']}</option>}
-            {workspaces.map((workspace) => (
-              <option key={workspace.id} value={workspace.id}>
-                {workspace.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(next) => navigate({ workspace: next })}
+            data={[
+              ...(isPlatformOwner
+                ? [{ value: 'all', label: m['catalog.all'] }]
+                : []),
+              ...workspaces.map((workspace) => ({
+                value: workspace.id,
+                label: workspace.name,
+              })),
+            ]}
+          />
+        </div>
         {isPlatformOwner && !drilldownData && (
-          <label className={styles.control}>
-            <span>{m['reports.breakdown.label']}</span>
-            <select
+          <div className="w-full min-w-[12rem] sm:w-48">
+            <Select
+              triggerClassName="[&>span]:min-w-0 [&>span]:truncate"
+              label={m['reports.breakdown.label']}
+              closeLabel={m['auth.close']}
+              dir={dir}
               value={breakdown}
-              onChange={(event) =>
-                navigate({ breakdown: event.currentTarget.value })
-              }
-            >
-              <option value="month">{m['reports.breakdown.byMonth']}</option>
-              <option value="package">
-                {m['reports.breakdown.byPackage']}
-              </option>
-            </select>
-          </label>
+              onChange={(next) => navigate({ breakdown: next })}
+              data={[
+                { value: 'month', label: m['reports.breakdown.byMonth'] },
+                { value: 'package', label: m['reports.breakdown.byPackage'] },
+              ]}
+            />
+          </div>
         )}
       </section>
 
-      {/* Screen 2: Workspace Drill-Down Source Rows (PO only) */}
+      {/* Workspace drill-down source rows (PO only) */}
       {isPlatformOwner && drilldownData && (
-        <section className={styles.section} aria-labelledby="drilldown-title">
-          <div className={styles.drilldownHeader}>
-            <div className={styles.drilldownTitleRow}>
-              <h2 id="drilldown-title">
-                {m['reports.drilldown.workspaceHeading']} ·{' '}
-                {drilldownData.workspaceName}
-              </h2>
+        <div className="grid gap-3">
+          <CategoryHeading>{m['s93.rep.cat.platform']}</CategoryHeading>
+          <ReportSection
+            id="drilldown-title"
+            title={`${m['reports.drilldown.workspaceHeading']} · ${drilldownData.workspaceName}`}
+            count={
+              drilldownData.status === 'ok'
+                ? rowsLabel(drilldownData.rows.length)
+                : undefined
+            }
+            action={
               <Button
-                variant="secondary"
+                variant="gray"
                 onClick={() => navigate({ drilldown: '' })}
               >
-                {m['button.secondary']}
+                {m['s93.rep.back']}
               </Button>
-            </div>
-          </div>
-          {drilldownData.status === 'error' ? (
-            <div>
-              <Alert tone="error" title={m['states.error.title']} />
-              <p style={{ margin: 'var(--space-2) 0' }}>
-                {m['states.error.description']}
-              </p>
-              <Button
-                variant="secondary"
-                onClick={() =>
-                  navigate({ drilldown: drilldownData.workspaceId })
-                }
-              >
-                {m['states.retry']}
-              </Button>
-            </div>
-          ) : drilldownData.rows.length === 0 ? (
-            <EmptyState title={m['reports.drilldown.sourceRows.empty']} />
-          ) : (
-            <>
-              <div className={styles.cards}>
-                {drilldownData.rows.map((row) => (
-                  <article className={styles.card} key={row.id}>
-                    <dl className={styles.details}>
-                      <dt>{columns.date}</dt>
-                      <dd>
-                        <Bidi>{cairoDate(row.recordedAt, locale)}</Bidi>
-                      </dd>
-                      <dt>{columns.package}</dt>
-                      <dd>{packageNames(row.package)}</dd>
-                      <dt>{columns.client}</dt>
-                      <dd>{row.clientName ?? '—'}</dd>
-                      <dt>{columns.kind}</dt>
-                      <dd>{kindLabel(row.kind, m)}</dd>
-                      <dt>{columns.status}</dt>
-                      <dd>{drilldownStatusLabel(row.status, m)}</dd>
-                      {row.amountMinor !== null &&
-                        row.amountMinor !== undefined &&
-                        row.currency && (
-                          <>
-                            <dt>{columns.amount}</dt>
-                            <dd>
+            }
+          >
+            {drilldownData.status === 'error' ? (
+              <SectionError
+                title={m['states.error.title']}
+                description={m['states.error.description']}
+                retryLabel={m['states.retry']}
+                onRetry={retryDrilldown}
+              />
+            ) : drilldownData.rows.length === 0 ? (
+              <NoData>{m['reports.drilldown.sourceRows.empty']}</NoData>
+            ) : (
+              <>
+                <ItemGroup>
+                  {drilldownData.rows.map((row) => (
+                    <ReportRow
+                      key={row.id}
+                      title={row.clientName ?? kindLabel(row.kind, m)}
+                    >
+                      <FactList>
+                        <Fact label={columns.date}>
+                          <Bidi>{cairoDate(row.recordedAt, locale)}</Bidi>
+                        </Fact>
+                        <Fact label={columns.package}>
+                          {packageNames(row.package)}
+                        </Fact>
+                        <Fact label={columns.client}>
+                          {row.clientName ?? '—'}
+                        </Fact>
+                        <Fact label={columns.kind}>
+                          {kindLabel(row.kind, m)}
+                        </Fact>
+                        <Fact label={columns.status}>
+                          {drilldownStatusLabel(row.status, m)}
+                        </Fact>
+                        {row.amountMinor !== null &&
+                          row.amountMinor !== undefined &&
+                          row.currency && (
+                            <>
+                              <Fact label={columns.amount} strong>
+                                <Bidi>
+                                  {exactAmount(
+                                    row.amountMinor,
+                                    row.currency,
+                                    locale,
+                                  )}
+                                </Bidi>
+                              </Fact>
+                              <Fact label={columns.currency}>
+                                {row.currency}
+                              </Fact>
+                              <Fact label={columns.converted}>
+                                {convertedOrPending(row.convertedEgpExact)}
+                              </Fact>
+                            </>
+                          )}
+                        {row.commissionMinor && row.currency && (
+                          <Fact label={columns.commission}>
+                            <Bidi>
                               {exactAmount(
-                                row.amountMinor,
+                                row.commissionMinor,
                                 row.currency,
                                 locale,
                               )}
-                            </dd>
-                            <dt>{columns.currency}</dt>
-                            <dd>{row.currency}</dd>
-                            <dt>{columns.converted}</dt>
-                            <dd>
-                              {row.convertedEgpExact === null ? (
-                                <span className={styles.pending}>
-                                  {m['reports.statusPendingRate']}
-                                </span>
-                              ) : (
-                                exactConvertedAmount(
-                                  row.convertedEgpExact,
-                                  locale,
-                                )
-                              )}
-                            </dd>
-                          </>
+                            </Bidi>
+                          </Fact>
                         )}
-                      {row.commissionMinor && row.currency && (
-                        <>
-                          <dt>{columns.commission}</dt>
-                          <dd>
-                            {exactAmount(
-                              row.commissionMinor,
-                              row.currency,
-                              locale,
-                            )}
-                          </dd>
-                        </>
-                      )}
-                      {row.dueOn && (
-                        <>
-                          <dt>{columns.due}</dt>
-                          <dd>
+                        {row.dueOn && (
+                          <Fact label={columns.due}>
                             <Bidi>{cairoDate(row.dueOn, locale)}</Bidi>
-                          </dd>
-                        </>
-                      )}
-                      {row.paidMinor && row.currency && (
-                        <>
-                          <dt>{columns.paid}</dt>
-                          <dd>
-                            {exactAmount(row.paidMinor, row.currency, locale)}
-                          </dd>
-                        </>
-                      )}
-                      {row.remainingMinor && row.currency && (
-                        <>
-                          <dt>{columns.remaining}</dt>
-                          <dd>
-                            {exactAmount(
-                              row.remainingMinor,
-                              row.currency,
-                              locale,
-                            )}
-                          </dd>
-                        </>
-                      )}
-                    </dl>
-                  </article>
-                ))}
-              </div>
-              <footer className={styles.total}>
-                <strong>{m['reports.totalConvertedEgp']}</strong>
-                <span>
-                  <AmountOrPending
-                    amountMinor={drilldownData.totals.revenueConvertedEgpMinor}
-                    pendingFxCount={drilldownData.totals.pendingFxCount}
-                    locale={locale}
-                    pendingLabel={m['reports.statusPendingRate']}
-                  />
-                </span>
-              </footer>
-              <nav
-                className={styles.pager}
-                aria-label={m['reports.drilldown.paginationLabel']}
-              >
-                <Button
-                  variant="secondary"
-                  disabled={!hasPrevious}
-                  onClick={handlePreviousPage}
+                          </Fact>
+                        )}
+                        {row.paidMinor && row.currency && (
+                          <Fact label={columns.paid}>
+                            <Bidi>
+                              {exactAmount(row.paidMinor, row.currency, locale)}
+                            </Bidi>
+                          </Fact>
+                        )}
+                        {row.remainingMinor && row.currency && (
+                          <Fact label={columns.remaining}>
+                            <Bidi>
+                              {exactAmount(
+                                row.remainingMinor,
+                                row.currency,
+                                locale,
+                              )}
+                            </Bidi>
+                          </Fact>
+                        )}
+                      </FactList>
+                    </ReportRow>
+                  ))}
+                </ItemGroup>
+                <footer
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-separator-opaque py-4"
+                  data-report-total=""
                 >
-                  {m['reports.drilldown.previousPage']}
-                </Button>
-                <Button
-                  variant="secondary"
-                  disabled={!hasNext}
-                  onClick={handleNextPage}
-                >
-                  {m['reports.drilldown.nextPage']}
-                </Button>
-              </nav>
-            </>
-          )}
-        </section>
-      )}
-
-      {/* Screen 1: Platform Aggregate Reports & Breakdowns (PO only, overview) */}
-      {isPlatformOwner && !drilldownData && platformData && (
-        <section className={styles.section} aria-labelledby="platform-title">
-          <div className={styles.sectionHeader}>
-            <h2 id="platform-title" className={styles.sectionHeading}>
-              {m['reports.platform.title']}
-            </h2>
-          </div>
-          {platformData.status === 'error' ? (
-            <div>
-              <Alert tone="error" title={m['reports.drilldown.error']} />
-              <Button
-                variant="secondary"
-                onClick={() => navigate({})}
-                style={{ marginBlockStart: 'var(--space-3)' }}
-              >
-                {m['states.retry']}
-              </Button>
-            </div>
-          ) : platformData.workspaceAggregates.length === 0 ? (
-            <EmptyState title={m['reports.drilldown.empty']} />
-          ) : (
-            <>
-              {/* Totals Metric Grid */}
-              <div className={styles.metricsGrid}>
-                <div className={styles.metricCard}>
-                  <span className={styles.metricLabel}>
-                    {m['reports.metric.revenue']}
-                  </span>
-                  <span className={styles.metricValue}>
+                  <strong className="text-subheadline text-label-secondary">
+                    {m['reports.totalConvertedEgp']}
+                  </strong>
+                  <span className="text-title-3 tabular-nums text-label">
                     <AmountOrPending
-                      amountMinor={platformData.totals.revenueConvertedEgpMinor}
-                      pendingFxCount={platformData.totals.pendingFxCount}
+                      amountMinor={
+                        drilldownData.totals.revenueConvertedEgpMinor
+                      }
+                      pendingFxCount={drilldownData.totals.pendingFxCount}
                       locale={locale}
                       pendingLabel={m['reports.statusPendingRate']}
                     />
                   </span>
-                  <span className={styles.metricSub}>
-                    {m['reports.totalConvertedEgp']}
-                  </span>
-                </div>
-                <div className={styles.metricCard}>
-                  <span className={styles.metricLabel}>
-                    {m['reports.metric.subscriptions']}
-                  </span>
-                  <span className={styles.metricValue}>
-                    <Bidi>
-                      {formatCount(
-                        platformData.totals.subscriptionCount,
-                        locale,
-                      )}
-                    </Bidi>
-                  </span>
-                </div>
-                <div className={styles.metricCard}>
-                  <span className={styles.metricLabel}>
-                    {m['reports.metric.clients']}
-                  </span>
-                  <span className={styles.metricValue}>
-                    <Bidi>
-                      {formatCount(platformData.totals.clientCount, locale)}
-                    </Bidi>
-                  </span>
-                </div>
-              </div>
-
-              {/* Breakdown Section */}
-              <div className={styles.breakdownSection}>
-                <div className={styles.subheading}>
-                  {m['reports.breakdown.label']}:{' '}
-                  {breakdown === 'package'
-                    ? m['reports.breakdown.byPackage']
-                    : m['reports.breakdown.byMonth']}
-                </div>
-                <div className={styles.cards}>
-                  {platformData.breakdowns.map((item) => (
-                    <article className={styles.card} key={item.key}>
-                      <dl className={styles.details}>
-                        <dt>
-                          {breakdown === 'package'
-                            ? m['reports.column.package']
-                            : m['reports.month']}
-                        </dt>
-                        <dd>{item.label}</dd>
-                        <dt>{m['reports.metric.revenue']}</dt>
-                        <dd>
-                          <AmountOrPending
-                            amountMinor={item.revenueConvertedEgpMinor}
-                            pendingFxCount={item.pendingFxCount}
-                            locale={locale}
-                            pendingLabel={m['reports.statusPendingRate']}
-                          />
-                        </dd>
-                        <dt>{m['reports.metric.subscriptions']}</dt>
-                        <dd>
-                          <Bidi>
-                            {formatCount(item.subscriptionCount, locale)}
-                          </Bidi>
-                        </dd>
-                        <dt>{m['reports.metric.clients']}</dt>
-                        <dd>
-                          <Bidi>{formatCount(item.clientCount, locale)}</Bidi>
-                        </dd>
-                      </dl>
-                    </article>
-                  ))}
-                </div>
-              </div>
-
-              {/* Workspace Aggregates List */}
-              <div className={styles.workspacesSection}>
-                <div className={styles.subheading}>
-                  {m['packages.workspace']}
-                </div>
-                <div className={styles.cards}>
-                  {platformData.workspaceAggregates.map((ws) => (
-                    <article className={styles.card} key={ws.workspaceId}>
-                      <dl className={styles.details}>
-                        <dt>{m['packages.workspace']}</dt>
-                        <dd>
-                          <strong>{ws.workspaceName}</strong>
-                        </dd>
-                        <dt>{m['reports.metric.revenue']}</dt>
-                        <dd>
-                          <AmountOrPending
-                            amountMinor={ws.revenueConvertedEgpMinor}
-                            pendingFxCount={ws.pendingFxCount}
-                            locale={locale}
-                            pendingLabel={m['reports.statusPendingRate']}
-                          />
-                        </dd>
-                        <dt>{m['reports.metric.subscriptions']}</dt>
-                        <dd>
-                          <Bidi>
-                            {formatCount(ws.subscriptionCount, locale)}
-                          </Bidi>
-                        </dd>
-                        <dt>{m['reports.metric.clients']}</dt>
-                        <dd>
-                          <Bidi>{formatCount(ws.clientCount, locale)}</Bidi>
-                        </dd>
-                      </dl>
-                      <div className={styles.cardAction}>
-                        <Button
-                          variant="secondary"
-                          onClick={() =>
-                            navigate({ drilldown: ws.workspaceId })
-                          }
-                        >
-                          {m['reports.drilldown.action']}
-                        </Button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-        </section>
+                </footer>
+                <nav
+                  className="flex items-center justify-between gap-3 pt-1"
+                  aria-label={m['reports.drilldown.paginationLabel']}
+                >
+                  <Button
+                    variant="gray"
+                    disabled={!hasPrevious}
+                    onClick={handlePreviousPage}
+                  >
+                    {m['reports.drilldown.previousPage']}
+                  </Button>
+                  <Button
+                    variant="gray"
+                    disabled={!hasNext}
+                    onClick={handleNextPage}
+                  >
+                    {m['reports.drilldown.nextPage']}
+                  </Button>
+                </nav>
+              </>
+            )}
+          </ReportSection>
+        </div>
       )}
 
-      {/* Workspace collections, commissions, installments (existing sections) */}
-      {!drilldownData && (
-        <>
-          <section
-            className={styles.section}
-            aria-labelledby="collections-title"
+      {/* Platform aggregate (PO only, overview) */}
+      {isPlatformOwner && !drilldownData && platformData && (
+        <div className="grid gap-3">
+          <CategoryHeading>{m['s93.rep.cat.platform']}</CategoryHeading>
+          <ReportSection
+            id="platform-title"
+            title={m['reports.platform.title']}
           >
-            <div className={styles.sectionHeader}>
-              <h2 id="collections-title">{m['reports.section.collections']}</h2>
-              <p>{m['reports.collections.help']}</p>
-            </div>
-            {data.collections.status === 'error' ? (
-              <Alert tone="error" title={m['reports.collections.loadError']} />
-            ) : data.collections.rows.length === 0 ? (
-              <EmptyState title={m['reports.collections.empty']} />
+            {platformData.status === 'error' ? (
+              <SectionError
+                title={m['reports.drilldown.error']}
+                retryLabel={m['states.retry']}
+                onRetry={retryHere}
+              />
+            ) : platformData.workspaceAggregates.length === 0 ? (
+              <NoData>{m['reports.drilldown.empty']}</NoData>
             ) : (
-              <div className={styles.cards}>
-                {data.collections.rows.map((row) => (
-                  <article className={styles.card} key={row.id}>
-                    <dl className={styles.details}>
-                      <dt>{columns.date}</dt>
-                      <dd>
-                        <Bidi>{cairoDate(row.recordedAt, locale)}</Bidi>
-                      </dd>
-                      <dt>{columns.package}</dt>
-                      <dd>{packageNames(row.package)}</dd>
-                      <dt>{columns.client}</dt>
-                      <dd>{row.clientName ?? '—'}</dd>
-                      <dt>{columns.amount}</dt>
-                      <dd>
-                        {exactAmount(row.amountMinor, row.currency, locale)}
-                      </dd>
-                      <dt>{columns.currency}</dt>
-                      <dd>{row.currency}</dd>
-                      <dt>{columns.converted}</dt>
-                      <dd>
-                        {row.convertedEgpExact === null ? (
-                          <span className={styles.pending}>
-                            {m['reports.statusPendingRate']}
-                          </span>
-                        ) : (
-                          exactConvertedAmount(row.convertedEgpExact, locale)
+              <>
+                <dl
+                  className="m-0 grid grid-cols-1 gap-x-8 gap-y-4 border-b border-separator-opaque py-5 min-[520px]:grid-cols-3"
+                  data-platform-totals=""
+                >
+                  <div className="grid min-w-0 content-start gap-1">
+                    <dt className="text-footnote text-label-secondary">
+                      {m['reports.metric.revenue']}
+                    </dt>
+                    <dd className="m-0 break-words text-title-2 tabular-nums text-label">
+                      <AmountOrPending
+                        amountMinor={
+                          platformData.totals.revenueConvertedEgpMinor
+                        }
+                        pendingFxCount={platformData.totals.pendingFxCount}
+                        locale={locale}
+                        pendingLabel={m['reports.statusPendingRate']}
+                      />
+                    </dd>
+                    <dd className="m-0 text-footnote text-label-secondary">
+                      {m['reports.totalConvertedEgp']}
+                    </dd>
+                  </div>
+                  <div className="grid min-w-0 content-start gap-1">
+                    <dt className="text-footnote text-label-secondary">
+                      {m['reports.metric.subscriptions']}
+                    </dt>
+                    <dd className="m-0 text-title-2 tabular-nums text-label">
+                      <Bidi>
+                        {formatCount(
+                          platformData.totals.subscriptionCount,
+                          locale,
                         )}
-                      </dd>
-                    </dl>
-                  </article>
-                ))}
-              </div>
+                      </Bidi>
+                    </dd>
+                  </div>
+                  <div className="grid min-w-0 content-start gap-1">
+                    <dt className="text-footnote text-label-secondary">
+                      {m['reports.metric.clients']}
+                    </dt>
+                    <dd className="m-0 text-title-2 tabular-nums text-label">
+                      <Bidi>
+                        {formatCount(platformData.totals.clientCount, locale)}
+                      </Bidi>
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="grid gap-1 pt-5">
+                  <h3 className="m-0 text-headline text-label">
+                    {m['reports.breakdown.label']}:{' '}
+                    {breakdown === 'package'
+                      ? m['reports.breakdown.byPackage']
+                      : m['reports.breakdown.byMonth']}
+                  </h3>
+                  <Revealed
+                    labels={revealLabels}
+                    items={platformData.breakdowns}
+                    render={(item) => (
+                      <ReportRow key={item.key} title={item.label}>
+                        <FactList>
+                          <Fact label={m['reports.metric.revenue']} strong>
+                            <AmountOrPending
+                              amountMinor={item.revenueConvertedEgpMinor}
+                              pendingFxCount={item.pendingFxCount}
+                              locale={locale}
+                              pendingLabel={m['reports.statusPendingRate']}
+                            />
+                          </Fact>
+                          <Fact label={m['reports.metric.subscriptions']}>
+                            <Bidi>
+                              {formatCount(item.subscriptionCount, locale)}
+                            </Bidi>
+                          </Fact>
+                          <Fact label={m['reports.metric.clients']}>
+                            <Bidi>{formatCount(item.clientCount, locale)}</Bidi>
+                          </Fact>
+                        </FactList>
+                      </ReportRow>
+                    )}
+                  />
+                </div>
+
+                <div className="grid gap-1 pt-5">
+                  <h3 className="m-0 text-headline text-label">
+                    {m['packages.workspace']}
+                  </h3>
+                  <Revealed
+                    labels={revealLabels}
+                    items={platformData.workspaceAggregates}
+                    render={(ws) => (
+                      <ReportRow
+                        key={ws.workspaceId}
+                        title={<Bidi>{ws.workspaceName}</Bidi>}
+                        action={
+                          <Button
+                            variant="gray"
+                            onClick={() =>
+                              navigate({ drilldown: ws.workspaceId })
+                            }
+                          >
+                            {m['reports.drilldown.action']}
+                            <span className="sr-only"> {ws.workspaceName}</span>
+                          </Button>
+                        }
+                      >
+                        <FactList>
+                          <Fact label={m['reports.metric.revenue']} strong>
+                            <AmountOrPending
+                              amountMinor={ws.revenueConvertedEgpMinor}
+                              pendingFxCount={ws.pendingFxCount}
+                              locale={locale}
+                              pendingLabel={m['reports.statusPendingRate']}
+                            />
+                          </Fact>
+                          <Fact label={m['reports.metric.subscriptions']}>
+                            <Bidi>
+                              {formatCount(ws.subscriptionCount, locale)}
+                            </Bidi>
+                          </Fact>
+                          <Fact label={m['reports.metric.clients']}>
+                            <Bidi>{formatCount(ws.clientCount, locale)}</Bidi>
+                          </Fact>
+                        </FactList>
+                      </ReportRow>
+                    )}
+                  />
+                </div>
+              </>
+            )}
+          </ReportSection>
+        </div>
+      )}
+
+      {/* Workspace collections, commissions, installments */}
+      {!drilldownData && workspaceId !== 'all' && (
+        <div className="grid gap-8">
+          <CategoryHeading>{m['s93.rep.cat.payments']}</CategoryHeading>
+          <ReportSection
+            id="collections-title"
+            title={m['reports.section.collections']}
+            help={m['reports.collections.help']}
+            count={
+              data.collections.status === 'ok'
+                ? rowsLabel(data.collections.rows.length)
+                : undefined
+            }
+          >
+            {data.collections.status === 'error' ? (
+              <SectionError
+                title={m['reports.collections.loadError']}
+                retryLabel={m['states.retry']}
+                onRetry={retryHere}
+              />
+            ) : data.collections.rows.length === 0 ? (
+              <NoData>{m['reports.collections.empty']}</NoData>
+            ) : (
+              <Revealed
+                labels={revealLabels}
+                items={data.collections.rows}
+                render={(row) => (
+                  <ReportRow key={row.id} title={row.clientName ?? '—'}>
+                    <FactList>
+                      <Fact label={columns.date}>
+                        <Bidi>{cairoDate(row.recordedAt, locale)}</Bidi>
+                      </Fact>
+                      <Fact label={columns.package}>
+                        {packageNames(row.package)}
+                      </Fact>
+                      <Fact label={columns.amount} strong>
+                        <Bidi>
+                          {exactAmount(row.amountMinor, row.currency, locale)}
+                        </Bidi>
+                      </Fact>
+                      <Fact label={columns.currency}>{row.currency}</Fact>
+                      <Fact label={columns.converted}>
+                        {convertedOrPending(row.convertedEgpExact)}
+                      </Fact>
+                    </FactList>
+                  </ReportRow>
+                )}
+              />
             )}
             {data.collections.status === 'ok' && (
-              <footer className={styles.total}>
-                <strong>{m['reports.totalConvertedEgp']}</strong>
-                <span>
-                  {totalConvertedEgp ?? m['reports.statusPendingRate']}
+              <footer
+                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-separator-opaque py-4"
+                data-report-total=""
+              >
+                <strong className="text-subheadline text-label-secondary">
+                  {m['reports.totalConvertedEgp']}
+                </strong>
+                <span className="text-title-3 tabular-nums text-label">
+                  {totalConvertedEgp ? (
+                    <Bidi>{totalConvertedEgp}</Bidi>
+                  ) : (
+                    <Pending>{m['reports.statusPendingRate']}</Pending>
+                  )}
                 </span>
                 {pendingCount > 0 && (
-                  <span className={styles.pending}>
+                  <Pending>
                     {m['reports.column.pendingRates']}:{' '}
                     <Bidi>{formatCount(pendingCount, locale)}</Bidi>
-                  </span>
+                  </Pending>
                 )}
               </footer>
             )}
-          </section>
+          </ReportSection>
 
-          <section
-            className={styles.section}
-            aria-labelledby="commissions-title"
+          <ReportSection
+            id="commissions-title"
+            title={m['reports.section.commissions']}
+            help={m['reports.commissions.help']}
+            count={
+              data.commissions.status === 'ok'
+                ? rowsLabel(data.commissions.rows.length)
+                : undefined
+            }
           >
-            <div className={styles.sectionHeader}>
-              <h2 id="commissions-title">{m['reports.section.commissions']}</h2>
-              <p>{m['reports.commissions.help']}</p>
-            </div>
             {data.commissions.status === 'error' ? (
-              <Alert tone="error" title={m['reports.commissions.loadError']} />
+              <SectionError
+                title={m['reports.commissions.loadError']}
+                retryLabel={m['states.retry']}
+                onRetry={retryHere}
+              />
             ) : data.commissions.rows.length === 0 ? (
-              <EmptyState title={m['reports.commissions.empty']} />
+              <NoData>{m['reports.commissions.empty']}</NoData>
             ) : (
-              <div className={styles.cards}>
-                {data.commissions.rows.map((row, index) => (
-                  <article
-                    className={styles.card}
+              <Revealed
+                labels={revealLabels}
+                items={data.commissions.rows}
+                render={(row, index) => (
+                  <ReportRow
                     key={`${row.package?.id ?? 'unknown'}-${index}`}
+                    title={packageNames(row.package)}
                   >
-                    <dl className={styles.details}>
-                      <dt>{columns.package}</dt>
-                      <dd>{packageNames(row.package)}</dd>
-                      <dt>{columns.commission}</dt>
-                      <dd className={styles.currencyList}>
-                        {Object.entries(row.byCurrency).map(
-                          ([currency, amount]) => (
-                            <span key={currency}>
-                              {exactAmount(amount, currency, locale)}
-                            </span>
-                          ),
-                        )}
-                      </dd>
-                      <dt>{columns.converted}</dt>
-                      <dd>
-                        {row.convertedEgpExact === null ? (
-                          <span className={styles.pending}>
-                            {m['reports.statusPendingRate']}
-                          </span>
-                        ) : (
-                          exactConvertedAmount(row.convertedEgpExact, locale)
-                        )}
-                      </dd>
-                      <dt>{columns.pending}</dt>
-                      <dd>
+                    <FactList>
+                      <Fact label={columns.commission} strong>
+                        <span className="grid gap-0.5">
+                          {Object.entries(row.byCurrency).map(
+                            ([currency, amount]) => (
+                              <Bidi key={currency}>
+                                {exactAmount(amount, currency, locale)}
+                              </Bidi>
+                            ),
+                          )}
+                        </span>
+                      </Fact>
+                      <Fact label={columns.converted}>
+                        {convertedOrPending(row.convertedEgpExact)}
+                      </Fact>
+                      <Fact label={columns.pending}>
                         <Bidi>{formatCount(row.pendingRateCount, locale)}</Bidi>
-                      </dd>
-                    </dl>
-                  </article>
-                ))}
-              </div>
+                      </Fact>
+                    </FactList>
+                  </ReportRow>
+                )}
+              />
             )}
-          </section>
+          </ReportSection>
 
-          <section
-            className={styles.section}
-            aria-labelledby="installments-title"
+          <ReportSection
+            id="installments-title"
+            title={m['reports.section.installments']}
+            help={m['reports.installments.help']}
+            count={
+              data.installments.status === 'ok'
+                ? rowsLabel(data.installments.rows.length)
+                : undefined
+            }
           >
-            <div className={styles.sectionHeader}>
-              <h2 id="installments-title">
-                {m['reports.section.installments']}
-              </h2>
-              <p>{m['reports.installments.help']}</p>
-            </div>
             {data.installments.status === 'error' ? (
-              <Alert tone="error" title={m['reports.installments.loadError']} />
+              <SectionError
+                title={m['reports.installments.loadError']}
+                retryLabel={m['states.retry']}
+                onRetry={retryHere}
+              />
             ) : data.installments.rows.length === 0 ? (
-              <EmptyState title={m['reports.installments.empty']} />
+              <NoData>{m['reports.installments.empty']}</NoData>
             ) : (
-              <div className={styles.cards}>
-                {data.installments.rows.map((row) => (
-                  <article className={styles.card} key={row.id}>
-                    <dl className={styles.details}>
-                      <dt>{columns.client}</dt>
-                      <dd>
-                        {row.clientName ?? '—'}
-                        {row.isInstallmentClient && (
-                          <span className={styles.badge}>
-                            {m['reports.installmentClient']}
-                          </span>
-                        )}
-                      </dd>
-                      <dt>{columns.package}</dt>
-                      <dd>{packageNames(row.package)}</dd>
-                      <dt>{columns.due}</dt>
-                      <dd>
+              <Revealed
+                labels={revealLabels}
+                items={data.installments.rows}
+                render={(row) => (
+                  <ReportRow
+                    key={row.id}
+                    title={row.clientName ?? '—'}
+                    badge={
+                      row.isInstallmentClient ? (
+                        <span className="inline-flex items-center rounded-full bg-blue-tinted px-2 py-0.5 text-footnote font-medium text-blue-text">
+                          {m['reports.installmentClient']}
+                        </span>
+                      ) : undefined
+                    }
+                  >
+                    <FactList>
+                      <Fact label={columns.package}>
+                        {packageNames(row.package)}
+                      </Fact>
+                      <Fact label={columns.due}>
                         {row.dueOn ? (
                           <Bidi>{cairoDate(row.dueOn, locale)}</Bidi>
                         ) : (
                           '—'
                         )}
-                      </dd>
-                      <dt>{columns.amount}</dt>
-                      <dd>
-                        {exactAmount(row.amountMinor, row.currency, locale)}
-                      </dd>
-                      <dt>{columns.paid}</dt>
-                      <dd>
-                        {exactAmount(row.paidMinor, row.currency, locale)}
-                      </dd>
-                      <dt>{columns.remaining}</dt>
-                      <dd>
-                        {exactAmount(row.remainingMinor, row.currency, locale)}
-                      </dd>
-                      <dt>{columns.currency}</dt>
-                      <dd>{row.currency}</dd>
-                    </dl>
-                  </article>
-                ))}
-              </div>
+                      </Fact>
+                      <Fact label={columns.amount} strong>
+                        <Bidi>
+                          {exactAmount(row.amountMinor, row.currency, locale)}
+                        </Bidi>
+                      </Fact>
+                      <Fact label={columns.paid}>
+                        <Bidi>
+                          {exactAmount(row.paidMinor, row.currency, locale)}
+                        </Bidi>
+                      </Fact>
+                      <Fact label={columns.remaining}>
+                        <Bidi>
+                          {exactAmount(
+                            row.remainingMinor,
+                            row.currency,
+                            locale,
+                          )}
+                        </Bidi>
+                      </Fact>
+                      <Fact label={columns.currency}>{row.currency}</Fact>
+                    </FactList>
+                  </ReportRow>
+                )}
+              />
             )}
-          </section>
-        </>
+          </ReportSection>
+        </div>
       )}
 
       {role === 'platform_owner' && (

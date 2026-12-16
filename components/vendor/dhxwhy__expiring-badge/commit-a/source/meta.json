@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@dhxwhy/components/expiring-badge",
+ "author": "dhxwhy",
+ "slug": "expiring-badge",
+ "id": 44855,
+ "name": "Expiring Badge – Status Badge with a Time Rim that Empties and Morphs to Expired",
+ "preview": "https://cdn.21st.dev/user_35e5ygDqQuDYzujLgyG9331zPPO/expiring-badge/default/preview.1794235290139.webp",
+ "video": "https://cdn.21st.dev/dhxwhy/expiring-badge/default/video.1794235293494.mp4",
+ "deps": "react lucide-react",
+ "lines": 657,
+ "err": ""
+}

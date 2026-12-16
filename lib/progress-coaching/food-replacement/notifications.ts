@@ -2,6 +2,7 @@ import 'server-only';
 import { createSessionClient } from '../../supabase/server';
 import {
   dismissStaffNoticeResult,
+  markStaffNoticeUnreadResult,
   markStaffNoticeResult,
   parseStaffNotices,
   type StaffNoticesResult,
@@ -36,6 +37,19 @@ export async function markStaffNoticeRead(
   if (result.error)
     return result.error.code === '42501' ? 'denied' : 'unavailable';
   return markStaffNoticeResult(result.data);
+}
+
+export async function markStaffNoticeUnread(
+  noticeId: string,
+): Promise<'unread' | 'not_found' | 'denied' | 'unavailable'> {
+  const session = await createSessionClient();
+  if (!session) return 'unavailable';
+  const result = await session.rpc('mark_staff_notice_unread', {
+    p_notice_id: noticeId,
+  });
+  if (result.error)
+    return result.error.code === '42501' ? 'denied' : 'unavailable';
+  return markStaffNoticeUnreadResult(result.data);
 }
 
 export async function dismissStaffNotice(

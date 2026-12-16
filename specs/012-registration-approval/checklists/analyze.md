@@ -1,3 +1,7 @@
+## S96 final-tree consistency revalidation (2026-12-16)
+
+Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
+
 # Analyze: F12 Registration approval and payments
 
 ## S64 date-only status — 2026-11-18 UTC
@@ -485,3 +489,33 @@ Scope: the exact-head CodeRabbit review `5877600535` (CHANGES_REQUESTED on `212d
   A-S50-G6) remain recorded and unchanged. This dated status-only entry
   satisfies CI's Analyze date-order gate; it is not a full feature-gate claim
   and does not waive D-26 or the full main-merge gate.
+
+## S88 C10 manual-client approval analysis — 2026-12-03
+
+Reviewed FR-030/SC-013, the PO-cited clarification, the added F12 approval scenario, plan and T057-T059 against F11 FR-029. Manual approval is permitted only from one same-workspace immutable terms source and uses the existing serialized F12 approval/first-collection transaction. Payment confirmation and registration approval precede any later subscription activation; existing plan publication rules remain unchanged. Required RED, source-exclusivity, idempotency, concurrency, audit-rollback, foreign-scope, RLS-catalog and mutation evidence is explicit and unticked. **CRITICAL open: 0. HIGH open: 0. No open ambiguities for the PO-approved C10 behavior. Entry PASS after T057 RED tests are added and observed failing.
+
+## S93 BE-11 requirements analysis — 2026-12-07
+
+Scope: PO decision S93-PO-10 (`C:/Users/NEW LAP/.lifter/runs/s93-po/s93-po-10.md`) adds FR-031/SC-014 and T060-T062. No behavior beyond the PO's explicit permission matrix is inferred. Requirements text, plan, contract, tasks and traceability were amended before implementation; this Analyze follows those changes.
+
+- Entry gate: PASS — numbered FR-031, measurable SC-014, existing US3/US6 Given/When/Then context, explicit S93-PO-10 clarification, plan coverage, FR-tagged T060-T062, and traceability row present. No open ambiguities for this PO-approved scope.
+- Authorization matrix: PO/WO/Sales read and record later collections in-scope; WO/Sales only own workspace; Sales receives no commission fields; Trainer/Client denied; correction/reversal remains PO-only; Sales/WO mutation attempts must yield no financial/audit writes.
+- Data safety: keep all writes on existing `installment_collect`; require explicit sequence and retain FR-027 activation plus all-earlier-paid rules. The read projection must not be treated as authorization to bypass those checks. New DB reader is forward-only (>= 20270108100000) and does not alter 20270107* migrations.
+- Verification: real-session integration cases prove own-workspace WO/Sales read+record, foreign workspace and Trainer/Client denials, role-limited correction/reversal, Sales no-commission shape, and FR-027 sequencing. Each changed authorization boundary gets a mutation probe that fails when its check is removed. Unit tests cover page-to-PaymentHistory context wiring and Sales commission omission. Evidence and task checkboxes remain pending until executed.
+- Open CRITICAL: 0. Open HIGH: 0. Requirement ambiguity: 0. Entry PASS; no test/status is claimed by this static analysis.**
+
+## S93 BE-12 amendment analysis — 2026-12-07T11:37:52+02:00
+
+- Scope: FR-032, SC-015 and the BE-12 acceptance scenarios; plan amendment; FR-tagged T063-T065; source residuals R-P09W-1..3. Analyze follows the final spec/plan/task edits.
+- Entry check PASS: numbered FR and measurable SC, GWT scenarios, clarification citing residual sources, explicit zero open ambiguities, plan scope, tagged tasks, existing traceability file. Authorization remains PO/WO per existing contract; status values are the existing three states; eligibility is the exact existing FR-027 activation-and-prior-paid predicate. No user-visible behavior beyond the cited request is introduced.
+- Test design includes real role/workspace integration, cursor/status traversal, exact totals, eligibility false/true states, mutation probes, UI wiring tests and bilingual reversal copy. No tests are claimed in Analyze; T063-T065 stay unchecked until observed green.
+- Findings: 0 open CRITICAL, 0 open HIGH. Verdict: PASS for the amended scope.
+
+# S93 BE-16 Analyze — 2026-12-07
+
+Re-analyzed after FR-033 / SC-016, BE-16 plan notes and T066-T068. FR-031 remains controlling for Trainer's payment authority: Trainer cannot read payment context or record payment. P13W BG-1..5 are covered at the RPC/read-contract boundary.
+
+- **Traceability:** FR-033 maps to status-filtered `workspace_payment_queue`, exact all-status totals, context-bearing `subscription_payment_status`, and the payment contract fields for cancellation/refunds. T066-T068 cover RED, implementation, and verification.
+- **Money/security finding:** HIGH, resolved by preserving the existing role matrix and collection operation: no Trainer capability, no collection mutation added, and Sales remains without commission context. Integration must prove Trainer/foreign denial and exact totals; unit tests cover parsing/context. No assertion was weakened.
+- **Data finding:** Queue filtering occurs before cursor pagination and totals are independent workspace-wide counts; details carry client and Latin package names, and each obligation carries refund amount/state and cancellation state. Arabic display must not transliterate package names.
+- **Open CRITICAL: 0; open HIGH: 0.** No product decision is needed for this contract. Analyze follows the final requirement/plan/task edits; traceability ticks wait for passing tests.

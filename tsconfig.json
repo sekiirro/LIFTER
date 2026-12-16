@@ -10,6 +10,13 @@
     "esModuleInterop": true,
     "module": "esnext",
     "moduleResolution": "bundler",
+    "paths": {
+      "@/*": ["./*"],
+      "@upstream/typing-demo": ["./types/vendor-upstream/typing-demo.d.ts"],
+      "@upstream/area-demo": ["./types/vendor-upstream/area-demo.d.ts"],
+      "@upstream/activity-demo": ["./types/vendor-upstream/activity-demo.d.ts"],
+      "@upstream/publish-demo": ["./types/vendor-upstream/publish-demo.d.ts"]
+    },
     "resolveJsonModule": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
@@ -28,5 +35,13 @@
     ".next/dev/types/**/*.ts",
     "scripts/backup/**/*.mjs"
   ],
-  "exclude": ["node_modules", ".open-next", ".wrangler"]
+  "exclude": [
+    "node_modules",
+    ".open-next",
+    ".wrangler",
+    "components/vendor/**/upstream/**",
+    "components/vendor/**/commit-a/**",
+    "app/dev/vendor/_gen/**/*.tsx",
+    "app/dev/vendor/_shadcn/**"
+  ]
 }

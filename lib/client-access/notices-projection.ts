@@ -14,6 +14,7 @@ export const CLIENT_NOTICE_KINDS = [
   'nutrition_delivered_activated',
   'checkin_reminder_day_of',
   'checkin_reminder_followup',
+  'checkin_submission_deadline',
   'food_replacement_resolved',
   'subscription_expiring_t3',
   'subscription_expiring_t3_short_lead',
@@ -35,6 +36,7 @@ export const NOTICE_MESSAGE: Record<ClientNoticeKind, MessageKey | null> = {
   nutrition_delivered_activated: 'client.portal.notice.nutritionAndActivated',
   checkin_reminder_day_of: 'checkin.reminder.dayOf.body',
   checkin_reminder_followup: 'checkin.reminder.followup.body',
+  checkin_submission_deadline: 'checkin.deadline.body',
   food_replacement_resolved: 'foodReplacement.notification.resolved',
   subscription_expiring_t3: 'client.portal.inbox.notice.expiryT3.title',
   subscription_expiring_t3_short_lead:
@@ -60,7 +62,17 @@ export type ClientNotice = {
   readAt: string | null;
   expiryDate: string | null;
   dismissedAt: string | null;
+  /** CP-BG-13: set when a renewal / date adjustment / freeze replaced this expiry notice. */
+  supersededAt?: string | null;
+  supersededBy?: 'renewal' | 'date_adjustment' | 'freeze' | null;
 };
+
+/** A superseded notice is history only: never current, never unread, never actionable. */
+export function isCurrentNotice(
+  notice: Pick<ClientNotice, 'supersededAt'>,
+): boolean {
+  return !notice.supersededAt;
+}
 
 export type ClientNotices =
   { status: 'ok'; notices: ClientNotice[] } | { status: 'denied' };
@@ -97,6 +109,8 @@ function isExpiryKind(kind: ClientNoticeKind): boolean {
   );
 }
 
+const SUPERSEDED_BY = ['renewal', 'date_adjustment', 'freeze'] as const;
+
 function parseNotice(value: unknown): ClientNotice | null {
   if (!isRecord(value)) return null;
   const {
@@ -106,6 +120,8 @@ function parseNotice(value: unknown): ClientNotice | null {
     read_at,
     expiry_date,
     dismissed_at,
+    superseded_at,
+    superseded_by,
   } = value;
   const knownKind = (CLIENT_NOTICE_KINDS as readonly unknown[]).includes(
     notice_kind,
@@ -116,6 +132,12 @@ function parseNotice(value: unknown): ClientNotice | null {
     !isTimestamp(created_at) ||
     (read_at !== null && !isTimestamp(read_at)) ||
     (dismissed_at !== null && !isTimestamp(dismissed_at)) ||
+    (superseded_at !== undefined &&
+      superseded_at !== null &&
+      !isTimestamp(superseded_at)) ||
+    (superseded_by !== undefined &&
+      superseded_by !== null &&
+      !SUPERSEDED_BY.includes(superseded_by as never)) ||
     (isExpiryKind(notice_kind as ClientNoticeKind)
       ? !isCalendarDate(expiry_date)
       : expiry_date !== null)
@@ -128,6 +150,12 @@ function parseNotice(value: unknown): ClientNotice | null {
     readAt: read_at,
     expiryDate: expiry_date as string | null,
     dismissedAt: dismissed_at as string | null,
+    supersededAt: typeof superseded_at === 'string' ? superseded_at : null,
+    supersededBy:
+      typeof superseded_at === 'string' &&
+      SUPERSEDED_BY.includes(superseded_by as never)
+        ? (superseded_by as ClientNotice['supersededBy'])
+        : null,
   };
 }
 
@@ -151,6 +179,7 @@ export function renderableNotices(
   notices: ClientNotice[],
 ): Array<ClientNotice & { message: MessageKey; bodyMessage?: MessageKey }> {
   return notices.flatMap((notice) => {
+    if (!isCurrentNotice(notice)) return [];
     const message = NOTICE_MESSAGE[notice.kind];
     const bodyMessage = NOTICE_BODY_MESSAGE[notice.kind];
     return message

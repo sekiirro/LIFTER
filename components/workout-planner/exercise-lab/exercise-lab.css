@@ -1,0 +1,3157 @@
+/* Generated from lifter-exercise-lab-v4.html (approved reference), scoped under .xl. App additions at the end. */
+.xl {
+  --font:
+    var(--font-body), -apple-system, BlinkMacSystemFont, 'SF Pro Text',
+    'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --font-ar:
+    var(--font-body), 'SF Arabic', 'Geeza Pro', 'Noto Sans Arabic', 'Segoe UI',
+    Tahoma, sans-serif;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur: 340ms;
+  --rail: 44px;
+  --dir: 1;
+}
+.xl[dir='rtl'] {
+  --dir: -1;
+}
+.xl {
+  color-scheme: light;
+  --bg: #f0f0f2;
+  --panel: #fff;
+  --sidebar: #fafafb;
+  --raised: #fff;
+  --field: #f3f3f5;
+  --field2: #ebebee;
+  --hover: rgba(0, 0, 0, 0.045);
+  --press: rgba(0, 0, 0, 0.075);
+  --line: rgba(0, 0, 0, 0.075);
+  --line2: rgba(0, 0, 0, 0.12);
+  --text: #1d1d1f;
+  --text2: #6e6e73;
+  --text3: #a1a1a6;
+  --accent: #0071e3;
+  --accent-soft: rgba(0, 113, 227, 0.09);
+  --accent-line: rgba(0, 113, 227, 0.38);
+  --sel: rgba(0, 113, 227, 0.075);
+  --green: #1a8f44;
+  --green-soft: rgba(52, 199, 89, 0.15);
+  --orange: #b25f00;
+  --orange-soft: rgba(255, 159, 10, 0.15);
+  --red: #d70015;
+  --red-soft: rgba(255, 59, 48, 0.1);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.13), 0 0 0 0.5px rgba(0, 0, 0, 0.1);
+  --shadow-drag:
+    0 18px 40px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06),
+    0 0 0 0.5px rgba(0, 0, 0, 0.1);
+  --seg-bg: rgba(0, 0, 0, 0.055);
+  --seg-pill: #fff;
+  --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  --tint-l: 44%;
+  --tint-a: 0.12;
+  --backdrop: rgba(0, 0, 0, 0.25);
+}
+:root[data-theme='dark'] .xl {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --panel: #161618;
+  --sidebar: #131315;
+  --raised: #1d1d20;
+  --field: #242427;
+  --field2: #2c2c30;
+  --hover: rgba(255, 255, 255, 0.05);
+  --press: rgba(255, 255, 255, 0.085);
+  --line: rgba(255, 255, 255, 0.075);
+  --line2: rgba(255, 255, 255, 0.13);
+  --text: #f5f5f7;
+  --text2: #a1a1a6;
+  --text3: #6b6b70;
+  --accent: #0a84ff;
+  --accent-soft: rgba(10, 132, 255, 0.15);
+  --accent-line: rgba(10, 132, 255, 0.5);
+  --sel: rgba(10, 132, 255, 0.13);
+  --green: #32d74b;
+  --green-soft: rgba(50, 215, 75, 0.14);
+  --orange: #ff9f0a;
+  --orange-soft: rgba(255, 159, 10, 0.15);
+  --red: #ff453a;
+  --red-soft: rgba(255, 69, 58, 0.15);
+  --shadow-pop:
+    0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  --shadow-drag:
+    0 20px 44px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+  --seg-bg: rgba(255, 255, 255, 0.065);
+  --seg-pill: #2e2e32;
+  --seg-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --tint-l: 66%;
+  --tint-a: 0.16;
+  --backdrop: rgba(0, 0, 0, 0.55);
+}
+.xl * {
+  box-sizing: border-box;
+}
+.xl,
+.xl {
+  height: 100%;
+  margin: 0;
+}
+.xl {
+  font: 13px/1.4 var(--font);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.003em;
+}
+.xl[lang='ar'] {
+  font-family: var(--font-ar);
+  letter-spacing: 0;
+}
+.xl button,
+.xl input,
+.xl textarea,
+.xl select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+.xl button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.xl button:disabled {
+  cursor: default;
+}
+.xl :focus {
+  outline: none;
+}
+.xl :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.xl h1,
+.xl h2,
+.xl h3,
+.xl h4,
+.xl p {
+  margin: 0;
+}
+.xl .tnum {
+  font-variant-numeric: tabular-nums;
+}
+.xl svg.i {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+  display: block;
+}
+.xl svg.i.s14 {
+  width: 14px;
+  height: 14px;
+}
+.xl svg.i.s12 {
+  width: 12px;
+  height: 12px;
+}
+.xl svg.i.s18 {
+  width: 18px;
+  height: 18px;
+}
+.xl[dir='rtl'] .flip {
+  transform: scaleX(-1);
+}
+.xl .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.xl .spacer {
+  flex: 1;
+}
+.xl [hidden] {
+  display: none !important;
+}
+.xl .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--text);
+  background: var(--raised);
+  box-shadow:
+    0 0 0 0.5px var(--line2),
+    0 1px 1px rgba(0, 0, 0, 0.035);
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.12s,
+    opacity 0.15s;
+  user-select: none;
+}
+.xl .btn:hover {
+  background: color-mix(in srgb, var(--raised), var(--text) 5%);
+}
+.xl .btn:active {
+  transform: scale(0.97);
+}
+.xl .btn.primary {
+  background: var(--tint-fill);
+  color: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+}
+.xl .btn.primary:hover {
+  background: var(--tint-fill-hover);
+}
+.xl .btn.ghost {
+  background: transparent;
+  box-shadow: none;
+  color: var(--text2);
+}
+.xl .btn.ghost:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.xl .btn.sm {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+.xl .btn.xs {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  border-radius: 6px;
+}
+.xl .btn:disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+.xl .btn .i {
+  width: 14px;
+  height: 14px;
+}
+.xl .ib {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 7px;
+  color: var(--text2);
+  flex: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.12s;
+}
+.xl .ib:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.xl .ib:active {
+  transform: scale(0.94);
+  background: var(--press);
+}
+.xl .ib.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.xl .ib.sm {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+.xl .ib.xs {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+.xl .ib:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.xl .ib.danger:hover {
+  color: var(--red);
+  background: var(--red-soft);
+}
+.xl .vsep {
+  width: 1px;
+  height: 18px;
+  background: var(--line2);
+  margin: 0 4px;
+  flex: none;
+}
+.xl kbd,
+.xl .kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  font: 600 10.5px/1 var(--font);
+  color: var(--text2);
+  background: var(--field);
+  box-shadow: inset 0 0 0 0.5px var(--line2);
+}
+.xl .seg {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--seg-bg);
+  flex: none;
+}
+.xl .seg button {
+  position: relative;
+  z-index: 1;
+  height: 22px;
+  min-width: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  color: var(--text2);
+  display: inline-grid;
+  place-items: center;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+  font-size: 11.5px;
+  font-weight: 550;
+}
+.xl .seg button:hover {
+  color: var(--text);
+}
+.xl .seg button[aria-pressed='true'] {
+  background: var(--seg-pill);
+  color: var(--text);
+  box-shadow: var(--seg-shadow);
+}
+.xl .top-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 2px;
+}
+.xl .stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+.xl .rev-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px 7px 12px;
+  border-radius: 10px;
+  background: var(--orange-soft);
+  color: var(--text);
+  font-size: 12.5px;
+  animation: xl-slideDown 0.3s var(--ease);
+}
+.xl .rev-banner .i {
+  color: var(--orange);
+}
+.xl .rev-banner b {
+  font-weight: 650;
+}
+.xl .rev-banner .muted {
+  color: var(--text2);
+}
+.xl .rev-banner .btns {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+@keyframes xl-slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.xl .ws {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 0.5px var(--line2),
+    0 1px 2px rgba(0, 0, 0, 0.035);
+  overflow: hidden;
+  isolation: isolate;
+}
+.xl .panel {
+  position: relative;
+  flex: none;
+  height: 100%;
+  overflow: hidden;
+  background: var(--panel);
+  transition: width var(--dur) var(--ease);
+  contain: layout paint;
+}
+.xl .panel.side {
+  background: var(--sidebar);
+}
+.xl .ws.resizing .panel,
+.xl .ws.no-anim .panel {
+  transition: none;
+}
+.xl .pbody {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  transition:
+    opacity 0.22s ease 0.06s,
+    visibility 0s;
+}
+.xl .panel.collapsed .pbody {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.12s ease,
+    visibility 0s 0.14s;
+}
+.xl .rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  width: var(--rail);
+  display: block;
+  color: var(--text2);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.12s,
+    visibility 0s 0.12s,
+    background-color 0.15s;
+}
+.xl .panel.collapsed .rail {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.25s ease 0.14s,
+    visibility 0s,
+    background-color 0.15s;
+}
+.xl .rail:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.xl .rail-icon {
+  position: absolute;
+  top: 10px;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.xl .rail:hover .rail-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.xl .rail-label {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  transform: rotate(180deg);
+  writing-mode: vertical-rl;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--text);
+}
+.xl[lang='ar'] .rail-label {
+  letter-spacing: 0;
+  font-size: 13.5px;
+  text-transform: none;
+  transform: none;
+}
+.xl .rail-count {
+  position: absolute;
+  bottom: 12px;
+  inset-inline: 0;
+  margin: 0 auto;
+  width: max-content;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+}
+.xl .rail.auto .rail-label::after {
+  content: '';
+}
+.xl .divider {
+  position: relative;
+  flex: none;
+  width: 12px;
+  z-index: 6;
+}
+.xl .divider .hit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.xl .divider .hit::after {
+  content: '';
+  width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--record-grip, var(--line2));
+  opacity: 0;
+  transition:
+    opacity 140ms,
+    height 140ms,
+    background-color 140ms;
+}
+.xl .ws:hover .divider:not(.dead) .hit::after {
+  opacity: 0.7;
+}
+.xl .divider:not(.dead) .hit:hover::after,
+.xl .divider.active .hit::after,
+.xl .divider .hit:focus-visible::after {
+  opacity: 1;
+  height: 56px;
+  background: var(--record-grip-active, var(--accent));
+}
+@media (prefers-reduced-motion: reduce) {
+  .xl .divider .hit::after {
+    transition: none;
+  }
+}
+.xl .divider.dead .hit {
+  cursor: default;
+  pointer-events: none;
+}
+body.col-resizing,
+body.col-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+.xl .phead {
+  flex: none;
+  padding: 11px 12px 10px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+}
+.xl .prow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+}
+.xl .ptitle {
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -0.012em;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.xl .pcount {
+  color: var(--text3);
+  font-weight: 550;
+  font-size: 13px;
+}
+.xl .psub {
+  font-size: 11.5px;
+  color: var(--text2);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xl .ptools {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.xl .ptools .btn {
+  flex: 1 1 auto;
+}
+.xl .m-back {
+  display: none;
+}
+.xl .plist {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line2) transparent;
+  padding: 6px;
+}
+.xl .pfoot {
+  flex: none;
+  border-top: 1px solid var(--line);
+  position: relative;
+  z-index: 2;
+  background: inherit;
+}
+.xl .group-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 12px 8px 6px;
+}
+.xl[lang='ar'] .group-label {
+  letter-spacing: 0;
+  font-size: 11.5px;
+  text-transform: none;
+}
+.xl .row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 8px;
+  user-select: none;
+  min-height: 46px;
+  outline: none;
+  transition: background-color 0.12s;
+}
+.xl .row + .row {
+  margin-top: 1px;
+}
+.xl .row:hover {
+  background: var(--hover);
+}
+.xl .row.sel {
+  background: var(--sel);
+}
+.xl .row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.xl .row-main {
+  flex: 1;
+  min-width: 0;
+}
+.xl .row-title {
+  font-weight: 580;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}
+.xl .row-sub {
+  font-size: 11.5px;
+  color: var(--text2);
+  margin-top: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xl .row .more {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.xl .row:hover .more,
+.xl .row.sel .more,
+.xl .row:focus-within .more,
+.xl .row .more[aria-expanded='true'] {
+  opacity: 1;
+}
+.xl .grip {
+  width: 16px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  color: var(--text3);
+  cursor: grab;
+  flex: none;
+  border-radius: 4px;
+  touch-action: none;
+  margin-inline-start: -4px;
+}
+.xl .grip:hover {
+  color: var(--text2);
+  background: var(--hover);
+}
+.xl .grip .i {
+  width: 14px;
+  height: 14px;
+}
+.xl .row .grip {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.xl .row:hover .grip,
+.xl .row:focus-within .grip {
+  opacity: 1;
+}
+@media (hover: none) {
+  .xl .row .grip,
+  .xl .row .more {
+    opacity: 1;
+  }
+}
+.xl .picon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--field);
+  color: var(--text2);
+}
+.xl .row.sel .picon {
+  background: var(--accent);
+  color: #fff;
+}
+.xl .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 10px;
+  font-size: 10.5px;
+  font-weight: 650;
+  flex: none;
+  white-space: nowrap;
+}
+.xl .pill.active {
+  color: var(--green);
+  background: var(--green-soft);
+}
+.xl .pill.active::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 25%, transparent);
+}
+.xl .pill.draft {
+  color: var(--text2);
+  background: var(--field);
+}
+.xl .pill.archived {
+  color: var(--text3);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+.xl .pill.live {
+  color: var(--accent);
+  background: var(--accent-soft);
+  height: 17px;
+  font-size: 10px;
+  padding: 0 6px;
+}
+.xl .row.archived .row-title {
+  color: var(--text2);
+}
+.xl .daynum {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--text2);
+  background: var(--field);
+  font-variant-numeric: tabular-nums;
+  flex: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.xl .row.sel .daynum {
+  background: var(--accent);
+  color: #fff;
+}
+.xl .row.rest .daynum {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--text3);
+}
+.xl .row.rest.sel .daynum {
+  background: var(--text2);
+  color: var(--panel);
+  box-shadow: none;
+}
+.xl .row.rest .row-title {
+  color: var(--text2);
+  font-weight: 520;
+}
+.xl .row-sub .i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  vertical-align: -2px;
+  margin-inline-end: 3px;
+}
+.xl .dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: hsl(var(--h, 210) 70% var(--tint-l));
+  vertical-align: 1px;
+  margin-inline-end: 4px;
+}
+.xl .tree {
+  position: relative;
+  margin: 2px 0 8px;
+  padding-inline-start: 22px;
+}
+.xl .tree::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 14px;
+  inset-inline-start: 21px;
+  width: 1px;
+  background: var(--line2);
+}
+.xl .vrow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 10px;
+  border-radius: 7px;
+  min-height: 38px;
+  outline: none;
+  cursor: default;
+}
+.xl .vrow::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: -1px;
+  top: 50%;
+  width: 8px;
+  height: 1px;
+  background: var(--line2);
+}
+.xl .vrow:hover {
+  background: var(--hover);
+}
+.xl .vrow.cur {
+  background: var(--field);
+}
+.xl .vrow:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.xl .vrow .vt {
+  font-size: 12.5px;
+  font-weight: 580;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.xl .vrow .row-sub {
+  font-size: 11px;
+}
+.xl .vbadge {
+  min-width: 26px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text2);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.xl .vrow.draft .vbadge {
+  color: var(--orange);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orange) 45%, transparent);
+  background: var(--orange-soft);
+}
+.xl .vrow.draft.clean .vbadge {
+  color: var(--text3);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+.xl .vrow .ib {
+  color: var(--text3);
+}
+.xl .vrow .ib:hover {
+  color: var(--text);
+}
+.xl .fold-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  font-weight: 600;
+  font-size: 12.5px;
+  text-align: start;
+}
+.xl .fold-h:hover {
+  background: var(--hover);
+}
+.xl .fold-h .chev {
+  transition: transform 0.25s var(--ease);
+  color: var(--text3);
+}
+.xl .fold-h[aria-expanded='true'] .chev {
+  transform: rotate(90deg);
+}
+.xl[dir='rtl'] .fold-h[aria-expanded='false'] .chev {
+  transform: scaleX(-1);
+}
+.xl .fold-h .hint {
+  font-weight: 450;
+  color: var(--text2);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+.xl .fold-h .count {
+  color: var(--text3);
+  font-weight: 550;
+}
+.xl .fold-b {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.3s var(--ease);
+}
+.xl .fold-b.open {
+  grid-template-rows: 1fr;
+}
+.xl .fold-b > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.xl .fold-in {
+  padding: 0 8px 10px;
+}
+.xl .sub-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 7px;
+  text-align: start;
+}
+.xl .sub-row:hover {
+  background: var(--hover);
+}
+.xl .sub-row .ficon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--field);
+  display: grid;
+  place-items: center;
+  color: var(--text2);
+  flex: none;
+}
+.xl .new-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+.xl .notes-area {
+  display: block;
+  width: 100%;
+  min-height: 88px;
+  max-height: 240px;
+  resize: vertical;
+  border: 0;
+  border-radius: 8px;
+  background: var(--field);
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  transition: box-shadow 0.15s;
+}
+.xl .notes-area:focus {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  outline: none;
+}
+.xl .notes-area:read-only {
+  opacity: 0.75;
+}
+.xl .char {
+  font-size: 10.5px;
+  color: var(--text3);
+  text-align: end;
+  margin-top: 4px;
+}
+.xl .exhead {
+  padding: 12px 14px 0;
+}
+.xl .ex-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.xl .day-badge {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.xl .day-badge.rest {
+  background: var(--field);
+  color: var(--text2);
+}
+.xl .ex-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 6px;
+  padding: 1px 4px;
+  margin-inline-start: -4px;
+  cursor: text;
+}
+.xl .ex-title:hover {
+  background: var(--hover);
+}
+.xl .ex-title.ro {
+  cursor: default;
+}
+.xl .ex-title.ro:hover {
+  background: none;
+}
+.xl .inline-input {
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 0 0 2px var(--accent);
+  padding: 1px 4px;
+  margin-inline-start: -4px;
+  min-width: 0;
+  width: 100%;
+  outline: none;
+}
+.xl .row .inline-input {
+  margin: 0;
+  padding: 2px 5px;
+  font-size: 13px;
+}
+.xl .summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  min-height: 22px;
+}
+.xl .stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--field);
+  font-size: 11.5px;
+  color: var(--text2);
+  align-items: center;
+  white-space: nowrap;
+}
+.xl .stat b {
+  color: var(--text);
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+.xl .stat.mus {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 0 7px;
+}
+.xl .stat.mus b {
+  font-weight: 600;
+}
+.xl .daystrip {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+.xl .daystrip::-webkit-scrollbar {
+  display: none;
+}
+.xl .daystrip button {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--text2);
+  background: var(--field);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.xl .daystrip button:hover {
+  color: var(--text);
+}
+.xl .daystrip button.cur {
+  background: var(--accent);
+  color: #fff;
+}
+.xl .daystrip button.rest {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+.xl .daystrip button.rest.cur {
+  background: var(--text2);
+  color: var(--panel);
+  box-shadow: none;
+}
+.xl .daystrip button b {
+  font-weight: 700;
+  opacity: 0.7;
+}
+.xl .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0 5px;
+  flex-wrap: nowrap;
+}
+.xl .toolbar .btn.primary {
+  padding: 0 12px;
+}
+.xl .toolbar .tgroup {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.xl .sess {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 550;
+  min-width: 0;
+  max-width: 340px;
+}
+.xl .sess:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.xl .sess .hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 450;
+  color: var(--text3);
+}
+.xl .sess.has .i {
+  color: var(--accent);
+}
+.xl .sess-area {
+  padding: 0 0 10px;
+}
+.xl .exhead-wrap {
+  border-bottom: 1px solid var(--line);
+}
+.xl .exlist {
+  padding: 10px 12px 40px;
+  container-type: inline-size;
+  container-name: exl;
+}
+.xl .ex {
+  position: relative;
+  background: var(--raised);
+  border-radius: 11px;
+  box-shadow:
+    0 0 0 0.5px var(--line2),
+    0 1px 1.5px rgba(0, 0, 0, 0.03);
+  margin-bottom: 6px;
+  transition:
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+:root[data-theme='dark'] .xl .ex {
+  box-shadow: 0 0 0 0.5px var(--line2);
+}
+.xl .ex:hover {
+  box-shadow:
+    0 0 0 0.5px var(--line2),
+    0 2px 6px rgba(0, 0, 0, 0.05);
+}
+.xl .ex.open {
+  box-shadow:
+    0 0 0 0.5px var(--line2),
+    0 3px 10px rgba(0, 0, 0, 0.05);
+}
+.xl .ex.flash {
+  animation: xl-flash 1.4s ease;
+}
+@keyframes xl-flash {
+  0%,
+  30% {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  100% {
+    box-shadow: 0 0 0 0.5px var(--line2);
+  }
+}
+.xl .exh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 6px;
+  min-height: 58px;
+  cursor: default;
+}
+.xl[dir='rtl'] .exh {
+  padding: 8px 6px 8px 8px;
+}
+.xl .exn {
+  width: 18px;
+  text-align: center;
+  color: var(--text3);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  flex: none;
+}
+.xl .thumb {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: hsl(var(--h) 80% 55% / var(--tint-a));
+  color: hsl(var(--h) 65% var(--tint-l));
+  overflow: hidden;
+}
+.xl .thumb .i {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.5;
+}
+.xl .thumb .play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.xl .thumb:hover .play,
+.xl .thumb:focus-visible .play {
+  opacity: 1;
+}
+.xl .exname-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.xl .exname {
+  font-weight: 620;
+  font-size: 13.5px;
+  letter-spacing: -0.008em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.xl .exmeta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.xl .exmeta .sep {
+  color: var(--text3);
+}
+.xl .exmeta .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--accent);
+  font-weight: 550;
+}
+.xl .exmeta .badge .i {
+  width: 12px;
+  height: 12px;
+}
+.xl .c-col {
+  display: none;
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.xl .setstat {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  padding: 0 4px;
+  line-height: 1.1;
+}
+.xl .setstat b {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.xl .setstat span {
+  font-size: 10.5px;
+  color: var(--text2);
+  font-weight: 550;
+}
+.xl .setstat small {
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 550;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+.xl .exact {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: none;
+}
+.xl .exact .ib {
+  color: var(--text3);
+}
+.xl .exact .ib:hover {
+  color: var(--text);
+}
+.xl .exact .ib.has {
+  color: var(--accent);
+}
+.xl .chev-btn .i {
+  transition: transform 0.3s var(--ease);
+}
+.xl .ex.open .chev-btn .i {
+  transform: rotate(180deg);
+}
+.xl .exb {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.32s var(--ease);
+}
+.xl .ex.open .exb {
+  grid-template-rows: 1fr;
+}
+.xl .exb > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.xl .exb-in {
+  padding: 2px 12px 12px;
+  border-top: 1px solid transparent;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.xl .ex.open .exb-in {
+  opacity: 1;
+  transition: opacity 0.25s ease 0.06s;
+}
+.xl .fields {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 4px;
+}
+.xl .field label {
+  display: block;
+  font-size: 11px;
+  color: var(--text2);
+  margin-bottom: 5px;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xl .stepper {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  transition: box-shadow 0.15s;
+}
+.xl .stepper:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.xl .stepper input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  text-align: center;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  height: 100%;
+  padding: 0;
+  -moz-appearance: textfield;
+}
+.xl .stepper input::-webkit-outer-spin-button,
+.xl .stepper input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.xl .stepper button {
+  width: 28px;
+  height: 100%;
+  color: var(--text3);
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 8px;
+  transition:
+    color 0.12s,
+    background-color 0.12s;
+}
+.xl .stepper button:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+.xl .stepper button .i {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+.xl .tin {
+  display: block;
+  width: 100%;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  text-align: center;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  padding: 0 8px;
+  transition: box-shadow 0.15s;
+}
+.xl .tin:focus {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  outline: none;
+}
+.xl .selwrap {
+  position: relative;
+}
+.xl .selwrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  padding-inline-end: 22px;
+  text-align: center;
+  text-align-last: center;
+}
+.xl .selwrap .i {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  margin-top: -6px;
+  width: 12px;
+  height: 12px;
+  color: var(--text3);
+  pointer-events: none;
+}
+.xl .ex-extra {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.xl .ex-extra .lbl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 550;
+  margin-bottom: 5px;
+  min-height: 20px;
+}
+.xl .ex-extra .lbl .btn {
+  margin-inline-start: auto;
+}
+.xl .ex-note {
+  display: block;
+  width: 100%;
+  min-height: 58px;
+  max-height: 200px;
+  resize: vertical;
+  border: 0;
+  border-radius: 8px;
+  background: var(--field);
+  padding: 8px 10px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  box-shadow: inset 0 0 0 0.5px var(--line);
+  transition: box-shadow 0.15s;
+}
+.xl .ex-note:focus {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  outline: none;
+}
+.xl .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.xl .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 4px 0 9px;
+  border-radius: 7px;
+  background: var(--field);
+  font-size: 12px;
+  font-weight: 550;
+  max-width: 100%;
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.xl[dir='rtl'] .chip {
+  padding: 0 9px 0 4px;
+}
+.xl .chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xl .chip .ib {
+  width: 20px;
+  height: 20px;
+  color: var(--text3);
+}
+.xl .chip.add {
+  padding: 0 9px;
+  color: var(--accent);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.xl .chip.add:hover {
+  background: var(--accent-soft);
+}
+.xl .muted-s {
+  font-size: 12px;
+  color: var(--text3);
+  padding: 4px 0;
+}
+.xl .ro-val {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--field);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.xl .add-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  height: 44px;
+  border-radius: 11px;
+  color: var(--text2);
+  font-weight: 550;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  margin-top: 4px;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
+}
+.xl .add-row:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.xl .d-compact .exlist {
+  padding: 6px 8px 40px;
+}
+.xl .d-compact .ex {
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.xl .d-compact .ex:hover {
+  background: var(--hover);
+  box-shadow: none;
+}
+.xl .d-compact .ex.open {
+  background: var(--raised);
+  box-shadow:
+    0 0 0 0.5px var(--line2),
+    0 4px 14px rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  margin: 6px 0;
+  border-bottom-color: transparent;
+}
+.xl .d-compact .exh {
+  min-height: 40px;
+  padding: 4px 6px;
+  gap: 9px;
+}
+.xl .d-compact .thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+.xl .d-compact .thumb .i {
+  width: 15px;
+  height: 15px;
+}
+.xl .d-compact .exmeta,
+.xl .d-compact .setstat {
+  display: none;
+}
+.xl .d-compact .exname {
+  font-size: 13px;
+}
+.xl .d-compact .c-col {
+  display: block;
+}
+.xl .d-compact .c-mus {
+  width: 104px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xl .d-compact .c-rx {
+  width: 92px;
+  text-align: center;
+  color: var(--text);
+  font-weight: 600;
+}
+.xl .d-compact .c-rir {
+  width: 48px;
+  text-align: center;
+}
+.xl .d-compact .c-rest {
+  width: 48px;
+  text-align: center;
+}
+.xl .d-compact .exact .ib:not(.chev-btn):not(.more) {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.xl .d-compact .ex:hover .exact .ib,
+.xl .d-compact .ex:focus-within .exact .ib,
+.xl .d-compact .ex.open .exact .ib {
+  opacity: 1;
+}
+@media (hover: none) {
+  .xl .d-compact .exact .ib {
+    opacity: 1 !important;
+  }
+}
+.xl .colhead {
+  display: none;
+}
+.xl .d-compact .colhead {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 6px 4px;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--text3);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--line);
+}
+.xl[lang='ar'] .d-compact .colhead {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 11px;
+}
+.xl .colhead .sp1 {
+  width: 16px;
+}
+.xl .colhead .sp2 {
+  width: 18px;
+}
+.xl .colhead .sp3 {
+  width: 28px;
+}
+.xl .colhead .c-name {
+  flex: 1;
+}
+.xl .colhead .c-act {
+  width: var(--actw, 140px);
+}
+@container exl (max-width:700px) {
+  .xl .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .xl .ex-extra {
+    grid-template-columns: 1fr;
+  }
+  .xl .d-compact .c-mus {
+    display: none;
+  }
+}
+@container exl (max-width:560px) {
+  .xl .exact .hide-n {
+    display: none;
+  }
+  .xl .d-compact .c-rir,
+  .xl .d-compact .c-rest {
+    display: none;
+  }
+}
+@container exl (max-width:430px) {
+  .xl .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .xl .setstat {
+    display: none;
+  }
+  .xl .exn {
+    display: none;
+  }
+  .xl .d-compact .c-rx {
+    display: none;
+  }
+}
+.xl .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 36px 22px;
+  color: var(--text2);
+  gap: 6px;
+  min-height: min(100%, 420px);
+  animation: xl-fadeUp 0.35s var(--ease);
+}
+.xl .empty .eicon {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--field);
+  display: grid;
+  place-items: center;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.xl .empty .eicon .i {
+  width: 22px;
+  height: 22px;
+}
+.xl .empty h4 {
+  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.xl .empty p {
+  max-width: 330px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.xl .empty .eactions {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.xl .empty .tpl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  width: 100%;
+  max-width: 300px;
+}
+.xl .empty .tpl .lbl {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--text3);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.xl[lang='ar'] .empty .tpl .lbl {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 11.5px;
+}
+.xl .empty .tpl button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--raised);
+  box-shadow: 0 0 0 0.5px var(--line2);
+  text-align: start;
+  transition:
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+.xl .empty .tpl button:hover {
+  box-shadow: 0 0 0 1px var(--accent-line);
+  background: var(--accent-soft);
+}
+.xl .empty .tpl b {
+  display: block;
+  font-size: 12.5px;
+  color: var(--text);
+  font-weight: 600;
+}
+.xl .empty .tpl small {
+  display: block;
+  font-size: 11px;
+  color: var(--text2);
+}
+.xl .empty .tpl .i {
+  color: var(--accent);
+}
+@keyframes xl-fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.xl .drag-wrap {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  container-type: inline-size;
+  container-name: exl;
+  will-change: transform;
+}
+.xl .drag-wrap > .drag-ghost {
+  margin: 0 !important;
+  box-shadow: var(--shadow-drag) !important;
+  background: var(--raised) !important;
+  border-radius: 10px !important;
+  border-bottom: 0 !important;
+}
+.xl .drag-wrap .row.drag-ghost {
+  background: var(--raised) !important;
+}
+.xl .drag-hint {
+  position: absolute;
+  top: -10px;
+  inset-inline-end: 10px;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transition:
+    opacity 0.15s,
+    transform 0.15s;
+  white-space: nowrap;
+}
+.xl .drag-wrap.crossing .drag-hint {
+  opacity: 1;
+  transform: none;
+}
+.xl .drag-wrap.crossing > .drag-ghost {
+  opacity: 0.85;
+}
+.xl .is-placeholder {
+  background: var(--accent-soft) !important;
+  box-shadow: inset 0 0 0 1.5px var(--accent-line) !important;
+  border-radius: 10px;
+}
+.xl .is-placeholder > * {
+  visibility: hidden;
+}
+.xl .d-compact .ex.is-placeholder {
+  border-bottom-color: transparent;
+}
+.xl .drop-target {
+  background: var(--accent-soft) !important;
+  box-shadow: inset 0 0 0 1.5px var(--accent) !important;
+}
+.xl .drop-target .daynum {
+  background: var(--accent) !important;
+  color: #fff !important;
+}
+body.dragging,
+body.dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+body.dragging .row:hover:not(.drop-target) {
+  background: transparent;
+}
+body.dragging .tree {
+  display: none;
+}
+.xl .menu {
+  position: fixed;
+  z-index: 900;
+  min-width: 210px;
+  max-width: 300px;
+  max-height: min(460px, calc(100vh - 20px));
+  overflow: auto;
+  padding: 5px;
+  border-radius: 10px;
+  background: var(--raised);
+  box-shadow: var(--shadow-pop);
+  animation: xl-pop 0.16s var(--ease);
+  transform-origin: top left;
+}
+:root[data-theme='dark'] .xl .menu {
+  background: #252528;
+}
+@keyframes xl-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-3px);
+  }
+}
+.xl .menu .mi {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 9px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 6px;
+  text-align: start;
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.xl .menu .mi .i {
+  color: var(--text2);
+}
+.xl .menu .mi:hover,
+.xl .menu .mi:focus-visible {
+  background: var(--accent);
+  color: #fff;
+  outline: none;
+}
+.xl .menu .mi:hover .i,
+.xl .menu .mi:focus-visible .i,
+.xl .menu .mi:hover .kb,
+.xl .menu .mi:focus-visible .kb {
+  color: rgba(255, 255, 255, 0.85);
+}
+.xl .menu .mi.danger {
+  color: var(--red);
+}
+.xl .menu .mi.danger .i {
+  color: var(--red);
+}
+.xl .menu .mi.danger:hover,
+.xl .menu .mi.danger:focus-visible {
+  background: var(--red);
+  color: #fff;
+}
+.xl .menu .mi.danger:hover .i,
+.xl .menu .mi.danger:focus-visible .i {
+  color: #fff;
+}
+.xl .menu .mi:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.xl .menu .mi .lbltxt {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.xl .menu .kb {
+  margin-inline-start: auto;
+  color: var(--text3);
+  font-size: 11.5px;
+  padding-inline-start: 12px;
+}
+.xl .menu .chk {
+  width: 16px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.xl .menu .mi:hover .chk,
+.xl .menu .mi:focus-visible .chk {
+  color: #fff;
+}
+.xl .menu .msep {
+  height: 1px;
+  background: var(--line2);
+  margin: 4px 6px;
+}
+.xl .menu .mlbl {
+  font-size: 11px;
+  color: var(--text3);
+  padding: 6px 9px 3px;
+  font-weight: 600;
+}
+.xl dialog.dlg {
+  border: 0;
+  padding: 0;
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--text);
+  box-shadow: var(--shadow-pop);
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(720px, calc(100dvh - 40px));
+  overflow: hidden;
+}
+:root[data-theme='dark'] .xl dialog.dlg {
+  background: #1f1f22;
+}
+.xl dialog.dlg[open] {
+  display: flex;
+  flex-direction: column;
+  animation: xl-dlgIn 0.26s var(--ease);
+}
+.xl dialog.dlg::backdrop {
+  background: var(--backdrop);
+  animation: xl-fade 0.2s ease;
+}
+@keyframes xl-dlgIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+@keyframes xl-fade {
+  from {
+    opacity: 0;
+  }
+}
+.xl .dh {
+  padding: 16px 18px 12px;
+  flex: none;
+}
+.xl .dh-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.xl .dh h3 {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.xl .dh p {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.xl .dsearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--field);
+  box-shadow: inset 0 0 0 0.5px var(--line);
+}
+.xl .dsearch:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.xl .dsearch input {
+  flex: 1;
+  border: 0;
+  background: none;
+  height: 100%;
+  min-width: 0;
+}
+.xl .dsearch .i {
+  color: var(--text3);
+}
+.xl .fchips {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.xl .fchips::-webkit-scrollbar {
+  display: none;
+}
+.xl .fchips button {
+  flex: none;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text2);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.xl .fchips button:hover {
+  color: var(--text);
+}
+.xl .fchips button[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--panel);
+  box-shadow: none;
+}
+.xl .dbody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 4px 10px 10px;
+  border-top: 1px solid var(--line);
+}
+.xl .lib-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 9px;
+  text-align: start;
+  margin-top: 2px;
+  transition: background-color 0.12s;
+}
+.xl .lib-item:hover {
+  background: var(--hover);
+}
+.xl .lib-item.on {
+  background: var(--sel);
+}
+.xl .lib-item .thumb {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+}
+.xl .lib-item .thumb .i {
+  width: 17px;
+  height: 17px;
+}
+.xl .lib-item .nm {
+  flex: 1;
+  min-width: 0;
+}
+.xl .lib-item b {
+  display: block;
+  font-weight: 600;
+  font-size: 13px;
+}
+.xl .lib-item small {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text2);
+}
+.xl .lib-item .tick {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line2);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  flex: none;
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.xl .lib-item.on .tick {
+  background: var(--accent);
+  box-shadow: none;
+}
+.xl .lib-item .tick .i {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.4;
+  opacity: 0;
+}
+.xl .lib-item.on .tick .i {
+  opacity: 1;
+}
+.xl .lib-item.in-day small::after {
+  content: ' · ' attr(data-inday);
+  color: var(--accent);
+}
+.xl .assigned {
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+  flex: none;
+  max-height: 170px;
+  overflow: auto;
+}
+.xl .assigned .ttl {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+.xl .arow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 9px;
+  border-radius: 7px;
+  background: var(--field);
+  margin-bottom: 4px;
+  font-size: 12.5px;
+}
+.xl .arow .nm {
+  flex: 1;
+  min-width: 0;
+  font-weight: 580;
+}
+.xl .arow small {
+  color: var(--text2);
+  font-weight: 450;
+  margin-inline-start: 6px;
+}
+.xl .df {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line);
+  flex: none;
+}
+.xl .df small {
+  color: var(--text2);
+  font-size: 12px;
+}
+.xl .video {
+  position: relative;
+  aspect-ratio: 16/9;
+  margin: 0 18px;
+  border-radius: 10px;
+  background: #0b0b0c;
+  overflow: hidden;
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.xl .video .fig {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0.22;
+}
+.xl .video .fig .i {
+  width: 120px;
+  height: 120px;
+  stroke-width: 0.8;
+}
+.xl .video .playbtn {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  backdrop-filter: none;
+  transition:
+    transform 0.15s,
+    background-color 0.15s;
+}
+.xl .video .playbtn:hover {
+  transform: scale(1.05);
+  background: rgba(255, 255, 255, 0.24);
+}
+.xl .video .playbtn .i {
+  width: 24px;
+  height: 24px;
+  fill: #fff;
+  stroke: none;
+}
+.xl .video .bar {
+  position: absolute;
+  inset-inline: 14px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.8);
+}
+.xl .video .track {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.xl .video .prog {
+  height: 100%;
+  width: 0;
+  background: #fff;
+  border-radius: 2px;
+}
+.xl .video.playing .prog {
+  animation: xl-prog 38s linear forwards;
+}
+.xl .video.playing .playbtn {
+  opacity: 0;
+}
+.xl .video.playing:hover .playbtn {
+  opacity: 1;
+}
+@keyframes xl-prog {
+  to {
+    width: 100%;
+  }
+}
+.xl .cues {
+  padding: 14px 18px 4px;
+}
+.xl .cues h4 {
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+.xl .cues li {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.xl .cues ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+.xl .qa {
+  padding: 4px 18px 14px;
+}
+.xl .qa div {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.xl .qa dt {
+  font-size: 11.5px;
+  color: var(--text2);
+  font-weight: 550;
+}
+.xl .qa dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.xl .kgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px 22px;
+  padding: 6px 18px 16px;
+}
+.xl .krow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.xl .krow span:last-child {
+  display: flex;
+  gap: 3px;
+  flex: none;
+}
+.xl .tplcard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  text-align: start;
+  margin-top: 4px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+.xl .tplcard:hover {
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.xl .tplcard .picon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+}
+.xl .tplcard b {
+  display: block;
+  font-weight: 620;
+}
+.xl .tplcard small {
+  display: block;
+  color: var(--text2);
+  font-size: 11.5px;
+  margin-top: 1px;
+}
+.xl .toast {
+  position: fixed;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+  bottom: 22px;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 12px;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+  transform: translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    transform 0.3s var(--ease);
+  max-width: calc(100vw - 24px);
+}
+.xl[dir='rtl'] .toast {
+  padding: 6px 16px 6px 6px;
+}
+:root[data-theme='dark'] .xl .toast {
+  background: #2c2c2f;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    0 0 0 0.5px rgba(255, 255, 255, 0.1);
+}
+.xl .toast.show {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.xl .toast .msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xl .toast .tbtn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: #6cb4ff;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.xl .toast .tbtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.xl .toast .tbtn kbd {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.7);
+  box-shadow: none;
+}
+.xl .toast.plain {
+  padding: 6px 16px;
+}
+.xl .tip {
+  position: fixed;
+  z-index: 1200;
+  pointer-events: none;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: #1d1d1f;
+  color: #f5f5f7;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(-2px);
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+:root[data-theme='dark'] .xl .tip {
+  background: #3a3a3d;
+}
+.xl .tip.show {
+  opacity: 1;
+  transform: none;
+}
+.xl .tip kbd {
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.8);
+  box-shadow: none;
+  height: 16px;
+  min-width: 16px;
+  font-size: 10px;
+}
+.xl .mnav {
+  display: none;
+}
+.xl[lang='ar'] .sheet th {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 10.5px;
+}
+@media (max-width: 1180px) {
+}
+@media (max-width: 760px) {
+  .xl .top-actions .hide-m {
+    display: none;
+  }
+  .xl .stage {
+    padding: 0 6px 6px;
+    gap: 6px;
+  }
+  .xl .ws {
+    border-radius: 12px;
+  }
+  .xl .ws.mobile .panel {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    transform: translateX(calc(var(--pos, 0) * 100% * var(--dir)));
+    transition:
+      transform 0.42s var(--ease),
+      opacity 0.42s var(--ease),
+      visibility 0s;
+    will-change: transform;
+  }
+  .xl .ws.mobile .panel.m-off {
+    visibility: hidden;
+    opacity: 0.4;
+    transition:
+      transform 0.42s var(--ease),
+      opacity 0.42s var(--ease),
+      visibility 0s 0.42s;
+  }
+  .xl .ws.mobile .pbody {
+    width: 100% !important;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .xl .ws.mobile .rail,
+  .xl .ws.mobile .divider,
+  .xl .ws.mobile .collapse-btn,
+  .xl .ws.mobile .focus-btn {
+    display: none !important;
+  }
+  .xl .ws.mobile .m-back {
+    display: inline-grid;
+  }
+  .xl .mnav {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    padding: 5px;
+    margin: 0 6px calc(6px + env(safe-area-inset-bottom));
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 0 0 0.5px var(--line2);
+  }
+  .xl .mnav button {
+    flex: 1;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--text2);
+    font-size: 11px;
+    font-weight: 600;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .xl .mnav button .i {
+    width: 18px;
+    height: 18px;
+  }
+  .xl .mnav button[aria-current='true'] {
+    color: var(--tint-text);
+    background: var(--accent-soft);
+  }
+  .xl .mnav .mc {
+    font-weight: 500;
+    color: var(--text3);
+    font-size: 10px;
+  }
+  .xl .exh {
+    gap: 8px;
+  }
+  .xl .ex-title {
+    font-size: 17px;
+  }
+  .xl .toolbar {
+    flex-wrap: wrap;
+  }
+  .xl .sess {
+    max-width: 100%;
+    flex: 1;
+  }
+  .xl .kgrid {
+    grid-template-columns: 1fr;
+  }
+  .xl .rev-banner {
+    flex-wrap: wrap;
+  }
+  .xl .rev-banner .btns {
+    margin-inline-start: 0;
+  }
+  .xl .toast {
+    bottom: 84px;
+  }
+  .xl .row,
+  .xl .vrow {
+    min-height: 50px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xl *,
+  .xl *::before,
+  .xl *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .xl {
+    color-scheme: dark;
+    --bg: #0a0a0b;
+    --panel: #161618;
+    --sidebar: #131315;
+    --raised: #1d1d20;
+    --field: #242427;
+    --field2: #2c2c30;
+    --hover: rgba(255, 255, 255, 0.05);
+    --press: rgba(255, 255, 255, 0.085);
+    --line: rgba(255, 255, 255, 0.075);
+    --line2: rgba(255, 255, 255, 0.13);
+    --text: #f5f5f7;
+    --text2: #a1a1a6;
+    --text3: #6b6b70;
+    --accent: #0a84ff;
+    --accent-soft: rgba(10, 132, 255, 0.15);
+    --accent-line: rgba(10, 132, 255, 0.5);
+    --sel: rgba(10, 132, 255, 0.13);
+    --green: #32d74b;
+    --green-soft: rgba(50, 215, 75, 0.14);
+    --orange: #ff9f0a;
+    --orange-soft: rgba(255, 159, 10, 0.15);
+    --red: #ff453a;
+    --red-soft: rgba(255, 69, 58, 0.15);
+    --shadow-pop:
+      0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+    --shadow-drag:
+      0 20px 44px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.14);
+    --seg-bg: rgba(255, 255, 255, 0.065);
+    --seg-pill: #2e2e32;
+    --seg-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+    --tint-l: 66%;
+    --tint-a: 0.16;
+    --backdrop: rgba(0, 0, 0, 0.55);
+  }
+}
+
+/* ---------- App integration ---------- */
+.xl {
+  height: calc(100dvh - 190px);
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.xl .stage {
+  padding: 0;
+}
+.xl .xl-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 30px;
+}
+.xl .xl-save {
+  margin-inline-end: auto;
+  font-size: 11.5px;
+  color: var(--text2);
+}
+.xl .xl-save[data-state='failure'],
+.xl .xl-save[data-state='stale'] {
+  color: var(--red);
+}
+.xl .empty h4,
+.xl h2,
+.xl h3,
+.xl h4 {
+  font-family: inherit;
+}
+.xl [aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--red);
+}
+@media (max-width: 760px) {
+  .xl {
+    height: calc(100dvh - 170px);
+  }
+  .xl .mnav {
+    margin: 6px 0 0;
+  }
+}
+
+/* ---------- Form submissions: inline accordion viewer ---------- */
+.xl #p-plans .phead .ptools {
+  overflow: hidden;
+}
+.xl .forms-head {
+  display: flex;
+  align-items: center;
+}
+.xl .forms-list {
+  max-height: 38vh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.xl .pbody.viewing .plist {
+  flex: none;
+  overflow: hidden;
+  padding-block: 0;
+  visibility: hidden;
+}
+.xl .pbody:not(.viewing) .plist {
+  visibility: visible;
+}
+.xl .pbody.viewing .ptools {
+  height: 0;
+  margin-top: 0;
+  visibility: hidden;
+}
+.xl .pbody.viewing .pfoot {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.xl .fv {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  animation: xl-fadeUp 0.3s var(--ease);
+}
+.xl .fv-head {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px 8px 8px;
+}
+.xl .fv-head h3 {
+  font-size: 13.5px;
+  font-weight: 680;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.xl .fv-meta {
+  font-size: 11.5px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+.xl .fv-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 12px 16px;
+}
+.xl .fv-body:focus-visible {
+  outline-offset: -2px;
+}
+.xl .fv-body dl {
+  margin: 0;
+}
+.xl .fv-body dl > div {
+  padding: 8px 0;
+}
+.xl .fv-body dt {
+  font-size: 11.5px;
+  color: var(--text2);
+  font-weight: 550;
+}
+.xl .fv-body dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.xl .fv-state {
+  padding: 20px 4px;
+  color: var(--text2);
+  font-size: 12.5px;
+  text-align: center;
+}
+.xl .fv-skel {
+  height: 34px;
+  border-radius: 8px;
+  background: var(--field);
+  margin-top: 10px;
+}
+.xl .sub-row.cur {
+  background: var(--sel);
+}
+.xl .fv-body :is(dt, dd) {
+  text-align: match-parent;
+}
+@media (max-width: 1023px) {
+  .xl button,
+  .xl [role='button'] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .xl .grip {
+    width: 28px;
+    margin-inline-start: -8px;
+  }
+}
+@container exl (max-width:430px) {
+  .xl .exh .picon,
+  .xl .exh .exicon,
+  .xl .exh .thumb {
+    display: none;
+  }
+  .xl .exname {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.35;
+  }
+  .xl .exname {
+    text-align: match-parent;
+  }
+}
+
+.xl {
+  height: calc(100dvh - var(--record-header-offset, 107px));
+  min-height: 0;
+}
+.xl .stage {
+  padding: 0 12px 12px;
+  gap: 0;
+}
+.xl .xl-bar {
+  min-height: 54px;
+  padding: 8px 4px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.xl .xl-bar-title {
+  min-width: 0;
+}
+.xl .xl-bar-title strong {
+  display: block;
+  font-size: var(--type-headline-size);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xl .xl-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.xl .xl-template-leading {
+  flex: 1 1 360px;
+  min-inline-size: 0;
+}
+.xl .xl-template-trailing {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.xl .xl-bar .btn:not(.primary) {
+  background: var(--fill-4);
+  border-color: transparent;
+}
+.xl .xl-bar .btn[aria-pressed='true'] {
+  background: var(--fill-2);
+}
+.xl .ws {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+.xl .panel,
+.xl .panel.side {
+  background: var(--bg-grouped-secondary);
+  border-radius: 16px;
+}
+.xl[data-template] #p-plans,
+.xl[data-template] .divider[data-div='0'] {
+  display: none;
+}
+.xl .phead,
+.xl .exhead-wrap,
+.xl .toolbar {
+  border-block-end: 0;
+}
+.xl .exlist {
+  padding-block-start: 4px;
+}
+.xl .thumb {
+  background: hsl(var(--h) 58% 55% / var(--tint-a));
+  color: hsl(var(--h) 55% var(--tint-l));
+}
+.xl .fields :is(.tin, .stepper) {
+  border-color: transparent;
+  background: var(--fill-4);
+}
+.xl .fields :is(.tin, .stepper):hover {
+  background: var(--fill-3);
+}
+.xl .fields :is(.tin, .stepper):focus-within {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.xl .stepper button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.xl .fields button:active:not(:disabled) {
+  background: var(--fill-2);
+}
+.xl .xl-rest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+}
+@media (max-width: 760px) {
+  .xl {
+    height: calc(100dvh - 160px);
+    min-height: 480px;
+  }
+  .xl .stage {
+    padding-inline: 8px;
+  }
+}
+
+/* Attribute selector: the CSS compiler rewrites :dir() to :lang(), which never matched here. */
+.xl[dir='rtl'] .exname {
+  text-align: end; /* RTL-only selector: end === right */
+}
+
+/* Rest time: animated select (spring chevron, clip reveal, staggered options). */
+.xl .xl-rest > svg {
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.xl .xl-rest[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.xl .menu.menu-select {
+  animation: xl-select-reveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.xl .menu.menu-select .mi {
+  animation: xl-select-item 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: calc(var(--i, 0) * 22ms + 40ms);
+}
+@keyframes xl-select-reveal {
+  from {
+    clip-path: inset(0 0 100% 0 round 10px);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 10px);
+    opacity: 1;
+  }
+}
+@keyframes xl-select-item {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xl .menu.menu-select,
+  .xl .menu.menu-select .mi,
+  .xl .xl-rest > svg {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* One clean rounded focus ring on steppers: the wrapper draws it, inner controls never do. */
+.xl .stepper input:focus,
+.xl .stepper input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.xl .stepper:focus-within {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.xl .stepper button:focus-visible {
+  outline: none;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+
+/* Meta values keep their icon inline and read in order in both directions. */
+.xl .exmeta .tnum {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Compact drag preview: identity only, subtle lift. */
+.xl .drag-wrap > .ex.drag-ghost {
+  box-shadow: 0 6px 18px rgb(0 0 0 / 16%) !important;
+}
+.xl .drag-wrap > .ex.drag-ghost :is(.exb, .exact, .setstat, .thumb) {
+  display: none;
+}
+.xl .drag-wrap > .ex.drag-ghost .exh {
+  min-height: 44px;
+  padding-block: 6px;
+}
+
+/* Text areas: one even ring that follows the corners and never clips. */
+.xl textarea:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+  border-color: transparent;
+}

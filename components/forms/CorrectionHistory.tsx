@@ -4,6 +4,7 @@ import { Bidi } from '../ui/Bidi';
 import { Button } from '../ui/Button';
 import { formatUiNumber, localizeUiDigits } from '../../lib/i18n/format-digits';
 import type { LabeledQuestion } from './QuestionFlow';
+import { formatPublishedAt } from '../client-portal/format';
 import styles from './QuestionFlow.module.css';
 
 export type AnswerHistoryEntry = {
@@ -85,7 +86,10 @@ export function CorrectionHistory({
               </h3>
               {entry.createdAt && (
                 <time dateTime={entry.createdAt}>
-                  <Bidi dir="ltr">{entry.createdAt}</Bidi>
+                  {localizeUiDigits(
+                    formatPublishedAt(entry.createdAt, locale),
+                    locale,
+                  )}
                 </time>
               )}
               <dl>

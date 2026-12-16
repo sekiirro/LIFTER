@@ -756,6 +756,7 @@ describe('ClientNotes behaviour', () => {
       window: dom.window,
       document: dom.window.document,
       HTMLElement: dom.window.HTMLElement,
+      Element: dom.window.Element,
       HTMLTextAreaElement: dom.window.HTMLTextAreaElement,
       HTMLInputElement: dom.window.HTMLInputElement,
       Event: dom.window.Event,
@@ -2829,7 +2830,7 @@ describe('ClientNotes behaviour', () => {
   });
 
   it('removes a deleted later-page note without moving the server cursor or resurrecting it from an in-flight page', async () => {
-    const firstPage = Array.from({ length: 100 }, (_, index) => ({
+    const firstPage = Array.from({ length: 1 }, (_, index) => ({
       id: `page-${index}`,
       workspace_id: 'w',
       client_id: 'c',

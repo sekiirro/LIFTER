@@ -46,6 +46,43 @@ beforeAll(async () => {
 afterAll(async () => p?.close());
 
 describe('F22 client portal projection (T013)', () => {
+  it('projects only the authenticated client preparation state and denies staff/anonymous callers', async () => {
+    const own = await p.db.begin((tx) =>
+      asUser(tx, active.authUserId, async (inner) => {
+        const [row] =
+          await inner`select public.client_plan_preparation_status() as value`;
+        return row!.value as Record<string, unknown>;
+      }),
+    );
+    expect(own).toMatchObject({
+      status: 'ready',
+      firstSubmittedAt: null,
+      deadlineAt: null,
+      workingDayIndex: null,
+      deliveredKinds: ['nutrition', 'workout'],
+    });
+    expect(Object.keys(own).sort()).toEqual([
+      'deadlineAt',
+      'deliveredKinds',
+      'firstSubmittedAt',
+      'status',
+      'workingDayIndex',
+      'workingDays',
+    ]);
+    for (const staff of [
+      p.fixture.trainerA,
+      p.fixture.woA,
+      p.fixture.salesA,
+      p.fixture.po,
+      p.fixture.trainerB,
+    ]) {
+      const result = await staff.client.rpc('client_plan_preparation_status');
+      expect(result.error).not.toBeNull();
+    }
+    const anon = await anonClient().rpc('client_plan_preparation_status');
+    expect(anon.error).not.toBeNull();
+  });
+
   it('lists every own delivered plan once at its latest revision, excluding drafts', async () => {
     const overview = await clientRead(p.db, active.authUserId, 'overview');
     expect(overview.status).toBe('ok');
@@ -168,16 +205,38 @@ describe('F22 F13 entitlement and restricted projection (T013/T015)', () => {
         },
       );
       expect(applied.status).toBe('applied');
-      const read = await asUser(tx, active.authUserId, async (inner) => {
-        const [row] =
+      const reads = await asUser(tx, active.authUserId, async (inner) => {
+        const id = randomUUID();
+        const [overview] =
+          await inner`select public.client_portal_overview() as value`;
+        const [plan] =
           await inner`select public.client_portal_plan(${workoutPlan}::uuid,null::integer) as value`;
-        return row!.value as Record<string, unknown>;
+        const [nutrition] =
+          await inner`select public.client_portal_nutrition_plan(${id}::uuid,null::integer) as value`;
+        const [workout] =
+          await inner`select public.client_portal_workout_plan(${id}::uuid,null::integer) as value`;
+        return [
+          overview!.value,
+          plan!.value,
+          nutrition!.value,
+          workout!.value,
+        ] as Record<string, unknown>[];
       });
-      expect(read).toMatchObject({
+      const overviewSubscription = reads[0]!.subscription as Record<
+        string,
+        unknown
+      >;
+      expect(overviewSubscription).toEqual({
+        status: 'frozen',
+        effective_end_exclusive: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+        overdue: false,
+        freezeUntil: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+      });
+      const expectedRestricted = {
         status: 'restricted',
-        subscription: { status: 'frozen' },
-      });
-      expect(Object.keys(read).sort()).toEqual(['status', 'subscription']);
+        subscription: overviewSubscription,
+      };
+      for (const read of reads) expect(read).toEqual(expectedRestricted);
     });
   });
 });

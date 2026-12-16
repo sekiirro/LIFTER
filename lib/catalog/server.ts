@@ -3,12 +3,13 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { authorize, type Actor } from '../auth/authorize';
 import type { Role } from '../auth/capabilities';
 import { createSessionClient } from '../supabase/server';
+import { ensureRequestedWorkspace } from '../workspaces/switcher';
 import { isUuidV4 } from './uuid';
 import { MAX_CATALOG_NOTE_LENGTH } from './schemas';
 
 type RpcError = { code?: string; message?: string };
 type RpcResult<T = unknown> = { data: T | null; error: RpcError | null };
-type SessionClient = Pick<SupabaseClient, 'auth' | 'from' | 'rpc'>;
+type SessionClient = SupabaseClient;
 type CatalogStatus =
   'not_permitted' | 'conflict' | 'invalid' | 'limit' | 'unavailable';
 export type CatalogResult<T = unknown> =
@@ -245,7 +246,7 @@ export function createCatalogServer(deps: CatalogDependencies) {
     });
   }
   return {
-    authoringWorkspaces() {
+    authoringWorkspaces(requestedWorkspace?: string | string[]) {
       return (async (): Promise<CatalogResult<CatalogWorkspaceOption[]>> => {
         const ready = await prepare((a) => isPO(a) || coachingSomewhere(a));
         if (ready.result)
@@ -259,7 +260,13 @@ export function createCatalogServer(deps: CatalogDependencies) {
             .order('name');
           if (response.error || !response.data)
             return { status: 'unavailable' };
-          const workspaces = response.data.filter(
+          const withRequested = await ensureRequestedWorkspace(
+            ready.client!,
+            ready.actor!,
+            response.data as CatalogWorkspaceOption[],
+            requestedWorkspace,
+          );
+          const workspaces = withRequested.filter(
             (workspace: { id: string }) =>
               isPO(ready.actor!) || scoped(ready.actor!, workspace.id),
           );
@@ -723,7 +730,7 @@ export function createCatalogServer(deps: CatalogDependencies) {
           })),
         }),
       ),
-    versionFood: async (i: CatalogFoodMutation) => {
+    versionFood: async (i: CatalogFoodMutation): Promise<CatalogResult> => {
       const ready = await prepare(
         (a) =>
           isPO(a) ||

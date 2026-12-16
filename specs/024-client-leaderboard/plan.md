@@ -98,3 +98,7 @@ Target one user-story vertical slice per PR, approximately 400?800 changed lines
 ## Complexity Tracking
 
 No constitution exceptions are requested.
+
+## S93 BE-16 Cairo fixture (FR-044)
+
+Extend the existing leaderboard seed adapter with an idempotent P9 Cairo Studio fixture path targeting the existing canonical workspace `8c7b63e6-5cba-4948-b55e-cb76174b2f27`. The adapter MUST verify the target workspace exists and refuse to create a workspace if absent. Discover eligible, non-opted-out client IDs through the authorized candidate-pool reader and the existing eligibility rules (and prepare additive `be16cairo*` clients in that existing workspace only when fewer than 5 eligible clients or current-period `be16cairo*` check-ins exist); create pending and approved current-period candidates through existing PO RPCs. Keep fixture authorization inside the sanctioned Stack C adapter and fixture actor boundary (including a forward migration updating the late-state fixture RPC's workspace check to `8c7b63e6-5cba-4948-b55e-cb76174b2f27`); do not relax production RPC guards. Do not use direct SQL against leaderboard tables or mutate unrelated Cairo data. Integration coverage asserts non-fixture callers remain denied and the public projection contains only eligible, non-opted-out usernames and no health fields.

@@ -220,6 +220,124 @@ function definition(label = 'Editable prompt') {
   };
 }
 
+it('saves nested conditions and budget-derived option fixtures, and rejects a cycle before writes', async () => {
+  await expect(
+    db.begin(async (tx) => {
+      const fixture = await workspace(tx);
+      const policy = `nested-rules-${randomUUID()}`;
+      await tx`insert into app_private.terms_policy_versions(version,policy_kind,status) values(${policy},'terms','published')`;
+      const nested = definition() as unknown as MutableDefinition;
+      nested.questions[1]!.when = {
+        mode: 'all',
+        conditions: [],
+        groups: [
+          {
+            mode: 'any',
+            conditions: [{ questionId: 'parent', operator: 'isAnswered' }],
+          },
+        ],
+      } as never;
+      nested.questions[2]!.type = 'multiChoice';
+      delete nested.questions[2]!.charLimit;
+      nested.questions[2]!.choices = ['food-a', 'food-b'];
+      nested.questions[2]!.derivedOptions = {
+        sourceQuestionId: 'question-1',
+        optionSets: { one: ['food-a'], two: ['food-b'] },
+      } as never;
+      expect(
+        (
+          await tx`select app_private.f15_valid_builder_definition(${tx.json(nested)},false) as valid`
+        )[0]?.valid,
+        'nested and derived-option definition',
+      ).toBe(true);
+      const oversized = structuredClone(nested);
+      oversized.questions.push({
+        id: 'long-source',
+        sectionId: 'section-3',
+        type: 'shortText',
+        required: false,
+        label: { en: 'Source', ar: 'مصدر' },
+      } as never);
+      for (let index = 0; index < 3; index += 1) {
+        oversized.questions.push({
+          id: `long-dependent-${index}`,
+          sectionId: 'section-3',
+          type: 'boolean',
+          required: false,
+          label: { en: 'Dependent', ar: 'تابع' },
+          when: {
+            mode: 'all',
+            conditions: Array.from({ length: 16 }, () => ({
+              questionId: 'long-source',
+              operator: 'equals',
+              value: 'x'.repeat(3500),
+            })),
+          },
+        } as never);
+      }
+      const overByteLimit =
+        await tx`select app_private.f15_valid_builder_definition(${tx.json(oversized)},false) as valid`;
+      expect(overByteLimit[0]?.valid).toBe(false);
+      const matchingBudget =
+        await tx`select app_private.f15_answer_values_valid(
+        jsonb_build_object('questions',${tx.json(nested.questions)}),${tx.json({ 'question-1': 'one', 'question-2': ['food-a'] })}) as valid`;
+      const mismatchedBudget =
+        await tx`select app_private.f15_answer_values_valid(
+        jsonb_build_object('questions',${tx.json(nested.questions)}),${tx.json({ 'question-1': 'one', 'question-2': ['food-b'] })}) as valid`;
+      expect(matchingBudget[0]?.valid).toBe(true);
+      expect(mismatchedBudget[0]?.valid).toBe(false);
+
+      const saved = await tx`select app_private.save_workspace_form_draft(
+      ${fixture.workspaceId},${fixture.formId},1,${tx.json(nested)},${randomUUID()},${fixture.actor},'Nested fixture') as result`;
+      expect(saved[0]?.result.status).toBe('ok');
+      const published = await tx`select app_private.publish_workspace_form(
+        ${fixture.workspaceId},${fixture.formId},${randomUUID()},${fixture.actor}) as result`;
+      expect(published[0]?.result.status).toBe('ok');
+
+      const cyclic = structuredClone(nested);
+      cyclic.questions[0]!.when = {
+        mode: 'all',
+        conditions: [{ questionId: 'question-1', operator: 'isAnswered' }],
+      } as never;
+      const cycleResult =
+        await tx`select app_private.f15_valid_builder_definition(${tx.json(cyclic)},false) as valid`;
+      expect(cycleResult[0]?.valid).toBe(false);
+      throw rollback;
+    }),
+  ).rejects.toBe(rollback);
+});
+
+it('kills the selected-budget option-set answer-validation mutant', async () => {
+  const snapshot = {
+    questions: [
+      { id: 'budget', type: 'singleChoice', choices: ['low', 'high'] },
+      {
+        id: 'foods',
+        type: 'multiChoice',
+        choices: ['low:eggs', 'high:fish'],
+        derivedOptions: {
+          sourceQuestionId: 'budget',
+          optionSets: { low: ['low:eggs'], high: ['high:fish'] },
+        },
+      },
+    ],
+  };
+  await withCrashSafeFunctionMutant(
+    'app_private.f15_answer_values_valid(jsonb,jsonb)',
+    (body) =>
+      body.replace(
+        "selected_options:=question->'derivedOptions'->'optionSets'->(p_answers->>source_id);",
+        "selected_options:=question->'choices';",
+      ),
+    async () =>
+      expectInvariantFailure(async () => {
+        const [row] = await db`select app_private.f15_answer_values_valid(
+        ${db.json(snapshot)},${db.json({ budget: 'low', foods: ['high:fish'] })}) as valid`;
+        expect(row?.valid).toBe(false);
+      }),
+  );
+});
+
 it('accepts the approved B06 identifier for the N12 series selector', async () => {
   const value = structuredClone(starter) as unknown as MutableDefinition;
   value.questions = value.questions.filter(
@@ -538,7 +656,7 @@ describe('T006/T009 persisted Builder writes', () => {
 
   it('kills the SQL missing-middle-label mutant', async () => {
     await withCrashSafeFunctionMutant(
-      'app_private.f15_valid_builder_definition(jsonb,boolean)',
+      'app_private.f15_valid_builder_definition_flat(jsonb,boolean)',
       (body) =>
         body
           .replace(
@@ -568,7 +686,8 @@ describe('T006/T009 persisted Builder writes', () => {
   });
 
   it('kills SQL validator parity mutants for choices and contains', async () => {
-    const identity = 'app_private.f15_valid_builder_definition(jsonb,boolean)';
+    const identity =
+      'app_private.f15_valid_builder_definition_flat(jsonb,boolean)';
     await withCrashSafeFunctionMutant(
       identity,
       (body) =>
@@ -588,11 +707,11 @@ describe('T006/T009 persisted Builder writes', () => {
         }),
     );
     await withCrashSafeFunctionMutant(
-      identity,
+      'app_private.f15_nested_condition_tree_valid(jsonb,jsonb,integer)',
       (body) =>
         body.replace(
-          /\s*if exists\(select 1 from jsonb_array_elements\(question->'when'->'conditions'\) c\s*join jsonb_array_elements\(p_definition->'questions'\) parent\s*on parent\.value->>'id'=c\.value->>'questionId'\s*where c\.value->>'operator'='contains' and \(parent\.value->>'type'<>'multiChoice'\s*or not \(parent\.value->'choices' @> jsonb_build_array\(c\.value->'value'\)\)\)\) then return false; end if;/,
-          '\n    -- killed mutant',
+          "return jsonb_typeof(p_node->'value')='string'\n      and source->>'type'='multiChoice' and source->'choices' @> jsonb_build_array(p_node->'value');",
+          'return true;',
         ),
       async () =>
         expectInvariantFailure(async () => {

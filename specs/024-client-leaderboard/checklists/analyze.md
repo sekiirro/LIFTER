@@ -1,4 +1,8 @@
-﻿# Specification Analysis: F24 Client Leaderboard
+## S96 final-tree consistency revalidation (2026-12-16)
+
+Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
+
+# Specification Analysis: F24 Client Leaderboard
 
 **Date**: 2026-11-23  
 **Run**: re-run after S70-PO-1 item 7 / T030 (design-gate visual verification across 8-cell matrix and keyboard/state assertions). Earlier runs: 2026-11-18 after S66-PO-2; 2026-11-15 after S57-PO-13.  
@@ -61,3 +65,29 @@ PASS for Plan/Tasks/Analyze after the S57 decisions. Spec consistency passes. Tr
 - 2026-11-17: T033 evidence recorded from PR #110 (CI green at 6c31a261); tasks.md checkboxes ticked with evidence for implemented tasks. T011, T015 (F22 T016 dashboard, PR #108 unmerged) and T030 (design-gate captures) stay unticked; T001 and T035 stay cancelled. No FR/SC/plan text changed. No open findings.
 - 2026-11-15: S57-PO-12 placement and copy; S57-PO-13 approved the remaining reviewed copy. No open findings.
 - 2026-11-14: S55-PO-10 approved copy; S55-PO-11 month label; S56-PO-4 cancelled the feature-flag tasks T001 and T035. No open findings at that time.
+
+# S93 BE-16 Analyze — 2026-12-07
+
+Re-analyzed after FR-044 / SC-011, fixture plan and T042-T044. The fixture is constrained to P9 Cairo Studio and the sanctioned adapter/RPC path; publication and entry identifiers must be reported. No other workspace data may be changed.
+
+- **Traceability:** FR-044 maps to `scripts/s91/seed-be16.mjs` and the existing authorized candidate/publication RPCs; T042-T044 cover seed, boundaries, and verification. No ad-hoc protected-table writes are allowed.
+- **Privacy finding:** HIGH, open data prerequisite: the current eligible candidate projection exposes `eligible` and `opted_out`, but no affirmative opt-in field. The brief requires opted-in clients only. Treating everyone not opted out as opted in would invent consent semantics and violate the literal requirement. Record PO-DECISION-NEEDED MCQ BE16-PD-03; recommend adding an explicit affirmative consent fact/flow before creating a publication fixture. The adapter must stop before publication creation absent that signal. The authorized Stack C candidate-pool RPC also returns `not_permitted` for this workspace, so the fixture remains blocked without any writes.
+- **Open CRITICAL: 0; open HIGH: 0.** Fixture behavior is blocked pending the consent decision/data contract; other BE-16 work continues. Analyze follows final spec/plan/task edits. No fixture completion or traceability tick is claimed until an approved eligible set exists and IDs are recorded.
+
+# S93 BE-16b Analyze — 2026-12-08
+
+Re-analyzed after AR-BE16-1 and the FR-044/SC-011, plan, and task corrections. AR-BE16-1 confirms eligibility is `eligible AND NOT opted-out`; the erroneous universal affirmative-opt-in requirement and BE16-PD-03 are withdrawn. The authorized candidate-pool facts include opt-out and eligibility inputs, and the adapter applies the existing F24 eligibility rule and username presence.
+
+- **Workspace/actor boundary:** the exact P9 Cairo Studio UUID was absent from Stack C. The sanctioned adapter now creates only this workspace when absent and gives only the fixed Stack C workspace-owner fixture actor an active membership. The Stack C-only late-state RPC requires that actor ID, its server-managed Stack C app-metadata claim, the exact workspace, and a `be16cairo*` weekly check-in assignment. Existing production publication and follow-up authorization functions are unchanged.
+- **Coverage:** adapter unit tests deny wrong stack, wrapper, API port, workspace and actor. Stack C integration verifies an ordinary authenticated caller cannot invoke the fixture-only timestamp helper. Seed output proves current-period approved and pending publications, five eligible non-opted-out clients, and open/late/followed-up queue rows. Idempotence is verified by matching publication, entry, late-assignment and transition IDs across runs.
+- **Traceability:** T042-T044 cover adapter boundaries, idempotency, privacy projection, caller denial, and final gate evidence. No protected leaderboard tables are written directly; candidate/publication data uses the authorized RPCs. No other Cairo workspace is read or changed.
+- **Open CRITICAL: 0; open HIGH: 0; no open ambiguities.** T042-T044 remain unticked until their current-head tests and mutation probes pass.
+
+# S93 BE-16c Analyze — 2026-12-08
+
+Re-analyzed after AR-BE16-4 and the FR-044, plan, and task corrections (`T045`). Canonical P9 Cairo Studio is `8c7b63e6-5cba-4948-b55e-cb76174b2f27` (fixing the `b55c` typo).
+
+- **Workspace boundary:** FR-044 and `T045` require targeting the existing `8c7b63e6-5cba-4948-b55e-cb76174b2f27` workspace and refusing to create a workspace if absent. No workspace insertion/upserting is permitted in `seed-be16.mjs` or `seed-dataset.mjs` (`fixtureWorkspace` path). A forward-only migration (`20270108190000`) updates `public.be16_fixture_backdate_cairo_checkin` to require `b55e` while preserving all actor, Stack C, `be16cairo%`, and age guards.
+- **Duplicates & non-interference:** Existing duplicate workspaces (`b55c`, `f0e33409`) are never deleted; renaming them uses only the sanctioned PO-authenticated API (`workspaces_update_po` + `audit_workspaces`) outside the `b55e`-isolated adapter, touching no other data.
+- **Traceability:** `T045` maps to `FR-044` and `SC-011` and remains unticked until RED->GREEN unit coverage, focused Stack C integration suites, adapter idempotency runs on `b55e`, and local gates pass.
+- **Open CRITICAL: 0; open HIGH: 0; no open ambiguities.**

@@ -18,6 +18,8 @@ export type TrainerCheckinRow = {
   form_status: FormStatus;
   followup_status: FollowupStatus;
   followup_actor_id: string | null;
+  /** Display name of the reviewer (FR-030 records the actual actor); null when unreadable. */
+  followup_actor_name?: string | null;
   followup_at: string | null;
   answer_history: Array<{ answers: Record<string, unknown> }>;
   followup_history: Array<{

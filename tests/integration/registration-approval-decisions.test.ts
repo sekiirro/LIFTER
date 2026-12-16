@@ -63,15 +63,18 @@ it.each([
     expect(await state(db, t)).toEqual(before);
   },
 );
-it('T014 only PO can reconsider; stale normal approval never reopens a rejected client', async () => {
+it('T014 authorized workspace owner can reconsider; stale approval never reopens a rejected client', async () => {
   const t = await registered(f),
     before = await identity(t);
   expect(
     (await call(f.woA.client, 'reject', request(f, t, 'reject'))).status,
   ).toBe('ok');
+  // PO decision permits an authorized workspace owner to reconsider; this used
+  // to assert PO-only behavior before W1.
   expect(
-    await call(f.woA.client, 'reconsider', request(f, t, 'reconsider')),
-  ).toEqual({ status: 'not_permitted' });
+    (await call(f.woA.client, 'reconsider', request(f, t, 'reconsider')))
+      .status,
+  ).toBe('ok');
   expect(
     await call(f.salesA.client, 'reconsider', request(f, t, 'reconsider')),
   ).toEqual({ status: 'not_permitted' });
@@ -80,7 +83,7 @@ it('T014 only PO can reconsider; stale normal approval never reopens a rejected 
   });
   expect(
     (await call(f.po.client, 'reconsider', request(f, t, 'reconsider'))).status,
-  ).toBe('ok');
+  ).toBe('stale_state');
   expect(await state(db, t)).toMatchObject({
     approval_state: 'approved',
     subscriptions: 1,

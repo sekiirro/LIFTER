@@ -1,4 +1,18 @@
-# Spec Kit Analyze — F3 Workspace Tenancy, Permission Matrix & RLS (S38 round 4: S38-R1 resolves S37-Q7; S37-PO-16 resolves S37-Q4, S37-Q5, S37-Q6)
+## S96 final-tree consistency revalidation (2026-12-16)
+
+Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
+
+# Spec Kit Analyze — F3 Workspace Tenancy, Permission Matrix & RLS (S93-PO-16 amendment)
+
+- Date: 2026-12-07 17:20 +02:00 (re-run after FR-013 wording and FR-017 acceptance scenario changed)
+- Analyzed baseline: `037bd702afedf94f2b1b3621ddffa47d0ed00dc1` plus S93-PO-16 FR-013/FR-017/SC-009 amendment in `spec.md`, `plan.md`, and `tasks.md`.
+- Scope: FR-013 (PO extension) and FR-017 / SC-009. PO decision source: `C:/Users/NEW LAP/.lifter/runs/s93-po/s93-po-16.md` (verbatim quote recorded in `spec.md` Clarifications).
+- Method: static audit of relevant app route page gates, shell workspace context, `ownerContext`, reader/RPC role gates and existing authorization tests; implementation and executed test evidence are T028 acceptance work.
+- Entry/Analyze result: FR-017 is measurable and scoped to route access and existing reads; the PO source and Clarification are recorded; T028 is tagged with FR-017/SC-009. No behavior/copy ambiguity or CRITICAL/HIGH spec contradiction found. Existing non-PO authorization and mutation scope must remain unchanged.
+- Static implementation gaps: `lib/owner-operations/read.ts::ownerContext` rejects PO and only resolves active memberships; `app/(app)/layout.tsx` renders the WO workspace shell only for WO and provides PO no WO workspace switcher; `public.f3_workspace_owner_roster` is WO membership-only, blocking `/team`; explicit page gates and downstream readers require route-by-route audit. No blanket bypass is permitted.
+- Verdict for this amendment: PASS to implement T028; 0 open CRITICAL, 0 open HIGH. FR-013's fixed field projection and WO-only workspace boundary remain unchanged; PO access is explicitly any existing workspace. Historical MEDIUM evidence items A1/A2 are unchanged and unrelated.
+
+## Prior Analyze rounds (historical)
 
 - Date: 2026-11-17 07:34 UTC (S63 implementation evidence status refresh; no requirement text changed)
 - Analyzed baseline: `d3ce3d5858bb438318e02a95cba6b61a5b9c3a54` (round 4 commit for S38-R1) plus the uncommitted round 4b edits to tasks.md (T015 lock evidence; T027(a) wording). No source, migration, workflow, or test files changed.

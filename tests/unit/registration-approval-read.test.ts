@@ -57,7 +57,7 @@ describe('registration approval safe readers', () => {
     [
       'queue',
       readRegistrationApprovalQueue,
-      { workspaceId: ws },
+      { workspaceId: ws, status: 'pending-approval' },
       'registration_approval_queue',
       'platform_owner',
     ],
@@ -128,24 +128,35 @@ describe('registration approval safe readers', () => {
           name: 'Client',
           price_minor: '5000',
           currency: 'USD',
+          signup_time: '2026-10-02T10:00:00Z',
+          approval_state: 'pending-approval',
+          offer_version_label: 'Plan',
           commission_minor: '777',
           email: 'private@example.test',
         },
       ],
       next_cursor: null,
+      totals: { pending: 1, approved: 2, rejected: 3 },
     });
-    const result = await readRegistrationApprovalQueue({ workspaceId: ws });
+    const result = await readRegistrationApprovalQueue({
+      workspaceId: ws,
+      status: 'pending-approval',
+    });
     expect(result).toEqual({
       status: 'ok',
       items: [
         {
           client_id: clientId,
           name: 'Client',
+          signup_time: '2026-10-02T10:00:00Z',
+          approval_state: 'pending-approval',
+          offer_version_label: 'Plan',
           price_minor: '5000',
           currency: 'USD',
         },
       ],
       next_cursor: null,
+      totals: { pending: 1, approved: 2, rejected: 3 },
     });
     expect(JSON.stringify(result)).not.toMatch(
       /commission|rate_bp|private@example/,
@@ -161,7 +172,9 @@ describe('registration approval safe readers', () => {
           client_id: clientId,
           subscription_id: subscriptionId,
           name: 'Client',
+          package_name: 'Strength Plan',
           approval_state: 'approved',
+          payment_status: 'installment',
           price_minor: '5000',
           currency: 'EGP',
           unpaid_minor: '9999',
@@ -172,7 +185,14 @@ describe('registration approval safe readers', () => {
           ],
         },
       ],
-      totals: [
+      totals: {
+        all: 1,
+        installment: 1,
+        paid: 0,
+        refunded: 0,
+        notApproved: 0,
+      },
+      unpaid_totals: [
         {
           currency: 'EGP',
           unpaid_minor: '500',
@@ -189,7 +209,9 @@ describe('registration approval safe readers', () => {
           client_id: clientId,
           subscription_id: subscriptionId,
           name: 'Client',
+          package_name: 'Strength Plan',
           approval_state: 'approved',
+          payment_status: 'installment',
           price_minor: '5000',
           currency: 'EGP',
           unpaid_by_currency: [
@@ -198,7 +220,14 @@ describe('registration approval safe readers', () => {
           ],
         },
       ],
-      totals: [{ currency: 'EGP', unpaid_minor: '500' }],
+      totals: {
+        all: 1,
+        installment: 1,
+        paid: 0,
+        refunded: 0,
+        notApproved: 0,
+      },
+      unpaid_totals: [{ currency: 'EGP', unpaid_minor: '500' }],
       next_cursor: null,
     });
     expect(JSON.stringify(result)).not.toMatch(/commission|private_value/);
@@ -222,9 +251,16 @@ describe('registration approval safe readers', () => {
           collected_on: '2026-10-29',
           effective_on: null,
           recorded_by: 'staff-user',
+          activation_eligible: true,
+          refunded_minor: '0',
+          refund_state: 'none',
+          cancelled: false,
+          cancelled_on: null,
           commission_minor: '99',
         },
       ],
+      client_name: 'Client',
+      package_name: 'Strength Plan',
     });
     const result = await readSubscriptionPaymentStatus({
       workspaceId: ws,
@@ -233,6 +269,8 @@ describe('registration approval safe readers', () => {
     });
     expect(result).toEqual({
       status: 'ok',
+      client_name: 'Client',
+      package_name: 'Strength Plan',
       obligations: [
         {
           obligation_id: subscriptionId,
@@ -247,6 +285,11 @@ describe('registration approval safe readers', () => {
           collected_on: '2026-10-29',
           effective_on: null,
           recorded_by: 'staff-user',
+          activation_eligible: true,
+          refunded_minor: '0',
+          refund_state: 'none',
+          cancelled: false,
+          cancelled_on: null,
         },
       ],
     });

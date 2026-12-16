@@ -1,0 +1,29 @@
+{
+  "component": {
+    "id": 25162,
+    "componentId": 12385,
+    "authorUserId": "user_registry_corr_1783515809347",
+    "name": "Key Value List",
+    "demoName": "Default",
+    "description": "A definition-list component that displays label/value pairs with optional descriptions for metadata and payload details.",
+    "previewUrl": "https://cdn.21st.dev/corr/key-value-list/default/preview.1787189617848-bb669db1-507e-4735-98b1-cb353d268401.png",
+    "installCommand": "npx shadcn@latest add \"https://21st.dev/r/corr/key-value-list?api_key=$API_KEY_21ST\"",
+    "componentCode": "import type { ReactNode } from \"react\";\n\nimport { cn } from \"@/lib/utils\";\n\nexport type KeyValueListItem = {\n  label: ReactNode;\n  value: ReactNode;\n  description?: ReactNode;\n};\n\nexport function KeyValueList({\n  items,\n  variant = \"default\",\n  className,\n}: {\n  items: KeyValueListItem[];\n  variant?: \"default\" | \"bordered\";\n  className?: string;\n}) {\n  return (\n    <dl\n      className={cn(\n        \"grid text-sm\",\n        variant === \"bordered\" && \"overflow-hidden rounded-md border\",\n        className,\n      )}\n    >\n      {items.map((item, index) => (\n        <div\n          key={index}\n          className={cn(\n            \"grid gap-1 px-3 py-2 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4\",\n            variant === \"bordered\" && index > 0 && \"border-t\",\n          )}\n        >\n          <dt className=\"text-muted-foreground\">{item.label}</dt>\n          <dd className=\"min-w-0 font-medium\">\n            <div className=\"truncate\">{item.value}</div>\n            {item.description ? (\n              <div className=\"mt-1 text-xs font-normal text-muted-foreground\">\n                {item.description}\n              </div>\n            ) : null}\n          </dd>\n        </div>\n      ))}\n    </dl>\n  );\n}\n\nexport default KeyValueList;\n",
+    "demoCode": "import { KeyValueList } from \"@/components/ui/key-value-list\";\n\nexport default function KeyValueListDemo() {\n  return (\n    <div className=\"mx-auto w-full max-w-md p-6\">\n      <KeyValueList\n        variant=\"bordered\"\n        items={[\n          { label: \"Name\", value: \"key-value-list\" },\n          { label: \"Type\", value: \"registry:component\" },\n          {\n            label: \"Author\",\n            value: \"corr\",\n            description: \"Maintained on ui.corr.sh\",\n          },\n          { label: \"Version\", value: \"1.0.0\" },\n          { label: \"License\", value: \"MIT\" },\n        ]}\n      />\n    </div>\n  );\n}\n",
+    "registryDependencies": {
+      "filesWithRegistry": {},
+      "npmDependencies": {}
+    },
+    "npmDependencies": [],
+    "isPublic": true,
+    "registryTeamId": null,
+    "registryUserId": "user_registry_corr_1783515809347"
+  },
+  "quota": {
+    "tier": "paid",
+    "remaining": null,
+    "perDay": null,
+    "resetAt": null,
+    "upgradeUrl": null
+  }
+}

@@ -8,7 +8,7 @@ import {
   type SalesMonthlyTotalViewProps,
 } from '../../components/workforce/SalesMonthlyTotalView';
 import { ToastProvider } from '../../components/ui/Toast';
-import SalesMonthlyTotalPage from '../../app/(app)/workforce/sales-projection/page';
+import SalesMonthlyTotalPage from '../../app/(app)/(gated)/workforce/sales-projection/page';
 
 function renderView(props: SalesMonthlyTotalViewProps) {
   const messages = getMessages(props.locale);

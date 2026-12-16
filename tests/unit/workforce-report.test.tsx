@@ -7,7 +7,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import WorkforceReportPage from '../../app/(app)/workforce/report/page';
+import WorkforceReportPage from '../../app/(app)/(gated)/workforce/report/page';
 import { WorkforceReportView } from '../../components/workforce/WorkforceReportView';
 import {
   WorkforceLedgerDisputeEntry,

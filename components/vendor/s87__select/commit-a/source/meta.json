@@ -1,0 +1,48 @@
+{
+  "name": "Select",
+  "slug": "select",
+  "sourceUrl": "https://21st.dev/@geekles007/components/select",
+  "id": 627,
+  "componentId": 1313,
+  "demoName": "Select",
+  "author": "geekles007",
+  "licence": "Not declared in 21st get payload",
+  "licenceEvidence": null,
+  "reuseDisposition": "R1: proceed with mandatory source; pending third-party GIF tracked separately",
+  "accessTier": "paid",
+  "itemTier": "21st item tier not disclosed; account tier is not a component licence",
+  "isPublic": true,
+  "dependencies": {
+    "framer-motion": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "lucide-react": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "react": {
+      "sourceVersion": null,
+      "appPackageVersion": "19.3.1",
+      "versionNote": "Import inferred; source does not pin a version"
+    }
+  },
+  "localAliases": [
+    "@/components/ui/select"
+  ],
+  "externalUrls": [],
+  "stylingRuntime": "Tailwind-style utilities where present; no version pinned in source; app has no direct Tailwind dependency",
+  "files": {
+    "component.tsx": {
+      "sha256": "5f5bf34be1593250efed9bf4a9af71029f52c2a78a5a825fd07ccfa062209b4e",
+      "bytes": 5347
+    },
+    "demo.tsx": {
+      "sha256": "06bd175e9ba0a4e591810af63590e6b6dc8bf972f9a5ad73663406a1f5ed7c33",
+      "bytes": 1678
+    }
+  },
+  "integrationStatus": "source retrieved / not yet implemented"
+}

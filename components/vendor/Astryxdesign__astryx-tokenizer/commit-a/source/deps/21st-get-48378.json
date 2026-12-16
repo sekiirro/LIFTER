@@ -1,0 +1,32 @@
+{
+  "component": {
+    "id": 48378,
+    "componentId": 28061,
+    "authorUserId": "user_astryx",
+    "name": "Astryx Tokenizer",
+    "demoName": "Default",
+    "description": "Tokenizer is a multi-select input that lets users search, select, and manage multiple items displayed as removable chips. Use it when users need to build a set of selections from a searchable data source, like adding team members, applying tags, or choosing filters.\n\nAstryx by Meta. Source: https://astryx.atmeta.com/components/Tokenizer",
+    "previewUrl": "https://cdn.21st.dev/larsen66/astryx-tokenizer/default/preview.1796151645235-e2f5f078-aada-4b79-820a-9bc7aa036afd.png",
+    "installCommand": "npx shadcn@latest add \"https://21st.dev/r/Astryxdesign/astryx-tokenizer?api_key=REDACTED\"",
+    "componentCode": "'use client';\n\n/*\nMIT License\n\nCopyright (c) 2026 Meta Platforms, Inc.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n*/\n\nimport '@astryxdesign/core/reset.css';\nimport '@astryxdesign/core/astryx.css';\nimport '@astryxdesign/theme-neutral/theme.css';\nimport {Tokenizer} from '@astryxdesign/core/Tokenizer';\n\nexport * from '@astryxdesign/core/Tokenizer';\nexport default Tokenizer;\n",
+    "demoCode": "'use client';\n\n/* Copyright (c) 2026 Meta Platforms, Inc. See MIT notice in astryx-tokenizer.tsx. */\n\nimport '@/components/ui/astryx-tokenizer-utils/astryx-preview.css';\nimport {useState} from 'react';\nimport {Tokenizer} from '@/components/ui/astryx-tokenizer';\nimport type {SearchableItem, SearchSource} from '@astryxdesign/core/Typeahead';\n\nconst tags: SearchableItem[] = [\n  {id: '1', label: 'Design'},\n  {id: '2', label: 'Engineering'},\n  {id: '3', label: 'Marketing'},\n  {id: '4', label: 'Product'},\n  {id: '5', label: 'Research'},\n  {id: '6', label: 'Sales'},\n];\n\nconst source: SearchSource = {\n  search: (query: string) =>\n    tags.filter(tag => tag.label.toLowerCase().includes(query.toLowerCase())),\n  bootstrap: () => tags,\n};\n\nfunction OfficialSample() {\n  const [value, setValue] = useState<SearchableItem[]>([tags[0], tags[1]]);\n  return (\n    <div style={{display: 'grid', width: '100%', gridTemplateColumns: 'minmax(0, 1fr)'}}>\n      <Tokenizer\n        label=\"Tags\"\n        placeholder=\"Search...\"\n        searchSource={source}\n        value={value}\n        onChange={setValue}\n      />\n    </div>\n  );\n}\n\nexport default function Demo() {\n  return (\n    <div className=\"astryx-demo\" data-astryx-theme=\"neutral\" data-theme=\"light\">\n      <div className=\"astryx-demo-content\" data-centered style={{maxWidth: 400}}>\n        <OfficialSample />\n      </div>\n    </div>\n  );\n}\n",
+    "registryDependencies": {
+      "filesWithRegistry": {},
+      "npmDependencies": {}
+    },
+    "npmDependencies": [
+      "@astryxdesign/core",
+      "@astryxdesign/theme-neutral"
+    ],
+    "isPublic": true,
+    "registryTeamId": null,
+    "registryUserId": null
+  },
+  "quota": {
+    "tier": "paid",
+    "remaining": null,
+    "perDay": null,
+    "resetAt": null,
+    "upgradeUrl": null
+  }
+}

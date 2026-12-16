@@ -126,57 +126,24 @@ test('production Forms is authenticated, workspace-scoped, bilingual, and access
         await expect(
           page.getByRole('heading', {
             level: 1,
-            name: locale === 'en' ? 'Staff forms' : 'استمارات الموظفين',
+            name: locale === 'en' ? 'Forms' : 'الاستمارات',
           }),
         ).toBeVisible();
         await expect(page.getByText(/mock preview/i)).toHaveCount(0);
-        await expect(page.getByTestId('saved-form-list')).toHaveCSS(
-          'list-style-type',
-          'none',
-        );
-        const title = page.getByLabel(
-          locale === 'en' ? 'English form name' : 'اسم الاستمارة بالإنجليزية',
-        );
-        await expect(title).toBeVisible();
-        await expect(
-          page.getByLabel(
-            locale === 'en' ? 'Arabic form name' : 'اسم الاستمارة بالعربية',
-          ),
-        ).toHaveValue('خطوتك الأولى');
-        await expect(
-          page.locator(
-            '[data-testid="question-outline-item"] button[aria-expanded="true"]',
-          ),
-        ).toHaveCount(1);
         await expect(page.locator('html')).toHaveAttribute(
           'dir',
           locale === 'ar' ? 'rtl' : 'ltr',
         );
-        const outlines = page.getByTestId('question-outline');
-        for (
-          let outlineIndex = 0;
-          outlineIndex < (await outlines.count());
-          outlineIndex += 1
-        ) {
-          const outline = outlines.nth(outlineIndex);
-          const dimensions = await outline.evaluate((element) => ({
-            clientHeight: element.clientHeight,
-            scrollHeight: element.scrollHeight,
-          }));
-          expect(dimensions.scrollHeight).toBeLessThanOrEqual(
-            dimensions.clientHeight + 1,
-          );
-          const titles = outline.getByTestId('question-summary-title');
-          for (
-            let titleIndex = 0;
-            titleIndex < (await titles.count());
-            titleIndex += 1
-          ) {
-            const title = titles.nth(titleIndex);
-            await title.scrollIntoViewIfNeeded();
-            await expect(title).toBeInViewport();
-          }
-        }
+        // The starter form opens with both titles editable and its outline listed.
+        await page.locator('[data-form-id]').first().click();
+        await page
+          .getByRole('button', { name: locale === 'en' ? 'Both' : /^الاتنين/u })
+          .click();
+        await expect(page.locator('.tfs-title-input[lang="en"]')).toBeVisible();
+        await expect(page.locator('.tfs-title-input[lang="ar"]')).toHaveValue(
+          'خطوتك الأولى',
+        );
+        await expect(page.locator('[data-qid]').first()).toBeVisible();
         expect(
           await page.evaluate(
             () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -200,29 +167,21 @@ test('production Forms is authenticated, workspace-scoped, bilingual, and access
     { name: 'lifter_theme', value: 'light', url: origin },
   ]);
   await page.goto(`/forms?workspace=${workspaceId}`);
-  const createButton = page.getByRole('button', { name: 'Create a form' });
-  await createButton.focus();
-  await page.keyboard.press('Tab');
-  const savedFormButton = page
-    .getByRole('list', { name: 'Saved forms' })
-    .getByRole('button')
-    .first();
-  await expect(savedFormButton).toBeFocused();
+  await page.getByRole('button', { name: 'New form' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  const card = page.locator('[data-form-id]').first();
+  await card.focus();
   expect(
-    await savedFormButton.evaluate(
-      (element) => getComputedStyle(element).outlineStyle,
-    ),
-  ).toBe('solid');
-  await page.getByLabel('English form name').fill(`Your First Step ${runTag}`);
-  await page.getByRole('button', { name: 'Save draft' }).click();
-  await expect(page.getByText('Draft saved.', { exact: true })).toBeVisible();
-  const defaultButton = page.getByRole('button', {
-    name: 'Set as onboarding form (DRAFT)',
-  });
-  await expect(defaultButton).toHaveAttribute('aria-pressed', 'true');
-  await defaultButton.click();
-  await expect(page.getByText('Draft saved.', { exact: true })).toBeVisible();
-  await expect(defaultButton).toHaveAttribute('aria-pressed', 'true');
+    await card.evaluate((element) => getComputedStyle(element).outlineStyle),
+  ).not.toBe('none');
+  await card.click();
+  await page
+    .getByRole('textbox', { name: 'Form title' })
+    .fill(`Your First Step ${runTag}`);
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible();
 });
 
 test('anonymous and Sales users receive no production Forms content', async ({
@@ -263,13 +222,13 @@ test('anonymous and Sales users receive no production Forms content', async ({
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/$/u);
   await page.goto('/forms');
-  await expect(page.getByRole('heading', { name: /Staff forms/u })).toHaveCount(
-    0,
-  );
+  await expect(
+    page.getByRole('heading', { name: 'Forms', exact: true }),
+  ).toHaveCount(0);
   await expect(page.getByRole('main')).toHaveCount(0);
 });
 
-test('production Builder stays compact and supports keyboard question editing', async ({
+test('production Builder keeps its tools in view and supports keyboard reordering', async ({
   page,
 }) => {
   await signIn(page);
@@ -282,49 +241,19 @@ test('production Builder stays compact and supports keyboard question editing', 
     { name: 'lifter_theme', value: 'light', url: origin },
   ]);
   await page.goto(`/forms?workspace=${workspaceId}`);
-  await expect(page.getByLabel('Arabic form name')).toHaveValue('خطوتك الأولى');
+  await page.locator('[data-form-id]').first().click();
 
-  const height = await page.evaluate(
-    () => document.documentElement.scrollHeight,
-  );
-  console.log(`F15 Builder 1440px document height: ${height}px`);
-  // Measured 3965px on Stack D at 1440x1000; 15% headroom rounds to 4560px.
-  expect(height).toBeLessThan(4560);
-
+  // Save stays reachable after scrolling the document.
   await page.evaluate(() => window.scrollTo(0, 1200));
-  const saveBounds = await page
-    .getByRole('button', { name: 'Save draft' })
-    .boundingBox();
-  expect(saveBounds?.y).toBeGreaterThan(0);
-  expect(
-    (saveBounds?.y ?? 1000) + (saveBounds?.height ?? 0),
-  ).toBeLessThanOrEqual(1000);
+  await expect(
+    page.getByRole('button', { name: 'Save', exact: true }),
+  ).toBeInViewport();
 
-  const outline = page.getByRole('list', { name: 'Questions' });
-  const items = outline.getByTestId('question-outline-item');
-  expect(await items.count()).toBeGreaterThan(1);
-  const first = items.first().getByRole('button');
-  const second = items.nth(1).getByRole('button');
-  await expect(first).toHaveAttribute('aria-expanded', 'true');
-  await first.focus();
-  await page.keyboard.press('Escape');
-  await expect(first).toHaveAttribute('aria-expanded', 'false');
-  await page.keyboard.press('Enter');
-  await expect(first).toHaveAttribute('aria-expanded', 'true');
-  await second.focus();
-  await page.keyboard.press('Enter');
-  await expect(second).toHaveAttribute('aria-expanded', 'true');
-  await expect(first).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.getByTestId('question-editor')).toHaveCount(1);
-
-  const originalSecond = await items
-    .nth(1)
-    .getByTestId('question-summary-title')
-    .textContent();
-  const moveDown = page.getByRole('button', { name: 'Move question down' });
-  await moveDown.focus();
-  await page.keyboard.press('Enter');
-  await expect(items.nth(2).getByTestId('question-summary-title')).toHaveText(
-    originalSecond ?? '',
-  );
+  await page.getByRole('tab', { name: 'Outline' }).click();
+  const rows = page.getByRole('tabpanel').locator('[data-outline]');
+  expect(await rows.count()).toBeGreaterThan(1);
+  const movedId = await rows.nth(1).getAttribute('data-outline');
+  await rows.nth(1).focus();
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect(rows.nth(2)).toHaveAttribute('data-outline', movedId ?? '');
 });

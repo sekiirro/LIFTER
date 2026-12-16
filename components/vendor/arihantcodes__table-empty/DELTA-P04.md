@@ -1,0 +1,14 @@
+# C10 Empty Table (arihantcodes): delta table (P04 sub-task c)
+
+Upstream: `commit-a/upstream/component.tsx` (byte-identical, untouched). Adapted: `components/clients-table/ClientsEmptyState.tsx`.
+Used for: the empty client directory (no clients in the workspace). Actions: **Add Client** and **CSV Import** (CT-LD-2). No-results (a search or filter that matches nothing), loading and fetch error are separate states (CT-LD-3).
+Fidelity harness: `/dev/vendor/arihantcodes__table-empty`.
+
+| property      | upstream                                                                                                    | LIFTER                                                                                                                   | reason                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- |
+| variant       | `Overlay` / `Inline` / `Loading` props, demo rows inserted per press                                        | the `Overlay` variant only; no demo rows, no timer-driven loading                                                        | real data only; loading is its own state |
+| structure     | rounded panel, header strip with title and Add button, column header row, six ghost rows, overlay with card | same: the real column labels (localized), six ghost rows with decaying opacity, overlay below the header                 | CT-LD-2                                  |
+| motion        | overlay fade `SPRING_FLUID` (300 / 30), ghost rows spring to decaying opacity                               | identical springs; instant under `prefers-reduced-motion`                                                                | G-CF; reduced motion                     |
+| actions       | "Add row" (inserts a demo row), "Import CSV" (inert)                                                        | "Add client" links to `/clients/add`; "Import CSV" opens the CSV Import dialog; both only for roles that may add clients | CT-LD-2, authorisation                   |
+| icons / theme | inlined Iconly paths, `bg-white` / `dark:bg-neutral-950`, Inter                                             | lucide icons, Apple tokens (`--bg-grouped-secondary`, `--separator`, `--label-*`), product font                          | DS-08                                    |
+| copy          | EN literals                                                                                                 | EN / Egyptian AR (`lib/client-directory/table-actions-copy.ts`)                                                          | GEN i18n                                 |

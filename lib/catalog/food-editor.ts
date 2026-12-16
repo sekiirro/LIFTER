@@ -204,4 +204,15 @@ export type DuplicateCandidate = {
   names: Partial<Record<'ar' | 'en', string>>;
   basis: 'g' | 'ml';
   kcal: number;
+  version?: number;
+  match?: 'exact' | 'near';
+  record?: Pick<
+    FoodEditorDraft,
+    | 'productIdentity'
+    | 'preparationIdentity'
+    | 'weighingState'
+    | 'protein'
+    | 'carbs'
+    | 'fat'
+  >;
 };

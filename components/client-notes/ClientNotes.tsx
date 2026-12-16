@@ -1,5 +1,7 @@
 'use client';
 
+import { Pin, PinOff, Plus, Search } from 'lucide-react';
+import type { ComponentProps } from 'react';
 import {
   useCallback,
   useEffect,
@@ -12,8 +14,15 @@ import {
 } from 'react';
 import { Alert } from '../ui/Alert';
 import { Bidi } from '../ui/Bidi';
-import { Button } from '../ui/Button';
+import { ActionButton } from '../client-record/ActionButton';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { AlertConfirm } from '../client-record/AlertConfirm';
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from '../ds/Overlays';
 import { getMessages } from '../../lib/i18n';
 import type { Locale } from '../../lib/design/preferences';
 import { dirFor } from '../../lib/design/preferences';
@@ -35,6 +44,34 @@ import {
 } from '../../lib/client-notes/state';
 import styles from './ClientNotes.module.css';
 
+/** C41 loading button for every note action; `busy` drives the pending face while a server action runs. */
+function Button({
+  variant = 'primary',
+  busy = false,
+  children,
+  ...rest
+}: Omit<ComponentProps<typeof ActionButton>, 'tone' | 'status' | 'children'> & {
+  variant?: 'primary' | 'secondary' | 'destructive';
+  busy?: boolean;
+  children: string;
+}) {
+  return (
+    <ActionButton
+      {...rest}
+      tone={
+        variant === 'secondary'
+          ? 'gray'
+          : variant === 'destructive'
+            ? 'destructive'
+            : 'filled'
+      }
+      status={busy ? 'pending' : 'idle'}
+    >
+      {children}
+    </ActionButton>
+  );
+}
+
 export type ClientNote = ClientNoteState;
 
 export type ClientNotesStatus = 'idle' | 'loading' | 'error' | 'ready';
@@ -52,6 +89,8 @@ export type ClientNotesProps = {
   actorId?: string | null;
   role?: string | null;
   canCreate?: boolean;
+  /** S92 P05: `record` = C37 quick-add popover + C34 alert dialogs; default keeps the legacy inline form. */
+  variant?: 'default' | 'record';
   onSuccess?: (action: 'created' | 'edited' | 'deleted') => void;
   onRetryLoad?: () => void;
   onLoadMore?: (cursor: ClientNoteCursor) => Promise<{
@@ -68,6 +107,14 @@ export type ClientNotesProps = {
     body: string,
   ) => Promise<{ status: string; note?: ClientNote; error?: string }>;
   onDelete?: (noteId: string) => Promise<{ status: string; error?: string }>;
+  /** Server-side search across the client's whole authorised note set. */
+  onSearch?: (
+    query: string,
+  ) => Promise<{ status: string; notes?: ClientNote[] }>;
+  onPin?: (
+    noteId: string,
+    pinned: boolean,
+  ) => Promise<{ status: string; pinnedAt?: string | null }>;
 };
 
 const EMPTY_NOTES: readonly ClientNote[] = [];
@@ -199,7 +246,24 @@ export function ClientNotes(props: ClientNotesProps) {
   const canCreate = props.canCreate ?? true;
 
   const [draft, setDraft] = useState('');
-  const [createEditorClosed, setCreateEditorClosed] = useState(false);
+  const record = props.variant === 'record';
+  // P05 record surface uses C34 AlertConfirm unconditionally (R2/S17); legacy default variant kept only for pre-rebuild unit tests.
+  const Confirm = record ? AlertConfirm : ConfirmDialog;
+  const [selectedNoteId, setSelectedNoteId] = useState<string | null>(
+    () => sourceNotes[0]?.id ?? null,
+  );
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [searchResults, setSearchResults] = useState<ClientNote[] | null>(null);
+  const [authorFilter, setAuthorFilter] = useState('all');
+  const [searchError, setSearchError] = useState(false);
+  const [pinOverrides, setPinOverrides] = useState<
+    Record<string, string | null>
+  >({});
+  const [pinError, setPinError] = useState(false);
+  const searchSeq = useRef(0);
+  const searchTimer = useRef<number | undefined>(undefined);
+  const [createEditorClosed, setCreateEditorClosed] = useState(record);
   const hydrated = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -687,8 +751,10 @@ export function ClientNotes(props: ClientNotesProps) {
       parts.find((item) => item.type === type)?.value ?? '';
     const dateText = `${part('day')} ${part('month')} ${part('year')}`;
     const timeText = `${part('hour')}:${part('minute')} ${part('dayPeriod')}`;
+    // Arabic: isolate the whole stamp as one RTL run so the neighbouring Latin
+    // author name cannot reorder day / month / year / time.
     return locale === 'ar'
-      ? `${dateText}، ${timeText}`
+      ? `\u2067${dateText}، ${timeText}\u2069`
       : `${dateText}, ${timeText}`;
   };
 
@@ -740,6 +806,35 @@ export function ClientNotes(props: ClientNotesProps) {
           return;
         if (res?.status === 'ok') {
           props.onSuccess?.('created');
+          if (props.variant === 'record') {
+            setCreateEditorClosed(true);
+            const created = res.note;
+            if (created) {
+              setPageState((previous) => ({
+                scope: pageScope,
+                source: sourceNotes,
+                extra: mergePageNotes(
+                  [created],
+                  previous.scope === pageScope &&
+                    previous.source === sourceNotes
+                    ? previous.extra
+                    : [],
+                ),
+                deletedIds:
+                  previous.scope === pageScope ? previous.deletedIds : [],
+                cursor:
+                  previous.scope === pageScope
+                    ? previous.cursor
+                    : (sourceNotes.at(-1) ?? null),
+                hasMore:
+                  previous.scope === pageScope
+                    ? previous.hasMore
+                    : (props.hasMore ?? false),
+                failed: false,
+              }));
+              setSelectedNoteId(created.id);
+            }
+          }
           removePendingCreate(record);
           setDraft('');
           setIdempotencyKey(null);
@@ -795,6 +890,8 @@ export function ClientNotes(props: ClientNotesProps) {
       }
     },
     [
+      pageScope,
+      sourceNotes,
       draft,
       idempotencyKey,
       m,
@@ -1118,6 +1215,135 @@ export function ClientNotes(props: ClientNotesProps) {
       String(Array.from(value).length),
     );
 
+  const withPins = (list: readonly ClientNote[]) =>
+    list
+      .map((note) =>
+        note.id in pinOverrides
+          ? { ...note, pinned_at: pinOverrides[note.id] }
+          : note,
+      )
+      .sort(
+        (a, b) =>
+          Number(Boolean(b.pinned_at)) - Number(Boolean(a.pinned_at)) ||
+          (b.pinned_at ?? '').localeCompare(a.pinned_at ?? ''),
+      );
+  const listNotes = withPins(searchResults ?? notes).filter(
+    (n) => authorFilter === 'all' || n.author_user_id === authorFilter,
+  );
+  const noteAuthors = [
+    ...new Map(
+      notes.map((n) => [
+        n.author_user_id,
+        n.author_display_name ?? m['clientNotes.unavailableAuthor'],
+      ]),
+    ),
+  ];
+  const activeRecordNote =
+    record && notes.length > 0
+      ? (withPins([...listNotes, ...notes]).find(
+          (n) => n.id === (editingId ?? selectedNoteId),
+        ) ??
+        listNotes[0] ??
+        notes[0]!)
+      : null;
+  const monthFormat = new Intl.DateTimeFormat(
+    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en',
+    { month: 'long', year: 'numeric', timeZone: 'Africa/Cairo' },
+  );
+  const noteGroups: { key: string; label: string; notes: ClientNote[] }[] = [];
+  for (const note of listNotes) {
+    const key = note.pinned_at
+      ? 'pinned'
+      : searchResults
+        ? 'results'
+        : monthFormat.format(new Date(note.created_at));
+    const label =
+      key === 'pinned'
+        ? m['s100.cl.notesPinned']
+        : key === 'results'
+          ? m['s100.cl.notesResults']
+          : key;
+    const last = noteGroups[noteGroups.length - 1];
+    if (last && last.key === key) last.notes.push(note);
+    else noteGroups.push({ key, label, notes: [note] });
+  }
+  const runSearch = (value: string) => {
+    setQuery(value);
+    const trimmed = value.trim();
+    const seq = ++searchSeq.current;
+    if (!trimmed || !props.onSearch) {
+      setSearchResults(null);
+      setSearchError(false);
+      return;
+    }
+    window.clearTimeout(searchTimer.current);
+    const timer = window.setTimeout(async () => {
+      const result = await props.onSearch!(trimmed);
+      if (seq !== searchSeq.current) return;
+      if (result.status === 'ok' && result.notes) {
+        setSearchResults(result.notes);
+        setSearchError(false);
+      } else setSearchError(true);
+    }, 220);
+    searchTimer.current = timer;
+  };
+  const togglePin = async (note: ClientNote) => {
+    if (!props.onPin) return;
+    const next = !note.pinned_at;
+    const result = await props.onPin(note.id, next);
+    if (result.status === 'ok') {
+      setPinError(false);
+      setPinOverrides((current) => ({
+        ...current,
+        [note.id]: next ? (result.pinnedAt ?? new Date().toISOString()) : null,
+      }));
+    } else setPinError(true);
+  };
+  const authorFor = (note: ClientNote) =>
+    note.author_display_name
+      ? `${note.author_display_name}${note.author_deactivated ? (locale === 'ar' ? ' (متوقف)' : ' (deactivated)') : ''}`
+      : m['clientNotes.unavailableAuthor'];
+
+  const createForm = (
+    <form className={styles.form} onSubmit={handleCreate}>
+      {record ? (
+        <DialogTitle className={styles.createTitle}>
+          {m['clientNotes.create']}
+        </DialogTitle>
+      ) : (
+        <h3 className={styles.createTitle}>{m['clientNotes.create']}</h3>
+      )}
+      <label className={styles.field}>
+        {m['clientNotes.noteLabel']}
+        <textarea
+          className={styles.textarea}
+          rows={5}
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setIdempotencyKey(null);
+          }}
+          aria-label={m['clientNotes.noteLabel']}
+          readOnly={saving || unknownCreate || !recoveryReady}
+        />
+      </label>
+      <span className={styles.counter}>{counterText(draft)}</span>
+      {saveError && <Alert tone="error" title={saveError} />}
+      <div className={styles.actions}>
+        <Button type="submit" busy={saving} disabled={saving || !recoveryReady}>
+          {saving
+            ? m['clientNotes.saving']
+            : unknownCreate
+              ? m['clientNotes.retry']
+              : m['clientNotes.saveNote']}
+        </Button>
+        <Button type="button" variant="secondary" onClick={cancelCreate}>
+          {m['clientNotes.cancel']}
+        </Button>
+      </div>
+    </form>
+  );
+
   return (
     <section
       className={styles.root}
@@ -1125,7 +1351,35 @@ export function ClientNotes(props: ClientNotesProps) {
       lang={locale === 'ar' ? 'ar' : 'en'}
       data-testid="client-notes"
     >
-      <h2 className={styles.title}>{m['clientNotes.tab']}</h2>
+      <div className={styles.header}>
+        <h2 className={styles.title}>{m['clientNotes.tab']}</h2>
+        {record && status === 'ready' && (
+          <span className={styles.count}>{notes.length}</span>
+        )}
+        {record && status === 'ready' && canCreate && !editingId && (
+          <Dialog
+            open={!createEditorClosed}
+            onOpenChange={(next) => {
+              if (next) setCreateEditorClosed(false);
+              else if (!exitOpen) cancelCreate();
+            }}
+          >
+            <DialogTrigger asChild>
+              <button
+                type="button"
+                className={styles.addTrigger}
+                data-testid="add-client-note"
+              >
+                <Plus size={14} aria-hidden />
+                {m['clientNotes.create']}
+              </button>
+            </DialogTrigger>
+            <DialogContent aria-describedby={undefined}>
+              {createForm}
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
 
       {status === 'loading' && (
         <p role="status" aria-live="polite">
@@ -1149,7 +1403,271 @@ export function ClientNotes(props: ClientNotesProps) {
             <p className={styles.empty}>{m['clientNotes.empty']}</p>
           )}
 
-          {notes.length > 0 && (
+          {activeRecordNote && (
+            <div
+              className={styles.split}
+              data-mobile-detail={
+                mobileDetailOpen ||
+                editingId === activeRecordNote.id ||
+                undefined
+              }
+            >
+              <div
+                className={styles.splitList}
+                aria-label={m['s92.rec.notes.list']}
+              >
+                {props.onSearch && (
+                  <div className={styles.searchRow}>
+                    <Search
+                      className={styles.searchIcon}
+                      size={15}
+                      aria-hidden
+                    />
+                    <input
+                      type="search"
+                      className={styles.search}
+                      value={query}
+                      placeholder={m['s100.cl.notesSearch']}
+                      aria-label={m['s100.cl.notesSearch']}
+                      onChange={(event) => runSearch(event.target.value)}
+                    />
+                    {noteAuthors.length > 0 && (
+                      <select
+                        className={styles.authorSelect}
+                        value={authorFilter}
+                        aria-label={m['s100.cl.notesAllAuthors']}
+                        onChange={(event) =>
+                          setAuthorFilter(event.target.value)
+                        }
+                      >
+                        <option value="all">
+                          {m['s100.cl.notesAllAuthors']}
+                        </option>
+                        {noteAuthors.map(([id, name]) => (
+                          <option key={id} value={id}>
+                            {name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                )}
+                {searchError && (
+                  <p className={styles.searchNote} role="status">
+                    {m['s100.cl.notesSearchFailed']}
+                  </p>
+                )}
+                {searchResults && searchResults.length === 0 && (
+                  <p className={styles.searchNote} role="status">
+                    {m['s100.cl.notesNoMatch']}
+                  </p>
+                )}
+                {noteGroups.map((group) => (
+                  <section key={group.key} className={styles.group}>
+                    <h3
+                      className={styles.groupTitle}
+                      data-pinned={group.key === 'pinned' || undefined}
+                    >
+                      {group.key === 'pinned' && <Pin aria-hidden size={12} />}
+                      {group.label}
+                      <span className={styles.groupCount}>
+                        {group.notes.length}
+                      </span>
+                    </h3>
+                    <ul className={styles.browseList}>
+                      {group.notes.map((note) => {
+                        const isSelected = note.id === activeRecordNote.id;
+                        return (
+                          <li key={note.id}>
+                            <button
+                              type="button"
+                              aria-pressed={isSelected}
+                              className={styles.browseItem}
+                              onClick={() => {
+                                if (editingId && editingId !== note.id) {
+                                  startEdit(note);
+                                  return;
+                                }
+                                setSelectedNoteId(note.id);
+                                setMobileDetailOpen(true);
+                              }}
+                            >
+                              <span className={styles.browsePreview}>
+                                {note.pinned_at && (
+                                  <Pin
+                                    aria-label={m['s100.cl.notesPinned']}
+                                    role="img"
+                                    size={12}
+                                    className={styles.pinMark}
+                                  />
+                                )}
+                                <Bidi>{note.body}</Bidi>
+                              </span>
+                              <span className={styles.browseMeta}>
+                                <Bidi>
+                                  {m['clientNotes.byline']
+                                    .replace('{author}', authorFor(note))
+                                    .replace(
+                                      '{time}',
+                                      formatTimestamp(note.created_at),
+                                    )}
+                                </Bidi>
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+              <article className={styles.splitPane}>
+                <button
+                  type="button"
+                  className={styles.backToList}
+                  onClick={() => setMobileDetailOpen(false)}
+                >
+                  {m['s92.rec.notes.backToList']}
+                </button>
+                <header className={styles.readerHeader}>
+                  {pinError && (
+                    <p className={styles.searchNote} role="alert">
+                      {m['s100.cl.notesPinFailed']}
+                    </p>
+                  )}
+                  <div className={`${styles.metadata} ${styles.readerMeta}`}>
+                    <span className={styles.avatar} aria-hidden>
+                      {(activeRecordNote.author_display_name ?? '?')
+                        .split(/\s+/)
+                        .map((part) => part.charAt(0))
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </span>
+                    <div className={styles.readerByline}>
+                      <strong>
+                        <Bidi>{authorFor(activeRecordNote)}</Bidi>
+                      </strong>
+                      <time dateTime={activeRecordNote.created_at}>
+                        <Bidi>
+                          {formatTimestamp(activeRecordNote.created_at)}
+                        </Bidi>
+                      </time>
+                    </div>
+                  </div>
+                  {activeRecordNote.edited_at && (
+                    <div className={styles.metadata}>
+                      {m['clientNotes.editedMarker'].replace(
+                        '{time}',
+                        formatTimestamp(activeRecordNote.edited_at as string),
+                      )}
+                    </div>
+                  )}
+                  {editingId !== activeRecordNote.id && (
+                    <div className={styles.readerActions}>
+                      {props.onPin && (
+                        <button
+                          type="button"
+                          className={styles.pinButton}
+                          aria-pressed={Boolean(activeRecordNote.pinned_at)}
+                          onClick={() => togglePin(activeRecordNote)}
+                        >
+                          {activeRecordNote.pinned_at ? (
+                            <PinOff aria-hidden size={14} />
+                          ) : (
+                            <Pin aria-hidden size={14} />
+                          )}
+                          {activeRecordNote.pinned_at
+                            ? m['s100.cl.notesUnpin']
+                            : m['s100.cl.notesPin']}
+                        </button>
+                      )}
+                      {canEditNote(activeRecordNote, actorId, role) &&
+                        pendingEdits.length === 0 && (
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            disabled={
+                              deletingNoteIds.includes(activeRecordNote.id) ||
+                              savingNoteId === activeRecordNote.id
+                            }
+                            onClick={() => startEdit(activeRecordNote)}
+                          >
+                            {m['clientNotes.edit']}
+                          </Button>
+                        )}
+                      {!canEditNote(activeRecordNote, actorId, role) && (
+                        <span className={styles.metadata}>
+                          {m['s100.cl.notesLocked']}
+                        </span>
+                      )}
+                      {canDeleteNote(activeRecordNote, role) && (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          disabled={
+                            deletingNoteIds.includes(activeRecordNote.id) ||
+                            savingNoteId === activeRecordNote.id
+                          }
+                          onClick={() => setDeleteTargetId(activeRecordNote.id)}
+                        >
+                          {m['clientNotes.delete']}
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </header>
+                {editingId === activeRecordNote.id ? (
+                  <div className={styles.editor}>
+                    <label className={styles.field}>
+                      {m['clientNotes.noteLabel']}
+                      <textarea
+                        className={styles.textarea}
+                        rows={6}
+                        value={editDraft}
+                        onChange={(e) => setEditDraft(e.target.value)}
+                        aria-label={m['clientNotes.noteLabel']}
+                        readOnly={saving || unknownEdit}
+                      />
+                    </label>
+                    <span className={styles.counter}>
+                      {counterText(editDraft)}
+                    </span>
+                    {saveError && <Alert tone="error" title={saveError} />}
+                    <div className={styles.actions}>
+                      <Button
+                        type="button"
+                        onClick={() => handleUpdate(activeRecordNote.id)}
+                        busy={saving}
+                        disabled={saving}
+                      >
+                        {saving
+                          ? m['clientNotes.saving']
+                          : unknownEdit
+                            ? m['clientNotes.retry']
+                            : m['clientNotes.saveChanges']}
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={cancelEdit}
+                      >
+                        {m['clientNotes.cancel']}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className={styles.body}>
+                      <Bidi>{activeRecordNote.body}</Bidi>
+                    </div>
+                  </>
+                )}
+              </article>
+            </div>
+          )}
+
+          {notes.length > 0 && !record && (
             <ul className={styles.list}>
               {notes.map((note) => {
                 const editing = editingId === note.id;
@@ -1194,6 +1712,7 @@ export function ClientNotes(props: ClientNotesProps) {
                           <Button
                             type="button"
                             onClick={() => handleUpdate(note.id)}
+                            busy={saving}
                             disabled={saving}
                           >
                             {saving
@@ -1221,6 +1740,7 @@ export function ClientNotes(props: ClientNotesProps) {
                             pendingEdits.length === 0 && (
                               <Button
                                 type="button"
+                                variant="secondary"
                                 disabled={
                                   deletingNoteIds.includes(note.id) ||
                                   savingNoteId === note.id
@@ -1252,43 +1772,11 @@ export function ClientNotes(props: ClientNotesProps) {
             </ul>
           )}
 
-          {canCreate && !editingId && !createEditorClosed && (
-            <form className={styles.form} onSubmit={handleCreate}>
-              <h3 className={styles.createTitle}>{m['clientNotes.create']}</h3>
-              <label className={styles.field}>
-                {m['clientNotes.noteLabel']}
-                <textarea
-                  className={styles.textarea}
-                  rows={5}
-                  value={draft}
-                  onChange={(e) => {
-                    setDraft(e.target.value);
-                    setIdempotencyKey(null);
-                  }}
-                  aria-label={m['clientNotes.noteLabel']}
-                  readOnly={saving || unknownCreate || !recoveryReady}
-                />
-              </label>
-              <span className={styles.counter}>{counterText(draft)}</span>
-              {saveError && <Alert tone="error" title={saveError} />}
-              <div className={styles.actions}>
-                <Button type="submit" disabled={saving || !recoveryReady}>
-                  {saving
-                    ? m['clientNotes.saving']
-                    : unknownCreate
-                      ? m['clientNotes.retry']
-                      : m['clientNotes.saveNote']}
-                </Button>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  onClick={cancelCreate}
-                >
-                  {m['clientNotes.cancel']}
-                </Button>
-              </div>
-            </form>
-          )}
+          {canCreate &&
+            !editingId &&
+            !record &&
+            !createEditorClosed &&
+            createForm}
 
           {canCreate && !editingId && createEditorClosed && unknownCreate && (
             <Alert tone="error" title={m['clientNotes.saveError']}>
@@ -1302,11 +1790,18 @@ export function ClientNotes(props: ClientNotesProps) {
             </Alert>
           )}
 
-          {canCreate && !editingId && createEditorClosed && !unknownCreate && (
-            <Button type="button" onClick={() => setCreateEditorClosed(false)}>
-              {m['clientNotes.create']}
-            </Button>
-          )}
+          {canCreate &&
+            !editingId &&
+            !record &&
+            createEditorClosed &&
+            !unknownCreate && (
+              <Button
+                type="button"
+                onClick={() => setCreateEditorClosed(false)}
+              >
+                {m['clientNotes.create']}
+              </Button>
+            )}
 
           {pendingEdits
             .filter((pending) => pending.noteId !== editingId)
@@ -1353,7 +1848,7 @@ export function ClientNotes(props: ClientNotesProps) {
           )}
 
           {exitOpen && (
-            <ConfirmDialog
+            <Confirm
               open
               title={m['clientNotes.exitWarning.title']}
               description={
@@ -1370,7 +1865,7 @@ export function ClientNotes(props: ClientNotesProps) {
             />
           )}
           {deleteTargetId !== null && (
-            <ConfirmDialog
+            <Confirm
               open
               title={m['clientNotes.deleteDialogTitle']}
               description={m['clientNotes.deleteDialogBody']}

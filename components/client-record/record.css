@@ -1,0 +1,80 @@
+/* S92 P05 Client Details: motion keyframes for C34 (originui alert-dialog) and C09 (table-loading-skeleton). */
+
+/* C34 originui alert-dialog: upstream uses duration-200 fade + zoom-95 + slide-from-top-48% for both open & close (S17). */
+@keyframes rec-ad-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rec-ad-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rec-ad-content-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.95);
+  }
+}
+@keyframes rec-ad-content-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.95);
+  }
+}
+@keyframes rec-ad-content-in-rtl {
+  from {
+    opacity: 0;
+    transform: translate(50%, -48%) scale(0.95);
+  }
+}
+@keyframes rec-ad-content-out-rtl {
+  to {
+    opacity: 0;
+    transform: translate(50%, -48%) scale(0.95);
+  }
+}
+
+.rec-ad-overlay[data-state='open'] {
+  animation: rec-ad-fade-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rec-ad-overlay[data-state='closed'] {
+  animation: rec-ad-fade-out 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.rec-ad-content {
+  transform: translate(-50%, -50%);
+}
+.rec-ad-content[data-state='open'] {
+  animation: rec-ad-content-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.rec-ad-content[data-state='closed'] {
+  animation: rec-ad-content-out 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+[dir='rtl'] .rec-ad-content {
+  transform: translate(50%, -50%);
+}
+[dir='rtl'] .rec-ad-content[data-state='open'] {
+  animation-name: rec-ad-content-in-rtl;
+}
+[dir='rtl'] .rec-ad-content[data-state='closed'] {
+  animation-name: rec-ad-content-out-rtl;
+}
+
+/* C09 table-loading-skeleton: exact upstream Tailwind animate-pulse (2s cubic-bezier(0.4, 0, 0.6, 1), opacity 1 -> 0.5 -> 1) (S16). */
+@keyframes rec-c09-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+.rec-c09-pulse {
+  animation: rec-c09-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-ad-overlay,
+  .rec-ad-content,
+  .rec-c09-pulse {
+    animation: none !important;
+  }
+}

@@ -42,6 +42,9 @@ export default defineConfig([
     },
   },
   globalIgnores([
+    'components/vendor/**',
+    'app/dev/vendor/_gen/**',
+    'app/dev/vendor/_shadcn/**',
     '.next/**',
     '.open-next/**',
     '.wrangler/**',
@@ -61,6 +64,7 @@ export default defineConfig([
     '.agents/skills/better-motion/**',
     '.agents/skills/interface-review/**',
     'vendor/glisse/**',
+    'components/vendor/**',
     'coverage/**',
     'test-results/**',
     'playwright-report/**',

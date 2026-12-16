@@ -22,6 +22,25 @@ const questions: LabeledQuestion[] = [
   },
 ];
 
+describe('correction history timestamps', () => {
+  it('formats a just-submitted entry timestamp instead of printing the raw ISO string', () => {
+    const createdAt = '2026-12-16T00:12:49.683Z';
+    const html = renderToStaticMarkup(
+      createElement(CorrectionHistory, {
+        locale: 'en',
+        questions,
+        entries: [{ version: 4, createdAt, answers: { consent: true } }],
+        relationshipActive: true,
+        disabled: false,
+        onClearAnswer: vi.fn(),
+      }),
+    );
+    expect(html).toContain(`dateTime="${createdAt}"`);
+    expect(html).not.toContain(`>${createdAt}<`);
+    expect(html).toContain('Dec 16, 2026');
+  });
+});
+
 describe('correction history answer labels and clear answer control', () => {
   it('localizes boolean values and preserves existing string values', () => {
     const html = renderToStaticMarkup(
@@ -56,7 +75,7 @@ describe('correction history answer labels and clear answer control', () => {
     const messages = getMessages('ar');
     expect(html).toContain(`>${messages['forms.yes']}<`);
     expect(html).toContain(`>${messages['forms.no']}<`);
-    expect(html).toContain('٤٢');
+    expect(html).toContain('42'); // S83-PO-10: Western digits in AR;
   });
 
   it('renders clear-answer control on latest revision with exact PO-approved EN copy and accessible name', () => {

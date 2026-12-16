@@ -29,7 +29,7 @@ vi.mock('../../app/(app)/workforce/quality/actions', () => ({
   recordMonthlyQualityAction: vi.fn(),
 }));
 
-import Page from '../../app/(app)/workforce/quality/page';
+import Page from '../../app/(app)/(gated)/workforce/quality/page';
 import { en } from '../../lib/i18n/messages/en';
 import { ar } from '../../lib/i18n/messages/ar';
 

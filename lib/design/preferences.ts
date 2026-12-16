@@ -9,6 +9,14 @@ export function parseTheme(v?: string): ThemePreference {
 export function parseLocale(v?: string): Locale {
   return v === 'en' ? 'en' : 'ar';
 }
+export function resolveLocale(
+  queryValue?: string,
+  cookieValue?: string,
+): Locale {
+  return queryValue === 'en' || queryValue === 'ar'
+    ? queryValue
+    : parseLocale(cookieValue);
+}
 export function dirFor(locale: Locale): 'rtl' | 'ltr' {
   return locale === 'ar' ? 'rtl' : 'ltr';
 }

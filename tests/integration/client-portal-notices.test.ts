@@ -131,6 +131,8 @@ describe('F22 client notice reads and mark-read (T020)', () => {
         'notice_id',
         'notice_kind',
         'read_at',
+        'superseded_at',
+        'superseded_by',
       ]);
     const otherRead = await asClient(other.authUserId, { read: 100 });
     expect(ids(otherRead)).toEqual([theirs]);
@@ -264,6 +266,7 @@ describe('F22 client notice storage contract (T020)', () => {
       'stage',
       'created_at',
       'read_at',
+      'dismissed_at', // C18 (20270104060000)
     ]);
   });
 });

@@ -400,3 +400,33 @@ After implementation commit `4ccce6f8`, reran the renewal occurrence/replay/iden
 - Scope: verified T149 in `specs/015-forms-intake/tasks.md` and updated T149 row in `specs/015-forms-intake/traceability.md` per Architect Ruling S70-R19 and S70-PO-1 item 4. Added component tests for QuestionFlow clear-answer flow (`tests/unit/forms-question-flow-clear.test.tsx` 6/6), captured 8-cell enabled and post-clear matrix in `runs/s70-gemini-f15t149b/screenshots/` (16 PNGs, 0 axe violations each), and verified Stack E integration test `tests/integration/forms-r3-corrections.test.ts` (4/4). No requirement or schema text changed.
 - Findings: 0 open CRITICAL, 0 open HIGH.
 - Verdict: PASS for T149 clear-answer UI verification.
+
+## S87 finding 8 verification — 2026-12-03
+
+Rechecked F15 FR-001/FR-002, S14 Mandatory Intake clarification, F12 FR-024, and the installed `reconcile_f15_form_assignment` definition in `20261112025600_f15_active_client_initial_occurrences.sql`. Its gate is the committed registration approval event; initial assignment creation has no entitlement/activation check. Activation remains a later Nutrition/Workout plan-publication transition. PO finding 8 matches current code and specification; this is documentation-only terminology clarification with no behavior change. **CRITICAL open: 0. HIGH open: 0. No open ambiguities for this verification.**
+
+## S88 Luna C18 Analyze — 2026-12-03
+
+- Scope: implement S88-PO-1 Q2 per-recipient dismissal for F15 `form_alert_inbox`. FR-041 and SC-031 define own-recipient mutation, generic foreign/unknown denial, dismissed-row filtering and idempotent IDs-only audit.
+- Traceability: FR-041/SC-031 map to T156 RED Stack B integration tests, T157 schema/RPC/reader/action GREEN, and T158 final Analyze/traceability.
+- Security: preserve SECURITY DEFINER, empty search_path, postgres ownership, authenticated-only RPC grant, current `f15_alert_recipient_authorized` check after locking the recipient row, and no cross-recipient writes. RLS catalog allowlist/grants/policy contract must be updated append-only.
+- Findings: CRITICAL: 0 open. HIGH: 0 open. PO decision S88-PO-1 Q2 resolves dismissal semantics. No open ambiguities remain.
+- Verdict: PASS to implement after spec-only commit.
+
+## S93 BE-13 Analyze — Forms sending-rules READ seam (2027-01-08)
+
+Re-read amended `spec.md`, `plan.md`, and `tasks.md` after the FR-042/SC-032 requirement and User Story 9 were added. SOL-01 evidence and ruling AR-P11W-2 define the missing read seam; the write RPC's `assign_intake_form` capability plus workspace-access check is the exact authorization source. FR-042 and SC-032 are measurable and include Given/When/Then scenarios for persisted policy fidelity, approved-client option scoping, scheduler status, generic denials, and no writes/activation. Tasks T159-T161 map RED integration, forward-only SECURITY DEFINER RPC + typed adapter, and final security/test evidence to FR-042/SC-032. SOL-07 nested condition groups/budget-derived option sets are recorded as PO-DECISION-NEEDED and explicitly out of scope; implementation can proceed independently. No new product behavior beyond reading existing persisted values and scheduler state, and no UI is authorized. **CRITICAL: 0 open. HIGH: 0 open. No open ambiguities remain for FR-042. Entry PASS for implementation.**
+
+## S88 C18 final pre-implementation Analyze refresh � 2026-12-03 06:29:09 UTC
+
+- Rechecked FR-041's Given/When/Then coverage, SC-031 measurability, S88-PO-1 clarification, Stack B/range scope note, and T156-T158 ordering.
+- Dismissal remains per-recipient, current authorization is checked inside the RPC after row lock, foreign/unknown/unauthorized outcomes are indistinguishable, and reader filtering applies only to the acting recipient. CRITICAL: 0 open; HIGH: 0 open. No open ambiguities.
+- Verdict: PASS to implement.
+
+## S93 BE-13 final pre-implementation Analyze refresh — 2027-01-08
+
+Re-read the final amended `spec.md`, `plan.md`, and `tasks.md` for FR-042/SC-032 and T159-T161 after the authorization wording was aligned to the existing RPC ACL. PO/WO reads use the exact `assign_intake_form` capability and workspace access checks. Authenticated unauthorized roles and foreign/nonexistent targets receive `not_found`; anonymous EXECUTE is revoked and therefore denied by PostgreSQL ACL. Policy rows, approved clients and `lifter-f15-alerts` active status are read-only; no activation or scheduler write is authorized. Tasks map integration RED, forward-only SECURITY DEFINER RPC and typed server-only adapter to FR-042/SC-032. SOL-07 remains explicitly deferred and does not block this seam. No additional behavior, permissions or copy is introduced. **CRITICAL: 0 open. HIGH: 0 open. No open ambiguities remain for the authorized read seam. Entry PASS for implementation.
+
+### Final role-parity refresh — 2027-01-08
+
+Re-read the final FR-042 wording and linked plan/tasks: `assign_intake_form` is currently granted to Platform Owner, Workspace Owner, and Trainer, so the read seam uses that exact existing capability and workspace predicate. This preserves existing Forms policy-write authorization rather than creating a role exception; Sales and non-staff clients remain denied. SC-032 and T159 now include Trainer among authorized readers. The persisted fields, generic authenticated denial, anonymous ACL denial, no-write behavior and no scheduler activation are unchanged. No additional ambiguity or PO decision is introduced. **CRITICAL: 0 open. HIGH: 0 open. Entry PASS.****

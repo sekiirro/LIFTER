@@ -117,6 +117,11 @@ describe('F22 overdue plan restriction (T018)', () => {
           status: 'restricted',
           subscription: { status: 'active', overdue: true },
         });
+        expect(read.subscription).toEqual({
+          status: 'active',
+          effective_end_exclusive: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+          overdue: true,
+        });
         expect(Object.keys(read).sort()).toEqual(['status', 'subscription']);
         expect(JSON.stringify(read)).not.toContain(p.sid);
       }

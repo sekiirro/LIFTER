@@ -5974,3 +5974,1936 @@ Harness-development attempts are retained above for transparency and do not coun
 RED proof: with the exact final T023 test in place, temporarily substituted the original `96dc6bb` timing script and ran `node node_modules/vitest/vitest.mjs run tests/unit/client-accounts-actions.test.ts -t "T023 pins SC-011"`: exit 1, one failed test, at the prohibition on `node:http`/`createServer`. Restored the final script immediately; the focused unit file passed 20/20. This mutation changed no production file.
 
 Validation: `npm run typecheck`, `npm run lint`, `npm run format:check`, `npm test` (63 files, 1372 tests), focused integration signup/admission (2 files, 101 tests), and `git diff --check` passed. The opt-in timing integration runner itself passed in both full script runs. No hosted CI was awaited. The original evidence prefix from `96dc6bb` was verified unchanged; all evidence additions are appended.
+
+## SC-011 real-path timing differential (supersedes the earlier fixed-response serialization runs)
+
+Earlier SC-011 runs measured only response serialization and are superseded. Regression detector, not a guarantee.
+
+Command: `node --env-file=.env.local scripts/verify-client-signup-timing.mjs`.
+Layer: production processClientSignup in-process, real anonymous Supabase HTTP clients, real client_signup_admit then client_signup for every request. Next exposes a Server Action rather than a standalone JSON endpoint; the stable service entry point avoids framework action IDs/React transport. Only the server-only import guard is mocked by Vitest. Anonymous session and same-origin Headers are supplied explicitly.
+Fixture: shared registrationFixture/backdated helpers; two real admitted client accounts, second marked auth.users.deleted_at only in test setup, retaining canonical identity claims (ND-F5-1). Both conditions collide on email; a separate valid submitted phone avoids cross-condition phone collision. Every setup/warm-up/trial receives a new link, random request secret and unique IPv6 /64 through CF-Connecting-IP, asserted unique. Provisioning is outside timing.
+20 warm-up requests per condition, then 200 randomized interleaved pairs (200 per condition). Timing includes validation/HMAC, both HTTP RPCs and result mapping. Equality asserts public D-08 JSON bytes and real signup RPC bytes/status/all stable end-to-end headers, excluding hop-by-hop Connection/Keep-Alive/Transfer-Encoding and Date, X-Kong-Proxy-Latency, X-Kong-Upstream-Latency and X-Request-Id (volatile gateway metadata). Outer Next Server Action transport headers are not measured. Mann-Whitney: tie correction, continuity-corrected two-sided normal approximation; thresholds p >= 0.01 and absolute median delta < 5 ms.
+Account counts bracket all warm-up/measured collisions after creating the two fixtures. Cleanup: script resets Stack A and runs provisioning after worker exit, including on failure.
+
+```text
+{
+  "run": "0cbfb099-4693-4c9d-94e7-59b04a04d2a4",
+  "verdict": "FAIL",
+  "failure": "Path, fixture or response equality check failed",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32",
+    "api": "127.0.0.1:54321",
+    "db": "127.0.0.1:54322"
+  },
+  "after": {
+    "auth_users": 24103,
+    "clients": 16,
+    "identities": 13510
+  },
+  "n": [
+    0,
+    0
+  ],
+  "u": null,
+  "p": null,
+  "medians": [
+    null,
+    null
+  ],
+  "medianDifference": null,
+  "expectedPublicBytes": "{\"status\":\"duplicate\",\"message\":\"This email is already registered. Contact support.\"}",
+  "warmup": [],
+  "timings": []
+}
+```
+
+## SC-011 real-path timing differential (supersedes the earlier fixed-response serialization runs)
+
+Earlier SC-011 runs measured only response serialization and are superseded. Regression detector, not a guarantee.
+
+Command: `node --env-file=.env.local scripts/verify-client-signup-timing.mjs`.
+Layer: production processClientSignup in-process, real anonymous Supabase HTTP clients, real client_signup_admit then client_signup for every request. Next exposes a Server Action rather than a standalone JSON endpoint; the stable service entry point avoids framework action IDs/React transport. Only the server-only import guard is mocked by Vitest. Anonymous session and same-origin Headers are supplied explicitly.
+Fixture: shared registrationFixture/backdated helpers; two real admitted client accounts, second marked auth.users.deleted_at only in test setup, retaining canonical identity claims (ND-F5-1). Both conditions collide on email; a separate valid submitted phone avoids cross-condition phone collision. Every setup/warm-up/trial receives a new link, random request secret and unique IPv6 /64 through CF-Connecting-IP, asserted unique. Provisioning is outside timing.
+20 warm-up requests per condition, then 200 randomized interleaved pairs (200 per condition). Timing includes validation/HMAC, both HTTP RPCs and result mapping. Equality asserts public D-08 JSON bytes and real signup RPC bytes/status/all stable end-to-end headers, excluding hop-by-hop Connection/Keep-Alive/Transfer-Encoding and Date, X-Kong-Proxy-Latency, X-Kong-Upstream-Latency and X-Request-Id (volatile gateway metadata). Outer Next Server Action transport headers are not measured. Mann-Whitney: tie correction, continuity-corrected two-sided normal approximation; thresholds p >= 0.01 and absolute median delta < 5 ms.
+Account counts bracket all warm-up/measured collisions after creating the two fixtures. Cleanup: script resets Stack A and runs provisioning after worker exit, including on failure.
+
+```text
+{
+  "run": "dff0ba9c-74fa-46f8-bd83-324e6c918508",
+  "verdict": "FAIL",
+  "failure": "Path, fixture or response equality check failed; status=invalid_input",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32",
+    "api": "127.0.0.1:26420",
+    "db": "127.0.0.1:26421"
+  },
+  "after": {
+    "auth_users": 27613,
+    "clients": 21,
+    "identities": 16827
+  },
+  "n": [
+    0,
+    0
+  ],
+  "u": null,
+  "p": null,
+  "medians": [
+    null,
+    null
+  ],
+  "medianDifference": null,
+  "expectedPublicBytes": "{\"status\":\"duplicate\",\"message\":\"This email is already registered. Contact support.\"}",
+  "warmup": [],
+  "timings": []
+}
+```
+
+## SC-011 real-path timing differential (supersedes the earlier fixed-response serialization runs)
+
+Earlier SC-011 runs measured only response serialization and are superseded. Regression detector, not a guarantee.
+
+Command: `node --env-file=.env.local scripts/verify-client-signup-timing.mjs`.
+Layer: production processClientSignup in-process, real anonymous Supabase HTTP clients, real client_signup_admit then client_signup for every request. Next exposes a Server Action rather than a standalone JSON endpoint; the stable service entry point avoids framework action IDs/React transport. Only the server-only import guard is mocked by Vitest. Anonymous session and same-origin Headers are supplied explicitly.
+Fixture: shared registrationFixture/backdated helpers; two real admitted client accounts, second marked auth.users.deleted_at only in test setup, retaining canonical identity claims (ND-F5-1). Both conditions collide on email; a separate valid submitted phone avoids cross-condition phone collision. Every setup/warm-up/trial receives a new link, random request secret and unique IPv6 /64 through CF-Connecting-IP, asserted unique. Provisioning is outside timing.
+20 warm-up requests per condition, then 200 randomized interleaved pairs (200 per condition). Timing includes validation/HMAC, both HTTP RPCs and result mapping. Equality asserts public D-08 JSON bytes and real signup RPC bytes/status/all stable end-to-end headers, excluding hop-by-hop Connection/Keep-Alive/Transfer-Encoding and Date, X-Kong-Proxy-Latency, X-Kong-Upstream-Latency and X-Request-Id (volatile gateway metadata). Outer Next Server Action transport headers are not measured. Mann-Whitney: tie correction, continuity-corrected two-sided normal approximation; thresholds p >= 0.01 and absolute median delta < 5 ms.
+Account counts bracket all warm-up/measured collisions after creating the two fixtures. Cleanup: script resets Stack A and runs provisioning after worker exit, including on failure.
+
+```text
+{
+  "run": "92959271-81df-4e3d-9c5f-6dff564bf297",
+  "verdict": "PASS",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "win32",
+    "api": "127.0.0.1:26420",
+    "db": "127.0.0.1:26421"
+  },
+  "before": {
+    "auth_users": 27625,
+    "clients": 23,
+    "identities": 16839
+  },
+  "after": {
+    "auth_users": 27625,
+    "clients": 23,
+    "identities": 16839
+  },
+  "n": [
+    200,
+    200
+  ],
+  "u": 19487,
+  "p": 0.6575601872250739,
+  "medians": [
+    94.94334999999955,
+    95.7368000000024
+  ],
+  "medianDifference": 0.7934500000028493,
+  "expectedPublicBytes": "{\"status\":\"duplicate\",\"message\":\"This email is already registered. Contact support.\"}",
+  "signupRpc": {
+    "status": 200,
+    "headers": [
+      [
+        "access-control-allow-origin",
+        "*"
+      ],
+      [
+        "content-length",
+        "23"
+      ],
+      [
+        "content-profile",
+        "public"
+      ],
+      [
+        "content-range",
+        "0-0/*"
+      ],
+      [
+        "content-type",
+        "application/json; charset=utf-8"
+      ],
+      [
+        "server",
+        "postgrest/16.5"
+      ],
+      [
+        "vary",
+        "Accept, Prefer, Range"
+      ],
+      [
+        "via",
+        "kong/2.8.1"
+      ]
+    ],
+    "bytes": "7b22737461747573223a20226475706c6963617465227d"
+  },
+  "warmup": [
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.71259999999984
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.01290000000017
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 84.29679999999962
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 74.94639999999981
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.50300000000016
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.5646999999999
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.22749999999996
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.97789999999986
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.39649999999983
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 102.41439999999966
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.6569999999997
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 75.0637999999999
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.39769999999999
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 72.63460000000032
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.16569999999956
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.33650000000034
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 78.48989999999958
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.41970000000038
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 86.00750000000062
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.15189999999984
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.84479999999985
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 100.91359999999986
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 84.3773000000001
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 82.6198000000004
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.77129999999943
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 75.52499999999964
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.38949999999932
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 102.04710000000068
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 82.35940000000028
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.13709999999992
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 75.73399999999947
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 101.75900000000001
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.0694999999996
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.4403999999995
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.9994000000006
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 77.29700000000048
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 100.76940000000013
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.88090000000011
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 73.71069999999963
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 92.96579999999994
+    }
+  ],
+  "timings": [
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 77.96860000000015
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.79079999999976
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.3175999999994
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 105.39129999999932
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 110.04380000000037
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.28330000000005
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 73.3090000000002
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 93.31850000000031
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 75.41280000000006
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 105.7556999999997
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.83350000000064
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.08510000000024
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 87.75780000000123
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.78570000000036
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.46600000000035
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 89.98979999999938
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.58510000000024
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.50740000000042
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.84289999999964
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 108.80290000000059
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.02469999999994
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.17249999999876
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 109.09480000000076
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 92.3098000000009
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.20989999999983
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.1195000000007
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 94.67619999999988
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 107.1939999999995
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 84.31049999999959
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 77.38550000000032
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 101.36110000000008
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 68.4424999999992
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.15660000000025
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 93.8762999999999
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 71.3734000000004
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.77139999999963
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 71.97260000000097
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 83.7543999999998
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 68.65750000000116
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 109.66219999999885
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 87.19940000000133
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 81.72580000000016
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 105.45919999999933
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 90.03629999999976
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 108.10379999999896
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 104.42660000000069
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.00720000000001
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 108.95139999999992
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 110.20750000000044
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 107.82810000000063
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 75.72419999999875
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 114.15359999999964
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.89960000000065
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 76.81160000000091
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.19290000000001
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 70.74059999999918
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 104.17469999999958
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.24569999999949
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 83.9921000000013
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 119.92270000000099
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.60019999999895
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 86.94350000000122
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.14179999999942
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 75.30500000000029
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 105.97530000000006
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.01399999999921
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 78.88090000000011
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 108.81460000000152
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 89.9406999999992
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 100.28840000000127
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.15579999999864
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.6877999999997
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.84429999999884
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.52239999999983
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 72.9994000000006
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 101.71060000000216
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.63630000000194
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 81.06290000000081
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.6301999999996
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 71.93449999999939
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 100.74920000000202
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.7619999999988
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 100.23259999999937
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 82.52830000000176
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 77.52869999999893
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 100.48300000000017
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 91.18029999999999
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 82.1273000000001
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 90.83400000000256
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 68.27520000000004
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 107.26490000000194
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 94.08859999999913
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 77.65399999999863
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.2518999999993
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 88.03429999999935
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.85910000000149
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.96280000000115
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 72.87519999999859
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 111.17190000000119
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.34999999999854
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 79.59630000000107
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.73700000000099
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 78.1952999999994
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 116.80259999999907
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.51719999999841
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 76.02349999999933
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.70300000000134
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 94.3038000000015
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 83.84989999999743
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.8794999999991
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 79.54590000000098
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 107.95920000000115
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 90.33519999999771
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 80.93600000000151
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 105.60689999999886
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 90.3660000000018
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.11919999999736
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 101.15030000000115
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 72.91029999999955
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 79.75270000000091
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 67.12329999999929
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 110.8685000000005
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.98600000000079
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 82.29379999999946
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 104.02089999999953
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 94.44989999999962
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 70.85350000000108
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.86000000000058
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 73.34570000000167
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 101.96489999999903
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 100.685300000001
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 70.93540000000212
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 100.09149999999863
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 70.75209999999788
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.02560000000085
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.56930000000284
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 79.18660000000091
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 106.08940000000075
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 89.98989999999685
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 87.22850000000108
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.71480000000156
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.40460000000166
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.21689999999944
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.13999999999942
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 73.71160000000236
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 107.0389000000032
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.84519999999975
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 77.05630000000019
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.6768000000011
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.24829999999929
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 93.51499999999942
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.11059999999998
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 78.03390000000218
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 89.14660000000003
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 73.98630000000048
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 105.81970000000001
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.79439999999886
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 71.85909999999785
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 105.84369999999763
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 90.8630000000012
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.30630000000019
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 77.8089
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 71.69259999999849
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 92.97100000000137
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 74.56600000000253
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.77660000000105
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.67410000000018
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 79.70010000000184
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.2380000000012
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.20079999999871
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 87.56940000000031
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 108.30749999999898
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 70.09530000000086
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.06560000000172
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.24059999999736
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.14760000000024
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.44380000000092
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 76.14229999999952
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 111.2515999999996
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.33820000000196
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 73.26499999999942
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 100.79249999999956
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 88.6769000000022
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.04810000000361
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.77719999999681
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 93.33350000000064
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.90420000000086
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 103.28399999999965
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 70.64819999999963
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 102.23540000000139
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.99700000000303
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 80.42180000000008
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 87.22630000000208
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.8798999999999
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.76970000000074
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 88.1339999999982
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 81.52949999999691
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.81659999999829
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 76.99599999999919
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.63390000000072
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.9349000000002
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 85.21809999999823
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 107.25720000000001
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 73.99559999999838
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.79790000000139
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.67529999999897
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.98400000000038
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 106.89429999999993
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.10130000000208
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.64120000000185
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.24410000000353
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 88.98099999999977
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 82.97699999999895
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.21459999999934
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.35450000000128
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.14370000000054
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 89.39019999999437
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.55159999999887
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.66820000000007
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 105.75760000000446
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 84.94169999999576
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 101.56579999999667
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 73.45980000000418
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 114.09909999999945
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.7387000000017
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 70.32440000000497
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 93.77470000000176
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 89.585699999996
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.155399999996
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 83.00720000000001
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 72.81710000000021
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 112.10029999999824
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.60040000000299
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 94.38150000000314
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 82.30939999999828
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 65.75680000000284
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 84.62000000000262
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 76.20300000000134
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 85.78850000000239
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 83.45070000000123
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.51460000000225
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.57120000000577
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.48240000000078
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 101.0460000000021
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.1215000000011
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 83.08690000000206
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.9965000000011
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.23929999999382
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 112.8669000000009
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.82239999999729
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 73.98589999999967
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 85.85900000000402
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 75.08669999999984
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.38870000000315
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 61.571499999998196
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 86.25939999999537
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.17640000000392
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 105.10450000000128
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 105.651300000005
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 82.7931000000026
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.52919999999722
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 103.23829999999725
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 92.04559999999765
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 93.18630000000121
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.25160000000324
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 72.36650000000373
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 109.42530000000261
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.72040000000561
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 75.02769999999873
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.35469999999623
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 75.83899999999994
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 111.43620000000374
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 91.9435999999987
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 81.46250000000146
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 95.9661000000051
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 72.1794000000009
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 103.23229999999603
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.57229999999981
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 126.02820000000065
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 92.95470000000205
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.29149999999936
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.33819999999832
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 108.19530000000668
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 91.92919999999867
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 84.45509999999922
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 92.09990000000107
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 88.53830000000016
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.31259999999747
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.48339999999735
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 73.81940000000031
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 105.61779999999999
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 106.77850000000035
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 73.65669999999955
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 112.142399999997
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.50889999999345
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 83.33969999999681
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.91059999999561
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 69.62000000000262
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 111.43929999999818
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 102.17979999999807
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 78.15389999999752
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.95059999999648
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 84.8324999999968
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.8101999999999
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 84.22490000000107
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 74.94190000000526
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.6843000000008
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 93.9571999999971
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 100.15989999999874
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.90169999999489
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.7193999999945
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 101.90580000000045
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.68119999999908
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 82.20469999999477
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.97080000000278
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.02040000000125
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.6356999999989
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 93.17989999999554
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.09719999999652
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 110.95560000000114
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.19570000000385
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 72.27880000000005
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 106.12899999999354
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.26000000000204
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.79819999999745
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.09219999999914
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 89.57530000000406
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.10480000000098
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.75400000000081
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 75.0344999999943
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 106.56100000000151
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 106.78800000000047
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 71.69250000000466
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 106.28139999999985
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 85.34679999999935
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.93129999999655
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 84.87170000000333
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 77.36260000000038
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 88.43679999999586
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.91920000000391
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 75.45270000000164
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 104.10190000000148
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 95.73660000000382
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 77.91270000000077
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.50280000000203
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 66.59419999999955
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 104.50620000000345
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.19140000000334
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 99.15030000000115
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 106.56960000000254
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 90.06730000000243
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 80.15950000000157
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.81399999999849
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 63.38320000000385
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 109.87800000000425
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.53840000000491
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 74.3324999999968
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 101.2899000000034
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.7300999999934
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 76.0338999999949
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 86.77569999999832
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 65.93999999999505
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 107.84640000000218
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 84.15269999999873
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.94439999999304
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 107.83750000000146
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.81720000000496
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 76.28139999999985
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.12460000000283
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 103.35719999999856
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 93.11479999999574
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 115.66909999999916
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 96.27500000000146
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 81.96749999999884
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.86929999999847
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 68.70160000000033
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 113.11260000000038
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 86.17349999999715
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 77.57869999999821
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.90149999999994
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 90.24930000000313
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 80.59719999999652
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 98.23329999999987
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.06070000000182
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 96.41929999999411
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 60.41399999999703
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 108.06710000000021
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 92.06070000000182
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 89.72699999999895
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 101.94959999999992
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 71.95410000000265
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 99.0480000000025
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 94.19789999999921
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.78870000000461
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 108.06730000000243
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 97.24139999999898
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 82.08749999999418
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 97.70350000000326
+    },
+    {
+      "category": "archived-collision-synthetic",
+      "ms": 74.24229999999807
+    },
+    {
+      "category": "ordinary-duplicate",
+      "ms": 98.51989999999932
+    }
+  ]
+}
+```

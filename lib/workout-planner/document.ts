@@ -270,6 +270,25 @@ export function reorderWorkoutItem(
   return parseWorkoutDocumentV1(current);
 }
 
+/** Drag reorder: apply the dropped order of one session day's item ids; ids and sets are untouched. */
+export function reorderWorkoutItemsInDay(
+  document: WorkoutDocumentV1,
+  dayId: string,
+  orderedIds: readonly string[],
+): WorkoutDocumentV1 {
+  const current = parseWorkoutDocumentV1(document);
+  const day = current.days.find((entry) => entry.id === dayId);
+  if (
+    !day ||
+    day.kind !== 'session' ||
+    orderedIds.length !== day.items.length ||
+    day.items.some((item) => !orderedIds.includes(item.id))
+  )
+    return fail();
+  day.items.sort((a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id));
+  return parseWorkoutDocumentV1(current);
+}
+
 /** Duplicate an item within its session day, remapping item and set ids while preserving all existing ids. */
 export function duplicateWorkoutItem(
   document: WorkoutDocumentV1,
@@ -417,9 +436,11 @@ export function updateWorkoutItem(
   document: WorkoutDocumentV1,
   itemId: string,
   patch: {
+    exercise?: WorkoutExerciseReference;
     name?: string;
     description?: string;
     notes?: string;
+    alternatives?: WorkoutExerciseReference[];
     reps?: WorkoutReps;
     restSec?: number;
     rir?: number;
@@ -432,6 +453,8 @@ export function updateWorkoutItem(
   if (!day) return fail();
   const item = day.items.find((i) => i.id === itemId);
   if (!item) return fail();
+  if (patch.exercise !== undefined)
+    item.exercise = parseWorkoutReference(patch.exercise);
   if (patch.name !== undefined) item.name = patch.name;
   if (patch.description !== undefined) {
     if (patch.description !== '') item.description = patch.description;
@@ -441,6 +464,8 @@ export function updateWorkoutItem(
     if (patch.notes !== '') item.notes = patch.notes;
     else delete item.notes;
   }
+  if (patch.alternatives !== undefined)
+    item.alternatives = patch.alternatives.map(parseWorkoutReference);
   if ('reps' in patch) {
     if (patch.reps !== undefined) item.reps = patch.reps;
     else delete item.reps;
@@ -453,6 +478,33 @@ export function updateWorkoutItem(
     if (patch.rir !== undefined) item.rir = patch.rir;
     else delete item.rir;
   }
+  return parseWorkoutDocumentV1(current);
+}
+
+/** Move an assigned alternative without changing any other exercise programming. */
+export function reorderWorkoutAlternative(
+  document: WorkoutDocumentV1,
+  itemId: string,
+  fromIndex: number,
+  toIndex: number,
+): WorkoutDocumentV1 {
+  const current = parseWorkoutDocumentV1(document);
+  const item = current.days
+    .flatMap((day) => day.items)
+    .find((entry) => entry.id === itemId);
+  if (!item || !Number.isInteger(fromIndex) || !Number.isInteger(toIndex))
+    return fail();
+  const alternatives = item.alternatives as WorkoutExerciseReference[];
+  if (
+    fromIndex < 0 ||
+    fromIndex >= alternatives.length ||
+    toIndex < 0 ||
+    toIndex >= alternatives.length
+  )
+    return fail();
+  const [moved] = alternatives.splice(fromIndex, 1);
+  if (!moved) return fail();
+  alternatives.splice(toIndex, 0, moved);
   return parseWorkoutDocumentV1(current);
 }
 

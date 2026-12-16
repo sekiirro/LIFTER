@@ -1,12 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Page from '../../app/(app)/reports/page';
+import Page from '../../app/(app)/(gated)/reports/page';
 import {
   ReportsView,
   packageLabel,
   type ReportsData,
 } from '../../app/(app)/reports/ReportsView';
+import { cairoDate } from '../../lib/time/cairo-calendar';
 import { getMessages } from '../../lib/i18n';
 
 const mocks = vi.hoisted(() => ({
@@ -29,12 +30,19 @@ vi.mock('../../lib/supabase/server', () => ({
 vi.mock('../../lib/packages/reporting', () => ({
   getPackageMonthlyCollections: mocks.collections,
   getPackageCommissionReport: mocks.commissions,
+  getPackageCollectionCommissions: vi.fn(),
   getPackageInstallmentReport: mocks.installments,
   getPlatformAggregateReport: mocks.platformReport,
   getWorkspaceDrilldownRows: mocks.drilldownRows,
 }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: mocks.push }),
+  usePathname: () => '/reports',
+  notFound: () => {
+    throw new Error('NEXT_NOT_FOUND');
+  },
+}));
 
 const own = '00000000-0000-0000-0000-000000000001';
 const foreign = '00000000-0000-0000-0000-000000000002';
@@ -219,6 +227,75 @@ describe('ReportsView', () => {
     expect(html).toContain('No installments due.');
     expect(html).toContain('Unable to load commissions. Please try again.');
   });
+
+  it('CRIT-05: hides workspace-level Payments sections and false Rate pending footer when workspaceId is all', () => {
+    const html = renderToStaticMarkup(
+      createElement(ReportsView, {
+        locale: 'en',
+        month: '2026-11',
+        workspaceId: 'all',
+        workspaces: [workspaceRow],
+        data: {
+          collections: {
+            status: 'ok',
+            rows: [],
+            totalConvertedEgpMinor: '0',
+            pendingEventIds: [],
+          },
+          commissions: { status: 'ok', rows: [] },
+          installments: { status: 'ok', rows: [] },
+        },
+        totalConvertedEgp: null,
+        messages: getMessages('en'),
+        role: 'platform_owner',
+        platformData: {
+          status: 'ok',
+          period: '2026-11',
+          breakdown: 'month',
+          totals: {
+            revenueConvertedEgpMinor: '100000',
+            subscriptionCount: 1,
+            clientCount: 1,
+          },
+          workspaceAggregates: [
+            {
+              workspaceId: own,
+              workspaceName: 'Own workspace',
+              revenueConvertedEgpMinor: '100000',
+              subscriptionCount: 1,
+              clientCount: 1,
+            },
+          ],
+          breakdowns: [
+            {
+              key: '2026-11',
+              label: '2026-11',
+              revenueConvertedEgpMinor: '100000',
+              subscriptionCount: 1,
+              clientCount: 1,
+            },
+          ],
+        },
+      }),
+    );
+    expect(html).toContain('id="platform-title"');
+    expect(html).not.toContain('id="collections-title"');
+    expect(html).not.toContain('id="commissions-title"');
+    expect(html).not.toContain('id="installments-title"');
+    expect(html).not.toContain('Rate pending');
+  });
+
+  it('CRIT-12: Collections rows do not duplicate Client label inside FactList', () => {
+    const html = renderView();
+    const collectionsSection = html.slice(
+      html.indexOf('id="collections-title"'),
+      html.indexOf('id="commissions-title"'),
+    );
+    expect(collectionsSection).toContain('Mona Hassan');
+    expect(collectionsSection).not.toContain(
+      `<dt class="text-footnote text-label-secondary">${getMessages('en')['reports.column.client']}</dt>`,
+    );
+  });
 });
 
 describe('ReportsPage authorization wall', () => {
@@ -246,14 +323,14 @@ describe('ReportsPage authorization wall', () => {
       role: 'workspace_owner',
       activeWorkspaceIds: [own],
     });
-    const html = renderToStaticMarkup(
-      await Page({ searchParams: Promise.resolve({ workspace: foreign }) }),
-    );
-    expect(html).toContain('You cannot view reports.');
+    await expect(
+      Page({ searchParams: Promise.resolve({ workspace: foreign }) }),
+    ).rejects.toThrow('NEXT_NOT_FOUND');
     expect(mocks.session).not.toHaveBeenCalled();
     expect(mocks.from).not.toHaveBeenCalled();
     expect(mocks.collections).not.toHaveBeenCalled();
-    expect(html).not.toContain('Mona Hassan');
+    expect(mocks.commissions).not.toHaveBeenCalled();
+    expect(mocks.installments).not.toHaveBeenCalled();
   });
   it.each(['platform_owner', 'workspace_owner'])(
     'loads reports for %s',
@@ -279,6 +356,76 @@ describe('ReportsPage authorization wall', () => {
       await Page({ searchParams: Promise.resolve({}) }),
     );
     expect(html).toContain('No workspaces available.');
+    expect(html).toContain('<h2');
+    expect(html).not.toContain('<h3');
     expect(mocks.collections).not.toHaveBeenCalled();
+  });
+
+  it('CRIT-02: Arabic /reports uses Western digits for cairoDate and zero Converted total', async () => {
+    expect(cairoDate('2026-12-07T12:00:00.000Z', 'ar')).not.toMatch(
+      /[\u0660-\u0669]/,
+    );
+    expect(cairoDate('2026-12-07T12:00:00.000Z', 'ar')).toContain('2026');
+    mocks.cookies.mockResolvedValue({ get: () => ({ value: 'ar' }) });
+    const html = renderToStaticMarkup(
+      await Page({
+        searchParams: Promise.resolve({ workspace: own, month: '2026-11' }),
+      }),
+    );
+    expect(html).toContain('0.00 EGP');
+    expect(html).not.toMatch(/[\u0660-\u0669]/);
+  });
+
+  it('CRIT-06: PO drilldown with workspace=all resolves target workspace beyond first 1000 rows', async () => {
+    const beyondId = '8c7b63e6-5cba-4948-b55e-cb76174b2f27';
+    mocks.from.mockImplementation((table: string) => {
+      if (table === 'workspaces') {
+        const q = queryResult([workspaceRow]);
+        q.eq = vi.fn(() => ({
+          maybeSingle: vi.fn().mockResolvedValue({
+            data: { id: beyondId, name: 'P9 Cairo Studio' },
+            error: null,
+          }),
+        }));
+        return q;
+      }
+      return queryResult([packageRow]);
+    });
+    mocks.drilldownRows.mockResolvedValue({
+      status: 'ok',
+      workspaceId: beyondId,
+      workspaceName: 'P9 Cairo Studio',
+      rows: [],
+      totals: {
+        revenueConvertedEgpMinor: '0',
+        subscriptionCount: 0,
+        clientCount: 0,
+      },
+    });
+    const html = renderToStaticMarkup(
+      await Page({
+        searchParams: Promise.resolve({
+          workspace: 'all',
+          drilldown: beyondId,
+          month: '2026-11',
+        }),
+      }),
+    );
+    expect(html).toContain('P9 Cairo Studio');
+    expect(mocks.drilldownRows).toHaveBeenCalledWith(
+      expect.objectContaining({ workspaceId: beyondId }),
+    );
+  });
+
+  it('CRIT-09: loadFailure uses AlertNotification and DS-styled >=44px retry link', async () => {
+    mocks.from.mockImplementation(() =>
+      queryResult(null, { message: 'db down' }),
+    );
+    const html = renderToStaticMarkup(
+      await Page({ searchParams: Promise.resolve({}) }),
+    );
+    expect(html).toContain('data-alert-notification');
+    expect(html).toContain('ds-press');
+    expect(html).toContain('max-lg:min-h-11');
   });
 });

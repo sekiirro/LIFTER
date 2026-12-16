@@ -1,0 +1,310 @@
+{
+  "0xUrvish__day-picker": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "0xUrvish__inline-edit": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "Astryxdesign__astryx-tokenizer": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "demo container CSS unavailable (astryx-preview.css HTTP 403); substituted @astryxdesign/theme-neutral"
+    ]
+  },
+  "Codehagen__pricing": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "abushaidislam7__fitness-bento-grid": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": ["F19: stripped external Fontshare CSS @import"]
+  },
+  "adit-firdaus__sheet": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "animate-ui__base-ui-sidebar": {
+    "state": "READY",
+    "demo": "@components/sidebar-demo.tsx"
+  },
+  "animate-ui__flip-button": {
+    "state": "READY",
+    "demo": "demos/animate-ui/flip-button.tsx"
+  },
+  "animate-ui__page-transition": {
+    "state": "READY",
+    "demo": "demos/animate-ui/page-transition.tsx"
+  },
+  "animate-ui__typing-text": {
+    "state": "READY",
+    "demo": "demos/animate-ui/typing-text.tsx"
+  },
+  "arihantcodes__table-empty": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "bencho__label-input": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "beui__motion-table": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "corr__key-value-list": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "ddoemonn__load-more": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "ddoemonn__loading-button": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "ddoemonn__tag-input": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "deepraj21__glass-date-picker": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "dhxwhy__expiring-badge": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "felipemenezes098__item-19": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "gughigug__liquid-glass-navbar": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "ibelick__morphing-popover": {
+    "state": "READY",
+    "demo": "demo-textarea.tsx"
+  },
+  "infiniterraetincelle__notification-center": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "infiniterraetincelle__stats-chart-tabs": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "isaiahbjork__leads-data-table": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "jatin-yadav05__mini-chart": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "jatin-yadav05__multistep-form": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "joyco__file-dropzone": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "kavikatiyar__stats-card-1": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "kemiljk__color-picker": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "kokonutd__activity-card": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "lifter__language-switcher": {
+    "state": "NO-UPSTREAM-DEMO",
+    "demo": "self (LanguageSwitcher)",
+    "reason": "NO-UPSTREAM-DEMO (LIFTER-built per COMPONENT-MANIFEST.md; renders component directly)"
+  },
+  "ln-dev7__animated-navigation-tabs": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "mohitsapat__phone-input": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "motiondotdev__motion-copy-button": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "missing relative CSS ./motion-copy-button-utils/index.css omitted in dev harness"
+    ]
+  },
+  "moumensoliman__expanding-search-dock-shadcnui": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "moumensoliman__unlimited-nested-menu": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "my__approval-queue": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "originui__alert-dialog": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "originui__input": {
+    "state": "READY",
+    "demo": "demo-selected.tsx"
+  },
+  "rafa-porto__command-palette": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "rafa-porto__publish-button": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "ravikatiyar162__dashboard-1": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F19: replaced external CDN fixture image URLs with local /dev-fixtures/avatar-placeholder.svg"
+    ]
+  },
+  "ravikatiyar162__project-data-table": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F03: deduplicated fixture row id proj-01 -> proj-07",
+      "F03: deduplicated fixture row id proj-02 -> proj-08",
+      "F03: deduplicated fixture row id proj-03 -> proj-09",
+      "F03: deduplicated fixture row id proj-04 -> proj-10",
+      "F19: replaced external CDN fixture image URLs with local /dev-fixtures/avatar-placeholder.svg"
+    ]
+  },
+  "rhllom__cinematic-theme-switcher": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "ruixen.ui__avatar-notifications": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F19: replaced external CDN fixture image URLs with local /dev-fixtures/avatar-placeholder.svg"
+    ]
+  },
+  "s87__404-page-not-found": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F19: replaced external CDN fixture image URLs with local /dev-fixtures/avatar-placeholder.svg"
+    ]
+  },
+  "s87__be-ui-animated-badge": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "s87__coin-plan-picker": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "s87__morphing-page-dots": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "s87__profile-dropdown": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F19: replaced external CDN fixture image URLs with local /dev-fixtures/avatar-placeholder.svg"
+    ]
+  },
+  "s87__profile-selector": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F19: replaced external CDN fixture image URLs with local /dev-fixtures/avatar-placeholder.svg"
+    ]
+  },
+  "s87__select": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F08: bezier string \"0.65, 0, 0.35, 1\" -> numeric tuple [0.65, 0, 0.35, 1] for installed Motion API"
+    ]
+  },
+  "s87__settings-sidebar-accordion": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "s87__smoke-login": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "s87__toast-save": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "sean0205__c-stepper-15": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "sean0205__data-grid-table__base-demo": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "sean0205__table-loading-skeleton": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "serafimcloud__alert": {
+    "state": "READY",
+    "demo": "demo-selected.tsx"
+  },
+  "shadcnspace__aspect-ratio-04": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F19: replaced external CDN fixture image URLs with local /dev-fixtures/avatar-placeholder.svg"
+    ]
+  },
+  "skiper__skiper106": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": ["exported unexported upstream Demo snippet in dev harness"]
+  },
+  "uiable__tooltip-status": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "uniquesonu__animated-staggered-dropdown": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "uvain__notification-panel": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "vamsiy78__api-key-field": {
+    "state": "READY",
+    "demo": "demo.tsx"
+  },
+  "xubohuah__ghost-404-page": {
+    "state": "READY",
+    "demo": "demo.tsx",
+    "deltas": [
+      "F19: replaced external CDN fixture image URLs with local /dev-fixtures/avatar-placeholder.svg"
+    ]
+  }
+}

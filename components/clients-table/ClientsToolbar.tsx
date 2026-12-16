@@ -1,0 +1,308 @@
+'use client';
+
+/*
+ * P04b toolbar: C08 search tokens + C05 Filter (nested multi-select menu) + C07 Columns control, with removable filter chips.
+ * Layout is inspiration-level (Twenty People view bar: search start, controls end, chips under) on Apple tokens.
+ */
+import { useMemo, type ReactNode } from 'react';
+import { ListFilter, X } from 'lucide-react';
+import type { Locale } from '../../lib/design/preferences';
+import {
+  EXPIRY_FILTERS,
+  STATUS_FILTERS,
+  TRAINER_UNASSIGNED,
+  URGENCY_FILTERS,
+  activeFilterCount,
+  filterChips,
+  type FilterCategory,
+  type FilterState,
+} from '../../lib/client-directory/table-filters';
+import {
+  countUnit,
+  fill,
+  type ClientsTableCopy,
+} from '../../lib/client-directory/table-copy';
+import { durationParts } from '../../lib/client-directory/table-model';
+import { COLUMN_IDS } from '../../lib/client-directory/table-layout';
+import type {
+  PackageFilterGroup,
+  TrainerFilterOption,
+} from '../../lib/client-directory/filter-options';
+import { numberingLocale } from '../../lib/i18n/format';
+import NestedMenu, { type NestedMenuItem } from './NestedMenu';
+import { SearchTokens } from './SearchTokens';
+import { ColumnsControl } from './ColumnsControl';
+import type { useColumnLayout } from './use-column-layout';
+
+const FSI = '⁨';
+const PDI = '⁩';
+const isolate = (text: string, locale: Locale) =>
+  locale === 'ar' ? `${FSI}${text}${PDI}` : text;
+
+export function ClientsToolbar({
+  copy,
+  locale,
+  dir,
+  tokens,
+  onTokensChange,
+  filters,
+  onToggleFilter,
+  onRemoveFilter,
+  onClearFilters,
+  packages,
+  trainers,
+  trainerUnassignedCount = 0,
+  trainerStatus = 'ok',
+  layout,
+  actionsExtra,
+}: {
+  copy: ClientsTableCopy;
+  locale: Locale;
+  dir: 'ltr' | 'rtl';
+  tokens: string[];
+  onTokensChange: (tokens: string[]) => void;
+  filters: FilterState;
+  onToggleFilter: (category: FilterCategory, value: string) => void;
+  onRemoveFilter: (category: FilterCategory, value: string) => void;
+  onClearFilters: () => void;
+  packages: PackageFilterGroup[];
+  trainers: TrainerFilterOption[];
+  trainerUnassignedCount?: number;
+  trainerStatus?: 'loading' | 'ok' | 'unavailable';
+  layout: ReturnType<typeof useColumnLayout>;
+  /** P04c: extra toolbar control (CSV Import). */
+  actionsExtra?: ReactNode;
+}) {
+  const count = activeFilterCount(filters);
+  const packageLabel = useMemo(
+    () => (group: PackageFilterGroup) => {
+      const duration = durationParts(group.durationDays);
+      const length = duration
+        ? countUnit(
+            duration.value,
+            duration.unit === 'month' ? copy.units.month : copy.units.day,
+            locale,
+          )
+        : '';
+      return `${isolate(group.name, locale)}${length ? ` · ${length}` : ''}`;
+    },
+    [copy.units.day, copy.units.month, locale],
+  );
+
+  const items = useMemo<NestedMenuItem[]>(() => {
+    const leaf = (
+      category: FilterCategory,
+      value: string,
+      label: string,
+    ): NestedMenuItem => ({
+      id: `${category}:${value}`,
+      label,
+      checked: (filters[category] as string[]).includes(value),
+      keepOpen: true,
+    });
+    const empty = (label: string): NestedMenuItem[] => [
+      { id: 'empty', label, disabled: true },
+    ];
+    const root: NestedMenuItem[] = [
+      {
+        id: 'status',
+        label: copy.toolbar.filterCategory.status,
+        items: STATUS_FILTERS.map((value) =>
+          leaf('status', value, copy.status[value]),
+        ),
+      },
+      {
+        id: 'packageIds',
+        label: copy.toolbar.filterCategory.packageIds,
+        items: packages.length
+          ? packages.map((group) =>
+              leaf('packageIds', group.key, packageLabel(group)),
+            )
+          : empty(copy.toolbar.noPackages),
+      },
+      {
+        id: 'trainerIds',
+        label: copy.toolbar.filterCategory.trainerIds,
+        items:
+          trainerStatus === 'loading'
+            ? empty(copy.toolbar.loadingTrainers)
+            : trainerStatus === 'unavailable'
+              ? empty(copy.toolbar.trainersUnavailable)
+              : trainers.length > 0 || trainerUnassignedCount > 0
+                ? [
+                    ...trainers.map((trainer) =>
+                      leaf(
+                        'trainerIds',
+                        trainer.id,
+                        isolate(trainer.name, locale),
+                      ),
+                    ),
+                    ...(trainerUnassignedCount > 0
+                      ? [
+                          leaf(
+                            'trainerIds',
+                            TRAINER_UNASSIGNED,
+                            copy.unassigned,
+                          ),
+                        ]
+                      : []),
+                  ]
+                : empty(copy.toolbar.noTrainers),
+      },
+      {
+        id: 'expiry',
+        label: copy.toolbar.filterCategory.expiry,
+        items: EXPIRY_FILTERS.map((value) =>
+          leaf('expiry', value, copy.toolbar.expiryOption[value]),
+        ),
+      },
+      {
+        id: 'urgency',
+        label: copy.toolbar.filterCategory.urgency,
+        items: URGENCY_FILTERS.map((value) =>
+          leaf('urgency', value, copy.urgencyLevel[value]),
+        ),
+      },
+    ];
+    if (count > 0)
+      root.push({
+        id: 'clear',
+        label: copy.toolbar.clearFilters,
+        danger: true,
+      });
+    return root;
+  }, [
+    copy,
+    count,
+    filters,
+    locale,
+    packageLabel,
+    packages,
+    trainerStatus,
+    trainerUnassignedCount,
+    trainers,
+  ]);
+
+  const chipLabel = (category: FilterCategory, value: string): string => {
+    switch (category) {
+      case 'status':
+        return copy.status[value as keyof typeof copy.status];
+      case 'packageIds': {
+        const group = packages.find((item) => item.key === value);
+        return group ? packageLabel(group) : value;
+      }
+      case 'trainerIds': {
+        if (value === TRAINER_UNASSIGNED) return copy.unassigned;
+        const trainer = trainers.find((item) => item.id === value);
+        return trainer ? isolate(trainer.name, locale) : value;
+      }
+      case 'expiry':
+        return copy.toolbar.expiryOption[
+          value as keyof typeof copy.toolbar.expiryOption
+        ];
+      case 'urgency':
+        return copy.urgencyLevel[value as keyof typeof copy.urgencyLevel];
+    }
+  };
+
+  const countText = new Intl.NumberFormat(numberingLocale(locale), {
+    useGrouping: false,
+  }).format(count);
+
+  return (
+    <div
+      className="ct-toolbar"
+      role="group"
+      aria-label={copy.toolbar.label}
+      data-tour="wo-clients-search"
+    >
+      <div className="ct-toolbar-row">
+        <div className="ct-toolbar-search">
+          <SearchTokens
+            tokens={tokens}
+            onTokensChange={onTokensChange}
+            copy={copy}
+            dir={dir}
+          />
+        </div>
+        <div className="ct-toolbar-actions">
+          <NestedMenu
+            items={items}
+            rootTitle={copy.toolbar.filterTitle}
+            triggerLabel={copy.toolbar.filter}
+            triggerIcon={<ListFilter size={16} aria-hidden="true" />}
+            triggerBadge={
+              count > 0 ? (
+                <span
+                  className="ct-count"
+                  data-testid="filter-count"
+                  aria-label={fill(copy.toolbar.filterActive, { n: countText })}
+                >
+                  {countText}
+                </span>
+              ) : null
+            }
+            align="start"
+            dir={dir}
+            backLabel={copy.toolbar.back}
+            emptyLabel={copy.toolbar.nothingHere}
+            onSelect={(item) => {
+              if (item.id === 'clear') return onClearFilters();
+              const [category, ...rest] = String(item.id).split(':');
+              if (rest.length)
+                onToggleFilter(category as FilterCategory, rest.join(':'));
+            }}
+          />
+          <ColumnsControl
+            columns={COLUMN_IDS}
+            isVisible={layout.isVisible}
+            onToggle={layout.toggleVisible}
+            onReset={() => void layout.reset()}
+            resetDisabled={layout.isDefault}
+            copy={copy}
+            dir={dir}
+          />
+          {actionsExtra}
+        </div>
+      </div>
+      {count > 0 ? (
+        <div
+          className="ct-chips"
+          role="group"
+          aria-label={copy.toolbar.filterChips}
+        >
+          {filterChips(filters).map((chip) => {
+            const label = chipLabel(chip.category, chip.value);
+            return (
+              <span
+                className="ct-chip"
+                key={`${chip.category}:${chip.value}`}
+                data-category={chip.category}
+              >
+                <span className="ct-chip-cat">
+                  {copy.toolbar.filterCategory[chip.category]}
+                </span>
+                <span className="ct-chip-value">{label}</span>
+                <button
+                  type="button"
+                  className="ct-chip-x"
+                  aria-label={fill(copy.toolbar.removeFilter, { label })}
+                  onClick={() => onRemoveFilter(chip.category, chip.value)}
+                >
+                  <X aria-hidden="true" />
+                </button>
+              </span>
+            );
+          })}
+          <button
+            type="button"
+            className="ct-chip-clear"
+            onClick={onClearFilters}
+          >
+            {copy.toolbar.clearFilters}
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

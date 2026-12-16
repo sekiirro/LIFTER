@@ -245,20 +245,30 @@ test('PO and own workspace owner see scoped monthly reporting values and can swi
   await expect(page).toHaveURL(new RegExp(`workspace=${fixture.wsB.id}`));
   await expect(page.getByText(en['reports.collections.empty'])).toBeVisible();
 
+  // The workspace owner has their own board (one report at a time).
   await signIn(page, actorFor('woA'));
   await page.goto(`/reports?workspace=${fixture.wsA.id}`);
   await expect(
-    page.getByText(clientName, { exact: true }).first(),
+    page.getByRole('heading', { level: 1, name: en['s96.fr.title'] }),
   ).toBeVisible();
+  // One authorized workspace: it is named, and there is nothing to pick.
   await expect(
-    reportsControls.getByLabel(en['packages.workspace']).locator('option'),
-  ).toHaveCount(1);
-  await reportsControls
-    .getByLabel(en['packages.workspace'])
-    .selectOption(fixture.wsA.id);
+    page.getByRole('combobox', {
+      name: new RegExp(`^${en['s96.fr.workspace']}`),
+    }),
+  ).toHaveCount(0);
+  const row = page.getByRole('row').filter({ hasText: clientName }).first();
+  await expect(row).toContainText('4.00');
+  await expect(row).toContainText('USD');
+  await expect(row).toContainText(en['s96.fr.noRate']);
+  await page
+    .getByRole('tab', { name: new RegExp(en['s96.fr.installments']) })
+    .click();
   await expect(
-    page.getByText(en['reports.installmentClient']).first(),
+    page.getByText(en['s96.fr.planClient'], { exact: true }).first(),
   ).toBeVisible();
+  const foreign = await page.goto(`/reports?workspace=${fixture.wsB.id}`);
+  expect(foreign?.status()).toBe(404);
 });
 
 const matrix = [

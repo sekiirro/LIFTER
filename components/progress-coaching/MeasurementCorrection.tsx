@@ -1,9 +1,11 @@
 'use client';
 
+import { Pencil } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Button } from '../ui/Button';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { AlertConfirm } from '../client-record/AlertConfirm';
 import { Field } from '../ui/Field';
 import { useToast } from '../ui/Toast';
 import { parseMeasurementValue } from '../../lib/progress-coaching/correction-input';
@@ -30,6 +32,8 @@ export type MeasurementCorrectionProps = {
   /** Trainer-authored F15 question text plus unit, used as the field label. */
   fieldLabel: string;
   labels: MeasurementCorrectionLabels;
+  /** 'record' = staff client record (C41 trigger + C34 dialog); default keeps the client app controls. */
+  variant?: 'default' | 'record';
   correct: (input: {
     workspaceId: string;
     clientId: string;
@@ -52,8 +56,10 @@ export function MeasurementCorrection({
   updatedAt,
   fieldLabel,
   labels,
+  variant = 'default',
   correct,
 }: MeasurementCorrectionProps) {
+  const Dialog = variant === 'record' ? AlertConfirm : ConfirmDialog;
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -104,19 +110,36 @@ export function MeasurementCorrection({
 
   return (
     <>
-      <Button
-        variant="secondary"
-        aria-label={`${labels.edit}: ${fieldLabel}`}
-        data-testid="progress-measurement-edit"
-        onClick={() => {
-          setDraft(String(value));
-          setError(undefined);
-          setOpen(true);
-        }}
-      >
-        {labels.edit}
-      </Button>
-      <ConfirmDialog
+      {variant === 'record' ? (
+        <Button
+          variant="secondary"
+          className="min-w-8 px-0 [--button-bg:transparent] [--button-border:transparent] pointer-coarse:min-w-[var(--touch-min)]"
+          title={labels.edit}
+          aria-label={`${labels.edit}: ${fieldLabel}`}
+          data-testid="progress-measurement-edit"
+          onClick={() => {
+            setDraft(String(value));
+            setError(undefined);
+            setOpen(true);
+          }}
+        >
+          <Pencil aria-hidden size={14} />
+        </Button>
+      ) : (
+        <Button
+          variant="secondary"
+          aria-label={`${labels.edit}: ${fieldLabel}`}
+          data-testid="progress-measurement-edit"
+          onClick={() => {
+            setDraft(String(value));
+            setError(undefined);
+            setOpen(true);
+          }}
+        >
+          {labels.edit}
+        </Button>
+      )}
+      <Dialog
         open={open}
         title={labels.edit}
         confirmLabel={labels.confirm}
@@ -144,7 +167,7 @@ export function MeasurementCorrection({
             },
           }}
         />
-      </ConfirmDialog>
+      </Dialog>
     </>
   );
 }

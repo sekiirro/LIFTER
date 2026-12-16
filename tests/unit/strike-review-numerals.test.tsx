@@ -55,8 +55,8 @@ describe('strike review numeral localization', () => {
     const html = renderLocalized('ar');
     expect(html).toContain('Coach Tariq');
     expect(html).not.toContain('c7be199a-6a9f-4a89-8d46-4c01f90dc002');
-    const formattedCount = new Intl.NumberFormat('ar-u-nu-arab').format(7);
-    const formattedThreshold = new Intl.NumberFormat('ar-u-nu-arab').format(3);
+    const formattedCount = new Intl.NumberFormat('ar-u-nu-latn').format(7);
+    const formattedThreshold = new Intl.NumberFormat('ar-u-nu-latn').format(3);
     expect(html).toContain(`<bdi dir="ltr">${formattedCount}</bdi>`);
     expect(html).toContain(formattedThreshold);
   });

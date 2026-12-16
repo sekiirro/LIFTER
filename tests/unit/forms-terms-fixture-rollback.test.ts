@@ -214,6 +214,24 @@ const COMMIT_REQUIRED = [
     reason:
       'T032 7b trainer and PO RPC assertions use separate PostgREST connections and require the committed synthetic terms policy',
   },
+  {
+    file: 'tests/integration/client-form-assignments.test.ts',
+    signature: /cp-bg-06-/,
+    reason:
+      'CP-BG-06 PostgREST assignment reads run on a separate API connection; the S96 file hook deletes the committed workspace fixture graph',
+  },
+  {
+    file: 'tests/integration/trainer-self-projections.test.ts',
+    signature: /tp-self-projections-/,
+    reason:
+      'TP self-projection PostgREST reads run on a separate API connection; the S96 file hook deletes the committed workspace fixture graph',
+  },
+  {
+    file: 'tests/integration/wo-remediation-arch-003.test.ts',
+    signature: /arch003-/,
+    reason:
+      'ARCH-003 intake selection assertions cross PostgREST connections; the S96 file hook deletes the committed workspace fixture graph',
+  },
 ];
 
 type Site = { file: string; index: number; source: string };

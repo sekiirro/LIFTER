@@ -17,6 +17,7 @@ type Note = {
   body: string;
   created_at: string;
   edited_at: string | null;
+  pinned_at?: string | null;
   author_display_name?: string | null;
   author_deactivated?: boolean;
 };
@@ -111,7 +112,7 @@ export async function readClientNotes(input: unknown): Promise<ReadResult> {
     let query = context.client
       .from('client_notes')
       .select(
-        'id,workspace_id,client_id,author_user_id,body,created_at,edited_at',
+        'id,workspace_id,client_id,author_user_id,body,created_at,edited_at,pinned_at',
       )
       .eq('workspace_id', context.workspaceId)
       .eq('client_id', data.clientId)
@@ -248,6 +249,80 @@ export async function deleteClientNote(
     return result.data === context.note.id
       ? { status: 'ok' }
       : { status: 'unavailable' };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
+const SEARCH_LIMIT = 100;
+
+/** Escape LIKE wildcards so a typed `%` or `_` matches itself. */
+function likePattern(query: string) {
+  return `%${query.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+}
+
+/**
+ * Search the client's whole authorised note collection on the server, not just loaded rows.
+ * Pinned notes sort first, then newest first. RLS keeps the result inside the caller's workspace.
+ */
+export async function searchClientNotes(input: unknown): Promise<ReadResult> {
+  try {
+    const data = inputRecord(input);
+    if (!isUuid(data.clientId) || typeof data.query !== 'string')
+      return { status: 'invalid_input' };
+    const query = data.query.trim().slice(0, 200);
+    if (!query) return { status: 'invalid_input' };
+    const context = await workspaceContext(data.workspaceId);
+    if (context.status !== 'ok') return context;
+    const result = await context.client
+      .from('client_notes')
+      .select(
+        'id,workspace_id,client_id,author_user_id,body,created_at,edited_at,pinned_at',
+      )
+      .eq('workspace_id', context.workspaceId)
+      .eq('client_id', data.clientId)
+      .ilike('body', likePattern(query))
+      .order('pinned_at', { ascending: false, nullsFirst: false })
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(SEARCH_LIMIT + 1);
+    if (result.error) return { status: 'unavailable' };
+    const rows = (result.data ?? []) as Note[];
+    const notes = await withAuthorLabels(
+      context.client,
+      context.workspaceId,
+      rows.slice(0, SEARCH_LIMIT),
+    );
+    return {
+      status: 'ok',
+      notes,
+      hasMore: rows.length > SEARCH_LIMIT,
+      nextCursor: null,
+    };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
+export async function setClientNotePin(
+  input: unknown,
+): Promise<{ status: Status | 'ok'; pinnedAt?: string | null }> {
+  try {
+    const data = inputRecord(input);
+    if (typeof data.pinned !== 'boolean') return { status: 'invalid_input' };
+    const context = await noteContext(data.noteId);
+    if (context.status !== 'ok') return context;
+    if (!authorize(context.actor, 'coaching_work', context.note.workspace_id))
+      return { status: 'denied' };
+    const result = await context.client.rpc('set_client_note_pin', {
+      p_note_id: context.note.id,
+      p_pinned: data.pinned,
+    });
+    if (result.error) return { status: mapDatabaseError(result.error) };
+    return {
+      status: 'ok',
+      pinnedAt: typeof result.data === 'string' ? result.data : null,
+    };
   } catch {
     return { status: 'unavailable' };
   }

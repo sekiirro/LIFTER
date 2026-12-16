@@ -8,7 +8,7 @@ import {
 } from '../../lib/auth/capabilities';
 
 const capabilityMigration = readFileSync(
-  'supabase/migrations/20261124090000_trainer_recovery_link_capability.sql',
+  'supabase/migrations/20270119100000_tp_po1_trainer_capabilities.sql',
   'utf8',
 );
 const auditMigration = readFileSync(

@@ -10,7 +10,7 @@ import {
   type DrilldownSourceRow,
   type ReportsData,
 } from '../../app/(app)/reports/ReportsView';
-import Page from '../../app/(app)/reports/page';
+import Page from '../../app/(app)/(gated)/reports/page';
 import { getMessages } from '../../lib/i18n';
 
 const mocks = vi.hoisted(() => ({
@@ -246,6 +246,7 @@ describe('CR-029-04 reports workspace drill-down pager UI', () => {
       );
       globalThis.window = dom.window as unknown as Window & typeof globalThis;
       globalThis.document = dom.window.document;
+      globalThis.HTMLFormElement = dom.window.HTMLFormElement;
       const { createRoot } = await import('react-dom/client');
 
       const host = dom.window.document.getElementById('root')!;
@@ -312,6 +313,7 @@ describe('CR-029-04 reports workspace drill-down pager UI', () => {
       );
       globalThis.window = dom.window as unknown as Window & typeof globalThis;
       globalThis.document = dom.window.document;
+      globalThis.HTMLFormElement = dom.window.HTMLFormElement;
       const { createRoot } = await import('react-dom/client');
 
       const host = dom.window.document.getElementById('root')!;

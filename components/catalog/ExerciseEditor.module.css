@@ -163,7 +163,8 @@
   min-inline-size: 0;
 }
 
-.field label {
+.field label,
+.field > span:first-child {
   font-size: var(--text-sm);
   font-weight: 600;
 }
