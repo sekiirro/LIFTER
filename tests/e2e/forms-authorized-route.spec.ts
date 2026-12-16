@@ -1023,6 +1023,10 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
 test('real route autosave exposes each state, retries failures, and records save-to-ack latency', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   test.setTimeout(120_000);
   await signIn(page);
   let mode: 'normal' | 'slow' | 'error' | 'retry' | 'conflict' = 'normal';
@@ -1244,6 +1248,10 @@ test('real route autosave exposes each state, retries failures, and records save
 test('submitted answer edits wait for explicit correction and use the latest revision', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   // Earlier autosave coverage persists a draft. A fresh assignment keeps this
   // correction flow independent of that test's saved question progress.
   const correctionAssignmentId = await createCorrectionAssignment();
