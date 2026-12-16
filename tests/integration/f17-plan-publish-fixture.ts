@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
 
@@ -15,16 +16,7 @@ export async function seedSubmittedIntake(
   } = {},
   answers: Record<string, string> = { q1: 'submitted' },
 ) {
-  const [currentPolicy] = await tx`
-    select version
-    from app_private.terms_policy_versions
-    where policy_kind = 'terms' and status = 'published'
-    order by created_at desc, version desc
-    limit 1
-  `;
-  if (!currentPolicy)
-    throw new Error('Current published terms policy is missing');
-  const policy = currentPolicy.version as string;
+  const policy = await currentTermsPolicyVersion(tx);
   const formId = randomUUID();
   const assignmentId = randomUUID();
   const assignmentPolicyId = randomUUID();
