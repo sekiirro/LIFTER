@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { cpCopy } from '../../lib/client-portal/copy';
 import AxeBuilder from '@axe-core/playwright';
+import { settleAnimations } from './settle-animations';
 import {
   captureHeroScreenshot,
   heroEvidenceDirectory,
@@ -151,6 +152,7 @@ async function captureScenario(
     scenario.locale === 'ar' ? 'rtl' : 'ltr',
   );
   await expect(page.locator('main form')).toHaveCount(1);
+  await settleAnimations(page);
   const axe = await new AxeBuilder({ page })
     .include('main')
     .include('aside')

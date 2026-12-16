@@ -378,7 +378,7 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     for (const variant of variants) {
       await applyVariant(page, context, variant);
       const messages = getMessages(variant.locale);
-      await page.goto('/progress');
+      await page.goto('/progress', { waitUntil: 'domcontentloaded' });
       await expect(
         page.getByRole('heading', {
           level: 1,

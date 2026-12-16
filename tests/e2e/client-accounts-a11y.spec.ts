@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
-import { settleAnimations } from './registration-hero-evidence';
+import { settleAnimations } from './settle-animations';
 
 const origin = new URL(process.env.PLAYWRIGHT_BASE_URL!).origin;
 const local = Boolean(

@@ -34,11 +34,11 @@
   inline-size: 100%;
 }
 .primary {
-  background: var(--cp-accent);
-  color: var(--cp-on-accent);
+  background: var(--brand-fill, var(--tint-fill));
+  color: var(--brand-on-fill, var(--on-tint));
 }
 .primary:hover:not(:disabled) {
-  background: var(--cp-accent-hover);
+  background: var(--brand-fill-hover, var(--tint-fill-hover));
 }
 .secondary {
   background: var(--fill-3);
