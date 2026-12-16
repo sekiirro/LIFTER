@@ -216,6 +216,10 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
   });
 
   test('client Top 5 error state', async ({ page }) => {
+    test.fixme(
+      true,
+      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+    );
     test.setTimeout(240_000);
     const db = sql();
     try {

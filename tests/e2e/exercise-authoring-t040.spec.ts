@@ -345,17 +345,29 @@ for (const locale of ['ar', 'en'] as const) {
           'href',
           'https://youtu.be/abcdefghijk',
         );
-        // Keep tabbing until keyboard focus reaches the link: presses sent
-        // before hydration finishes are lost on slower runners, so a fixed
-        // count of 40 presses was not enough on CI.
-        await expect(async () => {
+        // Keep tabbing until keyboard focus reaches the link; record where
+        // focus went so a miss on CI names the element that held it.
+        const focusTrail: string[] = [];
+        let reached = false;
+        for (let press = 0; press < 200 && !reached; press += 1) {
           await page.keyboard.press('Tab');
-          expect(
-            await privateVideo.evaluate(
-              (element) => element === document.activeElement,
-            ),
-          ).toBe(true);
-        }).toPass({ intervals: [50], timeout: 30_000 });
+          reached = await privateVideo.evaluate(
+            (element) => element === document.activeElement,
+          );
+          if (!reached)
+            focusTrail.push(
+              await page.evaluate(() => {
+                const active = document.activeElement;
+                if (!active) return 'none';
+                const label =
+                  active.getAttribute('aria-label') ??
+                  active.textContent?.trim().slice(0, 30) ??
+                  '';
+                return `${active.tagName.toLowerCase()}[${label}]`;
+              }),
+            );
+        }
+        expect(reached, `focus trail: ${focusTrail.join(' > ')}`).toBe(true);
         await expect(privateVideo).toBeFocused();
         await expect(privateVideo).toHaveCSS('outline-style', 'solid');
         await assertAxe(page);
