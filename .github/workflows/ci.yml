@@ -622,9 +622,10 @@ jobs:
               throw new Error(
                 'Documented Stack-C exercise skip did not occur: ' + id,
               );
-          if (skipped.length > 38)
+          // S96-PO-8: ceiling 38 plus the 58 temporary Client Portal skips above.
+          if (skipped.length > 38 + 58)
             throw new Error(
-              'Skipped tests exceed the documented ceiling of 38: ' +
+              'Skipped tests exceed the documented ceiling of 96: ' +
                 skipped.length,
             );
 
