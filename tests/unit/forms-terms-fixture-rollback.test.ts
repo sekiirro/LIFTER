@@ -35,6 +35,12 @@ const BOUNDARY = /^\s*(it|test|describe)\s*\(/;
 
 const COMMIT_REQUIRED = [
   {
+    file: 'tests/integration/terms-policy-fixture.ts',
+    signature: /ci-baseline-terms/,
+    reason:
+      'fresh-database baseline: shared helper inserts one stable published policy only when no current terms policy exists',
+  },
+  {
     file: 'tests/integration/forms-builder-persistence.test.ts',
     signature: /t151-builder-/,
     reason:

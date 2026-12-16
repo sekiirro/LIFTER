@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import {
@@ -20,16 +21,7 @@ let termsPolicyVersion: string;
 
 beforeAll(async () => {
   context = await clientContext();
-  const [currentTerms] = await db`
-    select version
-    from app_private.terms_policy_versions
-    where policy_kind = 'terms' and status = 'published'
-    order by created_at desc, version desc
-    limit 1
-  `;
-  if (!currentTerms)
-    throw new Error('Current published terms policy is missing');
-  termsPolicyVersion = currentTerms.version as string;
+  termsPolicyVersion = await currentTermsPolicyVersion(db);
 });
 afterAll(async () => db.end());
 
