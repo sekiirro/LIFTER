@@ -732,10 +732,8 @@ test.describe('required local authenticated registration acceptance', () => {
   test('studio motion evidence uses a fictional receipt URL', async ({
     browser,
   }) => {
-    test.skip(
-      !process.env.LIFTER_SCREENSHOT_DIR,
-      'Evidence directory not requested',
-    );
+    // Runs on every CI shard (CI forbids new skips); evidence falls back to
+    // the temp screenshot directory when none is requested.
     await mkdir(screenshotDir, { recursive: true });
     const context = await browser.newContext({
       viewport: { width: 1920, height: 951 },
