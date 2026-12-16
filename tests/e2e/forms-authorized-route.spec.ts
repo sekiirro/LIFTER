@@ -226,7 +226,12 @@ async function signIn(page: Page) {
   await signInForm.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).not.toHaveURL(/\/login(?:[?#]|$)/u);
-  await settleAnimations(page);
+  // The post-sign-in landing can redirect once more; settle on the page that
+  // stays rather than on one that is navigating away.
+  await expect(async () => {
+    await page.waitForLoadState('load');
+    await settleAnimations(page);
+  }).toPass({ timeout: 30_000 });
 }
 
 async function advanceToGoal(

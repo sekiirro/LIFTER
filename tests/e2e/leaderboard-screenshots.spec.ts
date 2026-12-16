@@ -265,6 +265,10 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
   test('client account settings (username and participation)', async ({
     page,
   }) => {
+    test.fixme(
+      true,
+      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+    );
     test.setTimeout(240_000);
     await forEachVariant(page, listed[2]!, async (variant) => {
       const m = getMessages(variant.locale);
