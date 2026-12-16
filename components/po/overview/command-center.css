@@ -1,0 +1,377 @@
+/* Platform Owner Command center (P4-1). Apple DS tokens only; no Liquid Glass. */
+.po-cc {
+  display: grid;
+  gap: var(--space-6, 24px);
+  padding: var(--space-6, 24px) var(--space-8, 32px) var(--space-10, 40px);
+  max-inline-size: 1320px;
+  margin-inline: auto;
+  min-inline-size: 0;
+}
+.po-cc-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.po-cc-head-icon {
+  color: var(--tint);
+  flex: none;
+}
+.po-cc-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.po-cc-card {
+  background: var(--bg-grouped-secondary);
+  border-radius: 14px;
+  padding: 20px;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.po-cc-money {
+  grid-column: span 8;
+}
+.po-cc-attention {
+  grid-column: span 4;
+  padding-inline: 8px;
+}
+.po-cc-attention .po-cc-eyebrow {
+  padding-inline: 12px;
+}
+.po-cc-trend {
+  grid-column: span 8;
+}
+.po-cc-counts {
+  grid-column: span 4;
+}
+.po-cc-ws {
+  grid-column: span 7;
+}
+.po-cc-pkg {
+  grid-column: span 5;
+}
+.po-cc-team {
+  grid-column: 1 / -1;
+}
+.po-cc-team-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 16px 32px;
+  align-items: start;
+}
+@media (max-width: 767px) {
+  .po-cc-team-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.po-cc-now {
+  margin-block-start: 4px;
+  color: var(--label-2);
+}
+.po-cc-status {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.po-cc-status li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 7px;
+  font-size: 15px;
+  color: var(--label);
+  border-block-end: 0.5px solid var(--separator);
+}
+.po-cc-status li:last-child {
+  border-block-end: 0;
+}
+.po-cc-status li > span:last-child {
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .po-cc-money,
+  .po-cc-attention,
+  .po-cc-trend,
+  .po-cc-counts,
+  .po-cc-ws,
+  .po-cc-pkg,
+  .po-cc-team {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 767px) {
+  .po-cc {
+    padding: 16px 16px 32px;
+    gap: 16px;
+  }
+  .po-cc-card {
+    padding: 16px;
+  }
+}
+
+.po-cc-eyebrow {
+  margin: 0;
+  font-size: var(--text-footnote, 13px);
+  font-weight: 600;
+  color: var(--label-2);
+}
+.po-cc-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.po-cc-hero-value {
+  margin: 2px 0 4px;
+  font-size: clamp(2rem, 1.4rem + 1.6vw, 2.75rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: var(--label);
+}
+.po-cc-delta {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-subheadline, 15px);
+  color: var(--label-2);
+}
+[dir='rtl'] .po-cc-delta svg {
+  transform: scaleX(-1);
+}
+.po-cc-warn {
+  margin: 8px 0 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--sys-orange-text, var(--label-2));
+}
+.po-cc-partitions {
+  overflow-x: auto;
+  margin-inline: -4px;
+}
+.po-cc-code {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.po-cc-pending {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--sys-orange-text, var(--label-2));
+}
+
+/* Tables (also used by the trend table view). */
+.po-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.po-table th,
+.po-table td {
+  padding: 8px 10px;
+  text-align: start;
+  border-block-end: 0.5px solid var(--separator);
+  white-space: nowrap;
+  color: var(--label);
+}
+.po-table thead th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--label-2);
+}
+.po-table tbody th {
+  font-weight: 500;
+}
+.po-table tr:last-child > * {
+  border-block-end: 0;
+}
+.po-table .num {
+  text-align: end;
+}
+.po-table .strong {
+  font-weight: 600;
+}
+.po-table td.empty {
+  text-align: center;
+  color: var(--label-2);
+  padding-block: 24px;
+}
+
+/* Attention list */
+.po-cc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+.po-cc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 56px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+.po-cc-row:hover {
+  background: var(--fill-4);
+}
+.po-cc-row:active {
+  background: var(--fill-3);
+}
+.po-cc-row:focus-visible,
+.po-cc-rank-row:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+.po-cc-row-icon {
+  inline-size: 30px;
+  block-size: 30px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--tinted-blue, var(--fill-3));
+  color: var(--sys-blue-text, var(--tint));
+}
+.po-cc-row-icon[data-kind='fx'] {
+  background: var(--tinted-orange, var(--fill-3));
+  color: var(--sys-orange-text, var(--label));
+}
+.po-cc-row[data-waiting] .po-cc-row-icon {
+  background: var(--fill-4);
+  color: var(--label-3);
+}
+.po-cc-badge {
+  min-inline-size: 28px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--tinted-orange, var(--fill-3));
+  color: var(--sys-orange-text, var(--label));
+}
+.po-cc-badge[data-zero] {
+  background: var(--fill-3);
+  color: var(--label-2);
+}
+.po-cc-chev {
+  flex: none;
+  color: var(--label-3);
+}
+[dir='rtl'] .po-cc-chev {
+  transform: scaleX(-1);
+}
+
+/* Counts */
+.po-cc-stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.po-cc-stats dt {
+  font-size: 13px;
+  color: var(--label-2);
+}
+.po-cc-stats dd {
+  margin: 2px 0 0;
+  font-size: 28px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--label);
+}
+
+/* Ranking with inline bars (single hue, 4px rounded ends — dataviz marks spec). */
+.po-cc-rank {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.po-cc-rank-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 10px 8px;
+  margin-inline: -8px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms ease-out;
+}
+a.po-cc-rank-row:hover {
+  background: var(--fill-4);
+}
+.po-cc-rank-name {
+  font-size: 15px;
+  color: var(--label);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.po-cc-rank-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--label);
+  text-align: end;
+}
+.po-cc-bar {
+  grid-column: 1 / -1;
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--fill-4);
+  overflow: hidden;
+}
+.po-cc-bar > span {
+  display: block;
+  block-size: 100%;
+  border-radius: 999px;
+  background: var(--tint);
+}
+.po-cc-rank-meta {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--label-2);
+  min-block-size: 0;
+}
+.po-cc-rank-meta:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .po-cc-row,
+  .po-cc-rank-row {
+    transition: none;
+  }
+}
+
+.po-cc-error {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 48px 32px;
+  max-inline-size: 640px;
+}
+
+@media (max-width: 767px) {
+  /* Phones keep currency + net; the full breakdown lives on Finance. */
+  .po-table .opt {
+    display: none;
+  }
+}

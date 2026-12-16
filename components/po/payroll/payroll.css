@@ -1,0 +1,194 @@
+/* Payroll studio (P9-4): people list + one employee-month as four steps. */
+.po-pr-month {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.po-pr-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.po-pr-people {
+  display: grid;
+  gap: 12px;
+  position: sticky;
+  top: 16px;
+}
+.po-pr-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  max-height: min(64vh, 640px);
+  overflow-y: auto;
+  border-radius: 14px;
+  background: var(--bg-grouped-secondary);
+}
+.po-pr-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 120ms ease-out;
+}
+.po-pr-person:hover {
+  background: var(--fill-4);
+}
+.po-pr-person[aria-current] {
+  background: var(--tinted-blue);
+}
+.po-pr-person:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 1px;
+}
+.po-pr-month-card {
+  min-width: 0;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--bg-grouped-secondary);
+}
+.po-pr-month-card[aria-busy] {
+  opacity: 0.7;
+  transition: opacity 160ms ease-out;
+}
+.po-pr-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.po-pr-locked {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--tinted-green);
+  color: var(--sys-green-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.po-pr-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.po-pr-steps > li {
+  display: grid;
+  gap: 10px;
+  padding: 16px 0 16px 0;
+  border-top: 1px solid var(--separator);
+}
+.po-pr-steps > li:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.po-pr-step-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.po-pr-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--fill-3);
+  color: var(--label-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.po-pr-step-n[data-done] {
+  background: var(--tinted-green);
+  color: var(--sys-green-text);
+}
+.po-pr-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+.po-pr-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.po-pr-form > :first-child:not([role='radiogroup']) {
+  flex: 1 1 200px;
+  max-width: 280px;
+}
+.po-pr-inputs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.po-pr-inputs > li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--fill-4);
+}
+.po-pr-inputs > li[data-picked] {
+  background: var(--tinted-blue);
+}
+.po-pr-inputs > li > .po-link-btn {
+  margin-inline-start: auto;
+}
+.po-pr-cat {
+  min-width: 84px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.po-pr-cat[data-cat='incentive'] {
+  color: var(--sys-green-text);
+}
+.po-pr-cat[data-cat='deduction'] {
+  color: var(--sys-red-text);
+}
+.po-pr-cat[data-cat='correction'] {
+  color: var(--sys-orange-text);
+}
+.po-pr-paid {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tinted-green);
+  color: var(--sys-green-text);
+}
+@media (max-width: 860px) {
+  .po-pr-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .po-pr-people {
+    position: static;
+  }
+  .po-pr-list {
+    max-height: 260px;
+  }
+  .po-pr-month-card {
+    padding: 16px;
+  }
+}

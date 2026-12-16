@@ -1,0 +1,98 @@
+/* Priorities (T4-2): reuses the Requests list/detail frame (requests.css) and Today rows (today.css). */
+.tp-pri-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tp-pri-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-3);
+  color: var(--label);
+  font-size: var(--type-footnote-size);
+  font-weight: 500;
+}
+.tp-pri-chip[aria-pressed='true'] {
+  background: var(--label);
+  color: var(--bg);
+}
+.tp-pri-chip:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.tp-pri-chip-n {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.tp-pri-item {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+}
+.tp-pri-item[data-bucket='overdue'] {
+  box-shadow: inset 3px 0 0 var(--sys-red);
+}
+[dir='rtl'] .tp-pri-item[data-bucket='overdue'] {
+  box-shadow: inset -3px 0 0 var(--sys-red);
+}
+.tp-pri-deadline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--fill-4);
+}
+.tp-pri-deadline[data-late] {
+  background: color-mix(in srgb, var(--sys-red) 10%, transparent);
+}
+.tp-pri-delivery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tp-pri-deliv {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed var(--separator-opaque);
+}
+.tp-pri-deliv[data-state='done'] {
+  border-style: solid;
+  border-color: var(--sys-green);
+}
+.tp-pri-quote {
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--sys-orange);
+  border-radius: 4px;
+  background: var(--fill-4);
+}
+.tp-req-count[data-unread] {
+  background: var(--destructive-fill);
+  color: #fff;
+}
+.tp-row-icon[data-kind='followup'] {
+  background: color-mix(in srgb, var(--tp-kind-followup) 14%, transparent);
+  color: var(--sys-teal-text);
+}
+.tp-row-icon[data-kind='food'] {
+  background: color-mix(in srgb, var(--tp-kind-food) 14%, transparent);
+  color: var(--sys-orange-text);
+}
+.tp-row-icon[data-kind='awaiting'] {
+  background: var(--fill-3);
+  color: var(--label-2);
+}
+.tp-pri {
+  --tp-kind-plan: var(--sys-indigo);
+  --tp-kind-followup: var(--sys-teal);
+  --tp-kind-food: var(--sys-orange);
+}

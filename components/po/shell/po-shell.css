@@ -1,0 +1,638 @@
+/* Platform Owner Portal (derived from tp-shell.css 2026-12-14) shell (T3-2). Apple DS tokens only; solid materials (no Liquid Glass). */
+
+[data-platform-shell] {
+  max-width: 100%;
+  overflow-x: clip;
+  --tp-page-bg: var(--workspace-canvas);
+  --tp-topbar-h: 52px;
+}
+[data-platform-shell] [data-slot='sidebar-inset'] {
+  background: var(--tp-page-bg);
+}
+
+.po-skip {
+  position: absolute;
+  inset-inline-start: 12px;
+  inset-block-start: -64px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--bg-grouped-secondary);
+  color: var(--label);
+  box-shadow: var(--shadow-popover);
+  font-weight: 600;
+}
+.po-skip:focus {
+  inset-block-start: 12px;
+}
+
+/* Top bar — sticky, solid, hairline only once content scrolls under it. */
+.po-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--tp-topbar-h);
+  padding: 8px 16px;
+  background: var(--tp-page-bg);
+  box-shadow: 0 0.5px 0 var(--separator);
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  [data-platform-shell] {
+    --tp-topbar-h: 60px;
+  }
+  .po-topbar {
+    padding-inline: 12px;
+  }
+}
+
+.po-icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 10px;
+  color: var(--label-2);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.po-icon-btn:hover {
+  background: var(--fill-3);
+  color: var(--label);
+}
+.po-icon-btn:active {
+  background: var(--fill-2);
+}
+.po-icon-btn:focus-visible,
+.po-search-trigger:focus-visible,
+.po-tab:focus-visible,
+.po-sheet-link:focus-visible,
+.po-notice:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
+}
+
+.po-bell-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.po-bell-badge {
+  pointer-events: none;
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  min-inline-size: 16px;
+  block-size: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-capsule);
+  background: var(--destructive-fill);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--tp-page-bg);
+}
+
+/* Sidebar search trigger */
+.po-search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 34px;
+  padding: 0 8px 0 10px;
+  border-radius: 9px;
+  background: var(--fill-3);
+  color: var(--label-2);
+  font-size: var(--type-subheadline-size);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.po-search-trigger:hover {
+  background: var(--fill-2);
+}
+.po-search-label {
+  flex: 1;
+  min-inline-size: 0;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-collapsible='icon'] .po-search-label,
+[data-collapsible='icon'] .po-search-trigger .po-kbd {
+  display: none;
+}
+.po-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-block-size: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--bg-grouped-secondary);
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+  color: var(--label-2);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .po-search-trigger {
+    min-block-size: 44px;
+  }
+  .po-search-trigger .po-kbd {
+    display: none;
+  }
+}
+
+.po-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--label-2);
+  font-weight: 500;
+}
+
+/* Mobile tab bar — solid bar with hairline, ≤767px only. */
+.po-tabbar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 40;
+  display: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px 4px env(safe-area-inset-bottom);
+  background: var(--bg-grouped-secondary);
+  box-shadow: 0 -0.5px 0 var(--separator);
+}
+@media (max-width: 767px) {
+  .po-tabbar {
+    display: grid;
+  }
+}
+.po-tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-block-size: 56px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  color: var(--label-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+}
+.po-tab span {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.po-tab[aria-current='page'] {
+  color: var(--tint-text);
+}
+.po-tab:active {
+  background: var(--fill-3);
+}
+.po-tab-dot {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: calc(50% + 8px);
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-red);
+  box-shadow: 0 0 0 1.5px var(--bg-grouped-secondary);
+}
+[dir='rtl'] .po-tab-dot {
+  inset-inline-start: auto;
+  inset-inline-end: calc(50% + 8px);
+}
+
+.po-sheet-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--label);
+  font-size: var(--type-body-size);
+}
+.po-sheet-link:hover {
+  background: var(--fill-3);
+}
+.po-sheet-link[aria-current='page'] {
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--tint-text);
+  font-weight: 600;
+}
+
+/* Notifications popover */
+.po-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  inline-size: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: start;
+}
+.po-notice:hover {
+  background: var(--fill-3);
+}
+.po-notice-dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-block-start: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+.po-notice[data-unread] .po-notice-dot {
+  background: var(--tint);
+}
+.po-notice[data-unread] .text-subheadline {
+  font-weight: 600;
+}
+
+/* Shared small pieces */
+.po-pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-capsule);
+  /* --tint-fill is a solid fill in this DS; pills need a soft tint. */
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--tint-text);
+  font-size: var(--type-caption-1-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.po-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: var(--control-sm);
+  padding: 0 12px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-3);
+  color: var(--tint-text);
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+.po-btn-secondary:hover {
+  background: var(--fill-2);
+}
+.po-skel {
+  background: var(--fill-4);
+  animation: tp-pulse var(--duration-skeleton, 1.4s) ease-in-out infinite;
+}
+@keyframes tp-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Command palette */
+.po-palette {
+  border-radius: 16px !important;
+}
+.po-palette-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 54px;
+  padding: 0 16px;
+  box-shadow: 0 0.5px 0 var(--separator);
+}
+.po-palette-list {
+  max-block-size: min(56vh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+.po-palette-list [cmdk-group-heading] {
+  padding: 10px 10px 4px;
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.po-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--label);
+  font-size: var(--type-body-size);
+  cursor: default;
+  user-select: none;
+}
+.po-palette-item[data-selected='true'] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.po-palette-item[data-selected='true'] svg {
+  color: inherit;
+}
+.po-palette-item[data-selected='true'] .po-pill {
+  background: color-mix(in srgb, var(--on-tint) 22%, transparent);
+  color: var(--on-tint);
+}
+/* The input row is the field: the caret + the row's tint hairline mark focus (no nested box). */
+.po-palette-input input:focus-visible {
+  outline: none;
+}
+.po-palette-input:focus-within {
+  box-shadow: 0 1px 0 var(--tint);
+}
+@media (pointer: coarse) {
+  .po-palette-item {
+    min-block-size: 44px;
+  }
+}
+.po-palette-foot {
+  display: flex;
+  gap: 16px;
+  padding: 8px 16px;
+  box-shadow: 0 -0.5px 0 var(--separator);
+  color: var(--label-2);
+  font-size: var(--type-caption-1-size);
+}
+@media (pointer: coarse) {
+  .po-palette-foot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .po-skel {
+    animation: none;
+  }
+  .po-icon-btn,
+  .po-search-trigger {
+    transition: none;
+  }
+}
+
+/* Showcase-only banner: makes synthetic data unmistakable. */
+.po-preview-banner {
+  position: fixed;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  z-index: 60;
+  padding: 4px 10px;
+  border-radius: var(--radius-capsule);
+  background: var(--sys-yellow);
+  color: #000;
+  font-size: var(--type-caption-1-size);
+  font-weight: 700;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .po-preview-banner {
+    inset-block-end: calc(78px + env(safe-area-inset-bottom));
+    inset-inline: 0;
+    inline-size: fit-content;
+    margin-inline: auto;
+  }
+}
+
+/* Status dot label (shared by Clients + Subscription). */
+.po-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-subheadline-size);
+  white-space: nowrap;
+}
+.po-status::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-gray);
+}
+.po-status[data-tone='green']::before {
+  background: var(--sys-green);
+}
+.po-status[data-tone='red']::before {
+  background: var(--sys-red);
+}
+.po-status[data-tone='blue']::before {
+  background: var(--sys-blue);
+}
+.po-status[data-tone='orange']::before {
+  background: var(--sys-orange);
+}
+
+/* Shared page title + muted text (moved from clients.css for every TP page). */
+.po-page-title {
+  margin: 0;
+  font-size: var(--type-large-title-size);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.po-muted {
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+}
+
+/* Route loading skeleton (TpPageSkeleton) */
+.po-skel-page {
+  display: grid;
+  gap: 12px;
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 28px 32px;
+}
+.po-skel {
+  border-radius: 10px;
+  background: var(--fill-4);
+  animation: tp-skel-pulse 1.4s ease-in-out infinite;
+}
+.po-skel-title {
+  inline-size: 220px;
+  block-size: 32px;
+}
+.po-skel-line {
+  inline-size: min(420px, 80%);
+  block-size: 14px;
+}
+.po-skel-rows {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 12px;
+}
+.po-skel-row {
+  block-size: 64px;
+  border-radius: 12px;
+}
+@keyframes tp-skel-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (max-width: 720px) {
+  .po-skel-page {
+    padding: 20px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .po-skel {
+    animation: none;
+  }
+}
+
+/* Keyboard shortcut reference (sheet + Settings), TP-PO-1 R7 */
+.po-shortcuts {
+  display: grid;
+  gap: var(--space-5, 20px);
+}
+.po-shortcuts-title {
+  margin: 0 0 var(--space-2, 8px);
+  padding-inline: var(--space-1, 4px);
+  color: var(--label-secondary, var(--label-2-solid));
+  font-size: var(--type-footnote-size, 13px);
+  font-weight: 600;
+}
+.po-shortcuts-list {
+  display: grid;
+  margin: 0;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--bg-grouped-secondary);
+  overflow: hidden;
+}
+.po-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 12px);
+  min-block-size: 44px;
+  padding-inline: var(--space-4, 16px);
+}
+.po-shortcut + .po-shortcut {
+  border-block-start: 0.5px solid var(--separator);
+}
+.po-shortcut dt {
+  color: var(--label);
+  font-size: var(--type-subheadline-size, 15px);
+}
+.po-shortcut dd {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.po-shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.po-shortcut .po-kbd {
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  justify-content: center;
+  color: var(--label);
+  font-size: 12px;
+}
+.po-shortcut-then {
+  color: var(--label-secondary, var(--label-2-solid));
+  font-size: 12px;
+}
+
+/* Trainer Settings grouped list rows (inset separators, iOS grouped list) */
+.po-set-row + .po-set-row {
+  box-shadow: inset 0 0.5px 0 var(--separator);
+}
+
+/* Shared PO text-link button (P4+). */
+.po-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  border: 0;
+  background: none;
+  padding: 4px 2px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--tint-text, var(--tint));
+  cursor: pointer;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.po-link-btn:hover {
+  text-decoration: underline;
+}
+.po-link-btn:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+
+/* AdaptiveSegments (P12-1): segmented control → pop-up menu when labels would truncate. */
+.po-adapt {
+  min-inline-size: 0;
+}
+.po-adapt-narrow {
+  display: none;
+  position: relative;
+  align-items: center;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+}
+.po-adapt-narrow select {
+  appearance: none;
+  min-block-size: 36px;
+  padding-block: 0;
+  padding-inline: 12px 32px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill-3);
+  color: var(--label);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  max-inline-size: 100%;
+}
+.po-adapt-narrow select:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+.po-adapt-narrow svg {
+  position: absolute;
+  inset-inline-end: 10px;
+  pointer-events: none;
+  color: var(--label-2);
+}
+@media (max-width: 479.98px) {
+  .po-adapt[data-narrow='sm'] .po-adapt-wide {
+    display: none;
+  }
+  .po-adapt[data-narrow='sm'] .po-adapt-narrow {
+    display: inline-flex;
+  }
+}
+@media (max-width: 639.98px) {
+  .po-adapt[data-narrow='md'] .po-adapt-wide {
+    display: none;
+  }
+  .po-adapt[data-narrow='md'] .po-adapt-narrow {
+    display: inline-flex;
+  }
+}
