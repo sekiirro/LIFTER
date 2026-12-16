@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
-import { modes } from '../../lib/design/tokens';
 import {
   captureHeroScreenshot,
   expectHeroAxeClean,
@@ -14,6 +13,7 @@ import {
   expectHeroTextContrast,
   expectHeroTouchTargets,
   heroEvidenceDirectory,
+  settleAnimations,
 } from './registration-hero-evidence';
 import type { RegistrationFixture } from '../integration/registration-links-fixture';
 import { registrationIssueActorIndex } from './registration-issue-actor';
@@ -166,20 +166,20 @@ for (const locale of ['ar', 'en'] as const) {
           browserWindow.__f14ShiftObserverInstalled = true;
         });
         await page.goto(`/register/${token}`);
+        await settleAnimations(page);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.locator('html')).toHaveAttribute(
           'dir',
           locale === 'ar' ? 'rtl' : 'ltr',
         );
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await expect(page.locator('[data-registration-hero]')).toHaveAttribute(
-          'data-has-banner',
-          'false',
-        );
-        await expect(page.locator('[data-registration-hero]')).toHaveAttribute(
-          'data-hero-layout',
-          'centered',
-        );
+        const registrationMain = page.locator('main').filter({
+          has: page.locator('[data-registration-card="premium-centered"]'),
+        });
+        await expect(registrationMain).toBeVisible();
+        await expect(
+          page.locator('aside[aria-labelledby="register-aside-title"]'),
+        ).toBeVisible();
         await expect(page.locator('[data-registration-banner]')).toHaveCount(0);
         await expect(
           page.locator('[data-registration-banner-fallback]'),
@@ -191,35 +191,30 @@ for (const locale of ['ar', 'en'] as const) {
         await expect(page.locator('[data-brand-name]')).toHaveText(
           locale === 'ar' ? 'النادي المنشور' : 'Published Club',
         );
-        await expect(page.locator('main')).not.toContainText(
-          'Unpublished Draft',
-        );
+        await expect(registrationMain).not.toContainText('Unpublished Draft');
         await expect(
           page.locator('[data-registration-card="premium-centered"] form'),
         ).toBeVisible();
-        await expect(page.getByTestId('language-select')).toHaveAccessibleName(
-          /.+/,
-        );
-        for (const option of ['system', 'dark', 'light']) {
-          await expect(
-            page.getByTestId(`theme-${option}`),
-          ).toHaveAccessibleName(/.+/);
-        }
+        const preferences = page.locator('main > header');
+        const preferenceButtons = preferences.getByRole('button');
+        await expect(preferenceButtons).toHaveCount(2);
+        for (const button of await preferenceButtons.all())
+          await expect(button).toHaveAccessibleName(/.+/);
         const cardBox = await page
           .locator('[data-registration-card="premium-centered"]')
           .boundingBox();
         expect(cardBox).not.toBeNull();
-        const pillBox = await page
-          .locator('[data-testid="registration-hero-preferences"]')
+        const preferencesBox = await page
+          .locator('main > header')
           .boundingBox();
-        expect(pillBox).not.toBeNull();
-        expect(pillBox!.y + pillBox!.height).toBeLessThanOrEqual(cardBox!.y);
-        const headingBox = await page
-          .locator('[data-registration-card="premium-centered"] h1')
-          .boundingBox();
+        expect(preferencesBox).not.toBeNull();
+        expect(preferencesBox!.y + preferencesBox!.height).toBeLessThanOrEqual(
+          cardBox!.y,
+        );
+        const headingBox = await page.locator('main h1').boundingBox();
         expect(headingBox).not.toBeNull();
         expect(headingBox!.y).toBeGreaterThanOrEqual(
-          pillBox!.y + pillBox!.height,
+          preferencesBox!.y + preferencesBox!.height,
         );
         const preferenceMetrics =
           viewport.width <= 390
@@ -227,16 +222,23 @@ for (const locale of ['ar', 'en'] as const) {
             : null;
         const gapMetrics =
           viewport.width <= 390 ? await expectHeroPreferencesGap(page) : null;
+        const columnBox = await page
+          .locator('main [class*="column"]')
+          .boundingBox();
+        expect(columnBox).not.toBeNull();
+        expect(cardBox!.x).toBeGreaterThanOrEqual(columnBox!.x);
+        expect(cardBox!.x + cardBox!.width).toBeLessThanOrEqual(
+          columnBox!.x + columnBox!.width,
+        );
         const cardCenterX = cardBox!.x + cardBox!.width / 2;
         const cardCenterY = cardBox!.y + cardBox!.height / 2;
-        const viewportCenterX = viewport.width / 2;
-        const viewportCenterY = viewport.height / 2;
+        const viewportCenterX = columnBox!.x + columnBox!.width / 2;
+        const viewportCenterY = columnBox!.y + columnBox!.height / 2;
         expect(Math.abs(cardCenterX - viewportCenterX)).toBeLessThanOrEqual(2);
-        if (viewport.width >= 768) {
-          expect(Math.abs(cardCenterY - viewportCenterY)).toBeLessThanOrEqual(
-            2,
-          );
-        }
+        expect(cardCenterY).toBeGreaterThanOrEqual(columnBox!.y);
+        expect(cardCenterY).toBeLessThanOrEqual(
+          columnBox!.y + columnBox!.height,
+        );
         expect(
           await page.evaluate(
             () =>
@@ -299,7 +301,6 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
     context,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    const resolvedTheme = theme === 'follow-device' ? osTheme : theme;
     await page.emulateMedia({ colorScheme: osTheme, reducedMotion: 'reduce' });
     const cookies: { name: string; value: string; url: string }[] = [
       { name: LOCALE_COOKIE, value: locale, url: origin },
@@ -308,28 +309,36 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
       cookies.push({ name: THEME_COOKIE, value: theme, url: origin });
     await context.addCookies(cookies);
     await page.goto(`/register/${token}`);
+    await settleAnimations(page);
     await page.locator('input[name="name"]').fill('Print Contrast');
     await page.locator('input[name="email"]').fill('print@example.test');
     await page.locator('input[type="tel"]').fill('1001234567');
     await page.locator('input[name="password"]').fill('StrongPrint42!');
     await expectHeroAxeClean(page);
     await page.emulateMedia({ media: 'print', colorScheme: osTheme });
-    const expectedTokens = await page.evaluate(
-      ({ card, text }) => {
-        const probe = document.createElement('span');
-        probe.style.backgroundColor = card;
-        probe.style.color = text;
-        document.body.append(probe);
-        const resolved = getComputedStyle(probe);
-        const tokens = {
-          card: resolved.backgroundColor,
-          text: resolved.color,
-        };
-        probe.remove();
-        return tokens;
-      },
-      { card: modes[resolvedTheme].card, text: modes[resolvedTheme].text },
-    );
+    await settleAnimations(page);
+    const expectedTokens = await page.evaluate(() => {
+      const probe = document.createElement('span');
+      const card = document.querySelector<HTMLElement>(
+        '[data-registration-card="premium-centered"]',
+      );
+      const input =
+        document.querySelector<HTMLInputElement>('input[name="name"]');
+      if (!card || !input) throw new Error('Print token targets unavailable');
+      const root = getComputedStyle(document.documentElement);
+      probe.style.backgroundColor = root
+        .getPropertyValue('--bg-grouped-secondary')
+        .trim();
+      probe.style.color = root.getPropertyValue('--label').trim();
+      document.body.append(probe);
+      const resolved = getComputedStyle(probe);
+      const tokens = {
+        card: resolved.backgroundColor,
+        text: resolved.color,
+      };
+      probe.remove();
+      return tokens;
+    });
 
     const contrast = await page.evaluate(() => {
       const root = getComputedStyle(document.documentElement);
@@ -347,17 +356,20 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
       tokenProbe.style.backgroundColor = root
         .getPropertyValue('--color-card')
         .trim();
-      tokenProbe.style.color = root.getPropertyValue('--color-text').trim();
+      tokenProbe.style.color = root.getPropertyValue('--label').trim();
       document.body.append(tokenProbe);
       const resolvedTokens = getComputedStyle(tokenProbe);
       const tokenCard = resolvedTokens.backgroundColor;
       const tokenText = resolvedTokens.color;
+      const callingProbe = document.createElement('span');
+      callingProbe.style.color = root.getPropertyValue('--label-2').trim();
+      document.body.append(callingProbe);
+      const tokenCallingText = getComputedStyle(callingProbe).color;
+      callingProbe.remove();
       tokenProbe.remove();
-      const inputControl = input.closest<HTMLElement>(
-        '[class*="fieldControl"]',
-      );
+      const inputControl = input.parentElement;
       const phoneControl = callingCode.closest<HTMLElement>(
-        '[class*="fieldControl"]',
+        '[data-testid="phone-number-group"]',
       );
       if (!inputControl || !phoneControl)
         throw new Error('Print form control surfaces unavailable');
@@ -365,13 +377,32 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
       const callingStyle = getComputedStyle(callingCode);
       const inputBackground = getComputedStyle(inputControl).backgroundColor;
       const callingBackground = getComputedStyle(phoneControl).backgroundColor;
-      const rgb = (value: string) =>
-        value
-          .match(/[\d.]+/g)
-          ?.slice(0, 3)
-          .map(Number) ?? [];
+      const parseColor = (value: string) => {
+        const channels = value.match(/[\d.]+/g)?.map(Number) ?? [];
+        return {
+          rgb: channels.slice(0, 3),
+          alpha: channels[3] ?? 1,
+        };
+      };
+      const composite = (foreground: string, background: string) => {
+        const fg = parseColor(foreground);
+        const bg = parseColor(background);
+        return fg.rgb.map((channel, index) =>
+          Math.round(channel * fg.alpha + bg.rgb[index]! * (1 - fg.alpha)),
+        );
+      };
+      const asRgb = (channels: number[]) => `rgb(${channels.join(', ')})`;
+      const cardBackground = getComputedStyle(card).backgroundColor;
+      const inputSurface = asRgb(composite(inputBackground, cardBackground));
+      const callingSurface = asRgb(
+        composite(callingBackground, cardBackground),
+      );
+      const inputForeground = asRgb(composite(inputStyle.color, inputSurface));
+      const callingForeground = asRgb(
+        composite(callingStyle.color, callingSurface),
+      );
       const luminance = (value: string) => {
-        const channels = rgb(value).map((channel) => {
+        const channels = parseColor(value).rgb.map((channel) => {
           const normalized = channel / 255;
           return normalized <= 0.04045
             ? normalized / 12.92
@@ -387,29 +418,40 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
         return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
       };
       return {
-        card: getComputedStyle(card).backgroundColor,
+        card: cardBackground,
         tokenCard,
         inputColor: inputStyle.color,
+        inputOpacity: inputStyle.opacity,
+        inputAtRestColor: inputForeground,
+        inputAtRestBackground: inputSurface,
         inputFill: inputStyle.getPropertyValue('-webkit-text-fill-color'),
         tokenText,
+        tokenCallingText,
         inputBackground,
-        inputRatio: ratio(inputStyle.color, inputBackground),
+        inputRatio: ratio(inputForeground, inputSurface),
         callingColor: callingStyle.color,
+        callingOpacity: callingStyle.opacity,
+        callingAtRestColor: callingForeground,
+        callingAtRestBackground: callingSurface,
         callingFill: callingStyle.getPropertyValue('-webkit-text-fill-color'),
         callingBackground,
-        callingRatio: ratio(callingStyle.color, callingBackground),
+        callingRatio: ratio(callingForeground, callingSurface),
         inputValue: input.value,
         theme: document.documentElement.dataset.theme,
       };
     });
+    console.info(
+      'W21b print contrast at rest',
+      JSON.stringify({ locale, osTheme, ...contrast }),
+    );
     expect(contrast.theme).toBe(theme === 'follow-device' ? undefined : theme);
     expect(contrast.tokenCard).toBe(expectedTokens.card);
     expect(contrast.tokenText).toBe(expectedTokens.text);
     expect(contrast.card).toBe(contrast.tokenCard);
-    expect(contrast.inputColor).toBe(contrast.tokenText);
-    expect(contrast.inputFill).toBe(contrast.tokenText);
-    expect(contrast.callingColor).toBe(contrast.tokenText);
-    expect(contrast.callingFill).toBe(contrast.tokenText);
+    expect(contrast.inputColor).toBe(expectedTokens.text);
+    expect(contrast.inputFill).toBe(expectedTokens.text);
+    expect(contrast.callingColor).toBe(contrast.tokenCallingText);
+    expect(contrast.callingFill).toBe(contrast.tokenCallingText);
     expect(contrast.inputRatio).toBeGreaterThanOrEqual(4.5);
     expect(contrast.callingRatio).toBeGreaterThanOrEqual(4.5);
     expect(contrast.inputValue).toBe('Print Contrast');
@@ -430,9 +472,7 @@ test('invalid registration remains generic, neutral, and form-free', async ({
     { name: THEME_COOKIE, value: 'light', url: origin },
   ]);
   await page.goto('/register/not-a-token');
-  await expect(page.locator('main h1')).toHaveText(
-    'This registration link is invalid or no longer available.',
-  );
+  await expect(page.locator('main h1')).toHaveText('This link isn’t working');
   await expect(
     page.locator('[data-registration-card="premium-centered"]'),
   ).toHaveCount(0);

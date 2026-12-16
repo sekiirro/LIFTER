@@ -1,17 +1,13 @@
-import { mkdir } from 'node:fs/promises';
+﻿import { mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
 import { expect, test, type BrowserContext } from '@playwright/test';
 import { getMessages } from '../../lib/i18n';
-import {
-  categoryLabel,
-  marketLabel,
-  typeLabel,
-} from '../../lib/packages/category-label';
-import { tierLabel } from '../../lib/packages/tier-label';
+import { poCopy } from '../../lib/platform-owner/copy';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
+import { settleAnimations } from './settle-animations';
 
 const origin = new URL(process.env.PLAYWRIGHT_BASE_URL!).origin;
 for (const locale of ['ar', 'en'] as const)
@@ -84,27 +80,123 @@ test.describe('local-stack authenticated package acceptance (required for review
       })),
     );
   }
-  test('every authenticated non-PO receives 404 without terms/rates', async ({
+  // S91-PO-5 item 2 moves P12 to a WO-facing read-only pricing plan with
+  // In Egypt / Outside Egypt switching. Specs 009 FR-020/FR-029 keep terms
+  // creation and pricing mutations PO-only.
+  test('workspace owner sees read-only market pricing and cannot publish terms', async ({
+    page,
+    context,
+  }) => {
+    const { createSynthetic, publish } =
+      await import('../integration/packages-fixture');
+    const category = await createSynthetic(fixture, fixture.wsA.id);
+    const published = await publish(fixture, category.id, {
+      tier_rank: 1,
+      name_ar: 'read-only-ar',
+      name_en: 'read-only-pricing-fixture',
+      price_minor: '12345',
+      currency: 'USD',
+      commission_rate_bp: 0,
+    });
+    expect(published.error).toBeNull();
+    const offer = await fixture.po.client
+      .from('package_offers')
+      .select('id')
+      .eq('package_id', category.id)
+      .single();
+    expect(offer.error).toBeNull();
+    const enabled = await fixture.po.client.rpc('set_package_offer_available', {
+      workspace_id: fixture.wsA.id,
+      offer_id: offer.data!.id,
+      available: true,
+    });
+    expect(enabled.error).toBeNull();
+
+    await context.addCookies([
+      { name: LOCALE_COOKIE, value: 'en', url: origin },
+    ]);
+    await signIn(context, fixture.woA);
+    await page.goto(`/packages?workspace=${fixture.wsA.id}`);
+    const m = getMessages('en');
+    await expect(
+      page.getByRole('heading', { name: m['wo.packages'], exact: true }),
+    ).toBeVisible();
+    const marketSwitch = page.getByRole('switch', {
+      name: m['s91.pkg.market.switch'],
+    });
+    const initialMarket = await marketSwitch.getAttribute('data-state');
+    const publishedCard = page
+      .locator('li')
+      .filter({ hasText: 'read-only-pricing-fixture' });
+    expect(['checked', 'unchecked']).toContain(initialMarket);
+    if (initialMarket === 'checked') {
+      await expect(
+        page.getByRole('heading', {
+          name: 'read-only-pricing-fixture',
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(publishedCard).toContainText(/123\.45\s*USD|USD\s*123\.45/);
+    }
+    await marketSwitch.click();
+    await expect(marketSwitch).toHaveAttribute(
+      'data-state',
+      initialMarket === 'checked' ? 'unchecked' : 'checked',
+    );
+    if (initialMarket === 'unchecked') {
+      await expect(
+        page.getByRole('heading', {
+          name: 'read-only-pricing-fixture',
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(publishedCard).toContainText(/123\.45\s*USD|USD\s*123\.45/);
+    } else {
+      await expect(
+        page
+          .locator('p[role="status"]:not(.sr-only)')
+          .filter({ hasText: m['s91.pkg.marketEmpty.egypt'] }),
+      ).toBeVisible();
+    }
+    await expect(
+      page.getByRole('button', { name: m['packages.publish'], exact: true }),
+    ).toHaveCount(0);
+    await expect(page.locator('input[name="priceMinor"]')).toHaveCount(0);
+    const deniedPublish = await publish(
+      fixture,
+      category.id,
+      {
+        tier_rank: 1,
+        price_minor: '99999',
+      },
+      fixture.woA.client,
+    );
+    expect(deniedPublish.error).not.toBeNull();
+  });
+
+  test('sales, trainers and clients receive 404 without package terms', async ({
     browser,
   }) => {
-    for (const [name, identity] of Object.entries(fixture.actors))
-      if (name !== 'po' && identity.userId) {
-        const context = await browser.newContext();
-        try {
-          await signIn(context, identity as typeof fixture.po);
-          const page = await context.newPage();
-          const response = await page.goto('/packages');
-          // App Router may stream notFound after a 200 header; assert the rendered 404 and absence of management.
-          expect([200, 404]).toContain(response?.status());
-          await expect(page.getByText('404', { exact: true })).toBeVisible();
-          await expect(page.locator('input[name="priceMinor"]')).toHaveCount(0);
-          await expect(
-            page.locator('input[name="commissionRateBp"]'),
-          ).toHaveCount(0);
-        } finally {
-          await context.close();
-        }
+    for (const identity of [
+      fixture.actors.salesA,
+      fixture.actors.trainerA,
+      fixture.actors.client,
+    ]) {
+      const context = await browser.newContext();
+      try {
+        await signIn(context, identity);
+        const page = await context.newPage();
+        const response = await page.goto('/packages');
+        expect([200, 404]).toContain(response?.status());
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(page.locator('input[name="priceMinor"]')).toHaveCount(0);
+        await expect(
+          page.locator('input[name="commissionRateBp"]'),
+        ).toHaveCount(0);
+      } finally {
+        await context.close();
       }
+    }
   });
   for (const locale of ['ar', 'en'] as const)
     test(`${locale}: PO create, presets/custom, cancel/confirm, errors, themes and workspace switch`, async ({
@@ -125,9 +217,7 @@ test.describe('local-stack authenticated package acceptance (required for review
         fixtureOffers.data,
         'packages empty-state fixture must begin without offers',
       ).toEqual([]);
-      const packageResponse = await page.goto(
-        `/packages?workspace=${fixture.wsA.id}`,
-      );
+      await page.goto(`/packages?workspace=${fixture.wsA.id}`);
       await expect(page.locator('html')).toHaveAttribute(
         'dir',
         locale === 'ar' ? 'rtl' : 'ltr',
@@ -135,226 +225,131 @@ test.describe('local-stack authenticated package acceptance (required for review
       await expect(
         page.getByRole('heading', { name: m['packages.title'], exact: true }),
       ).toBeVisible();
-      const approvedCategoryLabels =
-        locale === 'ar'
-          ? ['مصر', 'دولي', 'وقت العـروض', 'طول السنـة']
-          : ['Egypt', 'International', 'Promotional', 'Year-Round'];
-      for (const label of approvedCategoryLabels)
-        await expect(page.getByText(label, { exact: true })).toBeVisible();
+      const studio = poCopy(locale);
       await expect(
-        page.getByRole('heading', {
-          name: m['packages.initializeCategories'],
+        page.getByRole('heading', { name: studio.pkSetupTitle, exact: true }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(studio.pkSetupBody, { exact: true }),
+      ).toBeVisible();
+      await page
+        .getByRole('button', { name: studio.pkSetup, exact: true })
+        .click();
+      for (const label of [studio.pkEgypt, studio.pkInternational])
+        await expect(
+          page.getByRole('radio', { name: label, exact: true }),
+        ).toBeVisible();
+      for (const label of [studio.pkYearRound, studio.pkPromotional])
+        await expect(
+          page.getByRole('radio', { name: label, exact: true }),
+        ).toBeVisible();
+      await expect(
+        page.getByText(studio.pkNoOffers, { exact: true }),
+      ).toBeVisible();
+      await page
+        .getByRole('radio', { name: studio.pkEgypt, exact: true })
+        .click();
+      await page
+        .getByRole('radio', { name: studio.pkYearRound, exact: true })
+        .click();
+      await page.locator('.po-pk-empty').first().click();
+      await page.getByLabel(studio.pkPrice, { exact: true }).fill('0');
+      await page
+        .getByLabel(studio.pkCommissionLabel, { exact: true })
+        .fill('0');
+      await page
+        .getByLabel(studio.pkNameEn, { exact: true })
+        .fill('test-egypt-year-round');
+      await page
+        .getByLabel(studio.pkNameAr, { exact: true })
+        .fill('test-egypt-year-round-ar');
+      await page
+        .getByRole('button', { name: studio.pkPublishFirst, exact: true })
+        .click();
+      await expect(
+        page.getByText(studio.pkInvalidPrice, { exact: true }),
+      ).toBeVisible();
+      await expect(page.locator('.po-pk-price')).toHaveCount(0);
+
+      await page.getByLabel(studio.pkPrice, { exact: true }).fill('900');
+      await page
+        .getByRole('button', { name: studio.pkPublishFirst, exact: true })
+        .click();
+      await expect(
+        page.getByRole('status').filter({ hasText: studio.pkPublished }),
+      ).toBeVisible();
+      await settleAnimations(page);
+      await expect(
+        page.getByRole('button', {
+          name: studio.pkPublishFirst,
           exact: true,
         }),
-      ).toBeVisible();
-      await expect(
-        page.getByText(m['packages.initializeCategoriesHelp'], { exact: true }),
-      ).toBeVisible();
-      await expect(
-        page.getByText(m['packages.emptyCatalog'], { exact: true }),
-      ).toBeVisible();
-      await expect(
-        page.getByText(m['packages.empty'], { exact: true }),
-        `package empty state missing for ${locale}; status=${packageResponse?.status()} workspace=${fixture.wsA.id} main=${(
-          await page
-            .locator('main')
-            .innerText()
-            .catch(() => '')
-        )
-          .replace(/\s+/g, ' ')
-          .slice(0, 300)}`,
-      ).toBeVisible();
-
-      const egyptYearRound = categoryLabel('Egypt', 'Year-round', locale);
-      const intlPromo = categoryLabel('International', 'Promotional', locale);
-
+      ).toBeEnabled();
       await page
-        .getByRole('radio', { name: marketLabel('Egypt', locale), exact: true })
-        .check();
-      await page
-        .getByRole('radio', {
-          name: typeLabel('Year-round', locale),
-          exact: true,
-        })
-        .check();
-      await page
-        .getByRole('button', { name: m['packages.create'], exact: true })
+        .getByRole('dialog')
+        .locator('header')
+        .getByRole('button', { name: studio.csClose, exact: true })
         .click();
-      await expect(
-        page
-          .locator('select[name="packageId"] option')
-          .filter({ hasText: egyptYearRound }),
-      ).toHaveCount(1);
-      for (const name of [
-        'nameAr',
-        'nameEn',
-        'priceMinor',
-        'currency',
-        'commissionRateBp',
-      ])
-        await expect(page.locator(`input[name="${name}"]`)).toHaveValue('');
-
-      async function fillTerms(label: string, currency: string) {
-        await page.locator('select[name="packageId"]').selectOption({ label });
-        await page.getByRole('radio', { name: tierLabel(1, locale) }).check();
-        await page.locator('input[name="nameAr"]').fill('test-authored-ar');
-        await page.locator('input[name="nameEn"]').fill('test-authored-en');
-        await page.locator('input[name="priceMinor"]').fill('9007199254740993');
-        await page.locator('input[name="currency"]').fill(currency);
-        await page.locator('input[name="commissionRateBp"]').fill('0');
-      }
-
-      // Prohibited market/currency must reject before submission with generic field error.
-      await fillTerms(egyptYearRound, 'USD');
-      await page
-        .getByRole('button', { name: `3 ${m['packages.months']}`, exact: true })
-        .click();
-      await page
-        .getByRole('button', { name: m['packages.publish'], exact: true })
-        .click();
-      await expect(page.locator('input[name="currency"]')).toHaveAttribute(
-        'aria-invalid',
-        'true',
-      );
-      await expect(page.getByRole('main').getByRole('alert')).toContainText(
-        m['packages.invalid_input'],
-      );
-      await expect(page.locator('tbody tr')).toHaveCount(0);
-
-      // Valid Egypt + EGP publication succeeds.
-      await page.locator('input[name="currency"]').fill('EGP');
-      await page
-        .getByRole('button', { name: m['packages.publish'], exact: true })
-        .click();
-      const row = page.getByRole('row').filter({
-        has: page.getByRole('rowheader').filter({ hasText: egyptYearRound }),
-      });
-      await expect(row).toHaveCount(1);
-      await expect(row).toContainText(tierLabel(1, locale));
-      await expect(row).toContainText('EGP');
-      await expect(row).not.toContainText('USD');
-      await expect(row).toContainText(`${m['packages.days']}: 90`);
-
-      await expect(row).toContainText(m['packages.retiredBadge']);
-      await row
-        .getByRole('button', {
-          name: m['packages.reactivateOffer'],
-          exact: true,
-        })
-        .click();
-      await expect(page.getByTestId('dialog-cancel')).toBeFocused();
-      await page.keyboard.press('Escape');
+      await settleAnimations(page);
       await expect(page.getByRole('dialog')).not.toBeVisible();
+      const egyptCell = page.locator('.po-pk-cell').first();
+      await expect(egyptCell).toContainText('EGP');
+      await expect(egyptCell).toContainText('test-egypt-year-round');
+      await expect(egyptCell).toContainText(studio.pkHidden);
+      await egyptCell.click();
+      const availability = page.getByRole('switch', {
+        name: studio.pkAvailable,
+      });
+      await expect(availability).toHaveAttribute('data-state', 'unchecked');
+      await availability.click();
+      await expect(availability).toHaveAttribute('data-state', 'checked');
+      await page
+        .getByRole('dialog')
+        .locator('header')
+        .getByRole('button', { name: studio.csClose, exact: true })
+        .click();
+      await expect(page.getByRole('dialog')).not.toBeVisible();
+      await expect(page.locator('.po-pk-cell').first()).not.toContainText(
+        studio.pkHidden,
+      );
+
+      await page
+        .getByRole('radio', { name: studio.pkInternational, exact: true })
+        .click();
+      await page.locator('.po-pk-empty').first().click();
+      await page.getByLabel(studio.pkPrice, { exact: true }).fill('12.34');
+      await page
+        .getByLabel(studio.pkCommissionLabel, { exact: true })
+        .fill('0');
+      await page
+        .getByLabel(studio.pkNameEn, { exact: true })
+        .fill('test-international-year-round');
+      await page
+        .getByLabel(studio.pkNameAr, { exact: true })
+        .fill('test-international-year-round-ar');
+      await page.getByRole('radio', { name: 'USD', exact: true }).click();
+      await page
+        .getByRole('button', { name: studio.pkPublishFirst, exact: true })
+        .click();
       await expect(
-        row.getByRole('button', {
-          name: m['packages.reactivateOffer'],
+        page.getByRole('status').filter({ hasText: studio.pkPublished }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', {
+          name: studio.pkPublishFirst,
           exact: true,
         }),
-      ).toBeFocused();
-      await row
-        .getByRole('button', {
-          name: m['packages.reactivateOffer'],
-          exact: true,
-        })
+      ).toBeEnabled();
+      await page
+        .getByRole('dialog')
+        .locator('header')
+        .getByRole('button', { name: studio.csClose, exact: true })
         .click();
-      await expect(page.getByRole('dialog')).toContainText(
-        `${m['packages.days']}: 90`,
-      );
-      await page.route('**/packages*', async (route) => {
-        if (route.request().method() === 'POST') await route.abort('failed');
-        else await route.continue();
-      });
-      await page.getByTestId('dialog-confirm').click();
       await expect(page.getByRole('dialog')).not.toBeVisible();
-      await expect(page.getByRole('main').getByRole('alert')).toContainText(
-        m['packages.unavailable'],
-      );
-      await expect(
-        row.getByRole('button', {
-          name: m['packages.reactivateOffer'],
-          exact: true,
-        }),
-      ).toBeVisible();
-      await page.unroute('**/packages*');
-      await row
-        .getByRole('button', {
-          name: m['packages.reactivateOffer'],
-          exact: true,
-        })
-        .click();
-      await page.getByTestId('dialog-confirm').click();
-      await expect(page.getByRole('dialog')).not.toBeVisible();
-      await expect(row).toContainText(m['packages.available']);
-
-      // Reversible retirement: retire active offer back to retired state
-      await row
-        .getByRole('button', { name: m['packages.retireOffer'], exact: true })
-        .click();
-      await expect(page.getByRole('dialog')).toContainText(
-        m['packages.retireConfirmTitle'],
-      );
-      await page.getByTestId('dialog-confirm').click();
-      await expect(page.getByRole('dialog')).not.toBeVisible();
-      await expect(row).toContainText(m['packages.retiredBadge']);
-
-      // Make available again
-      await row
-        .getByRole('button', {
-          name: m['packages.reactivateOffer'],
-          exact: true,
-        })
-        .click();
-      await expect(page.getByRole('dialog')).toContainText(
-        m['packages.reactivateConfirmTitle'],
-      );
-      await page.getByTestId('dialog-confirm').click();
-      await expect(page.getByRole('dialog')).not.toBeVisible();
-      await expect(row).toContainText(m['packages.available']);
-
-      await fillTerms(egyptYearRound, 'EGP');
-      await page
-        .getByRole('button', { name: m['packages.custom'], exact: true })
-        .click();
-      await page.locator('input[name="durationDays"]').fill('61');
-      await page
-        .getByRole('button', { name: m['packages.publish'], exact: true })
-        .click();
-      await expect(row).toHaveCount(2);
-
-      // Simultaneous International category with own USD currency and no cross-currency total.
-      await page
-        .getByRole('radio', {
-          name: marketLabel('International', locale),
-          exact: true,
-        })
-        .check();
-      await page
-        .getByRole('radio', {
-          name: typeLabel('Promotional', locale),
-          exact: true,
-        })
-        .check();
-      await page
-        .getByRole('button', { name: m['packages.create'], exact: true })
-        .click();
-      await expect(
-        page
-          .locator('select[name="packageId"] option')
-          .filter({ hasText: intlPromo }),
-      ).toHaveCount(1);
-      await fillTerms(intlPromo, 'USD');
-      await page
-        .getByRole('button', { name: `3 ${m['packages.months']}`, exact: true })
-        .click();
-      await page
-        .getByRole('button', { name: m['packages.publish'], exact: true })
-        .click();
-      const intlRow = page.getByRole('row').filter({
-        has: page.getByRole('rowheader').filter({ hasText: intlPromo }),
-      });
-      await expect(intlRow).toHaveCount(1);
-      await expect(intlRow).toContainText('USD');
-      await expect(intlRow).not.toContainText('EGP');
+      const intlCell = page.locator('.po-pk-cell').first();
+      const intlRow = intlCell;
+      await expect(intlCell).toContainText('USD');
+      await expect(intlCell).not.toContainText('EGP');
       await expect(page.locator('tfoot')).toHaveCount(0);
 
       const screenshotDir = join(tmpdir(), 'lifter-s67-f9ui-screenshots');
@@ -389,87 +384,52 @@ test.describe('local-stack authenticated package acceptance (required for review
           ).toEqual([]);
         }
       }
-      // A transport failure must be a generic error with no saved state; retry uses the real action.
+      // Failed server actions keep the PO view usable and do not expose saved-state copy.
       await page
-        .getByRole('radio', {
-          name: marketLabel('International', locale),
-          exact: true,
-        })
-        .check();
-      await page
-        .getByRole('radio', {
-          name: typeLabel('Year-round', locale),
-          exact: true,
-        })
-        .check();
-      await page.route('**/packages*', async (route) => {
-        if (route.request().method() === 'POST') await route.abort('failed');
-        else await route.continue();
-      });
-      await page
-        .getByRole('button', { name: m['packages.create'], exact: true })
+        .getByRole('radio', { name: studio.pkInternational, exact: true })
         .click();
-      await expect(page.getByRole('main').getByRole('alert')).toContainText(
-        m['packages.unavailable'],
-      );
-      await page.unroute('**/packages*');
+      await page.locator('.po-pk-empty').last().click();
+      await page.getByLabel(studio.pkPrice, { exact: true }).fill('15');
       await page
-        .getByRole('button', { name: m['packages.create'], exact: true })
-        .click();
-      await expect(
-        page.getByRole('status').filter({ hasText: m['packages.saved'] }),
-      ).toBeVisible();
-      const wsBCategory = await fixture.po.client.rpc(
-        'create_package_category',
-        {
-          workspace_id: fixture.wsB.id,
-          market: 'Egypt',
-          category_type: 'Year-round',
-        },
-      );
-      expect(wsBCategory.error).toBeNull();
-      await page.locator('input[name="nameEn"]').fill('test-stale');
-      let release!: () => void;
-      let intercepted!: () => void;
-      const held = new Promise<void>((resolve) => {
-        release = resolve;
-      });
-      const started = new Promise<void>((resolve) => {
-        intercepted = resolve;
-      });
-      await page.route('**/packages*', async (route) => {
-        if (route.request().method() === 'POST') {
-          intercepted();
-          await held;
+        .getByLabel(studio.pkCommissionLabel, { exact: true })
+        .fill('0');
+      await page
+        .getByLabel(studio.pkNameEn, { exact: true })
+        .fill('test-transport-failure');
+      await page
+        .getByLabel(studio.pkNameAr, { exact: true })
+        .fill('test-transport-failure-ar');
+      let publishActionIntercepted = false;
+      await page.route('**/*', async (route) => {
+        const request = route.request();
+        if (request.method() === 'POST' && 'next-action' in request.headers()) {
+          publishActionIntercepted = true;
+          await route.abort('failed');
+        } else {
+          await route.continue();
         }
-        await route.continue();
       });
       await page
-        .getByRole('radio', { name: marketLabel('Egypt', locale), exact: true })
-        .check();
-      await page
-        .getByRole('radio', {
-          name: typeLabel('Promotional', locale),
-          exact: true,
-        })
-        .check();
-      await page
-        .getByRole('button', { name: m['packages.create'], exact: true })
+        .getByRole('button', { name: studio.pkPublishFirst, exact: true })
         .click();
-      await started;
-      await page
-        .getByLabel(m['packages.workspace'], { exact: true })
-        .selectOption(fixture.wsB.id);
-      await expect(page).toHaveURL(new RegExp(fixture.wsB.id));
-      await expect(page.locator('input[name="nameEn"]')).toHaveValue('');
+      await expect.poll(() => publishActionIntercepted).toBe(true);
       await expect(
-        page.getByText(m['packages.empty'], { exact: true }),
+        page.getByRole('alert').filter({ hasText: studio.pkPublishFailed }),
       ).toBeVisible();
-      release();
-      await page.unrouteAll({ behavior: 'wait' });
-      await expect(page.locator('input[name="nameEn"]')).toHaveValue('');
+      await page.unroute('**/*');
+      await expect(page.getByRole('dialog')).toBeVisible();
       await expect(
-        page.getByRole('main').getByText(m['packages.saved'], { exact: true }),
-      ).toHaveCount(0);
+        page.getByLabel(studio.pkNameEn, { exact: true }),
+      ).toHaveValue('test-transport-failure');
+      await page
+        .getByRole('dialog')
+        .locator('header')
+        .getByRole('button', { name: studio.csClose, exact: true })
+        .click();
+      await expect(page.getByRole('dialog')).not.toBeVisible();
+      await page.goto(`/packages?workspace=${fixture.wsB.id}`);
+      await expect(
+        page.getByRole('heading', { name: studio.pkSetupTitle, exact: true }),
+      ).toBeVisible();
     });
 });

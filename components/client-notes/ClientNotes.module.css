@@ -131,7 +131,7 @@
 }
 
 .textarea[readonly] {
-  color: var(--label-3);
+  color: var(--label-2);
 }
 
 .counter {
@@ -330,7 +330,7 @@
 }
 .groupCount {
   margin-inline-start: auto;
-  color: var(--label-3);
+  color: var(--label-2);
   font-variant-numeric: tabular-nums;
   font-weight: 500;
 }
@@ -342,7 +342,7 @@
 
 /* Visual-fidelity pass: prototype split layout (list 380px | reader), one bordered surface. */
 .count {
-  color: var(--label-3);
+  color: var(--label-2);
   font-size: 0.75rem;
   font-weight: 550;
   font-variant-numeric: tabular-nums;
@@ -438,7 +438,7 @@
   z-index: 1;
   padding: 14px 10px 6px;
   background: var(--bg-grouped-secondary);
-  color: var(--label-3);
+  color: var(--label-2);
   font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0;
@@ -513,7 +513,7 @@
   flex: none;
   place-items: center;
   border-radius: var(--radius-capsule);
-  background: var(--tint);
+  background: var(--tint-fill);
   color: var(--on-tint);
   font-size: 0.6875rem;
   font-weight: 700;
