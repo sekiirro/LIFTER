@@ -30,10 +30,15 @@ async function focusFirstRailLink(
 ): Promise<ElementHandle<SVGElement | HTMLElement>> {
   const rail = page.getByTestId('nav-rail');
   await expect(rail).toBeVisible();
-  const links = rail.getByRole('link');
+  const navigation = page.getByRole('navigation');
+  const links = navigation.getByRole('link');
   await expect(links).toHaveCount(4);
-  await page.keyboard.press('Tab');
   const first = links.first();
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press('Tab');
+    if (await first.evaluate((element) => element === document.activeElement))
+      break;
+  }
   await expect(first).toBeFocused();
   const original = await first.elementHandle();
   if (!original) throw new Error('Expected a rail link node');
@@ -51,7 +56,7 @@ async function assertStaticAndIdentity(
   locale: 'ar' | 'en',
 ) {
   const rail = page.getByTestId('nav-rail');
-  const links = rail.getByRole('link');
+  const links = page.getByRole('navigation').getByRole('link');
 
   await expect(rail).toHaveAttribute('data-glass-runtime', 'static');
   await expect(links.first()).toBeFocused();

@@ -6,10 +6,51 @@ const OTHER = '564fe80e-ebe1-41d6-a4b2-fefe5887b5f3';
 const ID = '01e5aba6-c290-4258-a3cc-c91af0ef9667';
 const wo = { role: 'workspace_owner' as const, activeWorkspaceIds: [WS] };
 const po = { role: 'platform_owner' as const, activeWorkspaceIds: [] };
-const run = (who: typeof wo | typeof po, pathname: string, search = '') =>
-  evaluateRouteGate({ ...who, pathname, search });
+const trainer = { role: 'trainer' as const, activeWorkspaceIds: [WS] };
+const sales = { role: 'sales' as const, activeWorkspaceIds: [WS] };
+const client = { role: null, activeWorkspaceIds: [WS] };
+const run = (
+  who: typeof wo | typeof po | typeof trainer | typeof sales | typeof client,
+  pathname: string,
+  search = '',
+) => evaluateRouteGate({ ...who, pathname, search });
 
 describe('R-NOTFOUND-200 route gate (pure rules)', () => {
+  it('denies registration approvals for staff before the route loading boundary streams', () => {
+    expect(run(trainer, '/registration-approvals', `workspace=${WS}`)).toEqual({
+      status: 'not_found',
+      reason: 'approvals-role-denied',
+    });
+    expect(run(sales, '/registration-approvals', `workspace=${WS}`)).toEqual({
+      status: 'not_found',
+      reason: 'approvals-role-denied',
+    });
+    expect(run(wo, '/registration-approvals', `workspace=${WS}`).status).toBe(
+      'ok',
+    );
+    expect(run(po, '/registration-approvals', `workspace=${WS}`).status).toBe(
+      'ok',
+    );
+  });
+  it('denies the standalone Payments route to Trainers and client actors', () => {
+    expect(run(trainer, '/payments').status).toBe('not_found');
+    expect(run(client, '/payments').status).toBe('not_found');
+    expect(run(sales, '/payments').status).toBe('ok');
+    expect(run(wo, '/payments').status).toBe('ok');
+    expect(run(po, '/payments').status).toBe('ok');
+  });
+  it('limits the WO pricing portal to workspace owners and platform owners', () => {
+    expect(run(wo, '/packages', `workspace=${WS}`).status).toBe('ok');
+    expect(run(po, '/packages', `workspace=${WS}`).status).toBe('ok');
+    expect(run(trainer, '/packages', `workspace=${WS}`)).toEqual({
+      status: 'not_found',
+      reason: 'packages-role-denied',
+    });
+    expect(run(sales, '/packages', `workspace=${WS}`).status).toBe('not_found');
+    expect(run(client, '/packages', `workspace=${WS}`).status).toBe(
+      'not_found',
+    );
+  });
   describe('pattern: malformed dynamic id', () => {
     it.each([
       '/clients/not-a-uuid',

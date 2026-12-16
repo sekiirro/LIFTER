@@ -7,6 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { STAFF_RESET_TEST_RECIPIENT } from '../../lib/auth/staff-reset-hook';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { settleAnimations } from './settle-animations';
 
 const origin = new URL(process.env.PLAYWRIGHT_BASE_URL!).origin;
 
@@ -39,6 +40,7 @@ for (const locale of ['ar', 'en'] as const) {
       ).toEqual([]);
     }
     await page.goto('/login');
+    await page.getByRole('button', { name: m['auth.forgotPassword'] }).click();
     const resetRegion = page.getByRole('region', {
       name: m['auth.staffResetTitle'],
     });
@@ -137,6 +139,11 @@ test('staff reset request visual matrix stays accessible', async ({
           { name: THEME_COOKIE, value: theme, url: origin },
         ]);
         await page.goto('/login');
+        await page
+          .getByRole('button', {
+            name: getMessages(locale)['auth.forgotPassword'],
+          })
+          .click();
         await expect(page.locator('html')).toHaveAttribute(
           'dir',
           locale === 'ar' ? 'rtl' : 'ltr',
@@ -147,6 +154,7 @@ test('staff reset request visual matrix stays accessible', async ({
             name: getMessages(locale)['auth.staffResetTitle'],
           }),
         ).toBeVisible();
+        await settleAnimations(page);
         expect(
           (
             await new AxeBuilder({ page })

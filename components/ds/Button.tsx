@@ -13,7 +13,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         filled:
-          'bg-tint-fill text-on-tint hover:bg-[var(--tint-fill-hover)] data-[destructive]:bg-[var(--destructive-fill)]',
+          'bg-[var(--brand-fill,var(--tint-fill))] text-[var(--brand-on-fill,var(--on-tint))] hover:bg-[var(--brand-fill-hover,var(--tint-fill-hover))] data-[destructive]:bg-[var(--destructive-fill)]',
         tinted:
           'bg-blue-tinted text-[var(--tint-text)] hover:bg-fill-tertiary data-[destructive]:bg-red-tinted data-[destructive]:text-red-text',
         gray: 'bg-fill-tertiary text-label hover:bg-fill-secondary data-[destructive]:text-red-text',

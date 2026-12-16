@@ -1,4 +1,5 @@
 // F18 T025 browser gates (F18-FR-002/006/021/023; SC-011/012).
+// S83-PO-10: “Western digits” in Arabic UI, the same digits as English.
 // Scoped to the nutrition editor / alternatives / template-manager UI only:
 // the AR-RTL/EN-LTR x light/dark x mobile/desktop matrix with an axe scan and
 // screenshot per cell, plus keyboard-move, alternatives and role/status checks.
@@ -171,6 +172,8 @@ test('alternatives: unified original-first list and keyboard move', async ({
   context,
 }) => {
   await open(page, context, EDITOR_PATH, 'en', 'light', 'desktop');
+  const item = page.getByTestId('item-item-chicken');
+  await item.getByRole('button', { name: /alternatives/i }).click();
   const section = page.getByTestId('alternatives-item-chicken');
   await expect(section).toBeVisible();
   await expect(
@@ -256,9 +259,12 @@ test('Arabic RTL editor and alternatives use approved copy and bidi digits', asy
   await expect(
     page.getByText(ar['nutritionPlan.foodNotes']).first(),
   ).toBeVisible();
-  await expect(page.getByTestId('nutrition-totals-live')).toHaveText(
-    /[\u0660-\u0669]/,
-  );
+  // S83-PO-10 requires Western digits in Arabic UI numbers as well.
+  await expect(page.getByTestId('nutrition-totals-live')).toHaveText(/[0-9]/);
+  await page
+    .getByTestId(`item-${oats.id}`)
+    .locator('button[aria-controls]')
+    .click();
   const section = page.getByTestId(`alternatives-${oats.id}`);
   await expect(section).toHaveAttribute('dir', 'rtl');
   await expect(

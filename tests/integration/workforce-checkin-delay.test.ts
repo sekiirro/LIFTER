@@ -63,7 +63,16 @@ async function checkinFixture(
       ((${today}::date - 7)::timestamp + interval '9 hours') at time zone 'Africa/Cairo',
       ${randomUUID()},'po_override'
     )`;
-    const terms = `p7-delay-${randomUUID()}`;
+    const [currentTerms] = await tx`
+      select version
+      from app_private.terms_policy_versions
+      where policy_kind = 'terms' and status = 'published'
+      order by created_at desc, version desc
+      limit 1
+    `;
+    if (!currentTerms)
+      throw new Error('Current published terms policy is missing');
+    const terms = currentTerms.version as string;
     const formId = randomUUID();
     const definition = {
       questions: [
@@ -83,8 +92,6 @@ async function checkinFixture(
         },
       ],
     };
-    await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-      values(${terms},'terms','published')`;
     await tx`insert into public.forms(id,workspace_id,name)
       values(${formId},${f.wsA.id},'Synthetic check-in delay')`;
     await tx`insert into public.form_versions(

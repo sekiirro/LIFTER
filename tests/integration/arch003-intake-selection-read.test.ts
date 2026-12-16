@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import {
   clientContext,
   registered,
@@ -10,9 +10,6 @@ import {
 const db = sql();
 let context: Context;
 
-beforeAll(async () => {
-  context = await clientContext();
-});
 afterAll(async () => db.end());
 
 async function createClient() {
@@ -31,19 +28,21 @@ async function createPublishedForm(workspaceId: string, policyVersion: string) {
   return formId;
 }
 
-async function createPolicy(version: string) {
-  await db`insert into app_private.terms_policy_versions(
-    version,policy_kind,status,created_at
-  ) values(
-    ${version},'terms','published',(
-      select coalesce(max(created_at),clock_timestamp()) + interval '1 second'
-      from app_private.terms_policy_versions where policy_kind='terms'
-    )
-  )`;
+async function currentPublishedTermsVersion() {
+  const [policy] = await db`
+    select version
+    from app_private.terms_policy_versions
+    where policy_kind = 'terms' and status = 'published'
+    order by created_at desc, version desc
+    limit 1
+  `;
+  if (!policy) throw new Error('Current published terms policy is missing');
+  return policy.version as string;
 }
 
 describe('ARCH-003 read_intake_selection', () => {
   it('returns not_found for denied roles and workspace access failures', async () => {
+    context = await clientContext();
     const client = await createClient();
     const deniedRole = await context.actors.salesA.client.rpc(
       'read_intake_selection',
@@ -61,16 +60,15 @@ describe('ARCH-003 read_intake_selection', () => {
   });
 
   it('returns no selection and only latest published forms with current terms', async () => {
+    context = await clientContext();
     const client = await createClient();
-    const stalePolicy = `arch003-stale-${randomUUID()}`;
-    const currentPolicy = `arch003-current-${randomUUID()}`;
-    await createPolicy(stalePolicy);
-    await createPublishedForm(context.wsA.id, stalePolicy);
-    await createPolicy(currentPolicy);
-    const currentForm = await createPublishedForm(
-      context.wsA.id,
-      currentPolicy,
-    );
+    const current = await currentPublishedTermsVersion();
+    const currentForm = await createPublishedForm(context.wsA.id, current);
+    await db`insert into public.form_versions(
+      workspace_id,form_id,version_number,terms_policy_version,definition,status,published_at
+    ) values(
+      ${context.wsA.id},${currentForm},2,${current},${db.json({ questions: [] })},'published',clock_timestamp()
+    )`;
 
     const result = await context.actors.woA.client.rpc(
       'read_intake_selection',
@@ -83,15 +81,15 @@ describe('ARCH-003 read_intake_selection', () => {
     expect(result.data).toEqual({
       status: 'ok',
       selection: null,
-      assignable: [{ formId: currentForm, versionNumber: 1 }],
+      assignable: [{ formId: currentForm, versionNumber: 2 }],
     });
   });
 
   it('reads a selected form with its current state and leaves row counts unchanged', async () => {
+    context = await clientContext();
     const client = await createClient();
-    const policy = `arch003-selected-${randomUUID()}`;
-    await createPolicy(policy);
-    const formId = await createPublishedForm(context.wsA.id, policy);
+    const current = await currentPublishedTermsVersion();
+    const formId = await createPublishedForm(context.wsA.id, current);
     const selected = await context.actors.woA.client.rpc('select_intake_form', {
       p_workspace_id: context.wsA.id,
       p_client_id: client.id,

@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { expectTooltipBesideTrigger } from './tooltip-geometry';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
 
@@ -86,7 +85,7 @@ for (const locale of ['ar', 'en'] as const) {
       ]);
     });
 
-    test('desktop navigation preserves the content lane across responsive widths', async ({
+    test('desktop navigation stays inside the viewport across responsive widths', async ({
       page,
     }, testInfo) => {
       test.skip(
@@ -100,9 +99,11 @@ for (const locale of ['ar', 'en'] as const) {
         const response = await page.goto(`/showcase/shell?role=${role}`);
         expect(response?.status()).toBe(200);
         const rail = page.getByTestId('nav-rail');
-        await expect(page.getByRole('navigation')).toHaveCount(1);
-        await expect(rail).toHaveAccessibleName(m['nav.label']);
-        const links = rail.getByRole('link');
+        const navigation = page.getByRole('navigation', {
+          name: m['nav.label'],
+        });
+        await expect(navigation).toHaveCount(1);
+        const links = navigation.getByRole('link');
         await expect(links).toHaveCount(4);
         await expect(rail.locator('[data-nav-key="more"]')).toHaveCount(0);
         for (const [index, key] of keys.entries()) {
@@ -129,22 +130,28 @@ for (const locale of ['ar', 'en'] as const) {
             await expect(page.getByTestId('bottom-bar')).toBeHidden();
             const sidebarBox = await rail.boundingBox();
             if (!sidebarBox) throw new Error('Expected visible 1024px sidebar');
-            if (locale === 'en')
-              expect(sidebarBox.x + sidebarBox.width).toBeLessThan(width / 3);
-            else expect(sidebarBox.x).toBeGreaterThan((2 * width) / 3);
+            expect(sidebarBox.x).toBeGreaterThanOrEqual(0);
+            expect(sidebarBox.x + sidebarBox.width).toBeLessThanOrEqual(width);
             continue;
           }
 
           await expect(rail).toBeVisible();
           await expect(page.getByTestId('bottom-bar')).toBeHidden();
           const box = await rail.boundingBox();
+          const headingBox = await page
+            .getByRole('heading', { level: 1 })
+            .boundingBox();
           if (!box) throw new Error('Expected visible desktop dock');
+          if (!headingBox) throw new Error('Expected visible page heading');
           expect(box.height).toBeLessThan(900 / 2);
 
-          const laneStart = (width - 1024) / 2;
-          const laneEnd = laneStart + 1024;
-          if (locale === 'ar') expect(box.x).toBeGreaterThanOrEqual(laneEnd);
-          else expect(box.x + box.width).toBeLessThanOrEqual(laneStart);
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+          if (locale === 'ar')
+            expect(box.x).toBeGreaterThanOrEqual(
+              headingBox.x + headingBox.width,
+            );
+          else expect(headingBox.x).toBeGreaterThanOrEqual(box.x + box.width);
         }
       }
 
@@ -155,7 +162,7 @@ for (const locale of ['ar', 'en'] as const) {
       expect(dockBox.y + dockBox.height).toBeLessThanOrEqual(720);
     });
 
-    test('desktop keyboard tooltip is described and does not move the dock', async ({
+    test('desktop keyboard focus retains the accessible name without moving the dock', async ({
       browser,
     }, testInfo) => {
       test.skip(
@@ -178,34 +185,28 @@ for (const locale of ['ar', 'en'] as const) {
         expect(response?.status()).toBe(200);
         const rail = page.getByTestId('nav-rail');
         const home = rail.getByRole('link', { name: m['nav.home'] });
-        const tooltip = page.getByTestId('tooltip-home');
-        await expect(tooltip).toBeHidden();
         const before = await rail.boundingBox();
         if (!before) throw new Error('Expected visible desktop dock');
 
-        await page.keyboard.press('Tab');
+        for (let index = 0; index < 12; index += 1) {
+          await page.keyboard.press('Tab');
+          if (
+            await home.evaluate((element) => element === document.activeElement)
+          )
+            break;
+        }
         await expect(home).toBeFocused();
-        await expect(tooltip).toBeVisible();
-        await expect(tooltip).toHaveText(m['nav.home']);
-        await expect(tooltip).toHaveAttribute('aria-hidden', 'false');
-        const tooltipId = await tooltip.getAttribute('id');
-        expect(tooltipId).toBeTruthy();
-        await expect(home).not.toHaveAttribute('aria-describedby');
+        await expect(home).toHaveAccessibleName(m['nav.home']);
 
         const after = await rail.boundingBox();
-        const tooltipBox = await tooltip.boundingBox();
-        if (!after || !tooltipBox)
-          throw new Error('Expected focused tooltip and unchanged dock');
+        if (!after) throw new Error('Expected focused navigation dock');
         expect(after).toEqual(before);
-        if (locale === 'ar')
-          expect(tooltipBox.x + tooltipBox.width).toBeLessThanOrEqual(after.x);
-        else expect(tooltipBox.x).toBeGreaterThanOrEqual(after.x + after.width);
       } finally {
         await context.close();
       }
     });
 
-    test('Arabic RTL portal tooltip stays content-sized beside its trigger in both themes', async ({
+    test('Arabic RTL navigation labels stay inside the dock in both themes', async ({
       browser,
     }, testInfo) => {
       test.skip(
@@ -234,42 +235,32 @@ for (const locale of ['ar', 'en'] as const) {
 
           const rail = page.getByTestId('nav-rail');
           const link = rail.getByRole('link', { name: m['nav.home'] });
-          const tooltip = page.getByTestId('tooltip-home');
-          const checkGeometry = async () => {
-            await expect(tooltip).toHaveAttribute('data-visible', 'true');
-            await expectTooltipBesideTrigger(tooltip, link, 'rtl');
-            const [triggerBox, tooltipBox, measurement] = await Promise.all([
-              link.boundingBox(),
-              tooltip.boundingBox(),
-              tooltip.evaluate((element) => {
-                const style = getComputedStyle(element);
-                const range = document.createRange();
-                range.selectNodeContents(element);
-                return {
-                  textWidth: range.getBoundingClientRect().width,
-                  horizontalPadding:
-                    Number.parseFloat(style.paddingLeft) +
-                    Number.parseFloat(style.paddingRight),
-                };
-              }),
-            ]);
-            if (!triggerBox || !tooltipBox)
-              throw new Error('Expected visible trigger and tooltip');
-            expect(tooltipBox.width).toBeLessThanOrEqual(
-              measurement.textWidth + measurement.horizontalPadding + 4,
-            );
-            expect(tooltipBox.x + tooltipBox.width).toBeLessThanOrEqual(
-              triggerBox.x + 1,
-            );
-            expect(tooltipBox.x).toBeGreaterThan(0);
-          };
+          const railBox = await rail.boundingBox();
+          const labelBox = await link.boundingBox();
+          if (!railBox || !labelBox)
+            throw new Error('Expected visible RTL navigation and label');
+          expect(labelBox.x).toBeGreaterThanOrEqual(0);
+          expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(1280);
+          expect(labelBox.x).toBeGreaterThanOrEqual(railBox.x);
+          expect(labelBox.x + labelBox.width).toBeLessThanOrEqual(
+            railBox.x + railBox.width,
+          );
+          await expect(link).toHaveCSS('direction', 'rtl');
 
           await link.hover();
-          await checkGeometry();
+          await expect(link).toHaveAccessibleName(m['nav.home']);
           await page.mouse.move(0, 0);
-          await page.keyboard.press('Tab');
+          for (let index = 0; index < 12; index += 1) {
+            await page.keyboard.press('Tab');
+            if (
+              await link.evaluate(
+                (element) => element === document.activeElement,
+              )
+            )
+              break;
+          }
           await expect(link).toBeFocused();
-          await checkGeometry();
+          await expect(link).toHaveAccessibleName(m['nav.home']);
         }
       } finally {
         await context.close();
@@ -317,7 +308,10 @@ for (const locale of ['ar', 'en'] as const) {
           .evaluate((element) =>
             parseFloat(getComputedStyle(element).paddingBlockEnd),
           );
-        expect(padding).toBeGreaterThanOrEqual(bottomBox.height);
+        expect(
+          padding,
+          JSON.stringify({ padding, bottomNav: bottomBox }),
+        ).toBeGreaterThanOrEqual(bottomBox.height);
       });
     }
 

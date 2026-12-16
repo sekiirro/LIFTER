@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { admin, anonClient, checked, sql } from './harness';
+import { admin, anonClient, checked, createStaff, sql } from './harness';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
 
 async function createWorkspaceOwner(label: string, workspaceCount: number) {
@@ -72,8 +72,39 @@ async function createWorkspaceOwner(label: string, workspaceCount: number) {
 }
 
 export async function createBrandingDashboardFixtures() {
-  const editor = await createWorkspaceOwner('editor', 2);
+  const editor = await createWorkspaceOwner('editor', 5);
   const staff = await createWorkspaceOwner('staff', 1);
+  const platformOwner = await createStaff('platform_owner', 'f14-theme');
+  const themeWorkspaceId = staff.workspaces[0]!.id;
+  const themeRevision = checked(
+    await platformOwner.client.rpc('po_theme_draft_save', {
+      workspace_id: themeWorkspaceId,
+      expected_revision: 0,
+      preset_id: 'lifter',
+      color: '#2563EB',
+      corner_style: 'standard',
+      background_tone: 'neutral',
+    }),
+  ) as number;
+  checked(
+    await platformOwner.client.rpc('po_theme_publish', {
+      workspace_id: themeWorkspaceId,
+      expected_revision: themeRevision,
+    }),
+  );
+  const staffClient = anonClient();
+  const installed = await staffClient.auth.setSession(staff.session);
+  if (installed.error)
+    throw new Error('Dashboard staff session install failed');
+  const staffTheme = await staffClient.rpc('workspace_theme_current_read', {
+    workspace_id: themeWorkspaceId,
+  });
+  if (
+    staffTheme.error ||
+    staffTheme.data?.published !== true ||
+    staffTheme.data.color !== '#2563EB'
+  )
+    throw new Error('Dashboard staff theme fixture did not publish');
   return {
     editor,
     staff,

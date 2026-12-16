@@ -24,13 +24,12 @@ export function VideoThumbnail({
   label: string;
   className?: string;
 }) {
-  const accessibleName = host ? `${label} (${host})` : label;
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={accessibleName}
+      aria-label={host ? undefined : label}
       data-slot="video-thumbnail"
       className={cn(
         SURFACE,
@@ -50,6 +49,7 @@ export function VideoThumbnail({
           />
         </span>
       </span>
+      {host ? <span className="sr-only">{label} </span> : null}
       {host ? (
         <span className="absolute bottom-2 end-2 rounded bg-[var(--bg-grouped-secondary)] px-1.5 py-0.5 text-caption-1 font-medium text-label">
           <bdi dir="ltr">{host}</bdi>

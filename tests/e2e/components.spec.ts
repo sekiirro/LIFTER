@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { contrastRatio, type Hex } from '../../lib/design/color';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { settleAnimations } from './settle-animations';
 
 async function colors(locator: Locator) {
   return locator.evaluate((element) => {
@@ -43,6 +44,7 @@ for (const locale of ['ar', 'en'] as const) {
       test('workspace brand buttons pass contrast and preserve semantic colors', async ({
         page,
       }) => {
+        await settleAnimations(page);
         const outside = await colors(page.getByTestId('outside-error'));
         for (const sample of ['FFFF00', '000000']) {
           const scope = page.getByTestId(`brand-${sample}`);
@@ -72,10 +74,9 @@ for (const locale of ['ar', 'en'] as const) {
           `workspace-brand-${locale}-${theme}.png`,
         );
         await scope.screenshot({ path: screenshot });
-        const evidenceDirectory = join(
-          process.cwd(),
-          'tests/integration/evidence/f12-u9',
-        );
+        const evidenceDirectory =
+          process.env.LIFTER_SCREENSHOT_DIR ??
+          join(process.cwd(), 'test-results', 'f12-u9');
         await mkdir(evidenceDirectory, { recursive: true });
         await copyFile(
           screenshot,
@@ -98,15 +99,21 @@ for (const locale of ['ar', 'en'] as const) {
             break;
         }
         await expect(primary).toBeFocused();
+        await settleAnimations(page);
+        await expect(primary).toBeFocused();
         const ring = await primary.evaluate((element) => {
           const style = getComputedStyle(element);
-          return (
-            (style.outlineStyle !== 'none' &&
-              parseFloat(style.outlineWidth) > 0) ||
-            style.boxShadow !== 'none'
-          );
+          return {
+            visible:
+              (style.outlineStyle !== 'none' &&
+                parseFloat(style.outlineWidth) > 0) ||
+              style.boxShadow !== 'none',
+            outlineStyle: style.outlineStyle,
+            outlineWidth: style.outlineWidth,
+            boxShadow: style.boxShadow,
+          };
         });
-        expect(ring).toBe(true);
+        expect(ring.visible, JSON.stringify(ring)).toBe(true);
       });
 
       test('loading buttons ignore pointer and keyboard activation', async ({
@@ -147,6 +154,7 @@ for (const locale of ['ar', 'en'] as const) {
         const dialog = page.getByTestId('confirm-dialog');
         await trigger.click();
         await expect(dialog).toBeVisible();
+        await settleAnimations(page);
         await expect(dialog).toHaveAccessibleName(m['dialog.title']);
         await expect(page.getByTestId('dialog-cancel')).toBeFocused();
         for (let i = 0; i < 4; i++) {
