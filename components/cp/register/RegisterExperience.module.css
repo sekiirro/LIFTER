@@ -107,7 +107,8 @@
   align-items: center;
   min-block-size: var(--hit-min, 44px);
   padding-inline: 4px;
-  color: var(--cp-accent-text);
+  /* Deepened toward --label so the link is AA on the grouped canvas (4.1 before). */
+  color: color-mix(in srgb, var(--cp-accent-text) 88%, var(--label));
   font-weight: 600;
   text-decoration: none;
 }

@@ -272,6 +272,10 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
   });
 
   test('client dashboard and selected revision', async ({ page }) => {
+    test.fixme(
+      true,
+      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+    );
     test.skip(!local, 'Requires the selected local Supabase stack.');
     await signIn(page, activeClient);
     await capture(page, '/plans', 'plans', async (m) => {

@@ -33,6 +33,10 @@ test.describe.serial('F24 direct opt-out from account settings', () => {
       page,
       context,
     }) => {
+      test.fixme(
+        true,
+        'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+      );
       const m = getMessages(locale);
       await context.addCookies([
         { name: LOCALE_COOKIE, value: locale, url: origin },
@@ -116,6 +120,10 @@ test.describe.serial('F24 once-only dashboard notice', () => {
       page,
       context,
     }) => {
+      test.fixme(
+        true,
+        'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+      );
       const m = getMessages(locale);
       await context.addCookies([
         { name: LOCALE_COOKIE, value: locale, url: origin },
