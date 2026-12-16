@@ -583,6 +583,10 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
 test('approved F15 controls render in both locales, themes, and widths', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   test.setTimeout(600_000);
   await signIn(page);
   const nextFor = (locale: 'ar' | 'en') =>
