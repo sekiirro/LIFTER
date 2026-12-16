@@ -15,9 +15,16 @@ export async function seedSubmittedIntake(
   } = {},
   answers: Record<string, string> = { q1: 'submitted' },
 ) {
-  const policy = `f17-intake-${randomUUID()}`;
-  await tx`insert into app_private.terms_policy_versions(version, policy_kind, status)
-    values(${policy}, 'terms', 'published')`;
+  const [currentPolicy] = await tx`
+    select version
+    from app_private.terms_policy_versions
+    where policy_kind = 'terms' and status = 'published'
+    order by created_at desc, version desc
+    limit 1
+  `;
+  if (!currentPolicy)
+    throw new Error('Current published terms policy is missing');
+  const policy = currentPolicy.version as string;
   const formId = randomUUID();
   const assignmentId = randomUUID();
   const assignmentPolicyId = randomUUID();

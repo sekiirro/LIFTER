@@ -41,10 +41,17 @@ async function submitCheckin(clientId: string) {
   const definition = {
     questions: [{ id: 'q1', sectionId: 'intake', type: 'shortText' }],
   };
-  const termsVersion = `tp-self-projections-${randomUUID()}`;
+  const [currentTerms] = await p.db`
+    select version
+    from app_private.terms_policy_versions
+    where policy_kind = 'terms' and status = 'published'
+    order by created_at desc, version desc
+    limit 1
+  `;
+  if (!currentTerms)
+    throw new Error('Current published terms policy is missing');
+  const termsVersion = currentTerms.version as string;
   await p.db.begin(async (tx) => {
-    await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-      values(${termsVersion},'terms','published')`;
     const [workspace] =
       await tx`select created_by from public.workspaces where id=${ws}`;
     const [today] =

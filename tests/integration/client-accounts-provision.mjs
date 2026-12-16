@@ -138,15 +138,19 @@ try {
       rows.map((row) => `${row.name}=${row.decrypted_secret}\n`).join(''),
     );
   }
-  const retained = contents
-    .split(/\r?\n/)
-    .filter((line) => line && !/^SIGNUP_(RATE|ATTEST)_KEY=/.test(line));
-  writeFileSync(
-    envPath,
-    retained
-      .concat(rows.map((row) => `${row.name}="${row.decrypted_secret}"`))
-      .join('\n') + '\n',
-  );
+  if (envPath) {
+    const retained = contents
+      .split(/\r?\n/)
+      .filter((line) => line && !/^SIGNUP_(RATE|ATTEST)_KEY=/.test(line));
+    writeFileSync(
+      envPath,
+      retained
+        .concat(rows.map((row) => `${row.name}="${row.decrypted_secret}"`))
+        .join('\n') + '\n',
+    );
+  } else if (process.env.GITHUB_ACTIONS !== 'true') {
+    throw new Error('This stack profile requires an exported CI environment');
+  }
   console.log(
     'Local Vault provisioned; two matching server-only env copies saved.',
   );

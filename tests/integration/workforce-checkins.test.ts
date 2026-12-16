@@ -79,10 +79,17 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         ${randomUUID()},'po_override'
       )`;
 
-        const terms = `p7-wo-checkins-${randomUUID()}`;
+        const [currentTerms] = await tx`
+          select version
+          from app_private.terms_policy_versions
+          where policy_kind = 'terms' and status = 'published'
+          order by created_at desc, version desc
+          limit 1
+        `;
+        if (!currentTerms)
+          throw new Error('Current published terms policy is missing');
+        const terms = currentTerms.version as string;
         const formId = randomUUID();
-        await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-        values(${terms},'terms','published')`;
         await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${f.wsA.id},'WO follow-up regression')`;
         await tx`insert into public.form_versions(
@@ -286,9 +293,16 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         ${randomUUID()},'po_override'
       )`;
 
-      const terms = `p7-checkins-${randomUUID()}`;
-      await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-        values(${terms},'terms','published')`;
+      const [currentTerms] = await tx`
+        select version
+        from app_private.terms_policy_versions
+        where policy_kind = 'terms' and status = 'published'
+        order by created_at desc, version desc
+        limit 1
+      `;
+      if (!currentTerms)
+        throw new Error('Current published terms policy is missing');
+      const terms = currentTerms.version as string;
       const formId = randomUUID();
       await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${f.wsA.id},'P7 synthetic check-in')`;

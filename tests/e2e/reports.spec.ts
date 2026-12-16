@@ -17,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { ar } from '../../lib/i18n/messages/ar';
 import { en } from '../../lib/i18n/messages/en';
+import { settleAnimations } from './settle-animations';
 
 const screenshotDir =
   process.env.LIFTER_SCREENSHOT_DIR ??
@@ -137,7 +138,7 @@ async function signIn(page: Page, actor: { email: string; password: string }) {
   const signInForm = page.locator('form').first();
   await signInForm.locator('input[name="email"]').fill(actor.email);
   await signInForm.locator('input[name="password"]').fill(actor.password);
-  await signInForm.getByRole('button').click();
+  await signInForm.locator('button[type="submit"]').click();
   try {
     await expect(page).toHaveURL(/\/$/);
   } catch {
@@ -181,7 +182,10 @@ for (const role of ['salesA', 'trainerA', 'client', 'woB'] as const) {
     await signIn(page, actor);
     await page.goto(`/reports?workspace=${fixture.wsA.id}`);
     await expect(
-      page.getByRole('alert').filter({ hasText: en['reports.denied'] }),
+      page.getByRole('heading', {
+        name: role === 'woB' ? 'Page not found' : en['reports.denied'],
+        exact: true,
+      }),
     ).toBeVisible();
     const dom = await page.locator('body').innerText();
     expect(dom).not.toContain(clientName);
@@ -199,51 +203,57 @@ test('PO and own workspace owner see scoped monthly reporting values and can swi
     .addCookies([{ name: LOCALE_COOKIE, value: 'en', url: baseURL }]);
   await signIn(page, actorFor('po'));
   await page.goto(`/reports?workspace=${fixture.wsA.id}`);
-  const reportBody = await page.locator('body').innerText();
-  if (!reportBody.includes(en['reports.section.collections']))
-    throw new Error(
-      `Authorized report route did not load: url=${page.url()} denied=${reportBody.includes(en['reports.denied'])} empty=${reportBody.includes(en['packages.noWorkspace'])} loadError=${reportBody.includes(en['reports.collections.loadError'])}`,
-    );
+  // The current owner view presents one report tab at a time.
+  const collections = page.getByRole('tab', {
+    name: new RegExp(en['s96.fr.collections']),
+  });
+  await expect(collections).toBeVisible();
+  await expect(collections).toHaveAttribute('aria-selected', 'true');
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: en['reports.section.collections'] }),
+    panel.getByText(clientName, { exact: true }).first(),
   ).toBeVisible();
   await expect(
-    page.getByText(clientName, { exact: true }).first(),
+    panel.getByText('4.00 USD', { exact: true }).first(),
   ).toBeVisible();
-  await expect(
-    page.getByText('4.00 USD', { exact: true }).first(),
-  ).toBeVisible();
-  await expect(
-    page.getByText(en['reports.statusPendingRate']).first(),
-  ).toBeVisible();
-  await expect(page.getByText(en['reports.section.commissions'])).toBeVisible();
-  await expect(
-    page.getByText(en['reports.section.installments']),
-  ).toBeVisible();
-  await expect(
-    page.getByText(en['reports.installmentClient']).first(),
-  ).toBeVisible();
+  await expect(panel.getByText(en['s96.fr.noRateShort']).first()).toBeVisible();
 
-  const month = page.locator('input[type="month"]');
-  const currentMonth = await month.inputValue();
+  const commissions = page.getByRole('tab', {
+    name: new RegExp(en['s96.fr.commissions']),
+  });
+  await commissions.click();
+  await expect(commissions).toHaveAttribute('aria-selected', 'true');
+  await expect(panel).toContainText('International');
+  const installments = page.getByRole('tab', {
+    name: new RegExp(en['s96.fr.installments']),
+  });
+  await installments.click();
+  await expect(installments).toHaveAttribute('aria-selected', 'true');
+  await expect(panel).toContainText(clientName);
+  await expect(panel).toContainText(en['s96.fr.planClient']);
+
+  const currentMonth = currentCairoMonth();
   const previousMonth = shiftMonth(currentMonth, -1);
-  await page.getByRole('button', { name: en['reports.previousMonth'] }).click();
+  await page
+    .getByRole('button', { name: en['s96.fr.month.previous'], exact: true })
+    .click();
   await expect(page).toHaveURL(new RegExp(`month=${previousMonth}`));
-  await expect(month).toHaveValue(previousMonth);
-  await page.getByRole('button', { name: en['reports.nextMonth'] }).click();
+  await page
+    .getByRole('button', { name: en['s96.fr.month.next'], exact: true })
+    .click();
   await expect(page).toHaveURL(new RegExp(`month=${currentMonth}`));
-  await expect(month).toHaveValue(currentMonth);
 
-  // Scope to the existing report controls: the new PO export section also has
-  // approved labels containing "workspace".
-  const reportsControls = page.locator('section[aria-label="Reports"]');
-  const workspace = reportsControls.getByLabel(en['packages.workspace']);
+  // PO scope changes through the route workspace parameter in the current view.
+  await page.goto(`/reports?workspace=${fixture.wsB.id}`);
   await expect(
-    workspace.locator(`option[value="${fixture.wsB.id}"]`),
-  ).toHaveCount(1);
-  await workspace.selectOption(fixture.wsB.id);
+    page.getByRole('button', {
+      name: new RegExp(`${fixture.wsB.name}.*Workspace.*Switch`),
+    }),
+  ).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`workspace=${fixture.wsB.id}`));
-  await expect(page.getByText(en['reports.collections.empty'])).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(clientName);
+  await expect(page.locator('body')).not.toContainText('4.00 USD');
 
   // The workspace owner has their own board (one report at a time).
   await signIn(page, actorFor('woA'));
@@ -260,7 +270,7 @@ test('PO and own workspace owner see scoped monthly reporting values and can swi
   const row = page.getByRole('row').filter({ hasText: clientName }).first();
   await expect(row).toContainText('4.00');
   await expect(row).toContainText('USD');
-  await expect(row).toContainText(en['s96.fr.noRate']);
+  await expect(row).toContainText(en['s96.fr.noRateShort']);
   await page
     .getByRole('tab', { name: new RegExp(en['s96.fr.installments']) })
     .click();
@@ -297,15 +307,16 @@ test('Design Gate: all locale, theme, and viewport cells render without overflow
     ]);
     await page.setViewportSize({ width: cell.width, height: cell.height });
     await page.goto(`/reports?workspace=${fixture.wsA.id}`);
+    await settleAnimations(page);
     const messages = cell.locale === 'ar' ? ar : en;
-    await expect(page.locator('main')).toHaveAttribute(
+    await expect(page.locator('html')).toHaveAttribute(
       'dir',
       cell.locale === 'ar' ? 'rtl' : 'ltr',
     );
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: messages['reports.title'],
+        name: messages['s96.fr.title'],
         exact: true,
       }),
     ).toBeVisible();
@@ -316,13 +327,32 @@ test('Design Gate: all locale, theme, and viewport cells render without overflow
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.viewport);
     await page.keyboard.press('Tab');
     await expect(page.locator(':focus')).toBeVisible();
-    const violations = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(
-      violations.violations,
-      JSON.stringify(violations.violations, null, 2),
-    ).toEqual([]);
+    await settleAnimations(page);
+    if (cell.locale === 'ar' && cell.theme === 'light' && cell.width === 390) {
+      const focusGeometry = await page.evaluate(() => {
+        const rect = (selector: string) => {
+          const element = document.querySelector(selector);
+          if (!(element instanceof HTMLElement)) return null;
+          const box = element.getBoundingClientRect();
+          return {
+            x: box.x,
+            y: box.y,
+            width: box.width,
+            height: box.height,
+            right: box.right,
+            bottom: box.bottom,
+          };
+        };
+        return {
+          focused: document.activeElement?.className,
+          skipLink: rect('.po-skip'),
+          sidebarTrigger: rect('[data-slot="sidebar-trigger"]'),
+        };
+      });
+      console.log(
+        `Focused reports target geometry: ${JSON.stringify(focusGeometry)}`,
+      );
+    }
     await page.screenshot({
       path: join(
         screenshotDir,
@@ -330,6 +360,13 @@ test('Design Gate: all locale, theme, and viewport cells render without overflow
       ),
       fullPage: true,
     });
+    const violations = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(
+      violations.violations,
+      JSON.stringify(violations.violations, null, 2),
+    ).toEqual([]);
   }
   expect(collectionCount).toBeGreaterThan(0);
 });

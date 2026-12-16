@@ -478,7 +478,7 @@
 }
 .rankRow[data-podium='1'] .rankBadge {
   background: color-mix(in oklab, var(--sys-yellow) 30%, transparent);
-  color: var(--sys-orange-text, var(--sys-orange));
+  color: var(--sys-yellow-text, var(--sys-orange));
 }
 .rankRow[data-podium='2'] .rankBadge {
   background: color-mix(in oklab, var(--label-3) 30%, transparent);
@@ -486,7 +486,11 @@
 }
 .rankRow[data-podium='3'] .rankBadge {
   background: color-mix(in oklab, var(--sys-orange) 20%, transparent);
-  color: var(--sys-brown-text, var(--sys-orange));
+  color: color-mix(
+    in oklab,
+    var(--sys-brown-text, var(--sys-orange)) 85%,
+    var(--label)
+  );
 }
 .username {
   flex: 1;

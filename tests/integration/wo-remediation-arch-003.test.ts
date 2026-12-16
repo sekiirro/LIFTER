@@ -18,6 +18,18 @@ beforeAll(async () => {
 });
 afterAll(async () => db.end());
 
+async function currentTermsPolicyVersion() {
+  const [policy] = await db`
+    select version
+    from app_private.terms_policy_versions
+    where policy_kind = 'terms' and status = 'published'
+    order by created_at desc, version desc
+    limit 1
+  `;
+  if (!policy) throw new Error('Current published terms policy is missing');
+  return policy.version as string;
+}
+
 describe('ARCH-003 approved intake before subscription activation', () => {
   it('assigns selected intake, accepts submission, then activates after both plans deliver', async () => {
     const clientRecord = await registered(context);
@@ -33,13 +45,11 @@ describe('ARCH-003 approved intake before subscription activation', () => {
     `;
     expect(subscription?.status).toBe('awaiting_activation');
 
-    const policyVersion = `arch003-${randomUUID()}`;
+    const policyVersion = await currentTermsPolicyVersion();
     const formId = randomUUID();
     const definition = {
       questions: [{ id: 'q1', type: 'shortText', required: true }],
     };
-    await db`insert into app_private.terms_policy_versions(version,policy_kind,status)
-      values(${policyVersion},'terms','published')`;
     await db`insert into public.forms(id,workspace_id,name)
       values(${formId},${context.wsA.id},'ARCH-003 selected intake')`;
     await db`insert into public.form_versions(
@@ -186,10 +196,8 @@ describe('ARCH-003 approved intake before subscription activation', () => {
   it('leaves pending and rejected clients unassigned and rejects foreign workspace selection', async () => {
     const pendingClient = await registered(context);
     const rejectedClient = await registered(context);
-    const policyVersion = `arch003-negative-${randomUUID()}`;
+    const policyVersion = await currentTermsPolicyVersion();
     const formId = randomUUID();
-    await db`insert into app_private.terms_policy_versions(version,policy_kind,status)
-      values(${policyVersion},'terms','published')`;
     await db`insert into public.forms(id,workspace_id,name)
       values(${formId},${context.wsA.id},'ARCH-003 negative intake')`;
     await db`insert into public.form_versions(
@@ -262,11 +270,18 @@ describe('ARCH-003 approved intake before subscription activation', () => {
         where c.workspace_id=${context.wsA.id} and c.id=${clientRecord.id}
       `;
       const materialize = async (triggerKind: 'onboarding' | 'manual') => {
-        const policyVersion = `arch003-${triggerKind}-${randomUUID()}`;
+        const [currentPolicy] = await tx`
+          select version
+          from app_private.terms_policy_versions
+          where policy_kind = 'terms' and status = 'published'
+          order by created_at desc, version desc
+          limit 1
+        `;
+        if (!currentPolicy)
+          throw new Error('Current published terms policy is missing');
+        const policyVersion = currentPolicy.version as string;
         const formId = randomUUID();
         const policyId = randomUUID();
-        await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-          values(${policyVersion},'terms','published')`;
         await tx`insert into public.forms(id,workspace_id,name)
           values(${formId},${context.wsA.id},${`ARCH-003 ${triggerKind}`})`;
         await tx`insert into public.form_versions(

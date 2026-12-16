@@ -16,7 +16,16 @@ it('lists only the caller’s F15 assignments with submitted and open history', 
   const context = await clientContext();
   const ownClient = await registered(context);
   const otherClient = await registered(context);
-  const termPolicy = `cp-bg-06-${randomUUID()}`;
+  const [currentTerms] = await db`
+    select version
+    from app_private.terms_policy_versions
+    where policy_kind = 'terms' and status = 'published'
+    order by created_at desc, version desc
+    limit 1
+  `;
+  if (!currentTerms)
+    throw new Error('Current published terms policy is missing');
+  const termPolicy = currentTerms.version as string;
   const intakeFormId = randomUUID();
   const checkinFormId = randomUUID();
   const ownOpenId = randomUUID();
@@ -38,8 +47,6 @@ it('lists only the caller’s F15 assignments with submitted and open history', 
     expect(approvedOwn.status).toBe('ok');
     expect(approvedOther.status).toBe('ok');
 
-    await db`insert into app_private.terms_policy_versions(version,policy_kind,status)
-      values(${termPolicy},'terms','published')`;
     const forms: Array<[string, string]> = [
       [intakeFormId, 'CP-BG-06 intake'],
       [checkinFormId, 'CP-BG-06 check-in'],

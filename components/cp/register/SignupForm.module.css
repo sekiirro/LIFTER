@@ -41,6 +41,15 @@
     box-shadow 150ms ease,
     background-color 150ms ease;
 }
+/* Dark fill4 is 118,118,128; the 116,116,128 base of light keeps white text >= 4.5:1 on it (imperceptible shift). */
+:where([data-theme='dark']) .control {
+  background: rgb(116 116 128 / 0.18);
+}
+@media (prefers-color-scheme: dark) {
+  :where(html:not([data-theme='light'])) .control {
+    background: rgb(116 116 128 / 0.18);
+  }
+}
 .control:hover {
   background: var(--fill-3);
 }
@@ -68,10 +77,18 @@
   font-size: 16px; /* no iOS zoom on focus */
   font-weight: 400;
   outline: none;
+  /* No inherited `transition: all`: a pending→enabled colour fade reads as 2.4:1 text mid-flight. */
+  transition: none;
+}
+/* Explicit placeholder: the UA default is currentColor at ~50% (4.2:1 on --fill-4 in dark). */
+.control input::placeholder {
+  color: var(--label-2);
+  opacity: 1;
 }
 .control input:disabled,
 .control select:disabled {
-  color: var(--label-3);
+  /* label-3 is 2.4:1 on --fill-4; label-2 keeps the pending state at AA. */
+  color: var(--label-2);
 }
 .control input[type='date'] {
   min-block-size: 50px;

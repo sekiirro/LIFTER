@@ -3,8 +3,8 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-block-size: var(--touch-min);
-  min-inline-size: var(--touch-min);
+  min-block-size: var(--hit-min);
+  min-inline-size: var(--hit-min);
   padding: var(--space-2) var(--space-4);
   border: 1px solid var(--button-border);
   border-radius: var(--radius-button);
@@ -41,7 +41,7 @@
   }
 }
 .button:focus-visible {
-  outline: 2px solid var(--brand-ring);
+  outline: 2px solid var(--brand-ring, var(--ring));
   outline-offset: 2px;
 }
 .button:disabled,

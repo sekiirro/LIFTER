@@ -28,7 +28,7 @@ import { describe, expect, it } from 'vitest';
  * reason — and expect an architect question about it.
  */
 const ROOTS = ['tests/integration', 'tests/e2e'];
-const INSERT = /terms_policy_versions\(version/g;
+const INSERT = /terms_policy_versions\s*\(\s*version\b/gi;
 const ROLLBACK_MARKER =
   /rollback|probe\(|withFormsPolicyF13Fixtures|withCrashSafeFunctionMutant|runTermsMutation|runSignupMutation/i;
 const BOUNDARY = /^\s*(it|test|describe)\s*\(/;
@@ -167,70 +167,10 @@ const COMMIT_REQUIRED = [
       'single fixture insert inside the rollback-scoped correction-context transaction',
   },
   {
-    file: 'tests/integration/f17-plan-publish-fixture.ts',
-    signature: /seedSubmittedIntake/,
-    reason:
-      'shared F17 submitted-intake seed: callers commit for F17/F19 HTTP RPC dependents; cannot be rolled back',
-  },
-  {
     file: 'tests/integration/f15-scheduler-activation.test.ts',
     signature: /insertAlertAssignment\(/,
     reason:
       'Stack-D-only pg_cron E2E (LIFTER_F15_SCHEDULER_E2E=1): scheduler reads committed deadline rows; cleanup uses session_replication_role',
-  },
-  {
-    file: 'tests/e2e/forms-authorized-route.spec.ts',
-    signature: /T022 browser fixture/,
-    reason:
-      'Playwright fixture: the running Next server reads committed rows on separate connections; cannot be rolled back',
-  },
-  {
-    file: 'tests/e2e/progress-coaching-screenshots.spec.ts',
-    signature: /f23-e2e-/,
-    reason:
-      'F23 Playwright fixture: the running Next server reads the committed check-in form and terms rows on separate connections; cannot be rolled back',
-  },
-  {
-    file: 'tests/e2e/workforce-checkins.spec.ts',
-    signature: /p7-e2e-/,
-    reason:
-      'P7 Playwright fixture: the running Next server reads the committed check-in form and terms rows on separate connections; cannot be rolled back',
-  },
-  {
-    file: 'tests/integration/workforce-checkins.test.ts',
-    signature: /P7 synthetic check-in/,
-    reason:
-      'P7 cross-connection confirmation and revocation races require the committed F15 form/terms fixture',
-  },
-  {
-    file: 'tests/integration/workforce-checkin-delay.test.ts',
-    signature: /p7-delay-/,
-    reason:
-      'P7 delay evaluator and confirmer race assertions use separate connections and require the committed synthetic check-in terms fixture',
-  },
-  {
-    file: 'tests/integration/workforce-p7-channels.test.ts',
-    signature: /workforce-p7-channels-\$\{randomUUID\(\)\}/,
-    reason:
-      'T032 7b trainer and PO RPC assertions use separate PostgREST connections and require the committed synthetic terms policy',
-  },
-  {
-    file: 'tests/integration/client-form-assignments.test.ts',
-    signature: /cp-bg-06-/,
-    reason:
-      'CP-BG-06 PostgREST assignment reads run on a separate API connection; the S96 file hook deletes the committed workspace fixture graph',
-  },
-  {
-    file: 'tests/integration/trainer-self-projections.test.ts',
-    signature: /tp-self-projections-/,
-    reason:
-      'TP self-projection PostgREST reads run on a separate API connection; the S96 file hook deletes the committed workspace fixture graph',
-  },
-  {
-    file: 'tests/integration/wo-remediation-arch-003.test.ts',
-    signature: /arch003-/,
-    reason:
-      'ARCH-003 intake selection assertions cross PostgREST connections; the S96 file hook deletes the committed workspace fixture graph',
   },
 ];
 

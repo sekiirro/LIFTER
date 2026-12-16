@@ -4,61 +4,73 @@
  * The one write (read, then unread again) restores the row it touched.
  */
 import AxeBuilder from '@axe-core/playwright';
+import { createServerClient } from '@supabase/ssr';
 import { expect, test, type Page } from '@playwright/test';
-import { readFileSync } from 'node:fs';
-import postgres from 'postgres';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
+import type { Context } from '../integration/registration-approval-operations-fixture';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
-const stack = (process.env.LIFTER_SUPABASE_STACK ?? 'c').toUpperCase();
-
-function owner() {
-  const row = readFileSync(
-    `C:/Users/NEW LAP/.lifter/p9/datasets/credentials-stack${stack}.md`,
-    'utf8',
-  )
-    .split(/\r?\n/)
-    .find((line) => line.startsWith('| workspace_owner |'));
-  const [, email, password] = (row ?? '')
-    .split('|')
-    .slice(1, -1)
-    .map((cell) => cell.trim());
-  if (!email || !password) throw new Error('Missing owner credentials row.');
-  return { email, password };
-}
-
-const ids: Record<string, string> = {};
+const populatedName = 'Fixture priority populated';
+const emptyName = 'Fixture priority empty';
+let fixture: Context;
 
 test.beforeAll(async () => {
-  const sql = postgres(process.env.SUPABASE_DB_URL!, { max: 1 });
-  try {
-    const rows = await sql<{ id: string; name: string }[]>`
-      select w.id, w.name from public.workspaces w
-      join public.workspace_memberships wm on wm.workspace_id = w.id
-      join auth.users u on u.id = wm.user_id
-      where u.email = ${owner().email} and w.name like 'P9 %'`;
-    for (const row of rows) ids[row.name] = row.id;
-  } finally {
-    await sql.end();
+  const { clientContext, signup, signupFixture, sql } =
+    await import('../integration/client-accounts-fixture');
+  fixture = await clientContext();
+  const membership = await fixture.po.client
+    .from('workspace_memberships')
+    .insert({
+      user_id: fixture.woA.userId,
+      workspace_id: fixture.wsB.id,
+      granted_by: fixture.po.userId,
+    });
+  expect(membership.error).toBeNull();
+  for (let index = 0; index < 2; index += 1) {
+    const client = await signupFixture(fixture);
+    const db = sql();
+    try {
+      const result = (await signup(db, client)) as { status: string };
+      expect(result.status).toBe('complete');
+    } finally {
+      await db.end();
+    }
   }
-  expect(ids['P9 Cairo Studio']).toBeTruthy();
-  expect(ids['P9 Alexandria Studio']).toBeTruthy();
 });
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 });
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test.beforeEach(async ({ context, page }) => {
+test.beforeEach(async ({ context }) => {
   await context.addCookies([
     { name: LOCALE_COOKIE, value: 'en', url: origin },
     { name: THEME_COOKIE, value: 'light', url: origin },
   ]);
-  const credential = owner();
-  await page.goto('/login', { waitUntil: 'networkidle' });
-  await page.locator('input[type="email"]').fill(credential.email);
-  await page.locator('input[type="password"]').fill(credential.password);
-  await page.locator('button[type="submit"]').first().click();
-  await expect(page).not.toHaveURL(/\/login(?:\?|$)/u, { timeout: 30_000 });
+  const {
+    data: { session },
+    error,
+  } = await fixture.woA.client.auth.getSession();
+  expect(error).toBeNull();
+  expect(session).not.toBeNull();
+  const { loadEnv } = await import('../integration/harness');
+  const env = loadEnv();
+  const collected: { name: string; value: string }[] = [];
+  const client = createServerClient(env.apiUrl, env.anonKey, {
+    cookies: {
+      getAll: () => [],
+      setAll: (values) => {
+        collected.push(...values);
+      },
+    },
+  });
+  const signed = await client.auth.setSession({
+    access_token: session!.access_token,
+    refresh_token: session!.refresh_token,
+  });
+  expect(signed.error).toBeNull();
+  await context.addCookies(
+    collected.map(({ name, value }) => ({ name, value, url: origin })),
+  );
 });
 
 const main = (page: Page) => page.locator('main.pr.prio');
@@ -66,7 +78,8 @@ const rows = (page: Page) => main(page).locator('.list .row');
 const badge = (page: Page) => page.getByTestId('staff-notifications-badge');
 
 async function open(page: Page, workspace: string, extra = '') {
-  await page.goto(`/priority?workspace=${ids[workspace]}${extra}`);
+  const id = workspace === populatedName ? fixture.wsA.id : fixture.wsB.id;
+  await page.goto(`/priority?workspace=${id}${extra}`);
   await expect(
     main(page).locator('.list .row, .lstate h2').first(),
   ).toBeVisible({ timeout: 60_000 });
@@ -79,9 +92,9 @@ test('a foreign workspace id reveals nothing', async ({ page }) => {
 });
 
 test('switching workspace never shows the previous one', async ({ page }) => {
-  await open(page, 'P9 Cairo Studio');
+  await open(page, populatedName);
   const name = await rows(page).first().locator('.nm').innerText();
-  await open(page, 'P9 Alexandria Studio');
+  await open(page, emptyName);
   await expect(main(page).locator('.lstate h2')).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
   await expect(page.getByText(name, { exact: true })).toHaveCount(0);
@@ -93,7 +106,7 @@ test('switching workspace never shows the previous one', async ({ page }) => {
 test('read state persists and stays in step with the bell', async ({
   page,
 }) => {
-  await open(page, 'P9 Cairo Studio');
+  await open(page, populatedName);
   const before = Number(await badge(page).innerText());
   expect(before).toBeGreaterThan(0);
   const key = await main(page)
@@ -132,7 +145,7 @@ test('read state persists and stays in step with the bell', async ({
 });
 
 test('filters, search, keyboard and deep links', async ({ page }) => {
-  await open(page, 'P9 Cairo Studio');
+  await open(page, populatedName);
   const all = await rows(page).count();
   const chip = main(page).locator('.chips .chip:not(.all):not([disabled])');
   await chip.first().click();
@@ -157,7 +170,7 @@ test('filters, search, keyboard and deep links', async ({ page }) => {
   await expect(first).toBeFocused();
 
   const key = await rows(page).nth(1).locator('.hit').getAttribute('data-hit');
-  await open(page, 'P9 Cairo Studio', `&item=${encodeURIComponent(key!)}`);
+  await open(page, populatedName, `&item=${encodeURIComponent(key!)}`);
   await expect(main(page).locator(`[data-hit="${key}"]`)).toHaveAttribute(
     'aria-current',
     'true',
@@ -173,7 +186,7 @@ for (const theme of ['light', 'dark'] as const)
         { name: THEME_COOKIE, value: theme, url: origin },
       ]);
       await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: theme });
-      await open(page, 'P9 Cairo Studio');
+      await open(page, populatedName);
       const tags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
       const list = await new AxeBuilder({ page })
         .include('main.pr')

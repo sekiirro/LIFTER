@@ -14,7 +14,7 @@ import {
   cachedWorkspaceExists,
   readCachedStaffClientContext,
 } from './cached-reads';
-import { evaluateRouteGate, type GateNeed, type GateRole } from './rules';
+import { evaluateRouteGate, type GateNeed } from './rules';
 import { isTrainerClosedRoute } from '../trainer-portal/route-policy';
 
 export const GATE_PATH_HEADER = 'x-lifter-pathname';
@@ -105,21 +105,30 @@ export async function resolveNeed(
  * preserved on client navigations, where pages keep their own notFound() handling.
  */
 export async function enforceRouteGate(actor: Actor): Promise<void> {
+  const list = await headers();
+  const path = list.get(GATE_PATH_HEADER);
+  if (!path) return;
+
+  // Run these role-only denials outside each route's loading.tsx boundary so
+  // unauthorized actors receive an actual HTTP 404, including streamed pages.
+  if (
+    path === '/registration-approvals' &&
+    actor.role !== 'workspace_owner' &&
+    actor.role !== 'platform_owner'
+  )
+    notFound();
+  if (path === '/payments' && actor.role === null) notFound();
   if (actor.role === 'trainer') {
     // Trainer Portal Decisions B/C: no registration links, no standalone payments.
-    const path = (await headers()).get(GATE_PATH_HEADER);
-    if (path && isTrainerClosedRoute(path)) notFound();
+    if (isTrainerClosedRoute(path)) notFound();
     return;
   }
   if (actor.role !== 'workspace_owner' && actor.role !== 'platform_owner')
     return;
-  const list = await headers();
-  const pathname = list.get(GATE_PATH_HEADER);
-  if (!pathname) return;
   const decision = evaluateRouteGate({
-    pathname,
+    pathname: path,
     search: list.get(GATE_SEARCH_HEADER) ?? '',
-    role: actor.role as GateRole,
+    role: actor.role,
     activeWorkspaceIds: actor.activeWorkspaceIds,
   });
   if (decision.status === 'not_found') notFound();
