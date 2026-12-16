@@ -879,6 +879,10 @@ test('approved F15 controls render in both locales, themes, and widths', async (
 test('real route supports keyboard progression and presents the same safe not-found for unknown IDs', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   await signIn(page);
   await page.context().addCookies([
     {
@@ -927,6 +931,10 @@ test('real route supports keyboard progression and presents the same safe not-fo
 test('sample workspace brand scope leaves semantic status tokens intact in light and dark', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   await signIn(page);
   const brandVars = brandToCssVars(deriveBrand('#0F766E'));
   for (const theme of ['light', 'dark'] as const) {
