@@ -438,7 +438,7 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     const path = `/clients/${listed[0]!.clientId}`;
     await forEachVariant(page, f.trainerA.client, async (variant) => {
       const m = getMessages(variant.locale);
-      await page.goto(path);
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
       // Client Details now presents Goals inline in the overview record.
       const editGoal = page.getByRole('button', {
         name: `${m['s92.rec.edit']}: ${m['clientGoals.goalType']}`,

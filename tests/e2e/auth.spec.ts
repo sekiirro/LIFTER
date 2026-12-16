@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { STAFF_RESET_TEST_RECIPIENT } from '../../lib/auth/staff-reset-hook';
+import { getStackConfig } from '../../scripts/local-stack.mjs';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
 import { settleAnimations } from './settle-animations';
@@ -205,7 +206,9 @@ const HOOK_E2E_ENABLED =
 
 function mailpitUrl(pathname: string) {
   const url = new URL(STACK_ENV.apiUrl);
-  url.port = String(Number(url.port) + 3);
+  const stack = process.env.LIFTER_SUPABASE_STACK ?? 'a';
+  const { ports } = getStackConfig(stack);
+  url.port = String(ports[4]);
   url.pathname = pathname;
   url.search = '';
   return url;
@@ -268,6 +271,8 @@ async function requestReset(page: Page, email: string) {
   // guard, so the GoTrue recovery request is never sent (and never reaches
   // the send-email hook). Reloading makes each probe wait for its own result.
   await page.goto('/login');
+  // The reset form sits behind "Forgot password?" on the sign-in view.
+  await page.getByRole('button', { name: m['auth.forgotPassword'] }).click();
   const resetRegion = page.getByRole('region', {
     name: m['auth.staffResetTitle'],
   });

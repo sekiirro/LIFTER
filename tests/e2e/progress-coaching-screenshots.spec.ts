@@ -586,7 +586,11 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     const response = await page.goto('/');
     expect(response?.status()).toBeLessThan(400);
     await expect(page).not.toHaveURL(new RegExp(fixture.assignmentId));
-    await page.goto('/progress');
+    // Home can still be finishing a client-side navigation (ERR_ABORTED on
+    // CI); retry the navigation itself, not the assertion below.
+    await expect(async () => {
+      await page.goto('/progress');
+    }).toPass({ intervals: [250, 500, 1000], timeout: 30_000 });
     await expect(
       page.getByText(getMessages('en')['checkin.completed.notGate']),
     ).toBeVisible();
