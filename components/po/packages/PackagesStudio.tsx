@@ -317,6 +317,7 @@ function OfferPanel({
   );
   const [availabilityFailed, setAvailabilityFailed] = useState(false);
   const [pending, start] = useTransition();
+  const [toggling, startToggle] = useTransition();
   const length = lengthLabel(t, target.column);
   const isNew = !current;
   const dateFormat = new Intl.DateTimeFormat(
@@ -337,22 +338,26 @@ function OfferPanel({
       }
       const days =
         draft.months === null ? Number(draft.days) : draft.months * 30;
-      const outcome = await publishPackageVersion({
-        workspaceId: data.workspaceId,
-        packageId,
-        tierRank: draft.tier,
-        durationMonths: draft.months,
-        durationDays: days,
-        nameAr: draft.nameAr.trim(),
-        nameEn: draft.nameEn.trim(),
-        descriptionAr: draft.descriptionAr,
-        descriptionEn: draft.descriptionEn,
-        priceMinor: toMinor(draft.price),
-        currency: draft.currency,
-        commissionRateBp: percentToBp(draft.commission),
-      });
-      setResult(outcome.status === 'ok' ? 'published' : 'failed');
-      if (outcome.status === 'ok') onDone();
+      try {
+        const outcome = await publishPackageVersion({
+          workspaceId: data.workspaceId,
+          packageId,
+          tierRank: draft.tier,
+          durationMonths: draft.months,
+          durationDays: days,
+          nameAr: draft.nameAr.trim(),
+          nameEn: draft.nameEn.trim(),
+          descriptionAr: draft.descriptionAr,
+          descriptionEn: draft.descriptionEn,
+          priceMinor: toMinor(draft.price),
+          currency: draft.currency,
+          commissionRateBp: percentToBp(draft.commission),
+        });
+        setResult(outcome.status === 'ok' ? 'published' : 'failed');
+        if (outcome.status === 'ok') onDone();
+      } catch {
+        setResult('failed');
+      }
     });
   };
 
@@ -360,17 +365,22 @@ function OfferPanel({
     if (!target.cell) return;
     const offerId = target.cell.offer.id;
     setAvailable(next);
-    start(async () => {
+    startToggle(async () => {
       if (preview) return;
-      const outcome = await setPackageOfferAvailable({
-        workspaceId: data.workspaceId,
-        offerId,
-        available: next,
-      });
-      if (outcome.status !== 'ok') {
+      try {
+        const outcome = await setPackageOfferAvailable({
+          workspaceId: data.workspaceId,
+          offerId,
+          available: next,
+        });
+        if (outcome.status !== 'ok') {
+          setAvailable(!next);
+          setAvailabilityFailed(true);
+        } else onDone();
+      } catch {
         setAvailable(!next);
         setAvailabilityFailed(true);
-      } else onDone();
+      }
     });
   };
 
@@ -436,7 +446,7 @@ function OfferPanel({
                   label={t.pkAvailable}
                   description={t.pkAvailableHint}
                   checked={available}
-                  disabled={pending}
+                  disabled={pending || toggling}
                   onCheckedChange={toggle}
                 />
                 {availabilityFailed ? (

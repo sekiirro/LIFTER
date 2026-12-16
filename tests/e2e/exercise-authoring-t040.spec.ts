@@ -342,16 +342,17 @@ for (const locale of ['ar', 'en'] as const) {
           'href',
           'https://youtu.be/abcdefghijk',
         );
-        for (let tabCount = 0; tabCount < 40; tabCount += 1) {
+        // Keep tabbing until keyboard focus reaches the link: presses sent
+        // before hydration finishes are lost on slower runners, so a fixed
+        // count of 40 presses was not enough on CI.
+        await expect(async () => {
           await page.keyboard.press('Tab');
-          if (
+          expect(
             await privateVideo.evaluate(
               (element) => element === document.activeElement,
-            )
-          ) {
-            break;
-          }
-        }
+            ),
+          ).toBe(true);
+        }).toPass({ intervals: [50], timeout: 30_000 });
         await expect(privateVideo).toBeFocused();
         await expect(privateVideo).toHaveCSS('outline-style', 'solid');
         await assertAxe(page);

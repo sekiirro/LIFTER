@@ -54,6 +54,10 @@ test('client Welcome route renders its Terms card through a client wrapper', asy
   page,
   context,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   const messages = getMessages('en');
   await context.addCookies([
     { name: LOCALE_COOKIE, value: 'en', url: origin },
