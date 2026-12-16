@@ -280,12 +280,16 @@ async function requestReset(page: Page, email: string) {
   await resetRegion
     .getByRole('button', { name: m['auth.requestReset'] })
     .click();
-  const status = resetRegion.getByRole('status');
-  // The permitted address waits for the send-email hook to deliver the mail
-  // ("Sending…" until then), which can exceed the default 5 s on CI.
-  await expect(status).toContainText(m['auth.staffResetConfirm'], {
-    timeout: 30_000,
-  });
+  // On success the redesigned form swaps to a "Check your email" view, so
+  // the confirmation lives under that heading, not the reset region. The
+  // permitted address waits for the send-email hook ("Sending…" until then).
+  await expect(
+    page.getByRole('heading', { name: m['auth.checkEmailTitle'] }),
+  ).toBeVisible({ timeout: 30_000 });
+  const status = page
+    .getByRole('status')
+    .filter({ hasText: m['auth.staffResetConfirm'] });
+  await expect(status).toContainText(m['auth.staffResetConfirm']);
   return (await status.textContent())?.trim() ?? '';
 }
 
