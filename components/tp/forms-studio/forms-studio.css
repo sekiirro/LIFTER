@@ -131,8 +131,8 @@
   padding: 0;
 }
 .fs-primary {
-  background: var(--fs-accent, var(--tint-fill));
-  color: var(--on-color);
+  background: var(--tint-fill);
+  color: var(--on-tint);
 }
 .fs-link {
   background: transparent;
