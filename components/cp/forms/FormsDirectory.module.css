@@ -1,0 +1,171 @@
+/* P7-6 forms directory. CP tokens only. */
+.page {
+  display: grid;
+  align-content: start;
+  gap: clamp(20px, 3vw, 28px);
+  inline-size: 100%;
+  max-inline-size: 720px;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 40px) var(--cp-gutter) 32px;
+  min-inline-size: 0;
+}
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.head {
+  display: grid;
+  gap: 6px;
+}
+.title {
+  margin: 0;
+  font-size: var(--cp-display-l);
+  line-height: var(--cp-display-leading);
+  letter-spacing: var(--cp-display-tracking);
+  font-weight: 700;
+}
+.lede {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--label-2);
+  text-wrap: pretty;
+}
+.list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+  overflow: hidden;
+}
+.list > li + li {
+  border-block-start: 1px solid var(--cp-hairline);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 72px;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+.link:hover {
+  background: var(--fill-4);
+}
+.link:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: -2px;
+}
+.mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 12px;
+}
+.mark[data-tone='todo'] {
+  background: var(--cp-accent-soft);
+  color: var(--cp-accent-text);
+}
+.mark[data-tone='reminder'] {
+  background: color-mix(in oklab, var(--sys-orange) 16%, transparent);
+  color: var(--sys-orange-text, var(--sys-orange));
+}
+.mark[data-tone='done'] {
+  background: var(--fill-4);
+  color: var(--label-2);
+}
+.main {
+  flex: 1;
+  min-inline-size: 0;
+  display: grid;
+  gap: 2px;
+}
+.rowTitle {
+  font-weight: 600;
+}
+.detail {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--label-2);
+  text-wrap: pretty;
+}
+.date {
+  font-size: 0.75rem;
+  color: var(--label-2);
+}
+.pill {
+  flex: none;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.pill[data-tone='todo'] {
+  background: var(--cp-accent-soft);
+  color: var(--cp-accent-text);
+}
+.pill[data-tone='reminder'] {
+  background: color-mix(in oklab, var(--sys-orange) 16%, transparent);
+  color: var(--sys-orange-text, var(--sys-orange));
+}
+.pill[data-tone='done'] {
+  background: var(--fill-4);
+  color: var(--label-2);
+}
+.historyTitle {
+  margin: 8px 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.chev {
+  flex: none;
+  color: var(--label-3);
+}
+.flip {
+  transform: scaleX(-1);
+}
+@media (max-width: 419px) {
+  .row:not(.link) .pill {
+    display: none;
+  }
+}
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 24px;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+  text-align: center;
+}
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 18px;
+  background: var(--fill-4);
+  color: var(--label-2);
+}
+.emptyTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.note {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}

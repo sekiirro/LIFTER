@@ -1,0 +1,189 @@
+.header {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 9px;
+  background: var(--cp-accent);
+  color: var(--cp-on-accent);
+}
+.title {
+  margin: 0;
+  font-size: var(--cp-display-l);
+  line-height: var(--cp-display-leading);
+  letter-spacing: var(--cp-display-tracking);
+  font-weight: 700;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.meta {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--label-2);
+}
+.old {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--sys-orange) 14%, transparent);
+  color: var(--sys-orange-text, var(--label));
+  font-size: 0.9375rem;
+}
+.oldLink {
+  margin-inline-start: auto;
+  font-weight: 600;
+  color: inherit;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-block-start: 8px;
+}
+
+/* version select */
+.picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.picker[data-pending] {
+  opacity: 0.6;
+}
+.pickerLabel {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.select {
+  appearance: none;
+  min-block-size: 44px;
+  max-inline-size: min(78vw, 340px);
+  padding-block: 0;
+  padding-inline: 16px 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-4);
+  color: var(--label);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.select:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: 2px;
+}
+.selectIcon {
+  position: absolute;
+  inset-inline-end: 14px;
+  color: var(--label-2);
+  pointer-events: none;
+}
+
+/* download */
+.download {
+  position: relative;
+}
+.downloadBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border-radius: 999px;
+  background: var(--fill-4);
+  color: var(--label);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.downloadBtn::-webkit-details-marker {
+  display: none;
+}
+.downloadBtn:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: 2px;
+}
+.downloadMenu {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 20;
+  display: grid;
+  min-inline-size: 200px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--cp-card-raised);
+  box-shadow:
+    0 0 0 1px var(--cp-hairline),
+    0 18px 40px -12px rgb(0 0 0 / 0.3);
+}
+.download[data-align='end'] .downloadMenu {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.downloadItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: 10px;
+  color: var(--label);
+  text-decoration: none;
+}
+.downloadItem:hover {
+  background: var(--fill-4);
+}
+.downloadItem:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: -2px;
+}
+
+/* coach notes */
+.notes {
+  display: grid;
+  gap: 6px;
+  margin-block-start: 12px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+}
+.notesTitle {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.notesText {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  white-space: pre-line;
+}
