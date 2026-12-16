@@ -12,7 +12,17 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await db.end();
+  // The published trainer release targets every workspace; left behind it
+  // auto-opens as a modal for every trainer in later e2e runs on this DB.
+  try {
+    await db`delete from public.po_releases where id = any(${[
+      releaseId,
+      targetedReleaseId,
+    ]}::uuid[]) or version = ${`pb3-${releaseId.slice(0, 8)}`}`;
+    await db`delete from public.po_tours where id = ${tourId}::uuid`;
+  } finally {
+    await db.end();
+  }
 });
 
 const release = (status: string, id = releaseId) => ({
