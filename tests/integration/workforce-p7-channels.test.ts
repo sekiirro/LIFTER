@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { admin, anonClient, checked, createStaff, sql } from './harness';
@@ -402,16 +403,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
 
     await db.begin(async (tx) => {
       const ids = await graph(tx, fixture);
-      const [currentTerms] = await tx`
-        select version
-        from app_private.terms_policy_versions
-        where policy_kind = 'terms' and status = 'published'
-        order by created_at desc, version desc
-        limit 1
-      `;
-      if (!currentTerms)
-        throw new Error('Current published terms policy is missing');
-      const terms = currentTerms.version as string;
+      const terms = await currentTermsPolicyVersion(tx);
       const formId = randomUUID();
       await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${wsId},'P7 synthetic check-in')`;

@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 /* TP-PO-1 (TP-BG-01/02/07/09/10/11/17): Trainer read projections on isolated fixtures. */
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -41,16 +42,7 @@ async function submitCheckin(clientId: string) {
   const definition = {
     questions: [{ id: 'q1', sectionId: 'intake', type: 'shortText' }],
   };
-  const [currentTerms] = await p.db`
-    select version
-    from app_private.terms_policy_versions
-    where policy_kind = 'terms' and status = 'published'
-    order by created_at desc, version desc
-    limit 1
-  `;
-  if (!currentTerms)
-    throw new Error('Current published terms policy is missing');
-  const termsVersion = currentTerms.version as string;
+  const termsVersion = await currentTermsPolicyVersion(p.db);
   await p.db.begin(async (tx) => {
     const [workspace] =
       await tx`select created_by from public.workspaces where id=${ws}`;

@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import {
@@ -29,15 +30,7 @@ async function createPublishedForm(workspaceId: string, policyVersion: string) {
 }
 
 async function currentPublishedTermsVersion() {
-  const [policy] = await db`
-    select version
-    from app_private.terms_policy_versions
-    where policy_kind = 'terms' and status = 'published'
-    order by created_at desc, version desc
-    limit 1
-  `;
-  if (!policy) throw new Error('Current published terms policy is missing');
-  return policy.version as string;
+  return currentTermsPolicyVersion(db);
 }
 
 describe('ARCH-003 read_intake_selection', () => {
