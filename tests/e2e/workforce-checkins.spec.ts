@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from '../integration/terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -135,16 +136,7 @@ async function seedCheckinFixture() {
         ${randomUUID()},'po_override'
       )`;
 
-      const [currentTerms] = await tx`
-        select version
-        from app_private.terms_policy_versions
-        where policy_kind = 'terms' and status = 'published'
-        order by created_at desc, version desc
-        limit 1
-      `;
-      if (!currentTerms)
-        throw new Error('Current published terms policy is missing');
-      const terms = currentTerms.version as string;
+      const terms = await currentTermsPolicyVersion(tx);
       const formId = randomUUID();
       await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${f.wsA.id},'P7 e2e synthetic check-in')`;

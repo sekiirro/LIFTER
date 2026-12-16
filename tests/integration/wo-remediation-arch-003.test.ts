@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion as getCurrentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { anonClient } from './harness';
@@ -19,15 +20,7 @@ beforeAll(async () => {
 afterAll(async () => db.end());
 
 async function currentTermsPolicyVersion() {
-  const [policy] = await db`
-    select version
-    from app_private.terms_policy_versions
-    where policy_kind = 'terms' and status = 'published'
-    order by created_at desc, version desc
-    limit 1
-  `;
-  if (!policy) throw new Error('Current published terms policy is missing');
-  return policy.version as string;
+  return getCurrentTermsPolicyVersion(db);
 }
 
 describe('ARCH-003 approved intake before subscription activation', () => {
@@ -270,16 +263,7 @@ describe('ARCH-003 approved intake before subscription activation', () => {
         where c.workspace_id=${context.wsA.id} and c.id=${clientRecord.id}
       `;
       const materialize = async (triggerKind: 'onboarding' | 'manual') => {
-        const [currentPolicy] = await tx`
-          select version
-          from app_private.terms_policy_versions
-          where policy_kind = 'terms' and status = 'published'
-          order by created_at desc, version desc
-          limit 1
-        `;
-        if (!currentPolicy)
-          throw new Error('Current published terms policy is missing');
-        const policyVersion = currentPolicy.version as string;
+        const policyVersion = await getCurrentTermsPolicyVersion(tx);
         const formId = randomUUID();
         const policyId = randomUUID();
         await tx`insert into public.forms(id,workspace_id,name)

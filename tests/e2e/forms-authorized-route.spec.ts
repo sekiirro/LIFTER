@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from '../integration/terms-policy-fixture';
 import AxeBuilder from '@axe-core/playwright';
 import { settleAnimations } from './registration-hero-evidence';
 import { expect, test, type Page } from '@playwright/test';
@@ -186,15 +187,7 @@ test.beforeAll(async () => {
     ],
   };
   await db.begin(async (tx) => {
-    const [current] = await tx`
-      select version
-      from app_private.terms_policy_versions
-      where policy_kind='terms' and status='published'
-      order by created_at desc, version desc
-      limit 1
-    `;
-    if (!current) throw new Error('Current published terms policy is missing');
-    const currentPolicy = current.version as string;
+    const currentPolicy = await currentTermsPolicyVersion(tx);
     await tx`insert into public.forms(id,workspace_id,name)
       values(${formId},${context.wsA.id},'T022 browser fixture')`;
     await tx`
@@ -271,15 +264,7 @@ async function createFreshAssignment(
   const freshFormId = randomUUID();
   const freshId = randomUUID();
   await db.begin(async (tx) => {
-    const [current] = await tx`
-      select version
-      from app_private.terms_policy_versions
-      where policy_kind='terms' and status='published'
-      order by created_at desc, version desc
-      limit 1
-    `;
-    if (!current) throw new Error('Current published terms policy is missing');
-    const currentPolicy = current.version as string;
+    const currentPolicy = await currentTermsPolicyVersion(tx);
     await tx`
       insert into public.forms(id,workspace_id,name)
       values(${freshFormId},${source.workspace_id},${'T022 correction fixture ' + freshFormId})

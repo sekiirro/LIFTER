@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, expect, it } from 'vitest';
 import { sql } from './harness';
@@ -16,16 +17,7 @@ it('lists only the caller’s F15 assignments with submitted and open history', 
   const context = await clientContext();
   const ownClient = await registered(context);
   const otherClient = await registered(context);
-  const [currentTerms] = await db`
-    select version
-    from app_private.terms_policy_versions
-    where policy_kind = 'terms' and status = 'published'
-    order by created_at desc, version desc
-    limit 1
-  `;
-  if (!currentTerms)
-    throw new Error('Current published terms policy is missing');
-  const termPolicy = currentTerms.version as string;
+  const termPolicy = await currentTermsPolicyVersion(db);
   const intakeFormId = randomUUID();
   const checkinFormId = randomUUID();
   const ownOpenId = randomUUID();

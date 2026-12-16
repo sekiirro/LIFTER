@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { JSONValue, TransactionSql } from 'postgres';
@@ -63,16 +64,7 @@ async function checkinFixture(
       ((${today}::date - 7)::timestamp + interval '9 hours') at time zone 'Africa/Cairo',
       ${randomUUID()},'po_override'
     )`;
-    const [currentTerms] = await tx`
-      select version
-      from app_private.terms_policy_versions
-      where policy_kind = 'terms' and status = 'published'
-      order by created_at desc, version desc
-      limit 1
-    `;
-    if (!currentTerms)
-      throw new Error('Current published terms policy is missing');
-    const terms = currentTerms.version as string;
+    const terms = await currentTermsPolicyVersion(tx);
     const formId = randomUUID();
     const definition = {
       questions: [
