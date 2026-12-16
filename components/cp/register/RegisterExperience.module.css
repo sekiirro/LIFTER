@@ -4,9 +4,24 @@
   grid-template-columns: minmax(0, 1fr);
   background: var(--cp-canvas);
 }
+/* Tablet and desktop: the page itself never scrolls (banner stays reserved); the form column scrolls. */
+@media (min-width: 768px) {
+  .page:not([data-variant]) {
+    block-size: 100dvh;
+    overflow: hidden;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .page:not([data-variant]) .main {
+    position: relative; /* clips absolutely-positioned descendants with the scroller */
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
 @media (min-width: 960px) {
   .page:not([data-variant]) {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-rows: minmax(0, 1fr);
   }
 }
 
@@ -159,6 +174,7 @@
 .bannerScrim {
   position: absolute;
   inset: 0;
+  pointer-events: none;
   background: linear-gradient(
     to top,
     rgb(0 0 0 / 0.72),

@@ -101,7 +101,10 @@ test('a real pending-client JWT cannot read or write Storage', async ({
     await context.addCookies([
       { name: LOCALE_COOKIE, value: 'en', url: origin },
     ]);
-    await page.setExtraHTTPHeaders({ 'CF-Connecting-IP': '203.0.113.30' });
+    const testIp = `203.0.${1 + Math.floor(Math.random() * 254)}.${
+      1 + Math.floor(Math.random() * 254)
+    }`;
+    await page.setExtraHTTPHeaders({ 'CF-Connecting-IP': testIp });
     await page.goto(`/register/${link.token}`);
     await page.getByLabel('Name', { exact: true }).fill('Storage Test Fixture');
     await page.getByLabel('Date of birth', { exact: true }).fill('1990-04-12');
