@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { settleAnimations } from './registration-hero-evidence';
 import {
   clientNotesFixture,
   type ClientNotesFixture,
@@ -186,44 +187,39 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         width: variant.width,
         height: variant.height,
       });
-      await page.goto(`/clients/${fixture.clientId}`);
+      await page.goto(`/clients/${fixture.clientId}?tab=notes`);
+      await settleAnimations(page);
       const messages = getMessages(variant.locale);
-      await expect(page.locator('main')).toHaveAttribute(
+      await expect(page.locator('html')).toHaveAttribute(
         'dir',
         variant.direction,
       );
-      await expect(page.getByRole('tablist')).toHaveCount(1);
-      const tablist = page.getByRole('tablist', {
+      const recordNavigation = page.getByRole('navigation', {
+        name: messages['s92.rec.tabs'],
+      });
+      const notesLink = recordNavigation.getByRole('link', {
         name: messages['clientNotes.tab'],
       });
-      const tab = page.getByRole('tab', { name: messages['clientNotes.tab'] });
-      await expect(tab).toHaveCount(1);
-      await expect(tab).toHaveAttribute('aria-selected', 'true');
-      expect(
-        await tab.evaluate(
-          (element) => getComputedStyle(element.parentElement!).display,
-        ),
-      ).toBe('flex');
-      expect(
-        await tab.evaluate(
-          (element) => getComputedStyle(element.parentElement!).flexDirection,
-        ),
-      ).toBe('row');
-      expect(await tab.locator('svg').count()).toBe(0);
-      await expect(tablist).toHaveAttribute(
-        'aria-label',
-        messages['clientNotes.tab'],
+      await expect(recordNavigation).toBeVisible();
+      await expect(notesLink).toHaveAttribute('aria-current', 'page');
+      await expect(notesLink).toHaveAttribute(
+        'href',
+        new RegExp(`[?&]tab=notes(?:&|$)`),
       );
-      await expect(page.getByRole('tabpanel')).toBeVisible();
-      await expect(page.getByRole('tabpanel')).toHaveAttribute(
-        'aria-labelledby',
-        'client-notes-tab',
-      );
-      await expect(page.getByText(messages['clientNotes.empty'])).toBeVisible();
       await expect(
-        page.getByText(messages['clientNotes.create']),
+        page.locator('#tp-content').getByTestId('client-notes'),
+      ).toBeVisible();
+      await expect(
+        page.locator('#tp-content').getByText(messages['clientNotes.empty']),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', {
+          name: messages['clientNotes.create'],
+          exact: true,
+        }),
       ).toBeVisible();
 
+      await settleAnimations(page);
       const axe = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();
@@ -240,23 +236,30 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       });
     }
 
-    const tab = page.getByRole('tab');
-    const panel = page.getByRole('tabpanel');
-    await tab.focus();
-    await expect(tab).toBeFocused();
+    const notesLink = page.getByRole('link', {
+      name: getMessages('ar')['clientNotes.tab'],
+    });
+    await notesLink.focus();
+    await settleAnimations(page);
+    await expect(notesLink).toBeFocused();
     expect(
-      await tab.evaluate((element) => getComputedStyle(element).outlineStyle),
+      await notesLink.evaluate(
+        (element) => getComputedStyle(element).outlineStyle,
+      ),
     ).toBe('solid');
-    await page.keyboard.press('Tab');
-    await expect(panel).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(notesLink).toHaveAttribute('aria-current', 'page');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     expect(
-      await panel.evaluate(
-        (element) =>
-          element
-            .getAnimations({ subtree: true })
-            .filter((animation) => animation.playState === 'running').length,
-      ),
+      await page
+        .locator('#tp-content')
+        .getByTestId('client-notes')
+        .evaluate(
+          (element) =>
+            element
+              .getAnimations({ subtree: true })
+              .filter((animation) => animation.playState === 'running').length,
+        ),
     ).toBe(0);
   });
 
@@ -269,19 +272,36 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       { name: LOCALE_COOKIE, value: 'en', url: origin },
       { name: THEME_COOKIE, value: 'light', url: origin },
     ]);
-    await page.goto(`/clients/${fixture.clientId}`);
+    await page.goto(`/clients/${fixture.clientId}?tab=notes`);
+    await settleAnimations(page);
+    await page
+      .getByRole('button', { name: getMessages('en')['clientNotes.create'] })
+      .click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await settleAnimations(page);
     const body = `F20 persisted note ${Date.now()}`;
     await page
       .getByRole('textbox', {
         name: getMessages('en')['clientNotes.noteLabel'],
       })
       .fill(body);
+    const createResponse = page.waitForResponse(
+      (response) =>
+        response.request().method() === 'POST' &&
+        response.url().startsWith(`${origin}/clients/${fixture.clientId}`),
+    );
     await page
       .getByRole('button', { name: getMessages('en')['clientNotes.saveNote'] })
       .click();
-    await expect(page.getByText(body, { exact: true })).toBeVisible();
+    expect((await createResponse).status()).toBe(200);
+    await expect(
+      page.getByRole('article').getByText(body, { exact: true }),
+    ).toBeVisible();
+    await expect.poll(() => fixture.countNotes()).toBe(1);
     await page.reload();
-    await expect(page.getByText(body, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('article').getByText(body, { exact: true }),
+    ).toBeVisible();
   });
 
   test('warns before following in-app navigation with an unsaved note', async ({
@@ -293,35 +313,86 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
       { name: LOCALE_COOKIE, value: 'en', url: origin },
       { name: THEME_COOKIE, value: 'light', url: origin },
     ]);
-    await page.goto(`/clients/${fixture.clientId}`);
+    await page.goto(`/clients/${fixture.clientId}?tab=notes`);
+    const notesBeforeNavigation = await fixture.countNotes();
     const messages = getMessages('en');
+    const clientPostResponses: { path: string; status: number }[] = [];
+    page.on('response', (response) => {
+      const request = response.request();
+      const pathname = new URL(response.url()).pathname;
+      if (
+        request.method() !== 'GET' &&
+        pathname.startsWith(`/clients/${fixture.clientId}`)
+      )
+        clientPostResponses.push({ path: pathname, status: response.status() });
+    });
+    const clientsLink = page
+      .getByRole('link', {
+        name: messages['wo.clients'],
+        exact: true,
+        includeHidden: true,
+      })
+      .first();
+    const clientsHref = await clientsLink.getAttribute('href');
+    expect(clientsHref).toMatch(/^\/clients(?:\?|$)/u);
+    await page
+      .getByRole('button', { name: messages['clientNotes.create'] })
+      .click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await settleAnimations(page);
     const draft = 'unsaved navigation draft';
     await page
       .getByRole('textbox', { name: messages['clientNotes.noteLabel'] })
       .fill(draft);
 
-    const home = page.getByRole('link', { name: messages['nav.home'] });
-    await home.click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toContainText(
+    await clientsLink.evaluate((link) =>
+      link.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          view: window,
+        }),
+      ),
+    );
+    const warning = page.getByRole('alertdialog');
+    await expect(warning).toContainText(
       messages['clientNotes.exitWarning.title'],
     );
-    await expect(page).toHaveURL(`${origin}/clients/${fixture.clientId}`);
-    await dialog
-      .getByRole('button', { name: messages['clientNotes.exitWarning.stay'] })
+    await settleAnimations(page);
+    await expect(page).toHaveURL(
+      `${origin}/clients/${fixture.clientId}?tab=notes`,
+    );
+    await warning
+      .getByRole('button', {
+        name: messages['clientNotes.exitWarning.stay'],
+      })
       .click();
-    await expect(
-      page.getByRole('textbox', { name: messages['clientNotes.noteLabel'] }),
-    ).toHaveValue(draft);
+    await settleAnimations(page);
+    await expect.poll(() => fixture.countNotes()).toBe(notesBeforeNavigation);
+    console.info(
+      `W21b Notes Stay client route responses: ${JSON.stringify(clientPostResponses)}`,
+    );
+    await expect(warning).toBeHidden();
+    await expect(page.getByRole('dialog').locator('textarea')).toHaveValue(
+      draft,
+    );
 
-    await home.click();
+    await clientsLink.evaluate((link) =>
+      link.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          view: window,
+        }),
+      ),
+    );
     await page
-      .getByRole('dialog')
+      .getByRole('alertdialog')
       .getByRole('button', {
         name: messages['clientNotes.exitWarning.discard'],
       })
       .click();
-    await expect(page).toHaveURL(`${origin}/`);
+    await expect(page).toHaveURL(`${origin}${clientsHref}`);
   });
 
   test('renders the signed-in sign-out control accessibly across locale and theme variants', async ({
@@ -397,7 +468,8 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         width: variant.width,
         height: variant.height,
       });
-      await page.goto('/');
+      await page.goto(`/clients/${fixture.clientId}?tab=notes`);
+      await settleAnimations(page);
       const messages = getMessages(variant.locale);
       await expect(page.locator('html')).toHaveAttribute(
         'dir',
@@ -407,9 +479,17 @@ test.describe('staff Client Details Notes tab on Stack D', () => {
         'lang',
         variant.locale,
       );
+      if (variant.width < 1024)
+        await page
+          .getByRole('button', { name: messages['wo.navigation'] })
+          .click();
+      const profile = page.locator('[data-profile-trigger]');
+      await expect(profile).toBeVisible();
+      await profile.click();
       await expect(
         page.getByRole('button', { name: messages['auth.signOut'] }),
       ).toBeVisible();
+      await settleAnimations(page);
       const axe = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze();

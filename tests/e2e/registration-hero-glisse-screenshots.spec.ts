@@ -2,22 +2,24 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
+import { cpCopy } from '../../lib/client-portal/copy';
+import AxeBuilder from '@axe-core/playwright';
+import { settleAnimations } from './settle-animations';
 import {
   captureHeroScreenshot,
-  expectHeroAxeClean,
   heroEvidenceDirectory,
 } from './registration-hero-evidence';
 
 /**
- * S29 screenshot evidence for the production registration hero.
+ * Registration design-gate screenshots for the redesigned client form.
  *
  * Matrix: {AR,EN} x {Light, Dark, Follow OS light, Follow OS dark} x {390,1440}
- * plus reduced-transparency per explicit theme and print Light/Dark, always on
- * the shipped textured artwork. Every capture is asserted axe-clean. Screenshots
+ * plus reduced-transparency per explicit theme and print Light/Dark. Every capture
+ * checks the public form structure and axe results. Screenshots
  * and `INDEX.md` are written to the OS temp directory, never into the repo.
  */
+const registrationPath = '/showcase/client/register?state=form-complete';
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
-const heroPath = '/showcase/f14-hero';
 
 type ThemeName = 'Light' | 'Dark' | 'Follow OS light' | 'Follow OS dark';
 
@@ -137,17 +139,29 @@ async function captureScenario(
     });
   }
   await applyPreferences(context, scenario);
-  await page.goto(heroPath);
-  await expect(page.locator('[data-registration-hero]')).toHaveAttribute(
-    'data-has-banner',
-    'true',
-  );
+  await page.goto(registrationPath);
   await expect(page.locator('[data-registration-card]')).toBeVisible();
-
-  await expectHeroAxeClean(page);
+  await expect(
+    page.getByRole('heading', {
+      name: cpCopy(scenario.locale)('register.title'),
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute(
+    'dir',
+    scenario.locale === 'ar' ? 'rtl' : 'ltr',
+  );
+  await expect(page.locator('main form')).toHaveCount(1);
+  await settleAnimations(page);
+  const axe = await new AxeBuilder({ page })
+    .include('main')
+    .include('aside')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  expect(axe.violations).toEqual([]);
 
   const file = await captureHeroScreenshot(page, scenario.id);
-  captured.push({ ...scenario, file, axeViolations: 0 });
+  captured.push({ ...scenario, file, axeViolations: axe.violations.length });
 }
 
 for (const scenario of scenarios) {
@@ -168,13 +182,12 @@ test.afterAll(async () => {
         } |`,
     )
     .join('\n');
-  const index = `# S29 Hero Glisse screenshot evidence
+  const index = `# Registration experience screenshot evidence
 
 - Generated: ${new Date().toISOString()}
-- Source: production registration hero showcase (\`/showcase/f14-hero\`) with the shipped **textured** artwork (\`public/dev/f14-hero/desktop.webp\`, cropped by responsive \`object-position\` at 390 px and 1440 px).
+- Source: redesigned client registration form showcase (\`/showcase/client/register?state=form-complete\`).
 - Matrix: {AR, EN} x {Light, Dark, Follow OS light, Follow OS dark} x {390, 1440}, plus \`prefers-reduced-transparency: reduce\` per explicit theme and print media for Light/Dark.
-- Accessibility: every capture was asserted axe-clean with \`expectHeroAxeClean\` (wcag2a, wcag2aa, wcag21a, wcag21aa, wcag22aa tags).
-- Contrast note: this evidence set uses the shipped textured artwork. The separate worst-case bright/high-variance artwork matrix lives in \`contrast/\`; consult the run report for its final dev/prod results.
+- Accessibility: each capture runs axe with wcag2a, wcag2aa, wcag21a, wcag21aa, and wcag22aa tags.
 
 | File | Theme | Locale | Width | Media | prefers-reduced-transparency | axe violations |
 | --- | --- | --- | --- | --- | --- | --- |

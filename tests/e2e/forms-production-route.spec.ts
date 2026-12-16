@@ -94,7 +94,9 @@ async function signIn(page: Page) {
   await signInForm.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/$/u);
-  await expect(page.getByRole('link', { name: 'Staff forms' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Forms', exact: true }),
+  ).toBeVisible();
   await page.context().addCookies([
     { name: 'lifter_locale', value: 'en', url: origin },
     { name: 'lifter_theme', value: 'light', url: origin },
@@ -225,7 +227,10 @@ test('anonymous and Sales users receive no production Forms content', async ({
   await expect(
     page.getByRole('heading', { name: 'Forms', exact: true }),
   ).toHaveCount(0);
-  await expect(page.getByRole('main')).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeVisible();
+  await expect(page.getByRole('main')).not.toContainText(
+    /form templates|builder/u,
+  );
 });
 
 test('production Builder keeps its tools in view and supports keyboard reordering', async ({

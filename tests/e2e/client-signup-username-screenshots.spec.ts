@@ -4,7 +4,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
-import { expectHeroAxeClean } from './registration-hero-evidence';
+import {
+  expectHeroAxeClean,
+  settleAnimations,
+} from './registration-hero-evidence';
 
 const origin =
   process.env.PLAYWRIGHT_BASE_URL ??
@@ -94,6 +97,7 @@ test.describe.serial('S35 Hero error-border design evidence', () => {
           await username.fill('ab');
           await username.press('Enter');
           await expect(username).toBeFocused();
+          await settleAnimations(page);
           await expect(username).toHaveAttribute('aria-invalid', 'true');
           await expect(username).toHaveAttribute(
             'aria-describedby',
@@ -108,23 +112,46 @@ test.describe.serial('S35 Hero error-border design evidence', () => {
             page.locator('#signup-username-error bdi'),
           ).toHaveAttribute('dir', 'auto');
           await expect(page.locator('form [role="alert"]')).toHaveCount(0);
+          await page.getByRole('heading', { level: 1 }).click();
           const colors = await username.evaluate((input) => {
-            const control = input.closest<HTMLElement>(
-              '[class*="fieldControl"]',
-            );
+            const control = input.parentElement;
             if (!control || control.dataset.error !== 'true')
               throw new Error('Username error control surface unavailable');
             const style = getComputedStyle(control);
+            const tokenProbe = document.createElement('span');
+            tokenProbe.style.color = 'var(--sys-red)';
+            document.body.append(tokenProbe);
+            const errorToken = getComputedStyle(tokenProbe).color;
+            tokenProbe.remove();
             return {
-              border: style.borderTopColor,
+              borderColor: style.boxShadow.match(/rgba?\([^)]*\)/)?.[0] ?? '',
               background: style.backgroundColor,
+              errorToken,
             };
           });
-          const contrast = contrastRatio(colors.border, colors.background);
+          const borderChannels = colors.borderColor
+            .match(/[\d.]+/g)
+            ?.slice(0, 3);
+          const border = borderChannels
+            ? `rgb(${borderChannels.map((channel) => Math.round(Number(channel))).join(', ')})`
+            : '';
+          const contrast = contrastRatio(border, colors.background);
           expect(contrast).toBeGreaterThanOrEqual(3);
-          expect(colors.border).toBe(
-            theme === 'light' ? 'rgb(153, 27, 27)' : 'rgb(252, 165, 165)',
-          );
+          const tokenChannels = colors.errorToken
+            .match(/[\d.]+/g)
+            ?.slice(0, 3)
+            .map(Number);
+          const renderedChannels = colors.borderColor
+            .match(/[\d.]+/g)
+            ?.slice(0, 3)
+            .map(Number);
+          expect(tokenChannels).toHaveLength(3);
+          expect(renderedChannels).toHaveLength(3);
+          renderedChannels!.forEach((channel, index) => {
+            expect(
+              Math.abs(channel - tokenChannels![index]!),
+            ).toBeLessThanOrEqual(12);
+          });
           await expectHeroAxeClean(page);
           const filename = `${locale}-${theme}-${width}.png`;
           await page.screenshot({
@@ -133,7 +160,7 @@ test.describe.serial('S35 Hero error-border design evidence', () => {
           });
           captures.push({
             filename,
-            borderColor: colors.border,
+            borderColor: border,
             inputBackground: colors.background,
             contrast,
           });

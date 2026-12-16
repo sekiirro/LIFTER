@@ -5,10 +5,12 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { cpCopy } from '../../lib/client-portal/copy';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 import { formatMinorUnits } from '../../lib/packages/money';
+import { settleAnimations } from './registration-hero-evidence';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
 const screenshotDir =
@@ -18,6 +20,7 @@ const local = Boolean(process.env.DB_URL || process.env.SUPABASE_DB_URL);
 const axeTags = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 
 async function violations(page: Page) {
+  await settleAnimations(page);
   return (await new AxeBuilder({ page }).withTags(axeTags).analyze())
     .violations;
 }
@@ -125,7 +128,12 @@ for (const locale of ['ar', 'en'] as const)
       expect(response!.headers()['cache-control']).toContain('private');
       expect(response!.headers()['cache-control']).toContain('no-store');
       await expect(
-        page.getByRole('heading', { name: m['registration.publicInvalid'] }),
+        page.getByRole('heading', {
+          name: cpCopy(locale)('register.invalidTitle'),
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByText(m['registration.publicInvalid']),
       ).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute(
         'dir',
@@ -180,8 +188,11 @@ test('trailing slash on /register/<token> is canonicalized before any login redi
   expect(page.url()).toBe(`${origin}/register/${token}`);
   await expect(
     page.getByRole('heading', {
-      name: getMessages('en')['registration.publicInvalid'],
+      name: cpCopy('en')('register.invalidTitle'),
     }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(getMessages('en')['registration.publicInvalid']),
   ).toBeVisible();
   expect(await violations(page)).toEqual([]);
 });
@@ -252,8 +263,11 @@ test.describe('local public registration states (required for review)', () => {
         );
         await expect(
           page.getByRole('heading', {
-            name: m['registration.publicInvalid'],
+            name: cpCopy(locale)('register.invalidTitle'),
           }),
+        ).toBeVisible();
+        await expect(
+          page.getByText(m['registration.publicInvalid']),
         ).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute(
           'dir',
@@ -281,8 +295,9 @@ test.describe('local public registration states (required for review)', () => {
     expect(response!.status()).toBe(200);
     expect(response!.headers()['referrer-policy']).toBe('no-referrer');
     await expect(
-      page.getByRole('heading', { name: m['registration.publicValid'] }),
+      page.getByRole('heading', { name: cpCopy('en')('register.title') }),
     ).toBeVisible();
+    await expect(page.getByText(m['registration.publicValid'])).toBeAttached();
     await expect(page.getByText(f.wsA.name, { exact: true })).toBeVisible();
     const text = await page.locator('main').innerText();
     expect(text).not.toMatch(
@@ -323,7 +338,7 @@ test.describe('local public registration states (required for review)', () => {
     const followed = await page.goto(`${link}/`);
     expect(followed!.status()).toBe(200);
     await expect(
-      page.getByRole('heading', { name: m['registration.publicValid'] }),
+      page.getByRole('heading', { name: cpCopy('en')('register.title') }),
     ).toBeVisible();
     await expect(page.getByText(f.wsA.name, { exact: true })).toBeVisible();
   });
@@ -344,8 +359,20 @@ test.describe('required local authenticated registration acceptance', () => {
       await import('../integration/registration-links-fixture');
     f = await registrationFixture();
   });
+  test('Trainer cannot open registration-link creation', async ({
+    page,
+    context,
+  }) => {
+    await signIn(context, f.trainerA);
+    const response = await page.goto(
+      `/registration-links?workspace=${f.wsA.id}`,
+    );
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole('main')).toHaveCount(1);
+    await expect(page.locator('[data-tour="sales-links-list"]')).toHaveCount(0);
+  });
   for (const locale of ['ar', 'en'] as const)
-    for (const role of ['po', 'woA', 'salesA', 'trainerA'] as const)
+    for (const role of ['po', 'woA', 'salesA'] as const)
       test(`${locale} ${role}: exact terms, keyboard, schedule, copy-only, scope and themes`, async ({
         page,
         context,
@@ -358,12 +385,6 @@ test.describe('required local authenticated registration acceptance', () => {
           { name: THEME_COOKIE, value: 'dark', url: origin },
         ]);
         await page.goto('/');
-        await expect(
-          page.getByRole('link', {
-            name: m['registration.title'],
-            exact: true,
-          }),
-        ).toBeVisible();
         const registrationResponse = await page.goto(
           `/registration-links?workspace=${f.wsA.id}`,
         );
@@ -414,26 +435,22 @@ test.describe('required local authenticated registration acceptance', () => {
           name: m['s93.rl.confirm'],
           exact: true,
         });
-        if (role === 'trainerA')
-          await expect(dialog.getByRole('combobox')).toHaveCount(0);
-        else {
-          await dialog
-            .getByRole('button', { name: m['s93.rl.payCustom'], exact: true })
-            .click();
-          const amount = dialog.getByLabel(new RegExp(m['s93.rl.upfront']));
-          await amount.fill('4');
-          await dialog
-            .getByLabel(new RegExp(m['s93.rl.amount'] + ' 2'))
-            .fill('7.99');
-          await dialog.getByLabel(m['s93.rl.offsetDays']).fill('30');
-          await confirm.click();
-          await expect(dialog.getByRole('alert')).toContainText(
-            m['s93.rl.errSum'],
-          );
-          await dialog
-            .getByLabel(new RegExp(m['s93.rl.amount'] + ' 2'))
-            .fill('8');
-        }
+        await dialog
+          .getByRole('button', { name: m['s93.rl.payCustom'], exact: true })
+          .click();
+        const amount = dialog.getByLabel(new RegExp(m['s93.rl.upfront']));
+        await amount.fill('4');
+        await dialog
+          .getByLabel(new RegExp(m['s93.rl.amount'] + ' 2'))
+          .fill('7.99');
+        await dialog.getByLabel(m['s93.rl.offsetDays']).fill('30');
+        await confirm.click();
+        await expect(dialog.getByRole('alert')).toContainText(
+          m['s93.rl.errSum'],
+        );
+        await dialog
+          .getByLabel(new RegExp(m['s93.rl.amount'] + ' 2'))
+          .fill('8');
         await confirm.click();
         await expect(dialog).toBeVisible();
         const urlField = page.getByRole('textbox', {
@@ -474,7 +491,7 @@ test.describe('required local authenticated registration acceptance', () => {
             fullPage: true,
           });
         expect(await violations(page)).toEqual([]);
-        if (role === 'salesA' || role === 'trainerA')
+        if (role === 'salesA')
           expect(await page.content()).not.toMatch(
             /commission_rate_bp|token_hash/,
           );
@@ -530,6 +547,30 @@ test.describe('required local authenticated registration acceptance', () => {
           page.getByRole('heading', { name: 'Page not found' }),
         ).toBeVisible();
         expect(await page.content()).not.toContain(f.wsA.name);
+        if (name === 'trainerB') {
+          const ownWorkspace = await page.goto(
+            `/registration-links?workspace=${f.wsB.id}`,
+          );
+          expect(ownWorkspace?.status()).toBe(404);
+          await expect(
+            page.locator('[data-tour="sales-links-list"]'),
+          ).toHaveCount(0);
+          for (const installments of [
+            null,
+            [{ seq: 1, amount_minor: '1200', due_offset_days: 2 }],
+          ])
+            expect(
+              (
+                await f.actors[name].client.rpc('issue_registration_link', {
+                  workspace_id: f.wsB.id,
+                  package_version_id: f.p.versionId,
+                  token_hash: secret().hash,
+                  installments,
+                })
+              ).error?.code,
+            ).toBe('42501');
+          continue;
+        }
         await page.goto('/registration-links');
         await expect(
           page.getByRole('heading', {
@@ -542,7 +583,7 @@ test.describe('required local authenticated registration acceptance', () => {
         ).toHaveCount(0);
         expect(await page.content()).not.toContain(f.wsA.name);
         expect(await page.content()).not.toContain('token_hash');
-        // PO/WO may read scoped commission rates; Sales/Trainer payloads may not.
+        // PO/WO may read scoped commission rates; Sales payloads may not.
         if (name !== 'woB')
           expect(await page.content()).not.toContain('commission_rate_bp');
         for (const installments of [
@@ -572,7 +613,7 @@ test.describe('required local authenticated registration acceptance', () => {
       await db.end();
     }
   });
-  test('forged Trainer schedule is denied server-side and null schedule remains allowed', async () => {
+  test('Trainer registration-link creation is denied server-side for every schedule shape', async () => {
     const token = () => randomBytes(32).toString('hex');
     for (const installments of [
       [],
@@ -589,14 +630,16 @@ test.describe('required local authenticated registration acceptance', () => {
           })
         ).error?.code,
       ).toBe('42501');
-    const ok = await f.trainerA.client.rpc('issue_registration_link', {
-      workspace_id: f.wsA.id,
-      package_version_id: f.p.versionId,
-      token_hash: token(),
-      installments: null,
-    });
-    expect(ok.error).toBeNull();
-    expect(ok.data).toMatch(/^[0-9a-f-]{36}$/);
+    const nullSchedule = await f.trainerA.client.rpc(
+      'issue_registration_link',
+      {
+        workspace_id: f.wsA.id,
+        package_version_id: f.p.versionId,
+        token_hash: token(),
+        installments: null,
+      },
+    );
+    expect(nullSchedule.error?.code).toBe('42501');
   });
   test('revoked and no-profile identities are denied with no workspace or 404', async ({
     browser,
@@ -809,6 +852,7 @@ test.describe('required local authenticated registration acceptance', () => {
       .locator('main header')
       .getByRole('button', { name: 'New link', exact: true })
       .click();
+    await settleAnimations(page);
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Confirm & create link', exact: true })
@@ -889,18 +933,24 @@ test.describe('required local authenticated registration acceptance', () => {
       const response = await route.fetch();
       received();
       await gate;
-      await route.fulfill({ response });
+      try {
+        await route.fulfill({ response });
+      } catch (error) {
+        if (!String(error).includes('Route is already handled')) throw error;
+      }
     });
     await page
       .locator('main header')
       .getByRole('button', { name: 'New link', exact: true })
       .click();
+    await settleAnimations(page);
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Confirm & create link', exact: true })
       .click();
     await intercepted;
     await page.keyboard.press('Escape');
+    await settleAnimations(page);
     await expect(page.getByRole('dialog')).toBeVisible();
     const switchWorkspace = page.goto(
       '/registration-links?workspace=' + f.wsB.id,
@@ -916,6 +966,7 @@ test.describe('required local authenticated registration acceptance', () => {
       .locator('main header')
       .getByRole('button', { name: 'New link', exact: true })
       .click();
+    await settleAnimations(page);
     await expect(
       page.getByText(getMessages('en')['s93.rl.noPackages']),
     ).toBeVisible();

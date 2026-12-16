@@ -335,6 +335,7 @@ export function ClientNotes(props: ClientNotesProps) {
     : (props.hasMore ?? false);
   const pendingNavigation = useRef<HTMLAnchorElement | null>(null);
   const allowNavigationClick = useRef(false);
+  const stayGuard = useRef(false);
 
   const openExitWarning = useCallback(
     (
@@ -674,7 +675,12 @@ export function ClientNotes(props: ClientNotesProps) {
         return;
       }
       if (exitOpen) {
-        event.preventDefault();
+        // Clicks inside the warning itself must stay un-prevented: Radix skips
+        // the Stay/Cancel close handler when defaultPrevented is set.
+        const inDialog = (event.target as Element | null)?.closest?.(
+          '[role="alertdialog"]',
+        );
+        if (!inDialog) event.preventDefault();
         return;
       }
       if (
@@ -1186,6 +1192,15 @@ export function ClientNotes(props: ClientNotesProps) {
   };
 
   const stay = () => {
+    // Closing the warning commits synchronously, and the create dialog's
+    // dismissable layer can report that same interaction (focus or pointer
+    // landing outside it) as a dismissal. exitOpen is already false by then,
+    // so without this guard the dismissal re-runs cancelCreate and reopens
+    // the warning. Cleared next task so real dismissals still work.
+    stayGuard.current = true;
+    setTimeout(() => {
+      stayGuard.current = false;
+    }, 0);
     setExitOpen(false);
     dispatchRecovery({ type: 'exit-target-cleared' });
     pendingNavigation.current = null;
@@ -1361,7 +1376,7 @@ export function ClientNotes(props: ClientNotesProps) {
             open={!createEditorClosed}
             onOpenChange={(next) => {
               if (next) setCreateEditorClosed(false);
-              else if (!exitOpen) cancelCreate();
+              else if (!exitOpen && !stayGuard.current) cancelCreate();
             }}
           >
             <DialogTrigger asChild>
