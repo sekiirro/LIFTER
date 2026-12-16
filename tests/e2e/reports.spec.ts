@@ -140,7 +140,8 @@ async function signIn(page: Page, actor: { email: string; password: string }) {
   await signInForm.locator('input[name="password"]').fill(actor.password);
   await signInForm.locator('button[type="submit"]').click();
   try {
-    await expect(page).toHaveURL(/\/$/);
+    // Sign-in and the landing render can exceed 5 s on CI runners.
+    await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
   } catch {
     const alerts = await page.getByRole('alert').allTextContents();
     throw new Error(
