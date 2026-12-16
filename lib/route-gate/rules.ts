@@ -7,7 +7,8 @@
 // + skeleton UX and invalid ones answer 404. Async checks are returned as `needs` and resolved
 // by `index.ts`. Rules never produce a 404 for a Platform Owner that the page would not.
 
-export type GateRole = 'workspace_owner' | 'platform_owner';
+export type GateRole =
+  'workspace_owner' | 'platform_owner' | 'trainer' | 'sales' | null;
 
 export type GateInput = {
   pathname: string;
@@ -90,6 +91,24 @@ export function evaluateRouteGate(input: GateInput): GateDecision {
   const params = new URLSearchParams(input.search);
   const needs: GateNeed[] = [];
   const isPo = input.role === 'platform_owner';
+
+  // The approvals page only serves PO/WO actors. Decide before its segment
+  // loading boundary streams a 200 shell for a page that will call notFound().
+  if (
+    path === '/registration-approvals' &&
+    input.role !== 'platform_owner' &&
+    input.role !== 'workspace_owner'
+  )
+    return { status: 'not_found', reason: 'approvals-role-denied' };
+  // S91-PO-5 P12 makes packages a WO-facing read-only pricing portal.
+  if (
+    path === '/packages' &&
+    input.role !== 'platform_owner' &&
+    input.role !== 'workspace_owner'
+  )
+    return { status: 'not_found', reason: 'packages-role-denied' };
+  if (path === '/payments' && (input.role === 'trainer' || input.role === null))
+    return { status: 'not_found', reason: 'payments-role-denied' };
 
   if (PO_ONLY_ROUTES.has(path) && !isPo)
     return { status: 'not_found', reason: 'po-only-route' };

@@ -1,10 +1,15 @@
+import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
 import { expect, test, type BrowserContext } from '@playwright/test';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { poCopy } from '../../lib/platform-owner/copy';
+import { cairoCurrentMonth } from '../../lib/workforce/report';
 import { clientContext } from '../integration/client-accounts-fixture';
+import { settleAnimations } from './settle-animations';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
 const locales = ['en', 'ar'] as const;
@@ -17,7 +22,7 @@ const viewports = {
 function screenshotsDir() {
   const directory =
     process.env.SCREENSHOTS_DIR ||
-    'C:\\Users\\NEW LAP\\.lifter\\runs\\s78-luna-ext475\\screenshots';
+    join(process.cwd(), 'test-results', 'workforce-quality-staff-names');
   mkdirSync(directory, { recursive: true });
   return directory;
 }
@@ -84,6 +89,43 @@ test('quality staff names render without user UUIDs across locales, themes, and 
   test.setTimeout(180_000);
   const fixture = await clientContext();
   await signIn(context, fixture.po.client);
+  const visibleWorkspace = await fixture.po.client
+    .from('workspaces')
+    .select('id')
+    .eq('id', fixture.wsA.id)
+    .maybeSingle();
+  expect(visibleWorkspace.error?.code ?? null).toBeNull();
+  expect(visibleWorkspace.data?.id).toBe(fixture.wsA.id);
+  const qualityParams = {
+    p_workspace_id: fixture.wsA.id,
+    p_month: cairoCurrentMonth(),
+    p_trainer_id: null,
+    p_category: null,
+  };
+  const [reportAccess, effectiveAccess, revisionsAccess] = await Promise.all([
+    fixture.po.client.rpc('p7_workforce_report', {
+      p_workspace_id: fixture.wsA.id,
+      p_month: `${qualityParams.p_month}-01`,
+    }),
+    fixture.po.client.rpc('get_monthly_quality_effective', qualityParams),
+    fixture.po.client.rpc('get_monthly_quality_revisions', qualityParams),
+  ]);
+  expect(reportAccess.error?.code ?? null).toBeNull();
+  expect(effectiveAccess.error?.code ?? null).toBeNull();
+  expect(revisionsAccess.error?.code ?? null).toBeNull();
+  const seededQuality = await fixture.po.client.rpc('record_monthly_quality', {
+    p_workspace_id: fixture.wsA.id,
+    p_trainer_id: fixture.trainerA.userId,
+    p_month: qualityParams.p_month,
+    p_category: 'transformation',
+    p_positive_count: 1,
+    p_negative_count: 0,
+    p_positive_weight: null,
+    p_negative_weight: null,
+    p_idempotency_key: `w21c-quality-staff-${randomUUID()}`,
+    p_expected_revision: 0,
+  });
+  expect(seededQuality.error?.code ?? null).toBeNull();
   const directory = screenshotsDir();
 
   for (const locale of locales) {
@@ -92,6 +134,7 @@ test('quality staff names render without user UUIDs across locales, themes, and 
         keyof typeof viewports,
         (typeof viewports)[keyof typeof viewports],
       ][]) {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.setViewportSize(viewport);
         await context.addCookies([
           { name: LOCALE_COOKIE, value: locale, url: origin },
@@ -100,6 +143,7 @@ test('quality staff names render without user UUIDs across locales, themes, and 
         await page.goto(
           `/workforce/quality?workspace=${encodeURIComponent(fixture.wsA.id)}`,
         );
+        await settleAnimations(page);
 
         const messages = getMessages(locale);
         await expect(
@@ -108,9 +152,9 @@ test('quality staff names render without user UUIDs across locales, themes, and 
             exact: true,
           }),
         ).toBeVisible();
-        const trainerSelect = page.getByLabel(
-          messages['staff.clientDirectory.assignment'],
-        );
+        const trainerSelect = page
+          .locator('#po-content')
+          .getByTestId('quality-trainer');
         await expect(trainerSelect).toBeVisible();
         await expect(trainerSelect).toContainText('Test Staff Fixture');
         await expect(page.locator('body')).not.toContainText(
@@ -143,24 +187,24 @@ test('quality staff names render without user UUIDs across locales, themes, and 
         keyof typeof viewports,
         (typeof viewports)[keyof typeof viewports],
       ][]) {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await page.setViewportSize(viewport);
         await context.addCookies([
           { name: LOCALE_COOKIE, value: locale, url: origin },
           { name: THEME_COOKIE, value: theme, url: origin },
         ]);
         await page.goto('/payroll');
-        const messages = getMessages(locale);
+        await settleAnimations(page);
         await expect(
           page.getByRole('heading', {
-            name: messages['workforce.payroll.review.title'],
+            name: poCopy(locale).payroll,
             level: 1,
             exact: true,
           }),
         ).toBeVisible();
-        const employeeSelect = page.getByLabel(
-          messages['workforce.payroll.employee'],
-        );
-        await expect(employeeSelect).toContainText('Test Staff Fixture');
+        await expect(
+          page.getByRole('button', { name: /Test Staff Fixture/ }).first(),
+        ).toBeVisible();
         await expect(page.locator('body')).not.toContainText(
           fixture.trainerA.userId,
         );

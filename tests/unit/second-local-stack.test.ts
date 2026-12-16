@@ -62,6 +62,7 @@ describe('isolated local Supabase stack contract', () => {
       ]);
       expect(new Set(stack.ports).size).toBe(stack.ports.length);
       expect(stack.workdir).toBe(root);
+      expect(stack.envFile).toBe(join(root, '.env.s96'));
     } finally {
       if (previousWorkdir === undefined)
         delete process.env.LIFTER_SUPABASE_WORKDIR;

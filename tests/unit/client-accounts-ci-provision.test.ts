@@ -90,3 +90,11 @@ it('exports the same Vault keys to later CI steps after masking them', () => {
   expect(exportIndex).toBeGreaterThan(maskIndex);
   expect(provisioner).toContain('`${row.name}=${row.decrypted_secret}\\n`');
 });
+
+it('supports S96 worktrees with no profile env file through CI env export', () => {
+  expect(provisioner).toContain('if (envPath) {');
+  expect(provisioner).toContain("process.env.GITHUB_ACTIONS !== 'true'");
+  expect(provisioner).toContain(
+    "throw new Error('This stack profile requires an exported CI environment')",
+  );
+});

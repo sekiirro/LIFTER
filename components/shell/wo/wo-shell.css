@@ -16,7 +16,8 @@
   font-weight: 600;
 }
 .wo-skip:focus {
-  inset-block-start: 12px;
+  /* Below the sticky top bar so it never covers the 44px sidebar trigger (WCAG 2.5.8). */
+  inset-block-start: 60px;
 }
 .wo-mobile-tabs {
   position: fixed;

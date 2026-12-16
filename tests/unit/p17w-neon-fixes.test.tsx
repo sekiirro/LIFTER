@@ -149,7 +149,11 @@ describe('P17W Neon fixes', () => {
         label="Open video reference"
       />,
     );
-    expect(html).toContain('aria-label="Open video reference (youtube.com)"');
+    // WCAG 2.5.3: the name is the link content (sr-only label + visible host), so it contains the visible text.
+    expect(html).not.toContain('aria-label=');
+    expect(html).toContain(
+      '<span class="sr-only">Open video reference </span>',
+    );
     expect(html).toContain('end-2');
     expect(html).toContain('<bdi dir="ltr">youtube.com</bdi>');
   });

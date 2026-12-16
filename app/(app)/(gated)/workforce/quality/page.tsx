@@ -63,7 +63,7 @@ export default async function MonthlyQualityPage({
     );
   }
 
-  const { data: workspaces, error } = await client
+  const { data: workspaceRows, error } = await client
     .from('workspaces')
     .select('id,name')
     .order('name');
@@ -87,7 +87,44 @@ export default async function MonthlyQualityPage({
       </ToastProvider>
     );
   }
-  if (!workspaces || workspaces.length === 0) {
+  let workspaces = workspaceRows ?? [];
+  const targetWorkspace = params.workspace;
+  if (targetWorkspace !== undefined && typeof targetWorkspace !== 'string')
+    notFound();
+  if (
+    typeof targetWorkspace === 'string' &&
+    !workspaces.some((workspace) => workspace.id === targetWorkspace)
+  ) {
+    const { data: requestedWorkspace, error: requestedWorkspaceError } =
+      await client
+        .from('workspaces')
+        .select('id,name')
+        .eq('id', targetWorkspace)
+        .maybeSingle();
+    if (requestedWorkspaceError) {
+      return (
+        <ToastProvider dismissLabel={messages['toast.dismiss']}>
+          <MonthlyQualityView
+            locale={locale}
+            messages={messages}
+            workspaces={workspaces}
+            trainers={[]}
+            workspaceId=""
+            trainerId=""
+            month={month}
+            effective={[]}
+            revisions={[]}
+            isClosed={false}
+            status="error"
+            onSave={recordMonthlyQualityAction}
+          />
+        </ToastProvider>
+      );
+    }
+    if (!requestedWorkspace) notFound();
+    workspaces = [...workspaces, requestedWorkspace];
+  }
+  if (workspaces.length === 0) {
     return (
       <ToastProvider dismissLabel={messages['toast.dismiss']}>
         <MonthlyQualityView
@@ -108,9 +145,6 @@ export default async function MonthlyQualityPage({
     );
   }
 
-  const targetWorkspace = params.workspace;
-  if (targetWorkspace !== undefined && typeof targetWorkspace !== 'string')
-    notFound();
   const workspaceId =
     typeof targetWorkspace === 'string'
       ? workspaces.find((workspace) => workspace.id === targetWorkspace)?.id
