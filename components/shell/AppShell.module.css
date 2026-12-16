@@ -1,6 +1,6 @@
 .shell {
   --rail-width: 248px;
-  --bottom-bar-size: calc(var(--touch-min) + var(--space-4));
+  --bottom-bar-size: calc(var(--hit-min) + var(--space-4));
   min-block-size: 100dvb;
   background: var(--color-shell-gradient);
 }

@@ -64,7 +64,7 @@ export function getStackConfig(stack = 'a', root = process.cwd()) {
       configPath,
       configText,
       workdir,
-      envFile: undefined,
+      envFile: path.join(workdir, '.env.s96'),
       apiPort: ports[0],
       dbPort: ports[1],
       ports,
@@ -149,7 +149,7 @@ export function assertLocalStackTarget({
 
 export function loadSelectedStackEnv(env = process.env, root = process.cwd()) {
   const stack = selectStack(env, root);
-  if (stack === 'a' || stack === 's96') return stack;
+  if (stack === 'a') return stack;
   const envFile = getStackConfig(stack, root).envFile;
   let contents;
   try {

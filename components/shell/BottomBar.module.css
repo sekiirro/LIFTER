@@ -10,8 +10,8 @@
   justify-items: center;
   align-content: center;
   gap: var(--space-1);
-  min-inline-size: var(--touch-min);
-  min-block-size: var(--touch-min);
+  min-inline-size: var(--hit-min);
+  min-block-size: var(--hit-min);
   border: 2px solid transparent;
   border-radius: 999px;
   color: var(--color-text);

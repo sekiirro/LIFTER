@@ -80,8 +80,8 @@ export default async function WorkforceReportPage({
     .select('id,name')
     .order('name');
 
-  const workspaces = workspaceResult.data ?? [];
-  if (workspaces.length === 0) {
+  let workspaces = workspaceResult.data ?? [];
+  if (workspaces.length === 0 && typeof target !== 'string') {
     return (
       <WorkforceReportView
         report={null}
@@ -93,8 +93,32 @@ export default async function WorkforceReportPage({
     );
   }
 
-  const workspaceId = typeof target === 'string' ? target : workspaces[0]!.id;
-  if (!workspaces.some((ws) => ws.id === workspaceId)) {
+  let workspaceId = workspaces[0]?.id;
+  if (typeof target === 'string') {
+    workspaceId = workspaces.find((workspace) => workspace.id === target)?.id;
+    if (!workspaceId) {
+      const { data: requestedWorkspace, error: requestedWorkspaceError } =
+        await client
+          .from('workspaces')
+          .select('id,name')
+          .eq('id', target)
+          .maybeSingle();
+      if (requestedWorkspaceError || !requestedWorkspace) {
+        return (
+          <WorkforceReportView
+            report={null}
+            status="denied"
+            locale={locale}
+            messages={m}
+            currentMonth={month}
+          />
+        );
+      }
+      workspaceId = requestedWorkspace.id;
+      workspaces = [...workspaces, requestedWorkspace];
+    }
+  }
+  if (!workspaceId) {
     return (
       <WorkforceReportView
         report={null}

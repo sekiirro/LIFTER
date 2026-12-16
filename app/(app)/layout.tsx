@@ -26,6 +26,65 @@ import { ReleaseHost } from '../../components/releases/ReleaseHost';
 import { parsePublishedTheme } from '../../lib/platform-owner/themes';
 import { SignOutForm } from '../../components/auth/SignOutForm';
 
+type WorkspaceBrand = {
+  color: string | undefined;
+  cornerStyle: 'compact' | 'standard' | 'rounded';
+  backgroundTone: 'neutral' | 'warm' | 'cool';
+};
+
+/** Published workspace branding + theme (spec 014 FR-008) for one workspace; defaults when unpublished. */
+async function loadWorkspaceBrand(
+  workspaceId: string | null,
+): Promise<WorkspaceBrand> {
+  let color: string | undefined;
+  let cornerStyle: WorkspaceBrand['cornerStyle'] = 'standard';
+  let backgroundTone: WorkspaceBrand['backgroundTone'] = 'neutral';
+  if (workspaceId) {
+    const client = await createSessionClient();
+    if (client) {
+      const [{ data, error }, { data: themeData, error: themeError }] =
+        await Promise.all([
+          client.rpc('branding_current_read', { workspace_id: workspaceId }),
+          client.rpc('workspace_theme_current_read', {
+            workspace_id: workspaceId,
+          }),
+        ]);
+      if (
+        !error &&
+        data &&
+        typeof data === 'object' &&
+        'color' in data &&
+        typeof data.color === 'string'
+      ) {
+        color = data.color;
+      }
+      if (
+        !themeError &&
+        themeData &&
+        typeof themeData === 'object' &&
+        'published' in themeData &&
+        themeData.published === true
+      ) {
+        const theme = parsePublishedTheme({
+          presetId: themeData.presetId,
+          color: themeData.color,
+          cornerStyle: themeData.cornerStyle,
+          backgroundTone: themeData.backgroundTone,
+        });
+        color = theme.color;
+        cornerStyle =
+          theme.cornerStyle === 'tight'
+            ? 'compact'
+            : theme.cornerStyle === 'soft'
+              ? 'rounded'
+              : 'standard';
+        backgroundTone = theme.backgroundTone;
+      }
+    }
+  }
+  return { color, cornerStyle, backgroundTone };
+}
+
 export default async function StaffLayout({
   children,
 }: {
@@ -97,22 +156,38 @@ export default async function StaffLayout({
         </PlatformShell>
       );
     }
+    // Spec 014 FR-008: the WO's first active workspace (name order, as the pages default) brands the shell.
+    const brandWorkspaceId =
+      workspaces.find((workspace) =>
+        actor.activeWorkspaceIds.includes(workspace.id),
+      )?.id ??
+      actor.activeWorkspaceIds[0] ??
+      null;
+    const brand = await loadWorkspaceBrand(brandWorkspaceId);
     return (
-      <WoShell
-        theme={parseTheme(preferences.get(THEME_COOKIE)?.value)}
-        actorRole={actor.role}
-        profile={{
-          userId: actor.userId,
-          name: staffNames?.[actor.userId]?.trim() || messages['wo.owner'],
-          role: messages['wo.owner'],
-          email: account?.data.user?.email,
-        }}
-        workspaces={workspaces}
-        workspacesHasMore={workspacesHasMore}
-        workspacesSearchable={workspacesSearchable}
+      <BrandScope
+        className={styles.scope}
+        color={brand.color}
+        cornerStyle={brand.cornerStyle}
+        backgroundTone={brand.backgroundTone}
+        data-staff-brand-workspace={brand.color ? brandWorkspaceId : undefined}
       >
-        {children}
-      </WoShell>
+        <WoShell
+          theme={parseTheme(preferences.get(THEME_COOKIE)?.value)}
+          actorRole={actor.role}
+          profile={{
+            userId: actor.userId,
+            name: staffNames?.[actor.userId]?.trim() || messages['wo.owner'],
+            role: messages['wo.owner'],
+            email: account?.data.user?.email,
+          }}
+          workspaces={workspaces}
+          workspacesHasMore={workspacesHasMore}
+          workspacesSearchable={workspacesSearchable}
+        >
+          {children}
+        </WoShell>
+      </BrandScope>
     );
   }
   if (actor.role === 'trainer') {
@@ -144,73 +219,39 @@ export default async function StaffLayout({
         .filter((id) => !rows.some((row) => row.id === id))
         .map((id) => ({ id, label: messages['wo.workspace'] })),
     ];
+    const brandWorkspaceId = workspaces[0]?.id ?? null;
+    const brand = await loadWorkspaceBrand(brandWorkspaceId);
     return (
-      <TrainerShell
-        theme={parseTheme(preferences.get(THEME_COOKIE)?.value)}
-        profile={{
-          userId: actor.userId,
-          name:
-            staffNames?.[actor.userId]?.trim() ||
-            (locale === 'ar' ? 'مدرّب' : 'Trainer'),
-          role: locale === 'ar' ? 'مدرّب' : 'Trainer',
-          email: account?.data.user?.email,
-        }}
-        workspaces={workspaces}
+      <BrandScope
+        className={styles.scope}
+        color={brand.color}
+        cornerStyle={brand.cornerStyle}
+        backgroundTone={brand.backgroundTone}
+        data-staff-brand-workspace={brand.color ? brandWorkspaceId : undefined}
       >
-        {children}
-      </TrainerShell>
+        <TrainerShell
+          theme={parseTheme(preferences.get(THEME_COOKIE)?.value)}
+          profile={{
+            userId: actor.userId,
+            name:
+              staffNames?.[actor.userId]?.trim() ||
+              (locale === 'ar' ? 'مدرّب' : 'Trainer'),
+            role: locale === 'ar' ? 'مدرّب' : 'Trainer',
+            email: account?.data.user?.email,
+          }}
+          workspaces={workspaces}
+        >
+          {children}
+        </TrainerShell>
+      </BrandScope>
     );
   }
   // Trainers return above (TrainerShell); legacy AppShell now serves the client role only.
   const navigationRole = actor.role === null ? ('client' as const) : null;
   const workspaceId =
     actor.activeWorkspaceIds.length === 1 ? actor.activeWorkspaceIds[0]! : null;
-  let color: string | undefined;
-  let cornerStyle: 'compact' | 'standard' | 'rounded' = 'standard';
-  let backgroundTone: 'neutral' | 'warm' | 'cool' = 'neutral';
-  if (workspaceId) {
-    const client = await createSessionClient();
-    if (client) {
-      const [{ data, error }, { data: themeData, error: themeError }] =
-        await Promise.all([
-          client.rpc('branding_current_read', { workspace_id: workspaceId }),
-          client.rpc('workspace_theme_current_read', {
-            workspace_id: workspaceId,
-          }),
-        ]);
-      if (
-        !error &&
-        data &&
-        typeof data === 'object' &&
-        'color' in data &&
-        typeof data.color === 'string'
-      ) {
-        color = data.color;
-      }
-      if (
-        !themeError &&
-        themeData &&
-        typeof themeData === 'object' &&
-        'published' in themeData &&
-        themeData.published === true
-      ) {
-        const theme = parsePublishedTheme({
-          presetId: themeData.presetId,
-          color: themeData.color,
-          cornerStyle: themeData.cornerStyle,
-          backgroundTone: themeData.backgroundTone,
-        });
-        color = theme.color;
-        cornerStyle =
-          theme.cornerStyle === 'tight'
-            ? 'compact'
-            : theme.cornerStyle === 'soft'
-              ? 'rounded'
-              : 'standard';
-        backgroundTone = theme.backgroundTone;
-      }
-    }
-  }
+  const { color, cornerStyle, backgroundTone } =
+    await loadWorkspaceBrand(workspaceId);
   return (
     <BrandScope
       className={styles.scope}

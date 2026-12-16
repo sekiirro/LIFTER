@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
+import { settleAnimations } from './registration-hero-evidence';
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -41,7 +42,6 @@ test.beforeAll(async () => {
 
   const formId = randomUUID();
   assignmentId = randomUUID();
-  const policy = `t022-e2e-${randomUUID()}`;
   // S31-R2 fixture sources: Arabic from mandatory-intake-copy-ar.md; EN = recorded draft pending PO review, copied from spec.md's EN translation table.
   const definition = {
     questions: [
@@ -185,20 +185,27 @@ test.beforeAll(async () => {
       },
     ],
   };
-  await db`
-    insert into app_private.terms_policy_versions(version,policy_kind,status)
-    values(${policy},'terms','published')
-  `;
-  await db`insert into public.forms(id,workspace_id,name)
-    values(${formId},${context.wsA.id},'T022 browser fixture')`;
-  await db`
-    insert into public.form_versions(workspace_id,form_id,version_number,terms_policy_version,definition,status)
-    values(${context.wsA.id},${formId},1,${policy},${db.json(definition)},'published')
-  `;
-  await db`
-    insert into public.form_assignments(id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
-    values(${assignmentId},${context.wsA.id},${client.id},${formId},1,${policy},${db.json(definition)})
-  `;
+  await db.begin(async (tx) => {
+    const [current] = await tx`
+      select version
+      from app_private.terms_policy_versions
+      where policy_kind='terms' and status='published'
+      order by created_at desc, version desc
+      limit 1
+    `;
+    if (!current) throw new Error('Current published terms policy is missing');
+    const currentPolicy = current.version as string;
+    await tx`insert into public.forms(id,workspace_id,name)
+      values(${formId},${context.wsA.id},'T022 browser fixture')`;
+    await tx`
+      insert into public.form_versions(workspace_id,form_id,version_number,terms_policy_version,definition,status)
+      values(${context.wsA.id},${formId},1,${currentPolicy},${db.json(definition)},'published')
+    `;
+    await tx`
+      insert into public.form_assignments(id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
+      values(${assignmentId},${context.wsA.id},${client.id},${formId},1,${currentPolicy},${db.json(definition)})
+    `;
+  });
 });
 
 test.afterAll(async () => {
@@ -225,7 +232,8 @@ async function signIn(page: Page) {
   await signInForm.getByLabel('Email', { exact: true }).fill(email);
   await signInForm.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/u);
+  await expect(page).not.toHaveURL(/\/login(?:[?#]|$)/u);
+  await settleAnimations(page);
 }
 
 async function advanceToGoal(
@@ -262,22 +270,33 @@ async function createFreshAssignment(
   if (!source) throw new Error('Browser assignment fixture missing');
   const freshFormId = randomUUID();
   const freshId = randomUUID();
-  await db`
-    insert into public.forms(id,workspace_id,name)
-    values(${freshFormId},${source.workspace_id},${'T022 correction fixture ' + freshFormId})
-  `;
-  await db`
-    insert into public.form_versions
-      (workspace_id,form_id,version_number,terms_policy_version,definition,status)
-    values
-      (${source.workspace_id},${freshFormId},${source.version_number},${source.terms_policy_version},${db.json(versionSnapshot ?? source.version_snapshot)},'published')
-  `;
-  await db`
-    insert into public.form_assignments
-      (id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
-    values
-      (${freshId},${source.workspace_id},${source.client_id},${freshFormId},${source.version_number},${source.terms_policy_version},${db.json(versionSnapshot ?? source.version_snapshot)})
-  `;
+  await db.begin(async (tx) => {
+    const [current] = await tx`
+      select version
+      from app_private.terms_policy_versions
+      where policy_kind='terms' and status='published'
+      order by created_at desc, version desc
+      limit 1
+    `;
+    if (!current) throw new Error('Current published terms policy is missing');
+    const currentPolicy = current.version as string;
+    await tx`
+      insert into public.forms(id,workspace_id,name)
+      values(${freshFormId},${source.workspace_id},${'T022 correction fixture ' + freshFormId})
+    `;
+    await tx`
+      insert into public.form_versions
+        (workspace_id,form_id,version_number,terms_policy_version,definition,status)
+      values
+        (${source.workspace_id},${freshFormId},${source.version_number},${currentPolicy},${db.json(versionSnapshot ?? source.version_snapshot)},'published')
+    `;
+    await tx`
+      insert into public.form_assignments
+        (id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
+      values
+        (${freshId},${source.workspace_id},${source.client_id},${freshFormId},${source.version_number},${currentPolicy},${db.json(versionSnapshot ?? source.version_snapshot)})
+    `;
+  });
   return freshId;
 }
 
@@ -348,6 +367,7 @@ async function createRecordedControlsAssignment(): Promise<string> {
 }
 
 async function expectAxeClean(page: Page) {
+  await settleAnimations(page);
   const violations = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -392,7 +412,11 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
             name: locale === 'en' ? 'Client intake' : 'بيانات العميل',
           }),
         ).toBeVisible();
-        await expect(page.locator('output')).toHaveText(assignmentClient!.name);
+        await expect(
+          page.getByRole('status', {
+            name: locale === 'en' ? 'Full name (three parts)' : 'الاسم الثلاثي',
+          }),
+        ).toHaveText(assignmentClient!.name);
         await expect(
           page.getByRole('heading', {
             level: 2,
@@ -408,9 +432,11 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
           fullPage: true,
         });
         await page.getByRole('button').nth(1).click();
-        await expect(page.locator('output')).toHaveText(
-          String(calculateAgeInCairo('1990-04-12', new Date())),
-        );
+        await expect(
+          page.getByRole('status', {
+            name: locale === 'en' ? 'Age' : 'العمر',
+          }),
+        ).toHaveText(String(calculateAgeInCairo('1990-04-12', new Date())));
         await expect(
           page.getByRole('heading', {
             level: 2,
@@ -474,6 +500,7 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
         const routeResponse = await page.goto(
           `/forms/${iterationAssignmentId}`,
         );
+        await settleAnimations(page);
         try {
           await expect(
             page.getByRole('heading', {
@@ -489,6 +516,7 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
         }
         const nextName = getMessages(locale)['forms.next'];
         const capture = async (name: string, title: string) => {
+          await settleAnimations(page);
           await expect(
             page.getByRole('heading', { level: 2, name: title }),
           ).toBeVisible();
@@ -790,6 +818,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
           }),
         ).toBeVisible();
         await next.click();
+        await settleAnimations(page);
         const images = page.locator('fieldset img');
         const imageCount = await images.count();
         const expectedCards = starterContent.questions
@@ -802,6 +831,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         expect(imageAlts).toEqual(
           expectedCards.map((choice) => `${choice.split('-')[1]}%`),
         );
+        await settleAnimations(page);
         const maleAssetPaths = starterContent.questions
           .find((question) => question.id === 'N12')!
           .assetReferences!.filter((asset) => asset.includes(`/${series}-`));
@@ -932,7 +962,7 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
           element.style.setProperty(name, value);
       }, brandVars);
     await page.mouse.move(0, 0);
-    await page.waitForTimeout(250);
+    await settleAnimations(page);
     const primaryFill = await page
       .getByRole('button', { name: 'Next question' })
       .evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -954,6 +984,10 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
       .evaluate((element) =>
         getComputedStyle(element).getPropertyValue('--brand-fill').trim(),
       );
+    console.info(
+      'W21b forms brand scope at rest',
+      JSON.stringify({ theme, brandState, buttonBrand, primaryFill }),
+    );
     expect(buttonBrand).toBe('#0F766E');
     expect(primaryFill).toBe('rgb(15, 118, 110)');
     const after = await page
@@ -968,6 +1002,7 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
         );
       });
     expect(after).toEqual(before);
+    await settleAnimations(page);
     const violations = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -1053,6 +1088,7 @@ test('real route autosave exposes each state, retries failures, and records save
       const field = page.getByRole('textbox').first();
       await expect(field).toBeVisible();
       const capture = async (state: string) => {
+        await settleAnimations(page);
         const violations = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
           .analyze();

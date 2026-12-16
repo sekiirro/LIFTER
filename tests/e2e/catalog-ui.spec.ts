@@ -1,13 +1,14 @@
-import AxeBuilder from '@axe-core/playwright';
+﻿import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ar } from '../../lib/i18n/messages/ar';
 import { en } from '../../lib/i18n/messages/en';
+import { settleAnimations } from './settle-animations';
 
 const screenshotDir =
-  process.env.LIFTER_SCREENSHOT_DIR ?? join(tmpdir(), 'lifter-s28-f16-lib4');
+  process.env.LIFTER_SCREENSHOT_DIR ??
+  join(process.cwd(), 'test-results', 'W22-catalog-ui');
 const testBaseURL = process.env.PLAYWRIGHT_BASE_URL!;
 mkdirSync(screenshotDir, { recursive: true });
 
@@ -82,6 +83,7 @@ const matrix = visualMatrix.flatMap((row) =>
 );
 
 async function setPreferences(page: Page, row: (typeof matrix)[number]) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.context().addCookies([
     {
       name: 'lifter_locale',
@@ -102,6 +104,7 @@ function messages(locale: 'ar' | 'en') {
 }
 
 async function assertAxeClean(page: Page) {
+  await settleAnimations(page);
   await page.locator('body').hover({ position: { x: 2, y: 2 } });
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -163,6 +166,7 @@ for (const row of matrix) {
     await page.goto(
       `/showcase/catalog?kind=food&view=list&role=trainer${brandParam}`,
     );
+    await settleAnimations(page);
     await assertBrandScope(page, row);
     const editorHref = await page
       .getByTestId('catalog-view-editor')
@@ -183,6 +187,7 @@ for (const row of matrix) {
       name: m['catalog.searchSubmit'],
     });
     const searchButtonBox = await searchButton.boundingBox();
+    // The F16 handoff specifies a 44px search target for the full visual matrix.
     expect(searchButtonBox?.height).toBeGreaterThanOrEqual(44);
     await searchbox.fill('zzzz-no-match');
     await page.keyboard.press('Enter');
@@ -257,9 +262,9 @@ for (const row of matrix) {
       .getByRole('button', { name: m['catalog.foodAlternativeAdd'] })
       .focus();
     await page.keyboard.press('Enter');
-    await expect(foodEditor.locator('select[id*="alternative-"]')).toHaveCount(
-      2,
-    );
+    await expect(
+      foodEditor.locator('[role="combobox"][id*="alternative-"]'),
+    ).toHaveCount(2);
     await assertAxeClean(page);
     await capture(foodEditor, row, 'food-add-edit');
 

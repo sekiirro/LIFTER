@@ -480,6 +480,11 @@ export const guardedFunctions = [
     name: 'public.read_form_assignment_context',
   },
   {
+    identity: 'public.read_client_intake_destination()',
+    migration: '20270128130000_fr005_intake_destination_excludes_checkins.sql',
+    name: 'public.read_client_intake_destination',
+  },
+  {
     identity: 'app_private.deletion_execute_step_d(uuid)',
     migration: '20261215010100_f11_account_deletion_fixes.sql',
     name: 'app_private.deletion_execute_step_d',

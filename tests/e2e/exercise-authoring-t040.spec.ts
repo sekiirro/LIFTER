@@ -6,15 +6,16 @@ import { expect, test, type Page } from '@playwright/test';
 import { assertLocalStackTarget } from '../../scripts/local-stack.mjs';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { settleAnimations } from './settle-animations';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
 const screenshotDir =
   process.env.LIFTER_SCREENSHOT_DIR ??
-  join(process.cwd(), 'lifter-s47-t040-screens');
+  join(process.cwd(), 'test-results', 'lifter-s47-t040-screens');
 
 function isSelectedLocalStack(env: Record<string, string | undefined>) {
   const stack = env.LIFTER_SUPABASE_STACK;
-  if (stack !== 'a' && stack !== 'c') return false;
+  if (stack !== 'a' && stack !== 'c' && stack !== 's96') return false;
   const apiUrl = env.API_URL || env.SUPABASE_URL;
   const dbUrl = env.DB_URL || env.SUPABASE_DB_URL;
   if (!apiUrl || !dbUrl) return false;
@@ -62,6 +63,7 @@ async function authenticate(
 }
 
 async function assertAxe(page: Page) {
+  await settleAnimations(page);
   const result = await new AxeBuilder({ page })
     .withTags([
       'wcag2a',
@@ -223,15 +225,20 @@ for (const locale of ['ar', 'en'] as const) {
         const privateRow = page.getByRole('link', { name: orderPrivateName });
         await expect(globalRow).toBeVisible();
         await expect(privateRow).toBeVisible();
-        const visibleOrder = await page
-          .getByRole('link')
-          .evaluateAll(
-            (links, prefix) =>
-              links
-                .map((link) => link.textContent?.trim() ?? '')
-                .filter((text) => text.includes(prefix)),
-            orderPrefix,
-          );
+        const visibleOrder = await page.getByRole('link').evaluateAll(
+          (links, { prefix, globalName, privateName }) =>
+            links
+              .map((link) => link.textContent?.trim() ?? '')
+              .filter((text) => text.includes(prefix))
+              .map((text) =>
+                text.startsWith(globalName) ? globalName : privateName,
+              ),
+          {
+            prefix: orderPrefix,
+            globalName: orderGlobalName,
+            privateName: orderPrivateName,
+          },
+        );
         expect(visibleOrder).toEqual([orderGlobalName, orderPrivateName]);
         await expect(globalRow).toHaveAttribute(
           'href',
@@ -255,7 +262,7 @@ for (const locale of ['ar', 'en'] as const) {
         });
 
         await page.goto('/exercise-library/new');
-        const editor = page.getByTestId('exercise-editor');
+        const editor = page.getByTestId('exercise-form');
         await expect(editor).toBeVisible();
         await expect(
           editor.getByLabel(m['catalog.editorNameEn']),
@@ -299,7 +306,10 @@ for (const locale of ['ar', 'en'] as const) {
         await page.goto(
           `/exercise-library/${exerciseId}?workspace=${fixture.wsA.id}`,
         );
-        const override = page.getByTestId('exercise-override-editor');
+        const override = page
+          .getByTestId('exercise-override-editor')
+          .filter({ visible: true })
+          .first();
         await expect(override).toBeVisible();
         await expect(
           override.getByLabel(m['catalog.editorDescription']),
@@ -320,10 +330,11 @@ for (const locale of ['ar', 'en'] as const) {
         await page.goto(
           `/exercise-library/${privateExerciseId}?workspace=${fixture.wsA.id}&scope=workspace`,
         );
+        await expect(page.getByTestId('exercise-detail')).toBeVisible();
+        await assertAxe(page);
         await expect(
           page.locator(`[data-staff-brand-workspace="${fixture.wsA.id}"]`),
         ).toBeVisible();
-        await expect(page.getByTestId('exercise-detail')).toBeVisible();
         const privateVideo = page.getByRole('link', {
           name: m['catalog.detailOpenVideo'],
         });
@@ -364,15 +375,29 @@ test('creates an English-only Global exercise end to end', async ({ page }) => {
   const name = `S47 English only press ${randomUUID()}`;
 
   await page.goto('/exercise-library/new');
-  const editor = page.getByTestId('exercise-editor');
+  const editor = page.getByTestId('exercise-form');
   await editor.getByLabel(m['catalog.editorNameEn']).fill(name);
   expect(await editor.getByLabel(m['catalog.editorNameAr']).inputValue()).toBe(
     '',
   );
-  await editor
-    .getByLabel(m['catalog.editorPrimaryMuscle'])
-    .selectOption('chest');
-  await editor.getByLabel(m['catalog.editorEquipment']).selectOption('barbell');
+  await page
+    .getByRole('combobox', { name: m['catalog.editorPrimaryMuscle'] })
+    .click();
+  await page
+    .getByRole('option', {
+      name: m['catalog.taxonomy.muscle.chest'],
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole('combobox', { name: m['catalog.editorEquipment'] })
+    .click();
+  await page
+    .getByRole('option', {
+      name: m['catalog.taxonomy.equipment.barbell'],
+      exact: true,
+    })
+    .click();
   await editor.getByLabel(m['catalog.editorRepsFixedValue']).fill('8');
   await editor.getByRole('button', { name: m['catalog.editorSave'] }).click();
 
@@ -421,11 +446,12 @@ test('customizes a Global exercise locally and resets one field to Global', asyn
   await expect(override).toBeVisible();
   const description = override.getByLabel(m['catalog.editorDescription']);
   const descriptionReset = override.getByRole('button', {
-    name: `${m['catalog.overrideReset']} — ${m['catalog.editorDescription']}`,
+    name: `${m['catalog.overrideReset']}: ${m['catalog.editorDescription']}`,
   });
   await expect(descriptionReset).toHaveCount(0);
 
   await description.fill(localDescription);
+  await expect(description).toHaveValue(localDescription);
   await override
     .getByRole('button', { name: m['catalog.editorSaveWorkspace'] })
     .click();
