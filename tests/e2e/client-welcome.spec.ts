@@ -27,7 +27,8 @@ async function signIn(page: Page) {
     .getByLabel('Password', { exact: true })
     .fill(clientCredentials.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/u);
+  // A registrant awaiting approval is sent from home to the account status page.
+  await expect(page).toHaveURL(/\/account\/status$/u, { timeout: 30_000 });
 }
 
 test('Welcome preview remains directly renderable after reload', async ({
