@@ -17,6 +17,8 @@ for (const locale of ['ar', 'en'] as const) {
     page,
     context,
   }) => {
+    // Audit the settled page: mid-transition colours are not the shipped contrast.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await context.addCookies([
       { name: LOCALE_COOKIE, value: locale, url: origin },
     ]);
@@ -32,6 +34,7 @@ for (const locale of ['ar', 'en'] as const) {
         locale === 'ar' ? 'rtl' : 'ltr',
       );
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await settleAnimations(page);
       expect(
         (
           await new AxeBuilder({ page })
