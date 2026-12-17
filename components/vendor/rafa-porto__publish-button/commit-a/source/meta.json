@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@rafa-porto/components/publish-button",
+ "author": "rafa-porto",
+ "slug": "publish-button",
+ "id": 9348,
+ "name": "Publish Button",
+ "preview": "https://cdn.21st.dev/user_2uVKBUXqwkcxZZN4Qj9wxzr7maQ/publish-button/default/preview.1787307978606.webp",
+ "video": "https://cdn.21st.dev/user_2uVKBUXqwkcxZZN4Qj9wxzr7maQ/publish-button/default/video.1787307974609.mp4",
+ "deps": "react lucide-react @radix-ui/react-slot class-variance-authority",
+ "lines": 236,
+ "err": ""
+}

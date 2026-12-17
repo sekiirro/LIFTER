@@ -9,6 +9,8 @@ export type RenewalInput = {
   expectedRevision: unknown;
   renewalConfirmed: unknown;
   installments: unknown;
+  /** The payment was received in full: collect it atomically (FR-011). Single payment only. */
+  paymentReceived?: boolean;
 };
 
 type RenewalInstallment = { amountMinor: string; dueOffsetDays: number };
@@ -151,17 +153,21 @@ function safeReceipt(value: unknown): RenewalReceipt | null {
   return { ...value } as RenewalReceipt;
 }
 
-/** Validates an authorized renewal request and accepts only its safe purchase snapshot receipt. */
+/**
+ * Validates an authorized renewal request and accepts only its safe purchase snapshot receipt.
+ * `confirm_renewal_payment` authorizes a full single payment only; `record_payment` holders
+ * may also schedule installments.
+ */
 export async function recordRenewal(
   input: RenewalInput,
   deps: { actor: Actor | null; client: RenewalRpcClient },
 ): Promise<RenewalResult> {
   try {
-    if (
-      !deps.actor ||
-      typeof input.workspaceId !== 'string' ||
-      !authorize(deps.actor, 'record_payment', input.workspaceId.toLowerCase())
-    )
+    if (!deps.actor || typeof input.workspaceId !== 'string')
+      return { status: 'not_permitted' };
+    const scope = input.workspaceId.toLowerCase();
+    const collector = authorize(deps.actor, 'record_payment', scope);
+    if (!collector && !authorize(deps.actor, 'confirm_renewal_payment', scope))
       return { status: 'not_permitted' };
     if (!validInput(input)) return { status: 'invalid_input' };
     const workspaceId = input.workspaceId.toLowerCase();
@@ -175,6 +181,9 @@ export async function recordRenewal(
       input.installments === undefined || input.installments === null
         ? null
         : (input.installments as RenewalInstallment[]);
+    if (installments && !collector) return { status: 'not_permitted' };
+    if (installments && input.paymentReceived === true)
+      return { status: 'invalid_input' };
     if (
       installments &&
       installments.length > 1 &&
@@ -191,6 +200,7 @@ export async function recordRenewal(
         request_key: requestKey,
         expected_revision: input.expectedRevision,
         renewal_confirmed: true,
+        ...(input.paymentReceived === true ? { payment_received: true } : {}),
         installments:
           installments?.map((row) => ({
             amount_minor: row.amountMinor,

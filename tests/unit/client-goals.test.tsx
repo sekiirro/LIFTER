@@ -1,6 +1,10 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import {
   ClientGoals,
   goalNotice,

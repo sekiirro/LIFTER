@@ -155,3 +155,7 @@ S43-MCQ-A prompt body EN/AR is resolved by S43-PO-5 and has per-locale byte-equa
 ## S43-PO-8 historical export plan
 
 T023 implements the revision-scoped last-valid-selection export contract and its PDF/Excel goldens. Historical exports read selection history for the requested revision and never substitute the current revision's selection. The task is unblocked and remains unchecked until implementation tests pass. **architect mapping (S43-R10).**
+
+## S91 BE-01 bulk nutrition export amendment (F18-FR-024 / F18-SC-013)
+
+F11 owns the selected-client orchestration. F18 keeps ownership of nutrition revision/selection reads and rendering, and provides a per-client operation selecting only that client's current published revision for bulk requests. Reuse the existing application authorization, RLS, formula safety, current selection and per-attempt audit path. Return one success/denied/no-published-revision outcome per client. Single-client explicit revision selection and historical revision-scoped selection remain unchanged. The current-published bulk rule is a reversible assumption pending PO decision.

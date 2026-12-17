@@ -2,6 +2,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
+
 vi.mock('server-only', () => ({}));
 import { ExerciseEditor } from '../../components/catalog/ExerciseEditor';
 import {

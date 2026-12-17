@@ -92,7 +92,7 @@ it(
   T,
 );
 
-for (const role of ['po', 'woA', 'trainerA'] as const)
+for (const role of ['po', 'woA', 'salesA'] as const)
   it(
     `no exception: ${role} is limited to 50 under parallel issuance`,
     async () => {

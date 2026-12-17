@@ -148,3 +148,10 @@ Feature flags are cancelled while LIFTER is not live (PO S56-PO-4); this work pr
 ## Implementation strategy
 
 Start with authorization foundations. Deliver one small story slice at a time, keeping each PR near 400-800 changed lines. Candidate ranking and display remain inaccessible until PO approval. Proceed without a feature flag while LIFTER is not live (PO S56-PO-4); reconsider flags before production. Complete each slice with local CI-equivalent evidence before its one push; complete the feature review and gates.
+
+## S93 BE-16 residual fixture (FR-044)
+
+- [x] **T042 [FR-044] [RED]** Add adapter contract and integration coverage proving the Cairo fixture uses the authorized candidate-pool/create/decision RPC path, is idempotent, includes eligible, non-opted-out clients only, preserves the public privacy projection, and denies non-fixture callers.
+- [x] **T043 [FR-044]** Implement the additive Cairo seed-adapter path; capture and record approved/pending publication IDs and entry IDs. Restrict all operations to the sanctioned fixture actors, Stack C, and named P9 Cairo Studio workspace without relaxing production RPC guards.
+- [x] **T044 [FR-044]** Run focused leaderboard integration/unit suites and mutation probes for fixture actor, Stack C, non-opted-out eligibility, and workspace scope; update traceability only after green evidence.
+- [x] **T045 [FR-044] [AR-BE16-4]** Correct canonical P9 Cairo Studio workspace ID (`8c7b63e6-5cba-4948-b55c-cb76174b2f27` -> `8c7b63e6-5cba-4948-b55e-cb76174b2f27`) across spec, adapter, tests, and forward migration (`20270108190000`), add RED->GREEN guard coverage proving the adapter refuses to create a workspace when absent, re-run the adapter idempotently on `b55e`, and record the new fixture IDs.

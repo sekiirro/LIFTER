@@ -1,5 +1,10 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 vi.mock('server-only', () => ({}));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+}));
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { JSDOM } from 'jsdom';
@@ -89,7 +94,7 @@ describe('StaffNotifications exact stored kinds & copy (B8, B13, CB-P8-01)', () 
       clientName: 'Ahmed',
       expiryDate: sampleDate,
       expectedEn: "Ahmed's subscription expires in 3 days",
-      expectedAr: 'اشتراك Ahmed هينتهي كمان ٣ أيام',
+      expectedAr: 'اشتراك Ahmed هينتهي كمان 3 أيام',
     },
     {
       kind: 'subscription_expiring_t3_short_lead',
@@ -140,6 +145,13 @@ describe('StaffNotifications exact stored kinds & copy (B8, B13, CB-P8-01)', () 
       'subscription_expiring_t3',
       'subscription_expiring_t3_short_lead',
       'subscription_expired',
+      // TP-PO-1 (TP-BG-07) trainer-only kinds.
+      'client_assigned',
+      'checkin_submitted',
+      'plan_due_soon',
+      'plan_overdue',
+      'checkin_due_soon',
+      'checkin_overdue',
     ]);
 
     // Unstored aliases must not exist in STAFF_NOTICE_MESSAGE
@@ -238,6 +250,8 @@ describe('StaffNotifications date-only Cairo formatting and clientName requireme
 
     const formattedAr = formatCairoDate(isoDate, 'ar');
     expect(formattedAr).not.toContain(':');
+    expect(formattedAr).toContain('2026');
+    expect(formattedAr).not.toMatch(/[\u0660-\u0669\u06f0-\u06f9]/u);
   });
 
   it('omits expiry notices when clientName is missing, preventing internal UUID leaks (B9)', () => {
@@ -314,7 +328,7 @@ describe('StaffNotifications dismiss control & close button (B4, F-06, F-07, S72
     vi.unstubAllGlobals();
   });
 
-  it('renders dismiss control on staff notices using toast.dismiss key (B4)', () => {
+  it('renders Dismiss for staff notices and form alerts (S88-PO-1)', () => {
     const notifications: UnifiedStaffNotification[] = [
       {
         type: 'staff_notice',
@@ -356,14 +370,14 @@ describe('StaffNotifications dismiss control & close button (B4, F-06, F-07, S72
     expect(dismissBtn).not.toBeNull();
     expect(dismissBtn?.textContent).toBe('Dismiss notification');
 
-    // Form alert has NO dismiss button
+    // C18 also allows each recipient to dismiss their own form alerts.
     const formAlertItem = dom.window.document.querySelector(
       '[data-testid="notification-item-22222222-1111-4111-8111-111111111111"]',
     );
     const formAlertDismissBtn = formAlertItem?.querySelector(
       '[data-testid="dismiss-22222222-1111-4111-8111-111111111111"]',
     );
-    expect(formAlertDismissBtn).toBeNull();
+    expect(formAlertDismissBtn?.textContent).toBe('Dismiss notification');
   });
 
   it('renders explicit Close button in panel header using approved auth.close key in EN and AR (F-07)', () => {

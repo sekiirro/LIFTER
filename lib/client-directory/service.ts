@@ -8,6 +8,13 @@ import {
   type DirectoryQuery,
   type DirectoryResult,
 } from './query';
+import {
+  parseClientDirectoryRequest,
+  parseClientDirectoryRow,
+  validClientDirectoryCursor,
+  type ClientDirectoryRequest,
+  type ClientDirectoryRow,
+} from './directory-v2';
 
 type DirectoryRpc = {
   rpc(
@@ -15,6 +22,64 @@ type DirectoryRpc = {
     args: Record<string, unknown>,
   ): PromiseLike<{ data: unknown; error: unknown }>;
 };
+
+export type ClientDirectoryV2Result =
+  | { status: 'ok'; rows: ClientDirectoryRow[]; nextCursor: string | null }
+  | { status: 'invalid_input' | 'not_permitted' | 'unavailable' };
+
+/** Authenticated, strictly parsed server projection for the rebuilt table. */
+export async function loadClientDirectoryV2(
+  client: DirectoryRpc,
+  actor: Actor,
+  input: unknown,
+): Promise<ClientDirectoryV2Result> {
+  const request = parseClientDirectoryRequest(input);
+  if (!request) return { status: 'invalid_input' };
+  if (!canReadDirectory(actor, request.workspaceId))
+    return { status: 'not_permitted' };
+  try {
+    const { data, error } = await client.rpc('staff_client_directory_v2', {
+      p_workspace_id: request.workspaceId,
+      p_query: rpcQuery(request),
+    });
+    if (error) {
+      const code = isRecord(error) ? error.code : undefined;
+      return code === '42501'
+        ? { status: 'not_permitted' }
+        : { status: 'unavailable' };
+    }
+    if (!isRecord(data)) return { status: 'unavailable' };
+    if (data.status === 'invalid_input') return { status: 'invalid_input' };
+    if (
+      data.status !== 'ok' ||
+      !Array.isArray(data.clients) ||
+      !validClientDirectoryCursor(data.next_cursor)
+    )
+      return { status: 'unavailable' };
+    const rows: ClientDirectoryRow[] = [];
+    for (const value of data.clients) {
+      const row = parseClientDirectoryRow(value);
+      if (!row) return { status: 'unavailable' };
+      rows.push(row);
+    }
+    return { status: 'ok', rows, nextCursor: data.next_cursor };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
+function rpcQuery(request: ClientDirectoryRequest): Record<string, unknown> {
+  return {
+    search_tokens: request.searchTokens,
+    filters: request.filters,
+    sort: request.sort,
+    page: request.page,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
 
 /** Both walls: the app check here, then the database check in the RPC. */
 export async function loadClientDirectory(
@@ -46,4 +111,26 @@ export async function loadClientDirectory(
   } catch {
     return { status: 'unavailable' };
   }
+}
+
+/** Bounded, workspace-authorized projection for the WO home Expiring card. */
+export async function loadHomeExpiryRows(
+  client: DirectoryRpc,
+  actor: Actor,
+  workspaceId: string,
+): Promise<DirectoryResult> {
+  if (
+    (actor.role !== 'platform_owner' &&
+      (actor.role !== 'workspace_owner' ||
+        !actor.activeWorkspaceIds.includes(workspaceId))) ||
+    !canReadDirectory(actor, workspaceId)
+  )
+    return { status: 'not_permitted' };
+  return loadClientDirectory(client, actor, workspaceId, {
+    search: null,
+    approvalState: 'approved',
+    subscriptionStatus: 'home_expiry',
+    assignment: null,
+    page: 1,
+  });
 }

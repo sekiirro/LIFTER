@@ -93,8 +93,8 @@ describe('F22 directory query parsing (T030; FR-011)', () => {
       p_search: '+2010',
       p_approval_state: null,
       p_subscription_status: null,
-      p_limit: 50,
-      p_offset: 50,
+      p_limit: 15,
+      p_offset: 15,
       p_assignment: null,
     });
     expect(directoryHref(wsA, query, 3)).toBe(

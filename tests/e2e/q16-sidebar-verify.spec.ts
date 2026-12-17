@@ -7,11 +7,20 @@ import { getMessages } from '../../lib/i18n';
  * SC-009/SC-010). Uses the unauthenticated showcase shell page (LIFTER_SHOWCASE=1)
  * so no database or Supabase stack is required.
  *
- * Clauses: vertical/logical placement, icons-only default, hover and
- * keyboard-focus tooltips, and the glass static fallback that preserves the
+ * Clauses: vertical/logical placement, visible link labels, keyboard access,
+ * and the glass static fallback that preserves the
  * focused navigation node.
  */
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
+
+async function tabTo(page: Page, target: ReturnType<Page['getByRole']>) {
+  for (let index = 0; index < 12; index += 1) {
+    await page.keyboard.press('Tab');
+    if (await target.evaluate((element) => element === document.activeElement))
+      return;
+  }
+  throw new Error('Navigation link was not reachable by keyboard');
+}
 
 async function openShell(
   page: Page,
@@ -37,7 +46,7 @@ for (const locale of ['ar', 'en'] as const) {
     test.describe(`T048 Q16 ${locale} ${width}`, () => {
       test.use({ javaScriptEnabled: true });
 
-      test('vertical inline-start placement, icons-only default, hover and keyboard-focus tooltips', async ({
+      test('vertical inline-start placement, visible labels and keyboard access', async ({
         page,
       }, testInfo) => {
         test.skip(
@@ -46,9 +55,12 @@ for (const locale of ['ar', 'en'] as const) {
         );
         const rail = await openShell(page, locale, 'light', width);
         await expect(page.getByTestId('bottom-bar')).toBeHidden();
-        await expect(rail).toHaveAccessibleName(m['nav.label']);
+        const navigation = page.getByRole('navigation', {
+          name: m['nav.label'],
+        });
+        await expect(navigation).toBeVisible();
 
-        const links = rail.getByRole('link');
+        const links = navigation.getByRole('link');
         await expect(links).toHaveCount(4);
         for (const key of [
           'home',
@@ -59,11 +71,7 @@ for (const locale of ['ar', 'en'] as const) {
           const link = rail.locator(`[data-nav-key="${key}"]`);
           await expect(link).toHaveAccessibleName(m[`nav.${key}`]);
           expect(await link.locator('svg').count()).toBe(1);
-          expect((await link.textContent())?.trim()).toBe('');
-          await expect(page.getByTestId(`tooltip-${key}`)).toHaveAttribute(
-            'data-visible',
-            'false',
-          );
+          await expect(link).toContainText(m[`nav.${key}`]);
         }
 
         const box = await rail.boundingBox();
@@ -73,18 +81,14 @@ for (const locale of ['ar', 'en'] as const) {
         else expect(box.x).toBeGreaterThan((2 * width) / 3);
 
         const trigger = rail.locator('[data-nav-key="home"]');
-        const tooltip = page.getByTestId('tooltip-home');
-        await expect(tooltip).toBeHidden();
+        await expect(trigger).toHaveAccessibleName(m['nav.home']);
         await trigger.hover();
-        await expect(tooltip).toBeVisible();
-        await expect(tooltip).toHaveText(m['nav.home']);
+        await expect(trigger).toHaveAccessibleName(m['nav.home']);
 
         await page.mouse.move(0, 0);
-        await expect(tooltip).toBeHidden();
-        await page.keyboard.press('Tab');
+        await tabTo(page, trigger);
         await expect(trigger).toBeFocused();
-        await expect(tooltip).toBeVisible();
-        await expect(tooltip).toHaveText(m['nav.home']);
+        await expect(trigger).toHaveAccessibleName(m['nav.home']);
       });
     });
   }
@@ -117,10 +121,13 @@ test.describe('T048 glass fallback preserves the focused navigation node', () =>
     });
     await page.goto(new URL('/showcase/shell?role=trainer', origin).toString());
     const rail = page.getByTestId('nav-rail');
-    const link = rail.getByRole('link').first();
+    const link = page
+      .getByRole('navigation', { name: getMessages('en')['nav.label'] })
+      .getByRole('link')
+      .first();
     const original = await link.elementHandle();
     if (!original) throw new Error('Expected a rail link node');
-    await page.keyboard.press('Tab');
+    await tabTo(page, link);
     await expect(link).toBeFocused();
     await expect(rail).toHaveAttribute('data-glass-runtime', 'static', {
       timeout: 15_000,
@@ -129,7 +136,12 @@ test.describe('T048 glass fallback preserves the focused navigation node', () =>
       true,
     );
     await page.keyboard.press('Tab');
-    await expect(rail.getByRole('link').nth(1)).toBeFocused();
+    await expect(
+      page
+        .getByRole('navigation', { name: getMessages('en')['nav.label'] })
+        .getByRole('link')
+        .nth(1),
+    ).toBeFocused();
     await page.keyboard.press('Shift+Tab');
     expect(await original.evaluate((el) => el === document.activeElement)).toBe(
       true,
@@ -141,10 +153,13 @@ test.describe('T048 glass fallback preserves the focused navigation node', () =>
     );
     await expect(rail).toHaveAttribute('data-glass-fallback', 'solid');
     await expect(rail).toHaveCSS('backdrop-filter', 'none');
-    const first = rail.getByRole('link').first();
+    const first = page
+      .getByRole('navigation', { name: getMessages('en')['nav.label'] })
+      .getByRole('link')
+      .first();
     const originalSolid = await first.elementHandle();
     if (!originalSolid) throw new Error('Expected a rail link node');
-    await page.keyboard.press('Tab');
+    await tabTo(page, first);
     await expect(first).toBeFocused();
     expect(
       await originalSolid.evaluate((el) => el === document.activeElement),

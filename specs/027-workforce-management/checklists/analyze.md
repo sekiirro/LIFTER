@@ -63,6 +63,22 @@ Merged current `origin/main` `6f8e21bc49555b073e598ccb45e2841542426398` after PR
 
 # Specification Analysis Report: P7 Workforce Management
 
+## S87-PO-11 C11 Analyze — 2027-01-03
+
+Re-analyzed after the C11 amendments to `spec.md`, `plan.md`, and `tasks.md` (S54-R6). Authority: `C:/Users/NEW LAP/.lifter/runs/s87-po/s87-po-11.verbatim.txt`, § C11. The exact PO quote and interpretation are recorded in the spec Clarifications.
+
+### Entry check — PASS for T039 scope
+
+- `spec.md`: numbered FRs retained; Given/When/Then acceptance scenario 6 covers authorized WO completion; FR-030 scopes WO confirmation, actual actor attribution, no points/credit to a Trainer from WO/PO, and unchanged FR-003 penalty.
+- `plan.md`: T039 implementation path reuses existing RPC/action; no parallel mechanism; keeps PO dispute/ledger boundaries.
+- `tasks.md`: T039 is tagged FR-003/004/005/006/017/020/027/030 and requires RED-first, authorization mutation, actor-attribution mutation, and regression proof for penalty invariants.
+- This analysis follows the latest requirement, plan and task edits. No task is ticked.
+
+### Findings
+
+- **CRITICAL: 0; HIGH: 0.** Existing check-in confirmation grants only PO/Trainer and records the actual actor; WO is the explicit missing permission. Existing follow-up confirmation produces no award, and the separate penalty evaluator writes one -0.50 entry at submission + 24h, attributed to the Trainer assigned at that instant, unless a timely Trainer follow-up exists. T039 is limited to adding WO completion with actor attribution while preserving those behaviors.
+- The phrase “Trainer credit” is not defined as a numeric award or separate metric in the current specs/code. This lane records actor identity and makes no points award. Any additional notion of credit beyond identity/report attribution is not inferred and is escalated in the report.
+
 ## S73 date-only status revalidation — 2026-11-28 UTC
 
 Revalidated after the merged-PR status-only task ticks recorded in commit `c452c7189e6ef33a6912f03ca63bb61614e2e712`: task ticks only; no requirement text changed (S54 R6). FR/SC requirement text, plan and approved copy are unchanged, so no full Analyze rerun is required for this status-only update. **0 open CRITICAL, 0 open HIGH.**
@@ -216,3 +232,29 @@ Each mapped task includes acceptance evidence and remains unchecked until implem
 - No open CRITICAL or HIGH findings. PENDING-PO requirements: none; open product MCQs: 0.
 
 **Analyze result**: PASS. 0 open CRITICAL/HIGH findings. Requirement text change re-analyzed per S54 R6.
+
+## S92-PO-6 scoped Client Details read — 2026-12-06
+
+### Entry check — PASS for T040
+
+- Authorization contract cites the PO decision and distinguishes the WO single-client Client Details exception from the denied P7 workspace-wide projection; `tasks.md` adds T040 tagged FR-004/005/017/020/030. Existing numbered FRs, success criteria and check-in scenarios supply affected behavior; no unrelated behavior or copy added. No open ambiguities: S92-PO-6 selects scoped read, preserves P7-wide denial and S87-PO-11 completion.
+- This analysis follows the contract/task amendment and precedes implementation.
+
+### Findings / result
+
+- A caller-supplied workspace/client pair must be validated against current WO ownership/admin membership and the actual client-workspace relation before answer data is read; SQL must filter by client (not post-filter a workspace-wide result). Use a distinct scoped RPC; remove WO access from the workspace-wide RPC while preserving Trainer/PO behavior.
+- Retain occurrence-key date window semantics. Inspect actual Cairo occurrence keys to diagnose omitted pending rows; do not relax bounds or widen the data scope. Test target-only behavior, foreign workspace no rows, existing workspace-wide WO denial, Trainer scope and PO behavior. Loader unit test asserts required client and workspace args.
+- CT-URG-7 remains on the existing completion RPC/action without semantic change.
+
+**Open CRITICAL: 0; open HIGH: 0; open PO decisions: 0.** No task ticked before tests. S92-PO-6 is the authority; S54-R6 re-analysis completed before implementation.
+
+# S93 BE-16 Analyze — 2026-12-07
+
+Re-analyzed after FR-031/FR-032, SC-011/SC-012, BE-16 plan notes and T041-T043. These changes are the residuals from P14W BACKEND-GAP-1 and AR-P14W-1/2. FR-030 remains the approved authority for same-workspace WO follow-up confirmation; the queue read grants no dispute, export, or ledger permissions.
+
+- **Traceability:** FR-031 maps to the new WO-scoped queue RPC and `/workforce/check-ins` reader; FR-032 maps to the explicit-period aggregate RPC, with plan and follow-up values and source scopes separate. Tasks T041-T043 are tagged with the corresponding FRs. No requirement or task lacks a named implementation/test path.
+- **Security finding:** HIGH, resolved in the migration contract: queue read checks actor role, workspace capability, and date/page bounds; aggregate is limited to PO/WO. T041 requires same-workspace positive and Sales/foreign denial probes plus actor/no-point invariants. Completion mutation still uses the existing RPC.
+- **Scope finding:** MEDIUM, PO-DECISION-NEEDED MCQ BE16-PD-01: the existing `/team` page has no approved period default. The RPC and reader require explicit start/end and label source scopes; do not infer a default. Recommend current Cairo calendar month. The period choice remains open and does not block the backend endpoint.
+- **Copy finding:** LOW, PO-DECISION-NEEDED MCQ BE16-PD-02: no approved exact label exists for `late_followups` in EN/Egyptian AR. The data remains separate and is not rendered as a combined late metric; no new visible label is used before approval.
+- **Metrics:** plan late counts come only from plan-delay events; follow-up late counts come from check-in follow-up facts. No combined late total is returned. No new UI copy was introduced.
+- **Open CRITICAL: 0; open HIGH: 0.** Behavior default decision remains explicitly recorded as pending PO input. Analyze follows the final spec/plan/task changes; implementation evidence and traceability ticks remain contingent on passing tests.

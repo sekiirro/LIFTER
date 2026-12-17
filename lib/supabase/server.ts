@@ -11,7 +11,7 @@ export async function createSessionClient() {
   return createServerClient(env.url, env.anonKey, {
     global: { fetch: omitApiKeyBearer(env.anonKey) },
     cookies: {
-      getAll: () => store.getAll(),
+      getAll: () => (typeof store.getAll === 'function' ? store.getAll() : []),
       setAll(values) {
         try {
           for (const { name, value, options } of values)

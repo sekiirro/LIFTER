@@ -1,12 +1,18 @@
+/* Hallmark · shape: app screen · theme: Lifter1 (by request) · posture: restrained */
+/* Review · Preserve table semantics and keep payment actions in view on mobile. */
 .tableWrap {
   max-width: 100%;
   overflow-x: auto;
+  background: var(--color-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
   text-align: start;
+  font-variant-numeric: tabular-nums;
 }
 
 .table th,
@@ -17,15 +23,72 @@
 }
 
 .table th {
+  background: var(--color-card-raised);
   color: var(--color-text-muted);
   font-weight: 600;
   text-align: start;
 }
 
+.table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
 .table a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-min);
   color: var(--color-text);
   text-decoration: underline;
   text-underline-offset: 0.15em;
+}
+
+.mobileCellLabel {
+  display: none;
+}
+
+.cellValue {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 48rem) {
+  .table,
+  .table tbody,
+  .table tr {
+    display: block;
+  }
+
+  .table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    padding: var(--space-3);
+  }
+
+  .table tbody tr + tr {
+    border-block-start: 1px solid var(--color-border);
+  }
+
+  .table td {
+    display: grid;
+    grid-template-columns: minmax(5rem, 1fr) minmax(0, 2fr);
+    gap: var(--space-2);
+    align-items: baseline;
+    padding: var(--space-2) 0;
+    border: 0;
+  }
+
+  .mobileCellLabel {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
 }
 
 .review,
@@ -54,6 +117,7 @@
 
 .details dd {
   margin: var(--space-1) 0 0;
+  overflow-wrap: anywhere;
 }
 
 .badge {

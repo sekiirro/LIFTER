@@ -1,0 +1,83 @@
+/* Check-in review (T9-1): reuses the Requests list/detail frame. */
+.tp-rev-tabs {
+  flex-wrap: wrap;
+}
+.tp-rev .tp-req-item[data-late] {
+  box-shadow: inset 3px 0 0 var(--sys-red);
+}
+[dir='rtl'] .tp-rev .tp-req-item[data-late] {
+  box-shadow: inset -3px 0 0 var(--sys-red);
+}
+.tp-pill[data-tone='good'] {
+  background: color-mix(in srgb, var(--sys-green) 16%, transparent);
+  color: var(--sys-green-text);
+}
+.tp-pill[data-tone='bad'] {
+  background: color-mix(in srgb, var(--sys-red) 14%, transparent);
+  color: var(--sys-red-text);
+}
+.tp-pill[data-tone='warn'] {
+  background: color-mix(in srgb, var(--sys-orange) 16%, transparent);
+  color: var(--sys-orange-text);
+}
+.tp-rev-times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.tp-rev-times dt {
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.tp-rev-times dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: var(--type-subheadline-size);
+}
+.tp-rev-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-subheadline-size);
+}
+.tp-rev-table th,
+.tp-rev-table td {
+  padding: 10px 8px;
+  border-block-end: 1px solid var(--separator);
+  text-align: start;
+  vertical-align: top;
+}
+.tp-rev-table thead th {
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.tp-rev-table tbody th {
+  inline-size: 40%;
+  color: var(--label-2);
+  font-weight: 500;
+}
+.tp-rev-delta {
+  margin-inline-start: 8px;
+  padding: 1px 6px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-3);
+  color: var(--label-2);
+  font-size: var(--type-caption-1-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+@media (max-width: 767px) {
+  .tp-rev-table tbody th {
+    inline-size: 45%;
+  }
+}
+.tp-rev-tabs button {
+  white-space: nowrap;
+}

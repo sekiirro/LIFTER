@@ -110,3 +110,26 @@ PO source: `C:/Users/NEW LAP/.lifter/runs/s76-po/s76-po-4.verbatim.txt` ("T037 :
 - **CB02-LEDGER-01**: RESOLVED by option A. T037 owns the PO workforce-report ledger dispute entry point: the PO opens a dispute from the -0.5 check-in-delay ledger row using those five approved CB-02 keys and resolves it with the existing CB-05 resolution keys. The five keys are approved strings in `specs/027-workforce-management/copy-approved-cb02-cb04-cb05.md`; no new copy or role is created.
 
 Applied to: FR-004, FR-006, FR-029, T037, copy-table.md.
+
+## S93 BE-16 — PO-DECISION-NEEDED
+
+### MCQ BE16-PD-01 — `/team` period default
+
+Which period should `/team` request when the user has not selected explicit bounds?
+
+- A. Current Cairo calendar month (**recommended**): aligns the displayed period to the workspace's operating calendar.
+- B. Trailing 30 days: continuously moving window.
+- C. All time: cumulative history.
+
+Impact: BE-16 exposes an explicit start/end aggregate read. Until this is answered, the reader accepts explicit bounds only and the existing page default remains unchanged.
+
+### MCQ BE16-PD-02 — late follow-up label
+
+Approve exact visible label for the new late-follow-up aggregate (EN and Egyptian AR)?
+
+- A. Proposed EN “Late follow-ups” / AR “متابعات متأخرة” (**recommended for review**).
+- B. Provide different exact EN and Egyptian AR strings.
+
+Impact: No new label is rendered until the PO approves exact wording. The RPC and reader keep `late_followups` separate from `late_plans`.
+
+Decision status: MCQ BE16-PD-01 and MCQ BE16-PD-02 are open; no approval is inferred.

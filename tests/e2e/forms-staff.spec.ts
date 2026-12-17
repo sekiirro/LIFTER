@@ -357,7 +357,9 @@ test('Sales cannot publish workspace forms in the mock preview', async ({
     { name: 'lifter_theme', value: 'light', url: baseOrigin },
   ]);
   await page.goto('/showcase/forms/staff');
-  await page.getByLabel('Preview role').selectOption('sales');
+  const previewRole = page.getByRole('combobox', { name: 'Preview role' });
+  await previewRole.click();
+  await page.getByRole('option', { name: 'Sales', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Create a form' }),
   ).toBeDisabled();

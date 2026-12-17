@@ -1,7 +1,9 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { admin, anonClient, checked, sql } from './harness';
+import { admin, anonClient, checked, createStaff, sql } from './harness';
 import { clientContext, graph } from './registration-approval-fixture';
+import { createRecoveryClientTarget } from './client-accounts-fixture';
 
 const db = sql();
 let fixture: Awaited<ReturnType<typeof clientContext>>;
@@ -134,6 +136,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
       'app_private.p7_earn_f19_activation()',
       'app_private.guard_workforce_checkin_transition()',
       'app_private.guard_workforce_checkin_transition_truncate()',
+      'public.get_trainer_checkins_workspace_internal(uuid,date,date,integer,integer)',
     ];
 
     for (const helper of privateHelpers) {
@@ -318,7 +321,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
     const testTag = randomUUID();
 
     // Insert 4 test audit events: 3 P7 events and 1 unrelated event
-    await db`
+    const auditIds = await db`
       insert into public.audit_events (
         workspace_id, actor_user_id, action, target_table, target_id, details
       ) values
@@ -326,7 +329,14 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
       (${wsId}, ${fixture.po.userId}, 'workforce.checkin_transition', 'workforce_checkin_transitions', ${randomUUID()}, ${db.json({ reference_id: testTag })}),
       (${wsId}, ${fixture.po.userId}, 'workforce.custom_action', 'other_table', ${randomUUID()}, ${db.json({ tag: testTag })}),
       (${wsId}, ${fixture.po.userId}, 'workspace.updated', 'workspaces', ${wsId}, ${db.json({ tag: testTag })})
+      returning id, action
     `;
+    const p7EventIds = auditIds
+      .filter((row) => row.action.startsWith('workforce.'))
+      .map((row) => row.id as string);
+    const unrelatedEventId = auditIds.find(
+      (row) => row.action === 'workspace.updated',
+    )!.id as string;
 
     // Platform Owner can read all of them
     const poAudit =
@@ -334,42 +344,48 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
         await fixture.po.client
           .from('audit_events')
           .select('action, target_table, details')
-          .eq('workspace_id', wsId)
-          .or(`action.like.workforce.%,action.eq.workspace.updated`),
+          .in('id', [...p7EventIds, unrelatedEventId]),
       ) ?? [];
     expect(poAudit.length).toBeGreaterThanOrEqual(4);
 
     // Workspace Owner must NOT be able to read any workforce.* or p7_* or workforce_checkin_transitions rows
-    const woAudit =
+    // S27 FR-024: query the exact test rows by primary key. This preserves the
+    // confidentiality assertions without scanning all accumulated audit rows.
+    const woP7Audit =
       checked(
         await fixture.woA.client
           .from('audit_events')
           .select('action, target_table, details')
-          .eq('workspace_id', wsId),
+          .in('id', p7EventIds),
       ) ?? [];
 
-    const woP7Rows = woAudit.filter(
-      (r) =>
-        r.action.startsWith('workforce.') ||
-        (r.target_table && r.target_table.startsWith('p7_')) ||
-        r.target_table === 'workforce_checkin_transitions',
-    );
-    expect(woP7Rows, 'WO must read zero P7 audit rows').toHaveLength(0);
+    expect(woP7Audit, 'WO must read zero P7 audit rows').toHaveLength(0);
 
     // Unrelated audit row IS read by WO
-    const woUnrelated = woAudit.filter(
-      (r) => r.action === 'workspace.updated' && r.details?.tag === testTag,
-    );
+    const woUnrelated =
+      checked(
+        await fixture.woA.client
+          .from('audit_events')
+          .select('action, details')
+          .eq('id', unrelatedEventId)
+          .eq('workspace_id', wsId),
+      ) ?? [];
     expect(woUnrelated.length).toBeGreaterThanOrEqual(1);
 
     // Trainer, sales, and anon read zero rows from audit_events
     const trainerAudit = checked(
-      await fixture.trainerA.client.from('audit_events').select('*'),
+      await fixture.trainerA.client
+        .from('audit_events')
+        .select('id')
+        .in('id', [...p7EventIds, unrelatedEventId]),
     );
     expect(trainerAudit).toHaveLength(0);
 
     const salesAudit = checked(
-      await fixture.salesA.client.from('audit_events').select('*'),
+      await fixture.salesA.client
+        .from('audit_events')
+        .select('id')
+        .in('id', [...p7EventIds, unrelatedEventId]),
     );
     expect(salesAudit).toHaveLength(0);
 
@@ -387,9 +403,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
 
     await db.begin(async (tx) => {
       const ids = await graph(tx, fixture);
-      const terms = `workforce-p7-channels-${randomUUID()}`;
-      await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-        values(${terms},'terms','published')`;
+      const terms = await currentTermsPolicyVersion(tx);
       const formId = randomUUID();
       await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${wsId},'P7 synthetic check-in')`;
@@ -635,16 +649,124 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
       where n.nspname = 'public'
         and p.prokind = 'f'
         and p.proname not in (
-          'get_trainer_checkins', 'confirm_trainer_checkin_followup',
-          'open_workforce_checkin_dispute', 'resolve_workforce_checkin_dispute',
+          'get_trainer_checkins', 'get_client_checkins',
+          'get_trainer_checkins_workspace_internal',
+          'confirm_trainer_checkin_followup', 'open_workforce_checkin_dispute',
+          'resolve_workforce_checkin_dispute', 'staff_client_directory_v2',
           'p7_set_basic_salary', 'p7_post_monetary_payroll_input',
           'p7_create_payroll_snapshot', 'p7_approve_external_payroll',
           'p7_get_own_compensation', 'p7_get_payroll_month',
-          'run_p7_checkin_delay_evaluator'
+          'run_p7_checkin_delay_evaluator',
+          -- TP-PO-1 (20270119200100/200200): self-only and assigned-client-only
+          'trainer_self_performance', 'trainer_self_payroll',
+          'trainer_client_checkin_history',
+          -- PO staff projections: target-bound fields and audit receipt are covered by test 14a below.
+          'po_person_account', 'po_audit_staff_salary'
         )
         and pg_catalog.pg_get_functiondef(p.oid) ~* '(p7_salary_revisions|p7_monetary_payroll_inputs|p7_payroll_snapshots|p7_payroll_approvals|workforce_checkin_transitions)'
     `;
     expect(violatingProcs).toHaveLength(0);
+  });
+
+  it('14a. PO staff P7 projections are role-gated and target-bound', async () => {
+    const client = await createRecoveryClientTarget(fixture);
+    const targetA = await createStaff('trainer', 'p7-account-a');
+    const targetB = await createStaff('trainer', 'p7-account-b');
+    const key = randomUUID();
+    try {
+      const salary = checked(
+        await fixture.po.client.rpc('p7_set_basic_salary', {
+          p_employee_id: targetA.userId,
+          p_effective_month: '2026-11-01',
+          p_market: 'Egypt',
+          p_amount_minor: '600000',
+          p_currency: 'EGP',
+          p_expected_revision: 0,
+          p_idempotency_key: key,
+        }),
+      );
+      expect(salary.amount_minor).toBe('600000');
+      const concurrentAuditResults = await Promise.all([
+        fixture.po.client.rpc('po_audit_staff_salary', {
+          p_user_id: targetA.userId,
+          p_idempotency_key: key,
+        }),
+        fixture.po.client.rpc('po_audit_staff_salary', {
+          p_user_id: targetA.userId,
+          p_idempotency_key: key,
+        }),
+      ]);
+      expect(concurrentAuditResults.map((result) => checked(result))).toEqual([
+        true,
+        true,
+      ]);
+      const [auditCount] = await db`
+        select count(*)::integer as count from public.audit_events
+        where action='staff.salary_set' and target_id=${targetA.userId}::uuid
+          and details->>'idempotency_key'=${key}
+      `;
+      expect(auditCount!.count).toBe(1);
+      expect(
+        checked(
+          await fixture.po.client.rpc('po_audit_staff_salary', {
+            p_user_id: targetA.userId,
+            p_idempotency_key: key,
+          }),
+        ),
+      ).toBe(true);
+      expect(
+        checked(
+          await fixture.po.client.rpc('po_audit_staff_salary', {
+            p_user_id: targetB.userId,
+            p_idempotency_key: key,
+          }),
+        ),
+      ).toBe(false);
+
+      const account = checked(
+        await fixture.po.client.rpc('po_person_account', {
+          p_user_id: targetA.userId,
+        }),
+      );
+      expect(account).toMatchObject({
+        email: targetA.email,
+        salary: { amount_minor: '600000', currency: 'EGP', market: 'Egypt' },
+      });
+      expect(account.email).not.toBe(targetB.email);
+      expect(
+        checked(
+          await fixture.po.client.rpc('po_person_account', {
+            p_user_id: targetB.userId,
+          }),
+        ).email,
+      ).toBe(targetB.email);
+
+      for (const actor of [fixture.woA, fixture.trainerA, client]) {
+        for (const [name, args] of [
+          ['po_person_account', { p_user_id: targetA.userId }],
+          [
+            'po_audit_staff_salary',
+            { p_user_id: targetA.userId, p_idempotency_key: key },
+          ],
+        ] as const) {
+          expect((await actor.client.rpc(name, args)).error?.code).toBe(
+            '42501',
+          );
+        }
+      }
+      for (const [name, args] of [
+        ['po_person_account', { p_user_id: targetA.userId }],
+        [
+          'po_audit_staff_salary',
+          { p_user_id: targetA.userId, p_idempotency_key: key },
+        ],
+      ] as const)
+        expect((await anonClient().rpc(name, args)).error?.code).toBe('42501');
+    } finally {
+      await admin().auth.admin.deleteUser(client.userId);
+      await admin().auth.admin.deleteUser(targetA.userId);
+      await admin().auth.admin.deleteUser(targetB.userId);
+    }
   });
 
   it('15. replay-cache-receipts & RISK 4: non-PO replay rejected, PO replay re-authorized and idempotent', async () => {
@@ -760,8 +882,9 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
     expect(policyBefore?.qual).toContain('workforce');
     expect(policyBefore?.qual).toContain('opaque_reference');
 
-    // Mutate the policy to remove the P7 exclusion predicate (simulate regression)
-    await db.unsafe(`
+    try {
+      // Mutate the policy to remove the P7 exclusion predicate (simulate regression)
+      await db.unsafe(`
       alter policy audit_events_select_scoped on public.audit_events
         using (app_private.is_platform_owner() or (
           workspace_id is not null
@@ -770,29 +893,29 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
         ))
     `);
 
-    // Under mutated policy, WO can read P7 rows (the guard is breached!)
-    const woBreached =
-      checked(
-        await fixture.woA.client
-          .from('audit_events')
-          .select('action, target_table')
-          .eq('workspace_id', fixture.wsA.id),
-      ) ?? [];
-    const leaked = woBreached.filter(
-      (r) =>
-        r.action.startsWith('workforce.') ||
-        r.action === 'audit.opaque_reference' ||
-        (r.target_table && r.target_table.startsWith('p7_')) ||
-        r.target_table === 'workforce_checkin_transitions' ||
-        r.target_table === 'opaque_reference',
-    );
-    expect(
-      leaked.length,
-      'Mutated policy must leak P7 rows to WO',
-    ).toBeGreaterThan(0);
-
-    // Restore the policy with the exclusion predicate
-    await db.unsafe(`
+      // Under mutated policy, WO can read P7 rows (the guard is breached!)
+      const woBreached =
+        checked(
+          await fixture.woA.client
+            .from('audit_events')
+            .select('action, target_table')
+            .eq('workspace_id', fixture.wsA.id),
+        ) ?? [];
+      const leaked = woBreached.filter(
+        (r) =>
+          r.action.startsWith('workforce.') ||
+          r.action === 'audit.opaque_reference' ||
+          (r.target_table && r.target_table.startsWith('p7_')) ||
+          r.target_table === 'workforce_checkin_transitions' ||
+          r.target_table === 'opaque_reference',
+      );
+      expect(
+        leaked.length,
+        'Mutated policy must leak P7 rows to WO',
+      ).toBeGreaterThan(0);
+    } finally {
+      // Restore the policy with the exclusion predicate
+      await db.unsafe(`
       alter policy audit_events_select_scoped on public.audit_events
         using (
           app_private.is_platform_owner()
@@ -805,6 +928,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
           )
         )
     `);
+    }
 
     // Verify restored policy restores protection
     const woRestored =

@@ -132,3 +132,12 @@ export function createSubscriptionExpiryHandler(rpc: Rpc): () => Promise<void> {
     await rpc('run_subscription_expiry_notices', {});
   };
 }
+
+/** Same schedule: approaching/overdue plan and check-in notices for trainers. */
+export function createTrainerDeadlineNoticeHandler(
+  rpc: Rpc,
+): () => Promise<void> {
+  return async () => {
+    await rpc('run_trainer_deadline_notices', {});
+  };
+}

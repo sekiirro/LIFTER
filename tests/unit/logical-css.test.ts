@@ -8,7 +8,9 @@ const violations = (css: string) =>
 
 describe('logical CSS', () => {
   it('scans all application and component styles', () => {
-    const files = globSync(['app/**/*.css', 'components/**/*.css']);
+    const files = globSync(['app/**/*.css', 'components/**/*.css']).filter(
+      (f) => !/(^|\/)vendor\//.test(f.split('\\').join('/')),
+    ); // vendored upstream CSS is byte-identical and exempt until adapted
     expect(files.length).toBeGreaterThan(0);
     for (const file of files)
       expect(violations(readFileSync(file, 'utf8')), file).toEqual([]);

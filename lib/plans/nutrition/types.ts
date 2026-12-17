@@ -60,17 +60,19 @@ export type NutritionDay = {
   dayIndex: number;
   dayTypeId: string;
   meals: NutritionMeal[];
+  /** cycle only: free-text note for this cycle. */
+  note?: string | null;
 };
 
 export type NutritionDocumentV1 = {
   schemaVersion: 1;
-  structure: 'single_day' | 'seven_day';
+  structure: 'single_day' | 'seven_day' | 'cycle';
   dayTypes: NutritionDayType[];
   /** single_day only: always required, resolves to a declared day type. */
   implicitDayTypeId?: string;
   /** single_day only: the one implicit day's meals. */
   meals?: NutritionMeal[];
-  /** seven_day only: exactly 7 entries, dayIndex 0-6 each exactly once. */
+  /** seven_day: exactly 7; cycle: 1-14 entries, dayIndex 0..n-1 each exactly once. entries, dayIndex 0-6 each exactly once. */
   days?: NutritionDay[];
   title: { ar: string; en: string } | null;
   notes: string | null;

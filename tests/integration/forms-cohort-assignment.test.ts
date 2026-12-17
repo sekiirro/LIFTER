@@ -278,7 +278,7 @@ describe('T010/T023 per-form assignment policy', () => {
       'app_private.materialize_intake_assignment_occurrence_core(uuid,uuid,text,date)',
       (definition) =>
         definition.replace(
-          "if latest_form_status='retired' then",
+          /if latest_form_status\s*=\s*'retired' then/,
           'if false then',
         ),
       async () =>
@@ -471,7 +471,7 @@ describe('T010/T023 per-form assignment policy', () => {
       'app_private.materialize_intake_assignment_occurrence_core(uuid,uuid,text,date)',
       (definition) =>
         definition.replace(
-          /if coalesce\(policy\.timing->>'recurrence_interval_days',''\) !~ '\^\[0-9\]\+\$'\s+or coalesce\(\(policy\.timing->>'recurrence_interval_days'\)::integer,0\) not between 1 and 365\s+or\s+/,
+          /if coalesce\(policy\.timing->>'recurrence_interval_days',\s*''\) !~ '\^\[0-9\]\+\$'\s+or coalesce\(\(policy\.timing->>'recurrence_interval_days'\)::integer,\s*0\) not between 1 and 365\s+or\s+/,
           'if ',
         ),
       async () =>

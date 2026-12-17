@@ -23,6 +23,10 @@ it('restores an abandoned committed function mutant from its migration and fails
         identity === 'app_private.f15_valid_builder_definition(jsonb,boolean)',
     )?.migration,
   ).toEqual([
+    // 20270108: nested conditional rules wrap the previous validator.
+    '20270108150500_f15_nested_definition_bounds.sql',
+    '20270108150300_f15_nested_rule_recursive_validation.sql',
+    '20270108150100_f15_nested_form_rules.sql',
     '20261112030900_f15_builder_slider_validation_guard_localized.sql',
     '20261112030800_f15_builder_slider_validation_guard.sql',
   ]);
@@ -32,6 +36,8 @@ it('restores an abandoned committed function mutant from its migration and fails
         identity === 'app_private.ensure_default_onboarding_form(uuid,uuid)',
     )?.migration,
   ).toEqual([
+    '20270128103000_w7_n01_choice_descriptions.sql',
+    '20270119210000_tp_po1_first_step_english_labels.sql',
     '20261114120100_f15_default_n11_slider_reconciliation.sql',
     '20261112021700_f15_default_provisioning_configuration.sql',
   ]);

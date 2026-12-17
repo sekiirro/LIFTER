@@ -2,10 +2,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { STUDIO_COPY } from '../../components/tp/forms-studio/studio-copy';
+import { settleAnimations } from './settle-animations';
 
 // Spec 023 Frontend Design Gate evidence: the staff and client progress pages
 // across {AR-RTL, EN-LTR} x {light, dark} x {390, 1440}, plus the staff
@@ -16,7 +17,7 @@ const origin = new URL(
 ).origin;
 const screenshotDir =
   process.env.F23_SCREENSHOT_DIR ??
-  join(tmpdir(), 'lifter', 'f23-progress-coaching');
+  join(process.cwd(), 'test-results', 'W22-progress-coaching');
 
 type SessionSource = {
   auth: {
@@ -34,6 +35,7 @@ type Fixture = {
   /** An unanswered weekly check-in assignment for the client (T012). */
   assignmentId: string;
   checkinFormId: string;
+  alternateFormId: string;
   plainFormId: string;
   trainer: SessionSource;
   client: SessionSource;
@@ -46,6 +48,7 @@ const en = getMessages('en');
 const ar = getMessages('ar');
 // The FR-037 questions carry the approved S55-PO-10 neutral self-report copy.
 const checkinDefinition = {
+  sections: [{ id: 'checkin', title: { en: 'Check-in', ar: 'متابعة' } }],
   title: { en: 'Weekly check-in', ar: 'المتابعة الأسبوعية' },
   questions: [
     {
@@ -55,6 +58,10 @@ const checkinDefinition = {
       required: false,
       validation: { min: 0, max: 10, step: 1 },
       title: {
+        en: en['checkin.adherence.workout.question'],
+        ar: ar['checkin.adherence.workout.question'],
+      },
+      label: {
         en: en['checkin.adherence.workout.question'],
         ar: ar['checkin.adherence.workout.question'],
       },
@@ -69,6 +76,10 @@ const checkinDefinition = {
         en: en['checkin.adherence.diet.question'],
         ar: ar['checkin.adherence.diet.question'],
       },
+      label: {
+        en: en['checkin.adherence.diet.question'],
+        ar: ar['checkin.adherence.diet.question'],
+      },
     },
     {
       id: 'bodyWeight',
@@ -77,6 +88,10 @@ const checkinDefinition = {
       required: false,
       unit: { en: 'kg', ar: 'كجم' },
       validation: { min: 20, max: 400 },
+      label: {
+        en: en['builder.bodyweight'],
+        ar: ar['builder.bodyweight'],
+      },
       title: { en: 'Body weight', ar: 'الوزن' },
     },
   ],
@@ -98,6 +113,7 @@ async function createFixture(): Promise<Fixture> {
   const ws = context.wsA.id;
   const assignmentId = randomUUID();
   const checkinFormId = randomUUID();
+  const alternateFormId = randomUUID();
   const plainFormId = randomUUID();
   await db.begin(async (tx) => {
     await tx`select set_config('request.jwt.claims','{}',true)`;
@@ -106,17 +122,24 @@ async function createFixture(): Promise<Fixture> {
       values(${ws},${seeded.subscription},
         (((clock_timestamp() at time zone 'Africa/Cairo')::date - 10)::timestamp + interval '9 hours') at time zone 'Africa/Cairo',
         ${randomUUID()},'po_override')`;
-    // The workspace's weekly check-in form supplies question text and units. A
-    // fresh published terms version keeps the forms current (F15 e2e pattern).
-    const termsVersion = `f23-e2e-${randomUUID()}`;
-    await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-      values(${termsVersion},'terms','published')`;
+    // Serialize with other policy publishers and bind the fixture to the
+    // current policy. Committing a fresh policy here can immediately make it
+    // stale when another shared-stack test publishes a newer one.
+    await tx`lock table app_private.terms_policy_versions in share row exclusive mode`;
+    const [currentPolicy] = await tx<{ version: string }[]>`
+      select version from app_private.terms_policy_versions
+      where policy_kind = 'terms' and status = 'published'
+      order by created_at desc, version desc limit 1`;
+    if (!currentPolicy) throw new Error('A published terms policy is required');
+    const termsVersion = currentPolicy.version;
     const formId = checkinFormId;
     await tx`insert into public.forms(id,workspace_id,name) values
-      (${formId},${ws},'F23 weekly check-in'),(${plainFormId},${ws},'F23 plain form')`;
+      (${formId},${ws},'F23 weekly check-in'),(${alternateFormId},${ws},'F23 alternate weekly form'),
+      (${plainFormId},${ws},'F23 plain form')`;
     await tx`insert into public.form_versions(workspace_id,form_id,version_number,terms_policy_version,definition,status)
       values(${ws},${formId},1,${termsVersion},${tx.json(checkinDefinition)},'published'),
-        (${ws},${plainFormId},1,${termsVersion},${tx.json({ questions: [] })},'published')`;
+        (${ws},${alternateFormId},1,${termsVersion},${tx.json(checkinDefinition)},'published'),
+        (${ws},${plainFormId},1,${termsVersion},${tx.json({ title: { en: 'Plain check-in form', ar: 'نموذج متابعة عادي' }, sections: [], questions: [] })},'published')`;
     await tx`insert into public.form_assignments(id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
       values(${assignmentId},${ws},${seeded.client},${formId},1,${termsVersion},${tx.json(checkinDefinition)})`;
     await tx`insert into app_private.form_assignment_policies(workspace_id,form_id,version_number,audience_kind,
@@ -143,6 +166,7 @@ async function createFixture(): Promise<Fixture> {
     clientId: seeded.client,
     assignmentId,
     checkinFormId,
+    alternateFormId,
     plainFormId,
     trainer: context.trainerA.client,
     client,
@@ -226,6 +250,7 @@ async function applyVariant(
   context: BrowserContext,
   variant: (typeof variants)[number],
 ) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await context.addCookies([
     { name: LOCALE_COOKIE, value: variant.locale, url: origin },
     { name: THEME_COOKIE, value: variant.theme, url: origin },
@@ -234,6 +259,7 @@ async function applyVariant(
 }
 
 async function expectAxeClean(page: Page) {
+  await settleAnimations(page);
   const axe = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -245,6 +271,7 @@ async function expectAxeClean(page: Page) {
 }
 
 async function expectNoHorizontalScroll(page: Page) {
+  await settleAnimations(page);
   expect(
     await page.evaluate(
       () =>
@@ -274,9 +301,9 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
       const messages = getMessages(variant.locale);
       await page.goto(`/clients/${fixture.clientId}/progress`);
       await expect(
-        page.getByRole('heading', {
-          level: 1,
-          name: messages['progress.title'],
+        page.getByRole('link', {
+          name: messages['nav.progress'],
+          exact: true,
         }),
       ).toBeVisible();
       await expect(
@@ -289,7 +316,7 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
       ).toBeVisible();
       await expect(
         page
-          .locator('main')
+          .getByRole('region', { name: messages['timeline.title'] })
           .getByText(messages['timeline.event.registration'], { exact: true }),
       ).toBeVisible();
       const edits = page.getByTestId('progress-measurement-edit');
@@ -305,7 +332,7 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
       });
 
       await edits.first().click();
-      const dialog = page.getByRole('dialog', {
+      const dialog = page.getByRole('alertdialog', {
         name: messages['progress.measurement.edit'],
       });
       await expect(dialog).toBeVisible();
@@ -330,7 +357,7 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     const messages = getMessages('en');
     await page.goto(`/clients/${fixture.clientId}/progress`);
     await page.getByTestId('progress-measurement-edit').first().click();
-    const dialog = page.getByRole('dialog', {
+    const dialog = page.getByRole('alertdialog', {
       name: messages['progress.measurement.edit'],
     });
     await dialog.getByLabel('Body weight (kg)').fill('91.8');
@@ -339,16 +366,23 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
       .click();
     await expect(page.getByText(messages['toast.success'])).toBeVisible();
     await page.reload();
-    await expect(page.getByText('91.8', { exact: true })).toBeVisible();
+    const correctedMeasurement = page
+      .getByRole('table', { name: 'Body weight over time' })
+      .getByRole('cell', { name: '91.8', exact: true });
+    await expect(correctedMeasurement).toBeVisible();
     await expect(page.getByText('92.5', { exact: true })).toHaveCount(0);
   });
 
   test('client progress page across the matrix', async ({ page, context }) => {
+    test.fixme(
+      true,
+      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+    );
     await installSession(context, fixture.client);
     for (const variant of variants) {
       await applyVariant(page, context, variant);
       const messages = getMessages(variant.locale);
-      await page.goto('/progress');
+      await page.goto('/progress', { waitUntil: 'domcontentloaded' });
       await expect(
         page.getByRole('heading', {
           level: 1,
@@ -405,6 +439,10 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     page,
     context,
   }) => {
+    test.fixme(
+      true,
+      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+    );
     await installSession(context, fixture.client);
     await applyVariant(page, context, variants[1]!);
     const messages = getMessages('en');
@@ -443,7 +481,7 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     const edit = page.getByRole('dialog', {
       name: messages['progress.measurement.edit'],
     });
-    await edit.getByLabel('Body weight (kg)').fill('90.1');
+    await edit.getByRole('textbox').fill('90.1');
     await edit
       .getByRole('button', { name: messages['progress.measurement.save'] })
       .click();
@@ -462,16 +500,51 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     await installSession(context, fixture.trainer);
     for (const variant of variants) {
       await applyVariant(page, context, variant);
-      const messages = getMessages(variant.locale);
-      await page.goto('/check-ins');
+      await page.goto(`/check-ins?workspace=${fixture.workspaceId}`);
       await expect(
         page.getByRole('heading', {
           level: 1,
-          name: messages['checkin.config.title'],
+          name: STUDIO_COPY[variant.locale].title,
         }),
       ).toBeVisible();
-      const select = page.getByLabel(messages['checkin.config.select']);
-      await expect(select).toHaveValue(fixture.checkinFormId);
+      await expect(
+        page.getByRole('tab', {
+          name: STUDIO_COPY[variant.locale].libSending,
+          selected: true,
+        }),
+      ).toBeVisible();
+      const weeklyCard = page.locator('article').filter({
+        has: page.getByRole('button', {
+          name: variant.locale === 'en' ? 'Change form' : 'غيّر الاستمارة',
+        }),
+      });
+      const changeButton = weeklyCard.getByRole('button', {
+        name: variant.locale === 'en' ? 'Change form' : 'غيّر الاستمارة',
+      });
+      await expect(changeButton).toBeEnabled();
+      await expect(weeklyCard).toContainText('v1');
+      await changeButton.click();
+      const changeDialog = page.getByRole('dialog', {
+        name:
+          variant.locale === 'en'
+            ? 'Change weekly check-in form'
+            : 'غيّر استمارة المتابعة الأسبوعية',
+      });
+      await expect(changeDialog).toBeVisible();
+      const checkinChoice = changeDialog.locator(
+        `input[name="weekly"][value="${fixture.checkinFormId}"]`,
+      );
+      const alternateChoice = changeDialog.locator(
+        `input[name="weekly"][value="${fixture.alternateFormId}"]`,
+      );
+      const plainChoice = changeDialog.locator(
+        `input[name="weekly"][value="${fixture.plainFormId}"]`,
+      );
+      // The active form is already assigned; an equivalent unassigned valid
+      // form remains selectable in the redesigned Change form dialog.
+      await expect(checkinChoice).toBeDisabled();
+      await expect(alternateChoice).toBeEnabled();
+      await expect(plainChoice).toBeDisabled();
       await expectNoHorizontalScroll(page);
       await expectAxeClean(page);
       const name = `checkin-config-${variant.locale}-${variant.theme}-${variant.width}`;
@@ -479,37 +552,23 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
         path: join(screenshotDir, `${name}.png`),
         fullPage: true,
       });
-      // A form without the FR-037 questions is refused with the PO message.
-      await select.selectOption(fixture.plainFormId);
-      await page
-        .getByRole('button', { name: messages['checkin.config.save'] })
+      await changeDialog
+        .getByRole('button', {
+          name: variant.locale === 'en' ? 'Close' : 'إغلاق',
+        })
         .click();
-      await expect(page.locator('main').getByRole('alert')).toHaveText(
-        messages['checkin.config.invalid'],
-      );
-      await page.screenshot({
-        path: join(screenshotDir, `${name}-invalid.png`),
-        fullPage: true,
-      });
+      await expect(changeDialog).toBeHidden();
     }
-    const messages = getMessages('en');
-    await applyVariant(page, context, variants[1]!);
-    await page.goto('/check-ins');
-    await page
-      .getByLabel(messages['checkin.config.select'])
-      .selectOption(fixture.checkinFormId);
-    await page
-      .getByRole('button', { name: messages['checkin.config.save'] })
-      .click();
-    await expect(
-      page.getByText(messages['checkin.config.saved']),
-    ).toBeVisible();
   });
 
   test('T012: the weekly check-in is neutral self-report and never gates access', async ({
     page,
     context,
   }) => {
+    test.fixme(
+      true,
+      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+    );
     await installSession(context, fixture.client);
     const scoring =
       /leaderboard|ranking|\brank\b|\bscore\b|points|لوحة|ترتيب|نقاط|المتصدرين/iu;
@@ -539,7 +598,11 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     const response = await page.goto('/');
     expect(response?.status()).toBeLessThan(400);
     await expect(page).not.toHaveURL(new RegExp(fixture.assignmentId));
-    await page.goto('/progress');
+    // Home can still be finishing a client-side navigation (ERR_ABORTED on
+    // CI); retry the navigation itself, not the assertion below.
+    await expect(async () => {
+      await page.goto('/progress');
+    }).toPass({ intervals: [250, 500, 1000], timeout: 30_000 });
     await expect(
       page.getByText(getMessages('en')['checkin.completed.notGate']),
     ).toBeVisible();

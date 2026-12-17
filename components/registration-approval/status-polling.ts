@@ -5,7 +5,7 @@ export type ClientStatusResult =
       status: 'ok';
       approval_state: 'pending-approval' | 'approved' | 'rejected';
     }
-  | { status: 'not_permitted' | 'unavailable' };
+  | { status: 'not_permitted' | 'workspace_suspended' | 'unavailable' };
 
 export async function performApprovedStatusRedirect({
   preflight,
@@ -66,6 +66,7 @@ export function createStatusPoller({
     | 'approved'
     | 'rejected'
     | 'not_permitted'
+    | 'workspace_suspended'
     | 'unavailable';
 }) {
   let timer: unknown | undefined;
@@ -117,7 +118,10 @@ export function createStatusPoller({
     try {
       const result = await load();
       if (result.status === 'ok') currentState = result.approval_state;
-      if (result.status === 'not_permitted') {
+      if (
+        result.status === 'not_permitted' ||
+        result.status === 'workspace_suspended'
+      ) {
         authLost = true;
         automaticStopped = true;
       } else if (

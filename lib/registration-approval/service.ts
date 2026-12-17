@@ -47,6 +47,9 @@ const FAILURE_STATUSES = new Set([
   'not_permitted',
   'stale_state',
   'key_conflict',
+  'capacity_reached',
+  'missing_intake',
+  'invalid_translation',
   'unavailable',
 ]);
 

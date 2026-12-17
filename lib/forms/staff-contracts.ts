@@ -47,7 +47,13 @@ export type FormsStaffResult =
   | { status: 'ok'; form: StaffFormDraft }
   | {
       status:
-        'invalid' | 'conflict' | 'forbidden' | 'missing' | 'default_selected';
+        | 'invalid'
+        | 'conflict'
+        | 'forbidden'
+        | 'missing'
+        | 'default_selected'
+        | 'weekly_selected'
+        | 'invalid_translation';
     };
 
 export type FormsStaffRetireResult = FormsStaffResult;
@@ -72,7 +78,7 @@ export interface FormsStaffAdapter {
     role: FormsStaffRole,
     formId: string,
     requestId?: string,
-  ): Promise<FormsStaffResult>;
+  ): Promise<FormsStaffRetireResult>;
   copy(
     role: FormsStaffRole,
     formId: string,

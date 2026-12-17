@@ -74,7 +74,6 @@ beforeAll(async () => {
 afterAll(async () => db?.end());
 
 function makeDocument(): NutritionDocumentV1 {
-  let itemNumber = 0;
   return {
     schemaVersion: 1,
     structure: 'seven_day',
@@ -100,9 +99,8 @@ function makeDocument(): NutritionDocumentV1 {
         note: 'Benchmark meal note',
         recipeUrl: null,
         items: Array.from({ length: 8 }, () => {
-          itemNumber += 1;
           return {
-            id: `item-${itemNumber}`,
+            id: randomUUID(),
             foodId,
             foodVersion: 1,
             quantity: {
@@ -110,8 +108,8 @@ function makeDocument(): NutritionDocumentV1 {
               unit: { kind: 'basis' as const, value: 'g' as const },
             },
             note: 'Benchmark food note',
-            alternatives: Array.from({ length: 3 }, (_, altIndex) => ({
-              id: `item-${itemNumber}-alt-${altIndex + 1}`,
+            alternatives: Array.from({ length: 3 }, () => ({
+              id: randomUUID(),
               foodId,
               foodVersion: 1,
               quantity: {

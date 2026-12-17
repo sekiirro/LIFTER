@@ -1,0 +1,94 @@
+'use client';
+
+/*
+ * P04c row Actions (CT-ACT-1/2): the pill control that replaces the Joined date on hover / focus (always visible on touch),
+ * opening the C05 nested menu: Overview, Nutrition Lab, Workout Lab, Notes, Check-ins, Export -> kind -> format.
+ */
+import { useMemo } from 'react';
+import { useRouter } from 'next/navigation';
+import { ChevronDown } from 'lucide-react';
+import type { Locale } from '../../lib/design/preferences';
+import type { ClientsActionsCopy } from '../../lib/client-directory/table-actions-copy';
+import type { ClientsTableCopy } from '../../lib/client-directory/table-copy';
+import { fill } from '../../lib/client-directory/table-copy';
+import {
+  rowActionHref,
+  type ExportFormat,
+  type ExportKind,
+  type RowActionTarget,
+} from '../../lib/client-directory/export-client';
+import NestedMenu, { type NestedMenuItem } from './NestedMenu';
+import { exportKindItems, parseExportId } from './ExportMenu';
+
+const TARGETS: { id: RowActionTarget; key: keyof ClientsActionsCopy['row'] }[] =
+  [
+    { id: 'overview', key: 'overview' },
+    { id: 'nutrition', key: 'nutritionLab' },
+    { id: 'workout', key: 'workoutLab' },
+    { id: 'notes', key: 'notes' },
+    { id: 'checkins', key: 'checkIns' },
+  ];
+
+export function RowActions({
+  clientId,
+  name,
+  dir,
+  copy,
+  tableCopy,
+  onExport,
+  onOpenChange,
+}: {
+  clientId: string;
+  name: string;
+  locale: Locale;
+  dir: 'ltr' | 'rtl';
+  copy: ClientsActionsCopy;
+  tableCopy: ClientsTableCopy;
+  onExport: (clientId: string, kind: ExportKind, format: ExportFormat) => void;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const router = useRouter();
+  const items = useMemo<NestedMenuItem[]>(
+    () => [
+      ...TARGETS.map(({ id, key }) => ({
+        id: `go:${id}`,
+        label: copy.row[key],
+      })),
+      {
+        id: 'export',
+        label: copy.row.export,
+        items: exportKindItems(copy),
+      },
+    ],
+    [copy],
+  );
+  return (
+    <NestedMenu
+      items={items}
+      portal
+      dir={dir}
+      align="end"
+      dim={false}
+      rootTitle={copy.row.actions}
+      triggerLabel={copy.row.actions}
+      triggerAriaLabel={fill(copy.row.actionsFor, { name })}
+      triggerClassName="ct-action"
+      hideChevron
+      triggerIcon={
+        <ChevronDown aria-hidden="true" className="ct-action-icon" />
+      }
+      backLabel={tableCopy.toolbar.back}
+      emptyLabel={tableCopy.toolbar.nothingHere}
+      onOpenChange={onOpenChange}
+      onSelect={(item) => {
+        const id = item.id ?? '';
+        if (id.startsWith('go:')) {
+          router.push(rowActionHref(clientId, id.slice(3) as RowActionTarget));
+          return;
+        }
+        const parsed = parseExportId(id);
+        if (parsed) onExport(clientId, parsed.kind, parsed.format);
+      }}
+    />
+  );
+}

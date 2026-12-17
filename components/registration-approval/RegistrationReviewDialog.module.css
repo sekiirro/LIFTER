@@ -1,0 +1,15 @@
+.content {
+  inline-size: min(78rem, calc(100vw - 32px));
+  block-size: min(58rem, calc(100dvb - 32px));
+}
+
+.body {
+  overflow: hidden;
+}
+
+@media (width < 641px) {
+  .content {
+    inline-size: auto;
+    block-size: min(94dvb, calc(100dvb - 24px));
+  }
+}

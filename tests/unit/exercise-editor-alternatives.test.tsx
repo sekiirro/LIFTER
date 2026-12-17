@@ -2,6 +2,11 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import { ExerciseEditor } from '../../components/catalog/ExerciseEditor';
 import { normalizeExerciseInput } from '../../lib/catalog/schemas';
 

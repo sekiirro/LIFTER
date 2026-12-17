@@ -80,54 +80,85 @@ function renderItemRows(
 
   const setsToRender: (WorkoutExportSet | null)[] =
     item.sets.length === 0 ? [null] : item.sets;
+  const span = setsToRender.length;
 
-  return setsToRender.map((set, setIndex) => (
-    <tr key={`${itemIndex}-${setIndex}`}>
-      <th scope="row">
-        <Bidi dir="ltr">{item.name}</Bidi>
-      </th>
-      <td>
-        {item.description !== undefined ? <Bidi>{item.description}</Bidi> : ''}
-      </td>
-      <td>{set === null ? '' : <Bidi dir="ltr">{setIndex + 1}</Bidi>}</td>
-      <td>{set === null ? '' : formatWorkoutExportSetType(set, labels)}</td>
-      <td>{reps ? <Bidi dir="ltr">{reps}</Bidi> : ''}</td>
-      <td>
-        {set === null ? (
-          ''
-        ) : (
-          <Bidi>{formatWorkoutExportLoad(set, labels)}</Bidi>
-        )}
-      </td>
-      <td>{restSec ? <Bidi dir="ltr">{restSec}</Bidi> : ''}</td>
-      <td>{rir ? <Bidi dir="ltr">{rir}</Bidi> : ''}</td>
-      <td>{item.notes !== undefined ? <Bidi>{item.notes}</Bidi> : ''}</td>
-      <td>
-        {item.alternatives.length > 0 ? (
-          <ul className={styles.list}>
-            {item.alternatives.map((alt, altIndex) => (
-              <li key={altIndex}>
-                <Bidi dir="ltr">{alt.name}</Bidi>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          ''
-        )}
-      </td>
-      <td>
-        {videoUrls.length > 0 ? (
-          <ul className={styles.listPlain}>
-            {videoUrls.map((url, urlIndex) =>
-              renderVideoUrl(url, `${itemIndex}-${setIndex}-${urlIndex}`),
+  // One <tbody> per exercise: the print CSS keeps it on one page, and the exercise-level cells
+  // span its set rows (set-level cells stay per row).
+  return (
+    <tbody key={itemIndex} className={styles.exercise}>
+      {setsToRender.map((set, setIndex) => (
+        <tr key={`${itemIndex}-${setIndex}`}>
+          {setIndex === 0 ? (
+            <>
+              <th scope="row" rowSpan={span} className={styles.name}>
+                <Bidi dir="ltr">{item.name}</Bidi>
+              </th>
+              <td rowSpan={span}>
+                {item.description !== undefined ? (
+                  <Bidi>{item.description}</Bidi>
+                ) : (
+                  ''
+                )}
+              </td>
+            </>
+          ) : null}
+          <td className={styles.num}>
+            {set === null ? '' : <Bidi dir="ltr">{setIndex + 1}</Bidi>}
+          </td>
+          <td>{set === null ? '' : formatWorkoutExportSetType(set, labels)}</td>
+          {setIndex === 0 ? (
+            <td rowSpan={span} className={styles.num}>
+              {reps ? <Bidi dir="ltr">{reps}</Bidi> : ''}
+            </td>
+          ) : null}
+          <td>
+            {set === null ? (
+              ''
+            ) : (
+              <Bidi>{formatWorkoutExportLoad(set, labels)}</Bidi>
             )}
-          </ul>
-        ) : (
-          ''
-        )}
-      </td>
-    </tr>
-  ));
+          </td>
+          {setIndex === 0 ? (
+            <>
+              <td rowSpan={span} className={styles.num}>
+                {restSec ? <Bidi dir="ltr">{restSec}</Bidi> : ''}
+              </td>
+              <td rowSpan={span} className={styles.num}>
+                {rir ? <Bidi dir="ltr">{rir}</Bidi> : ''}
+              </td>
+              <td rowSpan={span}>
+                {item.notes !== undefined ? <Bidi>{item.notes}</Bidi> : ''}
+              </td>
+              <td rowSpan={span}>
+                {item.alternatives.length > 0 ? (
+                  <ul className={styles.list}>
+                    {item.alternatives.map((alt, altIndex) => (
+                      <li key={altIndex}>
+                        <Bidi dir="ltr">{alt.name}</Bidi>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  ''
+                )}
+              </td>
+              <td rowSpan={span}>
+                {videoUrls.length > 0 ? (
+                  <ul className={styles.listPlain}>
+                    {videoUrls.map((url, urlIndex) =>
+                      renderVideoUrl(url, `${itemIndex}-${urlIndex}`),
+                    )}
+                  </ul>
+                ) : (
+                  ''
+                )}
+              </td>
+            </>
+          ) : null}
+        </tr>
+      ))}
+    </tbody>
+  );
 }
 
 function renderDay(
@@ -191,7 +222,12 @@ function renderDay(
         ) : null}
       </div>
 
-      <div className={styles.tableWrap}>
+      <div
+        className={styles.tableWrap}
+        role="region"
+        tabIndex={0}
+        aria-label={`${m['workout.export.day']} ${dayNumber} — ${m['s93.print.scrollLabel']}`}
+      >
         <table className={styles.table}>
           <thead>
             <tr>
@@ -202,11 +238,9 @@ function renderDay(
               ))}
             </tr>
           </thead>
-          <tbody>
-            {day.items.flatMap((item, itemIndex) =>
-              renderItemRows(item, itemIndex, m, labels),
-            )}
-          </tbody>
+          {day.items.map((item, itemIndex) =>
+            renderItemRows(item, itemIndex, m, labels),
+          )}
         </table>
       </div>
     </section>
@@ -225,12 +259,18 @@ export function WorkoutPrintView({ payload, locale }: WorkoutPrintViewProps) {
   return (
     <article lang={locale} dir={dir} className={styles.document}>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>{m['workout.export.plan']}</p>
+        {payload.planTitle !== m['workout.export.plan'] ? (
+          <p className={styles.eyebrow}>{m['workout.export.plan']}</p>
+        ) : null}
         <h1 className={styles.title}>
           <Bidi>{payload.planTitle}</Bidi>
         </h1>
         <p className={styles.identity}>
-          <Bidi>{payload.planIdentity}</Bidi>
+          {/^\d+$/.test(payload.planIdentity) ? (
+            m['s92.lab.revision'].replace('{n}', payload.planIdentity)
+          ) : (
+            <Bidi>{payload.planIdentity}</Bidi>
+          )}
         </p>
 
         {payload.planNotes !== undefined ? (

@@ -1,11 +1,13 @@
 'use client';
 
-import { useActionState, useId } from 'react';
+import { useActionState, useId, useState } from 'react';
 import { Alert } from '../ui/Alert';
 import { Bidi } from '../ui/Bidi';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import fieldStyles from '../ui/Field.module.css';
+import { LabSelect } from '../workout-planner/LabSelect';
+import type { Locale } from '../../lib/design/preferences';
 import { GOAL_TYPES, type GoalType } from '../../lib/leaderboard/goals';
 import type { GoalTypeUpdateStatus } from '../../lib/leaderboard/client-goal-view';
 import styles from './ClientGoals.module.css';
@@ -45,7 +47,9 @@ export function ClientGoals({
   goalType,
   nearTermGoal,
   messages,
+  locale = 'en',
 }: {
+  locale?: Locale;
   action: (previous: ActionState, formData: FormData) => Promise<ActionState>;
   workspaceId: string;
   clientId: string;
@@ -58,7 +62,7 @@ export function ClientGoals({
     status: 'idle',
   } satisfies ActionState);
   const titleId = useId();
-  const selectId = useId();
+  const [selected, setSelected] = useState<string>(goalType ?? '');
   const notice = goalNotice(state.status, messages);
   return (
     <Card as="section" className={styles.section} aria-labelledby={titleId}>
@@ -67,28 +71,26 @@ export function ClientGoals({
         <input type="hidden" name="workspaceId" value={workspaceId} />
         <input type="hidden" name="clientId" value={clientId} />
         <div className={fieldStyles.field}>
-          <label htmlFor={selectId}>{messages.goalType}</label>
-          <select
-            id={selectId}
+          <span>{messages.goalType}</span>
+          <LabSelect
+            locale={locale}
+            label={messages.goalType}
             name="goalType"
-            className={fieldStyles.input}
-            defaultValue={goalType ?? ''}
-            required
+            value={selected}
+            onChange={setSelected}
             disabled={pending}
-          >
-            {goalType === null && (
-              <option value="" disabled>
-                {messages.notSet}
-              </option>
-            )}
-            {GOAL_TYPES.map((type) => (
-              <option key={type} value={type}>
-                {messages.goalTypes[type]}
-              </option>
-            ))}
-          </select>
+            options={[
+              ...(goalType === null
+                ? [{ value: '', label: messages.notSet }]
+                : []),
+              ...GOAL_TYPES.map((type) => ({
+                value: type,
+                label: messages.goalTypes[type],
+              })),
+            ]}
+          />
         </div>
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending || !selected}>
           {messages.save}
         </Button>
         {notice && <Alert tone={notice.tone} title={notice.title} />}

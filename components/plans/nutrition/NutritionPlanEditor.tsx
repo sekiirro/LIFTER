@@ -1,5 +1,14 @@
 'use client';
 
+import * as Sortable from '../../lab/Sortable';
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  Copy,
+  GripVertical,
+  Trash2,
+} from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { Alert } from '../../ui/Alert';
 import { Bidi } from '../../ui/Bidi';
@@ -35,6 +44,7 @@ import {
   duplicateMeal,
   isAvailable,
   moveMeal,
+  reorderMeals,
   removeItem,
   removeMeal,
   setItemNote,
@@ -45,6 +55,8 @@ import {
   type IdFactory,
 } from './model';
 import styles from './NutritionPlanEditor.module.css';
+import { NutritionFoodPicker } from './NutritionFoodPicker';
+import { appendNutritionFood } from './model';
 
 export type NutritionPlanEditorState =
   'ready' | 'loading' | 'empty' | 'error' | 'conflict';
@@ -57,6 +69,7 @@ export type NutritionPlanEditorProps = {
   onDocumentChange?: (next: NutritionDocumentV1) => void;
   onRetry?: () => void;
   newId?: IdFactory;
+  enableFoodPicker?: boolean;
 };
 
 function defaultId(): string {
@@ -84,6 +97,7 @@ export function NutritionPlanEditor({
   onDocumentChange,
   onRetry,
   newId = defaultId,
+  enableFoodPicker = false,
 }: NutritionPlanEditorProps) {
   const m = getMessages(locale);
   const base = useId();
@@ -93,6 +107,9 @@ export function NutritionPlanEditor({
     {},
   );
   const [invalidQuantities, setInvalidQuantities] = useState<
+    Record<string, boolean>
+  >({});
+  const [openAlternatives, setOpenAlternatives] = useState<
     Record<string, boolean>
   >({});
 
@@ -244,7 +261,7 @@ export function NutritionPlanEditor({
       {state !== 'loading' && state !== 'error' && slot && (
         <fieldset className={styles.fieldset} disabled={disabled}>
           <legend className={styles.srOnly}>{m['nutritionPlan.title']}</legend>
-          {document.structure === 'seven_day' && (
+          {document.structure !== 'single_day' && (
             <div
               className={styles.dayTabs}
               role="group"
@@ -311,209 +328,373 @@ export function NutritionPlanEditor({
               description={m['nutritionPlan.emptyDescription']}
             />
           ) : (
-            <ol className={styles.meals}>
-              {slot.meals.map((meal, mealIndex) => (
-                <li key={meal.id}>
-                  <section
-                    className={styles.meal}
-                    aria-labelledby={`${base}-meal-${meal.id}`}
-                    data-testid={`meal-${meal.id}`}
-                  >
-                    <div className={styles.mealHeader}>
-                      <h3 id={`${base}-meal-${meal.id}`} dir="auto">
-                        {meal.name[locale]}
-                      </h3>
-                      <div
-                        className={styles.mealActions}
-                        role="group"
-                        aria-label={m['nutritionPlan.meal']}
-                      >
-                        <Button
-                          variant="secondary"
-                          aria-label={`${m['nutritionPlan.moveUp']} — ${meal.name[locale]}`}
-                          disabled={mealIndex === 0}
-                          onClick={() =>
-                            commit(moveMeal(document, meal.id, -1))
-                          }
+            <Sortable.Root
+              value={slot.meals}
+              onValueChange={(next) => {
+                const ids = next.map((entry) => entry.id);
+                commit(reorderMeals(document, ids));
+              }}
+              getItemValue={(entry) => entry.id}
+              orientation="vertical"
+            >
+              <Sortable.Content asChild>
+                <ol className={styles.meals}>
+                  {slot.meals.map((meal, mealIndex) => (
+                    <Sortable.Item key={meal.id} value={meal.id} asChild>
+                      <li>
+                        <section
+                          className={styles.meal}
+                          aria-labelledby={`${base}-meal-${meal.id}`}
+                          data-testid={`meal-${meal.id}`}
                         >
-                          {m['nutritionPlan.moveUp']}
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          aria-label={`${m['nutritionPlan.moveDown']} — ${meal.name[locale]}`}
-                          disabled={mealIndex === slot.meals.length - 1}
-                          onClick={() => commit(moveMeal(document, meal.id, 1))}
-                        >
-                          {m['nutritionPlan.moveDown']}
-                        </Button>
-                        <Button
-                          variant="secondary"
-                          onClick={() =>
-                            commit(duplicateMeal(document, meal.id, newId))
-                          }
-                        >
-                          {m['nutritionPlan.duplicate']}
-                        </Button>
-                        <Button
-                          variant="destructive"
-                          onClick={() => commit(removeMeal(document, meal.id))}
-                        >
-                          {m['nutritionAlternatives.remove']}
-                        </Button>
-                      </div>
-                    </div>
-                    <label
-                      className={styles.field}
-                      htmlFor={`${base}-meal-${meal.id}-note`}
-                    >
-                      {m['nutritionPlan.mealNotes']}
-                      <textarea
-                        id={`${base}-meal-${meal.id}-note`}
-                        data-testid={`meal-note-${meal.id}`}
-                        rows={2}
-                        value={meal.note ?? ''}
-                        onChange={(event) =>
-                          commit(
-                            setMealNote(document, meal.id, event.target.value),
-                          )
-                        }
-                      />
-                    </label>
-                    <ul className={styles.items}>
-                      {meal.items.map((item, itemIndex) => {
-                        const available = isAvailable(
-                          snapshotMap,
-                          item.foodId,
-                          item.foodVersion,
-                          item.quantity.unit,
-                        );
-                        const entry =
-                          snapshotMap[
-                            snapshotMapKey(
-                              item.foodId,
-                              item.foodVersion,
-                              item.quantity.unit,
-                            )
-                          ];
-                        const itemId = `${base}-item-${item.id}`;
-                        return (
-                          <li
-                            className={styles.item}
-                            key={item.id}
-                            data-testid={`item-${item.id}`}
-                          >
-                            <div className={styles.itemHeader}>
-                              <h4 dir="auto">
-                                {available
-                                  ? foodName(entry, locale)
-                                  : m['nutritionAlternatives.unavailableFood']}
-                              </h4>
-                              <Button
-                                variant="secondary"
-                                aria-label={`${m['nutritionAlternatives.remove']} — ${itemIndex + 1}`}
+                          <div className={styles.mealHeader}>
+                            <h3 id={`${base}-meal-${meal.id}`} dir="auto">
+                              {meal.name[locale]}
+                            </h3>
+                            <div
+                              className={styles.mealActions}
+                              role="group"
+                              aria-label={m['nutritionPlan.meal']}
+                            >
+                              <Sortable.ItemHandle
+                                className={styles.dragHandle}
+                                aria-label={m[
+                                  'nutritionPlan.dragHandle'
+                                ].replace('{name}', meal.name[locale])}
+                              >
+                                <GripVertical size={16} aria-hidden />
+                              </Sortable.ItemHandle>
+                              <button
+                                type="button"
+                                className={styles.iconBtn}
+                                title={m['nutritionPlan.moveUp']}
+                                aria-label={`${m['nutritionPlan.moveUp']} — ${meal.name[locale]}`}
+                                disabled={mealIndex === 0}
                                 onClick={() =>
-                                  commit(removeItem(document, item.id))
+                                  commit(moveMeal(document, meal.id, -1))
                                 }
                               >
-                                {m['nutritionAlternatives.remove']}
-                              </Button>
-                            </div>
-                            {!available && (
-                              <p className={styles.unavailable}>
-                                {m['nutritionAlternatives.unavailableFood']}
-                              </p>
-                            )}
-                            <label
-                              className={styles.field}
-                              htmlFor={`${itemId}-qty`}
-                            >
-                              {m['nutritionPlan.quantity']}
-                              <input
-                                id={`${itemId}-qty`}
-                                type="text"
-                                inputMode="decimal"
-                                data-testid={`item-quantity-${item.id}`}
-                                value={
-                                  quantityDrafts[item.id] ??
-                                  quantityInputText(item.quantity.value, locale)
+                                <ArrowUp size={15} aria-hidden />
+                                <span className={styles.srOnly}>
+                                  {m['nutritionPlan.moveUp']}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.iconBtn}
+                                title={m['nutritionPlan.moveDown']}
+                                aria-label={`${m['nutritionPlan.moveDown']} — ${meal.name[locale]}`}
+                                disabled={mealIndex === slot.meals.length - 1}
+                                onClick={() =>
+                                  commit(moveMeal(document, meal.id, 1))
                                 }
-                                aria-invalid={
-                                  invalidQuantities[item.id] || undefined
-                                }
-                                aria-describedby={
-                                  invalidQuantities[item.id]
-                                    ? `${itemId}-qty-error`
-                                    : undefined
-                                }
-                                onChange={(event) =>
-                                  commitQuantity(item.id, event.target.value)
-                                }
-                              />
-                            </label>
-                            <p className={styles.quantity}>
-                              <span>{m['nutritionAlternatives.unit']}: </span>
-                              {unitText(item.quantity.unit, entry, locale, m)}
-                            </p>
-                            {invalidQuantities[item.id] && (
-                              <p
-                                className={styles.error}
-                                id={`${itemId}-qty-error`}
                               >
-                                {m['nutritionAlternatives.invalidQuantity']}
-                              </p>
-                            )}
-                            {available &&
-                              renderMacroList(
-                                values?.items[item.id],
-                                m['nutritionAlternatives.calculatedMacros'],
-                                `item-macros-${item.id}`,
-                              )}
-                            <label
-                              className={styles.field}
-                              htmlFor={`${itemId}-note`}
-                            >
-                              {m['nutritionPlan.foodNotes']}
-                              <textarea
-                                id={`${itemId}-note`}
-                                data-testid={`food-note-${item.id}`}
-                                rows={2}
-                                value={item.note ?? ''}
-                                onChange={(event) =>
+                                <ArrowDown size={15} aria-hidden />
+                                <span className={styles.srOnly}>
+                                  {m['nutritionPlan.moveDown']}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                className={styles.iconBtn}
+                                title={m['nutritionPlan.duplicate']}
+                                aria-label={`${m['nutritionPlan.duplicate']} — ${meal.name[locale]}`}
+                                onClick={() =>
                                   commit(
-                                    setItemNote(
-                                      document,
-                                      item.id,
-                                      event.target.value,
-                                    ),
+                                    duplicateMeal(document, meal.id, newId),
                                   )
                                 }
-                              />
-                            </label>
-                            <NutritionAlternativesEditor
-                              locale={locale}
-                              document={document}
-                              itemId={item.id}
-                              foods={foods}
-                              disabled={disabled}
-                              newId={newId}
-                              onDocumentChange={commit}
+                              >
+                                <Copy size={15} aria-hidden />
+                                <span className={styles.srOnly}>
+                                  {m['nutritionPlan.duplicate']}
+                                </span>
+                              </button>
+                              <button
+                                type="button"
+                                className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                title={m['nutritionAlternatives.remove']}
+                                aria-label={`${m['nutritionAlternatives.remove']} — ${meal.name[locale]}`}
+                                onClick={() =>
+                                  commit(removeMeal(document, meal.id))
+                                }
+                              >
+                                <Trash2 size={15} aria-hidden />
+                                <span className={styles.srOnly}>
+                                  {m['nutritionAlternatives.remove']}
+                                </span>
+                              </button>
+                            </div>
+                          </div>
+                          <label
+                            className={styles.field}
+                            htmlFor={`${base}-meal-${meal.id}-note`}
+                          >
+                            {m['nutritionPlan.mealNotes']}
+                            <textarea
+                              id={`${base}-meal-${meal.id}-note`}
+                              data-testid={`meal-note-${meal.id}`}
+                              rows={2}
+                              value={meal.note ?? ''}
+                              onChange={(event) =>
+                                commit(
+                                  setMealNote(
+                                    document,
+                                    meal.id,
+                                    event.target.value,
+                                  ),
+                                )
+                              }
                             />
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <div className={styles.mealTotals}>
-                      <h4>{m['nutritionPlan.mealTotals']}</h4>
-                      {renderMacroList(
-                        values?.meals[meal.id],
-                        m['nutritionPlan.mealTotals'],
-                        `meal-macros-${meal.id}`,
-                      )}
+                          </label>
+                          {enableFoodPicker && (
+                            <NutritionFoodPicker
+                              locale={locale}
+                              foods={foods}
+                              onAdd={(item) => {
+                                const next = appendNutritionFood(
+                                  document,
+                                  meal.id,
+                                  item,
+                                );
+                                try {
+                                  validateNutritionDocument(next, context);
+                                } catch {
+                                  return false;
+                                }
+                                commit(next);
+                                return true;
+                              }}
+                            />
+                          )}
+                          {meal.items.length > 0 && (
+                            <p className={styles.alternativesHelper}>
+                              {m['nutritionAlternatives.intro']}{' '}
+                              {m['nutritionAlternatives.manualOnly']}
+                            </p>
+                          )}
+                          <ul className={styles.items}>
+                            {meal.items.map((item, itemIndex) => {
+                              const available = isAvailable(
+                                snapshotMap,
+                                item.foodId,
+                                item.foodVersion,
+                                item.quantity.unit,
+                              );
+                              const entry =
+                                snapshotMap[
+                                  snapshotMapKey(
+                                    item.foodId,
+                                    item.foodVersion,
+                                    item.quantity.unit,
+                                  )
+                                ];
+                              const itemId = `${base}-item-${item.id}`;
+                              return (
+                                <li
+                                  className={styles.item}
+                                  key={item.id}
+                                  data-testid={`item-${item.id}`}
+                                >
+                                  <div className={styles.itemHeader}>
+                                    <h4 dir="auto">
+                                      {available
+                                        ? foodName(entry, locale)
+                                        : m[
+                                            'nutritionAlternatives.unavailableFood'
+                                          ]}
+                                    </h4>
+                                    <button
+                                      type="button"
+                                      className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                      title={m['nutritionAlternatives.remove']}
+                                      aria-label={`${m['nutritionAlternatives.remove']} — ${itemIndex + 1}`}
+                                      onClick={() =>
+                                        commit(removeItem(document, item.id))
+                                      }
+                                    >
+                                      <Trash2 size={15} aria-hidden />
+                                      <span className={styles.srOnly}>
+                                        {m['nutritionAlternatives.remove']}
+                                      </span>
+                                    </button>
+                                  </div>
+                                  {!available && (
+                                    <p className={styles.unavailable}>
+                                      {
+                                        m[
+                                          'nutritionAlternatives.unavailableFood'
+                                        ]
+                                      }
+                                    </p>
+                                  )}
+                                  <label
+                                    className={styles.field}
+                                    htmlFor={`${itemId}-qty`}
+                                  >
+                                    {m['nutritionPlan.quantity']}
+                                    <input
+                                      id={`${itemId}-qty`}
+                                      type="text"
+                                      inputMode="decimal"
+                                      data-testid={`item-quantity-${item.id}`}
+                                      value={
+                                        quantityDrafts[item.id] ??
+                                        quantityInputText(
+                                          item.quantity.value,
+                                          locale,
+                                        )
+                                      }
+                                      aria-invalid={
+                                        invalidQuantities[item.id] || undefined
+                                      }
+                                      aria-describedby={
+                                        invalidQuantities[item.id]
+                                          ? `${itemId}-qty-error`
+                                          : undefined
+                                      }
+                                      onChange={(event) =>
+                                        commitQuantity(
+                                          item.id,
+                                          event.target.value,
+                                        )
+                                      }
+                                    />
+                                  </label>
+                                  <p className={styles.quantity}>
+                                    <span>
+                                      {m['nutritionAlternatives.unit']}:{' '}
+                                    </span>
+                                    {unitText(
+                                      item.quantity.unit,
+                                      entry,
+                                      locale,
+                                      m,
+                                    )}
+                                  </p>
+                                  {invalidQuantities[item.id] && (
+                                    <p
+                                      className={styles.error}
+                                      id={`${itemId}-qty-error`}
+                                    >
+                                      {
+                                        m[
+                                          'nutritionAlternatives.invalidQuantity'
+                                        ]
+                                      }
+                                    </p>
+                                  )}
+                                  {available &&
+                                    renderMacroList(
+                                      values?.items[item.id],
+                                      m[
+                                        'nutritionAlternatives.calculatedMacros'
+                                      ],
+                                      `item-macros-${item.id}`,
+                                    )}
+                                  <label
+                                    className={styles.field}
+                                    htmlFor={`${itemId}-note`}
+                                  >
+                                    {m['nutritionPlan.foodNotes']}
+                                    <textarea
+                                      id={`${itemId}-note`}
+                                      data-testid={`food-note-${item.id}`}
+                                      rows={2}
+                                      value={item.note ?? ''}
+                                      onChange={(event) =>
+                                        commit(
+                                          setItemNote(
+                                            document,
+                                            item.id,
+                                            event.target.value,
+                                          ),
+                                        )
+                                      }
+                                    />
+                                  </label>
+                                  <div
+                                    className={styles.alternativesDisclosure}
+                                  >
+                                    <button
+                                      type="button"
+                                      className={styles.disclosureButton}
+                                      aria-expanded={Boolean(
+                                        openAlternatives[item.id],
+                                      )}
+                                      aria-controls={`${itemId}-alternatives`}
+                                      onClick={() =>
+                                        setOpenAlternatives((current) => ({
+                                          ...current,
+                                          [item.id]: !current[item.id],
+                                        }))
+                                      }
+                                    >
+                                      <span>
+                                        {`${m['workout.export.alternatives']} (${localizeUiDigits(String(item.alternatives.length), locale)})`}
+                                      </span>
+                                      <ChevronDown
+                                        size={16}
+                                        aria-hidden
+                                        className={styles.disclosureChevron}
+                                        data-open={
+                                          openAlternatives[item.id] || undefined
+                                        }
+                                      />
+                                    </button>
+                                    {openAlternatives[item.id] && (
+                                      <div id={`${itemId}-alternatives`}>
+                                        <NutritionAlternativesEditor
+                                          locale={locale}
+                                          document={document}
+                                          itemId={item.id}
+                                          foods={foods}
+                                          disabled={disabled}
+                                          newId={newId}
+                                          onDocumentChange={commit}
+                                          showHelperText={false}
+                                        />
+                                      </div>
+                                    )}
+                                  </div>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          <div className={styles.mealTotals}>
+                            <h4>{m['nutritionPlan.mealTotals']}</h4>
+                            {renderMacroList(
+                              values?.meals[meal.id],
+                              m['nutritionPlan.mealTotals'],
+                              `meal-macros-${meal.id}`,
+                            )}
+                          </div>
+                        </section>
+                      </li>
+                    </Sortable.Item>
+                  ))}
+                </ol>
+              </Sortable.Content>
+              <Sortable.Overlay
+                style={{ width: 'min(260px, 80vw)', height: 'auto' }}
+              >
+                {({ value }) => {
+                  const meal = slot.meals.find((entry) => entry.id === value);
+                  if (!meal) return null;
+                  return (
+                    <div className={styles.dragOverlay} dir={dirFor(locale)}>
+                      <strong dir="auto">{meal.name[locale]}</strong>
+                      <span>
+                        {m['nutritionPlan.dragItemCount'].replace(
+                          '{count}',
+                          String(meal.items.length),
+                        )}
+                      </span>
                     </div>
-                  </section>
-                </li>
-              ))}
-            </ol>
+                  );
+                }}
+              </Sortable.Overlay>
+            </Sortable.Root>
           )}
         </fieldset>
       )}

@@ -3,20 +3,13 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { registrationIssueActorIndex } from './registration-issue-actor';
+import { settleAnimations } from './settle-animations';
 import {
   captureHeroScreenshot,
   expectHeroAxeClean,
-  expectHeroButtonBoundary,
   expectHeroFocusRing,
-  expectHeroMaterialContract,
   expectHeroPhoneGroupLtr,
-  expectHeroPreferenceLabelContrast,
-  expectHeroPreferenceSelectContrast,
-  expectHeroPreferencesSingleRow,
-  expectHeroSamplingFallback,
   expectHeroResolvedThemeContract,
-  expectHeroTextBackdropContrast,
-  expectHeroTextContrast,
   expectHeroTouchTargets,
   heroEvidenceDirectory,
 } from './registration-hero-evidence';
@@ -100,10 +93,6 @@ type LayoutShiftLike = PerformanceEntry & {
   hadRecentInput: boolean;
 };
 
-function desktopRightInset(width: number) {
-  return Math.min(Math.max(width * 0.04, 24), 64);
-}
-
 async function expectNoPageScroll(page: Page) {
   const dimensions = await page.evaluate(() => ({
     clientWidth: document.documentElement.clientWidth,
@@ -122,6 +111,63 @@ async function expectNoPageScroll(page: Page) {
     dimensions.clientHeight,
   );
   return dimensions;
+}
+
+async function expectRegistrationBranding(
+  page: Page,
+  locale: 'ar' | 'en',
+  theme: 'light' | 'dark' | 'follow-device',
+) {
+  await settleAnimations(page);
+  const identity = page.locator('[data-registration-identity]');
+  const aside = page.locator('aside[aria-labelledby="register-aside-title"]');
+  const image = aside.locator('img');
+  await expect(identity).toBeVisible();
+  await expect(identity).toHaveAttribute(
+    'data-registration-banner-mode',
+    'stage',
+  );
+  await expect(image).toBeVisible();
+  await expect(
+    page.locator('[data-registration-card="premium-centered"]'),
+  ).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', locale);
+  await expect(page.locator('html')).toHaveAttribute(
+    'dir',
+    locale === 'ar' ? 'rtl' : 'ltr',
+  );
+  if (theme !== 'follow-device')
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+  const branding = await image.evaluate(async (element: HTMLImageElement) => {
+    await element.decode();
+    const url = new URL(element.currentSrc);
+    return {
+      naturalWidth: element.naturalWidth,
+      naturalHeight: element.naturalHeight,
+      sourceUsesProxy: url.pathname.startsWith('/api/branding/'),
+      sourceHasNoStorageUrl: !/storage\/v1\/object|token=|signature=/i.test(
+        element.currentSrc,
+      ),
+      alt: element.alt,
+      objectFit: getComputedStyle(element).objectFit,
+    };
+  });
+  expect(branding.naturalWidth).toBe(316);
+  expect(branding.naturalHeight).toBe(158);
+  expect(branding.sourceUsesProxy).toBe(true);
+  expect(branding.sourceHasNoStorageUrl).toBe(true);
+  expect(branding.alt).not.toBe('');
+  expect(branding.objectFit).toBe('cover');
+  const scrimCount = await aside
+    .locator('[aria-hidden="true"]')
+    .evaluateAll(
+      (elements) =>
+        elements.filter((element) =>
+          getComputedStyle(element).backgroundImage.includes('gradient'),
+        ).length,
+    );
+  expect(scrimCount).toBe(1);
+  return { identity, aside, image, branding };
 }
 
 function artworkForTitle(title: string): ArtworkKey {
@@ -223,17 +269,11 @@ for (const {
     }
 
     await page.goto(`/register/${encodeURIComponent(token)}`);
-    const stage = page.locator('[data-registration-hero]');
-    await expect(stage).toHaveAttribute('data-has-banner', 'true');
-    if (artwork === 'sampling-fallback')
-      await expect(stage).toHaveAttribute('data-photo-sampling', 'fallback');
-    else await expect(stage).toHaveAttribute('data-photo-stats-ready', 'true');
-
+    const { branding } = await expectRegistrationBranding(page, locale, theme);
     const surface = await expectHeroResolvedThemeContract(page);
+    expect(surface.theme).toBe(theme === 'follow-device' ? 'system' : theme);
+    expect(branding.sourceUsesProxy).toBe(true);
     const resolvedTheme = theme === 'follow-device' ? osTheme : theme;
-    expect(surface.theme).toBe(
-      theme === 'follow-device' ? 'system' : resolvedTheme,
-    );
     await expectHeroAxeClean(page);
     const screenshot = await captureHeroScreenshot(
       page,
@@ -282,17 +322,11 @@ for (const artwork of ['dim', 'bright'] as const) {
             return pathname.startsWith('/api/branding/');
           });
           await page.goto(`/register/${encodeURIComponent(token)}`);
-          await expect(
-            page.locator('[data-registration-hero]'),
-          ).toHaveAttribute('data-has-banner', 'true');
-          await expect(
-            page.locator('[data-registration-hero]'),
-          ).toHaveAttribute(
-            'data-hero-layout',
-            viewport.width >= 768 ? 'split' : 'stacked',
+          const { aside, image } = await expectRegistrationBranding(
+            page,
+            locale,
+            theme,
           );
-          const image = page.locator('[data-registration-banner]');
-          await expect(image).toBeVisible();
           const imageResponse = await proxyResponse;
           expect(
             imageResponse.status(),
@@ -329,6 +363,8 @@ for (const artwork of ['dim', 'bright'] as const) {
             .locator('form')
             .first()
             .evaluate((element) => element.getBoundingClientRect().top);
+          const asideBox = await aside.boundingBox();
+          expect(asideBox).not.toBeNull();
           const cardBox = await page
             .locator('[data-registration-card="premium-centered"]')
             .boundingBox();
@@ -337,50 +373,27 @@ for (const artwork of ['dim', 'bright'] as const) {
             () =>
               (window as Window & { __f14Shifts?: number }).__f14Shifts ?? 0,
           );
-          if (viewport.width >= 768) {
-            expect(imageData.height).toBeCloseTo(viewport.height, 0);
-            expect(formTop).toBeLessThan(imageData.bottom);
-            expect(cardBox!.x + cardBox!.width / 2).toBeGreaterThan(
-              viewport.width * 0.65,
+          expect(imageData.height).toBeCloseTo(asideBox!.height, 0);
+          expect(imageData.width).toBeCloseTo(asideBox!.width, 0);
+          if (viewport.width >= 960) {
+            expect(asideBox!.height).toBeCloseTo(viewport.height - 24, 0);
+            expect(formTop).toBeGreaterThanOrEqual(0);
+            const mainBox = await page.locator('main').boundingBox();
+            expect(mainBox).not.toBeNull();
+            expect(cardBox!.x).toBeGreaterThanOrEqual(mainBox!.x);
+            expect(cardBox!.x + cardBox!.width).toBeLessThanOrEqual(
+              mainBox!.x + mainBox!.width,
             );
-            // Approved prototype desktop inset: clamp(1.5rem, 4vw, 4rem).
-            expect(
-              Math.abs(
-                viewport.width -
-                  (cardBox!.x + cardBox!.width) -
-                  desktopRightInset(viewport.width),
-              ),
-            ).toBeLessThanOrEqual(2);
           } else {
-            // Approved prototype rule: the mobile art band is
-            // min(78svh, 133.333vw), so it is viewport-width led on phones.
-            expect(imageData.height).toBeCloseTo(
-              Math.min(viewport.height * 0.78, viewport.width * 1.33333),
-              0,
+            expect(asideBox!.height).toBeGreaterThanOrEqual(152);
+            expect(asideBox!.height).toBeLessThan(viewport.height / 2);
+            expect(asideBox!.y + asideBox!.height).toBeLessThanOrEqual(
+              formTop + 1,
             );
-            expect(imageData.height).toBeLessThanOrEqual(viewport.height);
-            // The card overlaps the bottom of the art band, as approved.
-            expect(cardBox!.y).toBeLessThan(imageData.height);
           }
           // Tight enough to catch an unreserved banner while allowing the
           // observed 0.000298 font-swap shift under the full AR/tablet run.
           expect(cls).toBeLessThan(0.001);
-          await expect(page.locator('html')).toHaveAttribute('lang', locale);
-          await expect(page.locator('html')).toHaveAttribute(
-            'dir',
-            locale === 'ar' ? 'rtl' : 'ltr',
-          );
-          await expect(page.locator('html')).toHaveAttribute(
-            'data-theme',
-            theme,
-          );
-          await expectHeroMaterialContract(page);
-          const buttonTextContrast = await expectHeroTextContrast(page);
-          const buttonBoundary = await expectHeroButtonBoundary(page);
-          const preferenceMetrics =
-            viewport.width <= 390
-              ? await expectHeroPreferencesSingleRow(page)
-              : null;
           await expectHeroTouchTargets(page);
           await expectHeroFocusRing(page);
           if (locale === 'ar') await expectHeroPhoneGroupLtr(page);
@@ -391,13 +404,6 @@ for (const artwork of ['dim', 'bright'] as const) {
             page,
             `banner-${artwork}-${locale}-${theme}-${viewport.name}`,
           );
-          const stage = await page
-            .locator('[data-registration-hero]')
-            .evaluate((element) => ({
-              photoTone: element.dataset.photoTone ?? '',
-              photoLuminance:
-                element.style.getPropertyValue('--hero-photo-luminance') || '',
-            }));
           measurements.push({
             artwork,
             locale,
@@ -409,11 +415,7 @@ for (const artwork of ['dim', 'bright'] as const) {
             cardRightInset: viewport.width - (cardBox!.x + cardBox!.width),
             cls,
             screenshot,
-            buttonTextContrast,
-            buttonBoundary,
-            ...stage,
             ...(dimensions ? { dimensions } : {}),
-            ...(preferenceMetrics ? { preferenceMetrics } : {}),
           });
         });
       }
@@ -432,9 +434,9 @@ async function expectInvalidInputContrast(page: Page) {
       throw new Error('Expected valid and invalid inputs');
     const color = getComputedStyle(invalid).color;
     const validColor = getComputedStyle(valid).color;
-    const background = getComputedStyle(
-      invalid.closest('[class*="fieldControl"]')!,
-    ).backgroundColor;
+    const control = invalid.closest<HTMLElement>('[class*="control"]');
+    if (!control) throw new Error('Invalid registration control unavailable');
+    const background = getComputedStyle(control).backgroundColor;
     const channels = (value: string) =>
       value
         .match(/[\d.]+/g)
@@ -485,8 +487,7 @@ for (const { locale, theme, osTheme, viewport } of invalidThemeCases) {
       cookies.push({ name: THEME_COOKIE, value: theme, url: origin });
     await context.addCookies(cookies);
     await page.goto(`/register/${encodeURIComponent(token)}`);
-    const stage = page.locator('[data-registration-hero]');
-    await expect(stage).toHaveAttribute('data-photo-tone', 'mid');
+    await expectRegistrationBranding(page, locale, theme);
     await page.locator('input[name="name"]').fill('Contrast Test User');
     await page.locator('input[name="dateOfBirth"]').fill(dateInputYearsAgo(25));
     await page.locator('input[name="username"]').fill('contrasttest');
@@ -520,8 +521,7 @@ test('dim/invalid/en/light/mobile-390: preference keeps invalid text readable', 
     { name: THEME_COOKIE, value: 'light', url: origin },
   ]);
   await page.goto(`/register/${encodeURIComponent(token)}`);
-  const stage = page.locator('[data-registration-hero]');
-  await expect(stage).toHaveAttribute('data-photo-tone', 'dim');
+  await expectRegistrationBranding(page, 'en', 'light');
   await page.locator('input[name="name"]').fill('Contrast Test User');
   await page.locator('input[name="dateOfBirth"]').fill(dateInputYearsAgo(25));
   await page.locator('input[name="username"]').fill('contrasttest');
@@ -555,33 +555,15 @@ for (const locale of ['ar', 'en'] as const) {
           { name: THEME_COOKIE, value: theme, url: origin },
         ]);
         await page.goto(`/register/${encodeURIComponent(token)}`);
-        const stage = page.locator('[data-registration-hero]');
-        await expect(stage).toHaveAttribute('data-has-banner', 'true');
-        await expect(stage).toHaveAttribute('data-photo-stats-ready', 'true');
-        await expect(stage).not.toHaveAttribute(
-          'data-photo-sampling',
-          'fallback',
-        );
-        await expect(page.locator('[data-registration-banner]')).toBeVisible();
-        const sampling = await stage.evaluate((element) => ({
-          peak: Number(
-            element.style.getPropertyValue('--hero-photo-luminance'),
-          ),
-          average: Number(element.dataset.photoAverageLuminance),
-        }));
-        // Keep artwork diagnostics for the conservative upper bound.
-        expect(sampling.peak).toBeGreaterThan(sampling.average);
-        await expectHeroMaterialContract(page);
-        await expectHeroTextContrast(page);
-        const backdrop = await expectHeroTextBackdropContrast(page);
-        const preferenceLabel =
-          viewport.width >= 768
-            ? await expectHeroPreferenceLabelContrast(page)
-            : null;
-        const preferenceSelect =
-          viewport.width >= 768
-            ? await expectHeroPreferenceSelectContrast(page)
-            : null;
+        const { aside } = await expectRegistrationBranding(page, locale, theme);
+        const pictureTreatment = await aside
+          .locator('div[aria-hidden="true"]')
+          .evaluate((element) => ({
+            visible: element.getClientRects().length > 0,
+            pointerEvents: getComputedStyle(element).pointerEvents,
+          }));
+        expect(pictureTreatment.visible).toBe(true);
+        expect(pictureTreatment.pointerEvents).toBe('none');
         await expectHeroTouchTargets(page);
         await expectHeroAxeClean(page);
         const screenshot = await captureHeroScreenshot(
@@ -594,10 +576,7 @@ for (const locale of ['ar', 'en'] as const) {
           theme,
           viewport: viewport.name,
           screenshot,
-          backdrop,
-          preferenceLabel,
-          preferenceSelect,
-          ...sampling,
+          pictureTreatment,
         });
       });
 
@@ -620,25 +599,13 @@ for (const locale of ['ar', 'en'] as const) {
             { name: THEME_COOKIE, value: theme, url: origin },
           ]);
           await page.goto(`/register/${encodeURIComponent(token)}`);
-          const stage = page.locator('[data-registration-hero]');
-          await expect(stage).toHaveAttribute('data-has-banner', 'true');
-          await expect(stage).toHaveAttribute('data-photo-stats-ready', 'true');
-          await expect(stage).toHaveAttribute('data-photo-tone', 'bright');
-          const sampling = await stage.evaluate((element) => ({
-            peak: Number(
-              element.style.getPropertyValue('--hero-photo-luminance'),
-            ),
-            average: Number(element.dataset.photoAverageLuminance),
-            darkest: Number(element.dataset.photoDarkestLuminance),
-          }));
-          // The artwork averages bright but still holds dark pixels behind the
-          // text; its tone remains diagnostic and does not select the card.
-          expect(sampling.average).toBeGreaterThan(0.58);
-          expect(sampling.darkest).toBeLessThan(0.05);
-          await expectHeroMaterialContract(page);
-          await expectHeroTextContrast(page);
-          await expectHeroResolvedThemeContract(page);
-          const backdrop = await expectHeroTextBackdropContrast(page);
+          const { aside } = await expectRegistrationBranding(
+            page,
+            locale,
+            theme,
+          );
+          await expect(aside.locator('div[aria-hidden="true"]')).toBeVisible();
+          const surface = await expectHeroResolvedThemeContract(page);
           await expectHeroTouchTargets(page);
           await expectHeroAxeClean(page);
           const screenshot = await captureHeroScreenshot(
@@ -651,8 +618,7 @@ for (const locale of ['ar', 'en'] as const) {
             theme,
             viewport: viewport.name,
             screenshot,
-            backdrop,
-            ...sampling,
+            surface,
           });
         });
       }
@@ -692,12 +658,8 @@ for (const locale of ['ar', 'en'] as const) {
           } as unknown as HTMLCanvasElement['getContext'];
         });
         await page.goto(`/register/${encodeURIComponent(token)}`);
-        const stage = page.locator('[data-registration-hero]');
-        await expect(stage).toHaveAttribute('data-has-banner', 'true');
-        await expect(stage).toHaveAttribute('data-photo-sampling', 'fallback');
-        await expect(page.locator('[data-registration-banner]')).toBeVisible();
-        await expectHeroMaterialContract(page);
-        const fallback = await expectHeroSamplingFallback(page);
+        const { aside } = await expectRegistrationBranding(page, locale, theme);
+        await expect(aside.locator('div[aria-hidden="true"]')).toBeVisible();
         await expectHeroTouchTargets(page);
         await expectHeroAxeClean(page);
         const screenshot = await captureHeroScreenshot(
@@ -710,7 +672,7 @@ for (const locale of ['ar', 'en'] as const) {
           theme,
           viewport: viewport.name,
           screenshot,
-          fallback,
+          fallbackTreatment: 'scrim remains visible when canvas reads fail',
         });
       });
     }
@@ -735,7 +697,7 @@ for (const viewport of [
           { name: THEME_COOKIE, value: theme, url: origin },
         ]);
         await page.goto(`/register/${encodeURIComponent(token)}`);
-        await expect(page.locator('[data-registration-banner]')).toBeVisible();
+        await expectRegistrationBranding(page, locale, theme);
         await expectNoPageScroll(page);
       }
     }

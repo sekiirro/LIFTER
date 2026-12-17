@@ -1,7 +1,10 @@
 'use client';
 
+import * as Sortable from '../lab/Sortable';
+import { ArrowDown, ArrowUp, Copy, GripVertical, Trash2 } from 'lucide-react';
+import { LabSelect } from './LabSelect';
 import React, { useCallback, useEffect, useRef } from 'react';
-import type { Locale } from '../../lib/design/preferences';
+import { dirFor, type Locale } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
 import {
   addWorkoutDay,
@@ -15,6 +18,7 @@ import {
   removeWorkoutItem,
   reorderWorkoutDay,
   reorderWorkoutItem,
+  reorderWorkoutItemsInDay,
   updatePlanNotes,
   updateWorkoutDay,
   updateWorkoutItem,
@@ -245,8 +249,9 @@ export function WorkoutPlanBuilder({
       </header>
 
       <div className={styles.planNotesBlock}>
-        <span className={styles.itemDescription}>{m['builder.planNotes']}</span>
-        {doc.notes && <p style={{ margin: 0 }}>{doc.notes}</p>}
+        <label htmlFor="plan-notes-textarea" className={styles.itemDescription}>
+          {m['builder.planNotes']}
+        </label>
         <textarea
           id="plan-notes-textarea"
           className={styles.textarea}
@@ -324,49 +329,59 @@ export function WorkoutPlanBuilder({
                     disabled={readOnly}
                   />
 
-                  <select
-                    className={styles.select}
-                    data-field="day-kind"
-                    aria-label={m['builder.dayTitle']}
+                  <LabSelect
+                    locale={locale}
+                    label={m['builder.dayTitle']}
                     value={day.kind}
-                    onChange={(e) => {
-                      const nextKind = e.target.value as 'session' | 'rest';
+                    options={[
+                      { value: 'session', label: m['builder.dayTitle'] },
+                      { value: 'rest', label: m['builder.restDayTitle'] },
+                    ]}
+                    onChange={(selectedValue) => {
+                      const nextKind = selectedValue as 'session' | 'rest';
                       commit(() =>
                         updateWorkoutDay(doc, day.id, { kind: nextKind }),
                       );
                     }}
                     disabled={readOnly}
-                  >
-                    <option value="session">{m['builder.dayTitle']}</option>
-                    <option value="rest">{m['builder.restDayTitle']}</option>
-                  </select>
+                    dataField="day-kind"
+                  />
                 </div>
 
                 <div className={styles.dayActions}>
                   <button
                     type="button"
-                    className={styles.btn}
+                    className={styles.iconBtn}
                     data-action="move-day-up"
+                    title={m['builder.moveDayUp']}
                     aria-label={m['builder.moveDayUp']}
                     onClick={() => handleMoveDay(day.id, 'up')}
                     disabled={readOnly || dayIndex === 0}
                   >
-                    ↑
+                    <ArrowUp size={15} aria-hidden />
+                    <span className={styles.srOnly}>
+                      {m['builder.moveDayUp']}
+                    </span>
                   </button>
                   <button
                     type="button"
-                    className={styles.btn}
+                    className={styles.iconBtn}
                     data-action="move-day-down"
+                    title={m['builder.moveDayDown']}
                     aria-label={m['builder.moveDayDown']}
                     onClick={() => handleMoveDay(day.id, 'down')}
                     disabled={readOnly || dayIndex === doc.days.length - 1}
                   >
-                    ↓
+                    <ArrowDown size={15} aria-hidden />
+                    <span className={styles.srOnly}>
+                      {m['builder.moveDayDown']}
+                    </span>
                   </button>
                   <button
                     type="button"
-                    className={styles.btn}
+                    className={styles.iconBtn}
                     data-action="duplicate-day"
+                    title={m['builder.duplicateDay']}
                     aria-label={m['builder.duplicateDayNamed'].replace(
                       '{name}',
                       dayTitle,
@@ -374,12 +389,16 @@ export function WorkoutPlanBuilder({
                     onClick={() => handleDuplicateDay(day.id)}
                     disabled={readOnly}
                   >
-                    {m['builder.duplicateDay']}
+                    <Copy size={15} aria-hidden />
+                    <span className={styles.srOnly}>
+                      {m['builder.duplicateDay']}
+                    </span>
                   </button>
                   <button
                     type="button"
-                    className={styles.btn}
+                    className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
                     data-action="remove-day"
+                    title={m['builder.removeDay']}
                     aria-label={m['builder.removeDayNamed'].replace(
                       '{name}',
                       dayTitle,
@@ -387,7 +406,10 @@ export function WorkoutPlanBuilder({
                     onClick={() => handleRemoveDay(day.id)}
                     disabled={readOnly}
                   >
-                    {m['builder.removeDay']}
+                    <Trash2 size={15} aria-hidden />
+                    <span className={styles.srOnly}>
+                      {m['builder.removeDay']}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -395,638 +417,778 @@ export function WorkoutPlanBuilder({
               {isRest ? (
                 <div className={styles.restEmpty}>{m['builder.emptyRest']}</div>
               ) : (
-                <div className={styles.itemsList}>
-                  {day.items.length === 0 ? (
-                    <div className={styles.restEmpty}>
-                      {m['builder.emptySession']}
-                    </div>
-                  ) : (
-                    day.items.map((item, itemIndex) => {
-                      const itemName = item.name || '';
-                      return (
-                        <article
-                          key={item.id}
-                          className={styles.itemCard}
-                          data-item-id={item.id}
-                        >
-                          <div className={styles.itemHeader}>
-                            <div>
-                              <h4 className={styles.itemName}>
-                                <Bidi>{itemName}</Bidi>
-                              </h4>
-                              {item.description && (
-                                <p className={styles.itemDescription}>
-                                  {item.description}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className={styles.itemActions}>
-                              <button
-                                type="button"
-                                className={styles.btn}
-                                data-action="move-item-up"
-                                aria-label={m['builder.moveUpNamed'].replace(
-                                  '{name}',
-                                  itemName,
-                                )}
-                                onClick={() => handleMoveItem(item.id, 'up')}
-                                disabled={readOnly || itemIndex === 0}
-                              >
-                                ↑
-                              </button>
-                              <button
-                                type="button"
-                                className={styles.btn}
-                                data-action="move-item-down"
-                                aria-label={m['builder.moveDownNamed'].replace(
-                                  '{name}',
-                                  itemName,
-                                )}
-                                onClick={() => handleMoveItem(item.id, 'down')}
-                                disabled={
-                                  readOnly || itemIndex === day.items.length - 1
-                                }
-                              >
-                                ↓
-                              </button>
-
-                              {/* Cross-day move keyboard controls */}
-                              {doc.days
-                                .filter(
-                                  (targetDay) =>
-                                    targetDay.id !== day.id &&
-                                    targetDay.kind === 'session',
-                                )
-                                .map((targetDay, tIdx) => (
-                                  <button
-                                    key={targetDay.id}
-                                    type="button"
-                                    className={styles.btn}
-                                    data-action="move-to-day"
-                                    data-target-day-id={targetDay.id}
-                                    aria-label={m[
-                                      'builder.moveToDayNamed'
-                                    ].replace('{name}', itemName)}
-                                    onClick={() =>
-                                      handleMoveItemToTargetDay(
-                                        item.id,
-                                        targetDay.id,
-                                      )
-                                    }
-                                    disabled={readOnly}
-                                  >
-                                    {m['builder.moveToDay']} {tIdx + 1}
-                                  </button>
-                                ))}
-
-                              <button
-                                type="button"
-                                className={styles.btn}
-                                data-action="duplicate-item"
-                                aria-label={m[
-                                  'builder.duplicateExerciseNamed'
-                                ].replace('{name}', itemName)}
-                                onClick={() => handleDuplicateItem(item.id)}
-                                disabled={readOnly}
-                              >
-                                {m['builder.duplicateExercise']}
-                              </button>
-                              <button
-                                type="button"
-                                className={styles.btn}
-                                data-action="remove-item"
-                                aria-label={m[
-                                  'builder.removeExerciseNamed'
-                                ].replace('{name}', itemName)}
-                                onClick={() => handleRemoveItem(item.id)}
-                                disabled={readOnly}
-                              >
-                                {m['builder.removeExercise']}
-                              </button>
-                            </div>
-                          </div>
-
-                          <div className={styles.itemMeta}>
-                            <div className={styles.inlineGroup}>
-                              <label className={styles.label}>
-                                {m['builder.repsMode']}
-                              </label>
-                              <select
-                                className={styles.select}
-                                data-field="reps-mode"
-                                aria-label={m['builder.repsMode']}
-                                value={
-                                  item.reps && 'min' in item.reps
-                                    ? 'range'
-                                    : 'fixed'
-                                }
-                                onChange={(e) => {
-                                  const mode = e.target.value;
-                                  if (mode === 'fixed') {
-                                    const val =
-                                      item.reps && 'min' in item.reps
-                                        ? item.reps.min
-                                        : 8;
-                                    commit(() =>
-                                      updateWorkoutItem(doc, item.id, {
-                                        reps: { value: val },
-                                      }),
-                                    );
-                                  } else {
-                                    const min =
-                                      item.reps && 'value' in item.reps
-                                        ? item.reps.value
-                                        : 8;
-                                    commit(() =>
-                                      updateWorkoutItem(doc, item.id, {
-                                        reps: { min, max: min + 2 },
-                                      }),
-                                    );
-                                  }
-                                }}
-                                disabled={readOnly}
-                              >
-                                <option value="fixed">
-                                  {m['builder.fixedReps']}
-                                </option>
-                                <option value="range">
-                                  {m['builder.repRange']}
-                                </option>
-                              </select>
-
-                              {item.reps && 'min' in item.reps ? (
-                                <>
-                                  <label className={styles.label}>
-                                    {m['builder.min']}
-                                  </label>
-                                  <input
-                                    type="number"
-                                    className={`${styles.input} ${styles.tableInput}`}
-                                    data-field="reps-min"
-                                    aria-label={m['builder.min']}
-                                    value={item.reps.min}
-                                    min="1"
-                                    max="100"
-                                    onChange={(e) => {
-                                      const min = parseInt(e.target.value, 10);
-                                      const max =
-                                        item.reps && 'max' in item.reps
-                                          ? item.reps.max
-                                          : 10;
-                                      commit(() =>
-                                        updateWorkoutItem(doc, item.id, {
-                                          reps: { min, max },
-                                        }),
-                                      );
-                                    }}
-                                    disabled={readOnly}
-                                  />
-                                  <label className={styles.label}>
-                                    {m['builder.max']}
-                                  </label>
-                                  <input
-                                    type="number"
-                                    className={`${styles.input} ${styles.tableInput}`}
-                                    data-field="reps-max"
-                                    aria-label={m['builder.max']}
-                                    value={item.reps.max}
-                                    min="1"
-                                    max="100"
-                                    onChange={(e) => {
-                                      const max = parseInt(e.target.value, 10);
-                                      const min =
-                                        item.reps && 'min' in item.reps
-                                          ? item.reps.min
-                                          : 1;
-                                      commit(() =>
-                                        updateWorkoutItem(doc, item.id, {
-                                          reps: { min, max },
-                                        }),
-                                      );
-                                    }}
-                                    disabled={readOnly}
-                                  />
-                                </>
-                              ) : (
-                                <>
-                                  <label className={styles.label}>
-                                    {m['builder.reps']}
-                                  </label>
-                                  <input
-                                    type="number"
-                                    className={`${styles.input} ${styles.tableInput}`}
-                                    data-field="reps-value"
-                                    aria-label={m['builder.reps']}
-                                    value={
-                                      item.reps && 'value' in item.reps
-                                        ? item.reps.value
-                                        : ''
-                                    }
-                                    min="1"
-                                    max="100"
-                                    onChange={(e) => {
-                                      const val = parseInt(e.target.value, 10);
-                                      commit(() =>
-                                        updateWorkoutItem(doc, item.id, {
-                                          reps: { value: val },
-                                        }),
-                                      );
-                                    }}
-                                    disabled={readOnly}
-                                  />
-                                </>
-                              )}
-                            </div>
-
-                            <div className={styles.inlineGroup}>
-                              <label className={styles.label}>
-                                {m['builder.restHint']}
-                              </label>
-                              <input
-                                type="number"
-                                className={`${styles.input} ${styles.tableInput}`}
-                                data-field="item-rest"
-                                aria-label={m['builder.restHint']}
-                                placeholder={m['builder.restHint']}
-                                min="0"
-                                max="600"
-                                step="15"
-                                value={item.restSec ?? ''}
-                                onChange={(e) => {
-                                  const val =
-                                    e.target.value === ''
-                                      ? undefined
-                                      : parseInt(e.target.value, 10);
-                                  commit(() =>
-                                    updateWorkoutItem(doc, item.id, {
-                                      restSec: val,
-                                    }),
-                                  );
-                                }}
-                                disabled={readOnly}
-                              />
-                            </div>
-
-                            <div className={styles.inlineGroup}>
-                              <label className={styles.label}>
-                                {m['builder.rirHint']}
-                              </label>
-                              <input
-                                type="number"
-                                className={`${styles.input} ${styles.tableInput}`}
-                                data-field="item-rir"
-                                aria-label={m['builder.rirHint']}
-                                placeholder={m['builder.rirHint']}
-                                min="0"
-                                max="5"
-                                step="1"
-                                value={item.rir ?? ''}
-                                onChange={(e) => {
-                                  const val =
-                                    e.target.value === ''
-                                      ? undefined
-                                      : parseInt(e.target.value, 10);
-                                  commit(() =>
-                                    updateWorkoutItem(doc, item.id, {
-                                      rir: val,
-                                    }),
-                                  );
-                                }}
-                                disabled={readOnly}
-                              />
-                            </div>
-                          </div>
-
-                          {item.notes && (
-                            <p className={styles.itemDescription}>
-                              <em>{item.notes}</em>
-                            </p>
-                          )}
-
-                          <div className={styles.field}>
-                            <label className={styles.label}>
-                              {m['builder.exerciseNotes']}
-                            </label>
-                            <input
-                              type="text"
-                              className={styles.input}
-                              data-field="item-notes"
-                              aria-label={m['builder.exerciseNotes']}
-                              placeholder={m['builder.exerciseNotes']}
-                              value={item.notes ?? ''}
-                              onChange={(e) => {
-                                const val = e.target.value;
-                                commit(() =>
-                                  updateWorkoutItem(doc, item.id, {
-                                    notes: val,
-                                  }),
-                                );
-                              }}
+                <Sortable.Root
+                  value={day.items}
+                  onValueChange={(next) =>
+                    commit(() =>
+                      reorderWorkoutItemsInDay(
+                        doc,
+                        day.id,
+                        next.map((entry) => entry.id),
+                      ),
+                    )
+                  }
+                  getItemValue={(entry) => entry.id}
+                  orientation="vertical"
+                >
+                  <Sortable.Content asChild>
+                    <div className={styles.itemsList}>
+                      {day.items.length === 0 ? (
+                        <div className={styles.restEmpty}>
+                          {m['builder.emptySession']}
+                        </div>
+                      ) : (
+                        day.items.map((item, itemIndex) => {
+                          const itemName = item.name || '';
+                          return (
+                            <Sortable.Item
+                              key={item.id}
+                              value={item.id}
+                              asChild
                               disabled={readOnly}
-                            />
-                          </div>
+                            >
+                              <article
+                                className={styles.itemCard}
+                                data-item-id={item.id}
+                              >
+                                <div className={styles.itemHeader}>
+                                  <div>
+                                    <h4 className={styles.itemName}>
+                                      <Bidi>{itemName}</Bidi>
+                                    </h4>
+                                    {item.description && (
+                                      <p className={styles.itemDescription}>
+                                        {item.description}
+                                      </p>
+                                    )}
+                                  </div>
 
-                          {item.alternatives &&
-                            item.alternatives.length > 0 && (
-                              <div className={styles.alternativesList}>
-                                <span className={styles.alternativesBadge}>
-                                  {m['builder.alternatives']}:{' '}
-                                  <Bidi>{item.alternatives.length}</Bidi>
-                                </span>
-                                {item.alternatives.map((_, altIdx) => (
-                                  <div
-                                    key={altIdx}
-                                    className={styles.alternativeItem}
-                                  >
-                                    <span>
-                                      {m['builder.alternativeExercise']}{' '}
-                                      <Bidi>{altIdx + 1}</Bidi>
-                                    </span>
+                                  <div className={styles.itemActions}>
+                                    {!readOnly && (
+                                      <Sortable.ItemHandle
+                                        className={styles.btn}
+                                        data-action="drag-item"
+                                        aria-label={m[
+                                          'builder.dragHandle'
+                                        ].replace('{name}', itemName)}
+                                      >
+                                        <GripVertical size={16} aria-hidden />
+                                      </Sortable.ItemHandle>
+                                    )}
                                     <button
                                       type="button"
-                                      className={styles.btn}
-                                      data-action="remove-alternative"
-                                      aria-label={`${m['builder.removeAlternative']} ${altIdx + 1}`}
-                                      onClick={() => {
+                                      className={styles.iconBtn}
+                                      data-action="move-item-up"
+                                      title={m['builder.moveUpNamed'].replace(
+                                        '{name}',
+                                        itemName,
+                                      )}
+                                      aria-label={m[
+                                        'builder.moveUpNamed'
+                                      ].replace('{name}', itemName)}
+                                      onClick={() =>
+                                        handleMoveItem(item.id, 'up')
+                                      }
+                                      disabled={readOnly || itemIndex === 0}
+                                    >
+                                      <ArrowUp size={15} aria-hidden />
+                                      <span className={styles.srOnly}>↑</span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className={styles.iconBtn}
+                                      data-action="move-item-down"
+                                      title={m['builder.moveDownNamed'].replace(
+                                        '{name}',
+                                        itemName,
+                                      )}
+                                      aria-label={m[
+                                        'builder.moveDownNamed'
+                                      ].replace('{name}', itemName)}
+                                      onClick={() =>
+                                        handleMoveItem(item.id, 'down')
+                                      }
+                                      disabled={
+                                        readOnly ||
+                                        itemIndex === day.items.length - 1
+                                      }
+                                    >
+                                      <ArrowDown size={15} aria-hidden />
+                                      <span className={styles.srOnly}>↓</span>
+                                    </button>
+
+                                    {/* Cross-day move keyboard controls */}
+                                    {doc.days
+                                      .filter(
+                                        (targetDay) =>
+                                          targetDay.id !== day.id &&
+                                          targetDay.kind === 'session',
+                                      )
+                                      .map((targetDay, tIdx) => (
+                                        <button
+                                          key={targetDay.id}
+                                          type="button"
+                                          className={styles.btn}
+                                          data-action="move-to-day"
+                                          data-target-day-id={targetDay.id}
+                                          aria-label={`${m['builder.moveToDay']} ${tIdx + 1}: ${itemName}`}
+                                          onClick={() =>
+                                            handleMoveItemToTargetDay(
+                                              item.id,
+                                              targetDay.id,
+                                            )
+                                          }
+                                          disabled={readOnly}
+                                        >
+                                          {m['builder.moveToDay']} {tIdx + 1}
+                                        </button>
+                                      ))}
+
+                                    <button
+                                      type="button"
+                                      className={styles.iconBtn}
+                                      data-action="duplicate-item"
+                                      title={m['builder.duplicateExercise']}
+                                      aria-label={m[
+                                        'builder.duplicateExerciseNamed'
+                                      ].replace('{name}', itemName)}
+                                      onClick={() =>
+                                        handleDuplicateItem(item.id)
+                                      }
+                                      disabled={readOnly}
+                                    >
+                                      <Copy size={15} aria-hidden />
+                                      <span className={styles.srOnly}>
+                                        {m['builder.duplicateExercise']}
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                      data-action="remove-item"
+                                      title={m['builder.removeExercise']}
+                                      aria-label={m[
+                                        'builder.removeExerciseNamed'
+                                      ].replace('{name}', itemName)}
+                                      onClick={() => handleRemoveItem(item.id)}
+                                      disabled={readOnly}
+                                    >
+                                      <Trash2 size={15} aria-hidden />
+                                      <span className={styles.srOnly}>
+                                        {m['builder.removeExercise']}
+                                      </span>
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className={styles.itemMeta}>
+                                  <div className={styles.inlineGroup}>
+                                    <label className={styles.label}>
+                                      {m['builder.repsMode']}
+                                    </label>
+                                    <LabSelect
+                                      locale={locale}
+                                      label={m['builder.repsMode']}
+                                      value={
+                                        item.reps && 'min' in item.reps
+                                          ? 'range'
+                                          : 'fixed'
+                                      }
+                                      options={[
+                                        {
+                                          value: 'fixed',
+                                          label: m['builder.fixedReps'],
+                                        },
+                                        {
+                                          value: 'range',
+                                          label: m['builder.repRange'],
+                                        },
+                                      ]}
+                                      onChange={(selectedValue) => {
+                                        const mode = selectedValue;
+                                        if (mode === 'fixed') {
+                                          const val =
+                                            item.reps && 'min' in item.reps
+                                              ? item.reps.min
+                                              : 8;
+                                          commit(() =>
+                                            updateWorkoutItem(doc, item.id, {
+                                              reps: { value: val },
+                                            }),
+                                          );
+                                        } else {
+                                          const min =
+                                            item.reps && 'value' in item.reps
+                                              ? item.reps.value
+                                              : 8;
+                                          commit(() =>
+                                            updateWorkoutItem(doc, item.id, {
+                                              reps: { min, max: min + 2 },
+                                            }),
+                                          );
+                                        }
+                                      }}
+                                      disabled={readOnly}
+                                      dataField="reps-mode"
+                                    />
+
+                                    {item.reps && 'min' in item.reps ? (
+                                      <>
+                                        <label className={styles.label}>
+                                          {m['builder.min']}
+                                        </label>
+                                        <input
+                                          type="number"
+                                          className={`${styles.input} ${styles.tableInput}`}
+                                          data-field="reps-min"
+                                          aria-label={m['builder.min']}
+                                          value={item.reps.min}
+                                          min="1"
+                                          max="100"
+                                          onChange={(e) => {
+                                            const min = parseInt(
+                                              e.target.value,
+                                              10,
+                                            );
+                                            const max =
+                                              item.reps && 'max' in item.reps
+                                                ? item.reps.max
+                                                : 10;
+                                            commit(() =>
+                                              updateWorkoutItem(doc, item.id, {
+                                                reps: { min, max },
+                                              }),
+                                            );
+                                          }}
+                                          disabled={readOnly}
+                                        />
+                                        <label className={styles.label}>
+                                          {m['builder.max']}
+                                        </label>
+                                        <input
+                                          type="number"
+                                          className={`${styles.input} ${styles.tableInput}`}
+                                          data-field="reps-max"
+                                          aria-label={m['builder.max']}
+                                          value={item.reps.max}
+                                          min="1"
+                                          max="100"
+                                          onChange={(e) => {
+                                            const max = parseInt(
+                                              e.target.value,
+                                              10,
+                                            );
+                                            const min =
+                                              item.reps && 'min' in item.reps
+                                                ? item.reps.min
+                                                : 1;
+                                            commit(() =>
+                                              updateWorkoutItem(doc, item.id, {
+                                                reps: { min, max },
+                                              }),
+                                            );
+                                          }}
+                                          disabled={readOnly}
+                                        />
+                                      </>
+                                    ) : (
+                                      <>
+                                        <label className={styles.label}>
+                                          {m['builder.reps']}
+                                        </label>
+                                        <input
+                                          type="number"
+                                          className={`${styles.input} ${styles.tableInput}`}
+                                          data-field="reps-value"
+                                          aria-label={m['builder.reps']}
+                                          value={
+                                            item.reps && 'value' in item.reps
+                                              ? item.reps.value
+                                              : ''
+                                          }
+                                          min="1"
+                                          max="100"
+                                          onChange={(e) => {
+                                            const val = parseInt(
+                                              e.target.value,
+                                              10,
+                                            );
+                                            commit(() =>
+                                              updateWorkoutItem(doc, item.id, {
+                                                reps: { value: val },
+                                              }),
+                                            );
+                                          }}
+                                          disabled={readOnly}
+                                        />
+                                      </>
+                                    )}
+                                  </div>
+
+                                  <div className={styles.inlineGroup}>
+                                    <label className={styles.label}>
+                                      {m['builder.restHint']}
+                                    </label>
+                                    <input
+                                      type="number"
+                                      className={`${styles.input} ${styles.tableInput}`}
+                                      data-field="item-rest"
+                                      aria-label={m['builder.restHint']}
+                                      placeholder={m['builder.restHint']}
+                                      min="0"
+                                      max="600"
+                                      step="15"
+                                      value={item.restSec ?? ''}
+                                      onChange={(e) => {
+                                        const val =
+                                          e.target.value === ''
+                                            ? undefined
+                                            : parseInt(e.target.value, 10);
                                         commit(() =>
-                                          removeWorkoutAlternative(
-                                            doc,
-                                            item.id,
-                                            altIdx,
-                                          ),
+                                          updateWorkoutItem(doc, item.id, {
+                                            restSec: val,
+                                          }),
                                         );
                                       }}
                                       disabled={readOnly}
-                                    >
-                                      {m['builder.removeAlternative']}
-                                    </button>
+                                    />
                                   </div>
-                                ))}
-                              </div>
-                            )}
 
-                          <div className={styles.setsContainer}>
-                            <div
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                              }}
-                            >
-                              <span style={{ fontWeight: 600 }}>
-                                {m['builder.sets']}
-                              </span>
-                              <button
-                                type="button"
-                                className={styles.btn}
-                                data-action="add-set"
-                                onClick={() => handleAddSet(item.id)}
-                                disabled={readOnly}
-                              >
-                                {m['builder.addSet']}
-                              </button>
-                            </div>
+                                  <div className={styles.inlineGroup}>
+                                    <label className={styles.label}>
+                                      {m['builder.rirHint']}
+                                    </label>
+                                    <input
+                                      type="number"
+                                      className={`${styles.input} ${styles.tableInput}`}
+                                      data-field="item-rir"
+                                      aria-label={m['builder.rirHint']}
+                                      placeholder={m['builder.rirHint']}
+                                      min="0"
+                                      max="5"
+                                      step="1"
+                                      value={item.rir ?? ''}
+                                      onChange={(e) => {
+                                        const val =
+                                          e.target.value === ''
+                                            ? undefined
+                                            : parseInt(e.target.value, 10);
+                                        commit(() =>
+                                          updateWorkoutItem(doc, item.id, {
+                                            rir: val,
+                                          }),
+                                        );
+                                      }}
+                                      disabled={readOnly}
+                                    />
+                                  </div>
+                                </div>
 
-                            {item.sets.length > 0 && (
-                              <table className={styles.setsTable}>
-                                <thead>
-                                  <tr>
-                                    <th>#</th>
-                                    <th>{m['builder.setType']}</th>
-                                    <th>{m['builder.loadMode']}</th>
-                                    <th>{m['builder.load']}</th>
-                                    <th></th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {item.sets.map((set, sIdx) => {
-                                    const loadMode = (
-                                      set.load as { mode: string }
-                                    )?.mode;
+                                {item.notes && (
+                                  <p className={styles.itemDescription}>
+                                    <em>{item.notes}</em>
+                                  </p>
+                                )}
 
-                                    return (
-                                      <tr key={set.id} data-set-id={set.id}>
-                                        <td>
-                                          <Bidi>{sIdx + 1}</Bidi>
-                                        </td>
-                                        <td>
-                                          <select
-                                            className={`${styles.select} ${styles.tableSelect}`}
-                                            data-field="set-type"
-                                            aria-label={m['builder.setType']}
-                                            value={set.type}
-                                            onChange={(e) => {
-                                              const nextType = e.target
-                                                .value as 'warmup' | 'working';
+                                <div className={styles.field}>
+                                  <label className={styles.label}>
+                                    {m['builder.exerciseNotes']}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    className={styles.input}
+                                    data-field="item-notes"
+                                    aria-label={m['builder.exerciseNotes']}
+                                    placeholder={m['builder.exerciseNotes']}
+                                    value={item.notes ?? ''}
+                                    onChange={(e) => {
+                                      const val = e.target.value;
+                                      commit(() =>
+                                        updateWorkoutItem(doc, item.id, {
+                                          notes: val,
+                                        }),
+                                      );
+                                    }}
+                                    disabled={readOnly}
+                                  />
+                                </div>
+
+                                {item.alternatives &&
+                                  item.alternatives.length > 0 && (
+                                    <div className={styles.alternativesList}>
+                                      <span
+                                        className={styles.alternativesBadge}
+                                      >
+                                        {m['builder.alternatives']}:{' '}
+                                        <Bidi>{item.alternatives.length}</Bidi>
+                                      </span>
+                                      {item.alternatives.map((_, altIdx) => (
+                                        <div
+                                          key={altIdx}
+                                          className={styles.alternativeItem}
+                                        >
+                                          <span>
+                                            {m['builder.alternativeExercise']}{' '}
+                                            <Bidi>{altIdx + 1}</Bidi>
+                                          </span>
+                                          <button
+                                            type="button"
+                                            className={styles.btn}
+                                            data-action="remove-alternative"
+                                            aria-label={`${m['builder.removeAlternative']} ${altIdx + 1}`}
+                                            onClick={() => {
                                               commit(() =>
-                                                updateWorkoutSet(doc, set.id, {
-                                                  type: nextType,
-                                                }),
+                                                removeWorkoutAlternative(
+                                                  doc,
+                                                  item.id,
+                                                  altIdx,
+                                                ),
                                               );
                                             }}
                                             disabled={readOnly}
                                           >
-                                            <option value="warmup">
-                                              {m['builder.warmup']}
-                                            </option>
-                                            <option value="working">
-                                              {m['builder.working']}
-                                            </option>
-                                          </select>
-                                        </td>
-                                        <td>
-                                          <select
-                                            className={`${styles.select} ${styles.tableSelect}`}
-                                            data-field="load-mode"
-                                            aria-label={m['builder.loadMode']}
-                                            value={loadMode}
-                                            onChange={(e) => {
-                                              const mode = e.target.value;
-                                              if (mode === 'bodyweight') {
-                                                commit(() =>
-                                                  updateWorkoutSet(
-                                                    doc,
-                                                    set.id,
-                                                    {
-                                                      load: {
-                                                        mode: 'bodyweight',
-                                                      },
-                                                    },
-                                                  ),
-                                                );
-                                              } else {
-                                                const nextMode = mode as
-                                                  'added_weight' | 'assisted';
-                                                const currentVal =
-                                                  loadMode === 'added_weight' ||
-                                                  loadMode === 'assisted'
-                                                    ? (
-                                                        set.load as {
-                                                          value: string;
-                                                        }
-                                                      ).value
-                                                    : '10.0';
-                                                const currentUnit =
-                                                  loadMode === 'added_weight' ||
-                                                  loadMode === 'assisted'
-                                                    ? (
-                                                        set.load as {
-                                                          unit: 'kg' | 'lb';
-                                                        }
-                                                      ).unit
-                                                    : 'kg';
-                                                commit(() =>
-                                                  updateWorkoutSet(
-                                                    doc,
-                                                    set.id,
-                                                    {
-                                                      load: {
-                                                        mode: nextMode,
-                                                        value: currentVal,
-                                                        unit: currentUnit,
-                                                      },
-                                                    },
-                                                  ),
-                                                );
-                                              }
-                                            }}
-                                            disabled={readOnly}
-                                          >
-                                            <option value="bodyweight">
-                                              {m['builder.bodyweight']}
-                                            </option>
-                                            <option value="added_weight">
-                                              {m['builder.load']}
-                                            </option>
-                                            <option value="assisted">
-                                              {m['builder.assisted']}
-                                            </option>
-                                          </select>
-                                        </td>
-                                        <td>
-                                          {loadMode === 'bodyweight' ? (
-                                            <span
-                                              className={styles.itemDescription}
-                                            >
-                                              {m['builder.bodyweight']}
-                                            </span>
-                                          ) : (
-                                            <div className={styles.inlineGroup}>
-                                              <input
-                                                type="text"
-                                                className={`${styles.input} ${styles.tableInput}`}
-                                                data-field="load-value"
-                                                aria-label={
-                                                  m['builder.loadValue']
-                                                }
-                                                placeholder={
-                                                  m['builder.loadValue']
-                                                }
-                                                value={
-                                                  (
-                                                    set.load as {
-                                                      value: string;
-                                                    }
-                                                  ).value
-                                                }
-                                                onChange={(e) => {
-                                                  const val = e.target.value;
-                                                  const unit = (
-                                                    set.load as {
-                                                      unit: 'kg' | 'lb';
-                                                    }
-                                                  ).unit;
-                                                  commit(() =>
-                                                    updateWorkoutSet(
-                                                      doc,
-                                                      set.id,
-                                                      {
-                                                        load: {
-                                                          mode: loadMode as
-                                                            | 'added_weight'
-                                                            | 'assisted',
-                                                          value: val,
-                                                          unit,
-                                                        },
-                                                      },
-                                                    ),
-                                                  );
-                                                }}
-                                                disabled={readOnly}
-                                              />
-                                              <select
-                                                className={`${styles.select} ${styles.tableSelect}`}
-                                                data-field="load-unit"
-                                                aria-label={m['builder.unit']}
-                                                value={
-                                                  (
-                                                    set.load as {
-                                                      unit: 'kg' | 'lb';
-                                                    }
-                                                  ).unit
-                                                }
-                                                onChange={(e) => {
-                                                  const unit = e.target
-                                                    .value as 'kg' | 'lb';
-                                                  const val = (
-                                                    set.load as {
-                                                      value: string;
-                                                    }
-                                                  ).value;
-                                                  commit(() =>
-                                                    updateWorkoutSet(
-                                                      doc,
-                                                      set.id,
-                                                      {
-                                                        load: {
-                                                          mode: loadMode as
-                                                            | 'added_weight'
-                                                            | 'assisted',
-                                                          value: val,
-                                                          unit,
-                                                        },
-                                                      },
-                                                    ),
-                                                  );
-                                                }}
-                                                disabled={readOnly}
-                                              >
-                                                <option value="kg">
-                                                  {m['builder.kg']}
-                                                </option>
-                                                <option value="lb">
-                                                  {m['builder.lb']}
-                                                </option>
-                                              </select>
-                                            </div>
-                                          )}
-                                        </td>
-                                        <td>
-                                          <button
-                                            type="button"
-                                            className={styles.btn}
-                                            data-action="remove-set"
-                                            onClick={() =>
-                                              handleRemoveSet(item.id, set.id)
-                                            }
-                                            disabled={readOnly}
-                                          >
-                                            {m['builder.removeSet']}
+                                            {m['builder.removeAlternative']}
                                           </button>
-                                        </td>
-                                      </tr>
-                                    );
-                                  })}
-                                </tbody>
-                              </table>
-                            )}
-                          </div>
-                        </article>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  )}
+
+                                <div className={styles.setsContainer}>
+                                  <div
+                                    style={{
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      justifyContent: 'space-between',
+                                    }}
+                                  >
+                                    <span style={{ fontWeight: 600 }}>
+                                      {m['builder.sets']}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      className={styles.btn}
+                                      data-action="add-set"
+                                      onClick={() => handleAddSet(item.id)}
+                                      disabled={readOnly}
+                                    >
+                                      {m['builder.addSet']}
+                                    </button>
+                                  </div>
+
+                                  {item.sets.length > 0 && (
+                                    <table className={styles.setsTable}>
+                                      <thead>
+                                        <tr>
+                                          <th>#</th>
+                                          <th>{m['builder.setType']}</th>
+                                          <th>{m['builder.loadMode']}</th>
+                                          <th>{m['builder.load']}</th>
+                                          <th></th>
+                                        </tr>
+                                      </thead>
+                                      <tbody>
+                                        {item.sets.map((set, sIdx) => {
+                                          const loadMode = (
+                                            set.load as { mode: string }
+                                          )?.mode;
+
+                                          return (
+                                            <tr
+                                              key={set.id}
+                                              data-set-id={set.id}
+                                            >
+                                              <td>
+                                                <Bidi>{sIdx + 1}</Bidi>
+                                              </td>
+                                              <td>
+                                                <LabSelect
+                                                  locale={locale}
+                                                  label={m['builder.setType']}
+                                                  value={set.type}
+                                                  options={[
+                                                    {
+                                                      value: 'warmup',
+                                                      label:
+                                                        m['builder.warmup'],
+                                                    },
+                                                    {
+                                                      value: 'working',
+                                                      label:
+                                                        m['builder.working'],
+                                                    },
+                                                  ]}
+                                                  onChange={(selectedValue) => {
+                                                    const nextType =
+                                                      selectedValue as
+                                                        'warmup' | 'working';
+                                                    commit(() =>
+                                                      updateWorkoutSet(
+                                                        doc,
+                                                        set.id,
+                                                        {
+                                                          type: nextType,
+                                                        },
+                                                      ),
+                                                    );
+                                                  }}
+                                                  disabled={readOnly}
+                                                  dataField="set-type"
+                                                />
+                                              </td>
+                                              <td>
+                                                <LabSelect
+                                                  locale={locale}
+                                                  label={m['builder.loadMode']}
+                                                  value={loadMode}
+                                                  options={[
+                                                    {
+                                                      value: 'bodyweight',
+                                                      label:
+                                                        m['builder.bodyweight'],
+                                                    },
+                                                    {
+                                                      value: 'added_weight',
+                                                      label: m['builder.load'],
+                                                    },
+                                                    {
+                                                      value: 'assisted',
+                                                      label:
+                                                        m['builder.assisted'],
+                                                    },
+                                                  ]}
+                                                  onChange={(selectedValue) => {
+                                                    const mode = selectedValue;
+                                                    if (mode === 'bodyweight') {
+                                                      commit(() =>
+                                                        updateWorkoutSet(
+                                                          doc,
+                                                          set.id,
+                                                          {
+                                                            load: {
+                                                              mode: 'bodyweight',
+                                                            },
+                                                          },
+                                                        ),
+                                                      );
+                                                    } else {
+                                                      const nextMode = mode as
+                                                        | 'added_weight'
+                                                        | 'assisted';
+                                                      const currentVal =
+                                                        loadMode ===
+                                                          'added_weight' ||
+                                                        loadMode === 'assisted'
+                                                          ? (
+                                                              set.load as {
+                                                                value: string;
+                                                              }
+                                                            ).value
+                                                          : '10.0';
+                                                      const currentUnit =
+                                                        loadMode ===
+                                                          'added_weight' ||
+                                                        loadMode === 'assisted'
+                                                          ? (
+                                                              set.load as {
+                                                                unit:
+                                                                  'kg' | 'lb';
+                                                              }
+                                                            ).unit
+                                                          : 'kg';
+                                                      commit(() =>
+                                                        updateWorkoutSet(
+                                                          doc,
+                                                          set.id,
+                                                          {
+                                                            load: {
+                                                              mode: nextMode,
+                                                              value: currentVal,
+                                                              unit: currentUnit,
+                                                            },
+                                                          },
+                                                        ),
+                                                      );
+                                                    }
+                                                  }}
+                                                  disabled={readOnly}
+                                                  dataField="load-mode"
+                                                />
+                                              </td>
+                                              <td>
+                                                {loadMode === 'bodyweight' ? (
+                                                  <span
+                                                    className={
+                                                      styles.itemDescription
+                                                    }
+                                                  >
+                                                    {m['builder.bodyweight']}
+                                                  </span>
+                                                ) : (
+                                                  <div
+                                                    className={
+                                                      styles.inlineGroup
+                                                    }
+                                                  >
+                                                    <input
+                                                      type="text"
+                                                      className={`${styles.input} ${styles.tableInput}`}
+                                                      data-field="load-value"
+                                                      aria-label={
+                                                        m['builder.loadValue']
+                                                      }
+                                                      placeholder={
+                                                        m['builder.loadValue']
+                                                      }
+                                                      value={
+                                                        (
+                                                          set.load as {
+                                                            value: string;
+                                                          }
+                                                        ).value
+                                                      }
+                                                      onChange={(e) => {
+                                                        const val =
+                                                          e.target.value;
+                                                        const unit = (
+                                                          set.load as {
+                                                            unit: 'kg' | 'lb';
+                                                          }
+                                                        ).unit;
+                                                        commit(() =>
+                                                          updateWorkoutSet(
+                                                            doc,
+                                                            set.id,
+                                                            {
+                                                              load: {
+                                                                mode: loadMode as
+                                                                  | 'added_weight'
+                                                                  | 'assisted',
+                                                                value: val,
+                                                                unit,
+                                                              },
+                                                            },
+                                                          ),
+                                                        );
+                                                      }}
+                                                      disabled={readOnly}
+                                                    />
+                                                    <LabSelect
+                                                      locale={locale}
+                                                      label={m['builder.unit']}
+                                                      value={
+                                                        (
+                                                          set.load as {
+                                                            unit: 'kg' | 'lb';
+                                                          }
+                                                        ).unit
+                                                      }
+                                                      options={[
+                                                        {
+                                                          value: 'kg',
+                                                          label:
+                                                            m['builder.kg'],
+                                                        },
+                                                        {
+                                                          value: 'lb',
+                                                          label:
+                                                            m['builder.lb'],
+                                                        },
+                                                      ]}
+                                                      onChange={(
+                                                        selectedValue,
+                                                      ) => {
+                                                        const unit =
+                                                          selectedValue as
+                                                            'kg' | 'lb';
+                                                        const val = (
+                                                          set.load as {
+                                                            value: string;
+                                                          }
+                                                        ).value;
+                                                        commit(() =>
+                                                          updateWorkoutSet(
+                                                            doc,
+                                                            set.id,
+                                                            {
+                                                              load: {
+                                                                mode: loadMode as
+                                                                  | 'added_weight'
+                                                                  | 'assisted',
+                                                                value: val,
+                                                                unit,
+                                                              },
+                                                            },
+                                                          ),
+                                                        );
+                                                      }}
+                                                      disabled={readOnly}
+                                                      dataField="load-unit"
+                                                    />
+                                                  </div>
+                                                )}
+                                              </td>
+                                              <td>
+                                                <button
+                                                  type="button"
+                                                  className={`${styles.iconBtn} ${styles.iconBtnDanger}`}
+                                                  data-action="remove-set"
+                                                  title={m['builder.removeSet']}
+                                                  aria-label={
+                                                    m['builder.removeSet']
+                                                  }
+                                                  onClick={() =>
+                                                    handleRemoveSet(
+                                                      item.id,
+                                                      set.id,
+                                                    )
+                                                  }
+                                                  disabled={readOnly}
+                                                >
+                                                  <Trash2
+                                                    size={14}
+                                                    aria-hidden
+                                                  />
+                                                  <span
+                                                    className={styles.srOnly}
+                                                  >
+                                                    {m['builder.removeSet']}
+                                                  </span>
+                                                </button>
+                                              </td>
+                                            </tr>
+                                          );
+                                        })}
+                                      </tbody>
+                                    </table>
+                                  )}
+                                </div>
+                              </article>
+                            </Sortable.Item>
+                          );
+                        })
+                      )}
+                    </div>
+                  </Sortable.Content>
+                  <Sortable.Overlay
+                    style={{ width: 'min(260px, 80vw)', height: 'auto' }}
+                  >
+                    {({ value }) => {
+                      const dragged = day.items.find(
+                        (entry) => entry.id === value,
                       );
-                    })
-                  )}
-                </div>
+                      if (!dragged) return null;
+                      return (
+                        <div
+                          className={styles.dragOverlay}
+                          dir={dirFor(locale)}
+                        >
+                          <strong dir="auto">{dragged.name || ''}</strong>
+                        </div>
+                      );
+                    }}
+                  </Sortable.Overlay>
+                </Sortable.Root>
               )}
             </section>
           );

@@ -133,6 +133,31 @@ export async function getPackageInstallmentReport(
   return (result.data as PackageInstallmentReportResult | null) ?? null;
 }
 
+export type CollectionCommissionRow = {
+  event_id: string;
+  commission_minor: string;
+  converted_egp_exact: string | null;
+};
+
+/** Per-collection commission, same PO/WO wall as the commission report. */
+export async function getPackageCollectionCommissions(
+  workspaceId: string,
+  monthStart: string,
+): Promise<CollectionCommissionRow[] | null> {
+  const access = await reportingClient(workspaceId);
+  if (access.status !== 'ok') return null;
+  const result = await access.client.rpc('package_collection_commissions', {
+    workspace_id: workspaceId,
+    month_start: monthStart,
+  });
+  const data = result.data as {
+    status: string;
+    commissions?: CollectionCommissionRow[];
+  } | null;
+  if (result.error || data?.status !== 'ok') return null;
+  return data.commissions ?? [];
+}
+
 export type PlatformBreakdown = 'month' | 'package';
 
 export type PlatformMetricTotals = {
@@ -168,6 +193,8 @@ export type PlatformAggregateReportResult =
       breakdown: PlatformBreakdown;
       totals: PlatformMetricTotals;
       workspaceAggregates: WorkspaceAggregateRow[];
+      /** All workspaces on the platform (exact count); undefined when unknown. */
+      workspaceTotal?: number;
       breakdowns: PlatformBreakdownRow[];
     }
   | ReportDenied
@@ -225,6 +252,7 @@ export type BackendAggregateCurrencyTotal = {
 
 export type BackendAggregateWorkspaceTotal = BackendAggregateCurrencyTotal & {
   workspace_id: string;
+  workspace_name?: string | null;
 };
 
 export type BackendAggregateMonthTotal = BackendAggregateCurrencyTotal & {
@@ -245,6 +273,7 @@ export type BackendAggregateResponse = {
   };
   workspace_counts?: {
     workspace_id: string;
+    workspace_name?: string | null;
     distinct_clients: number;
     distinct_subscriptions: number;
   }[];
@@ -347,8 +376,7 @@ export async function getPlatformAggregateReport(params: {
 
   let totalRevenueMinor = 0n;
   let totalPendingFx = 0;
-  // Platform revenue total = sum of the rounded WORKSPACE partitions
-  // (CR-029-05, #417) so it reconciles with the displayed workspace rows.
+  // Preserve spec 029 currency partitions and their materialized minor units.
   for (const workspace of payload.workspaces ?? []) {
     if (workspace.converted_egp_minor) {
       totalRevenueMinor += BigInt(workspace.converted_egp_minor);
@@ -368,16 +396,6 @@ export async function getPlatformAggregateReport(params: {
     clientCount: Number(payload.counts?.distinct_clients ?? 0),
     pendingFxCount: totalPendingFx,
   };
-
-  let wsQuery = access.client
-    .from('workspaces')
-    .select('id, name')
-    .order('name');
-  if (params.workspaceId && params.workspaceId !== 'all') {
-    wsQuery = wsQuery.eq('id', params.workspaceId);
-  }
-  const wsResult = await wsQuery;
-  const workspaces = wsResult.data ?? [];
 
   const wsRevenueMap = new Map<string, bigint>();
   const wsPendingMap = new Map<string, number>();
@@ -403,18 +421,49 @@ export async function getPlatformAggregateReport(params: {
     });
   }
 
-  const workspaceAggregates: WorkspaceAggregateRow[] = workspaces.map((ws) => {
-    const counts = wsCountsMap.get(ws.id);
-    const pending = wsPendingMap.get(ws.id) ?? 0;
-    return {
-      workspaceId: ws.id,
-      workspaceName: ws.name,
-      revenueConvertedEgpMinor: (wsRevenueMap.get(ws.id) ?? 0n).toString(),
-      subscriptionCount: counts?.subs ?? 0,
-      clientCount: counts?.clients ?? 0,
-      pendingFxCount: pending,
-    };
-  });
+  // PO-BG-20: rows come from the payload (every workspace with activity, names
+  // included), not from a row-capped workspaces select.
+  const wsNames = new Map<string, string>();
+  for (const w of payload.workspaces ?? []) {
+    if (w.workspace_name) wsNames.set(w.workspace_id, w.workspace_name);
+  }
+  for (const wc of payload.workspace_counts ?? []) {
+    if (wc.workspace_name) wsNames.set(wc.workspace_id, wc.workspace_name);
+  }
+  const wsIds = new Set<string>([
+    ...wsRevenueMap.keys(),
+    ...wsPendingMap.keys(),
+    ...wsCountsMap.keys(),
+  ]);
+  const missingNames = [...wsIds].filter((id) => !wsNames.has(id));
+  for (let i = 0; i < missingNames.length; i += 200) {
+    const named = await access.client
+      .from('workspaces')
+      .select('id, name')
+      .in('id', missingNames.slice(i, i + 200));
+    for (const ws of named.data ?? []) wsNames.set(ws.id, ws.name);
+  }
+  let workspaceTotal: number | undefined;
+  if (!params.workspaceId || params.workspaceId === 'all') {
+    const counted = await access.client
+      .from('workspaces')
+      .select('id', { count: 'exact', head: true });
+    if (typeof counted.count === 'number') workspaceTotal = counted.count;
+  }
+
+  const workspaceAggregates: WorkspaceAggregateRow[] = [...wsIds]
+    .map((id) => {
+      const counts = wsCountsMap.get(id);
+      return {
+        workspaceId: id,
+        workspaceName: wsNames.get(id) ?? '',
+        revenueConvertedEgpMinor: (wsRevenueMap.get(id) ?? 0n).toString(),
+        subscriptionCount: counts?.subs ?? 0,
+        clientCount: counts?.clients ?? 0,
+        pendingFxCount: wsPendingMap.get(id) ?? 0,
+      };
+    })
+    .sort((a, b) => a.workspaceName.localeCompare(b.workspaceName));
 
   const breakdowns: PlatformBreakdownRow[] = [];
   if (params.breakdown === 'month') {
@@ -516,6 +565,7 @@ export async function getPlatformAggregateReport(params: {
     breakdown: params.breakdown,
     totals,
     workspaceAggregates,
+    workspaceTotal,
     breakdowns,
   };
 }

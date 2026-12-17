@@ -63,6 +63,12 @@ All reads use app authorization and database scope/role checks. Page size defaul
 
 Do not grant wildcard/embedded base reads to make these work. Verify raw PostgREST paths, embedding and direct RPCs separately. Generic not_permitted for unauthorized/foreign/nonexistent targets; no receipt projection from a read failure.
 
+## BE-11 later-installment context and collection (FR-031, S93-PO-10)
+
+On the approved registration full-page review, the PO/WO/Sales payment-context read returns the existing `PaymentHistory` obligations shape: `{subscriptionId, obligations:[{obligation_id,seq,amount_minor,currency,due_on,paid, collected_on,revision,tail_event_id,kind}], commissionEvents?}`. It is workspace-scoped and requires `record_payment`; PO/WO retain their authorized correction/reversal projection, while Sales receives no `commissionEvents`, commission amount, or rate fields. WO and Sales may only read and record within their own authorized workspace. Trainer, Client, and foreign workspace callers receive the generic denial. This is a narrow extension of the existing subscription payment status projection, not a base-table grant or a new collection writer.
+
+Recording calls the existing `installment_collect` operation with its explicit expected sequence, amount, currency, revision, predecessor, confirmation and idempotency key. It appends a collection only. No edit/delete/correction/reversal operation is exposed to Sales or WO; PO-only `collection_correct` remains unchanged. The existing database operation must continue to enforce activation and all-earlier-obligations-paid (FR-027), even when the new read exposes unpaid rows. Mutation probes remove each app/database role, workspace-scope, projection, and sequence/activation authorization check and must be detected by tests.
+
 ## Narrow client status and automatic navigation
 
 F12 creates `/account/status` in the separate client route group; this is the standalone Pending/Approved/Rejected page, not an intake page. Verify Auth through `getUser()` and the safe self-status association, never through staff role membership, caller IDs or an approval claim in JWT. Existing middleware already requires authentication for this path; keep it protected. On expired/missing Auth use the existing login flow with safe return path `/account/status`, no token/PII. Staff/non-client sessions get generic denial, not another client's status.

@@ -8,3 +8,35 @@
     transition-delay: 0ms !important;
   }
 }
+
+.pageContent {
+  min-width: 0;
+  flex: 1;
+}
+
+.pageContent::before {
+  content: '';
+  float: inline-end;
+  inline-size: 276px;
+  block-size: 64px;
+  pointer-events: none;
+}
+
+.notificationsControl :global(#staff-notifications-panel) {
+  inset-inline-end: 0;
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .notificationsControl :global(#staff-notifications-panel) {
+    inset-inline-end: clamp(-104px, calc(100vw - 872px), 0px);
+  }
+}
+
+@media (max-width: 767px) {
+  .pageContent::before {
+    display: block;
+    float: none;
+    inline-size: 100%;
+    block-size: 72px;
+  }
+}

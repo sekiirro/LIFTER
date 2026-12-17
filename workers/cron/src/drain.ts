@@ -65,6 +65,10 @@ type RpcMethods = {
     args: { p_job_id: string; p_lease_token: string };
     result: boolean;
   };
+  run_trainer_deadline_notices: {
+    args: Record<string, never>;
+    result: number;
+  };
   run_subscription_expiry_notices: {
     args: Record<string, never>;
     result: number;

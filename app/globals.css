@@ -1,46 +1,156 @@
+/*
+ * Global layer (S91 W0-S1). Tokens, Tailwind theme and shadcn variables are GENERATED
+ * from design-system/tokens.source.mjs (see app/design/). Only element resets live here.
+ */
+@import './design/fonts.css';
+
+:root {
+  --workspace-canvas: light-dark(#f0f0f2, #0a0a0b);
+  /* Floating layers (select/menu/popover/tooltip content) render above every modal scrim,
+     drawer and palette (max 100) so they stay clickable inside dialogs. */
+  --z-popover: 200;
+}
+
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-body,
+@layer base {
+  body,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p {
+    margin: 0;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  /* HIG control height for native fields (>= 24 px target everywhere). */
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='hidden']),
+  select {
+    min-block-size: var(--control-md);
+  }
+
+  button {
+    min-block-size: var(--control-sm);
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.locale-transition-surface {
+  view-transition-name: locale-content;
+}
+
+@keyframes locale-fade-in {
+  from {
+    opacity: 0.82;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes locale-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.82;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(locale-content) {
+    animation: locale-fade-out 110ms ease-out both;
+  }
+  ::view-transition-new(locale-content) {
+    animation: locale-fade-in 110ms ease-out both;
+  }
+}
+
+body {
+  min-block-size: 100dvb;
+  background: var(--bg);
+  color: var(--label);
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  letter-spacing: var(--type-body-tracking);
+  font-optical-sizing: auto;
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  isolation: isolate;
+}
+
+:lang(ar) body {
+  letter-spacing: 0;
+}
+
 h1,
 h2,
 h3,
 h4,
 h5,
-h6,
-p {
-  margin: 0;
+h6 {
+  font-family: var(--font-heading);
 }
 
-body {
+.app-content-layer {
+  position: relative;
   min-block-size: 100dvb;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  line-height: var(--line-height-body);
 }
 
-:lang(ar) {
-  --font-sans:
-    var(--font-plex-arabic), var(--font-geist), system-ui, sans-serif;
-  font-family: var(--font-sans);
+/* Transitional text-role names used by pages that are not rebuilt yet; they resolve to HIG text styles. */
+.type-eyebrow,
+.type-meta {
+  font-size: var(--type-caption-1-size);
+  line-height: var(--type-caption-1-leading);
 }
-
-:lang(en) {
-  --font-sans:
-    var(--font-geist), var(--font-plex-arabic), system-ui, sans-serif;
-  font-family: var(--font-sans);
+.type-eyebrow {
+  font-weight: 600;
 }
-
-button,
-input,
-select,
-textarea {
-  font: inherit;
+.type-body {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+}
+.type-card-title {
+  font-size: var(--type-headline-size);
+  line-height: var(--type-headline-leading);
+  font-weight: 600;
+}
+.type-section-title {
+  font-size: var(--type-title-3-size);
+  line-height: var(--type-title-3-leading);
+  font-weight: 600;
+}
+.type-kpi-value,
+.stat-value {
+  font-size: var(--type-title-1-size);
+  line-height: var(--type-title-1-leading);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.type-display {
+  font-size: var(--type-large-title-size);
+  line-height: var(--type-large-title-leading);
+  font-weight: 700;
 }
 
 img,
@@ -50,9 +160,10 @@ video {
   block-size: auto;
 }
 
+/* Focus ring: HIG tint ring on every focusable element. */
 :focus-visible {
-  outline: 2px solid var(--brand-ring);
-  outline-offset: 2px;
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
 }
 
 [dir='rtl'] [data-icon-mirror] {
@@ -70,14 +181,179 @@ video {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
-    animation-delay: 0ms !important;
-    scroll-behavior: auto !important;
   }
+}
+
+.ui-popover[data-state='open'] {
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: ui-popover-in var(--duration-fast) var(--ease-out);
+}
+
+@keyframes ui-popover-in {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Workspace brand scope (registration hero branding): maps derived per-mode values onto the brand-* names. */
+[data-brand-scope] {
+  --brand-fill: var(--brand-fill-light);
+  --brand-fill-hover: var(--brand-fill-hover-light);
+  --brand-on-fill: var(--brand-on-fill-light);
+  --brand-text: var(--brand-text-light);
+  --brand-ring: var(--brand-ring-light);
+}
+:root[data-theme='dark'] [data-brand-scope] {
+  --brand-fill: var(--brand-fill-dark);
+  --brand-fill-hover: var(--brand-fill-hover-dark);
+  --brand-on-fill: var(--brand-on-fill-dark);
+  --brand-text: var(--brand-text-dark);
+  --brand-ring: var(--brand-ring-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) [data-brand-scope] {
+    --brand-fill: var(--brand-fill-dark);
+    --brand-fill-hover: var(--brand-fill-hover-dark);
+    --brand-on-fill: var(--brand-on-fill-dark);
+    --brand-text: var(--brand-text-dark);
+    --brand-ring: var(--brand-ring-dark);
+  }
+}
+
+/* Client records and standalone editors share the Lab canvas and resize handles. */
+:is([data-client-record], [data-lab-canvas]) {
+  --record-canvas: #f5f5f7;
+  --record-grip: rgb(0 0 30 / 14%);
+  --record-grip-active: #0a6cff;
+  --record-chart: #257de0;
+  background: var(--owner-page-background, var(--record-canvas));
+}
+:root[data-theme='dark'] :is([data-client-record], [data-lab-canvas]) {
+  --record-canvas: #0e0e10;
+  --record-grip: rgb(255 255 255 / 14%);
+  --record-grip-active: #3d8bff;
+  --record-chart: #338ced;
+}
+/* Tailwind's reset clears the user-agent auto margin for native dialogs. */
+dialog:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+html:has(dialog:modal) {
+  overflow: hidden;
+}
+
+/* Prototype text scale (14px base) for the client record. :lang() rules in tokens.css
+   match every descendant, so the override must too. */
+:is(
+  [data-client-record][data-client-record],
+  [data-lab-canvas][data-lab-canvas]
+),
+:is(
+    [data-client-record][data-client-record],
+    [data-lab-canvas][data-lab-canvas]
+  )
+  * {
+  --type-headline-size: 14px;
+  --type-body-size: 14px;
+  --type-body-leading: 20px;
+  --type-callout-size: 13.5px;
+  --type-callout-leading: 19px;
+  --type-subheadline-size: 13.5px;
+  --type-subheadline-leading: 19px;
+  --type-footnote-size: 12.5px;
+  --type-footnote-leading: 17px;
+  --type-caption-1-size: 12px;
+  --type-caption-1-leading: 16px;
+  --type-caption-2-size: 12px;
+  --type-caption-2-leading: 16px;
+}
+
+/* Revenue Overview: prototype tokens (light, dark), scoped to the page. */
+.rvx {
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 140ms;
+  --t: 260ms;
+  --t-slow: 620ms;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s8: 32px;
+  --r-sm: 7px;
+  --r: 10px;
+  --r-lg: 14px;
+  --rail: 400px;
+  /* Prototype palette, verbatim (light, dark). */
+  --bg: var(--workspace-canvas);
+  --panel: light-dark(#fff, #161618);
+  --raised: light-dark(#fff, #1d1d20);
+  --field: light-dark(#f3f3f5, #242427);
+  --field2: light-dark(#ebebee, #2c2c30);
+  --hover: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.045));
+  --press: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.08));
+  --sel: light-dark(rgba(0, 113, 227, 0.07), rgba(10, 132, 255, 0.12));
+  --line: light-dark(rgba(0, 0, 0, 0.07), rgba(255, 255, 255, 0.07));
+  --line2: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.13));
+  --text: light-dark(#1d1d1f, #f5f5f7);
+  --text2: light-dark(#616166, #a1a1a6);
+  /* --text3 raised from the prototype's #a1a1a6 / #6b6b70, which fail WCAG AA */
+  --text3: light-dark(#66666b, #98989d);
+  --accent: light-dark(#0071e3, #0a84ff);
+  --accent-soft: light-dark(rgba(0, 113, 227, 0.09), rgba(10, 132, 255, 0.15));
+  --seg-bg: light-dark(rgba(0, 0, 0, 0.055), rgba(255, 255, 255, 0.065));
+  --seg-pill: light-dark(#fff, #2e2e32);
+  --seg-shadow:
+    0 1px 2px light-dark(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.45)),
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.05), rgba(255, 255, 255, 0.08));
+  --shadow-pop:
+    light-dark(
+      0 12px 32px rgba(0, 0, 0, 0.13),
+      0 14px 36px rgba(0, 0, 0, 0.55)
+    ),
+    0 0 0 0.5px light-dark(rgba(0, 0, 0, 0.1), rgba(255, 255, 255, 0.12));
+  --grid: light-dark(#e7e7e9, #2a2a2e);
+  --base: light-dark(#c7c7cc, #47474c);
+  --skel: light-dark(#ececef, #222225);
+  --skel2: light-dark(#f6f6f8, #2a2a2e);
+  --cur-EGP: light-dark(#257de0, #338ced);
+  --cur-USD: #00a888;
+  --cur-SAR: light-dark(#b0569e, #bd63ad);
+  --cur-X: light-dark(#6e6e73, #a1a1a6);
+  --c-over: #dc3c3d;
+  --over-ink: light-dark(#c22f30, #ff7a7a);
+  --over-soft: light-dark(rgba(220, 60, 61, 0.09), rgba(220, 60, 61, 0.17));
+  --c-up: light-dark(#6e6e73, #a1a1a6);
+  --c-nod: light-dark(#a1a1a6, #6b6b70);
+  --peak-ink: var(--label);
+  --ghost: light-dark(#b9b9bf, #55555b);
+  --refund: light-dark(#8e8e95, #7c7c84);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.006em;
+  color: var(--text);
+  --rv-ring1: rgba(0, 0, 0, 0.035);
+  --rv-white: #fff;
+  --rv-ring2: rgba(0, 0, 0, 0.03);
+  --rv-tag-ink: light-dark(#0058b0, #5cb0ff);
+  --rv-ring3: rgba(0, 0, 0, 0.025);
+  --rv-knob: rgba(0, 0, 0, 0.25);
 }

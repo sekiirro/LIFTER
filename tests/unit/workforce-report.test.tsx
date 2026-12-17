@@ -7,7 +7,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import WorkforceReportPage from '../../app/(app)/workforce/report/page';
+import WorkforceReportPage from '../../app/(app)/(gated)/workforce/report/page';
 import { WorkforceReportView } from '../../components/workforce/WorkforceReportView';
 import {
   WorkforceLedgerDisputeEntry,
@@ -916,16 +916,17 @@ describe('WorkforceReportPage server route', () => {
     mocks.rpc.mockReset();
 
     mocks.cookies.mockResolvedValue({ get: () => ({ value: 'en' }) });
-    mocks.session.mockResolvedValue({
-      from: () => ({
-        select: () => ({
-          order: () =>
-            Promise.resolve({
-              data: [{ id: wsId, name: 'Main Gym' }],
-              error: null,
-            }),
-        }),
+    mocks.from.mockReturnValue({
+      select: () => ({
+        order: () =>
+          Promise.resolve({
+            data: [{ id: wsId, name: 'Main Gym' }],
+            error: null,
+          }),
       }),
+    });
+    mocks.session.mockResolvedValue({
+      from: mocks.from,
       rpc: mocks.rpc,
     });
   });
@@ -992,6 +993,50 @@ describe('WorkforceReportPage server route', () => {
     const html = renderToStaticMarkup(page);
     expect(html).toContain('Workforce report');
     expect(html).toContain('Coach Ahmed');
+  });
+
+  it('resolves a requested PO workspace beyond the first 1000 rows', async () => {
+    const requestedWorkspaceId = '33333333-3333-3333-3333-333333333333';
+    const maybeSingle = vi.fn().mockResolvedValue({
+      data: { id: requestedWorkspaceId, name: 'Workspace beyond row limit' },
+      error: null,
+    });
+    const eq = vi.fn().mockReturnValue({ maybeSingle });
+    mocks.actor.mockResolvedValue({
+      userId: 'po-id',
+      role: 'platform_owner',
+      activeWorkspaceIds: [],
+    });
+    mocks.from.mockReturnValue({
+      select: vi
+        .fn()
+        .mockReturnValueOnce({
+          order: () =>
+            Promise.resolve({
+              data: [{ id: wsId, name: 'Main Gym' }],
+              error: null,
+            }),
+        })
+        .mockReturnValueOnce({ eq }),
+    });
+    mocks.rpc.mockImplementation((functionName: string) =>
+      Promise.resolve({
+        data: functionName === 'get_sales_funnel' ? [] : sampleReport,
+        error: null,
+      }),
+    );
+
+    const page = await WorkforceReportPage({
+      searchParams: Promise.resolve({ workspace: requestedWorkspaceId }),
+    });
+    const html = renderToStaticMarkup(page);
+
+    expect(eq).toHaveBeenCalledWith('id', requestedWorkspaceId);
+    expect(html).toContain('Workforce report');
+    expect(mocks.rpc).toHaveBeenCalledWith('p7_workforce_report', {
+      p_workspace_id: requestedWorkspaceId,
+      p_month: expect.stringMatching(/^\d{4}-\d{2}-01$/),
+    });
   });
 
   it('WF-UUID-01: renders staff display names and no raw UUIDs in totals and sales tables (EN/AR)', () => {

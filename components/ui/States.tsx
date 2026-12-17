@@ -32,29 +32,63 @@ export function Skeleton({
   );
 }
 
-type StateProps = { title: string; description?: string };
+type StateProps = {
+  title: string;
+  description?: string;
+  headingLevel?: 'h2' | 'h3';
+  align?: 'center' | 'start';
+};
 function State({
   title,
   description,
   icon,
   children,
   alert = false,
+  headingLevel = 'h3',
+  align = 'center',
 }: StateProps & {
   icon: IconName;
   children?: React.ReactNode;
   alert?: boolean;
 }) {
+  const Heading = headingLevel;
   return (
-    <div className={styles.state} role={alert ? 'alert' : undefined}>
-      <Icon name={icon} />
-      <h3>{title}</h3>
+    <div
+      className={[styles.state, align === 'start' && styles.stateStart]
+        .filter(Boolean)
+        .join(' ')}
+      role={alert ? 'alert' : undefined}
+    >
+      <span className={styles.stateIcon}>
+        <Icon name={icon} />
+        <span className={styles.stateDot} aria-hidden="true" />
+      </span>
+      <Heading className="m-0 text-title-3 text-label">{title}</Heading>
       {description && <p>{description}</p>}
       {children}
     </div>
   );
 }
-export function EmptyState(props: StateProps & { children?: ReactNode }) {
-  return <State {...props} icon="inbox" />;
+export function EmptyState({
+  actionLabel,
+  onAction,
+  children,
+  ...props
+}: StateProps & {
+  children?: ReactNode;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <State {...props} icon="inbox">
+      {children}
+      {actionLabel && onAction ? (
+        <Button variant="primary" onClick={onAction}>
+          {actionLabel}
+        </Button>
+      ) : null}
+    </State>
+  );
 }
 export function NoResults(props: StateProps) {
   return <State {...props} icon="search" />;

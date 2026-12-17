@@ -1,0 +1,80 @@
+:global(nextjs-portal) {
+  display: none;
+}
+.preview {
+  min-block-size: 100dvb;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-family: var(--font-sans);
+}
+.controls {
+  position: fixed;
+  z-index: 10;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+  display: flex;
+  gap: 8px;
+}
+.controls button {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text);
+  background: var(--color-card);
+  cursor: pointer;
+}
+.content {
+  display: grid;
+  align-content: center;
+  min-block-size: 100dvb;
+  padding: 24px;
+  text-align: center;
+}
+.content h1 {
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 600;
+}
+.content p {
+  margin-block-start: 8px;
+  color: var(--color-text-muted);
+}
+.eyebrow {
+  color: var(--brand-fill);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+.comparison {
+  position: fixed;
+  z-index: 5;
+  inset-inline: 12px;
+  inset-block-end: calc(8px + env(safe-area-inset-bottom));
+  display: block;
+}
+.sample {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+.sample > span {
+  color: var(--color-text-muted);
+  font-size: 9px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.sample :global(.nimbus-nav) {
+  inline-size: 100%;
+  transform: none;
+  transform-origin: center top;
+  margin-block-end: 0;
+}
+.sample :global(.nimbus-item) {
+  flex: 1;
+  justify-content: center;
+}
+.navbar {
+  inline-size: 100%;
+}

@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from '../integration/terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,10 +11,13 @@ import { sql } from '../integration/harness';
 import { clientContext } from '../integration/client-accounts-fixture';
 import { graph } from '../integration/registration-approval-fixture';
 import { getMessages } from '../../lib/i18n';
+import { cairoCurrentMonth } from '../../lib/workforce/report';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { WORKFORCE_DISPUTE_REASON_LABELS } from '../../components/workforce/WorkforceLedgerDisputeEntry';
+import { settleAnimations } from './settle-animations';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:3000';
+test.use({ reducedMotion: 'reduce' });
 const locales = ['en', 'ar'] as const;
 const themes = ['light', 'dark'] as const;
 const viewports = {
@@ -116,6 +120,9 @@ async function seedCheckinFixture() {
   try {
     const res = await db.begin(async (tx) => {
       await tx`set transaction isolation level repeatable read`;
+      // Keep this fixture's published terms version current through its form
+      // version insert. Other e2e workers share the global policy table.
+      await tx`lock table app_private.terms_policy_versions in share mode`;
       const ids = await graph(tx, f);
       const [clock] = await tx`
         select (clock_timestamp() at time zone 'Africa/Cairo')::date::text as today
@@ -129,9 +136,7 @@ async function seedCheckinFixture() {
         ${randomUUID()},'po_override'
       )`;
 
-      const terms = `p7-e2e-${randomUUID()}`;
-      await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-        values(${terms},'terms','published')`;
+      const terms = await currentTermsPolicyVersion(tx);
       const formId = randomUUID();
       await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${f.wsA.id},'P7 e2e synthetic check-in')`;
@@ -227,6 +232,7 @@ async function setPreferences(
 }
 
 async function axeClean(page: Page) {
+  await settleAnimations(page);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -264,7 +270,9 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
     const row = page.getByTestId(`checkin-row-${assignmentId}`);
     await expect(row).toBeVisible();
     await expect(
-      row.getByText(enMessages['workforce.checkin.formStatus.submitted']),
+      row.getByText(enMessages['workforce.checkin.formStatus.submitted'], {
+        exact: true,
+      }),
     ).toBeVisible();
     await expect(
       row.getByText(enMessages['workforce.checkin.followStatus.late'], {
@@ -299,6 +307,8 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
     await expect(
       page.getByText(enMessages['workforce.checkin.followUp.success']),
     ).toBeVisible();
+
+    await page.getByRole('tab', { name: /Reviewed \(/ }).click();
 
     // Row updates to "Followed up" badge
     await expect(
@@ -394,10 +404,14 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
               name: messages['workforce.checkin.title'],
             }),
           ).toBeVisible();
-          const disputeRow = page.getByTestId(`followup-dispute-${disputeId}`);
+          const disputeRow = page
+            .getByRole('region', {
+              name: messages['workforce.checkin.dispute.resolveTitle'],
+            })
+            .getByTestId(`followup-dispute-${disputeId}`);
           await expect(disputeRow).toBeVisible();
           await expect(
-            page.getByText(
+            disputeRow.getByText(
               messages[
                 'workforce.checkin.dispute.reason.follow_up_not_recorded'
               ],
@@ -408,10 +422,14 @@ test.describe('P7 T006 Trainer Weekly Check-ins UI', () => {
           );
           await expect(disputeRow).not.toContainText(/follow_up_not_recorded/i);
           await expect(disputeRow).not.toContainText(/\bopen\b|\bresolved\b/i);
-          const checkinRow = page.getByTestId(`checkin-row-${assignmentId}`);
+          const checkinRow = page
+            .getByRole('list', {
+              name: messages['s93.checkins.resultLabel'],
+            })
+            .getByTestId(`checkin-row-${assignmentId}`);
           await expect(checkinRow).not.toContainText(f.trainerA.userId);
           await expect(
-            page.getByTestId(`resolve-dispute-${disputeId}`),
+            disputeRow.getByTestId(`resolve-dispute-${disputeId}`),
           ).toBeVisible();
 
           // Axe accessibility check
@@ -464,6 +482,19 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
     await db.end();
   }
 
+  const workspaceAccess = await f.po.client
+    .from('workspaces')
+    .select('id')
+    .eq('id', f.wsA.id)
+    .maybeSingle();
+  expect(workspaceAccess.error?.code ?? null).toBeNull();
+  expect(workspaceAccess.data?.id).toBe(f.wsA.id);
+  const reportAccess = await f.po.client.rpc('p7_workforce_report', {
+    p_workspace_id: f.wsA.id,
+    p_month: `${cairoCurrentMonth()}-01`,
+  });
+  expect(reportAccess.error?.code ?? null).toBeNull();
+
   const directory = screenshotsDir();
   await signIn(context, f.po.client);
 
@@ -498,12 +529,23 @@ test('T037 opens a dispute from the PO ledger row across EN/AR, light/dark, and 
         const ledger = page.locator('[role="region"][aria-label]').filter({
           hasText: messages['workforce.report.ledger.title'],
         });
-        const row = ledger.getByRole('row').filter({
-          hasText: messages['workforce.report.ledger.category.checkinDelay'],
-        });
+        const row = ledger
+          .getByRole('row')
+          .filter({
+            hasText: messages['workforce.report.ledger.category.checkinDelay'],
+          })
+          .filter({ hasText: '-0.50' });
         await expect(row).toBeVisible();
         if (viewportName === 'mobile') {
-          const ledgerTable = ledger.locator('table');
+          const ledgerTable = ledger.locator('table').filter({
+            has: page
+              .getByRole('row')
+              .filter({
+                hasText:
+                  messages['workforce.report.ledger.category.checkinDelay'],
+              })
+              .filter({ hasText: '-0.50' }),
+          });
           await expect(ledgerTable).toHaveClass(/ledgerTable/);
           const staffCell = row.locator('[id^="ledger-staff-"]');
           await expect(staffCell).toBeVisible();

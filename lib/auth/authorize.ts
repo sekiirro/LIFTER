@@ -4,6 +4,7 @@ export type Actor = {
   userId: string;
   role: Role | null;
   activeWorkspaceIds: readonly string[];
+  suspendedWorkspaceIds?: readonly string[];
   deleted?: boolean;
 };
 

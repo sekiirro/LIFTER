@@ -258,7 +258,7 @@ describe('Spec 028 FR-001 client expiry notices through the existing F22 inbox',
     expect(kinds(await readAs(late))).toContain('subscription_expiring_t1');
   });
 
-  it('suppresses obsolete client stages after renewal, freeze, or full refund', async () => {
+  it('supersedes stale client stages after renewal and freeze, while retaining history', async () => {
     const renewed = await p.makeClient({
       activate: true,
       label: 'expiry renewal',
@@ -291,7 +291,8 @@ describe('Spec 028 FR-001 client expiry notices through the existing F22 inbox',
     const [renewalRows] = await p.db`
       select count(*) filter (where notice_kind = 'subscription_expiring_t1')::integer as t1,
         count(*) filter (where notice_kind in (
-          'subscription_expiring_t3', 'subscription_expiring_t3_short_lead'))::integer as t3
+          'subscription_expiring_t3', 'subscription_expiring_t3_short_lead'))::integer as t3,
+        count(*) filter (where superseded_by = 'renewal')::integer as superseded
       from app_private.client_inbox_notices
       where workspace_id = ${p.fixture.wsA.id}::uuid
         and client_id = ${renewed.clientId}::uuid
@@ -300,6 +301,7 @@ describe('Spec 028 FR-001 client expiry notices through the existing F22 inbox',
           'subscription_expiring_t3', 'subscription_expiring_t3_short_lead'))`;
     expect(Number(renewalRows!.t1)).toBe(0);
     expect(Number(renewalRows!.t3)).toBe(1);
+    expect(Number(renewalRows!.superseded)).toBe(1);
 
     const frozen = await p.makeClient({
       activate: true,
@@ -328,7 +330,8 @@ describe('Spec 028 FR-001 client expiry notices through the existing F22 inbox',
     const [freezeRows] = await p.db`
       select count(*) filter (where notice_kind = 'subscription_expiring_t1')::integer as t1,
         count(*) filter (where notice_kind in (
-          'subscription_expiring_t3', 'subscription_expiring_t3_short_lead'))::integer as t3
+          'subscription_expiring_t3', 'subscription_expiring_t3_short_lead'))::integer as t3,
+        count(*) filter (where superseded_by = 'freeze')::integer as superseded
       from app_private.client_inbox_notices
       where workspace_id = ${p.fixture.wsA.id}::uuid
         and client_id = ${frozen.clientId}::uuid
@@ -337,6 +340,7 @@ describe('Spec 028 FR-001 client expiry notices through the existing F22 inbox',
           'subscription_expiring_t3', 'subscription_expiring_t3_short_lead')`;
     expect(Number(freezeRows!.t1)).toBe(0);
     expect(Number(freezeRows!.t3)).toBe(1);
+    expect(Number(freezeRows!.superseded)).toBe(1);
 
     const refunded = await p.makeClient({
       activate: true,
@@ -370,6 +374,81 @@ describe('Spec 028 FR-001 client expiry notices through the existing F22 inbox',
           'subscription_expiring_t3', 'subscription_expiring_t3_short_lead')`;
     expect(Number(refundRows!.t1)).toBe(0);
     expect(Number(refundRows!.t3)).toBe(1);
+  });
+
+  it('supersedes notices after a date adjustment only when the end date changes', async () => {
+    const changed = await p.makeClient({
+      activate: true,
+      label: 'expiry date adjustment',
+    });
+    await moveExpiryToTwoDays(changed);
+    const expiry = await expiryAt(changed);
+    await evaluate(new Date(expiry.getTime() - 72 * 60 * 60 * 1000));
+    const [before] = await p.db`
+      select (a.activated_at at time zone 'Africa/Cairo')::date::text as starts,
+        (app_private.f22_subscription_core(
+          ${p.fixture.wsA.id}::uuid, ${changed.clientId}::uuid))->>'effective_end_exclusive' as ends
+      from public.subscription_activations a where a.workspace_id = ${p.fixture.wsA.id}::uuid
+        and a.subscription_id = ${changed.subscriptionId}::uuid`;
+    const changedDate = await p.fixture.po.client.rpc(
+      'record_subscription_date_adjustment',
+      {
+        request: {
+          workspace_id: p.fixture.wsA.id,
+          client_id: changed.clientId,
+          subscription_id: changed.subscriptionId,
+          new_service_start_date: before!.starts,
+          new_service_end_exclusive: new Date(
+            new Date(`${before!.ends}T00:00:00Z`).getTime() + 86_400_000,
+          )
+            .toISOString()
+            .slice(0, 10),
+          request_key: randomUUID(),
+        },
+      },
+    );
+    expect(changedDate.error).toBeNull();
+    expect(changedDate.data).toMatchObject({ status: 'ok' });
+    const [stale] = await p.db`
+      select count(*)::integer as count from app_private.client_inbox_notices
+      where workspace_id = ${p.fixture.wsA.id}::uuid and client_id = ${changed.clientId}::uuid
+        and source_key = ${changed.subscriptionId}::uuid and superseded_by = 'date_adjustment'`;
+    expect(Number(stale!.count)).toBe(1);
+
+    const unchanged = await p.makeClient({
+      activate: true,
+      label: 'expiry date unchanged',
+    });
+    await moveExpiryToTwoDays(unchanged);
+    const unchangedExpiry = await expiryAt(unchanged);
+    await evaluate(new Date(unchangedExpiry.getTime() - 72 * 60 * 60 * 1000));
+    const [dates] = await p.db`
+      select (a.activated_at at time zone 'Africa/Cairo')::date::text as starts,
+        (app_private.f22_subscription_core(
+          ${p.fixture.wsA.id}::uuid, ${unchanged.clientId}::uuid))->>'effective_end_exclusive' as ends
+      from public.subscription_activations a where a.workspace_id = ${p.fixture.wsA.id}::uuid
+        and a.subscription_id = ${unchanged.subscriptionId}::uuid`;
+    const noChange = await p.fixture.po.client.rpc(
+      'record_subscription_date_adjustment',
+      {
+        request: {
+          workspace_id: p.fixture.wsA.id,
+          client_id: unchanged.clientId,
+          subscription_id: unchanged.subscriptionId,
+          new_service_start_date: dates!.starts,
+          new_service_end_exclusive: dates!.ends,
+          request_key: randomUUID(),
+        },
+      },
+    );
+    expect(noChange.error).toBeNull();
+    expect(noChange.data).toMatchObject({ status: 'ok' });
+    const [stillTrue] = await p.db`
+      select count(*)::integer as count from app_private.client_inbox_notices
+      where workspace_id = ${p.fixture.wsA.id}::uuid and client_id = ${unchanged.clientId}::uuid
+        and source_key = ${unchanged.subscriptionId}::uuid and superseded_at is null
+        and notice_kind = 'subscription_expiring_t3'`;
+    expect(Number(stillTrue!.count)).toBe(1);
   });
 
   it('uses the F13 Cairo first-existing expiry instant for T-3, T-1 and expiry stages', async () => {

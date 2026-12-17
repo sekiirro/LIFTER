@@ -789,21 +789,30 @@ export type FoodValidationResult = {
   warnings: FoodKcalWarning[];
 };
 
+export function estimatedFoodEnergy(
+  protein: number,
+  carbs: number,
+  fat: number,
+): number {
+  return 4 * protein + 4 * carbs + 9 * fat;
+}
+
+export function foodKcalWarning(
+  stated: number,
+  computed: number,
+): FoodKcalWarning | null {
+  return Math.abs(stated - computed) > Math.max(20, 0.1 * stated)
+    ? { field: 'kcal', code: 'kcal_macro_mismatch', computed, stated }
+    : null;
+}
+
 export function validateFoodInput(input: unknown): FoodValidationResult {
   const food = normalizeFoodInput(input);
-  const computed = 4 * food.protein + 4 * food.carbs + 9 * food.fat;
-  const stated = food.kcal;
-  const threshold = Math.max(20, 0.1 * stated);
-  const warnings: FoodKcalWarning[] = [];
-  if (Math.abs(stated - computed) > threshold) {
-    warnings.push({
-      field: 'kcal',
-      code: 'kcal_macro_mismatch',
-      computed,
-      stated,
-    });
-  }
-  return { food, warnings };
+  const warning = foodKcalWarning(
+    food.kcal,
+    estimatedFoodEnergy(food.protein, food.carbs, food.fat),
+  );
+  return { food, warnings: warning ? [warning] : [] };
 }
 
 export const normalizeFood = normalizeFoodInput;

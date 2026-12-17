@@ -112,7 +112,7 @@ it('valid name only allowlist and no actor/service dependency', async () => {
 });
 it('forces no-store on the public RPC transport', async () => {
   vi.stubEnv('SUPABASE_URL', 'http://localhost:54321');
-  vi.stubEnv('SUPABASE_ANON_KEY', 'test-anon');
+  vi.stubEnv('SUPABASE_ANON_KEY', 'sb_publishable_unit-fixture');
   const fetchSpy = vi.fn().mockResolvedValue({ ok: true });
   vi.stubGlobal('fetch', fetchSpy);
   mocks.rpc.mockResolvedValue({
@@ -127,8 +127,8 @@ it('forces no-store on the public RPC transport', async () => {
     method: 'POST',
     cache: 'force-cache',
     headers: {
-      apikey: 'test-anon',
-      Authorization: 'Bearer test-anon',
+      apikey: 'sb_publishable_unit-fixture',
+      Authorization: 'Bearer sb_publishable_unit-fixture',
     },
   });
   expect(fetchSpy).toHaveBeenCalledOnce();
@@ -136,7 +136,7 @@ it('forces no-store on the public RPC transport', async () => {
   expect(url).toBe('https://example.test/rpc');
   expect(init).toMatchObject({ method: 'POST', cache: 'no-store' });
   const headers = new Headers(init.headers);
-  expect(headers.get('apikey')).toBe('test-anon');
+  expect(headers.get('apikey')).toBe('sb_publishable_unit-fixture');
   expect(headers.has('Authorization')).toBe(false);
 });
 it('malformed token never reaches env, client or RPC', async () => {

@@ -26,7 +26,16 @@ it('T018 later collection requires activation; approval alone is insufficient', 
     status: 'stale_state',
   });
 });
-it('Q2 Trainer may collect an initial-purchase installment in its authorized workspace', async () => {
+it('S93-PO-10 client role cannot collect in its own approved workspace', async () => {
+  await probe(async (tx) => {
+    await activate(tx, f, p);
+    expect(
+      await sqlPay(tx, p.t.userId, 'collect', paymentRequest(f, p)),
+    ).toEqual({ status: 'not_permitted' });
+    expect(await state(tx, p.t)).toMatchObject({ payments: 1 });
+  });
+});
+it('S93-PO-10 Trainer cannot collect a later installment in an authorized workspace', async () => {
   await probe(async (tx) => {
     await activate(tx, f, p);
     const collected = await sqlPay(
@@ -35,14 +44,63 @@ it('Q2 Trainer may collect an initial-purchase installment in its authorized wor
       'collect',
       paymentRequest(f, p),
     );
-    expect(collected.status).toBe('ok');
-    expect(collected.receipt).toMatchObject({
-      operation: 'collect',
-      outcome: 'collected',
-      installment_seq: 2,
-      amount_minor: '400',
-    });
+    expect(collected).toEqual({ status: 'not_permitted' });
+    expect(await state(tx, p.t)).toMatchObject({ payments: 1 });
   });
+});
+it('FR-031 mutation probe proves the Trainer payment denial guards writes', async () => {
+  await probe(async (tx) => {
+    await activate(tx, f, p);
+    const [capabilityRow] = await tx`
+      select pg_catalog.pg_get_functiondef('app_private.role_has_capability(public.staff_role,text)'::regprocedure) as definition`;
+    const [actorRow] = await tx`
+      select pg_catalog.pg_get_functiondef('app_private.f12_actor_allowed(uuid,text,boolean)'::regprocedure) as definition`;
+    const [queueRow] = await tx`
+      select pg_catalog.pg_get_functiondef('app_private.f12_u5_authorized(uuid,text,boolean)'::regprocedure) as definition`;
+    const capabilityMutant = (capabilityRow!.definition as string).replace(
+      "when cap = 'record_payment'\n      then r in ('platform_owner', 'workspace_owner', 'sales')",
+      "when cap = 'record_payment'\n      then r in ('platform_owner', 'workspace_owner', 'sales', 'trainer')",
+    );
+    const actorMutant = (actorRow!.definition as string).replace(
+      "if cap='record_payment' and actor_role not in ('platform_owner','workspace_owner','sales') then return false; end if;",
+      '',
+    );
+    const queueMutant = (queueRow!.definition as string).replace(
+      /\s+or\s+\(capability\s*=\s*'record_payment'\s+and\s+actor_role\s+not\s+in\s*\('platform_owner','workspace_owner','sales'\)\)/,
+      '',
+    );
+    expect(capabilityMutant).not.toBe(capabilityRow!.definition);
+    expect(actorMutant).not.toBe(actorRow!.definition);
+    expect(queueMutant).not.toBe(queueRow!.definition);
+    await tx.unsafe(capabilityMutant);
+    await tx.unsafe(actorMutant);
+    await tx.unsafe(queueMutant);
+    const result = await sqlPay(
+      tx,
+      f.trainerA.userId,
+      'collect',
+      paymentRequest(f, p),
+    );
+    expect(result.status).not.toBe('not_permitted');
+  });
+});
+
+it('S93 BE-11 mutation probe: removing the collection RPC authorization wall defeats the client-denial assertion; transaction rollback restores it', async () => {
+  const rollback = new Error('rollback BE-11 collection RPC mutant');
+  await expect(
+    db.begin(async (tx) => {
+      await tx.unsafe(`create or replace function public.installment_collect(request jsonb)
+        returns jsonb language sql volatile security definer set search_path='' as $$ select '{"status":"ok"}'::jsonb $$`);
+      const leaked = await sqlPay(
+        tx,
+        p.t.userId,
+        'collect',
+        paymentRequest(f, p),
+      );
+      expect(leaked.status).toBe('ok');
+      throw rollback;
+    }),
+  ).rejects.toBe(rollback);
 });
 for (const who of ['po', 'woA', 'salesA'] as const)
   it(`T018 ${who} full early collection after activation, past date, exact snapshot commission`, async () => {
@@ -159,9 +217,8 @@ it('T018 all U4 foreign/nonexistent targets and disallowed roles have generic de
       ).toEqual({ status: 'not_permitted' });
     if (kind === 'collect')
       expect(
-        (await pay(f.actors.trainerA.client, kind, paymentRequest(f, p, kind)))
-          .status,
-      ).not.toBe('not_permitted');
+        await pay(f.actors.trainerA.client, kind, paymentRequest(f, p, kind)),
+      ).toEqual({ status: 'not_permitted' });
     for (const extra of [
       { workspace_id: randomUUID() },
       { workspace_id: f.wsB.id },

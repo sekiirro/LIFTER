@@ -40,9 +40,8 @@ export function isLocalStaffResetEnvironment(
 
 export function buildStaffResetRedirectTo(
   appOrigin: string | undefined,
-  untrusted?: { next?: unknown; query?: unknown; headers?: unknown },
+  locale: 'ar' | 'en',
 ): string {
-  void untrusted;
   if (!appOrigin) throw new Error('Invalid app origin');
   let url: URL;
   try {
@@ -56,5 +55,7 @@ export function buildStaffResetRedirectTo(
     url.hostname === '[::1]';
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && loopback))
     throw new Error('Invalid app origin');
-  return new URL('/auth/recovery', url.origin).toString();
+  const redirect = new URL('/auth/recovery', url.origin);
+  redirect.searchParams.set('locale', locale);
+  return redirect.toString();
 }

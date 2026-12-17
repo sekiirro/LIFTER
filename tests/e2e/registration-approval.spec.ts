@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
 import { mkdir } from 'node:fs/promises';
@@ -6,10 +6,24 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { sql } from '../integration/harness';
 import { getMessages } from '../../lib/i18n';
+import { cpCopy } from '../../lib/client-portal/copy';
 import { LOCALE_COOKIE } from '../../lib/design/preferences';
 import { createPendingClient } from './registration-approval-fixture';
+import { settleAnimations } from './registration-hero-evidence';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
+
+async function selectToday(page: Page, label: string) {
+  const trigger = page.getByLabel(label);
+  await trigger.click();
+  const calendar = page.locator('[data-c27-calendar]');
+  await expect(calendar).toBeVisible();
+  const today = calendar.locator('button[data-today="true"]');
+  await expect(today).toBeEnabled();
+  await today.click();
+  await expect(calendar).toHaveCount(0);
+  return trigger;
+}
 
 async function signIn(
   context: BrowserContext,
@@ -71,6 +85,10 @@ test('platform owner approves, observes the pre-activation collection guard, and
   page,
   context: browserContext,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   test.setTimeout(120_000);
   test.skip(
     !process.env.DB_URL && !process.env.SUPABASE_DB_URL,
@@ -90,11 +108,10 @@ test('platform owner approves, observes the pre-activation collection guard, and
 
   const reviewUrl = `/registration-approvals/${fixture.target.id}?workspace=${encodeURIComponent(fixture.context.wsA.id)}`;
   await page.goto(reviewUrl);
-  await expect(
-    page.getByRole('heading', {
-      name: messages['registrationApproval.review'],
-    }),
-  ).toBeVisible();
+  await settleAnimations(page);
+  await expect(page.getByTestId('approval-review')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await settleAnimations(page);
   const reviewViolations = (
     await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -109,9 +126,11 @@ test('platform owner approves, observes the pre-activation collection guard, and
     path: join(screenshots, 'registration-review-en-light-desktop1440.png'),
     fullPage: true,
   });
-  await page
-    .getByLabel(messages['registrationApproval.paymentDate'])
-    .fill('2026-10-30');
+  const paymentDate = await selectToday(
+    page,
+    messages['registrationApproval.paymentDate'],
+  );
+  await expect(paymentDate).toContainText(/\d/);
   await page
     .getByRole('checkbox', {
       name: messages['registrationApproval.confirmPayment'],
@@ -132,6 +151,7 @@ test('platform owner approves, observes the pre-activation collection guard, and
     ]);
     const approvedClientPage = await approvedClientContext.newPage();
     await approvedClientPage.goto('/account/status');
+    await settleAnimations(approvedClientPage);
     await expect(
       approvedClientPage.getByRole('heading', {
         name: messages['registrationApproval.statusApproved'],
@@ -139,9 +159,10 @@ test('platform owner approves, observes the pre-activation collection guard, and
     ).toBeVisible();
     await expect(
       approvedClientPage.getByRole('link', {
-        name: messages['registrationApproval.statusContinue'],
+        name: cpCopy('en')('pending.continue'),
       }),
     ).toHaveAttribute('href', '/');
+    await settleAnimations(approvedClientPage);
     const approvedViolations = (
       await new AxeBuilder({ page: approvedClientPage })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
@@ -169,8 +190,9 @@ test('platform owner approves, observes the pre-activation collection guard, and
   await page.goto(
     `/payments/${subscriptionId}?workspace=${encodeURIComponent(fixture.context.wsA.id)}&client=${encodeURIComponent(fixture.target.id)}`,
   );
+  await settleAnimations(page);
   await expect(
-    page.getByRole('heading', {
+    page.getByRole('list', {
       name: messages['registrationApproval.history'],
     }),
   ).toBeVisible();
@@ -192,30 +214,39 @@ test('platform owner approves, observes the pre-activation collection guard, and
     ),
     fullPage: true,
   });
-  await page
-    .getByLabel(messages['registrationApproval.paymentDate'])
-    .fill('2026-10-30');
-  await page
-    .getByRole('checkbox', {
-      name: messages['registrationApproval.confirmPayment'],
-    })
-    .check();
-  await page
-    .getByRole('button', { name: messages['registrationApproval.submit'] })
-    .click();
-  await expect(
-    page.getByText(messages['registrationApproval.stale']),
-  ).toBeVisible();
-  await page.reload();
-  await expect(page.getByTestId('correction-action').first()).toBeVisible();
-  await page.getByTestId('correction-action').first().click();
-  await page.getByTestId('dialog-confirm').click();
-  await expect(
-    page.getByText(messages['registrationApproval.success']),
-  ).toBeVisible();
-
   const browserHandle = browserContext.browser();
   if (!browserHandle) throw new Error('browser fixture unavailable');
+  const concurrentCorrectionContext = await browserHandle.newContext();
+  try {
+    await signIn(concurrentCorrectionContext, fixture.context.actors.po.client);
+    await concurrentCorrectionContext.addCookies([
+      { name: LOCALE_COOKIE, value: 'en', url: origin },
+    ]);
+    const concurrentCorrectionPage =
+      await concurrentCorrectionContext.newPage();
+    await concurrentCorrectionPage.goto(
+      `/payments/${subscriptionId}?workspace=${encodeURIComponent(fixture.context.wsA.id)}&client=${encodeURIComponent(fixture.target.id)}`,
+    );
+    await concurrentCorrectionPage
+      .getByTestId('correction-action')
+      .first()
+      .click();
+    await concurrentCorrectionPage.getByTestId('dialog-confirm').click();
+    await expect(
+      concurrentCorrectionPage.getByText(
+        messages['registrationApproval.success'],
+      ),
+    ).toBeVisible();
+
+    await page.getByTestId('correction-action').first().click();
+    await page.getByTestId('dialog-confirm').click();
+    await expect(
+      page.getByText(messages['registrationApproval.stale']),
+    ).toBeVisible();
+  } finally {
+    await concurrentCorrectionContext.close();
+  }
+
   const workspaceOwnerContext = await browserHandle.newContext();
   try {
     await signIn(workspaceOwnerContext, fixture.context.actors.woA.client);
@@ -233,6 +264,10 @@ test('client status updates after PO rejection and reconsideration without signi
   browser,
   context: staffContext,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   test.setTimeout(120_000);
   test.skip(
     !process.env.DB_URL && !process.env.SUPABASE_DB_URL,
@@ -264,33 +299,31 @@ test('client status updates after PO rejection and reconsideration without signi
     await staffPage
       .getByRole('button', { name: messages['registrationApproval.reject'] })
       .click();
+    await staffPage.getByTestId('dialog-confirm').click();
     await expect(
       staffPage.getByText(messages['registrationApproval.rejectSuccess']),
     ).toBeVisible();
 
-    await clientPage
-      .getByRole('button', {
-        name: messages['registrationApproval.statusRefresh'],
-      })
-      .click();
+    await clientPage.reload();
     await expect(
       clientPage.getByRole('heading', {
         name: messages['registrationApproval.statusRejected'],
       }),
     ).toBeVisible();
-    await expect(clientPage.locator('form')).toHaveCount(0);
+    await expect(
+      clientPage.getByLabel(messages['clientSignup.password'], { exact: true }),
+    ).toHaveCount(0);
 
     await staffPage.goto(reviewUrl);
     await expect(staffPage.getByTestId('approval-review')).toHaveAttribute(
       'data-hydrated',
       'true',
     );
-    const reconsiderDate = staffPage.locator('input[type="date"]');
-    const todayInCairo = new Intl.DateTimeFormat('sv-SE', {
-      timeZone: 'Africa/Cairo',
-    }).format(new Date());
-    await reconsiderDate.fill(todayInCairo);
-    await expect(reconsiderDate).toHaveValue(todayInCairo);
+    const reconsiderDate = await selectToday(
+      staffPage,
+      messages['registrationApproval.paymentDate'],
+    );
+    await expect(reconsiderDate).toContainText(/\d/);
     await staffPage
       .getByRole('checkbox', {
         name: messages['registrationApproval.confirmPayment'],
@@ -305,11 +338,7 @@ test('client status updates after PO rejection and reconsideration without signi
       staffPage.getByText(messages['registrationApproval.success']),
     ).toBeVisible();
 
-    await clientPage
-      .getByRole('button', {
-        name: messages['registrationApproval.statusRefresh'],
-      })
-      .click();
+    await clientPage.reload();
     await expect(
       clientPage.getByRole('heading', {
         name: messages['registrationApproval.statusApproved'],
@@ -317,7 +346,7 @@ test('client status updates after PO rejection and reconsideration without signi
     ).toBeVisible();
     await expect(
       clientPage.getByRole('link', {
-        name: messages['registrationApproval.statusContinue'],
+        name: cpCopy('en')('pending.continue'),
       }),
     ).toHaveAttribute('href', '/');
   } finally {

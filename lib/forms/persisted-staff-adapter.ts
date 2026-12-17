@@ -56,7 +56,8 @@ function builderResult(data: unknown, error: unknown): FormsStaffResult {
     response?.status === 'idempotency_conflict' ||
     response?.status === 'forbidden' ||
     response?.status === 'missing' ||
-    response?.status === 'default_selected'
+    response?.status === 'default_selected' ||
+    response?.status === 'invalid_translation'
   ) {
     return {
       status:

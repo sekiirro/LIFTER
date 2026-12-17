@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import type { TransactionSql } from 'postgres';
 
@@ -15,9 +16,7 @@ export async function seedSubmittedIntake(
   } = {},
   answers: Record<string, string> = { q1: 'submitted' },
 ) {
-  const policy = `f17-intake-${randomUUID()}`;
-  await tx`insert into app_private.terms_policy_versions(version, policy_kind, status)
-    values(${policy}, 'terms', 'published')`;
+  const policy = await currentTermsPolicyVersion(tx);
   const formId = randomUUID();
   const assignmentId = randomUUID();
   const assignmentPolicyId = randomUUID();

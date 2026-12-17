@@ -74,3 +74,31 @@ export async function markAlertRead(
   const status = (data as { status?: unknown }).status;
   return status === 'read' || status === 'not_found' ? status : 'unavailable';
 }
+
+export async function markAlertUnread(
+  client: AlertInboxRpc,
+  deliveryId: string,
+): Promise<'unread' | 'not_found' | 'unavailable'> {
+  if (!uuid.test(deliveryId)) return 'not_found';
+  const { data, error } = await client.rpc('mark_form_alert_unread', {
+    p_delivery_id: deliveryId,
+  });
+  if (error || !data || typeof data !== 'object') return 'unavailable';
+  const status = (data as { status?: unknown }).status;
+  return status === 'unread' || status === 'not_found' ? status : 'unavailable';
+}
+
+export async function dismissAlert(
+  client: AlertInboxRpc,
+  deliveryId: string,
+): Promise<'dismissed' | 'not_found' | 'unavailable'> {
+  if (!uuid.test(deliveryId)) return 'not_found';
+  const { data, error } = await client.rpc('dismiss_form_alert', {
+    p_delivery_id: deliveryId,
+  });
+  if (error || !data || typeof data !== 'object') return 'unavailable';
+  const status = (data as { status?: unknown }).status;
+  return status === 'dismissed' || status === 'not_found'
+    ? status
+    : 'unavailable';
+}

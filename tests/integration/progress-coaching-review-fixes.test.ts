@@ -481,7 +481,7 @@ describe('spec 023 review fixes', () => {
         'app_private.f23_client_progress_visible(uuid,uuid)',
         [
           [
-            "e.value->>'status' in ('active','frozen'))",
+            "e.value->>'status' in ('active', 'frozen'))",
             "e.value->>'status' is not null)",
           ],
         ],

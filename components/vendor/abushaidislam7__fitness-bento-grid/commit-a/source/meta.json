@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@abushaidislam7/components/fitness-bento-grid",
+ "author": "abushaidislam7",
+ "slug": "fitness-bento-grid",
+ "id": 46279,
+ "name": "Fitness Bento Grid",
+ "preview": "https://cdn.21st.dev/abushaidislam7/fitness-bento-grid/default/preview.1794547908756-8d0b08be-4f2c-47e0-8e04-ac5eb4b2b16f.png",
+ "video": null,
+ "deps": "react lucide-react",
+ "lines": 708,
+ "err": ""
+}

@@ -1,0 +1,16 @@
+# P1 primitives source map
+
+| Primitive             | Selected source                                                           | Adaptation                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ThemeSwitcher         | `rhllom__cinematic-theme-switcher` (9363)                                 | Production uses the shared `CinematicSwitcher` adaptation; Dark/Light preference cookie, no System option.                                                |
+| LanguageSwitcher      | `rhllom__cinematic-theme-switcher` (9363), same shared primitive          | EN/AR options use the same thumb, timing, selected, hover, and press construction; locale cookie and client-immediate provider update, no router refresh. |
+| AlertNotification     | `serafimcloud__alert` (335), `alert-notification` variant                 | Source source bundle only had the Info alert demo; recreated notification layout with tone states.                                                        |
+| AlertDialog           | `originui__alert-dialog` (1144)                                           | Native modal dialog semantics and source-like centered confirmation surface.                                                                              |
+| PublishButton         | `rafa-porto__publish-button` (9348)                                       | Pointer/Space hold, progress and published states.                                                                                                        |
+| AnimatedNavTabs       | `ln-dev7__animated-navigation-tabs` (575)                                 | Controlled semantic tabs, RTL arrow behavior and animated indicator.                                                                                      |
+| ExpiringBadge         | `dhxwhy__expiring-badge` (44855)                                          | Token-based status rim, expiry state and polite status.                                                                                                   |
+| GlassDatePicker       | `deepraj21__glass-date-picker` registry                                   | Lucide icons replace Hugeicons; keeps glass capsule/calendar and keyboard navigation.                                                                     |
+| DayPicker             | `0xUrvish__day-picker` (10460)                                            | Lucide icons replace Hugeicons; frequency and weekly day selection.                                                                                       |
+| PasswordStrengthInput | `originui__input` (167), `input-with-password-strength-indicator` variant | Strength is supplied by caller; no password-strength policy is invented here.                                                                             |
+
+No dependency added. Existing `motion`/lucide-react and LIFTER theme/locale cookies are reused.

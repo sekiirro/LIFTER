@@ -33,14 +33,14 @@ export type AssignmentFilter = (typeof ASSIGNMENT_FILTERS)[number];
 export const EXPIRY_FILTERS = ['expiring', 'expired'] as const;
 export type ExpiryFilter = (typeof EXPIRY_FILTERS)[number];
 
-export const DIRECTORY_PAGE_SIZE = 50;
+export const DIRECTORY_PAGE_SIZE = 15;
 export const DIRECTORY_SEARCH_MAX = 100;
 export const DIRECTORY_MAX_PAGE = 200;
 
 export type DirectoryQuery = {
   search: string | null;
   approvalState: ApprovalState | null;
-  subscriptionStatus: SubscriptionStatus | 'expiring' | null;
+  subscriptionStatus: SubscriptionStatus | 'expiring' | 'home_expiry' | null;
   /** Honoured only for callers passing {@link canUseAssignment}; see there. */
   assignment: AssignmentFilter | null;
   expiry?: ExpiryFilter | null;
@@ -62,6 +62,10 @@ export type DirectoryRow = {
   /** FR-008 / S71-PO-9: expiring/expired filter indicator */
   expiryBucket?: 'expiring' | 'expired' | null;
   isExpiring?: boolean;
+  /** FR-015: present only on the bounded WO home expiry projection. */
+  subscriptionId?: string;
+  effectiveExpiry?: string;
+  expiryState?: 'expiring' | 'expired';
   /**
    * F11 assignment state; present only for callers passing
    * {@link canUseAssignment}. Never carries the trainer identity.
@@ -74,6 +78,20 @@ export type DirectoryRow = {
    */
   clientCode?: string;
 };
+
+export type HomeExpiryRow = DirectoryRow & {
+  subscriptionId: string;
+  effectiveExpiry: string;
+  expiryState: 'expiring' | 'expired';
+};
+
+export function isHomeExpiryRow(row: DirectoryRow): row is HomeExpiryRow {
+  return (
+    typeof row.subscriptionId === 'string' &&
+    Number.isFinite(Date.parse(row.effectiveExpiry ?? '')) &&
+    (row.expiryState === 'expiring' || row.expiryState === 'expired')
+  );
+}
 
 export type DirectoryResult =
   | { status: 'ok'; rows: DirectoryRow[]; hasMore: boolean }
@@ -268,6 +286,11 @@ function parseRow(value: unknown): DirectoryRow | null {
   const hasNewCheckIns = 'new_check_ins' in value;
   const hasExpiryBucket = 'expiry_bucket' in value;
   const hasIsExpiring = 'is_expiring' in value;
+  const hasHomeExpiry =
+    'subscription_id' in value ||
+    'effective_expiry' in value ||
+    'expiry_state' in value;
+  const effectiveExpiry = value.effective_expiry;
   if (
     Object.keys(value)
       .filter(
@@ -276,7 +299,10 @@ function parseRow(value: unknown): DirectoryRow | null {
           key !== 'client_code' &&
           key !== 'new_check_ins' &&
           key !== 'expiry_bucket' &&
-          key !== 'is_expiring',
+          key !== 'is_expiring' &&
+          key !== 'subscription_id' &&
+          key !== 'effective_expiry' &&
+          key !== 'expiry_state',
       )
       .sort()
       .join(',') !==
@@ -299,6 +325,13 @@ function parseRow(value: unknown): DirectoryRow | null {
         typeof value.new_check_ins === 'number' &&
         Number.isSafeInteger(value.new_check_ins) &&
         value.new_check_ins >= 0
+      )) ||
+    (hasHomeExpiry &&
+      !(
+        isUuid(value.subscription_id) &&
+        typeof effectiveExpiry === 'string' &&
+        Number.isFinite(Date.parse(effectiveExpiry)) &&
+        (value.expiry_state === 'expiring' || value.expiry_state === 'expired')
       )) ||
     !isUuid(client_id) ||
     typeof name !== 'string' ||
@@ -336,6 +369,13 @@ function parseRow(value: unknown): DirectoryRow | null {
       ? { expiryBucket: value.expiry_bucket as 'expiring' | 'expired' | null }
       : {}),
     ...(hasIsExpiring ? { isExpiring: Boolean(value.is_expiring) } : {}),
+    ...(hasHomeExpiry
+      ? {
+          subscriptionId: value.subscription_id as string,
+          effectiveExpiry: effectiveExpiry as string,
+          expiryState: value.expiry_state as 'expiring' | 'expired',
+        }
+      : {}),
   };
 }
 

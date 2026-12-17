@@ -1,0 +1,198 @@
+/* Platform Owner search (P11-1): Spotlight-style panel, Apple tokens. */
+.po-pal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: min(14vh, 120px) 16px 16px;
+  background: rgb(0 0 0 / 0.28);
+  animation: po-pal-fade 160ms ease-out;
+}
+.po-pal {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  inline-size: min(640px, 100%);
+  max-block-size: min(560px, calc(100dvh - 32px));
+  border-radius: 18px;
+  background: var(--bg-grouped-secondary);
+  color: var(--label);
+  box-shadow:
+    0 0 0 1px var(--separator),
+    0 24px 60px -18px rgb(0 0 0 / 0.45);
+  overflow: hidden;
+  transform-origin: top center;
+  animation: po-pal-in 220ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.po-pal-scrim[data-reduced],
+.po-pal-scrim[data-reduced] .po-pal {
+  animation: po-pal-fade 120ms linear;
+}
+@keyframes po-pal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes po-pal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.po-pal-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  min-block-size: 56px;
+  border-block-end: 1px solid var(--separator);
+}
+.po-pal-input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-size: 1.0625rem;
+  outline: none;
+}
+.po-pal-input::placeholder {
+  color: var(--label-3);
+}
+.po-pal-input::-webkit-search-cancel-button {
+  display: none;
+}
+.po-pal-kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--fill-3);
+  color: var(--label-2);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.po-pal-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 8px 8px;
+}
+.po-pal-list,
+.po-pal-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.po-pal-heading {
+  margin: 10px 8px 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.po-pal-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.po-pal-option[aria-selected='true'] {
+  /* --tint-fill is the DS fill for white text (>= 4.5:1); --tint is not. */
+  background: var(--tint-fill);
+  color: #fff;
+}
+.po-pal-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  flex: none;
+  border-radius: 8px;
+  background: var(--fill-3);
+  color: var(--label-2);
+}
+.po-pal-option[aria-selected='true'] .po-pal-icon {
+  background: rgb(255 255 255 / 0.2);
+  color: #fff;
+}
+.po-pal-title {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+}
+.po-pal-detail {
+  margin-inline-start: auto;
+  flex: none;
+  max-inline-size: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
+.po-pal-option[aria-selected='true'] .po-pal-detail {
+  color: rgb(255 255 255 / 0.85);
+}
+.po-pal-status p {
+  margin: 8px 10px;
+  font-size: 0.875rem;
+  color: var(--label-2);
+}
+.po-pal-status:empty {
+  display: none;
+}
+.po-pal-foot {
+  padding: 8px 14px;
+  border-block-start: 1px solid var(--separator);
+  font-size: 0.75rem;
+  color: var(--label-2);
+}
+@media (max-width: 640px) {
+  .po-pal-scrim {
+    padding: 8px;
+  }
+  .po-pal {
+    max-block-size: calc(100dvh - 16px);
+  }
+  .po-pal-foot {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .po-pal-foot,
+  .po-pal-kbd {
+    display: none;
+  }
+}
+.po-pal-cancel {
+  display: none;
+  min-block-size: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--tint-text);
+  font: inherit;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+.po-pal-cancel:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.po-pal[dir='rtl'] .po-pal-icon[data-flip] svg {
+  transform: scaleX(-1);
+}
+@media (max-width: 640px), (pointer: coarse) {
+  .po-pal-kbd {
+    display: none;
+  }
+  .po-pal-cancel {
+    display: inline-block;
+  }
+}

@@ -137,3 +137,9 @@ Workflow: user explicitly authorizes transcription of Claude's binding plan by C
 PO source: S33-PO-4, “Fix stack drift, flaky tests, billing-related CI blockers, and PR/issue backlog organization.” S33 changes registration-links Playwright failure diagnostics and isolates the unauthenticated public-session client in its unit test. It does not change route behavior, copy, authorization, or UI. No open ambiguities remain within this test-only scope.
 
 S33 follow-up clarification: `tests/unit/registration-links-page.test.ts` must keep its public session client mocked as unauthenticated so unit coverage is independent of injected local Supabase environment. This is test isolation only; no auth/session behavior changes.
+
+## Amendment TP-2026-12-14 (PO, prompt2.md §10 Decision B) — Trainer registration-link permission revoked
+
+- **Supersedes** every clause of this spec (including acceptance scenario 1 "PO/WO/Sales/Trainer authorized in A" and the F12 capability-matrix row) that lets a Trainer generate registration links, with or without an installment schedule.
+- **New rule:** registration-link creation is restricted to Platform Owner, Workspace Owner and Sales. Trainers MUST NOT create, list, reissue or manage registration links, and the Trainer Portal exposes no entry point (navigation, home, quick actions, search commands, shortcuts).
+- **Enforced (TP-PO-1, 2026-12-14; TP-BG-04 closed):** Trainer has no `generate_registration_link` in `lib/auth/capabilities.ts` or SQL `app_private.role_has_capability` (migration 20270119100000), so registration-link RPCs, RLS and server actions deny Trainers; `/registration-links` answers not-found. Links a Trainer created earlier stay valid for clients and are visible only to PO/WO/Sales. Package catalog reads stay available to Trainers through `coaching_work`.

@@ -82,7 +82,7 @@ describe('StaffNotifications bell accessible name unread count (S73-UIQA-F05)', 
     );
   });
 
-  it('includes the unread count when count > 0 in AR with Arabic-Indic digits ("افتح الإشعارات ({count} إشعار مش مقروء)")', () => {
+  it('includes the unread count when count > 0 in AR with Western digits ("افتح الإشعارات ({count} إشعار مش مقروء)")', () => {
     const messages = getMessages('ar');
     const notifications = [
       makeNotification('1', null),
@@ -103,9 +103,9 @@ describe('StaffNotifications bell accessible name unread count (S73-UIQA-F05)', 
     );
 
     expect(bell).not.toBeNull();
-    // unreadCount is 3 formatted with ar locale digits (٣)
+    // unreadCount is 3 formatted with ar locale digits (3)
     expect(bell?.getAttribute('aria-label')).toBe(
-      'افتح الإشعارات (٣ إشعار مش مقروء)',
+      'افتح الإشعارات (3 إشعار مش مقروء)',
     );
   });
 

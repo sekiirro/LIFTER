@@ -1,6 +1,11 @@
 import { act, createElement } from 'react';
 import { JSDOM } from 'jsdom';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { vi, afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import { NutritionAlternativesEditor } from '../../components/plans/nutrition/NutritionAlternativesEditor';
 import { en } from '../../lib/i18n/messages/en';
 import { ar } from '../../lib/i18n/messages/ar';

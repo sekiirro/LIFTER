@@ -15,10 +15,15 @@ describe('exact money', () => {
   );
   it('uses zero and three decimal metadata', () => {
     expect(formatMinorUnits('1234', 'JPY', 'en')).toContain('1,234');
-    expect(formatMinorUnits('12345', 'JPY', 'ar')).toContain('١٢٬٣٤٥');
+    expect(formatMinorUnits('12345', 'JPY', 'ar')).toContain('12,345');
     expect(formatMinorUnits('1234', 'KWD', 'en')).toContain('1.234');
     expect(formatMinorUnits('9007199254740993', 'USD', 'en')).toContain(
       '90,071,992,547,409.93',
+    );
+  });
+  it('keeps exact Western digits when the owner portal opts in for Arabic', () => {
+    expect(formatMinorUnits('9007199254740993', 'EGP', 'ar', true)).toBe(
+      '\u206890,071,992,547,409.93 EGP\u2069',
     );
   });
   it('does not guess exponent for unknown codes', () =>

@@ -1,6 +1,66 @@
+import { p08wPrioritiesEn } from './p08w-priorities.en';
+import { s92RecordEn } from './s92-record.en';
+import { s92LabEn } from './s92-lab.en';
+import { s92WlabEn } from './s92-wlab.en';
+import { s93ApprEn } from './s93-appr.en';
+import { s93FormsEn } from './s93-forms.en';
+import { s93RulesEn } from './s93-rules.en';
+import { s93ApprwEn } from './s93-apprw.en';
+import { s93InboxEn } from './s93-inbox.en';
+import { s93NlabEn } from './s93-nlab.en';
+import { s93LinksEn } from './s93-links.en';
+import { s93TeamEn } from './s93-team.en';
+import { s94TeamEn } from './s94-team.en';
+import { s95CheckinsEn } from './s95-checkins.en';
+import { s96ReportsEn } from './s96-reports.en';
+import { s97PaymentsEn } from './s97-payments.en';
+import { s98LibraryEn } from './s98-library.en';
+import { s99TemplatesEn } from './s99-templates.en';
+import { s100ClientEn } from './s100-client.en';
+import { s93SettingsEn } from './s93-settings.en';
+import { s93P19wEn } from './s93-p19w.en';
+import { s93P20wEn } from './s93-p20w.en';
+import { s93RevEn } from './s93-rev.en';
+import { s100RevEn } from './s100-rev.en';
+import { s93FoodEn } from './s93-food.en';
+import { s93ExEn } from './s93-exercise.en';
+import { s93LbEn } from './s93-lb.en';
 import type { ar } from './ar';
+import { s89KpiEn } from './s89-kpi.en';
+import { s91PackagesEn } from './s91-packages.en';
+import { s90DashEn } from './s90-dash.en';
+import { s91AuthEn } from './s91-auth.en';
 
 export const en: Record<keyof typeof ar, string> = {
+  'wo.home': 'Home',
+  'wo.priority': 'Priorities',
+  'wo.clients': 'Clients',
+  'wo.forms': 'Forms',
+  'wo.exercise': 'Exercise Library',
+  'wo.food': 'Food Library',
+  'wo.packages': 'Packages',
+  'wo.revenue': 'Revenue',
+  'wo.revenueSummary': 'Summary',
+  'wo.team': 'Team',
+  'wo.leaderboard': 'Leaderboard',
+  'wo.settings': 'Settings',
+  'wo.needsApproval': 'Needs approval',
+  'wo.checkIns': 'Check-ins',
+  'wo.teamOverview': 'Overview',
+  'wo.more': 'More',
+  'wo.navigation': 'Workspace navigation',
+  'wo.workspace': 'Workspace',
+  'wo.workspacePages': 'Workspace pages',
+  'wo.page': 'Page',
+  'wo.noWorkspace': 'No workspace available',
+  'wo.clientSearch': 'Search or jump to…',
+  'wo.profile': 'Account and preferences',
+  'wo.skip': 'Skip to content',
+  'wo.unavailable': 'This page isn’t available yet.',
+  'wo.ironGym': 'Iron Gym',
+  'wo.owner': 'Workspace owner',
+  'wo.quickLinks': 'Workspace operations',
+
   'reports.collections.empty': 'No collections in this period.',
   'reports.collections.loadError':
     'Unable to load collections. Please try again.',
@@ -188,12 +248,12 @@ export const en: Record<keyof typeof ar, string> = {
   'registration.intro':
     'Issue a registration link using the approved package terms.',
   'registration.workspace': 'Workspace',
-  'registration.new': 'New link',
+  'registration.new': 'New registration link',
   'registration.package': 'Package',
   'registration.days': 'days',
-  'registration.price': 'Price in currency minor units',
+  'registration.price': 'Price',
   'registration.issue': 'Issue link',
-  'registration.confirmTitle': 'Confirm registration link',
+  'registration.confirmTitle': 'New registration link',
   'registration.confirmDescription':
     'Review the package terms and payments before issuing the link.',
   'registration.schedule': 'Optional installment schedule',
@@ -214,7 +274,7 @@ export const en: Record<keyof typeof ar, string> = {
   'registration.close': 'Close',
   'registration.copied': 'Link copied.',
   'registration.once':
-    'Copy the link now. It cannot be shown again after closing this dialog.',
+    'Copy the link now. It cannot be shown again after you close this panel.',
   'registration.ready': 'Registration link ready',
   'registration.url': 'Registration URL',
   'registration.recent': 'Recent links',
@@ -227,7 +287,7 @@ export const en: Record<keyof typeof ar, string> = {
   'registration.expired': 'Expired',
   'registration.consumed': 'Used',
   'registration.firstOpen': 'First opened',
-  'registration.rate': 'Commission basis points',
+  'registration.rate': 'Commission',
   'registration.publicValid': 'This registration link is valid.',
   'registration.publicInvalid':
     'This registration link is invalid or no longer available.',
@@ -323,8 +383,13 @@ export const en: Record<keyof typeof ar, string> = {
   'auth.invalidEmail': 'Enter a valid email address.',
   'auth.password': 'Password',
   'auth.signIn': 'Sign in',
-  'auth.invalid_credentials': 'Invalid email or password.',
+  'auth.invalid_credentials': 'Some information is wrong!',
+  'auth.workspace_suspended':
+    'This workspace is suspended. Client sign-in is paused until it is reactivated.',
   'auth.unavailable': 'The service is unavailable. Please try again.',
+  'workspace.suspended.title': 'Workspace suspended',
+  'workspace.suspended.body':
+    'Access to your workspace is paused. Contact your platform owner to restore access.',
   'auth.continue': 'Continue',
   'auth.newPassword': 'New password',
   'auth.confirmPassword': 'Confirm password',
@@ -471,6 +536,10 @@ export const en: Record<keyof typeof ar, string> = {
   'nav.more': 'More',
   'theme.label': 'Theme',
   'theme.system': 'Follow device',
+  'wo.collapseSidebar': 'Collapse sidebar',
+  'wo.expandSidebar': 'Expand sidebar',
+  'states.notFound.description':
+    'This page may have moved, or the link may be incorrect.',
   'theme.dark': 'Dark',
   'theme.light': 'Light',
   'language.label': 'Language',
@@ -632,6 +701,32 @@ export const en: Record<keyof typeof ar, string> = {
   'registrationApproval.notPermitted': 'This action is not permitted.',
   'registrationApproval.stale':
     'The registration changed. Refresh before reviewing.',
+  'registrationApproval.capacityReached':
+    'This workspace has no client seats available. Increase its client limit before approving.',
+  'registrationApproval.missingIntake':
+    'Select an intake form for this client before approving the registration.',
+  'registrationApproval.invalidTranslation':
+    'The intake form is missing an Arabic or English translation. Complete it in Forms, then try again.',
+  'intake.sel.title': 'Intake form',
+  'intake.sel.hint':
+    'Choose the published form this client fills in first. Nothing is assigned automatically.',
+  'intake.sel.label': 'Intake form',
+  'intake.sel.placeholder': 'Select a form',
+  'intake.sel.close': 'Close',
+  'intake.sel.submit': 'Assign form',
+  'intake.sel.pending': 'Assigning…',
+  'intake.sel.noForms':
+    'No published forms yet. Publish a form in Forms first.',
+  'intake.sel.staleTerms':
+    'Your published forms use older terms. Publish a new version of a form to assign it.',
+  'intake.sel.state.none': 'No form selected yet.',
+  'intake.sel.state.assigned': 'Assigned. The client can open it now.',
+  'intake.sel.state.waiting_for_approval':
+    'Saved. It is assigned once the registration is approved.',
+  'intake.sel.state.conflict':
+    'Another form is already selected for this client.',
+  'intake.sel.state.not_found': 'This form can’t be assigned to this client.',
+  'intake.sel.state.unavailable': 'Couldn’t assign the form. Please try again.',
   'registrationApproval.retry': 'Retry',
   'registrationApproval.review': 'Review registration',
   'registrationApproval.name': 'Client name',
@@ -1330,7 +1425,7 @@ export const en: Record<keyof typeof ar, string> = {
   'builder.moveUpNamed': 'Move {name} up',
   'builder.moveDownNamed': 'Move {name} down',
   'builder.moveToDayNamed': 'Move to day: {name}',
-  'builder.duplicateExerciseNamed': 'Duplicate {name}',
+  'builder.duplicateExerciseNamed': 'Duplicate exercise: {name}',
   'builder.removeExerciseNamed': 'Remove exercise: {name}',
   'builder.dragExerciseNamed': 'Drag exercise: {name}',
   'builder.duplicateDayNamed': 'Duplicate day: {name}',
@@ -1521,6 +1616,8 @@ export const en: Record<keyof typeof ar, string> = {
   'client.portal.exportPdf': 'Download PDF',
   'client.portal.exportExcel': 'Download Excel',
   'client.portal.exportUnavailable': 'This plan cannot be exported right now.',
+  'checkin.deadline.body':
+    'Your weekly check-in is past its deadline. Send it now so your coach can review it.',
   'client.portal.notice.workoutDelivered':
     'Your workout plan is ready to view.',
   'client.portal.notice.nutritionDelivered':
@@ -1545,6 +1642,27 @@ export const en: Record<keyof typeof ar, string> = {
   'client.portal.inbox.notice.expired.body':
     'Your subscription ended on {expiryDate}.',
   'staff.clientDirectory.title': 'Clients',
+  'staff.clientDirectory.add': 'Add client',
+  'staff.clientDirectory.manual': 'Add manually',
+  'staff.clientDirectory.manualHint':
+    'Create a registration for review. Confirm the first payment before approving it.',
+  'staff.clientDirectory.linkHint':
+    'Send a registration link so the client can fill in their own details.',
+  'staff.clientDirectory.empty': 'No clients yet',
+  'staff.clientDetails.title': 'Client details',
+  'staff.clientDetails.nutrition': 'Nutrition Lab',
+  'staff.clientDetails.workout': 'Workout Lab',
+  'staff.clientDetails.newPlan': 'Create plan',
+  'staff.clientDetails.noPlans': 'No plans yet',
+  'staff.clientDetails.foodDatabase': 'Food Library',
+  'staff.clientDetails.workoutTemplates': 'Workout Templates',
+  'staff.clientDetails.templateName': 'Template name',
+  'staff.clientDetails.saveTemplate': 'Save template version',
+  'staff.clientDetails.addExercise': 'Add exercise to day',
+  'staff.clientDetails.addFood': 'Add food to meal',
+  'staff.clientDetails.allUnits': 'All units',
+  'staff.clientDetails.print': 'Print / Save as PDF',
+  'staff.clientDetails.nutritionPrint': 'Nutrition plan',
   'staff.clientDirectory.search': 'Search clients',
   'staff.clientDirectory.filters': 'Filters',
   'staff.clientDirectory.plansWaitingForDelivery': 'Plans waiting for delivery',
@@ -1687,13 +1805,13 @@ export const en: Record<keyof typeof ar, string> = {
   'workforce.checkin.column.formSchedule': 'Form schedule',
   'workforce.checkin.column.submittedAt': 'Submitted at',
   'workforce.checkin.column.deadline': 'Follow-up deadline',
-  'workforce.checkin.column.followedUpAt': 'Followed up at',
+  'workforce.checkin.column.followedUpAt': 'Reviewed at',
   'workforce.checkin.formStatus.scheduled': 'Scheduled',
   'workforce.checkin.formStatus.awaitingClient': 'Awaiting client',
   'workforce.checkin.formStatus.clientOverdue': 'Client overdue',
   'workforce.checkin.formStatus.submitted': 'Submitted',
   'workforce.checkin.followStatus.pending': 'Pending',
-  'workforce.checkin.followStatus.followedUp': 'Followed up',
+  'workforce.checkin.followStatus.followedUp': 'Reviewed',
   'workforce.checkin.followStatus.late': 'Late',
   'workforce.checkin.followStatus.disputed': 'Disputed',
   'workforce.checkin.dispute.resolveTitle': 'Resolve follow-up dispute',
@@ -1720,11 +1838,11 @@ export const en: Record<keyof typeof ar, string> = {
     'Could not resolve the dispute. Try again.',
   'workforce.checkin.dispute.resolve.denied':
     'Only the Platform Owner can resolve follow-up disputes.',
-  'workforce.checkin.followUp.action': 'Mark followed up',
-  'workforce.checkin.followUp.confirmTitle': 'Confirm follow-up?',
+  'workforce.checkin.followUp.action': 'Mark as reviewed',
+  'workforce.checkin.followUp.confirmTitle': 'Mark as reviewed?',
   'workforce.checkin.followUp.confirmBody':
     'This confirms you reviewed the check-in and followed up on Telegram.',
-  'workforce.checkin.followUp.success': 'Follow-up recorded.',
+  'workforce.checkin.followUp.success': 'Marked as reviewed.',
   'workforce.checkin.followUp.error':
     'Could not record the follow-up. Try again.',
   'workforce.checkin.followUp.alreadyRecorded':
@@ -1830,6 +1948,15 @@ export const en: Record<keyof typeof ar, string> = {
     "{clientName}'s subscription expires in 3 days ({expiryDate})",
   'staff.notices.expiryT3ShortLead':
     "{clientName}'s subscription expires soon ({expiryDate})",
+  'staff.notices.clientAssigned': '{clientName} is now your client',
+  'staff.notices.checkinSubmitted': '{clientName} sent a weekly check-in',
+  'staff.notices.planDueSoon': '{clientName}’s first plan is due {dueAt}',
+  'staff.notices.planOverdue':
+    '{clientName}’s first plan is overdue. It was due {dueAt}',
+  'staff.notices.checkinDueSoon':
+    'Follow up on {clientName}’s check-in by {dueAt}',
+  'staff.notices.checkinOverdue':
+    '{clientName}’s check-in follow-up is late. It was due {dueAt}',
   'staff.notices.expired':
     "{clientName}'s subscription expired on {expiryDate}",
   'staff.clientDirectory.expiring': 'Expiring',
@@ -1903,4 +2030,165 @@ export const en: Record<keyof typeof ar, string> = {
     'Unable to load the Sales funnel. Try again.',
   'workforce.salesFunnel.denied': 'You cannot view the Sales funnel.',
   'workforce.salesFunnel.aria.table': 'Sales funnel details',
+  // S88 Lane 3: Auth (Smoke Login & Recovery)
+  'auth.smokeBrand': 'LIFTER',
+  'auth.smokeHeadline': 'Where Champions Are Built.',
+  'auth.smokeSubline': 'A space for those who refuse to settle.',
+  'auth.signInSubtitle': 'Enter your account email and password.',
+  'auth.forgotPassword': 'Forgot password?',
+  'auth.backToSignIn': 'Back to sign in',
+  'auth.showPassword': 'Show password',
+  'auth.hidePassword': 'Hide password',
+  'auth.recoverySubtitle': 'Verify your reset link and set a new password.',
+  'auth.recoveryStepVerify': '1. Verify link',
+  'auth.recoveryStepPassword': '2. New password',
+  // S88 Lane 3: Settings
+  'settings.title': 'Settings',
+  'settings.subtitle':
+    'Manage workspace branding, display preferences, and account access.',
+  'settings.navLabel': 'Settings sections',
+  'settings.group.branding': 'Workspace & Branding',
+  'settings.group.preferences': 'Preferences',
+  'settings.group.account': 'Account',
+  'settings.item.identity': 'Workspace Identity',
+  'settings.item.assets': 'Logo & Banner',
+  'settings.item.themeLocale': 'Theme & Language',
+  'settings.item.session': 'Account & Session',
+  'settings.saveDraft': 'Save draft',
+  'settings.publishBranding': 'Publish branding',
+  'settings.publishing': 'Publishing…',
+  'settings.publishedSuccess': 'Branding published.',
+  'settings.toastInitial': 'Unsaved branding changes',
+  'settings.toastLoading': 'Saving draft…',
+  'settings.toastSuccess': 'Draft saved',
+  'settings.toastError': 'Could not save draft. Reload and try again.',
+  'settings.toastReset': 'Reset',
+  'settings.toastSave': 'Save',
+  'settings.revisionLabel': 'Draft revision',
+  'settings.publishedRevisionLabel': 'Published revision',
+  'settings.noWorkspace': 'No workspace available for settings.',
+  'settings.accountRole': 'Role',
+  'settings.accountRoleWo': 'Workspace Owner',
+  'settings.accountEmail': 'Signed-in email',
+  // S88 Lane 3: Forms tabs and Sending Rules (G11 unavailable)
+  'forms.tabs.label': 'Forms workspace sections',
+  'forms.tabs.templates': 'Templates',
+  'forms.tabs.rules': 'Sending rules',
+  'forms.sendingRules.title': 'Sending rules are not yet available',
+  'forms.sendingRules.description':
+    'The automated sending rules scheduler (including check-in rules) is not available yet. You can create and publish form templates under Templates.',
+  'forms.sendingRules.plannedPropertiesTitle': 'Planned rule properties',
+  'forms.sendingRules.propName': 'Name',
+  'forms.sendingRules.propNameDetail': 'Rule label for staff.',
+  'forms.sendingRules.propQuestions': 'Questions',
+  'forms.sendingRules.propQuestionsDetail': 'Linked published form template.',
+  'forms.sendingRules.propTrigger': 'Trigger',
+  'forms.sendingRules.propTriggerDetail': 'Event that starts delivery.',
+  'forms.sendingRules.propDelay': 'Delay',
+  'forms.sendingRules.propDelayDetail':
+    'Minutes, hours, or days (0 for immediate).',
+  'forms.sendingRules.propRecurrence': 'Recurrence',
+  'forms.sendingRules.propRecurrenceDetail':
+    'Once or every N days (fixed schedule, one open copy at a time).',
+  'forms.sendingRules.propEnabled': 'Enabled',
+  'forms.sendingRules.propEnabledDetail': 'Turn automatic delivery on or off.',
+  'forms.sendingRules.backToTemplates': 'Open Templates',
+  'wo.ops.greeting': 'Hi, {name}',
+  'wo.ops.collected': 'Gross collections',
+  'wo.ops.netUnavailable': 'Net revenue after refunds isn’t available yet.',
+  'wo.ops.dateBreakdown': 'By date',
+  'wo.ops.packageBreakdown': 'By package',
+  'wo.ops.overview': 'Overview',
+  'wo.ops.period': 'Collection period',
+  'wo.ops.periodMonth': 'This Month',
+  'wo.ops.period7': '7D',
+  'wo.ops.period30': '30D',
+  'wo.ops.period90': '90D',
+  'wo.ops.attention': 'Needs your attention',
+  'wo.ops.workload': 'Team Workload',
+  'wo.ops.pendingApprovals': 'Pending approvals',
+  'wo.ops.approvals': 'Approvals',
+  'wo.ops.all': 'All',
+  'wo.ops.noActions': 'You’re all caught up',
+  'wo.ops.noApprovals': 'No pending approvals',
+  'wo.ops.approval': 'Review registration',
+  'wo.ops.payment': 'Installment due',
+  'wo.ops.clientDelay': 'Client check-in overdue',
+  'wo.ops.trainerDelay': 'Trainer follow-up overdue',
+  'wo.ops.followup': 'Check-in ready for review',
+  'wo.ops.replacement': 'Food replacement request',
+  'wo.ops.plan': 'Plan waiting for delivery',
+  'wo.ops.partial': 'Some items couldn’t be loaded.',
+  'wo.ops.priorityGap': 'Some task types aren’t available in this list yet.',
+  'wo.ops.checkinWindow':
+    'Check-in activity covers the past 30 days and today.',
+  'wo.ops.staffMember': 'Trainer',
+  'wo.ops.assignments': 'Assigned clients',
+  'wo.ops.pendingFollowups': 'Follow-ups due',
+  'wo.ops.overdueFollowups': 'Late follow-ups',
+  'wo.ops.noTrainers': 'No trainers in this workspace',
+  'wo.ops.unpaid': 'Unpaid installments',
+  'wo.ops.terms': 'Package terms',
+  'wo.ops.termsUnavailable': 'Package terms aren’t available yet.',
+  'wo.ops.packageNamesGap':
+    'Authored package names aren’t available in reports yet.',
+  'wo.ops.noOffers': 'No published offers',
+  'wo.ops.offerPicker': 'Choose an offer to view',
+  'wo.ops.duration': 'Duration',
+  'wo.ops.days': '{count} days',
+  'wo.ops.months': '{count} months',
+  'wo.ops.commissionRate': 'Commission rate',
+  'wo.ops.pending': 'Loading…',
+  'wo.ops.unknownPackage': 'Package details unavailable',
+  'wo.ops.dailyTrend': 'Daily collections',
+  'wo.ops.notEnoughHistory': 'Not enough history yet',
+  'wo.ops.unavailable': 'Not available yet',
+  'wo.ops.pages': 'Page {count}',
+  'catalog.addFood': 'Add food',
+  'states.foods.empty.title': 'No foods yet',
+  'states.foods.empty.description':
+    'Foods you add to your workspace appear here and become available in nutrition plans.',
+  'staff.clientDetails.noPlans.workout.description':
+    'This client has no workout plan yet. Create a draft to start building days and sets.',
+  'staff.clientDetails.noPlans.nutrition.description':
+    'This client has no nutrition plan yet. Create a draft to start adding meals and foods.',
+  'templates.empty.title': 'No templates yet',
+  'templates.empty.description':
+    'A template saves a plan you reuse across clients. Create one to get started.',
+  'staff.clientDirectory.empty.description':
+    'Add a client manually or share a registration link to get your first one.',
+  'nutritionPlan.dragHandle': 'Drag to reorder meal {name}',
+  'nutritionPlan.dragItemCount': '{count} items',
+  'builder.dragHandle': 'Drag to reorder exercise {name}',
+  ...s89KpiEn,
+  ...s91PackagesEn,
+  ...s90DashEn,
+  ...s91AuthEn,
+  ...s92RecordEn,
+  ...s92LabEn,
+  ...s92WlabEn,
+  ...p08wPrioritiesEn,
+  ...s93ApprEn,
+  ...s93FormsEn,
+  ...s93RulesEn,
+  ...s93ApprwEn,
+  ...s93InboxEn,
+  ...s93NlabEn,
+  ...s93LinksEn,
+  ...s93TeamEn,
+  ...s94TeamEn,
+  ...s95CheckinsEn,
+  ...s96ReportsEn,
+  ...s97PaymentsEn,
+  ...s98LibraryEn,
+  ...s99TemplatesEn,
+  ...s100ClientEn,
+  ...s93SettingsEn,
+  ...s93P19wEn,
+  ...s93P20wEn,
+  ...s93RevEn,
+  ...s100RevEn,
+  ...s93FoodEn,
+  ...s93ExEn,
+  ...s93LbEn,
 };

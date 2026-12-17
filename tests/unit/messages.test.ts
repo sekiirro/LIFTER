@@ -29,4 +29,9 @@ describe('messages', () => {
       'المزيد',
     ]);
   });
+  it('uses Western digits in Arabic catalog (no Eastern Arabic digits)', () => {
+    for (const [key, value] of Object.entries(ar)) {
+      expect(value, `${key} should not contain [٠-٩]`).not.toMatch(/[٠-٩]/);
+    }
+  });
 });

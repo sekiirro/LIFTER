@@ -35,24 +35,24 @@ const approvedS57PO13: Copy = {
   'progress.measurement.save': { en: 'Save measurement', ar: 'احفظ القياس' },
   'checkin.config.title': {
     en: 'Weekly check-in form',
-    ar: 'فورم المتابعة الأسبوعية',
+    ar: 'استمارة المتابعة الأسبوعية',
   },
   'checkin.config.select': {
     en: 'Choose the weekly check-in form',
-    ar: 'اختار فورم المتابعة الأسبوعية',
+    ar: 'اختار استمارة المتابعة الأسبوعية',
   },
-  'checkin.config.save': { en: 'Use this form', ar: 'استخدم الفورم ده' },
+  'checkin.config.save': { en: 'Use this form', ar: 'استخدم الاستمارة دي' },
   'checkin.config.saved': {
     en: 'Weekly check-in form saved.',
-    ar: 'اتحدد فورم المتابعة الأسبوعية.',
+    ar: 'اتحدد استمارة المتابعة الأسبوعية.',
   },
   'checkin.config.invalid': {
     en: 'This form needs the workout and diet adherence questions (0–10).',
-    ar: 'الفورم ده لازم يكون فيه سؤالين الالتزام بالتمرين والدايت (من 0 لـ 10).',
+    ar: 'الاستمارة دي لازم تكون فيها سؤالين الالتزام بالتمرين والدايت (من 0 لـ 10).',
   },
   'checkin.config.conflict': {
     en: 'Another form is already the weekly check-in.',
-    ar: 'فيه فورم تاني متحدد كمتابعة أسبوعية.',
+    ar: 'فيه استمارة تانية متحددة كمتابعة أسبوعية.',
   },
 };
 

@@ -1,0 +1,1588 @@
+/* Nutrition Lab (S93). Apple design tokens only. */
+.nl-root {
+  --nl-carbs: var(--sys-blue);
+  --nl-protein: var(--sys-orange);
+  --nl-fat: var(--sys-mint);
+  --nl-carbs-text: var(--sys-blue-text);
+  --nl-protein-text: var(--sys-orange-text);
+  --nl-fat-text: var(--sys-teal-text);
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+/* Toolbar */
+.nl-toolbar,
+.nl-title,
+.nl-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.nl-toolbar {
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-block-size: 54px;
+  padding: 8px 16px;
+}
+.nl-toolbar-actions {
+  flex-wrap: wrap;
+}
+.nl-title h2 {
+  margin: 0;
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+}
+.nl-template-heading {
+  display: flex;
+  flex: 1 1 360px;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--space-3);
+}
+.nl-template-heading .nl-title {
+  flex: 1;
+  min-inline-size: 0;
+  max-inline-size: 36rem;
+}
+.nl-template-heading .nl-title > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+.nl-template-heading .nl-state {
+  margin-block-start: var(--space-1);
+}
+@media (max-width: 639px) {
+  .nl-template-heading .nl-title-icon {
+    display: none;
+  }
+}
+.nl-title-icon {
+  display: grid;
+  width: var(--control-lg);
+  height: var(--control-lg);
+  place-items: center;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-lg);
+  color: var(--tint-text);
+}
+.nl-state {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-state::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-capsule);
+  background: var(--sys-green);
+}
+.nl-state[data-state='unsaved']::before {
+  background: var(--sys-orange);
+}
+.nl-state[data-state='error']::before {
+  background: var(--sys-red);
+}
+
+/* Panels */
+.lab-frame.nl-frame {
+  height: max(580px, calc(100dvh - var(--record-header-offset, 107px) - 54px));
+  border: 0;
+  background: transparent;
+}
+.nl-frame .lab-panel {
+  overflow: hidden;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-xl);
+}
+.nl-frame .lab-panel-head {
+  min-height: 48px;
+}
+.nl-frame .lab-panel-title {
+  color: var(--label);
+}
+.nl-frame .lab-panel-body {
+  container: nlpanel / inline-size;
+}
+.nl-frame .lab-rail {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  background: var(--bg);
+}
+.nl-frame .lab-rail-text {
+  margin-block: auto;
+}
+
+.nl-plans,
+.nl-meals,
+.nl-editor {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.nl-editor {
+  width: 100%;
+  max-width: 1130px;
+  margin-inline: auto;
+}
+.nl-root ul,
+.nl-root ol,
+.nl-dialog ul,
+.nl-dialog ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nl-muted {
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-error {
+  margin: 0;
+  color: var(--sys-red-text);
+  font-size: var(--type-footnote-size);
+}
+
+/* Controls */
+.nl-icon,
+.nl-handle {
+  display: inline-grid;
+  flex: none;
+  width: var(--control-md);
+  height: var(--control-md);
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--label-2-solid);
+  cursor: pointer;
+}
+.nl-handle {
+  width: 24px;
+  cursor: grab;
+  touch-action: none;
+}
+.nl-icon:hover,
+.nl-handle:hover {
+  background: var(--fill-4);
+  color: var(--label);
+}
+.nl-create,
+.nl-plan,
+.nl-revision,
+.nl-meal-main {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.nl-create {
+  display: flex;
+  min-height: var(--control-lg);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  background: var(--fill-4);
+  color: var(--tint-text);
+  font-weight: 600;
+}
+.nl-input,
+.nl-select,
+.nl-unit,
+.nl-search,
+.nl-form input,
+.nl-form textarea,
+.nl-fold textarea {
+  min-width: 0;
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--label);
+  font: inherit;
+}
+.nl-input,
+.nl-select,
+.nl-form input {
+  min-height: var(--control-lg);
+  padding-inline: var(--space-2);
+}
+.nl-input {
+  width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.nl-input[aria-invalid='true'] {
+  border-color: var(--sys-red);
+}
+.nl-unit {
+  max-width: 6rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-form textarea,
+.nl-fold textarea {
+  width: 100%;
+  padding: var(--space-2);
+  resize: vertical;
+}
+.nl-root :is(button, a, input, select, textarea, summary):focus-visible,
+.nl-dialog :is(button, a, input, textarea):focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Rows shared by plans, foods and library results */
+.nl-food-icon {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--fill-4);
+  color: var(--label-2-solid);
+}
+.nl-result-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.nl-result-text strong {
+  overflow-wrap: anywhere;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  text-align: start;
+}
+.nl-result-text span {
+  overflow-wrap: anywhere;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  text-align: start;
+}
+.nl-planlist,
+.nl-meallist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.nl-plan {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+}
+.nl-plan:hover,
+.nl-meal:hover,
+.nl-food:hover {
+  background: var(--fill-4);
+}
+.nl-plan[aria-current],
+.nl-meal[data-selected] {
+  border-color: var(--tint);
+  background: var(--fill-3);
+}
+.nl-pill {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-4);
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.nl-pill[data-state='published'] {
+  color: var(--label);
+}
+.nl-pill[data-state='published']::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 4px;
+  border-radius: var(--radius-capsule);
+  background: var(--sys-green);
+}
+.nl-fold {
+  border-block-start: 0.5px solid var(--separator);
+  padding-block-start: var(--space-2);
+}
+.nl-fold summary {
+  display: list-item;
+  min-height: var(--control-md);
+  align-content: center;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+.nl-revision {
+  display: flex;
+  width: 100%;
+  min-height: var(--control-lg);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+
+/* Cycle and meals */
+.nl-cyclebar {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--space-2);
+}
+.nl-cyclebar > * {
+  flex: none;
+  white-space: nowrap;
+}
+.nl-cyclebar label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-row-head,
+.nl-total header,
+.nl-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.nl-row-head h3,
+.nl-total h3,
+.nl-picker h4,
+.nl-blank h3 {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+.nl-row-head small {
+  margin-inline-start: var(--space-1);
+  color: var(--label-2-solid);
+}
+.nl-total {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.nl-total header span {
+  flex: none;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-total header h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nl-deck {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3);
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-lg);
+}
+.nl-donut {
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 104px;
+}
+.nl-donut svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.nl-donut circle {
+  fill: none;
+  stroke-width: 9;
+}
+.nl-donut-track {
+  stroke: var(--fill-3);
+}
+.nl-arc {
+  transition:
+    stroke-dasharray var(--duration-base) var(--ease-out),
+    stroke-dashoffset var(--duration-base) var(--ease-out);
+}
+.nl-arc[data-macro='carbs'] {
+  stroke: var(--nl-carbs);
+}
+.nl-arc[data-macro='protein'] {
+  stroke: var(--nl-protein);
+}
+.nl-arc[data-macro='fat'] {
+  stroke: var(--nl-fat);
+}
+.nl-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+}
+.nl-donut-center strong {
+  font-size: var(--type-headline-size);
+  font-variant-numeric: tabular-nums;
+}
+.nl-donut-center span {
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-legend {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+.nl-legend dt {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.nl-legend dt::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-capsule);
+  background: currentcolor;
+}
+.nl-root [data-macro='carbs'] > dt,
+.nl-thead [data-macro='carbs'] {
+  color: var(--nl-carbs-text);
+}
+.nl-root [data-macro='protein'] > dt,
+.nl-thead [data-macro='protein'] {
+  color: var(--nl-protein-text);
+}
+.nl-root [data-macro='fat'] > dt,
+.nl-thead [data-macro='fat'] {
+  color: var(--nl-fat-text);
+}
+.nl-legend dd {
+  margin: 0;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  font-variant-numeric: tabular-nums;
+}
+.nl-legend dd strong {
+  color: var(--label);
+  font-size: var(--type-headline-size);
+}
+.nl-legend small {
+  display: block;
+}
+.nl-meal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-lg);
+}
+.nl-meal-main {
+  display: flex;
+  min-width: 0;
+  min-height: var(--hit-min);
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+.nl-meal-main strong {
+  overflow-wrap: anywhere;
+  font-size: var(--type-subheadline-size);
+}
+.nl-meal-main span {
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+
+/* Food table */
+.nl-table {
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-lg);
+}
+.nl-cols {
+  display: grid;
+  grid-template-columns:
+    24px minmax(7rem, 1fr) minmax(6.5rem, auto)
+    repeat(4, minmax(2.25rem, 0.23fr)) minmax(3rem, 0.4fr) var(--control-md);
+  align-items: center;
+  column-gap: var(--space-2);
+  padding-inline: var(--space-2);
+}
+.nl-thead {
+  min-height: var(--control-md);
+  border-block-end: 0.5px solid var(--separator);
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.nl-food {
+  min-height: 52px;
+  padding-block: var(--space-1);
+  background: var(--bg);
+}
+.nl-food + .nl-food {
+  border-block-start: 0.5px solid var(--separator);
+}
+.nl-portion-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-num {
+  font-size: var(--type-footnote-size);
+  font-variant-numeric: tabular-nums;
+}
+.nl-num small {
+  display: none;
+  color: var(--label-2-solid);
+}
+.nl-row-error {
+  grid-column: 1 / -1;
+}
+@container nlpanel (max-width: 559px) {
+  .nl-thead,
+  .nl-food-share {
+    display: none;
+  }
+  .nl-food {
+    grid-template-columns: 24px repeat(4, minmax(0, 1fr)) var(--control-md);
+    row-gap: var(--space-1);
+    padding-block: var(--space-2);
+  }
+  .nl-food-name {
+    grid-column: 2 / 6;
+  }
+  .nl-food > .nl-icon {
+    grid-area: 1 / 6;
+  }
+  .nl-portion-cell {
+    grid-column: 2 / -1;
+  }
+  .nl-num {
+    grid-row: 3;
+  }
+  .nl-num small {
+    display: block;
+  }
+}
+/* Library */
+.nl-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 0.5px solid var(--separator);
+  border-radius: var(--radius-lg);
+}
+.nl-picker-head p,
+.nl-picker-status,
+.nl-empty {
+  margin: 0;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--hit-min);
+  padding-inline: var(--space-3);
+  color: var(--label-2-solid);
+}
+.nl-search:focus-within {
+  border-color: var(--tint);
+}
+.nl-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+}
+.nl-results li {
+  display: flex;
+  min-height: 52px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+}
+.nl-results li + li {
+  border-block-start: 0.5px solid var(--separator);
+}
+.nl-portion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+/* Empty states */
+.nl-blank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  color: var(--label-2-solid);
+  text-align: center;
+}
+.nl-blank h3 {
+  color: var(--label);
+}
+.nl-blank p {
+  margin: 0;
+  font-size: var(--type-footnote-size);
+}
+
+/* Dialogs (rendered in a portal) */
+.nl-dialog-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+}
+.nl-form label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--type-footnote-size);
+}
+.nl-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+.nl-order li {
+  display: flex;
+  min-height: var(--hit-min);
+  align-items: center;
+  gap: var(--space-2);
+}
+.nl-preview {
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.nl-preview h4,
+.nl-preview li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  padding-block: var(--space-1);
+  font-size: var(--type-footnote-size);
+}
+.nl-preview h4 {
+  border-block-end: 0.5px solid var(--separator);
+  margin-block-start: var(--space-3);
+  font-weight: 600;
+}
+.nl-preview li {
+  color: var(--label-2-solid);
+}
+.nl-print {
+  display: inline-flex;
+  min-height: var(--control-md);
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font-size: var(--type-subheadline-size);
+  font-weight: 500;
+}
+
+.nl-frame .lab-mobile-bar {
+  border: 0;
+}
+@container lab (max-width: 899px) {
+  .lab-frame.nl-frame {
+    height: auto;
+  }
+  .nl-frame .lab-panel {
+    width: 100% !important;
+  }
+}
+@media (pointer: coarse) {
+  .nl-icon,
+  .nl-handle {
+    width: var(--hit-min);
+    height: var(--hit-min);
+  }
+  .nl-handle {
+    width: 32px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nl-arc {
+    transition: none;
+  }
+}
+
+/* Form submissions inside the Plans panel: the plan list folds upward while answers are read in place. */
+.nl-plans-main {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 320ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.nl-plans-main[data-collapsed] {
+  grid-template-rows: 0fr;
+}
+.nl-plans-inner {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  overflow: hidden;
+}
+.nl-fold-title,
+.nl-fold > summary.nl-fold-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1);
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.nl-count {
+  color: var(--label-3-solid, var(--label-2-solid));
+  font-variant-numeric: tabular-nums;
+}
+.nl-fv {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.nl-fv-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.nl-fv-head h3 {
+  margin: 0;
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+}
+.nl-fv-head p {
+  margin: 0;
+}
+.nl-fv-body dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.nl-fv-body dt {
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-fv-body dd {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  overflow-wrap: anywhere;
+}
+.nl-fv-body:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.nl-skel {
+  height: 4.5rem;
+  border-radius: var(--radius-lg);
+  background: var(--fill-4);
+}
+.nl-icon-btn {
+  display: inline-grid;
+  min-width: var(--control-md);
+  min-height: var(--control-md);
+  place-items: center;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--label);
+  cursor: pointer;
+}
+.nl-icon-btn:hover {
+  background: var(--fill-4);
+}
+.nl-link {
+  border: 0;
+  background: none;
+  color: var(--tint, var(--label));
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+[dir='rtl'] .nl-flip {
+  transform: scaleX(-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nl-plans-main {
+    transition: none;
+  }
+}
+
+.nl-targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+}
+.nl-targets > div {
+  display: grid;
+  gap: 2px;
+}
+.nl-targets dt {
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.nl-targets dd {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--type-footnote-size);
+  font-variant-numeric: tabular-nums;
+}
+.nl-target-bar {
+  display: block;
+  block-size: 4px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-4);
+  overflow: hidden;
+}
+.nl-target-bar > i {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--label-2-solid);
+  transition: inline-size 240ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+.nl-targets [data-macro='carbs'] .nl-target-bar > i {
+  background: var(--nl-carbs, var(--sys-blue));
+}
+.nl-targets [data-macro='protein'] .nl-target-bar > i {
+  background: var(--nl-protein, var(--sys-green));
+}
+.nl-targets [data-macro='fat'] .nl-target-bar > i {
+  background: var(--nl-fat, var(--sys-orange));
+}
+@media (prefers-reduced-motion: reduce) {
+  .nl-target-bar > i {
+    transition: none;
+  }
+}
+
+.nl-total > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.nl-target-trigger {
+  display: inline-flex;
+  min-height: var(--control-md);
+  align-items: center;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--fill-4);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+.nl-target-trigger:hover {
+  background: var(--fill-3);
+}
+.nl-target-trigger:focus-visible,
+.nl-target-field input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.nl-target-pop {
+  inset-inline-end: 0;
+  inline-size: min(22rem, calc(100vw - 2rem));
+  padding: var(--space-4);
+  z-index: 20;
+}
+.nl-target-pop h4 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+}
+.nl-target-field {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+  font-size: var(--type-subheadline-size);
+}
+.nl-target-field input {
+  min-height: var(--control-lg);
+  padding-inline: var(--space-3);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--fill-4);
+  color: var(--label);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.nl-target-field input[aria-invalid] {
+  outline: 2px solid var(--sys-red-text);
+}
+.nl-target-field small {
+  color: var(--label-2-solid);
+}
+.nl-target-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+.nl-targets dd small {
+  color: var(--label-2-solid);
+}
+.nl-targets dd small[data-over] {
+  color: var(--sys-orange-text);
+}
+
+.nl-create[data-variant='quiet'] {
+  background: var(--fill-4);
+  color: var(--label);
+}
+.nl-tpl {
+  inline-size: min(52rem, calc(100vw - 2rem));
+}
+.nl-tpl-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  min-block-size: 18rem;
+  margin-block: var(--space-3);
+}
+.nl-tpl-list {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.nl-tpl-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--fill-4);
+}
+.nl-tpl-search input {
+  min-height: var(--control-lg);
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+}
+.nl-tpl-search input:focus-visible {
+  outline: none;
+}
+.nl-tpl-search:focus-within {
+  outline: 2px solid var(--ring);
+}
+.nl-tpl-list ul[role='listbox'] {
+  display: grid;
+  max-block-size: 20rem;
+  gap: 2px;
+  overflow-y: auto;
+}
+.nl-tpl-list [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-lg);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.nl-tpl-list [role='option'][aria-selected='true'] {
+  background: var(--fill-3);
+}
+.nl-tpl-preview {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-4);
+  border-inline-start: 0.5px solid var(--separator);
+}
+.nl-tpl-preview h3 {
+  margin: 0;
+  font-size: var(--type-headline-size);
+  font-weight: 600;
+}
+.nl-tpl-days {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--type-subheadline-size);
+}
+.nl-tpl-days li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+.nl-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+@media (max-width: 640px) {
+  .nl-tpl-body {
+    grid-template-columns: 1fr;
+  }
+  .nl-tpl-preview {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
+
+/* Visual-fidelity pass: grey canvas, white panels, day chips (prototype). Scoped to the Nutrition Lab. */
+.nl-root .nl-frame {
+  padding: 0 12px 12px;
+}
+.nl-root .nl-frame .lab-panel {
+  border-color: transparent;
+  border-radius: 16px;
+  background: var(--bg-grouped-secondary);
+  box-shadow: none;
+}
+.nl-root[data-lab-canvas] {
+  block-size: var(--owner-page-height, calc(100dvh - 49px));
+  min-block-size: 560px;
+}
+.nl-root[data-lab-canvas] > .lab-host {
+  display: flex;
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+.nl-root[data-lab-canvas] .nl-frame {
+  inline-size: 100%;
+  block-size: auto;
+}
+@container lab (max-width: 899px) {
+  .nl-root[data-lab-canvas] .lab-slot[data-active] {
+    flex: 1;
+    min-block-size: 0;
+  }
+}
+/* Prototype macro colours: protein = blue, carbs = orange, fat = green. */
+.nl-root {
+  --nl-protein: var(--sys-blue);
+  --nl-carbs: var(--sys-orange);
+  --nl-fat: var(--sys-mint);
+  --nl-protein-text: var(--sys-blue-text);
+  --nl-carbs-text: var(--sys-orange-text);
+  --nl-fat-text: var(--sys-teal-text);
+}
+
+/* Energy-split bar */
+.nl-mbar {
+  display: flex;
+  height: 8px;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.nl-mbar[data-thin] {
+  height: 4px;
+  gap: 1.5px;
+}
+.nl-mbar > i {
+  display: block;
+  min-width: 0;
+  height: 100%;
+  transition: flex-grow 360ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+.nl-mbar > i[data-macro='protein'] {
+  background: var(--nl-protein);
+}
+.nl-mbar > i[data-macro='carbs'] {
+  background: var(--nl-carbs);
+}
+.nl-mbar > i[data-macro='fat'] {
+  background: var(--nl-fat);
+}
+
+/* Day summary card (prototype .daysum) */
+.nl-daysum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-grouped);
+}
+.nl-daysum-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.nl-lbl {
+  color: var(--label-2);
+  font-size: 0.75rem;
+  font-weight: 550;
+}
+.nl-tag {
+  margin-inline-start: auto;
+  display: inline-flex;
+  height: 20px;
+  align-items: center;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--fill-3);
+  color: var(--label-2);
+  font-size: 0.71875rem;
+  font-weight: 600;
+}
+.nl-daysum-k {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-block: -2px 4px;
+}
+.nl-daysum-k strong {
+  color: var(--label);
+  font-size: 1.625rem;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.nl-daysum-k span {
+  color: var(--label-2);
+  font-size: 0.875rem;
+}
+.nl-daysum-k small {
+  margin-inline-start: auto;
+  color: var(--label-2);
+  font-size: 0.75rem;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+.nl-leg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.nl-leg > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--label-2);
+}
+.nl-leg b {
+  color: var(--label);
+  font-weight: 650;
+}
+.nl-leg i {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 2px;
+}
+.nl-leg [data-macro='protein'] i,
+.nl-leg > [data-macro='protein'] > i {
+  background: var(--nl-protein);
+}
+.nl-leg > [data-macro='carbs'] > i {
+  background: var(--nl-carbs);
+}
+.nl-leg > [data-macro='fat'] > i {
+  background: var(--nl-fat);
+}
+.nl-root .nl-leg > span {
+  color: var(--label-2);
+}
+.nl-daysum .nl-targets {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--separator);
+}
+
+/* Meal rows (prototype .meal) */
+.nl-meal {
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-grouped-secondary);
+  padding: 10px 8px 10px 4px;
+  position: relative;
+}
+.nl-meal:hover {
+  background: var(--fill-4);
+}
+.nl-meal[data-selected] {
+  background: color-mix(in srgb, var(--tint) 10%, transparent);
+  border-color: transparent;
+}
+.nl-meal[data-selected]::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--tint);
+}
+.nl-meal-main {
+  gap: 0;
+  align-items: stretch;
+}
+.nl-meal-main strong {
+  font-size: 0.875rem;
+  font-weight: 620;
+}
+.nl-meal-sub {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: 3px;
+  color: var(--label-2);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.nl-meal-main .nl-mbar {
+  width: 100%;
+  max-width: 220px;
+  margin-top: 7px;
+}
+.nl-meal-k {
+  color: var(--label);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.nl-meal-k small {
+  display: block;
+  color: var(--label-3);
+  font-size: 0.71875rem;
+  font-weight: 500;
+}
+
+/* Meal editor summary (prototype .ed-sum) */
+.nl-deck {
+  gap: 22px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg-grouped);
+}
+.nl-donut {
+  width: 108px;
+  height: 108px;
+}
+.nl-donut circle {
+  stroke-width: 11;
+}
+.nl-legend dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 4px;
+}
+.nl-legend dd strong {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.nl-legend dd small {
+  width: 100%;
+  color: var(--label-3);
+}
+.nl-side {
+  display: grid;
+  gap: 8px;
+  flex: none;
+  color: var(--label-2);
+  font-size: 0.75rem;
+}
+.nl-side span {
+  display: block;
+}
+.nl-side b {
+  display: block;
+  color: var(--label);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.nl-side em {
+  color: var(--label-3);
+  font-style: normal;
+}
+
+/* Fidelity pass: strip decorative dividers/outlines; grouping by spacing and surface contrast.
+   Functional boundaries kept: textarea/input outlines, resize handles. */
+.nl-root .nl-plan,
+.nl-root .nl-deck,
+.nl-root .nl-meal,
+.nl-root .nl-table,
+.nl-root .nl-picker,
+.nl-root .nl-title-icon,
+.nl-root .nl-tpl-preview {
+  border: 0;
+}
+.nl-root .nl-plan,
+.nl-root .nl-deck,
+.nl-root .nl-table,
+.nl-root .nl-picker,
+.nl-root .nl-tpl-preview {
+  background: var(--bg-grouped);
+}
+.nl-root .nl-fold,
+.nl-root .nl-thead,
+.nl-root .nl-food + .nl-food,
+.nl-root .nl-results li + li,
+.nl-root .nl-preview h4,
+.nl-root .nl-daysum .nl-targets {
+  border: 0;
+}
+.nl-root .nl-food + .nl-food {
+  margin-block-start: var(--space-1);
+}
+.nl-root .nl-daysum {
+  box-shadow: none;
+}
+.nl-root .nl-frame .lab-panel-head {
+  border-block-end: 0;
+}
+
+.nl-food-share {
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+  text-align: end;
+}
+.nl-food-share i,
+.nl-food-share b {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+}
+.nl-food-share i {
+  overflow: hidden;
+  margin-block-end: 2px;
+  background: var(--fill-3);
+}
+.nl-food-share b {
+  background: var(--label-3);
+}
+.nl-food .nl-kcal {
+  font-weight: 650;
+}
+.nl-editor .nl-thead {
+  background: transparent;
+}
+
+.nl-plan-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+  gap: 8px;
+}
+.nl-plan-actions .nl-create {
+  min-inline-size: 0;
+}
+.nl-meal-total {
+  min-block-size: 44px;
+  border-block-start: 1px solid var(--fill-3);
+  font-weight: 650;
+}
+.nl-meal-total > strong {
+  grid-column: 2 / 4;
+}
+.nl-side {
+  text-align: end;
+}
+.nl-day-share {
+  font-size: var(--type-footnote-size);
+}
+@container nlpanel (max-width: 559px) {
+  .nl-meal-total {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding-block: 6px;
+  }
+  .nl-meal-total > strong {
+    grid-column: 1 / -1;
+    margin-block-end: 6px;
+  }
+  .nl-meal-total .nl-num {
+    grid-row: 2;
+  }
+  .nl-side {
+    text-align: start;
+  }
+}
+
+@media (max-width: 767px) {
+  .nl-focus-label {
+    display: none;
+  }
+}
+@container nlpanel (max-width: 559px) {
+  .nl-deck {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 12px 16px;
+  }
+  .nl-donut {
+    width: 84px;
+    height: 84px;
+  }
+  .nl-legend {
+    grid-template-columns: 1fr;
+  }
+  .nl-legend > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px;
+  }
+  .nl-legend dd {
+    display: inline-flex;
+    flex: 1;
+    column-gap: 3px;
+  }
+  .nl-legend dd strong {
+    font-size: 1rem;
+  }
+  .nl-legend dd small {
+    width: auto;
+  }
+  .nl-side {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nl-day-share {
+    grid-column: 1 / -1;
+  }
+}
+
+.nl-frame .lab-panel-body:has(> .nl-with-footer) {
+  overflow: hidden;
+}
+.nl-with-footer {
+  block-size: 100%;
+  min-block-size: 0;
+}
+.nl-with-footer > :is(.nl-panel-scroll, .nl-plans-main) {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.nl-panel-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.nl-panel-scroll > * {
+  flex-shrink: 0;
+}
+.nl-with-footer > .nl-panel-footer {
+  flex: none;
+  max-block-size: 45%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.nl-with-footer[data-viewing] > .nl-plans-main {
+  flex: 0;
+}
+.nl-with-footer[data-viewing] > .nl-panel-footer {
+  flex: 1;
+  min-block-size: 0;
+  max-block-size: none;
+}
+.nl-cyclebar > .nl-cycle-trigger {
+  min-inline-size: 0;
+  flex: 0 1 auto;
+}
+
+/* Text areas: one even ring that follows the corners and never clips (beats the generic lab ring). */
+.nl-root textarea:focus-visible,
+.nl-dialog textarea:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+  border-color: transparent;
+}
+
+/* Draft/publish failure: a banner aligned with the frame edges, above the cards. */
+.nl-root > .nl-error {
+  flex: none;
+  margin: 0 12px 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--tinted-red);
+}
+
+/* Day summary reflows as its column narrows. */
+.nl-daysum,
+.nl-daysum > * {
+  min-width: 0;
+}
+.nl-daysum-top,
+.nl-daysum-k {
+  flex-wrap: wrap;
+}
+.nl-daysum-top > :last-child {
+  margin-inline-start: auto;
+}
+.nl-daysum-top > .nl-tag {
+  margin-inline: 0 auto;
+}

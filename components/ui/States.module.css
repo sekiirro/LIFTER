@@ -3,16 +3,47 @@
   justify-items: center;
   gap: var(--space-3);
   padding: var(--space-6);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-card);
-  background: var(--color-card);
+  border-radius: var(--radius-xl, 12px);
+  background: transparent;
   text-align: center;
 }
+.stateStart {
+  justify-items: start;
+  padding-inline: 0;
+  text-align: start;
+}
 .state p {
-  color: var(--color-text-muted);
+  color: var(--label-2);
+}
+.stateIcon {
+  position: relative;
+  display: grid;
+  inline-size: 48px;
+  block-size: 48px;
+  place-items: center;
+  border-radius: var(--radius-xl, 12px);
+  background: var(--fill-4);
+  color: var(--label-2);
+}
+.stateIcon > svg {
+  inline-size: 21px;
+  block-size: 21px;
+}
+.stateDot {
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-end: -3px;
+  inline-size: 11px;
+  block-size: 11px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--separator);
+}
+.state[role='alert'] .stateDot {
+  background: var(--sys-red);
 }
 .state[role='alert'] > svg {
-  color: var(--color-error-fg);
+  color: var(--sys-red-text);
 }
 .skeletonGroup {
   display: grid;
@@ -21,8 +52,8 @@
 .skeleton {
   display: block;
   inline-size: var(--skeleton-width);
-  background: var(--color-border);
-  border-radius: var(--radius-sm);
+  background: var(--fill-3);
+  border-radius: var(--radius-sm, 6px);
 }
 .text {
   block-size: var(--space-4);
@@ -30,22 +61,22 @@
 .circle {
   inline-size: var(--space-10);
   block-size: var(--space-10);
-  border-radius: var(--radius-full);
+  border-radius: var(--radius-capsule, 9999px);
 }
 .card {
   block-size: calc(var(--space-10) * 3);
-  border-radius: var(--radius-card);
+  border-radius: var(--radius-xl, 12px);
 }
 @media (prefers-reduced-motion: no-preference) {
   .skeleton {
     background: linear-gradient(
       100deg,
-      var(--color-border) 20%,
-      var(--color-card-raised) 50%,
-      var(--color-border) 80%
+      var(--fill-4) 20%,
+      var(--fill-2) 50%,
+      var(--fill-4) 80%
     );
     background-size: 200% 100%;
-    animation: shimmer calc(var(--motion-slow) * 6) linear infinite;
+    animation: shimmer 2000ms linear infinite;
   }
 }
 @keyframes shimmer {

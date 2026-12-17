@@ -1,0 +1,320 @@
+/* P7-9 settings. Apple inset-grouped list on CP tokens. */
+.page {
+  display: grid;
+  align-content: start;
+  gap: clamp(20px, 3vw, 28px);
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 40px) var(--cp-gutter) 32px;
+  min-inline-size: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--cp-display-l);
+  line-height: var(--cp-display-leading);
+  letter-spacing: var(--cp-display-tracking);
+  font-weight: 700;
+}
+.group {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.groupTitle {
+  margin: 0;
+  padding-inline: 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--label-2);
+}
+.card {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+  overflow: hidden;
+}
+.card > * + * {
+  border-block-start: 1px solid var(--cp-hairline);
+}
+.padded {
+  gap: 8px;
+  padding: 16px;
+}
+.padded > * + * {
+  border-block-start: 0;
+}
+
+/* ---------- rows ---------- */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  min-block-size: 60px;
+  padding: 10px 16px;
+}
+.rowLabel {
+  font-size: 1rem;
+}
+.rowTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+.body {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--label-2);
+  text-wrap: pretty;
+}
+.fine {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--label-2);
+}
+.state {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+/* ---------- segmented ---------- */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--fill-4);
+}
+.segment {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 36px;
+  min-inline-size: 64px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--label-2);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segment[aria-checked='true'] {
+  color: var(--label);
+}
+.segment:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: 2px;
+}
+.thumb {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cp-thumb);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
+.segmentLabel {
+  position: relative;
+}
+
+/* ---------- username ---------- */
+.usernameForm {
+  display: grid;
+  /* Explicit track: an implicit auto track grew to the row's min-content and pushed Save off the card. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 16px;
+}
+.fieldLabel {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.fieldRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.input {
+  /* Takes the row; below ~10rem of room Save wraps under it at full width. */
+  flex: 999 1 10rem;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill-4);
+  color: var(--label);
+  font: inherit;
+  font-size: 1rem;
+  box-shadow: inset 0 0 0 1px var(--cp-hairline);
+}
+.input:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: 1px;
+}
+.input[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--sys-red);
+}
+.save {
+  flex: 1 0 auto;
+  min-block-size: 44px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cp-accent);
+  color: var(--cp-on-accent);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.save:disabled,
+.secondary:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.save:focus-visible,
+.secondary:focus-visible,
+.signOut:focus-visible,
+.linkRow:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: -2px;
+}
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--sys-red-text);
+}
+.notice {
+  margin: 4px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.notice[data-tone='success'] {
+  background: color-mix(in oklab, var(--sys-green) 14%, transparent);
+  color: var(--sys-green-text);
+}
+.notice[data-tone='error'] {
+  background: color-mix(in oklab, var(--sys-red) 12%, transparent);
+  color: var(--sys-red-text);
+}
+
+/* ---------- opt-out ---------- */
+.optOut {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-block-start: 6px;
+}
+.secondary {
+  min-block-size: 44px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill-3);
+  color: var(--label);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- links ---------- */
+.links > li + li {
+  border-block-start: 1px solid var(--cp-hairline);
+}
+.linkRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 52px;
+  padding: 8px 16px;
+  color: inherit;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .linkRow:hover {
+    background: var(--fill-4);
+  }
+  .signOut:hover {
+    background: color-mix(in oklab, var(--sys-red) 8%, transparent);
+  }
+}
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 9px;
+  background: var(--fill-4);
+  color: var(--label-2);
+}
+.linkLabel {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 1rem;
+}
+.chev {
+  color: var(--label-3);
+}
+.flip {
+  transform: scaleX(-1);
+}
+
+/* ---------- sign out ---------- */
+.signOut {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 52px;
+  border: 0;
+  background: none;
+  color: var(--sys-red-text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.signOut:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.signOutError {
+  margin: 0 12px 12px;
+}
+.rowButton {
+  inline-size: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+@media (hover: none) and (pointer: coarse) {
+  .kbdOnly {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .segment {
+    min-block-size: 44px;
+  }
+}

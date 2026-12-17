@@ -7,6 +7,7 @@ import type {
 } from './types';
 export type {
   ApplicabilityCondition,
+  ApplicabilityGroup,
   ApplicabilityRule,
   AnswerableFormType,
   ConditionValue,
@@ -117,6 +118,7 @@ const QUESTION_KEYS = new Set([
   'charLimit',
   'choices',
   'optionLabels',
+  'optionDescriptions',
   'validation',
   'when',
   'privacy',
@@ -316,6 +318,132 @@ function isCondition(value: unknown): value is ApplicabilityCondition {
   return Object.keys(value).length === 3 && validValue;
 }
 
+type ApplicabilityCounts = { conditions: number; nodes: number };
+function isApplicabilityGroup(
+  value: unknown,
+  counts: ApplicabilityCounts,
+): value is ApplicabilityRule {
+  const pending: unknown[] = [value];
+  while (pending.length > 0) {
+    const node = pending.pop();
+    if (
+      !isPlainRecord(node) ||
+      !hasOnlyDataProperties(node) ||
+      !allowedKeys(node, new Set(['mode', 'conditions', 'groups'])) ||
+      (node.mode !== 'all' && node.mode !== 'any') ||
+      !Array.isArray(node.conditions) ||
+      (node.groups !== undefined && !Array.isArray(node.groups)) ||
+      (node.conditions.length === 0 &&
+        (!Array.isArray(node.groups) || node.groups.length === 0)) ||
+      !node.conditions.every(isCondition)
+    )
+      return false;
+    counts.nodes += 1 + node.conditions.length;
+    counts.conditions += node.conditions.length;
+    if (counts.nodes > APPROVED_FORM_BOUNDS.maxEvaluationSteps) return false;
+    pending.push(...(node.groups ?? []));
+  }
+  return true;
+}
+
+export function flattenApplicability(
+  group: ApplicabilityRule | undefined,
+): ApplicabilityCondition[] {
+  if (!group) return [];
+  const conditions: ApplicabilityCondition[] = [];
+  const pending = [group];
+  while (pending.length > 0) {
+    const current = pending.pop()!;
+    conditions.push(...current.conditions);
+    pending.push(...(current.groups ?? []));
+  }
+  return conditions;
+}
+
+function isValidDerivedOptions(
+  value: unknown,
+): value is NonNullable<FormQuestion['derivedOptions']> {
+  if (!isPlainRecord(value) || !hasOnlyDataProperties(value)) return false;
+  if (
+    !allowedKeys(
+      value,
+      new Set(['sourceQuestionId', 'fixedChoices', 'optionSets']),
+    ) ||
+    !validId(value.sourceQuestionId)
+  )
+    return false;
+  if (
+    value.fixedChoices !== undefined &&
+    (!Array.isArray(value.fixedChoices) ||
+      value.fixedChoices.length > APPROVED_FORM_BOUNDS.maxChoices ||
+      value.fixedChoices.some(
+        (choice) =>
+          typeof choice !== 'string' ||
+          choice.length === 0 ||
+          utf8ByteLength(choice) > APPROVED_FORM_BOUNDS.maxTextBytes,
+      ))
+  )
+    return false;
+  if (value.optionSets !== undefined) {
+    if (
+      !isPlainRecord(value.optionSets) ||
+      !hasOnlyDataProperties(value.optionSets) ||
+      Object.keys(value.optionSets).length === 0 ||
+      Object.keys(value.optionSets).length > APPROVED_FORM_BOUNDS.maxChoices
+    )
+      return false;
+    const union = new Set<string>();
+    for (const [key, choices] of Object.entries(value.optionSets)) {
+      if (
+        !key ||
+        utf8ByteLength(key) > APPROVED_FORM_BOUNDS.maxTextBytes ||
+        !Array.isArray(choices) ||
+        choices.length === 0 ||
+        choices.length > APPROVED_FORM_BOUNDS.maxChoices ||
+        choices.some(
+          (choice) =>
+            typeof choice !== 'string' ||
+            !choice ||
+            utf8ByteLength(choice) > APPROVED_FORM_BOUNDS.maxTextBytes,
+        ) ||
+        new Set(choices).size !== choices.length
+      )
+        return false;
+      choices.forEach((choice) => union.add(choice));
+    }
+    if (union.size > APPROVED_FORM_BOUNDS.maxChoices) return false;
+  }
+  return value.fixedChoices !== undefined || value.optionSets !== undefined;
+}
+
+export function derivedOptionsForAnswer(
+  question: FormQuestion,
+  answers: Readonly<Record<string, unknown>>,
+): readonly string[] {
+  const config = question.derivedOptions;
+  if (!config) return question.choices ?? [];
+  const sourceValue = answers[config.sourceQuestionId];
+  if (config.optionSets) {
+    return typeof sourceValue === 'string'
+      ? (config.optionSets[sourceValue] ?? [])
+      : [];
+  }
+  if (question.type === 'derivedChoice') {
+    const mealCount =
+      typeof sourceValue === 'string' ? Number(sourceValue) : Number.NaN;
+    return Number.isInteger(mealCount) && mealCount >= 2 && mealCount <= 5
+      ? [
+          ...Array.from(
+            { length: mealCount },
+            (_, index) => `meal-${index + 1}`,
+          ),
+          ...(config.fixedChoices ?? []),
+        ]
+      : [];
+  }
+  return question.choices ?? [];
+}
+
 function isValidCalendarDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const [year, month, day] = value.split('-').map(Number) as [
@@ -343,6 +471,7 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
   const questions: FormQuestion[] = [];
   const seen = new Set<string>();
   let conditionCount = 0;
+  let evaluationNodeCount = 0;
 
   input.forEach((candidate: unknown) => {
     if (!isPlainRecord(candidate) || !hasOnlyDataProperties(candidate)) {
@@ -424,6 +553,35 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
         optionLabels = candidate.optionLabels as { en: string; ar: string }[];
       }
     }
+    let optionDescriptions: readonly { en: string; ar: string }[] | undefined;
+    if (candidate.optionDescriptions !== undefined) {
+      const choiceQuestion =
+        candidate.type === 'singleChoice' ||
+        candidate.type === 'multiChoice' ||
+        candidate.type === 'imageChoice' ||
+        candidate.type === 'derivedChoice' ||
+        candidate.type === 'mealCount';
+      if (
+        !choiceQuestion ||
+        !Array.isArray(candidate.optionDescriptions) ||
+        candidate.optionDescriptions.length > APPROVED_FORM_BOUNDS.maxChoices ||
+        candidate.optionDescriptions.some(
+          (description) =>
+            !isLocalizedText(description) ||
+            description.en.trim().length === 0 ||
+            description.ar.trim().length === 0,
+        ) ||
+        (choices !== undefined &&
+          candidate.optionDescriptions.length !== choices.length)
+      ) {
+        issues.push({ code: 'invalid_option_descriptions', questionId });
+      } else {
+        optionDescriptions = candidate.optionDescriptions as {
+          en: string;
+          ar: string;
+        }[];
+      }
+    }
 
     let validation: FormQuestion['validation'];
     if (candidate.validation !== undefined) {
@@ -463,20 +621,15 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
 
     let when: ApplicabilityRule | undefined;
     if (candidate.when !== undefined) {
-      if (
-        !isPlainRecord(candidate.when) ||
-        !hasOnlyDataProperties(candidate.when) ||
-        !allowedKeys(candidate.when, new Set(['mode', 'conditions'])) ||
-        (candidate.when.mode !== 'all' && candidate.when.mode !== 'any') ||
-        !Array.isArray(candidate.when.conditions) ||
-        candidate.when.conditions.length === 0 ||
-        candidate.when.conditions.length >
-          APPROVED_FORM_BOUNDS.maxConditionsPerQuestion ||
-        !candidate.when.conditions.every(isCondition)
-      ) {
+      const counts = { conditions: 0, nodes: 0 };
+      if (!isApplicabilityGroup(candidate.when, counts)) {
         issues.push({ code: 'invalid_applicability', questionId });
       } else {
-        conditionCount += candidate.when.conditions.length;
+        conditionCount += counts.conditions;
+        evaluationNodeCount += counts.nodes;
+        if (counts.conditions > APPROVED_FORM_BOUNDS.maxConditionsPerQuestion) {
+          issues.push({ code: 'invalid_applicability', questionId });
+        }
         when = candidate.when as ApplicabilityRule;
       }
     }
@@ -498,6 +651,7 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
           : {}),
         ...(choices === undefined ? {} : { choices }),
         ...(optionLabels === undefined ? {} : { optionLabels }),
+        ...(optionDescriptions === undefined ? {} : { optionDescriptions }),
         ...(validation === undefined ? {} : { validation }),
         ...(when === undefined ? {} : { when }),
         ...(isSliderLabels(candidate.labels)
@@ -539,13 +693,10 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
                 candidate.dateOfBirthField as FormQuestion['dateOfBirthField'],
             }
           : {}),
-        ...(candidate.derivedOptions &&
-        typeof candidate.derivedOptions === 'object'
-          ? {
-              derivedOptions:
-                candidate.derivedOptions as FormQuestion['derivedOptions'],
-            }
-          : {}),
+        ...(candidate.derivedOptions === undefined ||
+        !isValidDerivedOptions(candidate.derivedOptions)
+          ? {}
+          : { derivedOptions: candidate.derivedOptions }),
       };
       if (
         (question.type === 'singleChoice' ||
@@ -622,6 +773,12 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
         issues.push({ code: 'invalid_meal_count_range', questionId });
       }
       if (
+        candidate.derivedOptions !== undefined &&
+        !isValidDerivedOptions(candidate.derivedOptions)
+      ) {
+        issues.push({ code: 'invalid_derived_options', questionId });
+      }
+      if (
         question.type === 'derivedChoice' &&
         (question.id !== 'N07.training_timing' ||
           question.derivedOptions?.sourceQuestionId !== 'N07.meal_count' ||
@@ -664,7 +821,10 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
       issues.push({ code: 'too_many_questions_in_section' });
     }
   }
-  if (input.length + conditionCount > APPROVED_FORM_BOUNDS.maxEvaluationSteps) {
+  if (
+    input.length + evaluationNodeCount >
+    APPROVED_FORM_BOUNDS.maxEvaluationSteps
+  ) {
     issues.push({ code: 'evaluation_work_too_large' });
   }
 
@@ -672,7 +832,35 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
   const graph = new Map<string, string[]>();
   for (const question of questions) {
     const dependencies: string[] = [];
-    for (const condition of question.when?.conditions ?? []) {
+    const derived = question.derivedOptions;
+    if (derived) {
+      const source = byId.get(derived.sourceQuestionId);
+      if (
+        source === undefined ||
+        !['singleChoice', 'mealCount', 'derivedChoice'].includes(source.type) ||
+        (derived.optionSets !== undefined &&
+          (Object.keys(derived.optionSets).some(
+            (key) => !source.choices?.includes(key),
+          ) ||
+            (question.choices !== undefined &&
+              (() => {
+                const derivedChoices = new Set(
+                  Object.values(derived.optionSets).flat(),
+                );
+                return (
+                  derivedChoices.size !== question.choices.length ||
+                  question.choices.some((choice) => !derivedChoices.has(choice))
+                );
+              })())))
+      ) {
+        issues.push({
+          code: 'invalid_derived_options',
+          questionId: question.id,
+        });
+      }
+      if (source !== undefined) dependencies.push(source.id);
+    }
+    for (const condition of flattenApplicability(question.when)) {
       const source = byId.get(condition.questionId);
       if (source === undefined) {
         issues.push({ code: 'unknown_question_id', questionId: question.id });
@@ -802,7 +990,10 @@ export function validateAnswerSet(
         (question.type === 'singleChoice' ||
           question.type === 'mealCount' ||
           question.type === 'derivedChoice') &&
-        !question.choices?.includes(value)
+        !derivedOptionsForAnswer(
+          question,
+          answers as Record<string, unknown>,
+        ).includes(value)
       ) {
         issues.push({ code: 'invalid_choice', questionId });
       }
@@ -865,7 +1056,13 @@ export function validateAnswerSet(
       if (
         value.length > APPROVED_FORM_BOUNDS.maxChoices ||
         unique.size !== value.length ||
-        value.some((choice) => !question.choices?.includes(choice))
+        value.some(
+          (choice) =>
+            !derivedOptionsForAnswer(
+              question,
+              answers as Record<string, unknown>,
+            ).includes(choice),
+        )
       ) {
         issues.push({ code: 'invalid_choice', questionId });
       }

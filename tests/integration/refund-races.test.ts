@@ -526,7 +526,8 @@ it('R8 refunds one selected purchase and leaves another purchase for manual reso
     where l.id=${purchase.t.link}`;
   await db.begin((tx) => activate(tx, f, purchase));
   const renewal = await db.begin((tx) =>
-    renewalTx(tx, f.trainerA.userId, {
+    // S93 BE-16 / FR-031 (20270108170400): Trainers cannot record payments.
+    renewalTx(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       predecessor_subscription_id: purchase.sid,
@@ -546,7 +547,8 @@ it('R8 refunds one selected purchase and leaves another purchase for manual reso
     where workspace_id=${f.wsA.id} and subscription_id=${purchase.sid} and renewal_id=${renewalId}`;
   expect(renewalInstallment).toBeDefined();
   const renewalCollection = await db.begin((tx) =>
-    sqlPay(tx, f.trainerA.userId, 'collect', {
+    // S93 BE-16 / FR-031 (20270108170400): Trainers cannot record payments.
+    sqlPay(tx, f.woA.userId, 'collect', {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       request_key: randomUUID(),

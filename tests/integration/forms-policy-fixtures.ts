@@ -37,6 +37,8 @@ async function packageOfferId(f: Context, purchase: Purchase) {
   }
 }
 
+// S93 BE-16 / FR-031 (20270108170400): Trainers cannot record payments, so the
+// Workspace Owner performs the money operations here.
 async function renewal(
   tx: TransactionSql,
   f: Context,
@@ -57,7 +59,7 @@ async function renewal(
       await activate(tx, f, purchase);
     }
   }
-  await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+  await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
   await tx`set local role authenticated`;
   try {
     const [result] = await tx`
@@ -100,7 +102,7 @@ async function freeze(
   expectedRevision: number,
   freezeId?: string,
 ) {
-  await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+  await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
   await tx`set local role authenticated`;
   try {
     const [row] = await tx`
@@ -189,7 +191,7 @@ export async function withFormsPolicyF13Fixtures(
         and i.renewal_id=r.id
       where r.id=${earlyRenewal.renewalId}
     `;
-    const payment = await sqlPay(tx, f.trainerA.userId, 'collect', {
+    const payment = await sqlPay(tx, f.woA.userId, 'collect', {
       workspace_id: f.wsA.id,
       client_id: purchases[0]!.t.id,
       request_key: randomUUID(),

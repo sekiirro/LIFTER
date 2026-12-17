@@ -1,0 +1,110 @@
+/* Apple-based flat primitives (S91 W0-S1). Tokens only; no glass, no shadows except floating layers. */
+@keyframes ds-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ds-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes ds-sheet-in-block {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes ds-sheet-in-inline {
+  from {
+    transform: translateX(calc(100% * var(--dir, 1)));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes ds-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+.ds-skeleton {
+  animation: ds-skeleton var(--duration-skeleton) var(--ease-standard) infinite;
+}
+.ds-pop[data-state='open'] {
+  animation: ds-pop-in var(--duration-fast) var(--ease-out);
+  transform-origin: var(
+    --radix-popover-content-transform-origin,
+    var(--radix-dropdown-menu-content-transform-origin, center)
+  );
+}
+.ds-overlay[data-state='open'] {
+  animation: ds-fade-in var(--duration-base) var(--ease-standard);
+}
+.ds-sheet-block[data-state='open'] {
+  animation: ds-sheet-in-block var(--duration-slow) var(--ease-out);
+}
+@media (min-width: 640px) {
+  .ds-sheet-block[data-state='open'] {
+    animation: ds-sheet-in-inline var(--duration-slow) var(--ease-out);
+  }
+}
+.ds-sheet-inline[data-state='open'] {
+  animation: ds-sheet-in-inline var(--duration-slow) var(--ease-out);
+}
+[dir='rtl'] .ds-sheet-inline,
+[dir='rtl'] .ds-sheet-block,
+.ds-sheet-inline[dir='rtl'],
+.ds-sheet-block[dir='rtl'] {
+  --dir: -1;
+}
+.ds-dialog[data-state='open'] {
+  animation: ds-pop-in var(--duration-base) var(--ease-out);
+}
+.ds-press {
+  transition:
+    transform var(--duration-instant) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+.ds-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ds-skeleton,
+  .ds-pop,
+  .ds-overlay,
+  .ds-sheet-block,
+  .ds-sheet-inline,
+  .ds-dialog {
+    animation: none !important;
+  }
+  .ds-press:active:not(:disabled) {
+    transform: none;
+  }
+}
+@media (forced-colors: active) {
+  .ds-focus {
+    outline: 2px solid CanvasText;
+  }
+}
+[dir='rtl'] {
+  --seg-dir: -1;
+}
+[dir='ltr'] {
+  --seg-dir: 1;
+}

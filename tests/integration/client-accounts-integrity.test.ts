@@ -115,6 +115,8 @@ it('clients: every required field is NOT NULL, generated id/time and pending-onl
           ![
             'deactivated_at',
             'deactivation_reason',
+            // Manual client creation (20270102090000) made this nullable.
+            'registration_link_id',
             'email_normalized',
             'phone_e164',
             'name',

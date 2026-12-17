@@ -1,0 +1,47 @@
+/* C06 beUI checkbox look (20px box, 2px border, 6px radius, tint fill), labelled variant for P09W. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--hit-min);
+  cursor: pointer;
+}
+.box {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  min-block-size: 20px;
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--label-3);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--on-tint);
+  cursor: pointer;
+  transition:
+    border-color 200ms var(--ease-standard),
+    background-color 200ms var(--ease-standard);
+}
+.box::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+.box:hover {
+  border-color: var(--label-2-solid);
+}
+.box[data-state='checked'] {
+  border-color: var(--tint);
+  background: var(--tint);
+}
+.box:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+.box:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

@@ -20,6 +20,7 @@ const authenticatedFunctions = new Set([
   'f15_alert_trainer_assignment_visible',
   'create_f15_telegram_link_token',
   'mark_form_alert_read',
+  'mark_form_alert_unread',
   'read_form_alert_inbox',
   'unlink_f15_telegram',
 ]);
@@ -44,7 +45,7 @@ async function assertAlertFunctionAcl(connection: Sql | TransactionSql = db) {
       and (
         (n.nspname='app_private' and (p.proname ilike '%alert%' or p.proname ilike '%telegram%'))
         or (n.nspname='public' and p.proname in (
-          'create_f15_telegram_link_token','mark_form_alert_read','read_form_alert_inbox',
+          'create_f15_telegram_link_token','mark_form_alert_read','mark_form_alert_unread','read_form_alert_inbox',
           'unlink_f15_telegram','claim_f15_form_alert_jobs','claim_f15_telegram_delivery',
           'consume_f15_telegram_start','finish_f15_telegram_delivery','prepare_f15_telegram_delivery'
         ))
@@ -60,6 +61,7 @@ async function assertAlertFunctionAcl(connection: Sql | TransactionSql = db) {
     'app_private.f15_alert_trainer_assignment_visible',
     'app_private.write_f15_in_app_alert',
     'public.create_f15_telegram_link_token',
+    'public.mark_form_alert_unread',
     'public.read_form_alert_inbox',
     'public.prepare_f15_telegram_delivery',
     'public.claim_f15_telegram_delivery',

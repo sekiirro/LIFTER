@@ -1,0 +1,58 @@
+{
+  "name": "BeUI Animated Badge",
+  "slug": "be-ui-animated-badge",
+  "sourceUrl": "https://21st.dev/@starc007/components/be-ui-animated-badge",
+  "id": 15837,
+  "componentId": 8689,
+  "demoName": "default.tsx",
+  "author": "starc007",
+  "licence": "Not declared in 21st get payload",
+  "licenceEvidence": null,
+  "reuseDisposition": "R1: proceed with mandatory source; pending third-party GIF tracked separately",
+  "accessTier": "paid",
+  "itemTier": "21st item tier not disclosed; account tier is not a component licence",
+  "isPublic": true,
+  "dependencies": {
+    "clsx": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "lucide-react": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "motion": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "react": {
+      "sourceVersion": null,
+      "appPackageVersion": "19.3.1",
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "tailwind-merge": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    }
+  },
+  "localAliases": [
+    "@/components/ui/be-ui-animated-badge"
+  ],
+  "externalUrls": [],
+  "stylingRuntime": "Tailwind-style utilities where present; no version pinned in source; app has no direct Tailwind dependency",
+  "files": {
+    "component.tsx": {
+      "sha256": "27a636bf21686cddabaf16b08b873228239d27b76ac945cb0bc12e1836de6ff6",
+      "bytes": 6704
+    },
+    "demo.tsx": {
+      "sha256": "887008b43b2471cc264846e2123fa0cb5d2545331555df6446346e62fa5fb165",
+      "bytes": 1515
+    }
+  },
+  "integrationStatus": "source retrieved / not yet implemented"
+}

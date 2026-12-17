@@ -1,4 +1,6 @@
+import { currentTermsPolicyVersion } from '../integration/terms-policy-fixture';
 import AxeBuilder from '@axe-core/playwright';
+import { settleAnimations } from './registration-hero-evidence';
 import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -41,7 +43,6 @@ test.beforeAll(async () => {
 
   const formId = randomUUID();
   assignmentId = randomUUID();
-  const policy = `t022-e2e-${randomUUID()}`;
   // S31-R2 fixture sources: Arabic from mandatory-intake-copy-ar.md; EN = recorded draft pending PO review, copied from spec.md's EN translation table.
   const definition = {
     questions: [
@@ -185,20 +186,19 @@ test.beforeAll(async () => {
       },
     ],
   };
-  await db`
-    insert into app_private.terms_policy_versions(version,policy_kind,status)
-    values(${policy},'terms','published')
-  `;
-  await db`insert into public.forms(id,workspace_id,name)
-    values(${formId},${context.wsA.id},'T022 browser fixture')`;
-  await db`
-    insert into public.form_versions(workspace_id,form_id,version_number,terms_policy_version,definition,status)
-    values(${context.wsA.id},${formId},1,${policy},${db.json(definition)},'published')
-  `;
-  await db`
-    insert into public.form_assignments(id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
-    values(${assignmentId},${context.wsA.id},${client.id},${formId},1,${policy},${db.json(definition)})
-  `;
+  await db.begin(async (tx) => {
+    const currentPolicy = await currentTermsPolicyVersion(tx);
+    await tx`insert into public.forms(id,workspace_id,name)
+      values(${formId},${context.wsA.id},'T022 browser fixture')`;
+    await tx`
+      insert into public.form_versions(workspace_id,form_id,version_number,terms_policy_version,definition,status)
+      values(${context.wsA.id},${formId},1,${currentPolicy},${db.json(definition)},'published')
+    `;
+    await tx`
+      insert into public.form_assignments(id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
+      values(${assignmentId},${context.wsA.id},${client.id},${formId},1,${currentPolicy},${db.json(definition)})
+    `;
+  });
 });
 
 test.afterAll(async () => {
@@ -225,7 +225,13 @@ async function signIn(page: Page) {
   await signInForm.getByLabel('Email', { exact: true }).fill(email);
   await signInForm.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/u);
+  await expect(page).not.toHaveURL(/\/login(?:[?#]|$)/u);
+  // The post-sign-in landing can redirect once more; settle on the page that
+  // stays rather than on one that is navigating away.
+  await expect(async () => {
+    await page.waitForLoadState('load');
+    await settleAnimations(page);
+  }).toPass({ timeout: 30_000 });
 }
 
 async function advanceToGoal(
@@ -262,22 +268,25 @@ async function createFreshAssignment(
   if (!source) throw new Error('Browser assignment fixture missing');
   const freshFormId = randomUUID();
   const freshId = randomUUID();
-  await db`
-    insert into public.forms(id,workspace_id,name)
-    values(${freshFormId},${source.workspace_id},${'T022 correction fixture ' + freshFormId})
-  `;
-  await db`
-    insert into public.form_versions
-      (workspace_id,form_id,version_number,terms_policy_version,definition,status)
-    values
-      (${source.workspace_id},${freshFormId},${source.version_number},${source.terms_policy_version},${db.json(versionSnapshot ?? source.version_snapshot)},'published')
-  `;
-  await db`
-    insert into public.form_assignments
-      (id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
-    values
-      (${freshId},${source.workspace_id},${source.client_id},${freshFormId},${source.version_number},${source.terms_policy_version},${db.json(versionSnapshot ?? source.version_snapshot)})
-  `;
+  await db.begin(async (tx) => {
+    const currentPolicy = await currentTermsPolicyVersion(tx);
+    await tx`
+      insert into public.forms(id,workspace_id,name)
+      values(${freshFormId},${source.workspace_id},${'T022 correction fixture ' + freshFormId})
+    `;
+    await tx`
+      insert into public.form_versions
+        (workspace_id,form_id,version_number,terms_policy_version,definition,status)
+      values
+        (${source.workspace_id},${freshFormId},${source.version_number},${currentPolicy},${db.json(versionSnapshot ?? source.version_snapshot)},'published')
+    `;
+    await tx`
+      insert into public.form_assignments
+        (id,workspace_id,client_id,form_id,version_number,terms_policy_version,version_snapshot)
+      values
+        (${freshId},${source.workspace_id},${source.client_id},${freshFormId},${source.version_number},${currentPolicy},${db.json(versionSnapshot ?? source.version_snapshot)})
+    `;
+  });
   return freshId;
 }
 
@@ -348,6 +357,7 @@ async function createRecordedControlsAssignment(): Promise<string> {
 }
 
 async function expectAxeClean(page: Page) {
+  await settleAnimations(page);
   const violations = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -357,6 +367,10 @@ async function expectAxeClean(page: Page) {
 test('real authorized assignment renders the complete AR/EN theme and viewport matrix', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   test.setTimeout(600_000);
   await signIn(page);
   for (const locale of ['ar', 'en'] as const) {
@@ -392,7 +406,11 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
             name: locale === 'en' ? 'Client intake' : 'بيانات العميل',
           }),
         ).toBeVisible();
-        await expect(page.locator('output')).toHaveText(assignmentClient!.name);
+        await expect(
+          page.getByRole('status', {
+            name: locale === 'en' ? 'Full name (three parts)' : 'الاسم الثلاثي',
+          }),
+        ).toHaveText(assignmentClient!.name);
         await expect(
           page.getByRole('heading', {
             level: 2,
@@ -408,9 +426,11 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
           fullPage: true,
         });
         await page.getByRole('button').nth(1).click();
-        await expect(page.locator('output')).toHaveText(
-          String(calculateAgeInCairo('1990-04-12', new Date())),
-        );
+        await expect(
+          page.getByRole('status', {
+            name: locale === 'en' ? 'Age' : 'العمر',
+          }),
+        ).toHaveText(String(calculateAgeInCairo('1990-04-12', new Date())));
         await expect(
           page.getByRole('heading', {
             level: 2,
@@ -449,6 +469,10 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
 test('renders recorded new client controls across AR/EN, theme, and viewport matrix', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   test.setTimeout(600_000);
   await signIn(page);
   for (const locale of ['ar', 'en'] as const) {
@@ -474,6 +498,7 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
         const routeResponse = await page.goto(
           `/forms/${iterationAssignmentId}`,
         );
+        await settleAnimations(page);
         try {
           await expect(
             page.getByRole('heading', {
@@ -489,6 +514,7 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
         }
         const nextName = getMessages(locale)['forms.next'];
         const capture = async (name: string, title: string) => {
+          await settleAnimations(page);
           await expect(
             page.getByRole('heading', { level: 2, name: title }),
           ).toBeVisible();
@@ -562,6 +588,10 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
 test('approved F15 controls render in both locales, themes, and widths', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   test.setTimeout(600_000);
   await signIn(page);
   const nextFor = (locale: 'ar' | 'en') =>
@@ -790,6 +820,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
           }),
         ).toBeVisible();
         await next.click();
+        await settleAnimations(page);
         const images = page.locator('fieldset img');
         const imageCount = await images.count();
         const expectedCards = starterContent.questions
@@ -802,6 +833,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         expect(imageAlts).toEqual(
           expectedCards.map((choice) => `${choice.split('-')[1]}%`),
         );
+        await settleAnimations(page);
         const maleAssetPaths = starterContent.questions
           .find((question) => question.id === 'N12')!
           .assetReferences!.filter((asset) => asset.includes(`/${series}-`));
@@ -847,6 +879,10 @@ test('approved F15 controls render in both locales, themes, and widths', async (
 test('real route supports keyboard progression and presents the same safe not-found for unknown IDs', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   await signIn(page);
   await page.context().addCookies([
     {
@@ -895,6 +931,10 @@ test('real route supports keyboard progression and presents the same safe not-fo
 test('sample workspace brand scope leaves semantic status tokens intact in light and dark', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   await signIn(page);
   const brandVars = brandToCssVars(deriveBrand('#0F766E'));
   for (const theme of ['light', 'dark'] as const) {
@@ -932,7 +972,7 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
           element.style.setProperty(name, value);
       }, brandVars);
     await page.mouse.move(0, 0);
-    await page.waitForTimeout(250);
+    await settleAnimations(page);
     const primaryFill = await page
       .getByRole('button', { name: 'Next question' })
       .evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -954,6 +994,10 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
       .evaluate((element) =>
         getComputedStyle(element).getPropertyValue('--brand-fill').trim(),
       );
+    console.info(
+      'W21b forms brand scope at rest',
+      JSON.stringify({ theme, brandState, buttonBrand, primaryFill }),
+    );
     expect(buttonBrand).toBe('#0F766E');
     expect(primaryFill).toBe('rgb(15, 118, 110)');
     const after = await page
@@ -968,6 +1012,7 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
         );
       });
     expect(after).toEqual(before);
+    await settleAnimations(page);
     const violations = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -978,6 +1023,10 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
 test('real route autosave exposes each state, retries failures, and records save-to-ack latency', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   test.setTimeout(120_000);
   await signIn(page);
   let mode: 'normal' | 'slow' | 'error' | 'retry' | 'conflict' = 'normal';
@@ -1053,6 +1102,7 @@ test('real route autosave exposes each state, retries failures, and records save
       const field = page.getByRole('textbox').first();
       await expect(field).toBeVisible();
       const capture = async (state: string) => {
+        await settleAnimations(page);
         const violations = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
           .analyze();
@@ -1198,6 +1248,10 @@ test('real route autosave exposes each state, retries failures, and records save
 test('submitted answer edits wait for explicit correction and use the latest revision', async ({
   page,
 }) => {
+  test.fixme(
+    true,
+    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+  );
   // Earlier autosave coverage persists a draft. A fresh assignment keeps this
   // correction flow independent of that test's saved question progress.
   const correctionAssignmentId = await createCorrectionAssignment();

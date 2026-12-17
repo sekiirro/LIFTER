@@ -17,6 +17,16 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('auth middleware', () => {
+  it('lets the preview route render its production 404 without authentication', async () => {
+    for (const environment of ['development', 'production'] as const) {
+      vi.stubEnv('NODE_ENV', environment);
+      const response = await middleware(
+        new NextRequest('http://localhost:3000/dev/primitives'),
+      );
+      expect(response.headers.get('location')).toBeNull();
+      expect(response.headers.get('x-middleware-next')).toBe('1');
+    }
+  });
   it.each([
     '/register/bogus',
     '/register/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
@@ -135,6 +145,42 @@ describe('auth middleware', () => {
       expect(response.status).toBe(307);
     },
   );
+  it('permits the mobile navigation preview only outside production', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const development = await middleware(
+      new NextRequest('http://localhost:3104/dev/mobile-nav'),
+    );
+    expect(development.headers.get('location')).toBeNull();
+
+    vi.stubEnv('NODE_ENV', 'production');
+    const production = await middleware(
+      new NextRequest('http://localhost:3104/dev/mobile-nav'),
+    );
+    expect(production.status).toBe(307);
+    expect(new URL(production.headers.get('location')!).pathname).toBe(
+      '/login',
+    );
+  });
+  it('permits vendor fidelity previews only outside production', async () => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const development = await middleware(
+      new NextRequest('http://localhost:3110/dev/vendor/skiper63'),
+    );
+    expect(development.headers.get('location')).toBeNull();
+    expect(development.headers.get('x-middleware-next')).toBe('1');
+
+    vi.stubEnv('NODE_ENV', 'production');
+    const production = await middleware(
+      new NextRequest('http://localhost:3110/dev/vendor/skiper63'),
+    );
+    expect(production.status).toBe(307);
+    expect(new URL(production.headers.get('location')!).pathname).toBe(
+      '/login',
+    );
+    expect(
+      new URL(production.headers.get('location')!).searchParams.get('next'),
+    ).toBe('/dev/vendor/skiper63');
+  });
   it.each([
     '/login',
     '/auth/recovery',

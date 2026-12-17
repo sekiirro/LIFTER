@@ -52,6 +52,10 @@ The worktree audit directly checked: BRD/PRD, current Constitution, roadmap, per
 
 See [data-model.md](data-model.md) and [contracts/authorization-and-projections.md](contracts/authorization-and-projections.md). No KPI behavior is authorized to infer from UI hiding. Role predicates must be rechecked in trusted server code and database policy/RPC. Sales detail denial applies to the raw API shape, RLS, aggregate view, export, replay receipt and error path. The existing `p7_get_own_compensation` read permits Trainer/Sales only for the `auth.uid()` employee id; no access widening is part of T025. T039 extends `get_sales_funnel` from its current three milestone counts to eight categories using existing P7 ledger/refund-reversal/adjustment facts, with Cairo event month, workspace scope, PO-only authorization and non-PII output. The existing F21 `p7_workforce_report` projection supplies staff display names only to the PO. T039 precedes T025.
 
+### WO follow-up completion (S87-PO-11 C11)
+
+Extend the existing `confirm_trainer_checkin_followup` RPC and its app action to accept the authorized WO role for completion only. Preserve server-side workspace/capability checks before and after locks and immutable actor attribution. Do not widen the PO-only dispute/ledger surfaces. Keep late-penalty evaluator/trigger separate and byte-for-byte behaviorally unchanged; tests must prove the +24h trigger, -0.5 amount, breach-time Trainer attribution, idempotency and immutable ledger entry remain unchanged. No UI copy change is in this backend slice.
+
 ### UI surface — PO ledger dispute entry point (S76-PO-3/S76-PO-4)
 
 The follow-up dispute UI is reached from the PO workforce report ledger's -0.5 check-in-delay (`checkin_delay`) row: T037 renders the five approved CB-02 keys `workforce.report.dispute.action`, `.hint`, `.reason`, `.status` and `.success` at that entry point and the already approved CB-05 keys for resolution. Per T036-01 C, the entry point acts only when the -0.5 `checkin_delay` ledger entry exists; otherwise the request is refused with no change. A `valid` resolution appends the +0.5 reversal through the existing append-only correction path; the original -0.5 remains posted. No new status, copy string or role is introduced by this requirement text.
@@ -126,3 +130,7 @@ Constitution C1/C2 remain recorded as CRITICAL governance dependencies, resolved
 ## Cross-feature identity invariant
 
 Every staff account has a valid display name, enforced by `public.staff_profiles.display_name NOT NULL` (S77-PO-6 option D; F21, `specs/021-staff-display-names/spec.md`). Workforce projections may rely on a staff display name being present. There are zero real clients, so no historical-data handling is required (S71-R10).
+
+## S93 BE-16 residual backend contracts (FR-031, FR-032)
+
+Extend the existing check-in read with an explicitly workspace-owner-authorized queue projection while retaining the narrow answer/date/page bounds and existing Trainer/PO access. Keep WO follow-up completion under FR-030 and preserve actor attribution without trainer credit. Add an owner-authorized period aggregate RPC that groups existing plan-delivery/delay and check-in follow-up facts by staff; keep plan/follow-up counts separately named and period-bounded. The default period shown on `/team` has no approved product definition, so record PO-DECISION-NEEDED MCQ BE16-PD-01; the backend contract accepts explicit bounds and does not choose a user-visible default. The late-follow-up metric has no approved EN/Egyptian AR label (MCQ BE16-PD-02); keep it in the data contract and do not invent visible copy.

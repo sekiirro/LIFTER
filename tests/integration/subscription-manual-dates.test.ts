@@ -130,7 +130,7 @@ it('T043 PO commits a date adjustment with immutable audit and zero revenue', as
     });
     const audits = await tx`
       select action, details from public.audit_events
-      where target_table='subscription_manual_date_adjustments'`;
+      where target_table='subscription_manual_date_adjustments' and workspace_id=${f.wsA.id}`;
     expect(audits).toHaveLength(1);
     expect(audits[0]).toMatchObject({
       action: 'subscription.manual_date_adjusted',
@@ -210,7 +210,7 @@ it('T043 PO adjustment commits after expiry with no expiry gate', async () => {
     expect(result.status).toBe('ok');
     const [counts] = await tx`
       select (select count(*)::int from public.subscription_manual_date_adjustments where subscription_id=${ids.subscription}) as facts,
-        (select count(*)::int from public.audit_events where target_table='subscription_manual_date_adjustments') as audits,
+        (select count(*)::int from public.audit_events where target_table='subscription_manual_date_adjustments' and workspace_id=${f.wsA.id}) as audits,
         (select count(*)::int from public.payment_events where subscription_id=${ids.subscription} and id<>${ids.event}) as new_payments`;
     expect(counts).toEqual({ facts: 1, audits: 1, new_payments: 0 });
   });
@@ -230,7 +230,7 @@ it('T043 non-PO attempts are refused before any write', async () => {
     expect(result).toEqual({ status: 'not_permitted' });
     const [counts] = await tx`
       select (select count(*)::int from public.subscription_manual_date_adjustments where subscription_id=${ids.subscription}) as facts,
-        (select count(*)::int from public.audit_events where target_table='subscription_manual_date_adjustments') as audits`;
+        (select count(*)::int from public.audit_events where target_table='subscription_manual_date_adjustments' and workspace_id=${f.wsA.id}) as audits`;
     expect(counts).toEqual({ facts: 0, audits: 0 });
   });
 });
@@ -265,7 +265,7 @@ it('T043 exact replay is identical and changed intent conflicts without extra ro
     expect(conflict).toEqual({ status: 'key_conflict' });
     const [counts] = await tx`
       select (select count(*)::int from public.subscription_manual_date_adjustments where subscription_id=${ids.subscription}) as facts,
-        (select count(*)::int from public.audit_events where target_table='subscription_manual_date_adjustments') as audits`;
+        (select count(*)::int from public.audit_events where target_table='subscription_manual_date_adjustments' and workspace_id=${f.wsA.id}) as audits`;
     expect(counts).toEqual({ facts: 1, audits: 1 });
   });
 });
@@ -364,7 +364,7 @@ it.each(['frozen', 'deactivated'] as const)(
       expect(result).toEqual({ status: 'stale_state' });
       const [counts] = await tx`
         select (select count(*)::int from public.subscription_manual_date_adjustments where subscription_id=${ids.subscription}) as facts,
-          (select count(*)::int from public.audit_events where target_table='subscription_manual_date_adjustments'
+          (select count(*)::int from public.audit_events where target_table='subscription_manual_date_adjustments' and workspace_id=${f.wsA.id}
             and details->>'subscription_id'=${ids.subscription}) as audits`;
       expect(counts).toEqual({ facts: 0, audits: 0 });
     });

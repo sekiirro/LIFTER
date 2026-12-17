@@ -344,7 +344,8 @@ it('T157 covers renewal obligations through their stored due date', async () => 
       first_overdue_seq: obligations[0]!.seq,
       overdue_installment_count: 1,
     });
-    const collected = await sqlPay(tx, f.trainerA.userId, 'collect', {
+    // S93 BE-16 / FR-031 (20270108170400): Trainers cannot record payments.
+    const collected = await sqlPay(tx, f.woA.userId, 'collect', {
       workspace_id: f.wsA.id,
       client_id: p.t.id,
       request_key: randomUUID(),

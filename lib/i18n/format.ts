@@ -1,7 +1,7 @@
 import type { Locale } from '../design/preferences';
 
 export function numberingLocale(locale: Locale): string {
-  return locale === 'ar' ? 'ar-u-nu-arab' : 'en-u-nu-latn';
+  return locale === 'ar' ? 'ar-u-nu-latn' : 'en-u-nu-latn';
 }
 
 /** Cairo date/time for instants such as workforce recorded_at and opened_at. */

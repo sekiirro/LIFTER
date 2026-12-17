@@ -68,7 +68,7 @@ describe('registration approval message parity and semantics', () => {
       'The remaining balance is due 30 days after activation (Cairo time).',
     );
     expect(ar['registration.timingAnchorNote']).toBe(
-      'الباقي يتدفع بعد ٣٠ يوم من التفعيل (بتوقيت القاهرة).',
+      'الباقي يتدفع بعد 30 يوم من التفعيل (بتوقيت القاهرة).',
     );
   });
   it('provides bilingual standalone client status and refresh messages', () => {

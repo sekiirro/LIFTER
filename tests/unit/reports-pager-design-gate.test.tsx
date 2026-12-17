@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
+import { compile } from '@tailwindcss/node';
 import AxeBuilder from '@axe-core/playwright';
 import {
   ReportsView,
@@ -14,7 +15,6 @@ import {
   type ReportsData,
 } from '../../app/(app)/reports/ReportsView';
 import { getMessages } from '../../lib/i18n';
-import { tokensToCss } from '../../lib/design/tokens-css';
 
 const screenshotDir =
   'C:/Users/NEW LAP/.lifter/runs/s75-gemini-pager029/screenshots';
@@ -68,9 +68,11 @@ describe('Design Gate: Drill-down pager 8-cell matrix and Axe verification', () 
       join(__dirname, '../../app/globals.css'),
       'utf-8',
     );
-    const reportsCss = readFileSync(
-      join(__dirname, '../../app/(app)/reports/reports.module.css'),
-      'utf-8',
+    // P19W: the page is Tailwind v4 + Apple DS tokens (no CSS module). Compile the real theme against the rendered markup.
+    const designDir = join(__dirname, '../../app/design');
+    const tailwind = await compile(
+      readFileSync(join(designDir, 'tailwind-theme.css'), 'utf-8'),
+      { base: designDir, onDependency: () => undefined },
     );
     const buttonCss = readFileSync(
       join(__dirname, '../../components/ui/Button.module.css'),
@@ -84,7 +86,11 @@ describe('Design Gate: Drill-down pager 8-cell matrix and Axe verification', () 
       join(__dirname, '../../components/ui/Alert.module.css'),
       'utf-8',
     );
-    const tokensCss = tokensToCss();
+    const tokensCss = ['tokens', 'legacy-aliases']
+      .map((name) =>
+        readFileSync(join(__dirname, `../../app/design/${name}.css`), 'utf-8'),
+      )
+      .join('\n');
 
     let browser;
     try {
@@ -138,6 +144,11 @@ describe('Design Gate: Drill-down pager 8-cell matrix and Axe verification', () 
           }),
         );
 
+        const candidates = Array.from(
+          new Set(viewMarkup.split(/[\s"'<>=]+/).filter(Boolean)),
+        );
+        const utilityCss = tailwind.build(candidates);
+
         const fullHtml = `<!DOCTYPE html>
 <html lang="${cell.locale}" dir="${cell.locale === 'ar' ? 'rtl' : 'ltr'}" data-theme="${cell.theme}">
 <head>
@@ -147,7 +158,7 @@ describe('Design Gate: Drill-down pager 8-cell matrix and Axe verification', () 
   <style>
     ${tokensCss}
     ${globalsCss}
-    ${reportsCss}
+    ${utilityCss}
     ${buttonCss}
     ${statesCss}
     ${alertCss}

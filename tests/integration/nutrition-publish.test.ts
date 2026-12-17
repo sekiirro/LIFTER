@@ -611,3 +611,54 @@ describe('F18 T009 publish_nutrition_revision', () => {
     expect(published.data).toMatchObject({ status: 'ok' });
   });
 });
+
+describe('nutrition cycle structure', () => {
+  async function publish(document: unknown) {
+    const created = await fixture.trainerA.client.rpc('create_plan_draft', {
+      p_workspace_id: fixture.wsA.id,
+      p_client_id: seeded.client,
+      p_plan_kind: 'nutrition',
+      p_content: document as never,
+      p_operation_key: randomUUID(),
+    });
+    expect(created.error).toBeNull();
+    return fixture.trainerA.client.rpc('publish_nutrition_revision', {
+      p_plan_id: created.data as string,
+      p_expected_draft_version: 1,
+      p_expected_published_version: 0,
+      p_operation_key: randomUUID(),
+    });
+  }
+
+  function cycleDoc(indexes: number[]) {
+    const single = makeDoc(foodId, 1);
+    return {
+      schemaVersion: 1,
+      structure: 'cycle',
+      dayTypes: single.dayTypes,
+      days: indexes.map((dayIndex, position) => ({
+        dayIndex,
+        dayTypeId: 'dt-rest',
+        note: 'Eat early',
+        meals: position === 0 ? single.meals : [],
+      })),
+      title: single.title,
+      notes: null,
+    };
+  }
+
+  it('publishes a cycle plan and keeps its notes in the revision', async () => {
+    const result = await publish(cycleDoc([0, 1]));
+    expect(result.error).toBeNull();
+    const [row] = await db`
+      select content from public.plan_revisions
+      where id = ${(result.data as { revision_id: string }).revision_id}
+    `;
+    expect(JSON.stringify(row!.content)).toContain('Eat early');
+  });
+
+  it('rejects cycle indexes with a gap', async () => {
+    const result = await publish(cycleDoc([0, 5]));
+    expect(result.error).toMatchObject({ code: '22023' });
+  });
+});

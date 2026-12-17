@@ -1,0 +1,1177 @@
+{
+  "version": 1,
+  "count": 195,
+  "violations": [
+    {
+      "file": "app/(client)/welcome/page.tsx",
+      "line": 65,
+      "rule": "hex-color",
+      "match": "#7C3AED"
+    },
+    {
+      "file": "app/(dev)/showcase/catalog/page.tsx",
+      "line": 395,
+      "rule": "hex-color",
+      "match": "#2563EB"
+    },
+    {
+      "file": "app/(dev)/showcase/catalog-foods/page.tsx",
+      "line": 63,
+      "rule": "hex-color",
+      "match": "#2563EB"
+    },
+    {
+      "file": "app/(dev)/showcase/f14-banner/page.tsx",
+      "line": 184,
+      "rule": "hex-color",
+      "match": "#2563EB"
+    },
+    {
+      "file": "app/(dev)/showcase/f14-branding/page.tsx",
+      "line": 26,
+      "rule": "hex-color",
+      "match": "#2563EB"
+    },
+    {
+      "file": "app/(dev)/showcase/f14-branding/page.tsx",
+      "line": 31,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "app/(dev)/showcase/f14-hero/page.tsx",
+      "line": 28,
+      "rule": "hex-color",
+      "match": "#2563EB"
+    },
+    {
+      "file": "app/(dev)/showcase/forms/s14/page.tsx",
+      "line": 41,
+      "rule": "hex-color",
+      "match": "#7C3AED"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 27,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 28,
+      "rule": "hex-color",
+      "match": "#FFFF00"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 29,
+      "rule": "hex-color",
+      "match": "#FFFFFF"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 30,
+      "rule": "hex-color",
+      "match": "#000000"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 31,
+      "rule": "hex-color",
+      "match": "#E11D48"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 32,
+      "rule": "hex-color",
+      "match": "#2563EB"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 33,
+      "rule": "hex-color",
+      "match": "#7C3AED"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 34,
+      "rule": "hex-color",
+      "match": "#F59E0B"
+    },
+    {
+      "file": "app/(dev)/showcase/page.tsx",
+      "line": 35,
+      "rule": "hex-color",
+      "match": "#14B8A6"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 13,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.01)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 15,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.1)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 34,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.45)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 35,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.15)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 38,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.15)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 39,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.45)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 44,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 45,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 48,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 49,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 58,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.16)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 59,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.2)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 60,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.03)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 61,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.3)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 62,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.14)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 79,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.5)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 80,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.2)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 83,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.2)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 84,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.5)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 97,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.28)"
+    },
+    {
+      "file": "components/branding/liquid-glass.module.css",
+      "line": 114,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.28)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 10,
+      "rule": "color-function",
+      "match": "rgb(54 48 41)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 11,
+      "rule": "hex-color",
+      "match": "#000"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 13,
+      "rule": "color-function",
+      "match": "rgb(54 48 41)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 38,
+      "rule": "color-function",
+      "match": "rgba(10, 11, 13, 0.58)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 61,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 72,
+      "rule": "color-function",
+      "match": "rgba(10, 11, 13, 0.72)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 73,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 117,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 123,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 145,
+      "rule": "color-function",
+      "match": "rgb(54 48 41)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 146,
+      "rule": "hex-color",
+      "match": "#000"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 156,
+      "rule": "color-function",
+      "match": "rgb(54 48 41)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 157,
+      "rule": "hex-color",
+      "match": "#000"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 192,
+      "rule": "hex-color",
+      "match": "#363029"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 193,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, var(--hero-bottom-average, #363029) 76%, #000)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 229,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.5)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 230,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.2)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 233,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.2)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 234,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.5)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 239,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 240,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 243,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 244,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 339,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.12)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 340,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.18)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 363,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.12)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 364,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.18)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 539,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.1)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 540,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.28)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 602,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.45)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 603,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.15)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 606,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.15)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 607,
+      "rule": "color-function",
+      "match": "rgba(255, 255, 255, 0.45)"
+    },
+    {
+      "file": "components/branding/registration-hero.module.css",
+      "line": 619,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.28)"
+    },
+    {
+      "file": "components/branding/RegistrationHero.tsx",
+      "line": 275,
+      "rule": "color-function",
+      "match": "color-mix(in oklab, rgb(${bottomEdge.red} ${bottomEdge.green} ${bottomEdge.blue}) 62%, var(--color-bg))"
+    },
+    {
+      "file": "components/client-portal/client-portal.module.css",
+      "line": 143,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/forms/FormsDemo.tsx",
+      "line": 61,
+      "rule": "hex-color",
+      "match": "#7C3AED"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 22,
+      "rule": "hex-color",
+      "match": "#111827"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 31,
+      "rule": "hex-color",
+      "match": "#ffffff"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 32,
+      "rule": "hex-color",
+      "match": "#e5e7eb"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 57,
+      "rule": "hex-color",
+      "match": "#ffffff"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 58,
+      "rule": "hex-color",
+      "match": "#e5e7eb"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 60,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.05)"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 67,
+      "rule": "hex-color",
+      "match": "#e5e7eb"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 74,
+      "rule": "hex-color",
+      "match": "#111827"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 93,
+      "rule": "hex-color",
+      "match": "#374151"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 102,
+      "rule": "hex-color",
+      "match": "#111827"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 103,
+      "rule": "hex-color",
+      "match": "#ffffff"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 104,
+      "rule": "hex-color",
+      "match": "#d1d5db"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 115,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 116,
+      "rule": "color-function",
+      "match": "rgba(5, 150, 105, 0.2)"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 126,
+      "rule": "hex-color",
+      "match": "#4b5563"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 127,
+      "rule": "hex-color",
+      "match": "#f3f4f6"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 128,
+      "rule": "hex-color",
+      "match": "#e5e7eb"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 143,
+      "rule": "hex-color",
+      "match": "#374151"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 146,
+      "rule": "hex-color",
+      "match": "#d1d5db"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 148,
+      "rule": "hex-color",
+      "match": "#ffffff"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 153,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 154,
+      "rule": "color-function",
+      "match": "rgba(5, 150, 105, 0.05)"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 160,
+      "rule": "hex-color",
+      "match": "#6b7280"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 170,
+      "rule": "hex-color",
+      "match": "#b91c1c"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 171,
+      "rule": "hex-color",
+      "match": "#fef2f2"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 172,
+      "rule": "hex-color",
+      "match": "#fecaca"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 181,
+      "rule": "hex-color",
+      "match": "#f9fafb"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 182,
+      "rule": "hex-color",
+      "match": "#e5e7eb"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 191,
+      "rule": "hex-color",
+      "match": "#e5e7eb"
+    },
+    {
+      "file": "components/payroll/payroll.module.css",
+      "line": 202,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/shell/AccessibleTooltip.module.css",
+      "line": 21,
+      "rule": "hex-color",
+      "match": "#d1d5db"
+    },
+    {
+      "file": "components/shell/AccessibleTooltip.module.css",
+      "line": 23,
+      "rule": "hex-color",
+      "match": "#111827"
+    },
+    {
+      "file": "components/shell/AccessibleTooltip.module.css",
+      "line": 25,
+      "rule": "hex-color",
+      "match": "#fff"
+    },
+    {
+      "file": "components/shell/BottomBar.module.css",
+      "line": 26,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 8,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 30%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 9,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 10%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 10,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 14%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 11,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 5%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 39,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 30%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 40,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 10%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 43,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 16%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 46,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 7%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 52,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 8%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 55,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 12%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 56,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 6%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 57,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 28%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 58,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 14%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 61,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 16%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 62,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 6%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 65,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 8%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 68,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 4%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 74,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 8%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 77,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 12%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 78,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 6%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 79,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 28%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 80,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 14%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 83,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 16%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 84,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 6%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 87,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 8%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 90,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 4%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 111,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 112,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 115,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 131,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 30%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 132,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 10%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 133,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 10%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 134,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 4%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 138,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 8%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 139,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 4%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 140,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 18%, transparent)"
+    },
+    {
+      "file": "components/shell/NavRail.module.css",
+      "line": 141,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 8%, transparent)"
+    },
+    {
+      "file": "components/ui/glass/GlassPopoverMenu.module.css",
+      "line": 68,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/ui/glass/GlassSurface.module.css",
+      "line": 7,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 62%, transparent)"
+    },
+    {
+      "file": "components/ui/glass/GlassSurface.module.css",
+      "line": 8,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 6%, transparent)"
+    },
+    {
+      "file": "components/ui/glass/GlassSurface.module.css",
+      "line": 9,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 8%, transparent)"
+    },
+    {
+      "file": "components/ui/glass/GlassSurface.module.css",
+      "line": 23,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 42%, transparent)"
+    },
+    {
+      "file": "components/ui/glass/GlassSurface.module.css",
+      "line": 24,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 18%, transparent)"
+    },
+    {
+      "file": "components/ui/glass/GlassSurface.module.css",
+      "line": 25,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, black 6%, transparent)"
+    },
+    {
+      "file": "components/ui/glass/GlassSurface.module.css",
+      "line": 28,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 88%, transparent)"
+    },
+    {
+      "file": "components/ui/glass/GlassSurface.module.css",
+      "line": 87,
+      "rule": "color-function",
+      "match": "color-mix(in srgb, white 88%, transparent)"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 21,
+      "rule": "hex-color",
+      "match": "#0f172a"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 27,
+      "rule": "hex-color",
+      "match": "#f8fafc"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 35,
+      "rule": "hex-color",
+      "match": "#ffffff"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 36,
+      "rule": "hex-color",
+      "match": "#e2e8f0"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 38,
+      "rule": "color-function",
+      "match": "rgba(0, 0, 0, 0.05)"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 42,
+      "rule": "hex-color",
+      "match": "#1e293b"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 43,
+      "rule": "hex-color",
+      "match": "#334155"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 55,
+      "rule": "hex-color",
+      "match": "#1e293b"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 59,
+      "rule": "hex-color",
+      "match": "#f1f5f9"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 72,
+      "rule": "hex-color",
+      "match": "#cbd5e1"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 74,
+      "rule": "hex-color",
+      "match": "#ffffff"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 75,
+      "rule": "hex-color",
+      "match": "#0f172a"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 84,
+      "rule": "hex-color",
+      "match": "#0f172a"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 85,
+      "rule": "hex-color",
+      "match": "#475569"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 86,
+      "rule": "hex-color",
+      "match": "#f8fafc"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 90,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 91,
+      "rule": "color-function",
+      "match": "rgba(5, 150, 105, 0.2)"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 96,
+      "rule": "hex-color",
+      "match": "#64748b"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 101,
+      "rule": "hex-color",
+      "match": "#94a3b8"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 115,
+      "rule": "color-function",
+      "match": "rgba(5, 150, 105, 0.15)"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 116,
+      "rule": "hex-color",
+      "match": "#059669"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 117,
+      "rule": "color-function",
+      "match": "rgba(5, 150, 105, 0.3)"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 121,
+      "rule": "color-function",
+      "match": "rgba(16, 185, 129, 0.2)"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 122,
+      "rule": "hex-color",
+      "match": "#34d399"
+    },
+    {
+      "file": "components/workforce/FinalizeMonth.module.css",
+      "line": 123,
+      "rule": "color-function",
+      "match": "rgba(16, 185, 129, 0.4)"
+    },
+    {
+      "file": "lib/client-directory/query.ts",
+      "line": 72,
+      "rule": "hex-color",
+      "match": "#264"
+    },
+    {
+      "file": "lib/packages/reporting.ts",
+      "line": 351,
+      "rule": "hex-color",
+      "match": "#417"
+    },
+    {
+      "file": "lib/packages/reporting.ts",
+      "line": 357,
+      "rule": "hex-color",
+      "match": "#413"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 932,
+      "rule": "unapproved-font-family",
+      "match": "font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 935,
+      "rule": "hex-color",
+      "match": "#111827"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 936,
+      "rule": "hex-color",
+      "match": "#ffffff"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 944,
+      "rule": "hex-color",
+      "match": "#111827"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 964,
+      "rule": "hex-color",
+      "match": "#374151"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 968,
+      "rule": "hex-color",
+      "match": "#2563eb"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 973,
+      "rule": "hex-color",
+      "match": "#4b5563"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 978,
+      "rule": "hex-color",
+      "match": "#6b7280"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 988,
+      "rule": "hex-color",
+      "match": "#d1d5db"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 994,
+      "rule": "hex-color",
+      "match": "#f3f4f6"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 1002,
+      "rule": "hex-color",
+      "match": "#f9fafb"
+    },
+    {
+      "file": "lib/plans/nutrition/export.ts",
+      "line": 1006,
+      "rule": "hex-color",
+      "match": "#374151"
+    }
+  ],
+  "pathExclusions": ["components/vendor/**/upstream/**"]
+}

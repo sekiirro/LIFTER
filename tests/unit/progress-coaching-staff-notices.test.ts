@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { getMessages } from '../../lib/i18n';
 import {
   STAFF_NOTICE_MESSAGE,
+  markStaffNoticeUnreadResult,
   markStaffNoticeResult,
   parseStaffNotices,
 } from '../../lib/progress-coaching/food-replacement/notice-projection';
@@ -64,6 +65,15 @@ describe('staff notice projection (T033/T040)', () => {
     expect(markStaffNoticeResult({ status: 'not_found' })).toBe('not_found');
     expect(markStaffNoticeResult({ status: 'x' })).toBe('denied');
     expect(markStaffNoticeResult(null)).toBe('denied');
+  });
+
+  it('accepts only unread / not_found from mark-unread', () => {
+    expect(markStaffNoticeUnreadResult({ status: 'unread' })).toBe('unread');
+    expect(markStaffNoticeUnreadResult({ status: 'not_found' })).toBe(
+      'not_found',
+    );
+    expect(markStaffNoticeUnreadResult({ status: 'x' })).toBe('denied');
+    expect(markStaffNoticeUnreadResult(null)).toBe('denied');
   });
 
   it('uses the approved copy in both catalogs', () => {

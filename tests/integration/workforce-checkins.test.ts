@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { JSONValue, TransactionSql } from 'postgres';
@@ -60,6 +61,213 @@ const definition = {
 };
 
 describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
+  it('allows an authorized WO to complete a follow-up and records the actual actor', async () => {
+    const f = await clientContext();
+    const foreign = await clientContext();
+    const rollback = new Error('rollback C11 check-in regression fixture');
+    await expect(
+      db.begin(async (tx) => {
+        const ids = await graph(tx, f);
+        const [clock] = await tx`
+        select (clock_timestamp() at time zone 'Africa/Cairo')::date::text as today
+      `;
+        const today = clock!.today as string;
+        await tx`insert into public.subscription_activations(
+        workspace_id,subscription_id,activated_at,delivery_event_id,activation_source
+      ) values(
+        ${f.wsA.id},${ids.subscription},
+        ((${today}::date - 7)::timestamp + interval '9 hours') at time zone 'Africa/Cairo',
+        ${randomUUID()},'po_override'
+      )`;
+
+        const terms = await currentTermsPolicyVersion(tx);
+        const formId = randomUUID();
+        await tx`insert into public.forms(id,workspace_id,name)
+        values(${formId},${f.wsA.id},'WO follow-up regression')`;
+        await tx`insert into public.form_versions(
+        workspace_id,form_id,version_number,terms_policy_version,definition,status
+      ) values(${f.wsA.id},${formId},1,${terms},${tx.json(definition as JSONValue)},'published')`;
+        await asUser(
+          tx,
+          f.trainerA.userId,
+          (sp) =>
+            sp`select public.configure_weekly_checkin_form(${f.wsA.id},${formId},1)`,
+        );
+        await tx`select app_private.f23_weekly_checkin_run(${today}::date)`;
+        const [assignment] = await tx`
+        select id from public.form_assignments
+        where workspace_id=${f.wsA.id} and client_id=${ids.client}
+          and form_id=${formId} and occurrence_key=${'weekly_checkin:' + today}
+      `;
+        expect(assignment).toBeDefined();
+        const assignmentId = assignment!.id as string;
+        await tx`insert into public.form_answer_revisions(workspace_id,assignment_id,revision,answer_values)
+        values(${f.wsA.id},${assignmentId},1,${tx.json({ workoutAdherence: 8, dietAdherence: 5 })})`;
+        await tx`insert into app_private.form_submissions(workspace_id,assignment_id,revision,submitted_at)
+        values(${f.wsA.id},${assignmentId},1,clock_timestamp() - interval '26 hours')`;
+        await tx`insert into public.client_trainer_assignments(
+        workspace_id,client_id,trainer_user_id,assigned_by,assigned_at,workspace_membership_id
+      ) select ${f.wsA.id},${ids.client},${f.trainerA.userId},${f.po.userId},
+        s.submitted_at - interval '1 hour',m.id
+        from app_private.form_submissions s
+        join public.workspace_memberships m
+          on m.workspace_id=s.workspace_id and m.user_id=${f.trainerA.userId}
+        where s.workspace_id=${f.wsA.id} and s.assignment_id=${assignmentId}`;
+
+        const result = await asUser(
+          tx,
+          f.woA.userId,
+          (sp) =>
+            sp`select public.confirm_trainer_checkin_followup(${f.wsA.id},${assignmentId}) as result`,
+        );
+        expect(result[0]?.result).toMatchObject({ status: 'ok' });
+        const [transition] = await tx`
+        select actor_user_id,status from app_private.workforce_checkin_transitions
+        where workspace_id=${f.wsA.id} and assignment_id=${assignmentId} and status='Followed Up'
+      `;
+        expect(transition).toEqual({
+          actor_user_id: f.woA.userId,
+          status: 'Followed Up',
+        });
+        const points = await tx`
+        select staff_user_id,points::text as points,reason_code
+        from public.p7_adjustment_entries
+        where workspace_id=${f.wsA.id} and source_key=${assignmentId}::uuid
+      `;
+        expect(points).toEqual([
+          {
+            staff_user_id: f.trainerA.userId,
+            points: '-0.50',
+            reason_code: 'checkin_delay',
+          },
+        ]);
+        await denied(
+          tx,
+          foreign.woA.userId,
+          (sp) =>
+            sp`select public.confirm_trainer_checkin_followup(${f.wsA.id},${assignmentId})`,
+        );
+        await denied(
+          tx,
+          f.woA.userId,
+          (sp) =>
+            sp`select * from public.get_trainer_checkins(${f.wsA.id},${today}::date,${today}::date,100,0)`,
+        );
+        const woQueue = await asUser(
+          tx,
+          f.woA.userId,
+          (sp) =>
+            sp`select * from public.get_workforce_checkin_review_queue(${f.wsA.id},${today}::date,${today}::date,100,0)`,
+        );
+        expect(woQueue).toHaveLength(1);
+        expect(woQueue[0]?.followup_actor_id).toBe(f.woA.userId);
+        const aggregates = await asUser(
+          tx,
+          f.woA.userId,
+          (sp) =>
+            sp`select * from public.owner_team_workload_period(${f.wsA.id},${today}::date,${today}::date)`,
+        );
+        expect(aggregates).toHaveLength(1);
+        expect(aggregates[0]).toMatchObject({
+          trainer_user_id: f.trainerA.userId,
+          completed_followups: '1',
+          late_followups: '1',
+          plan_scope: 'plan_deliveries + workforce_plan_delay_events',
+          followup_scope: 'weekly_checkin_assignments + followup_history',
+        });
+        expect(
+          (aggregates[0]?.period_start as Date).toISOString().slice(0, 10),
+        ).toBe(today);
+        expect(
+          (aggregates[0]?.period_end as Date).toISOString().slice(0, 10),
+        ).toBe(today);
+        expect(aggregates[0]).not.toHaveProperty('late_total');
+        await denied(
+          tx,
+          f.salesA.userId,
+          (sp) =>
+            sp`select * from public.get_workforce_checkin_review_queue(${f.wsA.id},${today}::date,${today}::date,100,0)`,
+        );
+        await denied(
+          tx,
+          foreign.woA.userId,
+          (sp) =>
+            sp`select * from public.get_workforce_checkin_review_queue(${f.wsA.id},${today}::date,${today}::date,100,0)`,
+        );
+        const [queueDefinition] = await tx`
+        select pg_catalog.pg_get_functiondef(
+          'public.get_workforce_checkin_review_queue(uuid,date,date,integer,integer)'::regprocedure
+        ) as definition
+      `;
+        const originalQueue = queueDefinition!.definition as string;
+        const mutatedQueue = originalQueue.replace(
+          "'workspace_owner'::public.staff_role",
+          "'sales'::public.staff_role",
+        );
+        expect(mutatedQueue).not.toBe(originalQueue);
+        await tx.unsafe(mutatedQueue);
+        await denied(
+          tx,
+          f.woA.userId,
+          (sp) =>
+            sp`select * from public.get_workforce_checkin_review_queue(${f.wsA.id},${today}::date,${today}::date,100,0)`,
+        );
+        const visibleToWo = await asUser(
+          tx,
+          f.woA.userId,
+          (sp) =>
+            sp`select * from public.get_client_checkins(${f.wsA.id},${ids.client},${today}::date,${today}::date)`,
+        );
+        expect(visibleToWo).toHaveLength(1);
+        expect(visibleToWo[0]?.followup_actor_id).toBe(f.woA.userId);
+        // S93-PO-16: Platform Owner reads client check-ins for any workspace without membership.
+        const visibleToPo = await asUser(
+          tx,
+          f.po.userId,
+          (sp) =>
+            sp`select * from public.get_client_checkins(${f.wsA.id},${ids.client},${today}::date,${today}::date)`,
+        );
+        expect(visibleToPo).toHaveLength(1);
+        expect(visibleToPo[0]?.followup_actor_id).toBe(f.woA.userId);
+        await denied(
+          tx,
+          f.trainerA.userId,
+          (sp) =>
+            sp`select * from public.get_client_checkins(${f.wsA.id},${ids.client},${today}::date,${today}::date)`,
+        );
+        await denied(
+          tx,
+          f.salesA.userId,
+          (sp) =>
+            sp`select * from public.get_client_checkins(${f.wsA.id},${ids.client},${today}::date,${today}::date)`,
+        );
+        await denied(
+          tx,
+          foreign.woA.userId,
+          (sp) =>
+            sp`select * from public.get_client_checkins(${f.wsA.id},${ids.client},${today}::date,${today}::date)`,
+        );
+        await tx`select set_config('request.jwt.claims', '', true)`;
+        await tx`update public.workspace_memberships
+          set revoked_at=clock_timestamp(),revoked_by=${f.woA.userId}
+          where workspace_id=${f.wsA.id} and user_id=${f.woA.userId} and revoked_at is null`;
+        await denied(
+          tx,
+          f.woA.userId,
+          (sp) =>
+            sp`select * from public.get_client_checkins(${f.wsA.id},${ids.client},${today}::date,${today}::date)`,
+        );
+        await denied(
+          tx,
+          f.woA.userId,
+          (sp) =>
+            sp`select public.confirm_trainer_checkin_followup(${f.wsA.id},${assignmentId})`,
+        );
+        throw rollback;
+      }),
+    ).rejects.toBe(rollback);
+  });
+
   it('returns F15 answer history to every same-workspace Trainer and denies other roles/workspaces', async () => {
     const f = await clientContext();
     const foreign = await clientContext();
@@ -77,9 +285,7 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         ${randomUUID()},'po_override'
       )`;
 
-      const terms = `p7-checkins-${randomUUID()}`;
-      await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-        values(${terms},'terms','published')`;
+      const terms = await currentTermsPolicyVersion(tx);
       const formId = randomUUID();
       await tx`insert into public.forms(id,workspace_id,name)
         values(${formId},${f.wsA.id},'P7 synthetic check-in')`;
@@ -253,22 +459,14 @@ describe('P7 T002/T003/T004 same-workspace check-ins projection', () => {
         client_notices: 0,
         staff_notices: 0,
       });
-      for (const actor of [
-        f.woA.userId,
-        f.salesA.userId,
-        foreign.trainerA.userId,
-      ])
+      for (const actor of [f.salesA.userId, foreign.trainerA.userId])
         await denied(
           tx,
           actor,
           (sp) =>
             sp`select * from public.get_trainer_checkins(${f.wsA.id},${today}::date,${today}::date,100,0)`,
         );
-      for (const actor of [
-        f.woA.userId,
-        f.salesA.userId,
-        foreign.trainerA.userId,
-      ])
+      for (const actor of [f.salesA.userId, foreign.trainerA.userId])
         await denied(
           tx,
           actor,

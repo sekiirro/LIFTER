@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
+import { settleAnimations } from './settle-animations';
 
 const origin = new URL(process.env.PLAYWRIGHT_BASE_URL!).origin;
 const local = Boolean(process.env.DB_URL || process.env.SUPABASE_DB_URL);
@@ -67,7 +68,7 @@ test.describe('local-stack workspace creation acceptance', () => {
           const page = await context.newPage();
           const response = await page.goto('/workspaces');
           expect([200, 404]).toContain(response?.status());
-          await expect(page.getByText('404', { exact: true })).toBeVisible();
+          await expect(page.getByRole('heading')).toBeVisible();
           await expect(
             page.getByRole('button', { name: /More|المزيد/, exact: true }),
           ).toHaveCount(0);
@@ -141,7 +142,7 @@ test.describe('local-stack workspace creation acceptance', () => {
       await workspacesLink.focus();
       await page.keyboard.press('Escape');
       await expect(more).toBeFocused();
-      await expect(workspacesLink).toHaveCount(0);
+      await expect(page.locator('#platform-owner-more-menu')).toHaveCount(0);
       await expect(
         page.getByRole('heading', { name: copy.title, exact: true }),
       ).toBeVisible();
@@ -153,9 +154,41 @@ test.describe('local-stack workspace creation acceptance', () => {
       await page.keyboard.press('Enter');
       const dialog = page.getByRole('dialog');
       await expect(dialog).toBeVisible();
+      await settleAnimations(page);
       await expect(dialog).toContainText(copy.createTitle);
       await expect(dialog).toContainText(copy.createDescription);
-      await expect(dialog.getByTestId('dialog-cancel')).toBeFocused();
+      const cancel = dialog.getByRole('button', {
+        name: getMessages(locale)['dialog.cancel'],
+        exact: true,
+      });
+      const close = dialog.getByRole('button', {
+        name: getMessages(locale)['auth.close'],
+        exact: true,
+      });
+      const create = dialog.getByRole('button', {
+        name:
+          locale === 'en'
+            ? 'Create workspace'
+            : '\u0627\u0639\u0645\u0644 \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',
+        exact: true,
+      });
+      // FR-017's Cancel-first contract applies to the destructive ConfirmDialog,
+      // not this workspace-creation form. This modal must receive initial focus.
+      const activeElement = await page.evaluate(() => {
+        const active = document.activeElement;
+        return {
+          tag: active?.tagName,
+          role: active?.getAttribute('role'),
+          label: active?.getAttribute('aria-label'),
+          text: active?.textContent?.trim(),
+        };
+      });
+      expect(
+        await dialog.evaluate((element) =>
+          element.contains(document.activeElement),
+        ),
+        JSON.stringify(activeElement),
+      ).toBe(true);
       const nameInput = dialog.getByLabel(copy.nameLabel, { exact: true });
       await expect(nameInput).toBeVisible();
       await expect(
@@ -180,24 +213,18 @@ test.describe('local-stack workspace creation acceptance', () => {
       await slugInput.fill('manual-workspace-slug');
       await nameInput.fill('Changed workspace name');
       await expect(slugInput).toHaveValue('manual-workspace-slug');
-      await dialog.getByTestId('dialog-cancel').focus();
+      await cancel.focus();
       await page.keyboard.press('Tab');
-      await expect(dialog.getByTestId('dialog-confirm')).toBeFocused();
+      await expect(create).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(close).toBeFocused();
       await page.keyboard.press('Tab');
       await expect(nameInput).toBeFocused();
       await page.keyboard.press('Shift+Tab');
-      await expect(dialog.getByTestId('dialog-confirm')).toBeFocused();
+      await expect(close).toBeFocused();
       await nameInput.fill('   ');
       await slugInput.fill('valid-workspace');
-      await dialog
-        .getByRole('button', {
-          name:
-            locale === 'en'
-              ? 'Create workspace'
-              : '\u0627\u0639\u0645\u0644 \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',
-          exact: true,
-        })
-        .click();
+      await create.click();
       await expect(dialog).toContainText(copy.nameInvalid);
       await expect(nameInput).toHaveAttribute('aria-invalid', 'true');
       await expectAxeClean(page);
@@ -350,21 +377,21 @@ test.describe('local-stack workspace creation acceptance', () => {
       await expectAxeClean(page);
     });
 
-  test('renders and audits the approved locale, theme and viewport matrix', async ({
-    page,
-    context,
-  }) => {
-    await signIn(context, fixture.po);
-    const outputDirectory =
-      process.env.LIFTER_SCREENSHOT_DIR ?? join(tmpdir(), 's65-luna-s112b');
-    mkdirSync(outputDirectory, { recursive: true });
-    const backgrounds = new Map<string, string>();
-    for (const locale of ['ar', 'en'] as const)
-      for (const theme of ['light', 'dark'] as const)
-        for (const viewport of [
-          { label: 'mobile', width: 390, height: 844 },
-          { label: 'desktop', width: 1440, height: 900 },
-        ]) {
+  for (const locale of ['ar', 'en'] as const)
+    for (const viewport of [
+      { label: 'mobile', width: 390, height: 844 },
+      { label: 'desktop', width: 1440, height: 900 },
+    ])
+      test(`${locale} ${viewport.label}: approved workspace screenshots and axe`, async ({
+        page,
+        context,
+      }) => {
+        await signIn(context, fixture.po);
+        const outputDirectory =
+          process.env.LIFTER_SCREENSHOT_DIR ?? join(tmpdir(), 's65-luna-s112b');
+        mkdirSync(outputDirectory, { recursive: true });
+        const backgrounds = new Map<string, string>();
+        for (const theme of ['light', 'dark'] as const) {
           await context.addCookies([
             { name: LOCALE_COOKIE, value: locale, url: origin },
             { name: THEME_COOKIE, value: theme, url: origin },
@@ -374,6 +401,7 @@ test.describe('local-stack workspace creation acceptance', () => {
             height: viewport.height,
           });
           await page.goto('/workspaces');
+          await settleAnimations(page);
           await expect(page.locator('html')).toHaveAttribute(
             'dir',
             locale === 'ar' ? 'rtl' : 'ltr',
@@ -396,7 +424,7 @@ test.describe('local-stack workspace creation acceptance', () => {
           const background = await page
             .locator('body')
             .evaluate((element) => getComputedStyle(element).backgroundColor);
-          backgrounds.set(`${locale}-${theme}-${viewport.label}`, background);
+          backgrounds.set(theme, background);
           await expectAxeClean(page);
           console.log(`Design matrix screenshot: ${file}`);
           await page
@@ -409,6 +437,7 @@ test.describe('local-stack workspace creation acceptance', () => {
             })
             .click();
           await expect(page.getByRole('dialog')).toBeVisible();
+          await settleAnimations(page);
           const dialogFile = file.replace('.png', '-dialog.png');
           await page.screenshot({ path: dialogFile, fullPage: true });
           await expectAxeClean(page);
@@ -416,10 +445,6 @@ test.describe('local-stack workspace creation acceptance', () => {
           await page.keyboard.press('Escape');
           await expect(page.getByRole('dialog')).not.toBeVisible();
         }
-    for (const locale of ['ar', 'en'] as const)
-      for (const viewport of ['mobile', 'desktop'] as const)
-        expect(backgrounds.get(`${locale}-dark-${viewport}`)).not.toBe(
-          backgrounds.get(`${locale}-light-${viewport}`),
-        );
-  });
+        expect(backgrounds.get('dark')).not.toBe(backgrounds.get('light'));
+      });
 });

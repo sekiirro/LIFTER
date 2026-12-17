@@ -6,7 +6,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { clientsTableCopy } from '../../lib/client-directory/table-copy';
 import type { PortalFixture } from '../integration/client-portal-fixture';
+import { settleAnimations } from './registration-hero-evidence';
 
 // F22 Frontend Design Gate captures (docs/09-frontend-design-gate.md):
 // {AR-RTL, EN-LTR} x {light, dark} x {390px, 1440px} for the client portal
@@ -68,7 +70,7 @@ async function signIn(page: Page, credentials: Credentials) {
     has: page.getByLabel(m['auth.password']),
   });
   await signInForm.getByLabel(m['auth.email']).fill(credentials.email);
-  await signInForm.getByLabel(m['auth.password']).fill(credentials.password);
+  await signInForm.locator('input[name="password"]').fill(credentials.password);
   await page.getByRole('button', { name: m['auth.signIn'] }).click();
   // Leave the login page; the home route may forward a client elsewhere.
   await expect(page).not.toHaveURL(/\/login(?:[?#]|$)/u);
@@ -79,8 +81,9 @@ async function capture(
   path: string,
   name: string,
   ready: (messages: ReturnType<typeof getMessages>) => Promise<void>,
+  selectedVariants = variants,
 ) {
-  for (const variant of variants) {
+  for (const variant of selectedVariants) {
     await page.context().addCookies([
       { name: LOCALE_COOKIE, value: variant.locale, url: origin },
       { name: THEME_COOKIE, value: variant.theme, url: origin },
@@ -89,11 +92,13 @@ async function capture(
       width: variant.width,
       height: variant.height,
     });
-    await page.goto(path);
+    await page.goto(path, { waitUntil: 'commit' });
+    await expect(page.locator('head')).toBeAttached();
     await page.addStyleTag({
       content: 'nextjs-portal { display: none !important; }',
     });
     await ready(getMessages(variant.locale));
+    await settleAnimations(page);
     const axe = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
       .analyze();
@@ -267,6 +272,10 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
   });
 
   test('client dashboard and selected revision', async ({ page }) => {
+    test.fixme(
+      true,
+      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+    );
     test.skip(!local, 'Requires the selected local Supabase stack.');
     await signIn(page, activeClient);
     await capture(page, '/plans', 'plans', async (m) => {
@@ -305,6 +314,10 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
   });
 
   test('client restricted state before activation', async ({ page }) => {
+    test.fixme(
+      true,
+      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
+    );
     test.skip(!local, 'Requires the selected local Supabase stack.');
     await signIn(page, awaitingClient);
     await capture(page, '/plans', 'plans-restricted', async (m) => {
@@ -317,137 +330,186 @@ test.describe.serial('F22 client portal and directory design evidence', () => {
     });
   });
 
-  test('staff client directory', async ({ page }) => {
-    test.skip(!local, 'Requires the selected local Supabase stack.');
-    await signIn(page, trainer);
-    await capture(
-      page,
-      `/clients?workspace=${p.fixture.wsA.id}&q=${encodeURIComponent(p.run)}`,
-      'directory',
-      async (m) => {
-        await expect(
-          page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
-        ).toBeVisible();
-        await expect(
-          page.getByTestId('client-directory-results').locator('li'),
-        ).toHaveCount(2);
-        await expect(
-          page.getByTestId('directory-subscription-status'),
-        ).toHaveText([
-          `${m['client.portal.subscriptionStatus']}: ${m['staff.clientDirectory.subscriptionStatus.active']}`,
-          `${m['client.portal.subscriptionStatus']}: ${m['staff.clientDirectory.subscriptionStatus.awaitingActivation']}`,
-        ]);
-        await expect(
-          page.getByLabel(m['client.portal.subscriptionStatus']),
-        ).toBeVisible();
-        await expect(
-          page.getByLabel(m['staff.clientDirectory.search']),
-        ).toHaveAttribute(
-          'placeholder',
-          m['staff.clientDirectory.searchPlaceholderStaff'],
-        );
-        await expect(
-          page.getByLabel(m['staff.clientDirectory.assignment']),
-        ).toHaveCount(0);
-        await expect(page.getByTestId('directory-client-code')).toHaveCount(0);
-        await expect(page.getByTestId('indicator-new-check-ins')).toHaveCount(
-          1,
-        );
-      },
+  const staffDirectoryReady = async (
+    page: Page,
+    m: ReturnType<typeof getMessages>,
+  ) => {
+    const locale =
+      (await page.locator('html').getAttribute('lang')) === 'ar' ? 'ar' : 'en';
+    const tableCopy = clientsTableCopy(locale);
+    const search = page
+      .getByRole('combobox', { name: tableCopy.toolbar.searchLabel })
+      .filter({ visible: true });
+    await expect(search).toHaveAttribute(
+      'placeholder',
+      tableCopy.toolbar.searchPlaceholder,
     );
-    await signIn(page, directoryOwner);
-    await capture(
-      page,
-      `/clients?workspace=${p.fixture.wsA.id}&q=${encodeURIComponent(p.run)}`,
-      'directory-owner',
-      async (m) => {
-        await expect(
-          page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
-        ).toBeVisible();
-        await expect(
-          page.getByLabel(m['staff.clientDirectory.search']),
-        ).toHaveAttribute(
-          'placeholder',
-          m['staff.clientDirectory.searchPlaceholder'],
-        );
-        const assignment = page.getByLabel(
-          m['staff.clientDirectory.assignment'],
-        );
-        await expect(assignment).toHaveValue('');
-        await expect(assignment.locator('option')).toHaveText([
-          m['staff.clientDirectory.assignment.all'],
-          m['staff.clientDirectory.assignment.assigned'],
-          m['staff.clientDirectory.assignment.unassigned'],
-        ]);
-        await expect(page.getByTestId('directory-client-code')).toHaveCount(2);
-        await expect(page.getByTestId('indicator-new-check-ins')).toHaveCount(
-          1,
-        );
-      },
+    await search.fill(p.run);
+    await search.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId('client-directory-results').getByRole('row'),
+    ).toHaveCount(3);
+    await expect(
+      page
+        .getByTestId('client-directory-results')
+        .locator('[role="row"]:not(.ct-head) [data-col="status"]'),
+    ).toHaveText([
+      tableCopy.status.active,
+      tableCopy.status.awaitingActivation,
+    ]);
+    await expect(
+      page.getByRole('columnheader', { name: tableCopy.columns.status }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', {
+        name: tableCopy.toolbar.filter,
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(page.getByTestId('client-directory-results')).toContainText(
+      p.run,
     );
-    await signIn(page, directoryPO);
-    await capture(
-      page,
-      `/clients?workspace=${p.fixture.wsA.id}&q=${encodeURIComponent(p.run)}`,
-      'directory-po',
-      async (m) => {
-        await expect(
-          page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
-        ).toBeVisible();
-        await expect(
-          page.getByLabel(m['staff.clientDirectory.search']),
-        ).toHaveAttribute(
-          'placeholder',
-          m['staff.clientDirectory.searchPlaceholder'],
-        );
-        const assignment = page.getByLabel(
-          m['staff.clientDirectory.assignment'],
-        );
-        await expect(assignment).toHaveValue('');
-        await expect(assignment.locator('option')).toHaveText([
-          m['staff.clientDirectory.assignment.all'],
-          m['staff.clientDirectory.assignment.assigned'],
-          m['staff.clientDirectory.assignment.unassigned'],
-        ]);
-        await expect(page.getByTestId('directory-client-code')).toHaveCount(2);
-        await expect(page.getByTestId('indicator-new-check-ins')).toHaveCount(
-          1,
-        );
-      },
+  };
+
+  const ownerDirectoryReady = async (
+    page: Page,
+    m: ReturnType<typeof getMessages>,
+  ) => {
+    const locale =
+      (await page.locator('html').getAttribute('lang')) === 'ar' ? 'ar' : 'en';
+    const tableCopy = clientsTableCopy(locale);
+    const search = page
+      .getByRole('combobox', { name: tableCopy.toolbar.searchLabel })
+      .filter({ visible: true });
+    await expect(search).toHaveAttribute(
+      'placeholder',
+      tableCopy.toolbar.searchPlaceholder,
     );
-  });
+    await search.fill(p.run);
+    await search.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
+    ).toBeVisible();
+    await page.getByRole('button', { name: tableCopy.toolbar.filter }).click();
+    await expect(
+      page.getByRole('menuitem', {
+        name: tableCopy.toolbar.filterCategory.trainerIds,
+      }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('client-directory-results')).toContainText(
+      p.run,
+    );
+  };
+
+  const directoryOwnerReady = async (
+    page: Page,
+    m: ReturnType<typeof getMessages>,
+  ) => {
+    const locale =
+      (await page.locator('html').getAttribute('lang')) === 'ar' ? 'ar' : 'en';
+    const tableCopy = clientsTableCopy(locale);
+    const search = page
+      .getByRole('combobox', { name: tableCopy.toolbar.searchLabel })
+      .filter({ visible: true });
+    await expect(search).toHaveAttribute(
+      'placeholder',
+      tableCopy.toolbar.searchPlaceholder,
+    );
+    await search.fill(p.run);
+    await search.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: m['staff.clientDirectory.title'] }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: tableCopy.toolbar.filter }),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId('client-directory-results').getByRole('row'),
+    ).toHaveCount(3);
+  };
+
+  for (const variant of variants) {
+    const suffix = `${variant.locale}/${variant.theme}/${variant.width}`;
+    test(`staff client directory ${suffix}`, async ({ page }) => {
+      test.skip(!local, 'Requires the selected local Supabase stack.');
+      await signIn(page, trainer);
+      await capture(
+        page,
+        `/clients?workspace=${p.fixture.wsA.id}`,
+        'directory',
+        (m) => staffDirectoryReady(page, m),
+        [variant],
+      );
+    });
+    test(`owner client directory ${suffix}`, async ({ page }) => {
+      test.skip(!local, 'Requires the selected local Supabase stack.');
+      await signIn(page, directoryOwner);
+      await capture(
+        page,
+        `/clients?workspace=${p.fixture.wsA.id}`,
+        'directory-owner',
+        (m) => ownerDirectoryReady(page, m),
+        [variant],
+      );
+    });
+    test(`platform owner client directory ${suffix}`, async ({ page }) => {
+      test.skip(!local, 'Requires the selected local Supabase stack.');
+      await signIn(page, directoryPO);
+      await capture(
+        page,
+        `/clients?workspace=${p.fixture.wsA.id}`,
+        'directory-po',
+        (m) => directoryOwnerReady(page, m),
+        [variant],
+      );
+    });
+  }
 
   test('staff client directory empty state and keyboard navigation', async ({
     page,
   }) => {
     test.skip(!local, 'Requires the selected local Supabase stack.');
     await signIn(page, trainer);
-    const m = getMessages('en');
-    await page.goto(
-      `/clients?workspace=${p.fixture.wsA.id}&q=never-matching-${encodeURIComponent(p.run)}`,
-    );
-    await expect(
-      page.getByRole('heading', { name: m['states.noResults.title'] }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(m['states.noResults.description']),
-    ).toBeVisible();
+    const tableCopy = clientsTableCopy('en');
+    await page.goto(`/clients?workspace=${p.fixture.wsA.id}`);
+    const searchInput = page
+      .getByRole('combobox', {
+        name: clientsTableCopy('en').toolbar.searchLabel,
+      })
+      .filter({ visible: true });
+    await searchInput.fill(`never-matching-${p.run}`);
+    await searchInput.press('Enter');
+    const emptyResults = page.getByRole('status').filter({
+      hasText: tableCopy.grid.noResultsTitle,
+    });
+    await expect(emptyResults).toContainText(tableCopy.grid.noResultsTitle);
+    await expect(emptyResults).toContainText(tableCopy.grid.noResultsBody);
 
     // Keyboard navigation: focus search field and tab through controls
-    const searchInput = page.getByLabel(m['staff.clientDirectory.search']);
     await searchInput.focus();
     await expect(searchInput).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(
-      page.getByLabel(m['registrationApproval.clientStatus']),
+      page.getByRole('button', { name: 'Clear all', exact: true }),
     ).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(
-      page.getByLabel(m['client.portal.subscriptionStatus']),
+      page.getByRole('button', {
+        name: tableCopy.toolbar.filter,
+        exact: true,
+      }),
     ).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(
-      page.getByRole('button', { name: m['catalog.searchSubmit'] }),
+      page.getByRole('button', { name: tableCopy.toolbar.columns }),
+    ).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(
+      page.getByRole('button', { name: 'All clients' }),
     ).toBeFocused();
   });
 });

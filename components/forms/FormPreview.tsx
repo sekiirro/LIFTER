@@ -48,6 +48,16 @@ function optionText(
   return copy ? localizedFormCopy(copy, locale) : value;
 }
 
+function optionDescription(
+  question: StaffFormQuestion,
+  value: string,
+  locale: Locale,
+): string {
+  const index = question.choices?.indexOf(value) ?? -1;
+  const copy = index < 0 ? undefined : question.optionDescriptions?.[index];
+  return copy ? localizedFormCopy(copy, locale) : '';
+}
+
 export function PreviewDerivedMealLabel({
   locale,
   option,
@@ -338,7 +348,18 @@ function PreviewQuestion({
                   )
                 }
               />
-              <span>{translated}</span>
+              <span>
+                {translated}
+                {question.type === 'singleChoice' &&
+                  optionDescription(question, option, locale) && (
+                    <>
+                      <br />
+                      <span className={styles.hint}>
+                        {optionDescription(question, option, locale)}
+                      </span>
+                    </>
+                  )}
+              </span>
             </label>
           );
         })}

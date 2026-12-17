@@ -1,0 +1,182 @@
+/* AR-1 / S06-03: Apple DS flat grouped list for Nutrition Alternatives (canonical tokens only). */
+.na-root {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  color: var(--label);
+}
+.na-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block: 0.5px solid var(--separator);
+}
+.na-row {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-block-end: 0.5px solid var(--separator);
+}
+.na-row:last-child {
+  border-block-end: 0;
+}
+.na-row[data-original] {
+  background: var(--bg-secondary);
+  padding-inline: var(--space-3);
+  border-radius: var(--radius-lg);
+  border-block-end: 0;
+  margin-block: var(--space-2);
+}
+.na-row-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.na-food-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.na-qty-static {
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.na-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-0_5);
+  margin-inline-start: auto;
+}
+.na-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-lg);
+  min-height: var(--control-lg);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--label-2-solid);
+  cursor: pointer;
+}
+@media (pointer: coarse) {
+  .na-icon {
+    min-width: var(--hit-min);
+    min-height: var(--hit-min);
+  }
+}
+.na-icon:hover:not(:disabled) {
+  background: var(--fill-4);
+}
+.na-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.na-icon:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+.na-icon-danger {
+  color: var(--sys-red-text);
+}
+.na-qty-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.na-field-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.na-input {
+  width: 88px;
+  min-height: var(--control-lg);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--fill-3);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--type-body-size);
+  font-variant-numeric: tabular-nums;
+}
+.na-input-full {
+  width: 100%;
+}
+@media (pointer: coarse) {
+  .na-input {
+    min-height: var(--hit-min);
+  }
+}
+.na-input:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 1px;
+}
+.na-input[aria-invalid='true'] {
+  outline: var(--focus-width) solid var(--sys-red);
+}
+.na-macros {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--type-footnote-size);
+  font-variant-numeric: tabular-nums;
+}
+.na-macros div {
+  display: flex;
+  gap: var(--space-1);
+}
+.na-macros dt {
+  color: var(--label-2-solid);
+}
+.na-macros dd {
+  margin: 0;
+  font-weight: 600;
+}
+.na-muted {
+  margin: 0;
+  color: var(--label-2-solid);
+  font-size: var(--type-footnote-size);
+}
+.na-empty {
+  margin: 0;
+  color: var(--label-2-solid);
+  font-size: var(--type-subheadline-size);
+}
+.na-error {
+  margin: 0;
+  color: var(--sys-red-text);
+  font-size: var(--type-footnote-size);
+}
+.na-add-form {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-2);
+}
+.na-add-field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.na-label {
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  color: var(--label-2-solid);
+}
+.na-add-qty-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.na-add-qty {
+  flex: 1 1 120px;
+}

@@ -196,6 +196,8 @@ async function expectInvariantFailure(
 
 const CORE =
   'app_private.materialize_intake_assignment_occurrence_core(uuid,uuid,text,date)';
+// ARCH-003 is the latest body. Its formatting changed, so these mutation
+// anchors match the same semantic clauses with whitespace-tolerant patterns.
 
 it('kills replay and audience snapshot mutants', async () => {
   await withFormsPolicyF13Fixtures(async (tx, f, scenarios) => {
@@ -232,8 +234,8 @@ it('kills replay and audience snapshot mutants', async () => {
       CORE,
       (definition) =>
         definition.replace(
-          /  if exists\(select 1 from app_private\.form_assignment_occurrences[\s\S]*?end if;\r?\n  deadline_days/,
-          '  deadline_days',
+          /return jsonb_build_object\(\s*'status',\s*'already_materialized',\s*'count',\s*0\s*\);/,
+          "return jsonb_build_object('status', 'materialized', 'count', 1);",
         ),
       async () => {
         const replay = await core(
@@ -273,8 +275,8 @@ it('kills replay and audience snapshot mutants', async () => {
       CORE,
       (definition) =>
         definition.replace(
-          "or (policy.audience_kind='specific_clients' and c.id=any(policy.specific_client_ids))",
-          'or true',
+          /\(policy\.audience_kind\s*=\s*'specific_clients'\s+and\s+c\.id\s*=\s*any\(policy\.specific_client_ids\)\)/,
+          'true',
         ),
       async () => {
         const result = await core(
@@ -319,12 +321,12 @@ it('kills payment-time, frozen-stop, inactive-stop, and freeze-catch-up mutants'
       (definition) =>
         definition
           .replace(
-            'if service_start is null or today<service_start then return \'{"status":"not_found"}\'::jsonb; end if;',
+            /if\s+service_start\s+is\s+null\s+or\s+today\s*<\s*service_start\s+then\s+return\s+'\{"status":"not_found"\}'::jsonb;\s+end if;/,
             '',
           )
           .replace(
-            "policy.trigger_kind='renewal' and s.id=sub_id\n        and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status'='active'",
-            "policy.trigger_kind='renewal' and s.id=sub_id\n        and exists(select 1 from public.payment_events pe where pe.workspace_id=s.workspace_id and pe.subscription_id=s.id and pe.kind='collection')",
+            /policy\.trigger_kind\s*=\s*'renewal' and s\.id\s*=\s*sub_id\s+and app_private\.f13_project_entitlement\(s\.workspace_id, s\.id, today\)->>'status'\s*=\s*'active'/,
+            "policy.trigger_kind = 'renewal' and s.id = sub_id and exists(select 1 from public.payment_events pe where pe.workspace_id=s.workspace_id and pe.subscription_id=s.id and pe.kind='collection')",
           ),
       async () => {
         const result = await core(
@@ -369,8 +371,8 @@ it('kills payment-time, frozen-stop, inactive-stop, and freeze-catch-up mutants'
       CORE,
       (definition) =>
         definition.replace(
-          "policy.trigger_kind='recurring' and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status'='active'",
-          "policy.trigger_kind='recurring' and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status' in ('active','frozen')",
+          /policy\.trigger_kind\s*=\s*'recurring'\s+and app_private\.f13_project_entitlement\(s\.workspace_id, s\.id, today\)->>'status'\s*=\s*'active'/,
+          "policy.trigger_kind = 'recurring' and app_private.f13_project_entitlement(s.workspace_id, s.id, today)->>'status' in ('active','frozen')",
         ),
       async () => {
         const result = await core(
@@ -408,8 +410,8 @@ it('kills payment-time, frozen-stop, inactive-stop, and freeze-catch-up mutants'
       CORE,
       (definition) =>
         definition.replace(
-          "policy.trigger_kind='recurring' and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status'='active'",
-          "policy.trigger_kind='recurring' and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status' in ('active','expired')",
+          /policy\.trigger_kind\s*=\s*'recurring'\s+and app_private\.f13_project_entitlement\(s\.workspace_id, s\.id, today\)->>'status'\s*=\s*'active'/,
+          "policy.trigger_kind = 'recurring' and app_private.f13_project_entitlement(s.workspace_id, s.id, today)->>'status' in ('active','expired')",
         ),
       async () => {
         const result = await core(
@@ -457,7 +459,10 @@ it('kills payment-time, frozen-stop, inactive-stop, and freeze-catch-up mutants'
       tx,
       CORE,
       (definition) =>
-        definition.replace('or p_occurrence_key<>expected_key', 'or false'),
+        definition.replace(
+          /or p_occurrence_key\s*<>\s*expected_key/,
+          'or false',
+        ),
       async () => {
         const skippedOccurrenceKey = `recurring:${today}`;
         const laterDate = await dateOffset(tx, today, 2);
@@ -531,8 +536,8 @@ it('kills approval cutoff, future eligibility, and transition-only renewal mutan
         CORE,
         (definition) =>
           definition.replace(
-            'a.approved_at>=policy.configured_at',
-            'c.created_at>=policy.configured_at',
+            /a\.approved_at\s*>=\s*policy\.configured_at/,
+            'c.created_at >= policy.configured_at',
           ),
         async () => {
           const result = await core(
@@ -586,7 +591,10 @@ it('kills approval cutoff, future eligibility, and transition-only renewal mutan
         tx,
         CORE,
         (definition) =>
-          definition.replaceAll("->>'status'='future'", "->>'status'='never'"),
+          definition.replaceAll(
+            /->>'status'\s*=\s*'future'/g,
+            "->>'status' = 'never'",
+          ),
         async () => {
           const onboarding = await core(
             tx,
@@ -628,8 +636,8 @@ it('kills approval cutoff, future eligibility, and transition-only renewal mutan
         CORE,
         (definition) =>
           definition.replace(
-            "policy.trigger_kind='recurring' and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status'='active'",
-            "policy.trigger_kind='recurring' and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status' in ('active','future')",
+            /policy\.trigger_kind\s*=\s*'recurring'\s+and app_private\.f13_project_entitlement\(s\.workspace_id, s\.id, today\)->>'status'\s*=\s*'active'/,
+            "policy.trigger_kind = 'recurring' and app_private.f13_project_entitlement(s.workspace_id, s.id, today)->>'status' in ('active','future')",
           ),
         async () => {
           const result = await core(
@@ -670,8 +678,8 @@ it('kills approval cutoff, future eligibility, and transition-only renewal mutan
         CORE,
         (definition) =>
           definition.replace(
-            "and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status'='active'\n        )",
-            "and app_private.f13_project_entitlement(s.workspace_id,s.id,today)->>'status'='active'\n        and app_private.f13_project_entitlement(s.workspace_id,s.id,today-1)->>'status'='future'\n        )",
+            /policy\.trigger_kind\s*=\s*'renewal'\s+and\s+s\.id\s*=\s*sub_id/,
+            "policy.trigger_kind = 'renewal' and s.id = sub_id and app_private.f13_project_entitlement(s.workspace_id, s.id, today-1)->>'status' = 'future'",
           ),
         async () => {
           const result = await core(

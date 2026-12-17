@@ -1,0 +1,1465 @@
+{
+  "$description": "LIFTER design tokens (DTCG). Generated; see design-system/tokens.source.mjs.",
+  "color": {
+    "light": {
+      "semantic": {
+        "forms-studio-bg": {
+          "$type": "color",
+          "$value": "#f5f5f7"
+        },
+        "forms-studio-surface": {
+          "$type": "color",
+          "$value": "#fff"
+        },
+        "forms-studio-inset": {
+          "$type": "color",
+          "$value": "#f3f3f6"
+        },
+        "forms-studio-hover": {
+          "$type": "color",
+          "$value": "rgb(0 0 20 / 4%)"
+        },
+        "forms-studio-line": {
+          "$type": "color",
+          "$value": "rgb(0 0 30 / 8%)"
+        },
+        "forms-studio-text": {
+          "$type": "color",
+          "$value": "#1d1d1f"
+        },
+        "forms-studio-muted": {
+          "$type": "color",
+          "$value": "#5e5e66"
+        },
+        "forms-studio-accent": {
+          "$type": "color",
+          "$value": "#0a6cff"
+        },
+        "forms-studio-link": {
+          "$type": "color",
+          "$value": "#0057d9"
+        },
+        "forms-studio-selection": {
+          "$type": "color",
+          "$value": "rgb(10 108 255 / 9%)"
+        },
+        "forms-studio-warn": {
+          "$type": "color",
+          "$value": "#a35a00"
+        },
+        "forms-studio-warn-bg": {
+          "$type": "color",
+          "$value": "rgb(242 160 0 / 14%)"
+        },
+        "forms-studio-success": {
+          "$type": "color",
+          "$value": "#1a7f37"
+        },
+        "forms-studio-success-bg": {
+          "$type": "color",
+          "$value": "rgb(26 127 55 / 10%)"
+        },
+        "forms-studio-preview-surface": {
+          "$type": "color",
+          "$value": "#fff"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "bg-secondary": {
+          "$type": "color",
+          "$value": "#F2F2F7"
+        },
+        "bg-tertiary": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "bg-grouped": {
+          "$type": "color",
+          "$value": "#F2F2F7"
+        },
+        "bg-grouped-secondary": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "bg-grouped-tertiary": {
+          "$type": "color",
+          "$value": "#F2F2F7"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#000000"
+        },
+        "label-2": {
+          "$type": "color",
+          "$value": "rgb(60 60 67 / 0.78)"
+        },
+        "label-3": {
+          "$type": "color",
+          "$value": "rgb(60 60 67 / 0.3)"
+        },
+        "label-4": {
+          "$type": "color",
+          "$value": "rgb(60 60 67 / 0.18)"
+        },
+        "label-2-solid": {
+          "$type": "color",
+          "$value": "#6C6C70"
+        },
+        "fill": {
+          "$type": "color",
+          "$value": "rgb(120 120 128 / 0.2)"
+        },
+        "fill-2": {
+          "$type": "color",
+          "$value": "rgb(120 120 128 / 0.16)"
+        },
+        "fill-3": {
+          "$type": "color",
+          "$value": "rgb(118 118 128 / 0.12)"
+        },
+        "fill-4": {
+          "$type": "color",
+          "$value": "rgb(116 116 128 / 0.08)"
+        },
+        "separator": {
+          "$type": "color",
+          "$value": "rgb(60 60 67 / 0.29)"
+        },
+        "separator-opaque": {
+          "$type": "color",
+          "$value": "#C6C6C8"
+        },
+        "overlay": {
+          "$type": "color",
+          "$value": "rgb(0 0 0 / 0.4)"
+        },
+        "on-color": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        }
+      },
+      "system": {
+        "red": {
+          "$type": "color",
+          "$value": "#FF3B30",
+          "text": {
+            "$type": "color",
+            "$value": "#C20013"
+          }
+        },
+        "orange": {
+          "$type": "color",
+          "$value": "#FF9500",
+          "text": {
+            "$type": "color",
+            "$value": "#9C4400"
+          }
+        },
+        "yellow": {
+          "$type": "color",
+          "$value": "#FFCC00",
+          "text": {
+            "$type": "color",
+            "$value": "#8A5A00"
+          }
+        },
+        "green": {
+          "$type": "color",
+          "$value": "#34C759",
+          "text": {
+            "$type": "color",
+            "$value": "#16692D"
+          }
+        },
+        "mint": {
+          "$type": "color",
+          "$value": "#00C7BE",
+          "text": {
+            "$type": "color",
+            "$value": "#0A6F6A"
+          }
+        },
+        "teal": {
+          "$type": "color",
+          "$value": "#30B0C7",
+          "text": {
+            "$type": "color",
+            "$value": "#00707F"
+          }
+        },
+        "cyan": {
+          "$type": "color",
+          "$value": "#32ADE6",
+          "text": {
+            "$type": "color",
+            "$value": "#0A6A99"
+          }
+        },
+        "blue": {
+          "$type": "color",
+          "$value": "#007AFF",
+          "text": {
+            "$type": "color",
+            "$value": "#0058C8"
+          }
+        },
+        "indigo": {
+          "$type": "color",
+          "$value": "#5856D6",
+          "text": {
+            "$type": "color",
+            "$value": "#3634A3"
+          }
+        },
+        "purple": {
+          "$type": "color",
+          "$value": "#AF52DE",
+          "text": {
+            "$type": "color",
+            "$value": "#8944AB"
+          }
+        },
+        "pink": {
+          "$type": "color",
+          "$value": "#FF2D55",
+          "text": {
+            "$type": "color",
+            "$value": "#BE0D3C"
+          }
+        },
+        "brown": {
+          "$type": "color",
+          "$value": "#A2845E",
+          "text": {
+            "$type": "color",
+            "$value": "#7F6544"
+          }
+        },
+        "gray": {
+          "$type": "color",
+          "$value": "#8E8E93"
+        },
+        "gray2": {
+          "$type": "color",
+          "$value": "#AEAEB2"
+        },
+        "gray3": {
+          "$type": "color",
+          "$value": "#C7C7CC"
+        },
+        "gray4": {
+          "$type": "color",
+          "$value": "#D1D1D6"
+        },
+        "gray5": {
+          "$type": "color",
+          "$value": "#E5E5EA"
+        },
+        "gray6": {
+          "$type": "color",
+          "$value": "#F2F2F7"
+        }
+      },
+      "tint": {
+        "tint": {
+          "$type": "color",
+          "$value": "#007AFF"
+        },
+        "tint-fill": {
+          "$type": "color",
+          "$value": "#0071E3"
+        },
+        "tint-fill-hover": {
+          "$type": "color",
+          "$value": "#0066CC"
+        },
+        "on-tint": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "tint-text": {
+          "$type": "color",
+          "$value": "#0058C8"
+        },
+        "destructive-fill": {
+          "$type": "color",
+          "$value": "#D70015"
+        }
+      },
+      "status": {}
+    },
+    "dark": {
+      "semantic": {
+        "forms-studio-bg": {
+          "$type": "color",
+          "$value": "#0e0e10"
+        },
+        "forms-studio-surface": {
+          "$type": "color",
+          "$value": "#1b1b1e"
+        },
+        "forms-studio-inset": {
+          "$type": "color",
+          "$value": "#242428"
+        },
+        "forms-studio-hover": {
+          "$type": "color",
+          "$value": "rgb(255 255 255 / 5%)"
+        },
+        "forms-studio-line": {
+          "$type": "color",
+          "$value": "rgb(255 255 255 / 8%)"
+        },
+        "forms-studio-text": {
+          "$type": "color",
+          "$value": "#f2f2f4"
+        },
+        "forms-studio-muted": {
+          "$type": "color",
+          "$value": "#a8a8b0"
+        },
+        "forms-studio-accent": {
+          "$type": "color",
+          "$value": "#3d8bff"
+        },
+        "forms-studio-link": {
+          "$type": "color",
+          "$value": "#6aa6ff"
+        },
+        "forms-studio-selection": {
+          "$type": "color",
+          "$value": "rgb(61 139 255 / 14%)"
+        },
+        "forms-studio-warn": {
+          "$type": "color",
+          "$value": "#ffb340"
+        },
+        "forms-studio-warn-bg": {
+          "$type": "color",
+          "$value": "rgb(255 179 64 / 14%)"
+        },
+        "forms-studio-success": {
+          "$type": "color",
+          "$value": "#3ccf6a"
+        },
+        "forms-studio-success-bg": {
+          "$type": "color",
+          "$value": "rgb(60 207 106 / 13%)"
+        },
+        "forms-studio-preview-surface": {
+          "$type": "color",
+          "$value": "#121214"
+        },
+        "bg": {
+          "$type": "color",
+          "$value": "#000000"
+        },
+        "bg-secondary": {
+          "$type": "color",
+          "$value": "#1C1C1E"
+        },
+        "bg-tertiary": {
+          "$type": "color",
+          "$value": "#2C2C2E"
+        },
+        "bg-grouped": {
+          "$type": "color",
+          "$value": "#000000"
+        },
+        "bg-grouped-secondary": {
+          "$type": "color",
+          "$value": "#1C1C1E"
+        },
+        "bg-grouped-tertiary": {
+          "$type": "color",
+          "$value": "#2C2C2E"
+        },
+        "label": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "label-2": {
+          "$type": "color",
+          "$value": "rgb(235 235 245 / 0.6)"
+        },
+        "label-3": {
+          "$type": "color",
+          "$value": "rgb(235 235 245 / 0.3)"
+        },
+        "label-4": {
+          "$type": "color",
+          "$value": "rgb(235 235 245 / 0.18)"
+        },
+        "label-2-solid": {
+          "$type": "color",
+          "$value": "#98989D"
+        },
+        "fill": {
+          "$type": "color",
+          "$value": "rgb(120 120 128 / 0.36)"
+        },
+        "fill-2": {
+          "$type": "color",
+          "$value": "rgb(120 120 128 / 0.32)"
+        },
+        "fill-3": {
+          "$type": "color",
+          "$value": "rgb(118 118 128 / 0.24)"
+        },
+        "fill-4": {
+          "$type": "color",
+          "$value": "rgb(118 118 128 / 0.18)"
+        },
+        "separator": {
+          "$type": "color",
+          "$value": "rgb(84 84 88 / 0.6)"
+        },
+        "separator-opaque": {
+          "$type": "color",
+          "$value": "#38383A"
+        },
+        "overlay": {
+          "$type": "color",
+          "$value": "rgb(0 0 0 / 0.6)"
+        },
+        "on-color": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        }
+      },
+      "system": {
+        "red": {
+          "$type": "color",
+          "$value": "#FF453A",
+          "text": {
+            "$type": "color",
+            "$value": "#FF6961"
+          }
+        },
+        "orange": {
+          "$type": "color",
+          "$value": "#FF9F0A",
+          "text": {
+            "$type": "color",
+            "$value": "#FFB340"
+          }
+        },
+        "yellow": {
+          "$type": "color",
+          "$value": "#FFD60A",
+          "text": {
+            "$type": "color",
+            "$value": "#FFD426"
+          }
+        },
+        "green": {
+          "$type": "color",
+          "$value": "#30D158",
+          "text": {
+            "$type": "color",
+            "$value": "#30DB5B"
+          }
+        },
+        "mint": {
+          "$type": "color",
+          "$value": "#63E6E2",
+          "text": {
+            "$type": "color",
+            "$value": "#63E6E2"
+          }
+        },
+        "teal": {
+          "$type": "color",
+          "$value": "#40C8E0",
+          "text": {
+            "$type": "color",
+            "$value": "#5DE6FF"
+          }
+        },
+        "cyan": {
+          "$type": "color",
+          "$value": "#64D2FF",
+          "text": {
+            "$type": "color",
+            "$value": "#70D7FF"
+          }
+        },
+        "blue": {
+          "$type": "color",
+          "$value": "#0A84FF",
+          "text": {
+            "$type": "color",
+            "$value": "#409CFF"
+          }
+        },
+        "indigo": {
+          "$type": "color",
+          "$value": "#5E5CE6",
+          "text": {
+            "$type": "color",
+            "$value": "#9A98FF"
+          }
+        },
+        "purple": {
+          "$type": "color",
+          "$value": "#BF5AF2",
+          "text": {
+            "$type": "color",
+            "$value": "#DA8FFF"
+          }
+        },
+        "pink": {
+          "$type": "color",
+          "$value": "#FF375F",
+          "text": {
+            "$type": "color",
+            "$value": "#FF6482"
+          }
+        },
+        "brown": {
+          "$type": "color",
+          "$value": "#AC8E68",
+          "text": {
+            "$type": "color",
+            "$value": "#B59469"
+          }
+        },
+        "gray": {
+          "$type": "color",
+          "$value": "#8E8E93"
+        },
+        "gray2": {
+          "$type": "color",
+          "$value": "#636366"
+        },
+        "gray3": {
+          "$type": "color",
+          "$value": "#48484A"
+        },
+        "gray4": {
+          "$type": "color",
+          "$value": "#3A3A3C"
+        },
+        "gray5": {
+          "$type": "color",
+          "$value": "#2C2C2E"
+        },
+        "gray6": {
+          "$type": "color",
+          "$value": "#1C1C1E"
+        }
+      },
+      "tint": {
+        "tint": {
+          "$type": "color",
+          "$value": "#0A84FF"
+        },
+        "tint-fill": {
+          "$type": "color",
+          "$value": "#0A6FE0"
+        },
+        "tint-fill-hover": {
+          "$type": "color",
+          "$value": "#0A64C8"
+        },
+        "on-tint": {
+          "$type": "color",
+          "$value": "#FFFFFF"
+        },
+        "tint-text": {
+          "$type": "color",
+          "$value": "#409CFF"
+        },
+        "destructive-fill": {
+          "$type": "color",
+          "$value": "#D70015"
+        }
+      },
+      "status": {}
+    },
+    "status": {
+      "active": {
+        "$type": "color",
+        "$value": "{color.light.system.green}",
+        "$description": "Subscription active (> 72h remaining)"
+      },
+      "pending": {
+        "$type": "color",
+        "$value": "{color.light.system.blue}",
+        "$description": "Pending / awaiting review"
+      },
+      "expiring": {
+        "$type": "color",
+        "$value": "{color.light.system.red}",
+        "$description": "Expiring soon (<= 72h)"
+      },
+      "expired": {
+        "$type": "color",
+        "$value": "{color.light.system.red}",
+        "$description": "Subscription expired"
+      },
+      "frozen": {
+        "$type": "color",
+        "$value": "{color.light.system.blue}",
+        "$description": "Subscription frozen"
+      },
+      "awaitingActivation": {
+        "$type": "color",
+        "$value": "{color.light.system.gray}",
+        "$description": "Awaiting activation (neutral)"
+      },
+      "packageHighest": {
+        "$type": "color",
+        "$value": "{color.light.system.green}",
+        "$description": "Package tier: highest"
+      },
+      "packageMiddle": {
+        "$type": "color",
+        "$value": "{color.light.system.blue}",
+        "$description": "Package tier: middle"
+      },
+      "packageLowest": {
+        "$type": "color",
+        "$value": "{color.light.system.purple}",
+        "$description": "Package tier: lowest"
+      },
+      "urgencyHigh": {
+        "$type": "color",
+        "$value": "{color.light.system.red}",
+        "$description": "Urgency HIGH: overdue or <= 1 day"
+      },
+      "urgencyMid": {
+        "$type": "color",
+        "$value": "{color.light.system.yellow}",
+        "$description": "Urgency MID: > 1 to 3 days"
+      },
+      "urgencyLow": {
+        "$type": "color",
+        "$value": "{color.light.system.green}",
+        "$description": "Urgency LOW: > 3 days"
+      }
+    }
+  },
+  "typography": {
+    "ios-en": {
+      "large-title": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "34px",
+          "lineHeight": "41px",
+          "letterSpacing": "0.4px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-1": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "28px",
+          "lineHeight": "34px",
+          "letterSpacing": "0.38px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-2": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "22px",
+          "lineHeight": "28px",
+          "letterSpacing": "-0.26px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-3": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "20px",
+          "lineHeight": "25px",
+          "letterSpacing": "-0.45px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "headline": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "17px",
+          "lineHeight": "22px",
+          "letterSpacing": "-0.41px",
+          "fontWeight": 600,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "17px",
+          "lineHeight": "22px",
+          "letterSpacing": "-0.41px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "callout": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "lineHeight": "21px",
+          "letterSpacing": "-0.32px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "subheadline": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "15px",
+          "lineHeight": "20px",
+          "letterSpacing": "-0.24px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "footnote": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "13px",
+          "lineHeight": "18px",
+          "letterSpacing": "-0.08px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "caption-1": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "lineHeight": "16px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 500
+        }
+      },
+      "caption-2": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "11px",
+          "lineHeight": "13px",
+          "letterSpacing": "0.07px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      }
+    },
+    "ios-ar": {
+      "large-title": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "36px",
+          "lineHeight": "52px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-1": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "30px",
+          "lineHeight": "44px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-2": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "24px",
+          "lineHeight": "36px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-3": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "22px",
+          "lineHeight": "32px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "headline": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "18px",
+          "lineHeight": "28px",
+          "letterSpacing": "0px",
+          "fontWeight": 600,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "18px",
+          "lineHeight": "28px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "callout": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "17px",
+          "lineHeight": "26px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "subheadline": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "16px",
+          "lineHeight": "24px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "footnote": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "caption-1": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "13px",
+          "lineHeight": "20px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 500
+        }
+      },
+      "caption-2": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "lineHeight": "18px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      }
+    },
+    "macos-en": {
+      "large-title": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "26px",
+          "lineHeight": "32px",
+          "letterSpacing": "0.22px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-1": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "22px",
+          "lineHeight": "26px",
+          "letterSpacing": "-0.26px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-2": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "17px",
+          "lineHeight": "22px",
+          "letterSpacing": "-0.43px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-3": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "15px",
+          "lineHeight": "20px",
+          "letterSpacing": "-0.23px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "headline": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "13px",
+          "lineHeight": "16px",
+          "letterSpacing": "-0.08px",
+          "fontWeight": 700,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "13px",
+          "lineHeight": "16px",
+          "letterSpacing": "-0.08px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "callout": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "lineHeight": "15px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "subheadline": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "11px",
+          "lineHeight": "14px",
+          "letterSpacing": "0.06px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "footnote": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "letterSpacing": "0.12px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "caption-1": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "letterSpacing": "0.12px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 500
+        }
+      },
+      "caption-2": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "10px",
+          "lineHeight": "13px",
+          "letterSpacing": "0.12px",
+          "fontWeight": 500,
+          "fontFamily": "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      }
+    },
+    "macos-ar": {
+      "large-title": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "28px",
+          "lineHeight": "40px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-1": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "24px",
+          "lineHeight": "34px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-2": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "19px",
+          "lineHeight": "28px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "title-3": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "17px",
+          "lineHeight": "26px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "headline": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "letterSpacing": "0px",
+          "fontWeight": 700,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 700
+        }
+      },
+      "body": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "14px",
+          "lineHeight": "22px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "callout": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "13px",
+          "lineHeight": "20px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "subheadline": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "12px",
+          "lineHeight": "18px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "footnote": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "11px",
+          "lineHeight": "17px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      },
+      "caption-1": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "11px",
+          "lineHeight": "17px",
+          "letterSpacing": "0px",
+          "fontWeight": 400,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 500
+        }
+      },
+      "caption-2": {
+        "$type": "typography",
+        "$value": {
+          "fontSize": "11px",
+          "lineHeight": "16px",
+          "letterSpacing": "0px",
+          "fontWeight": 500,
+          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+        },
+        "$extensions": {
+          "emphasizedWeight": 600
+        }
+      }
+    }
+  },
+  "dimension": {
+    "space": {
+      "0": {
+        "$type": "dimension",
+        "$value": "0px"
+      },
+      "1": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "2": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "3": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "4": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "5": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "6": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "7": {
+        "$type": "dimension",
+        "$value": "28px"
+      },
+      "8": {
+        "$type": "dimension",
+        "$value": "32px"
+      },
+      "9": {
+        "$type": "dimension",
+        "$value": "36px"
+      },
+      "10": {
+        "$type": "dimension",
+        "$value": "40px"
+      },
+      "11": {
+        "$type": "dimension",
+        "$value": "44px"
+      },
+      "12": {
+        "$type": "dimension",
+        "$value": "48px"
+      },
+      "16": {
+        "$type": "dimension",
+        "$value": "64px"
+      },
+      "0.5": {
+        "$type": "dimension",
+        "$value": "2px"
+      }
+    },
+    "radius": {
+      "xs": {
+        "$type": "dimension",
+        "$value": "4px"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": "6px"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "8px"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "10px"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": "12px"
+      },
+      "2xl": {
+        "$type": "dimension",
+        "$value": "16px"
+      },
+      "3xl": {
+        "$type": "dimension",
+        "$value": "20px"
+      },
+      "sheet": {
+        "$type": "dimension",
+        "$value": "24px"
+      },
+      "capsule": {
+        "$type": "dimension",
+        "$value": "9999px"
+      }
+    },
+    "control": {
+      "pointer": {
+        "sm": {
+          "$type": "dimension",
+          "$value": "24px"
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": "28px"
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": "32px"
+        },
+        "xl": {
+          "$type": "dimension",
+          "$value": "40px"
+        }
+      },
+      "touch": {
+        "sm": {
+          "$type": "dimension",
+          "$value": "44px"
+        },
+        "md": {
+          "$type": "dimension",
+          "$value": "44px"
+        },
+        "lg": {
+          "$type": "dimension",
+          "$value": "50px"
+        },
+        "xl": {
+          "$type": "dimension",
+          "$value": "56px"
+        }
+      }
+    }
+  },
+  "shadow": {
+    "light": {
+      "none": {
+        "$type": "shadow",
+        "$value": "none"
+      },
+      "popover": {
+        "$type": "shadow",
+        "$value": "0 0 0 0.5px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.12)"
+      },
+      "sheet": {
+        "$type": "shadow",
+        "$value": "0 0 0 0.5px rgb(0 0 0 / 0.08), 0 16px 48px rgb(0 0 0 / 0.18)"
+      }
+    },
+    "dark": {
+      "none": {
+        "$type": "shadow",
+        "$value": "none"
+      },
+      "popover": {
+        "$type": "shadow",
+        "$value": "0 0 0 0.5px rgb(255 255 255 / 0.12), 0 8px 24px rgb(0 0 0 / 0.5)"
+      },
+      "sheet": {
+        "$type": "shadow",
+        "$value": "0 0 0 0.5px rgb(255 255 255 / 0.12), 0 16px 48px rgb(0 0 0 / 0.6)"
+      }
+    }
+  },
+  "motion": {
+    "duration": {
+      "instant": {
+        "$type": "duration",
+        "$value": "100ms"
+      },
+      "fast": {
+        "$type": "duration",
+        "$value": "150ms"
+      },
+      "base": {
+        "$type": "duration",
+        "$value": "250ms"
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": "350ms"
+      },
+      "page": {
+        "$type": "duration",
+        "$value": "500ms"
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.25, 0.1, 0.25, 1)"
+      },
+      "out": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.32, 0.72, 0, 1)"
+      },
+      "in": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.4, 0, 1, 1)"
+      },
+      "inOut": {
+        "$type": "cubicBezier",
+        "$value": "cubic-bezier(0.4, 0, 0.2, 1)"
+      }
+    },
+    "spring": {
+      "smooth": {
+        "$type": "spring",
+        "$value": {
+          "type": "spring",
+          "duration": 0.5,
+          "bounce": 0
+        }
+      },
+      "snappy": {
+        "$type": "spring",
+        "$value": {
+          "type": "spring",
+          "duration": 0.35,
+          "bounce": 0.15
+        }
+      },
+      "bouncy": {
+        "$type": "spring",
+        "$value": {
+          "type": "spring",
+          "duration": 0.5,
+          "bounce": 0.3
+        }
+      }
+    }
+  }
+}

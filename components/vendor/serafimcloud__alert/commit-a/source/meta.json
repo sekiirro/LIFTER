@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@serafimcloud/components/alert/alert-notification",
+ "author": "serafimcloud",
+ "slug": "alert",
+ "id": 335,
+ "name": "Alert",
+ "preview": "https://cdn.21st.dev/user_2nElBLvklOKlAURm6W1PTu6yYFh/alert/info-alert/preview.png?v=1",
+ "video": "",
+ "deps": "react class-variance-authority lucide-react @radix-ui/react-slot",
+ "lines": 207,
+ "err": ""
+}

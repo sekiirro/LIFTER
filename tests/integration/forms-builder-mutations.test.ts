@@ -58,6 +58,15 @@ async function installMutant(
   await tx.unsafe(mutated);
 }
 
+async function expectRejected(
+  tx: postgres.TransactionSql,
+  definition: Parameters<postgres.TransactionSql['json']>[0],
+) {
+  const rows = await tx`
+    select app_private.f15_valid_builder_definition(${tx.json(definition)},false) as valid`;
+  expect(rows[0]?.valid).toBe(false);
+}
+
 async function assertExpectationKillsMutant<T>(
   actual: T,
   expected: T,
@@ -154,12 +163,6 @@ describe('T006 persisted Builder mutation probes', () => {
   it('kills an executable-script extension mutant at the definition assertion', async () => {
     await db
       .begin(async (tx) => {
-        await installMutant(
-          tx,
-          'app_private.f15_valid_builder_definition(jsonb,boolean)',
-          'if exists(select 1 from jsonb_object_keys(question) k where k not in (',
-          'if false and exists(select 1 from jsonb_object_keys(question) k where k not in (',
-        );
         const base = validDefinition();
         const executable = {
           ...base,
@@ -169,6 +172,13 @@ describe('T006 persisted Builder mutation probes', () => {
               : question,
           ),
         };
+        await expectRejected(tx, executable);
+        await installMutant(
+          tx,
+          'app_private.f15_valid_builder_definition_flat(jsonb,boolean)',
+          'if exists(select 1 from jsonb_object_keys(question) k where k not in (',
+          'if false and exists(select 1 from jsonb_object_keys(question) k where k not in (',
+        );
         const rows = await tx`
           select app_private.f15_valid_builder_definition(${tx.json(executable)},false) as valid`;
         await assertExpectationKillsMutant(rows[0]?.valid, false);
@@ -182,12 +192,6 @@ describe('T006 persisted Builder mutation probes', () => {
   it('kills a conditional-cycle mutant at the definition assertion', async () => {
     await db
       .begin(async (tx) => {
-        await installMutant(
-          tx,
-          'app_private.f15_valid_builder_definition(jsonb,boolean)',
-          'if exists(\n    with recursive edges(child,parent) as (',
-          'if false and exists(\n    with recursive edges(child,parent) as (',
-        );
         const base = validDefinition();
         const cyclic = {
           ...base,
@@ -213,6 +217,13 @@ describe('T006 persisted Builder mutation probes', () => {
                 : question,
           ),
         };
+        await expectRejected(tx, cyclic);
+        await installMutant(
+          tx,
+          'app_private.f15_valid_builder_definition(jsonb,boolean)',
+          'select 1 from walk where cycle',
+          'select 1 from walk where false',
+        );
         const rows = await tx`
           select app_private.f15_valid_builder_definition(${tx.json(cyclic)},false) as valid`;
         await assertExpectationKillsMutant(rows[0]?.valid, false);
@@ -226,9 +237,10 @@ describe('T006 persisted Builder mutation probes', () => {
   it('kills a short-text bound mutant at the invalid-definition assertion', async () => {
     await db
       .begin(async (tx) => {
+        await expectRejected(tx, validDefinition(151));
         await installMutant(
           tx,
-          'app_private.f15_valid_builder_definition(jsonb,boolean)',
+          'app_private.f15_valid_builder_definition_flat(jsonb,boolean)',
           'not between 1 and 150',
           'not between 1 and 1000',
         );

@@ -4,6 +4,10 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Window } from 'happy-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import { FoodEditor } from '../../components/catalog/FoodEditor';
 import { DuplicateReview } from '../../components/catalog/DuplicateReview';
 import { selectExistingFood } from '../../components/catalog/DuplicateReview';
@@ -79,11 +83,11 @@ describe('food editor (T029)', () => {
     );
     for (const markup of [editor, duplicate]) {
       const visibleText = markup.replace(/<[^>]*>/g, ' ');
-      expect(visibleText).not.toMatch(/[0-9]/);
-      expect(visibleText).toMatch(/[\u0660-\u0669]/);
+      expect(visibleText).toMatch(/[0-9]/);
+      expect(visibleText).not.toMatch(/[\u0660-\u0669]/);
     }
-    expect(editor).toContain('١٠٠');
-    expect(duplicate).toContain('١٣٠');
+    expect(editor).toContain('100');
+    expect(duplicate).toContain('130');
   });
 
   it('exposes an exact-match selection action and returns the selected candidate', () => {

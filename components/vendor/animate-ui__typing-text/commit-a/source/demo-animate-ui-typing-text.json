@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-animate-ui-typing-text",
+  "type": "registry:component",
+  "dependencies": [
+    "@animate-ui/react",
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "demos/animate-ui/typing-text.tsx",
+      "type": "registry:component",
+      "target": "@components/typing-text-demo.tsx",
+      "content": "\"use client\"\n\nimport {\n  TypingText,\n  TypingTextCursor,\n} from \"@animate-ui/react/primitives/texts/typing\"\n\nexport const controls = {\n  TypingText: {\n    delay: { value: 0, min: 0, max: 3000, step: 100 },\n    holdDelay: { value: 1000, min: 0, max: 3000, step: 100 },\n    loop: { value: false },\n    cursor: { value: true },\n  },\n}\n\nexport default function TypingTextDemo({\n  delay = 0,\n  holdDelay = 1000,\n  loop = false,\n  cursor = true,\n}: {\n  delay?: number\n  holdDelay?: number\n  loop?: boolean\n  cursor?: boolean\n}) {\n  return (\n    <TypingText\n      key={`${delay}-${holdDelay}-${loop}-${cursor}`}\n      className=\"text-4xl font-semibold\"\n      text=\"Typing Text component made with Motion. Highly customizable and easy to use.\"\n      delay={delay}\n      holdDelay={holdDelay}\n      loop={loop}\n    >\n      {cursor && <TypingTextCursor className=\"ml-1 h-8! w-1! rounded-full\" />}\n    </TypingText>\n  )\n}\n"
+    }
+  ]
+}

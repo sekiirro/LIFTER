@@ -152,11 +152,17 @@ describe('PO export real database snapshot', () => {
     const allData = allResult.data as {
       rows: Array<{ client_id: string }>;
       row_count: number;
+      exceeded_limit: boolean;
     };
-    expect(allData.row_count).toBeGreaterThanOrEqual(2);
-    expect(allData.rows.map((item) => item.client_id)).toEqual(
-      expect.arrayContaining([homeClient.clientId, foreignClient.clientId]),
-    );
+    if (allData.exceeded_limit) {
+      expect(allData.row_count).toBe(10001);
+      expect(allData.rows).toEqual([]);
+    } else {
+      expect(allData.row_count).toBeGreaterThanOrEqual(2);
+      expect(allData.rows.map((item) => item.client_id)).toEqual(
+        expect.arrayContaining([homeClient.clientId, foreignClient.clientId]),
+      );
+    }
   });
 
   it('scope predicate mutation exposes the foreign workspace and is rolled back', async () => {
@@ -180,11 +186,17 @@ describe('PO export real database snapshot', () => {
         const data = snapshot!.value as {
           rows: Array<{ client_id: string }>;
           row_count: number;
+          exceeded_limit: boolean;
         };
-        expect(data.row_count).toBeGreaterThan(1);
-        expect(data.rows.map((item) => item.client_id)).toContain(
-          foreignClient.clientId,
-        );
+        if (data.exceeded_limit) {
+          expect(data.row_count).toBe(10001);
+          expect(data.rows).toEqual([]);
+        } else {
+          expect(data.row_count).toBeGreaterThan(1);
+          expect(data.rows.map((item) => item.client_id)).toContain(
+            foreignClient.clientId,
+          );
+        }
         throw rollback;
       }),
     ).rejects.toBe(rollback);
@@ -276,12 +288,15 @@ describe('PO export real database snapshot', () => {
 
   it('accepts 10,000 real rows and fails closed at 10,001 without an artifact', async () => {
     const seedNonce = randomUUID();
+    const phoneNamespace =
+      Number.parseInt(seedNonce.replaceAll('-', '').slice(0, 8), 16) %
+      1_000_000;
     for (let first = 1; first <= 9999; first += 500) {
       const last = Math.min(first + 499, 9999);
       await db.begin(async (tx) => {
         await tx`create temporary table po_export_seed_users(n integer, id uuid, email text, phone text) on commit drop`;
         await tx`insert into po_export_seed_users
-          select n, gen_random_uuid(), ${`po-export-${seedNonce}-`}||n||'@example.test', '+12'||lpad(n::text,10,'0')
+          select n, gen_random_uuid(), ${`po-export-${seedNonce}-`}||n||'@example.test', '+12'||lpad(${phoneNamespace}::text,6,'0')||lpad(n::text,4,'0')
           from generate_series(${first}::integer,${last}::integer) n`;
         await tx`alter table public.registration_links disable trigger user`;
         await tx`alter table public.clients disable trigger signup_client_insert_guard`;

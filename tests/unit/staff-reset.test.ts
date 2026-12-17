@@ -112,7 +112,9 @@ describe('staff password reset request', () => {
       );
       expect(mocks.resetPasswordForEmail).toHaveBeenCalledWith(
         'person@example.test',
-        { redirectTo: 'http://localhost:3000/auth/recovery' },
+        {
+          redirectTo: 'http://localhost:3000/auth/recovery?locale=ar',
+        },
       );
       expect(mocks.resetPasswordForEmail).toHaveBeenCalledTimes(1);
     },
@@ -183,13 +185,40 @@ describe('staff password reset request', () => {
     }
   }, 180_000);
 
+  it.each([
+    ['en', 'en'],
+    ['ar', 'ar'],
+    ['unrecognized', 'ar'],
+  ])(
+    'propagates the request locale (%s) to Auth redirectTo',
+    async (cookie, locale) => {
+      const { requestStaffReset } = await import('../../app/login/actions');
+      const form = new FormData();
+      form.set('email', 'person@example.test');
+      form.set('locale', cookie);
+      expect(await requestStaffReset(null, form)).toEqual({ status: 'ok' });
+      expect(mocks.resetPasswordForEmail).toHaveBeenCalledWith(
+        'person@example.test',
+        {
+          redirectTo: `http://localhost:3000/auth/recovery?locale=${locale}`,
+        },
+      );
+    },
+  );
+
   it('T036 builds redirectTo from APP_ORIGIN and refuses a non-secure public origin', async () => {
     const { buildStaffResetRedirectTo } =
       await import('../../lib/auth/staff-reset');
-    expect(buildStaffResetRedirectTo('https://app.example.test')).toBe(
-      'https://app.example.test/auth/recovery',
+    expect(buildStaffResetRedirectTo('https://app.example.test', 'ar')).toBe(
+      'https://app.example.test/auth/recovery?locale=ar',
     );
-    expect(() => buildStaffResetRedirectTo('http://evil.test')).toThrow();
+    expect(buildStaffResetRedirectTo('https://app.example.test', 'en')).toBe(
+      'https://app.example.test/auth/recovery?locale=en',
+    );
+    expect(buildStaffResetRedirectTo('http://localhost:3000', 'ar')).toBe(
+      'http://localhost:3000/auth/recovery?locale=ar',
+    );
+    expect(() => buildStaffResetRedirectTo('http://evil.test', 'en')).toThrow();
   });
 
   it('T042 has both locale copies for the new request-page keys', () => {

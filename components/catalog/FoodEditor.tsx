@@ -1,5 +1,6 @@
 'use client';
 
+import { LabSelect } from '../workout-planner/LabSelect';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { Alert } from '../ui/Alert';
 import { Bidi } from '../ui/Bidi';
@@ -366,33 +367,35 @@ export function FoodEditor({
           <fieldset className={styles.group}>
             <legend>{m['catalog.foodOriginWorkspace']}</legend>
             <div className={styles.field}>
-              <label htmlFor={`${base}-origin-workspace`}>
-                {m['catalog.foodChooseWorkspace']}
-              </label>
-              <select
+              <span>{m['catalog.foodChooseWorkspace']}</span>
+              <LabSelect
+                locale={locale}
+                label={m['catalog.foodChooseWorkspace']}
                 id={`${base}-origin-workspace`}
-                value={workspaceId}
-                disabled={!editing}
-                aria-invalid={workspaceError || undefined}
-                aria-describedby={
+                invalid={workspaceError}
+                describedBy={
                   workspaceError ? `${base}-workspace-error` : undefined
                 }
-                onChange={(event) => {
-                  setWorkspaceId(event.currentTarget.value);
+                value={workspaceId}
+                disabled={!editing}
+                onChange={(selectedValue) => {
+                  setWorkspaceId(selectedValue);
                   setWorkspaceError(false);
                 }}
-              >
-                <option value="">
-                  {role === 'po'
-                    ? m['catalog.foodNoOrigin']
-                    : m['catalog.foodChooseWorkspace']}
-                </option>
-                {workspaces.map((workspace) => (
-                  <option key={workspace.id} value={workspace.id}>
-                    {workspace.label}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  {
+                    value: '',
+                    label:
+                      role === 'po'
+                        ? m['catalog.foodNoOrigin']
+                        : m['catalog.foodChooseWorkspace'],
+                  },
+                  ...workspaces.map((workspace) => ({
+                    value: workspace.id,
+                    label: workspace.label,
+                  })),
+                ]}
+              />
               {workspaceError && (
                 <p id={`${base}-workspace-error`} className={styles.error}>
                   {m['catalog.foodWorkspaceRequired']}
@@ -418,44 +421,49 @@ export function FoodEditor({
               />
             ))}
             <div className={styles.field}>
-              <label htmlFor={`${base}-weighing`}>
-                {m['catalog.foodWeighing']}
-              </label>
-              <select
-                id={`${base}-weighing`}
+              <span>{m['catalog.foodWeighing']}</span>
+              <LabSelect
+                locale={locale}
+                label={m['catalog.foodWeighing']}
                 value={draft.weighingState}
                 disabled={!editing}
-                onChange={(e) =>
+                onChange={(selectedValue) =>
                   update(
                     'weighingState',
-                    e.currentTarget.value as FoodEditorDraft['weighingState'],
+                    selectedValue as FoodEditorDraft['weighingState'],
                   )
                 }
-              >
-                <option value="raw">{m['catalog.foodRaw']}</option>
-                <option value="cooked">{m['catalog.foodCooked']}</option>
-                <option value="not_applicable">
-                  {m['catalog.foodNotApplicable']}
-                </option>
-              </select>
+                options={[
+                  { value: 'raw', label: m['catalog.foodRaw'] },
+                  { value: 'cooked', label: m['catalog.foodCooked'] },
+                  {
+                    value: 'not_applicable',
+                    label: m['catalog.foodNotApplicable'],
+                  },
+                ]}
+              />
             </div>
             <div className={styles.field}>
-              <label htmlFor={`${base}-basis`}>{m['catalog.foodBasis']}</label>
-              <select
-                id={`${base}-basis`}
+              <span>{m['catalog.foodBasis']}</span>
+              <LabSelect
+                locale={locale}
+                label={m['catalog.foodBasis']}
                 value={draft.basis}
                 disabled={!editing}
-                onChange={(e) =>
-                  update('basis', e.currentTarget.value as 'g' | 'ml')
+                onChange={(selectedValue) =>
+                  update('basis', selectedValue as 'g' | 'ml')
                 }
-              >
-                <option value="g">
-                  {localized('catalog.foodPer100g', { amount: 100 })}
-                </option>
-                <option value="ml">
-                  {localized('catalog.foodPer100ml', { amount: 100 })}
-                </option>
-              </select>
+                options={[
+                  {
+                    value: 'g',
+                    label: localized('catalog.foodPer100g', { amount: 100 }),
+                  },
+                  {
+                    value: 'ml',
+                    label: localized('catalog.foodPer100ml', { amount: 100 }),
+                  },
+                ]}
+              />
             </div>
           </div>
         </fieldset>
@@ -577,34 +585,34 @@ export function FoodEditor({
           {draft.alternatives.map((item, index) => (
             <div className={styles.grid} key={index}>
               <div className={styles.field}>
-                <label htmlFor={`${base}-alternative-${index}`}>
-                  {m['catalog.foodAlternativeFood']}
-                </label>
-                <select
+                <span>{m['catalog.foodAlternativeFood']}</span>
+                <LabSelect
+                  locale={locale}
+                  label={m['catalog.foodAlternativeFood']}
                   id={`${base}-alternative-${index}`}
-                  value={item.foodId}
-                  disabled={!editing}
-                  aria-invalid={
-                    errors.alternativeFoods?.[index] ? true : undefined
-                  }
-                  aria-describedby={
+                  invalid={Boolean(errors.alternativeFoods?.[index])}
+                  describedBy={
                     errors.alternativeFoods?.[index]
                       ? `${base}-alternative-${index}-error`
                       : undefined
                   }
-                  onChange={(e) =>
-                    setAlternative(index, 'foodId', e.currentTarget.value)
+                  value={item.foodId}
+                  disabled={!editing}
+                  onChange={(selectedValue) =>
+                    setAlternative(index, 'foodId', selectedValue)
                   }
-                >
-                  <option value="">—</option>
-                  {alternatives.map((option) => (
-                    <option value={option.id} key={option.id}>
-                      {option.names[locale] ??
+                  options={[
+                    { value: '', label: '—' },
+                    ...alternatives.map((option) => ({
+                      value: option.id,
+                      label:
+                        option.names[locale] ??
                         option.names.en ??
-                        option.names.ar}
-                    </option>
-                  ))}
-                </select>
+                        option.names.ar ??
+                        option.id,
+                    })),
+                  ]}
+                />
                 {errors.alternativeFoods?.[index] && (
                   <p
                     id={`${base}-alternative-${index}-error`}

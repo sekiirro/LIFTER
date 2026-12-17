@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
+import { PrintFrame } from '../../../components/print/PrintFrame';
 import { WorkoutPrintView } from '../../../components/workout-planner/WorkoutPrintView';
+import { getMessages } from '../../../lib/i18n';
 import { loadAuthorizedWorkoutExportPayload } from '../../../lib/workout-planner/export-reader';
 
 export default async function WorkoutPrintPage({
@@ -19,5 +21,17 @@ export default async function WorkoutPrintPage({
   });
   if (!result.ok) notFound();
 
-  return <WorkoutPrintView payload={result.payload} locale={locale} />;
+  const m = getMessages(locale);
+  return (
+    <PrintFrame
+      locale={locale}
+      kind="workout"
+      revisionLabel={m['s92.lab.revision'].replace(
+        '{n}',
+        String(result.revision.revision_number),
+      )}
+    >
+      <WorkoutPrintView payload={result.payload} locale={locale} />
+    </PrintFrame>
+  );
 }

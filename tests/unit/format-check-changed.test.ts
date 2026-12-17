@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isVendorCommitAPath,
   parseVendoredManifest,
+  shouldSkipPinnedUpstreamPayload,
   shouldSkipVendoredFile,
 } from '../../scripts/format-check-changed.mjs';
 
@@ -79,5 +81,37 @@ describe('vendored skill format exemption', () => {
         manifest,
       ),
     ).toBe(false);
+  });
+});
+
+describe('pinned upstream metadata format exemption', () => {
+  const file = 'components/vendor/lavikatiyar__activity-stats-card/get.json';
+  const sha =
+    'e940453f0fdc708953f1b052a53c6d0d2b1d73fafd31bd20e254222c815a2a48';
+
+  it('skips exact upstream bytes only', () => {
+    expect(shouldSkipPinnedUpstreamPayload(file, sha)).toBe(true);
+    expect(shouldSkipPinnedUpstreamPayload(file, 'b'.repeat(64))).toBe(false);
+    expect(
+      shouldSkipPinnedUpstreamPayload(
+        'components/vendor/lavikatiyar__activity-stats-card/Component.tsx',
+        sha,
+      ),
+    ).toBe(false);
+  });
+});
+
+describe('S91-PO-4 Commit A exemption', () => {
+  it('exempts only components/vendor/<slug>/commit-a/**', () => {
+    expect(
+      isVendorCommitAPath('components/vendor/x__y/commit-a/source/get.json'),
+    ).toBe(true);
+    expect(isVendorCommitAPath('components/vendor/x__y/PROVENANCE.md')).toBe(
+      false,
+    );
+    expect(
+      isVendorCommitAPath('components/vendor/x/commit-a/../../a.json'),
+    ).toBe(false);
+    expect(isVendorCommitAPath('app/commit-a/a.json')).toBe(false);
   });
 });

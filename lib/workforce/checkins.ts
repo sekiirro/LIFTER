@@ -1,4 +1,5 @@
 import { createSessionClient } from '../supabase/server';
+import { loadActorRows } from '../auth/actor';
 import { readStaffDisplayNames } from '../staff/display-names';
 import type { TrainerCheckinRow } from './types';
 
@@ -17,7 +18,16 @@ export async function readTrainerCheckins(params: {
   const client = await createSessionClient();
   if (!client) return { status: 'denied' };
 
-  const { data, error } = await client.rpc('get_trainer_checkins', {
+  const { data: auth } = await client.auth.getUser();
+  if (!auth.user) return { status: 'denied' };
+  const actor = await loadActorRows(client, auth.user.id);
+  if (!actor) return { status: 'denied' };
+
+  const reader =
+    actor.role === 'workspace_owner'
+      ? 'get_workforce_checkin_review_queue'
+      : 'get_trainer_checkins';
+  const { data, error } = await client.rpc(reader, {
     p_workspace_id: params.workspaceId,
     p_from: params.from,
     p_to: params.to,
@@ -33,9 +43,10 @@ export async function readTrainerCheckins(params: {
   const checkins = (data as TrainerCheckinRow[]) ?? [];
   const names = await readStaffDisplayNames(
     client,
-    checkins.flatMap((row) =>
-      row.responsible_trainer_id ? [row.responsible_trainer_id] : [],
-    ),
+    checkins.flatMap((row) => [
+      ...(row.responsible_trainer_id ? [row.responsible_trainer_id] : []),
+      ...(row.followup_actor_id ? [row.followup_actor_id] : []),
+    ]),
   );
   return {
     status: 'ok',
@@ -43,6 +54,9 @@ export async function readTrainerCheckins(params: {
       ...row,
       responsible_trainer_name: row.responsible_trainer_id
         ? (names[row.responsible_trainer_id] ?? null)
+        : null,
+      followup_actor_name: row.followup_actor_id
+        ? (names[row.followup_actor_id] ?? null)
         : null,
     })),
   };

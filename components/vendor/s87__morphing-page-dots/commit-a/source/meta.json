@@ -1,0 +1,63 @@
+{
+  "name": "Morphing Page Dots",
+  "slug": "morphing-page-dots",
+  "sourceUrl": "https://21st.dev/@ruixen.ui/components/morphing-page-dots",
+  "id": 7865,
+  "componentId": 5211,
+  "demoName": "MorphingPageDots.tsx",
+  "author": "ruixen.ui",
+  "licence": "Not declared in 21st get payload",
+  "licenceEvidence": null,
+  "reuseDisposition": "R1: proceed with mandatory source; pending third-party GIF tracked separately",
+  "accessTier": "paid",
+  "itemTier": "21st item tier not disclosed; account tier is not a component licence",
+  "isPublic": true,
+  "dependencies": {
+    "@radix-ui/react-slot": {
+      "sourceVersion": "latest",
+      "appPackageVersion": null,
+      "versionNote": "Unpinned registry declaration"
+    },
+    "class-variance-authority": {
+      "sourceVersion": "latest",
+      "appPackageVersion": null,
+      "versionNote": "Unpinned registry declaration"
+    },
+    "framer-motion": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "lucide-react": {
+      "sourceVersion": null,
+      "appPackageVersion": null,
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "react": {
+      "sourceVersion": null,
+      "appPackageVersion": "19.3.1",
+      "versionNote": "Import inferred; source does not pin a version"
+    }
+  },
+  "localAliases": [
+    "@/components/ui/morphing-page-dots",
+    "@/lib/utils"
+  ],
+  "externalUrls": [],
+  "stylingRuntime": "Tailwind-style utilities where present; no version pinned in source; app has no direct Tailwind dependency",
+  "files": {
+    "component.tsx": {
+      "sha256": "42bb9e13c2d0e87a12cb3ff4ba2736808053dcb380a556f281fed292868d928e",
+      "bytes": 2375
+    },
+    "demo.tsx": {
+      "sha256": "648b823c4112741f7964b94dc477afcb434cdb6e3e6cd780cbab21edaac9f067",
+      "bytes": 364
+    },
+    "registry/components/ui/button.tsx": {
+      "sha256": "d88fa4cd3b449a408457386c63413a9217b0142bd0c1b9482fcb4c28b0854acb",
+      "bytes": 1837
+    }
+  },
+  "integrationStatus": "source retrieved / not yet implemented"
+}

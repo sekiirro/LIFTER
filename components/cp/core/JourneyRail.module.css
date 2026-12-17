@@ -1,0 +1,98 @@
+.rail {
+  --dot: 14px;
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-inline: auto;
+}
+
+.track {
+  position: absolute;
+  inset-inline: calc(10% - 1px);
+  inset-block-start: calc(var(--dot) / 2 - 1px);
+  block-size: 2px;
+  border-radius: 2px;
+  background: var(--fill-3);
+  overflow: hidden;
+}
+.fill {
+  block-size: 100%;
+  background: var(--cp-accent);
+  transform-origin: left center;
+}
+[dir='rtl'] .fill {
+  transform-origin: right center;
+}
+
+.list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.station {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  inline-size: var(--dot);
+  block-size: var(--dot);
+  border-radius: 999px;
+  background: var(--cp-canvas, var(--bg));
+  box-shadow: inset 0 0 0 2px var(--fill-2);
+  color: var(--cp-on-accent);
+  transition:
+    background-color 250ms ease,
+    box-shadow 250ms ease,
+    transform 250ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.station[data-state='done'] .dot {
+  background: var(--cp-accent);
+  box-shadow: none;
+}
+.station[data-state='current'] .dot {
+  background: var(--cp-canvas, var(--bg));
+  box-shadow:
+    inset 0 0 0 4px var(--cp-accent),
+    0 0 0 5px var(--cp-accent-soft);
+  transform: scale(1.15);
+}
+.rail[data-tone='alert'] .station[data-state='current'] .dot {
+  box-shadow:
+    inset 0 0 0 4px var(--sys-orange),
+    0 0 0 5px color-mix(in oklab, var(--sys-orange) 18%, transparent);
+}
+
+.stationLabel {
+  font-size: var(--type-caption-1-size, 12px);
+  line-height: 1.25;
+  color: var(--label-2);
+  overflow-wrap: anywhere;
+}
+.station[data-state='current'] .stationLabel {
+  color: var(--label);
+  font-weight: 600;
+}
+
+/* Narrow phones: show only the current station name. */
+@media (max-width: 420px) {
+  .station:not([data-state='current']) .stationLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .station[data-state='current'] .stationLabel {
+    white-space: nowrap;
+  }
+}

@@ -4,6 +4,7 @@ import {
   moveWorkoutItem,
   parseWorkoutDocumentV1,
   removeWorkoutAlternative,
+  reorderWorkoutAlternative,
   updatePlanNotes,
   updateWorkoutDay,
   updateWorkoutItem,
@@ -350,5 +351,86 @@ describe('F17 workout document schema v1 (T002)', () => {
       const removed = removeWorkoutAlternative(initial, uuid('3'), 0);
       expect(removed.days[0]!.items[0]!.alternatives).toHaveLength(0);
     });
+
+    it('reorders alternatives without changing the exercise programming', () => {
+      const first = {
+        source: 'global' as const,
+        identity_id: uuid('9'),
+        version: 1,
+      };
+      const second = {
+        source: 'global' as const,
+        identity_id: uuid('10'),
+        version: 1,
+      };
+      const initial = parseWorkoutDocumentV1(
+        doc({
+          days: [
+            {
+              id: uuid('2'),
+              kind: 'session',
+              items: [
+                {
+                  id: uuid('3'),
+                  exercise: ref,
+                  name: 'Squat',
+                  notes: 'Brace before each rep',
+                  alternatives: [first, second],
+                  sets: [
+                    {
+                      id: uuid('4'),
+                      type: 'working',
+                      load: { mode: 'bodyweight' },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+      );
+      const reordered = reorderWorkoutAlternative(initial, uuid('3'), 1, 0);
+      const item = reordered.days[0]!.items[0]!;
+      expect(item.alternatives).toEqual([second, first]);
+      expect(item.name).toBe('Squat');
+      expect(item.notes).toBe('Brace before each rep');
+      expect(item.sets).toEqual(initial.days[0]!.items[0]!.sets);
+    });
+  });
+});
+
+describe('reorderWorkoutItemsInDay (Sortable drop)', () => {
+  it('applies the dropped order, keeps ids, and rejects incomplete or foreign orders', async () => {
+    const { reorderWorkoutItemsInDay } =
+      await import('../../lib/workout-planner/document');
+    const second = {
+      id: uuid('5'),
+      exercise: ref,
+      name: 'Press',
+      alternatives: [],
+      sets: [{ id: uuid('6'), type: 'working', load: { mode: 'bodyweight' } }],
+    };
+    const base = doc();
+    (base.days[0] as { items: unknown[] }).items.push(second);
+    const next = reorderWorkoutItemsInDay(
+      parseWorkoutDocumentV1(base),
+      uuid('2'),
+      [uuid('5'), uuid('3')],
+    );
+    expect(next.days[0]!.items.map((item) => item.id)).toEqual([
+      uuid('5'),
+      uuid('3'),
+    ]);
+    expect(() =>
+      reorderWorkoutItemsInDay(parseWorkoutDocumentV1(base), uuid('2'), [
+        uuid('5'),
+      ]),
+    ).toThrow();
+    expect(() =>
+      reorderWorkoutItemsInDay(parseWorkoutDocumentV1(base), uuid('9'), [
+        uuid('5'),
+        uuid('3'),
+      ]),
+    ).toThrow();
   });
 });

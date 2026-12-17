@@ -3,27 +3,56 @@ import { authorize } from '../auth/authorize';
 import { loadActorRows } from '../auth/actor';
 import { createSessionClient } from '../supabase/server';
 
+import type { LedgerRow } from './ledger';
+
 type ReadFailure = { status: 'not_permitted' | 'unavailable' };
 type SafeResult = Record<string, unknown>;
+export type ApprovalQueueState = 'pending' | 'approved' | 'rejected';
+export type ApprovalQueueTotals = Record<ApprovalQueueState, number>;
+export type ApprovalQueueStatusFilter =
+  'pending-approval' | 'approved' | 'rejected';
+export type ApprovalQueueItem = {
+  client_id: string;
+  name: string;
+  signup_time: string;
+  approval_state: ApprovalQueueStatusFilter;
+  offer_version_label: string;
+  price_minor: string;
+  currency: string;
+};
+export type ApprovalQueueResult =
+  | ReadFailure
+  | {
+      status: 'ok';
+      items: ApprovalQueueItem[];
+      totals: ApprovalQueueTotals;
+      next_cursor: string | null;
+    };
 export type WorkspacePaymentQueueAmount = {
   currency: string;
   unpaid_minor: string;
 };
 export type WorkspacePaymentQueueItem = {
   client_id: string;
-  subscription_id: string;
+  subscription_id: string | null;
   name: string;
+  package_name: string | null;
   approval_state: string;
+  payment_status: 'installment' | 'paid' | 'refunded' | 'notApproved';
   price_minor: string;
   currency: string;
   unpaid_by_currency: WorkspacePaymentQueueAmount[];
 };
+export type PaymentQueueStatus =
+  'all' | 'installment' | 'paid' | 'refunded' | 'notApproved';
+export type PaymentQueueTotals = Record<PaymentQueueStatus, number>;
 export type WorkspacePaymentQueueResult =
   | ReadFailure
   | {
       status: 'ok';
       items: WorkspacePaymentQueueItem[];
-      totals: WorkspacePaymentQueueAmount[];
+      totals: PaymentQueueTotals;
+      unpaid_totals: WorkspacePaymentQueueAmount[];
       next_cursor: string | null;
     };
 type Session = {
@@ -44,7 +73,9 @@ const PAYMENT_QUEUE_FIELDS = [
   'client_id',
   'subscription_id',
   'name',
+  'package_name',
   'approval_state',
+  'payment_status',
   'price_minor',
   'currency',
   'unpaid_by_currency',
@@ -59,9 +90,14 @@ const OBLIGATION_FIELDS = [
   'revision',
   'tail_event_id',
   'kind',
+  'refunded_minor',
+  'refund_state',
+  'cancelled',
+  'cancelled_on',
   'collected_on',
   'effective_on',
   'recorded_by',
+  'activation_eligible',
 ] as const;
 const COMMISSION_FIELDS = [
   'event_id',
@@ -180,7 +216,7 @@ function pagination(
   if (!object(input) || !uuid(input.workspaceId)) return null;
   if (
     Object.keys(input).some(
-      (key) => !['workspaceId', 'cursorId', 'pageSize'].includes(key),
+      (key) => !['workspaceId', 'cursorId', 'pageSize', 'status'].includes(key),
     )
   )
     return null;
@@ -239,13 +275,20 @@ function okQueue(
 
 export async function readRegistrationApprovalQueue(
   input: unknown,
-): Promise<SafeResult | ReadFailure> {
+): Promise<ApprovalQueueResult> {
   const page = pagination(input);
-  if (!page) return { status: 'not_permitted' };
+  if (
+    !page ||
+    !object(input) ||
+    !['pending-approval', 'approved', 'rejected'].includes(String(input.status))
+  )
+    return { status: 'not_permitted' };
+  const status = input.status as ApprovalQueueStatusFilter;
   const data = await callReader(
     'registration_approval_queue',
     {
       workspace_id: page.workspaceId,
+      status_filter: status,
       cursor_id: page.cursorId,
       page_size: page.pageSize,
     },
@@ -257,7 +300,51 @@ export async function readRegistrationApprovalQueue(
     return {
       status: data.status === 'not_permitted' ? 'not_permitted' : 'unavailable',
     };
-  return okQueue(data, QUEUE_ITEM_FIELDS);
+  const result = okQueue(data, QUEUE_ITEM_FIELDS);
+  if (result.status !== 'ok' || !object(data) || !object(data.totals))
+    return {
+      status:
+        result.status === 'not_permitted' ? 'not_permitted' : 'unavailable',
+    };
+  const totals = data.totals;
+  if (
+    !['pending', 'approved', 'rejected'].every(
+      (key) =>
+        typeof totals[key] === 'number' &&
+        Number.isSafeInteger(totals[key]) &&
+        totals[key] >= 0,
+    )
+  )
+    return { status: 'unavailable' };
+  const queueItems: ApprovalQueueItem[] = [];
+  for (const item of (result as SafeResult).items as SafeResult[]) {
+    if (
+      !uuid(item.client_id) ||
+      typeof item.name !== 'string' ||
+      typeof item.signup_time !== 'string' ||
+      typeof item.offer_version_label !== 'string' ||
+      typeof item.price_minor !== 'string' ||
+      !/^[0-9]+$/.test(item.price_minor) ||
+      typeof item.currency !== 'string' ||
+      !/^[A-Z]{3}$/.test(item.currency) ||
+      !['pending-approval', 'approved', 'rejected'].includes(
+        String(item.approval_state),
+      ) ||
+      item.approval_state !== status
+    )
+      return { status: 'unavailable' };
+    queueItems.push(item as ApprovalQueueItem);
+  }
+  return {
+    status: 'ok',
+    items: queueItems,
+    totals: {
+      pending: Number(totals.pending),
+      approved: Number(totals.approved),
+      rejected: Number(totals.rejected),
+    },
+    next_cursor: (result as SafeResult).next_cursor as string | null,
+  };
 }
 
 export async function readRegistrationApprovalReview(
@@ -375,11 +462,22 @@ export async function readWorkspacePaymentQueue(
   input: unknown,
 ): Promise<WorkspacePaymentQueueResult> {
   const page = pagination(input);
-  if (!page) return { status: 'not_permitted' };
+  if (
+    !page ||
+    !object(input) ||
+    !['all', 'installment', 'paid', 'refunded', 'notApproved'].includes(
+      String(input.status ?? 'all'),
+    )
+  )
+    return { status: 'not_permitted' };
   const data = await callReader(
     'workspace_payment_queue',
     {
       workspace_id: page.workspaceId,
+      status_filter:
+        object(input) && typeof input.status === 'string'
+          ? input.status
+          : 'all',
       cursor_id: page.cursorId,
       page_size: page.pageSize,
     },
@@ -391,21 +489,99 @@ export async function readWorkspacePaymentQueue(
     return {
       status: data.status === 'not_permitted' ? 'not_permitted' : 'unavailable',
     };
-  const result = okQueue(data, PAYMENT_QUEUE_FIELDS, true);
-  const safeResult = result as SafeResult;
+  const result = okQueue(data, PAYMENT_QUEUE_FIELDS) as SafeResult;
+  const rawTotals = object(data) ? data.totals : null;
+  const unpaid = object(data) ? currencyAmounts(data.unpaid_totals) : null;
   if (
-    safeResult.status !== 'ok' ||
-    !Array.isArray(safeResult.items) ||
-    !Array.isArray(safeResult.totals) ||
-    !(safeResult.next_cursor === null || uuid(safeResult.next_cursor))
+    result.status !== 'ok' ||
+    !Array.isArray(result.items) ||
+    !object(rawTotals) ||
+    unpaid === null ||
+    !(result.next_cursor === null || uuid(result.next_cursor))
   )
     return { status: 'unavailable' };
+  const totals: PaymentQueueTotals = {
+    all: 0,
+    installment: 0,
+    paid: 0,
+    refunded: 0,
+    notApproved: 0,
+  };
+  for (const status of Object.keys(totals) as PaymentQueueStatus[]) {
+    // Older readers predate the refunded bucket: absent means none.
+    const count =
+      status === 'refunded' && rawTotals[status] === undefined
+        ? 0
+        : rawTotals[status];
+    if (!Number.isSafeInteger(count) || Number(count) < 0)
+      return { status: 'unavailable' };
+    totals[status] = Number(count);
+  }
   return {
     status: 'ok',
-    items: safeResult.items as WorkspacePaymentQueueItem[],
-    totals: safeResult.totals as WorkspacePaymentQueueAmount[],
-    next_cursor: safeResult.next_cursor,
+    items: result.items as WorkspacePaymentQueueItem[],
+    totals,
+    unpaid_totals: unpaid,
+    next_cursor: result.next_cursor as string | null,
   };
+}
+
+export async function readRegistrationApprovalPaymentContext(
+  input: unknown,
+): Promise<SafeResult | ReadFailure> {
+  if (
+    !object(input) ||
+    !uuid(input.workspaceId) ||
+    !uuid(input.clientId) ||
+    Object.keys(input).some((key) => !['workspaceId', 'clientId'].includes(key))
+  )
+    return { status: 'not_permitted' };
+  const session = await signedSession();
+  if (
+    !session ||
+    !session.actor.role ||
+    !['platform_owner', 'workspace_owner', 'sales'].includes(
+      session.actor.role,
+    ) ||
+    !authorize(session.actor, 'record_payment', input.workspaceId)
+  )
+    return { status: 'not_permitted' };
+  try {
+    const { data, error } = await session.client.rpc(
+      'registration_approval_payment_context',
+      { workspace_id: input.workspaceId, client_id: input.clientId },
+    );
+    if (error) return { status: 'unavailable' };
+    if (
+      !object(data) ||
+      data.status !== 'ok' ||
+      !uuid(data.subscription_id) ||
+      !Array.isArray(data.obligations)
+    )
+      return {
+        status:
+          data?.status === 'not_permitted' ? 'not_permitted' : 'unavailable',
+      };
+    const obligations = data.obligations.map((row) => {
+      const projected = pick(row, OBLIGATION_FIELDS);
+      if (
+        !uuid(projected.obligation_id) ||
+        !Number.isSafeInteger(projected.seq) ||
+        typeof projected.amount_minor !== 'string' ||
+        !/^[0-9]+$/.test(projected.amount_minor) ||
+        typeof projected.currency !== 'string' ||
+        !/^[A-Z]{3}$/.test(projected.currency) ||
+        typeof projected.paid !== 'boolean' ||
+        !Number.isSafeInteger(projected.revision) ||
+        typeof projected.activation_eligible !== 'boolean'
+      )
+        throw new Error('invalid_payment_context');
+      return projected;
+    });
+    return { status: 'ok', subscriptionId: data.subscription_id, obligations };
+  } catch {
+    return { status: 'unavailable' };
+  }
 }
 
 export async function readSubscriptionPaymentStatus(
@@ -419,6 +595,16 @@ export async function readSubscriptionPaymentStatus(
     Object.keys(input).some(
       (key) => !['workspaceId', 'clientId', 'subscriptionId'].includes(key),
     )
+  )
+    return { status: 'not_permitted' };
+  const session = await signedSession();
+  if (
+    !session ||
+    !session.actor.role ||
+    !['platform_owner', 'workspace_owner', 'sales'].includes(
+      session.actor.role,
+    ) ||
+    !authorize(session.actor, 'record_payment', input.workspaceId)
   )
     return { status: 'not_permitted' };
   const data = await callReader(
@@ -438,10 +624,32 @@ export async function readSubscriptionPaymentStatus(
     };
   if (!object(data) || data.status !== 'ok' || !Array.isArray(data.obligations))
     return { status: 'unavailable' };
-  return {
-    status: 'ok',
-    obligations: data.obligations.map((row) => pick(row, OBLIGATION_FIELDS)),
-  };
+  try {
+    const obligations = data.obligations.map((row) => {
+      if (
+        !object(row) ||
+        typeof row.activation_eligible !== 'boolean' ||
+        typeof row.cancelled !== 'boolean' ||
+        !['none', 'partial', 'refunded'].includes(String(row.refund_state)) ||
+        typeof row.refunded_minor !== 'string'
+      )
+        throw new Error('invalid_payment_status');
+      return pick(row, OBLIGATION_FIELDS);
+    });
+    if (
+      typeof data.client_name !== 'string' ||
+      typeof data.package_name !== 'string'
+    )
+      return { status: 'unavailable' };
+    return {
+      status: 'ok',
+      client_name: data.client_name,
+      package_name: data.package_name,
+      obligations,
+    };
+  } catch {
+    return { status: 'unavailable' };
+  }
 }
 
 export async function readSubscriptionCommission(
@@ -476,4 +684,176 @@ export async function readSubscriptionCommission(
     status: 'ok',
     events: data.events.map((row) => pick(row, COMMISSION_FIELDS)),
   };
+}
+
+export type InboxSort = 'newest' | 'oldest' | 'payment_low' | 'payment_high';
+export type InboxStatus = 'pending-approval' | 'approved' | 'rejected';
+
+export type InboxQuery = {
+  workspaceId: string;
+  status: InboxStatus;
+  search: string;
+  packageName: string | null;
+  currency: string | null;
+  sort: InboxSort;
+  page: number;
+};
+
+export type InboxItem = {
+  client_id: string;
+  name: string;
+  signup_time: string;
+  approval_state: string;
+  package_name: string;
+  first_amount_minor: string;
+  currency: string;
+};
+
+export type InboxData = {
+  status: 'ok';
+  page: number;
+  matched: number;
+  totals: ApprovalQueueTotals;
+  packages: string[];
+  currencies: string[];
+  pending_first_payments: { currency: string; amount_minor: string }[];
+  items: InboxItem[];
+};
+
+export type DetailData = {
+  client_id: string;
+  name: string;
+  signup_time: string;
+  approval_state: 'pending-approval' | 'approved' | 'rejected';
+  package_name: string;
+  price_minor: string;
+  currency: string;
+  installments: { seq: number; amount_minor: string; day_offset: number }[];
+  receipt_date: string | null;
+  subscription_id: string | null;
+  /** False for manually added clients, which have no registration record page. */
+  has_record: boolean;
+  /** Approved records, when the actor may read payments. Authoritative dates. */
+  obligations?: {
+    seq: number;
+    due_on: string | null;
+    paid: boolean;
+    collected_on: string | null;
+  }[];
+};
+
+const INBOX_KEYS = [
+  'workspaceId',
+  'status',
+  'search',
+  'packageName',
+  'currency',
+  'sort',
+  'page',
+];
+
+function inboxFailure(data: unknown): ReadFailure {
+  return {
+    status:
+      object(data) && data.status === 'not_permitted'
+        ? 'not_permitted'
+        : 'unavailable',
+  };
+}
+
+export async function readRegistrationApprovalInbox(
+  input: unknown,
+): Promise<InboxData | ReadFailure> {
+  if (
+    !object(input) ||
+    !uuid(input.workspaceId) ||
+    Object.keys(input).some((key) => !INBOX_KEYS.includes(key)) ||
+    !['pending-approval', 'approved', 'rejected'].includes(
+      input.status as string,
+    ) ||
+    !['newest', 'oldest', 'payment_low', 'payment_high'].includes(
+      input.sort as string,
+    ) ||
+    typeof input.search !== 'string' ||
+    input.search.length > 200 ||
+    !(input.packageName === null || typeof input.packageName === 'string') ||
+    !(input.currency === null || typeof input.currency === 'string') ||
+    !Number.isSafeInteger(input.page) ||
+    Number(input.page) < 1
+  )
+    return { status: 'unavailable' };
+  const data = await callReader(
+    'registration_approval_inbox',
+    {
+      workspace_id: input.workspaceId,
+      status_filter: input.status,
+      search: input.search,
+      package_filter: input.packageName,
+      currency_filter: input.currency,
+      sort: input.sort,
+      page_number: input.page,
+    },
+    input.workspaceId,
+    'approve_registration',
+    true,
+  );
+  if (
+    !object(data) ||
+    data.status !== 'ok' ||
+    !Array.isArray(data.items) ||
+    !object(data.totals)
+  )
+    return inboxFailure(data);
+  return data as unknown as InboxData;
+}
+
+export async function readRegistrationApprovalDetail(
+  input: unknown,
+): Promise<{ status: 'ok'; item: DetailData } | ReadFailure> {
+  if (
+    !object(input) ||
+    !uuid(input.workspaceId) ||
+    !uuid(input.clientId) ||
+    Object.keys(input).some((key) => !['workspaceId', 'clientId'].includes(key))
+  )
+    return { status: 'not_permitted' };
+  const data = await callReader(
+    'registration_approval_detail',
+    { workspace_id: input.workspaceId, client_id: input.clientId },
+    input.workspaceId,
+    'approve_registration',
+    true,
+  );
+  if (!object(data) || data.status !== 'ok' || !object(data.item))
+    return inboxFailure(data);
+  // The record page reads through the link-based review RPC.
+  const record = await readRegistrationApprovalReview(input);
+  return {
+    status: 'ok',
+    item: {
+      ...(data.item as unknown as DetailData),
+      has_record: record.status === 'ok',
+    },
+  };
+}
+
+/** Workspace Owner payments page: the complete ledger snapshot (read only). */
+export async function readWorkspacePaymentsLedger(
+  workspaceId: string,
+): Promise<{ today: string; rows: LedgerRow[] } | null> {
+  const data = await callReader(
+    'workspace_payments_ledger',
+    { workspace_id: workspaceId },
+    workspaceId,
+    'record_payment',
+    false,
+  );
+  if (
+    !object(data) ||
+    data.status !== 'ok' ||
+    typeof data.today !== 'string' ||
+    !Array.isArray(data.rows)
+  )
+    return null;
+  return { today: data.today, rows: data.rows as LedgerRow[] };
 }

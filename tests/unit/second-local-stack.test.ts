@@ -11,7 +11,7 @@ import {
 import { localSupabaseContainer } from '../integration/local-docker';
 
 describe('isolated local Supabase stack contract', () => {
-  it('requires local selection and supports explicit A-E profiles in CI', () => {
+  it('requires local selection and supports explicit local profiles in CI', () => {
     const ciEnv = { CI: 'true' } as Parameters<typeof selectStack>[0];
     const ciWithA = { ...ciEnv, LIFTER_SUPABASE_STACK: 'a' };
 
@@ -23,6 +23,7 @@ describe('isolated local Supabase stack contract', () => {
     expect(selectStack({ LIFTER_SUPABASE_STACK: 'c' })).toBe('c');
     expect(selectStack({ LIFTER_SUPABASE_STACK: 'd' })).toBe('d');
     expect(selectStack({ LIFTER_SUPABASE_STACK: 'e' })).toBe('e');
+    expect(selectStack({ LIFTER_SUPABASE_STACK: 's96' })).toBe('s96');
     expect(() => selectStack({ LIFTER_SUPABASE_STACK: '' })).toThrow(
       /Set LIFTER_SUPABASE_STACK/,
     );
@@ -30,6 +31,43 @@ describe('isolated local Supabase stack contract', () => {
       expect(() => selectStack({ LIFTER_SUPABASE_STACK: invalid })).toThrow(
         'Unsupported local Supabase stack',
       );
+    }
+  });
+
+  it('binds S96 to its external isolated workdir and port block', () => {
+    const root = mkdtempSync(join(tmpdir(), 'lifter-stack-s96-'));
+    const previousWorkdir = process.env.LIFTER_SUPABASE_WORKDIR;
+    try {
+      const supabase = join(root, 'supabase');
+      mkdirSync(supabase, { recursive: true });
+      const config = getStackConfig('b')
+        .configText.replace('lifter-stack-b', 'lifter-stack-s96')
+        .replaceAll('25421', '26420')
+        .replaceAll('25422', '26421')
+        .replaceAll('25420', '26422')
+        .replaceAll('25423', '26423')
+        .replaceAll('25424', '26424')
+        .replaceAll('25425', '26425')
+        .replaceAll('25426', '26426')
+        .replaceAll('25427', '26427')
+        .replaceAll('25428', '26428')
+        .replaceAll('25429', '26429');
+      writeFileSync(join(supabase, 'config.toml'), config);
+      process.env.LIFTER_SUPABASE_WORKDIR = root;
+
+      const stack = getStackConfig('s96');
+      expect(stack.projectId).toBe('lifter-stack-s96');
+      expect(stack.ports).toEqual([
+        26420, 26421, 26422, 26423, 26424, 26425, 26426, 26427, 26428, 26429,
+      ]);
+      expect(new Set(stack.ports).size).toBe(stack.ports.length);
+      expect(stack.workdir).toBe(root);
+      expect(stack.envFile).toBe(join(root, '.env.s96'));
+    } finally {
+      if (previousWorkdir === undefined)
+        delete process.env.LIFTER_SUPABASE_WORKDIR;
+      else process.env.LIFTER_SUPABASE_WORKDIR = previousWorkdir;
+      rmSync(root, { recursive: true, force: true });
     }
   });
 

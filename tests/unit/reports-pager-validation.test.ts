@@ -34,7 +34,7 @@ vi.mock('../../lib/packages/reporting', () => ({
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }));
 
-import ReportsPage from '../../app/(app)/reports/page';
+import ReportsPage from '../../app/(app)/(gated)/reports/page';
 
 describe('S75-430-01 Reports Pager URL Input Validation', () => {
   const validUuid1 = '00000000-0000-4000-8000-000000000001';

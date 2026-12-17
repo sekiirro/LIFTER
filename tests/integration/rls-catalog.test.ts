@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
+import { installClientMilestonesMigration } from './client-milestones-fixture';
 import { functions as approvalFunctions } from './registration-approval-fixture';
 import {
   registrationFixture,
@@ -9,6 +10,7 @@ import {
 } from './registration-links-fixture';
 
 const db = sql();
+beforeAll(async () => installClientMilestonesMigration(db));
 const signupPrivate = [
   'signup_constant_time_equal',
   'signup_attestation_matches',
@@ -60,6 +62,7 @@ const f23Private = [
   'f23_adherence_question_valid',
   'f23_adherence_value',
   'f23_cairo_date_start',
+  'f23_checkin_deadline_notices_run',
   'f23_checkin_definition_valid',
   'f23_checkin_due_index',
   'f23_client_checkin_anchor',
@@ -71,6 +74,10 @@ const f23Private = [
   'f23_measurement_value_fits',
   'f23_store_checkin_adherence',
   'f23_subscription_expiry_notices_run',
+  'f23_subscription_expiry_cairo_hour_due',
+  'f23_subscription_expiry_schedule_run',
+  'f23_subscription_expiry_schedule_activate',
+  'f23_subscription_expiry_schedule_deactivate',
   'f23_unit_text',
   'f23_checkin_reminders_run',
   'f23_guard_staff_notice',
@@ -146,16 +153,37 @@ const privateAuthenticated = [
   'f15_alert_trainer_assignment_visible',
   'purge_retention_for_platform_owner',
   'retention_purge_audit_context_allows',
+  'po_theme_asset_storage_read_allowed',
+  'workspace_feature_enabled',
+];
+const poPrivate = [
+  'workspace_feature_allows_capability',
+  'enforce_workspace_seat_limit',
+  'guard_staff_role_capacity',
+  'guard_workspace_feature_write',
+  'po_client_seat_count',
+  'po_guard_plan_feature_write',
+  'po_guard_checkin_feature_write',
+  'po_reject_suspended_workspace_write',
+  'po_skip_suspended_workspace_notice',
+  'po_login_asset_proxy_read_allowed',
+  'po_priority_source',
+  'po_submission_revision_identifier',
+  'po_theme_preset_valid',
 ];
 // Spec 022 private helpers.
 const f22Private = [
+  'client_has_access',
   'f22_delivered_revisions',
   'f22_enqueue_client_notice',
+  'f22_freeze_until',
   'f22_guard_client_notice',
   'f22_portal_client',
   'f22_refund_scope',
+  'f22_resolve_stale_expiry_notices',
   'f22_subscription_core',
   'f22_subscription_summary',
+  'f22_supersede_after_f13_change',
 ];
 const registrationPrivate = [
   'registration_link_is_valid',
@@ -230,8 +258,14 @@ const brandingFunctionOwners: Record<string, string> = {
   branding_upload_terminalize: 'postgres',
 };
 const assignmentPrivate = [
+  // TP-PO-1 (TP-BG-07) notice helpers: trigger-only, no API role executes them.
+  'tp_deadline_notices_run',
+  'tp_enqueue_trainer_notice',
+  'tp_notify_checkin_submitted',
+  'tp_notify_client_assigned',
   'allocate_client_code',
   'assign_client_code',
+  'registration_search_text',
   'current_assigned_trainer',
   'enqueue_client_trainer_distribution_job',
   'end_assignments_on_membership_revocation',
@@ -438,6 +472,8 @@ describe('tenancy security catalog (T007)', () => {
           'p7_earn_sales_productivity_unit',
           ...p7QualityPrivate,
           ...f22Private,
+          ...poPrivate,
+          'po_theme_asset_storage_read_allowed',
           ...p7Private,
           'p7_checkin_late_penalty_after_insert',
           'p7_record_checkin_delay_penalty',
@@ -549,6 +585,7 @@ describe('tenancy security catalog (T007)', () => {
           'f15_answer_values_valid',
           'f15_approval_reconcile_trigger',
           'f15_builder_cached_result',
+          'f15_builder_has_missing_translations',
           'f15_builder_store_result',
           'f15_cancel_client_alerts_after_relationship_end',
           'f15_client_alert_lifecycle_active',
@@ -560,11 +597,13 @@ describe('tenancy security catalog (T007)', () => {
           'f15_forms_purge_schedule_deactivate',
           'f15_is_assigned_answer',
           'f15_is_assigned_client',
+          'f15_nested_condition_tree_valid',
           'f15_onboarding_provisioning_marker_immutable',
           'f15_question_applies',
           'f15_selection_reconcile_trigger',
           'f15_submission_complete',
           'f15_valid_builder_definition',
+          'f15_valid_builder_definition_flat',
           'f15_valid_slider_label',
           'forbid_delete',
           'f13_guard_sales_productivity_unit',
@@ -691,11 +730,16 @@ describe('tenancy security catalog (T007)', () => {
         'f23_weekly_checkin_run',
         'f23_weekly_checkin_schedule_activate',
         'f23_weekly_checkin_schedule_deactivate',
+        'f23_subscription_expiry_cairo_hour_due',
+        'f23_subscription_expiry_schedule_run',
+        'f23_subscription_expiry_schedule_activate',
+        'f23_subscription_expiry_schedule_deactivate',
         'audit_events_immutable',
         'retention_purge_audit_context_allows',
         'branding_actor_id',
         'catalog_assert_exercise_text_limits',
         'catalog_search_pre_cutover',
+        'po_theme_preset_valid',
         'f15_alert_schedule_activate',
         'f15_alert_schedule_deactivate',
         'f15_alert_schedule_immutable',
@@ -765,8 +809,13 @@ describe('tenancy security catalog (T007)', () => {
         'f15_d1_erasure_run_batch',
         'f15_d1_erasure_schedule_activate',
         'f15_d1_erasure_schedule_deactivate',
+        // F15 nested-rule validator delegates to the security-definer wrapper after projecting the rule tree.
+        'f15_nested_condition_tree_valid',
+        'f15_builder_has_missing_translations',
+        'f15_valid_builder_definition_flat',
         // F23 US3: trigger guard and pure SQL/plpgsql helpers are invoker routines.
         'f23_derived_uuid_v4',
+        'f23_checkin_deadline_notices_run',
         'f23_guard_food_replacement_request',
         'f23_nutrition_item_path',
         ...f24Invoker,
@@ -892,11 +941,25 @@ describe('tenancy security catalog (T007)', () => {
         expect(row.authenticated_execute, row.proname).toBe(false);
         expect(row.service_role_execute, row.proname).toBe(false);
       }
+      if (poPrivate.includes(row.proname)) {
+        expect(row.authenticated_execute, row.proname).toBe(false);
+        expect(row.service_role_execute, row.proname).toBe(false);
+      }
       if (row.proname === 'archive_f15_selection_update') {
         expect(row.service_role_execute, row.proname).toBe(false);
       }
       if (row.proname === 'f13_validate_productivity_point') {
         expect(row.service_role_execute, row.proname).toBe(false);
+      }
+      if (
+        [
+          'f15_nested_condition_tree_valid',
+          'f15_valid_builder_definition_flat',
+        ].includes(row.proname)
+      ) {
+        expect(row.authenticated_execute, row.proname).toBe(false);
+        expect(row.service_role_execute, row.proname).toBe(false);
+        continue;
       }
       if (row.proname === 'staff_display_name_is_valid') {
         expect(row.service_role_execute, row.proname).toBe(true);
@@ -953,6 +1016,7 @@ describe('tenancy security catalog (T007)', () => {
             !signupPrivate.includes(row.proname) &&
             // F22 helpers revoke EXECUTE from authenticated (definer RPCs call them).
             !f22Private.includes(row.proname) &&
+            !poPrivate.includes(row.proname) &&
             !p7Private.includes(row.proname) &&
             !p7StrikePrivate.includes(row.proname) &&
             !p7PlanDelayPrivate.includes(row.proname) &&
@@ -985,6 +1049,7 @@ describe('tenancy security catalog (T007)', () => {
               'enqueue_job',
               'ensure_default_onboarding_form',
               'f15_builder_cached_result',
+              'f15_builder_has_missing_translations',
               'f15_builder_store_result',
               'f15_forms_purge_run',
               'f15_forms_purge_run_batch',
@@ -1146,6 +1211,33 @@ describe('tenancy security catalog (T007)', () => {
     }
   });
 
+  it('client milestone storage is private and forced through owner-scoped RLS', async () => {
+    const [row] = await db`
+      select c.relrowsecurity, c.relforcerowsecurity,
+        has_table_privilege('authenticated', c.oid, 'SELECT') as authenticated_select,
+        has_table_privilege('anon', c.oid, 'SELECT') as anon_select,
+        (select count(*)::int from pg_catalog.pg_policies p where p.schemaname='app_private'
+          and p.tablename='client_milestones' and p.policyname='client_milestones_own_select') as own_policy
+      from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace
+      where n.nspname='app_private' and c.relname='client_milestones'`;
+    expect(row).toMatchObject({
+      relrowsecurity: true,
+      relforcerowsecurity: true,
+      authenticated_select: false,
+      anon_select: false,
+      own_policy: 1,
+    });
+    const [rpc] = await db`
+      select has_function_privilege('authenticated', 'public.client_mark_milestone_seen(text,text)', 'EXECUTE') as authenticated_execute,
+        has_function_privilege('anon', 'public.client_mark_milestone_seen(text,text)', 'EXECUTE') as anon_execute,
+        has_function_privilege('public', 'public.client_mark_milestone_seen(text,text)', 'EXECUTE') as public_execute`;
+    expect(rpc).toEqual({
+      authenticated_execute: true,
+      anon_execute: false,
+      public_execute: false,
+    });
+  });
+
   it('keeps the first-provision marker forced-RLS, API-private, and immutable', async () => {
     const [marker] = await db`
       select c.relrowsecurity,c.relforcerowsecurity
@@ -1207,6 +1299,58 @@ describe('tenancy security catalog (T007)', () => {
         }
       }
     }
+  });
+});
+
+describe('ARCH-003 intake selection read catalog', () => {
+  it('keeps read_intake_selection stable, private, and authenticated-only', async () => {
+    const [fn] = await db`
+      select p.prosecdef,p.provolatile,p.proconfig,pg_get_userbyid(p.proowner) as owner,
+        has_function_privilege('public',p.oid,'EXECUTE') as public_execute,
+        has_function_privilege('anon',p.oid,'EXECUTE') as anon_execute,
+        has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute,
+        has_function_privilege('service_role',p.oid,'EXECUTE') as service_role_execute
+      from pg_catalog.pg_proc p
+      where p.oid='public.read_intake_selection(uuid,uuid)'::regprocedure`;
+    expect(fn).toEqual({
+      prosecdef: true,
+      provolatile: 's',
+      proconfig: ['search_path=""'],
+      owner: 'postgres',
+      public_execute: false,
+      anon_execute: false,
+      authenticated_execute: true,
+      service_role_execute: false,
+    });
+  });
+});
+
+describe('S92 Trainer directory facet catalog (T074)', () => {
+  it('hardens facet and directory RPCs with authenticated-only execution', async () => {
+    for (const name of [
+      'public.staff_client_trainer_facets(uuid)',
+      'public.staff_client_directory_v2(uuid,jsonb)',
+    ]) {
+      const [fn] = await db`
+        select prosecdef,proconfig,pg_catalog.pg_get_userbyid(proowner) as owner,
+          has_function_privilege('public',p.oid,'EXECUTE') as public_execute,
+          has_function_privilege('anon',p.oid,'EXECUTE') as anon_execute,
+          has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute,
+          has_function_privilege('service_role',p.oid,'EXECUTE') as service_role_execute
+        from pg_catalog.pg_proc p where p.oid=${name}::regprocedure`;
+      expect(fn).toEqual({
+        prosecdef: true,
+        proconfig: ['search_path=""'],
+        owner: 'postgres',
+        public_execute: false,
+        anon_execute: false,
+        authenticated_execute: true,
+        service_role_execute: false,
+      });
+    }
+    const [staffSelect] = await db`
+      select has_table_privilege('authenticated','public.staff_profiles','SELECT') as allowed`;
+    expect(staffSelect?.allowed).toBe(false);
   });
 });
 
@@ -1856,6 +2000,8 @@ describe('package security catalog', () => {
       'published_by',
       'market',
       'type',
+      'description_ar',
+      'description_en',
     ]);
     expect(
       projection.find((r) => r.column_name === 'price_minor')?.data_type,
@@ -2153,6 +2299,11 @@ describe('registration security catalog', () => {
       'public.run_subscription_expiry_notices()',
       'app_private.f23_cairo_date_start(date)',
       'app_private.f23_subscription_expiry_notices_run(timestamptz,integer)',
+      'app_private.f23_subscription_expiry_cairo_hour_due(timestamptz)',
+      'app_private.f23_subscription_expiry_schedule_run()',
+      'app_private.f23_subscription_expiry_schedule_activate()',
+      'app_private.f23_subscription_expiry_schedule_deactivate()',
+      'public.mark_staff_notice_unread(uuid)',
       'public.client_portal_workout_plan(uuid,integer)',
       'public.record_nutrition_export_audit(uuid,uuid,uuid,text,text)',
       'public.record_workout_export_audit(uuid,uuid,uuid,text,text,text)',
@@ -2173,6 +2324,8 @@ describe('registration security catalog', () => {
       'app_private.evaluate_forms_alerts_core(timestamptz,uuid,integer)',
       'public.read_form_alert_inbox(integer,timestamptz)',
       'public.mark_form_alert_read(uuid)',
+      'public.mark_form_alert_unread(uuid)',
+      'public.dismiss_form_alert(uuid)',
       'public.prepare_f15_telegram_delivery(uuid,uuid)',
       'public.claim_f15_telegram_delivery(uuid)',
       'public.claim_f15_form_alert_jobs(integer,integer)',
@@ -2385,7 +2538,8 @@ describe('registration security catalog', () => {
       ['po', 1],
       ['woA', 1],
       ['salesA', 1],
-      ['trainerA', 1],
+      // TP-PO-1 Decision B: trainers no longer read registration links.
+      ['trainerA', 0],
       ['woB', 0],
       ['salesB', 0],
       ['trainerB', 0],
@@ -4085,6 +4239,47 @@ describe('T080 pending FX resolver RPC catalog', () => {
       anon_execute: false,
       authenticated_execute: false,
       service_role_execute: true,
+    });
+  });
+
+  it('keeps C10 manual terms and the manual-create RPC private and append-only', async () => {
+    for (const relation of [
+      'app_private.manual_client_terms',
+      'app_private.manual_client_installments',
+    ]) {
+      const [table] = await db`
+        select c.relrowsecurity,c.relforcerowsecurity,
+          has_table_privilege('public',c.oid,'select') as public_select,
+          has_table_privilege('anon',c.oid,'select') as anon_select,
+          has_table_privilege('authenticated',c.oid,'select') as authenticated_select,
+          has_table_privilege('service_role',c.oid,'select') as service_select,
+          (select count(*)::int from pg_catalog.pg_policies p where p.schemaname='app_private' and p.tablename=c.relname) as policies
+        from pg_catalog.pg_class c where c.oid=${relation}::regclass`;
+      expect(table).toEqual({
+        relrowsecurity: true,
+        relforcerowsecurity: true,
+        public_select: false,
+        anon_select: false,
+        authenticated_select: false,
+        service_select: false,
+        policies: 0,
+      });
+    }
+    const [fn] = await db`
+      select p.prosecdef,p.proconfig,pg_get_userbyid(p.proowner) as owner,
+        has_function_privilege('public',p.oid,'EXECUTE') as public_execute,
+        has_function_privilege('anon',p.oid,'EXECUTE') as anon_execute,
+        has_function_privilege('authenticated',p.oid,'EXECUTE') as authenticated_execute,
+        has_function_privilege('service_role',p.oid,'EXECUTE') as service_role_execute
+      from pg_catalog.pg_proc p where p.oid='public.manual_client_create(jsonb)'::regprocedure`;
+    expect(fn).toEqual({
+      prosecdef: true,
+      proconfig: ['search_path=""'],
+      owner: 'postgres',
+      public_execute: false,
+      anon_execute: false,
+      authenticated_execute: true,
+      service_role_execute: false,
     });
   });
 });

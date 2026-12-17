@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createElement } from 'react';
 const m = vi.hoisted(() => ({
+  offers: vi.fn(),
   actor: vi.fn(),
   load: vi.fn(),
   session: vi.fn(),
@@ -11,8 +12,9 @@ const m = vi.hoisted(() => ({
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('../../lib/auth/actor', () => ({ requireActor: m.actor }));
-vi.mock('../../lib/registration-links/read', () => ({
-  loadRegistrationLinks: m.load,
+vi.mock('../../lib/registration-links/list', () => ({
+  listRegistrationLinks: m.load,
+  loadLinkOffers: m.offers,
 }));
 vi.mock('../../lib/registration-links/open', () => ({
   openRegistrationLink: m.open,
@@ -24,25 +26,28 @@ vi.mock('../../lib/supabase/public-session', () => ({
   createPublicSessionClient: vi.fn().mockResolvedValue(null),
 }));
 vi.mock('next/headers', () => ({ cookies: m.cookies }));
-vi.mock('next/navigation', () => ({ notFound: m.notFound }));
+vi.mock('next/navigation', () => ({
+  notFound: m.notFound,
+  forbidden: m.notFound,
+}));
 vi.mock('../../components/auth/AuthPreferences', () => ({
   AuthPreferences: () => createElement('div'),
 }));
 vi.mock('../../components/registration-links/RegistrationLinksManager', () => ({
-  RegistrationLinksManager: (props: { canSchedule: boolean; data: unknown }) =>
+  RegistrationLinksManager: (props: { canSchedule: boolean }) =>
     createElement(
       'div',
       { 'data-can-schedule': String(props.canSchedule) },
       'manager',
     ),
 }));
-import Page from '../../app/(app)/registration-links/page';
+import Page from '../../app/(app)/(gated)/registration-links/page';
 import Public, {
   dynamic as publicDynamic,
   revalidate as publicRevalidate,
 } from '../../app/register/[token]/page';
-import Loading from '../../app/(app)/registration-links/loading';
-import StaffError from '../../app/(app)/registration-links/error';
+import Loading from '../../app/(app)/(gated)/registration-links/loading';
+import StaffError from '../../app/(app)/(gated)/registration-links/error';
 import PublicError from '../../app/register/[token]/error';
 import { getMessages } from '../../lib/i18n';
 const ws = '00000000-0000-0000-0000-000000000001';
@@ -57,12 +62,8 @@ beforeEach(() => {
   m.notFound.mockImplementation(() => {
     throw new Error('404');
   });
-  m.load.mockResolvedValue({
-    status: 'ok',
-    offers: [],
-    links: [],
-    installments: [],
-  });
+  m.load.mockResolvedValue({ status: 'ok', data: {} });
+  m.offers.mockResolvedValue([]);
   m.session.mockResolvedValue({
     from: () => ({
       select: () => ({
@@ -125,9 +126,19 @@ it('shows a generic failure when the loader fails after a valid scope', async ()
   expect(html).toContain(getMessages('en')['registration.unavailable']);
   expect(html).not.toContain('manager');
 });
+it('answers not-found for trainers before any read (TP-PO-1)', async () => {
+  m.actor.mockResolvedValue({
+    userId: ws,
+    role: 'trainer',
+    activeWorkspaceIds: [ws],
+  });
+  await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow(
+    '404',
+  );
+  expect(m.load).not.toHaveBeenCalled();
+});
 it.each([
   ['sales', true],
-  ['trainer', false],
   ['workspace_owner', true],
   ['platform_owner', true],
 ] as const)(
@@ -160,7 +171,7 @@ it('scopes staff loader', async () => {
   ).toContain('manager');
   expect(m.load).toHaveBeenCalledWith(
     expect.objectContaining({ role: 'sales' }),
-    ws,
+    expect.objectContaining({ workspaceId: ws, status: 'all', page: 1 }),
   );
 });
 it('public page uses no actor and shows only name/validity', async () => {

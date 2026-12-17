@@ -249,7 +249,11 @@ export function QuestionFlow({
     [applicableIds, historyEntries],
   );
 
-  function updateAnswer(id: string, value: FormAnswer | undefined) {
+  function updateAnswer(
+    id: string,
+    value: FormAnswer | undefined,
+    meta?: AnswerChangeMeta,
+  ) {
     if (value === undefined) {
       if (hasSubmitted) {
         setRemovedQuestionIds((prev) => new Set(prev).add(id));
@@ -282,7 +286,8 @@ export function QuestionFlow({
     // The payload changed, so a previously permanent save error no longer
     // blocks autosave: the next automatic save sends the new answers.
     permanentSaveErrorRef.current = false;
-    if (shouldAutoAdvanceAfterAnswer(current?.type)) {
+    // WCAG 3.2.2: arrow-key browsing of a radiogroup must not change context.
+    if (shouldAutoAdvanceAfterAnswer(current?.type) && !meta?.viaArrowKey) {
       const nextProgression = evaluateProgression({
         questions: runtimeQuestions,
         answers: currentAnswers,
@@ -758,7 +763,7 @@ export function QuestionFlow({
               locale={locale}
               messages={messages}
               disabled={locked}
-              onChange={(value) => updateAnswer(current.id, value)}
+              onChange={(value, meta) => updateAnswer(current.id, value, meta)}
             />
             {current.id === 'N08' &&
               progression.applicableQuestionIds.includes('N08.foods') &&
@@ -882,7 +887,47 @@ export function QuestionFlow({
   );
 }
 
-function QuestionControl({
+const ARROW_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+
+/** True when a radio selection came from arrow-key browsing (WCAG 3.2.2). */
+export function isArrowKeySelection(key: string) {
+  return ARROW_KEYS.has(key);
+}
+
+export type AnswerChangeMeta = { viaArrowKey?: boolean };
+
+type QuestionControlProps = {
+  question: LabeledQuestion;
+  value: FormAnswer | undefined;
+  answers: FormAnswerSet;
+  profileValue: string | undefined;
+  locale: Locale;
+  messages: ReturnType<typeof getMessages>;
+  disabled: boolean;
+  onChange: (value: FormAnswer | undefined, meta?: AnswerChangeMeta) => void;
+};
+
+export function QuestionControl({ onChange, ...rest }: QuestionControlProps) {
+  const viaArrow = useRef(false);
+  return (
+    <div
+      style={{ display: 'contents' }}
+      onKeyDownCapture={(event) => {
+        viaArrow.current = isArrowKeySelection(event.key);
+      }}
+      onPointerDownCapture={() => {
+        viaArrow.current = false;
+      }}
+    >
+      <QuestionControlInner
+        {...rest}
+        onChange={(value) => onChange(value, { viaArrowKey: viaArrow.current })}
+      />
+    </div>
+  );
+}
+
+function QuestionControlInner({
   question,
   value,
   answers,
@@ -891,14 +936,7 @@ function QuestionControl({
   messages,
   disabled,
   onChange,
-}: {
-  question: LabeledQuestion;
-  value: FormAnswer | undefined;
-  answers: FormAnswerSet;
-  profileValue: string | undefined;
-  locale: Locale;
-  messages: ReturnType<typeof getMessages>;
-  disabled: boolean;
+}: Omit<QuestionControlProps, 'onChange'> & {
   onChange: (value: FormAnswer | undefined) => void;
 }) {
   const text = (value: { en: string; ar: string } | undefined) =>
@@ -953,6 +991,51 @@ function QuestionControl({
             {choice ? messages['forms.yes'] : messages['forms.no']}
           </label>
         ))}
+      </div>
+    );
+  }
+  if (
+    question.type === 'singleChoice' &&
+    question.optionDescriptions?.some((copy) => text(copy).trim() !== '')
+  ) {
+    const descriptionId = (index: number) =>
+      `${question.id}-choice-${index}-description`;
+    return (
+      <div
+        className={styles.choiceCards}
+        role="radiogroup"
+        aria-label={question.title[locale]}
+      >
+        {question.choices?.map((choice, index) => {
+          const title = text(question.optionLabels?.[index]) || choice;
+          const description = text(question.optionDescriptions?.[index]);
+          return (
+            <label key={choice} className={styles.choiceCard}>
+              <input
+                type="radio"
+                disabled={disabled}
+                name={question.id}
+                value={choice}
+                checked={value === choice}
+                aria-describedby={
+                  description ? descriptionId(index) : undefined
+                }
+                onChange={() => onChange(choice)}
+              />
+              <span className={styles.choiceCardText}>
+                <span className={styles.choiceCardTitle}>{title}</span>
+                {description && (
+                  <span
+                    id={descriptionId(index)}
+                    className={styles.choiceCardDescription}
+                  >
+                    {description}
+                  </span>
+                )}
+              </span>
+            </label>
+          );
+        })}
       </div>
     );
   }

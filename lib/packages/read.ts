@@ -5,7 +5,7 @@ import { createSessionClient } from '../supabase/server';
 import { isUuid, parsePrice } from './validation';
 import type { PackageFailure } from './results';
 export const SAFE_VERSION_COLUMNS =
-  'workspace_id,id,offer_id,version,name_ar,name_en,price_minor,currency,duration_days,duration_months,published_at,published_by,market,type';
+  'workspace_id,id,offer_id,version,name_ar,name_en,price_minor,currency,duration_days,duration_months,published_at,published_by,market,type,description_ar,description_en';
 export type PackageIdentity = {
   id: string;
   workspace_id: string | null;
@@ -34,6 +34,8 @@ export type PackageVersion = {
   type: string | null;
   name_ar: string;
   name_en: string;
+  description_ar?: string;
+  description_en?: string;
   price_minor: string;
   currency: string;
   duration_days: number;
@@ -113,6 +115,8 @@ export async function loadPackageOffers(
       type: v.type,
       name_ar: v.name_ar,
       name_en: v.name_en,
+      description_ar: v.description_ar ?? '',
+      description_en: v.description_en ?? '',
       price_minor: v.price_minor,
       currency: v.currency,
       duration_days: v.duration_days,

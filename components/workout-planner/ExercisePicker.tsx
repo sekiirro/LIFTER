@@ -1,5 +1,6 @@
 'use client';
 
+import { LabSelect } from './LabSelect';
 import {
   useEffect,
   useId,
@@ -236,26 +237,28 @@ export function ExercisePicker({
           return (
             <div key={key} className={styles.filter}>
               <label htmlFor={id}>{label}</label>
-              <select
-                id={id}
+              <LabSelect
+                locale={locale}
+                label={label}
                 value={filters[key] ?? ''}
-                onChange={(event) =>
-                  applyFilter(key, event.currentTarget.value)
-                }
-              >
-                <option value="">{m['catalog.all']}</option>
-                {CATALOG_FILTER_OPTIONS[
-                  key === 'muscleGroup' ? 'muscleGroup' : 'equipment'
-                ].map((option) => (
-                  <option key={option} value={option}>
-                    {taxonomyLabel(
-                      key === 'muscleGroup' ? 'muscle' : 'equipment',
-                      option,
-                      m,
-                    )}
-                  </option>
-                ))}
-              </select>
+                onChange={(selectedValue) => applyFilter(key, selectedValue)}
+                options={[
+                  { value: '', label: m['catalog.all'] },
+                  ...CATALOG_FILTER_OPTIONS[
+                    key === 'muscleGroup' ? 'muscleGroup' : 'equipment'
+                  ].map((option) => ({
+                    value: option,
+                    label: ((text) =>
+                      typeof text === 'string' ? text : option)(
+                      taxonomyLabel(
+                        key === 'muscleGroup' ? 'muscle' : 'equipment',
+                        option,
+                        m,
+                      ),
+                    ),
+                  })),
+                ]}
+              />
             </div>
           );
         })}

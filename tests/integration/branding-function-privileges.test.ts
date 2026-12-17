@@ -304,6 +304,7 @@ describe('F14 definer function privileges', () => {
       },
       { signature: 'public.run_p7_checkin_delay_evaluator(uuid)' },
       { signature: 'public.run_subscription_expiry_notices()' },
+      { signature: 'public.run_trainer_deadline_notices()' },
       {
         signature:
           'public.save_package_reporting_fx_snapshot(uuid, uuid, text, text, text, date)',

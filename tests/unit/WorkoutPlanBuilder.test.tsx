@@ -2,6 +2,11 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import {
   WorkoutPlanBuilder,
   type WorkoutPlanBuilderProps,
@@ -390,10 +395,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
         'button[data-action="move-to-day"]',
       );
       expect(moveToDayButtons.length).toBeGreaterThan(0);
-      const expectedMoveToDayName = en['builder.moveToDayNamed'].replace(
-        '{name}',
-        'Bench Press',
-      );
+      const expectedMoveToDayName = `${en['builder.moveToDay']} 1: Bench Press`;
       expect(moveToDayButtons[0]!.getAttribute('aria-label')).toBe(
         expectedMoveToDayName,
       );
@@ -695,7 +697,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
         '[data-day-id="aaaa1111-1111-4111-8111-111111111111"]',
       );
       const day1KindSelect = day1Card?.querySelector<HTMLSelectElement>(
-        '[data-field="day-kind"]',
+        '[data-field="day-kind"] select',
       );
       expect(day1KindSelect).toBeTruthy();
       expect(day1KindSelect?.value).toBe('session');
@@ -742,7 +744,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
         `[data-day-id="${emptyDay.id}"]`,
       );
       const emptyDayKindSelect = emptyDayCard?.querySelector<HTMLSelectElement>(
-        '[data-field="day-kind"]',
+        '[data-field="day-kind"] select',
       );
       expect(emptyDayKindSelect).toBeTruthy();
 
@@ -859,7 +861,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
         '[data-item-id="bbbb1111-1111-4111-8111-111111111111"]',
       );
       const repsModeSelect = item1Card?.querySelector<HTMLSelectElement>(
-        '[data-field="reps-mode"]',
+        '[data-field="reps-mode"] select',
       );
       expect(repsModeSelect).toBeTruthy();
       expect(repsModeSelect?.value).toBe('fixed');
@@ -946,7 +948,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
 
       // Change set type from warmup to working
       const setTypeSelect = set1Row?.querySelector<HTMLSelectElement>(
-        '[data-field="set-type"]',
+        '[data-field="set-type"] select',
       );
       expect(setTypeSelect).toBeTruthy();
       expect(setTypeSelect?.value).toBe('warmup');
@@ -963,7 +965,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
 
       // Change load mode from bodyweight to added_weight
       const loadModeSelect = set1Row?.querySelector<HTMLSelectElement>(
-        '[data-field="load-mode"]',
+        '[data-field="load-mode"] select',
       );
       expect(loadModeSelect).toBeTruthy();
       expect(loadModeSelect?.value).toBe('bodyweight');
@@ -986,7 +988,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
         '[data-field="load-value"]',
       );
       const loadUnitSelect = set2Row?.querySelector<HTMLSelectElement>(
-        '[data-field="load-unit"]',
+        '[data-field="load-unit"] select',
       );
       expect(loadValueInput?.value).toBe('80.0');
       expect(loadUnitSelect?.value).toBe('kg');
@@ -1006,7 +1008,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
 
       // Switch load mode to assisted
       const set2LoadModeSelect = set2Row?.querySelector<HTMLSelectElement>(
-        '[data-field="load-mode"]',
+        '[data-field="load-mode"] select',
       );
       act(() => {
         if (set2LoadModeSelect) {
@@ -1075,14 +1077,14 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
 
       // Reps mode options
       const repsMode = host.querySelector<HTMLSelectElement>(
-        '[data-field="reps-mode"]',
+        '[data-field="reps-mode"] select',
       );
       expect(repsMode?.textContent).toContain(ar['builder.fixedReps']);
       expect(repsMode?.textContent).toContain(ar['builder.repRange']);
 
       // Load mode options
       const loadMode = host.querySelector<HTMLSelectElement>(
-        '[data-field="load-mode"]',
+        '[data-field="load-mode"] select',
       );
       expect(loadMode?.textContent).toContain(ar['builder.bodyweight']);
       expect(loadMode?.textContent).toContain(ar['builder.load']);
@@ -1090,7 +1092,7 @@ describe('WorkoutPlanBuilder UI (T043; FR-002, FR-024, SC-012)', () => {
 
       // Set type options
       const setType = host.querySelector<HTMLSelectElement>(
-        '[data-field="set-type"]',
+        '[data-field="set-type"] select',
       );
       expect(setType?.textContent).toContain(ar['builder.warmup']);
       expect(setType?.textContent).toContain(ar['builder.working']);

@@ -1,0 +1,79 @@
+import { cookies } from 'next/headers';
+import { notFound } from 'next/navigation';
+import { WoLeaderboardView } from '../../../../components/leaderboard/wo/WoLeaderboardView';
+import { EmptyState } from '../../../../components/ui/States';
+import { requireActor } from '../../../../lib/auth/actor';
+import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
+import { getMessages } from '../../../../lib/i18n/index';
+import {
+  canDecideLeaderboard,
+  canViewWorkspaceLeaderboard,
+} from '../../../../lib/leaderboard/authorization';
+import { readWorkspaceLeaderboard } from '../../../../lib/leaderboard/service';
+import {
+  loadViewableWorkspaces,
+  selectWorkspace,
+} from '../../workspace-leaderboard/workspaces';
+
+export const dynamic = 'force-dynamic';
+
+/** FR-027 staff viewers: the current approved list of one authorized workspace. */
+export default async function WorkspaceLeaderboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ workspace?: string | string[] }>;
+}) {
+  const actor = await requireActor();
+  if (actor.role === null) notFound();
+  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const m = getMessages(locale);
+  const requested = (await searchParams).workspace;
+  const workspaces = await loadViewableWorkspaces(actor, requested);
+  if (!workspaces) throw new Error('leaderboard_unavailable');
+  if (workspaces.length === 0)
+    return (
+      <main
+        style={{ maxWidth: 'var(--readable-width)' }}
+        className="mx-auto flex w-full min-w-0 flex-col gap-4 px-4 py-6 md:px-6 md:py-8"
+      >
+        <h1 className="m-0 text-title-1 text-label">
+          {m['leaderboard.title']}
+        </h1>
+        <EmptyState
+          title={m['wo.noWorkspace']}
+          headingLevel="h2"
+          align="start"
+        />
+      </main>
+    );
+  const workspace = selectWorkspace(workspaces, requested);
+  if (!workspace || !canViewWorkspaceLeaderboard(actor, workspace.id))
+    notFound();
+  const view = await readWorkspaceLeaderboard(actor, workspace.id);
+  if (view.status === 'not_permitted') notFound();
+  if (view.status === 'unavailable') throw new Error('leaderboard_unavailable');
+
+  return (
+    <WoLeaderboardView
+      locale={locale}
+      messages={m}
+      workspaceName={workspace.name}
+      // The WO shell has its own workspace switcher; every other role chooses here.
+      picker={
+        actor.role !== 'workspace_owner' && workspaces.length > 1
+          ? { workspaces, selectedId: workspace.id }
+          : null
+      }
+      list={
+        view.status === 'available'
+          ? { periodMonth: view.periodMonth, entries: view.entries }
+          : null
+      }
+      reviewHref={
+        canDecideLeaderboard(actor)
+          ? `/workspace-leaderboard/review?workspace=${encodeURIComponent(workspace.id)}`
+          : null
+      }
+    />
+  );
+}

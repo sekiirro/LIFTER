@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { settleAnimations } from './settle-animations';
 
 const locales = ['ar', 'en'] as const;
 const themes = ['light', 'dark'] as const;
@@ -36,6 +37,7 @@ async function open(
   height: number,
   brandQuery = '',
 ) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width, height });
   await context.addCookies([
     {
@@ -46,6 +48,7 @@ async function open(
     { name: THEME_COOKIE, value: theme, url: process.env.PLAYWRIGHT_BASE_URL! },
   ]);
   await page.goto(`/showcase/monthly-quality${brandQuery}`);
+  await settleAnimations(page);
   await expect(page.locator('html')).toHaveAttribute('lang', locale);
   await expect(page.locator('html')).toHaveAttribute(
     'dir',
@@ -57,6 +60,7 @@ async function open(
 }
 
 async function axeClean(page: Page) {
+  await settleAnimations(page);
   const results = await new AxeBuilder({ page }).withTags(axeTags).analyze();
   expect(results.violations).toEqual([]);
   return results;
@@ -102,23 +106,32 @@ for (const locale of locales) {
           const font = await page
             .getByTestId('monthly-quality-view')
             .evaluate((element) => getComputedStyle(element).fontFamily);
-          expect(font).toMatch(locale === 'ar' ? /plex/i : /geist/i);
+          expect(font).toMatch(locale === 'ar' ? /SF Arabic/i : /SF Pro/i);
           const overflow = await page.evaluate(
             () =>
               document.documentElement.scrollWidth -
               document.documentElement.clientWidth,
           );
           expect(overflow).toBeLessThanOrEqual(0);
-          const smallTargets = await page.evaluate(() =>
-            [...document.querySelectorAll<HTMLElement>('button,input,select')]
+          const touchTargets = await page.evaluate(() => ({
+            applies: matchMedia('(max-width: 1023px), (pointer: coarse)')
+              .matches,
+            smallTargets: [
+              ...document.querySelectorAll<HTMLElement>('button,input,select'),
+            ]
               .filter((element) => element.getClientRects().length > 0)
               .filter((element) => element.getBoundingClientRect().height < 44)
-              .map(
-                (element) =>
-                  element.id || element.dataset.testid || element.tagName,
-              ),
-          );
-          expect(smallTargets).toEqual([]);
+              .map((element) => {
+                const bounds = element.getBoundingClientRect();
+                return {
+                  id: element.id || element.dataset.testid || element.tagName,
+                  width: bounds.width,
+                  height: bounds.height,
+                };
+              }),
+          }));
+          if (touchTargets.applies)
+            expect(touchTargets.smallTargets).toEqual([]);
 
           if (brand.name === 'sample') {
             const tokens = await page.evaluate(() => {

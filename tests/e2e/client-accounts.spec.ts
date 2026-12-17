@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
 import { getMessages } from '../../lib/i18n';
+import { cpCopy } from '../../lib/client-portal/copy';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 import { createHash, randomUUID } from 'node:crypto';
@@ -742,9 +743,13 @@ test('valid signup link renders a minimal form with private route headers', asyn
   expect(response?.headers()['cache-control']).toContain('no-store');
   await expect(
     page.getByRole('heading', {
-      name: getMessages('en')['registration.publicValid'],
+      level: 1,
+      name: cpCopy('en')('register.title'),
     }),
   ).toBeVisible();
+  await expect(page.locator('main')).toContainText(
+    getMessages('en')['registration.publicValid'],
+  );
   await expect(page.getByLabel('Country')).toHaveValue('EG');
   await expect(page.getByLabel('Phone number')).toBeVisible();
   await expect(page.getByLabel('Name', { exact: true })).toBeVisible();
@@ -754,7 +759,7 @@ test('valid signup link renders a minimal form with private route headers', asyn
     page.getByLabel('Telegram username (Optional)', { exact: true }),
   ).toBeVisible();
   await expect(page.getByLabel('Email')).toBeVisible();
-  await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
   await expect(page.locator('input[name="token"]')).toHaveCount(0);
   expect(await page.locator('main').innerText()).not.toContain(validToken);
 });
@@ -828,7 +833,6 @@ for (const locale of ['ar', 'en'] as const) {
     context,
   }) => {
     test.skip(!local, 'Requires the disposable local Supabase stack.');
-    const m = getMessages(locale);
     await context.addCookies([
       { name: LOCALE_COOKIE, value: locale, url: origin },
     ]);
@@ -837,7 +841,10 @@ for (const locale of ['ar', 'en'] as const) {
     expect(response?.headers()['referrer-policy']).toBe('no-referrer');
     expect(response?.headers()['cache-control']).toContain('no-store');
     await expect(
-      page.getByRole('heading', { name: m['registration.publicInvalid'] }),
+      page.getByRole('heading', {
+        level: 1,
+        name: cpCopy(locale)('register.invalidTitle'),
+      }),
     ).toBeVisible();
   });
 }
@@ -1132,8 +1139,8 @@ for (const locale of ['ar', 'en'] as const) {
     expect(retryResponse?.status()).toBe(200);
     expect(retryResponse?.headers()['referrer-policy']).toBe('no-referrer');
     expect(retryResponse?.headers()['cache-control']).toContain('no-store');
-    await expect(page.getByRole('heading')).toHaveText(
-      m['registration.publicInvalid'],
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      cpCopy(locale)('register.invalidTitle'),
     );
     await expect(page.getByText(m['clientSignup.complete'])).toHaveCount(0);
     await expect(page.locator('form')).toHaveCount(0);
@@ -1205,7 +1212,10 @@ for (const locale of ['ar', 'en'] as const) {
       if (kind === 'pending') {
         const token = await issueSignupToken(locale === 'en');
         await page.goto(`/register/${token}`);
-        await expect(page.getByRole('heading')).toHaveText(
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+          cpCopy(locale)('register.title'),
+        );
+        await expect(page.locator('main')).toContainText(
           m['registration.publicValid'],
         );
         await fillSignup(
@@ -1256,9 +1266,12 @@ for (const locale of ['ar', 'en'] as const) {
           const token = tokenByCollision[collision];
           await page.goto(`/register/${token}`);
           await expect(
-            page.getByRole('heading'),
+            page.getByRole('heading', { level: 1 }),
             `${kind}/${collision} link opens valid`,
-          ).toHaveText(m['registration.publicValid']);
+          ).toHaveText(cpCopy(locale)('register.title'));
+          await expect(page.locator('main')).toContainText(
+            m['registration.publicValid'],
+          );
           let actionCapture:
             | {
                 status: number;
@@ -1513,7 +1526,8 @@ test('lost committed response leaves one identity and the link no longer opens a
   expect(response?.headers()['cache-control']).toContain('no-store');
   await expect(
     page.getByRole('heading', {
-      name: getMessages('en')['registration.publicInvalid'],
+      level: 1,
+      name: cpCopy('en')('register.invalidTitle'),
     }),
   ).toBeVisible();
   const retryDb = (
