@@ -266,6 +266,8 @@ for (const locale of ['ar', 'en'] as const) {
 
         await page.goto('/exercise-library/new');
         const editor = page.getByTestId('exercise-form');
+        // Wait out any streamed duplicate: exactly one editor must remain.
+        await expect(editor).toHaveCount(1);
         await expect(editor).toBeVisible();
         await expect(
           editor.getByLabel(m['catalog.editorNameEn']),
