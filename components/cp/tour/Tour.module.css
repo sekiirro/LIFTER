@@ -1,0 +1,147 @@
+/* P8-1 mascot tour. CP tokens only. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.dim {
+  fill: rgb(0 0 0 / 0.52);
+}
+.ring {
+  fill: none;
+  stroke: var(--cp-accent);
+  stroke-width: 2;
+}
+.card {
+  /* Physical origin: motion animates x/y from the top-left corner in LTR and RTL. */
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: min(360px, calc(100vw - 24px));
+  display: grid;
+  gap: 10px;
+  padding: 18px 18px 16px;
+  padding-block-start: 40px;
+  border-radius: 22px;
+  background: var(--cp-card-raised);
+  color: var(--label);
+  box-shadow:
+    0 0 0 1px var(--cp-hairline),
+    0 24px 48px -16px rgb(0 0 0 / 0.35);
+}
+.mascot {
+  position: absolute;
+  inset-block-start: -40px;
+  inset-inline-start: 16px;
+  inline-size: 64px;
+  block-size: auto;
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.22));
+  pointer-events: none;
+  user-select: none;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline-start: 72px;
+  margin-block-start: -28px;
+}
+.count {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
+.skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 32px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-4);
+  color: var(--label-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.title {
+  margin: 4px 0 0;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.body {
+  margin: 6px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--label-2);
+  text-wrap: pretty;
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-start: 6px;
+}
+.dots {
+  display: flex;
+  gap: 5px;
+}
+.dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--fill-3);
+  transition:
+    inline-size 200ms ease,
+    background-color 200ms ease;
+}
+.dot[data-on] {
+  inline-size: 16px;
+  background: var(--cp-accent);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.primary,
+.secondary {
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.primary {
+  background: var(--cp-accent);
+  color: var(--cp-on-accent);
+}
+.secondary {
+  background: var(--fill-3);
+  color: var(--label);
+}
+.primary:focus-visible,
+.secondary:focus-visible,
+.skip:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dot {
+    transition: none;
+  }
+}

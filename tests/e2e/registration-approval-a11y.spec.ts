@@ -104,10 +104,6 @@ test('pending client status renders accessibly in the twelve-cell visual matrix'
   page,
   context,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   test.setTimeout(90_000);
   test.skip(!local, 'Requires the disposable Stack A session fixture.');
   await signInPendingClient(context);

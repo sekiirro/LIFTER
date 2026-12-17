@@ -1,0 +1,37 @@
+.main {
+  max-inline-size: 1120px;
+  margin-inline: auto;
+  padding: 32px var(--cp-gutter) 96px;
+  display: grid;
+  gap: 32px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: block;
+  padding: 18px;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+  color: var(--label);
+  text-decoration: none;
+  font-weight: 600;
+}
+.section {
+  display: grid;
+  gap: 28px;
+}
+.rail {
+  padding-block: 4px;
+}
+.tip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}

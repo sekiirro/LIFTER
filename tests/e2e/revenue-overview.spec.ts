@@ -156,10 +156,6 @@ test('anonymous revenue route redirects to login', async ({ page }) => {
 
 for (const role of ['salesA', 'trainerA', 'client', 'woB'] as const) {
   test(`${role} is denied revenue without payloads`, async ({ page }) => {
-    test.fixme(
-      role === 'client',
-      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-    );
     await prefs(page, 'en', 'light');
     await signIn(page, actorFor(role));
     const response = await page.goto(url());

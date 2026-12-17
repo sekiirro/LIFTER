@@ -1,0 +1,26 @@
+.header {
+  display: grid;
+  gap: 14px;
+  padding: max(14px, env(safe-area-inset-top)) var(--cp-gutter) 0;
+  inline-size: 100%;
+  max-inline-size: 960px;
+  margin-inline: auto;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  font-weight: 600;
+}
+.mark {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 7px;
+  background: var(--cp-accent);
+}
+.rail {
+  inline-size: 100%;
+  max-inline-size: 560px;
+  margin-inline: auto;
+}

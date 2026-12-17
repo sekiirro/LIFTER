@@ -85,10 +85,6 @@ test('platform owner approves, observes the pre-activation collection guard, and
   page,
   context: browserContext,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   test.setTimeout(120_000);
   test.skip(
     !process.env.DB_URL && !process.env.SUPABASE_DB_URL,
@@ -264,10 +260,6 @@ test('client status updates after PO rejection and reconsideration without signi
   browser,
   context: staffContext,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   test.setTimeout(120_000);
   test.skip(
     !process.env.DB_URL && !process.env.SUPABASE_DB_URL,

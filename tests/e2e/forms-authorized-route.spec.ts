@@ -367,10 +367,6 @@ async function expectAxeClean(page: Page) {
 test('real authorized assignment renders the complete AR/EN theme and viewport matrix', async ({
   page,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   test.setTimeout(600_000);
   await signIn(page);
   for (const locale of ['ar', 'en'] as const) {
@@ -469,10 +465,6 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
 test('renders recorded new client controls across AR/EN, theme, and viewport matrix', async ({
   page,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   test.setTimeout(600_000);
   await signIn(page);
   for (const locale of ['ar', 'en'] as const) {
@@ -588,10 +580,6 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
 test('approved F15 controls render in both locales, themes, and widths', async ({
   page,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   test.setTimeout(600_000);
   await signIn(page);
   const nextFor = (locale: 'ar' | 'en') =>
@@ -879,10 +867,6 @@ test('approved F15 controls render in both locales, themes, and widths', async (
 test('real route supports keyboard progression and presents the same safe not-found for unknown IDs', async ({
   page,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   await signIn(page);
   await page.context().addCookies([
     {
@@ -931,10 +915,6 @@ test('real route supports keyboard progression and presents the same safe not-fo
 test('sample workspace brand scope leaves semantic status tokens intact in light and dark', async ({
   page,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   await signIn(page);
   const brandVars = brandToCssVars(deriveBrand('#0F766E'));
   for (const theme of ['light', 'dark'] as const) {
@@ -1023,10 +1003,6 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
 test('real route autosave exposes each state, retries failures, and records save-to-ack latency', async ({
   page,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   test.setTimeout(120_000);
   await signIn(page);
   let mode: 'normal' | 'slow' | 'error' | 'retry' | 'conflict' = 'normal';
@@ -1248,10 +1224,6 @@ test('real route autosave exposes each state, retries failures, and records save
 test('submitted answer edits wait for explicit correction and use the latest revision', async ({
   page,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   // Earlier autosave coverage persists a draft. A fresh assignment keeps this
   // correction flow independent of that test's saved question progress.
   const correctionAssignmentId = await createCorrectionAssignment();

@@ -167,10 +167,6 @@ for (const role of ['salesA', 'trainerA', 'client', 'woB'] as const) {
   test(`${role} sees the denied state without report payloads`, async ({
     page,
   }) => {
-    test.fixme(
-      role === 'client',
-      'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-    );
     const actor = actorFor(role);
     await page
       .context()

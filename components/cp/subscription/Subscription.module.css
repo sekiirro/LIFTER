@@ -1,0 +1,320 @@
+/* P7-8 subscription page. CP tokens only. */
+.page {
+  display: grid;
+  align-content: start;
+  gap: clamp(16px, 2.6vw, 24px);
+  inline-size: 100%;
+  max-inline-size: 720px;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 40px) var(--cp-gutter) 32px;
+  min-inline-size: 0;
+}
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.title {
+  margin: 0;
+  font-size: var(--cp-display-l);
+  line-height: var(--cp-display-leading);
+  letter-spacing: var(--cp-display-tracking);
+  font-weight: 700;
+}
+
+/* ---------- hero ---------- */
+.hero {
+  --tone: var(--sys-green);
+  --tone-text: var(--sys-green-text);
+  display: grid;
+  gap: 10px;
+  padding: clamp(20px, 3vw, 28px);
+  border-radius: var(--cp-radius-card);
+  background:
+    radial-gradient(
+      120% 90% at 0% 0%,
+      color-mix(in oklab, var(--tone) 12%, transparent),
+      transparent 60%
+    ),
+    var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+}
+.hero:dir(rtl) {
+  background:
+    radial-gradient(
+      120% 90% at 100% 0%,
+      color-mix(in oklab, var(--tone) 12%, transparent),
+      transparent 60%
+    ),
+    var(--cp-card);
+}
+.hero[data-tone='soon'] {
+  --tone: var(--sys-orange);
+  --tone-text: var(--sys-orange-text);
+}
+.hero[data-tone='waiting'] {
+  --tone: var(--sys-indigo);
+  --tone-text: var(--sys-indigo-text);
+}
+.hero[data-tone='paused'] {
+  --tone: var(--sys-cyan);
+  --tone-text: var(--sys-cyan-text);
+}
+.hero[data-tone='ended'] {
+  --tone: var(--label-3);
+  --tone-text: var(--label-2);
+}
+.heroTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.heroIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--tone) 16%, transparent);
+  color: var(--tone-text);
+}
+.pill {
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: color-mix(in oklab, var(--tone) 16%, transparent);
+  color: var(--tone-text);
+}
+.headline {
+  margin: 6px 0 0;
+  font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.body {
+  margin: 0;
+  max-inline-size: 52ch;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--label-2);
+  text-wrap: pretty;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 0;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--cp-hairline);
+}
+.facts dt {
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
+.facts dd {
+  margin: 2px 0 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* term progress (CP-BG-12): thin meter above the facts */
+.term {
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--cp-hairline);
+  overflow: hidden;
+  margin-block-start: 8px;
+}
+.termFill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--cp-accent);
+}
+
+/* ---------- overdue ---------- */
+.overdue {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--cp-radius-card);
+  background: color-mix(in oklab, var(--sys-orange) 12%, var(--cp-card));
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--sys-orange) 30%, transparent);
+}
+.overdueIcon {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--sys-orange-text);
+}
+.overdueTitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.overdueBody {
+  margin: 4px 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--label-2);
+  text-wrap: pretty;
+}
+
+/* ---------- cards ---------- */
+.card {
+  display: grid;
+  gap: 12px;
+  padding: 18px 16px;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+}
+.cardTitle {
+  margin: 0;
+  padding-inline: 4px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.access {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.accessRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 52px;
+  padding: 8px 4px;
+}
+.accessRow + .accessRow {
+  border-block-start: 1px solid var(--cp-hairline);
+}
+.accessIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 10px;
+  background: var(--fill-4);
+  color: var(--label-2);
+}
+.accessLabel {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 1rem;
+}
+.accessState {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: var(--fill-3);
+  color: var(--label-2);
+}
+.accessState[data-open='true'] {
+  background: color-mix(in oklab, var(--sys-green) 16%, transparent);
+  color: var(--sys-green-text);
+}
+
+/* ---------- history ---------- */
+.timeline {
+  display: grid;
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+}
+.event {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-block-end: 18px;
+}
+.event:last-child {
+  padding-block-end: 2px;
+}
+.event:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 5px;
+  inset-block: 18px 2px;
+  border-inline-start: 2px dashed var(--cp-hairline);
+}
+.dot {
+  flex: none;
+  inline-size: 12px;
+  block-size: 12px;
+  margin-block-start: 5px;
+  border-radius: 50%;
+  background: var(--sys-green);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--sys-green) 18%, transparent);
+}
+.dot[data-kind^='subscription_expiring'] {
+  background: var(--sys-orange);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--sys-orange) 18%, transparent);
+}
+.dot[data-kind='subscription_expired'] {
+  background: var(--label-3);
+  box-shadow: 0 0 0 3px var(--fill-3);
+}
+.eventMain {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.eventTitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.eventDate {
+  font-size: 0.8125rem;
+  color: var(--label-2);
+}
+.empty {
+  margin: 0;
+  padding: 4px;
+  font-size: 0.9375rem;
+  color: var(--label-2);
+}
+
+/* ---------- payments note ---------- */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 4px 8px;
+}
+.noteIcon {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--label-3);
+}
+.noteTitle {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.noteBody {
+  margin: 2px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--label-2);
+  text-wrap: pretty;
+}

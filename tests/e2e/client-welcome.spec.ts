@@ -27,7 +27,8 @@ async function signIn(page: Page) {
     .getByLabel('Password', { exact: true })
     .fill(clientCredentials.password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page).toHaveURL(/\/$/u);
+  // A registrant awaiting approval is sent from home to the account status page.
+  await expect(page).toHaveURL(/\/account\/status$/u, { timeout: 30_000 });
 }
 
 test('Welcome preview remains directly renderable after reload', async ({
@@ -54,10 +55,6 @@ test('client Welcome route renders its Terms card through a client wrapper', asy
   page,
   context,
 }) => {
-  test.fixme(
-    true,
-    'S96-PO-7 temporary skip: requires the Client Portal, which lands in PR #523 (layer 4); removed there.',
-  );
   const messages = getMessages('en');
   await context.addCookies([
     { name: LOCALE_COOKIE, value: 'en', url: origin },
