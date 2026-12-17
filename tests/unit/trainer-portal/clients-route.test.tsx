@@ -1,0 +1,190 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { JSDOM } from 'jsdom';
+import Page from '../../../app/(app)/(gated)/clients/page';
+
+const mocks = vi.hoisted(() => ({
+  actor: vi.fn(),
+  cookies: vi.fn(),
+  session: vi.fn(),
+  directory: vi.fn(),
+  directoryV2: vi.fn(),
+  table: vi.fn(),
+  facets: vi.fn(),
+}));
+
+vi.mock('server-only', () => ({}));
+vi.mock('../../../lib/auth/actor', () => ({ requireActor: mocks.actor }));
+vi.mock('../../../lib/supabase/server', () => ({
+  createSessionClient: mocks.session,
+}));
+vi.mock('../../../lib/client-directory/service', () => ({
+  loadClientDirectory: mocks.directory,
+  loadClientDirectoryV2: mocks.directoryV2,
+}));
+vi.mock('../../../lib/client-directory/preferences', () => ({
+  getClientTablePreferences: vi.fn(async () => ({
+    status: 'ok',
+    preferences: null,
+  })),
+}));
+vi.mock('../../../lib/client-directory/filter-options', () => ({
+  loadClientFilterOptions: vi.fn(async () => ({
+    status: 'ok',
+    packages: [],
+    trainers: [],
+  })),
+}));
+vi.mock('../../../lib/client-directory/trainer-facets', () => ({
+  loadClientTrainerFacets: mocks.facets,
+}));
+vi.mock('../../../components/clients-table/ClientsTable', () => ({
+  ClientsTable: (props: Record<string, unknown>) => {
+    mocks.table(props);
+    return null;
+  },
+}));
+vi.mock('../../../components/clients-table/ClientsEmptyState', () => ({
+  ClientsEmptyState: () => 'EMPTY',
+}));
+vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw new Error('notFound called');
+  },
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+vi.mock('next/link', async () => {
+  const React = await import('react');
+  return {
+    default: ({ children, ...props }: React.ComponentProps<'a'>) =>
+      React.createElement('a', props, children),
+  };
+});
+
+const workspaceId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const foreignId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const workspaceRow = { id: workspaceId, name: 'Own workspace' };
+const SELF = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+const OTHER_TRAINER = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
+const someRow = { clientId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' };
+
+function queryResult(data: unknown, error: unknown = null) {
+  const query: Record<string, unknown> = {};
+  for (const method of ['select', 'order']) query[method] = vi.fn(() => query);
+  query.then = (resolve: (value: unknown) => unknown) =>
+    Promise.resolve({ data, error }).then(resolve);
+  return query;
+}
+
+type Loaded = { status: string; rows: unknown[]; nextCursor: null };
+async function render(
+  role: string,
+  params: Record<string, string> = {},
+  loads: Loaded[] = [{ status: 'ok', rows: [someRow], nextCursor: null }],
+) {
+  mocks.cookies.mockResolvedValue({ get: () => ({ value: 'en' }) });
+  mocks.actor.mockResolvedValue({
+    userId: SELF,
+    role,
+    activeWorkspaceIds: [workspaceId],
+  });
+  mocks.session.mockResolvedValue({
+    from: vi.fn(() => queryResult([workspaceRow])),
+  });
+  mocks.facets.mockResolvedValue({
+    status: 'ok',
+    trainers: [{ id: OTHER_TRAINER, displayName: 'Other Coach' }],
+    unassignedCount: 0,
+  });
+  for (const load of loads) mocks.directoryV2.mockResolvedValueOnce(load);
+  const element = await Page({ searchParams: Promise.resolve(params) });
+  return new JSDOM(renderToStaticMarkup(element)).window.document;
+}
+const tableProps = () =>
+  mocks.table.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+const v2Filters = (call: number) =>
+  (mocks.directoryV2.mock.calls[call]?.[2] as { filters: unknown }).filters;
+
+describe('trainer clients route = shared WO table (TP-PO-1 R1)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.directoryV2.mockReset();
+  });
+
+  it('renders the shared ClientsTable in trainer mode, opening on My clients', async () => {
+    await render('trainer');
+    expect(mocks.directory).not.toHaveBeenCalled();
+    expect(v2Filters(0)).toEqual({ trainerIds: [SELF] });
+    expect(tableProps()).toMatchObject({
+      viewer: { role: 'trainer', userId: SELF },
+      initialMine: true,
+      workspaceId,
+      canAdd: false,
+      initialTrainerFacets: null,
+    });
+  });
+
+  it('falls back to all workspace clients when nothing is assigned yet (Decision A)', async () => {
+    await render('trainer', {}, [
+      { status: 'ok', rows: [], nextCursor: null },
+      { status: 'ok', rows: [someRow], nextCursor: null },
+    ]);
+    expect(v2Filters(0)).toEqual({ trainerIds: [SELF] });
+    expect(v2Filters(1)).toEqual({});
+    expect(tableProps()).toMatchObject({ initialMine: false });
+  });
+
+  it('honours ?scope=all and ignores a Team Overview ?trainer= deep link for trainers', async () => {
+    await render('trainer', { scope: 'all', trainer: OTHER_TRAINER });
+    expect(v2Filters(0)).toEqual({});
+    expect(tableProps()).toMatchObject({
+      initialMine: false,
+      initialTrainerId: null,
+    });
+  });
+
+  it('never loads or passes other trainers’ identities to a trainer', async () => {
+    await render('trainer');
+    expect(mocks.facets).not.toHaveBeenCalled();
+    expect(JSON.stringify(tableProps())).not.toContain('Other Coach');
+  });
+
+  it('never offers Add client to a trainer', async () => {
+    const doc = await render('trainer');
+    expect(
+      doc.querySelector(`a[href="/clients/add?workspace=${workspaceId}"]`),
+    ).toBeNull();
+  });
+
+  it('refuses a workspace outside the trainer’s active workspaces', async () => {
+    await expect(render('trainer', { workspace: foreignId })).rejects.toThrow(
+      'notFound',
+    );
+    expect(mocks.directoryV2).not.toHaveBeenCalled();
+  });
+
+  it('keeps the owner directory (no trainer mode, Add client, trainer facets)', async () => {
+    const doc = await render('workspace_owner');
+    expect(tableProps()).toMatchObject({ viewer: null, initialMine: false });
+    expect(mocks.facets).toHaveBeenCalled();
+    expect(
+      doc.querySelector(`a[href="/clients/add?workspace=${workspaceId}"]`),
+    ).not.toBeNull();
+  });
+
+  it('keeps the owner Team Overview ?trainer= deep link', async () => {
+    await render('workspace_owner', { trainer: OTHER_TRAINER });
+    expect(v2Filters(0)).toEqual({ trainerIds: [OTHER_TRAINER] });
+    expect(tableProps()).toMatchObject({ initialTrainerId: OTHER_TRAINER });
+  });
+
+  it('shows the empty directory state only when the whole workspace is empty', async () => {
+    const doc = await render('trainer', {}, [
+      { status: 'ok', rows: [], nextCursor: null },
+      { status: 'ok', rows: [], nextCursor: null },
+    ]);
+    expect(doc.body.textContent).toContain('EMPTY');
+    expect(mocks.table).not.toHaveBeenCalled();
+  });
+});
