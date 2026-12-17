@@ -59,7 +59,8 @@ function shiftMonth(value: string, amount: number) {
   return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-test.describe.configure({ mode: 'serial' });
+// Sign-in alone may take up to 30 s on a cold CI server; leave room for the assertions after it.
+test.describe.configure({ mode: 'serial', timeout: 90_000 });
 
 test.beforeAll(async () => {
   mkdirSync(screenshotDir, { recursive: true });
@@ -133,7 +134,12 @@ test.afterAll(async () => {
   await db.end();
 });
 
-async function signIn(page: Page, actor: { email: string; password: string }) {
+async function signIn(
+  page: Page,
+  actor: { email: string; password: string },
+  // Staff land on the root; a client's root redirects to its /home.
+  landing: RegExp = /\/$/,
+) {
   await page.goto('/login');
   const signInForm = page.locator('form').first();
   await signInForm.locator('input[name="email"]').fill(actor.email);
@@ -141,7 +147,7 @@ async function signIn(page: Page, actor: { email: string; password: string }) {
   await signInForm.locator('button[type="submit"]').click();
   try {
     // Sign-in and the landing render can exceed 5 s on CI runners.
-    await expect(page).toHaveURL(/\/$/, { timeout: 30_000 });
+    await expect(page).toHaveURL(landing, { timeout: 30_000 });
   } catch {
     const alerts = await page.getByRole('alert').allTextContents();
     throw new Error(
@@ -180,7 +186,7 @@ for (const role of ['salesA', 'trainerA', 'client', 'woB'] as const) {
         rscPayloads.push(await response.text().catch(() => ''));
       }
     });
-    await signIn(page, actor);
+    await signIn(page, actor, role === 'client' ? /\/home$/ : /\/$/);
     await page.goto(`/reports?workspace=${fixture.wsA.id}`);
     await expect(
       page.getByRole('heading', {
