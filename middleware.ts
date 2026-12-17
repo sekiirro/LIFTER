@@ -18,7 +18,18 @@ function withGateHeaders(request: NextRequest) {
 const LEGACY_WORKSPACE_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Production canonical host (S96-PO-12): www.lifterclub.io permanently redirects to the apex. */
+const CANONICAL_HOST = 'lifterclub.io';
+const WWW_HOST = `www.${CANONICAL_HOST}`;
+
 export async function middleware(request: NextRequest) {
+  if (request.nextUrl.hostname === WWW_HOST) {
+    const target = request.nextUrl.clone();
+    target.protocol = 'https:';
+    target.hostname = CANONICAL_HOST;
+    target.port = '';
+    return NextResponse.redirect(target, 308);
+  }
   let response = withGateHeaders(request);
   const env = readServerEnv();
   let authenticated = false;
