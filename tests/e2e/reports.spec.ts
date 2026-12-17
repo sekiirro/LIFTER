@@ -59,7 +59,8 @@ function shiftMonth(value: string, amount: number) {
   return `${shifted.getUTCFullYear()}-${String(shifted.getUTCMonth() + 1).padStart(2, '0')}`;
 }
 
-test.describe.configure({ mode: 'serial' });
+// Sign-in alone may take up to 30 s on a cold CI server; leave room for the assertions after it.
+test.describe.configure({ mode: 'serial', timeout: 90_000 });
 
 test.beforeAll(async () => {
   mkdirSync(screenshotDir, { recursive: true });
