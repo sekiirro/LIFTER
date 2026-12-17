@@ -40,6 +40,9 @@ for (const locale of ['ar', 'en'] as const) {
           width: viewport.width,
           height: viewport.height,
         });
+        // Measure the resting page: the staggered enter fade can restart after
+        // hydration and leave axe a half-faded heading on CI.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await context.addCookies([
           { name: LOCALE_COOKIE, value: locale, url: origin },
           { name: THEME_COOKIE, value: theme, url: origin },
