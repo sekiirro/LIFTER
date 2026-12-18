@@ -1,20 +1,26 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import styles from '../../../../components/leaderboard/leaderboard.module.css';
-import { Card } from '../../../../components/ui/Card';
 import { requireActor } from '../../../../lib/auth/actor';
 import { authorizeClientAccess } from '../../../../lib/client-access/authorize';
+import { readClientNotices } from '../../../../lib/client-access/notices';
+import { resolveClientBrand } from '../../../../lib/client-portal/brand';
+import { settingsStrings } from '../../../../lib/client-portal/settings';
+import { unreadCount } from '../../../../lib/client-portal/today';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { getMessages } from '../../../../lib/i18n';
 import { readClientLeaderboardSelf } from '../../../../lib/leaderboard/service';
+import { BrandScope } from '../../../../components/ui/BrandScope';
+import { CpRoot } from '../../../../components/cp/core/CpRoot';
+import { ClientShell } from '../../../../components/cp/shell/ClientShell';
+import { SettingsView } from '../../../../components/cp/settings/SettingsView';
 import { optOutAction, updateUsernameAction } from './actions';
-import { OptOutForm, UsernameForm } from './LeaderboardSettingsForms';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * F24 account-settings surface (FR-005, FR-007, FR-022). The page title
- * `accountSettings.title` is approved copy (S57-PO-13, 2026-11-15).
+ * F24 account-settings surface (FR-005, FR-007, FR-022), rebuilt as the P7-9
+ * client settings page. The page title `accountSettings.title` is approved
+ * copy (S57-PO-13, 2026-11-15); access checks and actions are unchanged.
  */
 export default async function ClientAccountSettingsPage() {
   const actor = await requireActor();
@@ -26,47 +32,27 @@ export default async function ClientAccountSettingsPage() {
   const self = await readClientLeaderboardSelf(actor);
   if (self.status === 'not_permitted') notFound();
   if (self.status !== 'ok') throw new Error('leaderboard_settings_unavailable');
+  const [notices, brand] = await Promise.all([
+    readClientNotices(),
+    resolveClientBrand(),
+  ]);
+  const list = notices.status === 'ok' ? notices.notices : [];
 
   return (
-    <main className={styles.main}>
-      <h1>{m['accountSettings.title']}</h1>
-      <Card as="section" className={styles.section}>
-        <UsernameForm
-          action={updateUsernameAction}
-          currentUsername={self.username ?? ''}
-          messages={{
-            label: m['clientSignup.username'],
-            save: m['clientNotes.saveChanges'],
-            saved: m['clientNotes.editedToast'],
-            failed: m['states.error.description'],
-            tooShort: m['accountSettings.username.tooShort'],
-            tooLong: m['accountSettings.username.tooLong'],
-            invalidChars: m['accountSettings.username.invalidChars'],
-            unavailable: m['accountSettings.username.unavailable'],
-          }}
-        />
-      </Card>
-      <Card
-        as="section"
-        className={styles.section}
-        aria-labelledby="leaderboard-participation"
-      >
-        <h2 id="leaderboard-participation">
-          {m['leaderboard.optOut.mayAppear']}
-        </h2>
-        <p>{m['leaderboard.optOut.mayAppearBody']}</p>
-        {!self.optedOut && !self.eligible && (
-          <p>{m['leaderboard.ineligible']}</p>
-        )}
-        <OptOutForm
-          action={optOutAction}
-          optedOut={self.optedOut}
-          label={m['leaderboard.optOut.turnOffParticipation']}
-          successMessage={m['leaderboard.optOut.success']}
-          optedOutMessage={m['leaderboard.optedOut']}
-          failedMessage={m['states.error.description']}
-        />
-      </Card>
-    </main>
+    <BrandScope color={brand.color}>
+      <CpRoot>
+        <ClientShell locale={locale} active={null} unread={unreadCount(list)}>
+          <SettingsView
+            locale={locale}
+            strings={settingsStrings(locale, m)}
+            username={self.username ?? ''}
+            leaderboard={{ optedOut: self.optedOut, eligible: self.eligible }}
+            usernameAction={updateUsernameAction}
+            optOutAction={optOutAction}
+            tourHref="/home?tour=1"
+          />
+        </ClientShell>
+      </CpRoot>
+    </BrandScope>
   );
 }

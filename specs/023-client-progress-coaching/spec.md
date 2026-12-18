@@ -22,6 +22,7 @@ A client with an active subscription receives a weekly check-in form 7 days afte
 2. **Given** a 3-day freeze starting day 5, **When** the freeze ends, **Then** the next check-in occurs 3 days later than the un-frozen schedule and no missed check-ins are delivered (FR-002).
 3. **Given** an unanswered check-in on its due day, **When** 24 hours pass without submission, **Then** a second reminder is sent (FR-006).
 4. **Given** a client who has not submitted a check-in, **When** they log in, **Then** login is not gated on check-in completion (FR-005).
+5. **Given** a staff member opens legacy `/check-ins`, **When** the route resolves, **Then** it redirects to `/forms?tab=rules` and check-in configuration is managed in Forms > Sending rules (FR-039, S87-PO-11 C4).
 
 ### Story 2 — Measurements (P1)
 
@@ -130,6 +131,7 @@ A client and authorized staff view a concise chronological timeline of meaningfu
 
 - **FR-037**: The weekly check-in form MUST include two self-reported adherence questions — one for workout adherence and one for diet adherence — captured as form answers using F15 forms machinery (typed answers, validation, immutable snapshots, retention). Each answer MUST be stored as part of the weekly form submission and exposed to spec 024 (client leaderboard) by the agreed field names `workoutAdherence` and `dietAdherence` (values only). Each answer MUST use a 0–10 integer scale (same as the existing F15 N11 hunger score), reusing F15's existing numeric handling and copy patterns. The leaderboard adherence input is the arithmetic mean of the two values. These questions are a temporary proxy until mobile tracking exists. (Source: S55-PO-3 cross-spec spec 024 Q2; S55-PO-5 Q3=A, PO wording "0–10 integer (Recommended)" — same scale as the existing F15 hunger score (0–10), so the same form handling and copy patterns can be reused; spec 024 FR-017/FR-018/FR-033; F15 reuse.)
 - **FR-038**: The system MUST NOT display or expose leaderboard scoring mechanics, ranks, score formulas, or any "you may appear on the leaderboard" scoring rationale to clients through the weekly check-in or any client-facing surface; the adherence questions are presented as neutral self-report items only. (Source: S55-PO-3 cross-spec; spec 024 FR-023 data minimization.)
+- **FR-039**: Check-in schedule configuration is surfaced under Forms > Sending rules, not a separate check-ins settings page. Legacy `/check-ins` MUST redirect to `/forms?tab=rules` without modifying assignment policy, reminder behavior, or form data. This route redirect is the only UI behavior authorized by S87-PO-11 C4 for this lane; other Forms sending-trigger semantics remain governed by F15 and require explicit PO decisions before implementation.
 
 ## Key Entities
 
@@ -152,6 +154,7 @@ A client and authorized staff view a concise chronological timeline of meaningfu
 - **SC-009**: 100% of timeline views show only the fixed meaningful set, to authorized actors only.
 - **SC-010**: No new notes FRs or duplicate F20 functionality is introduced by P5.
 - **SC-011**: 100% of weekly check-ins include the two self-reported adherence questions on a 0–10 integer scale; their values are exposed to spec 024 by the agreed field names `workoutAdherence` and `dietAdherence`; no leaderboard scoring mechanics are shown to clients.
+- **SC-012**: `/check-ins` redirects to `/forms?tab=rules`; no second configuration UI or behavior change is introduced.
 
 ## Assumptions
 
@@ -189,6 +192,12 @@ A client and authorized staff view a concise chronological timeline of meaningfu
 - Spec 024 leaderboard — consumes adherence values by name; no duplicate scoring logic.
 
 ## Clarifications
+
+### S87-PO-11 C4 — check-in configuration location (2027-01-03)
+
+PO source: `C:/Users/NEW LAP/.lifter/runs/s87-po/s87-po-11.verbatim.txt`, decision C4, exact wording: “Approved: fold existing check-in configuration into Forms > Sending rules and redirect /check-ins to /forms?tab=rules.”
+
+This lane implements only the explicitly authorized legacy route redirect. Existing check-in schedule configuration remains behaviorally unchanged and is conceptually part of Forms > Sending rules. This does not decide the new per-template Forms sending trigger details, delay units, recurrence model, login occurrence semantics, timezone/drain/idempotency model.
 
 ### PO decision register (decided items)
 

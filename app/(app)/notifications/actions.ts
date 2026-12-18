@@ -1,12 +1,22 @@
 'use server';
 
+import { requireActor } from '../../../lib/auth/actor';
 import { createSessionClient } from '../../../lib/supabase/server';
-import { readAlertInbox, markAlertRead } from '../../../lib/forms/alert-inbox';
+import {
+  dismissAlert,
+  readAlertInbox,
+  markAlertRead,
+  markAlertUnread,
+} from '../../../lib/forms/alert-inbox';
 import {
   readStaffNotices,
   markStaffNoticeRead,
+  markStaffNoticeUnread,
   dismissStaffNotice,
 } from '../../../lib/progress-coaching/food-replacement/notifications';
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type UnifiedStaffNotification =
   | {
@@ -30,11 +40,34 @@ export type UnifiedStaffNotification =
       expiryDate?: string;
     };
 
-export async function fetchStaffNotificationsAction(): Promise<{
+async function validateWorkspaceScope(
+  workspaceId: string,
+): Promise<'ok' | 'denied' | 'invalid'> {
+  if (!UUID_RE.test(workspaceId)) return 'invalid';
+  const actor = await requireActor();
+  if (
+    actor.role === 'platform_owner' ||
+    actor.activeWorkspaceIds.includes(workspaceId)
+  ) {
+    return 'ok';
+  }
+  return 'denied';
+}
+
+export async function fetchStaffNotificationsAction(
+  workspaceId?: string,
+): Promise<{
   status: 'ok' | 'error';
   notifications: UnifiedStaffNotification[];
+  partialFailure?: boolean;
 }> {
   try {
+    if (workspaceId !== undefined) {
+      const scope = await validateWorkspaceScope(workspaceId);
+      if (scope === 'invalid') return { status: 'error', notifications: [] };
+      if (scope === 'denied') return { status: 'ok', notifications: [] };
+    }
+
     const client = await createSessionClient();
     if (!client) return { status: 'error', notifications: [] };
 
@@ -47,6 +80,7 @@ export async function fetchStaffNotificationsAction(): Promise<{
 
     if (alertsResult.ok) {
       for (const alert of alertsResult.rows) {
+        if (workspaceId && alert.workspace_id !== workspaceId) continue;
         notifications.push({
           type: 'form_alert',
           id: alert.delivery_id,
@@ -60,6 +94,7 @@ export async function fetchStaffNotificationsAction(): Promise<{
 
     if (noticesResult.status === 'ok') {
       for (const notice of noticesResult.notices) {
+        if (workspaceId && notice.workspaceId !== workspaceId) continue;
         notifications.push({
           type: 'staff_notice',
           id: notice.noticeId,
@@ -75,8 +110,11 @@ export async function fetchStaffNotificationsAction(): Promise<{
       }
     }
 
-    // Both failing is an error; if at least one succeeded, return ok
-    if (!alertsResult.ok && noticesResult.status !== 'ok') {
+    const alertsFailed = !alertsResult.ok;
+    const noticesFailed = noticesResult.status !== 'ok';
+
+    // Both failing is an error; if at least one succeeded, return ok with partialFailure flag
+    if (alertsFailed && noticesFailed) {
       return { status: 'error', notifications: [] };
     }
 
@@ -85,7 +123,11 @@ export async function fetchStaffNotificationsAction(): Promise<{
       (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt),
     );
 
-    return { status: 'ok', notifications };
+    return {
+      status: 'ok',
+      notifications,
+      ...(alertsFailed || noticesFailed ? { partialFailure: true } : {}),
+    };
   } catch {
     return { status: 'error', notifications: [] };
   }
@@ -94,11 +136,26 @@ export async function fetchStaffNotificationsAction(): Promise<{
 export async function markStaffNotificationReadAction(
   type: 'form_alert' | 'staff_notice',
   id: string,
+  workspaceId?: string,
 ): Promise<{ status: 'ok' | 'not_found' | 'error' }> {
   try {
+    if (workspaceId !== undefined) {
+      const scope = await validateWorkspaceScope(workspaceId);
+      if (scope === 'invalid') return { status: 'error' };
+      if (scope === 'denied') return { status: 'not_found' };
+    }
+
     if (type === 'form_alert') {
       const client = await createSessionClient();
       if (!client) return { status: 'error' };
+      if (workspaceId) {
+        const inbox = await readAlertInbox(client, 100);
+        if (!inbox.ok) return { status: 'error' };
+        const belongs = inbox.rows.some(
+          (row) => row.delivery_id === id && row.workspace_id === workspaceId,
+        );
+        if (!belongs) return { status: 'not_found' };
+      }
       const res = await markAlertRead(client, id);
       if (res === 'read') return { status: 'ok' };
       if (res === 'not_found') return { status: 'not_found' };
@@ -106,6 +163,15 @@ export async function markStaffNotificationReadAction(
     }
 
     if (type === 'staff_notice') {
+      if (workspaceId) {
+        const notices = await readStaffNotices();
+        if (notices.status !== 'ok') return { status: 'error' };
+        const belongs = notices.notices.some(
+          (notice) =>
+            notice.noticeId === id && notice.workspaceId === workspaceId,
+        );
+        if (!belongs) return { status: 'not_found' };
+      }
       const res = await markStaffNoticeRead(id);
       if (res === 'read') return { status: 'ok' };
       if (res === 'not_found') return { status: 'not_found' };
@@ -118,19 +184,73 @@ export async function markStaffNotificationReadAction(
   }
 }
 
-export async function dismissStaffNotificationAction(
+export async function markStaffNotificationUnreadAction(
   type: 'form_alert' | 'staff_notice',
   id: string,
 ): Promise<{ status: 'ok' | 'not_found' | 'error' }> {
   try {
+    if (type === 'form_alert') {
+      const client = await createSessionClient();
+      if (!client) return { status: 'error' };
+      const result = await markAlertUnread(client, id);
+      if (result === 'unread') return { status: 'ok' };
+      if (result === 'not_found') return { status: 'not_found' };
+      return { status: 'error' };
+    }
+    const result = await markStaffNoticeUnread(id);
+    if (result === 'unread') return { status: 'ok' };
+    if (result === 'not_found') return { status: 'not_found' };
+    return { status: 'error' };
+  } catch {
+    return { status: 'error' };
+  }
+}
+
+export async function dismissStaffNotificationAction(
+  type: 'form_alert' | 'staff_notice',
+  id: string,
+  workspaceId?: string,
+): Promise<{ status: 'ok' | 'not_found' | 'error' }> {
+  try {
+    if (workspaceId !== undefined) {
+      const scope = await validateWorkspaceScope(workspaceId);
+      if (scope === 'invalid') return { status: 'error' };
+      if (scope === 'denied') return { status: 'not_found' };
+    }
+
     if (type === 'staff_notice') {
+      if (workspaceId) {
+        const notices = await readStaffNotices();
+        if (notices.status !== 'ok') return { status: 'error' };
+        const belongs = notices.notices.some(
+          (notice) =>
+            notice.noticeId === id && notice.workspaceId === workspaceId,
+        );
+        if (!belongs) return { status: 'not_found' };
+      }
       const res = await dismissStaffNotice(id);
       if (res === 'dismissed') return { status: 'ok' };
       if (res === 'not_found') return { status: 'not_found' };
       return { status: 'error' };
     }
 
-    // F15 form alerts: no dismiss unless an existing dismiss RPC already exists
+    if (type === 'form_alert') {
+      const client = await createSessionClient();
+      if (!client) return { status: 'error' };
+      if (workspaceId) {
+        const inbox = await readAlertInbox(client, 100);
+        if (!inbox.ok) return { status: 'error' };
+        const belongs = inbox.rows.some(
+          (row) => row.delivery_id === id && row.workspace_id === workspaceId,
+        );
+        if (!belongs) return { status: 'not_found' };
+      }
+      const res = await dismissAlert(client, id);
+      if (res === 'dismissed') return { status: 'ok' };
+      if (res === 'not_found') return { status: 'not_found' };
+      return { status: 'error' };
+    }
+
     return { status: 'error' };
   } catch {
     return { status: 'error' };

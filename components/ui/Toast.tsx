@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from 'react';
 import { Icon } from '../icons/Icon';
-import { Button } from './Button';
 import styles from './Toast.module.css';
 
 type ToastApi = { success: (message: string) => void };
@@ -76,8 +75,9 @@ export function ToastProvider({
           {toast && <span key={toast.id}>{toast.message}</span>}
         </div>
         {toast && (
-          <Button
-            variant="secondary"
+          <button
+            type="button"
+            className={styles.dismiss}
             aria-label={dismissLabel}
             data-testid="toast-dismiss"
             onClick={() => {
@@ -87,7 +87,7 @@ export function ToastProvider({
             }}
           >
             <Icon name="x" />
-          </Button>
+          </button>
         )}
       </div>
     </ToastContext.Provider>

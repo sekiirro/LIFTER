@@ -1,0 +1,144 @@
+/*
+ * Client Portal (CP) token layer. Builds on LIFTER tokens (app/design/tokens.css)
+ * and the workspace brand scope (--brand-*). Scoped to [data-cp] so the
+ * Workspace Owner portal is never affected.
+ */
+[data-cp] {
+  /* Display ramp above iOS large-title (DESIGN-DECISIONS §Tokens; Designlang Fitness+). */
+  --cp-display-xl: clamp(2.5rem, 1.55rem + 3.8vw, 4rem);
+  --cp-display-l: clamp(2rem, 1.5rem + 2.1vw, 3rem);
+  --cp-display-m: clamp(1.625rem, 1.35rem + 1.1vw, 2.125rem);
+  --cp-display-leading: 1.06;
+  --cp-display-tracking: -0.022em;
+
+  /* Accent always comes from the AA-guarded workspace brand (fallback Apple tint). */
+  --cp-accent: var(--brand-fill, var(--tint-fill));
+  --cp-accent-hover: var(--brand-fill-hover, var(--tint-fill-hover));
+  --cp-on-accent: var(--brand-on-fill, var(--on-tint));
+  /* Brand text is AA on white only; deepen it so small accent text stays AA
+     on grouped and tinted CP surfaces too (axe P10: 3.6–4.2 before). */
+  --cp-accent-text: color-mix(
+    in srgb,
+    var(--brand-text, var(--tint-text)) 80%,
+    #000
+  );
+  --cp-accent-ring: var(--brand-ring, var(--ring));
+  --cp-accent-soft: color-mix(in oklab, var(--cp-accent) 12%, transparent);
+
+  /* Surfaces */
+  --cp-canvas: var(--bg-grouped);
+  --cp-card: var(--bg-grouped-secondary);
+  --cp-card-raised: var(--bg);
+  /* Segmented-control thumb (iOS: white on light, raised grey on dark). */
+  --cp-thumb: var(--bg);
+  --cp-hairline: var(--separator);
+  --cp-radius-card: var(--radius-3xl);
+  --cp-radius-hero: 28px;
+  --cp-shadow-card:
+    0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+
+  /* Translucent chrome (Apple materials; falls back to solid when transparency is reduced). */
+  --cp-glass: color-mix(in srgb, var(--bg) 74%, transparent);
+  --cp-glass-border: color-mix(in srgb, var(--label) 8%, transparent);
+  --cp-glass-blur: saturate(180%) blur(22px);
+
+  /* Chef stage backdrop: warm kitchen light so white steam reads on light canvases. */
+  --cp-stage-a: color-mix(in oklab, var(--sys-orange) 16%, var(--bg-secondary));
+  --cp-stage-b: var(--bg-secondary);
+  --cp-stage-burnt: color-mix(
+    in oklab,
+    var(--sys-gray) 30%,
+    var(--bg-secondary)
+  );
+
+  --cp-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --cp-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --cp-tabbar-h: 64px;
+  --cp-page-max: 1120px;
+  --cp-gutter: clamp(16px, 4vw, 32px);
+
+  color: var(--label);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] [data-cp] {
+  --cp-stage-a: color-mix(in oklab, var(--sys-orange) 22%, #121214);
+  --cp-stage-b: #0b0b0c;
+  --cp-stage-burnt: #17171a;
+  --cp-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --cp-thumb: #636366;
+  --cp-accent-text: color-mix(
+    in srgb,
+    var(--brand-text, var(--tint-text)) 80%,
+    #fff
+  );
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) [data-cp] {
+    --cp-stage-a: color-mix(in oklab, var(--sys-orange) 22%, #121214);
+    --cp-stage-b: #0b0b0c;
+    --cp-stage-burnt: #17171a;
+    --cp-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06);
+    --cp-thumb: #636366;
+    --cp-accent-text: color-mix(
+      in srgb,
+      var(--brand-text, var(--tint-text)) 80%,
+      #fff
+    );
+  }
+}
+
+:lang(ar) [data-cp],
+[data-cp]:lang(ar) {
+  --cp-display-tracking: 0;
+  --cp-display-leading: 1.28;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-cp] {
+    --cp-glass: var(--bg);
+    --cp-glass-blur: none;
+  }
+}
+
+/* Shared utility classes (kept tiny; components use CSS modules). */
+[data-cp] .cp-display {
+  font-size: var(--cp-display-xl);
+  line-height: var(--cp-display-leading);
+  letter-spacing: var(--cp-display-tracking);
+  font-weight: 700;
+  text-wrap: balance;
+}
+[data-cp] .cp-num {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-latin);
+}
+[data-cp] .cp-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Pressable: respond on press (Apple / Emil). */
+[data-cp] .cp-press {
+  transition: transform 150ms var(--cp-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+[data-cp] .cp-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-cp] .cp-press:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+[data-cp] :focus-visible {
+  outline: var(--focus-width, 3px) solid var(--cp-accent-ring);
+  outline-offset: var(--focus-offset, 2px);
+}

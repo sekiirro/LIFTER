@@ -188,5 +188,13 @@ describe('staff reset hook boundary', () => {
     expect(link.searchParams.get('type')).toBe('recovery');
     expect(link.searchParams.get('flow')).toBe('staff');
     expect(link.searchParams.get('locale')).toBe('en');
+    const arabic = new URL(
+      buildStaffResetEmailLink(
+        'opaque-token-hash',
+        'http://localhost:3104',
+        'ar',
+      ),
+    );
+    expect(arabic.searchParams.get('locale')).toBe('ar');
   });
 });

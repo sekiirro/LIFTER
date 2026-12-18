@@ -10,6 +10,64 @@ import { evaluateProgression } from '../../lib/forms/progression';
 import starter from '../../lib/forms/s14-starter-content.json';
 
 describe('S14 form definition types and privacy metadata', () => {
+  it('models N01 as the approved five localized single-select cards', () => {
+    const n01 = starter.questions.find((question) => question.id === 'N01');
+    expect(n01).toMatchObject({
+      type: 'singleChoice',
+      required: false,
+      choices: ['cut', 'cut_fast', 'bulk', 'bulk_fast', 'recomposition'],
+    });
+    expect(n01?.optionLabels?.map(({ en }) => en)).toEqual([
+      'Fat loss',
+      'Fast fat loss',
+      'Muscle gain',
+      'Fast muscle gain',
+      'Body recomposition',
+    ]);
+    expect(n01?.optionLabels?.map(({ ar }) => ar)).toEqual([
+      'تنشيف',
+      'تنشيف سريع',
+      'تضخيم',
+      'تضخيم سريع',
+      'إعادة تشكيل الجسم',
+    ]);
+    expect(n01?.optionDescriptions).toEqual([
+      {
+        en: 'Fat loss at a moderate rate while preserving as much muscle mass as possible.',
+        ar: 'خسارة دهون بمعدل متوسط مع الحفاظ على أكبر قدر ممكن من الكتلة العضلية',
+      },
+      {
+        en: 'Faster fat loss, with a higher chance of muscle loss or reduced performance.',
+        ar: 'خسارة دهون بمعدل أسرع، مع احتمالية أعلى لفقدان عضلات أو التأثير على الأداء',
+      },
+      {
+        en: 'Increase muscle mass while limiting fat gain as much as possible.',
+        ar: 'زيادة الكتلة العضلية مع تقليل اكتساب الدهون قدر الإمكان',
+      },
+      {
+        en: 'Increase body weight and muscle mass faster, with a higher chance of gaining fat.',
+        ar: 'زيادة الوزن والكتلة العضلية بمعدل أسرع، مع احتمالية اكتساب دهون أكتر',
+      },
+      {
+        en: 'Increase muscle mass while reducing body-fat percentage at the same time.',
+        ar: 'زيادة الكتلة العضلية مع تقليل نسبة الدهون في نفس الوقت',
+      },
+    ]);
+    const definitionQuestions = structuredClone(starter.questions);
+    for (const question of definitionQuestions) {
+      delete (question as { label?: unknown }).label;
+    }
+    expect(validateFormDefinition(definitionQuestions)).toEqual([]);
+    expect(
+      validateFormDefinition([
+        { ...n01, optionDescriptions: [{ en: 'Too short', ar: 'ناقص' }] },
+      ]),
+    ).toContainEqual({
+      code: 'invalid_option_descriptions',
+      questionId: 'N01',
+    });
+  });
+
   it('T116 rejects malformed runtime question elements before answer access', () => {
     const malformed = [
       null,
@@ -22,6 +80,30 @@ describe('S14 form definition types and privacy metadata', () => {
     ).not.toThrow();
     expect(validateAnswerSet(malformed, { answer: 'value' })).toContainEqual({
       code: 'invalid_question',
+    });
+  });
+
+  it('rejects option descriptions on non-choice questions and blank translations', () => {
+    const n01 = starter.questions.find((question) => question.id === 'N01')!;
+    expect(
+      validateFormDefinition([
+        {
+          ...n01,
+          type: 'shortText',
+          optionDescriptions: [{ en: 'Text', ar: 'نص' }],
+        },
+      ]),
+    ).toContainEqual({
+      code: 'invalid_option_descriptions',
+      questionId: 'N01',
+    });
+    expect(
+      validateFormDefinition([
+        { ...n01, optionDescriptions: [{ en: '  ', ar: 'وصف' }] },
+      ]),
+    ).toContainEqual({
+      code: 'invalid_option_descriptions',
+      questionId: 'N01',
     });
   });
 

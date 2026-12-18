@@ -1,46 +1,51 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Page from '../../app/(app)/registration-approvals/page';
-import Review from '../../app/(app)/registration-approvals/[clientId]/page';
-import PaymentPage from '../../app/(app)/payments/page';
-import PaymentDetail from '../../app/(app)/payments/[subscriptionId]/page';
-import Loading from '../../app/(app)/registration-approvals/loading';
-import PaymentLoading from '../../app/(app)/payments/loading';
+import Page from '../../app/(app)/(gated)/registration-approvals/page';
+import Review from '../../app/(app)/(gated)/registration-approvals/[clientId]/page';
+import PaymentPage from '../../app/(app)/(gated)/payments/page';
+import PaymentDetail from '../../app/(app)/(gated)/payments/[subscriptionId]/page';
+import Loading from '../../app/(app)/(gated)/registration-approvals/loading';
+import PaymentLoading from '../../app/(app)/(gated)/payments/loading';
 import ClientStatusLoading from '../../app/(client)/account/status/loading';
-import ErrorPage from '../../app/(app)/registration-approvals/error';
+import ErrorPage from '../../app/(app)/(gated)/registration-approvals/error';
 
 const mock = vi.hoisted(() => ({
   actor: vi.fn(),
   cookies: vi.fn(),
   session: vi.fn(),
   notFound: vi.fn(),
-  approvalQueue: vi.fn(),
+  approvalInbox: vi.fn(),
   approvalReview: vi.fn(),
   approvalCorrection: vi.fn(),
   paymentQueue: vi.fn(),
+  paymentsLedger: vi.fn(),
   paymentStatus: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('../../lib/auth/actor', () => ({ requireActor: mock.actor }));
 vi.mock('next/headers', () => ({ cookies: mock.cookies }));
-vi.mock('next/navigation', () => ({ notFound: mock.notFound }));
+vi.mock('next/navigation', () => ({
+  notFound: mock.notFound,
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
+}));
 vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: mock.session,
 }));
 vi.mock('../../lib/registration-approval/read', () => ({
-  readRegistrationApprovalQueue: mock.approvalQueue,
+  readRegistrationApprovalInbox: mock.approvalInbox,
   readRegistrationApprovalReview: mock.approvalReview,
   readRegistrationApprovalCorrection: mock.approvalCorrection,
   readWorkspacePaymentQueue: mock.paymentQueue,
+  readWorkspacePaymentsLedger: mock.paymentsLedger,
   readSubscriptionPaymentStatus: mock.paymentStatus,
 }));
-vi.mock('../../components/registration-approval/ApprovalQueue', () => ({
-  ApprovalQueue: (props: { items: unknown[] }) =>
+vi.mock('../../components/approvals/inbox/RegistrationInbox', () => ({
+  RegistrationInbox: (props: { initialData: unknown }) =>
     createElement(
       'div',
       { 'data-testid': 'approval-queue' },
-      JSON.stringify(props.items),
+      JSON.stringify(props.initialData),
     ),
 }));
 vi.mock('../../components/registration-approval/ApprovalReview', () => ({
@@ -50,6 +55,20 @@ vi.mock('../../components/registration-approval/ApprovalReview', () => ({
       { 'data-testid': 'approval-review' },
       JSON.stringify(props.item),
     ),
+}));
+// P9-2 (prompt3): owners and the Platform Owner get the workspace payments ledger board.
+vi.mock('../../components/payments-wo/PaymentsBoard', () => ({
+  PaymentsBoard: (props: {
+    workspaceId: string;
+    workspaces: unknown[];
+    rows: unknown[];
+  }) =>
+    createElement('div', {
+      'data-testid': 'payments-board',
+      'data-workspace': props.workspaceId,
+      'data-workspaces': String(props.workspaces.length),
+      'data-rows': String(props.rows.length),
+    }),
 }));
 vi.mock('../../components/registration-approval/PaymentQueue', () => ({
   PaymentQueue: (props: { items: unknown[] }) =>
@@ -72,8 +91,18 @@ import { getMessages } from '../../lib/i18n';
 const workspace = '00000000-0000-0000-0000-000000000001';
 const client = '00000000-0000-0000-0000-000000000002';
 const subscription = '00000000-0000-0000-0000-000000000003';
+const defaultQuery = {
+  workspaceId: workspace,
+  status: 'pending-approval',
+  search: '',
+  packageName: null,
+  currency: null,
+  sort: 'oldest', // Pending default: waiting longest.
+  page: 1,
+};
 const pending = {
   status: 'ok',
+  totals: { pending: 1, approved: 0, rejected: 0 },
   items: [
     { client_id: client, name: 'Mina', price_minor: '120000', currency: 'EGP' },
   ],
@@ -115,7 +144,7 @@ beforeEach(() => {
       }),
     }),
   });
-  mock.approvalQueue.mockResolvedValue(pending);
+  mock.approvalInbox.mockResolvedValue({ ...pending, page: 1 });
   mock.approvalReview.mockResolvedValue({
     status: 'ok',
     item: {
@@ -138,10 +167,7 @@ describe('registration approval and payment pages', () => {
       await Page({ searchParams: Promise.resolve({ workspace }) }),
     );
     expect(queue).toContain('data-testid="approval-queue"');
-    expect(mock.approvalQueue).toHaveBeenCalledWith({
-      workspaceId: workspace,
-      cursorId: null,
-    });
+    expect(mock.approvalInbox).toHaveBeenCalledWith(defaultQuery);
     const review = renderToStaticMarkup(
       await Review({
         params: Promise.resolve({ clientId: client }),
@@ -160,69 +186,73 @@ describe('registration approval and payment pages', () => {
       clientId: client,
     });
   });
-  it('lets users submit workspace selection and follow validated queue cursors', async () => {
+  it('passes validated inbox filters through and keeps workspace selection', async () => {
     const cursor = '00000000-0000-4000-8000-000000000004';
-    mock.approvalQueue.mockResolvedValue({
-      ...pending,
-      next_cursor: cursor,
-    });
     mock.paymentQueue.mockResolvedValue({
       status: 'ok',
       items: [],
       next_cursor: cursor,
     });
-
     const approvals = renderToStaticMarkup(
       await Page({ searchParams: Promise.resolve({ workspace }) }),
     );
-    expect(approvals).toContain('type="submit"');
-    expect(approvals).toContain(getMessages('en')['packages.select']);
-    expect(approvals).toContain(`name="cursor" value="${cursor}"`);
-    expect(mock.approvalQueue).toHaveBeenCalledWith({
-      workspaceId: workspace,
-      cursorId: null,
-    });
+    // P8 (prompt3 D-PO-IA-2): the PO's workspace comes from the shell scope switcher, so the
+    // page has no second in-page workspace picker; the inbox still reads the selected workspace.
+    expect(approvals).toContain('data-testid="approval-queue"');
+    expect(approvals).not.toContain(getMessages('en')['packages.select']);
+    expect(mock.approvalInbox).toHaveBeenCalledWith(defaultQuery);
 
-    const nextApprovals = renderToStaticMarkup(
-      await Page({ searchParams: Promise.resolve({ workspace, cursor }) }),
-    );
-    expect(nextApprovals).toContain(
-      getMessages('en')['registrationApproval.nextPage'],
-    );
-    expect(mock.approvalQueue).toHaveBeenLastCalledWith({
-      workspaceId: workspace,
-      cursorId: cursor,
+    await Page({
+      searchParams: Promise.resolve({
+        workspace,
+        tab: 'approved',
+        q: 'mona',
+        currency: 'USD',
+        sort: 'payment_low',
+        page: '3',
+      }),
     });
+    expect(mock.approvalInbox).toHaveBeenLastCalledWith({
+      ...defaultQuery,
+      status: 'approved',
+      search: 'mona',
+      currency: 'USD',
+      sort: 'payment_low',
+      page: 3,
+    });
+    // Amounts are never ordered across currencies.
+    await Page({
+      searchParams: Promise.resolve({
+        workspace,
+        sort: 'payment_high',
+        page: '-1',
+      }),
+    });
+    expect(mock.approvalInbox).toHaveBeenLastCalledWith(defaultQuery);
 
+    // P9-2 (prompt3): the PO gets the ledger board for the shell-scoped workspace only
+    // (no in-page picker, no legacy cursor queue).
+    mock.paymentsLedger.mockResolvedValue({ today: '2026-12-14', rows: [] });
     const payments = renderToStaticMarkup(
       await PaymentPage({ searchParams: Promise.resolve({ workspace }) }),
     );
-    expect(payments).toContain('type="submit"');
-    expect(payments).toContain(getMessages('en')['packages.select']);
-    expect(payments).toContain(`name="cursor" value="${cursor}"`);
-    expect(mock.paymentQueue).toHaveBeenCalledWith({
-      workspaceId: workspace,
-      cursorId: null,
-    });
-
-    await PaymentPage({
-      searchParams: Promise.resolve({ workspace, cursor }),
-    });
-    expect(mock.paymentQueue).toHaveBeenLastCalledWith({
-      workspaceId: workspace,
-      cursorId: cursor,
-    });
+    expect(payments).toContain('data-testid="payments-board"');
+    expect(payments).toContain(`data-workspace="${workspace}"`);
+    expect(payments).toContain('data-workspaces="1"');
+    expect(payments).not.toContain(getMessages('en')['packages.select']);
+    expect(mock.paymentsLedger).toHaveBeenCalledWith(workspace);
+    expect(mock.paymentQueue).not.toHaveBeenCalled();
   });
-  it('rejects malformed queue cursors before reading either queue', async () => {
+  it('rejects malformed queue parameters before reading either queue', async () => {
     await expect(
-      Page({ searchParams: Promise.resolve({ workspace, cursor: 'bad' }) }),
+      Page({ searchParams: Promise.resolve({ workspace, review: 'bad' }) }),
     ).rejects.toThrow('404');
     await expect(
       PaymentPage({
         searchParams: Promise.resolve({ workspace, cursor: 'bad' }),
       }),
     ).rejects.toThrow('404');
-    expect(mock.approvalQueue).not.toHaveBeenCalled();
+    expect(mock.approvalInbox).not.toHaveBeenCalled();
     expect(mock.paymentQueue).not.toHaveBeenCalled();
   });
   it('uses the shared visually-hidden utility in all loading shells', async () => {
@@ -249,7 +279,7 @@ describe('registration approval and payment pages', () => {
       await expect(
         Page({ searchParams: Promise.resolve({ workspace }) }),
       ).rejects.toThrow('404');
-      expect(mock.approvalQueue).not.toHaveBeenCalled();
+      expect(mock.approvalInbox).not.toHaveBeenCalled();
     },
   );
   it('allows Sales payment list/detail while denying approval review', async () => {
@@ -303,7 +333,7 @@ describe('registration approval and payment pages', () => {
     expect(mock.approvalReview).not.toHaveBeenCalled();
   });
   it('shows safe localized stale/network states and loading/error shells', async () => {
-    mock.approvalQueue.mockResolvedValue({ status: 'unavailable' });
+    mock.approvalInbox.mockResolvedValue({ status: 'unavailable' });
     const queue = renderToStaticMarkup(
       await Page({ searchParams: Promise.resolve({ workspace }) }),
     );

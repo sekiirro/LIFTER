@@ -2,7 +2,9 @@ import {
   isAnswered,
   validateAnswerSet,
   validateFormDefinition,
+  flattenApplicability,
   type ApplicabilityCondition,
+  type ApplicabilityGroup,
   type FormAnswerSet,
   type FormQuestion,
   type FormValidationIssue,
@@ -89,14 +91,37 @@ function questionApplies(
   answers: FormAnswerSet,
   applicable: ReadonlySet<string>,
 ): boolean {
-  const rule = question.when;
-  if (rule === undefined) return true;
-  const results = rule.conditions.map((condition) =>
-    applicable.has(condition.questionId)
-      ? conditionMatches(condition, answers)
-      : false,
-  );
-  return rule.mode === 'all' ? results.every(Boolean) : results.some(Boolean);
+  if (question.when === undefined) return true;
+  const values = new Map<ApplicabilityGroup, boolean>();
+  const pending: { group: ApplicabilityGroup; visited: boolean }[] = [
+    { group: question.when, visited: false },
+  ];
+  while (pending.length > 0) {
+    const current = pending.pop()!;
+    if (!current.visited) {
+      pending.push({ ...current, visited: true });
+      for (const child of current.group.groups ?? [])
+        pending.push({ group: child, visited: false });
+      continue;
+    }
+    const results = [
+      ...current.group.conditions.map(
+        (condition) =>
+          applicable.has(condition.questionId) &&
+          conditionMatches(condition, answers),
+      ),
+      ...(current.group.groups ?? []).map(
+        (child) => values.get(child) === true,
+      ),
+    ];
+    values.set(
+      current.group,
+      current.group.mode === 'all'
+        ? results.every(Boolean)
+        : results.some(Boolean),
+    );
+  }
+  return values.get(question.when) === true;
 }
 
 function failure(
@@ -148,7 +173,7 @@ export function evaluateProgression(
   function visit(question: ProgressionQuestion): void {
     if (visited.has(question.id)) return;
     visited.add(question.id);
-    for (const condition of question.when?.conditions ?? []) {
+    for (const condition of flattenApplicability(question.when)) {
       const dependency = byId.get(condition.questionId);
       if (dependency !== undefined) visit(dependency);
     }

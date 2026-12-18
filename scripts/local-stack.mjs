@@ -31,7 +31,7 @@ function valueFor(configText, section, key) {
 /** @param {Record<string, string | undefined>} [env] */
 export function selectStack(env = process.env) {
   const requested = env.LIFTER_SUPABASE_STACK;
-  if (requested && !['a', 'b', 'c', 'd', 'e'].includes(requested))
+  if (requested && !['a', 'b', 'c', 'd', 'e', 's96'].includes(requested))
     throw new Error('Unsupported local Supabase stack');
   if (requested) return requested;
   throw new Error(
@@ -40,8 +40,42 @@ export function selectStack(env = process.env) {
 }
 
 export function getStackConfig(stack = 'a', root = process.cwd()) {
-  if (!['a', 'b', 'c', 'd', 'e'].includes(stack))
+  if (!['a', 'b', 'c', 'd', 'e', 's96'].includes(stack))
     throw new Error('Unsupported local Supabase stack');
+  if (stack === 's96') {
+    const workdir = process.env.LIFTER_SUPABASE_WORKDIR;
+    if (!workdir) throw new Error('S96 workdir is not configured');
+    const configPath = path.join(workdir, 'supabase', 'config.toml');
+    if (!existsSync(configPath))
+      throw new Error(`Expected S96 config at ${configPath}.`);
+    const configText = readFileSync(configPath, 'utf8');
+    const projectId = configText.match(/^project_id\s*=\s*"([^"]+)"/m)?.[1];
+    const ports = PORT_KEYS.map(([section, key]) =>
+      valueFor(configText, section, key),
+    );
+    if (
+      projectId !== 'lifter-stack-s96' ||
+      ports.some((port) => !Number.isInteger(port))
+    )
+      throw new Error('Invalid S96 local Supabase stack config');
+    return {
+      name: stack,
+      projectId,
+      configPath,
+      configText,
+      workdir,
+      envFile: path.join(workdir, '.env.s96'),
+      apiPort: ports[0],
+      dbPort: ports[1],
+      ports,
+      security: {
+        enableSignup: /^enable_signup\s*=\s*true$/m.test(configText),
+        minimumPasswordLength: Number(
+          configText.match(/^minimum_password_length\s*=\s*(\d+)/m)?.[1],
+        ),
+      },
+    };
+  }
   const configPath =
     stack === 'a'
       ? path.join(root, 'supabase', 'config.toml')

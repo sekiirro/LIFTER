@@ -60,6 +60,8 @@ describe('F22 delivered-plan projection (T012; FR-004/005, SC-004)', () => {
           publishedAt: '2026-11-14T10:00:00+02:00',
         },
       ],
+      displayName: null,
+      milestones: {},
     });
   });
 
@@ -364,5 +366,45 @@ describe('F22 overdue restriction (T018; FR-006/007, F13 FR-028)', () => {
         String(overdue),
       ).toEqual({ status: 'denied' });
     }
+  });
+});
+
+describe('restricted frozen freezeUntil (S96-PO-5)', () => {
+  const frozen = {
+    status: 'frozen',
+    effective_end_exclusive: '2026-12-31',
+    overdue: false,
+    freezeUntil: '2026-12-20',
+  };
+  it('keeps freezeUntil on the restricted overview for a frozen client', () => {
+    expect(
+      projectClientPortalOverview({
+        status: 'restricted',
+        subscription: frozen,
+      }),
+    ).toEqual({
+      status: 'restricted',
+      subscription: {
+        status: 'frozen',
+        effectiveEndExclusive: '2026-12-31',
+        overdue: false,
+        freezeUntil: '2026-12-20',
+      },
+    });
+  });
+  it('does not add freezeUntil for other restricted states', () => {
+    const result = projectClientPortalOverview({
+      status: 'restricted',
+      subscription: { ...frozen, status: 'expired' },
+    });
+    expect(JSON.stringify(result)).not.toContain('freezeUntil');
+  });
+  it('fails closed on a malformed freezeUntil', () => {
+    expect(
+      projectClientPortalOverview({
+        status: 'restricted',
+        subscription: { ...frozen, freezeUntil: 'soon' },
+      }),
+    ).toEqual({ status: 'denied' });
   });
 });

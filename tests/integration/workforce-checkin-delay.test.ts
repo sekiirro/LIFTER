@@ -1,3 +1,4 @@
+import { currentTermsPolicyVersion } from './terms-policy-fixture';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { JSONValue, TransactionSql } from 'postgres';
@@ -63,7 +64,7 @@ async function checkinFixture(
       ((${today}::date - 7)::timestamp + interval '9 hours') at time zone 'Africa/Cairo',
       ${randomUUID()},'po_override'
     )`;
-    const terms = `p7-delay-${randomUUID()}`;
+    const terms = await currentTermsPolicyVersion(tx);
     const formId = randomUUID();
     const definition = {
       questions: [
@@ -83,8 +84,6 @@ async function checkinFixture(
         },
       ],
     };
-    await tx`insert into app_private.terms_policy_versions(version,policy_kind,status)
-      values(${terms},'terms','published')`;
     await tx`insert into public.forms(id,workspace_id,name)
       values(${formId},${f.wsA.id},'Synthetic check-in delay')`;
     await tx`insert into public.form_versions(

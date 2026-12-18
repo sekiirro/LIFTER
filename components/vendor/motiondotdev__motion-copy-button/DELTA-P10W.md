@@ -1,0 +1,9 @@
+# DELTA-P10W motiondotdev__motion-copy-button
+
+Commit A unchanged (`commit-a/upstream/components/ui/motion-copy-button.tsx`). Preserves `swapSpring` (260/18), `buttonSpring` (400/20), `checkSpring` (300/25), `popLayout` blur crossfade, and `pathLength` check draw.
+
+| property           | upstream / prior                                            | P10W                                                                                                                                                  | reason                                                                                      |
+| ------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| callback           | none                                                        | optional `onCopyResult(ok)` on `CopyField`                                                                                                            | surface a visible copy failure beside the show-once URL                                     |
+| accessible name    | static `actionLabel` even while showing `Copied`            | dynamic `aria-label={copied ? copiedLabel : actionLabel}`                                                                                             | match accessible name to visible label and live region (P10W-15)                            |
+| footprint & radius | literal `borderRadius: 10`, width could shift on label swap | `var(--radius-lg)`, CSS grid invisible sizer reserving max width of `copyLabel` and `copiedLabel`, `min-block-size: var(--hit-min)` on coarse pointer | zero layout shift on swap, canonical radius token, coarse-pointer target (P10W-15, P10W-17) |

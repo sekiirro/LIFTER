@@ -1,0 +1,76 @@
+{
+  "name": "Profile Dropdown",
+  "slug": "profile-dropdown",
+  "sourceUrl": "https://21st.dev/@kokonutd/components/profile-dropdown",
+  "id": 8507,
+  "componentId": 5769,
+  "demoName": "default.tsx",
+  "author": "kokonutd",
+  "licence": "Not declared in 21st get payload",
+  "licenceEvidence": null,
+  "reuseDisposition": "R1: proceed with mandatory source; pending third-party GIF tracked separately",
+  "accessTier": "paid",
+  "itemTier": "21st item tier not disclosed; account tier is not a component licence",
+  "isPublic": true,
+  "dependencies": {
+    "@radix-ui/react-dropdown-menu": {
+      "sourceVersion": "latest",
+      "appPackageVersion": null,
+      "versionNote": "Unpinned registry declaration"
+    },
+    "@radix-ui/react-slot": {
+      "sourceVersion": "latest",
+      "appPackageVersion": null,
+      "versionNote": "Unpinned registry declaration"
+    },
+    "class-variance-authority": {
+      "sourceVersion": "latest",
+      "appPackageVersion": null,
+      "versionNote": "Unpinned registry declaration"
+    },
+    "lucide-react": {
+      "sourceVersion": "latest",
+      "appPackageVersion": null,
+      "versionNote": "Unpinned registry declaration"
+    },
+    "next": {
+      "sourceVersion": null,
+      "appPackageVersion": "16.4.6",
+      "versionNote": "Import inferred; source does not pin a version"
+    },
+    "react": {
+      "sourceVersion": null,
+      "appPackageVersion": "19.3.1",
+      "versionNote": "Import inferred; source does not pin a version"
+    }
+  },
+  "localAliases": [
+    "@/components/ui/dropdown-menu",
+    "@/components/ui/profile-dropdown",
+    "@/lib/utils"
+  ],
+  "externalUrls": [
+    "https://cdn.21st.dev/assets/mirror/4a/4a4db5f6231b91dd468f01f4f7348de844f25c56206a1af37e9f9a8ed6d1628e.jpg",
+    "https://kokonutui.com/"
+  ],
+  "stylingRuntime": "Tailwind-style utilities where present; no version pinned in source; app has no direct Tailwind dependency",
+  "files": {
+    "component.tsx": {
+      "sha256": "5477360e45bb788c746b01844421119b215acbcf33ada742b09f0b08dc1089f7",
+      "bytes": 10891
+    },
+    "demo.tsx": {
+      "sha256": "674470aeb11a81c1e986588008a1ee2cdd950632b577bdc5c13ba2c43dc1f119",
+      "bytes": 137
+    },
+    "registry/components/ui/button.tsx": {
+      "sha256": "d88fa4cd3b449a408457386c63413a9217b0142bd0c1b9482fcb4c28b0854acb",
+      "bytes": 1837
+    },
+    "registry/components/ui/dropdown-menu.tsx": {
+      "sha256": "a71302b47d9c5f0f3d11ad85f18624042e89a6fb936ebad2baaaad3b0a13ae2a",
+      "bytes": 7316
+    }
+  },
+  "integrationStatus": "source retrieved / not yet implemented"
+}

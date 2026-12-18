@@ -1,0 +1,36 @@
+{
+  "component": {
+    "id": 335,
+    "componentId": 1165,
+    "authorUserId": "user_2nElBLvklOKlAURm6W1PTu6yYFh",
+    "name": "Alert",
+    "demoName": "Info alert",
+    "description": "Alert in shadcn/ui format",
+    "previewUrl": "https://cdn.21st.dev/user_2nElBLvklOKlAURm6W1PTu6yYFh/alert/info-alert/preview.png?v=1",
+    "installCommand": "npx shadcn@latest add \"https://21st.dev/r/serafimcloud/alert?api_key=REDACTED\"",
+    "componentCode": "import * as React from \"react\";\nimport { cva, type VariantProps } from \"class-variance-authority\";\nimport { cn } from \"@/lib/utils\";\n\nconst alertVariants = cva(\"relative rounded-lg border\", {\n  variants: {\n    variant: {\n      default: \"border-border bg-background\",\n      warning: \"border-amber-500/50 text-amber-600\",\n      error: \"border-red-500/50 text-red-600\",\n      success: \"border-emerald-500/50\",\n      info: \"border-blue-500/50 text-blue-600\",\n    },\n    size: {\n      sm: \"px-4 py-3\",\n      lg: \"p-4\",\n    },\n    isNotification: {\n      true: \"z-[100] max-w-[400px] bg-background shadow-lg shadow-black/5\",\n      false: \"\",\n    },\n  },\n  defaultVariants: {\n    variant: \"default\",\n    size: \"sm\",\n    isNotification: false,\n  },\n});\n\ninterface AlertProps\n  extends\n    React.HTMLAttributes<HTMLDivElement>,\n    VariantProps<typeof alertVariants> {\n  icon?: React.ReactNode;\n  action?: React.ReactNode;\n  layout?: \"row\" | \"complex\";\n}\n\nconst Alert = React.forwardRef<HTMLDivElement, AlertProps>(\n  (\n    {\n      className,\n      variant,\n      size,\n      isNotification,\n      icon,\n      action,\n      layout = \"row\",\n      children,\n      ...props\n    },\n    ref,\n  ) => (\n    <div\n      ref={ref}\n      role=\"alert\"\n      className={cn(\n        alertVariants({ variant, size, isNotification }),\n        className,\n      )}\n      {...props}\n    >\n      {layout === \"row\" ? (\n        // Однострочный вариант\n        <div className=\"flex items-center gap-2\">\n          <div className=\"grow flex items-center\">\n            {icon && <span className=\"me-3 inline-flex\">{icon}</span>}\n            {children}\n          </div>\n          {action && <div className=\"flex items-center shrink-0\">{action}</div>}\n        </div>\n      ) : (\n        // Многострочный вариант\n        <div className=\"flex gap-2\">\n          {icon && children ? (\n            <div className=\"flex grow gap-3\">\n              <span className=\"mt-0.5 shrink-0\">{icon}</span>\n              <div className=\"grow\">{children}</div>\n            </div>\n          ) : (\n            <div className=\"grow\">\n              {icon && <span className=\"me-3 inline-flex\">{icon}</span>}\n              {children}\n            </div>\n          )}\n          {action && <div className=\"shrink-0\">{action}</div>}\n        </div>\n      )}\n    </div>\n  ),\n);\nAlert.displayName = \"Alert\";\n\nconst AlertTitle = React.forwardRef<\n  HTMLParagraphElement,\n  React.HTMLAttributes<HTMLHeadingElement>\n>(({ className, ...props }, ref) => (\n  <h5 ref={ref} className={cn(\"text-sm font-medium\", className)} {...props} />\n));\nAlertTitle.displayName = \"AlertTitle\";\n\nconst AlertDescription = React.forwardRef<\n  HTMLParagraphElement,\n  React.HTMLAttributes<HTMLParagraphElement>\n>(({ className, ...props }, ref) => (\n  <div\n    ref={ref}\n    className={cn(\"text-sm text-muted-foreground\", className)}\n    {...props}\n  />\n));\nAlertDescription.displayName = \"AlertDescription\";\n\nconst AlertContent = React.forwardRef<\n  HTMLDivElement,\n  React.HTMLAttributes<HTMLDivElement>\n>(({ className, ...props }, ref) => (\n  <div ref={ref} className={cn(\"space-y-1\", className)} {...props} />\n));\nAlertContent.displayName = \"AlertContent\";\n\nexport { Alert, AlertTitle, AlertDescription, AlertContent };\n\nexport default Alert;\n",
+    "demoCode": "import { Alert } from \"@/components/ui/alert\"\nimport { Info } from \"lucide-react\"\n\nfunction AlertInfo() {\n  return (\n    <Alert\n      layout=\"row\"\n      icon={<Info className=\"text-blue-500\" size={16} strokeWidth={2} />}\n    >\n      <p className=\"text-sm\">Just a quick note!</p>\n    </Alert>\n  )\n}\n\nexport { AlertInfo }",
+    "registryDependencies": {
+      "filesWithRegistry": {
+        "/components/ui/button.tsx": {
+          "code": "import * as React from \"react\"\nimport { Slot } from \"@radix-ui/react-slot\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst buttonVariants = cva(\n  \"inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-primary text-primary-foreground hover:bg-primary/90\",\n        destructive:\n          \"bg-destructive text-destructive-foreground hover:bg-destructive/90\",\n        outline:\n          \"border border-input bg-background hover:bg-accent hover:text-accent-foreground\",\n        secondary:\n          \"bg-secondary text-secondary-foreground hover:bg-secondary/80\",\n        ghost: \"hover:bg-accent hover:text-accent-foreground\",\n        link: \"text-primary underline-offset-4 hover:underline\",\n      },\n      size: {\n        default: \"h-10 px-4 py-2\",\n        sm: \"h-9 rounded-md px-3\",\n        lg: \"h-11 rounded-md px-8\",\n        icon: \"h-10 w-10\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n      size: \"default\",\n    },\n  },\n)\n\nexport interface ButtonProps\n  extends React.ButtonHTMLAttributes<HTMLButtonElement>,\n    VariantProps<typeof buttonVariants> {\n  asChild?: boolean\n}\n\nconst Button = React.forwardRef<HTMLButtonElement, ButtonProps>(\n  ({ className, variant, size, asChild = false, ...props }, ref) => {\n    const Comp = asChild ? Slot : \"button\"\n    return (\n      <Comp\n        className={cn(buttonVariants({ variant, size, className }))}\n        ref={ref}\n        {...props}\n      />\n    )\n  },\n)\nButton.displayName = \"Button\"\n\nexport { Button, buttonVariants }\n",
+          "registry": "ui"
+        }
+      },
+      "npmDependencies": {
+        "@radix-ui/react-slot": "latest",
+        "class-variance-authority": "latest"
+      }
+    },
+    "isPublic": true,
+    "registryTeamId": null,
+    "registryUserId": null
+  },
+  "quota": {
+    "tier": "paid",
+    "remaining": null,
+    "perDay": null,
+    "resetAt": null,
+    "upgradeUrl": null
+  }
+}

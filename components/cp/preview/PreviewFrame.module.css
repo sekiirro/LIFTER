@@ -1,0 +1,60 @@
+.bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 90;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--sys-yellow) 22%, var(--bg));
+  border-block-end: 1px solid var(--separator);
+  font-size: 12px;
+}
+.badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--sys-yellow);
+  color: #000;
+  font-weight: 700;
+}
+.home {
+  color: var(--label);
+  font-weight: 600;
+  text-decoration: none;
+}
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1;
+}
+.state {
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: var(--label-2);
+  text-decoration: none;
+  background: var(--fill-4);
+}
+.state[aria-current='page'] {
+  background: var(--label);
+  color: var(--bg);
+}
+.prefs {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.state {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .states {
+    order: 3;
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-block-end: 2px;
+  }
+}

@@ -3,17 +3,21 @@
 **Branch**: `002-design-system` | **Date**: 2026-10-27 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `specs/002-design-system/spec.md`
 
+## Dated supersession — 2026-12-03
+
+For the Base44 redesign scope, the old emerald/color, radii/shadow and font assumptions in this plan are superseded by spec 032 FR-080–FR-084 and S88-PO-7/8. Use Base44 visual tokens/radii/shadows, EN Inter Tight + Inter, AR Thmanyah Sans, and Shader Art background as specified by 032; consult its PO decision record for authority. This does not change WCAG 2.2 AA contrast requirements or retroactively rewrite evidence for earlier F2 implementation. No code change is authorized by this note.
+
 ## Summary
 
 This feature adds the first UI layer on top of F1:
 
 - **Tokens.** Typed design tokens are the single source of truth. They are rendered on the server as CSS custom properties for light mode, dark mode and the device default.
-- **Brand colors.** A pure color library derives contrast-safe brand variants for the LIFTER emerald and for any workspace color.
+- **Brand colors.** Historical F2 implementation: a pure color library derives contrast-safe brand variants for the then-approved LIFTER emerald and workspace colors. **Superseded for the Base44 redesign (2026-12-03):** 032 FR-080–FR-084 and S88-PO-7/8 govern the new visual tokens; WCAG 2.2 AA contrast remains binding.
 - **Preferences.** Theme and language are read from cookies on the server, so the correct theme and direction are set on the first paint without an inline script.
-- **Fonts.** Self-hosted Geist and IBM Plex Sans Arabic.
+- **Fonts.** Historical F2 implementation: self-hosted Geist and IBM Plex Sans Arabic. **Superseded for the Base44 redesign (2026-12-03):** EN Inter Tight headings/display + Inter body; AR Thmanyah Sans, per 032 FR-080 and S88-PO-8.
 - **Components.** Accessible base components built with CSS Modules and logical properties.
 - **App shell.** A responsive shell with role navigation for Trainer and Client only.
-- **Responsive navigation correction (S31-PO-7 Q5).** Use the vertical inline-start Liquid Glass sidebar at 1024px and above; retain the labeled bottom bar below 1024px. At 1024–1199px, adjust content layout so it clears the rail. The implementation lane must capture screenshots at 1024px and 1440px and assert no rail/content overlap across 1024–1199px.
+- **Responsive navigation correction (S31-PO-7 Q5).** Historical F2 shell requirement: vertical inline-start Liquid Glass sidebar at 1024px and above; labeled bottom bar below 1024px, with clearance at 1024–1199px. The Base44 redesign shell/mobile direction is superseded for its scope by 032 FR-081 and FR-083 (Base44 shell plus faithful selected 21st mobile navbar); no change to the historic F2 implementation evidence is implied.
 - **Dev-only pages.** A showcase and an Arabic print sample, available only when an environment flag is set.
 - **Tests.** Playwright with axe covers 4 combinations (AR/EN × dark/light).
 
@@ -33,15 +37,15 @@ Decisions are in [research.md](research.md). Open PO items are listed under **NE
 
 ## Constitution Check
 
-| Principle | Status |
-|---|---|
-| I Isolation | No tenant data. `BrandScope` takes a color value only. The shell has no authorization logic and is not a security boundary (FR-022). ✅ |
-| II–III, V–VI, IX | N/A ✅ |
-| IV Approved scope | Traces to D-07 (P0 includes the Design System) and DESIGN.md. Excluded items are not built (calculator, planners, booklet, display fonts, other roles' tabs). Unknowns are listed as NEEDS DECISION. ✅ |
-| VII Privacy | Cookies hold only preferences, with no PII. Nothing is logged. ✅ |
+| Principle             | Status                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| I Isolation           | No tenant data. `BrandScope` takes a color value only. The shell has no authorization logic and is not a security boundary (FR-022). ✅                                                                                                                                                                                                                                                                                                          |
+| II–III, V–VI, IX      | N/A ✅                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| IV Approved scope     | Traces to D-07 (P0 includes the Design System) and DESIGN.md. Excluded items are not built (calculator, planners, booklet, display fonts, other roles' tabs). Unknowns are listed as NEEDS DECISION. ✅                                                                                                                                                                                                                                          |
+| VII Privacy           | Cookies hold only preferences, with no PII. Nothing is logged. ✅                                                                                                                                                                                                                                                                                                                                                                                |
 | VIII Design-System UI | **Conflict**: v1.0.0 says "lime accent", but the PO-approved DESIGN.md (2026-10-27) says emerald `#059669`, explicitly not lime. **Resolution**: amend to v1.1.0 (MINOR, materially changes a principle's requirement), add register entry D-18, and update the Architecture UI row. PO approval is required at merge (Governance). Arabic-first RTL, EN LTR, loading/empty/error states and accessibility are all delivered. ✅ after amendment |
-| Platform | Same stack. Fonts are bundled static assets. No paid services. ✅ |
-| Workflow | Spec → Plan → Tasks → Analyze before code. Codex implements; Claude reviews and re-runs gates. ✅ |
+| Platform              | Same stack. Fonts are bundled static assets. No paid services. ✅                                                                                                                                                                                                                                                                                                                                                                                |
+| Workflow              | Spec → Plan → Tasks → Analyze before code. Codex implements; Claude reviews and re-runs gates. ✅                                                                                                                                                                                                                                                                                                                                                |
 
 Post-design re-check: no new violations. The amendment is the only deviation, and it is tracked below.
 
@@ -53,15 +57,15 @@ No implementation change is made in this documentation lane. S30-PO-8 Q16 correc
 
 ## NEEDS DECISION (PO open items, DESIGN.md §11; provisional values only, not presented as approved)
 
-| # | Item | F2 handling |
-|---|---|---|
-| ND-1 | Secondary/interactive token values | Derived algorithmically and verified by contrast tests. Recorded as **F2-proposed** in `research.md` for PO review. |
-| ND-2 | Final icon library | About 14 hand-drawn outline SVG icons behind an `Icon` API, replaceable later |
-| ND-3 | Breakpoint numbers | Resolved by S31-PO-7 Q5: sidebar at `64rem` (1024px) and wider, bottom bar below `64rem`; T050 implements the approved breakpoint and 1024–1199px content clearance. The prior 48rem value is superseded. |
-| ND-4 | Minimum touch-target size | Provisional 44 × 44 CSS px for nav items and buttons (above the WCAG 2.2 AA minimum of 24 px) |
-| ND-5 | PO / WO / Sales mobile tabs | Not defined. `getNavigation()` returns `needs-decision`, and the showcase shows that state. |
-| ND-6 | Arabic-Indic vs Western digits | No conversion: numbers are shown as stored. No number-formatting helper in F2. |
-| ND-7 | Display fonts licensing | Excluded from F2 |
+| #    | Item                               | F2 handling                                                                                                                                                                                               |
+| ---- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ND-1 | Secondary/interactive token values | Derived algorithmically and verified by contrast tests. Recorded as **F2-proposed** in `research.md` for PO review.                                                                                       |
+| ND-2 | Final icon library                 | About 14 hand-drawn outline SVG icons behind an `Icon` API, replaceable later                                                                                                                             |
+| ND-3 | Breakpoint numbers                 | Resolved by S31-PO-7 Q5: sidebar at `64rem` (1024px) and wider, bottom bar below `64rem`; T050 implements the approved breakpoint and 1024–1199px content clearance. The prior 48rem value is superseded. |
+| ND-4 | Minimum touch-target size          | Provisional 44 × 44 CSS px for nav items and buttons (above the WCAG 2.2 AA minimum of 24 px)                                                                                                             |
+| ND-5 | PO / WO / Sales mobile tabs        | Not defined. `getNavigation()` returns `needs-decision`, and the showcase shows that state.                                                                                                               |
+| ND-6 | Arabic-Indic vs Western digits     | No conversion: numbers are shown as stored. No number-formatting helper in F2.                                                                                                                            |
+| ND-7 | Display fonts licensing            | Excluded from F2                                                                                                                                                                                          |
 
 ## Project Structure
 
@@ -111,7 +115,7 @@ Other edits: `playwright.config.ts` (webServer env `LIFTER_SHOWCASE=1`; mobile p
 
 ## Complexity Tracking
 
-| Deviation | Why needed | Simpler alternative rejected because |
-|---|---|---|
-| Constitution VIII amendment (lime → emerald) | DESIGN.md is the PO-approved design source and supersedes it | Building lime would violate the PO decision. Building emerald without amending leaves the Constitution contradicting the code. |
-| Root layout reads cookies, so all pages render dynamically | First paint must have the correct `dir`, `lang` and theme with no flash, including when JS is off | An inline pre-paint script fails with JS off and with a strict CSP. Static rendering can't know the user's preference. |
+| Deviation                                                  | Why needed                                                                                        | Simpler alternative rejected because                                                                                           |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Constitution VIII amendment (lime → emerald)               | DESIGN.md is the PO-approved design source and supersedes it                                      | Building lime would violate the PO decision. Building emerald without amending leaves the Constitution contradicting the code. |
+| Root layout reads cookies, so all pages render dynamically | First paint must have the correct `dir`, `lang` and theme with no flash, including when JS is off | An inline pre-paint script fails with JS off and with a strict CSP. Static rendering can't know the user's preference.         |

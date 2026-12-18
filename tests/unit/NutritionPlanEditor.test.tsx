@@ -1,6 +1,11 @@
 import { act, createElement } from 'react';
 import { JSDOM } from 'jsdom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import { NutritionPlanEditor } from '../../components/plans/nutrition/NutritionPlanEditor';
 import { en } from '../../lib/i18n/messages/en';
 import { ar } from '../../lib/i18n/messages/ar';
@@ -288,7 +293,7 @@ describe('nutrition plan editor (F18-FR-002, F18-FR-006, F18-FR-021, F18-FR-023)
     );
   });
 
-  it('renders Arabic RTL with approved note labels and Arabic-Indic numerals', async () => {
+  it('renders Arabic RTL with approved note labels and Western digits (S83-PO-10)', async () => {
     await render({
       locale: 'ar',
       document: documentWithTwoMeals(),
@@ -303,6 +308,7 @@ describe('nutrition plan editor (F18-FR-002, F18-FR-006, F18-FR-021, F18-FR-023)
     expect(text).toContain(ar['nutritionPlan.foodNotes']);
     expect(text).toContain('ملاحظات للوجبة دي');
     expect(text).toContain('ملاحظات للأكلة دي');
-    expect(liveText()).toMatch(/[\u0660-\u0669]/);
+    expect(liveText()).not.toMatch(/[\u0660-\u0669]/);
+    expect(liveText()).toMatch(/[0-9]/);
   });
 });

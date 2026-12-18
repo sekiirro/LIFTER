@@ -271,7 +271,12 @@ it('preserves the provider recent order and the 50-row technical batch', async (
     expect(r.links.map((l) => l.id)).toEqual(rows.map((row) => row.id));
   }
 });
-it.each(['sales', 'trainer'] as const)(
+it('denies the trainer link reader (TP-PO-1 Decision B)', async () => {
+  const r = await loadRegistrationLinks({ ...actor, role: 'trainer' }, ws);
+  expect(r.status).toBe('not_permitted');
+  expect(m.rpc).not.toHaveBeenCalled();
+});
+it.each(['sales'] as const)(
   '%s never calls the commission RPC even when it accepts',
   async (role) => {
     const r = await loadRegistrationLinks({ ...actor, role }, ws);

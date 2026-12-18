@@ -1,3 +1,7 @@
+## S96 final-tree consistency revalidation (2026-12-16)
+
+Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
+
 # Spec Kit Analyze - F17 Workout Planner
 
 **Analyzed:** 2026-11-17 01:13 Cairo; T035 evidence recorded, no requirement text changed
@@ -407,3 +411,9 @@ cells are stored as text.
 - Cross-reference check: task ID, FR tags and traceability rows agree; the client path reuses the F17 payload, print view, Excel writer, formula guards and audit recorder, adds no second renderer or export engine, and leaves the staff reader's `coaching_work` checks untouched.
 - Security review: client wall derived from the signed identity; F13 `active` gate; own-delivered-revision only; allowlisted document; only name and current video per exercise (no description, notes, defaults, provenance); foreign or unresolvable references deny the whole call (F16 client-plan resolver contract); success audit fails closed; a client's foreign-plan denial is stored without foreign identity.
 - **Current Analyze result: CRITICAL 0; HIGH 0; MEDIUM 0; LOW 0; open MCQs 0.** Dated after the last tasks edit.
+
+## S91 BE-01 Analyze (2026-12-05)
+
+- PASS: spec FR-021/SC-016, plan, and task T055 agree on per-client bulk workout outcomes and current-published revision behavior.
+- ASSUMPTION (reversible): bulk export uses each client's current published revision. Single-client explicit revision behavior remains unchanged.
+- Reanalysis follows the S91 spec, plan, and task edits. CRITICAL 0; HIGH 0.

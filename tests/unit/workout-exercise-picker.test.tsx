@@ -1,6 +1,11 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import { ExercisePicker } from '../../components/workout-planner/ExercisePicker';
 import {
   buildPickerAddSelection,
@@ -249,7 +254,7 @@ describe('F17 T032 ExercisePicker UI (FR-023, FR-024)', () => {
     expect(missing).toContain(en['catalog.editorNone']);
   });
 
-  it('renders AR RTL with approved strings and Arabic-Indic digits', () => {
+  it('renders AR RTL with approved strings and Western digits (S83-PO-10)', () => {
     const html = renderPicker('ar', {
       items: [
         item(),
@@ -267,8 +272,8 @@ describe('F17 T032 ExercisePicker UI (FR-023, FR-024)', () => {
     expect(html).toContain(ar['builder.noExerciseSelected']);
     expect(html).toContain('ضغط الصدر');
     expect(html).toContain('القرفصاء');
-    // Arabic-Indic count digits.
-    expect(html).toContain('النتائج: ٢');
+    // Western count digits (S83-PO-10).
+    expect(html).toContain('النتائج: 2');
   });
 
   it('renders loading, empty, no-results and error states', () => {

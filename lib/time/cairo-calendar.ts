@@ -73,7 +73,7 @@ export function cairoDate(
   locale: 'ar' | 'en' = 'en',
 ): string {
   try {
-    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en', {
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en', {
       timeZone: CAIRO_TIME_ZONE,
       dateStyle: 'medium',
     }).format(typeof value === 'string' ? new Date(value) : value);

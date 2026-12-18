@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@ln-dev7/components/animated-navigation-tabs",
+ "author": "ln-dev7",
+ "slug": "animated-navigation-tabs",
+ "id": 575,
+ "name": "Animated Navigation Tabs",
+ "preview": "https://cdn.21st.dev/user_2rmPdOT0hL8MtSnYm8IpqqrYTVg/animated-navigation-tabs/default/preview.1737985259234.png",
+ "video": "https://cdn.21st.dev/user_2rmPdOT0hL8MtSnYm8IpqqrYTVg/animated-navigation-tabs/default/video.1737985260335.mp4",
+ "deps": "motion/react react",
+ "lines": 82,
+ "err": ""
+}

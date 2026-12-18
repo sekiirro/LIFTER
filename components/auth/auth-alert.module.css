@@ -1,0 +1,88 @@
+/* C16 serafimcloud alert-notification, Commit B (static upstream structure, no height-changing entrance). */
+.slot {
+  display: block;
+}
+
+.clip {
+  min-block-size: 0;
+}
+
+/* upstream: relative rounded-lg border border-border bg-background px-4 py-3 max-w-[400px] shadow-lg shadow-black/5 */
+.alert {
+  position: relative;
+  max-inline-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--separator-opaque);
+  border-radius: var(--radius-lg);
+  background: var(--bg-grouped-secondary);
+  box-shadow: var(--shadow-popover);
+  color: var(--label);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.grow {
+  display: flex;
+  flex-grow: 1;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-end: var(--space-3);
+  color: var(--sys-orange-text);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--type-subheadline-size);
+  line-height: var(--type-subheadline-leading);
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+.action {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* upstream: size-8 ghost, -my-1.5 -me-2; the hit area is 44pt here */
+.close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--hit-min);
+  block-size: var(--hit-min);
+  margin-block: calc(var(--space-3) * -1);
+  margin-inline-end: calc(var(--space-3) * -1);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--label);
+  cursor: pointer;
+}
+
+.close svg {
+  opacity: 0.6;
+  transition: opacity var(--dur-fast) ease;
+}
+
+.close:hover svg {
+  opacity: 1;
+}
+
+.close:focus-visible {
+  outline: var(--focus-width) solid var(--tint);
+  outline-offset: -2px;
+}
+
+.close:focus-visible svg {
+  opacity: 1;
+}

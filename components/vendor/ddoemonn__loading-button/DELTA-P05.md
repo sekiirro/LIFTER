@@ -1,0 +1,8 @@
+# DELTA-P05 ddoemonn__loading-button
+
+| property      | upstream            | LIFTER                                                                                                                               | reason                                                                                                   |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| driver        | onAction promise    | status prop (server action result)                                                                                                   | existing actions                                                                                         |
+| tokens        | upstream colours    | Apple tokens; tone variants                                                                                                          | DS                                                                                                       |
+| width         | fixed               | auto, ghost-sized faces                                                                                                              | layout                                                                                                   |
+| scope (run 2) | review confirm only | review confirm, notes create/save-changes/edit/delete/retry/load-more (wrapper in ClientNotes maps variant to tone, busy to pending) | architect ruling 4; goal inline edit keeps C22 round check with its own spinner (see PO-DECISION-NEEDED) |

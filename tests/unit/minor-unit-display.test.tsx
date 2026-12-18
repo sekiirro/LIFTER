@@ -1,4 +1,4 @@
-﻿// @vitest-environment happy-dom
+// @vitest-environment happy-dom
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -8,7 +8,7 @@ import { PaymentHistory } from '../../components/registration-approval/PaymentHi
 import { PaymentConfirmation } from '../../components/registration-approval/PaymentConfirmation';
 import { ApprovalReview } from '../../components/registration-approval/ApprovalReview';
 import { RegistrationLinksManager } from '../../components/registration-links/RegistrationLinksManager';
-import { RegistrationLinkDialog } from '../../components/registration-links/RegistrationLinkDialog';
+import { IssueDialog } from '../../components/registration-links/IssueDialog';
 import { PayrollManager } from '../../components/payroll/PayrollManager';
 import { ToastProvider } from '../../components/ui/Toast';
 import { getMessages } from '../../lib/i18n';
@@ -47,12 +47,21 @@ describe('minor-unit money display', () => {
               subscription_id: subscriptionId,
               client_id: clientId,
               name: 'Mina',
+              package_name: 'Plan',
               approval_state: 'approved',
+              payment_status: 'installment',
               price_minor: '150000',
               currency: 'EGP',
               unpaid_by_currency: [{ unpaid_minor: '150000', currency: 'EGP' }],
             },
           ],
+          statusTotals: {
+            all: 1,
+            installment: 1,
+            paid: 0,
+            refunded: 0,
+            notApproved: 0,
+          },
           workspaceId,
           messages,
         }),
@@ -97,7 +106,12 @@ describe('minor-unit money display', () => {
         messages,
         locale: 'en',
         commissionEvents: [
-          { installment_seq: 1, commission_minor: '150000', rate_bp: 1000 },
+          {
+            installment_seq: 1,
+            commission_minor: '150000',
+            rate_bp: 1000,
+            kind: 'collection',
+          },
         ],
       }),
     );
@@ -141,80 +155,79 @@ describe('minor-unit money display', () => {
       ),
     );
   });
+  const offer = {
+    versionId: 'version',
+    nameEn: 'Plan',
+    nameAr: 'Plan',
+    market: 'Egypt',
+    tier: { ar: 'Tier', en: 'Tier' },
+    tierRank: 1 as const,
+    durationDays: 30,
+    priceMinor: '150000',
+    currency: 'EGP',
+    commissionBp: null,
+  };
   it('formats package and issued-link installment amounts', () => {
-    const version = {
-      workspace_id: workspaceId,
-      id: 'version',
-      offer_id: 'offer',
-      version: 1,
-      market: 'Egypt',
-      type: 'Year-round',
-      name_ar: 'Plan',
-      name_en: 'Plan',
-      price_minor: '150000',
-      currency: 'EGP',
-      duration_days: 30,
-      duration_months: 1,
-      published_at: '2026-01-01T00:00:00Z',
-      published_by: 'actor',
-      tier_rank: 1 as const,
-    };
     const html = markup(
       createElement(RegistrationLinksManager, {
         workspaceId,
         workspaces: [{ id: workspaceId, name: 'Workspace' }],
-        data: {
-          status: 'ok',
-          offers: [version],
-          links: [
+        offers: [offer],
+        initial: {
+          now: '2026-01-01T00:00:00Z',
+          total: 1,
+          page: 1,
+          pageSize: 12,
+          counts: { all: 1, valid: 1, opened: 0, consumed: 0, expired: 0 },
+          currencies: ['EGP'],
+          durations: [30],
+          items: [
             {
-              workspace_id: workspaceId,
               id: 'link',
               package_version_id: 'version',
-              created_by: 'actor',
-              created_at: '2026-01-01T00:00:00Z',
-              expires_at: '2026-02-01T00:00:00Z',
-              opened_at: null,
-              consumed_at: null,
+              name_en: 'Plan',
+              name_ar: 'Plan',
+              market: 'Egypt',
+              tier_rank: 1,
+              duration_days: 30,
               price_minor: '150000',
               currency: 'EGP',
-              duration_days: 30,
-              duration_months: 1,
+              created_at: '2026-01-01T00:00:00Z',
+              expires_at: '2026-01-02T00:00:00Z',
+              valid_until: '2026-01-02T00:00:00Z',
+              opened_at: null,
+              consumed_at: null,
               status: 'valid',
-            },
-          ],
-          installments: [
-            {
-              workspace_id: workspaceId,
-              link_id: 'link',
-              seq: 1,
-              amount_minor: '150000',
-              due_offset_days: 0,
+              commission_rate_bp: null,
+              installments: [],
             },
           ],
         },
         canSchedule: false,
+        canSeeCommission: false,
         locale: 'en',
       }),
     );
-    expect(html.match(/1,500\.00 EGP/g)?.length).toBe(3);
+    expect(html.match(/1,500\.00[\s\S]*?<em>EGP<\/em>/g)?.length).toBe(1);
     expect(html).not.toContain('150000 EGP');
   });
   it('formats total and price in the registration-link schedule preview', () => {
-    expectation(
-      markup(
-        createElement(RegistrationLinkDialog, {
-          workspaceId,
-          versionId: 'version',
-          tierLabel: 'Tier',
-          priceMinor: '150000',
-          currency: 'EGP',
-          canSchedule: true,
-          locale: 'en',
-          onClose: vi.fn(),
-        }),
-      ),
+    const html = markup(
+      createElement(IssueDialog, {
+        workspaceId,
+        offers: [offer],
+        issuedRow: undefined,
+        now: Date.now(),
+        stamp: String,
+        canSchedule: true,
+        locale: 'en',
+        onClose: vi.fn(),
+        onIssued: vi.fn(),
+        onOutdated: vi.fn(),
+      }),
     );
+    expect(html.match(/1,500\.00[\s\S]*?<em>EGP<\/em>/g)).toHaveLength(2);
+    expect(html).not.toContain('150000');
   });
   it('formats payroll input and snapshot money displays', () => {
     const html = markup(

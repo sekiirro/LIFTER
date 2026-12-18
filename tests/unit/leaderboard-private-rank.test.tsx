@@ -65,7 +65,7 @@ describe('private rank projection', () => {
       'Rank 7 of 12',
     );
     expect(formatRankOfTotal(7, 12, ar['leaderboard.rankOfTotal'], 'ar')).toBe(
-      'إنت في المركز ٧ من ١٢',
+      'إنت في المركز 7 من 12',
     );
     const html = renderToStaticMarkup(
       createElement(MyRank, {

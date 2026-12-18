@@ -1,6 +1,6 @@
 # Tasks: 023 Client Progress Coaching (P5 Progress)
 
-**Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Status**: Spec-only. No task is ticked; no implementation is authorized. Feature flags are cancelled while LIFTER is not live (PO S56-PO-4); this work proceeds without a flag; flags are reconsidered before production.
+**Spec**: [spec.md](spec.md) | **Plan**: [plan.md](plan.md) | **Status**: S87-PO-11 C4 authorizes only the legacy `/check-ins` route redirect; all other UI/behavior stays outside this lane. Feature flags are cancelled while LIFTER is not live (PO S56-PO-4).
 
 ## Format
 
@@ -157,6 +157,7 @@
 - [ ] T052 [HIGH-RISK: migration/RLS] CANCELLED (PO S56-PO-4): remove the `progress_coaching_enabled` feature flag and its conditional branches.
 - [x] T053 Re-run Analyze only when FR/SC/requirement text changes; code-only or test-only review rounds do not require re-dating. Record the date update in `specs/023-client-progress-coaching/checklists/analyze.md` (FR-001, FR-038). Evidence (CI green on bdefe1b8): specs/023-client-progress-coaching/checklists/analyze.md (re-dated 2026-11-17, 0 CRITICAL/HIGH).
 - [x] T054 Run independent UI/security review, repository checks, format gates, and required PR gates on the implementation head; record mutation evidence with tested SHA and tool versions in `specs/023-client-progress-coaching/traceability.md`. Runs last (FR-001, FR-038). Verified: zero BLOCKING findings; unblocked by S70-PO-8 (F23 progress-coaching remaining tasks are now our work). Evidence: specs/023-client-progress-coaching/traceability.md (tested SHA 788cf3a1e8d1decb661acda78f8ca8d08ecf9b62).
+- [x] T055 [FR-039, SC-012] Add a Next.js route-only redirect from `/check-ins` to `/forms?tab=rules`; no check-in configuration UI, copy, schedule logic or reminder behavior changes. Add a route regression test proving the redirect destination and preserve the existing check-in form configuration API unchanged. Verified locally: `tests/unit/checkin-configuration-redirect.test.ts` asserts `/forms?tab=rules`; full unit suite 435 files / 4,908 tests and Next build pass. Existing form configuration/schedule files are unchanged.
 
 ## Dependencies & Execution Order
 

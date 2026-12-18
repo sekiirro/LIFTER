@@ -5,6 +5,8 @@
 **Status**: Draft
 **Input**: User description: "P0-F2 Design System foundation: tokens for dark/light modes, emerald brand with accessible variants, semantic colors, workspace brand override with contrast guard, device-first theme with persisted manual choice, AR-first RTL + EN LTR, Geist + IBM Plex Sans Arabic, accessible base components and states, responsive app shell (desktop icon rail, mobile bottom bar) with Trainer/Client nav only, reduced motion, dev-only showcase, Arabic browser print spike. Constitution amendment lime → emerald."
 
+**Dated supersession (2026-12-03; S88-PO-7/8, spec 032 FR-080–FR-084):** For the Base44 redesign scope, this feature's old emerald default, radius/shadow direction, and Geist/IBM Plex font mapping are superseded by the newer PO direction recorded in `specs/032-design-system-portal-overhaul/decisions/s88-po-7-9.md` and the cited PO verbatim records. The authoritative design details are defined by 032 FR-080–FR-084 and the Base44 reference, not invented here. WCAG 2.2 AA contrast requirements in this spec remain unchanged. This is a docs-level reconciliation; it does not alter historical implementation evidence or authorize app code changes.
+
 **Merged scope and Q16 clarification:** The PO-approved Glisse work merged on `main` as PR #28 at `12bcad944c9366f17afc00a36bd14586c5f2e77a`. This spec delta records the shipped floating surfaces, Glisse enhancement/fallback behavior, and accessible floating actions/popover menu evidenced by PR #28 and PO records S21-PO-1/2/6, S26-PO-4, S27-PO-1, and S28-PO-1/2. It also records the separate S30-PO-8 Q16 correction: wide desktop navigation is a vertical Liquid Glass sidebar, not a bottom dock. Liquid Glass is not extended to dense data, forms, or financial content.
 
 Governing documents: [DESIGN.md](../../DESIGN.md) (PO-approved design reference, 2026-10-27; supersedes earlier design assumptions), Constitution v1.0.0 → v1.1.0 (this feature), [Architecture v3](../../docs/02-architecture.md), [Roadmap P0](../../docs/03-roadmap.md), [Assessment](../../docs/00-assessment.md) (Arabic print spike in P0-F2).
@@ -146,11 +148,11 @@ Users see the approved Glisse Liquid Glass treatment on the floating mobile navi
 
 - **FR-001**: The system MUST define a single set of named design tokens (color, surface, border, text, focus, radius, spacing, typography, elevation, motion) with dark and light values; components MUST use tokens, not raw values.
 - **FR-002**: Surfaces MUST follow DESIGN.md §2: dark = neutral black/charcoal, light = very light neutral gray with white cards; the sample values there are starting points, and final values are recorded with contrast evidence.
-- **FR-003**: The default brand MUST be emerald `#059669`. Brand-dependent uses (primary action fill, active nav, focus ring, links) MUST use derived variants that meet WCAG 2.2 AA: 4.5:1 for normal text, 3:1 for large text, UI components and focus indicators, in each mode.
+- **FR-003**: **SUPERSEDED for the Base44 redesign scope (2026-12-03).** The default brand/color direction for that scope is governed by spec 032 FR-080–FR-084 and S88-PO-7/8; the former emerald default `#059669` is not authoritative there. The WCAG 2.2 AA contrast thresholds in this requirement remain binding and unchanged for all applicable surfaces. Source: `specs/032-design-system-portal-overhaul/decisions/s88-po-7-9.md`; `C:/Users/NEW LAP/.lifter/runs/s88-po/s88-po-7.verbatim.txt`, `s88-po-8.verbatim.txt`.
 - **FR-004**: Success, warning, error and info colors MUST be independent of the brand and meet the same contrast targets in both modes.
 - **FR-005**: A workspace brand color MUST be applicable at runtime to a page subtree. The system MUST validate it, derive variants per mode, and automatically use an accessible variant when the raw color fails a target. Invalid input falls back to the default brand.
 - **FR-006**: First visit MUST follow the device theme. A manual choice (dark, light, or follow device) MUST persist across reloads, and the correct theme MUST apply before first paint.
-- **FR-007**: Radii MUST be in the approved ranges (cards ~12–16 px, buttons ~8–10 px), with surfaces "luxurious and soft": subtle borders and low-intensity shadows.
+- **FR-007**: **SUPERSEDED for the Base44 redesign scope (2026-12-03).** Use the Base44 radii, glass and shadow treatment as specified by 032 FR-080 and the PO-7 reference; do not carry forward the former generic radius ranges or "low-intensity shadows" direction for that scope. Exact class/value contract is taken from the reference, not guessed. Source: `specs/032-design-system-portal-overhaul/decisions/s88-po-7-9.md`; `C:/Users/NEW LAP/.lifter/runs/s88-po/s88-po-7.verbatim.txt`.
 
 **Language & direction**
 
@@ -161,7 +163,7 @@ Users see the approved Glisse Liquid Glass treatment on the floating mobile navi
 
 **Typography & icons**
 
-- **FR-012**: English text MUST use Geist and Arabic text IBM Plex Sans Arabic, self-hosted, with system fallbacks. Display fonts (Inter Black, The Year of the Camel) MUST NOT be included in this feature.
+- **FR-012**: **SUPERSEDED for the Base44 redesign scope (2026-12-03).** Font selection for that scope is governed by 032 FR-080: EN Inter Tight for headings/display and Inter for body; AR Thmanyah Sans, per S88-PO-8 and the S84 typography record. Do not use the former Geist / IBM Plex Sans Arabic mapping for the redesigned surfaces. Source: `specs/032-design-system-portal-overhaul/decisions/s88-po-7-9.md`; `C:/Users/NEW LAP/.lifter/runs/s88-po/s88-po-7.verbatim.txt`, `s88-po-8.verbatim.txt`.
 - **FR-013**: Icons MUST be a simple, consistent outline style. Icon-only controls MUST have an accessible name.
 
 **Components & states**
@@ -176,7 +178,7 @@ Users see the approved Glisse Liquid Glass treatment on the floating mobile navi
 
 **App shell**
 
-- **FR-021**: At viewport widths of 1024px and above, the layout MUST show a vertical Liquid Glass sidebar at inline-start, with icons only by default and each icon name in a tooltip on pointer hover and keyboard focus. From 1024px through 1199px, the content column MUST clear the sidebar without overlap. Below 1024px, the layout MUST show the bottom bar with icons and visible labels, plus "More". This breakpoint and content-clearance behavior are approved by S31-PO-7 Q5.
+- **FR-021**: **SUPERSEDED for the Base44 redesign scope (2026-12-03).** The earlier 1024px Liquid Glass sidebar/bottom-bar shell contract does not define the new Base44 sidebar with collapse or its faithful selected 21st mobile navbar; those are governed by spec 032 FR-081 and FR-083, with S88-PO-7/9. Preserve this requirement only as historical F2 scope/evidence outside the redesign. Source: `specs/032-design-system-portal-overhaul/decisions/s88-po-7-9.md` and the cited PO records.
 - **FR-022**: Navigation configuration MUST be data-driven per role. Only Trainer (Home, Clients, Workout, Nutrition, More) and Client (Home, Workout, Nutrition, Progress, More) are defined. Other roles MUST be left undefined with an explicit open-decision marker. The shell is presentational only: it is not a permission boundary and contains no authorization logic.
 
 **Showcase & spike**
@@ -232,3 +234,9 @@ Users see the approved Glisse Liquid Glass treatment on the floating mobile navi
 - **Decision register:** `docs/04-changes-and-questions.md` (D-18), `specs/002-design-system/plan.md` (ND-1..ND-7 open-decision register), `DESIGN.md` sections 2, 4, 5, 10 and 11, plus the S21/S26/S27/S28 PO records cited in the Design System coverage PR. This entry applies to the already-merged F2 scope only.
 - **Result:** Zero open ambiguities in the behavior already decided for F2. Existing ND-1..ND-7 remain open as recorded in `plan.md`; no value or role navigation is inferred from this reconciliation. PR #28 shipped-scope additions are documented separately in the S30 Design System coverage PR.
 - **Evidence limit:** Static artifact, implementation and test inspection only; no tests were executed in this lane.
+
+### Session 2026-12-03 — Base44 redesign supersession
+
+- **Authority:** 032 FR-080–FR-084 and S88-PO-7/8 records at `specs/032-design-system-portal-overhaul/decisions/s88-po-7-9.md` and `C:/Users/NEW LAP/.lifter/runs/s88-po/s88-po-7.verbatim.txt`, `s88-po-8.verbatim.txt`.
+- **Decision:** For the Base44 redesign only, supersede this spec's old FR-003 brand, FR-007 radius/shadow, FR-012 font and FR-021 shell direction. Use Base44 visual tokens and class contract, EN Inter Tight + Inter, AR Thmanyah Sans, and 032's shell/mobile requirements. Existing WCAG 2.2 AA contrast requirements remain unchanged. Prior implementation/test evidence remains historical and is not evidence for the redesign.
+- **Scope:** No behavior, permission, backend, or app-code change is approved by this documentation reconciliation. No ambiguity remains in the supersession mapping; other F2 decisions remain governed by their existing PO records.

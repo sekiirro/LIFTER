@@ -1,0 +1,188 @@
+/*
+ * P20W nutrition print document, paper-first (A4 / Letter portrait), then the screen preview.
+ * Paper tokens (--paper-*) come from the PrintFrame sheet. Brand colour (--nutrition-print-brand)
+ * only tints the workspace name; everything else is neutral ink on white.
+ */
+.paper {
+  --ink: var(--paper-ink, #000000);
+  --muted: var(--paper-muted, #6c6c70);
+  --line: var(--paper-line, #c6c6c8);
+  --wash: var(--paper-fill, #f2f2f7);
+  inline-size: 100%;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.paper a {
+  color: inherit;
+}
+
+.cover {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-end: var(--space-4);
+  border-block-end: 1.5px solid var(--ink);
+}
+.cover h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.cover p {
+  margin: 0;
+  color: var(--muted);
+}
+.cover .brand {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--nutrition-print-brand, var(--ink));
+}
+
+.note {
+  margin: 0;
+  max-inline-size: 70ch;
+  white-space: pre-wrap;
+  color: var(--muted);
+}
+
+/* Macro strip: kcal / protein / carbs / fat as four equal columns. */
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.totals > div {
+  display: grid;
+  gap: 1px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--wash);
+}
+.totals dt {
+  overflow-wrap: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.totals dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.day {
+  margin-block-start: var(--space-8);
+}
+.day > h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+.meal {
+  margin-block-start: var(--space-5);
+}
+.meal > h3 {
+  margin: 0;
+  padding-block-end: var(--space-1);
+  border-block-end: 1px solid var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+.meal > h4 {
+  margin: var(--space-3) 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.foods {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.foods > li {
+  display: grid;
+  gap: 2px;
+  padding-block: var(--space-2);
+  border-block-end: 0.5px solid var(--line);
+}
+.foods > li > strong {
+  font-weight: 600;
+}
+.foods > li > p {
+  margin: 0;
+  color: var(--muted);
+}
+.foods > li ul {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+  color: var(--muted);
+}
+.foods .totals {
+  margin-block-start: var(--space-1);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+.foods .totals > div {
+  display: flex;
+  gap: var(--space-1);
+  padding: 0;
+  background: none;
+}
+.foods .totals dt,
+.foods .totals dd {
+  font-size: 11px;
+  font-weight: 500;
+}
+
+@page {
+  margin: 12mm 12mm 14mm;
+}
+@media print {
+  .paper {
+    font-size: 9pt;
+    line-height: 1.4;
+    --ink: #000000;
+    --muted: #4a4a4f;
+    --line: #8e8e93;
+    --wash: #ffffff;
+  }
+  .cover {
+    break-inside: avoid;
+  }
+  .cover h1 {
+    font-size: 22pt;
+  }
+  .totals > div {
+    border: 0.5pt solid var(--line);
+  }
+  .foods .totals > div {
+    border: 0;
+  }
+  .day {
+    margin-block-start: 8mm;
+  }
+  .day > h2 {
+    font-size: 14pt;
+    break-after: avoid;
+  }
+  .meal > h3,
+  .meal > h4 {
+    break-after: avoid;
+  }
+  .foods > li,
+  .totals {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

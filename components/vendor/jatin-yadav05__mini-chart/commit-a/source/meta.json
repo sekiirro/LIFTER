@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@jatin-yadav05/components/mini-chart",
+ "author": "jatin-yadav05",
+ "slug": "mini-chart",
+ "id": 9613,
+ "name": "Mini Chart",
+ "preview": "https://cdn.21st.dev/jatin-yadav05/mini-chart/default/preview.1765288344961.png",
+ "video": "https://cdn.21st.dev/jatin-yadav05/mini-chart/default/video.1765288344961.mp4",
+ "deps": "react",
+ "lines": 149,
+ "err": ""
+}

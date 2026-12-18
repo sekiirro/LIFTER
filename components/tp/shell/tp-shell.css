@@ -1,0 +1,563 @@
+/* Trainer Portal shell (T3-2). Apple DS tokens only; solid materials (no Liquid Glass). */
+
+[data-trainer-shell] {
+  max-width: 100%;
+  overflow-x: clip;
+  --tp-page-bg: var(--workspace-canvas);
+  --tp-topbar-h: 52px;
+}
+[data-trainer-shell] [data-slot='sidebar-inset'] {
+  background: var(--tp-page-bg);
+}
+
+.tp-skip {
+  position: absolute;
+  inset-inline-start: 12px;
+  inset-block-start: -64px;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--bg-grouped-secondary);
+  color: var(--label);
+  box-shadow: var(--shadow-popover);
+  font-weight: 600;
+}
+.tp-skip:focus {
+  inset-block-start: 12px;
+}
+
+/* Top bar — sticky, solid, hairline only once content scrolls under it. */
+.tp-topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--tp-topbar-h);
+  padding: 8px 16px;
+  background: var(--tp-page-bg);
+  box-shadow: 0 0.5px 0 var(--separator);
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  [data-trainer-shell] {
+    --tp-topbar-h: 60px;
+  }
+  .tp-topbar {
+    padding-inline: 12px;
+  }
+}
+
+.tp-icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 10px;
+  color: var(--label-2);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.tp-icon-btn:hover {
+  background: var(--fill-3);
+  color: var(--label);
+}
+.tp-icon-btn:active {
+  background: var(--fill-2);
+}
+.tp-icon-btn:focus-visible,
+.tp-search-trigger:focus-visible,
+.tp-tab:focus-visible,
+.tp-sheet-link:focus-visible,
+.tp-notice:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
+}
+
+.tp-bell-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.tp-bell-badge {
+  pointer-events: none;
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  min-inline-size: 16px;
+  block-size: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-capsule);
+  background: var(--destructive-fill);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--tp-page-bg);
+}
+
+/* Sidebar search trigger */
+.tp-search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 100%;
+  min-block-size: 34px;
+  padding: 0 8px 0 10px;
+  border-radius: 9px;
+  background: var(--fill-3);
+  color: var(--label-2);
+  font-size: var(--type-subheadline-size);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.tp-search-trigger:hover {
+  background: var(--fill-2);
+}
+.tp-search-label {
+  flex: 1;
+  min-inline-size: 0;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-collapsible='icon'] .tp-search-label,
+[data-collapsible='icon'] .tp-search-trigger .tp-kbd {
+  display: none;
+}
+.tp-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-block-size: 18px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--bg-grouped-secondary);
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+  color: var(--label-2);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .tp-search-trigger {
+    min-block-size: 44px;
+  }
+  .tp-search-trigger .tp-kbd {
+    display: none;
+  }
+}
+
+.tp-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--label-2);
+  font-weight: 500;
+}
+
+/* Mobile tab bar — solid bar with hairline, ≤767px only. */
+.tp-tabbar {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 40;
+  display: none;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px 4px env(safe-area-inset-bottom);
+  background: var(--bg-grouped-secondary);
+  box-shadow: 0 -0.5px 0 var(--separator);
+}
+@media (max-width: 767px) {
+  .tp-tabbar {
+    display: grid;
+  }
+}
+.tp-tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-block-size: 56px;
+  padding: 4px 2px;
+  border-radius: 10px;
+  color: var(--label-2);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+}
+.tp-tab span {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp-tab[aria-current='page'] {
+  color: var(--tint-text);
+}
+.tp-tab:active {
+  background: var(--fill-3);
+}
+.tp-tab-dot {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: calc(50% + 8px);
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-red);
+  box-shadow: 0 0 0 1.5px var(--bg-grouped-secondary);
+}
+[dir='rtl'] .tp-tab-dot {
+  inset-inline-start: auto;
+  inset-inline-end: calc(50% + 8px);
+}
+
+.tp-sheet-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--label);
+  font-size: var(--type-body-size);
+}
+.tp-sheet-link:hover {
+  background: var(--fill-3);
+}
+.tp-sheet-link[aria-current='page'] {
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--tint-text);
+  font-weight: 600;
+}
+
+/* Notifications popover */
+.tp-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  inline-size: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: start;
+}
+.tp-notice:hover {
+  background: var(--fill-3);
+}
+.tp-notice-dot {
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-block-start: 6px;
+  border-radius: 50%;
+  background: transparent;
+}
+.tp-notice[data-unread] .tp-notice-dot {
+  background: var(--tint);
+}
+.tp-notice[data-unread] .text-subheadline {
+  font-weight: 600;
+}
+
+/* Shared small pieces */
+.tp-pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 20px;
+  padding: 0 8px;
+  border-radius: var(--radius-capsule);
+  /* --tint-fill is a solid fill in this DS; pills need a soft tint. */
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  color: var(--tint-text);
+  font-size: var(--type-caption-1-size);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: var(--control-sm);
+  padding: 0 12px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-3);
+  color: var(--tint-text);
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+.tp-btn-secondary:hover {
+  background: var(--fill-2);
+}
+.tp-skel {
+  background: var(--fill-4);
+  animation: tp-pulse var(--duration-skeleton, 1.4s) ease-in-out infinite;
+}
+@keyframes tp-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Command palette */
+.tp-palette {
+  border-radius: 16px !important;
+}
+.tp-palette-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 54px;
+  padding: 0 16px;
+  box-shadow: 0 0.5px 0 var(--separator);
+}
+.tp-palette-list {
+  max-block-size: min(56vh, 440px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+.tp-palette-list [cmdk-group-heading] {
+  padding: 10px 10px 4px;
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.tp-palette-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 40px;
+  padding: 0 10px;
+  border-radius: 9px;
+  color: var(--label);
+  font-size: var(--type-body-size);
+  cursor: default;
+  user-select: none;
+}
+.tp-palette-item[data-selected='true'] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.tp-palette-item[data-selected='true'] svg {
+  color: inherit;
+}
+.tp-palette-item[data-selected='true'] .tp-pill {
+  background: color-mix(in srgb, var(--on-tint) 22%, transparent);
+  color: var(--on-tint);
+}
+/* The input row is the field: the caret + the row's tint hairline mark focus (no nested box). */
+.tp-palette-input input:focus-visible {
+  outline: none;
+}
+.tp-palette-input:focus-within {
+  box-shadow: 0 1px 0 var(--tint);
+}
+@media (pointer: coarse) {
+  .tp-palette-item {
+    min-block-size: 44px;
+  }
+}
+.tp-palette-foot {
+  display: flex;
+  gap: 16px;
+  padding: 8px 16px;
+  box-shadow: 0 -0.5px 0 var(--separator);
+  color: var(--label-2);
+  font-size: var(--type-caption-1-size);
+}
+@media (pointer: coarse) {
+  .tp-palette-foot {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-skel {
+    animation: none;
+  }
+  .tp-icon-btn,
+  .tp-search-trigger {
+    transition: none;
+  }
+}
+
+/* Showcase-only banner: makes synthetic data unmistakable. */
+.tp-preview-banner {
+  position: fixed;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  z-index: 60;
+  padding: 4px 10px;
+  border-radius: var(--radius-capsule);
+  background: var(--sys-yellow);
+  color: #000;
+  font-size: var(--type-caption-1-size);
+  font-weight: 700;
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  .tp-preview-banner {
+    inset-block-end: calc(78px + env(safe-area-inset-bottom));
+    inset-inline: 0;
+    inline-size: fit-content;
+    margin-inline: auto;
+  }
+}
+
+/* Status dot label (shared by Clients + Subscription). */
+.tp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--type-subheadline-size);
+  white-space: nowrap;
+}
+.tp-status::before {
+  content: '';
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-gray);
+}
+.tp-status[data-tone='green']::before {
+  background: var(--sys-green);
+}
+.tp-status[data-tone='red']::before {
+  background: var(--sys-red);
+}
+.tp-status[data-tone='blue']::before {
+  background: var(--sys-blue);
+}
+.tp-status[data-tone='orange']::before {
+  background: var(--sys-orange);
+}
+
+/* Shared page title + muted text (moved from clients.css for every TP page). */
+.tp-page-title {
+  margin: 0;
+  font-size: var(--type-large-title-size);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.tp-muted {
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+}
+
+/* Route loading skeleton (TpPageSkeleton) */
+.tp-skel-page {
+  display: grid;
+  gap: 12px;
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
+  padding: 28px 32px;
+}
+.tp-skel {
+  border-radius: 10px;
+  background: var(--fill-4);
+  animation: tp-skel-pulse 1.4s ease-in-out infinite;
+}
+.tp-skel-title {
+  inline-size: 220px;
+  block-size: 32px;
+}
+.tp-skel-line {
+  inline-size: min(420px, 80%);
+  block-size: 14px;
+}
+.tp-skel-rows {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 12px;
+}
+.tp-skel-row {
+  block-size: 64px;
+  border-radius: 12px;
+}
+@keyframes tp-skel-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (max-width: 720px) {
+  .tp-skel-page {
+    padding: 20px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tp-skel {
+    animation: none;
+  }
+}
+
+/* Keyboard shortcut reference (sheet + Settings), TP-PO-1 R7 */
+.tp-shortcuts {
+  display: grid;
+  gap: var(--space-5, 20px);
+}
+.tp-shortcuts-title {
+  margin: 0 0 var(--space-2, 8px);
+  padding-inline: var(--space-1, 4px);
+  color: var(--label-secondary, var(--label-2-solid));
+  font-size: var(--type-footnote-size, 13px);
+  font-weight: 600;
+}
+.tp-shortcuts-list {
+  display: grid;
+  margin: 0;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--bg-grouped-secondary);
+  overflow: hidden;
+}
+.tp-shortcut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 12px);
+  min-block-size: 44px;
+  padding-inline: var(--space-4, 16px);
+}
+.tp-shortcut + .tp-shortcut {
+  border-block-start: 0.5px solid var(--separator);
+}
+.tp-shortcut dt {
+  color: var(--label);
+  font-size: var(--type-subheadline-size, 15px);
+}
+.tp-shortcut dd {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.tp-shortcut-keys {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tp-shortcut .tp-kbd {
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  justify-content: center;
+  color: var(--label);
+  font-size: 12px;
+}
+.tp-shortcut-then {
+  color: var(--label-secondary, var(--label-2-solid));
+  font-size: 12px;
+}
+
+/* Trainer Settings grouped list rows (inset separators, iOS grouped list) */
+.tp-set-row + .tp-set-row {
+  box-shadow: inset 0 0.5px 0 var(--separator);
+}

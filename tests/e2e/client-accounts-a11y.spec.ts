@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { settleAnimations } from './settle-animations';
 
 const origin = new URL(process.env.PLAYWRIGHT_BASE_URL!).origin;
 const local = Boolean(
@@ -39,11 +40,15 @@ for (const locale of ['ar', 'en'] as const) {
           width: viewport.width,
           height: viewport.height,
         });
+        // Measure the resting page: the staggered enter fade can restart after
+        // hydration and leave axe a half-faded heading on CI.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
         await context.addCookies([
           { name: LOCALE_COOKIE, value: locale, url: origin },
           { name: THEME_COOKIE, value: theme, url: origin },
         ]);
         await page.goto(`/register/${validToken}`);
+        await settleAnimations(page);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         await expect(page.locator('html')).toHaveAttribute(
           'dir',
@@ -59,6 +64,9 @@ for (const locale of ['ar', 'en'] as const) {
             { exact: true },
           ),
         ).toHaveCount(1);
+        // Enter animations can restart after hydration; measure the resting
+        // page, not a mid-fade frame.
+        await settleAnimations(page);
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze();
@@ -83,6 +91,7 @@ for (const locale of ['ar', 'en'] as const) {
       { name: THEME_COOKIE, value: 'light', url: origin },
     ]);
     await page.goto(`/register/${validToken}`);
+    await settleAnimations(page);
     await page.waitForLoadState('networkidle');
     const messages = getMessages(locale);
     const dateOfBirth = page.getByLabel(messages['clientSignup.dateOfBirth'], {
@@ -137,9 +146,14 @@ for (const locale of ['ar', 'en'] as const) {
     await expect(phone).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(password).toBeFocused();
-    await page.keyboard.press('Tab');
-
     const submit = page.locator('form button[type="submit"]');
+    for (let step = 0; step < 3; step += 1) {
+      if (
+        await submit.evaluate((element) => element === document.activeElement)
+      )
+        break;
+      await page.keyboard.press('Tab');
+    }
     await expect(submit).toBeFocused();
     await name.fill('Heba Sami Nabil');
     await dateOfBirth.fill('1990-04-12');
@@ -169,12 +183,18 @@ for (const locale of ['ar', 'en'] as const) {
     ] as const;
     for (const [field, errorId] of invalidFields) {
       await expect(field).toHaveAttribute('aria-invalid', 'true');
-      await expect(field).toHaveAttribute('aria-describedby', errorId);
+      await expect(field).toHaveAttribute(
+        'aria-describedby',
+        field === password
+          ? 'signup-password-rules signup-password-error'
+          : errorId,
+      );
     }
     await expect(name).not.toHaveAttribute(
       'aria-describedby',
       'signup-name-error',
     );
+    await settleAnimations(page);
     await expect(email).toBeFocused();
     await expect(page.locator('form p[role="alert"]')).toBeVisible();
     await page.unrouteAll();

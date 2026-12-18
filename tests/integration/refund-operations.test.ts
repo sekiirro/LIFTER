@@ -105,7 +105,8 @@ it('T050 returns workspace-wide queue totals on every page without combining cur
     const [egpSubscription] =
       await tx`select id,client_id from public.subscriptions
       where workspace_id=${f.wsA.id} and registration_link_id=${egp.linkId}`;
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    // S93 BE-16 / FR-031 (20270108170400): Trainers cannot record payments.
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
     let usdRenewal: Record<string, unknown>;
     try {
@@ -217,14 +218,23 @@ it('records an atomic capped refund and replays its exact authorized receipt', a
   const f = await clientContext();
   await probe(async (tx) => {
     const ids = await graph(tx, f);
-    const input = request(f, ids);
+    const input = { ...request(f, ids), amount_minor: '1200' };
     const first = await refund(tx, f.po.userId, input);
     expect(first.status).toBe('ok');
+    const [refundScope] = await tx`
+      select app_private.f22_refund_scope(${f.wsA.id},${ids.subscription}) as scope,
+        (select coalesce(sum(-a.amount_minor),0)::text from public.refund_allocation_events a
+          where a.workspace_id=${f.wsA.id} and a.subscription_id=${ids.subscription}) as refunded_minor,
+        (select coalesce(sum(e.amount_minor),0)::text from public.payment_events e
+          where e.workspace_id=${f.wsA.id} and e.subscription_id=${ids.subscription}
+            and e.kind='collection'
+            and not exists(select 1 from public.payment_events x where x.reverses_event_id=e.id)) as collected_minor`;
+    console.info('refund queue scope diagnostic', refundScope);
     expect(first.receipt).toMatchObject({
       workspace_id: f.wsA.id,
       client_id: ids.client,
       purchase_id: ids.subscription,
-      amount_minor: '600',
+      amount_minor: '1200',
       currency: 'USD',
     });
     expect(Object.keys(first.receipt ?? {}).sort()).toEqual(
@@ -273,10 +283,138 @@ it('records an atomic capped refund and replays its exact authorized receipt', a
       expect(
         (queue!.result as { items: { client_id: string }[] }).items,
       ).not.toContainEqual(expect.objectContaining({ client_id: ids.client }));
+      const [allStatuses] = await tx`
+        select public.workspace_payment_queue(${f.wsA.id},'all',null,20) as result`;
+      const allStatusItems = (
+        allStatuses!.result as {
+          items: { client_id: string; payment_status: string }[];
+        }
+      ).items;
+      expect(allStatusItems).toContainEqual(
+        expect.objectContaining({
+          client_id: ids.client,
+          payment_status: 'refunded',
+        }),
+      );
+      const [paidQueue] = await tx`
+        select public.workspace_payment_queue(${f.wsA.id},'paid',null,20) as result`;
+      expect(
+        (paidQueue!.result as { items: { client_id: string }[] }).items,
+      ).not.toContainEqual(expect.objectContaining({ client_id: ids.client }));
+      const [refundedQueue] = await tx`
+        select public.workspace_payment_queue(${f.wsA.id},'refunded',null,20) as result`;
+      expect(
+        (refundedQueue!.result as { items: { client_id: string }[] }).items,
+      ).toContainEqual(expect.objectContaining({ client_id: ids.client }));
 
       await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: client!.auth_user_id, role: 'authenticated' })},true)`;
       const [status] = await tx`select public.client_self_status() as result`;
       expect(status!.result).toEqual({ status: 'not_permitted' });
+    } finally {
+      await tx`reset role`;
+    }
+  });
+});
+
+it('keeps partial refunds out of refunded and cancels their unpaid obligations', async () => {
+  const f = await clientContext();
+  await probe(async (tx) => {
+    const packageFixture = await createSynthetic(f, f.wsA.id);
+    const versionId = checkedLink(
+      await publish(f, packageFixture.id, {
+        tier_rank: 1,
+        price_minor: '1200',
+        currency: 'USD',
+      }),
+    ) as string;
+    const offer = checkedLink(
+      await f.po.client
+        .from('package_offers')
+        .select('id')
+        .eq('current_version_id', versionId)
+        .single(),
+    );
+    checkedLink(
+      await f.po.client.rpc('set_package_offer_available', {
+        workspace_id: f.wsA.id,
+        offer_id: offer.id,
+        available: true,
+      }),
+    );
+    const versionContext = { ...f, p: { ...f.p, versionId } };
+    const linkId = checkedLink(
+      await issueRegistrationLink(versionContext, f.po.client, {
+        installments: [
+          { seq: 1, amount_minor: '600', due_offset_days: 0 },
+          { seq: 2, amount_minor: '600', due_offset_days: 30 },
+        ],
+      }),
+    ) as string;
+    const partiallyRefunded = await graph(tx, f, {
+      versionId,
+      linkId,
+      amount: '600',
+      commission: '1',
+      issuedRows: [
+        { seq: 1, amount_minor: '600', due_offset_days: 0 },
+        { seq: 2, amount_minor: '600', due_offset_days: 30 },
+      ],
+    });
+    const [partialFixture] = await tx`
+      select s.id as subscription_id, i.amount_minor::text as installment_minor,
+        (select e.amount_minor::text from public.payment_events e
+          where e.subscription_id=s.id and e.kind='collection' limit 1) as collected_minor,
+        app_private.f12_actor_allowed(${f.wsA.id},'record_refund',true) as refund_allowed
+      from public.subscriptions s join public.subscription_installments i
+        on i.workspace_id=s.workspace_id and i.subscription_id=s.id
+      where s.id=${partiallyRefunded.subscription} order by i.seq limit 1`;
+    console.info('partial refund fixture inputs', partialFixture);
+    const partialResult = await refund(tx, f.po.userId, {
+      ...request(f, partiallyRefunded),
+      amount_minor: '300',
+    });
+    console.info('partial refund fixture diagnostic', partialResult);
+    expect(partialResult.status).toBe('ok');
+
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.po.userId, role: 'authenticated' })},true)`;
+    await tx`set local role authenticated`;
+    try {
+      const [legacy] = await tx`
+        select public.workspace_payment_queue(${f.wsA.id},null,100) as result`;
+      const legacyItems = (
+        legacy!.result as {
+          items: { client_id: string }[];
+        }
+      ).items;
+      expect(legacyItems).not.toContainEqual(
+        expect.objectContaining({ client_id: partiallyRefunded.client }),
+      );
+
+      const [installments] = await tx`
+        select public.workspace_payment_queue(${f.wsA.id},'installment',null,100) as result`;
+      expect(
+        (
+          installments!.result as {
+            items: { client_id: string; payment_status: string }[];
+          }
+        ).items,
+      ).not.toContainEqual(
+        expect.objectContaining({ client_id: partiallyRefunded.client }),
+      );
+      const [paidStatus] = await tx`
+        select public.workspace_payment_queue(${f.wsA.id},'paid',null,100) as result`;
+      expect(
+        (
+          paidStatus!.result as {
+            items: { client_id: string; payment_status: string }[];
+          }
+        ).items,
+      ).toContainEqual(
+        expect.objectContaining({
+          client_id: partiallyRefunded.client,
+          payment_status: 'paid',
+        }),
+      );
     } finally {
       await tx`reset role`;
     }

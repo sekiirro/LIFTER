@@ -73,14 +73,20 @@ export type StaffNotificationsProps = {
     id: string,
   ) => Promise<{ status: string }>;
   className?: string;
+  liquidGlass?: boolean;
+  onUnreadCountChange?: (count: number) => void;
 };
 
 export function formatCairoDate(value: string, locale: Locale = 'en'): string {
   try {
-    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-      dateStyle: 'medium',
-      timeZone: 'Africa/Cairo',
-    }).format(new Date(value));
+    return new Intl.DateTimeFormat(
+      locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
+      {
+        dateStyle: 'medium',
+        numberingSystem: 'latn',
+        timeZone: 'Africa/Cairo',
+      },
+    ).format(new Date(value));
   } catch {
     return value;
   }
@@ -231,10 +237,15 @@ export function StaffNotifications({
   onMarkRead,
   onDismiss,
   className,
+  liquidGlass = false,
+  onUnreadCountChange,
 }: StaffNotificationsProps) {
   const [open, setOpen] = useState(initialOpen);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
+  const [actionError, setActionError] = useState(false);
+  const [actionPending, setActionPending] = useState(false);
+  const actionInFlight = useRef(false);
   const [notifications, setNotifications] = useState<
     UnifiedStaffNotification[]
   >(initialNotifications ?? []);
@@ -312,33 +323,29 @@ export function StaffNotifications({
     };
   }, [open]);
 
-  const handleMarkRead = async (
+  const handleItemAction = async (
     item: UnifiedStaffNotification,
     index: number,
+    handler: typeof markReadHandler,
   ) => {
-    pendingFocusRef.current = { id: item.id, index };
+    if (actionInFlight.current) return;
+    actionInFlight.current = true;
+    setActionError(false);
+    setActionPending(true);
     try {
-      await markReadHandler(item.type, item.id);
+      const result = await handler(item.type, item.id);
+      if (result.status === 'ok' || result.status === 'not_found') {
+        pendingFocusRef.current = { id: item.id, index };
+        await loadNotifications();
+        setFocusNonce((n) => n + 1);
+      } else {
+        setActionError(true);
+      }
     } catch {
-      // Failures do not become unhandled rejections; state still reloads.
+      setActionError(true);
     } finally {
-      await loadNotifications();
-      setFocusNonce((n) => n + 1);
-    }
-  };
-
-  const handleDismiss = async (
-    item: UnifiedStaffNotification,
-    index: number,
-  ) => {
-    pendingFocusRef.current = { id: item.id, index };
-    try {
-      await dismissHandler(item.type, item.id);
-    } catch {
-      // Failures do not become unhandled rejections; state still reloads.
-    } finally {
-      await loadNotifications();
-      setFocusNonce((n) => n + 1);
+      actionInFlight.current = false;
+      setActionPending(false);
     }
   };
 
@@ -390,6 +397,10 @@ export function StaffNotifications({
   }, [notifications, focusNonce]);
 
   const unreadCount = notifications.filter((n) => n.readAt === null).length;
+
+  useEffect(() => {
+    onUnreadCountChange?.(unreadCount);
+  }, [onUnreadCountChange, unreadCount]);
   const bellLabel =
     unreadCount > 0
       ? interpolateNumbers(
@@ -487,23 +498,27 @@ export function StaffNotifications({
                       type="button"
                       variant="secondary"
                       className={styles.markReadButton}
-                      onClick={() => handleMarkRead(item, index)}
+                      aria-disabled={actionPending}
+                      onClick={() =>
+                        handleItemAction(item, index, markReadHandler)
+                      }
                       data-testid={`mark-read-${item.id}`}
                     >
                       {messages['staff.notifications.markRead']}
                     </Button>
                   )}
-                  {item.type === 'staff_notice' && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      className={styles.dismissButton}
-                      onClick={() => handleDismiss(item, index)}
-                      data-testid={`dismiss-${item.id}`}
-                    >
-                      {messages['toast.dismiss']}
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className={styles.dismissButton}
+                    aria-disabled={actionPending}
+                    onClick={() =>
+                      handleItemAction(item, index, dismissHandler)
+                    }
+                    data-testid={`dismiss-${item.id}`}
+                  >
+                    {messages['toast.dismiss']}
+                  </Button>
                 </div>
               </div>
             </li>
@@ -532,6 +547,7 @@ export function StaffNotifications({
             if (next) {
               setLoading(true);
               setError(false);
+              setActionError(false);
             }
             return next;
           });
@@ -551,7 +567,11 @@ export function StaffNotifications({
       {open && (
         <div
           id="staff-notifications-panel"
-          className={styles.panel}
+          className={
+            liquidGlass
+              ? `${styles.panel} glass ${styles.glassPanel}`
+              : styles.panel
+          }
           data-testid="staff-notifications-panel"
           role="dialog"
           aria-labelledby="staff-notifications-title"
@@ -580,7 +600,14 @@ export function StaffNotifications({
               <Icon name="x" />
             </Button>
           </header>
-          <div className={styles.panelBody}>{renderContent()}</div>
+          <div className={styles.panelBody} aria-busy={actionPending}>
+            {actionError && (
+              <p role="alert" className={styles.errorDescription}>
+                {messages['states.error.description']}
+              </p>
+            )}
+            {renderContent()}
+          </div>
         </div>
       )}
     </div>

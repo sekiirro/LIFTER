@@ -15,12 +15,15 @@ function sourceFiles(directory: string): string[] {
 
 describe('production staff Forms route boundary', () => {
   it('binds the authenticated route to the persisted adapter without mock modules', () => {
-    const route = readFileSync(
-      resolve(root, 'app/(app)/forms/page.tsx'),
-      'utf8',
-    );
+    const route = [
+      'app/(app)/(gated)/forms/page.tsx',
+      'app/(app)/(gated)/studio/forms/page.tsx',
+      'app/(app)/forms/loadFormsStudio.tsx',
+    ]
+      .map((file) => readFileSync(resolve(root, file), 'utf8'))
+      .join('\n');
     const productionClient = readFileSync(
-      resolve(root, 'app/(app)/forms/ProductionFormsConsole.tsx'),
+      resolve(root, 'components/tp/forms-studio/LiveFormsStudio.tsx'),
       'utf8',
     );
     const serverActions = readFileSync(
@@ -31,7 +34,10 @@ describe('production staff Forms route boundary', () => {
       resolve(root, 'components/forms/FormsStaffConsole.tsx'),
       'utf8',
     );
-    const appHome = readFileSync(resolve(root, 'app/(app)/page.tsx'), 'utf8');
+    const appHome = readFileSync(
+      resolve(root, 'app/(app)/(gated)/(home)/page.tsx'),
+      'utf8',
+    );
     const mockImports = [
       ...sourceFiles('app'),
       ...sourceFiles('components'),
@@ -41,7 +47,7 @@ describe('production staff Forms route boundary', () => {
       ),
     );
 
-    expect(route).toContain('requireActor');
+    expect(route).toContain('requireCachedActor');
     expect(route).toContain('author_forms');
     expect(route).toContain('activeWorkspaceIds');
     expect(serverActions).toContain("'use server'");
@@ -53,7 +59,9 @@ describe('production staff Forms route boundary', () => {
     expect(productionClient).not.toContain('mock-staff-adapter');
     expect(productionClient).not.toContain('FormsStaffDemo');
     expect(staffConsole).not.toContain('mock-staff-adapter');
-    expect(productionClient).toContain('demo={false}');
+    // The shared studio has no demo mode at all (stronger than demo={false}).
+    expect(productionClient).toContain('<FormsStudio');
+    expect(productionClient).not.toMatch(/demo/iu);
     expect(mockImports).toEqual(['components/forms/FormsStaffDemo.tsx']);
     expect(appHome).toContain("roleHasCapability(actor.role, 'author_forms')");
     expect(appHome).toContain("m['forms.staffTitle']");

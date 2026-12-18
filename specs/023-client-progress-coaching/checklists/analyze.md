@@ -1,5 +1,16 @@
 # Analyze: 023 Client Progress Coaching (P5 Progress)
 
+## S87-PO-11 C4 route-only Analyze — 2027-01-03
+
+Re-analyzed after adding FR-039/SC-012, task T055 and the plan note for the C4 route-only redirect (S54-R6). Authority: `C:/Users/NEW LAP/.lifter/runs/s87-po/s87-po-11.verbatim.txt`, C4, quoted exactly in `spec.md` Clarifications.
+
+### Entry check — PASS for T055
+
+- `spec.md` has numbered FR-039, measurable SC-012, GWT scenario 5, and cites the exact PO decision.
+- `plan.md` limits this slice to `/check-ins` → `/forms?tab=rules`; no setting UI or schedule behavior change.
+- `tasks.md` adds T055 [FR-039, SC-012], with route test and existing API preservation.
+- **CRITICAL: 0; HIGH: 0.** No product ambiguity for the explicit redirect. Per-template trigger/delay/recurrence semantics are excluded pending PO decisions, so this analysis does not authorize them.
+
 ## Date update 2026-11-24 (T051 docs half closed)
 
 Date: 2026-11-24 UTC. Scope: `specs/023-client-progress-coaching/`. The only spec-artifact change is the `tasks.md` T051 status/evidence text (task ticked `[x]` with Verified command, path and gate evidence); stale F23 references in `docs/` were also corrected. No FR, SC, acceptance-scenario or plan design text changed, so this is a date update rather than a new full Analyze (S54-R6; S29-PO-3 Q5). Result: 0 open CRITICAL, 0 open HIGH. T051 is closed on origin/main base `788cf3a1`; T052/T004 stay CANCELLED and T054 remains orchestrator-owned.

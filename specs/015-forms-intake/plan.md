@@ -42,6 +42,10 @@ The PO approved In-App + Telegram, no Email, preservation of escalation rules an
 **Constraints**: Sensitive health data; forced tenant RLS; two authorization walls; audited fail-closed reads; append-only versioning except the D-29 erasure exception; no browser persistence, cache, Realtime or service-role answer path; fixed Cairo D-03 calendar; no real-data alerting without complete P4 facts. D1 erasure is automatic and server-validated only; no human trigger or direct PO/WO/Trainer/Client/service-role delete. It deletes inapplicable answer values across versions and their answer-change/access-view audit rows only, never financial/authentication/authorization/security/unrelated audit; it is legal-hold defer+alert, idempotent, tenant-isolated and fail-closed. The control record stores counts only with no IDs; answer content is never logged; RET-3 purges all recoverable copies within 30 days.
 **Scale/Scope**: Six user stories, FR-001-FR-040; Q3 audiences include all active workspace clients, joining/onboarding clients, searched specific clients, custom recurrence, and renewal actual-start triggers.
 
+### BE-13 read-only sending-rules seam
+
+Add one SECURITY DEFINER RPC returning the existing persisted per-form assignment-policy rows, approved client ID/name options, and a boolean derived from the existing `lifter-f15-alerts` cron job's presence and active state. Authorization mirrors `configure_intake_assignment_policy`: the existing PO/WO/Trainer `assign_intake_form` capability plus current workspace access; authenticated denied/unknown targets use the generic `not_found` shape and anonymous EXECUTE remains revoked. Read only; no audit/write side effects, policy changes, assignment creation, or scheduler activation. The typed server-only adapter consumes this RPC. S93-PO-16 withdraws PDN-S93-BE13-SOL-07: FR-037 nested conditions and budget-derived option sets are independently in scope for T162; this is not added to the read RPC scope.
+
 ## Constitution Check
 
 - **I Strict Workspace Isolation**: pass by design only when every tenant relation uses `(workspace_id,id)`, forced RLS, current app authorization, generic foreign/nonexistent denials and cross-tenant negative tests.
@@ -229,3 +233,7 @@ Requirements: FR-004/030; success criterion SC-030. Keep `FormsStaffAdapter.reti
 Under FR-003/031, keep renewal assignment idempotency keyed to the immutable renewal row. Resolve its current revised service start by `renewal_id`, then confirm that the row belongs to the eligible client and continuous subscription before checking F13 active entitlement. Test two renewals on one subscription, each delivered once at its own boundary, plus a mutation that substitutes subscription identity for renewal identity. Use a forward migration preserving the existing security attributes and grants; Stack C only.
 
 This S53 contract supersedes the interim T151 adapter mapping that accepted the RPC acknowledgement as bare success; the RPC response itself remains unchanged.
+
+## S88 C18 scoped architecture note
+
+The S88 C18 dismissal slice uses the architect-assigned Stack B and migration range 20270104000000–20270104235959. This lane assignment governs over historical Stack D-only notes above. Extend the existing recipient-only F15 inbox with dismissal state/RPC and hide only the acting recipient's dismissed rows. No new notification surface is introduced.

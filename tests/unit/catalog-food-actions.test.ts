@@ -5,6 +5,7 @@ const { createFoodMock, candidatesMock } = vi.hoisted(() => ({
   candidatesMock: vi.fn(),
 }));
 
+vi.mock('server-only', () => ({}));
 vi.mock('../../lib/catalog/server', () => ({
   createFood: createFoodMock,
   foodDuplicateCandidates: candidatesMock,
@@ -230,6 +231,9 @@ describe('catalog food server actions', () => {
           names: { ar: 'أرز مطبوخ', en: 'Cooked rice' },
           basis: 'g',
           kcal: 130,
+          // Food Library redesign: match type and version are privacy-safe (FR-013 bars provenance only).
+          match: 'near',
+          version: 3,
         },
       ],
     });

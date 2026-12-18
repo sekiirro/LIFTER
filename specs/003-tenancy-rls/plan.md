@@ -25,49 +25,49 @@ A pure TypeScript `authorize()` mirrors the same matrix. A reusable integration 
 
 ## Constitution Check
 
-| Principle | Status |
-|---|---|
-| I Isolation | `workspace_id` plus composite `(workspace_id, id)` on memberships. Two walls: `authorize()` and forced RLS keyed to `auth.uid()`. Every table and governance write has a foreign-workspace negative test. ✅ |
-| II Money | N/A ✅ |
-| III Governance | Only the PO writes workspaces, memberships and roles. The role is stored once per staff identity (consistent across workspaces). Unlisted Sales rights are denied. ✅ |
-| IV Scope | Matrix copied from approved D-09/D-10 (Architecture v3), plus the PO-only governance and export rights from Constitution III / BRD. Open items are denied and listed. ✅ |
-| VI People | Memberships are revoked, never deleted, so history is preserved. ✅ |
-| VII Privacy | Synthetic test emails only. Audit emission is deferred to F5; `granted_by`/`revoked_by` are recorded now. ✅ (tracked) |
-| IX Reliability | N/A ✅ |
-| Platform | Supabase per Architecture v3. Local stack in CI at $0. ✅ |
-| Workflow | Integration tests join the CI gate (Roadmap QG-2). ✅ |
+| Principle      | Status                                                                                                                                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| I Isolation    | `workspace_id` plus composite `(workspace_id, id)` on memberships. Two walls: `authorize()` and forced RLS keyed to `auth.uid()`. Every table and governance write has a foreign-workspace negative test. ✅ |
+| II Money       | N/A ✅                                                                                                                                                                                                       |
+| III Governance | Only the PO writes workspaces, memberships and roles. The role is stored once per staff identity (consistent across workspaces). Unlisted Sales rights are denied. ✅                                        |
+| IV Scope       | Matrix copied from approved D-09/D-10 (Architecture v3), plus the PO-only governance and export rights from Constitution III / BRD. Open items are denied and listed. ✅                                     |
+| VI People      | Memberships are revoked, never deleted, so history is preserved. ✅                                                                                                                                          |
+| VII Privacy    | Synthetic test emails only. Audit emission is deferred to F5; `granted_by`/`revoked_by` are recorded now. ✅ (tracked)                                                                                       |
+| IX Reliability | N/A ✅                                                                                                                                                                                                       |
+| Platform       | Supabase per Architecture v3. Local stack in CI at $0. ✅                                                                                                                                                    |
+| Workflow       | Integration tests join the CI gate (Roadmap QG-2). ✅                                                                                                                                                        |
 
 ## NEEDS DECISION (closed)
 
-| # | Item | F3 handling |
-|---|---|---|
-| — | None | ND-F3-2 and ND-F3-3 are resolved in the Resolved Decisions section. |
+| #   | Item | F3 handling                                                         |
+| --- | ---- | ------------------------------------------------------------------- |
+| —   | None | ND-F3-2 and ND-F3-3 are resolved in the Resolved Decisions section. |
 
 ## IMPLEMENTATION BLOCKERS AND PO GATES
 
-| ID | Feature | Status |
-|---|---|---|
-| S36-Q1 | 003 final-Platform-Owner guard | **SUPERSEDED by S37-PO-3 and S37-PO-4** (was option (a), #50 bullet). The atomic demotion on membership revocation is removed. Whether a membership revocation removes PO access is S37-Q5. |
-| S36-Q2 | 003 membership-revocation demotion target | **SUPERSEDED by S37-PO-3 and S37-PO-4** (demotion clause of S36-Q2 = C). The `workspace_owner` target is removed. Zero access, no automatic membership and the stale-session block remain (FR-016). |
-| S37-Q1 | 003 stale-session enforcement mechanism | **RESOLVED.** Existing per-request DB/RLS and app-layer re-read (`research.md`, S37 audit). No new mechanism; not a gap. |
-| S37-Q2 | 003 other active memberships of a demoted identity | **REMOVED (moot).** It depended on the atomic demotion removed by S37-PO-3 and S37-PO-4. |
-| S37-Q3 | 003 Platform Owner's own workspace creation | **RESOLVED by S37-PO-3.** Manual creation through the normal PO-only write; no auto-provisioning; no automatic membership. |
-| S37-Q4 | 003 old-account deletion step (S37-PO-4) | **RESOLVED by S37-PO-16 (A).** The old account is not hard-deleted. After a replacement PO is authorized, it goes through F11/F12 safe deletion (revoke access, release email/phone, retain history). Spec 003 adds no deletion mechanism and only references F11/F12 for that step. The RESTRICT FK and the no-delete trigger are unchanged. |
-| S37-Q5 | 003 membership revocation and Platform Owner access | **RESOLVED by S37-PO-16 (A).** Membership revocation removes workspace access only; the Platform Owner role remains and role-based Platform Owner access is unchanged. A revoked Platform Owner membership changes only the membership row. T022 and T024 are characterization tests (no refusal asserted); the PO case of T025 is asserted under this answer. |
-| S37-Q6 | 003 app-layer denial of a stale actor object (FR-016(c)) | **RESOLVED by S37-PO-16 (A).** Authorization is reloaded from the database per request. `authorize()` stays pure (FR-007), every request obtains its actor through `getActor()`, and in-flight requests may complete; the PO accepted this in-request window. T027(d) is a characterization of this contract. |
-| S37-Q7 | 003 membership revocation in the last-PO guard list | **RESOLVED by S38-R1** (architect ruling, not a PO decision). The S36-PO-2 clause (2) guard-list wording is kept. Under S37-PO-16 (S37-Q5=A) a membership revocation cannot remove the last Platform Owner, so its branch is a characterization (T022, T024). CodeRabbit thread `PRRT_kwDOVYgYQ861EHLA` answered. |
-| PO-ESCALATION G1 | 003 trainer departure | **RESOLVED by S35-PO-1 G1=A.** Departure = deactivate + revoke memberships/access; no deletion of the auth user or staff_profiles row; audit attribution preserved. The RESTRICT FK and no-delete guards remain. FR-015/SC-007 and T017-T019 rewritten to this model. No deactivation capability exists yet; T020 tracks adding it. |
+| ID               | Feature                                                  | Status                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S36-Q1           | 003 final-Platform-Owner guard                           | **SUPERSEDED by S37-PO-3 and S37-PO-4** (was option (a), #50 bullet). The atomic demotion on membership revocation is removed. Whether a membership revocation removes PO access is S37-Q5.                                                                                                                                                                    |
+| S36-Q2           | 003 membership-revocation demotion target                | **SUPERSEDED by S37-PO-3 and S37-PO-4** (demotion clause of S36-Q2 = C). The `workspace_owner` target is removed. Zero access, no automatic membership and the stale-session block remain (FR-016).                                                                                                                                                            |
+| S37-Q1           | 003 stale-session enforcement mechanism                  | **RESOLVED.** Existing per-request DB/RLS and app-layer re-read (`research.md`, S37 audit). No new mechanism; not a gap.                                                                                                                                                                                                                                       |
+| S37-Q2           | 003 other active memberships of a demoted identity       | **REMOVED (moot).** It depended on the atomic demotion removed by S37-PO-3 and S37-PO-4.                                                                                                                                                                                                                                                                       |
+| S37-Q3           | 003 Platform Owner's own workspace creation              | **RESOLVED by S37-PO-3.** Manual creation through the normal PO-only write; no auto-provisioning; no automatic membership.                                                                                                                                                                                                                                     |
+| S37-Q4           | 003 old-account deletion step (S37-PO-4)                 | **RESOLVED by S37-PO-16 (A).** The old account is not hard-deleted. After a replacement PO is authorized, it goes through F11/F12 safe deletion (revoke access, release email/phone, retain history). Spec 003 adds no deletion mechanism and only references F11/F12 for that step. The RESTRICT FK and the no-delete trigger are unchanged.                  |
+| S37-Q5           | 003 membership revocation and Platform Owner access      | **RESOLVED by S37-PO-16 (A).** Membership revocation removes workspace access only; the Platform Owner role remains and role-based Platform Owner access is unchanged. A revoked Platform Owner membership changes only the membership row. T022 and T024 are characterization tests (no refusal asserted); the PO case of T025 is asserted under this answer. |
+| S37-Q6           | 003 app-layer denial of a stale actor object (FR-016(c)) | **RESOLVED by S37-PO-16 (A).** Authorization is reloaded from the database per request. `authorize()` stays pure (FR-007), every request obtains its actor through `getActor()`, and in-flight requests may complete; the PO accepted this in-request window. T027(d) is a characterization of this contract.                                                  |
+| S37-Q7           | 003 membership revocation in the last-PO guard list      | **RESOLVED by S38-R1** (architect ruling, not a PO decision). The S36-PO-2 clause (2) guard-list wording is kept. Under S37-PO-16 (S37-Q5=A) a membership revocation cannot remove the last Platform Owner, so its branch is a characterization (T022, T024). CodeRabbit thread `PRRT_kwDOVYgYQ861EHLA` answered.                                              |
+| PO-ESCALATION G1 | 003 trainer departure                                    | **RESOLVED by S35-PO-1 G1=A.** Departure = deactivate + revoke memberships/access; no deletion of the auth user or staff_profiles row; audit attribution preserved. The RESTRICT FK and no-delete guards remain. FR-015/SC-007 and T017-T019 rewritten to this model. No deactivation capability exists yet; T020 tracks adding it.                            |
 
 ## Resolved Decisions
 
-| Decision | Source | Outcome |
-|---|---|---|
-| Sales coaching rights | S30-PO-3 Q6 | `coaching_work` is allowed for PO/WO/Trainer and denied for Sales. |
-| Active roster visibility | S30-PO-3 Q7 | A WO sees active members. |
-| Final Platform Owner guard | S30-PO-3 Q8 | The database refuses to remove or demote the final Platform Owner; transfer works by adding a new PO first. |
-| Departed trainer departure | S35-PO-1 G1=A | Deactivate + revoke memberships/access; no deletion of the auth user or staff_profiles row; audit attribution preserved. The RESTRICT FK and no-delete guards remain. No deactivation capability exists yet; T020 tracks adding it. |
-| Last-PO guard scope | S34-PO-1 G2=A, amended by S36-PO-2 | The guard applies to operations affecting valid Platform Owner count, including membership revocation (S36-PO-2). The atomic demotion of S36-Q1 option (a) and the S36-Q2 = C target role are superseded by S37-PO-3 and S37-PO-4. |
-| Revocation semantics | S36-Q2 = C (#50 bullet), demotion clause superseded by S37-PO-3 and S37-PO-4 | Revoked membership grants zero access to non-PO roles; a Platform Owner's membership revocation does not change PO access (S37-Q5 = A); no automatic membership creation; stale-session authorization bypass blocked (FR-016). Ownership change: authorize a replacement PO first, then the old account goes through F11/F12 safe deletion (S37-Q4 = A). |
+| Decision                   | Source                                                                       | Outcome                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sales coaching rights      | S30-PO-3 Q6                                                                  | `coaching_work` is allowed for PO/WO/Trainer and denied for Sales.                                                                                                                                                                                                                                                                                       |
+| Active roster visibility   | S30-PO-3 Q7                                                                  | A WO sees active members.                                                                                                                                                                                                                                                                                                                                |
+| Final Platform Owner guard | S30-PO-3 Q8                                                                  | The database refuses to remove or demote the final Platform Owner; transfer works by adding a new PO first.                                                                                                                                                                                                                                              |
+| Departed trainer departure | S35-PO-1 G1=A                                                                | Deactivate + revoke memberships/access; no deletion of the auth user or staff_profiles row; audit attribution preserved. The RESTRICT FK and no-delete guards remain. No deactivation capability exists yet; T020 tracks adding it.                                                                                                                      |
+| Last-PO guard scope        | S34-PO-1 G2=A, amended by S36-PO-2                                           | The guard applies to operations affecting valid Platform Owner count, including membership revocation (S36-PO-2). The atomic demotion of S36-Q1 option (a) and the S36-Q2 = C target role are superseded by S37-PO-3 and S37-PO-4.                                                                                                                       |
+| Revocation semantics       | S36-Q2 = C (#50 bullet), demotion clause superseded by S37-PO-3 and S37-PO-4 | Revoked membership grants zero access to non-PO roles; a Platform Owner's membership revocation does not change PO access (S37-Q5 = A); no automatic membership creation; stale-session authorization bypass blocked (FR-016). Ownership change: authorize a replacement PO first, then the old account goes through F11/F12 safe deletion (S37-Q4 = A). |
 
 Resolved within this reconciliation (both sides):
 
@@ -96,10 +96,9 @@ docs/BOOTSTRAP.md? → no: README section "Local database & isolation tests" + P
 
 ## Complexity Tracking
 
-| Deviation | Why | Simpler alternative rejected |
-|---|---|---|
+| Deviation                            | Why                                                        | Simpler alternative rejected                                                                    |
+| ------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | The matrix exists in both TS and SQL | Two walls (Architecture v3). The database can't import TS. | A single source generating both needs a codegen step. The parity test gives the same guarantee. |
-
 
 ## S30-PO-3 governance amendment plan (documentation proposal)
 
@@ -108,6 +107,10 @@ docs/BOOTSTRAP.md? → no: README section "Local database & isolation tests" + P
 - **FR-015 / SC-007 — departed-trainer departure (resolved by S35-PO-1 G1=A)**: departure is performed by deactivating the trainer's access — revoking all of their workspace memberships and removing staff access — without deleting the auth user or the `staff_profiles` row; audit attribution is preserved. The existing `ON DELETE RESTRICT` foreign key and `staff_profiles_no_delete` trigger remain; no deletion, cascade, FK/trigger change, detach, anonymization, or reassignment is authorized. The current schema has no dedicated deactivation capability; T020 tracks adding it (tagged FR-015). T017 establishes tests for the deactivate+revoke model (auth user and `staff_profiles` row remain; memberships revoked; audit preserved; protected rows intact); T018 implements only the selected deactivation capability in a new forward-only migration (S32-R1 all-origin-refs uniqueness); T019 records independent security/audit review and executed evidence.
 - **FR-016 / SC-008 — revocation and ownership-change semantics (documentation only)**: the atomic demotion is removed (S37-PO-3, S37-PO-4). A revoked non-PO membership grants zero access (T025). A revocation or ownership change inserts no membership row (T026). Stale-session authorization is tested as denial against the existing per-request authorization (T027; S37-Q1 resolved). The app-layer clause of FR-016(c) is met by the per-request contract (S37-Q6 = A). The PO-access effect of membership revocation is none (S37-Q5 = A). Platform Owner workspace creation is manual (S37-Q3 resolved by S37-PO-3).
 - No migration, code, test, or deletion mechanism is authored in this cycle. High-risk RLS/auth changes require architect review and executed mutation tests.
+
+### S93-PO-16 amendment — FR-017 / SC-009
+
+The PO's verbatim decision is recorded in `spec.md` Clarifications. Implementation is explicit per-route: audit WO Portal page gates, selected-workspace resolution, readers and RPC authorization; add PO where a route's read contract is intended for all workspaces, without blanket bypasses or mutation-capability changes. Keep every non-PO active-workspace and role restriction. Revenue is explicitly in scope. See T028.
 
 ### Clarification status
 

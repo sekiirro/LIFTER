@@ -90,7 +90,7 @@ function clientOptions(apiKey) {
   };
 }
 
-async function credentialsFor(stack) {
+async function credentialsFor(stack, fixtureWorkspace) {
   const path = `C:/Users/NEW LAP/.lifter/p9/datasets/credentials-stack${stack}.md`;
   let credentials;
   try {
@@ -124,6 +124,17 @@ async function credentialsFor(stack) {
       const key = `client_${state}_${String(i).padStart(2, '0')}`;
       credentials[key] ??= {
         email: `p9-client-${state}-${String(i).padStart(2, '0')}@example.test`,
+        password: randomBytes(18).toString('base64url') + 'aA1!',
+      };
+    }
+  }
+  if (fixtureWorkspace) {
+    const clientOffset = fixtureWorkspace.clientOffset ?? 0;
+    for (let i = 1; i <= 12; i += 1) {
+      const suffix = String(clientOffset + i).padStart(2, '0');
+      const key = `be16_cairo_client_${suffix}`;
+      credentials[key] ??= {
+        email: `${key}@example.test`,
         password: randomBytes(18).toString('base64url') + 'aA1!',
       };
     }
@@ -321,6 +332,7 @@ export async function seedDataset({
   stack,
   state,
   reset = true,
+  fixtureWorkspace = null,
   includeReader = false,
   adminClient,
   authClientFactory,
@@ -348,7 +360,17 @@ export async function seedDataset({
   await ensureLocalAdmissionKeys(dbUrl);
   const admin =
     adminClient ?? createClient(url, serviceKey, clientOptions(serviceKey));
-  const credentials = await credentialsFor(stack);
+  const credentials = await credentialsFor(stack, fixtureWorkspace);
+  const datasetCredentials = { ...credentials };
+  if (fixtureWorkspace) {
+    const clientOffset = fixtureWorkspace.clientOffset ?? 0;
+    for (let i = 1; i <= 12; i += 1) {
+      const suffix = String(i).padStart(2, '0');
+      const fixtureSuffix = String(clientOffset + i).padStart(2, '0');
+      datasetCredentials[`client_full_${suffix}`] =
+        credentials[`be16_cairo_client_${fixtureSuffix}`];
+    }
+  }
   const users = {};
   const actors = {};
   const signedClients = {};
@@ -370,29 +392,64 @@ export async function seedDataset({
     }
   }
 
-  const workspaceCount = { empty: 0, sparse: 1, full: 2, overflow: 1 }[state];
+  if (
+    fixtureWorkspace &&
+    (stack !== 'C' ||
+      state !== 'full' ||
+      fixtureWorkspace.id !== '8c7b63e6-5cba-4948-b55e-cb76174b2f27' ||
+      fixtureWorkspace.name !== 'P9 Cairo Studio' ||
+      fixtureWorkspace.slug !== 's89-rich-cairo')
+  )
+    throw new Error('Refusing an unapproved BE-16 fixture workspace scope');
+  const workspaceCount = fixtureWorkspace
+    ? 1
+    : { empty: 0, sparse: 1, full: 2, overflow: 1 }[state];
   const workspaces = [];
   if (workspaceCount) {
-    for (let i = 0; i < workspaceCount; i += 1) {
-      const name =
-        state === 'overflow'
-          ? `نادي القاهرة الرياضي — مركز لياقة ورياضة متكامل وتجهيزات تدريب متقدمة | Cairo Performance Wellness Studio ${i + 1}`
-          : `P9 ${i === 0 ? 'Cairo' : 'Alexandria'} Studio`;
-      const { data, error } = await admin
-        .from('workspaces')
-        .upsert(
-          {
-            name,
-            slug: `p9-dataset-${i + 1}`,
-            created_by: users.platform_owner,
-          },
-          { onConflict: 'slug' },
-        )
-        .select('id')
-        .single();
-      if (error)
-        throw new Error(`Synthetic workspace insert failed: ${error.message}`);
-      workspaces.push(data.id);
+    if (fixtureWorkspace) {
+      const { data: existingWorkspace, error: lookupWorkspaceError } =
+        await admin
+          .from('workspaces')
+          .select('id,name,slug')
+          .eq('id', fixtureWorkspace.id)
+          .maybeSingle();
+      if (lookupWorkspaceError)
+        throw new Error(
+          `Synthetic workspace lookup failed: ${lookupWorkspaceError.message}`,
+        );
+      if (!existingWorkspace)
+        throw new Error(
+          'Refusing to create BE-16 fixture workspace: target workspace is absent',
+        );
+      if (existingWorkspace.name !== fixtureWorkspace.name)
+        throw new Error(
+          'Refusing BE-16 fixture work: workspace identity mismatch',
+        );
+      workspaces.push(existingWorkspace.id);
+    } else {
+      for (let i = 0; i < workspaceCount; i += 1) {
+        const name =
+          state === 'overflow'
+            ? `نادي القاهرة الرياضي — مركز لياقة ورياضة متكامل وتجهيزات تدريب متقدمة | Cairo Performance Wellness Studio ${i + 1}`
+            : `P9 ${i === 0 ? 'Cairo' : 'Alexandria'} Studio`;
+        const { data, error } = await admin
+          .from('workspaces')
+          .upsert(
+            {
+              name,
+              slug: `p9-dataset-${i + 1}`,
+              created_by: users.platform_owner,
+            },
+            { onConflict: 'slug' },
+          )
+          .select('id')
+          .single();
+        if (error)
+          throw new Error(
+            `Synthetic workspace insert failed: ${error.message}`,
+          );
+        workspaces.push(data.id);
+      }
     }
     const memberships = [
       ['workspace_owner', 0],
@@ -496,6 +553,8 @@ export async function seedDataset({
             .eq('workspace_id', workspaces[workspaceIndex])
             .eq('package_id', category.data)
             .eq('tier_rank', tierRank)
+            .order('id', { ascending: true })
+            .limit(1)
             .maybeSingle();
           if (existing.error)
             throw new Error(
@@ -581,13 +640,22 @@ export async function seedDataset({
                   ? 'Egypt'
                   : 'International')
           ) {
+            const { data: versionMeta, error: versionMetaError } =
+              await actors.platform_owner
+                .from('package_versions')
+                .select('price_minor,currency')
+                .eq('workspace_id', workspaces[workspaceIndex])
+                .eq('id', versionId)
+                .single();
+            if (versionMetaError || !versionMeta)
+              throw new Error(
+                `Synthetic package version lookup failed: ${versionMetaError?.message ?? 'missing version'}`,
+              );
             primaryVersionByWorkspace[workspaceIndex] = versionId;
-            primaryCurrencyByWorkspace[workspaceIndex] =
-              state === 'overflow' || market === 'Egypt' ? 'EGP' : 'USD';
-            primaryPriceByWorkspace[workspaceIndex] =
-              state === 'overflow'
-                ? '9007199254740993'
-                : String(120000 + tierRank * 5000);
+            primaryCurrencyByWorkspace[workspaceIndex] = versionMeta.currency;
+            primaryPriceByWorkspace[workspaceIndex] = String(
+              versionMeta.price_minor,
+            );
           }
         }
       }
@@ -693,11 +761,32 @@ export async function seedDataset({
             'get_staff_forms',
             { p_workspace_id: workspaces[i] },
           );
-          formId = staffForms.data?.defaultOnboardingFormId;
-          if (staffForms.error || !formId)
+          const defaultFormId = staffForms.data?.defaultOnboardingFormId;
+          if (staffForms.error || !defaultFormId)
             throw new Error(
               `Synthetic onboarding form initialization failed: ${staffForms.error?.message ?? 'missing form id'}`,
             );
+          if (fixtureWorkspace) {
+            const copiedOnboarding = await actors.platform_owner.rpc(
+              'copy_workspace_form',
+              {
+                p_workspace_id: workspaces[i],
+                p_source_form_id: defaultFormId,
+                p_request_id: randomUUID(),
+              },
+            );
+            formId = copiedOnboarding.data?.formId;
+            if (
+              copiedOnboarding.error ||
+              copiedOnboarding.data?.status !== 'ok' ||
+              !formId
+            )
+              throw new Error(
+                `Synthetic onboarding form copy failed: ${copiedOnboarding.error?.message ?? copiedOnboarding.data?.status}`,
+              );
+          } else {
+            formId = defaultFormId;
+          }
           const savedForm = await actors.platform_owner.rpc(
             'save_workspace_form_draft',
             {
@@ -726,69 +815,63 @@ export async function seedDataset({
               `Synthetic onboarding form publish failed: ${publishedForm.error?.message ?? publishedForm.data?.status}`,
             );
           formVersion = publishedForm.data.revision;
-          const selectedDefault = await actors.platform_owner.rpc(
-            'select_default_onboarding_form',
-            {
-              p_workspace_id: workspaces[i],
-              p_form_id: formId,
-            },
-          );
-          if (selectedDefault.error || selectedDefault.data?.status !== 'ok')
-            throw new Error(
-              `Synthetic onboarding default selection failed: ${selectedDefault.error?.message ?? selectedDefault.data?.status}`,
+          if (!fixtureWorkspace) {
+            const selectedDefault = await actors.platform_owner.rpc(
+              'select_default_onboarding_form',
+              {
+                p_workspace_id: workspaces[i],
+                p_form_id: formId,
+              },
             );
+            if (selectedDefault.error || selectedDefault.data?.status !== 'ok')
+              throw new Error(
+                `Synthetic onboarding default selection failed: ${selectedDefault.error?.message ?? selectedDefault.data?.status}`,
+              );
+          }
         }
         if (!formVersion)
           throw new Error('Synthetic published onboarding form has no version');
         formByWorkspace.push(formId);
         formVersionByWorkspace.push(formVersion);
 
-        const checkinName =
-          state === 'overflow'
-            ? `Weekly progress review — ${'body weight, routine, and sustainable habits '.repeat(2)}${i + 1} / متابعة أسبوعية`
-            : 'Weekly progress check-in';
-        const [existingCheckin] =
-          await db`select id from public.forms where workspace_id=${workspaces[i]} and name=${checkinName} limit 1`;
-        let checkinFormId = existingCheckin?.id;
-        let checkinVersion;
-        if (checkinFormId) {
-          const [version] =
-            await db`select version_number from public.form_versions where workspace_id=${workspaces[i]} and form_id=${checkinFormId} and status='published' order by version_number desc limit 1`;
-          checkinVersion = version?.version_number;
-        } else {
-          const copiedForm = await actors.platform_owner.rpc(
-            'copy_workspace_form',
-            {
-              p_workspace_id: workspaces[i],
-              p_source_form_id: formId,
-              p_request_id: randomUUID(),
-            },
-          );
-          checkinFormId = copiedForm.data?.formId;
-          if (
-            copiedForm.error ||
-            copiedForm.data?.status !== 'ok' ||
-            !checkinFormId
-          )
-            throw new Error(
-              `Synthetic weekly form copy failed: ${copiedForm.error?.message ?? copiedForm.data?.status}`,
+        const [existingWeeklyPolicy] = fixtureWorkspace
+          ? await db`
+              select p.form_id, p.version_number, f.name as form_name, v.definition,
+                app_private.f15_current_terms_policy(v.terms_policy_version) as terms_ok
+              from app_private.form_assignment_policies p
+              join public.forms f on f.workspace_id=p.workspace_id and f.id=p.form_id
+              join public.form_versions v on v.workspace_id=p.workspace_id and v.form_id=p.form_id and v.version_number=p.version_number
+              where p.workspace_id=${workspaces[i]} and p.trigger_kind='weekly_checkin'
+              limit 1`
+          : [];
+        let checkinFormId = existingWeeklyPolicy?.form_id;
+        let checkinVersion = existingWeeklyPolicy?.version_number;
+        if (checkinFormId && !existingWeeklyPolicy.terms_ok) {
+          const [latestVer] = await db`
+            select version_number, status from public.form_versions
+            where workspace_id=${workspaces[i]} and form_id=${checkinFormId}
+            order by version_number desc limit 1`;
+          if (latestVer && latestVer.status !== 'draft') {
+            const savedExistingCheckin = await actors.platform_owner.rpc(
+              'save_workspace_form_draft',
+              {
+                p_workspace_id: workspaces[i],
+                p_form_id: checkinFormId,
+                p_expected_revision: latestVer.version_number,
+                p_definition: existingWeeklyPolicy.definition,
+                p_request_id: randomUUID(),
+                p_name: existingWeeklyPolicy.form_name,
+              },
             );
-          const savedCheckin = await actors.platform_owner.rpc(
-            'save_workspace_form_draft',
-            {
-              p_workspace_id: workspaces[i],
-              p_form_id: checkinFormId,
-              p_expected_revision: 1,
-              p_definition: checkinDefinition,
-              p_request_id: randomUUID(),
-              p_name: checkinName,
-            },
-          );
-          if (savedCheckin.error || savedCheckin.data?.status !== 'ok')
-            throw new Error(
-              `Synthetic weekly form draft failed: ${savedCheckin.error?.message ?? savedCheckin.data?.status}`,
-            );
-          const publishedCheckin = await actors.platform_owner.rpc(
+            if (
+              savedExistingCheckin.error ||
+              savedExistingCheckin.data?.status !== 'ok'
+            )
+              throw new Error(
+                `Synthetic weekly form refresh draft failed: ${savedExistingCheckin.error?.message ?? savedExistingCheckin.data?.status}`,
+              );
+          }
+          const publishedExistingCheckin = await actors.platform_owner.rpc(
             'publish_workspace_form',
             {
               p_workspace_id: workspaces[i],
@@ -796,29 +879,117 @@ export async function seedDataset({
               p_request_id: randomUUID(),
             },
           );
-          if (publishedCheckin.error || publishedCheckin.data?.status !== 'ok')
-            throw new Error(
-              `Synthetic weekly form publish failed: ${publishedCheckin.error?.message ?? publishedCheckin.data?.status}`,
-            );
-          checkinVersion = publishedCheckin.data.revision;
-        }
-        if (!checkinVersion)
-          throw new Error('Synthetic published weekly form has no version');
-        const trainer = i === 0 ? actors.trainer : actors.multi_workspace_staff;
-        const configured = await trainer.rpc('configure_weekly_checkin_form', {
-          p_workspace_id: workspaces[i],
-          p_form_id: checkinFormId,
-          p_version_number: checkinVersion,
-        });
-        if (
-          configured.error ||
-          !['configured', 'already_configured'].includes(
-            configured.data?.status,
+          if (
+            publishedExistingCheckin.error ||
+            publishedExistingCheckin.data?.status !== 'ok'
           )
-        ) {
-          throw new Error(
-            `Synthetic weekly check-in configuration failed: ${configured.error?.message ?? configured.data?.status}`,
+            throw new Error(
+              `Synthetic weekly form refresh publish failed: ${publishedExistingCheckin.error?.message ?? publishedExistingCheckin.data?.status}`,
+            );
+          checkinVersion = publishedExistingCheckin.data.revision;
+          const trainer =
+            i === 0 ? actors.trainer : actors.multi_workspace_staff;
+          const configured = await trainer.rpc(
+            'configure_weekly_checkin_form',
+            {
+              p_workspace_id: workspaces[i],
+              p_form_id: checkinFormId,
+              p_version_number: checkinVersion,
+            },
           );
+          if (
+            configured.error ||
+            !['configured', 'already_configured'].includes(
+              configured.data?.status,
+            )
+          )
+            throw new Error(
+              `Synthetic weekly check-in reconfiguration failed: ${configured.error?.message ?? configured.data?.status}`,
+            );
+        } else if (!checkinFormId) {
+          const checkinName =
+            state === 'overflow'
+              ? `Weekly progress review — ${'body weight, routine, and sustainable habits '.repeat(2)}${i + 1} / متابعة أسبوعية`
+              : 'Weekly progress check-in';
+          const [existingCheckin] =
+            await db`select id from public.forms where workspace_id=${workspaces[i]} and name=${checkinName} limit 1`;
+          checkinFormId = existingCheckin?.id;
+          if (checkinFormId) {
+            const [version] =
+              await db`select version_number from public.form_versions where workspace_id=${workspaces[i]} and form_id=${checkinFormId} and status='published' order by version_number desc limit 1`;
+            checkinVersion = version?.version_number;
+          } else {
+            const copiedForm = await actors.platform_owner.rpc(
+              'copy_workspace_form',
+              {
+                p_workspace_id: workspaces[i],
+                p_source_form_id: formId,
+                p_request_id: randomUUID(),
+              },
+            );
+            checkinFormId = copiedForm.data?.formId;
+            if (
+              copiedForm.error ||
+              copiedForm.data?.status !== 'ok' ||
+              !checkinFormId
+            )
+              throw new Error(
+                `Synthetic weekly form copy failed: ${copiedForm.error?.message ?? copiedForm.data?.status}`,
+              );
+            const savedCheckin = await actors.platform_owner.rpc(
+              'save_workspace_form_draft',
+              {
+                p_workspace_id: workspaces[i],
+                p_form_id: checkinFormId,
+                p_expected_revision: 1,
+                p_definition: checkinDefinition,
+                p_request_id: randomUUID(),
+                p_name: checkinName,
+              },
+            );
+            if (savedCheckin.error || savedCheckin.data?.status !== 'ok')
+              throw new Error(
+                `Synthetic weekly form draft failed: ${savedCheckin.error?.message ?? savedCheckin.data?.status}`,
+              );
+            const publishedCheckin = await actors.platform_owner.rpc(
+              'publish_workspace_form',
+              {
+                p_workspace_id: workspaces[i],
+                p_form_id: checkinFormId,
+                p_request_id: randomUUID(),
+              },
+            );
+            if (
+              publishedCheckin.error ||
+              publishedCheckin.data?.status !== 'ok'
+            )
+              throw new Error(
+                `Synthetic weekly form publish failed: ${publishedCheckin.error?.message ?? publishedCheckin.data?.status}`,
+              );
+            checkinVersion = publishedCheckin.data.revision;
+          }
+          if (!checkinVersion)
+            throw new Error('Synthetic published weekly form has no version');
+          const trainer =
+            i === 0 ? actors.trainer : actors.multi_workspace_staff;
+          const configured = await trainer.rpc(
+            'configure_weekly_checkin_form',
+            {
+              p_workspace_id: workspaces[i],
+              p_form_id: checkinFormId,
+              p_version_number: checkinVersion,
+            },
+          );
+          if (
+            configured.error ||
+            !['configured', 'already_configured'].includes(
+              configured.data?.status,
+            )
+          ) {
+            throw new Error(
+              `Synthetic weekly check-in configuration failed: ${configured.error?.message ?? configured.data?.status}`,
+            );
+          }
         }
         checkinFormByWorkspace.push(checkinFormId);
       }
@@ -843,11 +1014,24 @@ export async function seedDataset({
           (i - 1) / Math.ceil(clientCount / workspaceCount),
         );
         const workspaceId = workspaces[workspaceIndex];
-        const clientEmail =
-          credentials[`client_${state}_${String(i).padStart(2, '0')}`].email;
+        const account =
+          datasetCredentials[`client_${state}_${String(i).padStart(2, '0')}`];
+        const clientEmail = account.email;
         const [found] =
-          await db`select id from public.clients where workspace_id=${workspaceId} and email_normalized=${clientEmail.toLowerCase()} limit 1`;
-        if (found) continue;
+          await db`select id, approval_state from public.clients where workspace_id=${workspaceId} and email_normalized=${clientEmail.toLowerCase()} limit 1`;
+        if (found) {
+          if (fixtureWorkspace && found.approval_state === 'approved') {
+            checkinClients.push({
+              client: found.id,
+              email: account.email,
+              password: account.password,
+              workspaceId,
+              workspaceIndex,
+              index: i,
+            });
+          }
+          continue;
+        }
 
         const token = randomBytes(32).toString('base64url');
         const tokenHash = createHash('sha256').update(token).digest('hex');
@@ -902,14 +1086,15 @@ export async function seedDataset({
           linkIssuer.client,
           (linkIssueCounts.get(linkIssuer.client) ?? 0) + 1,
         );
-        const account =
-          credentials[`client_${state}_${String(i).padStart(2, '0')}`];
         const name =
           state === 'overflow'
             ? `محمود عبد الرحمن السيد ${'التميمي '.repeat(5)}— Cairo Performance Client ${String(i).padStart(2, '0')}`
             : `أحمد محمود السيد P9 ${String(i).padStart(2, '0')}`;
+        const fixtureIndex = (fixtureWorkspace?.clientOffset ?? 0) + i;
         const statePhoneCode = { sparse: '1', full: '2', overflow: '3' }[state];
-        const clientPhone = `+2010${statePhoneCode}${String(i).padStart(7, '0')}`;
+        const clientPhone = fixtureWorkspace
+          ? `+20119${String(fixtureIndex).padStart(7, '0')}`
+          : `+2010${statePhoneCode}${String(i).padStart(7, '0')}`;
         const birthDate = new Date(`${today}T12:00:00Z`);
         birthDate.setUTCFullYear(birthDate.getUTCFullYear() - 30);
         await signupClientThroughApp({
@@ -926,8 +1111,12 @@ export async function seedDataset({
             phone: clientPhone,
             password: account.password,
             date_of_birth: birthDate.toISOString().slice(0, 10),
-            username: `p9${state}${String(i).padStart(3, '0')}`,
-            telegram_username: `p9_${state}_${String(i).padStart(3, '0')}`,
+            username: fixtureWorkspace
+              ? `be16cairo${String(fixtureIndex).padStart(3, '0')}`
+              : `p9${state}${String(i).padStart(3, '0')}`,
+            telegram_username: fixtureWorkspace
+              ? `be16_cairo_${String(fixtureIndex).padStart(3, '0')}`
+              : `p9_${state}_${String(i).padStart(3, '0')}`,
           },
         });
         const [clientRow] =
@@ -1134,6 +1323,11 @@ export async function seedDataset({
             and a.form_id=${checkinFormByWorkspace[entry.workspaceIndex]}
             and a.occurrence_key=${`weekly_checkin:${today}`} limit 1`;
         if (!assignment) continue;
+        const [existingSubmission] = await db`
+          select 1 from app_private.form_submissions
+          where workspace_id=${entry.workspaceId} and assignment_id=${assignment.id}
+          limit 1`;
+        if (existingSubmission) continue;
         const clientAuth =
           authClientFactory?.() ??
           createClient(url, anonKey, clientOptions(anonKey));
@@ -1199,14 +1393,16 @@ export async function seedDataset({
             );
         }
       }
-      const exerciseCount = { empty: 0, sparse: 1, full: 1, overflow: 51 }[
-        state
-      ];
-      const exerciseRows = await db`
-        select e.id, v.payload->>'name_en' as name_en from public.exercises e
-        join public.exercise_versions v on v.exercise_id=e.id and v.version=e.current_version
-        where v.payload->>'name_en' like 'P9 Dataset Exercise %'
-        order by v.payload->>'name_en'`;
+      const exerciseCount = fixtureWorkspace
+        ? 0
+        : { empty: 0, sparse: 1, full: 1, overflow: 51 }[state];
+      const exerciseRows = exerciseCount
+        ? await db`
+            select e.id, v.payload->>'name_en' as name_en from public.exercises e
+            join public.exercise_versions v on v.exercise_id=e.id and v.version=e.current_version
+            where v.payload->>'name_en' like 'P9 Dataset Exercise %'
+            order by v.payload->>'name_en'`
+        : [];
       const exerciseIds = exerciseRows.map((row) => row.id);
       for (let i = exerciseIds.length; i < exerciseCount; i += 1) {
         const number = String(i + 1).padStart(2, '0');
@@ -1239,9 +1435,9 @@ export async function seedDataset({
           );
         exerciseIds.push(id);
       }
-      const variationCount = { empty: 0, sparse: 1, full: 1, overflow: 51 }[
-        state
-      ];
+      const variationCount = fixtureWorkspace
+        ? 0
+        : { empty: 0, sparse: 1, full: 1, overflow: 51 }[state];
       for (
         let workspaceIndex = 0;
         workspaceIndex < workspaceCount;
@@ -1284,13 +1480,20 @@ export async function seedDataset({
       await db.end();
     }
   }
-  const workforceCounts = await seedWorkforceRecords({
-    state,
-    actors,
-    users,
-    workspaces,
-    dbUrl,
-  });
+  const workforceCounts = fixtureWorkspace
+    ? {
+        payrollSalaries: 0,
+        payrollSnapshots: 0,
+        payrollApprovals: 0,
+        qualityRows: 0,
+      }
+    : await seedWorkforceRecords({
+        state,
+        actors,
+        users,
+        workspaces,
+        dbUrl,
+      });
   const approvedClients = { empty: 0, sparse: 1, full: 9, overflow: 184 }[
     state
   ];

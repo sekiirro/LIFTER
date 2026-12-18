@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@ravikatiyar162/components/dashboard-1",
+ "author": "ravikatiyar162",
+ "slug": "dashboard-1",
+ "id": 7752,
+ "name": " Dashboard",
+ "preview": "https://cdn.21st.dev/ravikatiyar162/dashboard-1/default/preview.1758132387821.png",
+ "video": "https://cdn.21st.dev/ravikatiyar162/dashboard-1/default/video.1758132387821.mp4",
+ "deps": "react framer-motion lucide-react @radix-ui/react-slot class-variance-authority @radix-ui/react-avatar",
+ "lines": 461,
+ "err": ""
+}

@@ -1,6 +1,11 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { vi, describe, expect, it } from 'vitest';
+
+vi.mock(
+  '../../components/ui/Select',
+  async () => import('./helpers/select-double'),
+);
 import { AlternativesEditor } from '../../components/workout-planner/AlternativesEditor';
 import { EntryPrescriptionFields } from '../../components/workout-planner/EntryPrescriptionFields';
 import {

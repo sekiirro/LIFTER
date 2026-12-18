@@ -1,0 +1,194 @@
+/* P3-2: CP field system for the client signup form (replaces the glass hero fields). */
+.form {
+  display: grid;
+  gap: 20px;
+}
+.group {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.legend {
+  padding: 0;
+  margin-block-end: 2px;
+  color: var(--label-2);
+  font-size: var(--type-footnote-size, 13px);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-inline-size: 0;
+  font-size: var(--type-subheadline-size, 15px);
+  font-weight: 600;
+  color: var(--label);
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: 50px;
+  border-radius: 14px;
+  background: var(--fill-4);
+  box-shadow: inset 0 0 0 1px var(--cp-hairline);
+  transition:
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+/* Dark fill4 is 118,118,128; the 116,116,128 base of light keeps white text >= 4.5:1 on it (imperceptible shift). */
+:where([data-theme='dark']) .control {
+  background: rgb(116 116 128 / 0.18);
+}
+@media (prefers-color-scheme: dark) {
+  :where(html:not([data-theme='light'])) .control {
+    background: rgb(116 116 128 / 0.18);
+  }
+}
+.control:hover {
+  background: var(--fill-3);
+}
+.control:focus-within {
+  background: var(--cp-card-raised);
+  box-shadow:
+    inset 0 0 0 1.5px var(--cp-accent),
+    0 0 0 4px color-mix(in oklab, var(--cp-accent) 18%, transparent);
+}
+.control[data-error='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--sys-red);
+}
+.control input,
+.control select {
+  flex: 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+  block-size: 50px;
+  padding-inline: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-size: 16px; /* no iOS zoom on focus */
+  font-weight: 400;
+  outline: none;
+  /* No inherited `transition: all`: a pending→enabled colour fade reads as 2.4:1 text mid-flight. */
+  transition: none;
+}
+/* Explicit placeholder: the UA default is currentColor at ~50% (4.2:1 on --fill-4 in dark). */
+.control input::placeholder {
+  color: var(--label-2);
+  opacity: 1;
+}
+.control input:disabled,
+.control select:disabled {
+  /* label-3 is 2.4:1 on --fill-4; label-2 keeps the pending state at AA. */
+  color: var(--label-2);
+}
+.control input[type='date'] {
+  min-block-size: 50px;
+}
+.select select {
+  appearance: none;
+  padding-inline-end: 36px;
+  cursor: pointer;
+}
+.select::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 16px;
+  inline-size: 8px;
+  block-size: 8px;
+  /* physical sides: a down chevron in both directions */
+  border-style: solid;
+  border-color: var(--label-3);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+
+.phoneFields {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: end;
+  gap: 10px;
+}
+@media (max-width: 30rem) {
+  .phoneFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.phoneNumber {
+  gap: 0;
+}
+.phoneNumber > span {
+  flex: none;
+  padding-inline-start: 14px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.phoneNumber input {
+  padding-inline-start: 8px;
+}
+
+.reveal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  margin-inline-end: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--label-2);
+  cursor: pointer;
+}
+.reveal:hover {
+  background: var(--fill-3);
+  color: var(--label);
+}
+.reveal:focus-visible {
+  outline: var(--focus-width, 2px) solid var(--cp-accent-ring);
+  outline-offset: -2px;
+}
+
+.fieldError {
+  color: var(--sys-red-text, var(--sys-red));
+  font-size: var(--type-footnote-size, 13px);
+  font-weight: 500;
+}
+.message {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--fill-4);
+  color: var(--label);
+  font-size: var(--type-subheadline-size, 15px);
+  scroll-margin-block: 16px;
+}
+.message[data-result-status='invalid_input'],
+.message[data-result-status='duplicate'],
+.message[data-result-status='unavailable'],
+.message[data-result-status='invalid'] {
+  background: var(--tinted-red, var(--fill-4));
+  color: var(--sys-red-text, var(--label));
+}
+.message[data-result-status='complete'] {
+  background: var(--tinted-green, var(--fill-4));
+  color: var(--sys-green-text, var(--label));
+}
+.message:focus {
+  outline: var(--focus-width, 2px) solid var(--cp-accent-ring);
+  outline-offset: 2px;
+}
+.message[data-pending] {
+  background: var(--fill-4);
+  color: var(--label-2);
+}

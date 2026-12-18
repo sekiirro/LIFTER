@@ -1,22 +1,32 @@
 import type { Messages } from '../../lib/i18n';
-import styles from './registration-approval.module.css';
+import { AnimatedBadge, type AnimatedBadgeStatus } from '../ui/AnimatedBadge';
+
+/** Approval/payment state -> C42 animated badge status (pending info, approved/recorded success, rejected danger, unpaid warning). */
+const TONES: Record<string, AnimatedBadgeStatus> = {
+  pending: 'info',
+  approved: 'success',
+  rejected: 'danger',
+  paid: 'success',
+  unpaid: 'warning',
+};
 
 export function StatusBadge({
   status,
   messages,
+  size = 'sm',
 }: {
   status: string;
   messages: Messages;
+  size?: 'sm' | 'md';
 }) {
   const normalized = status === 'pending-approval' ? 'pending' : status;
   const key = `registrationApproval.${normalized}` as keyof Messages;
   const label = messages[key] ?? messages['registrationApproval.unavailable'];
   return (
-    <span
-      className={`${styles.badge} ${styles[normalized] ?? ''}`}
-      data-status={status}
-    >
-      {label}
+    <span data-status={status} className="inline-flex">
+      <AnimatedBadge status={TONES[normalized] ?? 'neutral'} size={size}>
+        {label}
+      </AnimatedBadge>
     </span>
   );
 }

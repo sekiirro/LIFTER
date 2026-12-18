@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+}));
 // Capture the props AppShell / PlatformOwnerHeader pass to StaffNotifications
 // without rendering the real panel (which fetches and shows no date while closed).
 vi.mock('../../components/shell/StaffNotifications', () => ({

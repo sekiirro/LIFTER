@@ -149,6 +149,18 @@ function mapMealLists(
   };
 }
 
+export function appendNutritionFood(
+  document: NutritionDocumentV1,
+  mealId: string,
+  item: NutritionItem,
+): NutritionDocumentV1 {
+  return mapMealLists(document, (meals) =>
+    meals.map((meal) =>
+      meal.id === mealId ? { ...meal, items: [...meal.items, item] } : meal,
+    ),
+  );
+}
+
 function mapItem(
   document: NutritionDocumentV1,
   itemId: string,
@@ -186,6 +198,20 @@ export function moveMeal(
       meals.findIndex((meal) => meal.id === mealId),
       delta,
     ),
+  );
+}
+
+/** Drag reorder: apply the dropped order of one day's meal ids (all other days unchanged). */
+export function reorderMeals(
+  document: NutritionDocumentV1,
+  orderedIds: readonly string[],
+): NutritionDocumentV1 {
+  return mapMealLists(document, (meals) =>
+    meals.some((meal) => orderedIds.includes(meal.id))
+      ? [...meals].sort(
+          (a, b) => orderedIds.indexOf(a.id) - orderedIds.indexOf(b.id),
+        )
+      : meals,
   );
 }
 
@@ -356,4 +382,235 @@ export function unitForEntry(
   return entry.kind === 'basis'
     ? { kind: 'basis', value: entry.basis }
     : { kind: 'serving', unitKey: entry.unitKey };
+}
+
+// ---- Cycles (structure "cycle") -------------------------------------------
+
+/**
+ * The same plan expressed as named cycles. Day content and day types are kept;
+ * single_day becomes one cycle, seven_day becomes seven.
+ */
+export function toCycleDocument(
+  document: NutritionDocumentV1,
+): NutritionDocumentV1 {
+  if (document.structure === 'cycle') return document;
+  const base = { ...document, structure: 'cycle' as const };
+  delete base.implicitDayTypeId;
+  delete base.meals;
+  return {
+    ...base,
+    days:
+      document.structure === 'single_day'
+        ? [
+            {
+              dayIndex: 0,
+              dayTypeId: document.implicitDayTypeId!,
+              meals: document.meals ?? [],
+            },
+          ]
+        : (document.days ?? []).slice().sort((a, b) => a.dayIndex - b.dayIndex),
+  };
+}
+
+/** Drop day types no day refers to, so removed cycles leave nothing behind. */
+function pruneDayTypes(document: NutritionDocumentV1): NutritionDocumentV1 {
+  const used = new Set((document.days ?? []).map((day) => day.dayTypeId));
+  return {
+    ...document,
+    dayTypes: document.dayTypes.filter((type) => used.has(type.id)),
+  };
+}
+
+function renumber(
+  document: NutritionDocumentV1,
+  days: NonNullable<NutritionDocumentV1['days']>,
+): NutritionDocumentV1 {
+  return pruneDayTypes({
+    ...document,
+    days: days.map((day, dayIndex) => ({ ...day, dayIndex })),
+  });
+}
+
+export function addCycle(
+  document: NutritionDocumentV1,
+  name: string,
+  newId: IdFactory,
+): NutritionDocumentV1 {
+  const next = toCycleDocument(document);
+  const days = next.days ?? [];
+  const id = newId();
+  return {
+    ...next,
+    dayTypes: [
+      ...next.dayTypes,
+      { id, name: { ar: name, en: name }, trainingDay: false, targets: null },
+    ],
+    days: [...days, { dayIndex: days.length, dayTypeId: id, meals: [] }],
+  };
+}
+
+export function renameCycle(
+  document: NutritionDocumentV1,
+  dayIndex: number,
+  name: string,
+  newId: IdFactory,
+): NutritionDocumentV1 {
+  const next = toCycleDocument(document);
+  const day = next.days!.find((entry) => entry.dayIndex === dayIndex);
+  const type = next.dayTypes.find((entry) => entry.id === day?.dayTypeId);
+  if (!day || !type) return document;
+  const shared = next.days!.some(
+    (entry) => entry !== day && entry.dayTypeId === type.id,
+  );
+  const renamed = {
+    ...type,
+    id: shared ? newId() : type.id,
+    name: { ar: name, en: name },
+  };
+  return {
+    ...next,
+    dayTypes: shared
+      ? [...next.dayTypes, renamed]
+      : next.dayTypes.map((entry) => (entry === type ? renamed : entry)),
+    days: next.days!.map((entry) =>
+      entry === day ? { ...entry, dayTypeId: renamed.id } : entry,
+    ),
+  };
+}
+
+export function removeCycle(
+  document: NutritionDocumentV1,
+  dayIndex: number,
+): NutritionDocumentV1 {
+  const next = toCycleDocument(document);
+  if (next.days!.length <= 1) return document;
+  return renumber(
+    next,
+    next.days!.filter((day) => day.dayIndex !== dayIndex),
+  );
+}
+
+export function reorderCycles(
+  document: NutritionDocumentV1,
+  from: number,
+  to: number,
+): NutritionDocumentV1 {
+  const next = toCycleDocument(document);
+  const days = next.days!.slice().sort((a, b) => a.dayIndex - b.dayIndex);
+  if (from === to || !days[from] || !days[to]) return document;
+  days.splice(to, 0, ...days.splice(from, 1));
+  return renumber(next, days);
+}
+
+export function setCycleNote(
+  document: NutritionDocumentV1,
+  dayIndex: number,
+  note: string,
+): NutritionDocumentV1 {
+  const next = toCycleDocument(document);
+  return {
+    ...next,
+    days: next.days!.map((day) => {
+      if (day.dayIndex !== dayIndex) return day;
+      const copy = { ...day };
+      delete copy.note;
+      return note.trim() ? { ...copy, note } : copy;
+    }),
+  };
+}
+
+export type DayTargets = NonNullable<NutritionDayType['targets']>;
+
+/**
+ * Set (or clear with null) the persisted targets of one day. A day type shared by several days is cloned for
+ * this day first, so editing one day never changes another day's targets. Planned totals are never touched.
+ */
+export function setDayTargets(
+  document: NutritionDocumentV1,
+  dayIndex: number,
+  targets: DayTargets | null,
+  newId: IdFactory,
+): NutritionDocumentV1 {
+  if (document.structure === 'single_day') {
+    return {
+      ...document,
+      dayTypes: document.dayTypes.map((type) =>
+        type.id === document.implicitDayTypeId ? { ...type, targets } : type,
+      ),
+    };
+  }
+  const days = document.days ?? [];
+  const day = days.find((entry) => entry.dayIndex === dayIndex);
+  const type = document.dayTypes.find((entry) => entry.id === day?.dayTypeId);
+  if (!day || !type) return document;
+  const shared = days.some(
+    (entry) => entry !== day && entry.dayTypeId === type.id,
+  );
+  if (!shared)
+    return {
+      ...document,
+      dayTypes: document.dayTypes.map((entry) =>
+        entry === type ? { ...entry, targets } : entry,
+      ),
+    };
+  const clone = { ...type, id: newId(), targets };
+  return {
+    ...document,
+    dayTypes: [...document.dayTypes, clone],
+    days: days.map((entry) =>
+      entry === day ? { ...entry, dayTypeId: clone.id } : entry,
+    ),
+  };
+}
+
+// ---- Food items -------------------------------------------------------------
+
+/** Move a food item to another position inside its own meal. */
+export function reorderItems(
+  document: NutritionDocumentV1,
+  mealId: string,
+  itemId: string,
+  to: number,
+): NutritionDocumentV1 {
+  return mapMealLists(document, (meals) =>
+    meals.map((meal) => {
+      if (meal.id !== mealId) return meal;
+      const from = meal.items.findIndex((item) => item.id === itemId);
+      if (from < 0 || to < 0 || to >= meal.items.length || from === to)
+        return meal;
+      const items = meal.items.slice();
+      items.splice(to, 0, ...items.splice(from, 1));
+      return { ...meal, items };
+    }),
+  );
+}
+
+/**
+ * Swap the food of one item. Position, id, note and alternatives are kept; the
+ * new food brings its own quantity because units are food specific.
+ */
+export function replaceItemFood(
+  document: NutritionDocumentV1,
+  itemId: string,
+  food: Pick<NutritionItem, 'foodId' | 'foodVersion' | 'quantity'>,
+): NutritionDocumentV1 {
+  return mapItem(document, itemId, (item) => ({
+    ...item,
+    foodId: food.foodId,
+    foodVersion: food.foodVersion,
+    quantity: food.quantity,
+  }));
+}
+
+/** A renamed meal carries the same authored name in both languages. */
+export function renameMeal(
+  document: NutritionDocumentV1,
+  mealId: string,
+  name: string,
+): NutritionDocumentV1 {
+  return mapMealLists(document, (meals) =>
+    meals.map((meal) =>
+      meal.id === mealId ? { ...meal, name: { en: name, ar: name } } : meal,
+    ),
+  );
 }

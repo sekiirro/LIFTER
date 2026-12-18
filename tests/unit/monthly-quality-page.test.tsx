@@ -29,7 +29,7 @@ vi.mock('../../app/(app)/workforce/quality/actions', () => ({
   recordMonthlyQualityAction: vi.fn(),
 }));
 
-import Page from '../../app/(app)/workforce/quality/page';
+import Page from '../../app/(app)/(gated)/workforce/quality/page';
 import { en } from '../../lib/i18n/messages/en';
 import { ar } from '../../lib/i18n/messages/ar';
 
@@ -123,10 +123,59 @@ describe('Monthly quality page authorization and data', () => {
     expect(html).toContain(ar['workforce.quality.revision.history.empty']);
   });
 
+  it('resolves a requested PO workspace beyond the first 1000 rows', async () => {
+    const requestedId = '33333333-3333-3333-3333-333333333333';
+    const maybeSingle = vi.fn().mockResolvedValue({
+      data: { id: requestedId, name: 'Workspace beyond row limit' },
+      error: null,
+    });
+    const eq = vi.fn().mockReturnValue({ maybeSingle });
+    mocks.from.mockReturnValue({
+      select: vi
+        .fn()
+        .mockReturnValueOnce({
+          order: vi.fn().mockResolvedValue({
+            data: [{ id: workspaceId, name: 'Workspace A' }],
+            error: null,
+          }),
+        })
+        .mockReturnValueOnce({ eq }),
+    });
+
+    const html = await renderPage({ workspace: requestedId });
+
+    expect(eq).toHaveBeenCalledWith('id', requestedId);
+    expect(html).toContain('Workspace beyond row limit');
+    expect(mocks.report).toHaveBeenCalledWith(
+      expect.anything(),
+      requestedId,
+      expect.any(String),
+    );
+    expect(mocks.quality).toHaveBeenCalledWith(requestedId, expect.any(String));
+  });
+
   it('rejects a foreign workspace without loading its data', async () => {
+    const eq = vi.fn().mockReturnValue({
+      maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
+    });
+    mocks.from.mockReturnValue({
+      select: vi
+        .fn()
+        .mockReturnValueOnce({
+          order: vi.fn().mockResolvedValue({
+            data: [{ id: workspaceId, name: 'Workspace A' }],
+            error: null,
+          }),
+        })
+        .mockReturnValueOnce({ eq }),
+    });
     await expect(
       renderPage({ workspace: '99999999-9999-9999-9999-999999999999' }),
     ).rejects.toThrow('NEXT_NOT_FOUND');
+    expect(eq).toHaveBeenCalledWith(
+      'id',
+      '99999999-9999-9999-9999-999999999999',
+    );
     expect(mocks.quality).not.toHaveBeenCalled();
     expect(mocks.report).not.toHaveBeenCalled();
   });

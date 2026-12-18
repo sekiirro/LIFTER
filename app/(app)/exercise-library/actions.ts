@@ -6,6 +6,7 @@ import { requireActor } from '../../../lib/auth/actor';
 import {
   createExercise,
   alternativePickerOptions,
+  workspaceLibrary,
   removeWorkspaceExercise,
   transitionExercise,
   versionExercise,
@@ -14,6 +15,10 @@ import {
   type CatalogMutation,
   type CatalogResult,
 } from '../../../lib/catalog/server';
+import {
+  parseWorkoutReference,
+  type WorkoutExerciseReference,
+} from '../../../lib/workout-planner/document';
 import {
   alternativeRef,
   buildExerciseInput,
@@ -54,6 +59,84 @@ export type SearchAlternativeOptionsInput = {
   selectedIds: string[];
   excludeId?: string | null;
 };
+
+export async function searchWorkoutLabExercisesAction(input: {
+  workspaceId: string;
+  locale: 'en' | 'ar';
+  query: string;
+}): Promise<
+  | {
+      status: 'ok';
+      data: {
+        label: string;
+        value: string;
+        reference: WorkoutExerciseReference;
+      }[];
+    }
+  | { status: 'not_permitted' | 'invalid' | 'unavailable' }
+> {
+  if (
+    !isRecord(input) ||
+    !isUuidV4(input.workspaceId) ||
+    !['en', 'ar'].includes(input.locale) ||
+    typeof input.query !== 'string' ||
+    input.query.length > 120
+  )
+    return { status: 'invalid' };
+  const actor = await requireActor();
+  if (!authorize(actor, 'coaching_work', input.workspaceId))
+    return { status: 'not_permitted' };
+  const result = await workspaceLibrary({
+    workspaceId: input.workspaceId,
+    query: input.query.trim(),
+    limit: 20,
+  });
+  if (result.status !== 'ok' || !Array.isArray(result.data))
+    return { status: 'unavailable' };
+  const data = result.data.flatMap(
+    (
+      row,
+    ): {
+      label: string;
+      value: string;
+      reference: WorkoutExerciseReference;
+    }[] => {
+      const payload = row?.result_payload;
+      const name = payload?.effective_fields?.name?.value ?? payload;
+      const label =
+        name?.[`name_${input.locale}`] || name?.name_en || name?.name_ar;
+      if (typeof label !== 'string' || typeof row.result_id !== 'string')
+        return [];
+      try {
+        const reference = parseWorkoutReference(
+          row.result_kind === 'private'
+            ? {
+                source: 'workspace_private',
+                identity_id: row.result_id,
+                version: row.result_version,
+                workspace_id: input.workspaceId,
+              }
+            : {
+                source: 'global',
+                identity_id: row.result_id,
+                version: row.result_version,
+                ...(Number.isInteger(payload?.override_version) &&
+                payload.override_version > 0
+                  ? {
+                      overrideVersion: payload.override_version,
+                      overrideWorkspaceId: input.workspaceId,
+                    }
+                  : {}),
+              },
+        );
+        return [{ label, value: row.result_id, reference }];
+      } catch {
+        return [];
+      }
+    },
+  );
+  return { status: 'ok', data };
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);

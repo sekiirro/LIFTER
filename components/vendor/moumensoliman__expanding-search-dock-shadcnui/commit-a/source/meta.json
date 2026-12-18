@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@moumensoliman/components/expanding-search-dock-shadcnui",
+ "author": "moumensoliman",
+ "slug": "expanding-search-dock-shadcnui",
+ "id": 10571,
+ "name": "Expanding Search Dock",
+ "preview": "https://cdn.21st.dev/user_38G0vmio7769KItXe9W53CqheUX/expanding-search-dock-shadcnui/default/preview.1785941642824.png",
+ "video": "https://cdn.21st.dev/user_38G0vmio7769KItXe9W53CqheUX/expanding-search-dock-shadcnui/default/video.1785941658872.mp4",
+ "deps": "framer-motion lucide-react react",
+ "lines": 113,
+ "err": ""
+}

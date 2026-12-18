@@ -1,0 +1,32 @@
+{
+  "component": {
+    "id": 7244,
+    "componentId": 4884,
+    "authorUserId": "user_2uOpchRdPn3LCzVSbgJCGyLpamB",
+    "name": "Animated Staggered Dropdown",
+    "demoName": "default.tsx",
+    "description": "This code implements a visually appealing and interactive dropdown component using animation libraries.  It addresses the need for a more engaging user experience compared to a standard dropdown. The component displays a list of options when a button is clicked.  The animation is achieved using the `motion` library from Framer Motion, providing a staggered, smooth opening and closing animation for each list item. The dropdown's functionality is built using React's useState hook to manage its open/closed state.  The component utilizes React Icons for its icons, offering a customizable and visually consistent experience. The `wrapperVariants`, `iconVariants`, `itemVariants`, and `actionIconVariants` objects define the animation properties for the dropdown wrapper, chevron icon, list items, and action icons respectively, controlling the timing and appearance of animations. Each option is rendered as a separate list item within a motion.ul.  Upon clicking an option, the dropdown closes, and the corresponding action could be triggered (though that logic is not included in this example; it would be added within the Option component).  The component is highly customizable via props (though not demonstrated here).  The example uses a set of predefined icons and options, but these can be easily replaced or extended.  This component can be used in various applications where a visually appealing and interactive dropdown menu is needed, such as within a settings menu, a post-management interface, or any context menu where multiple actions are available.",
+    "previewUrl": "https://cdn.21st.dev/uniquesonu/animated-staggered-dropdown/default/preview.1757619824855.png",
+    "installCommand": "npx shadcn@latest add \"https://21st.dev/r/uniquesonu/animated-staggered-dropdown?api_key=REDACTED\"",
+    "componentCode": "import {\n  FiEdit,\n  FiChevronDown,\n  FiTrash,\n  FiShare,\n  FiPlusSquare,\n} from \"react-icons/fi\";\nimport { motion } from \"framer-motion\";\nimport { Dispatch, SetStateAction, useState } from \"react\";\nimport { IconType } from \"react-icons\";\n\nconst StaggeredDropDown = () => {\n  const [open, setOpen] = useState(false);\n\n  return (\n    <div className=\"p-8 pb-56 flex items-center justify-center bg-background\">\n      <motion.div animate={open ? \"open\" : \"closed\"} className=\"relative\">\n        <button\n          onClick={() => setOpen((pv) => !pv)}\n          className=\"flex items-center gap-2 px-3 py-2 rounded-md text-indigo-50 bg-indigo-500 hover:bg-indigo-500 transition-colors\"\n        >\n          <span className=\"font-medium text-sm\">Post actions</span>\n          <motion.span variants={iconVariants}>\n            <FiChevronDown />\n          </motion.span>\n        </button>\n\n        <motion.ul\n          initial={wrapperVariants.closed}\n          variants={wrapperVariants}\n          style={{ originY: \"top\", translateX: \"-50%\" }}\n          className=\"flex flex-col gap-2 p-2 rounded-lg bg-white shadow-xl absolute top-[120%] left-[50%] w-48 overflow-hidden\"\n        >\n          <Option setOpen={setOpen} Icon={FiEdit} text=\"Edit\" />\n          <Option setOpen={setOpen} Icon={FiPlusSquare} text=\"Duplicate\" />\n          <Option setOpen={setOpen} Icon={FiShare} text=\"Share\" />\n          <Option setOpen={setOpen} Icon={FiTrash} text=\"Remove\" />\n        </motion.ul>\n      </motion.div>\n    </div>\n  );\n};\n\nconst Option = ({ text, Icon, setOpen }) => {\n  return (\n    <motion.li\n      variants={itemVariants}\n      onClick={() => setOpen(false)}\n      className=\"flex items-center gap-2 w-full p-2 text-xs font-medium whitespace-nowrap rounded-md hover:bg-indigo-100 text-slate-700 hover:text-indigo-500 transition-colors cursor-pointer\"\n    >\n      <motion.span variants={actionIconVariants}>\n        <Icon />\n      </motion.span>\n      <span>{text}</span>\n    </motion.li>\n  );\n};\n\nexport default StaggeredDropDown;\n\nconst wrapperVariants = {\n  open: {\n    scaleY: 1,\n    transition: {\n      when: \"beforeChildren\",\n      staggerChildren: 0.1,\n    },\n  },\n  closed: {\n    scaleY: 0,\n    transition: {\n      when: \"afterChildren\",\n      staggerChildren: 0.1,\n    },\n  },\n};\n\nconst iconVariants = {\n  open: { rotate: 180 },\n  closed: { rotate: 0 },\n};\n\nconst itemVariants = {\n  open: {\n    opacity: 1,\n    y: 0,\n    transition: {\n      when: \"beforeChildren\",\n    },\n  },\n  closed: {\n    opacity: 0,\n    y: -15,\n    transition: {\n      when: \"afterChildren\",\n    },\n  },\n};\n\nconst actionIconVariants = {\n  open: { scale: 1, y: 0 },\n  closed: { scale: 0, y: -7 },\n};",
+    "demoCode": "import StaggeredDropDown from \"@/components/ui/animated-staggered-dropdown\";\n\nexport default function DemoOne() {\n  return <StaggeredDropDown />;\n}\n",
+    "registryDependencies": {
+      "filesWithRegistry": {},
+      "npmDependencies": {}
+    },
+    "npmDependencies": [
+      "react-icons",
+      "framer-motion"
+    ],
+    "isPublic": true,
+    "registryTeamId": null,
+    "registryUserId": null
+  },
+  "quota": {
+    "tier": "paid",
+    "remaining": null,
+    "perDay": null,
+    "resetAt": null,
+    "upgradeUrl": null
+  }
+}

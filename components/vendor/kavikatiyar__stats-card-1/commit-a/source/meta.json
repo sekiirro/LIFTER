@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@kavikatiyar/components/stats-card-1",
+ "author": "kavikatiyar",
+ "slug": "stats-card-1",
+ "id": 7841,
+ "name": "Stats Card",
+ "preview": "https://cdn.21st.dev/kavikatiyar/stats-card-1/default/preview.1758356287705.png",
+ "video": "https://cdn.21st.dev/kavikatiyar/stats-card-1/default/video.1758356287706.mp4",
+ "deps": "react framer-motion lucide-react",
+ "lines": 277,
+ "err": ""
+}

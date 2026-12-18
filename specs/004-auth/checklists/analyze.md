@@ -1,8 +1,19 @@
+## S96 final-tree consistency revalidation (2026-12-16)
+
+Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
+
 ## S78 date-only status revalidation — 2026-11-29 UTC
 
 Revalidated after the status-only task ticks for T041 and T049b, evidenced by PR #469 MERGED `97c5c6c0b089d702633ec35d860ee3c3834b4329` (exact-head CI `46215457446`) and PR #472 MERGED `9eaace6b583c147d280a500c1883209213648254` (exact-head CI `46194904688`): task ticks and traceability evidence only; no FR/SC requirement text, acceptance scenario, plan design or approved copy changed, so no full Analyze rerun is required for this status-only update. The T045 post-reset redirect assertion and T049b control-D subset remain blocked/deferred under S67-PO-9 and are not claimed by these ticks. **0 open CRITICAL / 0 open HIGH; no new ambiguity.**
 
 # Spec Kit Analyze — F4 Authentication, S39 round 7
+
+## S92 T053 entry revalidation — 2026-12-06
+
+- Scope: T053 extends the already-approved FR-022/FR-023/FR-027/FR-028 behavior only: preserve the chosen locale on reset links, use that link locale for recovery rendering, retain the existing cookie fallback and distinguish approved staff invalid-link copy using the existing display-only marker. No FR/SC/scenario, permission, flow, copy, token-verification semantics, or expiry behavior changed.
+- Entry check: PASS — numbered FRs and measurable SCs/Given-When-Then scenarios cover the touched behavior (FR-022, FR-023, FR-027, FR-028; US5 scenarios 3, 5, 11); PO-approved Egyptian Arabic/English copy and the display-only `flow=staff` semantics are already recorded; plan.md and T053 cover the code/test scope; this analysis is dated after the T053 task change.
+- Findings: 0 open CRITICAL, 0 open HIGH. **No open ambiguities.**
+- Verdict: PASS for this bounded implementation; no new product decision or requirement text is introduced.
 
 ## S70 documentation re-analysis — 2026-11-23 UTC
 

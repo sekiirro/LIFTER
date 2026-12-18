@@ -574,7 +574,7 @@ describe('production registration hero dense dark form', () => {
   });
 
   it('uses the existing light error foreground token and preserves dark overrides', () => {
-    expect(modes.light.error.fg).toBe('#991B1B');
+    expect(modes.light.error.fg).toBe('#C20013');
     expect(lightErrorEdgeRule?.groups?.body).toMatch(
       /--hero-error-edge:\s*var\(--color-error-fg\)/,
     );
@@ -589,7 +589,7 @@ describe('production registration hero dense dark form', () => {
   it('keeps the light error edge above 3:1 against the input surface token', () => {
     expect(
       hexContrastRatio(modes.light.error.fg, modes.light.cardRaised),
-    ).toBeCloseTo(8.3101, 4);
+    ).toBeCloseTo(6.3573, 4);
     expect(
       hexContrastRatio(modes.light.error.fg, modes.light.cardRaised),
     ).toBeGreaterThanOrEqual(3);

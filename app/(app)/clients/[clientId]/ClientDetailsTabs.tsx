@@ -14,6 +14,8 @@ import {
   createClientNoteAction,
   deleteClientNoteAction,
   loadClientNotesAction,
+  searchClientNotesAction,
+  setClientNotePinAction,
   updateClientNoteAction,
 } from './actions';
 import styles from './ClientDetailsTabs.module.css';
@@ -32,6 +34,7 @@ type ClientDetailsTabsProps = {
   status: ClientNotesStatus;
   /** F24 Goals section (PO 2026-11-14), rendered above the tabs. */
   goals?: ReactNode;
+  embedded?: boolean;
 };
 
 export function ClientDetailsTabs(props: ClientDetailsTabsProps) {
@@ -53,36 +56,44 @@ function ClientDetailsTabsContent({
   hasMore,
   status,
   goals,
+  embedded,
 }: ClientDetailsTabsProps) {
   const router = useRouter();
   const toast = useToast();
 
+  const Wrapper = embedded ? 'div' : 'main';
   return (
-    <main className={styles.page} dir={dirFor(locale)} lang={locale}>
+    <Wrapper
+      className={embedded ? undefined : styles.page}
+      dir={dirFor(locale)}
+      lang={locale}
+    >
       {goals}
-      <div
-        className={styles.tabList}
-        role="tablist"
-        aria-label={messages['clientNotes.tab']}
-      >
-        <button
-          className={styles.tab}
-          type="button"
-          role="tab"
-          id="client-notes-tab"
-          aria-controls="client-notes-panel"
-          aria-selected="true"
-          tabIndex={0}
+      {!embedded && (
+        <div
+          className={styles.tabList}
+          role="tablist"
+          aria-label={messages['clientNotes.tab']}
         >
-          {messages['clientNotes.tab']}
-        </button>
-      </div>
+          <button
+            className={styles.tab}
+            type="button"
+            role="tab"
+            id="client-notes-tab"
+            aria-controls="client-notes-panel"
+            aria-selected="true"
+            tabIndex={0}
+          >
+            {messages['clientNotes.tab']}
+          </button>
+        </div>
+      )}
       <div
-        className={styles.panel}
-        role="tabpanel"
-        id="client-notes-panel"
-        aria-labelledby="client-notes-tab"
-        tabIndex={0}
+        className={embedded ? undefined : styles.panel}
+        role={embedded ? undefined : 'tabpanel'}
+        id={embedded ? undefined : 'client-notes-panel'}
+        aria-labelledby={embedded ? undefined : 'client-notes-tab'}
+        tabIndex={embedded ? undefined : 0}
       >
         <ClientNotes
           key={actorId}
@@ -96,6 +107,7 @@ function ClientDetailsTabsContent({
           actorId={actorId}
           role={role}
           canCreate
+          variant={embedded ? 'record' : 'default'}
           onSuccess={(action) =>
             toast.success(
               action === 'created'
@@ -113,6 +125,10 @@ function ClientDetailsTabsContent({
               cursor,
             })
           }
+          onSearch={(query) =>
+            searchClientNotesAction({ clientId, workspaceId, query })
+          }
+          onPin={(noteId, pinned) => setClientNotePinAction({ noteId, pinned })}
           onCreate={(body, idempotencyKey) =>
             createClientNoteAction({
               clientId,
@@ -125,6 +141,6 @@ function ClientDetailsTabsContent({
           onDelete={(noteId) => deleteClientNoteAction({ noteId })}
         />
       </div>
-    </main>
+    </Wrapper>
   );
 }

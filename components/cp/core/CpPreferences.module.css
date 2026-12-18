@@ -1,0 +1,36 @@
+.group {
+  display: inline-flex;
+  gap: 6px;
+}
+.btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-4);
+  color: var(--label);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.btn:hover {
+  background: var(--fill-3);
+}
+@media (pointer: coarse), (max-width: 1023px) {
+  .btn {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+.lang {
+  font-size: 13px;
+  font-weight: 700;
+  font-family: var(--font-latin);
+}
+.lang:lang(ar) {
+  font-family: var(--font-arabic);
+  font-size: 16px;
+}

@@ -11,10 +11,13 @@ import {
 const expected: Record<Capability, readonly boolean[]> = {
   generate_recovery_link: [true, true, true, false],
   set_package_pricing: [true, false, false, false],
-  generate_registration_link: [true, true, true, true],
+  // TP-PO-1 Decision B: trainers no longer create registration links.
+  generate_registration_link: [true, true, false, true],
   configure_installment_schedule: [true, true, false, true],
   approve_registration: [true, true, false, false],
-  record_payment: [true, true, true, true],
+  record_payment: [true, true, false, true],
+  // TP-PO-1 #2: renewal confirmation only.
+  confirm_renewal_payment: [true, true, true, false],
   manage_freeze: [true, true, true, true],
   record_refund: [true, false, false, false],
   delete_client: [true, false, false, false],
@@ -62,12 +65,8 @@ describe('authorize', () => {
   it.each(['workspace_owner', 'trainer', 'sales'] as const)(
     '%s requires active membership',
     (role) => {
-      expect(
-        authorize({ ...actor, role }, 'generate_registration_link', 'B'),
-      ).toBe(false);
-      expect(
-        authorize({ ...actor, role }, 'generate_registration_link', 'A'),
-      ).toBe(true);
+      expect(authorize({ ...actor, role }, 'manage_freeze', 'B')).toBe(false);
+      expect(authorize({ ...actor, role }, 'manage_freeze', 'A')).toBe(true);
       expect(authorize({ ...actor, role }, 'record_refund', 'A')).toBe(false);
     },
   );

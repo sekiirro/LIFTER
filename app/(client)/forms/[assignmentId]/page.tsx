@@ -1,6 +1,11 @@
 import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
-import { AuthorizedClientForm } from '../../../../components/forms/AuthorizedClientForm';
+import { BrandScope } from '../../../../components/ui/BrandScope';
+import { CpRoot } from '../../../../components/cp/core/CpRoot';
+import { CpClientForm } from '../../../../components/cp/questionnaire/CpClientForm';
+import { QuestionnaireHeader } from '../../../../components/cp/questionnaire/QuestionnaireHeader';
+import { resolveClientBrand } from '../../../../lib/client-portal/brand';
+import { isPendingIntakeAssignment } from '../../../../lib/client-portal/intake';
 import { ClientFormUnavailable } from '../../../../components/forms/ClientFormUnavailable';
 import { loadClientAssignment } from '../../../../lib/forms/client-assignment';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
@@ -27,11 +32,23 @@ export default async function ClientFormAssignmentPage({
   if (assignment.status === 'unavailable')
     return <ClientFormUnavailable locale={locale} />;
 
+  const [brand, pendingIntake] = await Promise.all([
+    resolveClientBrand(),
+    assignment.initialState === 'ready'
+      ? isPendingIntakeAssignment(assignmentId)
+      : Promise.resolve(false),
+  ]);
   return (
-    <AuthorizedClientForm
-      assignmentId={assignmentId}
-      locale={locale}
-      assignment={assignment}
-    />
+    <BrandScope color={brand.color}>
+      <CpRoot>
+        <CpClientForm
+          assignmentId={assignmentId}
+          locale={locale}
+          assignment={assignment}
+          header={<QuestionnaireHeader locale={locale} />}
+          introOnSubmit={pendingIntake}
+        />
+      </CpRoot>
+    </BrandScope>
   );
 }

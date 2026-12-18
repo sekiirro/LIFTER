@@ -10,16 +10,20 @@ import { PaymentHistory } from '../../components/registration-approval/PaymentHi
 import { getMessages } from '../../lib/i18n';
 import {
   approveRegistrationAction,
+  correctCollectionAction,
   reconsiderRegistrationAction,
+  recordInstallmentAction,
 } from '../../app/(app)/registration-approvals/actions';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+(Element.prototype as unknown as { animate?: unknown }).animate = undefined;
 
 vi.mock('../../app/(app)/registration-approvals/actions', () => ({
   approveRegistrationAction: vi.fn(),
   reconsiderRegistrationAction: vi.fn(),
   rejectRegistrationAction: vi.fn(),
   correctCollectionAction: vi.fn(),
+  recordInstallmentAction: vi.fn(),
 }));
 
 const item = {
@@ -71,8 +75,8 @@ describe('registration approval controls', () => {
         );
       });
 
-      const checkbox = host.querySelector<HTMLInputElement>(
-        'input[type="checkbox"]',
+      const checkbox = host.querySelector<HTMLButtonElement>(
+        'button[role="checkbox"]',
       );
       const button = Array.from(host.querySelectorAll('button')).find(
         (candidate) => candidate.textContent?.trim() === label,
@@ -103,7 +107,7 @@ describe('registration approval controls', () => {
     );
     expect(html).toContain('1,200.00 EGP');
     expect(html).toContain('readOnly=""');
-    expect(html).toContain('type="date"');
+    expect(html).toContain('data-c27-trigger');
     expect(html).toContain('registration_rejected');
     expect(html).toContain('Reconsider');
     expect(html).toContain('<label');
@@ -136,8 +140,9 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    expect(html).toContain('4.00 USD');
-    expect(html).not.toContain('12.00 USD');
+    expect(html).toContain('value="4.00 USD"');
+    // The package price is shown in the details list, never as the amount due.
+    expect(html).not.toContain('value="12.00 USD"');
   });
   it('hides correction and reconsideration controls from non-PO staff', () => {
     const html = renderToStaticMarkup(
@@ -148,10 +153,12 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    expect(html).not.toContain('reconsider');
-    expect(html).not.toContain('correct');
+    const m = getMessages('en');
+    expect(html).not.toContain(m['registrationApproval.reconsider']);
+    expect(html).not.toContain(m['s93.ap.detail.reconsiderHeading']);
+    expect(html).not.toContain(m['registrationApproval.correct']);
   });
-  it('does not guess installment paid state when the PO-only projection is unavailable', () => {
+  it('does not guess installment paid state or render editable payment controls on WO approved review', () => {
     const html = renderToStaticMarkup(
       createElement(ApprovalReview, {
         item: { ...item, approval_state: 'approved' },
@@ -162,6 +169,100 @@ describe('registration approval controls', () => {
     );
     expect(html).not.toContain('data-status="unpaid"');
     expect(html).not.toContain('data-status="paid"');
+    expect(html).not.toContain('data-c27-trigger');
+  });
+  it('renders authorized WO payment-context obligations with collection controls but no correction action', () => {
+    const html = renderToStaticMarkup(
+      createElement(ApprovalReview, {
+        item: { ...item, approval_state: 'approved' },
+        workspaceId: '00000000-0000-0000-0000-000000000001',
+        role: 'workspace_owner',
+        messages: getMessages('en'),
+        paymentContext: {
+          subscriptionId: '00000000-0000-0000-0000-000000000003',
+          obligations: [
+            {
+              obligation_id: '00000000-0000-0000-0000-000000000005',
+              seq: 2,
+              amount_minor: '400',
+              currency: 'USD',
+              due_on: null,
+              paid: false,
+              activation_eligible: true,
+              collected_on: null,
+              revision: 0,
+              tail_event_id: null,
+              kind: null,
+            },
+          ],
+          commissionEvents: [],
+        },
+      }),
+    );
+    expect(html).toContain('data-status="unpaid"');
+    expect(html).toContain('data-c27-trigger');
+    expect(html).toContain('role="checkbox"');
+    expect(html).not.toContain('data-testid="correction-action"');
+  });
+  it('shows later installment recording only when the server eligibility flag is true', () => {
+    const obligation = {
+      seq: 2,
+      amount_minor: '400',
+      currency: 'USD',
+      due_on: null,
+      paid: false,
+      activation_eligible: false,
+      collected_on: null,
+      obligation_id: '00000000-0000-0000-0000-000000000009',
+      revision: 0,
+      tail_event_id: null,
+      kind: null,
+    };
+    const html = renderToStaticMarkup(
+      createElement(PaymentHistory, {
+        obligations: [obligation],
+        role: 'workspace_owner',
+        workspaceId: '00000000-0000-0000-0000-000000000001',
+        clientId: item.client_id,
+        subscriptionId: '00000000-0000-0000-0000-000000000003',
+        messages: getMessages('en'),
+      }),
+    );
+    expect(html).not.toContain('data-c27-trigger');
+    expect(html).not.toContain('role="checkbox"');
+  });
+  it('renders explicit reversal wording in English and Egyptian Arabic', () => {
+    const props = {
+      obligations: [
+        {
+          seq: 1,
+          amount_minor: '1200',
+          currency: 'EGP',
+          due_on: null,
+          paid: true,
+          collected_on: null,
+        },
+      ],
+      role: 'workspace_owner',
+      commissionEvents: [
+        {
+          installment_seq: 1,
+          commission_minor: '-6300',
+          rate_bp: 1000,
+          kind: 'reversal',
+        },
+      ],
+    };
+    const en = renderToStaticMarkup(
+      createElement(PaymentHistory, { ...props, messages: getMessages('en') }),
+    );
+    const ar = renderToStaticMarkup(
+      createElement(PaymentHistory, { ...props, messages: getMessages('ar') }),
+    );
+    expect(en).toContain('Commission 63.00 EGP · reversed');
+    expect(ar).toContain('العمولة 63.00 EGP · اتعكست');
+    expect(en).not.toContain('-63.00 EGP');
+    expect(ar).not.toContain('-63.00 EGP');
   });
   it('requires explicit confirmation and preserves the request key when retrying uncertainty', () => {
     const submit = vi.fn();
@@ -174,7 +275,7 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    expect(html).toContain('type="checkbox"');
+    expect(html).toContain('role="checkbox"');
     expect(html).toContain('1,200.00 EGP');
     expect(html).toContain('aria-live="polite"');
   });
@@ -224,7 +325,12 @@ describe('registration approval controls', () => {
         role: 'sales',
         messages: getMessages('en'),
         commissionEvents: [
-          { installment_seq: 1, commission_minor: '99000', rate_bp: 825 },
+          {
+            installment_seq: 1,
+            commission_minor: '99000',
+            rate_bp: 825,
+            kind: 'collection',
+          },
         ],
       }),
     );
@@ -241,14 +347,24 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    expect(html).toContain('<label');
-    expect(html).toContain('type="checkbox"');
+    // C06 checkbox: the visible text is the accessible name via aria-labelledby.
+    expect(html).toContain('role="checkbox"');
     expect(html).toContain(
       'I confirm this amount was received outside LIFTER.',
     );
-    expect(html).toMatch(/<label[^>]*>.*<input type="checkbox".*<span>/);
+    const labelledBy = /role="checkbox"[^>]*aria-labelledby="([^"]+)"/.exec(
+      html,
+    )?.[1];
+    expect(labelledBy).toBeDefined();
+    expect(html).toMatch(
+      new RegExp(
+        `<span id="${labelledBy}"[^>]*>I confirm this amount was received outside LIFTER\.</span>`,
+      ),
+    );
   });
-  it('limits collection correction to the PO and requires a confirmation dialog', () => {
+  it('limits collection correction to the PO and opens a C34 confirmation dialog before dispatching', async () => {
+    vi.mocked(correctCollectionAction).mockReset();
+    vi.mocked(correctCollectionAction).mockResolvedValue({ status: 'ok' });
     const obligations = [
       {
         seq: 1,
@@ -263,16 +379,6 @@ describe('registration approval controls', () => {
         kind: 'collection',
       },
     ];
-    const po = renderToStaticMarkup(
-      createElement(PaymentHistory, {
-        obligations,
-        role: 'platform_owner',
-        workspaceId: '00000000-0000-0000-0000-000000000001',
-        clientId: item.client_id,
-        subscriptionId: '00000000-0000-0000-0000-000000000003',
-        messages: getMessages('en'),
-      }),
-    );
     const sales = renderToStaticMarkup(
       createElement(PaymentHistory, {
         obligations,
@@ -283,31 +389,242 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    expect(po).toContain('data-testid="correction-action"');
-    expect(po).toContain('data-testid="confirm-dialog"');
     expect(sales).not.toContain('data-testid="correction-action"');
+
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(
+        createElement(PaymentHistory, {
+          obligations,
+          role: 'platform_owner',
+          workspaceId: '00000000-0000-0000-0000-000000000001',
+          clientId: item.client_id,
+          subscriptionId: '00000000-0000-0000-0000-000000000003',
+          messages: getMessages('en'),
+        }),
+      );
+    });
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="correction-action"]',
+    );
+    expect(trigger).not.toBeNull();
+    await act(async () => trigger!.click());
+    const dialog = document.querySelector('[role="alertdialog"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.textContent).toContain('Correct payment record');
+    expect(dialog?.textContent).toContain('1,200.00 EGP');
+    expect(correctCollectionAction).not.toHaveBeenCalled();
+
+    const confirm = document.querySelector<HTMLButtonElement>(
+      '[data-testid="dialog-confirm"]',
+    );
+    expect(confirm).not.toBeNull();
+    await act(async () => confirm!.click());
+    expect(correctCollectionAction).toHaveBeenCalledTimes(1);
+    expect(correctCollectionAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        obligationId: '00000000-0000-0000-0000-000000000005',
+        originalEventId: '00000000-0000-0000-0000-000000000006',
+        correctionConfirmed: true,
+      }),
+    );
+    await act(async () => root.unmount());
+    host.remove();
   });
-  it('wires the PO correction projection into the review history', () => {
+  it('wires the PO correction projection into the review history with C34 confirm', async () => {
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(
+        createElement(ApprovalReview, {
+          item: { ...item, approval_state: 'approved' },
+          workspaceId: '00000000-0000-0000-0000-000000000001',
+          role,
+          messages: getMessages('en'),
+          correctionContext: {
+            subscriptionId: '00000000-0000-0000-0000-000000000003',
+            corrections: [
+              {
+                seq: 1,
+                obligationId: '00000000-0000-0000-0000-000000000005',
+                revision: 1,
+                tailEventId: '00000000-0000-0000-0000-000000000006',
+              },
+            ],
+          },
+        }),
+      );
+    });
+    const trigger = host.querySelector<HTMLButtonElement>(
+      '[data-testid="correction-action"]',
+    );
+    expect(trigger).not.toBeNull();
+    await act(async () => trigger!.click());
+    expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+    vi.mocked(correctCollectionAction).mockReset();
+    vi.mocked(correctCollectionAction).mockResolvedValue({ status: 'ok' });
+    const confirm = document.querySelector<HTMLButtonElement>(
+      '[data-testid="dialog-confirm"]',
+    );
+    expect(confirm).not.toBeNull();
+    await act(async () => confirm!.click());
+    // SW-03: PO correction fallback dispatches with workspaceId and clientId even when paymentContext is absent.
+    expect(correctCollectionAction).toHaveBeenCalledTimes(1);
+    expect(correctCollectionAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: '00000000-0000-0000-0000-000000000001',
+        clientId: item.client_id,
+        subscriptionId: '00000000-0000-0000-0000-000000000003',
+        obligationId: '00000000-0000-0000-0000-000000000005',
+      }),
+    );
+    await act(async () => root.unmount());
+    host.remove();
+  });
+
+  it('formats zero, negative reversal, positive and large commission minor units without crashing (SW-01)', () => {
+    const html = renderToStaticMarkup(
+      createElement(PaymentHistory, {
+        obligations: [
+          {
+            seq: 1,
+            amount_minor: '120000',
+            currency: 'EGP',
+            due_on: '2026-11-01',
+            paid: true,
+            collected_on: '2026-11-01',
+          },
+        ],
+        role: 'workspace_owner',
+        locale: 'en',
+        messages: getMessages('en'),
+        commissionEvents: [
+          {
+            installment_seq: 1,
+            commission_minor: '0',
+            rate_bp: 0,
+            kind: 'collection',
+          },
+          {
+            installment_seq: 1,
+            commission_minor: '-15000',
+            rate_bp: 1250,
+            kind: 'reversal',
+          },
+          {
+            installment_seq: 1,
+            commission_minor: '15000',
+            rate_bp: 1250,
+            kind: 'collection',
+          },
+          {
+            installment_seq: 1,
+            commission_minor: '99999999999999999999',
+            rate_bp: 1000,
+            kind: 'collection',
+          },
+        ],
+      }),
+    );
+    expect(html).toContain('0.00 EGP');
+    expect(html).toContain('Commission 150.00 EGP · reversed');
+    expect(html).not.toContain('-150.00 EGP');
+    expect(html).toContain('150.00 EGP');
+    expect(html).toContain('999,999,999,999,999,999.99 EGP');
+  });
+
+  it('shows honest error state when paymentContext fails on approved review without exposing recording controls (SW-03)', () => {
+    const m = getMessages('en');
     const html = renderToStaticMarkup(
       createElement(ApprovalReview, {
         item: { ...item, approval_state: 'approved' },
         workspaceId: '00000000-0000-0000-0000-000000000001',
-        role,
-        messages: getMessages('en'),
-        correctionContext: {
-          subscriptionId: '00000000-0000-0000-0000-000000000003',
-          corrections: [
-            {
-              seq: 1,
-              obligationId: '00000000-0000-0000-0000-000000000005',
-              revision: 1,
-              tailEventId: '00000000-0000-0000-0000-000000000006',
-            },
-          ],
-        },
+        role: 'workspace_owner',
+        messages: m,
+        paymentContext: null,
+        paymentContextStatus: 'unavailable',
       }),
     );
-    expect(html).toContain('data-testid="correction-action"');
-    expect(html).toContain('data-testid="confirm-dialog"');
+    expect(html).toContain(m['s93.apw.paymentContext.unavailable']);
+    expect(html).toContain('role="alert"');
+    expect(html).not.toContain('data-c27-trigger');
+  });
+
+  it('renders later-installment missing-date error above the picker and distinguishes action outcomes (SW-10, SW-15)', async () => {
+    const m = getMessages('en');
+    const obligation = {
+      seq: 2,
+      amount_minor: '40000',
+      currency: 'EGP',
+      due_on: '2026-11-15',
+      paid: false,
+      activation_eligible: true,
+      collected_on: null,
+      obligation_id: '00000000-0000-0000-0000-000000000009',
+      revision: 0,
+      tail_event_id: null,
+      kind: null,
+    };
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(
+        createElement(PaymentHistory, {
+          obligations: [obligation],
+          role: 'workspace_owner',
+          workspaceId: '00000000-0000-0000-0000-000000000001',
+          clientId: item.client_id,
+          subscriptionId: '00000000-0000-0000-0000-000000000003',
+          messages: m,
+        }),
+      );
+    });
+    const checkbox = host.querySelector<HTMLButtonElement>(
+      'button[role="checkbox"]',
+    )!;
+    const submit = Array.from(host.querySelectorAll('button')).find(
+      (b) => b.textContent?.trim() === m['registrationApproval.submit'],
+    )!;
+    await act(async () => checkbox.click());
+    await act(async () => submit.click());
+    const err = host.querySelector(`#ob-err-${obligation.obligation_id}`)!;
+    const trigger = host.querySelector('[data-c27-trigger]')!;
+    expect(err).not.toBeNull();
+    // SW-10: error precedes trigger in DOM order so downward popover never covers it.
+    expect(
+      err.compareDocumentPosition(trigger) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(trigger.getAttribute('aria-describedby')).toBe(
+      `ob-err-${obligation.obligation_id}`,
+    );
+    expect(recordInstallmentAction).not.toHaveBeenCalled();
+    await act(async () => root.unmount());
+    host.remove();
+  });
+
+  it('uses Western digits in Arabic regardless of role (SW-12)', () => {
+    const html = renderToStaticMarkup(
+      createElement(PaymentHistory, {
+        obligations: [
+          {
+            seq: 1,
+            amount_minor: '120000',
+            currency: 'EGP',
+            due_on: '2026-11-01',
+            paid: true,
+            collected_on: '2026-11-01',
+          },
+        ],
+        role: 'platform_owner',
+        locale: 'ar',
+        messages: getMessages('ar'),
+      }),
+    );
+    expect(html).toContain('1,200.00 EGP');
+    expect(html).not.toMatch(/[٠-٩]/);
   });
 });

@@ -40,7 +40,13 @@ function localizedQuestions(value: unknown): readonly LabeledQuestion[] | null {
       typeof copy.ar !== 'string'
     )
       return null;
-    questions.push({ ...candidate, title: copy } as unknown as LabeledQuestion);
+    // Stored definitions (e.g. the provisioned starter intake) carry their copy
+    // as `label`; the runtime question exposes it only as `title`, because the
+    // definition validator used by progression rejects presentation keys.
+    const question = Object.fromEntries(
+      Object.entries(candidate).filter(([key]) => key !== 'label'),
+    );
+    questions.push({ ...question, title: copy } as unknown as LabeledQuestion);
   }
   return questions;
 }

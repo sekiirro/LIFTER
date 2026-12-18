@@ -6,15 +6,15 @@ import { StaffSlaAlerts } from '../../components/forms/StaffSlaAlerts';
 import { formatUiNumber, localizeUiDigits } from '../../lib/i18n/format-digits';
 
 describe('F15 Arabic numeral rendering', () => {
-  it('renders question progress and character counts with Arabic digits', () => {
-    expect(formatUiNumber(1, 'ar')).toBe('١');
-    expect(formatUiNumber(150, 'ar')).toBe('١٥٠');
+  it('renders Western digits in Arabic (S83-PO-10)', () => {
+    expect(formatUiNumber(1, 'ar')).toBe('1');
+    expect(formatUiNumber(150, 'ar')).toBe('150');
     expect(localizeUiDigits('السؤال 1 من 3، الأحرف: 0 من 150', 'ar')).toBe(
-      'السؤال ١ من ٣، الأحرف: ٠ من ١٥٠',
+      'السؤال 1 من 3، الأحرف: 0 من 150',
     );
   });
 
-  it('renders the Arabic F15 question flow without Latin digits in visible text', () => {
+  it('renders the Arabic F15 question flow with Western digits (S83-PO-10)', () => {
     const html = renderToStaticMarkup(
       createElement(QuestionFlow, {
         locale: 'ar',
@@ -42,9 +42,9 @@ describe('F15 Arabic numeral rendering', () => {
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    expect(visibleText).toContain('السؤال ١ من ١');
-    expect(visibleText).toContain('الأحرف: ٠ من ١٥٠');
-    expect(visibleText).not.toMatch(/[0-9]/u);
+    expect(visibleText).toContain('السؤال 1 من 1');
+    expect(visibleText).toContain('الأحرف: 0 من 150');
+    expect(visibleText).not.toMatch(/[٠-٩]/u);
     expect(visibleText).not.toContain('تم حفظ المسودة.');
   });
 
@@ -52,7 +52,7 @@ describe('F15 Arabic numeral rendering', () => {
     expect(formatUiNumber(150, 'en')).toBe('150');
   });
 
-  it('renders staff deadline and SLA figures without Latin digits in Arabic', () => {
+  it('renders staff deadline and SLA figures with Western digits in Arabic (S83-PO-10)', () => {
     const html = renderToStaticMarkup(
       createElement(StaffSlaAlerts, {
         locale: 'ar',
@@ -74,8 +74,8 @@ describe('F15 Arabic numeral rendering', () => {
       .replace(/<[^>]+>/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-    expect(visibleText).toContain('مهلة تسليم D-٠٣');
-    expect(visibleText).toContain('٢٤');
-    expect(visibleText).not.toMatch(/[0-9]/u);
+    expect(visibleText).toContain('مهلة تسليم D-03');
+    expect(visibleText).toContain('24');
+    expect(visibleText).not.toMatch(/[٠-٩]/u);
   });
 });

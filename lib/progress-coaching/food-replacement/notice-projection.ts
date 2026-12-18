@@ -7,6 +7,12 @@ export const STAFF_NOTICE_MESSAGE = {
   subscription_expiring_t3: 'staff.notices.expiryT3',
   subscription_expiring_t3_short_lead: 'staff.notices.expiryT3ShortLead',
   subscription_expired: 'staff.notices.expired',
+  client_assigned: 'staff.notices.clientAssigned',
+  checkin_submitted: 'staff.notices.checkinSubmitted',
+  plan_due_soon: 'staff.notices.planDueSoon',
+  plan_overdue: 'staff.notices.planOverdue',
+  checkin_due_soon: 'staff.notices.checkinDueSoon',
+  checkin_overdue: 'staff.notices.checkinOverdue',
 } as const satisfies Record<string, MessageKey>;
 
 export type StaffNoticeKind = keyof typeof STAFF_NOTICE_MESSAGE;
@@ -22,6 +28,10 @@ export type StaffNotice = {
   dismissedAt?: string | null;
   clientName?: string;
   expiryDate?: string;
+  /** Deadline notices only. */
+  clientId?: string;
+  dueAt?: string;
+  planTab?: 'workout' | 'nutrition';
 };
 
 export type StaffNoticesResult =
@@ -78,6 +88,13 @@ function parseNotice(value: unknown): StaffNotice | null {
     ...(typeof value.expiry_date === 'string'
       ? { expiryDate: value.expiry_date }
       : {}),
+    ...(typeof value.client_id === 'string' && UUID.test(value.client_id)
+      ? { clientId: value.client_id }
+      : {}),
+    ...(isTimestamp(value.due_at) ? { dueAt: value.due_at } : {}),
+    ...(value.plan_tab === 'workout' || value.plan_tab === 'nutrition'
+      ? { planTab: value.plan_tab }
+      : {}),
   };
 }
 
@@ -100,6 +117,14 @@ export function markStaffNoticeResult(
   raw: unknown,
 ): 'read' | 'not_found' | 'denied' {
   if (isRecord(raw) && (raw.status === 'read' || raw.status === 'not_found'))
+    return raw.status;
+  return 'denied';
+}
+
+export function markStaffNoticeUnreadResult(
+  raw: unknown,
+): 'unread' | 'not_found' | 'denied' {
+  if (isRecord(raw) && (raw.status === 'unread' || raw.status === 'not_found'))
     return raw.status;
   return 'denied';
 }

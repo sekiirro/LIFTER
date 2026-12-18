@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { TransactionSql } from 'postgres';
 import {
   clientContext,
@@ -9,6 +9,28 @@ import {
 
 const db = sql();
 afterAll(() => db.end());
+
+beforeAll(async () => {
+  await db`do $provision$
+    declare key_name text;
+    begin
+      foreach key_name in array array['SIGNUP_RATE_KEY','SIGNUP_ATTEST_KEY'] loop
+        if not exists (select 1 from vault.secrets where name=key_name) then
+          perform vault.create_secret(encode(extensions.gen_random_bytes(32),'hex'),key_name);
+        end if;
+      end loop;
+    end;
+    $provision$`;
+  const keys = await db`
+    select name,decrypted_secret from vault.decrypted_secrets
+    where name in ('SIGNUP_RATE_KEY','SIGNUP_ATTEST_KEY')`;
+  for (const key of keys) {
+    process.env[key.name] = key.decrypted_secret;
+  }
+  if (!process.env.SIGNUP_RATE_KEY || !process.env.SIGNUP_ATTEST_KEY) {
+    throw new Error('Synthetic signup fixture keys are unavailable');
+  }
+});
 const rollback = new Error('rollback F15 in-app inbox fixture');
 const coreName =
   'app_private.evaluate_forms_alerts_core(timestamptz,uuid,integer)';
@@ -131,7 +153,7 @@ it('does not count setup failures or rollback as a killed mutation', async () =>
   ).rejects.toThrow('rollback only mutant must fail the named assertion');
 });
 
-it('writes one IDs-only in-app delivery per queued occurrence and audits recipient reads/mark-read', async () => {
+it('writes one IDs-only in-app delivery per queued occurrence and audits recipient read/unread transitions', async () => {
   await expect(
     db.begin(async (tx) => {
       const { f, scheduleId, occurrenceId } = await fixture(tx);
@@ -175,6 +197,9 @@ it('writes one IDs-only in-app delivery per queued occurrence and audits recipie
       const otherRecipient =
         await tx`select * from public.read_form_alert_inbox(20,null)`;
       expect(otherRecipient).toEqual([]);
+      expect(
+        await tx`select public.mark_form_alert_unread(${deliveries[0]!.id}) as result`,
+      ).toMatchObject([{ result: { status: 'not_found' } }]);
       await tx`reset role`;
       await tx`select set_config('request.jwt.claims',${JSON.stringify({
         sub: f.woA.userId,
@@ -191,6 +216,20 @@ it('writes one IDs-only in-app delivery per queued occurrence and audits recipie
       expect(
         await tx`select public.mark_form_alert_read(${deliveries[0]!.id}) as result`,
       ).toMatchObject([{ result: { status: 'read' } }]);
+      expect(
+        await tx`select public.mark_form_alert_unread(${deliveries[0]!.id}) as result`,
+      ).toMatchObject([{ result: { status: 'unread' } }]);
+      expect(
+        await tx`select public.mark_form_alert_unread(${deliveries[0]!.id}) as result`,
+      ).toMatchObject([{ result: { status: 'unread' } }]);
+      await tx`reset role`;
+      const [unread] = await tx`select read_at from app_private.form_alert_inbox
+        where delivery_id=${deliveries[0]!.id}`;
+      expect(unread!.read_at).toBeNull();
+      await tx`set local role authenticated`;
+      expect(
+        await tx`select public.mark_form_alert_read(${deliveries[0]!.id}) as result`,
+      ).toMatchObject([{ result: { status: 'read' } }]);
       await tx`reset role`;
       const [inbox] = await tx`select read_at from app_private.form_alert_inbox
         where delivery_id=${deliveries[0]!.id}`;
@@ -198,9 +237,12 @@ it('writes one IDs-only in-app delivery per queued occurrence and audits recipie
       const audit = await tx`select action,details from public.audit_events
         where target_id in (select id from app_private.form_alert_inbox
           where delivery_id=${deliveries[0]!.id})
-          and action in ('form.alert_inbox_read','form.alert_inbox_marked_read')`;
+          and action in ('form.alert_inbox_read','form.alert_inbox_marked_read',
+            'form.alert_inbox_marked_unread')`;
       expect(audit.map((row) => row.action).sort()).toEqual([
         'form.alert_inbox_marked_read',
+        'form.alert_inbox_marked_read',
+        'form.alert_inbox_marked_unread',
         'form.alert_inbox_read',
       ]);
       expect(
@@ -215,6 +257,109 @@ it('writes one IDs-only in-app delivery per queued occurrence and audits recipie
       throw rollback;
     }),
   ).rejects.toBe(rollback);
+});
+
+it('dismisses form alerts per recipient and hides only the acting recipient row', async () => {
+  await expect(
+    db.begin(async (tx) => {
+      const { f, assignmentId } = await fixture(tx);
+      const recipients = await tx`
+        select delivery_id,recipient_user_id from app_private.form_alert_inbox
+        where workspace_id=${f.wsA.id} and source_assignment_id=${assignmentId}
+          and stage='client_owners_immediate'
+        order by recipient_user_id`;
+      const ownerRow = recipients.find(
+        (row) => row.recipient_user_id === f.po.userId,
+      );
+      const workspaceOwnerRow = recipients.find(
+        (row) => row.recipient_user_id === f.woA.userId,
+      );
+      expect(ownerRow).toBeDefined();
+      expect(workspaceOwnerRow).toBeDefined();
+
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({
+        sub: f.po.userId,
+        role: 'authenticated',
+      })},true)`;
+      await tx`set local role authenticated`;
+      expect(
+        await tx`select public.dismiss_form_alert(${ownerRow!.delivery_id}) as result`,
+      ).toMatchObject([{ result: { status: 'dismissed' } }]);
+      expect(
+        await tx`select public.dismiss_form_alert(${ownerRow!.delivery_id}) as result`,
+      ).toMatchObject([{ result: { status: 'dismissed' } }]);
+      expect(
+        await tx`select * from public.read_form_alert_inbox(20,null)`,
+      ).toEqual([]);
+
+      await tx`reset role`;
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({
+        sub: f.woA.userId,
+        role: 'authenticated',
+      })},true)`;
+      await tx`set local role authenticated`;
+      expect(
+        await tx`select public.dismiss_form_alert(${ownerRow!.delivery_id}) as result`,
+      ).toMatchObject([{ result: { status: 'not_found' } }]);
+      expect(
+        await tx`select * from public.read_form_alert_inbox(20,null)`,
+      ).toHaveLength(1);
+      expect(
+        await tx`select public.dismiss_form_alert(${randomUUID()}::uuid) as result`,
+      ).toMatchObject([{ result: { status: 'not_found' } }]);
+      await tx`reset role`;
+
+      const [ownerInbox] = await tx`
+        select dismissed_at from app_private.form_alert_inbox
+        where delivery_id=${ownerRow!.delivery_id}`;
+      const [workspaceOwnerInbox] = await tx`
+        select dismissed_at from app_private.form_alert_inbox
+        where delivery_id=${workspaceOwnerRow!.delivery_id}`;
+      expect(ownerInbox!.dismissed_at).not.toBeNull();
+      expect(workspaceOwnerInbox!.dismissed_at).toBeNull();
+      const audits = await tx`
+        select action,details from public.audit_events
+        where target_id=(select id from app_private.form_alert_inbox
+          where delivery_id=${ownerRow!.delivery_id})
+          and action='form.alert_inbox_dismissed'`;
+      expect(audits).toHaveLength(1);
+      expect(audits[0]!.details).toEqual({
+        delivery_id: ownerRow!.delivery_id,
+      });
+      throw rollback;
+    }),
+  ).rejects.toBe(rollback);
+});
+
+it('kills a form-alert dismiss mutant that removes the recipient predicate', async () => {
+  const label = 'remove form alert dismissal recipient predicate';
+  await expectMutation(label, async () => {
+    await db.begin(async (tx) => {
+      const { f, assignmentId } = await fixture(tx);
+      const [ownerRow] = await tx`
+        select delivery_id from app_private.form_alert_inbox
+        where workspace_id=${f.wsA.id} and source_assignment_id=${assignmentId}
+          and stage='client_owners_immediate' and recipient_user_id=${f.po.userId}`;
+      const original = await definition(tx, 'public.dismiss_form_alert(uuid)');
+      const mutant = original.replace(
+        'where i.delivery_id = p_delivery_id and i.recipient_user_id = actor_id',
+        'where i.delivery_id = p_delivery_id',
+      );
+      if (mutant === original)
+        throw new Error('recipient predicate mutation missed');
+      await tx.unsafe(mutant);
+      await tx`select set_config('request.jwt.claims',${JSON.stringify({
+        sub: f.woA.userId,
+        role: 'authenticated',
+      })},true)`;
+      await tx`set local role authenticated`;
+      const [result] = await tx`
+        select public.dismiss_form_alert(${ownerRow!.delivery_id}) as result`;
+      expectMutantInvariant(label, () =>
+        expect(result!.result).toMatchObject({ status: 'not_found' }),
+      );
+    });
+  });
 });
 
 it('recovers a stale Telegram delivery claim and dead-letters it when its job is exhausted', async () => {
@@ -434,7 +579,7 @@ it('kills a cross-recipient inbox-read mutant', async () => {
       const { f } = await fixture(tx);
       const source = await definition(tx, readName);
       const mutant = source.replace(
-        'where i.recipient_user_id=actor_id',
+        /where i\.recipient_user_id\s*=\s*actor_id/u,
         'where true',
       );
       expect(mutant).not.toBe(source);

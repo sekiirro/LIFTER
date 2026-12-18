@@ -476,6 +476,52 @@ describe('T014 Workspace Owner roster boundary', () => {
       ),
     ).toBe(false);
 
+    const poProfile = await po.client
+      .from('staff_profiles')
+      .select('role')
+      .eq('user_id', po.userId)
+      .single();
+    expect(poProfile.error).toBeNull();
+    expect(poProfile.data?.role).toBe('platform_owner');
+    const [poScope] = await db`
+      select exists (
+        select 1 from public.staff_profiles
+        where user_id = ${po.userId} and role = 'platform_owner'
+      ) as profile_is_po,
+      exists (
+        select 1 from app_private.account_deletion_intents
+        where target_user_id = ${po.userId}
+      ) as has_deletion_intent,
+      exists (
+        select 1 from public.workspace_memberships
+        where user_id = ${po.userId} and workspace_id = ${workspaceA.id}
+          and revoked_at is null
+      ) as has_membership
+    `;
+    expect(poScope).toEqual({
+      profile_is_po: true,
+      has_deletion_intent: false,
+      has_membership: false,
+    });
+    const platformRosterA = await po.client.rpc('f3_workspace_owner_roster', {
+      p_workspace_id: workspaceA.id,
+    });
+    expect(platformRosterA.error).toBeNull();
+    expect(
+      (platformRosterA.data as Array<Record<string, unknown>>)
+        .map((row) => row.user_id)
+        .sort(),
+    ).toEqual([ownerA.userId, activeA.userId].sort());
+    const platformRosterB = await po.client.rpc('f3_workspace_owner_roster', {
+      p_workspace_id: workspaceB.id,
+    });
+    expect(platformRosterB.error).toBeNull();
+    expect(
+      (platformRosterB.data as Array<Record<string, unknown>>)
+        .map((row) => row.user_id)
+        .sort(),
+    ).toEqual([ownerB.userId, activeB.userId].sort());
+
     const foreignWorkspace = await ownerA.client.rpc(
       'f3_workspace_owner_roster',
       {
@@ -484,6 +530,12 @@ describe('T014 Workspace Owner roster boundary', () => {
     );
     expect(foreignWorkspace.error).toBeNull();
     expect(foreignWorkspace.data).toEqual([]);
+    const nonOwnerForeign = await activeA.client.rpc(
+      'f3_workspace_owner_roster',
+      { p_workspace_id: workspaceB.id },
+    );
+    expect(nonOwnerForeign.error).toBeNull();
+    expect(nonOwnerForeign.data).toEqual([]);
     const nonOwner = await activeA.client.rpc('f3_workspace_owner_roster', {
       p_workspace_id: workspaceA.id,
     });

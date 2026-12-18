@@ -6,6 +6,7 @@ import { CAPABILITIES } from '../../lib/auth/capabilities';
 const mocks = vi.hoisted(() => ({
   factory: vi.fn(),
   getUser: vi.fn(),
+  rpc: vi.fn(),
   from: vi.fn(),
   redirect: vi.fn(),
 }));
@@ -18,8 +19,10 @@ beforeEach(() => {
   mocks.factory.mockResolvedValue({
     auth: { getUser: mocks.getUser },
     from: mocks.from,
+    rpc: mocks.rpc,
   });
   mocks.getUser.mockResolvedValue({ data: { user: null }, error: null });
+  mocks.rpc.mockResolvedValue({ data: [], error: null });
 });
 
 describe('server actor verification', () => {

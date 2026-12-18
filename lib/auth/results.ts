@@ -1,5 +1,5 @@
 export type SignInResult = {
-  status: 'ok' | 'invalid_credentials' | 'unavailable';
+  status: 'ok' | 'invalid_credentials' | 'workspace_suspended' | 'unavailable';
 };
 export type RecoveryResult = {
   status: 'ok' | 'invalid_link' | 'weak_password' | 'mismatch';

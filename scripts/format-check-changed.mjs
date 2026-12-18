@@ -48,6 +48,30 @@ export function resolveFormatBase(options = {}) {
 }
 
 const VENDORED_MANIFEST_PATH = '.agents/skills/P9-SKILLS-LOCK.json';
+const PINNED_UPSTREAM_PAYLOADS = new Map([
+  [
+    'components/vendor/lavikatiyar__activity-stats-card/get.json',
+    'e940453f0fdc708953f1b052a53c6d0d2b1d73fafd31bd20e254222c815a2a48',
+  ],
+  [
+    'components/vendor/sean0205__area-charts-1/get.json',
+    '3650945f75de2265b62aea1028e482c0412235a395ed07e69a2989c09707ca91',
+  ],
+]);
+
+// S91-PO-4 item 4: byte-identical upstream sources under components/vendor/<slug>/commit-a are never format-checked.
+export function isVendorCommitAPath(file) {
+  return (
+    typeof file === 'string' &&
+    /^components\/vendor\/[^/]+\/commit-a\//.test(file) &&
+    !file.includes('..') &&
+    !file.includes('\\')
+  );
+}
+
+export function shouldSkipPinnedUpstreamPayload(file, currentSha256) {
+  return PINNED_UPSTREAM_PAYLOADS.get(file) === currentSha256;
+}
 
 function isNormalizedVendoredPath(file) {
   if (typeof file !== 'string' || file.includes('\\')) return false;
@@ -124,6 +148,7 @@ async function main() {
   );
   const candidates = formatCandidatesFromStatus(changed);
   let vendoredSkipped = 0;
+  let upstreamPayloadsSkipped = 0;
   const failures = [];
   let vendoredManifest = null;
   try {
@@ -133,11 +158,20 @@ async function main() {
   } catch {
     // Missing or unreadable manifests never grant exemptions.
   }
+  let commitASkipped = 0;
   for (const file of candidates) {
+    if (isVendorCommitAPath(file)) {
+      commitASkipped++;
+      continue;
+    }
     const bytes = readFileSync(file);
     const currentSha256 = createHash('sha256').update(bytes).digest('hex');
     if (shouldSkipVendoredFile(file, currentSha256, vendoredManifest)) {
       vendoredSkipped++;
+      continue;
+    }
+    if (shouldSkipPinnedUpstreamPayload(file, currentSha256)) {
+      upstreamPayloadsSkipped++;
       continue;
     }
     const text = bytes.toString('utf8');
@@ -146,7 +180,13 @@ async function main() {
       failures.push(file);
   }
   console.log(
+    `format-check-changed: ${commitASkipped} Commit A upstream files skipped (S91-PO-4)`,
+  );
+  console.log(
     `format-check-changed: ${vendoredSkipped} vendored files skipped (byte-identical to pinned upstream)`,
+  );
+  console.log(
+    `format-check-changed: ${upstreamPayloadsSkipped} upstream metadata files skipped (pinned SHA-256 match)`,
   );
   if (failures.length) {
     console.error(

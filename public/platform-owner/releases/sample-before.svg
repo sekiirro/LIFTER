@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600" role="img" aria-label="Sample screen, old layout (synthetic)">
+  <rect width="960" height="600" fill="#e9e9ee"/>
+  <rect x="0" y="0" width="960" height="64" fill="#c7c7cc"/>
+  <rect x="24" y="22" width="160" height="20" rx="4" fill="#8e8e93"/>
+  <rect x="24" y="96" width="912" height="120" rx="6" fill="#d1d1d6"/>
+  <rect x="24" y="236" width="444" height="160" rx="6" fill="#d1d1d6"/>
+  <rect x="492" y="236" width="444" height="160" rx="6" fill="#d1d1d6"/>
+  <rect x="24" y="416" width="912" height="160" rx="6" fill="#d1d1d6"/>
+  <rect x="48" y="120" width="240" height="18" rx="3" fill="#8e8e93"/>
+  <rect x="48" y="150" width="420" height="14" rx="3" fill="#aeaeb2"/>
+</svg>

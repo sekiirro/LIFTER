@@ -152,3 +152,7 @@ Shared fixtures are appended, never overwritten, under concurrency.
 - FR-026 is an exclusion statement; no tasks by design.
 - Every other FR and SC maps to at least one task.
 - S43-MCQ-A/C are resolved by S43-PO-5 (architect mapping (S43-R6)); tasks remain unticked until their tests execute and pass.
+
+## S91 BE-01 bulk workout export (FR-021 / SC-016)
+
+- [x] T055 [FR-021, SC-016] Add per-client current-published-revision workout export for F11 bulk orchestration. Preserve the single-client explicit-revision path. Test per-client authorization, RLS, audit success/denial, missing revision, no drafts, and PDF/Excel output handles on Stack C. Verified on Stack C in `tests/integration/client-directory-v2.test.ts`: current published PDF/Excel, no-revision and unknown-client outcomes, per-format success/denial audits, and transactional A5 scope-guard mutation.

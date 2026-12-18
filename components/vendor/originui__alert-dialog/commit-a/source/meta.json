@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@originui/components/alert-dialog",
+ "author": "originui",
+ "slug": "alert-dialog",
+ "id": 1144,
+ "name": "Alert Dialog",
+ "preview": "https://cdn.21st.dev/user_originui/alert-dialog/default/preview.png",
+ "video": "https://cdn.21st.dev/user_originui/alert-dialog/default/video.mp4",
+ "deps": "@radix-ui/react-alert-dialog react lucide-react @radix-ui/react-slot class-variance-authority",
+ "lines": 253,
+ "err": ""
+}

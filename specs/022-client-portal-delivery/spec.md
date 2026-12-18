@@ -249,3 +249,12 @@ Encoded in FR-005, the staff directory contract, T035 and copy-proposal.md. The 
 ### S70-PO-13 - 2026-11-24
 
 PO S70-PO-13 (2026-11-24), "new check-ins" indicator definition; the PO selected "Submitted in last 7 days": "Count the client's check-ins submitted in the past 7 days. Uses existing data only, no new status." Encoded in FR-011 and `staff_client_directory`: counts `app_private.form_submissions` joined to `app_private.form_assignment_policies` with `trigger_kind = 'weekly_checkin'` submitted in the rolling last 7 days relative to `now()`.
+
+## Amendment TP-2026-12-14 (PO, prompt2.md §10 Decisions A and D)
+
+- **Decision A — all authorized workspace clients + My Clients.** A Trainer sees the coaching-eligible clients of every workspace where the Trainer holds an active membership with `coaching_work` (unchanged account-state, lifecycle, privacy and workspace boundaries). **Supersedes S70-PO-1 item 1 only to the extent needed** for a Trainer to identify and filter the clients assigned to that Trainer: the directory exposes a narrow self projection (`isAssignedToMe`) and a My Clients filter. Trainers still receive no other trainers' identities, no assignment management or assignment state of other trainers, no unassigned-client administration and no client codes. Trainers cannot assign or reassign clients. Responsible assignment defines personal accountability and does not restrict authorized collaborative coaching. Enforcement gaps: TP-BG-01 (self projection), TP-BG-02 (directory still returns `responsibleTrainerName` to Trainers; the app strips it).
+- **Decision D — unified personal work.** The Trainer Portal has one personal destination combining the Trainer's own workload, authorized performance information and own compensation; no separate My Salary / My Performance / My Workload pages. No Platform-Owner workforce data, other employees' data, strikes, disciplinary thresholds, raw ledger rows or confidential reasons are exposed. Missing safe projections: TP-BG-09 (performance), TP-BG-10 (compensation).
+
+## Amendment 2026-12-15 — S96-PO-5, option B
+
+For the restricted client portal projection specified by T013/T015, while frozen, the restricted projection also includes `freezeUntil`. The field is the inclusive last date of the effective freeze, consistent with the C5 subscription details; other restricted statuses keep the existing exact shape.

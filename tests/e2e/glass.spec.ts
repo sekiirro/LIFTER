@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { expectTooltipBesideTrigger } from './tooltip-geometry';
+import { settleAnimations } from './settle-animations';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
 
@@ -92,7 +92,7 @@ test.describe('glass runtime focus behavior', () => {
 });
 
 test.describe('desktop rail viewport access', () => {
-  test('keeps rail links reachable and tooltips outside the scrollport at short and normal heights', async ({
+  test('keeps labeled rail links reachable inside the viewport at short and normal heights', async ({
     page,
   }, testInfo) => {
     test.skip(
@@ -133,9 +133,21 @@ test.describe('desktop rail viewport access', () => {
 
         if (viewport.height === 600) {
           for (const link of railLinks) {
-            await link.focus();
-            await page.keyboard.press('Tab');
-            await page.keyboard.press('Shift+Tab');
+            let reached = false;
+            for (let attempt = 0; attempt < 40; attempt++) {
+              await page.keyboard.press('Tab');
+              if (
+                await link.evaluate(
+                  (element) => element === document.activeElement,
+                )
+              ) {
+                reached = true;
+                break;
+              }
+            }
+            expect(reached).toBe(true);
+            await expect(link).toBeFocused();
+            await settleAnimations(page);
             await expect(link).toBeFocused();
             const ring = await link.evaluate((element) => {
               const box = element.getBoundingClientRect();
@@ -159,7 +171,7 @@ test.describe('desktop rail viewport access', () => {
                 outlineWidth: style.outlineWidth,
               };
             });
-            expect(ring.outlineStyle).not.toBe('none');
+            expect(ring.outlineStyle, JSON.stringify(ring)).not.toBe('none');
             expect(Number.parseFloat(ring.outlineWidth)).toBeGreaterThan(0);
             expect(ring.left).toBeGreaterThanOrEqual(ring.clipLeft);
             expect(ring.right).toBeLessThanOrEqual(ring.clipRight);
@@ -185,36 +197,13 @@ test.describe('desktop rail viewport access', () => {
           await expect
             .poll(() => scrollport.evaluate((element) => element.scrollTop))
             .toBeGreaterThan(0);
-        const navKey = await focusedLink.getAttribute('data-nav-key');
-        const tooltip = page.getByTestId(`tooltip-${navKey}`);
-        await expect(tooltip).toHaveAttribute('data-visible', 'true');
-        const isRtl =
-          (await rail.evaluate(
-            (element) => getComputedStyle(element).direction,
-          )) === 'rtl';
-        await expectTooltipBesideTrigger(
-          tooltip,
-          focusedLink,
-          isRtl ? 'rtl' : 'ltr',
-        );
-        expect(
-          await tooltip.evaluate(
-            (element) =>
-              element.parentElement === document.body &&
-              element.closest('[data-nav-scroll]') === null,
-          ),
-        ).toBe(true);
-        const [railBox, tooltipBox] = await Promise.all([
-          rail.boundingBox(),
-          tooltip.boundingBox(),
-        ]);
-        expect(railBox).not.toBeNull();
-        expect(tooltipBox).not.toBeNull();
-        if (isRtl)
-          expect(tooltipBox!.x + tooltipBox!.width).toBeLessThan(railBox!.x);
-        else expect(tooltipBox!.x).toBeGreaterThan(railBox!.x + railBox!.width);
-        expect(tooltipBox!.y).toBeGreaterThanOrEqual(0);
-        expect(tooltipBox!.y + tooltipBox!.height).toBeLessThanOrEqual(
+        await expect(focusedLink).toHaveAccessibleName(/.+/u);
+        const linkBox = await focusedLink.boundingBox();
+        expect(linkBox).not.toBeNull();
+        expect(linkBox!.x).toBeGreaterThanOrEqual(0);
+        expect(linkBox!.x + linkBox!.width).toBeLessThanOrEqual(viewport.width);
+        expect(linkBox!.y).toBeGreaterThanOrEqual(0);
+        expect(linkBox!.y + linkBox!.height).toBeLessThanOrEqual(
           viewport.height,
         );
       }

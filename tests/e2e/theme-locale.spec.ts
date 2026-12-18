@@ -28,7 +28,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
 test.describe('manual preferences', () => {
   test.use({ colorScheme: 'light' });
-  test('persists dark and restores the live device preference', async ({
+  test('persists dark and follows the live device preference without an override', async ({
     page,
     context,
   }) => {
@@ -53,7 +53,8 @@ test.describe('manual preferences', () => {
       'background-color',
       rgb(modes.dark.bg),
     );
-    await page.getByTestId('theme-system').check();
+    await context.clearCookies({ name: THEME_COOKIE });
+    await page.reload();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme');
     await expect
       .poll(async () =>

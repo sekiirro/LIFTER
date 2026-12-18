@@ -1,0 +1,28 @@
+.wrap {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.float {
+  position: relative;
+  z-index: 1;
+  will-change: transform;
+}
+.img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  user-select: none;
+}
+.shadow {
+  position: absolute;
+  inset-block-end: 1%;
+  inline-size: 46%;
+  block-size: 4%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.22), transparent);
+  filter: blur(2px);
+}
+:root[data-theme='dark'] .shadow {
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+}

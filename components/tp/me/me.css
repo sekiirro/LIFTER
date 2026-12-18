@@ -1,0 +1,316 @@
+/* My work (T10-1). Single-series charts: one tint hue, no legend, labels in text inks. */
+.tp-me {
+  display: grid;
+  gap: 28px;
+  inline-size: 100%;
+  max-inline-size: 1120px;
+  margin-inline: auto;
+  padding: 28px 32px 56px;
+}
+.tp-me-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.tp-me-month {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tp-me-month select {
+  appearance: none;
+  min-block-size: 40px;
+  padding-inline: 14px 36px;
+  border-radius: 10px;
+  background: var(--fill-3);
+  color: var(--label);
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+.tp-me-month svg {
+  position: absolute;
+  inset-inline-end: 12px;
+  pointer-events: none;
+  color: var(--label-2);
+}
+.tp-me-month select:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.tp-me-section {
+  display: grid;
+  gap: 12px;
+}
+.tp-me-h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--type-title-3-size, 20px);
+  font-weight: 650;
+}
+.tp-me-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.tp-me-wide {
+  grid-column: 1 / -1;
+}
+.tp-me-card {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.tp-me-card .tp-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tp-me-big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tp-me-flag {
+  color: var(--sys-red-text);
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.tp-me-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 10px 16px;
+  margin: 0;
+}
+.tp-me-split dt,
+.tp-me-pay dt {
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+}
+.tp-me-split dd {
+  margin: 2px 0 0;
+  font-size: var(--type-title-3-size, 20px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tp-me-pay {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+.tp-me-pay dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.tp-me-money {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.tp-pill[data-tone='good'] {
+  background: color-mix(in srgb, var(--sys-green) 16%, transparent);
+  color: var(--sys-green-text);
+}
+.tp-me-link {
+  justify-self: start;
+  color: var(--tint-text);
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+}
+.tp-me-bars {
+  /* S83-PO-10/11: Arabic charts keep a left-to-right time axis. */
+  direction: ltr;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  block-size: 168px;
+  padding-block-end: 2px;
+  border-block-end: 1px solid var(--separator);
+}
+.tp-me-bar-col {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  flex: 1;
+  justify-items: center;
+  align-items: end;
+  gap: 4px;
+  min-inline-size: 0;
+  padding-inline: 6px;
+  border-radius: 8px;
+}
+.tp-me-bar-col:hover,
+.tp-me-bar-col:focus-visible {
+  background: var(--fill-4);
+}
+.tp-me-bar-col:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+}
+.tp-me-bar-col[data-tip]:hover::after,
+.tp-me-bar-col[data-tip]:focus-visible::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-block-start: -8px;
+  inset-inline-start: 50%;
+  translate: -50% -100%;
+  z-index: 2;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--label);
+  color: var(--bg);
+  font-size: var(--type-footnote-size);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tp-me-bar {
+  inline-size: min(100%, 44px);
+  min-block-size: 3px;
+  border-radius: 4px 4px 0 0;
+  background: var(--tint);
+}
+.tp-me-bar[data-empty] {
+  background: var(--fill-2);
+}
+.tp-me-bar[data-pending] {
+  background: transparent;
+  border: 1.5px dashed var(--separator-opaque);
+  border-block-end: 0;
+}
+.tp-me-bar-val {
+  color: var(--label);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tp-me-bar-label {
+  color: var(--label-2);
+  font-size: var(--type-caption-1-size);
+  white-space: nowrap;
+}
+.tp-me-table summary {
+  cursor: pointer;
+  color: var(--tint-text);
+  font-size: var(--type-footnote-size);
+  font-weight: 600;
+}
+.tp-me-table table {
+  inline-size: 100%;
+  margin-block-start: 8px;
+  border-collapse: collapse;
+  font-size: var(--type-footnote-size);
+}
+.tp-me-table th,
+.tp-me-table td {
+  padding: 6px 4px;
+  border-block-end: 1px solid var(--separator);
+  text-align: start;
+  font-variant-numeric: tabular-nums;
+}
+.tp-me-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--type-footnote-size);
+}
+.tp-me-note svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+.tp-me-rules {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--type-subheadline-size);
+}
+.tp-me-rules li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.tp-me-rules li::before {
+  content: '';
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--label-3, var(--label-2));
+}
+.tp-me-rules li[data-sign='plus']::before {
+  background: var(--sys-green);
+}
+@media (max-width: 767px) {
+  .tp-me {
+    padding: 20px 16px 40px;
+  }
+  .tp-me-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tp-me-bars {
+    block-size: 140px;
+  }
+}
+.tp-me-money-sm {
+  font-size: var(--type-title-3-size, 20px);
+  font-weight: 600;
+}
+/* Points (TP-BG-09): own totals by approved category */
+.tp-me-points-total {
+  display: grid;
+  gap: 6px;
+  margin-block: 6px 14px;
+}
+.tp-me-points-value {
+  justify-self: start;
+  line-height: 1.05;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.tp-me-points {
+  display: grid;
+  margin: 0;
+}
+.tp-me-points > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 36px;
+  padding-block: 6px;
+}
+.tp-me-points > div + div {
+  box-shadow: inset 0 0.5px 0 var(--separator);
+}
+.tp-me-points dt {
+  color: var(--label);
+  font-size: var(--type-subheadline-size, 15px);
+}
+.tp-me-points dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tp-me-points > div[data-zero] dt,
+.tp-me-points > div[data-zero] dd {
+  color: var(--label-2-solid, var(--label-2));
+  font-weight: 400;
+}

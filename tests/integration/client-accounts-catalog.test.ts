@@ -5,6 +5,7 @@ import {
   clientContext,
   approvalRpcNames,
   approvalDenialRequest,
+  manualClientCreateDenialRequest,
   modelTables,
   pending,
   pendingHttpAccess,
@@ -240,6 +241,40 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         });
         continue;
       }
+      if (fn.proname === 'actor_suspended_workspaces') {
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          const [row] =
+            await inner`select public.actor_suspended_workspaces() as result`;
+          expect(row!.result, fn.proname).toEqual([]);
+          await inner`reset role`;
+        });
+        continue;
+      }
+      if (fn.proname === 'po_login_entry_read') {
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          const [row] =
+            await inner`select public.po_login_entry_read('synthetic-invalid') as result`;
+          expect(row!.result, fn.proname).toEqual({
+            workspaceName: null,
+            color: '#0071E3',
+            art: null,
+          });
+          await inner`reset role`;
+        });
+        continue;
+      }
+      if (fn.proname === 'workspace_theme_assets_read') {
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          const [row] =
+            await inner`select public.workspace_theme_assets_read(${context.wsA.id}::uuid) as result`;
+          expect(row!.result, fn.proname).toEqual({});
+          await inner`reset role`;
+        });
+        continue;
+      }
       if ((approvalRpcNames as readonly string[]).includes(fn.proname)) {
         await tx.savepoint(async (inner) => {
           await inner`set local role authenticated`;
@@ -266,6 +301,11 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
           'registration_approval_queue',
           'registration_approval_review',
           'registration_approval_correction',
+          // S93 reads (20270109100000, 20270113100000): same status-envelope denial.
+          'registration_approval_inbox',
+          'registration_approval_detail',
+          'workspace_payments_ledger',
+          'staff_subscription_state', // TP-PO-1 (20270119100200)
           'workspace_payment_queue',
           'subscription_payment_status',
           'subscription_commission',
@@ -274,7 +314,11 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         const args: string[] = [];
         for (const typeName of fn.types) {
           const value =
-            typeName === 'integer' ? '1::integer' : `'${context.wsA.id}'::uuid`;
+            typeName === 'integer'
+              ? '1::integer'
+              : typeName === 'text'
+                ? "'pending-approval'::text"
+                : `'${context.wsA.id}'::uuid`;
           args.push(value);
         }
         await tx.savepoint(async (inner) => {
@@ -291,6 +335,7 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
       for (const typeName of fn.types) {
         const values: Record<string, string> = {
           uuid: `'${context.wsA.id}'::uuid`,
+          staff_role: "'trainer'::public.staff_role",
           text: "'synthetic-invalid'::text",
           jsonb: 'null::jsonb',
           integer: '1::integer',
@@ -307,6 +352,12 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         if (!values[typeName])
           throw new Error('Uncovered public RPC argument type');
         args.push(values[typeName]!);
+      }
+      if (fn.proname === 'client_mark_milestone_seen') {
+        // Exercise the authorization path with a valid milestone instead of
+        // stopping at the RPC's input validation boundary.
+        args[0] = "'tour_v1'::text";
+        args[1] = "'done'::text";
       }
       // Guarded status-returning RPCs deny pending clients and non-PO callers.
       if (
@@ -328,6 +379,8 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
           'reattribute_workforce_plan_delay',
           'p7_list_open_refund_fault_reviews',
           'p7_resolve_refund_fault_review',
+          // PB9 client-callable theme RPC denies pending clients with a status envelope.
+          'workspace_theme_current_read',
         ].includes(fn.proname)
       ) {
         await tx.savepoint(async (inner) => {
@@ -335,6 +388,17 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
           const [row] = await inner.unsafe(
             `select public."${fn.proname}"(${args.join(',')}) as result`,
           );
+          expect(row!.result, fn.proname).toEqual({ status: 'not_permitted' });
+          await inner`reset role`;
+        });
+        continue;
+      }
+      if (fn.proname === 'manual_client_create') {
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          const request = inner.json(manualClientCreateDenialRequest(context));
+          const [row] =
+            await inner`select public.manual_client_create(${request}) as result`;
           expect(row!.result, fn.proname).toEqual({ status: 'not_permitted' });
           await inner`reset role`;
         });
@@ -381,6 +445,13 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                           fn.proname === 'publish_nutrition_revision' ||
                           fn.proname === 'select_nutrition_alternative') &&
                           value.status === 'not_permitted') ||
+                        ([
+                          // S93 reads and priorities: status-envelope denial.
+                          'read_priorities',
+                          'mark_all_priorities_read',
+                          'registration_approval_payment_context',
+                        ].includes(fn.proname) &&
+                          value.status === 'not_permitted') ||
                         ((fn.proname === 'unassigned_clients' ||
                           fn.proname === 'find_client_by_code') &&
                           value.status === 'not_permitted') ||
@@ -388,12 +459,19 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                           fn.proname === 'client_responsible_trainer' ||
                           fn.proname === 'override_activate_subscription') &&
                           value.status === 'not_permitted') ||
-                        (fn.proname === 'read_client_form_draft' &&
-                          value.status === 'not_found') ||
-                        (fn.proname === 'mark_form_alert_read' &&
+                        ([
+                          'read_client_form_draft',
+                          'read_forms_studio_versions', // 20270117100000
+                          'read_forms_sending_rules',
+                          'set_priority_read_state', // 20270107100300
+                          'mark_form_alert_read',
+                          'mark_form_alert_unread',
+                          'dismiss_form_alert',
+                        ].includes(fn.proname) &&
                           value.status === 'not_found') ||
                         ([
                           'select_intake_form',
+                          'read_intake_selection', // 20270128121200
                           'submit_form_assignment',
                           'configure_intake_assignment_policy',
                           'materialize_intake_assignment_occurrence',

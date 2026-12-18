@@ -1,7 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+} from 'vitest';
 import type postgres from 'postgres';
 import { sql, twoWorkspaceFixture } from './harness';
 import { toExerciseSnapshotV2 } from '../../lib/catalog/snapshot';
@@ -1269,6 +1276,20 @@ describe('T037 remaining workspace and identity contracts', () => {
     // The current test database has already crossed F16 cutover. Remove only
     // the post-cutover guards to emulate the pre-cutover schema whose legacy
     // rows this migration must remove; the cutover migration reinstalls them.
+    const retiredGuards = await db<{ table: string; definition: string }[]>`
+      select tgrelid::regclass::text as table, pg_get_triggerdef(oid) as definition
+      from pg_trigger
+      where tgname = 'exercise_version_retired_fields_guard'`;
+    // Runs even on failure or timeout: reinstall any guard the cutover did not.
+    onTestFinished(async () => {
+      for (const guard of retiredGuards) {
+        const present = await db`
+          select 1 from pg_trigger
+          where tgname = 'exercise_version_retired_fields_guard'
+            and tgrelid = ${guard.table}::regclass`;
+        if (!present.length) await db.unsafe(guard.definition);
+      }
+    });
     await db`drop trigger exercise_version_retired_fields_guard on public.exercise_versions`;
     await db`drop trigger exercise_version_retired_fields_guard on public.workspace_exercise_versions`;
     await db.begin(async (tx) => {

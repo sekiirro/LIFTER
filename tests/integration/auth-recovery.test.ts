@@ -1058,9 +1058,17 @@ async function capturedMessageCount() {
 
 async function ensureApprovedResetStaff() {
   const email = 'staff-reset@example.test';
-  const users = await admin().auth.admin.listUsers({ page: 1, perPage: 1000 });
-  if (users.error) throw new Error('Approved reset fixture lookup failed');
-  let user = users.data.users.find((row) => row.email?.toLowerCase() === email);
+  let user: { id: string } | undefined;
+  for (let page = 1; page <= 100; page += 1) {
+    const users = await admin().auth.admin.listUsers({ page, perPage: 1000 });
+    if (users.error) throw new Error('Approved reset fixture lookup failed');
+    user = users.data.users.find((row) => row.email?.toLowerCase() === email);
+    if (user || users.data.users.length < 1000) break;
+  }
+  if (!user)
+    throw new Error(
+      'Approved reset fixture lookup exceeded the pagination limit',
+    );
   if (!user) {
     const created = await admin().auth.admin.createUser({
       email,
@@ -1172,10 +1180,14 @@ describe.skipIf(!LOCAL_HOOK_TESTS)('staff-reset-prefetch (T037a)', () => {
     const verifyOtp = vi.spyOn(client.auth, 'verifyOtp');
     sessionClientOverride = () => client;
     try {
-      const recoveryUrl = new URL('/auth/recovery', appOrigin());
-      recoveryUrl.searchParams.set('token_hash', hash);
-      recoveryUrl.searchParams.set('type', 'recovery');
-      recoveryUrl.searchParams.set('flow', 'staff');
+      const recoveryUrl = new URL(
+        buildStaffResetEmailLink(hash, appOrigin(), 'en'),
+      );
+      expect(recoveryUrl.pathname).toBe('/auth/recovery');
+      expect(recoveryUrl.searchParams.get('token_hash')).toBe(hash);
+      expect(recoveryUrl.searchParams.get('type')).toBe('recovery');
+      expect(recoveryUrl.searchParams.get('flow')).toBe('staff');
+      expect(recoveryUrl.searchParams.get('locale')).toBe('en');
       for (const method of ['GET', 'HEAD'] as const) {
         const response = await fetch(recoveryUrl, {
           method,

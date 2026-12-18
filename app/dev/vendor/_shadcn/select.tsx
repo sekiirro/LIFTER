@@ -1,0 +1,12 @@
+'use client';
+import * as React from 'react';
+import { Select as S } from 'radix-ui';
+import { cn } from './utils';
+export const Select = S.Root;
+export const SelectGroup = S.Group;
+export const SelectValue = S.Value;
+export const SelectTrigger = React.forwardRef<React.ElementRef<typeof S.Trigger>, React.ComponentPropsWithoutRef<typeof S.Trigger>>(({ className, children, ...p }, r) => <S.Trigger ref={r} className={cn('flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 text-sm', className)} {...p}>{children}</S.Trigger>);
+export const SelectContent = React.forwardRef<React.ElementRef<typeof S.Content>, React.ComponentPropsWithoutRef<typeof S.Content>>(({ className, children, position = 'popper', ...p }, r) => <S.Portal><S.Content ref={r} position={position} className={cn('z-50 min-w-[8rem] overflow-hidden rounded-md border bg-popover text-popover-foreground shadow-md', className)} {...p}><S.Viewport className="p-1">{children}</S.Viewport></S.Content></S.Portal>);
+export const SelectItem = React.forwardRef<React.ElementRef<typeof S.Item>, React.ComponentPropsWithoutRef<typeof S.Item>>(({ className, children, ...p }, r) => <S.Item ref={r} className={cn('relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none focus:bg-accent', className)} {...p}><S.ItemText>{children}</S.ItemText></S.Item>);
+export const SelectLabel = S.Label;
+export const SelectSeparator = S.Separator;

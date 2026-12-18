@@ -26,6 +26,8 @@ import { withCrashSafeFunctionMutant } from './function-drift-guard';
 const db = sql();
 afterAll(() => db.end());
 
+// S93 BE-16 / FR-031 (20270108170400): Trainers cannot record payments, so the
+// Workspace Owner performs the money operations here.
 async function expectInvariantFailure(body: () => Promise<void>) {
   let failed = false;
   try {
@@ -147,12 +149,12 @@ async function fullyPayInitial(
 ) {
   const second = await sqlPay(
     tx,
-    f.trainerA.userId,
+    f.woA.userId,
     'collect',
     paymentRequest(f, purchase),
   );
   expect(second.status).toBe('ok');
-  const third = await sqlPay(tx, f.trainerA.userId, 'collect', {
+  const third = await sqlPay(tx, f.woA.userId, 'collect', {
     ...paymentRequest(f, purchase),
     request_key: randomUUID(),
     obligation_id: purchase.rows[2]!.id,
@@ -238,7 +240,7 @@ it('T042 prices the FR-038 EGP 750 to EGP 1400 upgrade as EGP 650 revenue with t
   await probe(async (tx) => {
     await activate(tx, f, purchase);
     await fullyPayAmounts(tx, f, purchase, '250');
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -284,7 +286,7 @@ it('T048 refuses an upgrade with an unsettled installment before any writes', as
         (select count(*)::int from public.audit_events a where a.workspace_id=${f.wsA.id} and a.target_table='subscription_upgrades' and a.target_id in
         (select u.id from public.subscription_upgrades u where u.workspace_id=${f.wsA.id} and u.subscription_id=${purchase.sid})) as audits`;
 
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -349,7 +351,7 @@ it('T048 refuses an upgrade while a payment remains pending after locking', asyn
         (select count(*)::int from public.audit_events a where a.workspace_id=${f.wsA.id} and a.target_table='subscription_upgrades' and a.target_id in
         (select u.id from public.subscription_upgrades u where u.workspace_id=${f.wsA.id} and u.subscription_id=${purchase.sid})) as audits`;
 
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -395,7 +397,7 @@ it('T048 pending payment refusal is killed when the settlement guard is mutated'
       });
       await probe(async (tx) => {
         await activate(tx, f, purchase);
-        const result = await upgrade(tx, f.trainerA.userId, {
+        const result = await upgrade(tx, f.woA.userId, {
           workspace_id: f.wsA.id,
           client_id: purchase.t.id,
           subscription_id: purchase.sid,
@@ -442,7 +444,7 @@ async function fullyPayAmounts(
   amount: string,
 ) {
   for (const installment of purchase.rows.slice(1)) {
-    const result = await sqlPay(tx, f.trainerA.userId, 'collect', {
+    const result = await sqlPay(tx, f.woA.userId, 'collect', {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       request_key: randomUUID(),
@@ -471,7 +473,7 @@ it('T042 records additional-payment commission at the original subscription rate
       await tx`select commission_rate_bp from public.subscriptions
       where workspace_id=${f.wsA.id} and id=${purchase.sid}`;
     expect(original).toBeDefined();
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -584,7 +586,7 @@ it('T042 allows a qualifying upgrade before activation without consuming duratio
   };
   const target = await targetOffer(f, { duration_days: 90 });
   await probe(async (tx) => {
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -629,7 +631,7 @@ it('T042 refuses frozen upgrades with zero upgrade, installment, payment, or aud
   await probe(async (tx) => {
     await activate(tx, f, purchase);
     await fullyPayInitial(tx, f, purchase);
-    const frozen = await freeze(tx, f.trainerA.userId, {
+    const frozen = await freeze(tx, f.woA.userId, {
       action: 'apply',
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
@@ -643,7 +645,7 @@ it('T042 refuses frozen upgrades with zero upgrade, installment, payment, or aud
       select (select count(*)::int from public.subscription_installments where subscription_id=${purchase.sid}) as installments,
         (select count(*)::int from public.payment_events where subscription_id=${purchase.sid}) as payments,
         (select count(*)::int from public.audit_events where workspace_id=${f.wsA.id}) as audits`;
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -674,7 +676,7 @@ it('T041/T042 upgrade then renewal then upgrade credits only the original purcha
   await probe(async (tx) => {
     await activate(tx, f, purchase);
     await fullyPayInitial(tx, f, purchase);
-    const first = await upgrade(tx, f.trainerA.userId, {
+    const first = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -685,7 +687,7 @@ it('T041/T042 upgrade then renewal then upgrade credits only the original purcha
     });
     expect(first.status).toBe('ok');
     const firstReceipt = first.receipt as Record<string, unknown>;
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
     let renewed: Record<string, unknown>;
     try {
@@ -709,7 +711,7 @@ it('T041/T042 upgrade then renewal then upgrade credits only the original purcha
     const [renewalInstallment] = await tx`
       select id,seq,amount_minor::text,currency from public.subscription_installments
       where workspace_id=${f.wsA.id} and subscription_id=${purchase.sid} and renewal_id=${renewalId}`;
-    const renewalPayment = await sqlPay(tx, f.trainerA.userId, 'collect', {
+    const renewalPayment = await sqlPay(tx, f.woA.userId, 'collect', {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       request_key: randomUUID(),
@@ -730,7 +732,7 @@ it('T041/T042 upgrade then renewal then upgrade credits only the original purcha
     const [expectedEnd] = await tx`
       select (${firstStart}::date + 150
         + (${renewalEnd}::date - ${firstEnd}::date))::text as end_on`;
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -780,7 +782,7 @@ it('T041/T042 rejects a renewal using the pre-upgrade shared revision without wr
   await probe(async (tx) => {
     await activate(tx, f, purchase);
     await fullyPayInitial(tx, f, purchase);
-    const upgraded = await upgrade(tx, f.trainerA.userId, {
+    const upgraded = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -796,7 +798,7 @@ it('T041/T042 rejects a renewal using the pre-upgrade shared revision without wr
         (select count(*)::int from app_private.subscription_renewal_operations where subscription_id=${purchase.sid}) as operations,
         (select count(*)::int from public.subscription_installments where subscription_id=${purchase.sid}) as installments,
         (select count(*)::int from public.audit_events where workspace_id=${f.wsA.id}) as audits`;
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
     let stale: Record<string, unknown>;
     try {
@@ -867,7 +869,7 @@ it('T042 applies each FR-038 rank and duration date anchor', async () => {
         (a.activated_at at time zone 'Africa/Cairo')::date::text as activation_date,
         (clock_timestamp() at time zone 'Africa/Cairo')::date::text as today
         from public.subscription_activations a where a.subscription_id=${purchase.sid}`;
-      const result = await upgrade(tx, f.trainerA.userId, {
+      const result = await upgrade(tx, f.woA.userId, {
         workspace_id: f.wsA.id,
         client_id: purchase.t.id,
         subscription_id: purchase.sid,
@@ -907,7 +909,7 @@ it('T042 reuses the original start after a higher-rank shorter upgrade', async (
     await tx`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,delivery_event_id, activation_source)
       values(${f.wsA.id},${purchase.sid},${historicalActivation},${randomUUID()}, 'po_override')`;
     await fullyPayInitial(tx, f, purchase);
-    const first = await upgrade(tx, f.trainerA.userId, {
+    const first = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -917,7 +919,7 @@ it('T042 reuses the original start after a higher-rank shorter upgrade', async (
       upgrade_confirmed: true,
     });
     expect(first.status).toBe('ok');
-    const second = await upgrade(tx, f.trainerA.userId, {
+    const second = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -949,7 +951,7 @@ it('T042 refuses a lower package price even when the original package is only pa
     const [before] = await tx`
       select (select count(*)::int from public.subscription_upgrades where subscription_id=${purchase.sid}) as upgrades,
         (select count(*)::int from public.subscription_installments where subscription_id=${purchase.sid}) as installments`;
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -985,7 +987,7 @@ it('T042 preserves a paid renewal and uses the post-lapse renewal start for late
   await probe(async (tx) => {
     await activate(tx, f, purchase);
     await fullyPayAmounts(tx, f, purchase, '250');
-    const first = await upgrade(tx, f.trainerA.userId, {
+    const first = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1035,7 +1037,7 @@ it('T042 preserves a paid renewal and uses the post-lapse renewal start for late
       await tx`select id,seq,amount_minor::text,currency from public.subscription_installments
       where subscription_id=${purchase.sid} and renewal_id=${renewalId}`;
     expect(obligation).toMatchObject({ amount_minor: '1400', currency: 'EGP' });
-    const collected = await sqlPay(tx, f.trainerA.userId, 'collect', {
+    const collected = await sqlPay(tx, f.woA.userId, 'collect', {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       request_key: randomUUID(),
@@ -1050,7 +1052,7 @@ it('T042 preserves a paid renewal and uses the post-lapse renewal start for late
       payment_confirmed: true,
     });
     expect(collected.status).toBe('ok');
-    const second = await upgrade(tx, f.trainerA.userId, {
+    const second = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1101,7 +1103,7 @@ it('T042 carries only unconsumed counted-freeze extension into the upgraded proj
   const purchase = await bought(f);
   const target = await targetOffer(f, { duration_days: 60 });
   await probe(async (tx) => {
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     const [dates] = await tx`select
       ((clock_timestamp() at time zone 'Africa/Cairo')::date - s.duration_days - 3)::date as activated_on,
       ((clock_timestamp() at time zone 'Africa/Cairo')::date - 3)::date as original_end,
@@ -1117,14 +1119,14 @@ it('T042 carries only unconsumed counted-freeze extension into the upgraded proj
       await tx`select (${terms!.activated_on}::date + ${terms!.duration_days}::integer)::text as end_on`;
     const freezeId = randomUUID();
     await tx`insert into public.subscription_freezes(id,workspace_id,subscription_id,applied_on,duration_days,applied_by,recorded_at)
-      values(${freezeId},${f.wsA.id},${purchase.sid},${base!.end_on}::date - 10,10,${f.trainerA.userId},clock_timestamp())`;
+      values(${freezeId},${f.wsA.id},${purchase.sid},${base!.end_on}::date - 10,10,${f.woA.userId},clock_timestamp())`;
     await tx`insert into public.subscription_freeze_events(workspace_id,subscription_id,freeze_id,kind,effective_on,actor_user_id,recorded_at)
-      values(${f.wsA.id},${purchase.sid},${freezeId},'stop',${base!.end_on}::date - 5,${f.trainerA.userId},clock_timestamp())`;
+      values(${f.wsA.id},${purchase.sid},${freezeId},'stop',${base!.end_on}::date - 5,${f.woA.userId},clock_timestamp())`;
     await fullyPayInitial(tx, f, purchase);
     const [before] = await tx`select app_private.f13_project_entitlement(
       ${f.wsA.id},${purchase.sid},(clock_timestamp() at time zone 'Africa/Cairo')::date) as value`;
     expect(before!.value).toMatchObject({ status: 'active' });
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1187,7 +1189,7 @@ it('T042 records zero commission for an equal-price longer upgrade without addit
   await probe(async (tx) => {
     await activate(tx, f, purchase);
     await fullyPayInitial(tx, f, purchase);
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1243,7 +1245,7 @@ it('T042 refuses mixed currency and lower-price upgrades before any writes', asy
       mixedCurrency,
       sameRankSameDuration,
     ]) {
-      const result = await upgrade(tx, f.trainerA.userId, {
+      const result = await upgrade(tx, f.woA.userId, {
         workspace_id: f.wsA.id,
         client_id: purchase.t.id,
         subscription_id: purchase.sid,
@@ -1276,12 +1278,12 @@ it('T042 replays an identical request once and refuses a stale distinct revision
       expected_revision: 0,
       upgrade_confirmed: true,
     };
-    const first = await upgrade(tx, f.trainerA.userId, request);
+    const first = await upgrade(tx, f.woA.userId, request);
     expect(first.status).toBe('ok');
     const [storedCommission] = await tx`
       select commission_rate_bp,commission_minor::text from public.subscription_upgrades
       where workspace_id=${f.wsA.id} and subscription_id=${purchase.sid}`;
-    expect(await upgrade(tx, f.trainerA.userId, request)).toEqual(first);
+    expect(await upgrade(tx, f.woA.userId, request)).toEqual(first);
     const legacyRequest = { ...request, request_key: randomUUID() };
     const legacyOperationId = randomUUID();
     const legacyUpgradeId = randomUUID();
@@ -1299,7 +1301,7 @@ it('T042 replays an identical request once and refuses a stale distinct revision
         id,workspace_id,client_id,subscription_id,actor_user_id,request_key,
         expected_revision,canonical_args_hash,result_receipt,recorded_at,transaction_id
       ) values (
-        ${legacyOperationId},${f.wsA.id},${purchase.t.id},${purchase.sid},${f.trainerA.userId},${legacyRequest.request_key},
+        ${legacyOperationId},${f.wsA.id},${purchase.t.id},${purchase.sid},${f.woA.userId},${legacyRequest.request_key},
         ${legacyRequest.expected_revision},
         extensions.digest(convert_to(jsonb_build_array(1,${f.wsA.id}::text,${purchase.t.id}::text,
           ${purchase.sid}::text,${target}::text,${legacyRequest.expected_revision}::integer,true)::text,'UTF8'),'sha256'),
@@ -1309,7 +1311,7 @@ it('T042 replays an identical request once and refuses a stale distinct revision
           'commission_minor',${storedCommission!.commission_minor}::text)),
         clock_timestamp(),pg_current_xact_id()
       )`;
-    expect(await upgrade(tx, f.trainerA.userId, legacyRequest)).toEqual(
+    expect(await upgrade(tx, f.woA.userId, legacyRequest)).toEqual(
       legacyStoredReceipt,
     );
     const [before] = await tx`select
@@ -1318,7 +1320,7 @@ it('T042 replays an identical request once and refuses a stale distinct revision
       (select count(*)::int from public.audit_events where target_table='subscription_upgrades' and target_id in
         (select id from public.subscription_upgrades where subscription_id=${purchase.sid})) as audits`;
     expect(before).toEqual({ upgrades: 1, operations: 2, audits: 1 });
-    const stale = await upgrade(tx, f.trainerA.userId, {
+    const stale = await upgrade(tx, f.woA.userId, {
       ...request,
       request_key: randomUUID(),
     });
@@ -1427,7 +1429,7 @@ it('T042 refuses an expired effective term before upgrade writes', async () => {
     ).toBe('ok');
     const [before] =
       await tx`select count(*)::int as upgrades from public.subscription_upgrades where subscription_id=${purchase.sid}`;
-    const denied = await upgrade(tx, f.trainerA.userId, {
+    const denied = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1463,7 +1465,7 @@ it('T042 applies the standard upgrade calculation to the latest PO-adjusted date
       request_key: randomUUID(),
     });
     expect(adjusted.status).toBe('ok');
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1494,7 +1496,7 @@ it('T043 a manual date adjustment supersedes a previously recorded renewal term'
   await probe(async (tx) => {
     await activate(tx, f, purchase);
     await fullyPayInitial(tx, f, purchase);
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
     let renewal: Record<string, unknown>;
     try {
@@ -1542,13 +1544,13 @@ it('F13 counts successive nonoverlapping freezes in the growing coverage window'
       values(${f.wsA.id},${purchase.sid},clock_timestamp()-interval '100 days',${randomUUID()}, 'po_override')`;
     const [dates] = await tx`select
       (((clock_timestamp()-interval '100 days') at time zone 'Africa/Cairo')::date+61)::text as base_end`;
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     const firstId = randomUUID();
     const secondId = randomUUID();
     await tx`insert into public.subscription_freezes(id,workspace_id,subscription_id,applied_on,duration_days,applied_by,recorded_at)
-      values(${firstId},${f.wsA.id},${purchase.sid},${dates!.base_end}::date-3,5,${f.trainerA.userId},clock_timestamp())`;
+      values(${firstId},${f.wsA.id},${purchase.sid},${dates!.base_end}::date-3,5,${f.woA.userId},clock_timestamp())`;
     await tx`insert into public.subscription_freezes(id,workspace_id,subscription_id,applied_on,duration_days,applied_by,recorded_at)
-      values(${secondId},${f.wsA.id},${purchase.sid},${dates!.base_end}::date+2,3,${f.trainerA.userId},clock_timestamp())`;
+      values(${secondId},${f.wsA.id},${purchase.sid},${dates!.base_end}::date+2,3,${f.woA.userId},clock_timestamp())`;
     const [projection] = await tx`select app_private.f13_project_entitlement(
       ${f.wsA.id},${purchase.sid},(clock_timestamp() at time zone 'Africa/Cairo')::date) as value`;
     const [expected] =
@@ -1572,7 +1574,7 @@ it('T042 freeze reflows an unstarted renewal from the effective upgraded term', 
     await tx`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,delivery_event_id, activation_source)
       values(${f.wsA.id},${purchase.sid},clock_timestamp()-interval '10 days',${randomUUID()}, 'po_override')`;
     await fullyPayInitial(tx, f, purchase);
-    const upgraded = await upgrade(tx, f.trainerA.userId, {
+    const upgraded = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1584,7 +1586,7 @@ it('T042 freeze reflows an unstarted renewal from the effective upgraded term', 
     expect(upgraded.status).toBe('ok');
     const upgradedEnd = (upgraded.receipt as Record<string, unknown>)
       .service_end_exclusive as string;
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
     let renewed: Record<string, unknown>;
     try {
@@ -1605,7 +1607,7 @@ it('T042 freeze reflows an unstarted renewal from the effective upgraded term', 
     expect(renewed!.status).toBe('ok');
     const renewalId = (renewed!.receipt as Record<string, unknown>)
       .renewal_id as string;
-    const applied = await freeze(tx, f.trainerA.userId, {
+    const applied = await freeze(tx, f.woA.userId, {
       action: 'apply',
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
@@ -1639,20 +1641,20 @@ it('T049 recomputes the upgraded projection after removing a counted freeze', as
     await tx`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,delivery_event_id, activation_source)
       values(${f.wsA.id},${purchase.sid},${activation},${randomUUID()}, 'po_override')`;
     const freezeId = randomUUID();
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     const [freezeDates] = await tx`select
       (((${activation} at time zone 'Africa/Cairo')::date+2)::text) as apply_on,
       (((${activation} at time zone 'Africa/Cairo')::date+5)::text) as stop_on`;
     await tx`insert into public.subscription_freezes(
       id,workspace_id,subscription_id,applied_on,duration_days,applied_by,recorded_at)
       values(${freezeId},${f.wsA.id},${purchase.sid},
-        ${freezeDates!.apply_on}::date,10,${f.trainerA.userId},
+        ${freezeDates!.apply_on}::date,10,${f.woA.userId},
         clock_timestamp())`;
     await tx`insert into public.subscription_freeze_events(
       workspace_id,subscription_id,freeze_id,kind,effective_on,actor_user_id,recorded_at)
-      values(${f.wsA.id},${purchase.sid},${freezeId},'stop',${freezeDates!.stop_on}::date,${f.trainerA.userId},
+      values(${f.wsA.id},${purchase.sid},${freezeId},'stop',${freezeDates!.stop_on}::date,${f.woA.userId},
         clock_timestamp())`;
-    const result = await upgrade(tx, f.trainerA.userId, {
+    const result = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1669,7 +1671,7 @@ it('T049 recomputes the upgraded projection after removing a counted freeze', as
         (clock_timestamp() at time zone 'Africa/Cairo')::date)->>'effective_end_exclusive') as end_on`;
     expect(before!.end_on).toBe(upgradedEnd);
 
-    const removed = await freeze(tx, f.trainerA.userId, {
+    const removed = await freeze(tx, f.woA.userId, {
       action: 'remove',
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
@@ -1706,14 +1708,14 @@ it('T049 subtracts only unconsumed freeze coverage and reflows a later renewal',
       (((${activation} at time zone 'Africa/Cairo')::date+61)::text) as base_end,
       ((clock_timestamp() at time zone 'Africa/Cairo')::date-1)::text as stop_on`;
     const freezeId = randomUUID();
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`insert into public.subscription_freezes(
       id,workspace_id,subscription_id,applied_on,duration_days,applied_by,recorded_at)
-      values(${freezeId},${f.wsA.id},${purchase.sid},${dates!.base_end}::date-3,30,${f.trainerA.userId},clock_timestamp())`;
+      values(${freezeId},${f.wsA.id},${purchase.sid},${dates!.base_end}::date-3,30,${f.woA.userId},clock_timestamp())`;
     await tx`insert into public.subscription_freeze_events(
       workspace_id,subscription_id,freeze_id,kind,effective_on,actor_user_id,recorded_at)
-      values(${f.wsA.id},${purchase.sid},${freezeId},'stop',${dates!.stop_on}::date,${f.trainerA.userId},clock_timestamp())`;
-    const upgraded = await upgrade(tx, f.trainerA.userId, {
+      values(${f.wsA.id},${purchase.sid},${freezeId},'stop',${dates!.stop_on}::date,${f.woA.userId},clock_timestamp())`;
+    const upgraded = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -1724,7 +1726,7 @@ it('T049 subtracts only unconsumed freeze coverage and reflows a later renewal',
     });
     expect(upgraded.status).toBe('ok');
 
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
     let renewed: Record<string, unknown>;
     try {
@@ -1747,7 +1749,7 @@ it('T049 subtracts only unconsumed freeze coverage and reflows a later renewal',
     const renewalId = renewalReceipt.renewal_id as string;
     const [obligation] = await tx`select id,seq,amount_minor::text,currency
       from public.subscription_installments where subscription_id=${purchase.sid} and renewal_id=${renewalId}`;
-    const paid = await sqlPay(tx, f.trainerA.userId, 'collect', {
+    const paid = await sqlPay(tx, f.woA.userId, 'collect', {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       request_key: randomUUID(),
@@ -1766,7 +1768,7 @@ it('T049 subtracts only unconsumed freeze coverage and reflows a later renewal',
       (app_private.f13_project_entitlement(${f.wsA.id},${purchase.sid},
         (clock_timestamp() at time zone 'Africa/Cairo')::date)->>'effective_end_exclusive') as end_on`;
 
-    const removed = await freeze(tx, f.trainerA.userId, {
+    const removed = await freeze(tx, f.woA.userId, {
       action: 'remove',
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
@@ -1803,14 +1805,14 @@ async function seedFreezeRemovalRenewalTimeline(
   const upgradeId = randomUUID();
   const operationId = randomUUID();
   const freezeId = randomUUID();
-  await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+  await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
   await tx`insert into public.subscription_freezes(
       id,workspace_id,subscription_id,applied_on,duration_days,applied_by,recorded_at)
-    values(${freezeId},${f.wsA.id},${purchase.sid},${dayZero}::date+50,30,${f.trainerA.userId},statement_timestamp())`;
+    values(${freezeId},${f.wsA.id},${purchase.sid},${dayZero}::date+50,30,${f.woA.userId},statement_timestamp())`;
   await tx`insert into app_private.subscription_upgrade_operations(
       id,workspace_id,client_id,subscription_id,actor_user_id,request_key,expected_revision,
       canonical_args_hash,result_receipt,recorded_at,transaction_id)
-    values(${operationId},${f.wsA.id},${purchase.t.id},${purchase.sid},${f.trainerA.userId},${randomUUID()},0,
+    values(${operationId},${f.wsA.id},${purchase.t.id},${purchase.sid},${f.woA.userId},${randomUUID()},0,
       extensions.digest(convert_to('historical projection fixture','UTF8'),'sha256'),'{}'::jsonb,
       (select recorded_at from public.subscription_freezes where workspace_id=${f.wsA.id} and id=${freezeId}),
       pg_current_xact_id())`;
@@ -1820,14 +1822,14 @@ async function seedFreezeRemovalRenewalTimeline(
       commission_minor,service_start_date,service_end_exclusive,expected_revision,recorded_by,recorded_at)
     select ${upgradeId},${f.wsA.id},${purchase.t.id},${purchase.sid},${operationId},o.id,v.id,o.tier_rank,
       v.price_minor,v.currency,v.commission_rate_bp,90,0,v.price_minor,0,${dayZero}::date,${dayZero}::date+120,
-      0,${f.trainerA.userId},
+      0,${f.woA.userId},
       (select recorded_at from public.subscription_freezes where workspace_id=${f.wsA.id} and id=${freezeId})
     from public.package_offers o join public.package_versions v on v.workspace_id=o.workspace_id and v.id=o.current_version_id
     where o.workspace_id=${f.wsA.id} and o.id=${target}`;
   const recordRemoval = async () =>
     tx`insert into public.subscription_freeze_events(
       workspace_id,subscription_id,freeze_id,kind,effective_on,actor_user_id,recorded_at)
-    values(${f.wsA.id},${purchase.sid},${freezeId},'remove',${dayZero}::date+80,${f.trainerA.userId},
+    values(${f.wsA.id},${purchase.sid},${freezeId},'remove',${dayZero}::date+80,${f.woA.userId},
       (((${dayZero}::date+80)::timestamp+interval '12 hours') at time zone 'Africa/Cairo'))`;
   if (!removalAfterRenewal) await recordRemoval();
   const baseOffer = await packageOfferId(f.link);
@@ -1837,7 +1839,7 @@ async function seedFreezeRemovalRenewalTimeline(
       expected_revision,recording_date,service_start_date,service_end_exclusive,recorded_by,recorded_at)
     select ${renewalId},${f.wsA.id},${purchase.t.id},${purchase.sid},${purchase.sid},o.id,v.id,1,
       ${dayZero}::date+${renewalRecordedDay}::integer,${dayZero}::date+${renewalStartDay}::integer,
-      ${dayZero}::date+${renewalStartDay}::integer+60,${f.trainerA.userId},
+      ${dayZero}::date+${renewalStartDay}::integer+60,${f.woA.userId},
       ((((${dayZero}::date+${renewalRecordedDay}::integer)::timestamp+interval '12 hours') at time zone 'Africa/Cairo'))
     from public.package_offers o join public.package_versions v on v.workspace_id=o.workspace_id and v.id=o.current_version_id
     where o.workspace_id=${f.wsA.id} and o.id=${baseOffer}`;
@@ -2015,7 +2017,7 @@ async function addLaterRenewalFreezeRemoval(
         cause_table,cause_id,recorded_by,recorded_at)
       values(${timeline.workspaceId},${timeline.subscriptionId},${timeline.renewalId},1,
         ${timeline.dayZero}::date+90,${timeline.dayZero}::date+150,
-        'subscription_freeze_events',${originalRemoval!.id},${f.trainerA.userId},
+        'subscription_freeze_events',${originalRemoval!.id},${f.woA.userId},
         (((${timeline.dayZero}::date+80)::timestamp+interval '13 hours') at time zone 'Africa/Cairo'))`;
   const [seededRevision] = await tx`
       select service_start_date::text,service_end_exclusive::text
@@ -2047,11 +2049,11 @@ async function addLaterRenewalFreezeRemoval(
   await tx`insert into public.subscription_freezes(
         id,workspace_id,subscription_id,applied_on,duration_days,applied_by,recorded_at)
       values(${laterFreeze},${timeline.workspaceId},${timeline.subscriptionId},
-        ${timeline.dayZero}::date+92,10,${f.trainerA.userId},clock_timestamp())`;
+        ${timeline.dayZero}::date+92,10,${f.woA.userId},clock_timestamp())`;
   await tx`insert into public.subscription_freeze_events(
         workspace_id,subscription_id,freeze_id,kind,effective_on,actor_user_id,recorded_at)
       values(${timeline.workspaceId},${timeline.subscriptionId},${laterFreeze},'remove',
-        ${timeline.dayZero}::date+95,${f.trainerA.userId},
+        ${timeline.dayZero}::date+95,${f.woA.userId},
         (((${timeline.dayZero}::date+95)::timestamp+interval '13 hours') at time zone 'Africa/Cairo'))`;
 }
 
@@ -2136,14 +2138,14 @@ it('T049 preserves a newer manual date when a freeze is removed after upgrade', 
       ((clock_timestamp() at time zone 'Africa/Cairo')::date)::text as today,
       ((clock_timestamp() at time zone 'Africa/Cairo')::date+220)::text as manual_end`;
     const freezeId = randomUUID();
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`insert into public.subscription_freezes(
       id,workspace_id,subscription_id,applied_on,duration_days,applied_by,recorded_at)
-      values(${freezeId},${f.wsA.id},${purchase.sid},${dates!.base_end}::date-3,10,${f.trainerA.userId},clock_timestamp())`;
+      values(${freezeId},${f.wsA.id},${purchase.sid},${dates!.base_end}::date-3,10,${f.woA.userId},clock_timestamp())`;
     await tx`insert into public.subscription_freeze_events(
       workspace_id,subscription_id,freeze_id,kind,effective_on,actor_user_id,recorded_at)
-      values(${f.wsA.id},${purchase.sid},${freezeId},'stop',${dates!.base_end}::date-1,${f.trainerA.userId},clock_timestamp())`;
-    const upgraded = await upgrade(tx, f.trainerA.userId, {
+      values(${f.wsA.id},${purchase.sid},${freezeId},'stop',${dates!.base_end}::date-1,${f.woA.userId},clock_timestamp())`;
+    const upgraded = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -2171,7 +2173,7 @@ it('T049 preserves a newer manual date when a freeze is removed after upgrade', 
       await tx`reset role`;
     }
     expect(adjusted.status).toBe('ok');
-    const removed = await freeze(tx, f.trainerA.userId, {
+    const removed = await freeze(tx, f.woA.userId, {
       action: 'remove',
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
@@ -2309,7 +2311,7 @@ it('T045 refunds the original package plus upgrade charge and leaves a paid rene
     await activate(tx, f, purchase);
     await fullyPayAmounts(tx, f, purchase, '250');
 
-    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
     let renewal: Record<string, unknown>;
     try {
@@ -2334,7 +2336,7 @@ it('T045 refunds the original package plus upgrade charge and leaves a paid rene
       select id,seq,amount_minor::text,currency from public.subscription_installments
       where workspace_id=${f.wsA.id} and subscription_id=${purchase.sid}
         and renewal_id=${renewalId} order by seq limit 1`;
-    const collection = await sqlPay(tx, f.trainerA.userId, 'collect', {
+    const collection = await sqlPay(tx, f.woA.userId, 'collect', {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       request_key: randomUUID(),
@@ -2350,7 +2352,7 @@ it('T045 refunds the original package plus upgrade charge and leaves a paid rene
     });
     expect(collection.status).toBe('ok');
 
-    const upgraded = await upgrade(tx, f.trainerA.userId, {
+    const upgraded = await upgrade(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       subscription_id: purchase.sid,
@@ -2506,7 +2508,7 @@ it('T045 rejects a refund confirmation waiting on an upgrade committed after its
       void flight.catch(() => undefined);
       expect(await waitForLock(db, label)).toBe(true);
 
-      const upgraded = await upgrade(tx, f.trainerA.userId, {
+      const upgraded = await upgrade(tx, f.woA.userId, {
         workspace_id: f.wsA.id,
         client_id: purchase.t.id,
         subscription_id: purchase.sid,

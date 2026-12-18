@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TransactionSql } from 'postgres';
 import {
@@ -570,9 +571,20 @@ describe('Spec 028 F23 expiry evaluator', () => {
       const identity =
         'public.staff_client_directory(uuid, text, text, text, integer, integer, text)';
       const original = await definition(tx, identity);
+      const migration = readFileSync(
+        'supabase/migrations/20270104080000_t_be_expiring_card_instant.sql',
+        'utf8',
+      );
+      const migrationFunction = migration.match(
+        /create or replace function public\.staff_client_directory\([\s\S]*?end \$\$;/,
+      )?.[0];
+      expect(migrationFunction).toBeTruthy();
       const [boundary] = await tx`
-        select app_private.f23_cairo_date_start(${days!.at_now}::date)::text as value`;
-      const mutant = original.replace(
+        select to_char(
+          app_private.f23_cairo_date_start(${days!.at_now}::date) at time zone 'UTC',
+          'YYYY-MM-DD"T"HH24:MI:SS"Z"'
+        ) as value`;
+      const mutant = migrationFunction!.replace(
         'statement_timestamp()',
         `'${boundary!.value}'::timestamptz`,
       );
@@ -589,6 +601,13 @@ describe('Spec 028 F23 expiry evaluator', () => {
       const [expired] = await tx`
         select public.staff_client_directory(${p.fixture.wsA.id}::uuid,
           ${search}, null, 'expired', 100, 0, null) as value`;
+      await tx`select set_config('request.jwt.claims', ${JSON.stringify({
+        sub: p.fixture.woA.userId,
+        role: 'authenticated',
+      })}, true)`;
+      const [homeExpiry] = await tx`
+        select public.staff_client_directory(${p.fixture.wsA.id}::uuid,
+          ${search}, null, 'home_expiry', 100, 0, null) as value`;
       await tx`reset role`;
       const ids = (result: unknown) =>
         (result as { clients: Array<{ client_id: string }> }).clients.map(
@@ -606,9 +625,89 @@ describe('Spec 028 F23 expiry evaluator', () => {
       expect(ids(expired!.value)).toEqual([expiredClient.clientId]);
       expect(rows(expiring!.value)[0]?.expiry_bucket).toBe('expiring');
       expect(rows(expired!.value)[0]?.expiry_bucket).toBe('expired');
+      const homeRows = (
+        homeExpiry!.value as {
+          clients: Array<{
+            client_id: string;
+            subscription_id: string;
+            effective_expiry: string;
+            expiry_state: 'expiring' | 'expired';
+          }>;
+        }
+      ).clients;
+      expect(homeRows.map((row) => row.client_id).sort()).toEqual(
+        [atNow.clientId, expiredClient.clientId].sort(),
+      );
+      const homeByClient = new Map(homeRows.map((row) => [row.client_id, row]));
+      expect(homeByClient.get(atNow.clientId)).toMatchObject({
+        subscription_id: atNow.subscriptionId,
+        expiry_state: 'expiring',
+      });
+      expect(
+        new Date(
+          homeByClient.get(atNow.clientId)!.effective_expiry,
+        ).toISOString(),
+      ).toBe(new Date(boundary!.value as string).toISOString());
+      expect(homeByClient.get(expiredClient.clientId)).toMatchObject({
+        subscription_id: expiredClient.subscriptionId,
+        expiry_state: 'expired',
+      });
+
+      await tx`select set_config('request.jwt.claims', ${JSON.stringify({
+        sub: p.fixture.trainerA.userId,
+        role: 'authenticated',
+      })}, true)`;
+      await tx`savepoint trainer_home_expiry_denial`;
+      let trainerDenied = false;
+      try {
+        await tx`
+          select public.staff_client_directory(${p.fixture.wsA.id}::uuid,
+            ${search}, null, 'home_expiry', 100, 0, null)`;
+      } catch {
+        trainerDenied = true;
+        await tx`rollback to savepoint trainer_home_expiry_denial`;
+      }
+      expect(trainerDenied).toBe(true);
+      await tx`set local session_replication_role = replica`;
+      await tx`
+        update public.workspace_memberships
+        set revoked_at = statement_timestamp(), revoked_by = ${p.fixture.po.userId}::uuid
+        where workspace_id = ${p.fixture.wsA.id}::uuid
+          and user_id = ${p.fixture.trainerA.userId}::uuid`;
+      await tx`set local session_replication_role = origin`;
+      await tx`select set_config('request.jwt.claims', ${JSON.stringify({
+        sub: p.fixture.trainerA.userId,
+        role: 'authenticated',
+      })}, true)`;
+      await tx`savepoint revoked_home_expiry_denial`;
+      let revokedDenied = false;
+      try {
+        await tx`
+          select public.staff_client_directory(${p.fixture.wsA.id}::uuid,
+            ${search}, null, 'home_expiry', 100, 0, null)`;
+      } catch {
+        revokedDenied = true;
+        await tx`rollback to savepoint revoked_home_expiry_denial`;
+      }
+      expect(revokedDenied).toBe(true);
+      await tx`select set_config('request.jwt.claims', ${JSON.stringify({
+        sub: p.fixture.salesA.userId,
+        role: 'authenticated',
+      })}, true)`;
+      await tx`savepoint sales_home_expiry_denial`;
+      let salesDenied = false;
+      try {
+        await tx`
+          select public.staff_client_directory(${p.fixture.wsA.id}::uuid,
+            ${search}, null, 'home_expiry', 100, 0, null)`;
+      } catch {
+        salesDenied = true;
+        await tx`rollback to savepoint sales_home_expiry_denial`;
+      }
+      expect(salesDenied).toBe(true);
     });
 
-    for (const status of ['expiring', 'expired'] as const) {
+    for (const status of ['expiring', 'expired', 'home_expiry'] as const) {
       const foreign = await p.fixture.trainerB.client.rpc(
         'staff_client_directory',
         {
@@ -803,7 +902,12 @@ describe('Spec 028 F23 expiry evaluator', () => {
       ${new Date((boundary!.value as Date).getTime() - 48 * 60 * 60 * 1000).toISOString()}::timestamptz,
       250)`;
     const [foreignRecipient] = await p.db`
-      select id from app_private.staff_inbox_notices
+      select id,
+        pg_catalog.quote_literal(created_at::text) || '::timestamptz' as page_start,
+        pg_catalog.quote_literal(
+          (created_at + interval '1 microsecond')::text
+        ) || '::timestamptz' as page_end
+      from app_private.staff_inbox_notices
       where workspace_id = ${p.fixture.wsA.id}::uuid
         and source_key = ${subject.subscriptionId}::uuid
         and recipient_user_id = ${p.fixture.woA.userId}::uuid`;
@@ -812,11 +916,14 @@ describe('Spec 028 F23 expiry evaluator', () => {
     await inRolledBackTx(async (tx) => {
       const identity = 'public.read_staff_notices(integer,timestamptz)';
       const original = await definition(tx, identity);
+      // Bound the mutation probe to this row's timestamp so accumulated fixture
+      // notices cannot evict it from the page.
       const mutated = original.replace(
-        'where n.recipient_user_id = actor and n.dismissed_at is null',
-        'where n.recipient_user_id is not null and n.dismissed_at is null',
+        'where n.recipient_user_id = actor',
+        `where n.created_at >= ${foreignRecipient!.page_start} and n.created_at < ${foreignRecipient!.page_end}`,
       );
       expect(mutated).not.toBe(original);
+      expect(mutated).not.toMatch(/n\.recipient_user_id\s*=\s*actor/);
       await tx.unsafe(mutated);
       await tx`select set_config('request.jwt.claims', ${JSON.stringify({
         sub: p.fixture.trainerA.userId,
@@ -870,5 +977,163 @@ describe('Spec 028 F23 expiry evaluator', () => {
     );
     expect(staleCandidateMutant).not.toBe(definition);
     expect(satisfiesCanonicalRouting(staleCandidateMutant)).toBe(false);
+  });
+
+  it('marks unread only for the recipient with current workspace access and preserves other fields', async () => {
+    const noticeId = randomUUID();
+    await p.db`
+      insert into app_private.staff_inbox_notices(
+        id, workspace_id, recipient_user_id, notice_kind, source_key,
+        source_revision, source_stage
+      ) values (
+        ${noticeId}::uuid, ${p.fixture.wsA.id}::uuid,
+        ${p.fixture.trainerA.userId}::uuid, 'food_replacement_open',
+        ${randomUUID()}::uuid, 'source', 'source'
+      )`;
+
+    const markedRead = await p.fixture.trainerA.client.rpc(
+      'mark_staff_notice_read',
+      { p_notice_id: noticeId },
+    );
+    expect(markedRead.data).toEqual({ status: 'read' });
+    const [before] = await p.db`
+      select * from app_private.staff_inbox_notices where id=${noticeId}::uuid`;
+    expect(before!.read_at).toBeTruthy();
+
+    for (const actor of [p.fixture.woA, p.fixture.trainerB]) {
+      const denied = await actor.client.rpc('mark_staff_notice_unread', {
+        p_notice_id: noticeId,
+      });
+      expect(denied.error).toBeNull();
+      expect(denied.data).toEqual({ status: 'not_found' });
+    }
+    const sales = await p.fixture.salesA.client.rpc(
+      'mark_staff_notice_unread',
+      { p_notice_id: noticeId },
+    );
+    expect(sales.error).toBeNull();
+    expect(sales.data).toEqual({ status: 'not_found' });
+    const [afterSales] = await p.db`
+      select read_at from app_private.staff_inbox_notices where id=${noticeId}::uuid`;
+    expect(afterSales!.read_at).toEqual(before!.read_at);
+
+    await inRolledBackTx(async (tx) => {
+      await tx`update public.workspace_memberships
+        set revoked_at=clock_timestamp(), revoked_by=${p.fixture.po.userId}::uuid
+        where workspace_id=${p.fixture.wsA.id}::uuid
+          and user_id=${p.fixture.trainerA.userId}::uuid`;
+      await tx`select set_config('request.jwt.claims', ${JSON.stringify({
+        sub: p.fixture.trainerA.userId,
+        role: 'authenticated',
+      })}, true)`;
+      await tx`set local role authenticated`;
+      const [revoked] = await tx`
+        select public.mark_staff_notice_unread(${noticeId}::uuid) as value`;
+      await tx`reset role`;
+      expect(revoked!.value).toEqual({ status: 'not_found' });
+    });
+
+    const unread = await p.fixture.trainerA.client.rpc(
+      'mark_staff_notice_unread',
+      { p_notice_id: noticeId },
+    );
+    expect(unread.error).toBeNull();
+    expect(unread.data).toEqual({ status: 'unread' });
+    const again = await p.fixture.trainerA.client.rpc(
+      'mark_staff_notice_unread',
+      { p_notice_id: noticeId },
+    );
+    expect(again.data).toEqual({ status: 'unread' });
+    const [afterUnread] = await p.db`
+      select * from app_private.staff_inbox_notices where id=${noticeId}::uuid`;
+    expect(afterUnread!.read_at).toBeNull();
+    for (const key of Object.keys(before!)) {
+      if (key !== 'read_at') expect(afterUnread![key]).toEqual(before![key]);
+    }
+
+    const readAgain = await p.fixture.trainerA.client.rpc(
+      'mark_staff_notice_read',
+      { p_notice_id: noticeId },
+    );
+    expect(readAgain.data).toEqual({ status: 'read' });
+    const unknown = await p.fixture.trainerA.client.rpc(
+      'mark_staff_notice_unread',
+      { p_notice_id: randomUUID() },
+    );
+    expect(unknown.data).toEqual({ status: 'not_found' });
+  });
+
+  it('kills removal of the staff unread recipient check from the row guard', async () => {
+    const noticeId = randomUUID();
+    await p.db`
+      insert into app_private.staff_inbox_notices(
+        id, workspace_id, recipient_user_id, notice_kind, source_key,
+        source_revision, source_stage, read_at
+      ) values (
+        ${noticeId}::uuid, ${p.fixture.wsA.id}::uuid,
+        ${p.fixture.trainerA.userId}::uuid, 'food_replacement_open',
+        ${randomUUID()}::uuid, 'source', 'source', clock_timestamp()
+      )`;
+
+    await inRolledBackTx(async (tx) => {
+      const identity = 'app_private.f23_guard_staff_notice()';
+      const original = await definition(tx, identity);
+      const mutant = original.replace(
+        'auth.uid() = old.recipient_user_id',
+        'auth.uid() is not null',
+      );
+      expect(mutant).not.toBe(original);
+      await tx.unsafe(mutant);
+      await tx`select set_config('request.jwt.claims', ${JSON.stringify({
+        sub: p.fixture.woA.userId,
+        role: 'authenticated',
+      })}, true)`;
+      await tx`savepoint recipient_guard_mutant`;
+      let denied = false;
+      try {
+        await tx`update app_private.staff_inbox_notices
+          set read_at=null where id=${noticeId}::uuid`;
+      } catch {
+        denied = true;
+        await tx`rollback to savepoint recipient_guard_mutant`;
+      }
+      expect(denied).toBe(false);
+    });
+  });
+
+  it('kills removal of current workspace scope from staff unread RPC', async () => {
+    const noticeId = randomUUID();
+    await p.db`
+      insert into app_private.staff_inbox_notices(
+        id, workspace_id, recipient_user_id, notice_kind, source_key,
+        source_revision, source_stage, read_at
+      ) values (
+        ${noticeId}::uuid, ${p.fixture.wsA.id}::uuid,
+        ${p.fixture.trainerA.userId}::uuid, 'food_replacement_open',
+        ${randomUUID()}::uuid, 'source', 'source', clock_timestamp()
+      )`;
+
+    await inRolledBackTx(async (tx) => {
+      const identity = 'public.mark_staff_notice_unread(uuid)';
+      const original = await definition(tx, identity);
+      const scope =
+        "and app_private.has_workspace_access(n.workspace_id, 'coaching_work')";
+      const mutant = original.replace(scope, '');
+      expect(mutant).not.toBe(original);
+      await tx.unsafe(mutant);
+      await tx`update public.workspace_memberships
+        set revoked_at=clock_timestamp(), revoked_by=${p.fixture.po.userId}::uuid
+        where workspace_id=${p.fixture.wsA.id}::uuid
+          and user_id=${p.fixture.trainerA.userId}::uuid`;
+      await tx`select set_config('request.jwt.claims', ${JSON.stringify({
+        sub: p.fixture.trainerA.userId,
+        role: 'authenticated',
+      })}, true)`;
+      await tx`set local role authenticated`;
+      const [result] = await tx`
+        select public.mark_staff_notice_unread(${noticeId}::uuid) as value`;
+      await tx`reset role`;
+      expect(result!.value).toEqual({ status: 'unread' });
+    });
   });
 });

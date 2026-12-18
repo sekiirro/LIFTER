@@ -116,7 +116,8 @@ export async function openRegistrationLink(
       },
     });
     const result = await client.rpc('registration_link_open', { token });
-    return result.error ? { status: 'invalid' } : parseOpenResult(result.data);
+    if (result.error) return { status: 'invalid' };
+    return parseOpenResult(result.data);
   } catch {
     return { status: 'invalid' };
   }

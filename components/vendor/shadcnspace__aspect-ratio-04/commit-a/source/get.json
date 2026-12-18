@@ -1,0 +1,38 @@
+{
+  "component": {
+    "id": 28693,
+    "componentId": 15021,
+    "authorUserId": "user_38qAOtph5HovpSn2yjNYXjbTOm2",
+    "name": "Video Thumbnail Aspect Ratio",
+    "demoName": "Default",
+    "description": "A 16:9 video thumbnail image with a hover play button overlay and a duration badge.",
+    "previewUrl": "https://cdn.21st.dev/shadcnspace/aspect-ratio-04/default/preview.1789998973212-83f00ad9-fb75-4596-a581-b1f5e5096172.png",
+    "installCommand": "npx shadcn@latest add \"https://21st.dev/r/shadcnspace/aspect-ratio-04?api_key=$API_KEY_21ST\"",
+    "componentCode": "import { PlayIcon } from \"lucide-react\";\n\nimport { AspectRatio } from \"@/components/ui/aspect-ratio\";\n\nconst VideoThumbnailAspectRatioDemo = () => {\n  return (\n    <div className=\"flex w-full max-w-sm items-center justify-center px-4\">\n      <AspectRatio\n        ratio={16 / 9}\n        className=\"group relative cursor-pointer overflow-hidden rounded-lg bg-muted\"\n      >\n        <img\n          src=\"https://cdn.21st.dev/assets/localized/2b2f6310df78aaf81f1c72b886a532f7539e128a5340ce4c3ad161b97b8cf005.jpg\"\n          alt=\"Video thumbnail\"\n          className=\"h-full w-full object-cover\"\n        />\n        <div className=\"absolute inset-0 bg-black/30 transition-colors group-hover:bg-black/40\" />\n        <div className=\"absolute inset-0 flex items-center justify-center\">\n          <span className=\"flex size-12 items-center justify-center rounded-full bg-white/90 shadow-md transition-transform group-hover:scale-110\">\n            <PlayIcon className=\"ml-0.5 size-5 fill-black text-black\" />\n          </span>\n        </div>\n        <span className=\"absolute right-2 bottom-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white\">\n          4:12\n        </span>\n      </AspectRatio>\n    </div>\n  );\n};\n\nexport default VideoThumbnailAspectRatioDemo;\n",
+    "demoCode": "import VideoThumbnailAspectRatioDemo from \"@/components/ui/aspect-ratio-04\";\n\nexport default function Demo() {\n  return <VideoThumbnailAspectRatioDemo />;\n}\n",
+    "registryDependencies": {
+      "filesWithRegistry": {
+        "/components/ui/aspect-ratio.tsx": {
+          "code": "\"use client\"\n\nimport * as AspectRatioPrimitive from \"@radix-ui/react-aspect-ratio\"\n\nconst AspectRatio = AspectRatioPrimitive.Root\n\nexport { AspectRatio }\n",
+          "registry": "ui"
+        }
+      },
+      "npmDependencies": {
+        "@radix-ui/react-aspect-ratio": "latest"
+      }
+    },
+    "npmDependencies": [
+      "lucide-react"
+    ],
+    "isPublic": true,
+    "registryTeamId": null,
+    "registryUserId": "user_38qAOtph5HovpSn2yjNYXjbTOm2"
+  },
+  "quota": {
+    "tier": "paid",
+    "remaining": null,
+    "perDay": null,
+    "resetAt": null,
+    "upgradeUrl": null
+  }
+}

@@ -7,6 +7,7 @@ import {
   type BackendAggregateResponse,
   type BackendSourceRowsResponse,
 } from '../../lib/packages/reporting';
+import { buildPlatformReport } from '../../lib/platform-owner/reports';
 import {
   ReportsView,
   kindLabel,
@@ -52,7 +53,7 @@ const emptyReportsData: ReportsData = {
 
 function queryBuilder(table: string) {
   const q: Record<string, unknown> = {};
-  for (const m of ['select', 'order', 'eq', 'single']) {
+  for (const m of ['select', 'order', 'eq', 'in', 'single']) {
     q[m] = vi.fn(() => q);
   }
   q.then = (resolve: (v: unknown) => unknown) =>
@@ -394,6 +395,43 @@ describe('B1 & B2 RPC fixes: po_reporting_aggregate & po_reporting_source_rows',
             0n,
           ),
         ).toBe(102n);
+      }
+    });
+
+    it('maps workspace names and rows beyond 1,000 directly from the aggregate payload', async () => {
+      const workspaces = Array.from({ length: 1001 }, (_, index) => ({
+        ...sampleBackendAggregate.workspaces[0]!,
+        workspace_id: `00000000-0000-0000-0000-${String(index + 1).padStart(12, '0')}`,
+        workspace_name: `Workspace ${String(index).padStart(4, '0')}`,
+        converted_egp_exact: '1',
+        converted_egp_minor: '1',
+      }));
+      mocks.rpc.mockResolvedValueOnce({
+        data: { ...sampleBackendAggregate, workspaces },
+        error: null,
+      });
+
+      const result = await getPlatformAggregateReport({
+        monthStart: '2026-11-01',
+        breakdown: 'month',
+      });
+
+      expect(result.status).toBe('ok');
+      if (result.status === 'ok') {
+        expect(result.workspaceAggregates).toHaveLength(1001);
+        expect(result.workspaceAggregates[1000]).toMatchObject({
+          workspaceName: 'Workspace 1000',
+          revenueConvertedEgpMinor: '1',
+        });
+        expect(
+          result.workspaceAggregates.reduce(
+            (sum, row) => sum + BigInt(row.revenueConvertedEgpMinor),
+            0n,
+          ),
+        ).toBe(1001n);
+        expect(
+          buildPlatformReport(result, '2026-11', 'November 2026').unlistedMinor,
+        ).toBe('0');
       }
     });
 
@@ -1292,7 +1330,7 @@ describe('B1 & B2 RPC fixes: po_reporting_aggregate & po_reporting_source_rows',
       expect(sectionMixed).toContain(messages['reports.statusPendingRate']);
     });
 
-    it('Egyptian Arabic (ar): renders Arabic pending message and Arabic numerals without ٠٫٠٠ EGP on USD-only', () => {
+    it('Egyptian Arabic (ar): renders Arabic pending message and Western digits (S83-PO-10) without 0.00 EGP on USD-only', () => {
       const messages = getMessages('ar');
       const platformData: PlatformData = {
         status: 'ok',
@@ -1345,8 +1383,9 @@ describe('B1 & B2 RPC fixes: po_reporting_aggregate & po_reporting_source_rows',
         html.indexOf('id="collections-title"'),
       );
       expect(section).toContain(messages['reports.statusPendingRate']);
-      expect(section).not.toMatch(/(^|[^\u0660-\u0669])٠٫٠٠ EGP/);
-      expect(section).toContain('١٥٬٠٠٠٫٠٠ EGP');
+      expect(section).not.toMatch(/(^|[^0-9.,])0\.00 EGP/);
+      expect(section).toContain('15,000.00 EGP');
+      expect(section).not.toMatch(/[\u0660-\u0669]/);
     });
   });
 });

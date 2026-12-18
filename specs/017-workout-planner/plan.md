@@ -101,3 +101,7 @@ Plan actions: current `coaching_work` in the plan workspace; Trainer/WO/PO may e
 ## 10. Evidence reuse policy
 
 Historic `origin/sk-017` artifacts (`T036-evidence.md`, `T037-evidence.md`, `traceability.md`, `debate.md`) and the `origin/017-workout-planner` / `origin/017-t037-templates` branches are **reference only**. They may inform test intent and wording. They are not acceptance evidence for this draft, were produced against superseded contracts, and no code, test, table name or migration may be copied from them.
+
+## S91 BE-01 bulk export amendment (FR-019 / SC-016)
+
+F11 owns the selected-client orchestration. F17 keeps ownership of workout revision reads/rendering and provides a per-client operation selecting only that client's current published revision for bulk requests. Reuse the existing application authorization, RLS, formula safety and per-attempt audit path. Return one success/denied/no-published-revision outcome per client. Single-client explicit revision export remains unchanged. The current-published bulk rule is a reversible assumption pending PO decision.

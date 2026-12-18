@@ -176,12 +176,13 @@ describe('D16-10 food addition limits', () => {
   });
 
   it('accepts active identity 10,000 and rejects 10,001 transactionally', async () => {
-    const count =
-      await db`select count(*)::int as count from public.foods where lifecycle_state = 'active'`;
-    const missing = 9999 - Number(count[0]?.count);
-    expect(missing).toBeGreaterThanOrEqual(0);
     await expect(
       concurrentDb.begin(async (tx) => {
+        await tx`select pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('catalog.food.addition_limits.global', 0))`;
+        const count =
+          await tx`select count(*)::int as count from public.catalog_addition_limits where active`;
+        const missing = 9999 - Number(count[0]?.count);
+        expect(missing).toBeGreaterThanOrEqual(0);
         await seedFoods(tx, trainerA.userId, missing, true);
         await tx`select set_config('role', 'authenticated', true)`;
         await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: po.userId, role: 'authenticated' })}, true)`;

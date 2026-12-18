@@ -440,6 +440,10 @@ describe('cron edge wiring', () => {
     const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.stubGlobal('fetch', fetchMock);
     const waitUntil = vi.fn<(promise: Promise<unknown>) => void>();
+    // Off the hour, so the hourly FX snapshot resolver stays idle and only the
+    // failing claim job is logged (it ran whenever CI started at minute 0).
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-30T12:30:00.000Z'));
     try {
       worker.scheduled(
         { scheduledTime: 0, cron: '* * * * *', noRetry() {} },
@@ -474,6 +478,7 @@ describe('cron edge wiring', () => {
       );
     } finally {
       releaseRefundDrain();
+      vi.useRealTimers();
       vi.unstubAllGlobals();
       vi.restoreAllMocks();
     }

@@ -387,7 +387,7 @@
 }
 
 .disputeFormActions .disputeSubmit {
-  color: var(--color-print-text);
+  color: var(--brand-on-fill, var(--on-tint));
 }
 
 .disputeStatus {

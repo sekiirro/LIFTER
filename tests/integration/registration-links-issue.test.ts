@@ -36,12 +36,8 @@ for (const role of [
 ] as const)
   for (const scheduled of [false, true])
     it(`issue matrix ${role} schedule=${scheduled}`, async () => {
-      const allowed = [
-        'po',
-        'woA',
-        'salesA',
-        ...(!scheduled ? ['trainerA'] : []),
-      ].includes(role);
+      // TP-PO-1 Decision B: trainers no longer create registration links.
+      const allowed = ['po', 'woA', 'salesA'].includes(role);
       const r = await issue(f, f.actors[role].client, {
         installments: scheduled ? schedule : null,
       });

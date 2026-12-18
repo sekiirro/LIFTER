@@ -186,7 +186,14 @@ it('T010 reuses F12 installment snapshots and anchors renewal dues to its record
       installment_total: receipt.price_minor,
       first_due_on: receipt.recording_date,
     });
+    // TP-PO-1 #2: confirming a renewal grants the trainer no payments read.
     await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.trainerA.userId, role: 'authenticated' })},true)`;
+    await tx`set local role authenticated`;
+    const [refused] = await tx`
+      select public.subscription_payment_status(${f.wsA.id},${purchase.t.id},${receipt.subscription_id as string}) as result`;
+    expect(refused!.result).toMatchObject({ status: 'not_permitted' });
+    await tx`reset role`;
+    await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: f.woA.userId, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
     try {
       const [paymentStatus] = await tx`
@@ -505,7 +512,7 @@ it('treats refund deactivation as terminal across another renewal purchase and f
   });
 });
 
-it('Q2 Trainer may collect a renewal installment in its authorized workspace', async () => {
+it('FR-031 denies Trainer renewal installment recording without writes', async () => {
   const { f, purchase, offerId } = await fixture();
   await probe(async (tx) => {
     await activate(tx, f, purchase);
@@ -531,8 +538,12 @@ it('Q2 Trainer may collect a renewal installment in its authorized workspace', a
       where subscription_id=${renewalId} and renewal_id=${renewalPurchaseId} order by seq
     `;
     expect(obligations).toHaveLength(2);
-    const collect = (obligation: (typeof obligations)[number]) =>
-      sqlPay(tx, f.trainerA.userId, 'collect', {
+    const [before] = await tx`
+      select count(*)::int as count from public.payment_events
+      where workspace_id=${f.wsA.id} and subscription_id=${renewalId}
+    `;
+    for (const obligation of obligations) {
+      const denied = await sqlPay(tx, f.trainerA.userId, 'collect', {
         workspace_id: f.wsA.id,
         client_id: purchase.t.id,
         request_key: randomUUID(),
@@ -546,16 +557,13 @@ it('Q2 Trainer may collect a renewal installment in its authorized workspace', a
         collected_on: '1900-01-01',
         payment_confirmed: true,
       });
-    const first = await collect(obligations[0]!);
-    expect(first.status).toBe('ok');
-    const result = await collect(obligations[1]!);
-    expect(result.status).toBe('ok');
-    expect(result.receipt).toMatchObject({
-      operation: 'collect',
-      outcome: 'collected',
-      installment_seq: obligations[1]!.seq,
-      amount_minor: '600',
-    });
+      expect(denied.status).toBe('not_permitted');
+    }
+    const [after] = await tx`
+      select count(*)::int as count from public.payment_events
+      where workspace_id=${f.wsA.id} and subscription_id=${renewalId}
+    `;
+    expect(after!.count).toBe(before!.count);
   });
 });
 
@@ -896,7 +904,7 @@ it('freezing a continuous subscription extends renewal coverage without moving d
   await probe(async (tx) => {
     await tx`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,delivery_event_id, activation_source)
       values(${f.wsA.id},${purchase.sid},clock_timestamp()-interval '62 days',${randomUUID()}, 'po_override')`;
-    const renewed = await renewal(tx, f.trainerA.userId, {
+    const renewed = await renewal(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       predecessor_subscription_id: purchase.sid,
@@ -976,7 +984,7 @@ it('T010 shifts an unstarted renewal after predecessor Freeze without moving rec
       join public.package_versions v on v.workspace_id=o.workspace_id and v.id=o.current_version_id
       where o.workspace_id=${f.wsA.id} and o.id=${offerId}
     `;
-    const result = await renewal(tx, f.trainerA.userId, {
+    const result = await renewal(tx, f.woA.userId, {
       workspace_id: f.wsA.id,
       client_id: purchase.t.id,
       predecessor_subscription_id: purchase.sid,

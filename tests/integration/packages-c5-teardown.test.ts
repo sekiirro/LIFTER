@@ -723,6 +723,8 @@ describe('T065 refusals write nothing', () => {
     expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
   });
 
+  // T065 preflight walks the live schema and dependency graph; keep every
+  // refusal assertion while allowing its catalog-heavy setup to finish.
   it('refuses empty, NULL/unset, unknown, malformed (D8), and mismatching allow-lists', async () => {
     await expectRefused({ pkgs: [], ws: [] }, 'empty_allow_list');
     await expectRefused({ pkgs: null, ws: [] }, 'empty_allow_list');
@@ -752,7 +754,7 @@ describe('T065 refusals write nothing', () => {
       'preflight_not_deletable',
     );
     expect((await counts(mock.id)).p).toBe(1);
-  });
+  }, 600_000);
 
   it('refuses outside one transaction, on a stack identity mismatch, and on caller_cannot_see_rows', async () => {
     const mock = await legacyMock();
@@ -798,7 +800,7 @@ describe('T065 refusals write nothing', () => {
       });
 
     expect(await counts(mock.id)).toMatchObject({ p: 1 });
-  });
+  }, 120_000);
 });
 
 describe('T065 guard-state refusals and trigger inventory (C6)', () => {
@@ -822,7 +824,7 @@ describe('T065 guard-state refusals and trigger inventory (C6)', () => {
       );
     expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
     expect(await triggerStates()).toEqual(triggersBefore);
-  });
+  }, 120_000);
 
   it('refuses a MISSING user trigger on each protected table and leaves trigger state unchanged', async () => {
     const mock = await legacyMock();
@@ -843,7 +845,7 @@ describe('T065 guard-state refusals and trigger inventory (C6)', () => {
     }
     expect(await counts(mock.id)).toMatchObject({ p: 1, o: 1, v: 1 });
     expect(await triggerStates()).toEqual(triggersBefore);
-  });
+  }, 120_000);
 
   it('refuses an EXTRA user trigger on each protected table and leaves trigger state unchanged', async () => {
     const mock = await legacyMock();

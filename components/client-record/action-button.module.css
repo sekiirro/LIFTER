@@ -1,0 +1,95 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--control-md);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+}
+.button[data-tone='gray'] {
+  background: var(--fill-3);
+  color: var(--label);
+}
+.button[data-tone='destructive'] {
+  background: var(--destructive-fill, var(--sys-red));
+  color: var(--on-color);
+}
+.button:hover:not(:disabled) {
+  background: var(--tint-fill-hover);
+}
+.button[data-tone='gray']:hover:not(:disabled) {
+  background: var(--fill-2);
+}
+.button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.button:disabled:not([data-status='pending']) {
+  opacity: 1;
+  background: var(--fill-3);
+  color: var(--label-2-solid);
+  cursor: not-allowed;
+}
+.button:disabled[data-status='pending'] {
+  opacity: 1;
+}
+.button[data-status='pending'] {
+  cursor: progress;
+}
+.button[data-status='success']:not([data-tone='gray']) {
+  background: var(--sys-green);
+}
+.button[data-status='error'] {
+  background: var(--destructive-fill);
+  color: var(--on-color);
+}
+@media (pointer: coarse) {
+  .button {
+    min-block-size: var(--hit-min);
+  }
+}
+.faces {
+  position: relative;
+  display: inline-grid;
+}
+.face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ghost::before {
+  content: attr(data-t);
+  visibility: hidden;
+}
+.spin {
+  animation: ab-spin 0.85s linear infinite;
+}
+@keyframes ab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+  .spin {
+    animation: none;
+  }
+}

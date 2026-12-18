@@ -91,6 +91,56 @@ describe('evaluateProgression', () => {
     expect(result.complete).toBe(false);
   });
 
+  it('evaluates nested exclusive N05 branches deterministically', () => {
+    const nested: ProgressionQuestion[] = [
+      { id: 'N05', sectionId: 'nutrition', type: 'boolean', required: false },
+      {
+        id: 'N05.medications',
+        sectionId: 'nutrition',
+        type: 'longText',
+        required: false,
+        when: {
+          mode: 'all',
+          conditions: [],
+          groups: [
+            {
+              mode: 'any',
+              conditions: [
+                { questionId: 'N05', operator: 'equals', value: true },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        id: 'N05.supplement_suggestion',
+        sectionId: 'nutrition',
+        type: 'boolean',
+        required: false,
+        when: {
+          mode: 'all',
+          conditions: [],
+          groups: [
+            {
+              mode: 'all',
+              conditions: [
+                { questionId: 'N05', operator: 'equals', value: false },
+              ],
+            },
+          ],
+        },
+      },
+    ];
+    expect(
+      evaluateProgression({ questions: nested, answers: { N05: true } })
+        .applicableQuestionIds,
+    ).toEqual(['N05', 'N05.medications']);
+    expect(
+      evaluateProgression({ questions: nested, answers: { N05: false } })
+        .applicableQuestionIds,
+    ).toEqual(['N05', 'N05.supplement_suggestion']);
+  });
+
   it('recomputes deterministically for identical inputs', () => {
     const input = { questions, answers: { 'has-injury': true } };
     expect(evaluateProgression(input)).toEqual(evaluateProgression(input));

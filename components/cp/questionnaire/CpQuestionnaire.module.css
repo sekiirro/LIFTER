@@ -1,0 +1,416 @@
+/* P5-1 Client intake: one question per screen, Apple-calm. Native controls
+   rendered by QuestionControl are styled by element selectors scoped to
+   .control (no dependence on QuestionFlow's hashed class names). */
+.page {
+  min-block-size: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--cp-canvas);
+}
+.main {
+  inline-size: 100%;
+  max-inline-size: 640px;
+  margin-inline: auto;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding: clamp(16px, 4vh, 40px) var(--cp-gutter)
+    max(32px, env(safe-area-inset-bottom));
+}
+
+.top {
+  display: grid;
+  gap: 4px;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--cp-accent-text);
+  font-size: var(--type-footnote-size, 13px);
+  font-weight: 600;
+}
+.h1 {
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--type-subheadline-size, 15px);
+  font-weight: 600;
+}
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-start: 10px;
+}
+.bar {
+  position: relative;
+  flex: 1;
+  block-size: 6px;
+  border-radius: 999px;
+  background: var(--fill-3);
+  overflow: hidden;
+}
+.barFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--cp-accent);
+  transform-origin: left center;
+}
+:global([dir='rtl']) .barFill {
+  transform-origin: right center;
+}
+.progress {
+  margin: 0;
+  flex: none;
+  color: var(--label-2);
+  font-size: var(--type-footnote-size, 13px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- question card ---------- */
+.flow {
+  display: grid;
+  gap: 16px;
+}
+.question {
+  display: grid;
+  gap: 12px;
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+}
+.health {
+  justify-self: start;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--tinted-purple, var(--fill-4));
+  color: var(--sys-purple-text, var(--label-2));
+  font-size: var(--type-footnote-size, 13px);
+  font-weight: 600;
+}
+.title {
+  margin: 0;
+  font-size: var(--cp-display-m);
+  line-height: var(--cp-display-leading);
+  letter-spacing: var(--cp-display-tracking);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.description {
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--type-subheadline-size, 15px);
+  line-height: 1.5;
+}
+.required {
+  justify-self: start;
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--type-caption1-size, 12px);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- native controls from QuestionControl ---------- */
+.control {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 4px;
+}
+.control fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  gap: 10px;
+}
+.control legend {
+  padding: 0;
+  margin-block-end: 6px;
+  font-weight: 600;
+}
+/* choice rows (radio / checkbox labels) */
+.control fieldset > label,
+.control [role='radiogroup'] > label,
+.control div:has(> label > input[type='radio']) > label,
+.control div:has(> label > input[type='checkbox']) > label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 56px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--fill-4);
+  box-shadow: inset 0 0 0 1px var(--cp-hairline);
+  font-size: var(--type-body-size, 17px);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms var(--cp-ease-out);
+}
+.control label:has(> input[type='radio']):hover,
+.control label:has(> input[type='checkbox']):hover {
+  background: var(--fill-3);
+}
+.control label:has(> input[type='radio']):active,
+.control label:has(> input[type='checkbox']):active {
+  transform: scale(0.985);
+}
+.control label:has(> input:checked) {
+  background: var(--cp-accent-soft);
+  box-shadow: inset 0 0 0 2px var(--cp-accent);
+  font-weight: 600;
+}
+.control label:has(> input:focus-visible) {
+  outline: var(--focus-width, 2px) solid var(--cp-accent-ring);
+  outline-offset: 2px;
+}
+/* N01 option cards: title/description hierarchy (mirrors QuestionFlow
+   .choiceCardTitle / .choiceCardDescription — hashed module classes, so by structure) */
+.control label > input + span {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.control label > input + span > span:first-child:not(:only-child) {
+  font-weight: 600;
+}
+.control label > input + span > span:not(:first-child) {
+  color: var(--label-2);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.control input[type='radio'],
+.control input[type='checkbox'] {
+  flex: none;
+  inline-size: 22px;
+  block-size: 22px;
+  margin: 0;
+  accent-color: var(--cp-accent);
+}
+.control img {
+  border-radius: 12px;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/* text / number / date inputs and textareas */
+.control input:not([type='radio']):not([type='checkbox']):not([type='range']),
+.control textarea,
+.control select {
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fill-4);
+  box-shadow: inset 0 0 0 1px var(--cp-hairline);
+  color: var(--label);
+  font: inherit;
+  font-size: 17px;
+  transition:
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+}
+.control textarea {
+  min-block-size: 132px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.control input:not([type='radio']):not([type='checkbox']):focus-visible,
+.control textarea:focus-visible,
+.control select:focus-visible {
+  outline: none;
+  background: var(--cp-card-raised);
+  box-shadow:
+    inset 0 0 0 1.5px var(--cp-accent),
+    0 0 0 4px color-mix(in oklab, var(--cp-accent) 18%, transparent);
+}
+.control input[aria-invalid='true'],
+.control textarea[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--sys-red);
+}
+.control input[type='range'] {
+  inline-size: 100%;
+  accent-color: var(--cp-accent);
+}
+.control label {
+  font-size: var(--type-subheadline-size, 15px);
+}
+.control output {
+  display: block;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--fill-4);
+  font-size: var(--type-body-size, 17px);
+  font-weight: 600;
+}
+.control [role='note'] {
+  margin: 0;
+  color: var(--label-2);
+  line-height: 1.6;
+}
+
+/* Text questions (inside QuestionControl's display:contents wrapper): TextAnswerField renders the title as its <label> (the
+   approved contract — the textbox is named by it), so it takes the same
+   display typography as the h2 of other question types. */
+.control > div > div:has(> label[for]:first-child) {
+  display: grid;
+  gap: 10px;
+}
+.control > div > div:has(> label[for]:first-child) > label:first-child {
+  margin: 0 0 4px;
+  color: var(--label);
+  font-size: var(--cp-display-m);
+  line-height: var(--cp-display-leading);
+  letter-spacing: var(--cp-display-tracking);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.control > div > div:has(> label[for]:first-child) > p {
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--type-footnote-size, 13px);
+  line-height: 1.45;
+  text-align: start;
+}
+.control > div > div:has(> label[for]:first-child) > p[id$='-error'] {
+  color: var(--sys-red-text, var(--label));
+}
+
+/* ---------- actions ---------- */
+.actions {
+  display: flex;
+  gap: 10px;
+}
+.back {
+  flex: none;
+  inline-size: 52px;
+  padding-inline: 0;
+}
+.forward {
+  flex: 1;
+}
+
+.saveRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+}
+.saveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--type-footnote-size, 13px);
+}
+.saveStatus[data-tone='ok'] {
+  color: var(--sys-green-text, var(--label-2));
+}
+.saveStatus[data-tone='error'] {
+  color: var(--sys-red-text, var(--sys-red));
+}
+
+.notice {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: var(--type-subheadline-size, 15px);
+}
+.notice[data-tone='error'] {
+  background: var(--tinted-red, var(--fill-4));
+  color: var(--sys-red-text, var(--label));
+}
+.notice[data-tone='warning'] {
+  background: var(--tinted-orange, var(--fill-4));
+  color: var(--sys-orange-text, var(--label));
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--label-2);
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- submitted ---------- */
+.done {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: clamp(28px, 6vw, 48px) 20px;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+  text-align: center;
+  animation: rise 600ms var(--cp-ease-out) both;
+}
+.doneIcon {
+  display: grid;
+  place-items: center;
+  inline-size: 64px;
+  block-size: 64px;
+  border-radius: 999px;
+  background: var(--sys-green);
+  color: var(--on-tint, #fff);
+  animation: pop 520ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.doneStatus {
+  margin: 0;
+  color: var(--label-2);
+  font-size: var(--type-footnote-size, 13px);
+}
+.doneTitle {
+  margin: 0;
+  font-size: var(--cp-display-m);
+}
+.doneBody {
+  margin: 0;
+  max-inline-size: 36ch;
+  color: var(--label-2);
+  line-height: 1.5;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+.history {
+  margin-block-start: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .done,
+  .doneIcon {
+    animation: none;
+  }
+}

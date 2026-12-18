@@ -16,6 +16,7 @@ export function ExerciseLibraryResults({
   filters,
   workspaceId,
   nextHref,
+  dialog = false,
 }: {
   locale: Locale;
   items: readonly CatalogExerciseListItem[];
@@ -23,6 +24,7 @@ export function ExerciseLibraryResults({
   filters: CatalogSearchFilters;
   workspaceId?: string | null;
   nextHref: string | null;
+  dialog?: boolean;
 }) {
   const router = useRouter();
   const m = getMessages(locale);
@@ -43,6 +45,7 @@ export function ExerciseLibraryResults({
         kind="exercise"
         items={items}
         serverFiltered
+        hideHeader
         initialQuery={query}
         initialFilters={filters}
         emptyActionHref={
@@ -59,7 +62,7 @@ export function ExerciseLibraryResults({
               : '';
           return `/exercise-library/${item.id}?workspace=${encodeURIComponent(
             workspaceId,
-          )}${scope}`;
+          )}${scope}${dialog ? '&view=dialog' : ''}`;
         }}
         onSearch={(searchState) => search(searchState)}
       />

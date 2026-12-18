@@ -76,21 +76,24 @@ beforeEach(() => {
   m.session.mockResolvedValue({ from: m.from, rpc: m.rpc });
 });
 describe('scoped package reads', () => {
-  it.each(['sales', 'trainer'] as const)(
-    'omits rates entirely for %s',
-    async (role) => {
-      const result = await loadPackageOffers({ ...actor, role }, ws);
-      expect(result.status).toBe('ok');
-      expect(JSON.stringify(result)).not.toContain('commission');
-      expect(m.rpc).not.toHaveBeenCalled();
-      if (result.status === 'ok')
-        expect(result).toMatchObject({ offers: [{ tier_rank: 2 }] });
-      expect(m.select).toHaveBeenCalledWith(SAFE_VERSION_COLUMNS);
-      expect(SAFE_VERSION_COLUMNS).not.toContain('*');
-      expect(SAFE_VERSION_COLUMNS).not.toContain('commission');
-      expect(m.eq).toHaveBeenCalledWith('workspace_id', ws);
-    },
-  );
+  // TP-PO-1 Decision B: the offer loader follows generate_registration_link.
+  it('denies trainers the registration offer loader', async () => {
+    const result = await loadPackageOffers({ ...actor, role: 'trainer' }, ws);
+    expect(result.status).toBe('denied');
+    expect(m.rpc).not.toHaveBeenCalled();
+  });
+  it.each(['sales'] as const)('omits rates entirely for %s', async (role) => {
+    const result = await loadPackageOffers({ ...actor, role }, ws);
+    expect(result.status).toBe('ok');
+    expect(JSON.stringify(result)).not.toContain('commission');
+    expect(m.rpc).not.toHaveBeenCalled();
+    if (result.status === 'ok')
+      expect(result).toMatchObject({ offers: [{ tier_rank: 2 }] });
+    expect(m.select).toHaveBeenCalledWith(SAFE_VERSION_COLUMNS);
+    expect(SAFE_VERSION_COLUMNS).not.toContain('*');
+    expect(SAFE_VERSION_COLUMNS).not.toContain('commission');
+    expect(m.eq).toHaveBeenCalledWith('workspace_id', ws);
+  });
   it('returns the stored market/type projection and snapshots without translation', async () => {
     const result = await loadPackageOffers(actor, ws);
     expect(result.status).toBe('ok');

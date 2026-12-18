@@ -187,8 +187,8 @@ export async function loadMoreTrainerCheckinsAction(
   const actor = await requireActor();
   if (
     !actor.role ||
-    (actor.role !== 'platform_owner' && actor.role !== 'trainer') ||
-    (actor.role === 'trainer' &&
+    !['platform_owner', 'trainer', 'workspace_owner'].includes(actor.role) ||
+    (actor.role !== 'platform_owner' &&
       !actor.activeWorkspaceIds.includes(input.workspaceId))
   ) {
     return { status: 'denied' as const };
@@ -213,7 +213,7 @@ export async function confirmTrainerFollowupAction(input: {
   const actor = await requireActor();
   if (
     !actor.role ||
-    (actor.role !== 'platform_owner' && actor.role !== 'trainer')
+    !['platform_owner', 'trainer', 'workspace_owner'].includes(actor.role)
   ) {
     return { status: 'denied' as const };
   }
@@ -233,6 +233,8 @@ export async function confirmTrainerFollowupAction(input: {
   if (result.status === 'ok' || result.status === 'already_recorded') {
     revalidatePath('/workforce/check-ins');
     revalidatePath('/trainer-check-ins');
+    revalidatePath('/team');
+    revalidatePath('/priority');
   }
 
   return result;

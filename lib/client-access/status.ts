@@ -5,7 +5,7 @@ import { createSessionClient } from '../supabase/server';
 export type ClientApprovalState = 'pending-approval' | 'approved' | 'rejected';
 export type ClientSelfStatus =
   | { status: 'ok'; approval_state: ClientApprovalState }
-  | { status: 'not_permitted' | 'unavailable' };
+  | { status: 'not_permitted' | 'workspace_suspended' | 'unavailable' };
 
 export function createClientStatusReader(
   load: () => Promise<ClientSelfStatus>,
@@ -30,7 +30,8 @@ async function loadSignedClientSelfStatus(): Promise<ClientSelfStatus> {
     )
       return { status: 'unavailable' };
     const status = (result as { status?: unknown }).status;
-    if (status === 'not_permitted') return { status };
+    if (status === 'not_permitted' || status === 'workspace_suspended')
+      return { status };
     const approvalState = (result as { approval_state?: unknown })
       .approval_state;
     if (

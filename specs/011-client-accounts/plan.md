@@ -255,3 +255,51 @@ These are minimal mechanism proposals for architect review. No migration, code, 
 6. Spec 003 FR-015 (`specs/003-tenancy-rls/spec.md:204`, G1=A) versus deletion of Workspace Owner, Trainer or Sales accounts: closed in round 3 (S40-PO-13 MCQ-1 = B; spec 003 FR-015 S40 amendment; the auth user and `staff_profiles` row are kept as non-identifying references).
 7. Roadmap `docs/03-roadmap.md:26` places balanced auto-assignment in P4; S40-PO-10 item 9 includes it in F11/F12. Judged NO CONFLICT (informed override; the question cited the P4 row). Round 3 moved the placement to P1 in `docs/03-roadmap.md` and updated `docs/01-traceability.md:27` (S40-PO-10 item 9; S40-PO-13).
 8. Spec 013 `ledger-architecture.md:55` forbids direct writes to Auth-managed tables. Compatible with the release only through the Auth Admin API (P-S40-1 step C).
+
+## S88 C10 — PO/WO manual Add Client (FR-030 / SC-024)
+
+Implement a workspace-scoped staff Server Action and authenticated database RPC for PO/WO manual creation. Keep standard signup validation and Auth identity guarantees, select only an available/current same-workspace package version, and atomically persist immutable price/currency/duration/installment terms with a pending client and append-only audit evidence. Manual creation records no payment and does not activate a subscription.
+
+The current `registration_link_id` columns and F12 approval joins require a link. The C10 forward-only migration must preserve link-based signup unchanged while adding a nullable link reference plus a separate immutable manual-terms binding for manual clients. Update every touched FK, trigger, RLS policy, approval join and projection that assumes a non-null link. F12 must read exactly one source (link snapshot or manual snapshot) under lock, then create the same subscription/installment/payment/approval records. Do not mint, expose, or audit a synthetic public link for manual creation.
+
+The database wall independently authorizes only `platform_owner` and `workspace_owner`; WO access requires a live membership in the requested workspace. The Server Action uses the signed session client and `authorize()` before invoking the RPC. No service-role bypass or new capability is introduced. Inventory every `registration_link_id` foreign key/join in the current code and migrations and cover compatibility with unit, integration and RLS-catalog tests.
+
+## S91 BE-01 — Client directory capabilities (FR-031–FR-034; SC-025–SC-028)
+
+#### S93 — Clients page size (S93-PO-7; FR-031; SC-025)
+
+Set both directory page-size owners to 15, keeping `staff_client_directory_v2` server-side pagination and its existing `p_limit`/offset contract. Preserve the existing C42 Morphing Page Dots component. Selection remains keyed across page navigation and search/filter query changes. The bulk-export 50-ID/request limit is a separate contract and must not change.
+
+## S92 BE-07 — WO Trainer facet (FR-035; SC-030)
+
+Add a read-only `staff_client_trainer_facets(uuid)` RPC. Its authorization wall matches `staff_client_directory_v2`: authenticated caller plus `has_workspace_access(workspace, 'coaching_work')`, with generic `not_permitted` denial. Derive facet rows from same-workspace clients and the existing active trainer assignment resolver; return only distinct `(trainer_user_id, display_name)` pairs already shown by directory rows and the count of rows without a trainer. Do not grant profile-table access or change its RLS. Extend the directory request with an `includeUnassigned` boolean; selected trainer IDs match by `ANY`, and the Unassigned option matches null trainer identity, OR-ed inside this one category. Keep other directory categories AND-ed. Update the RLS catalog and drift guard to assert the new RPC's authenticated-only grant and migration definition.
+
+The forward migration version follows the Stack C head at `20270106100000` (S91 P04c); the BE-04 `20270105090000` version is a documented Stack C history entry whose rejected migration file remains absent from this branch.
+
+### Projection and query
+
+Extend the existing `staff_client_directory` read contract through an additive migration. Keep the signed-session Server Action and SQL/RLS authorization walls, derive lifecycle and expiry from current subscription sources, and derive urgency from the first-time intake's persisted F15 `form_submission_slas.deadline_at` plus check-in review deadlines at submission + 24 hours. Reuse F15's tested `calculateCairoD03Deadline` for Cairo working-day boundaries; the stored SLA is authoritative and is not recalculated in the directory. PLAN clears when `public.plan_deliveries` proves the first workout/nutrition pair; REVIEW clears on the coach's reviewed transition. Select the earlier deadline if both source rows exist. Project kind, instant and signed remaining seconds; awaiting activation stays LOW. Derive package rank from catalog order. Apply filters, search and sort before pagination in SQL. Use client id as the stable final order key. Preserve selection state in the table engine while query filters/page change; the backend returns authorized ids only.
+
+### Preferences
+
+Add a forced-RLS table keyed by `(workspace_id, user_id, table_key)`. The authenticated actor may select/insert/update/delete only its own row and only in an authorized workspace; reset is a scoped DELETE. No service-role bypass.
+
+### CSV import
+
+Reuse FR-030 request validation and `manual_client_create` for committed rows. Preview is validation-only and records no client/Auth/audit success rows. Formula-prefixed spreadsheet values are rejected as text and never evaluated. PO-approved S91-PO-4 item 2 sets 500 data rows / 1 MB per file and independent per-row commit of valid rows with per-row outcomes.
+
+### Trainer reassignment
+
+Expose existing `assign_client_responsible_trainer` through a session-bound PO-only Server Action; preserve the RPC's current workspace, assignment-history and audit behavior. WO does not receive a mutation entry point.
+
+### Bulk export
+
+Add a multi-client orchestrator around F17/F18 single-revision readers. Resolve each selected client's newest plan root per kind and its highest published revision, call the existing authorization/RLS/audit path for each, and return one explicit item per client. Requested plan kind is Workout/Nutrition/Both; format is PDF/Excel/Both. Keep single-row explicit revision selection unchanged. The root/revision rule is PO-approved by S91-PO-4 item 1.
+
+### Migration and verification
+
+Use additive migrations after `20270104090000`, allocated valid ascending `20270105HHMMSS` versions. Never rewrite existing migrations or reset Stack C. Add unit, touched integration and forced-RLS/authz mutation evidence for preferences, bulk export, import, assignment and directory projection.
+
+### S92 directory RPC reconciliation (FR-031, SC-031)
+
+After merging the BE-07 trainer facet, add one superseding forward-only definition of `staff_client_directory_v2` after migration `20270106100200`. Preserve the unchanged lifecycle projection and authorization boundary; compose the trainer ID/Unassigned OR predicate with the WYSIWYG Status predicate, which matches only badge-equivalent `lifecycle_state` values (Pending maps to pending approval; Active includes active/future; Expiring remains separate; Other is explicit). Do not edit either already-applied redefinition. On Stack C, verify status badge filters, cross-category AND, authorization with valid workspace arguments, the workspace-predicate mutation, and byte-for-byte normalized `pg_get_functiondef` equivalence with the final migration body.

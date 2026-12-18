@@ -1,0 +1,71 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-block-size: 48px;
+  min-inline-size: 0;
+}
+.identity {
+  display: flex;
+  flex: 1 1 220px;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.icon {
+  display: grid;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  place-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--label);
+  color: var(--bg-grouped-secondary);
+}
+.root .icon[data-page-icon] > svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+.copy {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.root .title {
+  margin: 0;
+  color: var(--label);
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.022em;
+}
+[dir='rtl'] .root .title {
+  letter-spacing: normal;
+}
+.subtitle,
+.eyebrow {
+  color: var(--label-2-solid);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.subtitle {
+  margin-block-start: 2px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+}
+@media (max-width: 639px) {
+  .root .title {
+    font-size: 21px;
+  }
+  .identity {
+    gap: 8px;
+  }
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import { LabSelect } from '../../workout-planner/LabSelect';
 import { useId, useMemo, useState } from 'react';
 import { Bidi } from '../../ui/Bidi';
 import { Button } from '../../ui/Button';
@@ -49,6 +50,7 @@ export type NutritionAlternativesEditorProps = {
   onDocumentChange?: (next: NutritionDocumentV1) => void;
   disabled?: boolean;
   newId?: IdFactory;
+  showHelperText?: boolean;
 };
 
 function defaultId(): string {
@@ -92,6 +94,7 @@ export function NutritionAlternativesEditor({
   onDocumentChange,
   disabled = false,
   newId = defaultId,
+  showHelperText = true,
 }: NutritionAlternativesEditorProps) {
   const m = getMessages(locale);
   const base = useId();
@@ -246,7 +249,9 @@ export function NutritionAlternativesEditor({
       data-testid={`alternatives-${itemId}`}
     >
       <h4>{m['nutritionAlternatives.title']}</h4>
-      <p className={styles.intro}>{m['nutritionAlternatives.intro']}</p>
+      {showHelperText && (
+        <p className={styles.intro}>{m['nutritionAlternatives.intro']}</p>
+      )}
       <ol
         className={styles.list}
         aria-label={m['nutritionAlternatives.unifiedListLabel']}
@@ -391,18 +396,17 @@ export function NutritionAlternativesEditor({
         >
           <label className={styles.field} htmlFor={`${base}-add-food`}>
             {m['nutritionAlternatives.food']}
-            <select
-              id={`${base}-add-food`}
-              value={foodIndex}
+            <LabSelect
+              locale={locale}
+              label={m['nutritionAlternatives.food']}
+              value={String(foodIndex)}
               disabled={disabled || atLimit}
-              onChange={(event) => setFoodIndex(Number(event.target.value))}
-            >
-              {foods.map((entry, index) => (
-                <option key={index} value={index}>
-                  {foodName(entry, locale) || entryIdentity(entry).foodId}
-                </option>
-              ))}
-            </select>
+              onChange={(selectedValue) => setFoodIndex(Number(selectedValue))}
+              options={foods.map((entry, index) => ({
+                value: String(index),
+                label: foodName(entry, locale) || entryIdentity(entry).foodId,
+              }))}
+            />
           </label>
           <label className={styles.field} htmlFor={`${base}-add-quantity`}>
             {m['nutritionAlternatives.quantity']}
@@ -425,14 +429,18 @@ export function NutritionAlternativesEditor({
               {m['nutritionAlternatives.invalidQuantity']}
             </p>
           )}
-          <p className={styles.hint}>
-            {atLimit
-              ? m['nutritionAlternatives.addDisabledLimit']
-              : m['nutritionAlternatives.limitHelp']}
-          </p>
+          {(showHelperText || atLimit) && (
+            <p className={styles.hint}>
+              {atLimit
+                ? m['nutritionAlternatives.addDisabledLimit']
+                : m['nutritionAlternatives.limitHelp']}
+            </p>
+          )}
         </form>
       )}
-      <p className={styles.hint}>{m['nutritionAlternatives.manualOnly']}</p>
+      {showHelperText && (
+        <p className={styles.hint}>{m['nutritionAlternatives.manualOnly']}</p>
+      )}
       <ConfirmDialog
         open={pendingRemove !== null}
         title={m['nutritionAlternatives.removeTitle']}

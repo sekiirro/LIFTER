@@ -5,8 +5,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { STAFF_RESET_TEST_RECIPIENT } from '../../lib/auth/staff-reset-hook';
+import { getStackConfig } from '../../scripts/local-stack.mjs';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
+import { settleAnimations } from './settle-animations';
 
 const origin = new URL(process.env.PLAYWRIGHT_BASE_URL!).origin;
 
@@ -15,6 +17,8 @@ for (const locale of ['ar', 'en'] as const) {
     page,
     context,
   }) => {
+    // Audit the settled page: mid-transition colours are not the shipped contrast.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await context.addCookies([
       { name: LOCALE_COOKIE, value: locale, url: origin },
     ]);
@@ -30,6 +34,7 @@ for (const locale of ['ar', 'en'] as const) {
         locale === 'ar' ? 'rtl' : 'ltr',
       );
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await settleAnimations(page);
       expect(
         (
           await new AxeBuilder({ page })
@@ -39,6 +44,7 @@ for (const locale of ['ar', 'en'] as const) {
       ).toEqual([]);
     }
     await page.goto('/login');
+    await page.getByRole('button', { name: m['auth.forgotPassword'] }).click();
     const resetRegion = page.getByRole('region', {
       name: m['auth.staffResetTitle'],
     });
@@ -137,6 +143,11 @@ test('staff reset request visual matrix stays accessible', async ({
           { name: THEME_COOKIE, value: theme, url: origin },
         ]);
         await page.goto('/login');
+        await page
+          .getByRole('button', {
+            name: getMessages(locale)['auth.forgotPassword'],
+          })
+          .click();
         await expect(page.locator('html')).toHaveAttribute(
           'dir',
           locale === 'ar' ? 'rtl' : 'ltr',
@@ -147,6 +158,7 @@ test('staff reset request visual matrix stays accessible', async ({
             name: getMessages(locale)['auth.staffResetTitle'],
           }),
         ).toBeVisible();
+        await settleAnimations(page);
         expect(
           (
             await new AxeBuilder({ page })
@@ -197,7 +209,9 @@ const HOOK_E2E_ENABLED =
 
 function mailpitUrl(pathname: string) {
   const url = new URL(STACK_ENV.apiUrl);
-  url.port = String(Number(url.port) + 3);
+  const stack = process.env.LIFTER_SUPABASE_STACK ?? 'a';
+  const { ports } = getStackConfig(stack);
+  url.port = String(ports[4]);
   url.pathname = pathname;
   url.search = '';
   return url;
@@ -260,6 +274,8 @@ async function requestReset(page: Page, email: string) {
   // guard, so the GoTrue recovery request is never sent (and never reaches
   // the send-email hook). Reloading makes each probe wait for its own result.
   await page.goto('/login');
+  // The reset form sits behind "Forgot password?" on the sign-in view.
+  await page.getByRole('button', { name: m['auth.forgotPassword'] }).click();
   const resetRegion = page.getByRole('region', {
     name: m['auth.staffResetTitle'],
   });
@@ -267,7 +283,15 @@ async function requestReset(page: Page, email: string) {
   await resetRegion
     .getByRole('button', { name: m['auth.requestReset'] })
     .click();
-  const status = resetRegion.getByRole('status');
+  // On success the redesigned form swaps to a "Check your email" view, so
+  // the confirmation lives under that heading, not the reset region. The
+  // permitted address waits for the send-email hook ("Sending…" until then).
+  await expect(
+    page.getByRole('heading', { name: m['auth.checkEmailTitle'] }),
+  ).toBeVisible({ timeout: 30_000 });
+  const status = page
+    .getByRole('status')
+    .filter({ hasText: m['auth.staffResetConfirm'] });
   await expect(status).toContainText(m['auth.staffResetConfirm']);
   return (await status.textContent())?.trim() ?? '';
 }

@@ -36,9 +36,10 @@ async function capturedMessageCount() {
 }
 
 function appOrigin() {
-  return STACK_C
-    ? 'http://127.0.0.1:3103'
-    : (process.env.APP_ORIGIN ?? 'http://localhost:3104');
+  return (
+    process.env.APP_ORIGIN ??
+    (STACK_C ? 'http://127.0.0.1:3103' : 'http://localhost:3104')
+  );
 }
 
 function recoveryRedirect(locale: 'ar' | 'en') {
@@ -70,17 +71,22 @@ async function appReset(email: string) {
   return requestStaffReset(null, form);
 }
 
+async function findAuthUserByEmail(email: string) {
+  for (let page = 1; page <= 100; page += 1) {
+    const result = await admin().auth.admin.listUsers({ page, perPage: 1000 });
+    if (result.error) throw new Error('Auth fixture lookup failed');
+    const match = result.data.users.find(
+      (user) => user.email?.toLowerCase() === email,
+    );
+    if (match) return match;
+    if (result.data.users.length < 1000) return null;
+  }
+  throw new Error('Auth fixture lookup exceeded the pagination limit');
+}
+
 async function ensureApprovedStaffFixture() {
   if (testUserId) return;
-  const existingUsers = await admin().auth.admin.listUsers({
-    page: 1,
-    perPage: 1000,
-  });
-  if (existingUsers.error)
-    throw new Error('Approved reset fixture lookup failed');
-  const fixture = existingUsers.data.users.find(
-    (user) => user.email?.toLowerCase() === TEST_RECIPIENT,
-  );
+  const fixture = await findAuthUserByEmail(TEST_RECIPIENT);
   if (fixture) {
     testUserId = fixture.id;
   } else {
@@ -103,15 +109,7 @@ async function ensureApprovedStaffFixture() {
 
 async function ensureRefusedStaffFixture() {
   if (refusedUserId) return;
-  const existingUsers = await admin().auth.admin.listUsers({
-    page: 1,
-    perPage: 1000,
-  });
-  if (existingUsers.error)
-    throw new Error('Refused reset fixture lookup failed');
-  const existing = existingUsers.data.users.find(
-    (user) => user.email?.toLowerCase() === REFUSED_TEST_EMAIL,
-  );
+  const existing = await findAuthUserByEmail(REFUSED_TEST_EMAIL);
   if (existing) {
     refusedUserId = existing.id;
   } else {
@@ -137,6 +135,13 @@ describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
     // The local Auth audit/request records retain this synthetic non-staff user;
     // the next stack reset clears it without bypassing immutable governance.
     await db.end();
+  });
+
+  it('uses the service-role bearer on a Stack C Auth Admin lookup', async () => {
+    await ensureApprovedStaffFixture();
+    const result = await admin().auth.admin.getUserById(testUserId!);
+    expect(result.error).toBeNull();
+    expect(result.data.user?.id).toBe(testUserId);
   });
 
   it('rejects unsigned hook requests before any mail side effect', async () => {
@@ -170,15 +175,7 @@ describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
   });
 
   it('audits before sending one email to the approved local test recipient', async () => {
-    const existingUsers = await admin().auth.admin.listUsers({
-      page: 1,
-      perPage: 1000,
-    });
-    if (existingUsers.error)
-      throw new Error('Approved reset fixture lookup failed');
-    const fixture = existingUsers.data.users.find(
-      (user) => user.email?.toLowerCase() === TEST_RECIPIENT,
-    );
+    const fixture = await findAuthUserByEmail(TEST_RECIPIENT);
     if (fixture) {
       testUserId = fixture.id;
     } else {
@@ -234,15 +231,7 @@ describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
 
   it('does not replace an approved link when an ineligible account is refused', async () => {
     if (!testUserId) throw new Error('Approved reset fixture is missing');
-    const existingUsers = await admin().auth.admin.listUsers({
-      page: 1,
-      perPage: 1000,
-    });
-    if (existingUsers.error)
-      throw new Error('Refused reset fixture lookup failed');
-    const existing = existingUsers.data.users.find(
-      (user) => user.email?.toLowerCase() === REFUSED_TEST_EMAIL,
-    );
+    const existing = await findAuthUserByEmail(REFUSED_TEST_EMAIL);
     if (existing) {
       refusedUserId = existing.id;
     } else {
@@ -415,7 +404,7 @@ describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
     }
     expect(response).toEqual({ status: 'ok' });
     expect(resetPasswordForEmail).toHaveBeenCalledWith(staff.email, {
-      redirectTo: new URL('/auth/recovery', origin).toString(),
+      redirectTo: new URL('/auth/recovery?locale=ar', origin).toString(),
     });
     const providerResult = await resetPasswordForEmail.mock.results[0]!.value;
     expect(Boolean(providerResult.error)).toBe(false);

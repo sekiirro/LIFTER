@@ -242,13 +242,57 @@
     {
       "id": "N01",
       "sectionId": "nutrition",
-      "type": "shortText",
+      "type": "singleChoice",
       "required": false,
-      "charLimit": 150,
       "label": {
         "en": "What is your goal for your nutrition plan?",
         "ar": "إيه هدفك من النظام الغذائي؟"
-      }
+      },
+      "choices": ["cut", "cut_fast", "bulk", "bulk_fast", "recomposition"],
+      "optionLabels": [
+        {
+          "en": "Fat loss",
+          "ar": "تنشيف"
+        },
+        {
+          "en": "Fast fat loss",
+          "ar": "تنشيف سريع"
+        },
+        {
+          "en": "Muscle gain",
+          "ar": "تضخيم"
+        },
+        {
+          "en": "Fast muscle gain",
+          "ar": "تضخيم سريع"
+        },
+        {
+          "en": "Body recomposition",
+          "ar": "إعادة تشكيل الجسم"
+        }
+      ],
+      "optionDescriptions": [
+        {
+          "en": "Fat loss at a moderate rate while preserving as much muscle mass as possible.",
+          "ar": "خسارة دهون بمعدل متوسط مع الحفاظ على أكبر قدر ممكن من الكتلة العضلية"
+        },
+        {
+          "en": "Faster fat loss, with a higher chance of muscle loss or reduced performance.",
+          "ar": "خسارة دهون بمعدل أسرع، مع احتمالية أعلى لفقدان عضلات أو التأثير على الأداء"
+        },
+        {
+          "en": "Increase muscle mass while limiting fat gain as much as possible.",
+          "ar": "زيادة الكتلة العضلية مع تقليل اكتساب الدهون قدر الإمكان"
+        },
+        {
+          "en": "Increase body weight and muscle mass faster, with a higher chance of gaining fat.",
+          "ar": "زيادة الوزن والكتلة العضلية بمعدل أسرع، مع احتمالية اكتساب دهون أكتر"
+        },
+        {
+          "en": "Increase muscle mass while reducing body-fat percentage at the same time.",
+          "ar": "زيادة الكتلة العضلية مع تقليل نسبة الدهون في نفس الوقت"
+        }
+      ]
     },
     {
       "id": "N02",
@@ -359,23 +403,23 @@
       ],
       "optionLabels": [
         {
-          "en": "",
+          "en": "After meal {number}",
           "ar": "الوجبة رقم {number}"
         },
         {
-          "en": "",
+          "en": "After meal {number}",
           "ar": "الوجبة رقم {number}"
         },
         {
-          "en": "",
+          "en": "After meal {number}",
           "ar": "الوجبة رقم {number}"
         },
         {
-          "en": "",
+          "en": "After meal {number}",
           "ar": "الوجبة رقم {number}"
         },
         {
-          "en": "",
+          "en": "After meal {number}",
           "ar": "الوجبة رقم {number}"
         },
         {
@@ -404,15 +448,15 @@
       "choices": ["low", "medium", "high"],
       "optionLabels": [
         {
-          "en": "",
+          "en": "Low budget",
           "ar": "ميزانية قليلة"
         },
         {
-          "en": "",
+          "en": "Medium budget",
           "ar": "ميزانية متوسطة"
         },
         {
-          "en": "",
+          "en": "High budget",
           "ar": "ميزانية عالية"
         }
       ]
@@ -443,55 +487,55 @@
       ],
       "optionLabels": [
         {
-          "en": "",
+          "en": "Cottage cheese",
           "ar": "جبنة قريش"
         },
         {
-          "en": "",
+          "en": "Plant protein",
           "ar": "بروتين نباتي"
         },
         {
-          "en": "",
+          "en": "Eggs",
           "ar": "بيض"
         },
         {
-          "en": "",
+          "en": "Baladi bread",
           "ar": "عيش بلدي"
         },
         {
-          "en": "",
+          "en": "Eggs",
           "ar": "بيض"
         },
         {
-          "en": "",
+          "en": "Chicken",
           "ar": "فراخ"
         },
         {
-          "en": "",
+          "en": "Meat",
           "ar": "لحمة"
         },
         {
-          "en": "",
+          "en": "Toast",
           "ar": "توست"
         },
         {
-          "en": "",
+          "en": "Fish",
           "ar": "سمك"
         },
         {
-          "en": "",
+          "en": "Salmon",
           "ar": "سالمون"
         },
         {
-          "en": "",
+          "en": "Smoked turkey",
           "ar": "تركي مدخن"
         },
         {
-          "en": "",
+          "en": "Steak",
           "ar": "ستيك"
         },
         {
-          "en": "",
+          "en": "Ribeye",
           "ar": "ريب آي"
         }
       ],

@@ -1,5 +1,6 @@
 'use client';
 
+import { LabSelect } from './LabSelect';
 import { useId, useState } from 'react';
 import { dirFor, type Locale } from '../../lib/design/preferences';
 import { getMessages, type Messages } from '../../lib/i18n';
@@ -133,23 +134,18 @@ export function AlternativesEditor({
               {m['builder.alternativeExercise']}
             </label>
             <div className={styles.addRow}>
-              <select
-                id={selectId}
-                className={styles.select}
+              <LabSelect
+                locale={locale}
+                label={m['builder.alternativeExercise']}
                 value={selected ? alternativeKey(selected.ref) : ''}
                 disabled={atCap}
-                onChange={(event) => setSelectedKey(event.target.value)}
-                data-testid="alternative-select"
-              >
-                {eligible.map((candidate) => (
-                  <option
-                    key={alternativeKey(candidate.ref)}
-                    value={alternativeKey(candidate.ref)}
-                  >
-                    {candidate.name}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedKey}
+                dataField="alternative-select"
+                options={eligible.map((candidate) => ({
+                  value: alternativeKey(candidate.ref),
+                  label: candidate.name,
+                }))}
+              />
               <Button
                 onClick={handleAdd}
                 disabled={atCap || !selected}

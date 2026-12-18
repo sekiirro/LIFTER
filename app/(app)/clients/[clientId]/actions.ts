@@ -13,6 +13,8 @@ import {
   createClientNote,
   deleteClientNote,
   readClientNotes,
+  searchClientNotes,
+  setClientNotePin,
   updateClientNote,
 } from '../../../../lib/client-notes/service';
 
@@ -20,6 +22,16 @@ const CLIENT_DETAILS_PATH = '/clients/[clientId]';
 
 export async function loadClientNotesAction(input: unknown) {
   return readClientNotes(input);
+}
+
+export async function searchClientNotesAction(input: unknown) {
+  return searchClientNotes(input);
+}
+
+export async function setClientNotePinAction(input: unknown) {
+  const result = await setClientNotePin(input);
+  if (result.status === 'ok') revalidatePath(CLIENT_DETAILS_PATH, 'page');
+  return result;
 }
 
 export async function createClientNoteAction(input: unknown) {

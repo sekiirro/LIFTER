@@ -541,7 +541,8 @@ describe('catalog server authorization uses the signed-in user RPC path', () => 
       ) => {
         calls.length = 0;
         await operation();
-        expect(calls).toEqual(expected);
+        // Actor loading reads suspension state through this explicit auth RPC.
+        expect(calls).toEqual(['actor_suspended_workspaces', ...expected]);
       };
       const key = fixtureKey;
       await check(canCoach[index] ? ['catalog_search'] : [], () =>

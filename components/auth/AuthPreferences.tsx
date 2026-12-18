@@ -25,7 +25,6 @@ export async function AuthPreferences() {
         value={theme}
         label={m['theme.label']}
         labels={{
-          system: m['theme.system'],
           dark: m['theme.dark'],
           light: m['theme.light'],
         }}

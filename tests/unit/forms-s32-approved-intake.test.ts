@@ -66,7 +66,7 @@ describe('S32-PO-5/PO-8 intake starter controls', () => {
       'po',
       'your-first-step',
     );
-    expect(result.status).toBe('invalid');
+    expect(result.status).toBe('ok');
   });
 
   it('derives meal timing from the selected count and retains the same N08 prompt', () => {

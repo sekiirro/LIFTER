@@ -1,0 +1,125 @@
+'use client';
+
+/*
+ * P04c C01 floating selection action bar. Position, spring and enter/exit (y 100 + blur 8 -> 0, spring 400/30/0.8) are the
+ * upstream bar (components/vendor/isaiahbjork__leads-data-table/commit-a/upstream/component.tsx "Bottom Action Bar"); the
+ * content is adapted: selected count, select-all-matching, Export (C05) and Clear. Delta: DELTA-P04.md.
+ */
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { Download, X } from 'lucide-react';
+import type { ClientsActionsCopy } from '../../lib/client-directory/table-actions-copy';
+import type { ClientsTableCopy } from '../../lib/client-directory/table-copy';
+import { fill } from '../../lib/client-directory/table-copy';
+import type {
+  ExportFormat,
+  ExportKind,
+} from '../../lib/client-directory/export-client';
+import NestedMenu from './NestedMenu';
+import { exportKindItems, parseExportId } from './ExportMenu';
+
+export function SelectionBar({
+  count,
+  countLabel,
+  dir,
+  copy,
+  tableCopy,
+  canSelectAll,
+  selectingAll,
+  onSelectAll,
+  onClear,
+  onExport,
+}: {
+  count: number;
+  /** Count already formatted for the locale (Western digits). */
+  countLabel: string;
+  dir: 'ltr' | 'rtl';
+  copy: ClientsActionsCopy;
+  tableCopy: ClientsTableCopy;
+  canSelectAll: boolean;
+  selectingAll: boolean;
+  onSelectAll: () => void;
+  onClear: () => void;
+  onExport: (kind: ExportKind, format: ExportFormat) => void;
+}) {
+  const reduced = Boolean(useReducedMotion());
+  return (
+    <AnimatePresence>
+      {count > 0 ? (
+        <motion.div
+          key="bar"
+          role="region"
+          aria-label={copy.bar.region}
+          data-testid="selection-bar"
+          initial={
+            reduced
+              ? { opacity: 0 }
+              : { y: 100, opacity: 0, filter: 'blur(8px)' }
+          }
+          animate={
+            reduced ? { opacity: 1 } : { y: 0, opacity: 1, filter: 'blur(0px)' }
+          }
+          exit={
+            reduced
+              ? { opacity: 0 }
+              : { y: 100, opacity: 0, filter: 'blur(8px)' }
+          }
+          transition={{
+            type: 'spring',
+            stiffness: 400,
+            damping: 30,
+            mass: 0.8,
+          }}
+          className="ct-bar"
+          dir={dir}
+        >
+          <div className="ct-bar-inner">
+            <span className="ct-bar-count" role="status">
+              {fill(copy.bar.selected, { n: countLabel })}
+            </span>
+            <div className="ct-bar-actions">
+              {canSelectAll ? (
+                <button
+                  type="button"
+                  className="ct-bar-btn"
+                  onClick={onSelectAll}
+                  disabled={selectingAll}
+                >
+                  {selectingAll
+                    ? copy.bar.selectingAll
+                    : copy.bar.selectAllMatching}
+                </button>
+              ) : null}
+              <NestedMenu
+                items={exportKindItems(copy)}
+                portal
+                dir={dir}
+                align="end"
+                dim={false}
+                rootTitle={copy.bar.export}
+                triggerLabel={copy.bar.export}
+                triggerClassName="ct-bar-btn ct-bar-btn-primary"
+                hideChevron
+                triggerIcon={<Download size={14} aria-hidden="true" />}
+                backLabel={tableCopy.toolbar.back}
+                emptyLabel={tableCopy.toolbar.nothingHere}
+                onSelect={(item) => {
+                  const parsed = parseExportId(item.id);
+                  if (parsed) onExport(parsed.kind, parsed.format);
+                }}
+              />
+              <button
+                type="button"
+                className="ct-bar-btn ct-bar-clear"
+                onClick={onClear}
+                aria-label={copy.bar.clear}
+              >
+                <X aria-hidden="true" />
+                <span className="ct-bar-clear-text">{copy.bar.clear}</span>
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}

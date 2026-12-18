@@ -1,0 +1,28 @@
+{
+  "component": {
+    "id": 167,
+    "componentId": 1151,
+    "authorUserId": "user_originui",
+    "name": "Input",
+    "demoName": "Input with character limit",
+    "description": "Upgaraded shadcn/ui Input",
+    "previewUrl": "https://cdn.21st.dev/user_originui/input/input-with-character-limit/preview.png?v=1",
+    "installCommand": "npx shadcn@latest add \"https://21st.dev/r/originui/input?api_key=REDACTED\"",
+    "componentCode": "import { cn } from \"@/lib/utils\";\nimport * as React from \"react\";\n\nconst Input = React.forwardRef<HTMLInputElement, React.ComponentProps<\"input\">>(\n  ({ className, type, ...props }, ref) => {\n    return (\n      <input\n        type={type}\n        className={cn(\n          \"flex h-9 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground shadow-sm shadow-black/5 transition-shadow placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50\",\n          type === \"search\" &&\n            \"[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none [&::-webkit-search-results-button]:appearance-none [&::-webkit-search-results-decoration]:appearance-none\",\n          type === \"file\" &&\n            \"p-0 pr-3 italic text-muted-foreground/70 file:me-3 file:h-full file:border-0 file:border-r file:border-solid file:border-input file:bg-transparent file:px-3 file:text-sm file:font-medium file:not-italic file:text-foreground\",\n          className,\n        )}\n        ref={ref}\n        {...props}\n      />\n    );\n  },\n);\nInput.displayName = \"Input\";\n\nexport { Input };\n",
+    "demoCode": "\"use client\";\n\nimport { useCharacterLimit } from \"@/components/hooks/use-character-limit\";\nimport { Input } from \"@/components/ui/input\";\nimport { Label } from \"@/components/ui/label\";\nimport { useId } from \"react\";\n\nfunction Component() {\n  const id = useId();\n  const maxLength = 50;\n  const {\n    value,\n    characterCount,\n    handleChange,\n    maxLength: limit,\n  } = useCharacterLimit({ maxLength });\n\n  return (\n    <div className=\"space-y-2 min-w-[300px]\">\n      <Label htmlFor={id}>Input with character limit</Label>\n      <div className=\"relative\">\n        <Input\n          id={id}\n          className=\"peer pe-14\"\n          type=\"text\"\n          value={value}\n          maxLength={maxLength}\n          onChange={handleChange}\n          aria-describedby={`${id}-description`}\n        />\n        <div\n          id={`${id}-description`}\n          className=\"pointer-events-none absolute inset-y-0 end-0 flex items-center justify-center pe-3 text-xs tabular-nums text-muted-foreground peer-disabled:opacity-50\"\n          aria-live=\"polite\"\n          role=\"status\"\n        >\n          {characterCount}/{limit}\n        </div>\n      </div>\n    </div>\n  );\n}\n\nexport { Component };\n",
+    "registryDependencies": {
+      "filesWithRegistry": {},
+      "npmDependencies": {}
+    },
+    "isPublic": true,
+    "registryTeamId": null,
+    "registryUserId": "user_originui"
+  },
+  "quota": {
+    "tier": "paid",
+    "remaining": null,
+    "perDay": null,
+    "resetAt": null,
+    "upgradeUrl": null
+  }
+}

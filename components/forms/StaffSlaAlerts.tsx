@@ -10,11 +10,14 @@ import { getClientReminderSchedule } from '../../lib/forms/staff-policy';
 import styles from './StaffForms.module.css';
 
 function formatCairoDate(value: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Africa/Cairo',
-  }).format(new Date(value));
+  return new Intl.DateTimeFormat(
+    locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
+    {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Africa/Cairo',
+    },
+  ).format(new Date(value));
 }
 
 function trainerPolicyMessage(template: string, locale: Locale): ReactNode[] {

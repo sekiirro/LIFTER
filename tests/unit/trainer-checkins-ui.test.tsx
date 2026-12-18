@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { act } from 'react';
 import { createElement, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { MotionConfig } from 'motion/react';
 import { describe, expect, it, vi } from 'vitest';
 import { getMessages } from '../../lib/i18n';
 import {
@@ -13,9 +14,10 @@ import {
 } from '../../components/workforce/TrainerCheckinsView';
 import { ToastProvider } from '../../components/ui/Toast';
 import type { TrainerCheckinRow } from '../../lib/workforce/types';
-import TrainerCheckinsPage from '../../app/(app)/workforce/check-ins/page';
-import TrainerCheckinsLoading from '../../app/(app)/workforce/check-ins/loading';
+import TrainerCheckinsPage from '../../app/(app)/(gated)/workforce/check-ins/page';
+import TrainerCheckinsLoading from '../../app/(app)/(gated)/workforce/check-ins/loading';
 import {
+  confirmTrainerFollowupAction,
   listFollowupDisputesAction,
   loadMoreTrainerCheckinsAction,
   resolveFollowupDisputeAction,
@@ -51,6 +53,7 @@ const mocks = vi.hoisted(() => ({
   cookies: vi.fn(),
   session: vi.fn(),
   readTrainerCheckins: vi.fn(),
+  confirmTrainerCheckinFollowup: vi.fn(),
   confirmTrainerFollowupAction: vi.fn(),
 }));
 
@@ -65,6 +68,7 @@ vi.mock('../../lib/supabase/server', () => ({
 }));
 vi.mock('../../lib/workforce/checkins', () => ({
   readTrainerCheckins: mocks.readTrainerCheckins,
+  confirmTrainerCheckinFollowup: mocks.confirmTrainerCheckinFollowup,
 }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 
@@ -231,11 +235,11 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
   });
 
   it.each([
-    ['en', 'Weekly check-ins', 'Mark followed up', 'Actions'],
-    ['ar', 'المتابعات الأسبوعية', 'سجّل إنك اتواصلت', 'الإجراءات'],
+    ['en', 'Weekly check-ins', 'Mark as reviewed'],
+    ['ar', 'المتابعات الأسبوعية', 'علّم إنه اتراجع'],
   ] as const)(
     'renders page title, fields, and action buttons in %s',
-    (locale, expectedTitle, expectedBtn, expectedActions) => {
+    (locale, expectedTitle, expectedBtn) => {
       const messages = getMessages(locale);
       const html = renderView({
         workspaceId: 'ws-1',
@@ -247,22 +251,13 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
       // Title
       expect(html).toContain(expectedTitle);
 
-      // Table column headers
-      expect(html).toContain(messages['registrationApproval.name']);
-      expect(html).toContain(messages['clientSignup.phone']);
-      expect(html).toContain(messages['workforce.checkin.column.platform']);
-      expect(html).toContain(messages['clientSignup.telegramUsername']);
-      expect(html).toContain(messages['workforce.checkin.column.formSchedule']);
-      expect(html).toContain(messages['workforce.checkin.column.submittedAt']);
+      // Queue controls and row facts (P14W-R rebuild: one flat list, no table columns)
       expect(html).toContain(messages['workforce.checkin.filter.formStatus']);
-      expect(html).toContain(messages['workforce.checkin.column.deadline']);
-      expect(html).toContain(
-        messages['workforce.checkin.filter.followUpStatus'],
-      );
-      expect(html).toContain(messages['workforce.checkin.column.followedUpAt']);
-      expect(html).toContain(messages['staff.clientDirectory.assignment']);
-      expect(html).toContain(messages['workforce.checkin.column.actions']);
-      expect(html).toContain(expectedActions);
+      expect(html).toContain(messages['s93.checkins.tabReview']);
+      expect(html).toContain(messages['s93.checkins.tabReviewed']);
+      expect(html).toContain(messages['s93.checkins.tabLate']);
+      expect(html).toContain(messages['s93.checkins.trainerNone']);
+      expect(html).toContain(expectedBtn);
 
       // Client data rows
       expect(html).toContain('Ahmed Youssef');
@@ -274,9 +269,15 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
       expect(html).toContain(
         messages['workforce.checkin.formStatus.submitted'],
       );
-      expect(html).toContain(
-        messages['workforce.checkin.formStatus.awaitingClient'],
-      );
+      // Awaiting-client rows cannot be reviewed, so they live under the All tab: render them alone.
+      expect(
+        renderView({
+          workspaceId: 'ws-1',
+          locale,
+          checkins: [sampleCheckins[2]!],
+          confirmFollowup: vi.fn(),
+        }),
+      ).toContain(messages['workforce.checkin.formStatus.awaitingClient']);
       expect(html).toContain(
         messages['workforce.checkin.followStatus.pending'],
       );
@@ -446,6 +447,27 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
     host.remove();
   });
 
+  it('allows an authorized WO to invoke the existing follow-up completion RPC', async () => {
+    mocks.actor.mockResolvedValue({
+      role: 'workspace_owner',
+      activeWorkspaceIds: ['ws-1'],
+    });
+    mocks.confirmTrainerCheckinFollowup.mockResolvedValue({ status: 'ok' });
+
+    const result = await confirmTrainerFollowupAction({
+      workspaceId: 'ws-1',
+      assignmentId: 'assignment-1',
+      currentFollowupStatus: 'Pending',
+    });
+
+    expect(result).toMatchObject({ status: 'ok' });
+    expect(mocks.confirmTrainerCheckinFollowup).toHaveBeenCalledWith({
+      workspaceId: 'ws-1',
+      assignmentId: 'assignment-1',
+      wasAlreadyFollowedUp: false,
+    });
+  });
+
   it('requests the next RPC page at the current row offset', async () => {
     mocks.actor.mockResolvedValue({
       role: 'trainer',
@@ -527,13 +549,28 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
   });
 
   describe('TrainerCheckinsPage server authorization', () => {
-    it('denies Workspace Owner (WO) with no existence disclosure', async () => {
+    it('allows Workspace Owner (WO) to access the workspace check-in queue', async () => {
       mocks.actor.mockResolvedValue({
         role: 'workspace_owner',
         activeWorkspaceIds: ['ws-1'],
       });
-      mocks.cookies.mockResolvedValue({
-        get: () => ({ value: 'en' }),
+      mocks.cookies.mockResolvedValue({ get: () => ({ value: 'en' }) });
+      mocks.session.mockResolvedValue({
+        from: () => ({
+          select: () => ({
+            order: () => ({
+              in: () =>
+                Promise.resolve({
+                  data: [{ id: 'ws-1', name: 'Alpha Gym' }],
+                  error: null,
+                }),
+            }),
+          }),
+        }),
+      });
+      mocks.readTrainerCheckins.mockResolvedValue({
+        status: 'ok',
+        checkins: sampleCheckins,
       });
 
       const page = await TrainerCheckinsPage({
@@ -541,9 +578,9 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
       });
       const html = renderToStaticMarkup(page);
 
-      const en = getMessages('en');
-      expect(html).toContain(en['workforce.checkin.denied']);
-      expect(html).not.toContain('trainer-checkins-table');
+      expect(html).toContain('Weekly check-ins');
+      expect(html).toContain('Ahmed Youssef');
+      expect(html).not.toContain('followup-disputes');
     });
 
     it('denies Sales with no existence disclosure', async () => {
@@ -937,6 +974,91 @@ describe('T037 dispute panel shows approved labels only (UI-01..03)', () => {
       expect(
         approval.some((row) => row.includes(enText) && row.includes(arText)),
       ).toBe(true);
+    }
+  });
+
+  it('keeps single-row tabs, visible form-status label, bdi around window dates, and no legacy CSS module', () => {
+    expect(existsSync('components/workforce/TrainerCheckins.module.css')).toBe(
+      false,
+    );
+    const html = renderView({
+      workspaceId: 'ws-1',
+      locale: 'ar',
+      windowFrom: '2026-11-08',
+      windowTo: '2026-12-22',
+      windowToday: '2026-12-08',
+      windowDays: 30,
+      checkins: sampleCheckins,
+      confirmFollowup: vi.fn(),
+    });
+    expect(html).toContain('<label for=');
+    expect(html).toContain('<bdi>2026-11-08</bdi>');
+    expect(html).toContain('<bdi>2026-12-22</bdi>');
+    expect(html).not.toContain('flex-wrap overflow-x-visible');
+  });
+
+  it('disables stale row without red Retry button when confirmFollowup returns denied', async () => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    const originalAnimate = Element.prototype.animate;
+    Element.prototype.animate =
+      undefined as unknown as typeof Element.prototype.animate;
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    const confirmFollowup = vi.fn().mockResolvedValue({ status: 'denied' });
+
+    try {
+      await act(async () => {
+        root.render(
+          createElement(
+            MotionConfig,
+            { reducedMotion: 'always' },
+            createElement(
+              TestToastProvider,
+              { dismissLabel: 'Dismiss' },
+              createElement(TrainerCheckinsView, {
+                workspaceId: 'ws-1',
+                locale: 'en',
+                checkins: [sampleCheckins[0]!],
+                confirmFollowup,
+              }),
+            ),
+          ),
+        );
+      });
+
+      const rowBtnWrap = host.querySelector(
+        `[data-testid="followup-btn-${sampleCheckins[0]!.assignment_id}"]`,
+      );
+      const rowBtn = rowBtnWrap?.querySelector('button');
+      expect(rowBtn).not.toBeNull();
+
+      await act(async () => {
+        rowBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+
+      const confirmBtn = Array.from(
+        host.querySelectorAll('dialog[role="alertdialog"] button'),
+      ).find((btn) => btn.textContent?.trim() === 'Confirm');
+      expect(confirmBtn).toBeDefined();
+
+      await act(async () => {
+        confirmBtn?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      });
+
+      expect(confirmFollowup).toHaveBeenCalledOnce();
+      const feedback = host.querySelector('[data-testid="review-feedback"]');
+      expect(feedback?.textContent).toContain('This check-in changed');
+      expect(feedback?.textContent).toContain('Refresh the list');
+      expect(rowBtn?.getAttribute('data-loading-state')).toBe('idle');
+      expect(rowBtn?.getAttribute('aria-label')).toBe('Mark as reviewed');
+      expect(rowBtn?.hasAttribute('disabled')).toBe(true);
+      expect(rowBtn?.className).not.toContain('destructive-fill');
+    } finally {
+      await act(async () => root.unmount());
+      host.remove();
+      Element.prototype.animate = originalAnimate;
+      vi.unstubAllGlobals();
     }
   });
 });

@@ -544,7 +544,7 @@ describe('T008 Clause (b): Staff notices & bell surface empty and error states (
       '[data-testid="staff-notifications-bell"]',
     );
     expect(arBell?.getAttribute('aria-label')).toBe(
-      'افتح الإشعارات (٢ إشعار مش مقروء)',
+      'افتح الإشعارات (2 إشعار مش مقروء)',
     );
   });
 });

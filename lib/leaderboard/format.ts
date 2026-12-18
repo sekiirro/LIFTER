@@ -1,6 +1,9 @@
 import type { Locale } from '../design/preferences';
-import { formatUiNumber } from '../i18n/format-digits';
-import { interpolateNumbers } from '../i18n/format';
+import {
+  formatNumber,
+  interpolateNumbers,
+  numberingLocale,
+} from '../i18n/format';
 
 /**
  * Approved-results month label (S55-PO-11): it names the month of the
@@ -16,13 +19,16 @@ export function formatResultsMonth(
   if (!match) throw new RangeError('Invalid result month');
   const year = Number(match[1]);
   const monthIndex = Number(match[2]) - 1;
-  const month = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG' : 'en', {
-    month: 'long',
-    timeZone: 'UTC',
-  }).format(new Date(Date.UTC(year, monthIndex, 1)));
+  const month = new Intl.DateTimeFormat(
+    locale === 'ar' ? numberingLocale(locale) : 'en',
+    {
+      month: 'long',
+      timeZone: 'UTC',
+    },
+  ).format(new Date(Date.UTC(year, monthIndex, 1)));
   return template
     .replace('{month}', month)
-    .replace('{year}', formatUiNumber(year, locale));
+    .replace('{year}', formatNumber(year, locale));
 }
 
 export function formatRankLabel(

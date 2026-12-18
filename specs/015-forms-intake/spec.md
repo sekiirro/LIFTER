@@ -198,6 +198,18 @@ As a client, I can see the Cairo submission deadline for each assigned form and 
 5. **Given** alert recipients overlap across the immediate, day-five and day-seven stages, **When** notifications are enqueued, **Then** deduplicate recipients while preserving each applicable alert stage and recheck current authorization.
 6. **Given** a client-late alert schedule when the client is closed, refunded, deactivated, or purged, **When** evaluation and lifecycle cleanup run, **Then** no client-late notification is enqueued and related alert rows are removed.
 
+### User Story 9 — Review persisted sending rules (Priority: P1)
+
+As an authorized staff member with the existing assignment-policy capability (Platform Owner, Workspace Owner, or Trainer), I can read saved form sending rules, valid approved-client options, and the existing scheduler activation status so the persisted configuration is visible to a later Forms experience.
+
+**Independent Test**: Configure an existing policy, then read it as authorized WO and PO; compare all returned policy fields with the persisted write values and verify picker options and scheduler state. Probe Trainer, Sales, client, anonymous and foreign-workspace callers.
+
+**Acceptance Scenarios**:
+
+1. **Given** a configured policy and authorized PO/WO/Trainer for its workspace, **When** the sending-rules reader is called, **Then** it returns the exact persisted audience, trigger, timing/recurrence, stop conditions and version/configuration metadata, approved-client options from that workspace, and the current named scheduler job status without writes.
+2. **Given** a policy in another or nonexistent workspace, **When** a foreign PO/WO, Trainer, Sales, client or anonymous caller requests it, **Then** the response is the generic `not_found` denial and contains no policy or client options for authenticated callers; anonymous EXECUTE is revoked at the database privilege boundary.
+3. **Given** the scheduler is inactive, **When** the read seam is called repeatedly, **Then** it reports inactive and does not create, activate or otherwise alter the scheduler.
+
 ### User Story 8 — Receive approved N11 hunger feedback (Priority: P2)
 
 As a client completing the default intake in English, I see the approved hunger feedback for my selected 0–10 score.
@@ -264,6 +276,9 @@ As a client completing the default intake in English, I see the approved hunger 
 - **FR-038**: The F15 program MUST extend the F11 invitation-only signup with DOB, three-component name validation, unique normalized username, optional Telegram and consent acceptance after Nutrition at the Terms Card. Reject a username when the existing compact normalization (NFKC, lowercase, then removal of whitespace, underscores, dots and hyphens) is empty, using the existing generic username feedback. Preserve F11 Auth/link transactionality, no-session completion, generic privacy responses, global email/phone uniqueness and zero client access until F12 approval. The full field and receipt contract is `contracts/signup-extension.md`.
 - **FR-040**: The default N11 0–10 hunger slider uses the PO-approved EN feedback band strings from S35-PO-3 exactly for scores 0–2, 3–4, 5–6, 7–8 and 9–10. The current approved Arabic feedback band copy remains unchanged. Scores outside 0–10 are rejected; integer boundaries are inclusive and exhaustive.
 - **FR-039**: After F12 approval, the client journey MUST be Basic -> Training -> Nutrition -> Terms Card -> new LIFTER Welcome page. No health data is requested before approval. At the post-Nutrition Terms Card, record required unchecked T&C consent with policy version and server timestamp plus separate optional unchecked marketing consent. Signup creates the pending account without T&C consent. Intake is incomplete until T&C acceptance. If a selected Terms version becomes stale before approval and remains unconsumed, replace it with the current published Terms version automatically, preserve the prior selection in history, and continue approval. Terms and Conditions Arabic and English copy was approved verbatim by S30-PO-1 Q2. Public marketing Landing is deferred. Use existing premium card/checkbox components; N11 motion is 150-250ms with prefers-reduced-motion.
+
+- **FR-041**: F15 `form_alert_inbox` supports per-recipient dismissal. `dismiss_form_alert(p_delivery_id)` may update only the acting recipient's row after current F15 recipient authorization; foreign, unknown, unauthorized, and anonymous requests return the existing generic not-found result without a mutation or existence signal. `read_form_alert_inbox` excludes dismissed rows for that recipient while retaining other recipients' rows. Dismissal records an IDs-only audit event and is idempotent. **Acceptance:** Given two recipients of one alert delivery, when either recipient dismisses it, then only that recipient's row is hidden and the other remains readable; a foreign or unknown delivery returns the same not-found result with no writes.
+- **FR-042**: An authenticated Platform Owner, Workspace Owner, or Trainer with the existing `assign_intake_form` capability and workspace access may read the persisted current sending policy for forms in that workspace, approved-client picker options, and whether the existing F15 scheduler job is active. The read returns only persisted policy fields (audience kind and specific client IDs, trigger kind, timing/recurrence JSON, stop conditions and version/configuration metadata), approved client IDs/names needed by the existing audience selection, and a boolean scheduler-active status. Authorization, tenant scoping and generic denial match `configure_intake_assignment_policy`; Sales, Trainer, clients, foreign-workspace and nonexistent-workspace requests are denied without disclosure; anonymous EXECUTE is revoked at the database privilege boundary. The read is observational only: it does not change policies, assignments, scheduler activation, or delivery. Nested condition groups and budget-derived option sets are excluded pending PO decision SOL-07. **Acceptance:** Given a configured policy, when an authorized WO/PO reads its workspace, then exact persisted values, only approved client options from that workspace, and current scheduler status are returned; unauthorized and foreign-workspace callers receive the generic denial shape and no data.
 
 ## S14 Mandatory Intake
 
@@ -525,6 +540,8 @@ Unconditional invariants can be verified with synthetic fixtures now. Threshold/
 - **SC-028 (S41-PO-12):** Before approval, a stale unconsumed Terms selection is replaced with the current published version, its previous selection is retained in history, and approval continues. Scheduler catch-up enqueues no client-late schedule older than seven days and enqueues no duplicate for a schedule with a legacy owner-stage notice. Signup rejects compact-empty usernames with existing generic feedback and performs no identity/link consumption.
 - **SC-029 (S47-PO-7/S49-R13/S50-PO-2):** A direct correction RPC preserves omitted values and treats `null`/empty as values, not removal. It accepts valid explicit removal of a non-required applicable answer with an immutable revision and audit, refuses required-applicable removal with `invalid` and zero writes, treats absent-answer removal as no-op success, and removes a present inapplicable answer. It returns `invalid` with zero writes for conflicts, unknown IDs, duplicate IDs, non-array/non-string removals, or a removal count above the snapshot question count. It returns `payload_too_large` with zero writes when the complete canonicalized request exceeds 262,144 bytes. The same checks exist in the TypeScript validator and RPC. Same-intent replay, including the removal list in the request hash, returns the original result without duplicate state or audit. No-op correction requests preserve existing behavior and append the normal correction state.
 - **SC-030 (S53-R15, FR-004/030):** Every successful staff-adapter retirement result conforms to `FormsStaffResult` and includes the authoritative retired form with the RPC-acknowledged ID, status, and revision; no successful result omits `form`. The retirement RPC response shape remains unchanged.
+- **SC-031 (S88-PO-1, FR-041):** A recipient can dismiss their own form alert, and only their row becomes hidden; a different recipient's row remains visible. Foreign/unknown/unauthorized IDs produce the same not-found result and zero writes, and duplicate dismissals create no duplicate audit.
+- **SC-032 (FR-042):** On a workspace with saved sending policies, each authorized PO/WO/Trainer read returns only that workspace's persisted current policy fields and approved-client picker options, with scheduler status matching the named `lifter-f15-alerts` cron job; all other authenticated roles and foreign/nonexistent workspace reads return the generic denial shape with no policy/client disclosure; anonymous EXECUTE is denied by ACL. Repeated reads create zero writes and never create or activate a scheduler job.
 
 ### S47-PO-7 correction required-answer rule
 
@@ -605,6 +622,14 @@ Binding PO sources: S34-PO-4 through S34-PO-6 and PD-S34-NEW-01 in the PO decisi
 - **S32-PO-8 Q6 / S34 defect correction:** N07.no_fixed_time must be exactly `I don't have a fixed time`; inspect and align the client-rendered message key without changing staff-only semantics.
 
 **No open ambiguities remain for S34-PO-2 through S34-PO-6 or PD-S34-NEW-01.** S34-PO-4 records the approved product decisions and the PR destination sequence.
+
+## Clarification session 2026-12-03 — S88-PO-1
+
+Decision source: `C:/Users/NEW LAP/.lifter/runs/s88-po/s88-po-1.verbatim.txt`.
+
+1. **F15 form-alert dismissal (Q2)**: PO answer: “Yes, dismissible (Recommended)” — per-recipient dismiss for form alerts like staff notices. Implement `dismissed_at` on `app_private.form_alert_inbox`, an authenticated recipient-authorized dismiss RPC, and reader filtering scoped to the acting recipient. Preserve other recipients' copies and the shared shell bell/panel; no UI redesign is in this lane.
+
+No open ambiguities remain for this scope.
 
 ## Assumptions and readiness
 
@@ -824,3 +849,17 @@ Architect mapping (not PO words): the staff adapter's successful retirement resu
 ## Clarification — S64-PO-3 T083 (2026-11-17)
 
 PO decision S64-PO-3, verbatim from `C:/Users/NEW LAP/.lifter/runs/s64-po/s64-po-3.verbatim.txt`: "Connection + txn classes" - Retry PostgreSQL class 08 (connection) and class 40 (transaction) errors plus 55P03; unknown and PostgREST errors are permanent. Recovers common disconnects. This resolves MCQ S153-01 (`C:/Users/NEW LAP/.lifter/runs/s63-luna-s153/report.md` line ~24) for spec 015-forms-intake T083 (`lib/forms/telegram-delivery.ts` `prepare_f15_telegram_delivery` errors): SQLSTATE starting "08" or "40", or equal "55P03" maps to the existing bounded `temporary_error` retry (`permanent: false`); every other error (unknown, missing code, PostgREST) maps to the existing permanent `handler_error` dead-letter path (`permanent: true`). Both codes are already allow-listed by `supabase/migrations/20261112025800_f15_allowlisted_job_error_codes.sql`; no raw error detail is persisted or logged. **No open ambiguities remain for T083.**
+
+## Clarifications — S93 BE-13 Forms sending-rules read seam (2027-01-08)
+
+- Source: SOL-01 in `C:/Users/NEW LAP/.lifter/p9/s91/evidence/P11W/sol-findings.md` and BACKEND-GAP in `neon-fixes.md`; ruling AR-P11W-2 in `C:/Users/NEW LAP/.lifter/runs/s93-po/s93-architect-rulings.md`. The existing F15 policy write path and schema are authoritative; this amendment adds read-only visibility only.
+- The existing write RPC's authorization contract is authoritative for this seam: `assign_intake_form` capability plus current workspace access; return a generic `not_found` denial. Scheduler status reads only whether the already-named `lifter-f15-alerts` cron job exists and is active; it must not activate/deactivate automation.
+- **PO-DECISION-NEEDED SOL-07:** Nested condition groups and budget-derived option sets are out of scope. No contract or UI behavior for them is introduced.
+- No open ambiguities remain for the authorized read seam. The SOL-07 decision is explicitly excluded and does not block implementation of FR-042.
+
+## Clarifications — S87 finding 8: Intake timing (2026-12-03)
+
+- **S87-PO-11 finding 8 (PO verbatim):** “I believe Intake is assigned after registration approval, not subscription activation. Verify specs and code, clarify terminology and prevent circular dependencies.”
+- **Verified current behavior:** F15 FR-001 and FR-002, plus the S14 Mandatory Intake statement, define the initial Intake assignment from committed F12 registration approval. In `supabase/migrations/20261112025600_f15_active_client_initial_occurrences.sql:79-82`, `reconcile_f15_form_assignment` waits for `app_private.registration_approval_events`; lines 85-106 create the assignment without checking subscription entitlement/activation; lines 112-116 associate the assignment with the approval's subscription. F12 approval records the first collection and approval; activation is a separate state under F12 FR-024 and F15 FR-003's actual plan publication/start rules.
+- **Terminology:** registration approval is the PO/WO decision and first-payment confirmation; payment confirmation is a recorded collection; subscription activation is the later plan-publication governed transition. The Intake trigger depends on registration approval only and does not depend on activation. No behavior change is required; this matches the PO's belief and avoids a circular dependency.
+- **No open ambiguities** for the verified current timing. This clarification records existing specification and code behavior; it authorizes no implementation change.

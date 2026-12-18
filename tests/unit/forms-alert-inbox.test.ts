@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  dismissAlert,
+  markAlertUnread,
   markAlertRead,
   readAlertInbox,
   type AlertInboxRpc,
@@ -56,5 +58,34 @@ describe('in-app alert inbox adapter', () => {
     await expect(markAlertRead(rpc, row.delivery_id)).resolves.toBe('read');
     await expect(markAlertRead(rpc, 'invalid')).resolves.toBe('not_found');
     expect(rpc.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks a valid delivery unread through the recipient-scoped RPC', async () => {
+    const rpc = client({ status: 'unread' });
+    await expect(markAlertUnread(rpc, row.delivery_id)).resolves.toBe('unread');
+    expect(rpc.rpc).toHaveBeenCalledWith('mark_form_alert_unread', {
+      p_delivery_id: row.delivery_id,
+    });
+    await expect(markAlertUnread(rpc, 'invalid')).resolves.toBe('not_found');
+    expect(rpc.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it('dismisses only a valid delivery ID and maps safe outcomes', async () => {
+    const rpc = client({ status: 'dismissed' });
+    await expect(dismissAlert(rpc, row.delivery_id)).resolves.toBe('dismissed');
+    expect(rpc.rpc).toHaveBeenCalledWith('dismiss_form_alert', {
+      p_delivery_id: row.delivery_id,
+    });
+
+    const missing = client({ status: 'not_found' });
+    await expect(dismissAlert(missing, row.delivery_id)).resolves.toBe(
+      'not_found',
+    );
+    await expect(dismissAlert(missing, 'invalid')).resolves.toBe('not_found');
+    expect(missing.rpc).toHaveBeenCalledTimes(1);
+
+    await expect(
+      dismissAlert(client(null, new Error('raw detail')), row.delivery_id),
+    ).resolves.toBe('unavailable');
   });
 });

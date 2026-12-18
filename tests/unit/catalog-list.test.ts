@@ -236,7 +236,7 @@ describe('catalog list projection', () => {
     expect(hasActiveCatalogFilters({})).toBe(false);
     expect(hasActiveCatalogFilters({ basis: 'g' })).toBe(true);
     expect(hasActiveCatalogFilters({ muscleGroup: '' })).toBe(false);
-    expect(formatCatalogCount('النتائج: {count}', 3, 'ar')).toBe('النتائج: ٣');
+    expect(formatCatalogCount('النتائج: {count}', 3, 'ar')).toBe('النتائج: 3');
     expect(formatCatalogCount('Results: {count}', 0, 'en')).toBe('Results: 0');
   });
 

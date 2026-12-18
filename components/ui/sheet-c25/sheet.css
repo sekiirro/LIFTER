@@ -1,0 +1,329 @@
+/*
+ * C25 adit-firdaus Sheet — upstream Sheet.css (commit 394e6a6f, sha256 8acaeb82...)
+ * vendored byte-identical in components/vendor/adit-firdaus__sheet/commit-a/source/deps/Sheet.css.
+ * Adapted ONLY by mapping --may-* custom properties to canonical LIFTER Apple tokens
+ * and adding reduced-motion/scroll/close-button ergonomics (see components/shell/wo/DELTAS.md).
+ */
+
+.may-sheet__scrim {
+  --may-z-sheet: 60;
+  --may-color-scrim: var(--overlay);
+  --may-color-surface: var(--bg-grouped-secondary);
+  --may-color-text: var(--label);
+  --may-color-text-secondary: var(--label-2);
+  --may-color-fill: var(--fill);
+  --may-shadow-xl: var(--shadow-sheet);
+  --may-radius-sheet: var(--radius-sheet);
+  --may-radius-full: var(--radius-capsule);
+  --may-space-1: var(--space-1);
+  --may-space-2: var(--space-2);
+  --may-space-3: var(--space-3);
+  --may-space-4: var(--space-4);
+  --may-space-5: var(--space-5);
+  --may-space-6: var(--space-6);
+  --may-space-16: var(--space-16);
+  --may-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --may-duration-fast: 150ms;
+  --may-duration-settle: 250ms;
+  --may-duration-sheet-in: 500ms;
+  --may-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --may-ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --may-spring-smooth: cubic-bezier(0.32, 0.72, 0, 1);
+  --may-text-title-3: var(--text-title-3);
+  --may-text-title-3-leading: var(--leading-title-3);
+  --may-text-title-3-tracking: var(--tracking-title-3);
+  --may-text-title-3-weight: 600;
+  --may-text-subheadline: var(--text-subheadline);
+  --may-text-subheadline-leading: var(--leading-subheadline);
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--may-z-sheet);
+  display: flex;
+  background: var(--may-color-scrim);
+  animation: may-fade-in var(--may-duration-fast) var(--may-ease-out);
+  transition: opacity var(--may-duration-fast) var(--may-ease-out);
+}
+
+.may-sheet__scrim[data-presentation='sheet'] {
+  align-items: flex-end;
+}
+.may-sheet__scrim[data-presentation='dialog'] {
+  align-items: center;
+  justify-content: center;
+  padding: var(--may-space-6);
+}
+
+.may-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--may-color-surface);
+  color: var(--may-color-text);
+  box-shadow: var(--may-shadow-xl);
+  overflow: hidden;
+  transition: opacity var(--may-duration-fast) var(--may-ease-out);
+}
+
+/* ----------------------------- phone: a sheet ---------------------------- */
+
+.may-sheet[data-presentation='sheet'] {
+  width: 100%;
+  border-start-start-radius: var(--may-radius-sheet);
+  border-start-end-radius: var(--may-radius-sheet);
+  padding-bottom: var(--may-inset-bottom);
+  /* iOS's own sheet presentation timing. */
+  animation: may-sheet-in var(--may-duration-sheet-in) var(--may-ease-sheet);
+  transition: transform var(--may-duration-settle) var(--may-spring-smooth);
+  touch-action: none;
+}
+
+.may-sheet[data-presentation='sheet'][data-size='sm'] {
+  max-height: 40vh;
+}
+.may-sheet[data-presentation='sheet'][data-size='md'] {
+  max-height: 60vh;
+}
+.may-sheet[data-presentation='sheet'][data-size='lg'] {
+  max-height: 85vh;
+}
+.may-sheet[data-presentation='sheet'][data-size='full'] {
+  height: 100dvh;
+  max-height: none;
+}
+
+/* While the finger is down the sheet must track it exactly — any easing reads as lag. */
+.may-sheet[data-dragging='true'] {
+  transition: none;
+}
+
+.may-sheet__grabber {
+  width: 36px;
+  height: 5px;
+  margin: var(--may-space-2) auto var(--may-space-1);
+  border-radius: var(--may-radius-full);
+  background: var(--may-color-fill);
+  flex-shrink: 0;
+  touch-action: none;
+}
+
+/* ---------------------------- desktop: a dialog --------------------------- */
+
+.may-sheet[data-presentation='dialog'] {
+  width: 100%;
+  border-radius: var(--may-radius-sheet);
+  max-height: calc(100vh - var(--may-space-16));
+  animation: may-dialog-in var(--may-duration-settle) var(--may-ease-out);
+}
+
+.may-sheet[data-presentation='dialog'][data-size='sm'] {
+  max-width: 360px;
+}
+.may-sheet[data-presentation='dialog'][data-size='md'] {
+  max-width: 480px;
+}
+.may-sheet[data-presentation='dialog'][data-size='lg'] {
+  max-width: 680px;
+}
+.may-sheet[data-presentation='dialog'][data-size='full'] {
+  max-width: 960px;
+}
+
+/* -------------------------------- contents ------------------------------- */
+
+.may-sheet__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--may-space-2);
+  padding: var(--may-space-5) var(--may-space-5) var(--may-space-3);
+  flex-shrink: 0;
+}
+
+.may-sheet__header--compact {
+  justify-content: flex-end;
+  padding: var(--may-space-1) var(--may-space-3) 0;
+}
+
+.may-sheet__header-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.may-sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--may-radius-full);
+  color: var(--may-color-text-secondary);
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.may-sheet__close:hover {
+  background: var(--fill-3);
+  color: var(--may-color-text);
+}
+
+.may-sheet__close:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+
+.may-sheet__title {
+  margin: 0;
+  font-size: var(--may-text-title-3);
+  line-height: var(--may-text-title-3-leading);
+  letter-spacing: var(--may-text-title-3-tracking);
+  font-weight: var(--may-text-title-3-weight);
+}
+
+.may-sheet__description {
+  margin: var(--may-space-1) 0 0;
+  font-size: var(--may-text-subheadline);
+  line-height: var(--may-text-subheadline-leading);
+  color: var(--may-color-text-secondary);
+}
+
+.may-sheet__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  touch-action: pan-y;
+  padding: 0 var(--may-space-5) var(--may-space-5);
+}
+
+.may-sheet__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--may-space-2);
+  padding: var(--may-space-4) var(--may-space-5);
+  padding-block-end: max(
+    var(--may-space-4),
+    var(--may-inset-bottom, 0px),
+    var(--may-keyboard-inset, 0px)
+  );
+  flex-shrink: 0;
+}
+
+@keyframes may-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes may-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Overshoots very slightly, so a dialog arrives rather than simply appearing. */
+@keyframes may-dialog-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.may-sheet__scrim[data-state='closed'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.may-sheet[data-state='closed'] {
+  opacity: 0;
+}
+
+.may-sheet__footer[data-footer='stack'] {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+.may-sheet__footer[data-footer='fill'] {
+  justify-content: stretch;
+}
+
+.may-sheet__footer[data-footer='fill'] > * {
+  flex: 1 1 0;
+}
+
+/* ------------------------------ edge drawer ------------------------------ */
+
+.may-sheet__scrim[data-presentation='drawer'] {
+  align-items: stretch;
+}
+.may-sheet__scrim[data-side='start'] {
+  justify-content: flex-start;
+}
+.may-sheet__scrim[data-side='end'] {
+  justify-content: flex-end;
+}
+
+.may-sheet[data-presentation='drawer'] {
+  height: 100%;
+  max-width: 100%;
+  padding-bottom: var(--may-inset-bottom);
+  animation: may-drawer-in var(--may-duration-sheet-in) var(--may-ease-sheet);
+}
+
+.may-sheet[data-presentation='drawer'][data-size='sm'] {
+  width: 20rem;
+}
+.may-sheet[data-presentation='drawer'][data-size='md'] {
+  width: 26rem;
+}
+.may-sheet[data-presentation='drawer'][data-size='lg'] {
+  width: 34rem;
+}
+.may-sheet[data-presentation='drawer'][data-size='full'] {
+  width: 100%;
+}
+
+/* The corners that face the content, not the ones against the viewport edge. */
+.may-sheet[data-presentation='drawer'][data-side='end'] {
+  border-start-start-radius: var(--may-radius-sheet);
+  border-end-start-radius: var(--may-radius-sheet);
+}
+
+.may-sheet[data-presentation='drawer'][data-side='start'] {
+  border-start-end-radius: var(--may-radius-sheet);
+  border-end-end-radius: var(--may-radius-sheet);
+}
+
+@keyframes may-drawer-in {
+  from {
+    transform: translateX(var(--may-drawer-from, 100%));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.may-sheet[data-presentation='drawer'][data-side='start'] {
+  --may-drawer-from: -100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .may-sheet__scrim,
+  .may-sheet[data-presentation='sheet'],
+  .may-sheet[data-presentation='dialog'],
+  .may-sheet[data-presentation='drawer'] {
+    animation: none;
+    transition: opacity 80ms linear;
+  }
+}

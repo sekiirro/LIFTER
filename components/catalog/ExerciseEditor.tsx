@@ -1,5 +1,6 @@
 'use client';
 
+import { LabSelect } from '../workout-planner/LabSelect';
 import {
   useEffect,
   useId,
@@ -477,30 +478,24 @@ export function ExerciseEditor({
               }}
             />
             <div className={styles.field}>
-              <label htmlFor={`${base}-primary-muscle`}>
-                {m['catalog.editorPrimaryMuscle']}
-              </label>
-              <select
-                id={`${base}-primary-muscle`}
+              <span>{m['catalog.editorPrimaryMuscle']}</span>
+              <LabSelect
+                locale={locale}
+                label={m['catalog.editorPrimaryMuscle']}
                 value={draft.primaryMuscle}
                 disabled={!canEdit}
-                aria-invalid={errors.primaryMuscle ? true : undefined}
-                aria-describedby={
-                  errors.primaryMuscle
-                    ? `${base}-primary-muscle-error`
-                    : undefined
+                onChange={(selectedValue) =>
+                  setValue('primaryMuscle', selectedValue)
                 }
-                onChange={(event) =>
-                  setValue('primaryMuscle', event.currentTarget.value)
-                }
-              >
-                <option value="">{m['catalog.editorNone']}</option>
-                {MUSCLE_GROUP_CODES.map((code) => (
-                  <option key={code} value={code}>
-                    {m[`catalog.taxonomy.muscle.${code}` as keyof typeof m]}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: '', label: m['catalog.editorNone'] },
+                  ...MUSCLE_GROUP_CODES.map((code) => ({
+                    value: code,
+                    label:
+                      m[`catalog.taxonomy.muscle.${code}` as keyof typeof m],
+                  })),
+                ]}
+              />
               {errors.primaryMuscle && (
                 <p id={`${base}-primary-muscle-error`} className={styles.error}>
                   {errorText(errors.primaryMuscle, m)}
@@ -508,28 +503,24 @@ export function ExerciseEditor({
               )}
             </div>
             <div className={styles.field}>
-              <label htmlFor={`${base}-equipment`}>
-                {m['catalog.editorEquipment']}
-              </label>
-              <select
-                id={`${base}-equipment`}
+              <span>{m['catalog.editorEquipment']}</span>
+              <LabSelect
+                locale={locale}
+                label={m['catalog.editorEquipment']}
                 value={draft.equipment}
                 disabled={!canEdit}
-                aria-invalid={errors.equipment ? true : undefined}
-                aria-describedby={
-                  errors.equipment ? `${base}-equipment-error` : undefined
+                onChange={(selectedValue) =>
+                  setValue('equipment', selectedValue)
                 }
-                onChange={(event) =>
-                  setValue('equipment', event.currentTarget.value)
-                }
-              >
-                <option value="">{m['catalog.editorNone']}</option>
-                {EQUIPMENT_CODES.map((code) => (
-                  <option key={code} value={code}>
-                    {m[`catalog.taxonomy.equipment.${code}` as keyof typeof m]}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: '', label: m['catalog.editorNone'] },
+                  ...EQUIPMENT_CODES.map((code) => ({
+                    value: code,
+                    label:
+                      m[`catalog.taxonomy.equipment.${code}` as keyof typeof m],
+                  })),
+                ]}
+              />
               {errors.equipment && (
                 <p id={`${base}-equipment-error`} className={styles.error}>
                   {errorText(errors.equipment, m)}

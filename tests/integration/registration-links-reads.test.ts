@@ -42,7 +42,7 @@ for (const role of [
     else {
       expect(r.error).toBeNull();
       expect(r.data).toEqual(
-        ['po', 'woA', 'salesA', 'trainerA'].includes(role)
+        ['po', 'woA', 'salesA'].includes(role)
           ? [{ id, price_minor: '1200' }]
           : [],
       );
@@ -87,7 +87,7 @@ for (const role of [
     else {
       expect(children.error).toBeNull();
       expect(children.data).toEqual(
-        ['po', 'woA', 'salesA', 'trainerA'].includes(role)
+        ['po', 'woA', 'salesA'].includes(role)
           ? [
               { seq: 1, amount_minor: '400' },
               { seq: 2, amount_minor: '800' },
@@ -147,9 +147,7 @@ it('foreign workspace links are visible only within their scope', async () => {
     if (name === 'anon') expect(result.error).not.toBeNull();
     else
       expect(result.data).toEqual(
-        ['po', 'woB', 'salesB', 'trainerB'].includes(name)
-          ? [{ id: foreignId }]
-          : [],
+        ['po', 'woB', 'salesB'].includes(name) ? [{ id: foreignId }] : [],
       );
   }
 });

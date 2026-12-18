@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@ruixen.ui/components/avatar-notifications",
+ "author": "ruixen.ui",
+ "slug": "avatar-notifications",
+ "id": 7045,
+ "name": "Avatar Notifications",
+ "preview": "https://cdn.21st.dev/user_2y5Wd5l713ZIFYjX19aZXSyXd6b/avatar-notifications/default/preview.1787234246408.png",
+ "video": "https://cdn.21st.dev/user_2y5Wd5l713ZIFYjX19aZXSyXd6b/avatar-notifications/default/video.1787234257314.mp4",
+ "deps": "react lucide-react @radix-ui/react-slot class-variance-authority @radix-ui/react-avatar @radix-ui/react-popover",
+ "lines": 281,
+ "err": ""
+}

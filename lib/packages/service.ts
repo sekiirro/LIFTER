@@ -152,6 +152,25 @@ export async function publishPackageVersion(
     if (!isUuid(data.packageId)) return { status: 'denied' };
     const terms = parseTerms(data);
     if (!terms) return { status: 'invalid_input' };
+    const hasDescriptions =
+      Object.hasOwn(data, 'descriptionAr') ||
+      Object.hasOwn(data, 'descriptionEn');
+    const descriptionAr = Object.hasOwn(data, 'descriptionAr')
+      ? data.descriptionAr
+      : '';
+    const descriptionEn = Object.hasOwn(data, 'descriptionEn')
+      ? data.descriptionEn
+      : '';
+    const plainDescription = (value: unknown): value is string =>
+      typeof value === 'string' &&
+      value.length <= 1000 &&
+      !/<[^>]*>/.test(value) &&
+      !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value);
+    if (
+      hasDescriptions &&
+      (!plainDescription(descriptionAr) || !plainDescription(descriptionEn))
+    )
+      return { status: 'invalid_input' };
     const category = await ctx.client
       .from('packages')
       .select('id,workspace_id,market,type')
@@ -170,7 +189,10 @@ export async function publishPackageVersion(
       return { status: 'denied' };
     if (!isCurrencyAllowedForMarket(category.data.market, terms.currency))
       return { status: 'invalid_input' };
-    const result = await ctx.client.rpc('publish_package_version', {
+    const rpcName = hasDescriptions
+      ? 'publish_package_version_with_description'
+      : 'publish_package_version';
+    const rpcArgs = {
       workspace_id: ctx.workspaceId,
       package_id: data.packageId,
       tier_rank: terms.tierRank,
@@ -181,7 +203,14 @@ export async function publishPackageVersion(
       price_minor: terms.priceMinor,
       currency: terms.currency,
       commission_rate_bp: terms.commissionRateBp,
-    });
+      ...(hasDescriptions
+        ? {
+            description_ar: descriptionAr,
+            description_en: descriptionEn,
+          }
+        : {}),
+    };
+    const result = await ctx.client.rpc(rpcName, rpcArgs);
     if (result.error) return mapPackageError(result.error);
     return isUuid(result.data)
       ? { status: 'ok', versionId: result.data }

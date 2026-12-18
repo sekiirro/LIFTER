@@ -1,0 +1,9 @@
+.page {
+  inline-size: 100%;
+  max-inline-size: 880px;
+  margin-inline: auto;
+  padding: clamp(20px, 4vw, 40px) var(--cp-gutter) 32px;
+  display: grid;
+  gap: clamp(20px, 3vw, 32px);
+  min-inline-size: 0;
+}

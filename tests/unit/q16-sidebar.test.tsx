@@ -2,6 +2,13 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('server-only', () => ({}));
+vi.mock('next/navigation', () => ({
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+}));
+
 vi.mock('next/link', async () => {
   const React = await import('react');
   return {
@@ -20,9 +27,9 @@ import { getNavigation } from '../../lib/design/navigation';
 import { getMessages } from '../../lib/i18n';
 
 /**
- * T048 / FR-021 / FR-028 / SC-009 / SC-010 unit-level verification of the
- * Q16 sidebar: logical (RTL/LTR) placement, icons-only default, hover and
- * keyboard-focus tooltips, and the glass static/solid fallback.
+ * T141 / FR-081 / SC-024 unit-level verification of the
+ * Base44 sidebar: logical (RTL/LTR) placement, expanded default, keyboard
+ * collapse control, hover and keyboard-focus tooltips, and glass fallback.
  * Browser-level evidence lives in shell-q16.spec.ts and
  * shell-fallback-matrix.spec.ts.
  */
@@ -56,7 +63,7 @@ describe('T048 Q16 sidebar (unit verification)', () => {
   });
 
   it.each(['trainer', 'client'] as const)(
-    '%s rail is icons-only by default with accessible names and hidden tooltips',
+    '%s sidebar is expanded by default with accessible names and hidden tooltips',
     (role) => {
       const navigation = getNavigation(role);
       if (navigation.status !== 'defined') throw new Error('Expected role nav');
@@ -75,8 +82,13 @@ describe('T048 Q16 sidebar (unit verification)', () => {
       // "More" belongs to the bottom bar, never to the vertical rail.
       expect(html).not.toContain('data-nav-key="more"');
       expect(html.match(/data-nav-key=/g)).toHaveLength(4);
-      // Exactly one icon and no visible label text for every destination.
-      expect(html.match(/<svg/g)).toHaveLength(4);
+      expect(html).toContain('data-collapsed="false"');
+      expect(html).toContain('aria-expanded="true"');
+      expect(html).toContain('LIFTER');
+      expect(html).toContain(messages['auth.signOut']);
+      // Four destinations, the brand tile and the keyboard collapse control.
+      expect(html.match(/<svg/g)).toHaveLength(6);
+      expect(html).toContain(messages[navigation.items[0]!.labelKey]);
       // All tooltips start hidden and only appear on hover/focus.
       expect(html.match(/data-visible="false"/g)).toHaveLength(4);
       expect(html.match(/role="tooltip" aria-hidden="true"/g)).toHaveLength(4);

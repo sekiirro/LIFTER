@@ -1,0 +1,12 @@
+{
+ "url": "https://21st.dev/@jatin-yadav05/components/multistep-form",
+ "author": "jatin-yadav05",
+ "slug": "multistep-form",
+ "id": 9660,
+ "name": "Multistep Form",
+ "preview": "https://cdn.21st.dev/jatin-yadav05/multistep-form/default/preview.1765555104328.png",
+ "video": "https://cdn.21st.dev/jatin-yadav05/multistep-form/default/video.1765555104328.mp4",
+ "deps": "react lucide-react @radix-ui/react-slot class-variance-authority @radix-ui/react-label",
+ "lines": 294,
+ "err": ""
+}

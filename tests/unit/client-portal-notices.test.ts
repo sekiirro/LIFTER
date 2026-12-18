@@ -58,6 +58,8 @@ describe('F22 client notice projection (T019; FR-009)', () => {
           readAt: null,
           expiryDate: null,
           dismissedAt: null,
+          supersededAt: null,
+          supersededBy: null,
         },
         {
           noticeId: noticeB,
@@ -66,6 +68,8 @@ describe('F22 client notice projection (T019; FR-009)', () => {
           readAt: '2026-11-14T09:00:00Z',
           expiryDate: null,
           dismissedAt: null,
+          supersededAt: null,
+          supersededBy: null,
         },
       ],
     });
@@ -211,7 +215,7 @@ describe('F22 client notice projection (T019; FR-009)', () => {
         'Your subscription ended on {expiryDate}.',
     });
     expect(getMessages('ar')).toMatchObject({
-      'client.portal.inbox.notice.expiryT3.title': 'اشتراكك هينتهي كمان ٣ أيام',
+      'client.portal.inbox.notice.expiryT3.title': 'اشتراكك هينتهي كمان 3 أيام',
       'client.portal.inbox.notice.expiryT3.body':
         'اشتراكك هينتهي يوم {expiryDate}.',
       'client.portal.inbox.notice.expiryT1.title': 'اشتراكك هينتهي بكرة',

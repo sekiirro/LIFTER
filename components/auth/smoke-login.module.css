@@ -1,0 +1,253 @@
+/* Split sign-in shell (S91-PO-5): form column first in DOM, shader panel second.
+   Under dir=ltr the form is left; under dir=rtl the grid mirrors by itself. */
+.shell {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100dvh;
+  inline-size: 100%;
+  background: var(--bg);
+  color: var(--label);
+}
+
+@media (min-width: 1024px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    block-size: 100dvh;
+    padding: var(--space-3);
+    gap: var(--space-3);
+  }
+}
+
+.formSection {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: var(--space-5) var(--margin-page, var(--space-5)) var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .formSection {
+    padding: var(--space-6) var(--space-10) var(--space-8);
+    overflow-y: auto;
+  }
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-block-size: var(--space-12);
+}
+
+.brand {
+  font-family: var(--font-display);
+  font-size: var(--type-title-1-size);
+  line-height: var(--type-title-1-leading);
+  font-weight: var(--type-title-1-weight-em);
+  letter-spacing: 0.08em;
+  color: var(--label);
+}
+
+:global([dir='rtl']) .brand {
+  letter-spacing: 0;
+}
+
+.prefs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.formCard {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+  min-inline-size: 0;
+  margin-block: auto;
+  margin-inline: auto;
+  padding-block: var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .formCard {
+    padding-block: var(--space-8);
+  }
+}
+
+/* Mobile Smoke band: compact, predictable height where copy participates in sizing so
+   approved headline + subline always fit cleanly on short phones and wrapped Arabic. */
+.panel {
+  position: relative;
+  order: -1;
+  display: flex;
+  align-items: flex-end;
+  min-block-size: 9.5rem;
+  overflow: hidden;
+  margin: var(--space-3);
+  margin-block-end: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-3xl);
+  background: var(--bg-secondary);
+  isolation: isolate;
+}
+
+.coachArt {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    order: 0;
+    display: block;
+    margin: 0;
+    padding: 0;
+    min-block-size: 0;
+  }
+}
+
+/* Keep the copy directly over the smoke without a card behind it. */
+.copy {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  max-inline-size: 26rem;
+  min-inline-size: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--label);
+}
+
+@media (min-width: 1024px) {
+  .copy {
+    position: absolute;
+    inset-inline: var(--space-8);
+    inset-block-end: var(--space-8);
+    inline-size: auto;
+  }
+}
+
+.headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-title-1-size);
+  line-height: var(--type-title-1-leading);
+  font-weight: var(--type-title-1-weight-em);
+  letter-spacing: var(--type-title-1-tracking);
+  overflow-wrap: break-word;
+}
+
+.subline {
+  margin: var(--space-1) 0 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  letter-spacing: var(--type-body-tracking);
+  color: var(--label);
+  overflow-wrap: break-word;
+}
+
+/* ---- form content ---- */
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--type-large-title-size);
+  line-height: var(--type-large-title-leading);
+  letter-spacing: var(--type-large-title-tracking);
+  font-weight: var(--type-large-title-weight-em);
+  color: var(--label);
+  overflow-wrap: break-word;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.title:focus-visible {
+  outline: var(--focus-width) solid var(--tint);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-sm);
+}
+
+.subtitle {
+  margin: var(--space-2) 0 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  letter-spacing: var(--type-body-tracking);
+  color: var(--label-2);
+  overflow-wrap: break-word;
+}
+
+.stack {
+  display: grid;
+  gap: var(--space-5);
+  margin-block-start: var(--space-4);
+  min-inline-size: 0;
+}
+
+@media (min-width: 1024px) {
+  .stack {
+    margin-block-start: var(--space-4);
+  }
+}
+
+.linkRow {
+  display: flex;
+  justify-content: center;
+}
+
+.linkButton {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--hit-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: transparent;
+  color: var(--tint-text);
+  font: inherit;
+  font-size: var(--type-subheadline-size);
+  line-height: var(--type-subheadline-leading);
+  font-weight: var(--type-subheadline-weight-em);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+}
+
+.linkButton:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.linkButton:focus-visible {
+  outline: var(--focus-width) solid var(--tint);
+  outline-offset: var(--focus-offset);
+}
+
+.sentMark {
+  display: grid;
+  place-items: center;
+  inline-size: var(--space-12);
+  block-size: var(--space-12);
+  border-radius: var(--radius-capsule);
+  background: var(--tinted-blue);
+  color: var(--tint-text);
+  margin-block-end: var(--space-5);
+}
+
+.sentTo {
+  display: inline-block;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  font-weight: 600;
+  color: var(--label);
+  unicode-bidi: isolate;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

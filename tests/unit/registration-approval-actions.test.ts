@@ -129,8 +129,8 @@ describe('registration approval server action boundary', () => {
     ['sales', [ws], 'collect', true],
     ['workspace_owner', [ws], 'collect', true],
     ['platform_owner', [ws], 'collect', true],
-    // PO session 14: Trainers may confirm all installments, including renewals.
-    ['trainer', [ws], 'collect', true],
+    // FR-031: Trainers have no payment-context read or recording permission.
+    ['trainer', [ws], 'collect', false],
     ['sales', [ws], 'reconsider', false],
     ['workspace_owner', [ws], 'reconsider', false],
     ['sales', [ws], 'correct', false],

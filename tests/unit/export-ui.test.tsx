@@ -121,7 +121,7 @@ describe('spec 030 export status rendering', () => {
     expect(ready).toContain('href="/api/reports/po-export/job-1"');
     expect(ready).toMatch(/<a[^>]*\sdownload(="")?[\s>]/);
     expect(ready).toContain('Download links expire shortly after generation');
-    expect(ready).not.toContain('http');
+    expect(ready).not.toMatch(/href="https?:/);
     expect(ready).not.toContain('token');
   });
 
@@ -219,7 +219,9 @@ describe('spec 030 export request scope and role gate', () => {
     const html = section('en', true, 'workspace');
     expect(html).toContain('Workspace');
     expect(html).toContain('Cairo');
-    expect(html).toContain('value="' + workspaces[0]!.id + '"');
+    expect(html).toContain('role="combobox"');
+    expect(html).toContain('aria-checked="true"');
+    expect(html).toMatch(/role="combobox"[^>]*>[^]*?Cairo/);
   });
 
   it('never renders or requests health notes in any state or locale', () => {
@@ -262,7 +264,10 @@ describe('spec 030 interactive ExportSection behavior', () => {
     const currentGlobals: Record<string, unknown> = {
       window: dom.window,
       document: dom.window.document,
+      Element: dom.window.Element,
+      getComputedStyle: dom.window.getComputedStyle.bind(dom.window),
       HTMLElement: dom.window.HTMLElement,
+      HTMLFormElement: dom.window.HTMLFormElement,
       HTMLInputElement: dom.window.HTMLInputElement,
       HTMLSelectElement: dom.window.HTMLSelectElement,
       HTMLButtonElement: dom.window.HTMLButtonElement,
@@ -324,7 +329,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
     await renderInteractive('en');
 
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
     expect(submitBtn).not.toBeNull();
 
@@ -354,7 +359,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
     await act(async () => {
       submitBtn.click();
@@ -382,7 +387,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
     await act(async () => {
       submitBtn.click();
@@ -422,7 +427,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
     await act(async () => {
       submitBtn.click();
@@ -472,7 +477,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
     await act(async () => {
       submitBtn.click();
@@ -506,7 +511,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
     await act(async () => {
       submitBtn.click();
@@ -542,7 +547,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
     await act(async () => {
       submitBtn.click();
@@ -583,7 +588,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
 
     await act(async () => {
@@ -606,7 +611,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
 
     await act(async () => {
@@ -643,7 +648,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
 
     await renderInteractive('en');
     const submitBtn = container.querySelector(
-      '[data-testid="export-action"]',
+      '[data-testid="export-action-slot"] button',
     ) as HTMLButtonElement;
 
     await act(async () => {
@@ -655,9 +660,13 @@ describe('spec 030 interactive ExportSection behavior', () => {
     const key1 = call1?.[1];
 
     // Change scope to workspace
-    const workspaceRadio = container.querySelector(
-      'input[value="workspace"]',
-    ) as HTMLInputElement;
+    const workspaceRadio = Array.from(
+      container.querySelectorAll<HTMLButtonElement>('button[role="radio"]'),
+    ).find(
+      (el) =>
+        el.textContent === getMessages('en')['reports.export.scope.workspace'],
+    )!;
+    expect(workspaceRadio).toBeDefined();
     await act(async () => {
       workspaceRadio.click();
     });

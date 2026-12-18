@@ -38,6 +38,12 @@ export type SubscriptionSummary = {
    * and exports (FR-006) but never changes the F13 status or the end date.
    */
   overdue: boolean;
+  /** CP-BG-12: Cairo calendar date of activation (ACTIVE projection only). */
+  startDate?: string | null;
+  /** CP-BG-12: stored Latin package version name (ACTIVE projection only). */
+  packageName?: string | null;
+  /** CP-BG-12: inclusive last date of the effective freeze, or null. */
+  freezeUntil?: string | null;
 };
 
 /**
@@ -65,11 +71,21 @@ export type PublishedRevisionRef = {
   publishedAt: string;
 };
 
+/** CP-BG-04/05: persisted one-time milestones (client_mark_milestone_seen). */
+export const MILESTONE_KINDS = ['plans_ready', 'tour_v1'] as const;
+export type MilestoneKind = (typeof MILESTONE_KINDS)[number];
+export type Milestones = Partial<
+  Record<MilestoneKind, { value: string; seenAt: string }>
+>;
+
 export type ClientPortalOverview =
   | {
       status: 'ok';
       subscription: SubscriptionSummary;
       plans: DeliveredPlanSummary[];
+      /** CP-BG-09: first name; ACTIVE projection only (restricted stays nameless). */
+      displayName: string | null;
+      milestones: Milestones;
     }
   | { status: 'restricted'; subscription: SubscriptionSummary }
   | { status: 'denied' };
@@ -117,6 +133,8 @@ export function parseSubscription(value: unknown): SubscriptionSummary | null {
   const overdue = value.overdue;
   if (typeof overdue !== 'boolean') return null;
   const scope = value.refund_scope;
+  const extras = parseSubscriptionExtras(value);
+  if (!extras) return null;
   if (status === 'refunded') {
     // A refunded summary without a known scope fails closed to `partial`
     // (no Refunded label), never to `full`.
@@ -125,6 +143,7 @@ export function parseSubscription(value: unknown): SubscriptionSummary | null {
       effectiveEndExclusive: end,
       refundScope: scope === 'full' ? 'full' : 'partial',
       overdue,
+      ...extras,
     };
   }
   if (scope !== undefined && scope !== null) return null;
@@ -132,7 +151,57 @@ export function parseSubscription(value: unknown): SubscriptionSummary | null {
     status: status as SubscriptionStatus,
     effectiveEndExclusive: end,
     overdue,
+    ...extras,
   };
+}
+
+/**
+ * CP-BG-12 optional fields: absent keys stay absent; a present key must be a
+ * calendar date / string or null, anything else fails closed.
+ */
+function parseSubscriptionExtras(
+  value: Record<string, unknown>,
+): Pick<
+  SubscriptionSummary,
+  'startDate' | 'packageName' | 'freezeUntil'
+> | null {
+  const out: Pick<
+    SubscriptionSummary,
+    'startDate' | 'packageName' | 'freezeUntil'
+  > = {};
+  for (const key of ['startDate', 'freezeUntil'] as const) {
+    const v = value[key];
+    if (v === undefined) continue;
+    if (v !== null && !(typeof v === 'string' && datePattern.test(v)))
+      return null;
+    out[key] = v;
+  }
+  const name = value.packageName;
+  if (name !== undefined) {
+    if (name !== null && typeof name !== 'string') return null;
+    out.packageName =
+      typeof name === 'string' && name.trim() ? name.trim() : null;
+  }
+  return out;
+}
+
+function parseMilestones(value: unknown): Milestones {
+  if (!isRecord(value)) return {};
+  const out: Milestones = {};
+  for (const kind of MILESTONE_KINDS) {
+    const entry = value[kind];
+    if (
+      isRecord(entry) &&
+      typeof entry.value === 'string' &&
+      isTimestamp(entry.seenAt)
+    )
+      out[kind] = { value: entry.value, seenAt: entry.seenAt };
+  }
+  return out;
+}
+
+function parseDisplayName(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
 function parsePlanSummary(value: unknown): DeliveredPlanSummary | null {
@@ -178,6 +247,10 @@ function restricted(subscription: SubscriptionSummary): {
       ...(subscription.refundScope
         ? { refundScope: subscription.refundScope }
         : {}),
+      // S96-PO-5 (PD-CP-4 B): a frozen restricted client sees the freeze end.
+      ...(subscription.status === 'frozen' && subscription.freezeUntil
+        ? { freezeUntil: subscription.freezeUntil }
+        : {}),
     },
   };
 }
@@ -202,7 +275,13 @@ export function projectClientPortalOverview(
     seen.add(plan.planId);
     plans.push(plan);
   }
-  return { status: 'ok', subscription, plans };
+  return {
+    status: 'ok',
+    subscription,
+    plans,
+    displayName: parseDisplayName(raw.displayName),
+    milestones: parseMilestones(raw.milestones),
+  };
 }
 
 export function projectClientPortalPlan(

@@ -3,6 +3,7 @@ import {
   dirFor,
   LOCALE_COOKIE,
   parseLocale,
+  resolveLocale,
   parseTheme,
   serializePreferenceCookie,
   THEME_COOKIE,
@@ -14,7 +15,7 @@ describe('preferences', () => {
     expect(LOCALE_COOKIE).toBe('lifter_locale');
   });
   it.each([undefined, '', 'system', 'DARK', ' light', 'invalid'])(
-    'defaults theme %j to system',
+    'uses the system-resolved fallback for %j',
     (input) => {
       expect(parseTheme(input)).toBe('system');
     },
@@ -26,6 +27,18 @@ describe('preferences', () => {
     'defaults locale %j to Arabic',
     (input) => {
       expect(parseLocale(input)).toBe('ar');
+    },
+  );
+  it.each([
+    ['en', 'ar', 'en'],
+    ['ar', 'en', 'ar'],
+    ['invalid', 'en', 'en'],
+    [undefined, 'en', 'en'],
+    [undefined, undefined, 'ar'],
+  ])(
+    'prefers a valid recovery-link locale over the browser cookie',
+    (query, cookie, expected) => {
+      expect(resolveLocale(query, cookie)).toBe(expected);
     },
   );
   it('accepts both locales and maps direction', () => {

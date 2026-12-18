@@ -330,6 +330,24 @@ export function approvalDenialRequest(
   };
 }
 
+export function manualClientCreateDenialRequest(context: ClientContext) {
+  const suffix = randomUUID();
+  return {
+    workspace_id: context.p.offer.workspace_id,
+    package_version_id: context.p.versionId,
+    fields: {
+      name: 'Pending Probe Client',
+      date_of_birth: '1990-04-12',
+      username: `probe_${suffix.replaceAll('-', '').slice(0, 12)}`,
+      telegram_username: '',
+      email: `pending-probe-${suffix}@example.test`,
+      phone: `+2010${suffix.replaceAll('-', '').slice(0, 8)}`,
+      password: 'Probe9!SyntheticPassword',
+    },
+    installments: null,
+  };
+}
+
 // Shared U2 catalog probes, now also applied to the signup-created real session.
 export async function pendingHttpAccess(
   client: SupabaseClient,
@@ -388,6 +406,37 @@ export async function pendingHttpAccess(
         });
         return;
       }
+      if (fn.proname === 'actor_suspended_workspaces') {
+        // This client-callable auth helper may reveal only the caller's empty
+        // staff suspension set; pending clients are not staff actors.
+        const result = await client.rpc(fn.proname);
+        assert.equal(result.error, null, fn.proname);
+        assert.deepEqual(result.data, [], fn.proname);
+        return;
+      }
+      if (fn.proname === 'po_login_entry_read') {
+        // The public login entry accepts tokens; an unknown synthetic token
+        // returns only the fixed, non-workspace fallback.
+        const result = await client.rpc(fn.proname, {
+          token: 'synthetic-invalid',
+        });
+        assert.equal(result.error, null, fn.proname);
+        assert.deepEqual(result.data, {
+          workspaceName: null,
+          color: '#0071E3',
+          art: null,
+        });
+        return;
+      }
+      if (fn.proname === 'workspace_theme_assets_read') {
+        // Unknown/pending principals receive no asset rows or object metadata.
+        const result = await client.rpc(fn.proname, {
+          workspace_id: context.p.offer.workspace_id,
+        });
+        assert.equal(result.error, null, fn.proname);
+        assert.deepEqual(result.data, {}, fn.proname);
+        return;
+      }
       if ((approvalRpcNames as readonly string[]).includes(fn.proname)) {
         const [target] =
           await db`select id from public.clients where workspace_id=${context.p.offer.workspace_id} order by created_at,id limit 1`;
@@ -407,6 +456,11 @@ export async function pendingHttpAccess(
           'registration_approval_queue',
           'registration_approval_review',
           'registration_approval_correction',
+          // S93 inbox reads (20270109100000) deny with the same status envelope.
+          'registration_approval_inbox',
+          'registration_approval_detail',
+          'workspace_payments_ledger', // 20270113100000
+          'staff_subscription_state', // TP-PO-1 (20270119100200)
           'workspace_payment_queue',
           'subscription_payment_status',
           'subscription_commission',
@@ -422,11 +476,20 @@ export async function pendingHttpAccess(
         assert.deepEqual(result.data, { status: 'not_permitted' }, fn.proname);
         return;
       }
+      if (fn.proname === 'manual_client_create') {
+        const denied = await client.rpc('manual_client_create', {
+          request: manualClientCreateDenialRequest(context),
+        });
+        assert.equal(denied.error, null, fn.proname);
+        assert.deepEqual(denied.data, { status: 'not_permitted' }, fn.proname);
+        return;
+      }
       const args: Record<string, unknown> = {};
       fn.types.forEach((type: string, i: number) => {
         const values: Record<string, unknown> = {
           uuid: context.p.offer.workspace_id,
           text: 'synthetic-invalid',
+          staff_role: 'trainer',
           jsonb: null,
           integer: 1,
           smallint: 1,
@@ -486,6 +549,14 @@ export async function pendingHttpAccess(
             'p7_list_open_refund_fault_reviews',
             'p7_resolve_refund_fault_review',
             'get_workforce_strike_correction_history',
+            // S93 reads and priorities (20270107100300, 20270108110000): status-envelope denial.
+            'read_priorities',
+            'mark_all_priorities_read',
+            'registration_approval_payment_context',
+            // PB9 theme read is intentionally callable, with a not_permitted envelope for pending clients.
+            'workspace_theme_current_read',
+            // PB9: callable by workspace members, PO, and active clients; pending clients must be denied.
+            'workspace_theme_current_read',
           ].includes(fn.proname)
             ? result.data?.status === 'not_permitted'
             : ['subscription_freeze_operation'].includes(fn.proname) &&
@@ -499,7 +570,10 @@ export async function pendingHttpAccess(
             'materialize_intake_assignment_occurrence',
           ].includes(fn.proname) &&
             result.data?.status === 'not_found'),
-        fn.proname,
+        fn.proname +
+          (result.data?.status
+            ? ` returned ${String(result.data.status)}`
+            : ''),
       );
     });
   } finally {

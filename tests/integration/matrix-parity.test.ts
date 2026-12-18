@@ -100,7 +100,12 @@ it('T049 parity mutation probes detect Sales grant, dropped WO scope, and TS-onl
 });
 
 it('preserves the approved Trainer payment and freeze grants in both matrices', async () => {
-  for (const capability of ['record_payment', 'manage_freeze'] as const) {
+  // TP-PO-1 #2: trainers confirm renewals only; record_payment stays revoked.
+  expect(roleHasCapability('trainer', 'record_payment')).toBe(false);
+  for (const capability of [
+    'confirm_renewal_payment',
+    'manage_freeze',
+  ] as const) {
     expect(roleHasCapability('trainer', capability)).toBe(true);
     const [row] = await db`
       select app_private.role_has_capability('trainer'::public.staff_role, ${capability}) as allowed
@@ -283,6 +288,7 @@ it('preserves F12 approval removal and scopes F13 capabilities', () => {
     'configure_installment_schedule',
     'approve_registration',
     'record_payment',
+    'confirm_renewal_payment',
     'manage_freeze',
     'record_refund',
     'delete_client',
@@ -305,6 +311,7 @@ it('preserves F12 approval removal and scopes F13 capabilities', () => {
       'configure_installment_schedule',
       'approve_registration',
       'record_payment',
+      'confirm_renewal_payment',
       'manage_freeze',
       'coaching_work',
       'manage_branding',
@@ -314,8 +321,7 @@ it('preserves F12 approval removal and scopes F13 capabilities', () => {
     ],
     trainer: [
       'generate_recovery_link',
-      'generate_registration_link',
-      'record_payment',
+      'confirm_renewal_payment',
       'manage_freeze',
       'coaching_work',
       'author_forms',
@@ -547,11 +553,10 @@ describe('package operation parity', () => {
             : [],
       };
       for (const workspaceId of [fixture.wsA.id, fixture.wsB.id]) {
-        const canRead = authorize(
-          actor,
-          'generate_registration_link',
-          workspaceId,
-        );
+        // TP-PO-1: trainers keep the catalog read through coaching_work.
+        const canRead =
+          authorize(actor, 'generate_registration_link', workspaceId) ||
+          authorize(actor, 'coaching_work', workspaceId);
         const packages = await identity.client
           .from('packages')
           .select('id,market,type')

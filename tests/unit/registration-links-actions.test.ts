@@ -68,7 +68,7 @@ it.each([issueRegistrationLink, issueRegistrationLinkAction])(
   },
 );
 
-it('v2 null keeps Trainer full-payment issuance on the legacy RPC', async () => {
+it('denies Trainer issuance before any RPC (TP-PO-1 Decision B)', async () => {
   mocks.actor.mockResolvedValue({
     userId: version,
     role: 'trainer',
@@ -81,11 +81,25 @@ it('v2 null keeps Trainer full-payment issuance on the legacy RPC', async () => 
         paymentTerms: null,
       })
     ).status,
-  ).toBe('ok');
-  expect(mocks.rpc).toHaveBeenCalledWith(
-    'issue_registration_link',
-    expect.objectContaining({ installments: null }),
-  );
+  ).toBe('not_permitted');
+  expect(mocks.rpc).not.toHaveBeenCalled();
+});
+
+it('reads receipt expiry through the same session and scoped safe projection', async () => {
+  const expiresAt = '2026-12-12T12:00:00Z';
+  const selection = { eq: vi.fn(), maybeSingle: vi.fn() };
+  selection.eq.mockReturnValue(selection);
+  selection.maybeSingle.mockResolvedValue({ data: { expires_at: expiresAt } });
+  const from = vi.fn().mockReturnValue({
+    select: vi.fn().mockReturnValue(selection),
+  });
+  mocks.session.mockResolvedValue({ rpc: mocks.rpc, from });
+  const result = await issueRegistrationLinkAction(input);
+  expect(result).toMatchObject({ status: 'ok', expiresAt });
+  expect(from).toHaveBeenCalledExactlyOnceWith('registration_links_safe');
+  expect(selection.eq).toHaveBeenNthCalledWith(1, 'workspace_id', ws);
+  expect(selection.eq).toHaveBeenNthCalledWith(2, 'id', version);
+  expect(mocks.session).toHaveBeenCalledTimes(1);
 });
 
 it('Trainer cannot configure v2 terms even with an accepting backend', async () => {

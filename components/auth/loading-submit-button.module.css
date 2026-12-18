@@ -1,0 +1,81 @@
+/* C41 ddoemonn loading-button, Commit B. */
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: max(var(--control-xl), 52px);
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-xl);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font-size: max(var(--type-body-size), 16px);
+  font-weight: var(--type-body-weight-em);
+  user-select: none;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+}
+
+.button:hover:not(:disabled) {
+  background: var(--tint-fill-hover);
+}
+
+.button:focus-visible {
+  outline: var(--focus-width) solid var(--tint);
+  outline-offset: var(--focus-offset);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button[data-status='pending'] {
+  cursor: progress;
+}
+
+.faces {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.face {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.mark {
+  flex-shrink: 0;
+}
+
+[dir='rtl'] .face [data-icon-mirror] {
+  transform: scaleX(-1);
+}
+
+.sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* inactive faces keep their width for the cross-fade but are drawn by CSS, so only the active label is text */
+.ghost::after {
+  content: attr(data-t);
+}

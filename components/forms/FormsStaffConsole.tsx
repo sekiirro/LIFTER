@@ -4,6 +4,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { BrandScope } from '../ui/BrandScope';
 import { Button } from '../ui/Button';
+import { ErrorState, Skeleton } from '../ui/States';
+import { TabPanel, Tabs } from '../ui/InteractiveControls';
+import { Select } from '../ui/Select';
 import type { Locale } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
 import { canManageWorkspaceForms } from '../../lib/forms/staff-policy';
@@ -15,11 +18,13 @@ import type {
   StaffFormDraft,
 } from '../../lib/forms/staff-contracts';
 import { FormBuilder } from './FormBuilder';
+import { FormsSendingRulesUnavailable } from './FormsSendingRulesUnavailable';
 import { StaffIntake } from './StaffIntake';
 import { StaffSlaAlerts } from './StaffSlaAlerts';
 import styles from './StaffForms.module.css';
 
 type StaffView = 'builder' | 'intake' | 'alerts';
+type FormsTab = 'templates' | 'rules';
 
 function blankDraft(id: string): StaffFormDraft {
   return {
@@ -40,6 +45,7 @@ export function FormsStaffConsole({
   workspaceId = 'showcase-workspace',
   workspaces = [],
   actorRole,
+  initialTab = 'templates',
   demo = true,
 }: {
   locale: Locale;
@@ -48,6 +54,7 @@ export function FormsStaffConsole({
   workspaceId?: string;
   workspaces?: readonly { id: string; name: string }[];
   actorRole?: FormsStaffRole;
+  initialTab?: FormsTab;
   demo?: boolean;
 }) {
   const router = useRouter();
@@ -55,12 +62,14 @@ export function FormsStaffConsole({
   const [snapshot, setSnapshot] = useState<FormsStaffSnapshot | null>(null);
   const [brandColor, setBrandColor] = useState<string | null>(null);
   const [view, setView] = useState<StaffView>('builder');
+  const [activeTab, setActiveTab] = useState<FormsTab>(initialTab);
   const [role, setRole] = useState<FormsStaffRole>(actorRole ?? 'trainer');
   const [form, setForm] = useState<StaffFormDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState('');
   const [statusMessage, setStatusMessage] = useState('');
   const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadCount, setReloadCount] = useState(0);
   const forms = snapshot?.forms ?? [];
   const activeForm = form ?? null;
   const canManage = canManageWorkspaceForms(role);
@@ -87,6 +96,7 @@ export function FormsStaffConsole({
     ])
       .then(([loaded, color]) => {
         if (!active) return;
+        setLoadFailed(false);
         setSnapshot(loaded);
         setForm(
           loaded.forms.find(
@@ -101,7 +111,17 @@ export function FormsStaffConsole({
     return () => {
       active = false;
     };
-  }, [adapter, brandSource, workspaceId]);
+  }, [adapter, brandSource, workspaceId, reloadCount]);
+
+  function handleTabChange(next: string) {
+    const nextTab: FormsTab = next === 'rules' ? 'rules' : 'templates';
+    setActiveTab(nextTab);
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', nextTab);
+      window.history.replaceState(null, '', url.toString());
+    }
+  }
 
   const policies = useMemo(
     () => [
@@ -277,42 +297,44 @@ export function FormsStaffConsole({
         {demo && (
           <label className={styles.roleField}>
             <span>{messages['forms.staffPreviewRole']}</span>
-            <select
-              value={role}
-              onChange={(event) => {
-                setRole(event.currentTarget.value as FormsStaffRole);
-                setIssue('');
-              }}
-            >
-              {(['po', 'wo', 'trainer', 'sales'] as const).map((item) => (
-                <option key={item} value={item}>
-                  {messages[`forms.staffRole.${item}`]}
-                </option>
-              ))}
-            </select>
+            <div className="min-w-[11rem]">
+              <Select
+                label={messages['forms.staffPreviewRole']}
+                closeLabel={messages['auth.close']}
+                dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                value={role}
+                onChange={(next) => {
+                  setRole(next as FormsStaffRole);
+                  setIssue('');
+                }}
+                data={(['po', 'wo', 'trainer', 'sales'] as const).map(
+                  (item) => ({
+                    value: item,
+                    label: messages[`forms.staffRole.${item}`],
+                  }),
+                )}
+              />
+            </div>
           </label>
         )}
       </header>
 
       {!demo && workspaces.length > 1 && (
-        <label className={styles.field}>
-          <span>{messages['packages.workspace']}</span>
-          <select
-            aria-label={messages['packages.workspace']}
+        <div className="max-w-sm">
+          <Select
+            label={messages['packages.workspace']}
+            closeLabel={messages['auth.close']}
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
             value={workspaceId}
-            onChange={(event) =>
-              router.push(
-                `/forms?workspace=${encodeURIComponent(event.currentTarget.value)}`,
-              )
+            onChange={(next) =>
+              router.push(`/forms?workspace=${encodeURIComponent(next)}`)
             }
-          >
-            {workspaces.map((workspace) => (
-              <option key={workspace.id} value={workspace.id}>
-                {workspace.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            data={workspaces.map((workspace) => ({
+              value: workspace.id,
+              label: workspace.name,
+            }))}
+          />
+        </div>
       )}
 
       {demo && (
@@ -352,9 +374,63 @@ export function FormsStaffConsole({
       )}
 
       {loadFailed ? (
-        <p className={styles.error} role="alert">
-          {demo ? messages['forms.staffLoadFailed'] : fallbackError}
-        </p>
+        <ErrorState
+          title={messages['states.error.title']}
+          description={demo ? messages['forms.staffLoadFailed'] : fallbackError}
+          onRetry={() => {
+            setLoadFailed(false);
+            setReloadCount((c) => c + 1);
+          }}
+          retryLabel={messages['states.retry']}
+        />
+      ) : !demo && snapshot === null ? (
+        <div aria-busy="true" className="space-y-4">
+          <Skeleton shape="card" />
+          <Skeleton shape="text" lines={3} />
+        </div>
+      ) : !demo ? (
+        <Tabs
+          label={messages['forms.tabs.label']}
+          dir={locale === 'ar' ? 'rtl' : 'ltr'}
+          value={activeTab}
+          onValueChange={handleTabChange}
+          options={[
+            { value: 'templates', label: messages['forms.tabs.templates'] },
+            { value: 'rules', label: messages['forms.tabs.rules'] },
+          ]}
+        >
+          <TabPanel value="templates" className="pt-4">
+            <FormBuilder
+              locale={locale}
+              actorRole={role}
+              form={activeForm}
+              allForms={forms}
+              defaultOnboardingFormId={
+                snapshot?.defaultOnboardingFormId ?? null
+              }
+              busy={busy}
+              issue={issue}
+              statusMessage={statusMessage}
+              onChange={setForm}
+              onCreate={() => void create()}
+              onSelectForm={setForm}
+              onSetDefaultOnboardingForm={(formId) =>
+                void selectDefaultOnboardingForm(formId)
+              }
+              onSave={() => void saveDraft()}
+              onPublish={() => void publish()}
+              onRetire={() => void retire()}
+              onCopy={(formId) => void copy(formId)}
+              onIssue={setIssue}
+            />
+          </TabPanel>
+          <TabPanel value="rules" className="pt-4">
+            <FormsSendingRulesUnavailable
+              locale={locale}
+              onOpenTemplates={() => handleTabChange('templates')}
+            />
+          </TabPanel>
+        </Tabs>
       ) : (
         <>
           {view === 'builder' && (

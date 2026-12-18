@@ -13,7 +13,7 @@ export async function createSessionClient() {
     global: { fetch: omitApiKeyBearer(env.anonKey) },
     cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
-      getAll: () => store.getAll(),
+      getAll: () => (typeof store.getAll === 'function' ? store.getAll() : []),
       setAll(values) {
         try {
           for (const { name, value, options } of values)

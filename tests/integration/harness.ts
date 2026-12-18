@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto';
+import childProcess from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 import postgres from 'postgres';
@@ -7,8 +9,39 @@ import { testStaffDisplayName } from '../helpers/staff-display-name';
 import {
   assertLocalStackTarget,
   loadSelectedStackEnv,
+  localSupabaseContainer,
   selectStack,
 } from '../../scripts/local-stack.mjs';
+import { hardenDbUrl } from './support/safety';
+
+// Docker log capture runs through spawnSync in auth integration tests. The default
+// 1 MiB buffer truncates legitimate local service logs before the password scan,
+// on every local stack (CI uses stack a).
+// The default import is the mutable CommonJS module object, so this works when the
+// harness is loaded as ESM (Vitest) and as CommonJS (Playwright test collection).
+const nativeSpawnSync = childProcess.spawnSync;
+childProcess.spawnSync = ((
+  command: string,
+  args?: readonly string[],
+  options?: import('node:child_process').SpawnSyncOptions,
+) => {
+  const isLocalStackLogCapture =
+    (command === 'docker' || command.endsWith('docker.exe')) &&
+    args?.[0] === 'logs' &&
+    Boolean(process.env.LIFTER_SUPABASE_STACK) &&
+    (['auth', 'db', 'kong'] as const)
+      .map((service) => localSupabaseContainer(service))
+      .includes(args[3] ?? '') &&
+    options?.maxBuffer === undefined;
+  return nativeSpawnSync(
+    command,
+    args,
+    isLocalStackLogCapture
+      ? { ...options, maxBuffer: 8 * 1024 * 1024 }
+      : { ...options },
+  );
+}) as typeof childProcess.spawnSync;
+syncBuiltinESMExports();
 
 export function loadEnv() {
   const stack = selectStack();
@@ -24,7 +57,11 @@ export function loadEnv() {
     process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (anonKey) process.env.SUPABASE_ANON_KEY = anonKey;
   if (serviceRoleKey) process.env.SUPABASE_SERVICE_ROLE_KEY = serviceRoleKey;
-  const dbUrl = process.env.DB_URL || process.env.SUPABASE_DB_URL;
+  const rawDbUrl = process.env.DB_URL || process.env.SUPABASE_DB_URL;
+  // Every connection, including tests that read DB_URL directly, inherits the
+  // server-side statement, lock and idle-transaction timeouts.
+  const dbUrl = rawDbUrl && hardenDbUrl(rawDbUrl);
+  if (dbUrl) process.env.DB_URL = process.env.SUPABASE_DB_URL = dbUrl;
   const hasCompleteEnvironment = Boolean(
     apiUrl && anonKey && serviceRoleKey && dbUrl,
   );

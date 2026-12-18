@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Page from '../../app/(app)/exercise-library/page';
+import Page from '../../app/(app)/(gated)/exercise-library/page';
 
 const m = vi.hoisted(() => ({
   actor: vi.fn(),
@@ -11,32 +10,17 @@ const m = vi.hoisted(() => ({
   notFound: vi.fn(),
 }));
 
+vi.mock('server-only', () => ({}));
 vi.mock('../../lib/auth/actor', () => ({ requireActor: m.actor }));
 vi.mock('../../lib/catalog/server', () => ({
   search: m.search,
   workspaceLibrary: m.workspaceLibrary,
 }));
 vi.mock('next/headers', () => ({ cookies: m.cookies }));
-vi.mock('next/navigation', () => ({ notFound: m.notFound }));
-vi.mock('../../app/(app)/exercise-library/ExerciseLibraryResults', () => ({
-  ExerciseLibraryResults: (props: {
-    items: readonly { names: { en: string } }[];
-    workspaceId?: string | null;
-    emptyActionHref?: string;
-    nextHref: string | null;
-  }) =>
-    createElement(
-      'div',
-      {
-        'data-testid': 'exercise-results',
-        'data-workspace-id': props.workspaceId ?? '',
-        'data-add-href': props.emptyActionHref ?? '',
-        'data-next-href': props.nextHref ?? '',
-      },
-      props.items.map((item) => item.names.en).join(','),
-    ),
+vi.mock('next/navigation', () => ({
+  notFound: m.notFound,
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
 }));
-
 const ws = '22222222-2222-4222-8222-222222222222';
 const workspaceCursor = (name: string, id: string) =>
   Buffer.from(`${name.toLowerCase()}\u001f${id}`, 'utf8').toString('hex');
@@ -156,13 +140,14 @@ describe('production exercise library route', () => {
       cursor: null,
       limit: 21,
     });
-    expect(html).toContain(`data-workspace-id="${ws}"`);
+    expect(html).toContain(`workspace=${ws}`);
+    expect(html.match(/data-exercise-id=/g)).toHaveLength(20);
     const cursor = workspaceCursor(
       exercise.result_payload.name_en,
       '33333333-3333-4333-8333-000000000020',
     );
     expect(html).toContain(
-      `data-next-href="/exercise-library?q=press&amp;muscle=chest&amp;equipment=barbell&amp;workspace=${ws}&amp;cursor=${cursor}"`,
+      `href="/exercise-library?workspace=${ws}&amp;q=press&amp;muscle=chest&amp;equipment=barbell&amp;cursor=${cursor}"`,
     );
     await Page({ searchParams: Promise.resolve({ workspace: ws, cursor }) });
     expect(m.workspaceLibrary).toHaveBeenLastCalledWith(
@@ -206,7 +191,7 @@ describe('production exercise library route', () => {
     );
 
     expect(html).toContain(
-      'data-next-href="/exercise-library?cursor=33333333-3333-4333-8333-000000000020"',
+      'href="/exercise-library?cursor=33333333-3333-4333-8333-000000000020"',
     );
     expect(html.match(/Library test exercise/g)).toHaveLength(20);
   });

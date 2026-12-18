@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import CatalogVariationsPage from '../../app/(app)/catalog-variations/page';
+import CatalogVariationsPage from '../../app/(app)/(gated)/catalog-variations/page';
 import { ar } from '../../lib/i18n/messages/ar';
 import { en } from '../../lib/i18n/messages/en';
 
@@ -12,16 +12,18 @@ const mocks = vi.hoisted(() => ({
   search: vi.fn(),
 }));
 
+vi.mock('server-only', () => ({}));
 vi.mock('../../lib/auth/actor', () => ({ requireActor: mocks.actor }));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('../../lib/catalog/server', () => ({
   authoringWorkspaces: mocks.workspaces,
   search: mocks.search,
 }));
-vi.mock('../../components/catalog/VideoVariationFlow', () => ({
-  VideoVariationFlow: () => createElement('div', null, 'variation flow'),
+vi.mock('../../components/exercise-library/VideoVariationsView', () => ({
+  VideoVariationsView: () => createElement('div', null, 'variation flow'),
 }));
 vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }),
   notFound: () => {
     throw new Error('404');
   },

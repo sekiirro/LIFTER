@@ -4,7 +4,12 @@ export type ClientAccessResult =
   | { allowed: true; approvalState: 'approved' }
   | {
       allowed: false;
-      status: 'pending-approval' | 'rejected' | 'not_permitted' | 'unavailable';
+      status:
+        | 'pending-approval'
+        | 'rejected'
+        | 'not_permitted'
+        | 'workspace_suspended'
+        | 'unavailable';
     };
 
 export async function authorizeClientAccess(): Promise<ClientAccessResult> {

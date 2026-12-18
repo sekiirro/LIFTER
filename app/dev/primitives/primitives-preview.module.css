@@ -1,0 +1,115 @@
+.page {
+  min-block-size: 100dvh;
+  padding: 36px clamp(18px, 5vw, 72px) 72px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 28px;
+  max-inline-size: 1200px;
+  margin: 0 auto 36px;
+}
+.header h1 {
+  margin-block: 8px 6px;
+  font-family: var(--font-sans);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+}
+.header p:not(.eyebrow) {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.eyebrow {
+  color: var(--color-text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.preferences {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.localeButton,
+.demoButton {
+  min-block-size: 42px;
+  padding-inline: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-card);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.section {
+  max-inline-size: 1200px;
+  margin: 0 auto 30px;
+}
+.section h2 {
+  margin-block-end: 12px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.surface {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 76px;
+  padding: 18px;
+  border: 1px solid var(--color-glass-rim);
+  border-radius: 20px;
+  background: var(--color-glass);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow:
+    inset 0 1px var(--color-glass-highlight),
+    var(--color-glass-shadow);
+}
+.surface > p {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+.stack {
+  display: grid;
+  gap: 10px;
+  max-inline-size: 520px;
+}
+.strengthStates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 14px;
+}
+.strengthStates > * {
+  flex: 1 1 220px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-card);
+}
+@media (max-width: 680px) {
+  .page {
+    padding-block-start: 22px;
+  }
+  .header {
+    flex-direction: column;
+    margin-block-end: 28px;
+  }
+  .preferences {
+    inline-size: 100%;
+  }
+  .surface {
+    gap: 10px;
+    padding: 14px;
+  }
+}

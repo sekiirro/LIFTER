@@ -1,3 +1,7 @@
+## S96 final-tree consistency revalidation (2026-12-16)
+
+Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
+
 # Spec Kit Analyze — F18 nutrition planner
 
 **Analyzed:** 2026-11-17 02:18 Africa/Cairo (date update after merge; T019 concurrency/idempotency evidence synchronized with the merged task and traceability status; T017 contributor attribution verified per architect ruling S60-R43 and research conflict F18-C-11 resolved as RESOLVED-TECH; no requirement, acceptance, contract, or plan design text changed).
@@ -193,3 +197,9 @@ Date note: T019 completion bookkeeping recorded on 2026-11-16; no FR, SC, contra
 S60-PO-3's approved “UUIDs only (Recommended)” choice applies to item and alternative IDs only. Require canonical lowercase UUIDv4 form at the TS validator, published-document SQL boundary, selection RPC/table boundary, and F18 audit allowlist guard. Keep other F18 ID scopes unchanged. The fixtures use deterministic lowercase UUIDv4 values; negative tests retain malformed values only where the test explicitly checks rejection.
 
 **2026-11-17 date update:** T027 task status and traceability evidence were synchronized after release-gate tests, fresh replay, upgrade replay and migration scan. No requirement, acceptance, contract or plan design text changed; CRITICAL/HIGH findings remain 0.
+
+## S91 BE-01 Analyze (2026-12-05)
+
+- PASS: F18-FR-024/F18-SC-013, plan, and task T030 agree on per-client bulk nutrition outcomes and current-published revision behavior.
+- ASSUMPTION (reversible): bulk export uses each client's current published revision. Single-client explicit/historical revision behavior remains unchanged.
+- Reanalysis follows the S91 spec, plan, and task edits. CRITICAL 0; HIGH 0.

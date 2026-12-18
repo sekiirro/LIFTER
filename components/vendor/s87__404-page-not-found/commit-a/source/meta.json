@@ -1,0 +1,42 @@
+{
+  "name": "404 Page Not Found",
+  "slug": "404-page-not-found",
+  "sourceUrl": "https://21st.dev/@minhxthanh/components/404-page-not-found",
+  "requestedPreview": "https://21st.dev/?q=+pending+page&preview=%2F%40minhxthanh%2Fcomponents%2F404-page-not-found%2Fpage-not-found",
+  "id": 1780,
+  "componentId": 1563,
+  "demoName": "Page Not Found",
+  "author": "minhxthanh",
+  "licence": "Not declared in 21st get payload",
+  "licenceEvidence": null,
+  "reuseDisposition": "R1: proceed with mandatory source; pending third-party GIF tracked separately",
+  "accessTier": "paid",
+  "itemTier": "21st item tier not disclosed; account tier is not a component licence",
+  "isPublic": true,
+  "dependencies": {
+    "react": {
+      "sourceVersion": null,
+      "appPackageVersion": "19.3.1",
+      "versionNote": "Import inferred; source does not pin a version"
+    }
+  },
+  "localAliases": [
+    "@/components/ui/404-page-not-found",
+    "@/components/ui/button"
+  ],
+  "externalUrls": [
+    "https://cdn.21st.dev/assets/mirror/35/354f63f88b57aceea4536df0c0cff0c3592aa46fe887ff910751fefc12f3e76c.gif"
+  ],
+  "stylingRuntime": "Tailwind-style utilities where present; no version pinned in source; app has no direct Tailwind dependency",
+  "files": {
+    "component.tsx": {
+      "sha256": "3d5e98c9f802804913df39b0a8ebebc2bfc9b61d2fe05c16f5b737392fd32ee1",
+      "bytes": 1432
+    },
+    "demo.tsx": {
+      "sha256": "353b07b0c3b53e086060eb654008fbc2e2414968efdc84a02f2563accfbf2bf9",
+      "bytes": 194
+    }
+  },
+  "integrationStatus": "source retrieved / not yet implemented"
+}

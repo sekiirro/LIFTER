@@ -1,9 +1,8 @@
 import { cookies } from 'next/headers';
 import { openRegistrationLink } from '../../../lib/registration-links/open';
+import { readRegistrationLinkPackageDescription } from '../../../lib/registration-links/package-description';
 import { getMessages } from '../../../lib/i18n';
 import { LOCALE_COOKIE, parseLocale } from '../../../lib/design/preferences';
-import { AuthPreferences } from '../../../components/auth/AuthPreferences';
-import styles from '../../../components/registration-links/registration-links.module.css';
 import { createPublicSessionClient } from '../../../lib/supabase/public-session';
 import { phoneCountryOptions } from '../../../lib/client-accounts/phone';
 import { submitClientSignup } from './actions';
@@ -13,8 +12,12 @@ import {
   RegistrationBrand,
   brandingAssetUrl,
 } from '../../../components/branding/RegistrationBrand';
-import { RegistrationHero } from '../../../components/branding/RegistrationHero';
-import heroStyles from '../../../components/branding/registration-hero.module.css';
+import { CpRoot } from '../../../components/cp/core/CpRoot';
+import {
+  RegisterExperience,
+  RegisterUnavailable,
+} from '../../../components/cp/register/RegisterExperience';
+import { registrationBrandName } from '../../../lib/branding/registration-name';
 import { DEFAULT_BRAND } from '../../../lib/design/color';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -40,6 +43,9 @@ export default async function RegisterPage({
   }
   const signupAction = submitClientSignup.bind(null, token);
   if (result.status === 'valid') {
+    const packageProjection = signedIn
+      ? undefined
+      : await readRegistrationLinkPackageDescription(token);
     const branding = result.branding;
     const handle = result.render_handle;
     const banner =
@@ -52,42 +58,48 @@ export default async function RegisterPage({
           }
         : undefined;
     return (
-      <BrandScope
-        color={branding?.color ?? DEFAULT_BRAND}
-        className={heroStyles.brandScope}
-      >
-        <RegistrationHero
-          banner={banner}
-          locale={locale}
-          preferences={<AuthPreferences />}
-        >
-          <div className={heroStyles.formPlate}>
-            <RegistrationBrand
-              bannerMode="stage"
-              brand={branding}
-              locale={locale}
-              token={token}
-              renderHandle={handle}
-              fallbackName={result.workspace_name}
-            />
-            <h1>{m['registration.publicValid']}</h1>
-            {signedIn && <p role="status">{m['clientSignup.signedIn']}</p>}
-            {!signedIn && (
+      <BrandScope color={branding?.color ?? DEFAULT_BRAND}>
+        <CpRoot>
+          <RegisterExperience
+            locale={locale}
+            gymName={registrationBrandName(
+              branding?.name,
+              locale,
+              result.workspace_name,
+            )}
+            banner={banner}
+            identity={
+              <RegistrationBrand
+                bannerMode="stage"
+                brand={branding}
+                locale={locale}
+                token={token}
+                renderHandle={handle}
+                fallbackName={result.workspace_name}
+              />
+            }
+          >
+            {signedIn ? (
+              <p role="status">{m['clientSignup.signedIn']}</p>
+            ) : (
               <SignupForm
                 action={signupAction}
                 locale={locale}
                 phoneCountries={phoneCountryOptions(locale)}
+                packageProjection={packageProjection}
               />
             )}
-          </div>
-        </RegistrationHero>
+          </RegisterExperience>
+        </CpRoot>
       </BrandScope>
     );
   }
   return (
-    <main className={styles.main}>
-      <AuthPreferences />
-      <h1>{m['registration.publicInvalid']}</h1>
-    </main>
+    <CpRoot>
+      <RegisterUnavailable
+        locale={locale}
+        approvedMessage={m['registration.publicInvalid']}
+      />
+    </CpRoot>
   );
 }

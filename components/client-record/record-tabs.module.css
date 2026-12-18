@@ -1,0 +1,122 @@
+.nav {
+  position: relative;
+  min-inline-size: 0;
+}
+.nav[data-overflow-end]::after,
+.nav[data-overflow-start]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inline-size: 24px;
+  pointer-events: none;
+  z-index: 2;
+}
+.nav[data-overflow-start]::before {
+  inset-inline-start: 0;
+  background: linear-gradient(
+    to inline-end,
+    var(--bg-grouped, var(--bg)) 20%,
+    transparent
+  );
+}
+.nav[data-overflow-end]::after {
+  inset-inline-end: 0;
+  background: linear-gradient(
+    to inline-start,
+    var(--bg-grouped, var(--bg)) 20%,
+    transparent
+  );
+}
+.list {
+  display: flex;
+  gap: 2px;
+  margin: 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--bg-grouped);
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-padding-inline: 16px;
+}
+.list::-webkit-scrollbar {
+  display: none;
+}
+.item {
+  flex: none;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  block-size: 36px;
+  color: var(--label-2);
+  text-decoration: none;
+  font-size: 0.84375rem;
+  font-weight: 560;
+  transition: color 140ms;
+  scroll-margin-inline: 16px;
+}
+.tab:hover,
+.tab[data-active] {
+  color: var(--label);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+  border-radius: 9px;
+}
+.label {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 12px;
+  block-size: 100%;
+}
+.label svg {
+  color: var(--label-3);
+  transition: color 140ms;
+}
+.tab[data-active] .label svg {
+  color: var(--tint);
+}
+.hoverBg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9px;
+  background: var(--fill-4);
+}
+.thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: var(--bg);
+  box-shadow: 0 1px 2px var(--fill-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab,
+  .label svg {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .list {
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .tab {
+    block-size: 44px;
+  }
+  .thumb {
+    inset: auto 0 0;
+    height: 2px;
+    border-radius: 0;
+    background: var(--tint);
+    box-shadow: none;
+  }
+}

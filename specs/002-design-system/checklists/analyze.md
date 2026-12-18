@@ -1,4 +1,20 @@
+## S96 final-tree consistency revalidation (2026-12-16)
+
+Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
+
 # Specification Analysis Report: Design System Foundation
+
+## S88 supersession re-analysis — 2026-12-03T19:59:42Z
+
+**Scope:** `spec.md`, `plan.md`, `tasks.md`, `traceability.md`; docs-only reconciliation to 032 FR-080–FR-084 / S88-PO-7/8. The `.agents/skills/speckit-analyze/SKILL.md` procedure file is not present in this worktree or the searched user skills paths; applied the existing Analyze checklist procedure: compare PO authority, numbered FR/SC/GWT, plan/tasks tags, traceability, conflicts, and PO ambiguities. No hooks or tests were run.
+
+**Supersession review:** FR-003 (emerald), FR-007 (old radii/shadow direction), FR-012 (Geist/IBM Plex), and FR-021 (prior shell/mobile contract) now carry dated supersession notes pointing to 032 FR-080–FR-084 and S88 PO records. The legacy task implementation details are marked historical in plan/tasks/traceability. WCAG 2.2 AA contrast requirements remain unchanged; no contrast criterion was weakened. FR-022 role permission boundary is retained; old FR-021 SC evidence is not represented as evidence for Base44 redesign.
+
+**Other-spec review:** `specs/020-client-notes/plan.md` had a shared-font mapping and is reconciled by a dated note; its Analyze checklist records 0 CRITICAL/HIGH and no behavior change. `specs/014-workspace-branding/spec.md` retains explicit PO-approved Emerald Hero requirements as a separate Registration Hero scope; this Phase-1 spec has no Registration Hero task, so no supersession is inferred there. `specs/016-exercise-food-catalogs/plan.md` and `specs/017-workout-planner/verification.md` were searched; no conflicting token/font/background/shell requirement was found in touched design scope. No other conflicting spec was identified.
+
+**Consistency result:** FR-003/007/012 and FR-021 remain numbered and preserve historical traceability; 032 owns new Base44 requirements. No new product behavior, defaults, backend, permission or acceptance outcome was invented. No PO decision blocks the 002 docs reconciliation. Historical open MEDIUM evidence gaps remain historical and are not reclassified as CRITICAL/HIGH.
+
+**Findings:** 0 open CRITICAL, 0 open HIGH. No app code or tests changed or executed. Entry check: PASS for this docs-only amendment; clarification cites PO source, plan and tagged task history remain present, and this checklist is dated after spec/plan/tasks changes.
 
 **Date:** 2026-11-04 22:19 UTC
 **Analysed commit:** 6233642ced5fddc9e695eb28cf528f5f5ab56c89 (T034 FR-021 mapping correction; refreshed after review evidence update)

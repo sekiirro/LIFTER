@@ -26,6 +26,7 @@ A workspace PO or WO reviews a client who completed F11 signup, collects the fir
 2. **Given** a pending client whose offer was later disabled, link expired or consumed, or a newer version was published, **When** the authorized approver completes approval, **Then** the committed client-to-link-to-version binding is honored and the issued terms are not replaced or invalidated.
 3. **Given** missing, inconsistent, or cross-workspace snapshot relations, **When** approval is attempted, **Then** no partial approval, subscription, obligation, collection, or success audit event is committed, and the response does not disclose foreign records.
 4. **Given** approval commits while the client has an already-open pending page, **When** that page refreshes or polls, **Then** it reflects the approved state without requiring the client to sign in again.
+5. **Given** a pending client created manually by an authorized PO/WO with immutable package and installment terms, **When** the authorized approver confirms the exact first payment and approves, **Then** the same F12 approval, subscription snapshot, first collection and audit invariants apply without requiring a public registration link; subscription activation remains governed by the existing Nutrition/Workout publication rules.
 
 ### User Story 2 — Reject an ineligible pending registration (Priority: P1)
 
@@ -135,6 +136,20 @@ Authorized PO/WO/Sales configure the upfront amount, total payment count, indivi
 3. **Given** mismatched upfront/count/rows/total, a Trainer attempting to configure terms, or foreign scope, **When** issuance is requested, **Then** independent app/database checks reject it without a partial agreement or success audit; existing permitted full-payment issuance remains available.
 4. **Given** activation and the earliest unpaid obligation, **When** its full collection is confirmed before its due date, **Then** early sequential collection succeeds; without activation or with an earlier unpaid obligation, later collection is denied.
 
+### User Story 9 — Approve eligible registrations from the Dashboard (Priority: P1)
+
+An authorized workspace PO or WO can review pending registrations from the Dashboard and approve individually confirmed, eligible registrations in one guarded interaction. The existing single-registration approval transaction remains the financial and audit boundary.
+
+**Independent Test**: As an authorized approver, load the Dashboard approval review, verify each server-supplied first-installment amount and currency, explicitly confirm receipt and enter a Cairo collection date per client, then hold to submit. Verify every result against the existing single-registration operation and confirm stale or failed rows do not affect successful rows.
+
+**Acceptance Scenarios**:
+
+1. **Given** pending registrations and an authorized PO or WO, **When** the Dashboard approval review opens, **Then** it lists only workspace-authorized pending clients and re-reads each issued first installment's exact amount and currency from the server.
+2. **Given** a listed registration, **When** its first full installment has not been explicitly confirmed as externally received and a valid Cairo collection date has not been supplied, **Then** that registration cannot be submitted for approval.
+3. **Given** one or more individually confirmed registrations, **When** the approver completes the guarded hold action, **Then** the server re-reads state and installment details and invokes the existing atomic per-client approval operation with its own idempotency key; authorization, audit, payment and rollback rules remain unchanged.
+4. **Given** a stale registration, revoked permission, failed audit, invalid date, or failed provider call in a multi-client submission, **When** the action completes, **Then** each row reports its own outcome, successful rows are not replayed, failures do not hide prior successes, and retryable uncertain outcomes retain their original key.
+5. **Given** an unauthorized role, another workspace, duplicate client IDs/keys, an invalid or future date, or a tampered amount, **When** the Dashboard action is submitted directly, **Then** it fails closed without exposing foreign data or bypassing the existing per-client transaction.
+
 ### Edge Cases
 
 - F10 link expiry/consumption, offer disablement, or a newer package version after signup must not replace a committed client-to-link-to-version snapshot.
@@ -170,7 +185,7 @@ Authorized PO/WO/Sales configure the upfront amount, total payment count, indivi
 
 - **FR-016**: Approval/rejection transitions and financial events MUST be audited through the existing audit model. Extend the latest `audit_row_change()` body for client approval/rejection UPDATE transitions; audit failure MUST roll back the change. The event details MUST avoid PII/free text, and replay MUST NOT create duplicate audit events. Preserve PO/WO audit visibility.
 - **FR-017**: Unauthorized, foreign, nonexistent, or revoked targets MUST receive a generic non-disclosing denial. Stale already-decided client states MUST not be changed. Authorization MUST precede any replay or state disclosure.
-- **FR-018**: F12 MUST expose no bulk client action. All status and financial views MUST use role- and workspace-appropriate projections; Sales sees no commission amount/rate.
+- **FR-018**: Registration queue and review pages MUST retain single-client decisions. The Dashboard MAY expose bulk approval to roles with `approve_registration` only, and only through the review and per-client confirmation flow in User Story 9. It MUST re-read each pending state and first installment server-side, require explicit external-payment confirmation and a valid Cairo collection date per client, and call the existing atomic single-client approval operation once per client. There is no cross-client transaction: partial outcomes MUST be reported per client; retries MUST reuse the same per-client key; no successful row may be replayed by the UI. Bulk rejection and reconsideration remain out of scope. All status and financial views MUST use role- and workspace-appropriate projections; Sales sees no commission amount/rate.
 - **FR-019**: F12 user interfaces MUST follow the [Frontend Design Gate](../../docs/09-frontend-design-gate.md) and the repository [DESIGN.md](../../DESIGN.md): Arabic-first RTL and English LTR, dark/light modes, responsive and keyboard-accessible interaction, WCAG 2.2 AA contrast, and loading/empty/error/success states. The approved UI decisions are recorded as DG-F12-1..4.
 - **FR-020**: F12 MUST implement the decisions recorded in ND-F12-1..7 and DG-F12-1..4 below; the final 2026-10-29 record also applies; no former conservative default remains in force.
 - **FR-021**: Approval MUST use a dedicated full-page client review; the payment amount MUST be automatic and read-only with explicit confirmation; status badges MUST use soft semantic Design System tokens.
@@ -183,6 +198,21 @@ Authorized PO/WO/Sales configure the upfront amount, total payment count, indivi
 - **FR-027**: Later installment collection (including recollection after reversal) MUST require an activation fact and all earlier obligations currently paid. It MAY occur before its due date after activation. A correction restores its obligation to unpaid without changing later paid events; subsequent collections must again respect sequence.
 - **FR-028**: Approvals and Payments links MUST be added to existing authorized staff dashboards according to their capabilities. No navigation redesign or new role tabs are introduced.
 - **FR-029**: On uncertain payment outcome, the UI MUST retain the same canonical request and idempotency key, show a warning and permit safe retry; it MUST NOT generate a new payment intent or falsely assert success/failure.
+
+- **FR-030 (S88 C10; S87-PO-11 C10; S87-PO-1):** F12 approval MUST accept a pending manually-created client whose immutable package and optional installment terms were captured by F11, even when no public registration link was issued. The approver MUST confirm the exact captured first installment; only then may one registration approval, initial subscription, first collection, and corresponding audit event commit atomically. Amount, currency, commission, package version and later due-date offsets MUST derive from the captured terms and preserve existing F12/F10 rules. Before payment confirmation the client remains pending with no client access. Subscription activation remains a separate state and follows existing Nutrition/Workout plan publication rules.
+
+- **FR-031 (S93-PO-10):** For approved registrations, PO, WO and Sales MAY read the workspace-scoped later-installment payment context and record a paid later installment using the existing collection operation. WO and Sales are limited to their own authorized workspace. Sales' projection contains amounts due/collected and required recording fields, but no commission amounts or rates; commission is visible only to PO/WO under FR-008. Recording is append-only collection only and never grants edit, delete, correction or reversal authority. Correction/reversal remains PO-only under FR-014; Trainer and Client have no payment-context read or recording permission. All collection requests remain subject to FR-009 and FR-027, including explicit sequence, activation, and all-earlier-installments-paid checks. Source: PO decision S93-PO-10 (`C:/Users/NEW LAP/.lifter/runs/s93-po/s93-po-10.md`, 2026-12-07).
+- **FR-032 (S93 BE-12 / R-P09W-1..3):** The authorized registration-approval queue MUST accept exactly one status filter (`pending-approval`, `approved`, or `rejected`) and return cursor-paginated rows for that status only, plus exact server-calculated totals for all three statuses in the same authorized workspace. Cursor progression MUST be scoped to the workspace and selected status; authorization and existing PO/WO scope remain unchanged. Later-installment context MUST return an explicit server-derived `activation_eligible` boolean for each installment, true only when activation exists and all earlier obligations are currently paid; the UI MUST use this flag rather than infer eligibility. Queue tabs and badges MUST use the server filter/totals, no page-local empty-page workaround or totals disclaimer may appear, and page dots MUST be hidden for one-page result sets. Commission reversal copy MUST identify the commission amount and say it was reversed in English and Egyptian Arabic, without a signed-number sequence that obscures the reversal.
+- **FR-033 (P13W BG-1..5; FR-031 controls):** The payments queue MUST enforce the FR-031 PO/WO/Sales recording boundary and deny Trainer recording at the RPC boundary. Its status filter MUST be applied before pagination by the server and return exact workspace-scoped totals for the supported payment statuses. The payment detail reader MUST include the authorized client's name and Latin package name. Its typed contract MUST expose the existing per-obligation refund amount/state and cancellation fact without permitting collection correction or refund actions to non-PO roles. Arabic projections MUST use the package's Latin name (`package_versions.name_en`) and MUST NOT substitute an Arabic package label. Existing sequence, activation, and immutable payment rules remain unchanged.
+- **FR-033 (P13W BG-1..5; FR-031 controls):** The payments queue MUST enforce the FR-031 PO/WO/Sales recording boundary and deny Trainer recording at the RPC boundary. Its status filter MUST be applied before pagination by the server and return exact workspace-scoped totals for the supported payment statuses. The payment detail reader MUST include the authorized client's name and Latin package name. Its typed contract MUST expose the existing per-obligation refund amount/state and cancellation fact without permitting collection correction or refund actions to non-PO roles. Arabic projections MUST use the package's Latin name (`package_versions.name_en`) and MUST NOT substitute an Arabic package label. Existing sequence, activation, and immutable payment rules remain unchanged.
+
+**BE-12 acceptance scenarios**:
+
+1. **Given** a workspace with 15 pending registrations after older approved/rejected records and a page size of 20, **When** an authorized PO/WO opens Pending page 1, **Then** it returns all 15 pending registrations, `pending-approval` is the only row status, the server totals match exact counts for each status, and cursor/page metadata is based only on Pending rows.
+2. **Given** each of the three statuses and more than one page in a status, **When** the caller requests a status-filtered page or continues its cursor, **Then** no other status appears and no row is skipped or duplicated; foreign-workspace and unauthorized callers remain denied.
+3. **Given** later installments with no activation, incomplete prior payment, and fully satisfied eligibility respectively, **When** payment context is read, **Then** `activation_eligible` is false, false, and true respectively; UI recording controls follow only that explicit flag.
+4. **Given** a single-page status tab, **When** it renders, **Then** page dots are absent; given a multi-page tab with no matching rows on the current cursor, the server-filtered page does not offer a cross-page workaround and the server totals remain stable.
+5. **Given** a PO/WO commission collection and reversal, **When** history is rendered in EN or Egyptian AR, **Then** each reversal uses plain amount-plus-reversed wording and is not rendered as a confusing comma-separated signed list.
 
 ### Key Entities
 
@@ -211,6 +241,12 @@ Authorized PO/WO/Sales configure the upfront amount, total payment count, indivi
 - **SC-010**: Pending approval detection stays within its documented bounded request budget, redirects only to an existing authorized route, and always retains Manual Refresh/navigation recovery without implying activation.
 - **SC-011**: Correction across a Cairo month boundary books the exact reversal in the correction month and leaves original event bytes and original collection month unchanged.
 - **SC-012 (S47-PO-12)**: In 100% of deleted-client fixtures with a preserved unreversed collection, a PO correction reversal appends one reversal, reverses the exact stored amount and commission, and leaves the original event unchanged; 100% of new authorized `installment_collect` attempts for a client in the F11 deletion lifecycle are refused with the FR-017 stale-state response and create zero collection, charge, obligation, subscription, financial or audit rows; unauthorized attempts receive the `not_permitted` response.
+- **SC-013 (S88 C10, FR-030)**: In 100% of manual-client approval fixtures, no registration approval, subscription or collection exists before payment confirmation; a confirmed exact first installment atomically creates one approval, snapshot-bound subscription, collection and audit event for PO/WO actors, while activation remains unchanged. Missing/foreign terms, unauthorized actors and failed audit produce zero partial financial state.
+
+- **SC-014 (S93-PO-10, FR-031):** On an approved subscription, PO/WO/Sales with workspace authorization can read the appropriate payment context and record eligible later installments; Sales payloads contain no commission fields. Trainer, Client, and foreign-workspace actors are denied. Sales/WO correction or reversal attempts create no financial/audit event. FR-027 sequencing and activation checks continue to reject ineligible installments.
+- **SC-016 (P13W BG-1..5, FR-033):** Every returned payment row matches the requested status and cursor scope; queue totals equal independent workspace-wide counts for each supported status. Trainer and foreign-workspace mutation probes fail with zero payment/audit writes. Detail responses contain client and Latin package context, exact refund amount/state and cancellation state, with no commission fields in Sales projections.
+- **SC-016 (P13W BG-1..5, FR-033):** Every returned payment row matches the requested status and cursor scope; queue totals equal independent workspace-wide counts for each supported status. Trainer and foreign-workspace mutation probes fail with zero payment/audit writes. Detail responses contain client and Latin package context, exact refund amount/state and cancellation state, with no commission fields in Sales projections.
+- **SC-015 (S93 BE-12, FR-032):** For each status, queue pages contain only that status, advance without skip/duplicate, and return exact workspace-scoped totals for all three statuses; unauthorized/foreign reads remain denied. Every later-installment row returns the correct server-derived `activation_eligible` value under activation/prior-payment mutations, and UI action availability follows it. Single-page tabs render no dots, and EN/Egyptian AR reversal labels state the amount and reversed status plainly.
 
 ## Assumptions
 
@@ -225,7 +261,7 @@ Authorized PO/WO/Sales configure the upfront amount, total payment count, indivi
 - **F13**: Subscription freeze, renewal, full refunds (D-15), expiry policy, overdue enforcement, notifications, and related workflows. F12 includes only the minimum PO-only correction reversal of a collection event; F13 full refunds remain separate.
 - **P2**: Building the intake form engine/templates, form-selection and assignment UI, and intake presentation on client login. F12 emits the approval event P2 hooks; REQ-P2-01 carries the approved post-approval assignment requirement. No partial form engine or form UI is in F12.
 - **P4**: Installment overdue restriction/notices, expiry enforcement/notifications, and finance reporting. Activation occurs after both initial workout and nutrition plans are delivered (independent delivery records); later installment due dates do not exist until activation.
-- Payment gateway, online checkout, in-app payment processing, or LIFTER commission settlement; bulk actions; client closure/deletion (account deletion is specified in 011 FR-018–FR-026 by S40-PO-13; F12 adds no deletion behavior); changing F11 recovery, Auth identity, or consumed-link behavior.
+- Payment gateway, online checkout, in-app payment processing, or LIFTER commission settlement; bulk rejection/reconsideration; client closure/deletion (account deletion is specified in 011 FR-018–FR-026 by S40-PO-13; F12 adds no deletion behavior); changing F11 recovery, Auth identity, or consumed-link behavior.
 - Payment methods, free-text payment references, and partial installment collections.
 
 ## Architect Decisions (technical decisions)
@@ -300,8 +336,37 @@ The previous fixed second-offset-30 interpretation is superseded: 30 is the defa
 
 ## Clarifications
 
+### Session 2026-12-07 — S93 BE-12 residual implementation
+
+- **Authority:** implementation request in the S93 Luna BE-12 brief, citing R-P09W-1..3 in `C:/Users/NEW LAP/.lifter/p9/s91/RESIDUALS-C1.md` and the BACKEND-GAP record in `C:/Users/NEW LAP/.lifter/p9/s91/evidence/P09W/neon-fixes.md`.
+- **Clarification:** use status-filtered cursor pagination and same-call workspace totals, and expose the FR-027 eligibility predicate as an explicit server boolean; preserve the already-approved authorization/scope and collection mutation rules. Commission wording is limited to clearly identifying a reversed amount in EN and Egyptian AR.
+- **No open ambiguities** for this approved scope.
+
+### Session 2026-12-03 — S87 Add Client activation (S88 C10)
+
+- **S87-PO-1 (PO verbatim):** “Manual creation by authorized approvers may count as registration approval after payment confirmation .. Subscription activation must still follow the existing Nutrition and Workout plan publication rules.”
+- **S87-PO-11, C10 (PO verbatim):** “Allow PO and WO to add clients manually, support the same installment rules as Registration Links, and include every field from the standard signup form.”
+- **Clarification:** registration approval is the F12 decision and first-payment confirmation transaction. Subscription activation is separate and is not caused by manual creation or registration approval; the existing plan-publication rules remain authoritative. A manually-created client without payment confirmation stays pending.
+- **No open ambiguities** for this approved behavior.
+
+### Session 2026-12-03 — S87 Add Client activation (S88 C10)
+
+- **S87-PO-1 (PO verbatim):** “Manual creation by authorized approvers may count as registration approval after payment confirmation .. Subscription activation must still follow the existing Nutrition and Workout plan publication rules.”
+- **S87-PO-11, C10 (PO verbatim):** “Allow PO and WO to add clients manually, support the same installment rules as Registration Links, and include every field from the standard signup form.”
+- **Clarification:** registration approval is the F12 decision and first-payment confirmation transaction. Subscription activation is separate and is not caused by manual creation or registration approval; the existing plan-publication rules remain authoritative. A manually-created client without payment confirmation stays pending.
+- **No open ambiguities** for this approved behavior.
+
 ### Session 2026-11-03 - compliance reconciliation
 
 - **Decision register:** `docs/04-changes-and-questions.md` D-23 records and links to the merged F12 policy specification; this specification records F12-1..9, including flexible installments, correction-month reversals, self-status, navigation, Cairo due dates, and safe retries.
 - **Result:** Zero open ambiguities for the merged F12 scope reviewed here. The Trainer capability question explicitly belongs to P2 per FR-022 and D-23; it does not authorize a decision in F12.
 - **Evidence limit:** This is a static documentation reconciliation. No tests were executed in this lane; task execution checkboxes remain governed by their existing evidence and are not changed here.
+
+### Session 2026-12-10 — S93 Registration Approvals inbox
+
+- **Authority:** PO implementation brief with the approved prototype `LIFTER-Registration-Approvals-Queue-Prototype.html`.
+- The queue is one inbox with Pending, Approved and Rejected tabs, server-side search (Arabic and English), package and currency filters, newest/oldest/amount sorting, and 15 rows per page. Counts and required-first-payment totals cover the full filtered set and are kept per currency. Amount sorting requires a single currency.
+- Approval happens only from the review dialog, after a receipt date (not in the future, Cairo) and an unticked-by-default confirmation. Rejection needs a second, explicit confirmation. Approved and rejected records open read-only; the receipt date shown is the recorded collection date, never the registration date.
+- New readers: `registration_approval_inbox` and `registration_approval_detail` (PO/WO only, workspace scoped; link and manual clients).
+- Fix: approval, rejection and reconsideration again refuse accounts whose deletion has started (migration `20270109100100`).
+- **No open ambiguities** for this scope.

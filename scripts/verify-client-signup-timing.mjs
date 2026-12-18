@@ -5,6 +5,7 @@ import { appendFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
 import { resolvePlaywrightBaseUrl } from './playwright-port.mjs';
+import { getStackConfig, selectStack } from './local-stack.mjs';
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
@@ -70,14 +71,13 @@ export async function runTiming() {
   const { registrationFixture, backdated } =
     await import('../tests/integration/registration-links-fixture.ts');
   const { sql } = await import('../tests/integration/harness.ts');
-  assert.equal(
-    process.env.API_URL || process.env.SUPABASE_URL,
-    'http://127.0.0.1:54321',
-  );
+  const stack = getStackConfig(selectStack(process.env));
+  const expectedApiUrl = `http://127.0.0.1:${stack.apiPort}`;
+  assert.equal(process.env.API_URL || process.env.SUPABASE_URL, expectedApiUrl);
   const target = new URL(process.env.DB_URL || process.env.SUPABASE_DB_URL);
   assert.equal(target.hostname, '127.0.0.1');
-  assert.equal(target.port, '54322');
-  process.env.SUPABASE_URL = 'http://127.0.0.1:54321';
+  assert.equal(target.port, String(stack.dbPort));
+  process.env.SUPABASE_URL = expectedApiUrl;
   process.env.SUPABASE_ANON_KEY =
     process.env.PUBLISHABLE_KEY ||
     process.env.ANON_KEY ||
@@ -112,10 +112,13 @@ export async function runTiming() {
       token: link.token,
       requestSecret,
       fields: {
-        name: 'SC011 synthetic',
+        name: 'SC011 Timing Synthetic',
         email,
         phone: JSON.stringify({ country: 'EG', nationalNumber: '01012345678' }),
         password: 'Synthetic9!Password',
+        dateOfBirth: '1990-04-12',
+        username: `sc011_${randomUUID().slice(0, 8)}`,
+        telegramUsername: '',
       },
       origin,
       expectedOrigin: origin,
@@ -141,7 +144,12 @@ export async function runTiming() {
         country: 'EG',
         nationalNumber: i === 0 ? '01012345671' : '01012345672',
       });
-      assert.equal((await processClientSignup(input)).status, 'complete');
+      const signup = await processClientSignup(input);
+      assert.equal(
+        signup.status,
+        'complete',
+        `SC-011 fixture signup status: ${signup.status}`,
+      );
     }
     // ND-F5-1 marker only; no production archived-state behavior added.
     await db`update auth.users set deleted_at=clock_timestamp() where email=${emails[1]}`;
@@ -217,8 +225,25 @@ export async function runTiming() {
     for (const block of Array.from({ length: 200 }, () => randomInt(2)))
       for (const category of block ? [...categories].reverse() : categories)
         await trial(category, true);
-  } catch {
-    failure = 'Path, fixture or response equality check failed';
+  } catch (error) {
+    const observedStatus =
+      error instanceof assert.AssertionError &&
+      typeof error.actual === 'string' &&
+      [
+        'complete',
+        'duplicate',
+        'invalid',
+        'invalid_input',
+        'not_permitted',
+        'rate_limited',
+        'sign_out_required',
+        'unavailable',
+      ].includes(error.actual)
+        ? error.actual
+        : undefined;
+    failure = observedStatus
+      ? `Path, fixture or response equality check failed; status=${observedStatus}`
+      : 'Path, fixture or response equality check failed';
   } finally {
     try {
       after = await accountCounts();
@@ -256,8 +281,8 @@ export async function runTiming() {
       environment: {
         node: process.version,
         platform: process.platform,
-        api: '127.0.0.1:54321',
-        db: '127.0.0.1:54322',
+        api: new URL(expectedApiUrl).host,
+        db: `${target.hostname}:${target.port}`,
       },
       before,
       after,
