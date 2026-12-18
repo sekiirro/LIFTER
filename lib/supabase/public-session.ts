@@ -2,6 +2,7 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { omitApiKeyBearer } from './api-key-fetch';
+import { SESSION_COOKIE_OPTIONS } from './cookie-options';
 import { readPublishableKey } from './public-key';
 
 function isSecureUrl(value: string): boolean {
@@ -25,6 +26,7 @@ export async function createPublicSessionClient() {
   const store = await cookies();
   return createServerClient(url, anonKey, {
     global: { fetch: omitApiKeyBearer(anonKey) },
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll: () => store.getAll(),
       setAll(values) {

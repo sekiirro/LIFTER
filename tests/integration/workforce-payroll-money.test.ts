@@ -868,4 +868,73 @@ describe('P7 PO payroll-month hydration projection', () => {
     expect(anonymous.data).toBeNull();
     expect(anonymous.error).toMatchObject({ code: '42501' });
   });
+
+  it('flags salary and inputs written after approval without changing the approved amount (audit F4)', async () => {
+    const month = '2031-05-01';
+    await setSalary(po, {
+      p_employee_id: trainer.userId,
+      p_effective_month: month,
+      p_market: 'International',
+      p_amount_minor: '125000',
+      p_currency: 'USD',
+      p_expected_revision: 0,
+      p_idempotency_key: randomUUID(),
+    });
+    const beforeId = await post(
+      po,
+      input({
+        p_employee_id: trainer.userId,
+        p_effective_month: month,
+        p_amount_minor: '2500',
+        p_currency: 'USD',
+      }),
+    );
+    const reviewed = await snapshot(po, trainer.userId, month);
+    await approve(po, trainer.userId, month, reviewed);
+
+    const read = async () => {
+      const result = await po.client.rpc('p7_get_payroll_month', {
+        p_employee_id: trainer.userId,
+        p_effective_month: month,
+      });
+      expect(result.error).toBeNull();
+      return result.data as {
+        salary: { revision: number; after_approval: boolean };
+        inputs: { id: string; after_approval: boolean }[];
+        approval: { amount_minor: string };
+      };
+    };
+    const approved = await read();
+    expect(approved.salary.after_approval).toBe(false);
+    expect(approved.inputs).toEqual([
+      expect.objectContaining({ id: beforeId, after_approval: false }),
+    ]);
+
+    const afterId = await post(
+      po,
+      input({
+        p_employee_id: trainer.userId,
+        p_effective_month: month,
+        p_amount_minor: '700',
+        p_currency: 'USD',
+      }),
+    );
+    await setSalary(po, {
+      p_employee_id: trainer.userId,
+      p_effective_month: month,
+      p_market: 'International',
+      p_amount_minor: '130000',
+      p_currency: 'USD',
+      p_expected_revision: 1,
+      p_idempotency_key: randomUUID(),
+    });
+
+    const later = await read();
+    expect(later.salary).toMatchObject({ revision: 2, after_approval: true });
+    expect(later.inputs).toEqual([
+      expect.objectContaining({ id: beforeId, after_approval: false }),
+      expect.objectContaining({ id: afterId, after_approval: true }),
+    ]);
+    expect(later.approval.amount_minor).toBe('127500');
+  });
 });

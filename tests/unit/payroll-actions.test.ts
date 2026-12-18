@@ -174,6 +174,7 @@ describe('Payroll Service & RPC Action Handlers', () => {
             amount_minor: '100000',
             currency: 'USD',
             market: 'International',
+            after_approval: true,
           },
           inputs: [
             {
@@ -181,6 +182,7 @@ describe('Payroll Service & RPC Action Handlers', () => {
               category: 'correction',
               amount_minor: '2500',
               currency: 'USD',
+              after_approval: true,
             },
           ],
           snapshot: {
@@ -212,6 +214,7 @@ describe('Payroll Service & RPC Action Handlers', () => {
             amountMinor: '100000',
             currency: 'USD',
             market: 'International',
+            afterApproval: true,
           },
           inputs: [
             {
@@ -219,6 +222,7 @@ describe('Payroll Service & RPC Action Handlers', () => {
               category: 'correction',
               amountMinor: '2500',
               currency: 'USD',
+              afterApproval: true,
             },
           ],
           snapshot: {

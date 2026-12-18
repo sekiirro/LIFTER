@@ -201,7 +201,7 @@ describe('workforce report helpers', () => {
     );
     expect(error).toEqual({
       status: 'error',
-      message: 'db_connection_error',
+      message: 'unavailable',
     });
   });
 });

@@ -1903,6 +1903,9 @@ export const en: Record<keyof typeof ar, string> = {
     'Could not save the payroll input. Try again.',
   'workforce.payroll.review.title': 'Payroll snapshot',
   'workforce.payroll.review.inputs': 'Manual inputs',
+  'workforce.payroll.afterApproval': 'After approval',
+  'workforce.payroll.afterApprovalNotice':
+    '{count} change(s) recorded after approval are not part of the approved amount.',
   'workforce.payroll.review.total': 'Total for approval',
   'workforce.payroll.review.snapshotVersion': 'Snapshot version',
   'workforce.payroll.review.empty':

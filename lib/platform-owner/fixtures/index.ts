@@ -709,6 +709,7 @@ export function showcasePayroll(): {
         amountMinor: '1800000',
         currency: 'EGP',
         market: 'Egypt',
+        afterApproval: false,
       },
       inputs: [
         {
@@ -716,12 +717,14 @@ export function showcasePayroll(): {
           category: 'incentive',
           amountMinor: '250000',
           currency: 'EGP',
+          afterApproval: false,
         },
         {
           id: 'in-2',
           category: 'deduction',
           amountMinor: '50000',
           currency: 'EGP',
+          afterApproval: false,
         },
       ],
       snapshot: null,

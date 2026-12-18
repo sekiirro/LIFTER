@@ -34,6 +34,7 @@ const hydratedMonth: PayrollMonthState = {
     amountMinor: '100000',
     currency: 'USD',
     market: 'International',
+    afterApproval: false,
   },
   inputs: [
     {
@@ -41,6 +42,7 @@ const hydratedMonth: PayrollMonthState = {
       category: 'incentive',
       amountMinor: '2500',
       currency: 'USD',
+      afterApproval: false,
     },
   ],
   snapshot: {
@@ -182,6 +184,9 @@ describe('Payroll month hydration and scope reset', () => {
       host.querySelector<HTMLSelectElement>('#payroll-supersedes-id')?.value,
     ).toBe('');
     expect(host.textContent).toContain('input-1');
+    expect(
+      host.querySelector('[data-testid="after-approval-notice"]'),
+    ).toBeNull();
 
     await submitSalary();
     expect(actions.setSalary).toHaveBeenCalledWith(
@@ -193,12 +198,60 @@ describe('Payroll month hydration and scope reset', () => {
         amount: '1000.00',
       }),
     );
+    // Audit F4: a salary saved after approval is flagged, not hidden.
+    expect(
+      host.querySelector('[data-testid="after-approval-notice"]')?.textContent,
+    ).toBe(en['workforce.payroll.afterApprovalNotice'].replace('{count}', '1'));
     expect(host.querySelector('[data-testid="snapshot-details"]')).toBeTruthy();
     expect(
       host.querySelector<HTMLButtonElement>(
         '[data-testid="approve-payroll-btn"]',
       )?.disabled,
     ).toBe(true);
+  });
+
+  it('flags inputs recorded after approval (audit F4)', async () => {
+    await renderManager({
+      ...hydratedMonth,
+      inputs: [
+        ...hydratedMonth.inputs,
+        {
+          id: 'input-late',
+          category: 'deduction',
+          amountMinor: '500',
+          currency: 'USD',
+          afterApproval: true,
+        },
+      ],
+    });
+
+    expect(
+      host.querySelector('[data-testid="after-approval-notice"]')?.textContent,
+    ).toBe(en['workforce.payroll.afterApprovalNotice'].replace('{count}', '1'));
+    const correction = host.querySelector<HTMLInputElement>(
+      'input[name="payroll-category"][value="correction"]',
+    );
+    await act(async () => correction?.click());
+    const options = Array.from(
+      host.querySelectorAll<HTMLOptionElement>('#payroll-supersedes-id option'),
+    ).map((option) => option.textContent ?? '');
+    expect(options.find((text) => text.includes('input-la'))).toContain(
+      en['workforce.payroll.afterApproval'],
+    );
+    expect(options.find((text) => text.includes('input-1'))).not.toContain(
+      en['workforce.payroll.afterApproval'],
+    );
+  });
+
+  it('does not flag anything before the month is approved (audit F4)', async () => {
+    await renderManager({
+      ...hydratedMonth,
+      approval: null,
+      inputs: [{ ...hydratedMonth.inputs[0]!, afterApproval: true }],
+    });
+    expect(
+      host.querySelector('[data-testid="after-approval-notice"]'),
+    ).toBeNull();
   });
 
   it('clears stale scope state immediately and ignores an older loader response', async () => {

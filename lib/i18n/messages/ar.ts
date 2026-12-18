@@ -1839,6 +1839,9 @@ export const ar = {
   'workforce.payroll.input.error': 'مقدرناش نسجّل الإدخال. حاول تاني.',
   'workforce.payroll.review.title': 'ملخص مرتب الشهر',
   'workforce.payroll.review.inputs': 'الإدخالات اليدوية',
+  'workforce.payroll.afterApproval': 'بعد الاعتماد',
+  'workforce.payroll.afterApprovalNotice':
+    'فيه {count} تعديل اتسجّل بعد الاعتماد، ومش داخل في المبلغ المعتمد.',
   'workforce.payroll.review.total': 'الإجمالي للاعتماد',
   'workforce.payroll.review.snapshotVersion': 'نسخة الملخص',
   'workforce.payroll.review.empty': 'مفيش ملخص رواتب متاح للشهر ده.',

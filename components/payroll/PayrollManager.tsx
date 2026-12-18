@@ -106,6 +106,10 @@ export function PayrollManager({
   const [payrollInputs, setPayrollInputs] = useState(
     initialPayrollMonth.inputs,
   );
+  // Audit F4: salary changed after the month was approved as paid.
+  const [salaryAfterApproval, setSalaryAfterApproval] = useState<boolean>(
+    initialPayrollMonth.salary?.afterApproval ?? false,
+  );
 
   // Manual Payroll Input State
   const [category, setCategory] =
@@ -164,6 +168,7 @@ export function PayrollManager({
     setExpectedRevision(state.salary?.revision ?? 0);
     setActiveSalaryCurrency(state.salary?.currency ?? 'EGP');
     setPayrollInputs(state.inputs);
+    setSalaryAfterApproval(state.salary?.afterApproval ?? false);
     setCategory('incentive');
     setInputAmount('');
     setSupersedesInputId('');
@@ -257,6 +262,7 @@ export function PayrollManager({
           setActiveSalaryCurrency(result.data.currency);
           setExpectedRevision(result.data.revision);
           setSalaryAmount(minorUnitsToDecimal(result.data.amount_minor));
+          if (isApproved) setSalaryAfterApproval(true);
           if (!isApproved) {
             setSnapshot(null);
             setSnapshotError(null);
@@ -349,6 +355,7 @@ export function PayrollManager({
                 category,
                 amountMinor: amountMinor.toString(),
                 currency: activeSalaryCurrency,
+                afterApproval: isApproved,
               },
             ]);
           }
@@ -487,6 +494,10 @@ export function PayrollManager({
     deduction: messages['workforce.payroll.input.category.deduction'],
     correction: messages['workforce.payroll.input.category.correction'],
   };
+
+  const afterApprovalCount =
+    payrollInputs.filter((input) => input.afterApproval).length +
+    (salaryAfterApproval ? 1 : 0);
 
   return (
     <main
@@ -795,6 +806,9 @@ export function PayrollManager({
                         locale,
                       )}{' '}
                       ({input.id.slice(0, 8)})
+                      {input.afterApproval
+                        ? ` · ${messages['workforce.payroll.afterApproval']}`
+                        : ''}
                     </option>
                   ))}
                 </select>
@@ -885,6 +899,18 @@ export function PayrollManager({
               className={styles.snapshotReview}
               data-testid="snapshot-details"
             >
+              {isApproved && afterApprovalCount > 0 && (
+                <p
+                  className={styles.hint}
+                  role="status"
+                  data-testid="after-approval-notice"
+                >
+                  {messages['workforce.payroll.afterApprovalNotice'].replace(
+                    '{count}',
+                    String(afterApprovalCount),
+                  )}
+                </p>
+              )}
               <div className={styles.snapshotRow}>
                 <span>{messages['reports.month']}</span>
                 <span>

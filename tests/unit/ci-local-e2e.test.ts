@@ -449,7 +449,12 @@ it('runs full CI outside pull-request docs-only changes and keeps dispatch jobs 
   const shard = shardJob(workflow);
   const storage = workflow.slice(workflow.indexOf('  storage:'));
   expect(docs).toContain('git diff --no-renames --name-only -z');
-  expect(docs).toContain('scripts/spec-consistency.mjs --classify-paths');
+  // The classifier must come from the base revision, not the PR (audit CI-01).
+  expect(docs).toContain(
+    'git show "$BASE_SHA:scripts/spec-consistency.mjs" > "$RUNNER_TEMP/classifier.mjs"',
+  );
+  expect(docs).toContain('node "$RUNNER_TEMP/classifier.mjs" --classify-paths');
+  expect(docs).not.toContain('node scripts/spec-consistency.mjs');
   expect(docs).toContain("github.event_name == 'pull_request'");
   expect(shard).toContain(
     "if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.docs-only.outputs.docs_only != 'true') }}",

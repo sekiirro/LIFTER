@@ -421,6 +421,7 @@ function EmployeeMonth({
             amountMinor: toMinor(salaryAmount),
             currency: salaryCurrency,
             market,
+            afterApproval: false,
           },
           snapshot: null,
         });
@@ -469,7 +470,13 @@ function EmployeeMonth({
           ...state,
           inputs: [
             ...state.inputs,
-            { id: key, category, amountMinor: toMinor(adjustAmount), currency },
+            {
+              id: key,
+              category,
+              amountMinor: toMinor(adjustAmount),
+              currency,
+              afterApproval: false,
+            },
           ],
           snapshot: null,
         });
