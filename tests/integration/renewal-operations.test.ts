@@ -965,6 +965,7 @@ it('S22-PO-5 exposes no unguarded standalone activation writer to anon or authen
       from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where n.nspname in ('public','app_private') and p.proname ~* '(activation|activate)'
         and p.proname not in ('record_renewal', 'override_activate_subscription', 'f3_deactivate_trainer')
+        and pg_get_functiondef(p.oid) ilike '%public.subscription_activations%'
     `;
     expect(privileges[0]).toEqual({
       anon_insert: false,

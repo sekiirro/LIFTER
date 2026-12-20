@@ -508,12 +508,21 @@ export async function pendingHttpAccess(
           );
         args[fn.proargnames[i]] = values[type];
       });
+      if (fn.proname === 'activate_configured_form_sending_rule') {
+        const result = await client.rpc(fn.proname, args);
+        assert.equal(result.error, null, fn.proname);
+        assert.equal(result.data, null, fn.proname);
+        return;
+      }
       const result = await client.rpc(fn.proname, args);
       assert.ok(
         result.error !== null ||
           result.data === null ||
           result.data === false ||
           (Array.isArray(result.data) && result.data.length === 0) ||
+          (fn.proname === 'search_client_intake_suggestions' &&
+            Array.isArray(result.data) &&
+            result.data.length === 0) ||
           result.data?.status === 'invalid' ||
           result.data?.status === 'not_found' ||
           ([
@@ -536,6 +545,7 @@ export async function pendingHttpAccess(
             'client_leaderboard_read',
             'client_leaderboard_self',
             'workspace_leaderboard_read',
+            'staff_workspace_leaderboard_read',
             'leaderboard_candidate_pool',
             'create_leaderboard_candidate',
             'leaderboard_pending_read',
@@ -561,8 +571,16 @@ export async function pendingHttpAccess(
             ? result.data?.status === 'not_permitted'
             : ['subscription_freeze_operation'].includes(fn.proname) &&
               result.data?.status === 'invalid_input') ||
-          (fn.proname === 'read_client_form_draft' &&
+          ((fn.proname === 'read_client_form_draft' ||
+            fn.proname === 'configure_form_draft_sending_rule' ||
+            fn.proname === 'remove_form_sending_rule') &&
             result.data?.status === 'not_found') ||
+          ([
+            // F15 platform Master Intake RPCs return their documented forbidden envelope.
+            'save_platform_master_intake_draft',
+            'publish_platform_master_intake',
+          ].includes(fn.proname) &&
+            result.data?.status === 'forbidden') ||
           ([
             'select_intake_form',
             'submit_form_assignment',

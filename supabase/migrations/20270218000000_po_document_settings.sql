@@ -64,6 +64,11 @@ as $$
     and (cfg->>'localeMode') in ('client', 'en', 'ar');
 $$;
 
+revoke all on function app_private.is_valid_document_slot(jsonb)
+  from public, anon, authenticated, service_role;
+revoke all on function app_private.is_valid_document_config(jsonb)
+  from public, anon, authenticated, service_role;
+
 -- PO-only helper guard (matches po_theme_* authorization).
 create or replace function app_private.assert_platform_owner_doc()
 returns uuid
@@ -81,6 +86,9 @@ begin
   return v_uid;
 end;
 $$;
+
+revoke all on function app_private.assert_platform_owner_doc()
+  from public, anon, authenticated, service_role;
 
 -- PO-only draft + published read for Theme Studio Documents tab.
 create or replace function public.po_document_draft_read(workspace_id uuid)
@@ -331,11 +339,11 @@ begin
 end;
 $$;
 
-revoke all on function public.po_document_draft_read(uuid) from public, anon;
-revoke all on function public.po_document_draft_save(uuid, bigint, jsonb) from public, anon;
-revoke all on function public.po_document_publish(uuid, bigint) from public, anon;
-revoke all on function public.po_document_reset(uuid) from public, anon;
-revoke all on function public.document_config_current_read(uuid) from public, anon;
+revoke all on function public.po_document_draft_read(uuid) from public, anon, service_role;
+revoke all on function public.po_document_draft_save(uuid, bigint, jsonb) from public, anon, service_role;
+revoke all on function public.po_document_publish(uuid, bigint) from public, anon, service_role;
+revoke all on function public.po_document_reset(uuid) from public, anon, service_role;
+revoke all on function public.document_config_current_read(uuid) from public, anon, service_role;
 
 grant execute on function public.po_document_draft_read(uuid) to authenticated;
 grant execute on function public.po_document_draft_save(uuid, bigint, jsonb) to authenticated;

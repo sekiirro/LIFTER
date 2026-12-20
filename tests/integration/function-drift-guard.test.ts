@@ -23,6 +23,7 @@ it('restores an abandoned committed function mutant from its migration and fails
         identity === 'app_private.f15_valid_builder_definition(jsonb,boolean)',
     )?.migration,
   ).toEqual([
+    '20270217000000_f15_conditional_dependency_validation.sql',
     // 20270108: nested conditional rules wrap the previous validator.
     '20270108150500_f15_nested_definition_bounds.sql',
     '20270108150300_f15_nested_rule_recursive_validation.sql',

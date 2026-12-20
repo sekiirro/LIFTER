@@ -89,6 +89,7 @@ describe('TP-PO-1 trainer subscription tab', () => {
         'effective_end_exclusive',
         'freezes',
         'renewal',
+        'renewal_options',
       ].sort(),
     );
     expect(state.subscription).toMatchObject({
