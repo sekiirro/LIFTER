@@ -147,7 +147,8 @@ it('shows profile name and computed age in read-only outputs, while authored tex
   expect(ageHtml).toContain('dir="ltr">25</bdi>');
   expect(ageHtml).toContain('<output');
   expect(ageHtml).not.toContain('<input');
-  expect(editableHtml).toContain('type="text"');
+  // Authored text stays editable in the approved auto-growing textarea.
+  expect(editableHtml).toContain('<textarea');
 });
 
 it('starts at the first applicable question in authored order, including optional read-only bindings', () => {

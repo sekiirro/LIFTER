@@ -1313,6 +1313,23 @@
   cursor: pointer;
 }
 
+.infoCardRadio {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.infoCardDescription {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .infoCardIcon {
   display: grid;
   place-items: center;
@@ -2251,7 +2268,6 @@
 }
 
 .bfSideArrow[data-side='left'] {
-  /* Physical side (the body view's left), exact inset without left/right. */
   inset: 50% auto auto 4px;
 }
 

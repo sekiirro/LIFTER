@@ -43,7 +43,8 @@ describe('F15 Arabic numeral rendering', () => {
       .replace(/\s+/g, ' ')
       .trim();
     expect(visibleText).toContain('السؤال 1 من 1');
-    expect(visibleText).toContain('الأحرف: 0 من 150');
+    // Approved intake text control shows a Western-digit character counter.
+    expect(visibleText).toContain('0 / 150');
     expect(visibleText).not.toMatch(/[٠-٩]/u);
     expect(visibleText).not.toContain('تم حفظ المسودة.');
   });

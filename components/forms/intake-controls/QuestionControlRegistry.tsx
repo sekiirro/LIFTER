@@ -389,10 +389,16 @@ export function QuestionControlRegistry({
         />
       );
     }
-    if (pres.renderer === 'infoCards') {
+    if (
+      pres.renderer === 'infoCards' &&
+      question.optionDescriptions?.some(
+        (description) => description.en.trim() || description.ar.trim(),
+      )
+    ) {
       return (
         <InfoChoiceCards
           label={label}
+          name={question.id}
           choices={question.choices ?? []}
           optionLabels={question.optionLabels}
           optionDescriptions={question.optionDescriptions}

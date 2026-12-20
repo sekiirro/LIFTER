@@ -84,10 +84,10 @@ describe('QuestionFlow autosave retry + history refresh (S54-58-CR-007/008)', ()
     });
   }
 
-  function currentInput(): HTMLInputElement {
-    const input = container?.querySelector(
-      'form input',
-    ) as HTMLInputElement | null;
+  // The approved intake text control is an auto-growing textarea.
+  function currentInput(): HTMLInputElement | HTMLTextAreaElement {
+    const input = container?.querySelector('form input, form textarea') as
+      HTMLInputElement | HTMLTextAreaElement | null;
     if (!input) throw new Error('Current question input not found');
     return input;
   }
@@ -95,7 +95,9 @@ describe('QuestionFlow autosave retry + history refresh (S54-58-CR-007/008)', ()
   async function typeAnswer(value: string) {
     const input = currentInput();
     const setter = Object.getOwnPropertyDescriptor(
-      window.HTMLInputElement.prototype,
+      input instanceof window.HTMLTextAreaElement
+        ? window.HTMLTextAreaElement.prototype
+        : window.HTMLInputElement.prototype,
       'value',
     )!.set!;
     await act(async () => {
