@@ -31,7 +31,11 @@ export default async function SubscriptionPage() {
   const list = notices.status === 'ok' ? notices.notices : [];
   if (overview.status === 'denied')
     return (
-      <BrandScope color={brand.color}>
+      <BrandScope
+        color={brand.color}
+        cornerStyle={brand.cornerStyle}
+        backgroundTone={brand.backgroundTone}
+      >
         <CpRoot>
           <TodayUnavailable locale={locale} />
         </CpRoot>
@@ -39,7 +43,11 @@ export default async function SubscriptionPage() {
     );
   const messages = getMessages(locale);
   return (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <ClientShell locale={locale} active={null} unread={unreadCount(list)}>
           <SubscriptionView

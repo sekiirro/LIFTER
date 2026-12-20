@@ -111,7 +111,7 @@ function TrendCard({
           })
         : t('progress.change', {
             change: withUnit(
-              `${trend.change > 0 ? '+' : MINUS}${n(Math.abs(trend.change))}`,
+              `\u2066${trend.change > 0 ? '+' : MINUS}${n(Math.abs(trend.change))}\u2069`,
             ),
             date: L(formatCalendarDate(trend.first.date, locale)),
           });
@@ -122,11 +122,6 @@ function TrendCard({
           <h3 id={titleId} className={styles.trendTitle}>
             <bdi>{label}</bdi>
           </h3>
-          <p className={styles.fine}>
-            {trend.rows.length === 1
-              ? t('progress.oneEntry')
-              : L(t('progress.entries', { n: n(trend.rows.length) }))}
-          </p>
         </div>
         {add ? <div className={styles.addSlot}>{add}</div> : null}
       </header>
@@ -134,7 +129,13 @@ function TrendCard({
         <>
           <div className={styles.figureRow}>
             <div>
-              <p className={styles.kicker}>{t('progress.latest')}</p>
+              <p className={styles.kicker}>
+                {t('progress.latest')}
+                {' · '}
+                <time dateTime={trend.latest.date}>
+                  {L(formatCalendarDate(trend.latest.date, locale))}
+                </time>
+              </p>
               {/* Value and unit share one text node (the e2e reads row values exactly). */}
               <p className={styles.figure}>{withUnit(n(trend.latest.value))}</p>
             </div>
@@ -163,7 +164,10 @@ function TrendCard({
           )}
           <details className={styles.history} open>
             <summary className={styles.historySummary}>
-              {t('progress.history')}
+              {t('progress.history')}{' '}
+              <span className={styles.historyCount}>
+                {n(trend.rows.length)}
+              </span>
             </summary>
             <ul className={styles.rows}>
               {trend.rows.slice(0, RECENT).map(renderRow)}

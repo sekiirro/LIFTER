@@ -85,34 +85,58 @@ export function SubscriptionView({
             </p>
           ) : null}
         </div>
-        {headline ? (
-          <p id="cp-sub-headline" className={styles.headline}>
-            {headline}
-          </p>
-        ) : null}
-        <p className={styles.body}>{t(model.bodyKey)}</p>
-        {model.termProgress !== null ? (
-          <div
-            className={styles.term}
-            role="meter"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={model.termProgress}
-            aria-valuetext={L(
-              t('sub.progress', {
-                n: formatUiNumber(model.termProgress, locale),
-              }),
-            )}
-            aria-label={t('sub.progress', {
-              n: formatUiNumber(model.termProgress, locale),
-            })}
-          >
-            <span
-              className={styles.termFill}
-              style={{ inlineSize: `${model.termProgress}%` }}
-            />
+        <div className={styles.heroBodyRow}>
+          <div className={styles.heroCopy}>
+            {headline ? (
+              <p id="cp-sub-headline" className={styles.headline}>
+                {headline}
+              </p>
+            ) : null}
+            <p className={styles.body}>{t(model.bodyKey)}</p>
+            {model.termProgress !== null ? (
+              <p className={styles.elapsed}>
+                {t('sub.progress', {
+                  n: formatUiNumber(model.termProgress, locale),
+                })}
+              </p>
+            ) : null}
           </div>
-        ) : null}
+          {model.termProgress !== null ? (
+            <div
+              className={styles.ringWrap}
+              role="meter"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={model.termProgress}
+              aria-valuetext={L(
+                t('sub.progress', {
+                  n: formatUiNumber(model.termProgress, locale),
+                }),
+              )}
+              aria-label={t('sub.progress', {
+                n: formatUiNumber(model.termProgress, locale),
+              })}
+            >
+              <svg className={styles.ring} viewBox="0 0 72 72" aria-hidden>
+                <circle className={styles.ringTrack} cx="36" cy="36" r="29" />
+                <circle
+                  className={styles.ringFill}
+                  cx="36"
+                  cy="36"
+                  r="29"
+                  strokeDasharray="182.21"
+                  strokeDashoffset={
+                    182.21 *
+                    (1 - Math.min(100, Math.max(0, model.termProgress)) / 100)
+                  }
+                />
+              </svg>
+              <span className={styles.ringPct} aria-hidden>
+                {formatUiNumber(model.termProgress, locale)}%
+              </span>
+            </div>
+          ) : null}
+        </div>
         {model.lastDay ||
         model.startDate ||
         model.packageName ||

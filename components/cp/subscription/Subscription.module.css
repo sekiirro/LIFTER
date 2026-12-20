@@ -33,23 +33,8 @@
   gap: 10px;
   padding: clamp(20px, 3vw, 28px);
   border-radius: var(--cp-radius-card);
-  background:
-    radial-gradient(
-      120% 90% at 0% 0%,
-      color-mix(in oklab, var(--tone) 12%, transparent),
-      transparent 60%
-    ),
-    var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
-}
-.hero:dir(rtl) {
-  background:
-    radial-gradient(
-      120% 90% at 100% 0%,
-      color-mix(in oklab, var(--tone) 12%, transparent),
-      transparent 60%
-    ),
-    var(--cp-card);
+  background: var(--cp-card);
+  border: 1px solid var(--cp-hairline);
 }
 .hero[data-tone='soon'] {
   --tone: var(--sys-orange);
@@ -99,6 +84,9 @@
   font-weight: 700;
   text-wrap: balance;
 }
+:lang(ar) .headline {
+  letter-spacing: 0;
+}
 .body {
   margin: 0;
   max-inline-size: 52ch;
@@ -126,19 +114,50 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* term progress (CP-BG-12): thin meter above the facts */
-.term {
-  block-size: 6px;
-  border-radius: 999px;
-  background: var(--cp-hairline);
-  overflow: hidden;
-  margin-block-start: 8px;
+/* term progress ring (inspired by Apple Activity Ring) */
+.heroBodyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 20px;
 }
-.termFill {
-  display: block;
+.heroCopy {
+  flex: 1 1 180px;
+  min-inline-size: 0;
+  display: grid;
+  gap: 8px;
+}
+.ringWrap {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 76px;
+  block-size: 76px;
+}
+.ring {
+  inline-size: 100%;
   block-size: 100%;
-  border-radius: inherit;
-  background: var(--cp-accent);
+  transform: rotate(-90deg);
+}
+.ringTrack {
+  fill: none;
+  stroke: var(--fill-3);
+  stroke-width: 6.5;
+}
+.ringFill {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 6.5;
+  stroke-linecap: round;
+}
+.ringPct {
+  position: absolute;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
 }
 
 /* ---------- overdue ---------- */
@@ -177,7 +196,7 @@
   padding: 18px 16px;
   border-radius: var(--cp-radius-card);
   background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  border: 1px solid var(--cp-hairline);
 }
 .cardTitle {
   margin: 0;
@@ -317,4 +336,20 @@
   line-height: 1.5;
   color: var(--label-2);
   text-wrap: pretty;
+}
+
+.elapsed {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--label-2);
+}
+@media (min-width: 960px) {
+  .page {
+    max-inline-size: 1040px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .page > :not(.card) {
+    grid-column: 1 / -1;
+  }
 }

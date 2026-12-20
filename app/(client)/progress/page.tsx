@@ -1,3 +1,4 @@
+import { formatCalendarDate } from '../../../components/client-portal/format';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { MeasurementAdd } from '../../../components/progress-coaching/MeasurementAdd';
@@ -74,7 +75,11 @@ export default async function ClientProgressPage() {
   };
   const unread = notices.status === 'ok' ? unreadCount(notices.notices) : 0;
   return (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <ClientShell locale={locale} active="progress" unread={unread}>
           <ToastProvider dismissLabel={messages['toast.dismiss']}>
@@ -109,7 +114,7 @@ export default async function ClientProgressPage() {
                     measurementId={m.id}
                     value={m.value}
                     updatedAt={m.updatedAt}
-                    fieldLabel={measurementFieldLabel(m, locale)}
+                    fieldLabel={`${measurementFieldLabel(m, locale)} · ${formatCalendarDate(m.recordedOn, locale)}`}
                     labels={editLabels}
                     correct={updateOwnMeasurementAction}
                   />

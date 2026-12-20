@@ -40,6 +40,7 @@ import {
 } from '../../../lib/design/preferences';
 import { clearPendingClientNotes } from '../../auth/SignOutForm';
 import { clearAllPaletteRecents } from '../../shell/wo/palette-recents';
+import { syncLocaleMetadata } from '../../../lib/i18n/client';
 import { spring } from '../core/motion';
 import { usePrefersReducedMotion } from '../core/usePrefersReducedMotion';
 import { useThemePreference } from '../core/useThemePreference';
@@ -109,92 +110,104 @@ export function SettingsView({
     <div className={styles.page}>
       <h1 className={styles.title}>{s.title}</h1>
 
-      <section className={styles.group} aria-labelledby="cp-set-account">
-        <h2 id="cp-set-account" className={styles.groupTitle}>
-          {s.account}
-        </h2>
-        <div className={styles.card}>
-          <UsernameRow action={usernameAction} current={username} strings={s} />
-        </div>
-      </section>
-
-      <section className={styles.group} aria-labelledby="cp-set-appearance">
-        <h2 id="cp-set-appearance" className={styles.groupTitle}>
-          {s.appearance}
-        </h2>
-        <div className={styles.card}>
-          <LanguageRow key={locale} locale={locale} label={s.language} />
-          <ThemeRow strings={s} />
-        </div>
-      </section>
-
-      <section
-        className={styles.group}
-        aria-labelledby="leaderboard-participation"
-      >
-        <div className={`${styles.card} ${styles.padded}`}>
-          <h2 id="leaderboard-participation" className={styles.rowTitle}>
-            {s.mayAppear}
+      <div className={styles.column}>
+        <section className={styles.group} aria-labelledby="cp-set-account">
+          <h2 id="cp-set-account" className={styles.groupTitle}>
+            {s.account}
           </h2>
-          <p className={styles.body}>{s.mayAppearBody}</p>
-          {!leaderboard.optedOut && !leaderboard.eligible ? (
-            <p className={styles.fine}>{s.ineligible}</p>
-          ) : null}
-          <OptOut
-            action={optOutAction}
-            optedOut={leaderboard.optedOut}
-            strings={s}
-          />
-        </div>
-      </section>
+          <div className={styles.card}>
+            <UsernameRow
+              action={usernameAction}
+              current={username}
+              strings={s}
+            />
+          </div>
+        </section>
 
-      <section className={styles.group} aria-labelledby="cp-set-help">
-        <h2 id="cp-set-help" className={styles.groupTitle}>
-          {s.help}
-        </h2>
-        <ul className={`${styles.card} ${styles.links}`}>
-          {(
-            [
-              [tourHref, Sparkles, s.tour],
-              ['/progress#timeline', History, s.history],
-              ['/my-forms', ClipboardList, s.forms],
-              ['/subscription', CreditCard, s.subscription],
-            ] as const
-          ).map(([href, Icon, label]) => (
-            <li key={label}>
-              <Link href={href} className={`${styles.linkRow} cp-press`}>
+        <section className={styles.group} aria-labelledby="cp-set-appearance">
+          <h2 id="cp-set-appearance" className={styles.groupTitle}>
+            {s.appearance}
+          </h2>
+          <div className={styles.card}>
+            <LanguageRow key={locale} locale={locale} label={s.language} />
+            <ThemeRow strings={s} />
+          </div>
+        </section>
+
+        <section
+          className={styles.group}
+          aria-labelledby="leaderboard-participation"
+        >
+          <div className={`${styles.card} ${styles.padded}`}>
+            <h2 id="leaderboard-participation" className={styles.rowTitle}>
+              {s.mayAppear}
+            </h2>
+            <p className={styles.body}>{s.mayAppearBody}</p>
+            {!leaderboard.optedOut && !leaderboard.eligible ? (
+              <p className={styles.fine}>{s.ineligible}</p>
+            ) : null}
+            <OptOut
+              action={optOutAction}
+              optedOut={leaderboard.optedOut}
+              strings={s}
+            />
+          </div>
+        </section>
+      </div>
+      <div className={styles.column}>
+        <section className={styles.group} aria-labelledby="cp-set-help">
+          <h2 id="cp-set-help" className={styles.groupTitle}>
+            {s.help}
+          </h2>
+          <ul className={`${styles.card} ${styles.links}`}>
+            {(
+              [
+                [tourHref, Sparkles, s.tour],
+                ['/progress#timeline', History, s.history],
+                ['/my-forms', ClipboardList, s.forms],
+                ['/subscription', CreditCard, s.subscription],
+              ] as const
+            ).map(([href, Icon, label]) => (
+              <li key={label}>
+                <Link href={href} className={`${styles.linkRow} cp-press`}>
+                  <span className={styles.icon} aria-hidden>
+                    <Icon size={18} />
+                  </span>
+                  <span className={styles.linkLabel}>{label}</span>
+                  <ChevronRight
+                    size={18}
+                    aria-hidden
+                    className={`${styles.chev} ${chevron}`}
+                  />
+                </Link>
+              </li>
+            ))}
+            <li className={styles.kbdOnly}>
+              <button
+                type="button"
+                className={`${styles.linkRow} ${styles.rowButton} cp-press`}
+                onClick={() =>
+                  window.dispatchEvent(new CustomEvent('cp:shortcuts'))
+                }
+              >
                 <span className={styles.icon} aria-hidden>
-                  <Icon size={18} />
+                  <Keyboard size={18} />
                 </span>
-                <span className={styles.linkLabel}>{label}</span>
+                <span className={styles.linkLabel}>{s.shortcuts}</span>
                 <ChevronRight
                   size={18}
                   aria-hidden
                   className={`${styles.chev} ${chevron}`}
                 />
-              </Link>
+              </button>
             </li>
-          ))}
-          <li className={styles.kbdOnly}>
-            <button
-              type="button"
-              className={`${styles.linkRow} ${styles.rowButton} cp-press`}
-              onClick={() =>
-                window.dispatchEvent(new CustomEvent('cp:shortcuts'))
-              }
-            >
-              <span className={styles.icon} aria-hidden>
-                <Keyboard size={18} />
-              </span>
-              <span className={styles.linkLabel}>{s.shortcuts}</span>
-            </button>
-          </li>
-        </ul>
-      </section>
+          </ul>
+        </section>
 
-      <section className={styles.group} aria-label={s.signOutTitle}>
-        <SignOutRow strings={s} demo={mode === 'demo'} />
-      </section>
+        <section className={styles.group} aria-label={s.signOutTitle}>
+          <SignOutRow strings={s} demo={mode === 'demo'} />
+        </section>
+      </div>
     </div>
   );
 }
@@ -407,6 +420,7 @@ function LanguageRow({ locale, label }: { locale: Locale; label: string }) {
         if (next === value) return;
         setValue(next);
         document.cookie = serializePreferenceCookie(LOCALE_COOKIE, next);
+        syncLocaleMetadata(next);
         if (router) start(() => router.refresh());
         else window.location.reload();
       }}
