@@ -975,7 +975,9 @@ export function QuestionControl({ onChange, ...rest }: QuestionControlProps) {
       ) : (
         <QuestionControlInner
           {...rest}
-          onChange={(value, meta) => onChange(value, meta)}
+          onChange={(value) =>
+            onChange(value, { viaArrowKey: viaArrow.current })
+          }
         />
       )}
     </div>

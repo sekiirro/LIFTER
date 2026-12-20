@@ -4,7 +4,6 @@ import { AnimatePresence } from 'motion/react';
 import {
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useState,
   type ReactNode,
@@ -40,9 +39,6 @@ export function CpClientForm({
   const onSubmitted = useCallback(() => {
     if (introOnSubmit) setIntro(true);
   }, [introOnSubmit]);
-  useEffect(() => {
-    if (intro) router?.prefetch('/home');
-  }, [intro, router]);
   const toKitchen = useCallback(() => {
     router?.push('/home');
   }, [router]);
@@ -51,8 +47,6 @@ export function CpClientForm({
       <CpQuestionnaire
         locale={locale}
         header={header}
-        formTitle={assignment.formTitle}
-        sections={assignment.sections}
         questions={assignment.questions}
         adapter={adapter}
         assignmentId={assignmentId}
@@ -63,7 +57,6 @@ export function CpClientForm({
         history={assignment.history}
         relationshipActive={assignment.relationshipActive}
         onSubmitted={onSubmitted}
-        handoffToIntro={introOnSubmit}
       />
       <AnimatePresence>
         {intro ? (

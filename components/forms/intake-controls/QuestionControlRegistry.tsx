@@ -206,7 +206,7 @@ export function QuestionControlRegistry({
     question.presentation?.renderer !== 'amountSlider'
   ) {
     return (
-      <label className={styles.inputField}>
+      <label>
         <span>{label}</span>
         <input
           type="range"
@@ -221,10 +221,10 @@ export function QuestionControlRegistry({
           typeof value === 'number'
             ? value >= band.min &&
               value <= band.max && (
-                <span key={`${band.min}-${band.max}`}>{band.text[locale]}</span>
+                <span key={`${band.min}-${band.max}`}>{band.text}</span>
               )
             : index === 0 && (
-                <span key={`${band.min}-${band.max}`}>{band.text[locale]}</span>
+                <span key={`${band.min}-${band.max}`}>{band.text}</span>
               ),
         )}
       </label>
