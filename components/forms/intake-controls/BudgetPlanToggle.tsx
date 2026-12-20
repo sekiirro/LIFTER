@@ -12,6 +12,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Check, Coins, Crown, Wallet } from 'lucide-react';
 import { useId } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
+import { budgetFoods } from '../../../lib/forms/budget-foods';
 import { getBudgetTierTone } from '../../../lib/forms/presentation';
 import styles from './IntakeControls.module.css';
 
@@ -61,13 +62,14 @@ export function BudgetPlanToggle({
         const selected = value === choice;
         const tone = getBudgetTierTone(choice);
         const title = optionLabels?.[index]?.[locale] ?? choice;
-        const prefix = `${choice}:`;
-        const foods = (foodsQuestion?.choices ?? [])
-          .map((fc, fi) => ({
-            choice: fc,
-            label: foodsQuestion?.optionLabels?.[fi]?.[locale] ?? fc,
-          }))
-          .filter((item) => item.choice.startsWith(prefix));
+        const foods = budgetFoods(
+          foodsQuestion?.choices ?? [],
+          foodsQuestion?.optionLabels,
+          choice,
+        ).map((food) => ({
+          choice: food.choice,
+          label: food.label?.[locale] ?? food.choice,
+        }));
 
         return (
           <div

@@ -1,5 +1,6 @@
 'use client';
 
+import { budgetFoods } from '../../../lib/forms/budget-foods';
 import type { Locale } from '../../../lib/design/preferences';
 import {
   resolveQuestionPresentation,
@@ -503,11 +504,23 @@ export function QuestionControlRegistry({
         </div>
       );
     }
+    const foods =
+      question.id === 'N08.foods' && typeof answers.N08 === 'string'
+        ? budgetFoods(
+            question.choices ?? [],
+            question.optionLabels,
+            answers.N08,
+          )
+        : undefined;
     return (
       <ChoiceChips
         label={label}
-        choices={question.choices ?? []}
-        optionLabels={question.optionLabels}
+        choices={foods?.map((food) => food.choice) ?? question.choices ?? []}
+        optionLabels={
+          foods?.map(
+            (food) => food.label ?? { en: food.choice, ar: food.choice },
+          ) ?? question.optionLabels
+        }
         value={selected}
         multiple
         locale={locale}
