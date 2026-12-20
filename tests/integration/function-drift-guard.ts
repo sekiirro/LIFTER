@@ -452,10 +452,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'app_private.f15_answer_values_valid(jsonb,jsonb)',
-    migration: [
-      '20270108150400_f15_derived_option_answer_validation.sql',
-      '20261112031600_f15_direct_rpc_answer_validation.sql',
-    ],
+    migration: '20270220000000_f15_intake_v3_and_presentation.sql',
     name: 'app_private.f15_answer_values_valid',
   },
   {
@@ -481,7 +478,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.read_client_intake_destination()',
-    migration: '20270128130000_fr005_intake_destination_excludes_checkins.sql',
+    migration: '20270221000000_f15_superseded_form_assignments.sql',
     name: 'public.read_client_intake_destination',
   },
   {
@@ -498,6 +495,7 @@ export const guardedFunctions = [
   {
     identity: 'app_private.f15_valid_builder_definition(jsonb,boolean)',
     migration: [
+      '20270217000000_f15_conditional_dependency_validation.sql',
       '20270108150500_f15_nested_definition_bounds.sql',
       '20270108150300_f15_nested_rule_recursive_validation.sql',
       '20270108150100_f15_nested_form_rules.sql',
@@ -524,7 +522,7 @@ export const guardedFunctions = [
   {
     identity:
       'app_private.save_workspace_form_draft(uuid,uuid,integer,jsonb,uuid,uuid,text)',
-    migration: '20261112031400_f15_review16_followup.sql',
+    migration: '20270217000000_f15_conditional_dependency_validation.sql',
     name: 'app_private.save_workspace_form_draft',
   },
   {
@@ -548,7 +546,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'app_private.reconcile_f15_form_assignment(uuid,uuid)',
-    migration: '20261112031500_f15_po12_decisions.sql',
+    migration: '20270219010000_f15_automatic_client_onboarding.sql',
     name: 'app_private.reconcile_f15_form_assignment',
   },
   {
@@ -660,7 +658,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.ready_and_publish_plan(uuid,bigint,bigint,uuid)',
-    migration: '20261121000000_f17_workout_publish_intake_gate.sql',
+    migration: '20270219020000_f15_intake_publish_gates.sql',
     name: 'public.ready_and_publish_plan',
   },
   {
