@@ -256,17 +256,20 @@ test('production Builder keeps its tools in view and supports keyboard reorderin
   ).toBeInViewport();
 
   await page.getByRole('button', { name: 'Outline' }).click();
-  const sections = page.locator('.tfs-outline-list section');
-  let rows = page.locator('.tfs-outline-list [data-outline]');
-  for (let index = 0; index < (await sections.count()); index += 1) {
-    const sectionRows = sections.nth(index).locator('[data-outline]');
-    if ((await sectionRows.count()) > 1) {
-      rows = sectionRows;
-      break;
-    }
-  }
+  const outlines = page.locator('.tfs-outline-list');
+  const outlineCount = await outlines.count();
+  const outlineVisibility = await outlines.evaluateAll((nodes) =>
+    nodes.map((node) => node.getClientRects().length > 0),
+  );
+  console.log('Builder outlines:', {
+    count: outlineCount,
+    visible: outlineVisibility,
+  });
+  const outline = outlines.filter({ visible: true });
+  await expect(outline).toHaveCount(1);
+  const rows = outline.locator('[data-outline]');
   expect(await rows.count()).toBeGreaterThan(1);
-  const allRows = page.locator('.tfs-outline-list [data-outline]');
+  const allRows = outline.locator('[data-outline]');
   const allIds = await allRows.evaluateAll((nodes) =>
     nodes.map((node) => node.getAttribute('data-outline')),
   );
@@ -281,6 +284,7 @@ test('production Builder keeps its tools in view and supports keyboard reorderin
     .getAttribute('data-outline');
   const globalIndex = allIds.indexOf(movedId);
   await rows.nth(movingIndex).focus();
+  await expect(rows.nth(movingIndex)).toBeFocused();
   await page.keyboard.press('Alt+ArrowDown');
   await expect(allRows.nth(globalIndex + 1)).toHaveAttribute(
     'data-outline',

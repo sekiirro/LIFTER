@@ -248,6 +248,11 @@ async function advanceToGoal(
   if (useKeyboard) {
     await firstChoice.focus();
     await page.keyboard.press('Space');
+    const next = page.getByRole('button', {
+      name: locale === 'en' ? 'Next question' : 'السؤال التالي',
+    });
+    await next.focus();
+    await page.keyboard.press('Enter');
   } else {
     await firstChoice.click({ noWaitAfter: true });
   }
@@ -905,6 +910,9 @@ test('real route supports keyboard progression and presents the same safe not-fo
   ]);
   const keyboardAssignmentId = await createFreshAssignment();
   await advanceToGoal(page, keyboardAssignmentId, 'en', true);
+  const next = page.getByRole('button', { name: 'Next question' });
+  await next.focus();
+  await page.keyboard.press('Enter');
   const goal = page.getByRole('textbox', { name: 'Your goal' });
   await goal.focus();
   await goal.fill('Build strength');
@@ -915,7 +923,6 @@ test('real route supports keyboard progression and presents the same safe not-fo
         .url()
         .includes(`/api/forms/assignments/${keyboardAssignmentId}/draft`),
   );
-  const next = page.getByRole('button', { name: 'Next question' });
   await next.focus();
   const saveResponse = await blurSave;
   const saveBody = await saveResponse.json();
