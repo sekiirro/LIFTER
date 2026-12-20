@@ -919,6 +919,8 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
       ) {
         issues.push({ code: 'invalid_image_choice_assets', questionId });
       }
+      // The approved master intake definition fixes this pair to N07.meal_count
+      // and N07.training_timing; keep the exception aligned with that form.
       if (
         question.type === 'mealCount' &&
         (question.id !== 'N07.meal_count' ||
