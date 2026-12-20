@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { scheduleDraftAutosave } from '../../../lib/forms/autosave-timing';
 import {
   blankDraft,
-  findConditionCycles,
+  findInvalidDependencies,
   titleIsValid,
 } from '../../../lib/forms/builder-model';
 import type {
@@ -31,6 +31,7 @@ export type SessionIssue =
   | 'default_selected'
   | 'invalid_translation'
   | 'cycle'
+  | 'dependency'
   | 'error';
 
 /** Problems only a reload can fix; every other one clears on the next edit so autosave resumes. */
@@ -221,8 +222,13 @@ export function useStudioSession(
       setIssue('title');
       return null;
     }
-    if (findConditionCycles(current).length) {
-      setIssue('cycle');
+    const depIssues = findInvalidDependencies(current);
+    if (depIssues.length) {
+      setIssue(
+        depIssues.some((d) => d.code === 'condition_cycle')
+          ? 'cycle'
+          : 'dependency',
+      );
       return null;
     }
     return guarded(async () => {
@@ -310,8 +316,13 @@ export function useStudioSession(
         setIssue('title');
         return null;
       }
-      if (findConditionCycles(draft).length) {
-        setIssue('cycle');
+      const depIssues = findInvalidDependencies(draft);
+      if (depIssues.length) {
+        setIssue(
+          depIssues.some((d) => d.code === 'condition_cycle')
+            ? 'cycle'
+            : 'dependency',
+        );
         return null;
       }
       if (snap(draft) !== savedSnap || isNew) {

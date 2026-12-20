@@ -1,9 +1,10 @@
 'use client';
 
 import { Fragment, useState } from 'react';
-import { CalendarClock, Plus } from 'lucide-react';
+import { CalendarClock, Plus, Trash2 } from 'lucide-react';
 import type { Locale } from '../../../lib/design/preferences';
 import type {
+  FormsDraftSendingRule,
   FormsSendingRulesResult,
   FormsSendingPolicy,
   ApprovedClientOption,
@@ -26,6 +27,7 @@ import type {
   CheckinConfigurationResult,
   CheckinConfigureStatus,
 } from '../../../lib/progress-coaching/checkins/configuration-types';
+import { AlertDialog } from '../../ui/AlertDialog';
 import { ResponsiveDialog } from '../../ui/ResponsiveDialog';
 import { localized } from './form-labels';
 
@@ -33,6 +35,12 @@ export type DeliveryActions = {
   configureDelivery?: (
     input: DeliveryRuleInput,
   ) => Promise<'configured' | 'invalid' | 'unavailable'>;
+  removeDelivery?: (
+    formId: string,
+    scope?: 'all' | 'draft_only',
+  ) => Promise<
+    'deleted' | 'deactivated' | 'not_found' | 'invalid' | 'unavailable'
+  >;
   readWeekly?: () => Promise<CheckinConfigurationResult>;
   configureWeekly?: (input: {
     workspaceId: string;
@@ -119,6 +127,20 @@ function PolicyDetails({
   );
 }
 
+function draftToPolicyView(rule: FormsDraftSendingRule): FormsSendingPolicy {
+  return {
+    formId: rule.formId,
+    versionNumber: rule.draftRevision,
+    audienceKind: rule.audienceKind,
+    specificClientIds: rule.specificClientIds,
+    triggerKind: rule.triggerKind,
+    timing: rule.timing,
+    stopConditions: rule.stopConditions,
+    configuredAt: rule.configuredAt,
+    updatedAt: rule.updatedAt,
+  };
+}
+
 export function StudioDelivery({
   locale,
   forms,
@@ -143,6 +165,12 @@ export function StudioDelivery({
   const ar = locale === 'ar';
   const m = getMessages(locale);
   const [editor, setEditor] = useState<StaffFormDraft | null>(null);
+  const [removing, setRemoving] = useState<{
+    form: StaffFormDraft;
+    scope: 'all' | 'draft_only';
+  } | null>(null);
+  const [removeBusy, setRemoveBusy] = useState(false);
+  const [removeNotice, setRemoveNotice] = useState<string>('');
   const [chooseRule, setChooseRule] = useState(false);
   const [weeklyOpen, setWeeklyOpen] = useState(false);
   const [weeklyChoice, setWeeklyChoice] = useState('');
@@ -171,8 +199,16 @@ export function StudioDelivery({
   const visibleForms = forms.filter(
     ({ id }) => !selectedId || id === selectedId,
   );
-  const ruleFor = (id: string) =>
+  const publishedRuleFor = (id: string) =>
     rules?.policies.find(({ formId }) => formId === id);
+  const draftRuleFor = (id: string) =>
+    rules?.draftRules?.find(({ formId }) => formId === id);
+  const ruleFor = (id: string) => {
+    const form = forms.find((item) => item.id === id);
+    const dr = draftRuleFor(id);
+    if (form?.status === 'draft' && dr) return draftToPolicyView(dr);
+    return publishedRuleFor(id) ?? (dr ? draftToPolicyView(dr) : undefined);
+  };
   const currentWeekly = weekly?.status === 'ok' ? weekly.current : null;
   const weeklyName =
     currentWeekly && forms.find(({ id }) => id === currentWeekly.formId);
@@ -182,8 +218,7 @@ export function StudioDelivery({
       actions.configureDelivery &&
       weekly?.status === 'ok' &&
       currentWeekly?.formId !== form.id &&
-      form.status !== 'retired' &&
-      (form.status === 'published' || ruleFor(form.id)),
+      form.status !== 'retired',
     );
   const eligible = visibleForms.filter(canEdit);
   const add = () => {
@@ -205,14 +240,11 @@ export function StudioDelivery({
           {ar ? 'أضف قاعدة' : 'Add rule'}
         </button>
       </header>
-      {eligible.some(({ id }) => !ruleFor(id)) ? null : (
-        // Say why "Add rule" is off instead of leaving a silent disabled button.
-        <p className="m-0 text-footnote text-label-secondary">
-          {ar
-            ? 'مفيش استمارة تقدر تعملها قاعدة إرسال دلوقتي. انشر استمارة جديدة الأول.'
-            : 'No form can get a new sending rule right now. Publish another form first.'}
-        </p>
-      )}
+      {removeNotice ? (
+        <div className="fs-banner" role="status">
+          <strong>{removeNotice}</strong>
+        </div>
+      ) : null}
       {rules ? (
         <div className="fs-banner">
           <strong>
@@ -227,9 +259,36 @@ export function StudioDelivery({
           {!rules.schedulerActive && (
             <p>
               {ar
-                ? 'القواعد المحفوظة لسه مش بتبعت تلقائي.'
-                : 'Saved rules are not sending automatically.'}
+                ? 'القواعد المحفوظة لسه مش بتبعت تلقائي. مفيش مجدول خلفية مفعّل لإرسال الاستمارات حالياً — القواعد المراجعة هتستنى النشر وجدولة الإرسال.'
+                : 'Saved rules are not sending automatically. No intake delivery background scheduler is currently active; rules on drafts apply on publish.'}
             </p>
+          )}
+          {(rules.lastDeliveryRunAt ||
+            rules.alertsSchedulerActive !== undefined) && (
+            <div className="tfs-banner-meta">
+              {rules.lastDeliveryRunAt ? (
+                <small>
+                  {ar ? 'آخر تشغيل لمجدول الإرسال' : 'Last delivery run'}:{' '}
+                  {new Intl.DateTimeFormat(ar ? 'ar-EG-u-nu-latn' : 'en-GB', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                    timeZone: 'Africa/Cairo',
+                  }).format(new Date(rules.lastDeliveryRunAt))}
+                  {rules.lastDeliveryRunStatus === 'partial_error'
+                    ? ar
+                      ? ' · تم رصد أخطاء جزئية'
+                      : ' · partial error'
+                    : ''}
+                </small>
+              ) : null}
+              {rules.alertsSchedulerActive !== undefined ? (
+                <small>
+                  {ar
+                    ? `مراقبة التنبيهات المتأخرة: ${rules.alertsSchedulerActive ? 'شغّالة' : 'متوقفة'} (منفصلة عن الإرسال)`
+                    : `Late-submission alert monitor: ${rules.alertsSchedulerActive ? 'On' : 'Off'} (separate from form delivery)`}
+                </small>
+              ) : null}
+            </div>
           )}
         </div>
       ) : (
@@ -296,13 +355,38 @@ export function StudioDelivery({
       {visibleForms
         .filter(({ id }) => id !== currentWeekly?.formId)
         .map((form) => {
-          const rule = ruleFor(form.id);
+          const publishedRule = publishedRuleFor(form.id);
+          const draftRule = draftRuleFor(form.id);
+          const rule =
+            form.status === 'draft' && draftRule
+              ? draftToPolicyView(draftRule)
+              : (publishedRule ??
+                (draftRule ? draftToPolicyView(draftRule) : undefined));
+          const isDraftRule = Boolean(
+            draftRule && (form.status === 'draft' || !publishedRule),
+          );
+          const wasDeactivated = Boolean(
+            !rule && rules?.deactivatedFormIds?.includes(form.id),
+          );
           return (
             <article className="fs-block" key={form.id}>
               <div className="fs-block-header">
                 <h3>
                   <bdi>{localized(form.title, locale)}</bdi>
                 </h3>
+                {isDraftRule ? (
+                  <span className="tfs-badge" data-tone="warn">
+                    {ar
+                      ? 'قاعدة مسودة — تطبق عند النشر'
+                      : 'Draft rule · applies on publish'}
+                  </span>
+                ) : wasDeactivated ? (
+                  <span className="tfs-badge">
+                    {ar
+                      ? 'متوقفة (السجل محفوظ)'
+                      : 'Deactivated · history preserved'}
+                  </span>
+                ) : null}
                 <button
                   type="button"
                   className="fs-link"
@@ -317,6 +401,26 @@ export function StudioDelivery({
                       ? 'إعداد الإرسال'
                       : 'Set up delivery'}
                 </button>
+                {rule && actions.removeDelivery && rules ? (
+                  <button
+                    type="button"
+                    className="fs-link text-destructive"
+                    disabled={removeBusy}
+                    aria-label={
+                      ar ? 'احذف قاعدة الإرسال' : 'Remove delivery rule'
+                    }
+                    onClick={() =>
+                      setRemoving({
+                        form,
+                        scope:
+                          draftRule && publishedRule ? 'draft_only' : 'all',
+                      })
+                    }
+                  >
+                    <Trash2 size={14} aria-hidden />
+                    {ar ? 'احذف' : 'Remove'}
+                  </button>
+                ) : null}
               </div>
               {rule ? (
                 <>
@@ -330,9 +434,16 @@ export function StudioDelivery({
                     locale={locale}
                     approved={rules?.approvedClients ?? []}
                   />
+                  {isDraftRule ? (
+                    <small className="block">
+                      {ar
+                        ? 'متاحة للتعديل في المسودة فقط؛ الإرسال الفعلي والتفعيل مرتبط بالنشر.'
+                        : 'Saved on this draft only — assignment delivery stays restricted until this version is published.'}
+                    </small>
+                  ) : null}
                   {form.status === 'published' &&
                     form.revision !== rule.versionNumber && (
-                      <small>
+                      <small className="block">
                         {ar
                           ? 'القاعدة بتستخدم نسخة أقدم.'
                           : 'The rule is pinned to an earlier version.'}
@@ -423,7 +534,7 @@ export function StudioDelivery({
       >
         {editor && (
           <DeliveryEditor
-            key={editor.id}
+            key={`${editor.id}:${editor.status}:${editor.revision}`}
             form={editor}
             locale={locale}
             rule={ruleFor(editor.id)}
@@ -434,11 +545,70 @@ export function StudioDelivery({
             onCancel={() => setEditor(null)}
             onSaved={() => {
               setEditor(null);
+              setRemoveNotice('');
               void refresh();
             }}
           />
         )}
       </ResponsiveDialog>
+      {removing ? (
+        <AlertDialog
+          open
+          onOpenChange={(open) => {
+            if (!open && !removeBusy) setRemoving(null);
+          }}
+          title={
+            removing.scope === 'draft_only'
+              ? ar
+                ? 'إلغاء تعديل قاعدة المسودة؟'
+                : 'Discard draft rule change?'
+              : ar
+                ? 'حذف قاعدة الإرسال؟'
+                : 'Remove delivery rule?'
+          }
+          description={
+            removing.scope === 'draft_only'
+              ? ar
+                ? 'هيمسح قاعدة المسودة ويرجع للقاعدة المنشورة الحالية من غير ما يأثر على العملاء.'
+                : 'Deletes the pending draft rule and keeps the currently published rule unchanged.'
+              : ar
+                ? 'لو مفيش مهام مرسلة على القاعدة هتتمسح نهائياً؛ ولو ليها سجل إرسال تاريخي هتتوقف بأمان مع حفظ السجل.'
+                : 'Unused rules are deleted immediately. Rules with historical assignments are safely deactivated while preserving assignment audit history.'
+          }
+          confirmLabel={
+            removing.scope === 'draft_only'
+              ? ar
+                ? 'امسح التعديل'
+                : 'Discard'
+              : ar
+                ? 'احذف القاعدة'
+                : 'Remove rule'
+          }
+          cancelLabel={ar ? 'إلغاء' : 'Cancel'}
+          onConfirm={() => {
+            if (!actions.removeDelivery || removeBusy) return;
+            setRemoveBusy(true);
+            void actions
+              .removeDelivery(removing.form.id, removing.scope)
+              .then((status) => {
+                if (status === 'deleted') {
+                  setRemoveNotice(
+                    ar ? 'تم مسح قاعدة الإرسال.' : 'Delivery rule deleted.',
+                  );
+                } else if (status === 'deactivated') {
+                  setRemoveNotice(
+                    ar
+                      ? 'تم إيقاف القاعدة مع الحفاظ على سجل المهام التاريخية.'
+                      : 'Delivery rule deactivated — historical assignments preserved.',
+                  );
+                }
+                setRemoving(null);
+                return refresh();
+              })
+              .finally(() => setRemoveBusy(false));
+          }}
+        />
+      ) : null}
       <ResponsiveDialog
         open={weeklyOpen}
         onOpenChange={setWeeklyOpen}

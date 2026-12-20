@@ -1,9 +1,12 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { CheckCircle2, Clock, AlertCircle, FileText } from 'lucide-react';
 import { Select } from '../ui/Select';
 import { Button } from '../ds/Button';
 import type { Tone } from '../ds/StatusPill';
+
+type IntakeTone = Extract<Tone, 'gray' | 'green' | 'blue' | 'orange' | 'red'>;
 import type {
   IntakeFormOption,
   IntakeSelectionStatus,
@@ -23,13 +26,21 @@ export type IntakeSelectionCopy = {
   state: Record<'none' | IntakeSelectionStatus, string>;
 };
 
-const TONE: Record<'none' | IntakeSelectionStatus, Tone> = {
+const TONE: Record<'none' | IntakeSelectionStatus, IntakeTone> = {
   none: 'gray',
   assigned: 'green',
   waiting_for_approval: 'blue',
   conflict: 'orange',
   not_found: 'red',
   unavailable: 'red',
+};
+
+const TINT_BG: Record<IntakeTone, string> = {
+  gray: 'var(--fill-3)',
+  green: 'var(--tinted-green)',
+  blue: 'var(--tinted-blue)',
+  orange: 'var(--tinted-orange)',
+  red: 'var(--tinted-red)',
 };
 
 /** Staff pick the intake form for an approved client (ARCH-003); never a default. */
@@ -68,6 +79,17 @@ export function IntakeSelection({
   );
   const [busy, startTransition] = useTransition();
   const chosen = forms.find((form) => form.id === formId);
+  const tone = TONE[state];
+  const StatusIcon =
+    state === 'assigned'
+      ? CheckCircle2
+      : state === 'waiting_for_approval'
+        ? Clock
+        : state === 'conflict' ||
+            state === 'not_found' ||
+            state === 'unavailable'
+          ? AlertCircle
+          : null;
 
   const submit = () => {
     if (!chosen || busy) return;
@@ -83,27 +105,52 @@ export function IntakeSelection({
   };
 
   return (
-    <div className="min-w-0 px-4 pt-5 md:px-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-[1720px] px-4 pt-5 md:px-6">
       <section
         aria-labelledby="intake-sel-title"
-        className="grid max-w-[40rem] gap-3 rounded-xl continuous bg-grouped-secondary p-4"
+        className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-grouped-secondary px-5 py-4 shadow-[0_0_0_0.5px_color-mix(in_srgb,var(--label)_9%,transparent)]"
       >
-        <div className="grid gap-1">
-          <h3
-            id="intake-sel-title"
-            className="m-0 text-headline font-semibold text-label"
-          >
-            {copy.title}
-          </h3>
-          <p className="m-0 text-footnote text-secondary-label">{copy.hint}</p>
+        <div className="grid min-w-0 flex-1 basis-[18rem] gap-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <FileText
+              size={15}
+              aria-hidden="true"
+              className="shrink-0 text-[var(--tint-text)]"
+            />
+            <h3
+              id="intake-sel-title"
+              className="m-0 text-sm font-semibold text-label"
+            >
+              {copy.title}
+            </h3>
+            {state !== 'none' && (
+              <span
+                role="status"
+                aria-live="polite"
+                data-state={state}
+                className="inline-flex min-h-[22px] items-center gap-1 rounded-full px-2.5 text-xs font-semibold"
+                style={{
+                  background: TINT_BG[tone],
+                  color: `var(--sys-${tone}-text)`,
+                }}
+              >
+                {StatusIcon && <StatusIcon size={12} aria-hidden="true" />}
+                {copy.state[state]}
+              </span>
+            )}
+          </div>
+          <p className="m-0 text-xs leading-relaxed text-label-secondary">
+            {copy.hint}
+          </p>
         </div>
+
         {forms.length === 0 ? (
-          <p className="m-0 text-subheadline text-secondary-label">
+          <p className="m-0 text-sm text-label-secondary">
             {hasPublishedForms ? copy.staleTerms : copy.noForms}
           </p>
         ) : (
-          <div className="flex flex-wrap items-end gap-3">
-            <div className="min-w-[14rem] max-w-[24rem] flex-1">
+          <div className="flex flex-wrap items-end gap-2.5 max-sm:w-full">
+            <div className="min-w-[16rem] flex-1 sm:w-[22rem] sm:flex-none">
               <Select
                 label={copy.label}
                 placeholder={copy.placeholder}
@@ -124,22 +171,26 @@ export function IntakeSelection({
             <Button
               type="button"
               variant="filled"
+              size="xl"
+              shape="capsule"
               onClick={submit}
               disabled={!chosen || busy}
+              className="min-h-11 max-sm:w-full"
             >
               {busy ? copy.pending : copy.submit}
             </Button>
           </div>
         )}
-        <p
-          role="status"
-          aria-live="polite"
-          data-state={state}
-          className="m-0 text-subheadline font-medium"
-          style={{ color: `var(--sys-${TONE[state]}-text)` }}
-        >
-          {copy.state[state]}
-        </p>
+        {state === 'none' && (
+          <span
+            role="status"
+            aria-live="polite"
+            data-state={state}
+            className="sr-only"
+          >
+            {copy.state[state]}
+          </span>
+        )}
       </section>
     </div>
   );

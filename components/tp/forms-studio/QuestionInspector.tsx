@@ -7,7 +7,15 @@
  */
 import { StudioRuleTester } from './StudioRuleTester';
 import { useId, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronDown,
+  GitBranch,
+  Plus,
+  TriangleAlert,
+  X,
+} from 'lucide-react';
 import { LabelInput } from '../../auth/LabelInput';
 import { Select } from '../../ui/Select';
 import { RuleGroupBuilder } from './RuleGroupBuilder';
@@ -24,8 +32,14 @@ import type {
   StaffFormQuestion,
 } from '../../../lib/forms/staff-contracts';
 import {
+  COMPATIBLE_RENDERERS_BY_TYPE,
+  RENDERER_LABELS,
+  resolveQuestionPresentation,
+} from '../../../lib/forms/presentation';
+import {
   APPROVED_FORM_BOUNDS,
   type FormAnswerType,
+  type QuestionRendererKey,
 } from '../../../lib/forms/validation';
 import {
   conditionValueText,
@@ -38,6 +52,8 @@ import {
   MEAL_COUNT_ID,
   TRAINING_TIMING_ID,
   configureAnswerType,
+  eligibleConditionSources,
+  findInvalidDependencies,
   formatWesternNumber,
   hasChoices,
   isNonAnswerable,
@@ -46,7 +62,6 @@ import {
   renameQuestionId,
   typeCharLimit,
   validateQuestionId,
-  wouldCreateConditionCycle,
 } from '../../../lib/forms/builder-model';
 
 const num = (text: string): number | undefined => {
@@ -88,14 +103,10 @@ export function QuestionInspector({
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const uid = useId();
   const q = question;
-  const [panel, setPanel] = useState<
-    'content' | 'answer' | 'logic' | 'advanced'
-  >('content');
+  const [panel, setPanel] = useState<'settings' | 'logic'>('settings');
   const panels = [
-    ['content', locale === 'ar' ? 'المحتوى' : 'Content'],
-    ['answer', locale === 'ar' ? 'الإجابة' : 'Answer'],
+    ['settings', locale === 'ar' ? 'الإعدادات' : 'Settings'],
     ['logic', locale === 'ar' ? 'المنطق' : 'Logic'],
-    ['advanced', locale === 'ar' ? 'متقدم' : 'Advanced'],
   ] as const;
   const [idState, setIdState] = useState<{
     forId: string;
@@ -114,11 +125,28 @@ export function QuestionInspector({
   const maxChars = typeCharLimit(q.type);
   const nonAnswerable = isNonAnswerable(q.type);
   const others = form.questions.filter((item) => item.id !== q.id);
-  const answerableOthers = others.filter(
-    (item) =>
-      !isNonAnswerable(item.type) &&
-      !wouldCreateConditionCycle(form, q.id, item.id),
+  const answerableOthers = eligibleConditionSources(form, q.id);
+  const qDepIssues = findInvalidDependencies(form).filter(
+    (d) => d.questionId === q.id,
   );
+  const qDepIssue = qDepIssues[0];
+  const qDepText = qDepIssue
+    ? qDepIssue.code === 'condition_order'
+      ? locale === 'ar'
+        ? 'الشرط معتمد على سؤال جاي بعد السؤال ده — اختار سؤال سابق'
+        : 'Depends on a question later in the form — pick an earlier question'
+      : qDepIssue.code === 'self_condition'
+        ? locale === 'ar'
+          ? 'السؤال ماينفعش يعتمد على نفسه'
+          : 'A question cannot depend on itself'
+        : qDepIssue.code === 'condition_cycle'
+          ? locale === 'ar'
+            ? 'الشرط عامل دايرة مع سؤال تاني'
+            : 'Conditions form a circular loop'
+          : locale === 'ar'
+            ? 'الشرط بيشير لسؤال غير صالح أو ممسوح'
+            : 'Condition points to a missing or non-answerable question'
+    : null;
 
   function commitQuestionId() {
     const check = validateQuestionId(form, q.id, idDraft);
@@ -233,10 +261,8 @@ export function QuestionInspector({
         mapped ? `${srcName} — ${mapped}` : srcName,
       ]);
     }
-    if (q.when)
-      rows.push([
-        m['forms.staffConditional'],
-        summarizeRule(q.when, {
+    const ruleSummary = q.when
+      ? summarizeRule(q.when, {
           all: m['s93.fr.summaryAll'],
           any: m['s93.fr.summaryAny'],
           question: (id) => {
@@ -263,8 +289,9 @@ export function QuestionInspector({
                 : m['s93.fm.valueFalse'];
             return `“${raw}”`;
           },
-        }),
-      ]);
+        })
+      : '';
+    if (q.when) rows.push([m['forms.staffConditional'], ruleSummary]);
     return (
       <div className="flex flex-col gap-3">
         {heading}
@@ -274,19 +301,7 @@ export function QuestionInspector({
             .filter(([key]) => {
               if (!studioLanguage) return true;
               if (panel === 'logic') return key === m['forms.staffConditional'];
-              if (panel === 'advanced')
-                return key === m['forms.staffQuestionId'];
-              if (panel === 'answer')
-                return (
-                  key === m['forms.staffChoices'] ||
-                  key === m['s93.fr.derivedSummary']
-                );
-              return (
-                key !== m['forms.staffConditional'] &&
-                key !== m['forms.staffQuestionId'] &&
-                key !== m['forms.staffChoices'] &&
-                key !== m['s93.fr.derivedSummary']
-              );
+              return key !== m['forms.staffConditional'];
             })
             .map(([k, v]) => (
               <div key={k} className="min-w-0">
@@ -428,19 +443,51 @@ export function QuestionInspector({
         : undefined,
   }));
 
+  const logicSummaryText = q.when
+    ? summarizeRule(q.when, {
+        all: m['s93.fr.summaryAll'],
+        any: m['s93.fr.summaryAny'],
+        question: (id) => {
+          const src = others.find((o) => o.id === id);
+          return src?.label[locale] || src?.label.en || id;
+        },
+        operator: (op) =>
+          ({
+            equals: m['forms.staffConditionEquals'],
+            notEquals: m['forms.staffConditionNotEquals'],
+            contains: m['forms.staffConditionContains'],
+            isAnswered: m['forms.staffConditionIsAnswered'],
+          })[op].toLowerCase(),
+        value: (c) => {
+          const src = others.find((o) => o.id === c.questionId);
+          const raw = conditionValueText(c);
+          if (src && hasChoices(src.type)) {
+            const i = src.choices?.indexOf(raw) ?? -1;
+            return `“${(i >= 0 && (src.optionLabels?.[i]?.[locale] || src.optionLabels?.[i]?.en)) || raw}”`;
+          }
+          if (src?.type === 'boolean')
+            return raw === 'true'
+              ? m['s93.fm.valueTrue']
+              : m['s93.fm.valueFalse'];
+          return `“${raw}”`;
+        },
+      })
+    : '';
+
   return (
     <div className="flex flex-col gap-3">
       {heading}
       {tabs}
       <div
         className="fs-inspector-fields"
-        hidden={Boolean(studioLanguage) && panel !== 'content'}
+        hidden={Boolean(studioLanguage) && panel !== 'settings'}
       >
         {!studioLanguage && section(m['s93.fm.general'])}
         <div hidden={studioLanguage === 'ar'}>
           <LabelInput
             label={m['forms.staffEnglishQuestion']}
             name={`${uid}-en`}
+            ltrValue
             value={q.label.en}
             onValueChange={(v) =>
               patch((i) => ({ ...i, label: { ...i.label, en: v } }))
@@ -471,6 +518,60 @@ export function QuestionInspector({
             patch((i) => configureAnswerType(i, type));
           }}
         />
+        {!nonAnswerable &&
+          (COMPATIBLE_RENDERERS_BY_TYPE[q.type]?.length ?? 0) > 1 && (
+            <Select
+              label={locale === 'ar' ? 'نمط العرض' : 'Display component'}
+              closeLabel={m['auth.close']}
+              dir={dir}
+              value={resolveQuestionPresentation(q).renderer}
+              data={(COMPATIBLE_RENDERERS_BY_TYPE[q.type] ?? []).map((key) => ({
+                value: key,
+                label: RENDERER_LABELS[key][locale],
+              }))}
+              onChange={(next) => {
+                const renderer = next as QuestionRendererKey;
+                patch((i) => ({
+                  ...i,
+                  presentation: {
+                    ...i.presentation,
+                    renderer,
+                    ...(renderer === 'tagInput' ? { allowCustom: true } : {}),
+                  },
+                }));
+              }}
+            />
+          )}
+        {resolveQuestionPresentation(q).renderer === 'tagInput' && (
+          <Select
+            label={locale === 'ar' ? 'مصدر الاقتراحات' : 'Autocomplete source'}
+            closeLabel={m['auth.close']}
+            dir={dir}
+            value={q.presentation?.autocompleteSource ?? 'none'}
+            data={[
+              { value: 'none', label: locale === 'ar' ? 'بدون' : 'None' },
+              {
+                value: 'exercises',
+                label: locale === 'ar' ? 'مكتبة التمارين' : 'Exercises catalog',
+              },
+              {
+                value: 'foods',
+                label: locale === 'ar' ? 'مكتبة الأكلات' : 'Foods catalog',
+              },
+            ]}
+            onChange={(next) => {
+              patch((i) => {
+                const rest = { ...(i.presentation ?? {}) };
+                if (next === 'none') {
+                  delete rest.autocompleteSource;
+                } else {
+                  rest.autocompleteSource = next as 'exercises' | 'foods';
+                }
+                return { ...i, presentation: rest };
+              });
+            }}
+          />
+        )}
         <div
           role="group"
           aria-label={m['forms.staffRequired']}
@@ -498,30 +599,6 @@ export function QuestionInspector({
           <p className="text-footnote text-label-secondary">
             {m['s93.fm.nonAnswerableNote']}
           </p>
-        )}
-      </div>
-      <div
-        className="fs-inspector-fields"
-        hidden={Boolean(studioLanguage) && panel !== 'answer'}
-      >
-        {maxChars !== undefined && (
-          <LabelInput
-            label={`${m['forms.staffAnswerCharacterLimit']} 1-${formatWesternNumber(maxChars)}`}
-            name={`${uid}-limit`}
-            inputMode="numeric"
-            value={String(q.charLimit ?? maxChars)}
-            onValueChange={(v) => {
-              const n = num(v);
-              if (
-                n !== undefined &&
-                Number.isInteger(n) &&
-                n >= 1 &&
-                n <= maxChars
-              )
-                patch((i) => ({ ...i, charLimit: n }));
-            }}
-            corner={14}
-          />
         )}
 
         {q.type === 'displayOnly' && (
@@ -757,225 +834,304 @@ export function QuestionInspector({
         )}
 
         {hasChoices(q.type) && (
-          <>
-            {section(m['s93.fm.options'])}
-            {(q.type === 'singleChoice' || q.type === 'multiChoice') && (
-              <DerivedOptionSetsEditor
-                locale={locale}
-                form={form}
-                question={q}
-                onChange={(next) => patch(() => next)}
-              />
-            )}
-            {q.type === 'derivedChoice' && (
-              <Select
-                label={m['forms.staffDerivedFromQuestion']}
-                closeLabel={m['auth.close']}
-                dir={dir}
-                value={q.derivedOptions?.sourceQuestionId ?? ''}
-                data={others.map((o) => ({
-                  value: o.id,
-                  label: o.label[locale] || o.label.en || o.id,
-                }))}
-                onChange={(next) =>
-                  patch((i) => ({
-                    ...i,
-                    derivedOptions: {
-                      fixedChoices: i.derivedOptions?.fixedChoices ?? [],
-                      sourceQuestionId: next,
-                    },
-                  }))
-                }
-              />
-            )}
-            {!usesOptionSets(q) && (
-              <>
-                {(q.choices ?? []).map((choice, index) => {
-                  const isFixed = fixed.includes(choice);
-                  return (
-                    <div
-                      key={index}
-                      className="grid gap-2 rounded-xl bg-fill-tertiary p-3"
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-footnote text-label-secondary">
-                          {m['s93.fm.optionN'].replace(
-                            '{n}',
-                            formatWesternNumber(index + 1),
-                          )}
-                        </span>
-                        <span className="flex">
-                          <button
-                            type="button"
-                            aria-label={m['forms.staffMoveQuestionUp']}
-                            disabled={index === 0}
-                            onClick={() => moveOption(index, -1)}
-                            className="inline-flex size-11 items-center justify-center rounded-full text-label-secondary hover:bg-fill-secondary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
-                          >
-                            <ArrowUp size={16} aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={m['forms.staffMoveQuestionDown']}
-                            disabled={index === (q.choices?.length ?? 0) - 1}
-                            onClick={() => moveOption(index, 1)}
-                            className="inline-flex size-11 items-center justify-center rounded-full text-label-secondary hover:bg-fill-secondary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
-                          >
-                            <ArrowDown size={16} aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={m['forms.staffRemoveOption']}
-                            disabled={isFixed}
-                            onClick={() => removeOption(index)}
-                            className="inline-flex size-11 items-center justify-center rounded-full text-label-secondary hover:bg-fill-secondary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
-                          >
-                            <X size={16} aria-hidden="true" />
-                          </button>
-                        </span>
-                      </div>
-                      <LabelInput
-                        label={m['forms.staffChoiceValue']}
-                        name={`${uid}-o${index}-v`}
-                        ltrValue
-                        value={choice}
-                        onValueChange={(v) =>
-                          setOption(index, (o) => ({ ...o, value: v }))
-                        }
-                        corner={14}
-                      />
-                      <LabelInput
-                        label={m['forms.staffEnglishOption']}
-                        name={`${uid}-o${index}-en`}
-                        value={q.optionLabels?.[index]?.en ?? ''}
-                        onValueChange={(v) =>
-                          setOption(index, (o) => ({ ...o, en: v }))
-                        }
-                        corner={14}
-                      />
-                      <LabelInput
-                        label={m['forms.staffArabicOption']}
-                        name={`${uid}-o${index}-ar`}
-                        value={q.optionLabels?.[index]?.ar ?? ''}
-                        onValueChange={(v) =>
-                          setOption(index, (o) => ({ ...o, ar: v }))
-                        }
-                        corner={14}
-                      />
-                      {q.type === 'imageChoice' && (
+          <details
+            className="fs-adv-details"
+            open={
+              q.type === 'imageChoice' ||
+              q.type === 'derivedChoice' ||
+              usesOptionSets(q) ||
+              undefined
+            }
+          >
+            <summary className="fs-adv-summary">
+              <span>
+                {m['s93.fm.options']} ({q.choices?.length ?? 0})
+              </span>
+              <ChevronDown size={15} className="fs-adv-chevron" aria-hidden />
+            </summary>
+            <div className="fs-adv-body">
+              {(q.type === 'singleChoice' || q.type === 'multiChoice') && (
+                <DerivedOptionSetsEditor
+                  locale={locale}
+                  form={form}
+                  question={q}
+                  onChange={(next) => patch(() => next)}
+                />
+              )}
+              {q.type === 'derivedChoice' && (
+                <Select
+                  label={m['forms.staffDerivedFromQuestion']}
+                  closeLabel={m['auth.close']}
+                  dir={dir}
+                  value={q.derivedOptions?.sourceQuestionId ?? ''}
+                  data={others.map((o) => ({
+                    value: o.id,
+                    label: o.label[locale] || o.label.en || o.id,
+                  }))}
+                  onChange={(next) =>
+                    patch((i) => ({
+                      ...i,
+                      derivedOptions: {
+                        fixedChoices: i.derivedOptions?.fixedChoices ?? [],
+                        sourceQuestionId: next,
+                      },
+                    }))
+                  }
+                />
+              )}
+              {!usesOptionSets(q) && (
+                <>
+                  {(q.choices ?? []).map((choice, index) => {
+                    const isFixed = fixed.includes(choice);
+                    return (
+                      <div
+                        key={index}
+                        className="grid gap-2 rounded-xl bg-fill-tertiary p-3"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-footnote text-label-secondary">
+                            {m['s93.fm.optionN'].replace(
+                              '{n}',
+                              formatWesternNumber(index + 1),
+                            )}
+                          </span>
+                          <span className="flex">
+                            <button
+                              type="button"
+                              aria-label={m['forms.staffMoveQuestionUp']}
+                              disabled={index === 0}
+                              onClick={() => moveOption(index, -1)}
+                              className="inline-flex size-11 items-center justify-center rounded-full text-label-secondary hover:bg-fill-secondary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
+                            >
+                              <ArrowUp size={16} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={m['forms.staffMoveQuestionDown']}
+                              disabled={index === (q.choices?.length ?? 0) - 1}
+                              onClick={() => moveOption(index, 1)}
+                              className="inline-flex size-11 items-center justify-center rounded-full text-label-secondary hover:bg-fill-secondary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
+                            >
+                              <ArrowDown size={16} aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={m['forms.staffRemoveOption']}
+                              disabled={isFixed}
+                              onClick={() => removeOption(index)}
+                              className="inline-flex size-11 items-center justify-center rounded-full text-label-secondary hover:bg-fill-secondary disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
+                            >
+                              <X size={16} aria-hidden="true" />
+                            </button>
+                          </span>
+                        </div>
                         <LabelInput
-                          label={m['forms.staffAssetReference']}
-                          name={`${uid}-o${index}-a`}
+                          label={m['forms.staffChoiceValue']}
+                          name={`${uid}-o${index}-v`}
                           ltrValue
-                          value={q.assetReferences?.[index] ?? ''}
+                          value={choice}
                           onValueChange={(v) =>
-                            setOption(index, (o) => ({ ...o, asset: v }))
+                            setOption(index, (o) => ({ ...o, value: v }))
                           }
                           corner={14}
                         />
-                      )}
-                    </div>
-                  );
-                })}
-                <button
-                  type="button"
-                  disabled={
-                    (q.choices?.length ?? 0) >= APPROVED_FORM_BOUNDS.maxChoices
-                  }
-                  onClick={addOption}
-                  className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-xl px-2 text-subheadline font-medium text-tint-text disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  <Plus size={16} aria-hidden="true" />
-                  {m['forms.staffAddOption']}
-                </button>
-              </>
-            )}
-          </>
+                        <LabelInput
+                          label={m['forms.staffEnglishOption']}
+                          name={`${uid}-o${index}-en`}
+                          ltrValue
+                          value={q.optionLabels?.[index]?.en ?? ''}
+                          onValueChange={(v) =>
+                            setOption(index, (o) => ({ ...o, en: v }))
+                          }
+                          corner={14}
+                        />
+                        <LabelInput
+                          label={m['forms.staffArabicOption']}
+                          name={`${uid}-o${index}-ar`}
+                          value={q.optionLabels?.[index]?.ar ?? ''}
+                          onValueChange={(v) =>
+                            setOption(index, (o) => ({ ...o, ar: v }))
+                          }
+                          corner={14}
+                        />
+                        {q.type === 'imageChoice' && (
+                          <LabelInput
+                            label={m['forms.staffAssetReference']}
+                            name={`${uid}-o${index}-a`}
+                            ltrValue
+                            value={q.assetReferences?.[index] ?? ''}
+                            onValueChange={(v) =>
+                              setOption(index, (o) => ({ ...o, asset: v }))
+                            }
+                            corner={14}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    disabled={
+                      (q.choices?.length ?? 0) >=
+                      APPROVED_FORM_BOUNDS.maxChoices
+                    }
+                    onClick={addOption}
+                    className="inline-flex min-h-11 items-center gap-1.5 self-start rounded-xl px-2 text-subheadline font-medium text-tint-text disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <Plus size={16} aria-hidden="true" />
+                    {m['forms.staffAddOption']}
+                  </button>
+                </>
+              )}
+            </div>
+          </details>
         )}
-      </div>
-      <div
-        className="fs-inspector-fields"
-        hidden={Boolean(studioLanguage) && panel !== 'advanced'}
-      >
-        {!studioLanguage && section(m['s93.fm.advanced'])}
-        <div>
-          <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1">
+        {studioLanguage ? (
+          <div
+            className="fs-logic-summary-card"
+            data-invalid={Boolean(qDepText) || undefined}
+          >
+            <div className="fs-logic-summary-head">
+              {qDepText ? (
+                <TriangleAlert size={14} aria-hidden />
+              ) : (
+                <GitBranch size={14} aria-hidden />
+              )}
+              <span>{m['forms.staffConditional']}</span>
+            </div>
+            <p className="fs-logic-summary-text" dir="auto">
+              {logicSummaryText ||
+                (locale === 'ar' ? 'ظاهر دائمًا' : 'Always visible')}
+            </p>
+            {qDepText ? (
+              <p className="fs-logic-summary-alert" role="alert">
+                {qDepText}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              className="fs-logic-summary-btn"
+              onClick={() => setPanel('logic')}
+            >
+              {q.when
+                ? locale === 'ar'
+                  ? 'تعديل شرط الظهور'
+                  : 'Edit condition'
+                : locale === 'ar'
+                  ? 'إضافة شرط ظهور'
+                  : 'Add condition'}
+            </button>
+          </div>
+        ) : null}
+
+        <details
+          className="fs-adv-details"
+          open={Boolean(idError) || undefined}
+        >
+          <summary className="fs-adv-summary">
+            <span>{m['s93.fm.advanced']}</span>
+            <ChevronDown size={15} className="fs-adv-chevron" aria-hidden />
+          </summary>
+          <div className="fs-adv-body">
+            {maxChars !== undefined && (
               <LabelInput
-                label={m['forms.staffQuestionId']}
-                name={`${uid}-id`}
-                ltrValue
-                value={idDraft}
-                invalid={Boolean(idError)}
-                describedBy={idError ? `${uid}-id-error` : undefined}
-                inputRef={idInputRef}
+                label={`${m['forms.staffAnswerCharacterLimit']} 1-${formatWesternNumber(maxChars)}`}
+                name={`${uid}-limit`}
+                inputMode="numeric"
+                value={String(q.charLimit ?? maxChars)}
                 onValueChange={(v) => {
-                  setIdState({ forId: q.id, draft: v, error: '' });
+                  const n = num(v);
+                  if (
+                    n !== undefined &&
+                    Number.isInteger(n) &&
+                    n >= 1 &&
+                    n <= maxChars
+                  )
+                    patch((i) => ({ ...i, charLimit: n }));
                 }}
-                onBlur={commitQuestionId}
                 corner={14}
               />
-            </div>
-            {idDraft.trim() !== q.id && (
-              <button
-                type="button"
-                onClick={commitQuestionId}
-                className="mt-1 inline-flex min-h-11 shrink-0 items-center rounded-xl bg-fill-tertiary px-3 text-footnote font-semibold text-tint-text hover:bg-fill-secondary focus-visible:outline-2 focus-visible:outline-ring"
-              >
-                {m['s93.fm.applyId']}
-              </button>
             )}
+            <div>
+              <div className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
+                  <LabelInput
+                    label={m['forms.staffQuestionId']}
+                    name={`${uid}-id`}
+                    ltrValue
+                    value={idDraft}
+                    invalid={Boolean(idError)}
+                    describedBy={idError ? `${uid}-id-error` : undefined}
+                    inputRef={idInputRef}
+                    onValueChange={(v) => {
+                      setIdState({ forId: q.id, draft: v, error: '' });
+                    }}
+                    onBlur={commitQuestionId}
+                    corner={14}
+                  />
+                </div>
+                {idDraft.trim() !== q.id && (
+                  <button
+                    type="button"
+                    onClick={commitQuestionId}
+                    className="mt-1 inline-flex min-h-11 shrink-0 items-center rounded-xl bg-fill-tertiary px-3 text-footnote font-semibold text-tint-text hover:bg-fill-secondary focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    {m['s93.fm.applyId']}
+                  </button>
+                )}
+              </div>
+              {idError && (
+                <p
+                  id={`${uid}-id-error`}
+                  role="alert"
+                  className="mt-1 px-1 text-footnote text-red-text"
+                >
+                  {idError}
+                </p>
+              )}
+            </div>
+            <Select
+              label={m['forms.staffPrivacy']}
+              closeLabel={m['auth.close']}
+              dir={dir}
+              value={q.privacy ?? ''}
+              data={[
+                { value: '', label: m['forms.staffPrivacy.none'] },
+                { value: 'personal', label: m['forms.staffPrivacy.personal'] },
+                { value: 'health', label: m['forms.staffPrivacy.health'] },
+              ]}
+              onChange={(next) =>
+                patch((i) => ({
+                  ...i,
+                  privacy:
+                    next === '' ? undefined : (next as 'personal' | 'health'),
+                }))
+              }
+            />
+            <Select
+              label={m['forms.staffPurpose']}
+              closeLabel={m['auth.close']}
+              dir={dir}
+              value={q.purpose ?? ''}
+              data={[
+                { value: '', label: m['forms.staffPurpose.none'] },
+                {
+                  value: 'n12-series',
+                  label: m['forms.staffPurpose.n12Series'].replace(
+                    '{series}',
+                    'N12',
+                  ),
+                },
+              ]}
+              onChange={(next) =>
+                patch((i) => ({
+                  ...i,
+                  purpose: next === '' ? undefined : 'n12-series',
+                }))
+              }
+            />
           </div>
-          {idError && (
-            <p
-              id={`${uid}-id-error`}
-              role="alert"
-              className="mt-1 px-1 text-footnote text-red-text"
-            >
-              {idError}
-            </p>
-          )}
-        </div>
-        <Select
-          label={m['forms.staffPrivacy']}
-          closeLabel={m['auth.close']}
-          dir={dir}
-          value={q.privacy ?? ''}
-          data={[
-            { value: '', label: m['forms.staffPrivacy.none'] },
-            { value: 'personal', label: m['forms.staffPrivacy.personal'] },
-            { value: 'health', label: m['forms.staffPrivacy.health'] },
-          ]}
-          onChange={(next) =>
-            patch((i) => ({
-              ...i,
-              privacy:
-                next === '' ? undefined : (next as 'personal' | 'health'),
-            }))
-          }
-        />
-        <Select
-          label={m['forms.staffPurpose']}
-          closeLabel={m['auth.close']}
-          dir={dir}
-          value={q.purpose ?? ''}
-          data={[
-            { value: '', label: m['forms.staffPurpose.none'] },
-            {
-              value: 'n12-series',
-              label: m['forms.staffPurpose.n12Series'].replace(
-                '{series}',
-                'N12',
-              ),
-            },
-          ]}
-          onChange={(next) =>
-            patch((i) => ({
-              ...i,
-              purpose: next === '' ? undefined : 'n12-series',
-            }))
-          }
-        />
+        </details>
       </div>
       <div
         className="fs-inspector-fields"

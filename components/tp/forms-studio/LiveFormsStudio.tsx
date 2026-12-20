@@ -6,6 +6,7 @@ import {
   formsConfigureDelivery,
   formsConfigureWeekly,
   formsReadVersions,
+  formsRemoveDelivery,
   formsSendingRulesRead,
   formsStaffCopy,
   formsStaffLoad,
@@ -62,6 +63,11 @@ export function LiveFormsStudio({
     (input: DeliveryRuleInput) => formsConfigureDelivery(workspaceId, input),
     [workspaceId],
   );
+  const removeDelivery = useCallback(
+    (formId: string, scope?: 'all' | 'draft_only') =>
+      formsRemoveDelivery(workspaceId, formId, scope),
+    [workspaceId],
+  );
   const readWeekly = useCallback(
     () => formsWeeklyConfiguration(workspaceId),
     [workspaceId],
@@ -79,11 +85,18 @@ export function LiveFormsStudio({
       workspaceId={workspaceId}
       workspaces={workspaces}
       basePath={basePath}
-      initialTab={tab === 'rules' ? 'rules' : 'templates'}
+      initialTab={
+        tab === 'rules'
+          ? 'rules'
+          : tab === 'master' && role === 'po'
+            ? 'master'
+            : 'templates'
+      }
       adapter={adapter}
       brandSource={brandSource}
       readSendingRules={readSendingRules}
       configureDelivery={configureDelivery}
+      removeDelivery={removeDelivery}
       readWeekly={readWeekly}
       configureWeekly={formsConfigureWeekly}
       readVersions={readVersions}

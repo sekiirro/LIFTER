@@ -22,8 +22,8 @@ import type {
 import { APPROVED_FORM_BOUNDS } from '../../../lib/forms/validation';
 import {
   EMPTY_COPY,
+  eligibleConditionSources,
   formatWesternNumber,
-  wouldCreateConditionCycle,
 } from '../../../lib/forms/builder-model';
 import {
   applyOptionSets,
@@ -79,23 +79,36 @@ export function DerivedOptionSetsEditor({
   const [confirmDisable, setConfirmDisable] = useState(false);
   const copy = useTagCopy(locale);
   const enabled = usesOptionSets(question);
-  const sources = form.questions.filter(
-    (item) =>
-      item.id !== question.id &&
-      SOURCE_TYPES.has(item.type) &&
-      (item.choices?.length ?? 0) > 0 &&
-      !wouldCreateConditionCycle(form, question.id, item.id),
+  const eligible = eligibleConditionSources(form, question.id);
+  const sources = eligible.filter(
+    (item) => SOURCE_TYPES.has(item.type) && (item.choices?.length ?? 0) > 0,
   );
   const currentSource = form.questions.find(
-    (item) =>
-      item.id !== question.id &&
-      item.id === question.derivedOptions?.sourceQuestionId,
+    (item) => item.id === question.derivedOptions?.sourceQuestionId,
+  );
+  const sourceInvalid = Boolean(
+    enabled &&
+    question.derivedOptions?.sourceQuestionId &&
+    !sources.some((s) => s.id === question.derivedOptions?.sourceQuestionId),
   );
   const sourceOptions =
     currentSource && !sources.some((s) => s.id === currentSource.id)
-      ? [...sources, currentSource]
-      : sources;
-  const source = sourceOptions.find(
+      ? [
+          ...sources.map((item) => ({
+            value: item.id,
+            label: item.label[locale] || item.label.en || item.id,
+          })),
+          {
+            value: currentSource.id,
+            label: `${locale === 'ar' ? 'غير صالح:' : 'Invalid:'} ${currentSource.label[locale] || currentSource.label.en || currentSource.id}`,
+            disabled: true,
+          },
+        ]
+      : sources.map((item) => ({
+          value: item.id,
+          label: item.label[locale] || item.label.en || item.id,
+        }));
+  const source = form.questions.find(
     (item) => item.id === question.derivedOptions?.sourceQuestionId,
   );
   const sourceChoices = source?.choices ?? [];
@@ -202,17 +215,24 @@ export function DerivedOptionSetsEditor({
             dir={dir}
             value={source?.id ?? ''}
             placeholder={m['s93.fr.derivedPickSource']}
-            data={sourceOptions.map((item) => ({
-              value: item.id,
-              label: item.label[locale] || item.label.en || item.id,
-            }))}
+            data={sourceOptions}
             onChange={(next) => {
-              const target = sourceOptions.find((item) => item.id === next);
+              const target = sources.find((item) => item.id === next);
               if (!target || target.id === source?.id) return;
               // Start clean when switching sources so unrelated branch mappings are never carried over.
               write({}, target);
             }}
           />
+          {sourceInvalid ? (
+            <p
+              role="alert"
+              className="m-0 px-1 text-footnote font-medium text-[var(--sys-red-text)]"
+            >
+              {locale === 'ar'
+                ? 'السؤال المصدر لازم يسبق السؤال الحالي.'
+                : 'Source question must appear earlier in the form.'}
+            </p>
+          ) : null}
           <div className="divide-y divide-[var(--separator)]">
             {sourceChoices.map((key) => {
               const values = sets[key] ?? [];

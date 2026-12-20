@@ -26,6 +26,7 @@ import '../subscription/subscription.css';
 import { Editor } from './Editor';
 import './forms-studio-tp.css';
 import { Library, type LibraryTab } from './Library';
+import { MasterIntakePanel } from './MasterIntakePanel';
 import { STUDIO_COPY } from './studio-copy';
 import { useStudioSession } from './useStudioSession';
 
@@ -60,6 +61,7 @@ function Studio({
   readSendingRules,
   readVersions,
   configureDelivery,
+  removeDelivery,
   readWeekly,
   configureWeekly,
 }: FormsStudioProps) {
@@ -117,6 +119,7 @@ function Studio({
       workspaceId={workspaceId}
       readVersions={readVersions}
       configureDelivery={configureDelivery}
+      removeDelivery={removeDelivery}
       readWeekly={readWeekly}
       configureWeekly={configureWeekly}
       c={c}
@@ -142,6 +145,7 @@ function Studio({
           router.push(`${basePath}?workspace=${encodeURIComponent(id)}`);
       }}
       onNew={() => setCreating(true)}
+      master={role === 'po' ? <MasterIntakePanel locale={locale} /> : undefined}
       sending={
         s.snapshot === 'loading' ? (
           <div className="tfs-card tfs-skel" aria-busy="true" />
@@ -169,7 +173,12 @@ function Studio({
                 defaultId={snapshot?.defaultOnboardingFormId ?? null}
                 policies={policies}
                 weekly={weekly}
-                actions={{ configureDelivery, readWeekly, configureWeekly }}
+                actions={{
+                  configureDelivery,
+                  removeDelivery,
+                  readWeekly,
+                  configureWeekly,
+                }}
                 refresh={refreshDelivery}
               />
             ) : (

@@ -10,20 +10,34 @@ import { Command } from 'cmdk';
 import {
   ArrowDown,
   ArrowUp,
+  CalendarClock,
+  Check,
+  ChevronDown,
   Copy,
   GitBranch,
+  GripVertical,
   MoreHorizontal,
   Plus,
+  Send,
+  Sparkles,
   Trash2,
+  TriangleAlert,
+  UserPlus,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import {
   addQuestion,
   addSection,
+  configureAnswerType,
   dependentQuestionsFor,
+  dropQuestion,
   duplicateQuestion,
+  eligibleConditionSources,
+  findInvalidDependencies,
   isNonAnswerable,
   moveSection,
+  nextUniqueChoiceValue,
   patchQuestion,
   questionsOf,
   removeQuestion,
@@ -61,6 +75,31 @@ import {
 export type WritingLang = 'en' | 'ar' | 'both';
 type Locale = 'en' | 'ar';
 
+export type CanvasDocumentHeader = {
+  isDefault: boolean;
+  isWeekly: boolean;
+  liveVersion: number | null;
+  missingAr: number;
+  missingEn: number;
+  hasDeliveryRule: boolean;
+  titleInvalid?: boolean;
+  onFixTranslations?: () => void;
+  onOpenSettings?: () => void;
+  onOpenDelivery?: () => void;
+};
+
+const QUICK_SWITCH_TYPES = [
+  'shortText',
+  'longText',
+  'singleChoice',
+  'multiChoice',
+  'number',
+  'slider',
+  'boolean',
+  'date',
+  'displayOnly',
+] as const;
+
 export function Canvas({
   form,
   editable,
@@ -68,8 +107,9 @@ export function Canvas({
   lang,
   c,
   selectedId,
+  header,
   onSelect,
-  onInspect,
+  onInspectLogic,
   onChange,
   onLimit,
   onAnnounce,
@@ -80,23 +120,29 @@ export function Canvas({
   lang: WritingLang;
   c: StudioCopy;
   selectedId: string | null;
+  header?: CanvasDocumentHeader;
   /** Highlight a question (typing in it must not open anything over it). */
   onSelect: (id: string | null) => void;
-  /** Open the question's details. */
-  onInspect: (id: string) => void;
+  /** Jump directly to the question's conditional logic editor. */
+  onInspectLogic?: (id: string) => void;
   onChange: (next: StaffFormDraft) => void;
   onLimit: () => void;
   onAnnounce: (message: string) => void;
 }) {
+  const reducedMotion = useReducedMotion() === true;
   const [removing, setRemoving] = useState<{
     kind: 'question' | 'section';
     id: string;
   } | null>(null);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
   let number = 0;
   const numbers = new Map<string, number>();
   for (const s of form.sections)
     for (const q of questionsOf(form, s.id))
       if (!isNonAnswerable(q.type)) numbers.set(q.id, ++number);
+  const totalAnswerable = number;
+  const totalMissing = (header?.missingAr ?? 0) + (header?.missingEn ?? 0);
 
   const insert = (
     sectionId: string,
@@ -147,6 +193,87 @@ export function Canvas({
 
   return (
     <div className="tfs-doc">
+      <header className="tfs-doc-cover">
+        <CopyInput
+          value={form.title}
+          lang={lang}
+          editable={editable}
+          className="tfs-title-input"
+          placeholder={c.titlePlaceholder}
+          label={c.titlePlaceholder}
+          invalid={header?.titleInvalid}
+          onChange={(title) => onChange({ ...form, title })}
+        />
+        <div className="tfs-cover-meta">
+          <span className="tfs-meta-pill tabular-nums">
+            {totalAnswerable === 1 && locale === 'en'
+              ? '1 question'
+              : fillN(c.questions, { n: totalAnswerable })}
+          </span>
+          <button
+            type="button"
+            className="tfs-meta-pill tfs-meta-pill-btn tabular-nums"
+            onClick={() => header?.onOpenSettings?.()}
+          >
+            {header?.isDefault
+              ? c.fixedDefault
+              : fillN(c.deadline, { n: form.deadlineDays })}
+          </button>
+          {header?.isDefault ? (
+            <span className="tfs-meta-pill" data-tone="accent">
+              <UserPlus size={12} aria-hidden />
+              {c.onboarding}
+            </span>
+          ) : null}
+          {header?.isWeekly ? (
+            <span className="tfs-meta-pill" data-tone="accent">
+              <CalendarClock size={12} aria-hidden />
+              {c.weekly}
+            </span>
+          ) : null}
+          {form.status === 'draft' && header?.liveVersion ? (
+            <span className="tfs-meta-pill" data-tone="warn">
+              {fillN(c.draftOverLive, { n: header.liveVersion })}
+            </span>
+          ) : null}
+          {totalMissing > 0 && header?.onFixTranslations ? (
+            <button
+              type="button"
+              className="tfs-meta-pill tfs-meta-pill-btn"
+              data-tone="warn"
+              onClick={header.onFixTranslations}
+            >
+              {locale === 'ar'
+                ? `${totalMissing} ترجمة ناقصة`
+                : `${totalMissing} missing translations`}
+            </button>
+          ) : totalAnswerable > 0 ? (
+            <span className="tfs-meta-pill" data-tone="success">
+              <Check size={12} aria-hidden />
+              {c.complete}
+            </span>
+          ) : null}
+          {header?.onOpenDelivery ? (
+            <button
+              type="button"
+              className="tfs-meta-pill tfs-meta-pill-btn"
+              data-tone={header.hasDeliveryRule ? 'accent' : undefined}
+              onClick={header.onOpenDelivery}
+            >
+              <Send size={12} aria-hidden />
+              {c.modes.delivery}
+            </button>
+          ) : null}
+        </div>
+        {header?.isDefault ? (
+          <p className="tfs-cover-note">{c.noticeDefault}</p>
+        ) : header?.isWeekly ? (
+          <p className="tfs-cover-note">{c.noticeWeekly}</p>
+        ) : form.status === 'retired' ? (
+          <p className="tfs-cover-note">{c.noticeRetired}</p>
+        ) : null}
+      </header>
+
       {form.sections.map((section, si) => {
         const qs = questionsOf(form, section.id);
         return (
@@ -158,22 +285,27 @@ export function Canvas({
             }
           >
             <header className="tfs-section-head">
-              <CopyInput
-                value={section.title}
-                lang={lang}
-                editable={editable}
-                className="tfs-section-title"
-                placeholder={fillN(c.sectionN, { n: si + 1 })}
-                label={c.sectionPlaceholder}
-                onChange={(title) =>
-                  onChange({
-                    ...form,
-                    sections: form.sections.map((s) =>
-                      s.id === section.id ? { ...s, title } : s,
-                    ),
-                  })
-                }
-              />
+              <div className="tfs-section-title-group">
+                <span className="tfs-section-kicker tabular-nums">
+                  {fillN(c.sectionN, { n: si + 1 })}
+                </span>
+                <CopyInput
+                  value={section.title}
+                  lang={lang}
+                  editable={editable}
+                  className="tfs-section-title"
+                  placeholder={fillN(c.sectionN, { n: si + 1 })}
+                  label={c.sectionPlaceholder}
+                  onChange={(title) =>
+                    onChange({
+                      ...form,
+                      sections: form.sections.map((s) =>
+                        s.id === section.id ? { ...s, title } : s,
+                      ),
+                    })
+                  }
+                />
+              </div>
               {editable ? (
                 <Menu>
                   <MenuTrigger
@@ -215,19 +347,41 @@ export function Canvas({
             </header>
 
             <ol className="tfs-questions">
-              {editable ? (
+              {editable && qs.length > 0 ? (
                 <li>
                   <InsertBar
                     c={c}
                     locale={locale}
                     label={c.insertHere}
                     onPick={(p) => insert(section.id, p, 0)}
-                    quiet={qs.length > 0}
+                    quiet
+                  />
+                </li>
+              ) : null}
+              {qs.length === 0 && editable ? (
+                <li>
+                  <EmptySectionCard
+                    c={c}
+                    locale={locale}
+                    isFirstForm={form.questions.length === 0}
+                    onPick={(p) => insert(section.id, p, 0)}
                   />
                 </li>
               ) : null}
               {qs.map((q, qi) => (
-                <li key={q.id} className="tfs-q-wrap">
+                <motion.li
+                  key={q.id}
+                  className="tfs-q-wrap"
+                  layout={reducedMotion ? false : 'position'}
+                  initial={
+                    reducedMotion ? false : { opacity: 0, y: 8, scale: 0.99 }
+                  }
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{
+                    duration: 0.16,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                >
                   <QuestionCard
                     form={form}
                     q={q}
@@ -241,8 +395,34 @@ export function Canvas({
                     lang={lang}
                     c={c}
                     selected={selectedId === q.id}
+                    dragging={draggingId === q.id}
+                    dragOver={dragOverId === q.id && draggingId !== q.id}
+                    onDragStart={() => setDraggingId(q.id)}
+                    onDragOver={() => {
+                      if (draggingId && draggingId !== q.id)
+                        setDragOverId(q.id);
+                    }}
+                    onDrop={() => {
+                      if (!draggingId || draggingId === q.id || !editable)
+                        return;
+                      const next = dropQuestion(
+                        form,
+                        draggingId,
+                        section.id,
+                        qi,
+                      );
+                      setDraggingId(null);
+                      setDragOverId(null);
+                      if (next === form) return onLimit();
+                      onChange(next);
+                      onAnnounce(moveAnnouncement(next, draggingId, locale, c));
+                    }}
+                    onDragEnd={() => {
+                      setDraggingId(null);
+                      setDragOverId(null);
+                    }}
                     onSelect={() => onSelect(q.id)}
-                    onInspect={() => onInspect(q.id)}
+                    onInspectLogic={() => onInspectLogic?.(q.id)}
                     onMove={(offset) => step(q.id, offset)}
                     onChange={onChange}
                     onDuplicate={() => {
@@ -262,24 +442,43 @@ export function Canvas({
                       quiet={qi < qs.length - 1}
                     />
                   ) : null}
-                </li>
+                </motion.li>
               ))}
             </ol>
           </section>
         );
       })}
       {editable ? (
-        <button
-          type="button"
-          className="tfs-add-section"
-          onClick={() => {
-            const r = addSection(form);
-            onChange(r.form);
-          }}
-        >
-          <Plus size={16} aria-hidden />
-          {c.addSection}
-        </button>
+        <div className="tfs-doc-footer-actions">
+          {form.questions.length > 0 ? (
+            <InsertBar
+              c={c}
+              locale={locale}
+              label={c.insert}
+              quiet={false}
+              onPick={(p) => {
+                const targetSection = form.sections[form.sections.length - 1];
+                if (!targetSection) return;
+                insert(
+                  targetSection.id,
+                  p,
+                  questionsOf(form, targetSection.id).length,
+                );
+              }}
+            />
+          ) : null}
+          <button
+            type="button"
+            className="tfs-add-section"
+            onClick={() => {
+              const r = addSection(form);
+              onChange(r.form);
+            }}
+          >
+            <Plus size={16} aria-hidden />
+            {c.addSection}
+          </button>
+        </div>
       ) : null}
       <div onClick={(e) => e.stopPropagation()}>
         <AlertDialog
@@ -354,6 +553,8 @@ export function CopyInput({
   return (
     <div className="tfs-copy" data-both={lang === 'both' || undefined}>
       {langs.map((l) => {
+        const missing =
+          Boolean(value[l === 'ar' ? 'en' : 'ar'].trim()) && !value[l].trim();
         const props = {
           className,
           dir: l === 'ar' ? 'rtl' : 'ltr',
@@ -369,12 +570,29 @@ export function CopyInput({
               : label,
           readOnly: !editable,
           'aria-invalid': (invalid && l === 'en') || undefined,
-          'data-missing':
-            (value[l === 'ar' ? 'en' : 'ar'].trim() && !value[l].trim()) ||
-            undefined,
+          'data-missing': missing || undefined,
           onChange: (e: { target: { value: string } }) =>
             onChange({ ...value, [l]: e.target.value }),
         } as const;
+        if (lang === 'both') {
+          return (
+            <div
+              key={l}
+              className="tfs-copy-lang"
+              data-lang={l}
+              data-missing={missing || undefined}
+            >
+              <span className="tfs-copy-tag" aria-hidden>
+                {l === 'ar' ? 'AR' : 'EN'}
+              </span>
+              {multiline ? (
+                <textarea rows={2} {...props} />
+              ) : (
+                <input {...props} />
+              )}
+            </div>
+          );
+        }
         return multiline ? (
           <textarea key={l} rows={2} {...props} />
         ) : (
@@ -421,6 +639,75 @@ function ruleSentence(
   return `${c.shownWhen} “${name}” ${op}${extra ? ` ${fillN(c.moreRules, { n: extra })}` : ''}`;
 }
 
+const QUICK_PRESETS: readonly QuestionPreset[] = [
+  'shortText',
+  'singleChoice',
+  'multiChoice',
+  'number',
+  'boolean',
+  'date',
+];
+
+function EmptySectionCard({
+  c,
+  locale,
+  isFirstForm,
+  onPick,
+}: {
+  c: StudioCopy;
+  locale: Locale;
+  isFirstForm: boolean;
+  onPick: (preset: QuestionPreset) => void;
+}) {
+  const ar = locale === 'ar';
+  return (
+    <div className="tfs-empty-canvas">
+      <div className="tfs-empty-icon" aria-hidden>
+        <Sparkles size={20} />
+      </div>
+      <div className="tfs-empty-copy">
+        <h3>
+          {isFirstForm
+            ? ar
+              ? 'ابدأ ببناء الاستمارة'
+              : 'Start building your form'
+            : ar
+              ? 'هذا القسم فارغ'
+              : 'This section is empty'}
+        </h3>
+        <p>
+          {ar
+            ? 'اختر نوع سؤال للبدء فوراً، أو تصفح كل الأنواع.'
+            : 'Pick a block below to insert your first question, or browse all types.'}
+        </p>
+      </div>
+      <div className="tfs-empty-presets">
+        {QUICK_PRESETS.map((p) => {
+          const Icon = PRESET_ICON[p];
+          return (
+            <button
+              key={p}
+              type="button"
+              className="tfs-preset-chip"
+              onClick={() => onPick(p)}
+            >
+              <Icon size={14} aria-hidden />
+              <span>{PRESET_LABEL[p][locale]}</span>
+            </button>
+          );
+        })}
+      </div>
+      <InsertBar
+        c={c}
+        locale={locale}
+        label={c.insert}
+        quiet={false}
+        onPick={onPick}
+      />
+    </div>
+  );
+}
+
 function QuestionCard({
   form,
   q,
@@ -432,8 +719,14 @@ function QuestionCard({
   lang,
   c,
   selected,
+  dragging,
+  dragOver,
+  onDragStart,
+  onDragOver,
+  onDrop,
+  onDragEnd,
   onSelect,
-  onInspect,
+  onInspectLogic,
   onMove,
   onChange,
   onDuplicate,
@@ -449,8 +742,14 @@ function QuestionCard({
   lang: WritingLang;
   c: StudioCopy;
   selected: boolean;
+  dragging: boolean;
+  dragOver: boolean;
+  onDragStart: () => void;
+  onDragOver: () => void;
+  onDrop: () => void;
+  onDragEnd: () => void;
   onSelect: () => void;
-  onInspect: () => void;
+  onInspectLogic: () => void;
   onMove: (offset: -1 | 1) => void;
   onChange: (next: StaffFormDraft) => void;
   onDuplicate: () => void;
@@ -458,13 +757,50 @@ function QuestionCard({
 }) {
   const Icon = TYPE_ICON[q.type];
   const rule = ruleSentence(form, q, locale, c);
+  const depIssues = findInvalidDependencies(form).filter(
+    (d) => d.questionId === q.id,
+  );
+  const primaryDepIssue = depIssues[0];
+  const invalidRuleNote = primaryDepIssue
+    ? primaryDepIssue.code === 'condition_order'
+      ? c.issueOrder
+      : primaryDepIssue.code === 'self_condition'
+        ? c.issueSelf
+        : primaryDepIssue.code === 'condition_cycle'
+          ? c.issueCycle
+          : primaryDepIssue.code === 'condition_non_answerable'
+            ? c.issueNonAnswerable
+            : c.issueMissingSource
+    : null;
   const answerable = !isNonAnswerable(q.type);
+  const canHaveCondition = eligibleConditionSources(form, q.id).length > 0;
   return (
     <article
       className="tfs-q"
       data-selected={selected || undefined}
+      data-dragging={dragging || undefined}
+      data-drag-over={dragOver || undefined}
       data-type={q.type}
       data-qid={q.id}
+      draggable={editable}
+      onDragStart={(e) => {
+        if (!editable) return;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', q.id);
+        onDragStart();
+      }}
+      onDragOver={(e) => {
+        if (!editable) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        onDragOver();
+      }}
+      onDrop={(e) => {
+        if (!editable) return;
+        e.preventDefault();
+        onDrop();
+      }}
+      onDragEnd={onDragEnd}
       onClick={(e) => {
         e.stopPropagation();
         onSelect();
@@ -481,37 +817,52 @@ function QuestionCard({
       }}
     >
       <div className="tfs-q-rail" aria-hidden>
-        <span className="tfs-q-n">{n ?? ''}</span>
+        {editable ? (
+          <span className="tfs-drag-handle">
+            <GripVertical size={14} />
+          </span>
+        ) : null}
+        <span className="tfs-q-n">{n ? `Q${n}` : '¶'}</span>
       </div>
       <div className="tfs-q-body">
-        <CopyInput
-          value={q.label}
-          lang={lang}
-          editable={editable}
-          className="tfs-q-label"
-          placeholder={
-            q.type === 'displayOnly'
-              ? c.textBlockPlaceholder
-              : c.questionPlaceholder
-          }
-          label={c.questionPlaceholder}
-          multiline={q.type === 'displayOnly'}
-          onChange={(label) =>
-            onChange(patchQuestion(form, q.id, (x) => ({ ...x, label })))
-          }
-        />
-        <div className="tfs-q-meta">
-          <button
-            type="button"
-            className="tfs-chip"
-            onClick={(e) => {
-              e.stopPropagation();
-              onInspect();
-            }}
-          >
-            <Icon size={14} aria-hidden />
-            {PRESET_LABEL[q.type][locale]}
-          </button>
+        <div className="tfs-q-head">
+          {editable ? (
+            <Menu>
+              <MenuTrigger
+                className="tfs-chip tfs-chip-type"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <Icon size={13} aria-hidden />
+                <span>{PRESET_LABEL[q.type][locale]}</span>
+                <ChevronDown size={12} aria-hidden className="opacity-65" />
+              </MenuTrigger>
+              <MenuContent align="start">
+                {QUICK_SWITCH_TYPES.map((t) => {
+                  const TIcon = TYPE_ICON[t];
+                  return (
+                    <MenuItem
+                      key={t}
+                      onSelect={() => {
+                        onChange(
+                          patchQuestion(form, q.id, (x) =>
+                            configureAnswerType(x, t),
+                          ),
+                        );
+                      }}
+                    >
+                      <TIcon size={14} aria-hidden />
+                      <span>{PRESET_LABEL[t][locale]}</span>
+                    </MenuItem>
+                  );
+                })}
+              </MenuContent>
+            </Menu>
+          ) : (
+            <span className="tfs-chip">
+              <Icon size={13} aria-hidden />
+              {PRESET_LABEL[q.type][locale]}
+            </span>
+          )}
           {answerable ? (
             <button
               type="button"
@@ -532,29 +883,252 @@ function QuestionCard({
               {q.required ? c.required : c.optional}
             </button>
           ) : null}
-          {q.choices?.length ? (
-            <span className="tfs-q-choices">
-              {q.choices.slice(0, 4).map((ch, i) => (
+          {canHaveCondition && !rule ? (
+            <button
+              type="button"
+              className="tfs-chip tfs-chip-logic"
+              disabled={!editable}
+              onClick={(e) => {
+                e.stopPropagation();
+                onInspectLogic();
+              }}
+            >
+              <GitBranch size={13} aria-hidden />
+              {c.addCondition}
+            </button>
+          ) : null}
+        </div>
+        <CopyInput
+          value={q.label}
+          lang={lang}
+          editable={editable}
+          className="tfs-q-label"
+          placeholder={
+            q.type === 'displayOnly'
+              ? c.textBlockPlaceholder
+              : c.questionPlaceholder
+          }
+          label={c.questionPlaceholder}
+          multiline={q.type === 'displayOnly'}
+          onChange={(label) =>
+            onChange(patchQuestion(form, q.id, (x) => ({ ...x, label })))
+          }
+        />
+
+        {/* Inline answer preview / live option editor */}
+        {(q.type === 'singleChoice' || q.type === 'multiChoice') &&
+        q.choices?.length ? (
+          selected && editable ? (
+            <div
+              className="tfs-inline-choices"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {q.choices.map((ch, i) => {
+                const opt = q.optionLabels?.[i] ?? { en: ch, ar: '' };
+                const editLocale = lang === 'ar' ? 'ar' : 'en';
+                return (
+                  <div key={ch} className="tfs-inline-choice-row">
+                    <span
+                      className="tfs-choice-bullet"
+                      data-multi={q.type === 'multiChoice' || undefined}
+                      aria-hidden
+                    />
+                    <input
+                      type="text"
+                      className="tfs-inline-choice-input"
+                      dir={editLocale === 'ar' ? 'rtl' : 'ltr'}
+                      value={opt[editLocale]}
+                      placeholder={`${c.optionPlaceholder} (${editLocale.toUpperCase()})`}
+                      aria-label={`${c.optionPlaceholder} ${i + 1}`}
+                      onChange={(e) =>
+                        onChange(
+                          patchQuestion(form, q.id, (x) => {
+                            const nextLabels = [...(x.optionLabels ?? [])];
+                            while (nextLabels.length <= i)
+                              nextLabels.push({ en: '', ar: '' });
+                            nextLabels[i] = {
+                              ...nextLabels[i]!,
+                              [editLocale]: e.target.value,
+                            };
+                            return { ...x, optionLabels: nextLabels };
+                          }),
+                        )
+                      }
+                    />
+                    {lang === 'both' ? (
+                      <input
+                        type="text"
+                        className="tfs-inline-choice-input"
+                        dir="rtl"
+                        value={opt.ar}
+                        placeholder={`${c.optionPlaceholder} (AR)`}
+                        aria-label={`${c.optionPlaceholder} ${i + 1} (AR)`}
+                        onChange={(e) =>
+                          onChange(
+                            patchQuestion(form, q.id, (x) => {
+                              const nextLabels = [...(x.optionLabels ?? [])];
+                              while (nextLabels.length <= i)
+                                nextLabels.push({ en: '', ar: '' });
+                              nextLabels[i] = {
+                                ...nextLabels[i]!,
+                                ar: e.target.value,
+                              };
+                              return { ...x, optionLabels: nextLabels };
+                            }),
+                          )
+                        }
+                      />
+                    ) : null}
+                    {q.choices && q.choices.length > 1 ? (
+                      <button
+                        type="button"
+                        className="tfs-inline-choice-del"
+                        aria-label={`${c.delete} ${ch}`}
+                        onClick={() =>
+                          onChange(
+                            patchQuestion(form, q.id, (x) => ({
+                              ...x,
+                              choices: x.choices?.filter((_, idx) => idx !== i),
+                              optionLabels: x.optionLabels?.filter(
+                                (_, idx) => idx !== i,
+                              ),
+                            })),
+                          )
+                        }
+                      >
+                        ×
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+              <button
+                type="button"
+                className="tfs-inline-add-opt"
+                onClick={() =>
+                  onChange(
+                    patchQuestion(form, q.id, (x) => ({
+                      ...x,
+                      choices: [
+                        ...(x.choices ?? []),
+                        nextUniqueChoiceValue(x.choices),
+                      ],
+                      optionLabels: [
+                        ...(x.optionLabels ?? []),
+                        { en: '', ar: '' },
+                      ],
+                    })),
+                  )
+                }
+              >
+                <Plus size={13} aria-hidden />
+                {c.addOption}
+              </button>
+            </div>
+          ) : (
+            <div className="tfs-q-choices">
+              {q.choices.slice(0, 5).map((ch, i) => (
                 <span key={ch} className="tfs-choice">
+                  <span
+                    className="tfs-choice-bullet"
+                    data-multi={q.type === 'multiChoice' || undefined}
+                    aria-hidden
+                  />
                   {pick(q.optionLabels?.[i] ?? { en: ch, ar: ch }, locale) ||
                     ch}
                 </span>
               ))}
-              {q.choices.length > 4 ? (
-                <span className="tfs-choice">+{q.choices.length - 4}</span>
+              {q.choices.length > 5 ? (
+                <span className="tfs-choice">+{q.choices.length - 5}</span>
               ) : null}
+            </div>
+          )
+        ) : q.type === 'shortText' || q.type === 'longText' ? (
+          <div
+            className="tfs-q-preview-line"
+            data-tall={q.type === 'longText' || undefined}
+          >
+            {q.type === 'shortText' ? c.shortAnswerHint : c.longAnswerHint}
+          </div>
+        ) : q.type === 'number' || q.type === 'date' ? (
+          <div className="tfs-q-preview-line">
+            {q.type === 'number' ? c.numberHint : c.dateHint}
+          </div>
+        ) : q.type === 'boolean' ? (
+          <div className="tfs-q-choices">
+            <span className="tfs-choice">
+              {locale === 'ar' ? 'نعم' : 'Yes'}
             </span>
-          ) : null}
-        </div>
-        {rule ? (
-          <p className="tfs-rule">
-            <GitBranch size={14} aria-hidden />
-            {rule}
-          </p>
+            <span className="tfs-choice">{locale === 'ar' ? 'لا' : 'No'}</span>
+          </div>
+        ) : null}
+
+        {rule || invalidRuleNote ? (
+          <div className="tfs-rule-bar">
+            <button
+              type="button"
+              className="tfs-rule"
+              data-invalid={Boolean(invalidRuleNote) || undefined}
+              onClick={(e) => {
+                e.stopPropagation();
+                onInspectLogic();
+              }}
+            >
+              {invalidRuleNote ? (
+                <TriangleAlert size={14} aria-hidden />
+              ) : (
+                <GitBranch size={14} aria-hidden />
+              )}
+              <span>
+                {invalidRuleNote
+                  ? rule
+                    ? `${rule} — ${invalidRuleNote}`
+                    : invalidRuleNote
+                  : rule}
+              </span>
+            </button>
+            {editable && q.when ? (
+              <button
+                type="button"
+                className="tfs-rule-clear"
+                aria-label={c.removeCondition}
+                title={c.removeCondition}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onChange(
+                    patchQuestion(form, q.id, (x) => ({
+                      ...x,
+                      when: undefined,
+                    })),
+                  );
+                }}
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       {editable ? (
         <div className="tfs-q-actions" onClick={(e) => e.stopPropagation()}>
+          <button
+            type="button"
+            className="tfs-icon-btn tfs-q-quick"
+            aria-label={c.duplicate}
+            title={c.duplicate}
+            onClick={onDuplicate}
+          >
+            <Copy size={15} aria-hidden />
+          </button>
+          <button
+            type="button"
+            className="tfs-icon-btn tfs-q-quick"
+            aria-label={c.delete}
+            title={c.delete}
+            onClick={onDelete}
+          >
+            <Trash2 size={15} aria-hidden />
+          </button>
           <Menu>
             <MenuTrigger
               className="tfs-icon-btn"

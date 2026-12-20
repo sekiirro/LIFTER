@@ -10,9 +10,10 @@ import {
   Smartphone,
 } from 'lucide-react';
 import {
-  QuestionControl,
-  shouldAutoAdvanceAfterAnswer,
-} from '../../forms/QuestionFlow';
+  getGroupedCompanionQuestions,
+  resolveQuestionPresentation,
+} from '../../../lib/forms/presentation';
+import { QuestionControl } from '../../forms/QuestionFlow';
 import { ResponsiveDialog } from '../../ui/ResponsiveDialog';
 import { useMediaQuery } from '../../shell/wo/useMediaQuery';
 import { getMessages } from '../../../lib/i18n';
@@ -32,6 +33,10 @@ import {
   type FormAnswerSet,
 } from '../../../lib/forms/validation';
 import { localized } from './form-labels';
+import {
+  findInvalidDependencies,
+  orderedQuestions,
+} from '../../../lib/forms/builder-model';
 
 type Step = {
   kind: 'intro' | 'section' | 'question' | 'terms' | 'complete';
@@ -69,13 +74,15 @@ export function StudioPreview({
   const ar = clientLocale === 'ar';
   const staffAr = locale === 'ar';
 
+  const ordered = useMemo(() => orderedQuestions(form), [form]);
+  const depIssues = useMemo(() => findInvalidDependencies(form), [form]);
   const runtime = useMemo(
     () =>
-      form.questions.map(({ label, ...question }) => {
+      ordered.map(({ label, ...question }) => {
         void label;
         return question;
       }),
-    [form.questions],
+    [ordered],
   );
   const answerIssues = validateAnswerSet(runtime, answers);
   const branchAnswers = { ...answersForClientProgression(runtime, answers) };
@@ -212,23 +219,9 @@ export function StudioPreview({
     } else setCleared('');
     setAnswers(updated);
     setError('');
-    if (
-      id !== 'N08' &&
-      id === question?.id &&
-      value !== undefined &&
-      shouldAutoAdvanceAfterAnswer(question.type) &&
-      nextProgression.errors.length === 0
-    ) {
-      const updatedSteps = stepsFor(nextProgression.stepQuestionIds);
-      const nextStep =
-        updatedSteps[updatedSteps.findIndex((step) => step.id === id) + 1];
-      if (
-        nextStep &&
-        ((nextStep.kind !== 'terms' && nextStep.kind !== 'complete') ||
-          nextProgression.complete)
-      )
-        visit(nextStep.id);
-    }
+    // Preview matches Client Portal: never auto-advance on selection.
+    void getGroupedCompanionQuestions;
+    void resolveQuestionPresentation;
   }
   const control = (item: NonNullable<typeof question>) => (
     <QuestionControl
@@ -354,6 +347,7 @@ export function StudioPreview({
       </details>
     </aside>
   );
+  const conditionalQuestions = form.questions.filter((q) => q.when);
   return (
     <div className="fs-preview">
       <div
@@ -361,6 +355,40 @@ export function StudioPreview({
         data-tools={wideTools ? 'inline' : 'drawer'}
       >
         <div className="fs-client-stage">
+          {conditionalQuestions.length > 0 ? (
+            <div className="tfs-preview-logic-strip" aria-live="polite">
+              <span className="tfs-preview-logic-title">
+                {staffAr ? 'حالة الأسئلة الشرطية' : 'Conditional visibility'}
+              </span>
+              <div className="tfs-preview-logic-chips">
+                {conditionalQuestions.map((cq) => {
+                  const visible = progression.applicableQuestionIds.includes(
+                    cq.id,
+                  );
+                  return (
+                    <button
+                      type="button"
+                      key={cq.id}
+                      className="tfs-preview-logic-chip"
+                      data-visible={visible || undefined}
+                      onClick={() => visible && visit(cq.id)}
+                    >
+                      <bdi>{localized(cq.label, clientLocale) || cq.id}</bdi>
+                      <span>
+                        {visible
+                          ? staffAr
+                            ? 'ظاهر'
+                            : 'Shown'
+                          : staffAr
+                            ? 'مخفي'
+                            : 'Hidden'}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
           <div className="fs-preview-toolbar">
             <div className="fs-segment">
               <button
@@ -567,11 +595,12 @@ export function StudioPreview({
                   </p>
                 ) : (
                   <>
-                    {progression.errors.length > 0 && (
+                    {(progression.errors.length > 0 ||
+                      depIssues.length > 0) && (
                       <p role="alert">
                         {ar
-                          ? 'راجع مشاكل الاستمارة قبل المعاينة.'
-                          : 'Resolve form issues before continuing.'}
+                          ? 'راجع مشاكل الاستمارة أو شروط الترتيب قبل المعاينة.'
+                          : 'Resolve form or conditional order issues before continuing.'}
                       </p>
                     )}
                     {active.kind === 'intro' && (
