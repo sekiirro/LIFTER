@@ -1,7 +1,7 @@
 'use client';
 
 /*
- * Trainer Portal check-in review â€” rebuilt on the approved WO CheckinsBoard architecture.
+ * Trainer Portal check-in review — rebuilt on the approved WO CheckinsBoard architecture.
  * Reuses PageHeader, board.module.css, StatusCard, DeadlineCells, AnimatedNavTabs, LoadingButton,
  * AlertDialog, ResponsiveDialog, MorphingPageDots, Select and the WO formatting/model helpers.
  * Strictly preserves Trainer assignment scope: no TrainerCard, no trainer filter, no other
@@ -99,7 +99,7 @@ const COPY = {
       all: 'All',
     },
     empty: {
-      review: 'Nothing to review. Youâ€™re all caught up.',
+      review: 'Nothing to review. You’re all caught up.',
       waiting: 'No check-ins are waiting on clients.',
       done: 'No reviewed check-ins in the last 90 days.',
       disputed: 'No disputed follow-ups.',
@@ -109,54 +109,50 @@ const COPY = {
     expected: 'Expected',
     previous: 'Previous',
     noPrevious: 'First check-in we have for this client.',
-    answersError: 'Answers didnâ€™t load.',
+    answersError: 'Answers didn’t load.',
     noAnswers: 'No answers recorded.',
     retry: 'Retry',
     telegram: 'Message on Telegram',
     noTelegram: 'No Telegram username on file.',
     contactNote:
-      'Opening the check-in or Telegram doesnâ€™t mark it as reviewed.',
+      'Opening the check-in or Telegram doesn’t mark it as reviewed.',
     waitingNote:
-      'The client hasnâ€™t sent this yet. Nothing is late on your side.',
+      'The client hasn’t sent this yet. Nothing is late on your side.',
     disputedNote: 'This follow-up is disputed. The Platform Owner reviews it.',
-    previewDone: 'Preview â€” nothing was saved.',
-    error: 'Check-ins didnâ€™t load.',
+    previewDone: 'Preview — nothing was saved.',
+    error: 'Check-ins didn’t load.',
   },
   ar: {
-    title: 'Ø§Ù„Ù…ØªØ§Ø¨Ø¹Ø§Øª',
-    subtitle:
-      'Ø§Ù„Ù…ØªØ§Ø¨Ø¹Ø§Øª Ø§Ù„Ø£Ø³Ø¨ÙˆØ¹ÙŠØ© Ù…Ù† Ø¹Ù…Ù„Ø§Ø¡Ùƒ. Ø±Ø¯Ù‘ Ø®Ù„Ø§Ù„ 24 Ø³Ø§Ø¹Ø© Ù…Ù† ÙƒÙ„ ÙˆØ§Ø­Ø¯Ø©.',
+    title: 'المتابعات',
+    subtitle: 'المتابعات الأسبوعية من عملاءك. ردّ خلال 24 ساعة من كل واحدة.',
     tabs: {
-      review: 'Ù„Ù„Ù…Ø±Ø§Ø¬Ø¹Ø©',
-      waiting: 'Ù…Ø³ØªÙ†ÙŠÙŠÙ† Ø§Ù„Ø¹Ù…ÙŠÙ„',
-      done: 'Ø§ØªØ±Ø§Ø¬Ø¹Øª',
-      disputed: 'Ø§Ø¹ØªØ±Ø§Ø¶',
-      all: 'Ø§Ù„ÙƒÙ„',
+      review: 'للمراجعة',
+      waiting: 'مستنيين العميل',
+      done: 'اتراجعت',
+      disputed: 'اعتراض',
+      all: 'الكل',
     },
     empty: {
-      review: 'Ù…ÙÙŠØ´ Ø­Ø§Ø¬Ø© ØªØªØ±Ø§Ø¬Ø¹. Ø¥Ù†Øª Ù…Ø§Ø´ÙŠ ØªÙ…Ø§Ù….',
-      waiting: 'Ù…ÙÙŠØ´ Ù…ØªØ§Ø¨Ø¹Ø§Øª Ù…Ø³ØªÙ†ÙŠØ© Ø§Ù„Ø¹Ù…Ù„Ø§Ø¡.',
-      done: 'Ù…ÙÙŠØ´ Ù…ØªØ§Ø¨Ø¹Ø§Øª Ø§ØªØ±Ø§Ø¬Ø¹Øª ÙÙŠ Ø¢Ø®Ø± 90 ÙŠÙˆÙ….',
-      disputed: 'Ù…ÙÙŠØ´ Ù…ØªØ§Ø¨Ø¹Ø§Øª Ø¹Ù„ÙŠÙ‡Ø§ Ø§Ø¹ØªØ±Ø§Ø¶.',
-      all: 'Ù…ÙÙŠØ´ Ù…ØªØ§Ø¨Ø¹Ø§Øª ÙÙŠ Ø§Ù„ÙØªØ±Ø© Ø¯ÙŠ.',
+      review: 'مفيش حاجة تتراجع. إنت ماشي تمام.',
+      waiting: 'مفيش متابعات مستنية العملاء.',
+      done: 'مفيش متابعات اتراجعت في آخر 90 يوم.',
+      disputed: 'مفيش متابعات عليها اعتراض.',
+      all: 'مفيش متابعات في الفترة دي.',
     },
-    sent: 'Ø§ØªØ¨Ø¹ØªØª',
-    expected: 'ÙƒØ§Ù† Ø§Ù„Ù…ÙØ±ÙˆØ¶',
-    previous: 'Ø§Ù„Ù„ÙŠ Ù‚Ø¨Ù„Ù‡Ø§',
-    noPrevious: 'Ø¯ÙŠ Ø£ÙˆÙ„ Ù…ØªØ§Ø¨Ø¹Ø© Ø¹Ù†Ø¯Ù†Ø§ Ù„Ù„Ø¹Ù…ÙŠÙ„ Ø¯Ù‡.',
-    answersError: 'Ø§Ù„Ø¥Ø¬Ø§Ø¨Ø§Øª Ù…Ø§ØªØ­Ù…Ù‘Ù„ØªØ´.',
-    noAnswers: 'Ù…ÙÙŠØ´ Ø¥Ø¬Ø§Ø¨Ø§Øª Ù…ØªØ³Ø¬Ù„Ø©.',
-    retry: 'Ø¬Ø±Ù‘Ø¨ ØªØ§Ù†ÙŠ',
-    telegram: 'Ø§Ø¨Ø¹Øª Ø¹Ù„Ù‰ ØªÙŠÙ„ÙŠØ¬Ø±Ø§Ù…',
-    noTelegram: 'Ù…ÙÙŠØ´ ÙŠÙˆØ²Ø± ØªÙŠÙ„ÙŠØ¬Ø±Ø§Ù… Ù…ØªØ³Ø¬Ù„.',
-    contactNote:
-      'ÙØªØ­ Ø§Ù„Ù…ØªØ§Ø¨Ø¹Ø© Ø£Ùˆ ØªÙŠÙ„ÙŠØ¬Ø±Ø§Ù… Ù…Ø´ Ø¨ÙŠØ³Ø¬Ù‘Ù„Ù‡Ø§ Ø¥Ù†Ù‡Ø§ Ø§ØªØ±Ø§Ø¬Ø¹Øª.',
-    waitingNote:
-      'Ø§Ù„Ø¹Ù…ÙŠÙ„ Ù„Ø³Ù‡ Ù…Ø§Ø¨Ø¹ØªÙ‡Ø§Ø´. Ù…ÙÙŠØ´ ØªØ£Ø®ÙŠØ± Ø¹Ù„ÙŠÙƒ.',
-    disputedNote:
-      'Ø§Ù„Ù…ØªØ§Ø¨Ø¹Ø© Ø¯ÙŠ Ø¹Ù„ÙŠÙ‡Ø§ Ø§Ø¹ØªØ±Ø§Ø¶. ØµØ§Ø­Ø¨ Ø§Ù„Ù…Ù†ØµØ© Ù‡Ùˆ Ø§Ù„Ù„ÙŠ Ø¨ÙŠØ±Ø§Ø¬Ø¹Ù‡.',
-    previewDone: 'Ù…Ø¹Ø§ÙŠÙ†Ø© â€” Ù…ÙÙŠØ´ Ø­Ø§Ø¬Ø© Ø§ØªØ­ÙØ¸Øª.',
-    error: 'Ø§Ù„Ù…ØªØ§Ø¨Ø¹Ø§Øª Ù…Ø§ØªØ­Ù…Ù‘Ù„ØªØ´.',
+    sent: 'اتبعتت',
+    expected: 'كان المفروض',
+    previous: 'اللي قبلها',
+    noPrevious: 'دي أول متابعة عندنا للعميل ده.',
+    answersError: 'الإجابات ماتحمّلتش.',
+    noAnswers: 'مفيش إجابات متسجلة.',
+    retry: 'جرّب تاني',
+    telegram: 'ابعت على تيليجرام',
+    noTelegram: 'مفيش يوزر تيليجرام متسجل.',
+    contactNote: 'فتح المتابعة أو تيليجرام مش بيسجّلها إنها اتراجعت.',
+    waitingNote: 'العميل لسه مابعتهاش. مفيش تأخير عليك.',
+    disputedNote: 'المتابعة دي عليها اعتراض. صاحب المنصة هو اللي بيراجعه.',
+    previewDone: 'معاينة — مفيش حاجة اتحفظت.',
+    error: 'المتابعات ماتحمّلتش.',
   },
 } as const;
 type C = (typeof COPY)['en'] | (typeof COPY)['ar'];
@@ -762,7 +758,7 @@ export function ReviewView({
                         <td className={s.colSubmitted}>
                           {row.submittedAt
                             ? dayTime(row.submittedAt, locale)
-                            : 'â€”'}
+                            : '—'}
                         </td>
                         <td>
                           <div className={s.due}>
@@ -1081,12 +1077,12 @@ function TrainerCheckinPanel({
       row.submittedAt ? c.sent : c.expected,
       dayTime(row.submittedAt ?? row.scheduledAt, locale),
     ],
-    [t('s95.ci.deadlineAt'), row.dueAt ? dayTime(row.dueAt, locale) : 'â€”'],
+    [t('s95.ci.deadlineAt'), row.dueAt ? dayTime(row.dueAt, locale) : '—'],
     row.reviewedAt
       ? [t('s95.ci.reviewedAt'), dayTime(row.reviewedAt, locale)]
       : [
           t(gap < 0 ? 's95.ci.overdueBy' : 's95.ci.remaining'),
-          row.dueAt ? duration(gap, t, locale) : 'â€”',
+          row.dueAt ? duration(gap, t, locale) : '—',
         ],
   ];
 
@@ -1268,7 +1264,7 @@ function TrainerCheckinPanel({
                             className="tp-rev-delta"
                             data-dir={line.delta > 0 ? 'up' : 'down'}
                           >
-                            {line.delta > 0 ? '+' : 'âˆ’'}
+                            {line.delta > 0 ? '+' : '−'}
                             {Math.abs(Math.round(line.delta * 100) / 100)}
                           </span>
                         ) : null}
