@@ -80,22 +80,34 @@ describe('F22 client export route (T027, T026 app wall)', () => {
     });
   });
 
+  it('routes nutrition PDF exports to the Document Engine print page', async () => {
+    const response = await call('?format=pdf&revision=2');
+    expect(response.status).toBe(303);
+    const location = new URL(response.headers.get('location') ?? '');
+    expect(location.pathname).toBe(`/plans/${PLAN}/nutrition-print`);
+    expect(location.searchParams.get('revision')).toBe('2');
+    expect(exportPlan).not.toHaveBeenCalled();
+  });
+
   it('serves the file with no-store, nosniff and a locked-down CSP', async () => {
     exportPlan.mockResolvedValue({
       status: 'ok',
-      format: 'pdf',
-      contentType: 'text/html; charset=utf-8',
-      filename: 'nutrition-plan-r2.html',
-      body: '<p>x</p>',
+      format: 'excel',
+      contentType:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      filename: 'nutrition-plan-r2.xlsx',
+      body: new Uint8Array([1, 2, 3]),
     });
-    const response = await call('?format=pdf&revision=2');
+    const response = await call('?format=excel&revision=2');
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('content-security-policy')).toContain(
       "default-src 'none'",
     );
-    expect(await response.text()).toBe('<p>x</p>');
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(
+      new Uint8Array([1, 2, 3]),
+    );
   });
 });
 

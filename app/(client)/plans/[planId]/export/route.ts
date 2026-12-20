@@ -95,6 +95,16 @@ export async function GET(
       format: 'excel',
       locale,
     });
+  // Route nutrition PDF exports through the unified Document Engine print page
+  // (mirrors workout `/plans/${planId}/print`), where fresh F13 entitlement,
+  // fail-closed audit, and Option A latest-published branding are enforced.
+  if (kind === 'nutrition' && format === 'pdf') {
+    if (!client) return unavailable();
+    const target = new URL(`/plans/${planId}/nutrition-print`, request.url);
+    if (revision !== null)
+      target.searchParams.set('revision', String(revision));
+    return NextResponse.redirect(target, 303);
+  }
   const result = client
     ? await exportClientNutritionPlan(client, {
         planId,

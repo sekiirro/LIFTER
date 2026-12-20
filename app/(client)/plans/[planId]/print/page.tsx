@@ -1,6 +1,8 @@
 import { cookies } from 'next/headers';
 import { unstable_noStore as noStore } from 'next/cache';
 import { notFound } from 'next/navigation';
+import { DocumentBookRenderer } from '../../../../../components/documents/DocumentBookRenderer';
+import { DocumentExportShell } from '../../../../../components/documents/core/DocumentExportShell';
 import { requireActor } from '../../../../../lib/auth/actor';
 import {
   isUuid,
@@ -10,17 +12,19 @@ import {
   LOCALE_COOKIE,
   parseLocale,
 } from '../../../../../lib/design/preferences';
+import { resolveDocumentExportContext } from '../../../../../lib/documents/metadata.server';
+import { adaptWorkoutPayload } from '../../../../../lib/documents/workout-adapter';
 import { createSessionClient } from '../../../../../lib/supabase/server';
 import { exportClientWorkoutPlan } from '../../../../../lib/workout-planner/client-export';
-import { WorkoutPrintView } from '../../../../../components/workout-planner/WorkoutPrintView';
 
 // Per-request, uncached: the page is an audited export and entitlement is re-read every time.
 export const dynamic = 'force-dynamic';
 
 /**
- * F22 US4: the F17 workout PDF is its print view printed. Rendering this page
- * is the audited export call (`exportClientWorkoutPlan`, fail-closed audit);
- * every denial, a foreign or unknown plan included, answers 404.
+ * F22 US4: the F17 workout PDF rendered through the shared LIFTER Document Engine.
+ * Rendering this page is the audited export call (`exportClientWorkoutPlan`,
+ * fail-closed audit); every denial, a foreign or unknown plan included, answers 404.
+ * Option A historical branding: always uses the latest published workspace document config.
  */
 export default async function ClientWorkoutPrintPage({
   params,
@@ -37,13 +41,45 @@ export default async function ClientWorkoutPrintPage({
   if (actor.role !== null) notFound();
   const client = await createSessionClient();
   if (!client) notFound();
-  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const requestedLocale = parseLocale(
+    (await cookies()).get(LOCALE_COOKIE)?.value,
+  );
   const result = await exportClientWorkoutPlan(client, {
     planId,
     revisionNumber: revision,
     format: 'pdf',
-    locale,
+    locale: requestedLocale,
   });
   if (result.status !== 'ok' || result.format !== 'pdf') notFound();
-  return <WorkoutPrintView payload={result.payload} locale={locale} />;
+
+  const docCtx = await resolveDocumentExportContext({
+    client,
+    workspaceId: result.workspaceId,
+    kind: 'workout',
+    requestedLocale,
+  });
+
+  const data = adaptWorkoutPayload(result.payload, {
+    issuedDate: result.publishedAt ? result.publishedAt.slice(0, 10) : null,
+    revisionNumber: result.revisionNumber,
+  });
+
+  return (
+    <DocumentExportShell
+      clientPreview
+      locale={docCtx.locale}
+      title={data.title[docCtx.locale] || data.title.en}
+      revisionLabel={`v${result.revisionNumber}`}
+      backHref={`/plans/${planId}`}
+    >
+      <DocumentBookRenderer
+        templateId={docCtx.templateId}
+        data={data}
+        brand={docCtx.brand}
+        locale={docCtx.locale}
+        showCover={docCtx.showCover}
+        idScope="client-workout"
+      />
+    </DocumentExportShell>
+  );
 }
