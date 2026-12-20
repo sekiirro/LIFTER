@@ -107,9 +107,36 @@ const SPECTRUM_TEMPLATE: TemplateDefinition = {
   },
 };
 
+const ELITE_TEMPLATE: TemplateDefinition = {
+  id: 'elite',
+  name: { en: 'Elite', ar: 'Elite' },
+  description: {
+    en: 'Ivory luxury editorial book framed in hairline gold with menu-style meals and training sheets.',
+    ar: 'كتاب تحريري فاخر بلون عاجي وإطار ذهبي رفيع وتنسيق راقٍ.',
+  },
+  version: '1.0.0',
+  active: true,
+  implemented: true,
+  supportedKinds: ['nutrition', 'workout'],
+  supportedLocales: ['en', 'ar'],
+  defaultAccent: documentColors.forest,
+  paperBg: documentColors.parchment,
+  appearance: 'light',
+  pageSizeMm: { width: 180, height: 240 },
+  capabilities: {
+    supportsCustomAccent: true,
+    supportsWorkspaceLogo: true,
+    printFriendly: true,
+    hasNutritionWaffle: false,
+    hasWorkoutRose: false,
+    hasEditorialFrame: true,
+  },
+};
+
 export const TEMPLATE_REGISTRY: readonly TemplateDefinition[] = [
   PULSE_TEMPLATE,
   SPECTRUM_TEMPLATE,
+  ELITE_TEMPLATE,
 ];
 export const DEFAULT_TEMPLATE_ID: DocumentTemplateId = 'pulse';
 export const VIEWER_SWATCHES = [

@@ -96,6 +96,7 @@ describe('Document Engine — validation & registry', () => {
     expect(TEMPLATE_REGISTRY.map((template) => template.id)).toEqual([
       'pulse',
       'spectrum',
+      'elite',
     ]);
     const fallback = resolveTemplateForKind(DEFAULT_DOCUMENT_CONFIG, 'workout');
     expect(fallback.template.id).toBe(DEFAULT_TEMPLATE_ID);
