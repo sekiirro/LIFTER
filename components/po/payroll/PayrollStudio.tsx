@@ -41,7 +41,9 @@ import {
   type PayrollPaymentStatus,
 } from '../../../lib/workforce/payroll-dashboard';
 import { ColumnsControl } from '../../clients-table/ColumnsControl';
-import NestedMenu, { type NestedMenuItem } from '../../clients-table/NestedMenu';
+import NestedMenu, {
+  type NestedMenuItem,
+} from '../../clients-table/NestedMenu';
 import '../../clients-table/clients-table.css';
 import { InfoTooltip } from '../../ds/InfoTooltip';
 import { PageHeader } from '../../ds/PageHeader';
@@ -250,7 +252,9 @@ export function PayrollStudio({
 
   const [month, setMonth] = useState(initialMonth);
   const [dashboard, setDashboard] = useState<PayrollDashboardData>(
-    () => initialDashboard ?? fallbackDashboard(employees, initialMonth, initialState),
+    () =>
+      initialDashboard ??
+      fallbackDashboard(employees, initialMonth, initialState),
   );
   const [monthLoading, setMonthLoading] = useState(false);
   const [monthError, setMonthError] = useState(false);
@@ -283,14 +287,11 @@ export function PayrollStudio({
 
   const monthLabel = useMemo(
     () =>
-      new Intl.DateTimeFormat(
-        locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US',
-        {
-          month: 'long',
-          year: 'numeric',
-          timeZone: 'UTC',
-        },
-      ).format(new Date(`${month}-01T00:00:00Z`)),
+      new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', {
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(`${month}-01T00:00:00Z`)),
     [locale, month],
   );
 
@@ -564,10 +565,7 @@ export function PayrollStudio({
   const safePage = Math.min(page, totalPages);
   const rangeStart =
     filteredAndSortedRows.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(
-    filteredAndSortedRows.length,
-    safePage * PAGE_SIZE,
-  );
+  const rangeEnd = Math.min(filteredAndSortedRows.length, safePage * PAGE_SIZE);
   const fmt = useCallback((n: number) => integer(n, locale), [locale]);
   const pagedRows = useMemo(() => {
     const startIdx = (safePage - 1) * PAGE_SIZE;
@@ -709,7 +707,9 @@ export function PayrollStudio({
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className={idx === 0 ? 'po-pr-kpi-val' : 'po-pr-kpi-val-sub'}
                 >
-                  <bdi dir="ltr">{money(c.totalSalariesMinor, c.currency, locale)}</bdi>
+                  <bdi dir="ltr">
+                    {money(c.totalSalariesMinor, c.currency, locale)}
+                  </bdi>
                 </motion.span>
               ))
             )}
@@ -767,7 +767,9 @@ export function PayrollStudio({
                   transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                   className={idx === 0 ? 'po-pr-kpi-val' : 'po-pr-kpi-val-sub'}
                 >
-                  <bdi dir="ltr">{money(c.outstandingMinor, c.currency, locale)}</bdi>
+                  <bdi dir="ltr">
+                    {money(c.outstandingMinor, c.currency, locale)}
+                  </bdi>
                 </motion.span>
               ))
             )}
@@ -820,7 +822,11 @@ export function PayrollStudio({
           <div className="po-pr-toolbar-row">
             <div className="po-pr-search-wrap">
               <div className="po-pr-search-box">
-                <Search size={16} aria-hidden className="text-label-tertiary shrink-0" />
+                <Search
+                  size={16}
+                  aria-hidden
+                  className="text-label-tertiary shrink-0"
+                />
                 <input
                   type="search"
                   value={query}
@@ -854,7 +860,10 @@ export function PayrollStudio({
                 triggerIcon={<ListFilter size={16} aria-hidden="true" />}
                 triggerBadge={
                   activeFilterCount > 0 ? (
-                    <span className="ct-count" data-testid="payroll-filter-count">
+                    <span
+                      className="ct-count"
+                      data-testid="payroll-filter-count"
+                    >
                       {activeFilterCount}
                     </span>
                   ) : null
@@ -994,7 +1003,11 @@ export function PayrollStudio({
                               <ArrowDown size={13} aria-hidden />
                             )
                           ) : (
-                            <ArrowUpDown size={13} className="opacity-50" aria-hidden />
+                            <ArrowUpDown
+                              size={13}
+                              className="opacity-50"
+                              aria-hidden
+                            />
                           )}
                         </button>
                       </div>
@@ -1083,7 +1096,10 @@ export function PayrollStudio({
                               );
                             case 'baseSalary':
                               return (
-                                <div key={col} className="po-pr-cell po-pr-col-num">
+                                <div
+                                  key={col}
+                                  className="po-pr-cell po-pr-col-num"
+                                >
                                   {row.salaryMinor !== null ? (
                                     <bdi dir="ltr" className="po-pr-money">
                                       {money(row.salaryMinor, cur, locale)}
@@ -1097,7 +1113,10 @@ export function PayrollStudio({
                               );
                             case 'bonuses':
                               return (
-                                <div key={col} className="po-pr-cell po-pr-col-num">
+                                <div
+                                  key={col}
+                                  className="po-pr-cell po-pr-col-num"
+                                >
                                   {hasBonuses ? (
                                     <bdi
                                       dir="ltr"
@@ -1115,7 +1134,10 @@ export function PayrollStudio({
                               );
                             case 'deductions':
                               return (
-                                <div key={col} className="po-pr-cell po-pr-col-num">
+                                <div
+                                  key={col}
+                                  className="po-pr-cell po-pr-col-num"
+                                >
                                   {hasDeductions ? (
                                     <bdi
                                       dir="ltr"
@@ -1133,9 +1155,15 @@ export function PayrollStudio({
                               );
                             case 'netSalary':
                               return (
-                                <div key={col} className="po-pr-cell po-pr-col-num">
+                                <div
+                                  key={col}
+                                  className="po-pr-cell po-pr-col-num"
+                                >
                                   {row.netMinor !== null ? (
-                                    <bdi dir="ltr" className="po-pr-money font-semibold">
+                                    <bdi
+                                      dir="ltr"
+                                      className="po-pr-money font-semibold"
+                                    >
                                       {money(row.netMinor, cur, locale)}
                                     </bdi>
                                   ) : (

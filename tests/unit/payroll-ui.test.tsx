@@ -102,7 +102,12 @@ describe('Payroll UI: Page & Components', () => {
             isFrozen: false,
             isPaid: false,
             paymentStatus: 'no_salary',
-            monthState: { salary: null, inputs: [], snapshot: null, approval: null },
+            monthState: {
+              salary: null,
+              inputs: [],
+              snapshot: null,
+              approval: null,
+            },
           }}
           month="2026-12"
           monthLabel="December 2026"

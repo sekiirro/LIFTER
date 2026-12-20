@@ -56,10 +56,12 @@ export function PayrollTableSkeleton({
             {Array.from({ length: rows }, (_, rIdx) => (
               <div key={rIdx} className="po-pr-row po-pr-skel-row">
                 {cols.map((key, cIdx) => {
-                  const isFirst = key === 'employee' || (!colKeys && cIdx === 0);
+                  const isFirst =
+                    key === 'employee' || (!colKeys && cIdx === 0);
                   const isWs = key === 'workspace' || (!colKeys && cIdx === 1);
                   const isRole = key === 'role' || (!colKeys && cIdx === 2);
-                  const isStatus = key === 'status' || (!colKeys && cIdx === cols.length - 1);
+                  const isStatus =
+                    key === 'status' || (!colKeys && cIdx === cols.length - 1);
                   const isNum =
                     key === 'baseSalary' ||
                     key === 'bonuses' ||

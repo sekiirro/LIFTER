@@ -610,14 +610,16 @@ export async function getPayrollDashboardMonth(
     };
   }
 
-  const [{ data: membershipsData, error: membershipsError }, { data: wsData, error: wsError }] =
-    await Promise.all([
-      client
-        .from('workspace_memberships')
-        .select('user_id, workspace_id')
-        .is('revoked_at', null),
-      client.from('workspaces').select('id, name'),
-    ]);
+  const [
+    { data: membershipsData, error: membershipsError },
+    { data: wsData, error: wsError },
+  ] = await Promise.all([
+    client
+      .from('workspace_memberships')
+      .select('user_id, workspace_id')
+      .is('revoked_at', null),
+    client.from('workspaces').select('id, name'),
+  ]);
 
   if (membershipsError || wsError) return { status: 'unavailable' };
 

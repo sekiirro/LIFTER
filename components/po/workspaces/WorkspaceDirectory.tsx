@@ -14,7 +14,9 @@ import {
 import { searchWorkspacesAction } from '../../../app/(app)/workspaces/actions';
 import { buttonVariants } from '../../ds/Button';
 import { PageHeader } from '../../ds/PageHeader';
-import FaviconSearch, { type FaviconSearchResult } from '../../ui/FaviconSearch';
+import FaviconSearch, {
+  type FaviconSearchResult,
+} from '../../ui/FaviconSearch';
 import { ResponsiveDialog } from '../../ui/ResponsiveDialog';
 import { ThemeStyle } from '../../priorities/shared';
 import { AdaptiveSegments } from '../shell/AdaptiveSegments';
@@ -71,7 +73,9 @@ export function WorkspaceDirectory({
   const [searchHits, setSearchHits] = useState<WorkspaceSearchHit[]>([]);
   const [searchLoading, setSearchLoading] = useState(false);
   const searchSeq = useRef(0);
-  const pendingSelect = useRef<{ id: string; openDialog: boolean } | null>(null);
+  const pendingSelect = useRef<{ id: string; openDialog: boolean } | null>(
+    null,
+  );
   const opener = useRef<HTMLButtonElement>(null);
   const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
   const dialogRow = rows.find((row) => row.id === dialogId);
@@ -199,7 +203,8 @@ export function WorkspaceDirectory({
         description: hit.slug,
         descriptionDir: 'ltr',
         monogram: initials(hit.name),
-        badge: hit.status !== query.status ? statusLabels[hit.status] : undefined,
+        badge:
+          hit.status !== query.status ? statusLabels[hit.status] : undefined,
       })),
     [effectiveHits, query.status, statusLabels],
   );

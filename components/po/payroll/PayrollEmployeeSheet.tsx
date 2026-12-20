@@ -37,7 +37,10 @@ const CURRENCIES: Record<PayrollMarket, string[]> = {
 };
 const AMOUNT = /^\d{1,9}(\.\d{1,2})?$/;
 
-export type PayrollFeedback = { tone: 'success' | 'error'; text: string } | null;
+export type PayrollFeedback = {
+  tone: 'success' | 'error';
+  text: string;
+} | null;
 
 const SHEET_COPY = {
   en: {
@@ -553,7 +556,11 @@ function EmployeeMonthBody({
         />
       ) : null}
 
-      <section className="po-pr-net-hero" data-status={status} data-testid="payroll-net-hero">
+      <section
+        className="po-pr-net-hero"
+        data-status={status}
+        data-testid="payroll-net-hero"
+      >
         <div className="po-pr-net-top">
           <div className="po-pr-sheet-id">
             <span
@@ -706,7 +713,10 @@ function EmployeeMonthBody({
             {deductions > 0n ? (
               <div className="po-pr-bd-row">
                 <dt>{sc.deductions}</dt>
-                <dd dir="ltr" className="text-[var(--sys-red-text,var(--destructive-fill))]">
+                <dd
+                  dir="ltr"
+                  className="text-[var(--sys-red-text,var(--destructive-fill))]"
+                >
                   −{fmt(String(deductions))}
                 </dd>
               </div>
@@ -769,7 +779,10 @@ function EmployeeMonthBody({
                   <span className="po-pr-cat" data-cat={input.category}>
                     {categoryLabel(input.category)}
                   </span>
-                  <span className="text-subheadline font-semibold text-label tabular-nums" dir="ltr">
+                  <span
+                    className="text-subheadline font-semibold text-label tabular-nums"
+                    dir="ltr"
+                  >
                     {input.category === 'deduction' ? '−' : ''}
                     {fmt(input.amountMinor, input.currency)}
                   </span>
