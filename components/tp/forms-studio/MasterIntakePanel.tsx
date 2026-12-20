@@ -9,11 +9,6 @@ import {
   Upload,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  formsMasterIntakePublish,
-  formsMasterIntakeRead,
-  formsMasterIntakeSaveDraft,
-} from '../../../app/(app)/forms/actions';
 import type {
   MasterIntakeReadResult,
   MasterIntakeVersionRecord,
@@ -21,6 +16,8 @@ import type {
 import { Skeleton } from '../../ds/Skeleton';
 import { Card } from '../../ui/Card';
 import { EmptyState } from '../../ui/States';
+
+const loadFormActions = () => import('../../../app/(app)/forms/actions');
 
 const COPY = {
   en: {
@@ -160,15 +157,17 @@ export function MasterIntakePanel({ locale }: { locale: 'en' | 'ar' }) {
 
   const load = useCallback(async () => {
     setState('loading');
-    const res = await formsMasterIntakeRead();
+    const res = await (await loadFormActions()).formsMasterIntakeRead();
     applyResult(res);
   }, [applyResult]);
 
   useEffect(() => {
     let active = true;
-    void formsMasterIntakeRead().then((res) => {
-      if (active) applyResult(res);
-    });
+    void loadFormActions().then((actions) =>
+      actions.formsMasterIntakeRead().then((res) => {
+        if (active) applyResult(res);
+      }),
+    );
     return () => {
       active = false;
     };
@@ -200,7 +199,9 @@ export function MasterIntakePanel({ locale }: { locale: 'en' | 'ar' }) {
     }
 
     setBusy(true);
-    const res = await formsMasterIntakeSaveDraft(
+    const res = await (
+      await loadFormActions()
+    ).formsMasterIntakeSaveDraft(
       activeRecord.versionNumber,
       name.trim(),
       parsed,
@@ -228,7 +229,9 @@ export function MasterIntakePanel({ locale }: { locale: 'en' | 'ar' }) {
     if (state === 'loading' || state.status !== 'ok' || !state.draft) return;
     setNotice(null);
     setBusy(true);
-    const res = await formsMasterIntakePublish(crypto.randomUUID());
+    const res = await (
+      await loadFormActions()
+    ).formsMasterIntakePublish(crypto.randomUUID());
     setBusy(false);
     if (res.status === 'ok') {
       setNotice({ tone: 'ok', text: c.publishedMsg });

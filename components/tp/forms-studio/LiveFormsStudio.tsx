@@ -2,27 +2,14 @@
 
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useMemo } from 'react';
-import {
-  formsConfigureDelivery,
-  formsConfigureWeekly,
-  formsReadVersions,
-  formsRemoveDelivery,
-  formsSendingRulesRead,
-  formsStaffCopy,
-  formsStaffLoad,
-  formsStaffPublish,
-  formsStaffPublishedColor,
-  formsStaffRetire,
-  formsStaffSaveDraft,
-  formsStaffSelectDefault,
-  formsWeeklyConfiguration,
-} from '../../../app/(app)/forms/actions';
 import type { DeliveryRuleInput } from '../../../lib/forms/studio-delivery';
 import type {
   FormsStaffAdapter,
   FormsWorkspaceBrandSource,
 } from '../../../lib/forms/staff-contracts';
 import { FormsStudio, type FormsStudioProps } from './FormsStudio';
+
+const loadFormActions = () => import('../../../app/(app)/forms/actions');
 
 /** Live wiring of the shared Forms Studio to the authenticated server actions, for every staff role. */
 export function LiveFormsStudio({
@@ -37,44 +24,62 @@ export function LiveFormsStudio({
 >) {
   const adapter = useMemo<FormsStaffAdapter>(
     () => ({
-      load: () => formsStaffLoad(workspaceId),
+      load: async () => (await loadFormActions()).formsStaffLoad(workspaceId),
       saveDraft: (_r, form, requestId) =>
-        formsStaffSaveDraft(workspaceId, form, requestId),
+        loadFormActions().then((actions) =>
+          actions.formsStaffSaveDraft(workspaceId, form, requestId),
+        ),
       publish: (_r, formId, requestId) =>
-        formsStaffPublish(workspaceId, formId, requestId),
+        loadFormActions().then((actions) =>
+          actions.formsStaffPublish(workspaceId, formId, requestId),
+        ),
       retire: (_r, formId, requestId) =>
-        formsStaffRetire(workspaceId, formId, requestId),
+        loadFormActions().then((actions) =>
+          actions.formsStaffRetire(workspaceId, formId, requestId),
+        ),
       copy: (_r, formId, requestId) =>
-        formsStaffCopy(workspaceId, formId, requestId),
+        loadFormActions().then((actions) =>
+          actions.formsStaffCopy(workspaceId, formId, requestId),
+        ),
       selectDefaultOnboardingForm: (_r, formId) =>
-        formsStaffSelectDefault(workspaceId, formId),
+        loadFormActions().then((actions) =>
+          actions.formsStaffSelectDefault(workspaceId, formId),
+        ),
     }),
     [workspaceId],
   );
   const brandSource = useMemo<FormsWorkspaceBrandSource>(
-    () => ({ resolvePublishedColor: (id) => formsStaffPublishedColor(id) }),
+    () => ({
+      resolvePublishedColor: async (id) =>
+        (await loadFormActions()).formsStaffPublishedColor(id),
+    }),
     [],
   );
   const readSendingRules = useCallback(
-    () => formsSendingRulesRead(workspaceId),
+    async () => (await loadFormActions()).formsSendingRulesRead(workspaceId),
     [workspaceId],
   );
   const configureDelivery = useCallback(
-    (input: DeliveryRuleInput) => formsConfigureDelivery(workspaceId, input),
+    async (input: DeliveryRuleInput) =>
+      (await loadFormActions()).formsConfigureDelivery(workspaceId, input),
     [workspaceId],
   );
   const removeDelivery = useCallback(
     (formId: string, scope?: 'all' | 'draft_only') =>
-      formsRemoveDelivery(workspaceId, formId, scope),
+      loadFormActions().then((actions) =>
+        actions.formsRemoveDelivery(workspaceId, formId, scope),
+      ),
     [workspaceId],
   );
   const readWeekly = useCallback(
-    () => formsWeeklyConfiguration(workspaceId),
+    async () => (await loadFormActions()).formsWeeklyConfiguration(workspaceId),
     [workspaceId],
   );
   const readVersions = useCallback(
     (formId: string, version?: number) =>
-      formsReadVersions(workspaceId, formId, version),
+      loadFormActions().then((actions) =>
+        actions.formsReadVersions(workspaceId, formId, version),
+      ),
     [workspaceId],
   );
   const tab = useSearchParams()?.get('tab');
@@ -98,7 +103,9 @@ export function LiveFormsStudio({
       configureDelivery={configureDelivery}
       removeDelivery={removeDelivery}
       readWeekly={readWeekly}
-      configureWeekly={formsConfigureWeekly}
+      configureWeekly={async (input) =>
+        (await loadFormActions()).formsConfigureWeekly(workspaceId, input)
+      }
       readVersions={readVersions}
     />
   );
