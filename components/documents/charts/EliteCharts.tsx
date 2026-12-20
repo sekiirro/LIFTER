@@ -1,6 +1,6 @@
 /**
  * Bespoke dynamic SVG artwork & visualizations for Concept C — ELITE.
- * Ivory paper (var(--doc-color-f6f1e7)), double hairline gold frame (var(--doc-color-b08d57)), corner diamonds,
+ * Ivory paper (#F6F1E7), double hairline gold frame (#B08D57), corner diamonds,
  * 100-tick nutrition medallion, and 7-spoke workout week dial.
  */
 import { energySplit449 } from '../../../lib/documents/localization';
@@ -9,11 +9,11 @@ import type {
   WorkoutDayData,
 } from '../../../lib/documents/types';
 
-export const ELITE_GOLD = 'var(--doc-color-b08d57)';
-export const ELITE_INK = 'var(--doc-color-1e1d1b)';
-export const ELITE_P = 'var(--doc-color-8e3b46)';
-export const ELITE_C = 'var(--doc-color-b8893b)';
-export const ELITE_F = 'var(--doc-color-4f6f6a)';
+export const ELITE_GOLD = '#B08D57';
+export const ELITE_INK = '#1E1D1B';
+export const ELITE_P = '#8E3B46';
+export const ELITE_C = '#B8893B';
+export const ELITE_F = '#4F6F6A';
 
 function polar(
   cx: number,
@@ -45,7 +45,7 @@ function arc(
 export function EliteFrameSvg() {
   return (
     <>
-      <rect width="180" height="240" fill="var(--doc-color-f6f1e7)" />
+      <rect width="180" height="240" fill="#F6F1E7" />
       <rect
         x="7"
         y="7"

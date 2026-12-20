@@ -1,6 +1,6 @@
 /**
  * Concept C — ELITE Nutrition Digital Book.
- * Quiet luxury editorial book on ivory paper (var(--doc-color-f6f1e7)) framed in hairline gold
+ * Quiet luxury editorial book on ivory paper (#F6F1E7) framed in hairline gold
  * with 100-tick medallion cover, thin macro rings, ledger bars, and dotted menu cards.
  */
 import type { CSSProperties } from 'react';
@@ -53,12 +53,7 @@ const ELITE_BUDGETS: PaginationBudgets = {
   restBandMm: 16,
 };
 
-const LEDGER_COLORS = [
-  'var(--doc-color-1e1d1b)',
-  ELITE_GOLD,
-  'var(--doc-color-7f8480)',
-  'var(--doc-color-d4c29f)',
-];
+const LEDGER_COLORS = ['#1E1D1B', ELITE_GOLD, '#7F8480', '#D4C29F'];
 
 function MacroInline({
   macros,
@@ -97,7 +92,7 @@ function LedgerBars({
       actual: planned.kcal,
       target: targets.kcal,
       unit: c.kcal,
-      color: 'var(--doc-color-1e1d1b)',
+      color: '#1E1D1B',
     },
     {
       key: 'p',
