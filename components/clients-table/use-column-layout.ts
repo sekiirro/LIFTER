@@ -52,16 +52,18 @@ export function useColumnLayout({
   dir,
   copy,
   preview = false,
+  includeWorkspace = false,
 }: {
-  workspaceId: string;
+  workspaceId: string | null;
   initialPreferences: ClientTablePreferencesShape | null;
   dir: 'ltr' | 'rtl';
   copy: ClientsTableCopy;
   preview?: boolean;
+  includeWorkspace?: boolean;
 }) {
   const rtl = dir === 'rtl';
   const [layout, setLayoutState] = useState<LayoutColumn[]>(() =>
-    layoutFromPreferences(initialPreferences),
+    layoutFromPreferences(initialPreferences, includeWorkspace),
   );
   const layoutRef = useRef(layout);
   const [saveState, setSaveState] = useState<SaveState>('idle');
@@ -86,7 +88,7 @@ export function useColumnLayout({
 
   const persist = useCallback(
     (next: LayoutColumn[]) => {
-      if (preview) return;
+      if (preview || !workspaceId) return;
       if (timer.current) clearTimeout(timer.current);
       const seq = ++saveSeq.current;
       timer.current = setTimeout(async () => {
@@ -125,7 +127,11 @@ export function useColumnLayout({
     if (preview) return;
     if (timer.current) clearTimeout(timer.current);
     const seq = ++saveSeq.current;
-    setLayout(defaultLayout());
+    setLayout(defaultLayout(includeWorkspace));
+    if (!workspaceId) {
+      setMessage(copy.toolbar.layoutResetDone);
+      return;
+    }
     setSaveState('saving');
     try {
       const result = await resetClientTablePreferencesAction({
@@ -139,7 +145,13 @@ export function useColumnLayout({
     } catch {
       if (seq === saveSeq.current) setSaveState('error');
     }
-  }, [copy.toolbar.layoutResetDone, preview, setLayout, workspaceId]);
+  }, [
+    copy.toolbar.layoutResetDone,
+    includeWorkspace,
+    preview,
+    setLayout,
+    workspaceId,
+  ]);
 
   /* ---- reorder (grip) ---- */
   const [dragId, setDragId] = useState<ClientsColumnId | null>(null);
@@ -292,7 +304,13 @@ export function useColumnLayout({
     [commit, copy.columns, copy.grid.resizedTo, rtl],
   );
 
-  const columns = useMemo(() => resolveColumns(layout), [layout]);
+  const columns = useMemo(
+    () =>
+      resolveColumns(layout).filter(
+        (column) => includeWorkspace || column.id !== 'workspace',
+      ),
+    [includeWorkspace, layout],
+  );
   const isVisible = useCallback(
     (id: ClientsColumnId) =>
       layout.find((column) => column.id === id)?.visible ?? true,
@@ -303,7 +321,7 @@ export function useColumnLayout({
     layout,
     columns,
     isVisible,
-    isDefault: isDefaultLayout(layout),
+    isDefault: isDefaultLayout(layout, includeWorkspace),
     toggleVisible,
     reset,
     saveState,

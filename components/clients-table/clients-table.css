@@ -103,7 +103,7 @@
   border-radius: 4px;
 }
 .ct-username:focus-visible {
-  outline: 2px solid var(--sys-blue, #0a84ff);
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 .ct-username [data-slot='flip'] {
@@ -137,7 +137,10 @@
   max-inline-size: 100%;
 }
 .ct-name {
-  display: block;
+  display: flex;
+  align-items: center;
+  min-block-size: 24px;
+  max-inline-size: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -148,6 +151,12 @@
   color: var(--label);
   border-radius: var(--radius-xs);
   text-decoration: none;
+}
+.ct-name > bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-inline-size: 0;
 }
 .ct-body .ct-row {
   cursor: pointer;
@@ -241,6 +250,71 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+}
+
+.ct-ws-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-alt, var(--muted));
+  color: var(--text-secondary, var(--foreground));
+  font-size: var(--text-xs, 12px);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.ct-ws-pill > bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.ct-ws-pill:hover {
+  background: var(--accent);
+  border-color: var(--border-strong, var(--border));
+  color: var(--foreground);
+}
+
+a.ct-ws-pill:focus-visible {
+  outline: 2px solid var(--accent-focus, var(--ring));
+  outline-offset: 2px;
+}
+
+.ct-client-ws {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  min-block-size: 24px;
+  font-size: var(--text-xs, 12px);
+  font-weight: 450;
+  line-height: 1.3;
+  color: var(--text-tertiary, var(--muted-foreground));
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 150ms ease;
+}
+
+.ct-client-ws > bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.ct-client-ws:hover {
+  color: var(--foreground);
 }
 .ct-sort {
   display: inline-flex;
@@ -357,7 +431,7 @@
   opacity: 0.5;
   cursor: default;
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-more,
   .ct-sort,
   .ct-expiry-trigger {
@@ -597,7 +671,7 @@
   color: var(--label-3);
   font-size: var(--type-caption-1-size);
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-menu-item,
   .ct-tool,
   .ct-toolbar-actions [aria-haspopup='menu'] {
@@ -665,7 +739,7 @@
 .ct-chip-clear:hover {
   text-decoration: underline;
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-chip-x {
     position: relative;
     inline-size: 36px;
@@ -823,7 +897,7 @@
 .ct-head .ct-cell-client .ct-resize {
   inset-inline-end: calc(var(--ct-gap, 12px) / -2 - 6px + var(--space-2));
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-resize {
     inline-size: 24px;
     inset-inline-end: calc(var(--ct-gap, 12px) / -2 - 12px);
@@ -832,8 +906,15 @@
     inset-inline-start: 11px;
   }
   .ct-grip {
-    inline-size: 28px;
+    inline-size: 44px;
     min-block-size: 44px;
+    margin-inline-start: -8px;
+  }
+  .ct-name,
+  a.ct-client-ws,
+  a.ct-ws-pill {
+    min-block-size: 44px;
+    min-inline-size: 44px;
   }
 }
 /* inline table states: no results, fetch failure */
@@ -900,7 +981,7 @@
   inline-size: 14px;
   block-size: 14px;
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-action {
     min-block-size: 44px;
     padding-inline: var(--space-4) var(--space-3);
@@ -994,7 +1075,7 @@
   inline-size: 14px;
   block-size: 14px;
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-bar-btn {
     min-block-size: 44px;
   }
@@ -1058,7 +1139,7 @@
   inline-size: 14px;
   block-size: 14px;
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-export-dismiss {
     inline-size: 44px;
     block-size: 44px;
@@ -1135,7 +1216,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-import-pick-btn {
     min-block-size: 44px;
   }
@@ -1368,7 +1449,7 @@
   block-size: 14px;
   color: var(--tint);
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ct-trainer-btn,
   .ct-trainer-opt {
     min-block-size: 44px;

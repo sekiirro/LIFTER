@@ -11,6 +11,7 @@ export type ClientsTableCopy = {
   tableLabel: string;
   columns: {
     client: string;
+    workspace: string;
     status: string;
     package: string;
     trainer: string;
@@ -58,6 +59,7 @@ export type ClientsTableCopy = {
     filterTitle: string;
     filterActive: string; // {n}
     filterCategory: {
+      workspaceIds: string;
       status: string;
       packageIds: string;
       trainerIds: string;
@@ -120,6 +122,7 @@ const en: ClientsTableCopy = {
   tableLabel: 'Client directory',
   columns: {
     client: 'Client',
+    workspace: 'Workspace',
     status: 'Status',
     package: 'Package',
     trainer: 'Trainer',
@@ -201,6 +204,7 @@ const en: ClientsTableCopy = {
     filterTitle: 'Filters',
     filterActive: '{n} active',
     filterCategory: {
+      workspaceIds: 'Workspace',
       status: 'Status',
       packageIds: 'Package',
       trainerIds: 'Trainer',
@@ -266,6 +270,7 @@ const ar: ClientsTableCopy = {
   tableLabel: 'قايمة العملاء',
   columns: {
     client: 'العميل',
+    workspace: 'المساحة',
     status: 'الحالة',
     package: 'الباقة',
     trainer: 'المدرب',
@@ -347,6 +352,7 @@ const ar: ClientsTableCopy = {
     filterTitle: 'الفلاتر',
     filterActive: '{n} شغّالة',
     filterCategory: {
+      workspaceIds: 'المساحة',
       status: 'الحالة',
       packageIds: 'الباقة',
       trainerIds: 'المدرب',

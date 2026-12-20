@@ -53,6 +53,8 @@ export function ClientsToolbar({
   trainers,
   trainerUnassignedCount = 0,
   trainerStatus = 'ok',
+  workspaces,
+  columnIds,
   layout,
   actionsExtra,
 }: {
@@ -69,6 +71,8 @@ export function ClientsToolbar({
   trainers: TrainerFilterOption[];
   trainerUnassignedCount?: number;
   trainerStatus?: 'loading' | 'ok' | 'unavailable';
+  workspaces?: { id: string; name: string }[];
+  columnIds?: readonly import('@/lib/client-directory/table-columns').ClientsColumnId[];
   layout: ReturnType<typeof useColumnLayout>;
   /** P04c: extra toolbar control (CSV Import). */
   actionsExtra?: ReactNode;
@@ -104,6 +108,17 @@ export function ClientsToolbar({
       { id: 'empty', label, disabled: true },
     ];
     const root: NestedMenuItem[] = [
+      ...(workspaces && workspaces.length > 0
+        ? [
+            {
+              id: 'workspaceIds',
+              label: copy.toolbar.filterCategory.workspaceIds,
+              items: workspaces.map((ws) =>
+                leaf('workspaceIds', ws.id, isolate(ws.name, locale)),
+              ),
+            },
+          ]
+        : []),
       {
         id: 'status',
         label: copy.toolbar.filterCategory.status,
@@ -181,10 +196,15 @@ export function ClientsToolbar({
     trainerStatus,
     trainerUnassignedCount,
     trainers,
+    workspaces,
   ]);
 
   const chipLabel = (category: FilterCategory, value: string): string => {
     switch (category) {
+      case 'workspaceIds': {
+        const ws = workspaces?.find((item) => item.id === value);
+        return ws ? isolate(ws.name, locale) : value;
+      }
       case 'status':
         return copy.status[value as keyof typeof copy.status];
       case 'packageIds': {
@@ -254,7 +274,9 @@ export function ClientsToolbar({
             }}
           />
           <ColumnsControl
-            columns={COLUMN_IDS}
+            columns={
+              columnIds ?? COLUMN_IDS.filter((id) => id !== 'workspace')
+            }
             isVisible={layout.isVisible}
             onToggle={layout.toggleVisible}
             onReset={() => void layout.reset()}

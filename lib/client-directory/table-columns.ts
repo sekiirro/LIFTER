@@ -1,7 +1,14 @@
 import type { DirectorySort } from './directory-v2';
 
 export type ClientsColumnId =
-  'client' | 'status' | 'package' | 'trainer' | 'expiry' | 'urgency' | 'joined';
+  | 'client'
+  | 'workspace'
+  | 'status'
+  | 'package'
+  | 'trainer'
+  | 'expiry'
+  | 'urgency'
+  | 'joined';
 
 export type ColumnDef = {
   id: ClientsColumnId;
@@ -18,6 +25,7 @@ export const CLIENT_COLUMNS: readonly ColumnDef[] = [
     track: 'minmax(var(--ct-client-min, 180px), 2.2fr)',
     min: 180,
   },
+  { id: 'workspace', track: 'minmax(130px, 1.15fr)', min: 130 },
   { id: 'status', sort: 'status', track: 'minmax(120px, 1fr)', min: 120 },
   { id: 'package', sort: 'package', track: 'minmax(124px, 1.1fr)', min: 124 },
   { id: 'trainer', track: 'minmax(104px, 1fr)', min: 104 },

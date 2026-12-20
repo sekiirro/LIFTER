@@ -24,6 +24,7 @@ describe('Package filter options (CT-FLT-1)', () => {
 
   it('expands a group key to every version id in the request', () => {
     const state = {
+      workspaceIds: [],
       status: [],
       packageIds: ['b2'],
       trainerIds: [],

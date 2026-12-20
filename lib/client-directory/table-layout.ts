@@ -24,6 +24,7 @@ export type ClientTablePreferencesShape = {
 /** Backend column ids (lib/client-directory/preferences.ts COLUMN_IDS) differ for the identity column. */
 export const PREF_ID: Record<ClientsColumnId, string> = {
   client: 'name',
+  workspace: 'workspace',
   status: 'status',
   package: 'package',
   trainer: 'trainer',
@@ -40,6 +41,7 @@ export const PINNED_COLUMN: ClientsColumnId = 'client';
 export const MAX_WIDTH = 720;
 export const MIN_WIDTH: Record<ClientsColumnId, number> = {
   client: 140,
+  workspace: 108,
   status: 96,
   package: 96,
   trainer: 96,
@@ -57,8 +59,10 @@ export const COLUMN_IDS: readonly ClientsColumnId[] = CLIENT_COLUMNS.map(
   (column) => column.id,
 );
 
-export function defaultLayout(): LayoutColumn[] {
-  return COLUMN_IDS.map((id, order) => ({
+export function defaultLayout(includeWorkspace = false): LayoutColumn[] {
+  return COLUMN_IDS.filter(
+    (id) => includeWorkspace || id !== 'workspace',
+  ).map((id, order) => ({
     id,
     visible: true,
     width: DEFAULT_WIDTH[id],
@@ -87,9 +91,11 @@ function sorted(layout: readonly LayoutColumn[]): LayoutColumn[] {
 /** Server preferences -> layout. Anything missing or invalid falls back to the default for that column. */
 export function layoutFromPreferences(
   prefs: ClientTablePreferencesShape | null | undefined,
+  includeWorkspace = false,
 ): LayoutColumn[] {
-  if (!prefs || !Array.isArray(prefs.columns)) return defaultLayout();
-  const base = defaultLayout();
+  if (!prefs || !Array.isArray(prefs.columns))
+    return defaultLayout(includeWorkspace);
+  const base = defaultLayout(includeWorkspace);
   const byId = new Map<ClientsColumnId, LayoutColumn>();
   for (const stored of prefs.columns) {
     const id = FROM_PREF_ID[stored?.id as string];
@@ -108,12 +114,14 @@ export function layoutToPreferences(
   layout: readonly LayoutColumn[],
 ): ClientTablePreferencesShape {
   return {
-    columns: sorted(layout).map((column) => ({
-      id: PREF_ID[column.id],
-      visible: column.visible,
-      width: clampWidth(column.id, column.width),
-      order: column.order,
-    })),
+    columns: sorted(layout)
+      .filter((column) => column.id !== 'workspace')
+      .map((column, order) => ({
+        id: PREF_ID[column.id],
+        visible: column.visible,
+        width: clampWidth(column.id, column.width),
+        order,
+      })),
   };
 }
 
@@ -123,8 +131,11 @@ export function visibleColumns(
   return sorted(layout).filter((column) => column.visible);
 }
 
-export function isDefaultLayout(layout: readonly LayoutColumn[]): boolean {
-  const base = defaultLayout();
+export function isDefaultLayout(
+  layout: readonly LayoutColumn[],
+  includeWorkspace = false,
+): boolean {
+  const base = defaultLayout(includeWorkspace);
   const current = sorted(layout);
   return base.every((column, index) => {
     const other = current[index];

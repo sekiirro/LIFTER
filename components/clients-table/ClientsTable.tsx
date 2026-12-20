@@ -81,6 +81,7 @@ import {
   type FilterState,
 } from '../../lib/client-directory/table-filters';
 import {
+  COLUMN_IDS,
   GRID_GAP,
   PINNED_COLUMN,
   gridTemplate,
@@ -118,7 +119,11 @@ export type ClientsTableProps = {
   rows: ClientDirectoryRow[];
   nextCursor: string | null;
   locale: Locale;
-  workspaceId: string;
+  workspaceId: string | null;
+  /** Platform Owner cross-workspace mode: shows Workspace column + filter, hides single-workspace add/import. */
+  platformMode?: boolean;
+  /** Workspace options for All Workspaces filtering. */
+  workspaces?: { id: string; name: string }[];
   sort: Sort;
   /** Per-user saved layout (null = defaults). */
   initialPreferences?: ClientTablePreferencesShape | null;
@@ -240,6 +245,7 @@ function ClientCell({
   rowFocused,
   selected,
   onToggleSelected,
+  showWorkspaceSubtext = false,
 }: {
   row: ClientDirectoryRow;
   copy: ClientsTableCopy;
@@ -247,6 +253,7 @@ function ClientCell({
   rowFocused: boolean;
   selected: boolean;
   onToggleSelected: () => void;
+  showWorkspaceSubtext?: boolean;
 }) {
   const flip = useFlip(rowFocused);
   const name = displayName(row);
@@ -310,7 +317,55 @@ function ClientCell({
             <bdi>{name}</bdi>
           </Link>
         )}
+        {showWorkspaceSubtext && row.workspaceName ? (
+          preview || !row.workspaceId ? (
+            <span className="ct-client-ws" title={row.workspaceName}>
+              <bdi>{row.workspaceName}</bdi>
+            </span>
+          ) : (
+            <Link
+              className="ct-client-ws"
+              href={`/clients?workspace=${row.workspaceId}`}
+              title={row.workspaceName}
+            >
+              <bdi>{row.workspaceName}</bdi>
+            </Link>
+          )
+        ) : null}
       </div>
+    </div>
+  );
+}
+
+function WorkspaceCell({
+  row,
+  preview,
+}: {
+  row: ClientDirectoryRow;
+  preview: boolean;
+}) {
+  const label = row.workspaceName?.trim();
+  if (!label)
+    return (
+      <div role="cell" data-col="workspace" className="ct-cell">
+        <span className="ct-muted">—</span>
+      </div>
+    );
+  return (
+    <div role="cell" data-col="workspace" className="ct-cell">
+      {preview || !row.workspaceId ? (
+        <span className="ct-ws-pill" title={label}>
+          <bdi>{label}</bdi>
+        </span>
+      ) : (
+        <Link
+          className="ct-ws-pill"
+          href={`/clients?workspace=${row.workspaceId}`}
+          title={label}
+        >
+          <bdi>{label}</bdi>
+        </Link>
+      )}
     </div>
   );
 }
@@ -642,6 +697,7 @@ function Row({
   allowRowIntro,
   selected,
   onToggleSelected,
+  showWorkspaceSubtext = false,
 }: {
   row: ClientDirectoryRow;
   preview: boolean;
@@ -661,6 +717,7 @@ function Row({
   allowRowIntro: boolean;
   selected: boolean;
   onToggleSelected: () => void;
+  showWorkspaceSubtext?: boolean;
 }) {
   const router = useRouter();
   const [hovered, setHovered] = useState(false);
@@ -690,8 +747,12 @@ function Row({
         rowFocused={focused}
         selected={selected}
         onToggleSelected={onToggleSelected}
+        showWorkspaceSubtext={showWorkspaceSubtext}
         key="client"
       />
+    ),
+    workspace: (
+      <WorkspaceCell row={row} preview={preview} key="workspace" />
     ),
     status: <StatusCell row={row} copy={copy} key="status" />,
     package: (
@@ -794,17 +855,22 @@ function Row({
 
 type Phase = 'idle' | 'loading' | 'error';
 
-const COARSE = '(pointer: coarse)';
-function useCoarsePointer(): boolean {
+const NARROW = '(max-width: 767px)';
+function useMediaQuery(query: string): boolean {
   return useSyncExternalStore(
     (notify) => {
-      const query = window.matchMedia(COARSE);
-      query.addEventListener('change', notify);
-      return () => query.removeEventListener('change', notify);
+      const mql = window.matchMedia(query);
+      mql.addEventListener('change', notify);
+      return () => mql.removeEventListener('change', notify);
     },
-    () => window.matchMedia(COARSE).matches,
+    () => window.matchMedia(query).matches,
     () => false,
   );
+}
+
+const COARSE = '(pointer: coarse)';
+function useCoarsePointer(): boolean {
+  return useMediaQuery(COARSE);
 }
 
 /** C09: upstream 2s pulse animation on the real row structure (same grid, row height and per-cell footprint). */
@@ -826,6 +892,9 @@ function SkeletonRows({
           <span className="ct-skel mt-1 block h-4 w-36 max-w-full rounded-[var(--radius-xs)]" />
         </div>
       </>
+    ),
+    workspace: (
+      <span className="ct-skel block h-6 w-24 rounded-[var(--radius-md)]" />
     ),
     status: (
       <span className="ct-skel block h-6 w-20 rounded-[var(--radius-md)]" />
@@ -890,6 +959,8 @@ export function ClientsTable({
   nextCursor: initialCursor,
   locale,
   workspaceId,
+  platformMode = false,
+  workspaces,
   sort: initialSort,
   initialPreferences = null,
   filterOptions: initialFilterOptions = null,
@@ -922,7 +993,14 @@ export function ClientsTable({
   );
   const actionsCopy = clientsActionsCopy(locale);
   const coarse = useCoarsePointer();
-  const exporter = useClientExport({ workspaceId, locale });
+  const narrow = useMediaQuery(NARROW);
+  const rowsRef = useRef<ClientDirectoryRow[]>(initialRows);
+  const exporter = useClientExport({
+    workspaceId,
+    locale,
+    resolveWorkspaceId: (clientId) =>
+      rowsRef.current.find((item) => item.clientId === clientId)?.workspaceId,
+  });
   const [importing, setImporting] = useState(false);
   const importBtnRef = useRef<HTMLButtonElement>(null);
   const [selectingAll, setSelectingAll] = useState(false);
@@ -944,6 +1022,9 @@ export function ClientsTable({
   const allowRowIntro = hydrated && reducedMotion === false;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const [rows, setRows] = useState(initialRows);
+  useEffect(() => {
+    rowsRef.current = rows;
+  }, [rows]);
   const [pageIndex, setPageIndex] = useState(0);
   const [pageCursors, setPageCursors] = useState<(string | null)[]>(() =>
     initialCursor ? [null, initialCursor] : [null],
@@ -1005,6 +1086,7 @@ export function ClientsTable({
     dir,
     copy,
     preview,
+    includeWorkspace: platformMode,
   });
 
   const packageGroups = useMemo(
@@ -1016,7 +1098,7 @@ export function ClientsTable({
   );
 
   useEffect(() => {
-    if (preview) return;
+    if (preview || !workspaceId) return;
     if (options) return;
     let live = true;
     loadClientFilterOptionsAction({ workspaceId })
@@ -1031,7 +1113,7 @@ export function ClientsTable({
   }, [options, preview, workspaceId]);
 
   useEffect(() => {
-    if (preview) return;
+    if (preview || !workspaceId) return;
     if (trainerState.status === 'ok') return;
     let live = true;
     loadClientTrainerFacetsAction({ workspaceId })
@@ -1270,9 +1352,11 @@ export function ClientsTable({
   const onReassign = useCallback(
     async (row: ClientDirectoryRow, trainer: { id: string; name: string }) => {
       if (preview) return false;
+      const targetWorkspaceId = row.workspaceId ?? workspaceId;
+      if (!targetWorkspaceId) return false;
       try {
         const result = await reassignClientTrainerAction({
-          workspaceId,
+          workspaceId: targetWorkspaceId,
           clientId: row.clientId,
           trainerUserId: trainer.id,
         });
@@ -1342,18 +1426,25 @@ export function ClientsTable({
     [preview],
   );
 
+  const renderedColumns = useMemo(
+    () =>
+      narrow && platformMode
+        ? layout.columns.filter((column) => column.id !== 'workspace')
+        : layout.columns,
+    [layout.columns, narrow, platformMode],
+  );
   const columnIds = useMemo(
-    () => layout.columns.map((column) => column.id),
-    [layout.columns],
+    () => renderedColumns.map((column) => column.id),
+    [renderedColumns],
   );
   const showActionsCol = !columnIds.includes('joined');
   const template = useMemo(() => {
-    const base = gridTemplate(layout.columns);
+    const base = gridTemplate(renderedColumns);
     return showActionsCol ? `${base} minmax(108px, auto)` : base;
-  }, [layout.columns, showActionsCol]);
+  }, [renderedColumns, showActionsCol]);
   const minWidth = useMemo(
-    () => tableMinWidth(layout.columns) + (showActionsCol ? 108 + GRID_GAP : 0),
-    [layout.columns, showActionsCol],
+    () => tableMinWidth(renderedColumns) + (showActionsCol ? 108 + GRID_GAP : 0),
+    [renderedColumns, showActionsCol],
   );
   const rowIds = useMemo(() => rows.map((row) => row.clientId), [rows]);
   const allState = selectAllState(selected, rowIds);
@@ -1445,10 +1536,16 @@ export function ClientsTable({
         trainers={trainerState.trainers}
         trainerUnassignedCount={trainerState.unassignedCount}
         trainerStatus={trainerState.status}
+        workspaces={platformMode ? workspaces : undefined}
+        columnIds={
+          platformMode
+            ? COLUMN_IDS
+            : COLUMN_IDS.filter((id) => id !== 'workspace')
+        }
         layout={layout}
         actionsExtra={
           scopeSwitch ??
-          (canAdd && !preview ? (
+          (canAdd && Boolean(workspaceId) && !preview ? (
             <button
               ref={importBtnRef}
               type="button"
@@ -1485,7 +1582,7 @@ export function ClientsTable({
         >
           <div role="rowgroup">
             <div role="row" className="ct-row ct-head">
-              {layout.columns.map((column, index) => {
+              {renderedColumns.map((column, index) => {
                 const label = copy.columns[column.id];
                 const active = column.sort === sort.field;
                 const pinned = column.id === PINNED_COLUMN;
@@ -1494,8 +1591,8 @@ export function ClientsTable({
                   layout.dragId !== null && layout.dropIndex === index;
                 const dropEnd =
                   layout.dragId !== null &&
-                  layout.dropIndex === layout.columns.length &&
-                  index === layout.columns.length - 1;
+                  layout.dropIndex === renderedColumns.length &&
+                  index === renderedColumns.length - 1;
                 return (
                   <div
                     key={column.id}
@@ -1637,6 +1734,7 @@ export function ClientsTable({
                   coarse={coarse}
                   reduced={reduced}
                   allowRowIntro={allowRowIntro}
+                  showWorkspaceSubtext={narrow && platformMode}
                   selected={selected.has(row.clientId)}
                   onToggleSelected={() =>
                     setSelected((current) =>
@@ -1663,8 +1761,8 @@ export function ClientsTable({
         ) : rows.length === 0 && phase === 'idle' && !filtered ? (
           <ClientsEmptyState
             locale={locale}
-            workspaceId={workspaceId}
-            canAdd={canAdd}
+            workspaceId={workspaceId ?? ''}
+            canAdd={canAdd && Boolean(workspaceId)}
           />
         ) : rows.length === 0 && phase === 'idle' ? (
           <div
@@ -1756,7 +1854,7 @@ export function ClientsTable({
           if (!preview) void exporter.run([...selected], kind, format);
         }}
       />
-      {canAdd ? (
+      {canAdd && workspaceId ? (
         <CsvImportDialog
           open={importing}
           onOpenChange={setImporting}
