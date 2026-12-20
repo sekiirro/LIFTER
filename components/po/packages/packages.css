@@ -193,7 +193,8 @@
   justify-content: center;
   gap: 5px;
   background: color-mix(in srgb, var(--fill-4) 38%, transparent);
-  color: var(--label-3);
+  /* --label-2 keeps the muted add-price tile AA (label-3 measured 1.7:1). */
+  color: var(--label-2);
   font-size: 12.5px;
   font-weight: 500;
   border: 1px dashed color-mix(in srgb, var(--separator) 65%, transparent);

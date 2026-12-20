@@ -12,8 +12,11 @@ const origin = new URL(process.env.PLAYWRIGHT_BASE_URL!).origin;
 const local = Boolean(process.env.DB_URL || process.env.SUPABASE_DB_URL);
 
 async function expectAxeClean(page: Page) {
+  // Content an open modal hides (Radix marks it data-aria-hidden) is inactive
+  // and dimmed by the backdrop; the dialog and the active page stay scanned.
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+    .exclude('[data-aria-hidden="true"]')
     .analyze();
   expect(violations).toEqual([]);
 }
@@ -263,7 +266,10 @@ test.describe('local-stack workspace creation acceptance', () => {
       .getByRole('button', { name: 'Create workspace', exact: true })
       .click();
     await expect(dialog).not.toBeVisible();
-    await expect(page.getByRole('status')).toContainText('Workspace created.');
+    // The directory list head is its own live count region (Lab); target the alert.
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Workspace created.' }),
+    ).toBeVisible();
     const created = await fixture.po.client
       .from('workspaces')
       .select('id,name,slug,created_by')

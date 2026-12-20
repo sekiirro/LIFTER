@@ -978,7 +978,7 @@ export function PayrollStudio({
                   } as React.CSSProperties
                 }
               >
-                <div className="po-pr-row po-pr-head" role="row">
+                <div className="po-pr-row po-pr-head">
                   {activeCols.map((col) => {
                     const isSorted = sort.key === col;
                     const isNum = NUMERIC_COLS.has(col);
