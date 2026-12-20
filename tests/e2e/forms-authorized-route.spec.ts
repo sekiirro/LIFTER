@@ -720,7 +720,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         const mealOptions = await page
           .getByRole('radio')
           .evaluateAll((nodes) =>
-            nodes.map((node) => (node.parentElement?.textContent ?? '').trim()),
+            nodes.map((node) => node.getAttribute('aria-label') ?? ''),
           );
         if (locale === 'en')
           expect(mealOptions).toEqual([
@@ -740,7 +740,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         const timingOptions = await page
           .getByRole('radio')
           .evaluateAll((nodes) =>
-            nodes.map((node) => (node.parentElement?.textContent ?? '').trim()),
+            nodes.map((node) => (node.textContent ?? '').trim()),
           );
         if (locale === 'en')
           expect(timingOptions).toEqual([
