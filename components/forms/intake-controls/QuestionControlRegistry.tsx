@@ -200,37 +200,6 @@ export function QuestionControlRegistry({
     );
   }
 
-  if (
-    question.type === 'slider' &&
-    question.id !== 'N11' &&
-    question.presentation?.renderer !== 'amountSlider'
-  ) {
-    return (
-      <label>
-        <span>{label}</span>
-        <input
-          type="range"
-          min={question.validation?.min ?? 0}
-          max={question.validation?.max ?? 10}
-          step={question.validation?.step ?? 1}
-          disabled={disabled}
-          value={typeof value === 'number' ? value : ''}
-          onChange={(event) => onChange(Number(event.currentTarget.value))}
-        />
-        {question.feedbackBands?.map((band, index) =>
-          typeof value === 'number'
-            ? value >= band.min &&
-              value <= band.max && (
-                <span key={`${band.min}-${band.max}`}>{band.text}</span>
-              )
-            : index === 0 && (
-                <span key={`${band.min}-${band.max}`}>{band.text}</span>
-              ),
-        )}
-      </label>
-    );
-  }
-
   if (question.type === 'slider' || pres.renderer === 'amountSlider') {
     const minL = question.labels?.minimum;
     const maxL = question.labels?.maximum;
@@ -420,16 +389,10 @@ export function QuestionControlRegistry({
         />
       );
     }
-    if (
-      pres.renderer === 'infoCards' &&
-      question.optionDescriptions?.some(
-        (description) => description.en.trim() || description.ar.trim(),
-      )
-    ) {
+    if (pres.renderer === 'infoCards') {
       return (
         <InfoChoiceCards
           label={label}
-          name={question.id}
           choices={question.choices ?? []}
           optionLabels={question.optionLabels}
           optionDescriptions={question.optionDescriptions}
@@ -461,31 +424,6 @@ export function QuestionControlRegistry({
 
   if (question.type === 'multiChoice') {
     const selected = Array.isArray(value) ? value : [];
-    if (!pres.renderer) {
-      return (
-        <fieldset>
-          <legend>{label}</legend>
-          {question.choices?.map((choice, index) => (
-            <label key={choice}>
-              <input
-                type="checkbox"
-                value={choice}
-                disabled={disabled}
-                checked={selected.includes(choice)}
-                onChange={(event) =>
-                  onChange(
-                    event.currentTarget.checked
-                      ? [...selected, choice]
-                      : selected.filter((item) => item !== choice),
-                  )
-                }
-              />
-              {question.optionLabels?.[index]?.[locale] ?? choice}
-            </label>
-          ))}
-        </fieldset>
-      );
-    }
     if (pres.renderer === 'anatomy') {
       const genderKey = pres.anatomyGenderSource ?? 'B06';
       const rawGender = answers[genderKey] ?? answers.B06 ?? answers.sex;

@@ -224,9 +224,9 @@ describe('QuestionFlow', () => {
         'Select your goals',
       );
 
-      const checkboxes = container.querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]',
-      );
+      const chipSelector = '[data-control="choice-chips"] button[aria-pressed]';
+      const checkboxes =
+        container.querySelectorAll<HTMLButtonElement>(chipSelector);
       expect(checkboxes.length).toBe(3);
 
       // Select first checkbox
@@ -239,11 +239,10 @@ describe('QuestionFlow', () => {
         'Select your goals',
       );
 
-      const updatedCheckboxes = container.querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]',
-      );
+      const updatedCheckboxes =
+        container.querySelectorAll<HTMLButtonElement>(chipSelector);
       expect(updatedCheckboxes.length).toBe(3);
-      expect(updatedCheckboxes[0]!.checked).toBe(true);
+      expect(updatedCheckboxes[0]!.getAttribute('aria-pressed')).toBe('true');
 
       // Select second checkbox
       await act(async () => {
@@ -254,12 +253,11 @@ describe('QuestionFlow', () => {
       expect(container.querySelector('h2')?.textContent).toBe(
         'Select your goals',
       );
-      const finalCheckboxes = container.querySelectorAll<HTMLInputElement>(
-        'input[type="checkbox"]',
-      );
-      expect(finalCheckboxes[0]!.checked).toBe(true);
-      expect(finalCheckboxes[1]!.checked).toBe(true);
-      expect(finalCheckboxes[2]!.checked).toBe(false);
+      const finalCheckboxes =
+        container.querySelectorAll<HTMLButtonElement>(chipSelector);
+      expect(finalCheckboxes[0]!.getAttribute('aria-pressed')).toBe('true');
+      expect(finalCheckboxes[1]!.getAttribute('aria-pressed')).toBe('true');
+      expect(finalCheckboxes[2]!.getAttribute('aria-pressed')).toBe('false');
     } finally {
       await act(async () => {
         root.unmount();
@@ -343,7 +341,8 @@ describe('QuestionFlow', () => {
         assignmentId: 'slider',
       }),
     );
-    expect(slider).toContain('type="range"');
+    expect(slider).toContain('data-control="amount-slider"');
+    expect(slider).toContain('data-answered="false"');
     expect(slider).not.toContain('Score feedback');
     const answeredSlider = renderToStaticMarkup(
       createElement(QuestionFlow, {
@@ -354,7 +353,7 @@ describe('QuestionFlow', () => {
             sectionId: 's',
             type: 'slider',
             required: true,
-            title: { en: 'Score', ar: 'Ø§Ù„ØªÙ‚ÙŠÙŠÙ…' },
+            title: { en: 'Score', ar: 'التقييم' },
             labels: { minimum: 'Low', middle: 'Mid', maximum: 'High' },
             validation: { min: 0, max: 10, step: 1 },
             feedbackBands: [{ min: 0, max: 10, text: 'Score feedback' }],
@@ -365,6 +364,7 @@ describe('QuestionFlow', () => {
         assignmentId: 'answered-slider',
       }),
     );
+    expect(answeredSlider).toContain('data-answered="true"');
     expect(answeredSlider).toContain('Score feedback');
   });
 
@@ -444,7 +444,12 @@ describe('QuestionFlow', () => {
       }),
     );
     expect(html).toContain(foodQuestion.optionLabels?.[5]?.ar ?? '');
-    expect(html).toContain('type="checkbox" checked=""');
+    expect(html).toContain('data-control="budget-plan-toggle"');
+    expect(html).toMatch(
+      new RegExp(
+        `aria-pressed="true"[^>]*>(?:(?!</button>).)*${foodQuestion.optionLabels?.[5]?.ar ?? ''}`,
+      ),
+    );
     expect(html).not.toContain('Next question');
     expect(
       answersForBudgetSelection(
@@ -516,8 +521,10 @@ describe('QuestionFlow', () => {
         initialAnswers: { answer: 'x'.repeat(151) },
       }),
     );
-    expect(html).toContain('This answer exceeds the character limit.');
-    expect(html).toContain('value="');
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain('data-over="true"');
+    expect(html).toContain('<bdi dir="ltr">151 / 150</bdi>');
+    expect(html).toContain(`>${'x'.repeat(151)}</textarea>`);
   });
 
   it('shows health-data context only beside a health-related question', () => {
@@ -539,7 +546,7 @@ describe('QuestionFlow', () => {
     );
     expect(healthHtml).toContain('About your health data');
     expect(healthHtml.indexOf('About your health data')).toBeLessThan(
-      healthHtml.indexOf('<label'),
+      healthHtml.indexOf('<textarea'),
     );
 
     const ordinaryHtml = renderToStaticMarkup(

@@ -43,7 +43,6 @@ function OptionIcon({ choice }: { choice: string }) {
 
 export function InfoChoiceCards({
   label,
-  name,
   choices,
   optionLabels,
   optionDescriptions,
@@ -53,7 +52,6 @@ export function InfoChoiceCards({
   onChange,
 }: {
   label: string;
-  name?: string;
   choices: readonly string[];
   optionLabels?: readonly { en: string; ar: string }[];
   optionDescriptions?: readonly { en: string; ar: string }[];
@@ -84,7 +82,6 @@ export function InfoChoiceCards({
         const title = optionLabels?.[index]?.[locale] ?? choice;
         const desc = optionDescriptions?.[index]?.[locale]?.trim() ?? '';
         const popId = `${uid}-pop-${index}`;
-        const descId = `${uid}-desc-${index}`;
         const isOpen = openIndex === index;
 
         return (
@@ -102,32 +99,24 @@ export function InfoChoiceCards({
               }
             }}
           >
-            <label className={styles.infoCardSelect}>
-              <input
-                className={styles.infoCardRadio}
-                type="radio"
-                name={name ?? label}
-                value={choice}
-                checked={selected}
-                disabled={disabled}
-                aria-describedby={desc ? descId : undefined}
-                onChange={() => onChange(choice)}
-              />
+            <button
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={disabled}
+              className={styles.infoCardSelect}
+              onClick={() => onChange(choice)}
+            >
               <span className={styles.infoCardIcon}>
                 <OptionIcon choice={choice} />
               </span>
               <span className={styles.infoCardTitle}>{title}</span>
-              {desc ? (
-                <span className={styles.infoCardDescription} id={descId}>
-                  {desc}
-                </span>
-              ) : null}
               {selected ? (
                 <span className={styles.infoCardCheck} aria-hidden>
                   <Check size={13} strokeWidth={3} />
                 </span>
               ) : null}
-            </label>
+            </button>
 
             {desc ? (
               <PopoverPrimitive.Root
