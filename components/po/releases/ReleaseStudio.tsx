@@ -311,7 +311,11 @@ export function ReleaseStudio({
             title={c.releases}
             subtitle={c.releasesLead}
             actions={
-              <Button size="lg" shape="capsule" onClick={() => setChoosing(true)}>
+              <Button
+                size="lg"
+                shape="capsule"
+                onClick={() => setChoosing(true)}
+              >
                 <Plus size={18} aria-hidden /> {c.newRelease}
               </Button>
             }

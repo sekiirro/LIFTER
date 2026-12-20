@@ -140,7 +140,8 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    const outputMarkup = html.match(/<output[^>]*>[\s\S]*?<\/output>/)?.[0] ?? '';
+    const outputMarkup =
+      html.match(/<output[^>]*>[\s\S]*?<\/output>/)?.[0] ?? '';
     expect(outputMarkup).toContain('4.00 USD');
     // The package price is shown in the details list, never as the amount due.
     expect(outputMarkup).not.toContain('12.00 USD');
