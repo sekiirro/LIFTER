@@ -1,0 +1,57 @@
+﻿<!doctype html>
+<html
+  lang="{{ if eq .Data.locale `ar` }}ar{{ else }}en{{ end }}"
+  dir="{{ if eq .Data.locale `ar` }}rtl{{ else }}ltr{{ end }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>
+      {{ if eq .Data.locale `ar` }}إعادة تعيين كلمة مرورك في LIFTER{{ else
+      }}Reset your LIFTER password{{ end }}
+    </title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 32px 16px;
+      background: #f4f4f5;
+      font-family: Arial, sans-serif;
+      color: #18181b;
+    "
+  >
+    <main
+      style="
+        max-width: 520px;
+        margin: auto;
+        background: #fff;
+        border: 1px solid #e4e4e7;
+        border-radius: 12px;
+        padding: 32px;
+      "
+    >
+      <strong style="font-size: 18px">LIFTER</strong>
+      {{ if eq .Data.locale `ar` }}
+      <h1 style="font-size: 20px">غيّر كلمة السر بتاعتك</h1>
+      <p style="font-size: 14px; line-height: 1.7">
+        دوس على الزر عشان تأكد طلبك وتختار كلمة سر جديدة. الرابط صالح لمدة ٦٠
+        دقيقة ويُستخدم مرة واحدة.
+      </p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;locale=ar"
+        >غيّر كلمة السر</a
+      >
+      {{ else }}
+      <h1 style="font-size: 20px">Set or reset your password</h1>
+      <p style="font-size: 14px; line-height: 1.7">
+        Use the button to verify your request and choose a new password. This
+        single-use link expires in 60 minutes.
+      </p>
+      <a
+        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;locale=en"
+        >Continue to LIFTER</a
+      >
+      {{ end }}
+    </main>
+  </body>
+</html>
