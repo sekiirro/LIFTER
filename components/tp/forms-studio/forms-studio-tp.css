@@ -807,7 +807,8 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: var(--label-3);
+  /* label-2: AA for 10px text on fill-3 (label-3 measured 1.67:1). */
+  color: var(--label-2);
   padding: 2px 5px;
   border-radius: 5px;
   background: var(--fill-3);
