@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @serafimcloud/components/amount-slider (id 22007)
- * Archived verbatim: components/vendor/serafimcloud__amount-slider/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: radix-ui unified Slider primitive, live shimmering square canvas grid
  * with 5-tone N11 hunger colors, magnetic stops 0..10, rolling-digit readout, neutral unanswered
  * state, explicit `0` selection support, AR/EN labels, and full prefers-reduced-motion pause.

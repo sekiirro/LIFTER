@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @zochory/components/prompt-input-dynamic-grow (id 9313)
- * Archived verbatim: components/vendor/zochory__prompt-input-dynamic-grow/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  *
  * LIFTER adaptations:
  *   - Rests as a small centered pill; expands smoothly from the center on hover,

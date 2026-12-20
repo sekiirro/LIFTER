@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @chetanverma16/components/input-with-tags (id 346)
- * Archived verbatim: components/vendor/chetanverma16__input-with-tags/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: Apple/S91 semantic tokens, safe catalog RPC autocomplete,
  * liked/disliked conflict validation, comma/Arabic-comma/Enter/Backspace/arrow support,
  * IME composition guard, blur preservation, and prefers-reduced-motion.

@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @ruixen.ui/components/rating-scale-group (id 8241)
- * Archived provenance: components/vendor/ruixen.ui__rating-scale-group/upstream/PROVENANCE.md
+ * Archived provenance: docs/vendor-provenance/intake-controls.md
  *
  * LIFTER adaptations for T03 (training days per week):
  *   - Uses real form choices (currently 1–6), no 1–10 demo scale

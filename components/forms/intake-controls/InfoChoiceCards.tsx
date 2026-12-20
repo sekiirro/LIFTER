@@ -5,8 +5,8 @@
  * - 21st.dev @lavikatiyar/components/cards (id 7840 — Hover Reveal Cards)
  * - 21st.dev @sean0205/components/popover (id 4070 — Radix UI Portal Popover)
  * Archived verbatim:
- * - components/vendor/lavikatiyar__cards/upstream/mcp-payload.md
- * - components/vendor/sean0205__popover/upstream/mcp-payload.md
+ * - docs/vendor-provenance/intake-controls.md
+ * - docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: Apple/S91 semantic tokens, sibling blur/fade/scale spotlight on hover/focus,
  * separated radio-select card + Radix portal `i` popover trigger (never clipped, never nested buttons),
  * AR/EN RTL-safe layout, and prefers-reduced-motion.

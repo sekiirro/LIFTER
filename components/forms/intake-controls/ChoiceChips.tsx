@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @uniquesonu/components/cuisine-selector-chips (id 6940)
- * Archived verbatim: components/vendor/uniquesonu__cuisine-selector-chips/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: Apple/S91 semantic tokens, logical inline-end padding for RTL Arabic,
  * single-select radio mode + deselectable option + split description note panel (T08),
  * and prefers-reduced-motion support.

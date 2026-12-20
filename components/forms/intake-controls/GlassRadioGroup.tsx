@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @ravikatiyar162/components/glass-radio-group (id 5408)
- * Archived provenance: components/vendor/ravikatiyar162__glass-radio-group/upstream/PROVENANCE.md
+ * Archived provenance: docs/vendor-provenance/intake-controls.md
  *
  * LIFTER adaptations for N10 (before/after cooking preference):
  *   - Vertical Glass Radio Group with frosted surface + glowing sliding glider

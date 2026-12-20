@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @emiralbayrak038/components/pricing-plan-toggle (id 48108)
- * Archived verbatim: components/vendor/emiralbayrak038__pricing-plan-toggle/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: food-budget tiers (blue/purple/gold) with NO pricing, NO free trial,
  * NO monthly/yearly toggle, NO discounts, and NO CTA button. Preserves upstream layoutId
  * sliding active border/surface, radio ring indicator dot, spring-rotated icon swap, and
