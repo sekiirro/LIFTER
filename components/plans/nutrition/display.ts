@@ -14,6 +14,7 @@ export function macroText(value: string | undefined, locale: Locale): string {
 /** Normalize a quantity input back to the canonical decimal string. */
 export function normalizeQuantityInput(value: string): string {
   return value
+    .trim()
     .replace(/[\u0660-\u0669]/g, (digit) =>
       String(digit.charCodeAt(0) - 0x0660),
     )

@@ -85,7 +85,7 @@ export function MealEditorPanel({
   onQuantity: (itemId: string, raw: string) => void;
   onPicker: (picker: { replace?: string }) => void;
   onClosePicker: () => void;
-  onPickFood: (food: PickedFood) => boolean;
+  onPickFood: (food: PickedFood) => boolean | string | null;
   onFoods: (found: NutritionSnapshotEntry[]) => void;
   onName: (naming: Naming) => void;
   onRemove: (removal: Removal) => void;
@@ -288,11 +288,27 @@ export function MealEditorPanel({
                                   data-testid={`item-quantity-${item.id}`}
                                   aria-label={`${m['s93.nlab.portion']} — ${name}`}
                                   aria-invalid={error ? true : undefined}
+                                  aria-describedby={
+                                    error ? `item-err-${item.id}` : undefined
+                                  }
                                   value={drafts[item.id] ?? item.quantity.value}
                                   onChange={(event) =>
                                     onQuantity(item.id, event.target.value)
                                   }
                                 />
+                                {error && (
+                                  <span
+                                    id={`item-err-${item.id}`}
+                                    className="sr-only"
+                                    role="alert"
+                                  >
+                                    {error === 'quantity'
+                                      ? m[
+                                          'nutritionAlternatives.invalidQuantity'
+                                        ]
+                                      : m['s92.lab.invalidDraft']}
+                                  </span>
+                                )}
                                 {units.length > 1 ? (
                                   <select
                                     className="nl-unit"

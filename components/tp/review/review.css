@@ -1,83 +1,197 @@
-/* Check-in review (T9-1): reuses the Requests list/detail frame. */
-.tp-rev-tabs {
-  flex-wrap: wrap;
+/*
+ * Trainer check-in review (WO parity): reuses components/workforce/checkins-board/board.module.css.
+ * Only Trainer-specific extensions live here (2-column overview without TrainerCard,
+ * previous-week answer comparison with numeric deltas, disputed badge).
+ */
+@container (min-width: 760px) {
+  .tp-rev-overview {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
 }
-.tp-rev .tp-req-item[data-late] {
-  box-shadow: inset 3px 0 0 var(--sys-red);
+@container (min-width: 1180px) {
+  .tp-rev-overview {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
 }
-[dir='rtl'] .tp-rev .tp-req-item[data-late] {
-  box-shadow: inset -3px 0 0 var(--sys-red);
+
+.tp-rev-overview .status,
+.tp-rev-overview > section:first-child {
+  grid-column: auto;
 }
-.tp-pill[data-tone='good'] {
-  background: color-mix(in srgb, var(--sys-green) 16%, transparent);
-  color: var(--sys-green-text);
-}
-.tp-pill[data-tone='bad'] {
-  background: color-mix(in srgb, var(--sys-red) 14%, transparent);
-  color: var(--sys-red-text);
-}
-.tp-pill[data-tone='warn'] {
-  background: color-mix(in srgb, var(--sys-orange) 16%, transparent);
-  color: var(--sys-orange-text);
-}
-.tp-rev-times {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin: 0;
-}
-.tp-rev-times dt {
-  color: var(--label-2);
-  font-size: var(--type-footnote-size);
-  font-weight: 600;
-}
-.tp-rev-times dd {
-  display: flex;
-  flex-wrap: wrap;
+
+.tp-rev-disputed {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin: 4px 0 0;
-  font-size: var(--type-subheadline-size);
-}
-.tp-rev-table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-size: var(--type-subheadline-size);
-}
-.tp-rev-table th,
-.tp-rev-table td {
-  padding: 10px 8px;
-  border-block-end: 1px solid var(--separator);
-  text-align: start;
-  vertical-align: top;
-}
-.tp-rev-table thead th {
-  color: var(--label-2);
-  font-size: var(--type-footnote-size);
+  min-block-size: 22px;
+  padding-inline: 9px;
+  border-radius: 999px;
+  background: var(--tinted-orange);
+  color: var(--sys-orange-text);
+  font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
 }
-.tp-rev-table tbody th {
-  inline-size: 40%;
+
+.tp-rev-answers {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tp-rev-answer {
+  display: grid;
+  gap: 4px;
+  padding-block: 10px;
+}
+.tp-rev-answer + .tp-rev-answer {
+  border-block-start: 0.5px solid var(--hairline, var(--separator));
+}
+.tp-rev-answer-q {
   color: var(--label-2);
+  font-size: 0.75rem;
   font-weight: 500;
 }
-.tp-rev-delta {
-  margin-inline-start: 8px;
-  padding: 1px 6px;
-  border-radius: var(--radius-capsule);
-  background: var(--fill-3);
+.tp-rev-answer-vals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.tp-rev-answer-now {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--label);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: pre-wrap;
+}
+.tp-rev-answer-prev {
   color: var(--label-2);
-  font-size: var(--type-caption-1-size);
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+}
+.tp-rev-delta {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--fill-secondary);
+  color: var(--label-2);
+  font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   unicode-bidi: isolate;
   direction: ltr;
 }
-@media (max-width: 767px) {
-  .tp-rev-table tbody th {
-    inline-size: 45%;
-  }
+.tp-rev-delta[data-dir='up'] {
+  background: var(--tinted-green);
+  color: var(--sys-green-text);
 }
-.tp-rev-tabs button {
+.tp-rev-delta[data-dir='down'] {
+  background: var(--tinted-orange);
+  color: var(--sys-orange-text);
+}
+
+.tp-rev-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--fill-quaternary);
+  color: var(--label-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.tp-rev-notice svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+.tp-rev-notice[data-tone='warn'] {
+  background: var(--tinted-orange);
+  color: var(--sys-orange-text);
+}
+.tp-rev-notice[data-tone='error'] {
+  background: var(--tinted-red);
+  color: var(--sys-red-text);
+}
+.tp-rev-notice[data-tone='info'] {
+  background: var(--tinted-blue);
+  color: var(--sys-blue-text);
+}
+.tp-rev-retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 4px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: var(--fill-secondary);
+  color: var(--label);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  justify-self: start;
+}
+.tp-rev-retry:hover {
+  background: var(--fill-tertiary);
+}
+.tp-rev-retry:active {
+  transform: scale(0.97);
+}
+.tp-rev-retry:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.tp-rev-empty-page {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--label-2);
+}
+.tp-rev-link {
+  color: inherit;
+  text-decoration: none;
+}
+.tp-rev-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tp-rev-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tp-rev-actions-grid > :first-child:has(+ *) {
+  grid-column: 1 / -1;
+}
+.tp-rev-actions-grid > :only-child {
+  grid-column: 1 / -1;
+}
+.tp-rev-actions-grid > * {
+  min-block-size: 40px !important;
   white-space: nowrap;
+  justify-content: center;
+}
+.tp-rev-actions-grid > a {
+  background: var(--fill-3);
+  color: var(--label);
+  transition: background-color var(--duration-fast, 150ms) ease;
+}
+.tp-rev-actions-grid > a:hover {
+  background: var(--fill-2);
+}
+.tp-rev-actions-grid > a > svg {
+  flex: none;
+}
+@media (max-width: 420px) {
+  .tp-rev-actions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

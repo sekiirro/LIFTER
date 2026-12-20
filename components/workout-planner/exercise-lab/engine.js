@@ -1271,7 +1271,8 @@ export function mountExerciseLab(root, host) {
         const sel = p.id === S.selPlan,
           c = planCounts(p),
           dirty = isDirty(p);
-        h += `<div class="row plan-row${sel ? ' sel' : ''}${p.status === 'archived' ? ' archived' : ''}" data-key="p${p.id}" data-plan="${p.id}" tabindex="0" role="button" aria-current="${sel}">
+        h += `<div class="row plan-row${sel ? ' sel' : ''}${p.status === 'archived' ? ' archived' : ''}" data-key="p${p.id}" data-plan="${p.id}">
+        <button type="button" class="row-hit" data-act="select-plan" data-id="${p.id}" aria-label="${esc(planName(p))}" aria-current="${sel}"></button>
         ${manual ? gripH(planName(p)) : ''}<span class="picon">${ico(p.status === 'archived' ? 'archive' : 'layers')}</span>
         <div class="row-main"><div class="row-title"><bdi>${esc(planName(p))}</bdi></div><div class="row-sub">${dirty && p.revisions.length ? `<span class="dot" style="--h:35" title="${esc(t('dirtyDot'))}"></span>` : ''}${esc(pl('days', p.days.length))} · ${esc(t('editedAgo', { t: ago(p.edited) }))}</div></div>
         ${pillFor(p)}<button class="ib xs more" data-act="plan-menu" data-id="${p.id}" aria-haspopup="menu" aria-label="${esc(t('more'))}">${ico('more')}</button></div>`;
@@ -1425,13 +1426,15 @@ export function mountExerciseLab(root, host) {
     const revs = p.revisions;
     let h = `<div class="tree" role="group" aria-label="${esc(t('versions'))}">`;
     if (p.status !== 'archived' || dirty) {
-      h += `<div class="vrow draft${dirty ? '' : ' clean'}${S.viewing == null ? ' cur' : ''}" data-act="back-draft" tabindex="0" role="button">
+      h += `<div class="vrow draft${dirty ? '' : ' clean'}${S.viewing == null ? ' cur' : ''}" data-v-act="back-draft">
+      <button type="button" class="row-hit" data-act="back-draft" aria-label="${esc(t('workingDraft'))}" aria-current="${S.viewing == null}"></button>
       <span class="vbadge">${ico('pencil', 's12')}</span>
       <div class="row-main"><div class="vt">${esc(t('workingDraft'))}</div><div class="row-sub">${esc(!revs.length ? t('notPublished') : dirty ? t('unpublished') : t('upToDate', { v: revs[0].v }))}</div></div>
       ${dirty && p.days.length ? `<button class="btn xs primary" data-act="publish" ${tip(t('tipPublish', { v: nextV(p) }))}>${esc(t('publish'))}</button>` : ''}</div>`;
     }
     revs.forEach((r, i) => {
-      h += `<div class="vrow${S.viewing === r.v ? ' cur' : ''}" data-act="view-v" data-v="${r.v}" tabindex="0" role="button">
+      h += `<div class="vrow${S.viewing === r.v ? ' cur' : ''}" data-v-act="view-v" data-v="${r.v}">
+      <button type="button" class="row-hit" data-act="view-v" data-v="${r.v}" aria-label="${esc(t('version', { v: r.v }))}" aria-current="${S.viewing === r.v}"></button>
       <span class="vbadge">v${r.v}</span>
       <div class="row-main"><div class="vt">${esc(t('version', { v: r.v }))}${i === 0 ? ` <span class="pill live">${esc(t('live'))}</span>` : ''}</div><div class="row-sub">${esc(t('publishedOn', { d: ago(r.date) }))}</div></div>
       <button class="ib xs" data-act="print-v" data-v="${r.v}" ${tip(t('printV', { v: r.v }))}>${ico('printer')}</button></div>`;
@@ -1492,7 +1495,8 @@ export function mountExerciseLab(root, host) {
             : n
               ? `${esc(pl('ex', n))} · ${esc(pl('sets', setsOf(d)))}`
               : `<span style="color:var(--text3)">${esc(t('noExShort'))}</span>`;
-          return `<div class="row day-row${d.rest ? ' rest' : ''}${s ? ' sel' : ''}" data-key="d${d.id}" data-day="${d.id}" ${d.rest ? '' : `data-dropday="${d.id}"`} tabindex="0" role="button" aria-current="${s}">
+          return `<div class="row day-row${d.rest ? ' rest' : ''}${s ? ' sel' : ''}" data-key="d${d.id}" data-day="${d.id}" ${d.rest ? '' : `data-dropday="${d.id}"`}>
+        <button type="button" class="row-hit" data-act="select-day" data-id="${d.id}" aria-label="${esc(dayName(d))}" aria-current="${s}"></button>
         ${ro ? '' : gripH(dayName(d))}<span class="daynum">${i + 1}</span>
         <div class="row-main"><div class="row-title">${esc(dayName(d))}</div><div class="row-sub">${sub}</div></div>
         ${ro ? '' : `<button class="ib xs more" data-act="day-menu" data-id="${d.id}" aria-haspopup="menu" aria-label="${esc(t('more'))}">${ico('more')}</button>`}</div>`;
@@ -1747,11 +1751,13 @@ export function mountExerciseLab(root, host) {
     if (before) play(before);
     if (focusKey && !o.noRefocus) {
       const el = $(`#ws [data-key="${focusKey}"]`);
-      const tgt = focusGrip ? el?.querySelector('[data-grip]') : el;
+      const tgt = focusGrip
+        ? el?.querySelector('[data-grip]')
+        : el?.querySelector('.row-hit') || el;
       if (
         tgt &&
         tgt !== document.activeElement &&
-        tgt.matches('.row,[data-grip]')
+        tgt.matches('.row-hit,.row,[data-grip]')
       )
         tgt.focus({ preventScroll: false });
     }
@@ -2268,7 +2274,8 @@ export function mountExerciseLab(root, host) {
       } else if (e.key === 'Escape') {
         e.preventDefault();
         fin(false);
-        target.closest('.row')?.focus();
+        const rowEl = target.closest('.row');
+        (rowEl?.querySelector('.row-hit') || rowEl)?.focus();
       }
     });
     inp.addEventListener('blur', () => fin(true));
@@ -3087,6 +3094,8 @@ export function mountExerciseLab(root, host) {
     density: (a) => setDensity(a.dataset.v),
     'prev-day': () => stepDay(-1),
     'next-day': () => stepDay(1),
+    'select-plan': (a) => selectPlan(a.dataset.id),
+    'select-day': (a) => selectDay(a.dataset.id),
     'pick-day': (a) => selectDay(a.dataset.id),
     video: (a) => openVideo(exIdOf(a)),
     alts: (a) => openPicker('alts', exIdOf(a)),
@@ -3120,6 +3129,11 @@ export function mountExerciseLab(root, host) {
     const dr = e.target.closest('.row[data-day]');
     if (dr) {
       selectDay(dr.dataset.day);
+      return;
+    }
+    const vr = e.target.closest('.vrow[data-v-act]');
+    if (vr) {
+      vr.dataset.vAct === 'back-draft' ? backToDraft() : viewV(+vr.dataset.v);
       return;
     }
     const exh = e.target.closest('.exh');
@@ -4053,9 +4067,9 @@ export function mountExerciseLab(root, host) {
         (r) => r.offsetParent,
       );
       const i = rows.indexOf(row);
-      rows[
-        clamp(i + (k === 'ArrowDown' ? 1 : -1), 0, rows.length - 1)
-      ]?.focus();
+      const next =
+        rows[clamp(i + (k === 'ArrowDown' ? 1 : -1), 0, rows.length - 1)];
+      (next?.querySelector('.row-hit') || next)?.focus();
       return;
     }
     if (row && (k === 'Enter' || k === ' ') && tg === row) {

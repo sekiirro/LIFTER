@@ -20,6 +20,7 @@ export async function TemplatesPage({
   locale,
   template,
   selected,
+  allowAllWorkspaces = false,
 }: {
   /** From the URL; null selects the first workspace by name, as the shell does. */
   workspaceId: string | null;
@@ -28,22 +29,22 @@ export async function TemplatesPage({
   locale: 'en' | 'ar';
   template?: string | string[];
   selected?: string | string[];
+  allowAllWorkspaces?: boolean;
 }) {
   const m = getMessages(locale);
   if (template !== undefined && template !== 'new' && !isUuid(one(template)))
     notFound();
   const failed = (
     <Alert tone="error" title={m['s99.tpl.loadFailed']}>
-      <Link href="/exercise-library?tab=templates">{m['states.retry']}</Link>
+      <Link href="/workout-templates">{m['states.retry']}</Link>
     </Alert>
   );
   const session = await createSessionClient();
   if (!session) return failed;
-  const listed = await session
-    .from('workspaces')
-    .select('id,name')
-    .in('id', [...workspaceIds])
-    .order('name');
+  const baseQuery = session.from('workspaces').select('id,name').order('name');
+  const listed = allowAllWorkspaces
+    ? await (requested ? baseQuery.eq('id', requested) : baseQuery.limit(50))
+    : await baseQuery.in('id', [...workspaceIds]);
   const workspaceId = requested ?? listed.data?.[0]?.id;
   if (listed.error || !workspaceId) return failed;
   const saved = await readTemplates(session, workspaceId);

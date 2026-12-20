@@ -20,10 +20,12 @@ import {
   type NutritionSnapshotEntry,
 } from '../../../../lib/plans/nutrition/macros';
 import {
+  NutritionDocumentError,
   validateNutritionDocument,
   type NutritionAlternative,
   type NutritionDocumentV1,
   type NutritionItem,
+  type NutritionSchemaErrorCode,
 } from '../../../../lib/plans/nutrition/schema';
 import {
   ActionButton,
@@ -104,10 +106,14 @@ export function NutritionAlternativesPanel({
   const base = useId();
   const [foodIndex, setFoodIndex] = useState(0);
   const [addQuantity, setAddQuantity] = useState('100');
-  const [addInvalid, setAddInvalid] = useState(false);
+  const [addError, setAddError] = useState<NutritionSchemaErrorCode | null>(
+    null,
+  );
   const [addStatus, setAddStatus] = useState<ActionStatus>('idle');
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [invalid, setInvalid] = useState<Record<string, boolean>>({});
+  const [invalid, setInvalid] = useState<
+    Record<string, NutritionSchemaErrorCode>
+  >({});
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
   const returnFocusRef = useRef<HTMLElement | null>(null);
   const addQtyRef = useRef<HTMLInputElement>(null);
@@ -150,20 +156,23 @@ export function NutritionAlternativesPanel({
 
   const originalEntry = entryFor(item);
 
-  function commit(next: NutritionDocumentV1): boolean {
+  function commit(next: NutritionDocumentV1): NutritionSchemaErrorCode | null {
     try {
       validateNutritionDocument(next, context);
-    } catch {
-      return false;
+    } catch (error) {
+      return error instanceof NutritionDocumentError
+        ? error.code
+        : 'invalid_document';
     }
     onDocumentChange?.(next);
-    return true;
+    return null;
   }
 
   function commitQuantity(alternativeId: string, raw: string) {
     const value = normalizeQuantityInput(raw);
     const next = setAlternativeQuantity(document, itemId, alternativeId, value);
-    if (commit(next)) {
+    const code = commit(next);
+    if (!code) {
       setDrafts((current) => {
         const copy = { ...current };
         delete copy[alternativeId];
@@ -176,7 +185,7 @@ export function NutritionAlternativesPanel({
       });
     } else {
       setDrafts((current) => ({ ...current, [alternativeId]: raw }));
-      setInvalid((current) => ({ ...current, [alternativeId]: true }));
+      setInvalid((current) => ({ ...current, [alternativeId]: code }));
     }
   }
 
@@ -193,13 +202,14 @@ export function NutritionAlternativesPanel({
         unit: unitForEntry(entry),
       },
     };
-    if (commit(addAlternative(document, itemId, alternative))) {
+    const code = commit(addAlternative(document, itemId, alternative));
+    if (!code) {
       setAddQuantity(entry.kind === 'basis' ? '100' : '1');
-      setAddInvalid(false);
+      setAddError(null);
       setAddStatus('success');
       window.setTimeout(() => setAddStatus('idle'), 900);
     } else {
-      setAddInvalid(true);
+      setAddError(code);
       setAddStatus('error');
       addQtyRef.current?.focus();
     }
@@ -383,7 +393,9 @@ export function NutritionAlternativesPanel({
                     className="na-input"
                     value={drafts[alternative.id] ?? alternative.quantity.value}
                     disabled={disabled}
-                    aria-invalid={invalid[alternative.id] || undefined}
+                    aria-invalid={
+                      invalid[alternative.id] !== undefined || undefined
+                    }
                     aria-describedby={
                       invalid[alternative.id] ? `${rowId}-qty-error` : undefined
                     }
@@ -398,7 +410,9 @@ export function NutritionAlternativesPanel({
               </div>
               {invalid[alternative.id] && (
                 <p className="na-error" role="alert" id={`${rowId}-qty-error`}>
-                  {m['nutritionAlternatives.invalidQuantity']}
+                  {invalid[alternative.id] === 'quantity'
+                    ? m['nutritionAlternatives.invalidQuantity']
+                    : m['nutritionAlternatives.errorTitle']}
                 </p>
               )}
               {available ? (
@@ -445,7 +459,7 @@ export function NutritionAlternativesPanel({
                 if (nextEntry) {
                   setAddQuantity(nextEntry.kind === 'basis' ? '100' : '1');
                 }
-                setAddInvalid(false);
+                setAddError(null);
                 setAddStatus('idle');
               }}
               options={foods.map((entry, index) => {
@@ -474,11 +488,11 @@ export function NutritionAlternativesPanel({
                 className="na-input na-input-full"
                 value={addQuantity}
                 disabled={disabled || atLimit}
-                aria-invalid={addInvalid || undefined}
-                aria-describedby={addInvalid ? `${base}-add-error` : undefined}
+                aria-invalid={addError !== null || undefined}
+                aria-describedby={addError ? `${base}-add-error` : undefined}
                 onChange={(event) => {
                   setAddQuantity(event.target.value);
-                  setAddInvalid(false);
+                  setAddError(null);
                   setAddStatus('idle');
                 }}
               />
@@ -495,9 +509,11 @@ export function NutritionAlternativesPanel({
               {m['nutritionAlternatives.add']}
             </ActionButton>
           </div>
-          {addInvalid && (
+          {addError && (
             <p className="na-error" role="alert" id={`${base}-add-error`}>
-              {m['nutritionAlternatives.invalidQuantity']}
+              {addError === 'quantity'
+                ? m['nutritionAlternatives.invalidQuantity']
+                : m['nutritionAlternatives.errorTitle']}
             </p>
           )}
           {atLimit && (

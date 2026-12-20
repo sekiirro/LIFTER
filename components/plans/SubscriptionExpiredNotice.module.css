@@ -1,17 +1,28 @@
 .card {
   display: grid;
-  gap: var(--space-3);
+  justify-items: center;
+  gap: 12px;
+  inline-size: min(100%, 440px);
+  padding: 32px 24px;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  box-shadow: var(--cp-shadow-card);
+  text-align: center;
 }
 
 .title {
-  font-size: var(--text-xl);
-  line-height: var(--line-height-heading);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text);
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--label);
+  text-wrap: balance;
 }
 
 .body {
-  font-size: var(--text-base);
-  line-height: var(--line-height-body);
-  color: var(--color-text-muted);
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--label-2);
+  text-wrap: pretty;
 }

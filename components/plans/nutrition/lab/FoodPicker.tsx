@@ -65,8 +65,8 @@ export function FoodPicker({
   /** Name of the item being replaced, when swapping. */
   replacing?: string;
   onFoods: (found: NutritionSnapshotEntry[]) => void;
-  /** Returns false when the quantity is not accepted. */
-  onPick: (food: PickedFood) => boolean;
+  /** Returns true/null when accepted, false for invalid quantity, or an error code. */
+  onPick: (food: PickedFood) => boolean | string | null;
   onClose: () => void;
 }) {
   const [query, setQuery] = useState('');
@@ -75,7 +75,7 @@ export function FoodPicker({
   const [chosen, setChosen] = useState<string | null>(null);
   const [unitIndex, setUnitIndex] = useState(0);
   const [quantity, setQuantity] = useState('100');
-  const [bad, setBad] = useState(false);
+  const [errorCode, setErrorCode] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const portion = useRef<HTMLInputElement>(null);
   const errorId = useId();
@@ -119,14 +119,14 @@ export function FoodPicker({
     setChosen(key);
     setUnitIndex(0);
     setQuantity('100');
-    setBad(false);
+    setErrorCode(null);
     requestAnimationFrame(() => portion.current?.select());
   }
 
   function confirm(units: NutritionSnapshotEntry[]) {
     const entry = units[unitIndex]!;
     const { foodId, version } = entryIdentity(entry);
-    const ok = onPick({
+    const result = onPick({
       foodId,
       foodVersion: version,
       quantity: {
@@ -134,8 +134,14 @@ export function FoodPicker({
         unit: unitOf(entry),
       },
     });
-    setBad(!ok);
-    if (ok) {
+    const code =
+      result === true || result === null
+        ? null
+        : result === false
+          ? 'quantity'
+          : result;
+    setErrorCode(code);
+    if (!code) {
       setChosen(null);
       input.current?.focus();
     } else portion.current?.focus();
@@ -247,12 +253,12 @@ export function FoodPicker({
                       dir="ltr"
                       data-testid="add-quantity"
                       aria-label={`${m['s93.nlab.portion']} — ${name}`}
-                      aria-invalid={bad || undefined}
-                      aria-describedby={bad ? errorId : undefined}
+                      aria-invalid={errorCode !== null || undefined}
+                      aria-describedby={errorCode ? errorId : undefined}
                       value={quantity}
                       onChange={(event) => {
                         setQuantity(event.target.value);
-                        setBad(false);
+                        setErrorCode(null);
                       }}
                     />
                     <select
@@ -280,9 +286,11 @@ export function FoodPicker({
                     >
                       {replacing ? m['s93.nlab.replace'] : m['s92.lab.add']}
                     </Button>
-                    {bad && (
+                    {errorCode && (
                       <p id={errorId} className="nl-error" role="alert">
-                        {m['nutritionAlternatives.invalidQuantity']}
+                        {errorCode === 'quantity'
+                          ? m['nutritionAlternatives.invalidQuantity']
+                          : m['s92.lab.invalidDraft']}
                       </p>
                     )}
                   </form>
