@@ -524,17 +524,15 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
         await page.getByRole('button', { name: nextName }).click();
         if (locale === 'ar')
           await capture('derivedChoice', 'تحب تمرينك يكون بعد الوجبة الكام؟');
-        await page
-          .getByRole('button', {
-            name: locale === 'en' ? 'Next question' : 'السؤال التالي',
-          })
-          .click();
-        await capture(
-          'displayOnly',
-          locale === 'en' ? 'About your health data' : 'عن بياناتك الصحية',
-        );
+        // Lab presentation skips displayOnly steps (STOP 2 decision D-HEALTHNOTE).
+        await expect(
+          page.getByRole('heading', {
+            name: locale === 'ar' ? 'عن بياناتك الصحية' : 'About your health data',
+          }),
+        ).toHaveCount(0);
         const submitButton = page.getByRole('button', {
-          name: getMessages(locale)['forms.submit'],
+          name: locale === 'ar' ? 'إرسال الاستمارة' : 'Submit Form',
+          exact: true,
         });
         await expect(submitButton).toBeEnabled();
         const submittedResponse = page.waitForResponse(
