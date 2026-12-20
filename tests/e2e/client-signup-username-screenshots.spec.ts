@@ -113,6 +113,8 @@ test.describe.serial('S35 Hero error-border design evidence', () => {
           ).toHaveAttribute('dir', 'auto');
           await expect(page.locator('form [role="alert"]')).toHaveCount(0);
           await page.getByRole('heading', { level: 1 }).click();
+          // The ring eases from the focus tint to the error red on blur.
+          await settleAnimations(page);
           const colors = await username.evaluate((input) => {
             // Approved Lab field: the notched SVG ring carries the error border.
             const control = input.closest<HTMLElement>('[data-invalid]');
