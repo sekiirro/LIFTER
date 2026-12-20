@@ -81,8 +81,7 @@ export function LeaderboardPodium({
       entry: second,
       Icon: Medal,
       pedestalClass: 'md:mt-5 md:min-h-[144px]',
-      medalClass:
-        'bg-[color-mix(in_srgb,var(--sys-gray)_16%,transparent)] text-[var(--label)]',
+      medalClass: 'bg-[var(--leaderboard-silver-tint)] text-[var(--label)]',
       ringClass: 'ring-1 ring-[var(--separator-opaque)]',
       badgeLabel: { en: 'Silver', ar: 'الفضي' },
     },
@@ -92,10 +91,8 @@ export function LeaderboardPodium({
       entry: first,
       Icon: Crown,
       pedestalClass: 'md:mt-0 md:min-h-[168px]',
-      medalClass:
-        'bg-[var(--tinted-yellow,rgba(255,204,0,0.18))] text-[var(--sys-yellow-text)]',
-      ringClass:
-        'ring-2 ring-[color-mix(in_srgb,var(--sys-yellow,gold)_45%,transparent)]',
+      medalClass: 'bg-[var(--tinted-yellow)] text-[var(--sys-yellow-text)]',
+      ringClass: 'ring-2 ring-[var(--leaderboard-gold-ring)]',
       badgeLabel: { en: 'Gold · Champion', ar: 'الذهبي · الأول' },
     },
     {
@@ -105,8 +102,7 @@ export function LeaderboardPodium({
       Icon: Award,
       pedestalClass: 'md:mt-8 md:min-h-[132px]',
       medalClass: 'bg-[var(--tinted-orange)] text-[var(--sys-orange-text)]',
-      ringClass:
-        'ring-1 ring-[color-mix(in_srgb,var(--sys-orange)_30%,transparent)]',
+      ringClass: 'ring-1 ring-[var(--leaderboard-bronze-ring)]',
       badgeLabel: { en: 'Bronze', ar: 'البرونزي' },
     },
   ];
@@ -371,9 +367,9 @@ export function RankedEntriesTable({
                   <span
                     className={`inline-flex min-w-[3.25rem] justify-center rounded-lg px-2 py-1 text-xs font-semibold tabular-nums ${
                       entry.rank === 1
-                        ? 'bg-[var(--tinted-yellow,rgba(255,204,0,0.18))] text-[var(--sys-yellow-text)]'
+                        ? 'bg-[var(--tinted-yellow)] text-[var(--sys-yellow-text)]'
                         : entry.rank === 2
-                          ? 'bg-[color-mix(in_srgb,var(--sys-gray)_18%,transparent)] text-[var(--label)]'
+                          ? 'bg-[var(--leaderboard-rank-silver-tint)] text-[var(--label)]'
                           : entry.rank === 3
                             ? 'bg-[var(--tinted-orange)] text-[var(--sys-orange-text)]'
                             : isTopFive
