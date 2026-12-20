@@ -4,14 +4,14 @@
  * Ported faithfully from `design-references/document-engine/LIFTER-Digital-Books.html`.
  */
 .spectrum {
-  --ink: var(--doc-color-151827);
-  --ink-2: var(--doc-color-4a5165);
-  --ink-3: var(--doc-color-6c7388);
-  --line: var(--doc-color-rgba-21-24-39-0-1);
-  --panel: var(--doc-color-f5f6fa);
-  --p: var(--doc-color-e8365f);
-  --c: var(--doc-color-f29a0c);
-  --f: var(--doc-color-0fa89a);
+  --ink: #151827;
+  --ink-2: #4a5165;
+  --ink-3: #6c7388;
+  --line: rgba(21, 24, 39, 0.1);
+  --panel: #f5f6fa;
+  --p: #e8365f;
+  --c: #f29a0c;
+  --f: #0fa89a;
   color: var(--ink);
   font-size: 9pt;
   line-height: 1.45;
@@ -20,7 +20,7 @@
   line-height: 1.6;
 }
 .spectrum .pg {
-  background: var(--doc-color-ffffff);
+  background: #ffffff;
 }
 .spectrum .kick {
   display: flex;
@@ -138,22 +138,34 @@
 .spectrum .cv-mid {
   position: absolute;
   top: 22mm;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
   max-width: 132mm;
 }
-.spectrum[dir='rtl'] .cv-mid {
-  inset-inline-start: auto;
+.spectrum .cv-mid:where(:dir(ltr)) {
+  inset-inline-start: 0;
   inset-inline-end: 0;
+}
+.spectrum .cv-mid:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.spectrum[dir='rtl'] .cv-mid {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
 }
 .spectrum .cv-mid-w {
   max-width: 96mm;
 }
 .spectrum .cv-bottom {
   position: absolute;
+  bottom: 0;
+}
+.spectrum .cv-bottom:where(:dir(ltr)) {
   inset-inline-start: 0;
   inset-inline-end: 0;
-  bottom: 0;
+}
+.spectrum .cv-bottom:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
 }
 .spectrum .cv h1 {
   font-size: 35pt;
@@ -161,7 +173,7 @@
   font-weight: 800;
   letter-spacing: -0.035em;
   margin-top: 3mm;
-  color: var(--doc-color-151827);
+  color: #151827;
 }
 .spectrum:lang(ar) .cv h1 {
   letter-spacing: 0;
@@ -212,7 +224,7 @@
   margin: 0 3mm 0 1.2mm;
 }
 .spectrum[dir='rtl'] .cv-key span + i {
-  margin-inline-end: 0;
+  margin-inline-start: 0;
 }
 .spectrum .cv-key-w {
   max-width: 96mm;
@@ -243,7 +255,7 @@
   font-weight: 800;
 }
 .spectrum[dir='rtl'] .cv-wl {
-  text-align: end;
+  text-align: start;
 }
 .spectrum .cv-wl i {
   font-style: normal;
@@ -268,7 +280,7 @@
 .spectrum .cv-meta {
   display: flex;
   gap: 0;
-  border-top: 0.3mm solid var(--doc-color-rgba-21-24-39-0-14);
+  border-top: 0.3mm solid rgba(21, 24, 39, 0.14);
   padding-top: 4mm;
   margin-top: 5mm;
 }
@@ -352,7 +364,7 @@
   flex: 1 1 0;
   padding: 4mm;
   border-radius: 3mm;
-  background: var(--doc-color-f5f6fa);
+  background: #f5f6fa;
   border: 0;
   position: relative;
 }
@@ -360,7 +372,7 @@
   border-top: 1mm solid var(--brand);
 }
 .spectrum .ov-rest {
-  border-top: 1mm solid var(--doc-color-2e9be6);
+  border-top: 1mm solid #2e9be6;
 }
 .spectrum .ov-day header {
   display: flex;
@@ -382,8 +394,8 @@
   color: var(--brand-ink);
 }
 .spectrum .pill-rest {
-  background: var(--doc-color-e3f2fd);
-  color: var(--doc-color-1b78bc);
+  background: #e3f2fd;
+  color: #1b78bc;
 }
 .spectrum .ov-use {
   font-size: 7pt;
@@ -484,7 +496,7 @@
   position: relative;
   height: 2.6mm;
   border-radius: 2mm;
-  background: var(--doc-color-e7e9f0);
+  background: #e7e9f0;
 }
 .spectrum .bl-p {
   position: absolute;
@@ -499,12 +511,17 @@
   bottom: -1mm;
   width: 0.6mm;
   border-radius: 0.3mm;
-  background: var(--doc-color-151827);
+  background: #151827;
+}
+.spectrum .bl-g:where(:dir(ltr)) {
   inset-inline-start: var(--x);
 }
-.spectrum[dir='rtl'] .bl-g {
-  inset-inline-start: auto;
+.spectrum .bl-g:where(:dir(rtl)) {
   inset-inline-end: var(--x);
+}
+.spectrum[dir='rtl'] .bl-g {
+  inset-inline-end: auto;
+  inset-inline-start: var(--x);
 }
 .spectrum .bl-v {
   font-size: 7pt;
@@ -567,9 +584,9 @@
   color: var(--brand-ink);
 }
 .spectrum .wk-rest .wk-dot {
-  background: var(--doc-color-e3f2fd);
+  background: #e3f2fd;
   border: 0;
-  color: var(--doc-color-1b78bc);
+  color: #1b78bc;
 }
 .spectrum .wk-d {
   font-size: 6.6pt;
@@ -585,7 +602,7 @@
   padding: 0 0.6mm;
 }
 .spectrum .wk-rest b {
-  color: var(--doc-color-1b78bc);
+  color: #1b78bc;
   font-weight: 600;
 }
 .spectrum .wk em {
@@ -603,7 +620,7 @@
   margin-bottom: 4.5mm;
   padding: 4mm 2mm;
   border-radius: 3mm;
-  background: var(--doc-color-f5f6fa);
+  background: #f5f6fa;
 }
 .spectrum .ov-w-grid {
   display: flex;
@@ -613,7 +630,7 @@
   flex: 1 1 0;
   padding: 4mm;
   border-radius: 3mm;
-  background: var(--doc-color-f5f6fa);
+  background: #f5f6fa;
 }
 .spectrum .sb {
   display: flex;
@@ -637,14 +654,20 @@
   position: relative;
   margin: 1.4mm 0 2mm;
   border-radius: 1.2mm;
-  background: var(--doc-color-e7e9f0);
+  background: #e7e9f0;
   overflow: hidden;
 }
 .spectrum .sb-st i {
   position: absolute;
+  border-top: 0.35mm solid #f5f6fa;
+}
+.spectrum .sb-st i:where(:dir(ltr)) {
   inset-inline-start: 0;
   inset-inline-end: 0;
-  border-top: 0.35mm solid var(--doc-color-f5f6fa);
+}
+.spectrum .sb-st i:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
 }
 .spectrum .sb-c strong {
   font-size: 7.6pt;
@@ -672,7 +695,7 @@
   width: 20mm;
 }
 .spectrum[dir='rtl'] .hb th {
-  text-align: end;
+  text-align: start;
 }
 .spectrum .hb td {
   padding: 0.7mm 0 0.7mm 2mm;
@@ -684,19 +707,24 @@
   display: block;
   height: 3.2mm;
   border-radius: 1.6mm;
-  background: var(--doc-color-e7e9f0);
+  background: #e7e9f0;
   position: relative;
 }
 .spectrum .hb-t i {
   position: absolute;
   top: 0;
   bottom: 0;
-  inset-inline-start: 0;
   border-radius: 1.6mm;
 }
-.spectrum[dir='rtl'] .hb-t i {
-  inset-inline-start: auto;
+.spectrum .hb-t i:where(:dir(ltr)) {
+  inset-inline-start: 0;
+}
+.spectrum .hb-t i:where(:dir(rtl)) {
   inset-inline-end: 0;
+}
+.spectrum[dir='rtl'] .hb-t i {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
 }
 .spectrum .hb-v {
   width: 6mm;
@@ -705,7 +733,7 @@
   text-align: end;
 }
 .spectrum[dir='rtl'] .hb-v {
-  text-align: start;
+  text-align: end;
 }
 .spectrum .hb-tot {
   margin-top: 2mm;
@@ -761,7 +789,7 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--doc-color-151827);
+  color: #151827;
 }
 .spectrum .dh-stats dt {
   font-size: 6.6pt;
@@ -829,8 +857,8 @@
   margin-bottom: 4mm;
   padding: 3.2mm 3.6mm 2.4mm;
   border-radius: 3mm;
-  background: var(--doc-color-ffffff);
-  border: 0.3mm solid var(--doc-color-rgba-21-24-39-0-1);
+  background: #ffffff;
+  border: 0.3mm solid rgba(21, 24, 39, 0.1);
   border-top: 1.2mm solid var(--brand);
 }
 .spectrum .ml > header {
@@ -848,8 +876,8 @@
   justify-content: center;
   font-size: 8pt;
   font-weight: 800;
-  background: var(--doc-color-151827);
-  color: var(--doc-color-ffffff);
+  background: #151827;
+  color: #ffffff;
 }
 .spectrum .ml-ctx {
   display: block;
@@ -917,7 +945,7 @@
   margin: 2.2mm 0 0.6mm;
   padding: 1.4mm 2.4mm;
   border-inline-start: 0.6mm solid var(--brand);
-  background: var(--doc-color-f5f6fa);
+  background: #f5f6fa;
   border-radius: 0 1.5mm 1.5mm 0;
   font-size: 7.6pt;
   color: var(--ink-2);
@@ -974,7 +1002,7 @@
 }
 .spectrum[dir='rtl'] .fk,
 .spectrum[dir='rtl'] .fl .mc {
-  text-align: start;
+  text-align: end;
 }
 .spectrum .q {
   font-size: 11.5pt;
@@ -1013,17 +1041,17 @@
 .spectrum .alts {
   margin-inline-start: 4mm;
   padding-inline-start: 4mm;
-  border-inline-start: 0.5mm solid var(--doc-color-f2b705);
+  border-inline-start: 0.5mm solid #f2b705;
   margin-top: -0.4mm;
   margin-bottom: 1.2mm;
 }
 .spectrum[dir='rtl'] .alts {
-  border-inline-start: 0;
-  border-inline-end: 0.5mm solid var(--doc-color-f2b705);
-  margin-inline-start: 0;
-  margin-inline-end: 4mm;
-  padding-inline-start: 0;
-  padding-inline-end: 4mm;
+  border-inline-end: 0;
+  border-inline-start: 0.5mm solid #f2b705;
+  margin-inline-end: 0;
+  margin-inline-start: 4mm;
+  padding-inline-end: 0;
+  padding-inline-start: 4mm;
 }
 .spectrum .or,
 .spectrum .sw {
@@ -1034,8 +1062,8 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--doc-color-2a1a00);
-  background: var(--doc-color-f2b705);
+  color: #2a1a00;
+  background: #f2b705;
   padding: 0.2mm 1.6mm;
   border-radius: 2mm;
 }
@@ -1070,7 +1098,7 @@
 /* notes */
 .spectrum .cn {
   margin-top: 4mm;
-  background: var(--doc-color-f5f6fa);
+  background: #f5f6fa;
   border-radius: 3mm;
   padding: 3mm 3.4mm 1mm;
 }
@@ -1186,7 +1214,7 @@
   line-height: 6.4mm;
   border-radius: 50%;
   text-align: center;
-  color: var(--doc-color-ffffff);
+  color: #ffffff;
   font-size: 7.4pt;
   font-weight: 800;
 }
@@ -1219,11 +1247,11 @@
   margin-inline-end: 1mm;
 }
 .spectrum .mu-p {
-  color: var(--doc-color-ffffff);
+  color: #ffffff;
 }
 .spectrum .mu-s {
   border: 0.3mm solid;
-  background: var(--doc-color-ffffff);
+  background: #ffffff;
 }
 .spectrum .vid {
   display: inline-flex;
@@ -1270,12 +1298,17 @@
 .spectrum .ex-rx {
   width: 28mm;
   text-align: end;
+}
+.spectrum .ex-rx:where(:dir(ltr)) {
   padding-inline-end: 2.5mm !important;
 }
-.spectrum[dir='rtl'] .ex-rx {
-  text-align: start;
-  padding-inline-end: 0 !important;
+.spectrum .ex-rx:where(:dir(rtl)) {
   padding-inline-start: 2.5mm !important;
+}
+.spectrum[dir='rtl'] .ex-rx {
+  text-align: end;
+  padding-inline-start: 0 !important;
+  padding-inline-end: 2.5mm !important;
 }
 .spectrum .ex-rx b {
   display: block;
@@ -1284,7 +1317,7 @@
   letter-spacing: -0.03em;
   line-height: 1.05;
   white-space: nowrap;
-  color: var(--doc-color-151827);
+  color: #151827;
 }
 .spectrum .ex-rx span {
   display: block;
@@ -1315,8 +1348,8 @@
   padding: 3mm 4mm;
   border-radius: 3mm;
   border: 0;
-  background: var(--doc-color-e3f2fd);
-  color: var(--doc-color-155f96);
+  background: #e3f2fd;
+  color: #155f96;
   font-size: 8pt;
 }
 .spectrum .rb b {

@@ -11,39 +11,37 @@ import type {
   WorkoutDayData,
 } from '../../../lib/documents/types';
 
-export const SPECTRUM_P = 'var(--doc-color-e8365f)';
-export const SPECTRUM_C = 'var(--doc-color-f29a0c)';
-export const SPECTRUM_F = 'var(--doc-color-0fa89a)';
-export const SPECTRUM_REST = 'var(--doc-color-2e9be6)';
+export const SPECTRUM_P = '#E8365F';
+export const SPECTRUM_C = '#F29A0C';
+export const SPECTRUM_F = '#0FA89A';
+export const SPECTRUM_REST = '#2E9BE6';
 
 export const SPECTRUM_MUSCLE_COLORS: Record<string, string> = {
-  chest: 'var(--doc-color-e8365f)',
-  back: 'var(--doc-color-3d6dff)',
-  shoulders: 'var(--doc-color-ff7a1a)',
-  quads: 'var(--doc-color-0fa89a)',
-  hamstrings: 'var(--doc-color-0b7f5a)',
-  glutes: 'var(--doc-color-ff5fa2)',
-  biceps: 'var(--doc-color-9b5cff)',
-  triceps: 'var(--doc-color-d04bc4)',
-  calves: 'var(--doc-color-e0a800)',
-  abs: 'var(--doc-color-5e6b85)',
-  core: 'var(--doc-color-5e6b85)',
+  chest: '#E8365F',
+  back: '#3D6DFF',
+  shoulders: '#FF7A1A',
+  quads: '#0FA89A',
+  hamstrings: '#0B7F5A',
+  glutes: '#FF5FA2',
+  biceps: '#9B5CFF',
+  triceps: '#D04BC4',
+  calves: '#E0A800',
+  abs: '#5E6B85',
+  core: '#5E6B85',
 };
 
 export function spectrumMuscleColor(
   code: MuscleCode | null | undefined,
 ): string {
-  if (!code) return 'var(--doc-color-5e6b85)';
-  return (
-    SPECTRUM_MUSCLE_COLORS[code.toLowerCase()] ?? 'var(--doc-color-5e6b85)'
-  );
+  if (!code) return '#5E6B85';
+  return SPECTRUM_MUSCLE_COLORS[code.toLowerCase()] ?? '#5E6B85';
 }
 
 export function SpectrumStripe({ tokens }: { tokens: DocumentBrandTokens }) {
   const stops = [
     SPECTRUM_P,
-    'var(--doc-color-ff7a1a)',
-    'var(--doc-color-f2b705)',
+    '#FF7A1A',
+    '#F2B705',
     SPECTRUM_F,
     SPECTRUM_REST,
     tokens.brand,
@@ -65,7 +63,7 @@ export function SpectrumPageBg({ tokens }: { tokens: DocumentBrandTokens }) {
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      <rect width="180" height="240" fill="var(--doc-color-ffffff)" />
+      <rect width="180" height="240" fill="#FFFFFF" />
       <SpectrumStripe tokens={tokens} />
     </svg>
   );
@@ -91,7 +89,7 @@ function WaffleCells({
   for (let i = 0; i < split.p; i++) tiles.push(SPECTRUM_P);
   for (let i = 0; i < split.c; i++) tiles.push(SPECTRUM_C);
   for (let i = 0; i < split.f; i++) tiles.push(SPECTRUM_F);
-  while (tiles.length < 100) tiles.push('var(--doc-color-eef0f5)');
+  while (tiles.length < 100) tiles.push('#EEF0F5');
 
   return (
     <>
@@ -130,7 +128,7 @@ export function SpectrumNutritionCoverBg({
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      <rect width="180" height="240" fill="var(--doc-color-ffffff)" />
+      <rect width="180" height="240" fill="#FFFFFF" />
       <SpectrumStripe tokens={tokens} />
       <WaffleCells
         macros={first}
@@ -216,14 +214,14 @@ export function SpectrumWorkoutCoverBg({
       preserveAspectRatio="xMidYMid slice"
       aria-hidden="true"
     >
-      <rect width="180" height="240" fill="var(--doc-color-ffffff)" />
+      <rect width="180" height="240" fill="#FFFFFF" />
       <SpectrumStripe tokens={tokens} />
       <line
         x1={startX - 4}
         x2={startX + totalW + 4}
         y1={baseY + 2}
         y2={baseY + 2}
-        stroke="var(--doc-color-dfe2ea)"
+        stroke="#DFE2EA"
         strokeWidth={0.45}
       />
       {list.map((day, dIdx) => {

@@ -43,12 +43,12 @@ import {
 } from '../../core/BookPrimitives';
 
 const MEAL_COLORS = [
-  'var(--doc-color-e8365f)',
-  'var(--doc-color-ff7a1a)',
-  'var(--doc-color-0fa89a)',
-  'var(--doc-color-2e9be6)',
-  'var(--doc-color-9b5cff)',
-  'var(--doc-color-f2b705)',
+  '#E8365F',
+  '#FF7A1A',
+  '#0FA89A',
+  '#2E9BE6',
+  '#9B5CFF',
+  '#F2B705',
 ];
 
 function MacroInline({
