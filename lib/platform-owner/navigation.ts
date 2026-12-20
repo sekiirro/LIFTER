@@ -22,7 +22,6 @@ export type PoDestination =
   | 'tours'
   | 'forms'
   | 'exerciseLibrary'
-  | 'workoutTemplates'
   | 'foodLibrary'
   | 'nutritionTemplates'
   | 'leaderboard';
@@ -62,7 +61,6 @@ export const PO_GROUPS: readonly PoGroup[] = [
     items: [
       'forms',
       'exerciseLibrary',
-      'workoutTemplates',
       'foodLibrary',
       'nutritionTemplates',
       'leaderboard',
@@ -98,7 +96,6 @@ const PATHS: Record<PoDestination, Target> = {
   tours: { path: '/studio/tours', scoped: false },
   forms: { path: '/forms', scoped: true },
   exerciseLibrary: { path: '/exercise-library', scoped: true },
-  workoutTemplates: { path: '/workout-templates', scoped: true },
   foodLibrary: { path: '/food-library', scoped: true },
   nutritionTemplates: { path: '/nutrition-templates', scoped: true },
   leaderboard: { path: '/workspace-leaderboard', scoped: true },
