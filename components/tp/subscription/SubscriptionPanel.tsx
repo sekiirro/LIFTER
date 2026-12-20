@@ -10,25 +10,35 @@
  * `actions` decides what is live; in the showcase every action is simulated and labeled.
  */
 import {
+  AlertTriangle,
   CalendarClock,
+  ChevronDown,
   CircleCheck,
   CirclePause,
   Copy,
   KeyRound,
-  Minus,
-  Plus,
   Receipt,
   RotateCcw,
   Snowflake,
   Undo2,
 } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useMemo, useRef, useState } from 'react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '../../animate-ui/radix/dropdown-menu';
+import { InfoTooltip } from '../../ds/InfoTooltip';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
 } from '../../ds/Overlays';
+import { FreezeDurationSlider } from './FreezeDurationSlider';
 import { useShellCopy } from '../../shell/wo/hooks';
 import {
   addCairoDays,
@@ -39,6 +49,14 @@ import {
   type FreezeApplication,
 } from '../../../lib/subscriptions/freeze-service';
 import './subscription.css';
+
+export type RenewalOptionModel = {
+  offerId?: string;
+  packageName: string;
+  amount: string;
+  currency: string;
+  durationDays?: number;
+};
 
 export type SubscriptionModel = {
   status:
@@ -59,7 +77,8 @@ export type SubscriptionModel = {
   /** Base end before freezes (showcase only; live route projects from facts when available). */
   baseEndExclusive?: string;
   freezes: FreezeApplication[] | null;
-  renewal: { packageName: string; amount: string; currency: string } | null;
+  renewal: RenewalOptionModel | null;
+  renewalOptions?: RenewalOptionModel[];
 };
 
 export type ActionAvailability =
@@ -81,7 +100,7 @@ export type SubscriptionActions = {
   onApply?: (days: number) => Promise<ActionOutcome>;
   onStop?: (freezeId: string) => Promise<ActionOutcome>;
   onRemove?: (freezeId: string) => Promise<ActionOutcome>;
-  onRenew?: () => Promise<ActionOutcome>;
+  onRenew?: (offerId?: string) => Promise<ActionOutcome>;
 };
 
 const FAILED: ActionOutcome = { status: 'error', message: '' };
@@ -96,6 +115,7 @@ const COPY = {
     ended: 'Ended',
     noEnd: 'Starts when activated',
     of: 'of {n} days',
+    planDays: '{n} days',
     freezeTitle: 'Freeze',
     freezeHint:
       'Pausing moves the end date by the days actually frozen. Freezes start today (Cairo).',
@@ -104,6 +124,8 @@ const COPY = {
       'Freezing is possible once the subscription is activated.',
     pause: 'Pause subscription',
     days: 'Days',
+    dayShort: 'd',
+    reset: 'Reset to 7 days',
     fewer: 'Fewer days',
     more: 'More days',
     resumes: 'Resumes {d}',
@@ -132,7 +154,11 @@ const COPY = {
     renewalConfirm: 'Confirm renewal',
     renewalDone: 'Renewal recorded. Receipt saved to the client’s history.',
     renewalFrozen: 'Unfreeze first — renewals can’t be recorded while frozen.',
+    renewalPackage: 'Renewal package',
+    renewalNewEnd: 'New access until {d}',
     accessTitle: 'Account access',
+    dangerZone: 'Danger zone',
+    recoveryConfirmTitle: 'Create account recovery link?',
     accessHint:
       'Create a one-time link so the client can set a new password. Share it privately.',
     generate: 'Create recovery link',
@@ -154,6 +180,7 @@ const COPY = {
     ended: 'خلص',
     noEnd: 'بيبدأ أول ما يتفعّل',
     of: 'من {n} يوم',
+    planDays: '{n} يوم',
     freezeTitle: 'التجميد',
     freezeHint:
       'التجميد بيأخّر نهاية الاشتراك بعدد الأيام اللي اتجمّدت فعلًا. بيبدأ من النهارده (بتوقيت القاهرة).',
@@ -161,6 +188,8 @@ const COPY = {
     freezeNotActivated: 'التجميد متاح بعد ما الاشتراك يتفعّل.',
     pause: 'جمّد الاشتراك',
     days: 'أيام',
+    dayShort: 'ي',
+    reset: 'رجّع لـ 7 أيام',
     fewer: 'أيام أقل',
     more: 'أيام أكتر',
     resumes: 'بيرجع {d}',
@@ -189,7 +218,11 @@ const COPY = {
     renewalConfirm: 'أكّد التجديد',
     renewalDone: 'التجديد اتسجّل والإيصال اتحفظ في سجل العميل.',
     renewalFrozen: 'فك التجميد الأول — مينفعش تسجّل تجديد والاشتراك متجمّد.',
+    renewalPackage: 'باقة التجديد',
+    renewalNewEnd: 'متاح لحد {d}',
     accessTitle: 'الدخول للحساب',
+    dangerZone: 'منطقة خطرة',
+    recoveryConfirmTitle: 'تعمل لينك استرجاع للحساب؟',
     accessHint:
       'اعمل لينك مرة واحدة عشان العميل يعمل باسورد جديد. ابعته له على الخاص.',
     generate: 'اعمل لينك استرجاع',
@@ -220,6 +253,19 @@ export function SubscriptionPanel({
 }) {
   const { locale, dir } = useShellCopy();
   const c = COPY[locale === 'ar' ? 'ar' : 'en'];
+  const reducedMotion = useReducedMotion() === true;
+  const enter = (delay: number) =>
+    reducedMotion
+      ? {}
+      : {
+          initial: { opacity: 0, y: 6 },
+          animate: { opacity: 1, y: 0 },
+          transition: {
+            duration: 0.2,
+            delay,
+            ease: [0.22, 1, 0.36, 1] as const,
+          },
+        };
   const [simulated, setFreezes] = useState<FreezeApplication[] | null>(
     model.freezes,
   );
@@ -261,23 +307,33 @@ export function SubscriptionPanel({
     ? daysBetweenCairoDates(model.today, endExclusive)
     : null;
 
+  const heroTone = frozen ? 'frozen' : model.status;
+  const progressPct =
+    left !== null && model.purchasedDays
+      ? Math.max(0, Math.min(100, (left / model.purchasedDays) * 100))
+      : null;
+
   return (
-    <div className="tp-sub" dir={dir}>
-      <section className="tp-sub-summary" aria-labelledby="tp-sub-title">
-        <div className="grid min-w-0 gap-1">
-          <h2 id="tp-sub-title" className="tp-sub-h">
-            {c.summary}
-          </h2>
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="tp-status"
-              data-tone={toneOf(frozen ? 'frozen' : model.status)}
-            >
+    <motion.div className="tp-sub" dir={dir} {...enter(0)}>
+      <section
+        className="tp-sub-summary"
+        data-tone={toneOf(heroTone)}
+        aria-labelledby="tp-sub-title"
+      >
+        <div className="tp-sub-hero-id">
+          <div className="tp-sub-hero-top">
+            <h2 id="tp-sub-title" className="tp-sub-h">
+              {model.packageName ? <bdi>{model.packageName}</bdi> : c.summary}
+            </h2>
+            <span className="tp-status" data-tone={toneOf(heroTone)}>
               {frozen ? c.activeFreeze : model.statusLabel}
             </span>
-            {model.packageName ? (
-              <span className="text-subheadline text-label-secondary">
-                · <bdi>{model.packageName}</bdi>
+          </div>
+          <div className="tp-sub-hero-meta">
+            <span>{c.summary}</span>
+            {model.purchasedDays ? (
+              <span className="tp-sub-duration">
+                · {f(c.planDays, { n: model.purchasedDays })}
               </span>
             ) : null}
           </div>
@@ -291,7 +347,15 @@ export function SubscriptionPanel({
           </div>
           <div>
             <dt>{c.statusL}</dt>
-            <dd data-tone={left !== null && left <= 3 ? 'warn' : undefined}>
+            <dd
+              data-tone={
+                left !== null && left <= 0
+                  ? 'ended'
+                  : left !== null && left <= 3
+                    ? 'warn'
+                    : undefined
+              }
+            >
               {left === null
                 ? '—'
                 : left <= 0
@@ -302,85 +366,96 @@ export function SubscriptionPanel({
             </dd>
           </div>
         </dl>
-        {left !== null && model.purchasedDays ? (
+        {progressPct !== null ? (
           <div className="tp-sub-meter" aria-hidden>
             <span
-              style={{
-                inlineSize: `${Math.max(0, Math.min(100, (left / model.purchasedDays) * 100))}%`,
-              }}
+              data-tone={toneOf(heroTone)}
+              style={{ inlineSize: `${progressPct}%` }}
             />
           </div>
         ) : null}
       </section>
 
-      <FreezeSection
-        c={c}
-        day={day}
-        today={model.today}
-        endExclusive={endExclusive}
-        active={active ?? null}
-        frozenUnknown={model.status === 'frozen' && !active}
-        notEligible={
-          active || ['active', 'expiring', 'frozen'].includes(model.status)
-            ? null
-            : model.status === 'awaitingActivation' ||
-                model.status === 'pending'
-              ? c.freezeNotActivated
-              : c.freezeNotRunning
-        }
-        freezes={freezes}
-        availability={actions.freeze}
-        busy={busy}
-        error={error}
-        onApply={(days) => {
-          const { onApply } = actions;
-          if (onApply) void run(() => onApply(days));
-          else
-            setFreezes((prev) => [
-              ...(prev ?? []),
-              {
-                id: `preview-${Date.now()}`,
-                applyDate: model.today,
-                durationDays: days,
-              },
-            ]);
-        }}
-        onStop={(id) => {
-          const { onStop } = actions;
-          if (onStop) void run(() => onStop(id));
-          else
-            setFreezes((prev) =>
-              (prev ?? []).map((fz) =>
-                fz.id === id ? { ...fz, stopDate: model.today } : fz,
-              ),
-            );
-        }}
-        onRemove={(id) => {
-          const { onRemove } = actions;
-          if (onRemove) void run(() => onRemove(id));
-          else
-            setFreezes((prev) =>
-              (prev ?? []).map((fz) =>
-                fz.id === id ? { ...fz, removed: true } : fz,
-              ),
-            );
-        }}
-      />
+      <div className="tp-sub-grid">
+        <div className="tp-sub-col">
+          <FreezeSection
+            c={c}
+            dir={dir}
+            day={day}
+            today={model.today}
+            endExclusive={endExclusive}
+            active={active ?? null}
+            frozenUnknown={model.status === 'frozen' && !active}
+            notEligible={
+              active || ['active', 'expiring', 'frozen'].includes(model.status)
+                ? null
+                : model.status === 'awaitingActivation' ||
+                    model.status === 'pending'
+                  ? c.freezeNotActivated
+                  : c.freezeNotRunning
+            }
+            freezes={freezes}
+            availability={actions.freeze}
+            busy={busy}
+            error={error}
+            onApply={(days) => {
+              const { onApply } = actions;
+              if (onApply) void run(() => onApply(days));
+              else
+                setFreezes((prev) => [
+                  ...(prev ?? []),
+                  {
+                    id: `preview-${Date.now()}`,
+                    applyDate: model.today,
+                    durationDays: days,
+                  },
+                ]);
+            }}
+            onStop={(id) => {
+              const { onStop } = actions;
+              if (onStop) void run(() => onStop(id));
+              else
+                setFreezes((prev) =>
+                  (prev ?? []).map((fz) =>
+                    fz.id === id ? { ...fz, stopDate: model.today } : fz,
+                  ),
+                );
+            }}
+            onRemove={(id) => {
+              const { onRemove } = actions;
+              if (onRemove) void run(() => onRemove(id));
+              else
+                setFreezes((prev) =>
+                  (prev ?? []).map((fz) =>
+                    fz.id === id ? { ...fz, removed: true } : fz,
+                  ),
+                );
+            }}
+          />
+        </div>
 
-      <RenewalSection
-        c={c}
-        renewal={model.renewal}
-        frozen={frozen}
-        availability={actions.renewal}
-        onRenew={actions.onRenew}
-      />
-
-      <RecoverySection
-        c={c}
-        availability={actions.recovery}
-        onRecovery={actions.onRecovery}
-      />
-    </div>
+        <div className="tp-sub-col">
+          <RenewalSection
+            c={c}
+            dir={dir}
+            day={day}
+            today={model.today}
+            status={model.status}
+            endExclusive={endExclusive}
+            renewal={model.renewal}
+            renewalOptions={model.renewalOptions}
+            frozen={frozen}
+            availability={actions.renewal}
+            onRenew={actions.onRenew}
+          />
+          <RecoverySection
+            c={c}
+            availability={actions.recovery}
+            onRecovery={actions.onRecovery}
+          />
+        </div>
+      </div>
+    </motion.div>
   );
 }
 
@@ -469,6 +544,7 @@ function Confirm({
 
 function FreezeSection({
   c,
+  dir,
   day,
   today,
   endExclusive,
@@ -484,6 +560,7 @@ function FreezeSection({
   onRemove,
 }: {
   c: C;
+  dir: 'ltr' | 'rtl';
   day: (iso: string) => string;
   today: string;
   endExclusive: string | null;
@@ -514,9 +591,9 @@ function FreezeSection({
       <header className="tp-sub-card-head">
         <Snowflake size={18} aria-hidden />
         <h3 id="tp-freeze-title">{c.freezeTitle}</h3>
+        <InfoTooltip label={c.freezeTitle} text={c.freezeHint} />
         <PreviewTag availability={availability} c={c} />
       </header>
-      <p className="tp-sub-hint">{c.freezeHint}</p>
 
       {active ? (
         <div className="tp-freeze-now">
@@ -559,36 +636,19 @@ function FreezeSection({
         <p className="tp-sub-note m-0">{notEligible}</p>
       ) : (
         <div className="tp-freeze-apply">
-          <div className="tp-stepper" role="group" aria-label={c.days}>
-            <button
-              type="button"
-              aria-label={c.fewer}
-              disabled={!enabled || days <= 1}
-              onClick={() => setDays((d) => Math.max(1, d - 1))}
-            >
-              <Minus size={16} aria-hidden />
-            </button>
-            <output aria-live="polite">
-              <strong>{days}</strong> {c.days}
-            </output>
-            <button
-              type="button"
-              aria-label={c.more}
-              disabled={!enabled || days >= 30}
-              onClick={() => setDays((d) => Math.min(30, d + 1))}
-            >
-              <Plus size={16} aria-hidden />
-            </button>
-          </div>
-          <input
-            type="range"
-            min={1}
-            max={30}
-            value={days}
+          <FreezeDurationSlider
+            days={days}
+            onDaysChange={setDays}
             disabled={!enabled}
-            aria-label={c.days}
-            onChange={(event) => setDays(Number(event.target.value))}
-            className="tp-range"
+            dir={dir}
+            startDateLabel={day(today)}
+            endDateLabel={day(resumeOn)}
+            durationUnitLabel={c.days}
+            dayUnitShort={c.dayShort}
+            fewerLabel={c.fewer}
+            moreLabel={c.more}
+            resetLabel={c.reset}
+            ariaLabel={c.days}
           />
           <ul className="tp-sub-consequences">
             <li>
@@ -607,7 +667,7 @@ function FreezeSection({
           </ul>
           <button
             type="button"
-            className="tp-sub-btn"
+            className="tp-sub-btn tp-sub-cta"
             data-variant="primary"
             disabled={!enabled}
             onClick={() => setAsk('apply')}
@@ -624,7 +684,7 @@ function FreezeSection({
       ) : null}
       <Unavailable availability={availability} />
 
-      {freezes ? (
+      {freezes && (!notEligible || freezes.length > 0) ? (
         <div className="grid gap-2">
           <h4 className="tp-sub-sub">{c.history}</h4>
           {freezes.length === 0 ? (
@@ -703,17 +763,46 @@ function FreezeSection({
 
 function RenewalSection({
   c,
+  dir,
+  day,
+  today,
+  status,
+  endExclusive,
   renewal,
+  renewalOptions,
   frozen,
   availability,
   onRenew,
 }: {
   c: C;
+  dir: 'ltr' | 'rtl';
+  day: (iso: string) => string;
+  today: string;
+  status: SubscriptionModel['status'];
+  endExclusive: string | null;
   renewal: SubscriptionModel['renewal'];
+  renewalOptions?: RenewalOptionModel[];
   frozen: boolean;
   availability: ActionAvailability;
   onRenew?: SubscriptionActions['onRenew'];
 }) {
+  const options = useMemo(() => {
+    if (renewalOptions && renewalOptions.length > 0) return renewalOptions;
+    return renewal ? [renewal] : [];
+  }, [renewal, renewalOptions]);
+  const optionKey = (opt: RenewalOptionModel) => opt.offerId ?? opt.packageName;
+  const defaultKey = renewal
+    ? optionKey(renewal)
+    : options[0]
+      ? optionKey(options[0])
+      : '';
+  const [selectedKey, setSelectedKey] = useState(defaultKey);
+  const activeOption =
+    options.find((opt) => optionKey(opt) === selectedKey) ??
+    options.find((opt) => optionKey(opt) === defaultKey) ??
+    options[0] ??
+    null;
+
   const [checked, setChecked] = useState(false);
   const [done, setDone] = useState(false);
   const [ask, setAsk] = useState(false);
@@ -723,15 +812,30 @@ function RenewalSection({
     availability.state !== 'unavailable' &&
     !busy &&
     !frozen &&
-    Boolean(renewal);
+    Boolean(activeOption);
+
+  const projectedNewEnd = activeOption?.durationDays
+    ? day(
+        addCairoDays(
+          addCairoDays(
+            status === 'expired' || !endExclusive || endExclusive < today
+              ? today
+              : endExclusive,
+            activeOption.durationDays,
+          ),
+          -1,
+        ),
+      )
+    : null;
+
   return (
     <section className="tp-sub-card" aria-labelledby="tp-renew-title">
       <header className="tp-sub-card-head">
         <Receipt size={18} aria-hidden />
         <h3 id="tp-renew-title">{c.renewalTitle}</h3>
+        <InfoTooltip label={c.renewalTitle} text={c.renewalHint} />
         <PreviewTag availability={availability} c={c} />
       </header>
-      <p className="tp-sub-hint">{c.renewalHint}</p>
       {done ? (
         <p className="tp-sub-success" role="status">
           <CircleCheck size={16} aria-hidden />
@@ -739,14 +843,89 @@ function RenewalSection({
         </p>
       ) : (
         <>
-          {renewal ? (
-            <p className="m-0 text-body font-semibold">
-              {f(c.renewalFor, {
-                p: renewal.packageName,
-                a: renewal.amount,
-                c: renewal.currency,
-              })}
-            </p>
+          {activeOption ? (
+            <div className="tp-renewal-ticket">
+              {options.length > 1 ? (
+                <DropdownMenu dir={dir}>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      id="tp-renewal-package"
+                      className="tp-renewal-trigger"
+                      aria-label={c.renewalPackage}
+                      disabled={
+                        availability.state === 'unavailable' || busy || frozen
+                      }
+                    >
+                      <span className="truncate">
+                        <bdi>{activeOption.packageName}</bdi>
+                        {activeOption.durationDays
+                          ? ` · ${f(c.planDays, { n: activeOption.durationDays })}`
+                          : ''}
+                      </span>
+                      <ChevronDown size={16} aria-hidden className="shrink-0" />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="start"
+                    className="tp-renewal-menu w-[var(--radix-dropdown-menu-trigger-width)] min-w-64"
+                  >
+                    <DropdownMenuRadioGroup
+                      value={optionKey(activeOption)}
+                      onValueChange={(nextKey) => {
+                        setSelectedKey(nextKey);
+                        setChecked(false);
+                        setError(null);
+                      }}
+                    >
+                      {options.map((opt) => (
+                        <DropdownMenuRadioItem
+                          key={optionKey(opt)}
+                          value={optionKey(opt)}
+                          className="tp-renewal-opt"
+                        >
+                          <div className="tp-renewal-opt-main">
+                            <span className="tp-renewal-opt-name">
+                              <bdi>{opt.packageName}</bdi>
+                            </span>
+                            <span className="tp-renewal-opt-price" dir="ltr">
+                              {opt.amount}
+                              {opt.currency ? ` ${opt.currency}` : ''}
+                            </span>
+                          </div>
+                          {opt.durationDays ? (
+                            <span className="tp-renewal-opt-meta">
+                              {f(c.planDays, { n: opt.durationDays })}
+                            </span>
+                          ) : null}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+              <div className="tp-renewal-row">
+                <span className="tp-renewal-pkg">
+                  <bdi>{activeOption.packageName}</bdi>
+                </span>
+                <span className="tp-renewal-amount" dir="ltr">
+                  {activeOption.amount}
+                  {activeOption.currency ? ` ${activeOption.currency}` : ''}
+                </span>
+              </div>
+              {activeOption.durationDays || projectedNewEnd ? (
+                <div className="tp-renewal-meta">
+                  {activeOption.durationDays ? (
+                    <span>
+                      {f(c.planDays, { n: activeOption.durationDays })}
+                    </span>
+                  ) : null}
+                  {projectedNewEnd ? (
+                    <span>{f(c.renewalNewEnd, { d: projectedNewEnd })}</span>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
           ) : null}
           {frozen && availability.state !== 'unavailable' ? (
             <p className="tp-sub-note">{c.renewalFrozen}</p>
@@ -762,7 +941,7 @@ function RenewalSection({
           </label>
           <button
             type="button"
-            className="tp-sub-btn justify-self-start"
+            className="tp-sub-btn tp-sub-cta"
             data-variant="primary"
             disabled={!enabled || !checked}
             onClick={() => setAsk(true)}
@@ -782,14 +961,21 @@ function RenewalSection({
         onOpenChange={setAsk}
         title={c.renewalConfirm}
         body={
-          renewal ? (
-            <p className="m-0">
-              {f(c.renewalFor, {
-                p: renewal.packageName,
-                a: renewal.amount,
-                c: renewal.currency,
-              })}
-            </p>
+          activeOption ? (
+            <>
+              <p className="m-0">
+                {f(c.renewalFor, {
+                  p: activeOption.packageName,
+                  a: activeOption.amount,
+                  c: activeOption.currency,
+                })}
+              </p>
+              {projectedNewEnd ? (
+                <p className="m-0">
+                  {f(c.renewalNewEnd, { d: projectedNewEnd })}
+                </p>
+              ) : null}
+            </>
           ) : null
         }
         confirmLabel={c.confirm}
@@ -801,7 +987,9 @@ function RenewalSection({
           }
           setBusy(true);
           setError(null);
-          const result = await onRenew().catch(() => FAILED);
+          const result = await onRenew(activeOption?.offerId).catch(
+            () => FAILED,
+          );
           setBusy(false);
           if (result.status === 'ok') setDone(true);
           else setError(result.message);
@@ -822,19 +1010,66 @@ function RecoverySection({
 }) {
   // The link lives only in component memory: never logged, stored, or sent anywhere else.
   const [link, setLink] = useState<string | null>(null);
+  const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement | null>(null);
   const enabled = availability.state !== 'unavailable';
+
+  async function generateLink() {
+    setError(null);
+    if (!onRecovery) {
+      setLink('https://lifter.example/auth/recovery?token_hash=preview-only');
+      return;
+    }
+    setBusy(true);
+    const result = await onRecovery().catch(() => ({
+      status: 'error' as const,
+      message: '',
+    }));
+    setBusy(false);
+    if (result.status === 'ok') setLink(result.link);
+    else setError(result.message);
+  }
+
   return (
-    <section className="tp-sub-card" aria-labelledby="tp-access-title">
-      <header className="tp-sub-card-head">
-        <KeyRound size={18} aria-hidden />
-        <h3 id="tp-access-title">{c.accessTitle}</h3>
-        <PreviewTag availability={availability} c={c} />
-      </header>
-      <p className="tp-sub-hint">{c.accessHint}</p>
+    <section
+      className="tp-sub-danger"
+      aria-labelledby="tp-access-title"
+      data-testid="subscription-danger-zone"
+    >
+      <div className="tp-sub-danger-row">
+        <div className="tp-sub-danger-info">
+          <header className="tp-sub-danger-head">
+            <AlertTriangle size={16} aria-hidden />
+            <h3 id="tp-access-title">{c.dangerZone}</h3>
+            <PreviewTag availability={availability} c={c} />
+          </header>
+          <p className="tp-sub-hint">
+            <strong className="font-medium text-label">{c.accessTitle}:</strong>{' '}
+            {c.accessHint}
+          </p>
+        </div>
+        {!link ? (
+          <button
+            type="button"
+            className="tp-sub-btn shrink-0"
+            data-variant="destructive-subtle"
+            disabled={!enabled || busy}
+            aria-busy={busy || undefined}
+            onClick={() => setAsk(true)}
+          >
+            {busy ? (
+              <RotateCcw size={15} aria-hidden className="animate-spin" />
+            ) : (
+              <KeyRound size={15} aria-hidden />
+            )}
+            {c.generate}
+          </button>
+        ) : null}
+      </div>
+
       {link ? (
         <div className="grid gap-2">
           <div className="tp-sub-link">
@@ -863,45 +1098,23 @@ function RecoverySection({
           </div>
           <p className="tp-sub-note">{c.shownOnce}</p>
         </div>
-      ) : (
-        <button
-          type="button"
-          className="tp-sub-btn justify-self-start"
-          data-variant="secondary"
-          disabled={!enabled || busy}
-          aria-busy={busy || undefined}
-          onClick={async () => {
-            setError(null);
-            if (!onRecovery) {
-              setLink(
-                'https://lifter.example/auth/recovery?token_hash=preview-only',
-              );
-              return;
-            }
-            setBusy(true);
-            const result = await onRecovery().catch(() => ({
-              status: 'error' as const,
-              message: '',
-            }));
-            setBusy(false);
-            if (result.status === 'ok') setLink(result.link);
-            else setError(result.message);
-          }}
-        >
-          {busy ? (
-            <RotateCcw size={15} aria-hidden className="animate-spin" />
-          ) : (
-            <KeyRound size={15} aria-hidden />
-          )}
-          {c.generate}
-        </button>
-      )}
+      ) : null}
       {error ? (
         <p className="tp-sub-note" role="alert">
           {error}
         </p>
       ) : null}
       <Unavailable availability={availability} />
+      <Confirm
+        open={ask}
+        onOpenChange={setAsk}
+        title={c.recoveryConfirmTitle}
+        body={<p className="m-0">{c.accessHint}</p>}
+        confirmLabel={c.generate}
+        cancelLabel={c.cancel}
+        destructive
+        onConfirm={() => void generateLink()}
+      />
     </section>
   );
 }

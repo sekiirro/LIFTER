@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { TrainerMe } from '../../../../components/tp/me/TrainerMe';
-import { TodaySkeleton } from '../../../../components/tp/today/TodayStates';
+import { MeSkeleton } from '../../../../components/tp/me/MeSkeleton';
 import { requireCachedActor } from '../../../../lib/auth/actor';
 import { parseMeMonth } from '../../../../lib/trainer-portal/me-load';
 
@@ -21,7 +21,7 @@ export default async function MePage({
     typeof query.month === 'string' ? query.month : undefined,
   );
   return (
-    <Suspense fallback={<TodaySkeleton />}>
+    <Suspense fallback={<MeSkeleton />}>
       <TrainerMe
         actor={actor}
         requestedWorkspace={

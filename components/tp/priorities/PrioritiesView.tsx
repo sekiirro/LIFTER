@@ -13,11 +13,13 @@ import {
   Bell,
   CalendarClock,
   Info,
+  ListTodo,
   RotateCw,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { PageHeader } from '../../ds/PageHeader';
 import { useShellCopy } from '../../shell/wo/hooks';
 import {
   markTrainerNoticeReadAction,
@@ -157,8 +159,19 @@ export function PrioritiesView({ data }: { data: TodayData }) {
     ? (kindParam as KindFilter)
     : 'all';
   const selectedId = params.get('item');
+  const [picked, setPicked] = useState<string | null>(selectedId);
+  const [wide, setWide] = useState(true);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setWide(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const setParam = (key: string, value: string | null) => {
+    if (key === 'item') setPicked(value);
     const q = new URLSearchParams(params.toString());
     if (value === null) q.delete(key);
     else q.set(key, value);
@@ -179,7 +192,10 @@ export function PrioritiesView({ data }: { data: TodayData }) {
     [data.items, scope, now],
   );
   const items = kind === 'all' ? scoped : scoped.filter((i) => i.kind === kind);
-  const selected = scoped.find((i) => i.id === selectedId) ?? null;
+  const explicitSelected =
+    scoped.find((i) => i.id === (picked ?? selectedId)) ?? null;
+  const selected =
+    explicitSelected ?? (wide && view === 'tasks' ? (items[0] ?? null) : null);
 
   // Notices: same source and rules as the bell.
   type NoticesState =
@@ -217,23 +233,21 @@ export function PrioritiesView({ data }: { data: TodayData }) {
   };
 
   return (
-    <div
-      className="tp-req tp-pri"
+    <main
+      className="tp-pri-page tp-pri"
       data-tour="tp-priority-list"
       dir={dir}
-      data-has-selection={view === 'tasks' && selected ? true : undefined}
+      data-has-selection={
+        view === 'tasks' && explicitSelected ? true : undefined
+      }
     >
-      <div className="tp-req-list-pane">
-        <header className="flex flex-wrap items-end justify-between gap-3 px-1">
-          <div className="grid gap-1">
-            <h1 className="tp-page-title" data-tour="tp-title">
-              {c.title}
-            </h1>
-            <p className="m-0 text-subheadline text-label-secondary">
-              {c.subtitle}
-            </p>
-          </div>
-          {data.hasAssignments ? (
+      <PageHeader
+        icon={<ListTodo />}
+        title={c.title}
+        titleTestId="tp-title"
+        subtitle={c.subtitle}
+        actions={
+          data.hasAssignments ? (
             <div className="tp-seg" role="group" aria-label={t.scopeLabel}>
               {(['mine', 'all'] as const).map((value) => (
                 <button
@@ -248,24 +262,26 @@ export function PrioritiesView({ data }: { data: TodayData }) {
                 </button>
               ))}
             </div>
-          ) : null}
-        </header>
+          ) : null
+        }
+      />
 
-        {data.partial ? (
-          <div className="tp-partial" role="status">
-            <AlertCircle size={16} aria-hidden />
-            <span className="min-w-0 flex-1">{t.partial}</span>
-            <button
-              type="button"
-              className="tp-btn-secondary"
-              onClick={() => router.refresh()}
-            >
-              <RotateCw size={14} aria-hidden />
-              {t.retry}
-            </button>
-          </div>
-        ) : null}
+      {data.partial ? (
+        <div className="tp-partial" role="status">
+          <AlertCircle size={16} aria-hidden />
+          <span className="min-w-0 flex-1">{t.partial}</span>
+          <button
+            type="button"
+            className="tp-btn-secondary"
+            onClick={() => router.refresh()}
+          >
+            <RotateCw size={14} aria-hidden />
+            {t.retry}
+          </button>
+        </div>
+      ) : null}
 
+      <div className="tp-pri-toolbar">
         <div className="tp-seg tp-req-tabs" role="group" aria-label={c.title}>
           <button
             type="button"
@@ -290,35 +306,40 @@ export function PrioritiesView({ data }: { data: TodayData }) {
         </div>
 
         {view === 'tasks' ? (
-          <>
-            <div
-              className="tp-pri-chips"
-              role="group"
-              aria-label={c.tasks}
-              data-tour="tp-priority-filter"
-            >
-              {FILTERS.map((f) => {
-                const n =
-                  f.key === 'all'
-                    ? scoped.length
-                    : scoped.filter((i) => i.kind === f.key).length;
-                return (
-                  <button
-                    key={f.key}
-                    type="button"
-                    className="tp-pri-chip"
-                    aria-pressed={kind === f.key}
-                    onClick={() =>
-                      setParam('kind', f.key === 'all' ? null : f.key)
-                    }
-                  >
-                    {c[f.label]}
-                    <span className="tp-pri-chip-n">{n}</span>
-                  </button>
-                );
-              })}
-            </div>
-            {items.length === 0 ? (
+          <div
+            className="tp-pri-chips"
+            role="group"
+            aria-label={c.tasks}
+            data-tour="tp-priority-filter"
+          >
+            {FILTERS.map((f) => {
+              const n =
+                f.key === 'all'
+                  ? scoped.length
+                  : scoped.filter((i) => i.kind === f.key).length;
+              return (
+                <button
+                  key={f.key}
+                  type="button"
+                  className="tp-pri-chip"
+                  aria-pressed={kind === f.key}
+                  onClick={() =>
+                    setParam('kind', f.key === 'all' ? null : f.key)
+                  }
+                >
+                  {c[f.label]}
+                  <span className="tp-pri-chip-n">{n}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="tp-pri-grid">
+        <div className="tp-pri-list-col grid min-w-0 gap-3">
+          {view === 'tasks' ? (
+            items.length === 0 ? (
               <div className="tp-empty">
                 <CalendarClock size={24} aria-hidden />
                 <p className="m-0">{c.empty}</p>
@@ -341,45 +362,45 @@ export function PrioritiesView({ data }: { data: TodayData }) {
                   />
                 ))}
               </ul>
-            )}
-          </>
-        ) : (
-          <NoticesList
-            c={c}
-            m={m as Record<string, string>}
-            locale={locale}
-            state={notices}
-            onOpen={openNotice}
-          />
-        )}
-      </div>
+            )
+          ) : (
+            <NoticesList
+              c={c}
+              m={m as Record<string, string>}
+              locale={locale}
+              state={notices}
+              onOpen={openNotice}
+            />
+          )}
+        </div>
 
-      <section className="tp-req-detail" aria-live="polite">
-        {view === 'notices' ? (
-          <div className="tp-req-card tp-req-placeholder tp-empty">
-            <Info size={24} aria-hidden />
-            <p className="m-0">{c.noticesHint}</p>
-          </div>
-        ) : selected ? (
-          <Inspector
-            item={selected}
-            now={now}
-            t={t}
-            x={x}
-            c={c}
-            locale={locale}
-            preview={preview}
-            workspaceId={data.workspaceId}
-            onBack={() => setParam('item', null)}
-          />
-        ) : (
-          <div className="tp-req-card tp-req-placeholder tp-empty">
-            <CalendarClock size={24} aria-hidden />
-            <p className="m-0">{c.choose}</p>
-          </div>
-        )}
-      </section>
-    </div>
+        <section className="tp-pri-detail" aria-live="polite">
+          {view === 'notices' ? (
+            <div className="tp-req-card tp-req-placeholder tp-empty">
+              <Info size={24} aria-hidden />
+              <p className="m-0">{c.noticesHint}</p>
+            </div>
+          ) : selected ? (
+            <Inspector
+              item={selected}
+              now={now}
+              t={t}
+              x={x}
+              c={c}
+              locale={locale}
+              preview={preview}
+              workspaceId={data.workspaceId}
+              onBack={() => setParam('item', null)}
+            />
+          ) : (
+            <div className="tp-req-card tp-req-placeholder tp-empty">
+              <CalendarClock size={24} aria-hidden />
+              <p className="m-0">{c.choose}</p>
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
   );
 }
 

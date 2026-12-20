@@ -3,8 +3,20 @@
 [data-trainer-shell] {
   max-width: 100%;
   overflow-x: clip;
-  --tp-page-bg: var(--workspace-canvas);
+  --tp-page-bg: var(--workspace-canvas, var(--bg-grouped));
   --tp-topbar-h: 52px;
+  --tp-page-max: 1760px;
+  --tp-page-pad-inline: 20px;
+}
+@media (max-width: 1023px) {
+  [data-trainer-shell] {
+    --tp-page-pad-inline: 16px;
+  }
+}
+@media (max-width: 599px) {
+  [data-trainer-shell] {
+    --tp-page-pad-inline: 12px;
+  }
 }
 [data-trainer-shell] [data-slot='sidebar-inset'] {
   background: var(--tp-page-bg);
@@ -26,7 +38,8 @@
   font-weight: 600;
 }
 .tp-skip:focus {
-  inset-block-start: 12px;
+  /* Below the sticky top bar so it never covers the 44px sidebar trigger (WCAG 2.5.8). */
+  inset-block-start: calc(var(--tp-topbar-h) + 8px);
 }
 
 /* Top bar — sticky, solid, hairline only once content scrolls under it. */
@@ -50,6 +63,15 @@
     padding-inline: 12px;
   }
 }
+@media (max-width: 360px) {
+  .tp-topbar {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .tp-topbar > [role='group'] {
+    gap: 4px;
+  }
+}
 
 .tp-icon-btn {
   position: relative;
@@ -62,6 +84,11 @@
     background-color var(--duration-fast) var(--ease-standard),
     color var(--duration-fast) var(--ease-standard);
 }
+@media (min-width: 768px) {
+  .tp-icon-btn.tp-mobile-search {
+    display: none;
+  }
+}
 .tp-icon-btn:hover {
   background: var(--fill-3);
   color: var(--label);
@@ -71,7 +98,6 @@
 }
 .tp-icon-btn:focus-visible,
 .tp-search-trigger:focus-visible,
-.tp-tab:focus-visible,
 .tp-sheet-link:focus-visible,
 .tp-notice:focus-visible {
   outline: var(--focus-width) solid var(--ring);
@@ -93,8 +119,8 @@
   padding: 0 4px;
   border-radius: var(--radius-capsule);
   background: var(--destructive-fill);
-  color: #fff;
-  font-size: 10px;
+  color: var(--on-color);
+  font-size: var(--type-caption-2-size);
   font-weight: 700;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
@@ -160,49 +186,33 @@
   font-weight: 500;
 }
 
-/* Mobile tab bar — solid bar with hairline, ≤767px only. */
-.tp-tabbar {
+/* Mobile tab bar — authoritative WO LiquidNavbar mount, ≤767px only. */
+.tp-mobile-tabs {
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
   z-index: 40;
   display: none;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 4px 4px env(safe-area-inset-bottom);
-  background: var(--bg-grouped-secondary);
-  box-shadow: 0 -0.5px 0 var(--separator);
+  justify-content: center;
+  padding: 0 12px calc(10px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.tp-mobile-tabs > * {
+  pointer-events: auto;
 }
 @media (max-width: 767px) {
-  .tp-tabbar {
-    display: grid;
+  .tp-mobile-tabs {
+    display: flex;
   }
 }
-.tp-tab {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 2px;
-  min-block-size: 56px;
-  padding: 4px 2px;
-  border-radius: 10px;
-  color: var(--label-2);
-  font-size: 10.5px;
-  font-weight: 500;
-  line-height: 1.15;
-  text-align: center;
+.tp-mobile-nav {
+  width: min(100%, 420px);
 }
-.tp-tab span {
-  max-inline-size: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.tp-tab[aria-current='page'] {
-  color: var(--tint-text);
-}
-.tp-tab:active {
-  background: var(--fill-3);
+@media (max-width: 1023px) {
+  [data-mobile-nav-mount] :is(a, button) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
 }
 .tp-tab-dot {
   position: absolute;
@@ -457,9 +467,9 @@
   display: grid;
   gap: 12px;
   inline-size: 100%;
-  max-inline-size: 1200px;
+  max-inline-size: var(--tp-page-max, 1760px);
   margin-inline: auto;
-  padding: 28px 32px;
+  padding: 16px var(--tp-page-pad-inline, 20px) 32px;
 }
 .tp-skel {
   border-radius: 10px;
