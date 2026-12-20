@@ -114,7 +114,9 @@ export function WorkspaceSelectNav({
                 onKeyDown={(e) => e.stopPropagation()}
                 placeholder={
                   searchPlaceholder ??
-                  (locale === 'ar' ? 'ابحث عن مساحة عمل...' : 'Search workspaces...')
+                  (locale === 'ar'
+                    ? 'ابحث عن مساحة عمل...'
+                    : 'Search workspaces...')
                 }
                 className="w-full bg-transparent text-xs text-[var(--label)] placeholder:text-[var(--label-2)] focus:outline-none"
               />
