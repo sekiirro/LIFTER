@@ -17,7 +17,7 @@
 }
 
 .page[data-testid='client-nutrition-plan']:has([data-feature-meal='0']) {
-  --meal-paper: var(--cp-token-fff) 7e6;
+  --meal-paper: var(--cp-token-fff7e6);
 }
 
 .page[data-testid='client-nutrition-plan']:has([data-feature-meal='1']) {
