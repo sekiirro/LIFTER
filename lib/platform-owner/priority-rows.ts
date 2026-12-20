@@ -5,7 +5,7 @@ import {
   type PriorityRow,
   type VKind,
 } from '../priorities/model';
-import type { PoPriority } from './priorities.server';
+import type { PoPriority } from './priority-types';
 
 export function poPriorityKindLabel(kind: PoPriority['kind'], ar: boolean) {
   return {
@@ -13,12 +13,8 @@ export function poPriorityKindLabel(kind: PoPriority['kind'], ar: boolean) {
     registration: ar
       ? 'تسجيلات مستنية الموافقة'
       : 'Registrations waiting for approval',
-    capacity: ar
-      ? 'سعة مساحة وصلت للحد'
-      : 'Workspace capacity at its limit',
-    payroll: ar
-      ? 'شهر مرتبات محتاج اعتماد'
-      : 'Payroll month awaiting approval',
+    capacity: ar ? 'سعة مساحة وصلت للحد' : 'Workspace capacity at its limit',
+    payroll: ar ? 'شهر مرتبات محتاج اعتماد' : 'Payroll month awaiting approval',
     overdue: ar ? 'أقساط متأخرة' : 'Overdue installments',
     release: ar ? 'إصدار مجدول' : 'Scheduled release',
   }[kind];

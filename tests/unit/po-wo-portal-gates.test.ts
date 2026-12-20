@@ -59,6 +59,8 @@ vi.mock('../../components/home/OwnerHome', () => ({
 }));
 // prompt3 P4-1: the Platform Owner lands on the Command center (scoped by ?workspace).
 vi.mock('../../components/po/overview/CommandCenterPage', () => ({
+  CommandCenterSkeleton: () =>
+    createElement('div', { 'data-testid': 'command-center-skeleton' }),
   CommandCenterPage: ({ query }: { query: { workspace?: string } }) =>
     createElement('div', {
       'data-testid': 'command-center',

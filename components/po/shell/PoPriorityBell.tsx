@@ -17,7 +17,7 @@ import {
   mapPoPrioritiesToRows,
   poPriorityCopy,
 } from '../../../lib/platform-owner/priority-rows';
-import type { PoPriorityPage } from '../../../lib/platform-owner/priorities.server';
+import type { PoPriorityPage } from '../../../lib/platform-owner/priority-types';
 import type { Lang } from '../../../lib/priorities/model';
 import { BellPanelView } from '../../priorities/BellPanel';
 import {
@@ -83,16 +83,19 @@ export function PoPriorityBell({ size = 32 }: { size?: number }) {
     }
   }, [panel, load, refreshUnreadCount]);
 
-  const closePanel = useCallback((restoreFocus: boolean) => {
-    setPanel((current) => (current === 'open' ? 'closing' : current));
-    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(
-      () =>
-        setPanel((current) => (current === 'closing' ? 'closed' : current)),
-      reducedMotion() ? 0 : window.innerWidth <= 719 ? 220 : 140,
-    );
-    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
-  }, [setPanel]);
+  const closePanel = useCallback(
+    (restoreFocus: boolean) => {
+      setPanel((current) => (current === 'open' ? 'closing' : current));
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+      closeTimer.current = window.setTimeout(
+        () =>
+          setPanel((current) => (current === 'closing' ? 'closed' : current)),
+        reducedMotion() ? 0 : window.innerWidth <= 719 ? 220 : 140,
+      );
+      if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+    },
+    [setPanel],
+  );
 
   const rows = useMemo(
     () =>
