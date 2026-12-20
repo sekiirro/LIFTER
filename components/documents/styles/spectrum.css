@@ -1,0 +1,1324 @@
+/*
+ * Concept B — SPECTRUM.
+ * Bright white book with a 6-colour spectrum stripe and semantic macro/muscle colours.
+ * Ported faithfully from `design-references/document-engine/LIFTER-Digital-Books.html`.
+ */
+.spectrum {
+  --ink: var(--doc-color-151827);
+  --ink-2: var(--doc-color-4a5165);
+  --ink-3: var(--doc-color-6c7388);
+  --line: var(--doc-color-rgba-21-24-39-0-1);
+  --panel: var(--doc-color-f5f6fa);
+  --p: var(--doc-color-e8365f);
+  --c: var(--doc-color-f29a0c);
+  --f: var(--doc-color-0fa89a);
+  color: var(--ink);
+  font-size: 9pt;
+  line-height: 1.45;
+}
+.spectrum:lang(ar) {
+  line-height: 1.6;
+}
+.spectrum .pg {
+  background: var(--doc-color-ffffff);
+}
+.spectrum .kick {
+  display: flex;
+  align-items: center;
+  gap: 1.4mm;
+  font-size: 7.6pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.spectrum:lang(ar) .kick {
+  letter-spacing: 0;
+  font-size: 8.6pt;
+}
+.spectrum .fine {
+  font-size: 7.2pt;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+/* footer */
+.spectrum .pg-foot {
+  font-size: 7pt;
+  color: var(--ink-3);
+  display: block;
+}
+.spectrum .ft-s {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  white-space: nowrap;
+}
+.spectrum .ft-left {
+  inset-inline-start: 0;
+}
+.spectrum .ft-right {
+  inset-inline-end: 0;
+}
+.spectrum .ft-s i {
+  width: 1mm;
+  height: 1mm;
+  border-radius: 50%;
+  background: var(--ink-3);
+  display: inline-block;
+}
+.spectrum .ft-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5mm;
+  height: 5mm;
+  border-radius: 50%;
+  border: 0.3mm solid var(--line);
+  color: var(--brand);
+}
+.spectrum[dir='rtl'] .ft-back .ico {
+  transform: scaleX(-1);
+}
+.spectrum .ft-no b {
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: var(--ink);
+  font-size: 6.6pt;
+}
+
+/* cover */
+.spectrum .cv-in {
+  display: block;
+}
+.spectrum .cv-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.spectrum .wm {
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  font-size: 8.5pt;
+  direction: ltr;
+}
+.spectrum .ws {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  white-space: nowrap;
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.spectrum .ws-mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7mm;
+  height: 7mm;
+  border-radius: 50%;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 800;
+  font-size: 7pt;
+  direction: ltr;
+  overflow: hidden;
+}
+.spectrum .ws-logo {
+  width: 7mm;
+  height: 7mm;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+.spectrum .cv-mid {
+  position: absolute;
+  top: 22mm;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  max-width: 132mm;
+}
+.spectrum[dir='rtl'] .cv-mid {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.spectrum .cv-mid-w {
+  max-width: 96mm;
+}
+.spectrum .cv-bottom {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  bottom: 0;
+}
+.spectrum .cv h1 {
+  font-size: 35pt;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin-top: 3mm;
+  color: var(--doc-color-151827);
+}
+.spectrum:lang(ar) .cv h1 {
+  letter-spacing: 0;
+  font-size: 31pt;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.spectrum .cv-for {
+  margin-top: 4mm;
+  font-size: 11pt;
+  color: var(--ink-2);
+}
+.spectrum .cv-for b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.spectrum .cv-key {
+  margin-top: 6mm;
+  font-size: 7.6pt;
+  color: var(--ink-2);
+  line-height: 2;
+}
+.spectrum .cv-key span {
+  display: block;
+  font-size: 6.8pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  line-height: 1.4;
+}
+.spectrum:lang(ar) .cv-key span {
+  letter-spacing: 0;
+  font-size: 7.6pt;
+}
+.spectrum .cv-key i {
+  display: inline-block;
+  width: 3mm;
+  height: 3mm;
+  border-radius: 0.9mm;
+  vertical-align: -0.5mm;
+  margin: 0 1.2mm 0 3mm;
+}
+.spectrum .cv-key span + i {
+  margin-inline-start: 0;
+}
+.spectrum[dir='rtl'] .cv-key i {
+  margin: 0 3mm 0 1.2mm;
+}
+.spectrum[dir='rtl'] .cv-key span + i {
+  margin-inline-end: 0;
+}
+.spectrum .cv-key-w {
+  max-width: 96mm;
+}
+.spectrum .cv-key-w em {
+  font-style: normal;
+  display: inline-block;
+  white-space: nowrap;
+  margin-inline-end: 3mm;
+}
+.spectrum .cv-key-w em i {
+  margin: 0 1.2mm 0 0;
+}
+.spectrum[dir='rtl'] .cv-key-w em i {
+  margin: 0 0 0 1.2mm;
+}
+.spectrum .cv-wl {
+  position: absolute;
+  top: 162mm;
+  width: 72mm;
+  font-size: 7.4pt;
+  color: var(--ink-3);
+}
+.spectrum .cv-wl b {
+  display: block;
+  font-size: 10.5pt;
+  color: var(--ink);
+  font-weight: 800;
+}
+.spectrum[dir='rtl'] .cv-wl {
+  text-align: end;
+}
+.spectrum .cv-wl i {
+  font-style: normal;
+  font-weight: 700;
+  margin-inline-end: 1.2mm;
+}
+.spectrum .cv-cl {
+  position: absolute;
+  top: 170mm;
+  width: 22mm;
+  text-align: center;
+  font-size: 6.8pt;
+  color: var(--ink-3);
+  line-height: 1.25;
+}
+.spectrum .cv-cl b {
+  display: block;
+  font-size: 11pt;
+  color: var(--ink);
+  font-weight: 800;
+}
+.spectrum .cv-meta {
+  display: flex;
+  gap: 0;
+  border-top: 0.3mm solid var(--doc-color-rgba-21-24-39-0-14);
+  padding-top: 4mm;
+  margin-top: 5mm;
+}
+.spectrum .cv-meta > div {
+  flex: 1 1 0;
+}
+.spectrum .cv-meta dt {
+  font-size: 6.8pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.spectrum:lang(ar) .cv-meta dt {
+  letter-spacing: 0;
+  font-size: 7.6pt;
+}
+.spectrum .cv-meta dd {
+  font-size: 10pt;
+  font-weight: 600;
+  margin-top: 0.6mm;
+}
+.spectrum .cv-sample {
+  margin-top: 3mm;
+  font-size: 6.8pt;
+  color: var(--ink-3);
+}
+
+/* section header */
+.spectrum .sec-h {
+  display: flex;
+  align-items: flex-end;
+  gap: 4mm;
+  margin-bottom: 6mm;
+}
+.spectrum .sec-no {
+  font-size: 34pt;
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  color: var(--brand);
+}
+.spectrum .sec-h h2 {
+  font-size: 19pt;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-top: 1mm;
+}
+.spectrum:lang(ar) .sec-h h2 {
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.spectrum .toc {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 1.6mm;
+}
+.spectrum .toc a {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6mm 2.6mm;
+  border-radius: 2mm;
+  border: 0.3mm solid var(--line);
+  background: var(--panel);
+  font-size: 7pt;
+  color: var(--ink-2);
+  min-width: 18mm;
+}
+.spectrum .toc b {
+  font-size: 10pt;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* overview panels */
+.spectrum .ov-grid {
+  display: flex;
+  gap: 5mm;
+}
+.spectrum .ov-day {
+  flex: 1 1 0;
+  padding: 4mm;
+  border-radius: 3mm;
+  background: var(--doc-color-f5f6fa);
+  border: 0;
+  position: relative;
+}
+.spectrum .ov-training {
+  border-top: 1mm solid var(--brand);
+}
+.spectrum .ov-rest {
+  border-top: 1mm solid var(--doc-color-2e9be6);
+}
+.spectrum .ov-day header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.spectrum .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2mm;
+  padding: 0.8mm 2.4mm;
+  border-radius: 10mm;
+  font-size: 8pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.spectrum .pill-training {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.spectrum .pill-rest {
+  background: var(--doc-color-e3f2fd);
+  color: var(--doc-color-1b78bc);
+}
+.spectrum .ov-use {
+  font-size: 7pt;
+  color: var(--ink-3);
+}
+.spectrum .ov-ring {
+  display: flex;
+  align-items: flex-start;
+  gap: 3mm;
+  margin: 4mm 0 3mm;
+}
+.spectrum .wf {
+  flex: none;
+  margin: 0;
+}
+.spectrum .wf svg {
+  display: block;
+}
+.spectrum .wf figcaption {
+  margin-top: 1.4mm;
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.spectrum .wf figcaption b {
+  font-size: 10pt;
+  color: var(--ink);
+  font-weight: 800;
+}
+.spectrum .sl {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6mm;
+}
+.spectrum .sl li {
+  display: grid;
+  grid-template-columns: 2.2mm 1fr auto;
+  column-gap: 1.6mm;
+  align-items: baseline;
+}
+.spectrum .sl i {
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 50%;
+  display: block;
+  align-self: center;
+}
+.spectrum .sl span {
+  font-size: 7.2pt;
+  color: var(--ink-2);
+}
+.spectrum .sl b {
+  font-size: 10pt;
+  font-weight: 800;
+}
+.spectrum .sl em {
+  grid-column: 2 / 4;
+  font-style: normal;
+  font-size: 7pt;
+  color: var(--ink-3);
+  margin-top: -0.6mm;
+}
+.spectrum .ov-day h4,
+.spectrum .ov-week h4,
+.spectrum .pnl h4,
+.spectrum .md h4 {
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 2mm;
+}
+.spectrum:lang(ar) .ov-day h4,
+.spectrum:lang(ar) .ov-week h4,
+.spectrum:lang(ar) .pnl h4,
+.spectrum:lang(ar) .md h4 {
+  letter-spacing: 0;
+  font-size: 7.8pt;
+}
+.spectrum .bl {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2mm;
+}
+.spectrum .bl li {
+  display: grid;
+  grid-template-columns: 18mm 1fr 25mm;
+  align-items: center;
+  column-gap: 2mm;
+}
+.spectrum .bl-n {
+  font-size: 7.4pt;
+  color: var(--ink-2);
+}
+.spectrum .bl-t {
+  position: relative;
+  height: 2.6mm;
+  border-radius: 2mm;
+  background: var(--doc-color-e7e9f0);
+}
+.spectrum .bl-p {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  border-radius: 2mm;
+}
+.spectrum .bl-g {
+  position: absolute;
+  top: -1mm;
+  bottom: -1mm;
+  width: 0.6mm;
+  border-radius: 0.3mm;
+  background: var(--doc-color-151827);
+  inset-inline-start: var(--x);
+}
+.spectrum[dir='rtl'] .bl-g {
+  inset-inline-start: auto;
+  inset-inline-end: var(--x);
+}
+.spectrum .bl-v {
+  font-size: 7pt;
+  color: var(--ink-3);
+  text-align: end;
+  white-space: nowrap;
+}
+.spectrum .bl-v b {
+  font-size: 9pt;
+  color: var(--ink);
+  font-weight: 700;
+}
+.spectrum .bl-v em {
+  font-style: normal;
+  margin-inline-start: 0.6mm;
+}
+.spectrum .bl-d {
+  display: block;
+  font-size: 6.4pt;
+  color: var(--ink-3);
+}
+
+/* week strip as tiles */
+.spectrum .ov-week {
+  margin-top: 6mm;
+}
+.spectrum .wk {
+  display: flex;
+  position: relative;
+}
+.spectrum[dir='rtl'] .wk {
+  direction: ltr;
+  flex-direction: row-reverse;
+  padding: 0;
+}
+.spectrum[dir='rtl'] .wk li {
+  direction: rtl;
+}
+.spectrum .wk li {
+  flex: none;
+  width: 14.2857%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+.spectrum .wk-dot {
+  width: 7mm;
+  height: 7mm;
+  border-radius: 2mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8pt;
+}
+.spectrum .wk-training .wk-dot {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.spectrum .wk-rest .wk-dot {
+  background: var(--doc-color-e3f2fd);
+  border: 0;
+  color: var(--doc-color-1b78bc);
+}
+.spectrum .wk-d {
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  margin-top: 1.6mm;
+}
+.spectrum .wk b {
+  font-size: 8pt;
+  font-weight: 700;
+  margin-top: 0.2mm;
+  white-space: normal;
+  line-height: 1.25;
+  padding: 0 0.6mm;
+}
+.spectrum .wk-rest b {
+  color: var(--doc-color-1b78bc);
+  font-weight: 600;
+}
+.spectrum .wk em {
+  font-style: normal;
+  font-size: 6.6pt;
+  color: var(--ink-3);
+}
+.spectrum .ov-week + .fine,
+.spectrum .ov-w-grid + .fine {
+  margin-top: 4mm;
+}
+
+/* workout overview */
+.spectrum .ov-week-w {
+  margin-bottom: 4.5mm;
+  padding: 4mm 2mm;
+  border-radius: 3mm;
+  background: var(--doc-color-f5f6fa);
+}
+.spectrum .ov-w-grid {
+  display: flex;
+  gap: 5mm;
+}
+.spectrum .pnl {
+  flex: 1 1 0;
+  padding: 4mm;
+  border-radius: 3mm;
+  background: var(--doc-color-f5f6fa);
+}
+.spectrum .sb {
+  display: flex;
+  gap: 3mm;
+  height: 44mm;
+  align-items: stretch;
+}
+.spectrum .sb-c {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.spectrum .sb-c > b {
+  font-size: 13pt;
+  font-weight: 800;
+}
+.spectrum .sb-t {
+  flex: 1 1 auto;
+  width: 9mm;
+  position: relative;
+  margin: 1.4mm 0 2mm;
+  border-radius: 1.2mm;
+  background: var(--doc-color-e7e9f0);
+  overflow: hidden;
+}
+.spectrum .sb-st i {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  border-top: 0.35mm solid var(--doc-color-f5f6fa);
+}
+.spectrum .sb-c strong {
+  font-size: 7.6pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.spectrum .sb-c em {
+  font-style: normal;
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.spectrum .hb {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1mm;
+}
+.spectrum .hb th {
+  font-size: 7.4pt;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-align: start;
+  white-space: nowrap;
+  padding: 0.7mm 0;
+  width: 20mm;
+}
+.spectrum[dir='rtl'] .hb th {
+  text-align: end;
+}
+.spectrum .hb td {
+  padding: 0.7mm 0 0.7mm 2mm;
+}
+.spectrum[dir='rtl'] .hb td {
+  padding: 0.7mm 2mm 0.7mm 0;
+}
+.spectrum .hb-t {
+  display: block;
+  height: 3.2mm;
+  border-radius: 1.6mm;
+  background: var(--doc-color-e7e9f0);
+  position: relative;
+}
+.spectrum .hb-t i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  border-radius: 1.6mm;
+}
+.spectrum[dir='rtl'] .hb-t i {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.spectrum .hb-v {
+  width: 6mm;
+  font-size: 8.6pt;
+  font-weight: 800;
+  text-align: end;
+}
+.spectrum[dir='rtl'] .hb-v {
+  text-align: start;
+}
+.spectrum .hb-tot {
+  margin-top: 2mm;
+  font-size: 7pt;
+  color: var(--ink-3);
+}
+
+/* day header */
+.spectrum .dh {
+  display: flex;
+  align-items: flex-end;
+  gap: 4mm;
+  margin-bottom: 4mm;
+}
+.spectrum .dh-no {
+  font-size: 56pt;
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  color: var(--brand);
+}
+.spectrum .dh h2 {
+  font-size: 25pt;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  margin-top: 1mm;
+}
+.spectrum:lang(ar) .dh h2 {
+  letter-spacing: 0;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.spectrum .dh-sub {
+  font-size: 8pt;
+  color: var(--ink-2);
+  margin-top: 1.2mm;
+}
+.spectrum .dh-c {
+  margin-bottom: 4mm;
+}
+.spectrum .dh-c .dh-no {
+  font-size: 22pt;
+}
+.spectrum .dh-stats {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 4mm;
+  text-align: end;
+}
+.spectrum .dh-stats dd {
+  font-size: 22pt;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--doc-color-151827);
+}
+.spectrum .dh-stats dt {
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.spectrum:lang(ar) .dh-stats dt {
+  letter-spacing: 0;
+  font-size: 7.4pt;
+}
+
+/* meal distribution */
+.spectrum .md {
+  margin-bottom: 4mm;
+}
+.spectrum .md-bar {
+  display: flex;
+  gap: 0.6mm;
+  height: 4mm;
+}
+.spectrum .md-bar span {
+  display: block;
+  height: 4mm;
+  border-radius: 1mm;
+}
+.spectrum .md-l {
+  display: flex;
+  gap: 3mm;
+  margin-top: 2mm;
+}
+.spectrum .md-l li {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.spectrum .md-l i {
+  display: inline-block;
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 50%;
+  margin-inline-end: 1.2mm;
+  vertical-align: 0.2mm;
+}
+.spectrum .md-l b {
+  font-size: 10pt;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.spectrum .md-l span {
+  font-size: 7pt;
+  color: var(--ink-2);
+  line-height: 1.25;
+}
+.spectrum .md-l em {
+  font-style: normal;
+  font-size: 6.6pt;
+  color: var(--ink-3);
+}
+
+/* meals */
+.spectrum .ml {
+  position: relative;
+  margin-bottom: 4mm;
+  padding: 3.2mm 3.6mm 2.4mm;
+  border-radius: 3mm;
+  background: var(--doc-color-ffffff);
+  border: 0.3mm solid var(--doc-color-rgba-21-24-39-0-1);
+  border-top: 1.2mm solid var(--brand);
+}
+.spectrum .ml > header {
+  display: flex;
+  align-items: center;
+  gap: 2.6mm;
+}
+.spectrum .ml-i {
+  width: 8mm;
+  height: 8mm;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8pt;
+  font-weight: 800;
+  background: var(--doc-color-151827);
+  color: var(--doc-color-ffffff);
+}
+.spectrum .ml-ctx {
+  display: block;
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.spectrum:lang(ar) .ml-ctx {
+  letter-spacing: 0;
+  font-size: 7pt;
+}
+.spectrum .ml h3 {
+  font-size: 12.5pt;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.spectrum:lang(ar) .ml h3 {
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.spectrum .ml-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+  font-size: 7pt;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.spectrum .ml-tot {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 1.2mm;
+  white-space: nowrap;
+}
+.spectrum .ml-tot b {
+  font-size: 14pt;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.spectrum .ml-tot > small {
+  font-size: 6.8pt;
+  color: var(--ink-3);
+  margin-inline-end: 1.4mm;
+}
+.spectrum .mc {
+  font-size: 7.2pt;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.spectrum .mc i {
+  font-style: normal;
+  font-weight: 800;
+  margin-inline-start: 1.4mm;
+  margin-inline-end: 0.4mm;
+}
+.spectrum .mc i:first-child {
+  margin-inline-start: 0;
+}
+.spectrum .ml-note {
+  display: flex;
+  gap: 1.6mm;
+  margin: 2.2mm 0 0.6mm;
+  padding: 1.4mm 2.4mm;
+  border-inline-start: 0.6mm solid var(--brand);
+  background: var(--doc-color-f5f6fa);
+  border-radius: 0 1.5mm 1.5mm 0;
+  font-size: 7.6pt;
+  color: var(--ink-2);
+}
+.spectrum[dir='rtl'] .ml-note {
+  border-radius: 1.5mm 0 0 1.5mm;
+}
+.spectrum .ml-note b,
+.spectrum .ml-note .ico {
+  color: var(--brand);
+  font-weight: 700;
+}
+.spectrum .fl {
+  margin-top: 1.6mm;
+}
+.spectrum .fl > li.f,
+.spectrum .f-alt {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.spectrum .fl > li.f > *,
+.spectrum .f-alt > * {
+  display: table-cell;
+  vertical-align: baseline;
+  padding: 0 1mm;
+}
+.spectrum .fl > li.f > * {
+  padding-top: 1.5mm;
+  padding-bottom: 1.5mm;
+  border-top: 0.25mm solid var(--line);
+}
+.spectrum .f-alt > * {
+  padding-top: 1mm;
+  padding-bottom: 1mm;
+}
+.spectrum .fl > li.f > .q {
+  width: 21mm;
+}
+.spectrum .fl .fk {
+  width: 20mm;
+}
+.spectrum .fl .mc {
+  width: 35mm;
+  text-align: end;
+}
+.spectrum .f-alt > .or-c {
+  width: 9mm;
+  vertical-align: middle;
+}
+.spectrum .f-alt > .q {
+  width: 15mm;
+}
+.spectrum[dir='rtl'] .fk,
+.spectrum[dir='rtl'] .fl .mc {
+  text-align: start;
+}
+.spectrum .q {
+  font-size: 11.5pt;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.spectrum .fn {
+  font-size: 9.6pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+.spectrum .fn small {
+  font-size: 7pt;
+  font-weight: 400;
+  color: var(--ink-3);
+  margin-inline-start: 1.2mm;
+}
+.spectrum .fn small.an {
+  display: block;
+  margin-inline-start: 0;
+}
+.spectrum .fk {
+  font-size: 9pt;
+  font-weight: 700;
+  text-align: end;
+  white-space: nowrap;
+}
+.spectrum .fk small {
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  font-weight: 500;
+  margin-inline-start: 0.6mm;
+}
+.spectrum .alts {
+  margin-inline-start: 4mm;
+  padding-inline-start: 4mm;
+  border-inline-start: 0.5mm solid var(--doc-color-f2b705);
+  margin-top: -0.4mm;
+  margin-bottom: 1.2mm;
+}
+.spectrum[dir='rtl'] .alts {
+  border-inline-start: 0;
+  border-inline-end: 0.5mm solid var(--doc-color-f2b705);
+  margin-inline-start: 0;
+  margin-inline-end: 4mm;
+  padding-inline-start: 0;
+  padding-inline-end: 4mm;
+}
+.spectrum .or,
+.spectrum .sw {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1.5;
+  font-size: 6.4pt;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--doc-color-2a1a00);
+  background: var(--doc-color-f2b705);
+  padding: 0.2mm 1.6mm;
+  border-radius: 2mm;
+}
+.spectrum .or {
+  display: block;
+  text-align: center;
+  padding: 0.3mm 0;
+}
+.spectrum:lang(ar) .or,
+.spectrum:lang(ar) .sw {
+  letter-spacing: 0;
+  font-size: 7pt;
+}
+.spectrum .f-alt .q {
+  font-size: 9pt;
+  color: var(--ink-2);
+}
+.spectrum .f-alt .fn {
+  font-size: 8.6pt;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.spectrum .f-alt .fk {
+  font-size: 8pt;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.spectrum .f-alt .mc {
+  color: var(--ink-3);
+}
+
+/* notes */
+.spectrum .cn {
+  margin-top: 4mm;
+  background: var(--doc-color-f5f6fa);
+  border-radius: 3mm;
+  padding: 3mm 3.4mm 1mm;
+}
+.spectrum .cn h3 {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 12pt;
+  font-weight: 800;
+  margin-bottom: 3mm;
+}
+.spectrum .cn-mark {
+  display: inline-flex;
+  width: 7mm;
+  height: 7mm;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-size: 8pt;
+}
+.spectrum .cn b {
+  font-size: 8.4pt;
+  font-weight: 700;
+}
+.spectrum .cn p {
+  font-size: 7.8pt;
+  color: var(--ink-2);
+  margin-top: 0.6mm;
+  line-height: 1.5;
+}
+.spectrum .cn-ov {
+  margin-top: 3mm;
+  padding-top: 3.4mm;
+  border-top: 0.25mm solid var(--line);
+}
+.spectrum .cn-ov h3 {
+  font-size: 10pt;
+  margin-bottom: 2.6mm;
+}
+.spectrum .cn-ov h3 .ico {
+  width: 3.4mm;
+  height: 3.4mm;
+  color: var(--brand);
+}
+.spectrum .cn-ov p {
+  font-size: 7.4pt;
+  line-height: 1.45;
+}
+.spectrum .cn-ov b {
+  font-size: 8.2pt;
+}
+.spectrum .cn-t {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.spectrum .cn-t td {
+  vertical-align: top;
+  padding: 0 0 2.6mm;
+  width: 33.33%;
+}
+.spectrum .cn-t td + td {
+  padding-inline-start: 5mm;
+}
+.spectrum .cn-t i {
+  display: block;
+  font-style: normal;
+  font-size: 6.6pt;
+  font-weight: 800;
+  color: var(--brand);
+  margin-bottom: 0.4mm;
+}
+.spectrum .cn-t b {
+  display: block;
+}
+.spectrum .cn-t2 td {
+  width: 50%;
+  padding-bottom: 3mm;
+}
+
+/* exercises */
+.spectrum .dh-w {
+  margin-bottom: 4mm;
+}
+.spectrum .exl {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.spectrum .ex {
+  display: table-row;
+}
+.spectrum .ex > * {
+  display: table-cell;
+  vertical-align: top;
+  padding: 2.4mm 0;
+  border-top: 0.25mm solid var(--line);
+}
+.spectrum .ex:last-child > * {
+  border-bottom: 0.25mm solid var(--line);
+}
+.spectrum .ex-i {
+  width: 8mm;
+  padding-top: 1.8mm !important;
+}
+.spectrum .ex-i em {
+  display: inline-block;
+  font-style: normal;
+  width: 6.4mm;
+  height: 6.4mm;
+  line-height: 6.4mm;
+  border-radius: 50%;
+  text-align: center;
+  color: var(--doc-color-ffffff);
+  font-size: 7.4pt;
+  font-weight: 800;
+}
+.spectrum .ex-m {
+  padding-inline-end: 3mm !important;
+}
+.spectrum .ex h3 {
+  font-size: 11pt;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.spectrum .ex-ar {
+  display: block;
+  font-size: 7.6pt;
+  color: var(--ink-3);
+}
+.spectrum .ex-mu {
+  margin-top: 1mm;
+  line-height: 1.9;
+}
+.spectrum .mu-p,
+.spectrum .mu-s {
+  display: inline-block;
+  font-size: 6.6pt;
+  font-weight: 600;
+  padding: 0 1.6mm;
+  border-radius: 2mm;
+  line-height: 1.6;
+  margin-inline-end: 1mm;
+}
+.spectrum .mu-p {
+  color: var(--doc-color-ffffff);
+}
+.spectrum .mu-s {
+  border: 0.3mm solid;
+  background: var(--doc-color-ffffff);
+}
+.spectrum .vid {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8mm;
+  white-space: nowrap;
+  font-size: 6.8pt;
+  font-weight: 700;
+  color: var(--brand);
+  margin-inline-start: 1.4mm;
+}
+.spectrum .ex-cue {
+  margin-top: 1.4mm;
+  font-size: 7.8pt;
+  color: var(--ink-2);
+  padding-inline-start: 2.2mm;
+  border-inline-start: 0.5mm solid var(--brand);
+  line-height: 1.45;
+}
+.spectrum .ex-cue b {
+  color: var(--brand);
+  font-weight: 700;
+  font-size: 7pt;
+}
+.spectrum .ex-alt {
+  margin-top: 1.4mm;
+  font-size: 8pt;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.spectrum .ex-alt .sw {
+  margin-inline-end: 1.4mm;
+}
+.spectrum .ex-alt small {
+  color: var(--ink-3);
+  font-size: 7pt;
+}
+.spectrum .sw .ico {
+  width: 2.4mm;
+  height: 2.4mm;
+  margin-inline-end: 0.6mm;
+  vertical-align: -0.4mm;
+}
+.spectrum .ex-rx {
+  width: 28mm;
+  text-align: end;
+  padding-inline-end: 2.5mm !important;
+}
+.spectrum[dir='rtl'] .ex-rx {
+  text-align: start;
+  padding-inline-end: 0 !important;
+  padding-inline-start: 2.5mm !important;
+}
+.spectrum .ex-rx b {
+  display: block;
+  font-size: 13.5pt;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+  color: var(--doc-color-151827);
+}
+.spectrum .ex-rx span {
+  display: block;
+  font-size: 7.4pt;
+  color: var(--ink-2);
+  margin-top: 0.6mm;
+  white-space: nowrap;
+}
+.spectrum .ex-sets {
+  width: 5mm;
+  text-align: center;
+  padding-top: 3.2mm !important;
+}
+.spectrum .ex-sets i {
+  width: 3.2mm;
+  height: 3.2mm;
+  border-radius: 1mm;
+  border: 0.35mm solid var(--brand);
+  display: block;
+  margin: 0 auto 1mm;
+}
+.spectrum .rb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin-top: 4mm;
+  padding: 3mm 4mm;
+  border-radius: 3mm;
+  border: 0;
+  background: var(--doc-color-e3f2fd);
+  color: var(--doc-color-155f96);
+  font-size: 8pt;
+}
+.spectrum .rb b {
+  font-weight: 700;
+}

@@ -93,7 +93,10 @@ describe('Document Engine — validation & registry', () => {
   });
 
   it('registers Pulse as the implemented default template', () => {
-    expect(TEMPLATE_REGISTRY.map((template) => template.id)).toEqual(['pulse']);
+    expect(TEMPLATE_REGISTRY.map((template) => template.id)).toEqual([
+      'pulse',
+      'spectrum',
+    ]);
     const fallback = resolveTemplateForKind(DEFAULT_DOCUMENT_CONFIG, 'workout');
     expect(fallback.template.id).toBe(DEFAULT_TEMPLATE_ID);
     expect(fallback.fellBack).toBe(false);

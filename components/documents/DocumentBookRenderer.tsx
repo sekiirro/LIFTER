@@ -11,6 +11,9 @@ import './styles/base.css';
 import './styles/pulse.css';
 import { PulseNutritionBook } from './templates/pulse/PulseNutritionBook';
 import { PulseWorkoutBook } from './templates/pulse/PulseWorkoutBook';
+import './styles/spectrum.css';
+import { SpectrumNutritionBook } from './templates/spectrum/SpectrumNutritionBook';
+import { SpectrumWorkoutBook } from './templates/spectrum/SpectrumWorkoutBook';
 
 export function DocumentBookRenderer({
   templateId,
@@ -30,6 +33,13 @@ export function DocumentBookRenderer({
       <PulseNutritionBook data={data} brand={brand} locale={locale} />
     ) : (
       <PulseWorkoutBook data={data} brand={brand} locale={locale} />
+    );
+  }
+  if (templateId === 'spectrum') {
+    return data.kind === 'nutrition' ? (
+      <SpectrumNutritionBook data={data} brand={brand} locale={locale} />
+    ) : (
+      <SpectrumWorkoutBook data={data} brand={brand} locale={locale} />
     );
   }
   return (
