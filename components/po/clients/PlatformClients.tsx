@@ -34,7 +34,9 @@ import {
 import { searchPlatformClientsAction } from '../../../lib/platform-owner/platform-reads.actions';
 import type { PlatformClientDirectory } from '../../../lib/platform-owner/platform-reads.server';
 import { ColumnsControl } from '../../clients-table/ColumnsControl';
-import NestedMenu, { type NestedMenuItem } from '../../clients-table/NestedMenu';
+import NestedMenu, {
+  type NestedMenuItem,
+} from '../../clients-table/NestedMenu';
 import { SearchTokens } from '../../clients-table/SearchTokens';
 import '../../clients-table/clients-table.css';
 import { PageHeader } from '../../ds/PageHeader';
@@ -272,10 +274,7 @@ export function PlatformClients({
           next[targetIndex] = res.data.items.length;
           return next;
         });
-        if (
-          res.data.next_cursor &&
-          targetIndex + 1 === pageCursors.length
-        ) {
+        if (res.data.next_cursor && targetIndex + 1 === pageCursors.length) {
           const updatedCursors = [...pageCursors, res.data.next_cursor];
           setPageCursors(updatedCursors);
           void discoverPages(
@@ -291,14 +290,7 @@ export function PlatformClients({
         setFailed(true);
       }
     },
-    [
-      buildRequest,
-      discoverPages,
-      loading,
-      pageCounts,
-      pageCursors,
-      pageIndex,
-    ],
+    [buildRequest, discoverPages, loading, pageCounts, pageCursors, pageIndex],
   );
 
   const loadMorePage = useCallback(async () => {
@@ -356,7 +348,13 @@ export function PlatformClients({
               checked: workspaceFilter === ws.id,
               keepOpen: true,
             }))
-          : [{ id: 'empty-ws', label: tableCopy.toolbar.nothingHere, disabled: true }],
+          : [
+              {
+                id: 'empty-ws',
+                label: tableCopy.toolbar.nothingHere,
+                disabled: true,
+              },
+            ],
       },
       {
         id: 'trainer',
@@ -424,334 +422,334 @@ export function PlatformClients({
           role="group"
           aria-label={tableCopy.toolbar.label}
         >
-        <div className="ct-toolbar-row">
-          <div className="ct-toolbar-search">
-            <SearchTokens
-              tokens={tokens}
-              onTokensChange={setTokens}
-              copy={tableCopy}
-              dir={dir}
-            />
-          </div>
-          <div className="ct-toolbar-actions">
-            <NestedMenu
-              items={menuItems}
-              rootTitle={tableCopy.toolbar.filterTitle}
-              triggerLabel={tableCopy.toolbar.filter}
-              triggerIcon={<ListFilter size={16} aria-hidden="true" />}
-              triggerBadge={
-                activeFilterCount > 0 ? (
-                  <span
-                    className="ct-count"
-                    data-testid="filter-count"
-                    aria-label={fill(tableCopy.toolbar.filterActive, {
-                      n: fmt(activeFilterCount),
-                    })}
-                  >
-                    {fmt(activeFilterCount)}
-                  </span>
-                ) : null
-              }
-              align="start"
-              dir={dir}
-              backLabel={tableCopy.toolbar.back}
-              emptyLabel={tableCopy.toolbar.nothingHere}
-              onSelect={(item) => {
-                if (item.id === 'clear') return clearFilters();
-                if (item.id === 'trainer:unassigned') {
-                  setUnassigned((prev) => !prev);
-                  return;
+          <div className="ct-toolbar-row">
+            <div className="ct-toolbar-search">
+              <SearchTokens
+                tokens={tokens}
+                onTokensChange={setTokens}
+                copy={tableCopy}
+                dir={dir}
+              />
+            </div>
+            <div className="ct-toolbar-actions">
+              <NestedMenu
+                items={menuItems}
+                rootTitle={tableCopy.toolbar.filterTitle}
+                triggerLabel={tableCopy.toolbar.filter}
+                triggerIcon={<ListFilter size={16} aria-hidden="true" />}
+                triggerBadge={
+                  activeFilterCount > 0 ? (
+                    <span
+                      className="ct-count"
+                      data-testid="filter-count"
+                      aria-label={fill(tableCopy.toolbar.filterActive, {
+                        n: fmt(activeFilterCount),
+                      })}
+                    >
+                      {fmt(activeFilterCount)}
+                    </span>
+                  ) : null
                 }
-                if (String(item.id).startsWith('workspace:')) {
-                  const id = String(item.id).slice('workspace:'.length);
-                  setWorkspaceFilter((prev) => (prev === id ? null : id));
+                align="start"
+                dir={dir}
+                backLabel={tableCopy.toolbar.back}
+                emptyLabel={tableCopy.toolbar.nothingHere}
+                onSelect={(item) => {
+                  if (item.id === 'clear') return clearFilters();
+                  if (item.id === 'trainer:unassigned') {
+                    setUnassigned((prev) => !prev);
+                    return;
+                  }
+                  if (String(item.id).startsWith('workspace:')) {
+                    const id = String(item.id).slice('workspace:'.length);
+                    setWorkspaceFilter((prev) => (prev === id ? null : id));
+                  }
+                }}
+              />
+              <ColumnsControl<PlatformColId>
+                columns={PLATFORM_COLS}
+                isVisible={(id) => visibleCols[id]}
+                onToggle={(id, visible) =>
+                  setVisibleCols((prev) => ({ ...prev, [id]: visible }))
                 }
-              }}
-            />
-            <ColumnsControl<PlatformColId>
-              columns={PLATFORM_COLS}
-              isVisible={(id) => visibleCols[id]}
-              onToggle={(id, visible) =>
-                setVisibleCols((prev) => ({ ...prev, [id]: visible }))
-              }
-              onReset={() => setVisibleCols(DEFAULT_VISIBLE)}
-              resetDisabled={isDefaultCols}
-              copy={tableCopy}
-              dir={dir}
-              pinnedColumn="client"
-              columnLabels={colLabels}
-            />
-          </div>
-        </div>
-
-        {activeFilterCount > 0 ? (
-          <div
-            className="ct-chips"
-            role="group"
-            aria-label={tableCopy.toolbar.filterChips}
-          >
-            {workspaceFilter ? (
-              <span className="ct-chip" data-category="workspace">
-                <span className="ct-chip-cat">{t.pcColWorkspace}</span>
-                <span className="ct-chip-value">{workspaceChipLabel}</span>
-                <button
-                  type="button"
-                  className="ct-chip-x"
-                  aria-label={fill(tableCopy.toolbar.removeFilter, {
-                    label: workspaceChipLabel,
-                  })}
-                  onClick={() => setWorkspaceFilter(null)}
-                >
-                  <X aria-hidden="true" />
-                </button>
-              </span>
-            ) : null}
-            {unassigned ? (
-              <span className="ct-chip" data-category="trainer">
-                <span className="ct-chip-cat">{t.pcColTrainer}</span>
-                <span className="ct-chip-value">{t.pcUnassigned}</span>
-                <button
-                  type="button"
-                  className="ct-chip-x"
-                  aria-label={fill(tableCopy.toolbar.removeFilter, {
-                    label: t.pcUnassigned,
-                  })}
-                  onClick={() => setUnassigned(false)}
-                >
-                  <X aria-hidden="true" />
-                </button>
-              </span>
-            ) : null}
-            <button
-              type="button"
-              className="ct-chip-clear"
-              onClick={clearFilters}
-            >
-              {tableCopy.toolbar.clearFilters}
-            </button>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="ct-scroll po-pc-scroll">
-        <div
-          role="table"
-          aria-label={t.clients}
-          aria-busy={loading || undefined}
-          className="ct-table po-pc-ct-table"
-          data-loc={locale}
-          dir={dir}
-          style={
-            {
-              '--ct-cols': gridCols,
-              '--ct-min': `${Math.max(580, activeCols.length * 180)}px`,
-              '--ct-gap': '16px',
-            } as CSSProperties
-          }
-        >
-          <div role="rowgroup">
-            <div role="row" className="ct-row ct-head">
-              {activeCols.map((colId) => (
-                <div
-                  key={colId}
-                  role="columnheader"
-                  className={`ct-cell ct-hcell${colId === 'client' ? ' ct-cell-client' : ''}`}
-                >
-                  <span className="ct-hlabel">{colLabels[colId]}</span>
-                </div>
-              ))}
+                onReset={() => setVisibleCols(DEFAULT_VISIBLE)}
+                resetDisabled={isDefaultCols}
+                copy={tableCopy}
+                dir={dir}
+                pinnedColumn="client"
+                columnLabels={colLabels}
+              />
             </div>
           </div>
 
-          <motion.div
-            role="rowgroup"
-            className="ct-body"
-            variants={!reduced ? containerVariants : undefined}
-            initial={!reduced ? 'hidden' : false}
-            animate="visible"
-          >
-            {loading
-              ? Array.from({ length: 8 }).map((_, idx) => (
-                  <div className="ct-rowwrap" key={`skel-${idx}`}>
-                    <div className="ct-row" aria-hidden="true">
-                      {activeCols.map((colId) => (
-                        <div
-                          key={colId}
-                          className={`ct-cell${colId === 'client' ? ' ct-cell-client' : ''}`}
-                        >
-                          <span className="ct-skel block h-4 w-32 max-w-full rounded-[var(--radius-xs)]" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))
-              : failed
-                ? null
-                : rows.map((row) => {
-                    const clientName = row.name ?? t.pcNoName;
-                    const isLongName = clientName.length > 36;
-                    const nameNode = (
-                      <Link
-                        href={clientHref(row)}
-                        className="po-pc-client-link"
-                      >
-                        <span className="po-pc-avatar" aria-hidden="true">
-                          {initials(clientName)}
-                        </span>
-                        <span className="po-pc-client-name">
-                          <bdi>{clientName}</bdi>
-                        </span>
-                      </Link>
-                    );
-                    return (
-                      <motion.div
-                        key={`${row.workspace_id}:${row.client_id}`}
-                        className="ct-rowwrap"
-                        variants={!reduced ? rowVariants : undefined}
-                      >
-                        <div role="row" className="ct-row">
-                          <div
-                            role="rowheader"
-                            className="ct-cell ct-cell-client"
-                          >
-                            {isLongName ? (
-                              <Tooltip.Root>
-                                <Tooltip.Trigger asChild>
-                                  {nameNode}
-                                </Tooltip.Trigger>
-                                <Tooltip.Portal>
-                                  <Tooltip.Content
-                                    side="top"
-                                    align="start"
-                                    sideOffset={6}
-                                    collisionPadding={12}
-                                    className="ct-tooltip"
-                                  >
-                                    <span className="ct-tooltip-title">
-                                      <bdi>{clientName}</bdi>
-                                    </span>
-                                  </Tooltip.Content>
-                                </Tooltip.Portal>
-                              </Tooltip.Root>
-                            ) : (
-                              nameNode
-                            )}
-                          </div>
-
-                          {visibleCols.workspace ? (
-                            <div role="cell" className="ct-cell">
-                              <Link
-                                href={workspaceHref(row)}
-                                className="po-pc-ws-chip"
-                              >
-                                <bdi>{row.workspace_name}</bdi>
-                              </Link>
-                            </div>
-                          ) : null}
-
-                          {visibleCols.trainer ? (
-                            <div role="cell" className="ct-cell">
-                              {row.trainer_name ? (
-                                <span className="truncate text-subheadline text-label">
-                                  <bdi>{row.trainer_name}</bdi>
-                                </span>
-                              ) : (
-                                <span className="text-subheadline text-label-secondary">
-                                  {t.pcNoTrainer}
-                                </span>
-                              )}
-                            </div>
-                          ) : null}
-
-                          {visibleCols.status ? (
-                            <div role="cell" className="ct-cell">
-                              <span
-                                className="ct-pill po-pc-pill"
-                                data-tone={STATUS_TONE[statusKey(row.status)]}
-                              >
-                                {statusLabel(row.status, t)}
-                              </span>
-                            </div>
-                          ) : null}
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-          </motion.div>
+          {activeFilterCount > 0 ? (
+            <div
+              className="ct-chips"
+              role="group"
+              aria-label={tableCopy.toolbar.filterChips}
+            >
+              {workspaceFilter ? (
+                <span className="ct-chip" data-category="workspace">
+                  <span className="ct-chip-cat">{t.pcColWorkspace}</span>
+                  <span className="ct-chip-value">{workspaceChipLabel}</span>
+                  <button
+                    type="button"
+                    className="ct-chip-x"
+                    aria-label={fill(tableCopy.toolbar.removeFilter, {
+                      label: workspaceChipLabel,
+                    })}
+                    onClick={() => setWorkspaceFilter(null)}
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                </span>
+              ) : null}
+              {unassigned ? (
+                <span className="ct-chip" data-category="trainer">
+                  <span className="ct-chip-cat">{t.pcColTrainer}</span>
+                  <span className="ct-chip-value">{t.pcUnassigned}</span>
+                  <button
+                    type="button"
+                    className="ct-chip-x"
+                    aria-label={fill(tableCopy.toolbar.removeFilter, {
+                      label: t.pcUnassigned,
+                    })}
+                    onClick={() => setUnassigned(false)}
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                </span>
+              ) : null}
+              <button
+                type="button"
+                className="ct-chip-clear"
+                onClick={clearFilters}
+              >
+                {tableCopy.toolbar.clearFilters}
+              </button>
+            </div>
+          ) : null}
         </div>
 
-        {failed ? (
-          <div className="ct-state" role="alert">
-            <p className="ct-state-title">{t.pcError}</p>
-            <button
-              type="button"
-              className="ct-more"
-              onClick={() => void loadFirst()}
+        <div className="ct-scroll po-pc-scroll">
+          <div
+            role="table"
+            aria-label={t.clients}
+            aria-busy={loading || undefined}
+            className="ct-table po-pc-ct-table"
+            data-loc={locale}
+            dir={dir}
+            style={
+              {
+                '--ct-cols': gridCols,
+                '--ct-min': `${Math.max(580, activeCols.length * 180)}px`,
+                '--ct-gap': '16px',
+              } as CSSProperties
+            }
+          >
+            <div role="rowgroup">
+              <div role="row" className="ct-row ct-head">
+                {activeCols.map((colId) => (
+                  <div
+                    key={colId}
+                    role="columnheader"
+                    className={`ct-cell ct-hcell${colId === 'client' ? ' ct-cell-client' : ''}`}
+                  >
+                    <span className="ct-hlabel">{colLabels[colId]}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <motion.div
+              role="rowgroup"
+              className="ct-body"
+              variants={!reduced ? containerVariants : undefined}
+              initial={!reduced ? 'hidden' : false}
+              animate="visible"
             >
-              {t.pcRetry}
-            </button>
+              {loading
+                ? Array.from({ length: 8 }).map((_, idx) => (
+                    <div className="ct-rowwrap" key={`skel-${idx}`}>
+                      <div className="ct-row" aria-hidden="true">
+                        {activeCols.map((colId) => (
+                          <div
+                            key={colId}
+                            className={`ct-cell${colId === 'client' ? ' ct-cell-client' : ''}`}
+                          >
+                            <span className="ct-skel block h-4 w-32 max-w-full rounded-[var(--radius-xs)]" />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                : failed
+                  ? null
+                  : rows.map((row) => {
+                      const clientName = row.name ?? t.pcNoName;
+                      const isLongName = clientName.length > 36;
+                      const nameNode = (
+                        <Link
+                          href={clientHref(row)}
+                          className="po-pc-client-link"
+                        >
+                          <span className="po-pc-avatar" aria-hidden="true">
+                            {initials(clientName)}
+                          </span>
+                          <span className="po-pc-client-name">
+                            <bdi>{clientName}</bdi>
+                          </span>
+                        </Link>
+                      );
+                      return (
+                        <motion.div
+                          key={`${row.workspace_id}:${row.client_id}`}
+                          className="ct-rowwrap"
+                          variants={!reduced ? rowVariants : undefined}
+                        >
+                          <div role="row" className="ct-row">
+                            <div
+                              role="rowheader"
+                              className="ct-cell ct-cell-client"
+                            >
+                              {isLongName ? (
+                                <Tooltip.Root>
+                                  <Tooltip.Trigger asChild>
+                                    {nameNode}
+                                  </Tooltip.Trigger>
+                                  <Tooltip.Portal>
+                                    <Tooltip.Content
+                                      side="top"
+                                      align="start"
+                                      sideOffset={6}
+                                      collisionPadding={12}
+                                      className="ct-tooltip"
+                                    >
+                                      <span className="ct-tooltip-title">
+                                        <bdi>{clientName}</bdi>
+                                      </span>
+                                    </Tooltip.Content>
+                                  </Tooltip.Portal>
+                                </Tooltip.Root>
+                              ) : (
+                                nameNode
+                              )}
+                            </div>
+
+                            {visibleCols.workspace ? (
+                              <div role="cell" className="ct-cell">
+                                <Link
+                                  href={workspaceHref(row)}
+                                  className="po-pc-ws-chip"
+                                >
+                                  <bdi>{row.workspace_name}</bdi>
+                                </Link>
+                              </div>
+                            ) : null}
+
+                            {visibleCols.trainer ? (
+                              <div role="cell" className="ct-cell">
+                                {row.trainer_name ? (
+                                  <span className="truncate text-subheadline text-label">
+                                    <bdi>{row.trainer_name}</bdi>
+                                  </span>
+                                ) : (
+                                  <span className="text-subheadline text-label-secondary">
+                                    {t.pcNoTrainer}
+                                  </span>
+                                )}
+                              </div>
+                            ) : null}
+
+                            {visibleCols.status ? (
+                              <div role="cell" className="ct-cell">
+                                <span
+                                  className="ct-pill po-pc-pill"
+                                  data-tone={STATUS_TONE[statusKey(row.status)]}
+                                >
+                                  {statusLabel(row.status, t)}
+                                </span>
+                              </div>
+                            ) : null}
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+            </motion.div>
           </div>
-        ) : rows.length === 0 && !loading ? (
-          <div className="ct-state" role="status">
-            <p className="ct-state-title">{t.pcEmpty}</p>
-            {filtered ? (
-              <button type="button" className="ct-more" onClick={clearAll}>
-                {tableCopy.toolbar.clearFilters}
+
+          {failed ? (
+            <div className="ct-state" role="alert">
+              <p className="ct-state-title">{t.pcError}</p>
+              <button
+                type="button"
+                className="ct-more"
+                onClick={() => void loadFirst()}
+              >
+                {t.pcRetry}
+              </button>
+            </div>
+          ) : rows.length === 0 && !loading ? (
+            <div className="ct-state" role="status">
+              <p className="ct-state-title">{t.pcEmpty}</p>
+              {filtered ? (
+                <button type="button" className="ct-more" onClick={clearAll}>
+                  {tableCopy.toolbar.clearFilters}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="ct-footer" data-testid="table-footer">
+          <span className="ct-footer-meta ct-num" aria-live="polite">
+            {loading
+              ? t.pcLoading
+              : failed || rows.length === 0
+                ? ''
+                : fill(
+                    hasMoreBeyond
+                      ? tableCopy.pagination.rangeMore
+                      : tableCopy.pagination.rangeOf,
+                    {
+                      start: fmt(rangeStart),
+                      end: fmt(rangeEnd),
+                      total: fmt(displayTotal),
+                    },
+                  )}
+          </span>
+          <div className="flex items-center gap-2">
+            {!failed && totalPages > 1 ? (
+              <MorphingPageDots
+                total={totalPages}
+                page={pageIndex}
+                onPageChange={(nextPage) => void goToPage(nextPage)}
+                label={tableCopy.pagination.navLabel}
+                previousLabel={tableCopy.pagination.previous}
+                nextLabel={tableCopy.pagination.next}
+                pageLabel={(n, total) =>
+                  poFill(tableCopy.pagination.pageOf, {
+                    n: fmt(n),
+                    total: fmt(total),
+                  })
+                }
+                dir={dir}
+                disabled={loading}
+              />
+            ) : null}
+            {!failed && hasNextCursor ? (
+              <button
+                type="button"
+                className="ct-more"
+                disabled={loading}
+                onClick={() => void loadMorePage()}
+              >
+                {loading ? t.pcLoading : t.pcMore}
               </button>
             ) : null}
           </div>
-        ) : null}
-      </div>
-
-      <div className="ct-footer" data-testid="table-footer">
-        <span className="ct-footer-meta ct-num" aria-live="polite">
-          {loading
-            ? t.pcLoading
-            : failed || rows.length === 0
-              ? ''
-              : fill(
-                  hasMoreBeyond
-                    ? tableCopy.pagination.rangeMore
-                    : tableCopy.pagination.rangeOf,
-                  {
-                    start: fmt(rangeStart),
-                    end: fmt(rangeEnd),
-                    total: fmt(displayTotal),
-                  },
-                )}
-        </span>
-        <div className="flex items-center gap-2">
-          {!failed && totalPages > 1 ? (
-            <MorphingPageDots
-              total={totalPages}
-              page={pageIndex}
-              onPageChange={(nextPage) => void goToPage(nextPage)}
-              label={tableCopy.pagination.navLabel}
-              previousLabel={tableCopy.pagination.previous}
-              nextLabel={tableCopy.pagination.next}
-              pageLabel={(n, total) =>
-                poFill(tableCopy.pagination.pageOf, {
-                  n: fmt(n),
-                  total: fmt(total),
-                })
-              }
-              dir={dir}
-              disabled={loading}
-            />
-          ) : null}
-          {!failed && hasNextCursor ? (
-            <button
-              type="button"
-              className="ct-more"
-              disabled={loading}
-              onClick={() => void loadMorePage()}
-            >
-              {loading ? t.pcLoading : t.pcMore}
-            </button>
-          ) : null}
         </div>
-      </div>
-    </main>
+      </main>
     </Tooltip.Provider>
   );
 }

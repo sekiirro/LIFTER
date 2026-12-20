@@ -274,9 +274,7 @@ export function ClientsToolbar({
             }}
           />
           <ColumnsControl
-            columns={
-              columnIds ?? COLUMN_IDS.filter((id) => id !== 'workspace')
-            }
+            columns={columnIds ?? COLUMN_IDS.filter((id) => id !== 'workspace')}
             isVisible={layout.isVisible}
             onToggle={layout.toggleVisible}
             onReset={() => void layout.reset()}

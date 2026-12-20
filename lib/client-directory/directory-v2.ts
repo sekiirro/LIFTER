@@ -323,7 +323,8 @@ export function parseClientDirectoryRow(
     return null;
   if (
     ('workspaceId' in value &&
-      (typeof value.workspaceId !== 'string' || !UUID.test(value.workspaceId))) ||
+      (typeof value.workspaceId !== 'string' ||
+        !UUID.test(value.workspaceId))) ||
     ('workspaceName' in value && typeof value.workspaceName !== 'string')
   )
     return null;

@@ -60,14 +60,14 @@ export const COLUMN_IDS: readonly ClientsColumnId[] = CLIENT_COLUMNS.map(
 );
 
 export function defaultLayout(includeWorkspace = false): LayoutColumn[] {
-  return COLUMN_IDS.filter(
-    (id) => includeWorkspace || id !== 'workspace',
-  ).map((id, order) => ({
-    id,
-    visible: true,
-    width: DEFAULT_WIDTH[id],
-    order,
-  }));
+  return COLUMN_IDS.filter((id) => includeWorkspace || id !== 'workspace').map(
+    (id, order) => ({
+      id,
+      visible: true,
+      width: DEFAULT_WIDTH[id],
+      order,
+    }),
+  );
 }
 
 export function clampWidth(id: ClientsColumnId, width: number): number {

@@ -751,9 +751,7 @@ function Row({
         key="client"
       />
     ),
-    workspace: (
-      <WorkspaceCell row={row} preview={preview} key="workspace" />
-    ),
+    workspace: <WorkspaceCell row={row} preview={preview} key="workspace" />,
     status: <StatusCell row={row} copy={copy} key="status" />,
     package: (
       <PackageCell
@@ -1443,7 +1441,8 @@ export function ClientsTable({
     return showActionsCol ? `${base} minmax(108px, auto)` : base;
   }, [renderedColumns, showActionsCol]);
   const minWidth = useMemo(
-    () => tableMinWidth(renderedColumns) + (showActionsCol ? 108 + GRID_GAP : 0),
+    () =>
+      tableMinWidth(renderedColumns) + (showActionsCol ? 108 + GRID_GAP : 0),
     [renderedColumns, showActionsCol],
   );
   const rowIds = useMemo(() => rows.map((row) => row.clientId), [rows]);
