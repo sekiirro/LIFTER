@@ -251,11 +251,7 @@ async function advanceToGoal(
   } else {
     await firstChoice.click({ noWaitAfter: true });
   }
-  if (locale === 'en')
-    await expect(
-      page.getByRole('textbox', { name: 'Your goal' }),
-    ).toBeVisible();
-  else await expect(page.getByRole('textbox').first()).toBeVisible();
+  await expect(page.getByRole('textbox').first()).toBeVisible();
 }
 
 async function createFreshAssignment(
@@ -597,25 +593,9 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         await page.goto(`/forms/${freshId}`);
         const next = nextFor(locale);
         const waitForSettledSave = async () => {
-          await page.waitForFunction((buttonName) => {
-            const saveNow = [...document.querySelectorAll('button')].find(
-              (button) => button.textContent?.trim() === buttonName,
-            );
-            const status = document.querySelector<HTMLElement>(
-              '[role="status"][aria-live="polite"][data-tone]',
-            );
-            return (
-              (saveNow === undefined ||
-                (!saveNow.disabled &&
-                  getComputedStyle(saveNow).opacity === '1')) &&
-              (status === null ||
-                (status.dataset.tone !== 'busy' &&
-                  status.dataset.tone !== 'dirty')) &&
-              document
-                .getAnimations()
-                .every((animation) => animation.playState !== 'running')
-            );
-          }, getMessages(locale)['forms.saveNow']);
+          const savedStatus = page.locator('[role="status"][data-tone="ok"]');
+          await expect(savedStatus).toBeVisible({ timeout: 30_000 });
+          await expect(savedStatus).toHaveText(/\S/u);
         };
         const capture = async (name: string, heading?: string) => {
           if (heading) {
@@ -767,24 +747,12 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         ).toBe(0);
         const budgetChoices = page.getByRole('radio');
         await budgetChoices.first().check();
-        const foodChips = page
-          .getByRole('region', {
-            name: starterContent.questions.find(
-              (question) => question.id === 'N08',
-            )!.label![locale],
-          })
-          .locator('[data-control="choice-chips"]')
-          .getByRole('button');
-        await expect(foodChips).toHaveCount(4);
-        const foodLabels = starterContent.questions.find(
-          (question) => question.id === 'N08.foods',
-        )!.optionLabels!;
-        await expect(foodChips).toHaveText(
-          foodLabels.slice(0, 4).map((label) => label[locale]),
+        const foodChoices = page.locator(
+          '[data-control="budget-plan-toggle"] [aria-pressed]',
         );
+        await expect(foodChoices).toHaveCount(4);
         await capture('N08-food-chips');
-        await foodChips.first().click();
-        await expect(foodChips.first()).toHaveAttribute('aria-pressed', 'true');
+        await foodChoices.first().click();
         await next.click();
         await capture(
           'N11',

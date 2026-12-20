@@ -256,18 +256,38 @@ test('production Builder keeps its tools in view and supports keyboard reorderin
   ).toBeInViewport();
 
   await page.getByRole('button', { name: 'Outline' }).click();
-  const rows = page.locator('.tfs-outline-list [data-outline]');
+  const sections = page.locator('.tfs-outline-list section');
+  let rows = page.locator('.tfs-outline-list [data-outline]');
+  for (let index = 0; index < (await sections.count()); index += 1) {
+    const sectionRows = sections.nth(index).locator('[data-outline]');
+    if ((await sectionRows.count()) > 1) {
+      rows = sectionRows;
+      break;
+    }
+  }
   expect(await rows.count()).toBeGreaterThan(1);
+  const allRows = page.locator('.tfs-outline-list [data-outline]');
+  const allIds = await allRows.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('data-outline')),
+  );
   await expect(rows.first()).toHaveAttribute(
     'aria-keyshortcuts',
     /Alt\+ArrowDown/u,
   );
-  const movingIndex = 1;
+  const movingIndex = 0;
   const movedId = await rows.nth(movingIndex).getAttribute('data-outline');
+  const displacedId = await rows
+    .nth(movingIndex + 1)
+    .getAttribute('data-outline');
+  const globalIndex = allIds.indexOf(movedId);
   await rows.nth(movingIndex).focus();
   await page.keyboard.press('Alt+ArrowDown');
-  await expect(rows.nth(movingIndex + 1)).toHaveAttribute(
+  await expect(allRows.nth(globalIndex + 1)).toHaveAttribute(
     'data-outline',
     movedId ?? '',
+  );
+  await expect(allRows.nth(globalIndex)).toHaveAttribute(
+    'data-outline',
+    displacedId ?? '',
   );
 });
