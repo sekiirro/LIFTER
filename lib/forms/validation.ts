@@ -597,7 +597,10 @@ function isValidCalendarDate(value: string): boolean {
   );
 }
 
-export function validateFormDefinition(input: unknown): FormValidationIssue[] {
+export function validateFormDefinition(
+  input: unknown,
+  options: { allowForwardDependencies?: boolean } = {},
+): FormValidationIssue[] {
   const issues: FormValidationIssue[] = [];
   if (!Array.isArray(input)) return [{ code: 'invalid_question_list' }];
   if (input.length === 0) return [{ code: 'no_questions' }];
@@ -989,21 +992,14 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
   );
   const graph = new Map<string, string[]>();
   for (const question of questions) {
-    const questionIndex = indexById.get(question.id) ?? -1;
     const dependencies: string[] = [];
     const derived = question.derivedOptions;
     if (derived) {
       const source = byId.get(derived.sourceQuestionId);
       if (source !== undefined) {
-        const sourceIndex = indexById.get(source.id) ?? -1;
         if (source.id === question.id) {
           issues.push({
             code: 'self_referencing_condition',
-            questionId: question.id,
-          });
-        } else if (sourceIndex >= questionIndex) {
-          issues.push({
-            code: 'forward_condition_dependency',
             questionId: question.id,
           });
         }
@@ -1040,12 +1036,16 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
         continue;
       }
       const sourceIndex = indexById.get(source.id) ?? -1;
+      const questionIndex = indexById.get(question.id) ?? -1;
       if (source.id === question.id) {
         issues.push({
           code: 'self_referencing_condition',
           questionId: question.id,
         });
-      } else if (sourceIndex >= questionIndex) {
+      } else if (
+        !options.allowForwardDependencies &&
+        sourceIndex >= questionIndex
+      ) {
         issues.push({
           code: 'forward_condition_dependency',
           questionId: question.id,
