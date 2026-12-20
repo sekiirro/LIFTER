@@ -189,7 +189,7 @@ export const ar = {
   'catalog.taxonomy.muscle.triceps': 'ثلاثية الرؤوس',
   'catalog.taxonomy.muscle.biceps': 'ذات الرأسين',
   'catalog.taxonomy.equipment.machine': 'آلة',
-  'leaderboard.title': 'لوحة الترتيب',
+  'leaderboard.title': 'أفضل 5',
   'leaderboard.empty': 'مفيش ترتيب متاح دلوقتي.',
   'leaderboard.fewerThanFive': 'لحد دلوقتي فيه {count} عميل مؤهل.',
   'leaderboard.rankLabel': 'المركز {rank}',
