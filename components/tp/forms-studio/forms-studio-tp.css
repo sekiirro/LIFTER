@@ -65,8 +65,8 @@
   color: var(--label);
   font-weight: 600;
   box-shadow:
-    0 1px 2px color-mix(in srgb, var(--label) 8%, transparent),
-    0 0 0 0.5px color-mix(in srgb, var(--label) 4%, transparent);
+    0 1px 2px rgb(0 0 0 / 0.08),
+    0 0 0 0.5px rgb(0 0 0 / 0.04);
 }
 .tfs-seg-sm button {
   min-block-size: 28px;
@@ -429,7 +429,7 @@
   border-radius: 8px;
   background: var(--bg);
   box-shadow:
-    0 1px 2px color-mix(in srgb, var(--label) 8%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.08),
     0 0 0 0.5px var(--separator);
 }
 .tfs-mode-badge {
@@ -593,7 +593,7 @@
 .tfs-tool-group .tfs-icon-btn[aria-pressed='true'] {
   background: var(--bg);
   color: var(--label);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--label) 12%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
 }
 .tfs-preview-toggle[aria-pressed='true'] {
   background: color-mix(in srgb, var(--tint) 16%, transparent);
@@ -639,7 +639,7 @@
   border-radius: 16px;
   background: var(--bg);
   border: 1px solid var(--separator);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--label) 3%, transparent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.03);
 }
 .tfs-copy .tfs-title-input {
   inline-size: 100%;
@@ -877,7 +877,7 @@
 }
 .tfs-q[data-selected] {
   border-color: color-mix(in srgb, var(--tint) 38%, var(--separator));
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--label) 5%, transparent);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.05);
 }
 .tfs-q[data-selected]::before {
   opacity: 1;
@@ -1293,7 +1293,7 @@
 }
 .tfs-logic-card[data-focused='true'] {
   border-color: var(--tint);
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--label) 5%, transparent);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.05);
 }
 .tfs-logic-card[data-invalid='true'] {
   border-color: color-mix(in srgb, var(--sys-red) 45%, transparent);

@@ -86,7 +86,7 @@
 
 .node[data-state='current'] {
   background: var(--cp-accent);
-  color: var(--cp-on-accent, var(--label));
+  color: var(--cp-on-accent, #fff);
   box-shadow: 0 6px 18px -6px
     color-mix(in oklab, var(--cp-accent) 55%, transparent);
 }
@@ -241,7 +241,7 @@
 
 .compactDot[data-state='current'] {
   background: var(--cp-accent);
-  color: var(--cp-on-accent, var(--label));
+  color: var(--cp-on-accent, #fff);
 }
 
 .compactDot[data-state='completed'] {

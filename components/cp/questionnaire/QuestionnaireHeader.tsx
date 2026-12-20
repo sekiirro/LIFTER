@@ -35,6 +35,7 @@ export function QuestionnaireHeader({
             value={locale}
             label={m['language.label']}
             scale={0.72}
+            useLocaleFade
           />
         </div>
         <div className={styles.switcherSlot}>
@@ -43,6 +44,7 @@ export function QuestionnaireHeader({
             label={m['theme.label']}
             locale={locale}
             scale={0.72}
+            useIrisTransition
           />
         </div>
         <QuestionnaireSignOut label={t('nav.signOut')} />
