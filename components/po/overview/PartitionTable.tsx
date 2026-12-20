@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { Locale } from '../../../lib/design/preferences';
 import type { MoneyPartition } from '../../../lib/platform-owner/command-center';
 import { fill, type PoCopy } from '../../../lib/platform-owner/copy';
@@ -8,10 +9,12 @@ export function PartitionTable({
   rows,
   locale,
   t,
+  reportsHref,
 }: {
   rows: readonly MoneyPartition[];
   locale: Locale;
   t: PoCopy;
+  reportsHref?: string;
 }) {
   return (
     // Horizontally scrollable on narrow screens: focusable so keyboard users
@@ -30,16 +33,16 @@ export function PartitionTable({
             <th scope="col" className="num strong">
               {t.ccNetCollections}
             </th>
-            <th scope="col" className="num opt">
+            <th scope="col" className="num">
               {t.ccCollected}
             </th>
-            <th scope="col" className="num opt">
+            <th scope="col" className="num">
               {t.ccReversals}
             </th>
-            <th scope="col" className="num opt">
+            <th scope="col" className="num">
               {t.ccRefunds}
             </th>
-            <th scope="col" className="num opt">
+            <th scope="col" className="num">
               {t.ccCommissions}
             </th>
           </tr>
@@ -61,16 +64,16 @@ export function PartitionTable({
                 <td className="num strong">
                   {money(row.net, row.currency, locale)}
                 </td>
-                <td className="num opt">
+                <td className="num">
                   {money(row.collected, row.currency, locale)}
                 </td>
-                <td className="num opt">
+                <td className="num">
                   {money(row.reversals, row.currency, locale)}
                 </td>
-                <td className="num opt">
+                <td className="num">
                   {money(row.refunds, row.currency, locale)}
                 </td>
-                <td className="num opt">
+                <td className="num">
                   {money(row.commissions, row.currency, locale)}
                 </td>
               </tr>
@@ -78,7 +81,12 @@ export function PartitionTable({
           ) : (
             <tr>
               <td colSpan={6} className="empty">
-                {t.ccTrendEmpty}
+                {t.ccTrendEmpty}{' '}
+                {reportsHref ? (
+                  <Link className="po-link-btn" href={reportsHref}>
+                    {t.reports}
+                  </Link>
+                ) : null}
               </td>
             </tr>
           )}

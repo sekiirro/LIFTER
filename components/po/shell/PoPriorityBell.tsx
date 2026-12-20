@@ -1,184 +1,234 @@
 'use client';
 
-import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+/*
+ * Platform Owner global bell: reuses the approved WO BellPanelView implementation
+ * (All/Unread tabs, group summary pills, row anatomy, mark-as-read & mark-all-read,
+ * keyboard model, animations, and mobile sheet) adapted to cross-workspace PO priorities.
+ */
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bell } from 'lucide-react';
 import {
-  readPoPrioritiesAction,
   markPoPriorityReadAction,
+  readPoPrioritiesAction,
 } from '../../../app/(app)/po-priorities-actions';
-import type { PoPriorityPage } from '../../../lib/platform-owner/priorities.server';
 import { fill, poCopy } from '../../../lib/platform-owner/copy';
+import {
+  mapPoPrioritiesToRows,
+  poPriorityCopy,
+} from '../../../lib/platform-owner/priority-rows';
+import type { PoPriorityPage } from '../../../lib/platform-owner/priorities.server';
+import type { Lang } from '../../../lib/priorities/model';
+import { BellPanelView } from '../../priorities/BellPanel';
+import {
+  reducedMotion,
+  RollingBadge,
+  ThemeStyle,
+} from '../../priorities/shared';
 import { useShellCopy } from '../../shell/wo/hooks';
-import { Icon } from '../../priorities/icons';
-import { ThemeStyle } from '../../priorities/shared';
 
 export function PoPriorityBell({ size = 32 }: { size?: number }) {
   const { locale, dir } = useShellCopy();
+  const lang: Lang = locale === 'ar' ? 'ar' : 'en';
+  const ar = lang === 'ar';
   const copy = poCopy(locale);
-  const [open, setOpen] = useState(false);
+  const panelCopy = useMemo(() => poPriorityCopy(lang), [lang]);
+  const router = useRouter();
+
+  const [panel, setPanel] = useState<'closed' | 'open' | 'closing'>('closed');
   const [page, setPage] = useState<PoPriorityPage | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+
   const trigger = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<number | null>(null);
   const hasOpened = useRef(false);
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
   const refreshUnreadCount = useCallback(async () => {
     const result = await readPoPrioritiesAction({ limit: 1 });
     if (result.ok) setUnreadCount(result.data.unreadCount);
   }, []);
+
   const load = useCallback(async () => {
     setBusy(true);
-    const result = await readPoPrioritiesAction({ limit: 7 });
+    const result = await readPoPrioritiesAction({ limit: 50 });
     setBusy(false);
     if (result.ok) {
       setPage(result.data);
       setUnreadCount(result.data.unreadCount);
       setFailed(false);
-    } else setFailed(true);
+    } else {
+      setFailed(true);
+    }
   }, []);
+
   useEffect(() => {
     queueMicrotask(() => void refreshUnreadCount());
   }, [refreshUnreadCount]);
+
   useEffect(() => {
-    if (open) {
+    if (panel === 'open') {
       hasOpened.current = true;
       queueMicrotask(() => void load());
-    } else if (hasOpened.current) {
+    } else if (panel === 'closed' && hasOpened.current) {
       queueMicrotask(() => void refreshUnreadCount());
     }
-  }, [open, load, refreshUnreadCount]);
+  }, [panel, load, refreshUnreadCount]);
+
+  const closePanel = useCallback((restoreFocus: boolean) => {
+    setPanel((current) => (current === 'open' ? 'closing' : current));
+    if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(
+      () =>
+        setPanel((current) => (current === 'closing' ? 'closed' : current)),
+      reducedMotion() ? 0 : window.innerWidth <= 719 ? 220 : 140,
+    );
+    if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+  }, [setPanel]);
+
+  const rows = useMemo(
+    () =>
+      mapPoPrioritiesToRows(page?.items ?? [], ar).sort(
+        (a, b) => b.arrived - a.arrived,
+      ),
+    [page, ar],
+  );
+
+  const markRead = useCallback(
+    async (eventKey: string) => {
+      const target = page?.items.find((item) => item.eventKey === eventKey);
+      if (!target || target.read) return;
+      setPage((old) =>
+        old
+          ? {
+              ...old,
+              unreadCount: Math.max(0, old.unreadCount - 1),
+              items: old.items.map((item) =>
+                item.eventKey === eventKey ? { ...item, read: true } : item,
+              ),
+            }
+          : old,
+      );
+      setUnreadCount((count) => Math.max(0, count - 1));
+      const result = await markPoPriorityReadAction({ eventKey, read: true });
+      if (!result.ok) {
+        await load();
+      }
+    },
+    [page?.items, load],
+  );
+
+  const markAllRead = useCallback(async () => {
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    try {
+      let cursor: string | null = null;
+      const keys: string[] = [];
+      do {
+        const result = await readPoPrioritiesAction({ limit: 100, cursor });
+        if (!result.ok) {
+          setFailed(true);
+          return;
+        }
+        keys.push(
+          ...result.data.items
+            .filter((item) => !item.read)
+            .map((item) => item.eventKey),
+        );
+        cursor = result.data.nextCursor;
+      } while (cursor);
+
+      for (let i = 0; i < keys.length; i += 8) {
+        const results = await Promise.all(
+          keys
+            .slice(i, i + 8)
+            .map((eventKey) =>
+              markPoPriorityReadAction({ eventKey, read: true }),
+            ),
+        );
+        if (results.some((res) => !res.ok)) {
+          setFailed(true);
+          break;
+        }
+      }
+      await load();
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, load]);
+
+  const navigate = (href: string) => {
+    closePanel(false);
+    router.push(href);
+  };
+
+  const status: 'loading' | 'ready' | 'error' = page
+    ? 'ready'
+    : failed
+      ? 'error'
+      : 'loading';
+
   const label = unreadCount
     ? fill(copy.poPriorityBellUnread, { n: unreadCount })
     : copy.poPrioritiesTitle;
+
   return (
     <>
       <ThemeStyle />
-      <span className="po-bell-wrap">
+      <span className="pr pr-bell po-bell-wrap" dir={dir}>
         <button
           ref={trigger}
           type="button"
           className="po-icon-btn"
           aria-label={label}
           title={label}
-          aria-expanded={open}
+          aria-expanded={panel === 'open'}
           aria-haspopup="dialog"
           data-tour="po-notifications"
           style={{ width: size, height: size }}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => {
+            if (panel === 'open') return closePanel(true);
+            setPanel('open');
+          }}
         >
           <Bell size={18} strokeWidth={2} aria-hidden="true" />
+          <RollingBadge value={unreadCount} />
         </button>
-        {unreadCount > 0 ? (
-          <span className="po-bell-badge" aria-hidden="true">
-            <bdi dir="ltr">{unreadCount > 99 ? '99+' : unreadCount}</bdi>
-          </span>
-        ) : null}
       </span>
-      {open
-        ? createPortal(
-            <>
-              <div className="pr bp-scrim" onClick={() => setOpen(false)} />
-              <section
-                className="pr bpanel opening"
-                dir={dir}
-                role="dialog"
-                aria-label={copy.poPrioritiesTitle}
-              >
-                <div className="bp-h">
-                  <h2>{copy.poPrioritiesTitle}</h2>
-                  <span className="u">
-                    {page
-                      ? fill(copy.poPriorityUnreadCount, {
-                          n: page.unreadCount,
-                        })
-                      : ''}
-                  </span>
-                  <span className="sp" />
-                  <button
-                    type="button"
-                    className="ib"
-                    aria-label={copy.poPriorityClose}
-                    onClick={() => setOpen(false)}
-                  >
-                    <Icon n="x" c="s14" />
-                  </button>
-                </div>
-                {busy && !page ? (
-                  <div className="bp-state" role="status">
-                    {copy.loading}
-                  </div>
-                ) : null}
-                {failed ? (
-                  <div className="bp-state" role="alert">
-                    {copy.poPriorityLoadFailed}{' '}
-                    <button type="button" onClick={() => void load()}>
-                      {copy.retry}
-                    </button>
-                  </div>
-                ) : null}
-                {page ? (
-                  <div className="bp-list" role="list">
-                    {page.items.map((item) => (
-                      <div className="bit" role="listitem" key={item.eventKey}>
-                        <div
-                          className={`brow f-${item.kind === 'registration' || item.kind === 'capacity' || item.kind === 'payroll' ? 'approval' : item.kind === 'release' ? 'notice' : 'payment'}${item.read ? ' read' : ''}`}
-                        >
-                          <span className="udot" aria-hidden="true" />
-                          <span className="tile">
-                            <Icon
-                              n={item.kind === 'release' ? 'bell' : 'alert'}
-                            />
-                          </span>
-                          <span className="bm">
-                            <span className="bl1">
-                              {
-                                copy[
-                                  `poPriorityKind${item.kind}` as keyof typeof copy
-                                ]
-                              }
-                            </span>
-                            <span className="bl2">
-                              {item.workspaceName} · {item.quantity}
-                            </span>
-                          </span>
-                          {!item.read ? (
-                            <button
-                              type="button"
-                              className="hit"
-                              aria-label={copy.poPriorityMarkRead}
-                              onClick={async () => {
-                                await markPoPriorityReadAction({
-                                  eventKey: item.eventKey,
-                                  read: true,
-                                });
-                                await load();
-                              }}
-                            />
-                          ) : null}
-                        </div>
-                      </div>
-                    ))}
-                    {page.items.length === 0 ? (
-                      <div className="bp-state">{copy.poPriorityEmpty}</div>
-                    ) : null}
-                    <div className="bp-foot">
-                      <Link
-                        className="btn primary"
-                        href="/priority"
-                        onClick={() => setOpen(false)}
-                      >
-                        {copy.poPriorityOpenAll}
-                      </Link>
-                    </div>
-                  </div>
-                ) : null}
-              </section>
-            </>,
-            document.body,
-          )
-        : null}
+      {panel !== 'closed' ? (
+        <BellPanelView
+          rows={rows}
+          status={status}
+          stale={failed && Boolean(page)}
+          busy={busy}
+          unreadCount={unreadCount}
+          lang={lang}
+          copy={panelCopy}
+          trigger={trigger}
+          closing={panel === 'closing'}
+          onClose={closePanel}
+          onOpenRow={(row) =>
+            navigate(`/priority?item=${encodeURIComponent(row.key)}`)
+          }
+          onOpenGroup={(group) =>
+            navigate(`/priority?group=${encodeURIComponent(group)}`)
+          }
+          onOpenAll={() => navigate('/priority')}
+          onMarkRead={(key) => void markRead(key)}
+          onMarkAllRead={() => void markAllRead()}
+          onRetry={() => void load()}
+          onRefresh={() => void load()}
+        />
+      ) : null}
     </>
   );
 }

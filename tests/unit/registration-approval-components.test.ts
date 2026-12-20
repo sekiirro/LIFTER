@@ -140,9 +140,10 @@ describe('registration approval controls', () => {
         messages: getMessages('en'),
       }),
     );
-    expect(html).toContain('value="4.00 USD"');
+    const outputMarkup = html.match(/<output[^>]*>[\s\S]*?<\/output>/)?.[0] ?? '';
+    expect(outputMarkup).toContain('4.00 USD');
     // The package price is shown in the details list, never as the amount due.
-    expect(html).not.toContain('value="12.00 USD"');
+    expect(outputMarkup).not.toContain('12.00 USD');
   });
   it('hides correction and reconsideration controls from non-PO staff', () => {
     const html = renderToStaticMarkup(

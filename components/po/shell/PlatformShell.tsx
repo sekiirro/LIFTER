@@ -12,6 +12,7 @@ import {
   Building2,
   ChartColumn,
   ClipboardCheck,
+  ClipboardList,
   Dumbbell,
   Ellipsis,
   FileText,
@@ -59,6 +60,7 @@ import { WorkspaceSwitcher } from '../../shell/wo/WorkspaceSwitcher';
 import { resolveWorkspaceLabelAction } from '../../../app/(app)/po-shell-actions';
 import { PlatformPalette } from './PlatformPalette';
 import { PoPriorityBell } from './PoPriorityBell';
+import { LiquidNavbar, type LiquidNavItem } from '../../shell/wo/MobileTabBar';
 import {
   useCoarsePointer,
   useCompactViewport,
@@ -97,6 +99,7 @@ const ICONS: Record<PoDestination, LucideIcon> = {
   tours: Route,
   forms: FileText,
   exerciseLibrary: Dumbbell,
+  workoutTemplates: ClipboardList,
   foodLibrary: BookOpen,
   nutritionTemplates: Salad,
   leaderboard: Trophy,
@@ -298,7 +301,7 @@ export function PlatformShell({
         </Sidebar>
         <SidebarInset
           as="div"
-          className="min-w-0 max-w-full flex-1 overflow-x-clip max-md:pb-[calc(72px+env(safe-area-inset-bottom))]"
+          className="min-w-0 max-w-full flex-1 overflow-x-clip max-md:pb-[calc(88px+env(safe-area-inset-bottom))]"
         >
           {preview ? (
             <div className="po-preview-banner" role="note">
@@ -318,6 +321,7 @@ export function PlatformShell({
               <button
                 type="button"
                 className="po-icon-btn md:hidden"
+                data-po-topbar-search
                 style={{ width: control, height: control }}
                 aria-label={t.search}
                 onClick={() => setPaletteOpen(true)}
@@ -348,35 +352,38 @@ export function PlatformShell({
           </div>
         </SidebarInset>
 
-        <nav className="po-tabbar" aria-label={t.navLabel}>
-          {PO_TABS.map((key) => {
-            const Icon = ICONS[key];
-            const isActive = active === key && !moreOpen;
-            return (
-              <Link
-                key={key}
-                href={href(key)}
-                aria-current={isActive ? 'page' : undefined}
-                className="po-tab"
-              >
-                <Icon size={21} aria-hidden />
-                <span>{key === 'overview' ? t.tabOverview : t[key]}</span>
-              </Link>
-            );
-          })}
-          <button
-            type="button"
-            className="po-tab"
-            aria-expanded={moreOpen}
-            aria-current={
-              active && overflow.includes(active) ? 'page' : undefined
+        <div className="po-mobile-tabs" data-mobile-nav-mount>
+          <LiquidNavbar
+            className="po-mobile-nav"
+            label={t.navLabel}
+            tone={theme === 'dark' ? 'dark' : 'light'}
+            active={
+              moreOpen || (active && overflow.includes(active))
+                ? PO_TABS.length
+                : active
+                  ? PO_TABS.findIndex((key) => key === active)
+                  : -1
             }
-            onClick={() => setMoreOpen(true)}
-          >
-            <Ellipsis size={21} aria-hidden />
-            <span>{t.more}</span>
-          </button>
-        </nav>
+            items={[
+              ...PO_TABS.map((key): LiquidNavItem => {
+                const Icon = ICONS[key];
+                return {
+                  label: key === 'overview' ? t.tabOverview : t[key],
+                  href: href(key),
+                  icon: <Icon size={20} aria-hidden />,
+                  fx: key === 'overview' ? 'glow' : 'pop',
+                };
+              }),
+              {
+                label: t.more,
+                icon: <Ellipsis size={20} aria-hidden />,
+                fx: 'drop',
+                expanded: moreOpen,
+                onPress: () => setMoreOpen(true),
+              },
+            ]}
+          />
+        </div>
 
         <Sheet
           open={moreOpen}

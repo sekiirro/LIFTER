@@ -15,6 +15,7 @@ import {
   Map,
   Play,
   Plus,
+  Route,
   Trash2,
   X,
 } from 'lucide-react';
@@ -47,6 +48,7 @@ import {
   realPathFor,
 } from '../../../lib/platform-owner/tour-pages';
 import { Button } from '../../ds/Button';
+import { PageHeader } from '../../ds/PageHeader';
 import { SegmentedControl } from '../../ds/SegmentedControl';
 import { TextField } from '../../ds/TextField';
 import { Toggle } from '../../ds/Toggle';
@@ -106,7 +108,7 @@ export function TourStudio({
   const [toast, setToast] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(initialError !== null);
   const [serverError, setServerError] = useState<string | null>(initialError);
-  const firstServerSave = useRef(true);
+  const prevServerTours = useRef(initialTours);
 
   useEffect(() => {
     if (mode !== 'local') return;
@@ -117,13 +119,14 @@ export function TourStudio({
   }, [mode]);
   useEffect(() => {
     if (mode !== 'server' || !loaded) return;
-    if (firstServerSave.current) {
-      firstServerSave.current = false;
-      return;
-    }
+    if (prevServerTours.current === tours) return;
+    const prev = prevServerTours.current;
+    prevServerTours.current = tours;
+    const changed = tours.filter((tour) => !prev.includes(tour));
+    if (changed.length === 0) return;
     const timer = window.setTimeout(() => {
       void Promise.all(
-        tours.map((tour) => serverReleaseStore.saveTour(tour)),
+        changed.map((tour) => serverReleaseStore.saveTour(tour)),
       ).then((results) => {
         setSaveFailed(results.some((result) => !result.ok));
         const failed = results.find((result) => !result.ok);
@@ -170,17 +173,16 @@ export function TourStudio({
         />
       ) : (
         <>
-          <header className="po-wd-head">
-            <div className="grid min-w-0 gap-1">
-              <h1 className="m-0 text-large-title text-label">{c.tours}</h1>
-              <p className="m-0 text-subheadline text-label-secondary">
-                {c.toursLead}
-              </p>
-            </div>
-            <Button size="lg" shape="capsule" onClick={create}>
-              <Plus size={18} aria-hidden /> {c.newTour}
-            </Button>
-          </header>
+          <PageHeader
+            icon={<Route />}
+            title={c.tours}
+            subtitle={c.toursLead}
+            actions={
+              <Button size="lg" shape="capsule" onClick={create}>
+                <Plus size={18} aria-hidden /> {c.newTour}
+              </Button>
+            }
+          />
 
           {mode === 'local' ? (
             <WaitingNote title={c.localNote} body={c.localNoteBody} />
@@ -239,7 +241,9 @@ export function TourStudio({
                             {c[portalOneKey(t.portal)]}
                           </span>
                         </span>
-                        <span className="text-headline text-label">{name}</span>
+                        <span className="min-w-0 truncate text-headline text-label">
+                          {name}
+                        </span>
                         <span className="rs-card-meta">
                           {fillR(c.stepCount, { n: t.steps.length })}
                           {n > 0 ? ` · ${fillR(c.usedIn, { n })}` : ''}

@@ -409,20 +409,24 @@ export function ApprovalReview({
                     : 'grid max-w-[var(--readable-width)] gap-5'
                 }
               >
-                <label className="grid gap-1 text-footnote font-medium text-label-secondary">
-                  {messages['s93.apw.firstPayment']}
-                  <input
-                    value={formatMinorUnits(
-                      amountDue,
-                      currencyDue,
-                      locale,
-                      westernDigits,
-                    )}
-                    readOnly
+                <div className="grid gap-0.5">
+                  <span className="text-footnote font-medium text-label-secondary">
+                    {messages['s93.apw.firstPayment']}
+                  </span>
+                  <output
                     dir="auto"
-                    className="h-[var(--control-lg)] min-w-0 rounded-xl continuous border-[0.5px] border-separator bg-fill-quaternary px-3 text-title-3 font-semibold tabular-nums text-label"
-                  />
-                </label>
+                    className="inline-flex min-h-[var(--control-md)] min-w-0 items-center text-title-3 font-semibold tabular-nums text-label"
+                  >
+                    <bdi dir="ltr">
+                      {formatMinorUnits(
+                        amountDue,
+                        currencyDue,
+                        locale,
+                        westernDigits,
+                      )}
+                    </bdi>
+                  </output>
+                </div>
                 <div className="grid gap-1">
                   <label
                     htmlFor={`pay-date-${item.client_id}`}

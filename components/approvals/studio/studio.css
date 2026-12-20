@@ -2619,8 +2619,9 @@
     display: none;
   }
   .ra .bar .btn.sm {
-    width: 32px;
-    padding: 0;
+    min-width: 44px;
+    width: auto;
+    padding: 0 10px;
   }
   .ra .search {
     order: 2;
@@ -3058,9 +3059,16 @@
   opacity: 0.45;
   cursor: default;
 }
-@media (max-width: 1023px) {
+@media (max-width: 1023px), (pointer: coarse) {
   .ra.ra-page {
     padding: var(--s3) var(--s4) 0;
+  }
+  .ra .ib,
+  .ra .pg,
+  .ra .btn.sm {
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
   }
 }
 @media (max-width: 719px) {
