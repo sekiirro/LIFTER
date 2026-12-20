@@ -601,10 +601,16 @@ test('approved F15 controls render in both locales, themes, and widths', async (
             const saveNow = [...document.querySelectorAll('button')].find(
               (button) => button.textContent?.trim() === buttonName,
             );
+            const status = document.querySelector<HTMLElement>(
+              '[role="status"][aria-live="polite"][data-tone]',
+            );
             return (
               (saveNow === undefined ||
                 (!saveNow.disabled &&
                   getComputedStyle(saveNow).opacity === '1')) &&
+              (status === null ||
+                (status.dataset.tone !== 'busy' &&
+                  status.dataset.tone !== 'dirty')) &&
               document
                 .getAnimations()
                 .every((animation) => animation.playState !== 'running')
@@ -638,12 +644,16 @@ test('approved F15 controls render in both locales, themes, and widths', async (
           await page.screenshot({ path, fullPage: true });
           screenshotPaths.push(path);
         };
-        await capture(
-          'B01',
-          locale === 'en' ? 'Full name (three parts)' : 'الاسم الثلاثي',
-        );
-        await next.click();
-        await capture('B02', locale === 'en' ? 'Age' : 'العمر');
+        // Lab folds read-only name and computed age into the profile summary.
+        await expect(
+          page.getByRole('main').getByText(/\s·\s\d+$/u),
+        ).toBeVisible();
+        await expect(
+          page.getByRole('heading', {
+            level: 2,
+            name: locale === 'en' ? 'Full name (three parts)' : 'الاسم الثلاثي',
+          }),
+        ).toHaveCount(0);
         await next.click();
         await capture('B06', locale === 'en' ? 'Gender' : 'النوع');
         await page
