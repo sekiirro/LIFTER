@@ -597,10 +597,7 @@ function isValidCalendarDate(value: string): boolean {
   );
 }
 
-export function validateFormDefinition(
-  input: unknown,
-  options: { allowForwardDependencies?: boolean } = {},
-): FormValidationIssue[] {
+export function validateFormDefinition(input: unknown): FormValidationIssue[] {
   const issues: FormValidationIssue[] = [];
   if (!Array.isArray(input)) return [{ code: 'invalid_question_list' }];
   if (input.length === 0) return [{ code: 'no_questions' }];
@@ -1042,10 +1039,7 @@ export function validateFormDefinition(
           code: 'self_referencing_condition',
           questionId: question.id,
         });
-      } else if (
-        !options.allowForwardDependencies &&
-        sourceIndex >= questionIndex
-      ) {
+      } else if (sourceIndex >= questionIndex) {
         issues.push({
           code: 'forward_condition_dependency',
           questionId: question.id,

@@ -170,9 +170,7 @@ export function createMockFormsStaffAdapter(): MockFormsStaffAdapter {
       }
       if (
         form.questions.length > 0 &&
-        validateFormDefinition(form.questions.map(toFormQuestion), {
-          allowForwardDependencies: true,
-        }).length > 0
+        validateFormDefinition(form.questions.map(toFormQuestion)).length > 0
       ) {
         return result('invalid');
       }
