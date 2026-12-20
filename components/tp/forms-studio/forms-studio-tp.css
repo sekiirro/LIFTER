@@ -3,9 +3,12 @@
 /* ── shared bits ── */
 .tfs-icon-btn {
   display: inline-grid;
+  flex-shrink: 0;
   place-items: center;
   inline-size: 36px;
   block-size: 36px;
+  min-inline-size: 24px;
+  min-block-size: 24px;
   border-radius: 9px;
   color: var(--label-2);
   transition:
