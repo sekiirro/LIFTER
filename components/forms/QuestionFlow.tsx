@@ -926,12 +926,16 @@ type QuestionControlProps = {
 
 export function QuestionControl({ onChange, ...rest }: QuestionControlProps) {
   const viaArrow = useRef(false);
+  const usesInfoCards =
+    ['T01', 'N01'].includes(rest.question.id) &&
+    rest.question.optionDescriptions?.some(
+      (description) => description.en.trim() || description.ar.trim(),
+    );
   const useIntakeControl =
     rest.question.presentation !== undefined ||
+    usesInfoCards ||
     [
       'B04',
-      'T01',
-      'N01',
       'T03',
       'T04',
       'T06',

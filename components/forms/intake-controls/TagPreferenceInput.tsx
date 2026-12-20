@@ -84,7 +84,7 @@ export function TagPreferenceInput({
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [freeEntryOnly, autocompleteSource, draft, open]);
+  }, [freeEntryOnly, autocompleteSource, draft, open, locale]);
 
   function addRawEntry(raw: string) {
     const labelText = formatTagEntryLabel(raw).trim();
