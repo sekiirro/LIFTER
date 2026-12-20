@@ -811,6 +811,35 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         const slider = page.getByRole('slider');
         expect(await slider.getAttribute('aria-valuemin')).toBe('0');
         expect(await slider.getAttribute('aria-valuemax')).toBe('10');
+        const feedbackCases = [
+          { value: 0, en: 'I barely feel hungry', ar: 'مش بجوع تقريبًا' },
+          { value: 3, en: 'Mild hunger', ar: 'جوع خفيف' },
+          { value: 5, en: 'Moderate hunger', ar: 'جوع متوسط' },
+          { value: 7, en: 'High hunger', ar: 'جوع مرتفع' },
+          { value: 9, en: 'Very strong hunger', ar: 'جوع شديد جدًا' },
+        ];
+        await slider.focus();
+        await slider.press('Home');
+        let sliderValue = 0;
+        for (const feedback of feedbackCases) {
+          while (sliderValue < feedback.value) {
+            await slider.press('ArrowRight');
+            sliderValue += 1;
+          }
+          await expect(slider).toHaveAttribute(
+            'aria-valuenow',
+            String(feedback.value),
+          );
+          await expect(slider).toHaveAttribute(
+            'aria-valuetext',
+            new RegExp(feedback[locale]),
+          );
+          await expect(
+            page
+              .locator('[data-control="amount-slider"]')
+              .getByText(feedback[locale], { exact: true }),
+          ).toBeVisible();
+        }
         await next.click();
         await settleAnimations(page);
         const images = page.locator(
@@ -830,6 +859,26 @@ test('approved F15 controls render in both locales, themes, and widths', async (
             .slice(0, imageAlts.length)
             .map((choice) => `${choice.split('-')[1]}%`),
         );
+        const gallery = page
+          .getByRole('group')
+          .and(page.locator('[data-control="elastic-body-fat-gallery"]'));
+        const previousImage = gallery.getByRole('button', {
+          name: locale === 'ar' ? 'الصورة السابقة' : 'Previous image',
+        });
+        const nextImage = gallery.getByRole('button', {
+          name: locale === 'ar' ? 'الصورة التالية' : 'Next image',
+        });
+        for (let index = 0; index < expectedCards.length; index += 1) {
+          if (!(await previousImage.isEnabled())) break;
+          await previousImage.click();
+        }
+        await expect(previousImage).toBeDisabled();
+        for (const [index, choice] of expectedCards.entries()) {
+          const label = `${choice.split('-')[1]}%`;
+          const active = gallery.locator('button[data-expanded="true"]');
+          await expect(active.getByRole('img', { name: label })).toBeVisible();
+          if (index < expectedCards.length - 1) await nextImage.click();
+        }
         await settleAnimations(page);
         const maleAssetPaths = starterContent.questions
           .find((question) => question.id === 'N12')!
