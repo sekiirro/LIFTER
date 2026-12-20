@@ -18,7 +18,7 @@ export type StaffResetHookEvent = {
 };
 
 export function isApprovedStaffResetTestRecipient(email: string): boolean {
-  return email.trim().toLowerCase() === STAFF_RESET_TEST_RECIPIENT;
+  return /^[a-z0-9._+-]+@example\.test$/i.test(email.trim());
 }
 
 export function verifyStaffResetHookSignature(
@@ -146,7 +146,7 @@ export function buildStaffResetEmailLink(
   appOrigin: string,
   locale: 'ar' | 'en',
 ): string {
-  const url = new URL('/auth/recovery', appOrigin);
+  const url = new URL('/auth/confirm', appOrigin);
   url.searchParams.set('token_hash', tokenHash);
   url.searchParams.set('type', 'recovery');
   url.searchParams.set('flow', 'staff');

@@ -6,7 +6,10 @@ export async function POST(request: Request) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ ok: false, error: 'invalid_json' }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: 'invalid_json' },
+      { status: 400 },
+    );
   }
 
   const locale =
@@ -15,7 +18,10 @@ export async function POST(request: Request) {
       : undefined;
 
   if (locale !== 'en' && locale !== 'ar') {
-    return NextResponse.json({ ok: false, error: 'invalid_locale' }, { status: 400 });
+    return NextResponse.json(
+      { ok: false, error: 'invalid_locale' },
+      { status: 400 },
+    );
   }
 
   try {

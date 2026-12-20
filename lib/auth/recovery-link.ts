@@ -13,7 +13,7 @@ export type RecoveryEmailResult = {
 
 export async function sendStaffInvitationEmail(
   targetUserId: string,
-  locale: 'ar' | 'en' = 'en',
+  locale?: 'ar' | 'en',
 ): Promise<RecoveryEmailResult> {
   if (
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -30,13 +30,15 @@ export async function sendStaffInvitationEmail(
     if (!admin) return { status: 'unavailable' };
     const user = await admin.auth.admin.getUserById(targetUserId);
     if (user.error || !user.data.user?.email) return { status: 'unavailable' };
+    const resolvedLocale =
+      locale ?? (user.data.user.user_metadata?.locale === 'ar' ? 'ar' : 'en');
     if (user.data.user.email_confirmed_at)
-      return sendRecoveryEmail(targetUserId, locale);
+      return sendRecoveryEmail(targetUserId, resolvedLocale);
     const sent = await admin.auth.admin.inviteUserByEmail(
       user.data.user.email,
       {
-        redirectTo: buildStaffResetRedirectTo(env.appOrigin, locale),
-        data: { locale },
+        redirectTo: buildStaffResetRedirectTo(env.appOrigin, resolvedLocale),
+        data: { locale: resolvedLocale },
       },
     );
     return sent.error ? { status: 'unavailable' } : { status: 'ok' };

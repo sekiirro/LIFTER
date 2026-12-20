@@ -8,7 +8,6 @@ import {
   buildStaffInviteEmailLink,
   isApprovedStaffResetTestRecipient,
   parseStaffResetHookPayload,
-  STAFF_RESET_TEST_RECIPIENT,
   verifyStaffResetHookSignature,
 } from '../../../../lib/auth/staff-reset-hook';
 import { createAdminClient } from '../../../../lib/supabase/admin';
@@ -106,9 +105,18 @@ export async function POST(request: NextRequest) {
           ? 'فعّل حسابك في LIFTER'
           : 'Activate your LIFTER staff account',
         html: arabic
-          ? `<html lang="ar" dir="rtl"><body><h1>LIFTER</h1><p>اتدعيت تنضم لفريق LIFTER. دوس على الزر عشان تأكد الدعوة وتختار كلمة السر. الرابط صالح لمدة ٦٠ دقيقة ويُستخدم مرة واحدة.</p><a href="${link}">فعّل حسابك</a></body></html>`
-          : `<html lang="en" dir="ltr"><body><h1>LIFTER</h1><p>You have been invited to join LIFTER. Use this single-use link to activate your account and set a password. It expires in 60 minutes.</p><a href="${link}">Activate account</a></body></html>`,
-        text: `${arabic ? 'فعّل حسابك في LIFTER' : 'Activate your LIFTER staff account'}\n\n${link}`,
+          ? '<html lang="ar" dir="rtl"><body><h1>LIFTER</h1><p>اتدعيت تنضم لفريق LIFTER. دوس على الزر عشان تأكد الدعوة وتختار كلمة السر. الرابط صالح لمدة ٦٠ دقيقة ويُستخدم مرة واحدة.</p><a href="' +
+            link +
+            '">فعّل حسابك</a></body></html>'
+          : '<html lang="en" dir="ltr"><body><h1>LIFTER</h1><p>You have been invited to join LIFTER. Use this single-use link to activate your account and set a password. It expires in 60 minutes.</p><a href="' +
+            link +
+            '">Activate account</a></body></html>',
+        text:
+          (arabic
+            ? 'فعّل حسابك في LIFTER'
+            : 'Activate your LIFTER staff account') +
+          '\n\n' +
+          link,
       });
       return emptyResponse();
     }
@@ -142,6 +150,7 @@ export async function POST(request: NextRequest) {
       event.locale,
     );
     const messages = getMessages(event.locale);
+    const safeLink = link.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
     const smtpPort = Number(process.env.STAFF_RESET_LOCAL_SMTP_PORT ?? '45425');
     if (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535)
       return emptyResponse(503);
@@ -155,9 +164,10 @@ export async function POST(request: NextRequest) {
     });
     await smtp.sendMail({
       from: 'noreply@example.test',
-      to: STAFF_RESET_TEST_RECIPIENT,
+      to: event.email,
       subject: messages['auth.staffResetEmailSubject'],
       text: `${messages['auth.staffResetEmailBody']}\n\n${link}`,
+      html: `<html lang="${event.locale}" dir="${event.locale === 'ar' ? 'rtl' : 'ltr'}"><body><p>${messages['auth.staffResetEmailBody']}</p><a href="${safeLink}">${messages['auth.staffResetEmailSubject']}</a></body></html>`,
     });
     return emptyResponse();
   } catch {

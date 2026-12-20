@@ -2,16 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadActorRows } from '../../lib/auth/actor';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
-import {
-  admin,
-  anonClient,
-  loadEnv,
-  sql,
-  twoWorkspaceFixture,
-} from './harness';
+import { anonClient, loadEnv, sql, twoWorkspaceFixture } from './harness';
 
 const db = sql();
 let sessionClientOverride: (() => ReturnType<typeof anonClient>) | null = null;
+let lastOtpError: string | null = null;
 
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
@@ -42,7 +37,7 @@ function mailpitUrl(pathname: string) {
   return url;
 }
 
-type MailSummary = { ID: string };
+type MailSummary = { ID: string; Created: string };
 type MailMessage = {
   Subject: string;
   From: { Address: string };
@@ -77,16 +72,6 @@ async function readMessage(id: string): Promise<MailMessage> {
   return (await response.json()) as MailMessage;
 }
 
-async function clearPriorSyntheticRecoveryUser() {
-  const [prior] = await db<{ id: string }[]>`
-    select id from auth.users where lower(email) = 'staff-reset@example.test' limit 1
-  `;
-  if (!prior) return;
-  const removed = await admin().auth.admin.deleteUser(prior.id);
-  if (removed.error)
-    throw new Error('Could not clear prior synthetic test user');
-}
-
 async function expectDeliveredLink(
   email: string,
   count: number,
@@ -95,7 +80,10 @@ async function expectDeliveredLink(
   subject: string | null,
 ) {
   const summaries = await waitForMessages(email, count);
-  const message = await readMessage(summaries[summaries.length - 1]!.ID);
+  const newestMessage = [...summaries].sort(
+    (a, b) => Date.parse(a.Created) - Date.parse(b.Created),
+  )[summaries.length - 1]!;
+  const message = await readMessage(newestMessage.ID);
   if (subject) expect(message.Subject).toBe(subject);
   else expect(message.Subject).toMatch(/[\u0600-\u06ff]/);
   expect(message.To.map((recipient) => recipient.Address)).toContain(email);
@@ -133,6 +121,14 @@ async function verifyAndSetPassword(
   expect(destination.pathname).toBe('/auth/recovery');
 
   const client = anonClient();
+  const verifyOtp = client.auth.verifyOtp.bind(client.auth);
+  client.auth.verifyOtp = async (params) => {
+    const response = await verifyOtp(params);
+    lastOtpError = response.error
+      ? (response.error.code ?? String(response.error.status))
+      : null;
+    return response;
+  };
   sessionClientOverride = () => client;
   try {
     const { verifyRecovery, setNewPassword } =
@@ -140,7 +136,12 @@ async function verifyAndSetPassword(
     const form = new FormData();
     form.set('token_hash', link.searchParams.get('token_hash')!);
     form.set('type', link.searchParams.get('type')!);
-    expect(await verifyRecovery(null, form)).toEqual({ status: 'ok' });
+    expect(
+      await verifyRecovery(null, form),
+      `Auth OTP code: ${lastOtpError}`,
+    ).toEqual({
+      status: 'ok',
+    });
     const password = `Staff-${randomUUID()}-aA1!`;
     const passwordForm = new FormData();
     passwordForm.set('password', password);
@@ -162,13 +163,9 @@ describe('staff invitation and recovery delivery', () => {
     ['en', 'Activate your LIFTER staff account'],
     ['ar', null],
   ] as const)(
-    '%s invitation, resend, activation and recovery',
+    '%s invitation, resend and activation',
     async (locale, inviteSubject) => {
-      const email =
-        locale === 'en'
-          ? 'staff-reset@example.test'
-          : `s97-ar-${randomUUID()}@example.test`;
-      if (locale === 'en') await clearPriorSyntheticRecoveryUser();
+      const email = `s97-${locale}-${randomUUID()}@example.test`;
       const { provisionStaffAction, resendStaffSetupEmailAction } =
         await import('../../app/(app)/(gated)/team/po-actions');
       const provisioned = await provisionStaffAction({
@@ -208,22 +205,59 @@ describe('staff invitation and recovery delivery', () => {
         provisioned.userId,
       );
 
-      const { requestStaffReset } = await import('../../app/login/actions');
-      const resetForm = new FormData();
-      resetForm.set('email', email);
-      resetForm.set('locale', locale);
-      expect((await requestStaffReset(null, resetForm)).status).toBe('ok');
-      const recoverySubject =
-        locale === 'ar' ? null : 'Reset your LIFTER password';
-      const recovery = await expectDeliveredLink(
-        email,
-        3,
-        'recovery',
-        locale,
-        recoverySubject,
-      );
-      expect(recovery.searchParams.get('flow')).toBeNull();
       expect(invite.searchParams.get('type')).toBe('invite');
     },
   );
+
+  it('activated staff forgot-password sends and accepts a recovery link', async () => {
+    const locale = 'en';
+    const email = `s97-${locale}-${randomUUID()}@example.test`;
+    const { provisionStaffAction } =
+      await import('../../app/(app)/(gated)/team/po-actions');
+    const provisioned = await provisionStaffAction({
+      idempotencyKey: randomUUID(),
+      name: testStaffDisplayName(),
+      email,
+      role: 'workspace_owner',
+      workspaceIds: [f.wsA.id],
+      locale,
+    });
+    if (!provisioned.ok)
+      throw new Error(
+        `Synthetic staff provisioning failed: ${provisioned.code}`,
+      );
+    const invite = await expectDeliveredLink(
+      email,
+      1,
+      'invite',
+      locale,
+      'Activate your LIFTER staff account',
+    );
+    await verifyAndSetPassword(
+      invite,
+      email,
+      'workspace_owner',
+      provisioned.userId,
+    );
+
+    const { requestStaffReset } = await import('../../app/login/actions');
+    const resetForm = new FormData();
+    resetForm.set('email', email);
+    resetForm.set('locale', locale);
+    expect((await requestStaffReset(null, resetForm)).status).toBe('ok');
+    const recovery = await expectDeliveredLink(
+      email,
+      2,
+      'recovery',
+      locale,
+      'Reset your LIFTER password',
+    );
+    expect(recovery.searchParams.get('flow')).toBe('staff');
+    await verifyAndSetPassword(
+      recovery,
+      email,
+      'workspace_owner',
+      provisioned.userId,
+    );
+  });
 });

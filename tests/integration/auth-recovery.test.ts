@@ -1183,7 +1183,7 @@ describe.skipIf(!LOCAL_HOOK_TESTS)('staff-reset-prefetch (T037a)', () => {
       const recoveryUrl = new URL(
         buildStaffResetEmailLink(hash, appOrigin(), 'en'),
       );
-      expect(recoveryUrl.pathname).toBe('/auth/recovery');
+      expect(recoveryUrl.pathname).toBe('/auth/confirm');
       expect(recoveryUrl.searchParams.get('token_hash')).toBe(hash);
       expect(recoveryUrl.searchParams.get('type')).toBe('recovery');
       expect(recoveryUrl.searchParams.get('flow')).toBe('staff');
@@ -1193,7 +1193,10 @@ describe.skipIf(!LOCAL_HOOK_TESTS)('staff-reset-prefetch (T037a)', () => {
           method,
           redirect: 'manual',
         });
-        expect(response.status).toBe(200);
+        expect(response.status).toBe(307);
+        expect(new URL(response.headers.get('location')!).pathname).toBe(
+          '/auth/recovery',
+        );
         expect(response.headers.get('set-cookie') ?? '').not.toMatch(
           /access-token|refresh-token/i,
         );
@@ -1216,7 +1219,7 @@ describe.skipIf(!LOCAL_HOOK_TESTS)('staff-reset-prefetch (T037a)', () => {
       const staffUrl = new URL(
         buildStaffResetEmailLink(hash, appOrigin(), 'en'),
       );
-      expect(staffUrl.pathname).toBe('/auth/recovery');
+      expect(staffUrl.pathname).toBe('/auth/confirm');
       expect(staffUrl.searchParams.get('token_hash')).toBe(hash);
       expect(staffUrl.searchParams.get('type')).toBe('recovery');
       expect(staffUrl.searchParams.get('flow')).toBe('staff');

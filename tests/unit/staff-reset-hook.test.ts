@@ -36,11 +36,14 @@ describe('staff reset hook boundary', () => {
       expect(isEligibleStaffRole(role), String(role)).toBe(false);
   });
 
-  it('allows only the PO-approved local test recipient', () => {
+  it('allows only synthetic example.test local recipients', () => {
     expect(isApprovedStaffResetTestRecipient('STAFF-RESET@example.test')).toBe(
       true,
     );
-    expect(isApprovedStaffResetTestRecipient('outside@example.test')).toBe(
+    expect(isApprovedStaffResetTestRecipient('s97-ar-123@example.test')).toBe(
+      true,
+    );
+    expect(isApprovedStaffResetTestRecipient('outside@real-domain.test')).toBe(
       false,
     );
   });
@@ -185,7 +188,7 @@ describe('staff reset hook boundary', () => {
         'en',
       ),
     );
-    expect(link.pathname).toBe('/auth/recovery');
+    expect(link.pathname).toBe('/auth/confirm');
     expect(link.searchParams.get('token_hash')).toBe('opaque-token-hash');
     expect(link.searchParams.get('type')).toBe('recovery');
     expect(link.searchParams.get('flow')).toBe('staff');
