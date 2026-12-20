@@ -18,3 +18,9 @@ Source payloads and upstream files are archived privately with a SHA-256 manifes
 | `serafimcloud__amount-slider` | https://21st.dev/@serafimcloud/components/amount-slider | not stated | Check upstream header inside `mcp-payload.md` (e.g. Approval Card cites MIT License © 2026 Shane Levine / Beautiful UI). | components/forms/intake-controls/AmountSlider.tsx | `C:/Users/NEW LAP/.lifter/vendor-archive/s97/serafimcloud__amount-slider` | `9d7da704ba2b4c73449ed00287e6840c816e6783946850f51345dddde7eccb12` |
 | `uniquesonu__cuisine-selector-chips` | https://21st.dev/@uniquesonu/components/cuisine-selector-chips | not stated | UNSTATED-UPSTREAM unless noted in payload header. | components/forms/intake-controls/ChoiceChips.tsx | `C:/Users/NEW LAP/.lifter/vendor-archive/s97/uniquesonu__cuisine-selector-chips` | `8b9825cd6184b13f6384543eb4a8f02c36aae736b781427b7abb298c407e5309` |
 | `zochory__prompt-input-dynamic-grow` | https://21st.dev/@zochory/components/prompt-input-dynamic-grow | not stated | Check upstream header inside `mcp-payload.md` (e.g. Approval Card cites MIT License © 2026 Shane Levine / Beautiful UI). | components/forms/intake-controls/DynamicGrowInput.tsx | `C:/Users/NEW LAP/.lifter/vendor-archive/s97/zochory__prompt-input-dynamic-grow` | `10b1d6ff31e5032856b7e7874ed1c5880fefa8073d88358dc5cbb7d70774beb1` |
+
+## Intake member avatars
+
+- Files: `public/images/intake-avatars/male.svg`, `public/images/intake-avatars/female.svg` (used by `components/forms/intake-controls/MemberSelector.tsx`).
+- Source: remix of "Avatar Illustration System" by Micah Lanier (https://www.figma.com/community/file/829741575478342595).
+- Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Attribution is embedded in each SVG's RDF metadata and must be kept.
