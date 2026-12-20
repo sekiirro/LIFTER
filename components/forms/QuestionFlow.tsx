@@ -1383,15 +1383,15 @@ function LocalizedNumberField({
   const [lastValue, setLastValue] = useState<number | undefined>(value);
   if (value !== lastValue) {
     const parsedDraft = Number(normalizeLocalizedNumberInput(draftText));
-    if (
-      !(
-        draftText.trim() !== '' &&
-        Number.isFinite(parsedDraft) &&
-        parsedDraft === value
-      )
-    ) {
+    if (!(
+      draftText.trim() !== '' &&
+      Number.isFinite(parsedDraft) &&
+      parsedDraft === value
+    )) {
       setDraftText(
-        typeof value === 'number' && Number.isFinite(value) ? String(value) : '',
+        typeof value === 'number' && Number.isFinite(value)
+          ? String(value)
+          : '',
       );
     }
     setLastValue(value);
@@ -1402,7 +1402,8 @@ function LocalizedNumberField({
   const outOfRange =
     normalized !== '' &&
     Number.isFinite(parsed) &&
-    ((min !== undefined && parsed < min) || (max !== undefined && parsed > max));
+    ((min !== undefined && parsed < min) ||
+      (max !== undefined && parsed > max));
   const invalidSyntax =
     normalized !== '' && !/^-?\d*(?:\.\d*)?$/.test(normalized);
 
@@ -1417,9 +1418,7 @@ function LocalizedNumberField({
           disabled={disabled}
           aria-invalid={outOfRange || invalidSyntax || undefined}
           placeholder={
-            min !== undefined && max !== undefined
-              ? `${min}–${max}`
-              : undefined
+            min !== undefined && max !== undefined ? `${min}–${max}` : undefined
           }
           value={draftText}
           onChange={(event) => {
