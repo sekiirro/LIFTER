@@ -43,7 +43,7 @@ begin
   if source->>'type' in ('displayOnly','profileText','computedAge') then return false; end if;
   if operator_name='contains' then
     return jsonb_typeof(p_node->'value')='string'
-      and source->>'type'='multiChoice' and source->'choices' @> jsonb_build_array(p_node->>'value');
+      and source->>'type'='multiChoice' and source->'choices' @> jsonb_build_array(p_node->'value');
   end if;
   if operator_name='isAnswered' then return true; end if;
   return (source->>'type' in ('shortText','longText','singleChoice','imageChoice','mealCount','derivedChoice','date') and jsonb_typeof(p_node->'value')='string')
@@ -218,7 +218,7 @@ begin
         from walk w join edges e on e.child=w.node_id where not w.cycle
     ) select 1 from walk where cycle
   ) then return false; end if;
-  if p_publishing and not app_private.f15_builder_dependencies_valid(p_definition) then
+  if not app_private.f15_builder_dependencies_valid(p_definition) then
     return false;
   end if;
   return true;

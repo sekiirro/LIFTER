@@ -149,7 +149,7 @@ begin
   where v.workspace_id = p_workspace_id and v.form_id = selection.form_id
   order by v.version_number desc
   limit 1;
-  if latest_form_status = 'retired' then
+  if latest_form_status='retired' then
     return 'stale_selection';
   end if;
 
@@ -237,7 +237,7 @@ begin
   select
     p_workspace_id, p_client_id, v.form_id, v.version_number, v.terms_policy_version,
     v.policy_kind, v.definition, 'initial:' || p_client_id::text, snapshot_at,
-    (((snapshot_at at time zone 'Africa/Cairo')::date + 4)::timestamp at time zone 'Africa/Cairo') - interval '1 millisecond',
+    (((snapshot_at at time zone 'Africa/Cairo')::date+4)::timestamp at time zone 'Africa/Cairo') - interval '1 millisecond',
     assignment_policy_id, selection.selected_by
   from public.form_versions v
   where v.workspace_id = p_workspace_id
