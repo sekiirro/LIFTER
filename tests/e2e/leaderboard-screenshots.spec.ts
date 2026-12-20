@@ -397,7 +397,9 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     const db = sql();
     const query = `?workspace=${encodeURIComponent(f.wsA.id)}`;
     try {
+      // PO/WO read the full board through staff_workspace_leaderboard_read; revoke both reads.
       await db`revoke execute on function public.workspace_leaderboard_read(uuid) from authenticated`;
+      await db`revoke execute on function public.staff_workspace_leaderboard_read(uuid) from authenticated`;
       await forEachVariant(page, f.po.client, async (variant) => {
         const shellCopy = variant.locale === 'ar' ? s91ShellAr : s91ShellEn;
         await page.goto(`/workspace-leaderboard${query}`);
@@ -436,6 +438,7 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
       });
     } finally {
       await db`grant execute on function public.workspace_leaderboard_read(uuid) to authenticated`;
+      await db`grant execute on function public.staff_workspace_leaderboard_read(uuid) to authenticated`;
       await db.end();
     }
   });
