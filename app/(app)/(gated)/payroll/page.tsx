@@ -5,6 +5,7 @@ import { getMessages } from '../../../../lib/i18n/index';
 import { ToastProvider } from '../../../../components/ui/Toast';
 import {
   getEligibleEmployees,
+  getPayrollDashboardMonth,
   getPayrollMonth,
 } from '../../../../lib/workforce/payroll';
 import { PayrollManager } from '../../../../components/payroll/PayrollManager';
@@ -42,9 +43,29 @@ export default async function PayrollPage() {
     );
   }
 
+  const initialMonth = cairoMonth();
+  const dashboardResult =
+    typeof getPayrollDashboardMonth === 'function'
+      ? await getPayrollDashboardMonth(initialMonth, actor)
+      : null;
+
+  if (dashboardResult?.status === 'ok') {
+    return (
+      <PayrollStudio
+        employees={dashboardResult.data.rows.map((r) => ({
+          userId: r.userId,
+          displayName: r.displayName,
+          role: r.role,
+        }))}
+        initialMonth={initialMonth}
+        initialState={dashboardResult.data.rows[0]?.monthState ?? null}
+        initialDashboard={dashboardResult.data}
+      />
+    );
+  }
+
   const result = await getEligibleEmployees();
   const employees = result.status === 'ok' ? result.employees : [];
-  const initialMonth = cairoMonth();
   const initialEmployee = employees[0];
   const payrollMonth = initialEmployee
     ? await getPayrollMonth({

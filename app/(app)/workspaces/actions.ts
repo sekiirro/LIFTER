@@ -4,6 +4,15 @@ import { revalidatePath } from 'next/cache';
 import { requireActor } from '../../../lib/auth/actor';
 import { createWorkspace } from '../../../lib/workspaces/create';
 import { createSessionClient } from '../../../lib/supabase/server';
+import { searchAuthorizedWorkspaces } from '../../../lib/platform-owner/workspaces.server';
+
+export async function searchWorkspacesAction(query: string) {
+  if (typeof query !== 'string')
+    return { status: 'unavailable' as const, items: [] };
+  const res = await searchAuthorizedWorkspaces(query);
+  if (res.status !== 'ok') return { status: res.status, items: [] };
+  return res;
+}
 
 export async function createWorkspaceAction(input: unknown) {
   const actor = await requireActor();

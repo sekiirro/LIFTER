@@ -445,14 +445,6 @@
   outline: 2px solid var(--tint);
   outline-offset: 1px;
 }
-.po-st-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px 12px;
-  padding-block-start: 4px;
-}
 .po-st-group {
   display: grid;
   gap: 8px;
@@ -472,12 +464,6 @@
 }
 .po-st-feature:last-child {
   border-block-end: 0;
-}
-.po-st-whenoff {
-  margin: 0;
-  font-size: 12px;
-  color: var(--label-2);
-  max-inline-size: 72ch;
 }
 .po-st-notice {
   margin: 0;

@@ -559,3 +559,116 @@ export async function approveExternalPayroll(
 
   return { status: 'ok', id: data as string };
 }
+
+import {
+  buildPayrollDashboardRow,
+  summarizePayrollDashboardRows,
+  type PayrollDashboardData,
+  type PayrollDashboardRow,
+} from './payroll-dashboard';
+export type {
+  PayrollCurrencySummary,
+  PayrollDashboardData,
+  PayrollDashboardRow,
+  PayrollPaymentStatus,
+} from './payroll-dashboard';
+
+export type GetPayrollDashboardResult =
+  | { status: 'ok'; data: PayrollDashboardData }
+  | { status: 'denied' | 'invalid_input' | 'unavailable' };
+
+export async function getPayrollDashboardMonth(
+  effectiveMonthInput: string,
+  actorOverride?: { role: string | null } | null,
+): Promise<GetPayrollDashboardResult> {
+  const actor = actorOverride !== undefined ? actorOverride : await getActor();
+  if (!actor || actor.role !== 'platform_owner') {
+    return { status: 'denied' };
+  }
+
+  const effectiveMonth = normalizeEffectiveMonth(effectiveMonthInput);
+  if (!effectiveMonth) return { status: 'invalid_input' };
+
+  const client = await createSessionClient();
+  if (!client) return { status: 'unavailable' };
+
+  const eligible = await getEligibleEmployees();
+  if (eligible.status === 'denied') return { status: 'denied' };
+  if (eligible.status !== 'ok') return { status: 'unavailable' };
+
+  const employees = eligible.employees;
+  if (employees.length === 0) {
+    return {
+      status: 'ok',
+      data: {
+        effectiveMonth,
+        rows: [],
+        workspaces: [],
+        currencies: [],
+        unconfiguredCount: 0,
+      },
+    };
+  }
+
+  const [{ data: membershipsData, error: membershipsError }, { data: wsData, error: wsError }] =
+    await Promise.all([
+      client
+        .from('workspace_memberships')
+        .select('user_id, workspace_id')
+        .is('revoked_at', null),
+      client.from('workspaces').select('id, name'),
+    ]);
+
+  if (membershipsError || wsError) return { status: 'unavailable' };
+
+  const memberships = (membershipsData ?? []) as {
+    user_id: string;
+    workspace_id: string;
+  }[];
+  const wsMap = new Map<string, string>();
+  for (const w of (wsData ?? []) as { id: string; name: string }[]) {
+    wsMap.set(w.id, w.name);
+  }
+
+  const empWorkspaces = new Map<string, { id: string; name: string }[]>();
+  for (const m of memberships) {
+    const name = wsMap.get(m.workspace_id);
+    if (!name) continue;
+    const list = empWorkspaces.get(m.user_id) ?? [];
+    if (!list.some((w) => w.id === m.workspace_id)) {
+      list.push({ id: m.workspace_id, name });
+    }
+    empWorkspaces.set(m.user_id, list);
+  }
+
+  const monthResults = await Promise.all(
+    employees.map(async (emp) => {
+      const res = await getPayrollMonth({
+        employeeId: emp.userId,
+        effectiveMonth,
+      });
+      return { emp, res };
+    }),
+  );
+
+  const rows: PayrollDashboardRow[] = [];
+  for (const { emp, res } of monthResults) {
+    if (res.status === 'denied') return { status: 'denied' };
+    const state: PayrollMonthState =
+      res.status === 'ok'
+        ? res.data
+        : { salary: null, inputs: [], snapshot: null, approval: null };
+    rows.push(
+      buildPayrollDashboardRow(emp, empWorkspaces.get(emp.userId) ?? [], state),
+    );
+  }
+
+  const allWorkspaces = Array.from(wsMap.entries())
+    .map(([id, name]) => ({ id, name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return {
+    status: 'ok',
+    data: summarizePayrollDashboardRows(effectiveMonth, rows, allWorkspaces),
+  };
+}

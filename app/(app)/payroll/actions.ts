@@ -8,6 +8,7 @@ import {
   approveExternalPayroll,
   getEligibleEmployees,
   getPayrollMonth,
+  getPayrollDashboardMonth,
   type SetBasicSalaryInput,
   type PostMonetaryInputParams,
   type CreateSnapshotParams,
@@ -59,4 +60,8 @@ export async function getEligibleEmployeesAction() {
 
 export async function getPayrollMonthAction(params: GetPayrollMonthParams) {
   return await getPayrollMonth(params);
+}
+
+export async function getPayrollDashboardAction(effectiveMonth: string) {
+  return await getPayrollDashboardMonth(effectiveMonth);
 }

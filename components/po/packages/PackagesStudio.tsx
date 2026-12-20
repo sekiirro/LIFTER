@@ -7,7 +7,8 @@
  * with a client preview (description saving waits PO-BG-11). Money is entered in major units and
  * converted to exact minor units; commission is entered in percent and stored in basis points.
  */
-import { Plus } from 'lucide-react';
+import { Package, Plus } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import {
@@ -35,14 +36,17 @@ import {
 } from '../../../lib/platform-owner/packages';
 import { toMinor } from '../../../lib/platform-owner/team';
 import { Button } from '../../ds/Button';
+import { InfoTooltip } from '../../ds/InfoTooltip';
+import { PageHeader } from '../../ds/PageHeader';
 import { SegmentedControl } from '../../ds/SegmentedControl';
 import { TextField } from '../../ds/TextField';
 import { Toggle } from '../../ds/Toggle';
+import { ThemeStyle } from '../../priorities/shared';
 import { useShellCopy } from '../../shell/wo/hooks';
 import { AlertNotification } from '../../ui/AlertNotification';
 import { ResponsiveDialog } from '../../ui/ResponsiveDialog';
 import { money } from '../overview/format';
-import '../workspaces/workspaces.css';
+import '../workspaces/workspace-directory.css';
 import './packages.css';
 
 type Target = { tier: Tier; column: Column; cell: Cell | null };
@@ -68,6 +72,7 @@ export function PackagesStudio({
   const { locale, dir } = useShellCopy();
   const t = poCopy(locale);
   const router = useRouter();
+  const reducedMotion = useReducedMotion() === true;
   const [market, setMarket] = useState<Market>('Egypt');
   const [type, setType] = useState<PackageType>('Year-round');
   const [target, setTarget] = useState<Target | null>(null);
@@ -89,16 +94,35 @@ export function PackagesStudio({
       if (result.status === 'ok') router.refresh();
     });
 
+  const enterMotion = reducedMotion
+    ? {}
+    : {
+        initial: { opacity: 0, y: 6 },
+        animate: { opacity: 1, y: 0 },
+        transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const },
+      };
+
   return (
-    <main className="po-wd po-pk" dir={dir} data-packages-page="">
-      <header className="po-wd-head">
-        <div className="grid min-w-0 gap-1">
-          <h1 className="m-0 text-large-title text-label">{t.packages}</h1>
-          <p className="m-0 text-subheadline text-label-secondary">
-            {fill(t.pkLead, { name: data.workspaceName })}
-          </p>
-        </div>
-      </header>
+    <motion.main
+      className="po-dir po-pk"
+      dir={dir}
+      data-packages-page=""
+      {...enterMotion}
+    >
+      <ThemeStyle />
+      <PageHeader
+        icon={<Package />}
+        title={t.packages}
+        subtitle={
+          <span className="inline-flex items-center gap-1.5">
+            <bdi>{data.workspaceName}</bdi>
+            <InfoTooltip
+              label={t.packages}
+              text={fill(t.pkLead, { name: data.workspaceName })}
+            />
+          </span>
+        }
+      />
 
       {data.categories.length === 0 ? (
         <section className="po-pk-setup">
@@ -149,7 +173,7 @@ export function PackagesStudio({
                 }))}
               />
             </div>
-            <p className="m-0 text-footnote text-label-secondary po-pk-count">
+            <p className="po-pk-count" role="status" aria-live="polite">
               {matrix.offerCount === 0
                 ? t.pkNoOffers
                 : fill(t.pkOffers, { n: matrix.offerCount })}
@@ -173,6 +197,7 @@ export function PackagesStudio({
                   <tr key={tier}>
                     <th scope="row">
                       <span className="po-pk-tier" data-tier={tier}>
+                        <span className="po-pk-tier-dot" aria-hidden="true" />
                         {tierName(tier)}
                       </span>
                     </th>
@@ -195,24 +220,30 @@ export function PackagesStudio({
                                   length,
                                 })}
                               </span>
-                              <span className="po-pk-price">
-                                {money(
-                                  cell.current.priceMinor,
-                                  cell.current.currency,
-                                  locale,
-                                )}
-                              </span>
-                              <span className="po-pk-name" dir="ltr">
-                                {cell.current.nameEn}
+                              <span className="po-pk-cell-top">
+                                <bdi dir="ltr" className="po-pk-price">
+                                  {money(
+                                    cell.current.priceMinor,
+                                    cell.current.currency,
+                                    locale,
+                                  )}
+                                </bdi>
+                                <span className="po-pk-name" dir="auto">
+                                  {locale === 'ar'
+                                    ? cell.current.nameAr || cell.current.nameEn
+                                    : cell.current.nameEn}
+                                </span>
                               </span>
                               <span className="po-pk-meta">
-                                {cell.current.commissionBp !== null
-                                  ? fill(t.pkCommission, {
+                                {cell.current.commissionBp !== null ? (
+                                  <span>
+                                    {fill(t.pkCommission, {
                                       p: bpToPercentInput(
                                         cell.current.commissionBp,
                                       ),
-                                    })
-                                  : null}
+                                    })}
+                                  </span>
+                                ) : null}
                                 {!cell.offer.available ? (
                                   <span className="po-pk-hidden">
                                     {t.pkHidden}
@@ -228,8 +259,8 @@ export function PackagesStudio({
                                 setTarget({ tier, column, cell: null })
                               }
                             >
-                              <Plus size={14} aria-hidden />
-                              {t.pkAddPrice}
+                              <Plus size={13} aria-hidden />
+                              <span>{t.pkAddPrice}</span>
                               <span className="sr-only">
                                 {' '}
                                 {fill(t.pkCell, {
@@ -265,7 +296,7 @@ export function PackagesStudio({
           onDone={() => router.refresh()}
         />
       ) : null}
-    </main>
+    </motion.main>
   );
 }
 

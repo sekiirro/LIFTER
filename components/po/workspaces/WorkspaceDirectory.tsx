@@ -1,17 +1,25 @@
 'use client';
 
-/*
- * Platform workspace directory (P5-1). Designed from scratch (W9): one scannable table on desktop
- * (workspace · team · clients · net collected · capacity · created) and a stacked list on phones,
- * server-side search / sort / paging for thousands of workspaces, every row opens the workspace
- * studio. Capacity shows "not available yet" until PO-BG-01 lands — never "unlimited" by default.
- */
-import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import { SegmentedControl } from '../../ds/SegmentedControl';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+  type KeyboardEvent,
+} from 'react';
+import { searchWorkspacesAction } from '../../../app/(app)/workspaces/actions';
+import { buttonVariants } from '../../ds/Button';
+import { PageHeader } from '../../ds/PageHeader';
+import FaviconSearch, { type FaviconSearchResult } from '../../ui/FaviconSearch';
+import { ResponsiveDialog } from '../../ui/ResponsiveDialog';
+import { ThemeStyle } from '../../priorities/shared';
+import { AdaptiveSegments } from '../shell/AdaptiveSegments';
 import { useShellCopy } from '../../shell/wo/hooks';
+import { useMediaQuery } from '../../shell/wo/useMediaQuery';
 import { fill, poCopy } from '../../../lib/platform-owner/copy';
 import type {
   WorkspaceDirectory as Directory,
@@ -19,10 +27,12 @@ import type {
   WorkspaceFilter,
   WorkspaceSort,
 } from '../../../lib/platform-owner/workspaces';
+import type { WorkspaceSearchHit } from '../../../lib/platform-owner/workspaces.server';
 import { integer, money } from '../overview/format';
 import { CapacityMeter } from './CapacityMeter';
 import { CreateWorkspace } from './CreateWorkspace';
 import './workspaces.css';
+import './workspace-directory.css';
 
 function initials(name: string) {
   return (
@@ -32,7 +42,7 @@ function initials(name: string) {
       .slice(0, 2)
       .map((part) => Array.from(part)[0] ?? '')
       .join('')
-      .toLocaleUpperCase() || '—'
+      .toLocaleUpperCase() || '\u2014'
   );
 }
 
@@ -47,10 +57,27 @@ export function WorkspaceDirectory({
   const t = poCopy(locale);
   const router = useRouter();
   const pathname = usePathname() ?? '/workspaces';
-  const { query } = directory;
-  const [search, setSearch] = useState(query.q);
+  const { query, rows } = directory;
+  const docked = useMediaQuery('(min-width: 1360px)');
+  const [pending, startTransition] = useTransition();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [dialogId, setDialogId] = useState<string | null>(null);
+  const [searchValue, setSearchValue] = useState(query.q);
+  const [prevQueryQ, setPrevQueryQ] = useState(query.q);
+  if (query.q !== prevQueryQ) {
+    setPrevQueryQ(query.q);
+    setSearchValue(query.q);
+  }
+  const [searchHits, setSearchHits] = useState<WorkspaceSearchHit[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const searchSeq = useRef(0);
+  const pendingSelect = useRef<{ id: string; openDialog: boolean } | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const selected = rows.find((row) => row.id === selectedId) ?? rows[0];
+  const dialogRow = rows.find((row) => row.id === dialogId);
+  const detailsId = 'workspace-directory-details';
 
-  const go = (next: Partial<typeof query>) => {
+  function go(next: Partial<typeof query>) {
     const merged = { ...query, ...next };
     const params = new URLSearchParams();
     if (merged.q) params.set('q', merged.q);
@@ -58,81 +85,324 @@ export function WorkspaceDirectory({
     if (merged.status !== 'active') params.set('status', merged.status);
     if (merged.page > 1) params.set('page', String(merged.page));
     const qs = params.toString();
-    router.push(qs ? `${pathname}?${qs}` : pathname);
-  };
+    startTransition(() => router.push(qs ? `${pathname}?${qs}` : pathname));
+  }
+
+  useEffect(() => {
+    const trimmed = searchValue.trim();
+    if (!trimmed || preview) return;
+    const seq = ++searchSeq.current;
+    const timer = window.setTimeout(() => {
+      setSearchLoading(true);
+      void searchWorkspacesAction(trimmed)
+        .then((res) => {
+          if (seq !== searchSeq.current) return;
+          setSearchHits(res.status === 'ok' ? res.items : []);
+        })
+        .catch(() => {
+          if (seq !== searchSeq.current) return;
+          setSearchHits([]);
+        })
+        .finally(() => {
+          if (seq === searchSeq.current) setSearchLoading(false);
+        });
+    }, 220);
+    return () => window.clearTimeout(timer);
+  }, [searchValue, preview]);
+
+  const effectiveHits = useMemo(() => {
+    const trimmed = searchValue.trim();
+    if (!trimmed) return [];
+    if (preview) {
+      const lower = trimmed.toLowerCase();
+      return rows
+        .filter(
+          (r) =>
+            r.name.toLowerCase().includes(lower) ||
+            r.slug.toLowerCase().includes(lower),
+        )
+        .slice(0, 12)
+        .map((r) => ({
+          id: r.id,
+          name: r.name,
+          slug: r.slug,
+          status: r.status,
+        }));
+    }
+    return searchHits;
+  }, [searchValue, preview, rows, searchHits]);
+
+  useEffect(() => {
+    const pendingTarget = pendingSelect.current;
+    if (!pendingTarget) return;
+    const match = rows.find((row) => row.id === pendingTarget.id);
+    if (!match) return;
+    pendingSelect.current = null;
+    setSelectedId(match.id);
+    if (pendingTarget.openDialog && !docked) {
+      setDialogId(match.id);
+    }
+    requestAnimationFrame(() => {
+      const btn = document.querySelector<HTMLButtonElement>(
+        `[data-ws-row-id="${CSS.escape(match.id)}"]`,
+      );
+      btn?.scrollIntoView({ block: 'nearest' });
+      btn?.focus({ preventScroll: true });
+    });
+  }, [rows, docked]);
+
+  function navigateRows(
+    event: KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    const offsets: Record<string, number> = {
+      ArrowDown: index + 1,
+      ArrowUp: index - 1,
+      Home: 0,
+      End: rows.length - 1,
+    };
+    const offset = offsets[event.key];
+    if (offset === undefined) return;
+    const next = Math.max(0, Math.min(rows.length - 1, offset));
+    const row = rows[next];
+    if (!row) return;
+    event.preventDefault();
+    setSelectedId(row.id);
+    event.currentTarget
+      .closest('ul')
+      ?.querySelectorAll('button')
+      [next]?.focus();
+  }
+
   const studio = (id: string) =>
-    preview
-      ? `/showcase/platform/workspaces/${encodeURIComponent(id)}`
-      : `/workspaces/${encodeURIComponent(id)}`;
+    `${preview ? '/showcase/platform' : ''}/workspaces/${encodeURIComponent(id)}`;
+  const scoped = (path: string, id: string) =>
+    `${preview ? '/showcase/platform' : ''}${path}?workspace=${encodeURIComponent(id)}`;
   const dateFormat = new Intl.DateTimeFormat(
     locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US',
     { dateStyle: 'medium' },
   );
-  const count = (n: number, one: string, many: string) =>
-    n === 1 ? one : fill(many, { n: integer(n, locale) });
-  const team = (row: WorkspaceDirectoryRow) =>
-    row.staff.workspace_owner + row.staff.trainer + row.staff.sales === 0
-      ? t.wdNoTeam
-      : fill(t.wdTeam, {
-          wo: count(row.staff.workspace_owner, t.wdOwners1, t.wdOwnersN),
-          tr: count(row.staff.trainer, t.wdTrainers1, t.wdTrainersN),
-          sa: count(row.staff.sales, t.wdSales1, t.wdSalesN),
-        });
+  const formatCount = (value: number) => integer(value, locale);
+  const statusLabels = useMemo(
+    () => ({
+      active: t.wdStatusActive,
+      archived: t.wdStatusArchived,
+      suspended: t.wdStatusSuspended,
+    }),
+    [t.wdStatusActive, t.wdStatusArchived, t.wdStatusSuspended],
+  );
+  const searchResults = useMemo<FaviconSearchResult[]>(
+    () =>
+      effectiveHits.map((hit) => ({
+        id: hit.id,
+        title: hit.name,
+        description: hit.slug,
+        descriptionDir: 'ltr',
+        monogram: initials(hit.name),
+        badge: hit.status !== query.status ? statusLabels[hit.status] : undefined,
+      })),
+    [effectiveHits, query.status, statusLabels],
+  );
 
+  function handleSelectSuggestion(result: FaviconSearchResult) {
+    const hit = effectiveHits.find((item) => item.id === result.id);
+    if (!hit) return;
+    setSearchValue(hit.name);
+    const onCurrentPage =
+      hit.status === query.status && rows.some((row) => row.id === hit.id);
+    if (onCurrentPage) {
+      setSelectedId(hit.id);
+      if (!docked) setDialogId(hit.id);
+      requestAnimationFrame(() => {
+        const btn = document.querySelector<HTMLButtonElement>(
+          `[data-ws-row-id="${CSS.escape(hit.id)}"]`,
+        );
+        btn?.scrollIntoView({ block: 'nearest' });
+      });
+      return;
+    }
+    pendingSelect.current = { id: hit.id, openDialog: !docked };
+    go({ q: hit.slug, status: hit.status, page: 1 });
+  }
   const summary = [
     directory.summary.workspaces !== null
-      ? fill(t.wdTotal, { n: integer(directory.summary.workspaces, locale) })
+      ? fill(t.wdTotal, { n: formatCount(directory.summary.workspaces) })
       : null,
     directory.summary.collecting !== null
-      ? fill(t.wdCollecting, {
-          n: integer(directory.summary.collecting, locale),
-        })
+      ? fill(t.wdCollecting, { n: formatCount(directory.summary.collecting) })
       : null,
     directory.summary.createdThisMonth !== null
       ? fill(t.wdNewThisMonth, {
-          n: integer(directory.summary.createdThisMonth, locale),
+          n: formatCount(directory.summary.createdThisMonth),
         })
       : null,
   ].filter(Boolean);
+  const count = (n: number, one: string, many: string) =>
+    n === 1 ? one : fill(many, { n: formatCount(n) });
+  const team = (row: WorkspaceDirectoryRow) => [
+    count(row.staff.workspace_owner, t.wdOwners1, t.wdOwnersN),
+    count(row.staff.trainer, t.wdTrainers1, t.wdTrainersN),
+    count(row.staff.sales, t.wdSales1, t.wdSalesN),
+  ];
 
-  const onSearch = (event: FormEvent) => {
-    event.preventDefault();
-    go({ q: search.trim(), page: 1 });
-  };
+  const details = (row: WorkspaceDirectoryRow) => (
+    <div className="po-dir-details">
+      <div className="po-dir-identity">
+        <span className="po-wd-tile" aria-hidden="true">
+          {initials(row.name)}
+        </span>
+        <div className="min-w-0 text-start">
+          <h2 id={docked ? detailsId : undefined}>
+            <bdi>{row.name}</bdi>
+          </h2>
+          <span className="po-dir-meta">
+            <bdi dir="ltr">{row.slug}</bdi>
+          </span>
+        </div>
+      </div>
+      <Link
+        className={buttonVariants({ size: 'md' })}
+        href={studio(row.id)}
+        prefetch={false}
+      >
+        {t.wsOpenStudio}
+        <ChevronRight size={16} className="po-flip" aria-hidden="true" />
+      </Link>
+      <div className="po-dir-actions">
+        <Link
+          className="po-link-btn"
+          href={scoped('/clients', row.id)}
+          prefetch={false}
+        >
+          {t.clients}
+        </Link>
+        <Link
+          className="po-link-btn"
+          href={scoped('/team', row.id)}
+          prefetch={false}
+        >
+          {t.people}
+        </Link>
+        <Link
+          className="po-link-btn"
+          href={scoped('/revenue', row.id)}
+          prefetch={false}
+        >
+          {t.finance}
+        </Link>
+      </div>
+      <dl className="po-dir-facts">
+        <div>
+          <dt>{t.wdStatusFilter}</dt>
+          <dd>{statusLabels[row.status]}</dd>
+        </div>
+        <div>
+          <dt>{t.wdColCreated}</dt>
+          <dd>
+            <time dateTime={row.createdAt}>
+              <bdi>{dateFormat.format(new Date(row.createdAt))}</bdi>
+            </time>
+          </dd>
+        </div>
+        <div>
+          <dt>{t.wdColClients}</dt>
+          <dd className="tabular-nums">
+            <bdi>{formatCount(row.clients)}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt>{t.wdColTeam}</dt>
+          <dd>
+            <ul>
+              {team(row).map((value) => (
+                <li key={value}>{value}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+        <div>
+          <dt>
+            {t.wdColCollected}
+            <span className="po-dir-meta">{t.wdAllTime}</span>
+          </dt>
+          <dd>
+            {directory.reportingAvailable ? (
+              <bdi className="tabular-nums">
+                {money(row.collectedEgp, 'EGP', locale)}
+              </bdi>
+            ) : (
+              '\u2014'
+            )}
+            {row.pendingFx > 0 ? (
+              <span className="po-dir-meta">
+                {fill(t.ccPendingShort, { n: formatCount(row.pendingFx) })}
+              </span>
+            ) : null}
+          </dd>
+        </div>
+        <div className="po-dir-capacity">
+          <dt>{t.wdColCapacity}</dt>
+          <dd>
+            <CapacityMeter capacity={row.capacity} />
+          </dd>
+        </div>
+      </dl>
+    </div>
+  );
 
   return (
-    <main className="po-wd" dir={dir} data-workspaces-page="">
-      <header className="po-wd-head">
-        <div className="grid min-w-0 gap-1">
-          <h1 className="m-0 text-large-title text-label">{t.workspaces}</h1>
-          <p className="m-0 text-subheadline text-label-secondary">
-            {t.wdLead}
-          </p>
-          {summary.length ? (
-            <p className="m-0 text-footnote text-label-secondary tabular-nums">
-              {summary.join(' · ')}
-            </p>
-          ) : null}
-        </div>
-        <CreateWorkspace locale={locale} preview={preview} />
-      </header>
-
-      <div className="po-wd-toolbar">
-        <form role="search" onSubmit={onSearch} className="po-wd-search">
-          <Search size={16} aria-hidden className="po-wd-search-icon" />
-          <input
-            type="search"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label={t.wdSearch}
+    <main className="po-dir" dir={dir} data-workspaces-page="">
+      <ThemeStyle />
+      <PageHeader
+        icon={<Building2 />}
+        title={t.workspaces}
+        subtitle={summary.length ? summary.join(' \u00b7 ') : t.wdLead}
+      />
+      <div className="po-dir-toolbar" aria-busy={pending}>
+        <div className="po-dir-search-box" role="search">
+          <FaviconSearch
+            dir={dir}
+            value={searchValue}
+            onValueChange={(next) => {
+              setSearchValue(next);
+              if (!next.trim()) {
+                searchSeq.current += 1;
+                setSearchHits([]);
+                setSearchLoading(false);
+              }
+            }}
+            onSelect={handleSelectSuggestion}
+            onSubmit={(nextQ) => go({ q: nextQ, page: 1 })}
+            onClear={() => {
+              searchSeq.current += 1;
+              setSearchHits([]);
+              setSearchLoading(false);
+              if (query.q) go({ q: '', page: 1 });
+            }}
+            results={searchResults}
+            loading={Boolean(searchValue.trim()) && !preview && searchLoading}
+            ariaLabel={t.wdSearch}
             placeholder={t.wdSearch}
-            maxLength={120}
-            enterKeyHint="search"
+            clearLabel={t.wdClear}
+            groupLabel={t.workspaces}
+            emptyMessage={
+              searchValue.trim()
+                ? fill(t.wdEmptySearch, { q: searchValue.trim() })
+                : m['s93.ws.empty']
+            }
+            loadingMessage={t.loading}
           />
-        </form>
-        <SegmentedControl<WorkspaceSort>
+        </div>
+        <AdaptiveSegments<WorkspaceFilter>
+          aria-label={t.wdStatusFilter}
+          value={query.status}
+          onValueChange={(status) => go({ status, page: 1 })}
+          segments={(['active', 'suspended', 'archived'] as const).map(
+            (value) => ({ value, label: statusLabels[value] }),
+          )}
+        />
+        <AdaptiveSegments<WorkspaceSort>
           aria-label={t.wdSort}
-          size="sm"
           value={query.sort}
           onValueChange={(sort) => go({ sort, page: 1 })}
           segments={[
@@ -141,145 +411,152 @@ export function WorkspaceDirectory({
             { value: 'collections', label: t.wdSortCollections },
           ]}
         />
-        <SegmentedControl<WorkspaceFilter>
-          aria-label={t.wdStatusFilter}
-          size="sm"
-          value={query.status}
-          onValueChange={(status) => go({ status, page: 1 })}
-          segments={[
-            { value: 'active', label: t.wdStatusActive },
-            { value: 'archived', label: t.wdStatusArchived },
-            { value: 'suspended', label: t.wdStatusSuspended },
-          ]}
-        />
+        <CreateWorkspace locale={locale} preview={preview} />
       </div>
-
       {!directory.reportingAvailable ? (
-        <p className="m-0 text-footnote text-label-secondary" role="note">
+        <p className="po-dir-note" role="note">
           {t.wdReportingDown}
         </p>
       ) : null}
-
-      {directory.rows.length === 0 ? (
-        <div className="po-wd-empty">
-          <p className="m-0 text-body text-label">
-            {query.q
-              ? fill(t.wdEmptySearch, { q: query.q })
-              : m['s93.ws.empty']}
-          </p>
-          {query.q ? (
-            <button
-              type="button"
-              className="po-link-btn"
-              onClick={() => {
-                setSearch('');
-                go({ q: '', page: 1 });
-              }}
-            >
-              {t.wdClear}
-            </button>
-          ) : null}
-        </div>
-      ) : (
-        <div className="po-wd-surface">
-          <table className="po-wd-table">
-            <thead>
-              <tr>
-                <th scope="col">{t.wdColWorkspace}</th>
-                <th scope="col">{t.wdColTeam}</th>
-                <th scope="col" className="num">
-                  {t.wdColClients}
-                </th>
-                <th scope="col" className="num">
-                  <span className="block">{t.wdColCollected}</span>
-                  <span className="po-wd-th-sub">{t.wdAllTime}</span>
-                </th>
-                <th scope="col">{t.wdColCapacity}</th>
-                <th scope="col">{t.wdColCreated}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {directory.rows.map((row) => (
-                <tr key={row.id}>
-                  <th scope="row">
-                    <Link href={studio(row.id)} className="po-wd-name">
-                      <span className="po-wd-tile" aria-hidden>
-                        {initials(row.name)}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="po-wd-title">
-                          <bdi>{row.name}</bdi>
-                          {row.status !== 'active' ? (
-                            <span
-                              className="po-wd-status"
-                              data-status={row.status}
-                            >
-                              {row.status === 'suspended'
-                                ? t.wdStatusSuspended
-                                : t.wdStatusArchived}
-                            </span>
-                          ) : null}
-                        </span>
-                        <span className="po-wd-slug" dir="ltr">
-                          {row.slug}
-                        </span>
-                      </span>
-                    </Link>
-                  </th>
-                  <td className="po-wd-muted">{team(row)}</td>
-                  <td className="num">{integer(row.clients, locale)}</td>
-                  <td className="num">
-                    <span className="block font-semibold">
-                      {money(row.collectedEgp, 'EGP', locale)}
+      <div
+        className="po-dir-layout"
+        data-has-results={rows.length > 0}
+        aria-busy={pending}
+      >
+        <section className="po-dir-list" aria-label={t.workspaces}>
+          <div className="po-dir-listhead" role="status">
+            <span>{statusLabels[query.status]}</span>
+            <span>{fill(t.wdTotal, { n: formatCount(directory.total) })}</span>
+          </div>
+          {rows.length ? (
+            <ul className="po-dir-rows">
+              {rows.map((row, index) => (
+                <li key={row.id}>
+                  <button
+                    type="button"
+                    className="po-dir-row"
+                    data-ws-row-id={row.id}
+                    aria-current={
+                      (docked ? selected?.id : selectedId) === row.id
+                        ? 'true'
+                        : undefined
+                    }
+                    aria-haspopup={docked ? undefined : 'dialog'}
+                    tabIndex={selected?.id === row.id ? 0 : -1}
+                    onKeyDown={(event) => navigateRows(event, index)}
+                    onClick={(event) => {
+                      setSelectedId(row.id);
+                      if (!docked) {
+                        opener.current = event.currentTarget;
+                        setDialogId(row.id);
+                      }
+                    }}
+                  >
+                    <span className="po-wd-tile" aria-hidden="true">
+                      {initials(row.name)}
                     </span>
-                    {row.pendingFx > 0 ? (
-                      <span className="po-wd-pending">
-                        {fill(t.ccPendingShort, {
-                          n: integer(row.pendingFx, locale),
-                        })}
+                    <span className="po-dir-rowname">
+                      <span className="po-dir-rowtitle">
+                        <bdi>{row.name}</bdi>
                       </span>
-                    ) : null}
-                  </td>
-                  <td>
-                    <CapacityMeter capacity={row.capacity} compact />
-                  </td>
-                  <td className="po-wd-muted">
-                    {dateFormat.format(new Date(row.createdAt))}
-                  </td>
-                </tr>
+                      <span className="po-dir-meta">
+                        <bdi dir="ltr">{row.slug}</bdi>
+                      </span>
+                    </span>
+                    <span className="po-dir-rowcount">
+                      <span className="tabular-nums">
+                        <bdi>{formatCount(row.clients)}</bdi>
+                      </span>
+                      <span className="po-dir-meta">{t.wdColClients}</span>
+                    </span>
+                    <ChevronRight
+                      size={16}
+                      className="po-flip"
+                      aria-hidden="true"
+                    />
+                  </button>
+                </li>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {directory.pageCount > 1 ? (
-        <nav className="po-wd-pager" aria-label={t.wdPagination}>
-          <button
-            type="button"
-            className="po-wd-page-btn"
-            disabled={query.page <= 1}
-            onClick={() => go({ page: query.page - 1 })}
-            aria-label={t.wdPrev}
-          >
-            <ChevronLeft size={18} aria-hidden className="po-flip" />
-          </button>
-          <span className="text-footnote text-label-secondary tabular-nums">
-            {fill(t.wdPage, {
-              page: integer(query.page, locale),
-              pages: integer(directory.pageCount, locale),
-            })}
-          </span>
-          <button
-            type="button"
-            className="po-wd-page-btn"
-            disabled={query.page >= directory.pageCount}
-            onClick={() => go({ page: query.page + 1 })}
-            aria-label={t.wdNext}
-          >
-            <ChevronRight size={18} aria-hidden className="po-flip" />
-          </button>
-        </nav>
+            </ul>
+          ) : (
+            <div className="po-dir-empty">
+              <p>
+                {query.q
+                  ? fill(t.wdEmptySearch, { q: query.q })
+                  : m['s93.ws.empty']}
+              </p>
+              {query.q ? (
+                <button
+                  className="po-link-btn"
+                  type="button"
+                  onClick={() => go({ q: '', page: 1 })}
+                >
+                  {t.wdClear}
+                </button>
+              ) : null}
+              {query.status !== 'active' ? (
+                <button
+                  className="po-link-btn"
+                  type="button"
+                  onClick={() => go({ status: 'active', page: 1 })}
+                >
+                  {t.wdStatusActive}
+                </button>
+              ) : null}
+            </div>
+          )}
+          {directory.pageCount > 1 ? (
+            <nav className="po-wd-pager" aria-label={t.wdPagination}>
+              <button
+                type="button"
+                className="po-wd-page-btn"
+                disabled={pending || query.page <= 1}
+                onClick={() => go({ page: query.page - 1 })}
+                aria-label={t.wdPrev}
+              >
+                <ChevronLeft size={18} aria-hidden="true" className="po-flip" />
+              </button>
+              <span className="po-dir-meta tabular-nums">
+                {fill(t.wdPage, {
+                  page: formatCount(query.page),
+                  pages: formatCount(directory.pageCount),
+                })}
+              </span>
+              <button
+                type="button"
+                className="po-wd-page-btn"
+                disabled={pending || query.page >= directory.pageCount}
+                onClick={() => go({ page: query.page + 1 })}
+                aria-label={t.wdNext}
+              >
+                <ChevronRight
+                  size={18}
+                  aria-hidden="true"
+                  className="po-flip"
+                />
+              </button>
+            </nav>
+          ) : null}
+        </section>
+        {selected ? (
+          <aside className="po-dir-inspector" aria-labelledby={detailsId}>
+            {details(selected)}
+          </aside>
+        ) : null}
+      </div>
+      {!docked && dialogRow ? (
+        <ResponsiveDialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setDialogId(null);
+          }}
+          title={t.wdColWorkspace}
+          closeLabel={m['dialog.cancel']}
+          restoreFocusTo={opener}
+          className="po-dir-dialog"
+        >
+          <div dir={dir}>{details(dialogRow)}</div>
+        </ResponsiveDialog>
       ) : null}
     </main>
   );
