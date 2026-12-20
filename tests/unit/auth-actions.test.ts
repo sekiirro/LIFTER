@@ -133,17 +133,20 @@ describe('recovery actions', () => {
     });
     expect(mocks.verifyOtp).not.toHaveBeenCalled();
   });
-  it('verifies only the recovery OTP type', async () => {
+  it('verifies supported recovery and invitation OTP types', async () => {
     expect(
       await verifyRecovery(
         null,
-        form({ token_hash: 'fixture-hash', type: 'signup' }),
+          form({ token_hash: 'fixture-hash', type: 'invite' }),
       ),
     ).toEqual({ status: 'ok' });
     expect(mocks.verifyOtp).toHaveBeenCalledWith({
       token_hash: 'fixture-hash',
-      type: 'recovery',
+      type: 'invite',
     });
+    expect(
+      await verifyRecovery(null, form({ token_hash: 'fixture-hash', type: 'signup' })),
+    ).toEqual({ status: 'invalid_link' });
   });
   it.each(['provider', 'network', 'env'])(
     'hides %s verification failures',

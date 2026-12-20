@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  startTransition,
   useActionState,
   useEffect,
   useRef,
@@ -135,7 +136,7 @@ export function RecoveryForm({
       `${window.location.pathname}${window.location.search}`,
     );
     if (hashParams.get('error') || hashParams.get('error_code')) {
-      setHashState('invalid');
+      startTransition(() => setHashState('invalid'));
       return;
     }
     const accessToken = hashParams.get('access_token');
@@ -146,14 +147,14 @@ export function RecoveryForm({
       !refreshToken ||
       (hashType && hashType !== 'recovery' && hashType !== 'invite')
     ) {
-      setHashState('invalid');
+      startTransition(() => setHashState('invalid'));
       return;
     }
     let cancelled = false;
-    setHashState('verifying');
+    startTransition(() => setHashState('verifying'));
     void establishRecoverySession(accessToken, refreshToken).then((res) => {
       if (cancelled) return;
-      setHashState(res.status === 'ok' ? 'ok' : 'invalid');
+      startTransition(() => setHashState(res.status === 'ok' ? 'ok' : 'invalid'));
     });
     return () => {
       cancelled = true;
