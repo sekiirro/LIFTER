@@ -388,12 +388,12 @@ describe('P15W WO leaderboard view', () => {
   });
 });
 
-describe('P15W workspace chooser (SOL-P15W-10 / AR-P15W-6)', () => {
-  it('renders a design-system Select combobox with long selected workspace name and content-fitted width', async () => {
+describe('P15W workspace chooser (approved menu-button contract)', () => {
+  it('opens by keyboard, selects a workspace, and supports Escape in LTR and RTL', async () => {
     const { WorkspaceSelectNav } =
       await import('../../components/leaderboard/wo/WorkspaceSelectNav');
     const long = 'A very long synthetic workspace name '.repeat(4);
-    const html = renderToStaticMarkup(
+    const view = await mount(
       createElement(WorkspaceSelectNav, {
         workspaces: [
           { id: 'a', name: long },
@@ -401,13 +401,63 @@ describe('P15W workspace chooser (SOL-P15W-10 / AR-P15W-6)', () => {
         ],
         selectedId: 'a',
         label: 'Workspace',
-        closeLabel: 'Close',
         dir: 'ltr',
+        basePath: '/settings',
       }),
     );
-    expect(html).toMatch(/role="combobox"/u);
-    expect(html).toContain('max-w-full');
-    expect(html).toContain(long.trim());
+    const trigger = view.container.querySelector<HTMLButtonElement>('button');
+    expect(trigger?.getAttribute('aria-label')).toContain(long.trim());
+    expect(trigger?.getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+    expect(trigger?.textContent).toContain(long.trim());
+
+    await act(async () => {
+      trigger?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+      );
+    });
+    expect(trigger?.getAttribute('aria-expanded')).toBe('true');
+    expect(document.body.textContent).toContain('B');
+    const menuItems = [
+      ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ];
+    expect(menuItems).toHaveLength(2);
+    await act(async () => {
+      menuItems[1]?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
+      menuItems[1]?.click();
+    });
+    expect(push).toHaveBeenCalledWith('/settings?workspace=b');
+
+    const rtlView = await mount(
+      createElement(WorkspaceSelectNav, {
+        workspaces: [
+          { id: 'a', name: 'اسم مساحة' },
+          { id: 'b', name: 'B' },
+        ],
+        selectedId: 'a',
+        label: 'مساحة العمل',
+        dir: 'rtl',
+        basePath: '/settings',
+      }),
+    );
+    const rtlTrigger =
+      rtlView.container.querySelector<HTMLButtonElement>('button');
+    expect(rtlTrigger?.getAttribute('aria-label')).toContain(
+      'مساحة العمل: اسم مساحة',
+    );
+    await act(async () => {
+      rtlTrigger?.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+      );
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+    });
+    expect(rtlTrigger?.getAttribute('aria-expanded')).toBe('false');
+    await rtlView.unmount();
+    await view.unmount();
   });
 
   it('bounds long workspace lists to 50 options, keeps selected visible, and filters by search', async () => {

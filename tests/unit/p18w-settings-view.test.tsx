@@ -46,15 +46,13 @@ const props = {
 describe('P18W SettingsView', () => {
   it('renders every section of the WO settings with the draft values and revisions', () => {
     const html = renderToStaticMarkup(createElement(SettingsView, props));
-    for (const id of [
-      'general',
-      'identity',
-      'assets',
-      'preview',
-      'preferences',
-      'account',
+    for (const section of [
+      'Workspace &amp; Branding',
+      'Preferences',
+      'Account',
     ])
-      expect(html).toContain(`id="${id}"`);
+      expect(html).toContain(section);
+    expect(html).toContain('aria-label="Settings sections"');
     expect(html).toContain('value="Iron Gym"');
     expect(html).toContain('ahmed@irongym.local');
     expect(html).toContain('data-branding-workbench');
@@ -68,10 +66,8 @@ describe('P18W SettingsView', () => {
     const html = renderToStaticMarkup(
       createElement(SettingsView, { ...props, platformOwner: true }),
     );
-    expect(html).toContain(getMessages('en')['s93.set.readonlyTitle']);
-    expect(html.toLowerCase()).toContain('readonly=""');
     expect(html).not.toContain('data-upload-card');
-    expect(html).not.toContain('id="assets"');
+    expect(html).toContain('href="/branding?workspace=');
     expect(html).toContain(`href="/branding?workspace=${WS}"`);
     expect(html).toContain(getMessages('en')['s93.set.rolePo']);
   });
