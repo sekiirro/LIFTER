@@ -185,12 +185,11 @@ export async function loadPlatformTeam(
   });
 
   const [page, ...summary] = await Promise.all([
-    client.rpc('po_people_directory_search', {
+    client.rpc('po_people_search', {
       p_q: query.q,
       p_role: query.role === 'all' ? null : query.role,
       p_workspace_id: query.workspace,
       p_page: query.page,
-      p_limit: TEAM_PAGE_SIZE,
     }),
     ...summaryCounts,
   ]);
@@ -281,47 +280,4 @@ export async function loadPersonDetail(
       canDeactivate: person.memberships.some((m) => m.active),
     },
   };
-}
-
-/** Server-side autocomplete across all authorized staff (name, email, role, workspace). */
-export async function searchPlatformTeam(
-  text: string,
-  options?: { role?: TeamRole | 'all'; workspace?: string | null },
-): Promise<TeamPersonHit[] | null> {
-  const actor = await getActor();
-  if (!actor || actor.role !== 'platform_owner') return null;
-  const client = await createSessionClient();
-  if (!client) return null;
-  const q = String(text ?? '')
-    .slice(0, 120)
-    .trim();
-  if (!q) return [];
-  const role = options?.role && options.role !== 'all' ? options.role : null;
-  const workspaceId =
-    options?.workspace && isUuid(options.workspace) ? options.workspace : null;
-  const { data, error } = await client.rpc('po_people_directory_search', {
-    p_q: q,
-    p_role: role,
-    p_workspace_id: workspaceId,
-    p_page: 1,
-    p_limit: 12,
-  });
-  if (error) return null;
-  const result = data as {
-    status?: string;
-    rows?: ProfileRow[];
-  } | null;
-  if (result?.status !== 'ok' || !Array.isArray(result.rows)) return null;
-  if (result.rows.length === 0) return [];
-  const hydrated = await hydrate(client, result.rows);
-  if (!hydrated) return null;
-  return hydrated.map((person) => ({
-    userId: person.userId,
-    name: person.name,
-    email: person.email ?? null,
-    role: person.role,
-    workspaces: person.memberships
-      .filter((m) => m.active)
-      .map((m) => m.workspaceName),
-  }));
 }
