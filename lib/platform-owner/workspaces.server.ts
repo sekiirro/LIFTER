@@ -29,6 +29,53 @@ function likePattern(text: string) {
   return `"%${text.replace(/[,()"\\%_*]/g, '')}%"`;
 }
 
+export type WorkspaceSearchHit = {
+  id: string;
+  name: string;
+  slug: string;
+  status: 'active' | 'suspended' | 'archived';
+};
+
+/**
+ * Lightweight server-side search across all authorized workspaces (for combobox suggestions).
+ * Keeps RLS / PO wall intact and returns at most 12 matches ordered by name.
+ */
+export async function searchAuthorizedWorkspaces(
+  rawQuery: string,
+): Promise<
+  | { status: 'ok'; items: WorkspaceSearchHit[] }
+  | { status: 'not_permitted' | 'unavailable' }
+> {
+  const actor = await getActor();
+  if (!actor || actor.deleted || actor.role !== 'platform_owner')
+    return { status: 'not_permitted' };
+  const q = rawQuery.trim().slice(0, 120);
+  if (!q) return { status: 'ok', items: [] };
+  const client = await createSessionClient();
+  if (!client) return { status: 'unavailable' };
+  const safe = q.replace(/[,()"\\%_*]/g, '').trim();
+  if (!safe) return { status: 'ok', items: [] };
+  const { data, error } = await client
+    .from('workspaces')
+    .select('id,name,slug,archived_at,suspended_at')
+    .or(`name.ilike."%${safe}%",slug.ilike."%${safe.toLowerCase()}%"`)
+    .order('name')
+    .order('id')
+    .limit(12);
+  if (error) return { status: 'unavailable' };
+  const items: WorkspaceSearchHit[] = (data ?? []).map((row) => ({
+    id: row.id as string,
+    name: row.name as string,
+    slug: row.slug as string,
+    status: row.suspended_at
+      ? 'suspended'
+      : row.archived_at
+        ? 'archived'
+        : 'active',
+  }));
+  return { status: 'ok', items };
+}
+
 /**
  * Platform workspace directory (P5-1). Server-paged (25) because a platform can hold thousands of
  * workspaces. Collections come from `po_reporting_aggregate` (all time, per workspace, converted to
