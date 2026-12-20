@@ -542,6 +542,9 @@
 }
 
 @media (max-width: 480px) {
+  .page {
+    --cpq-header-offset: max(76px, calc(env(safe-area-inset-top) + 68px));
+  }
   .main {
     padding-inline: 16px;
   }

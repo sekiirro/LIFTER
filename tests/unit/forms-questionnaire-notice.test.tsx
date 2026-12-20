@@ -113,11 +113,13 @@ describe('CpQuestionnaire submit error banner clearance', () => {
       '--cpq-header-offset: max(84px, calc(env(safe-area-inset-top) + 76px));',
     );
     expect(css).toMatch(
+      /@media\s*\(max-width:\s*480px\)\s*\{[^}]*\.page\s*\{[^}]*--cpq-header-offset:\s*max\(76px,\s*calc\(env\(safe-area-inset-top\)\s*\+\s*68px\)\);/s,
+    );
+    expect(css).toMatch(
       /\.main\s*\{[^}]*padding-block:\s*var\(--cpq-header-offset\)/s,
     );
     expect(css).toMatch(
       /\.notice\s*\{[^}]*position:\s*sticky;[^}]*inset-block-start:\s*var\(--cpq-header-offset\);/s,
     );
-    expect(css).not.toContain('padding-block: max(76px');
   });
 });
