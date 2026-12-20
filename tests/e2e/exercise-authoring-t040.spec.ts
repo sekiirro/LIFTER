@@ -33,6 +33,7 @@ let fixture: Awaited<
 >;
 let exerciseId: string;
 let privateExerciseId: string;
+let orderGlobalId: string;
 let orderGlobalName: string;
 let orderPrivateName: string;
 let orderPrefix: string;
@@ -150,6 +151,7 @@ test.beforeAll(async () => {
     },
   });
   if (ordered.error) throw new Error(ordered.error.message);
+  orderGlobalId = ordered.data.exercise_id as string;
   const workspaceOnly = await fixture.po.client.rpc(
     'catalog_write_workspace_exercise',
     {
@@ -219,19 +221,23 @@ for (const locale of ['ar', 'en'] as const) {
           fullPage: true,
         });
 
-        await page.goto(
-          `/exercise-library?workspace=${fixture.wsA.id}&q=${encodeURIComponent(
-            orderPrefix,
-          )}`,
+        await page.goto(`/exercise-library?workspace=${fixture.wsA.id}`);
+        await page
+          .getByRole('searchbox', { name: m['s98.lib.search'] })
+          .fill(orderPrefix);
+        const globalRow = page.locator(`button[data-id="${orderGlobalId}"]`);
+        const privateRow = page.locator(
+          `button[data-id="${privateExerciseId}"]`,
         );
-        const globalRow = page.getByRole('link', { name: orderGlobalName });
-        const privateRow = page.getByRole('link', { name: orderPrivateName });
         await expect(globalRow).toBeVisible();
         await expect(privateRow).toBeVisible();
-        const visibleOrder = await page.getByRole('link').evaluateAll(
-          (links, { prefix, globalName, privateName }) =>
-            links
-              .map((link) => link.textContent?.trim() ?? '')
+        await expect(
+          page.locator(`button[data-id="${exerciseId}"]`),
+        ).toHaveCount(0);
+        const visibleOrder = await page.locator('button[data-id]').evaluateAll(
+          (buttons, { prefix, globalName, privateName }) =>
+            buttons
+              .map((button) => button.textContent?.trim() ?? '')
               .filter((text) => text.includes(prefix))
               .map((text) =>
                 text.startsWith(globalName) ? globalName : privateName,
@@ -243,18 +249,6 @@ for (const locale of ['ar', 'en'] as const) {
           },
         );
         expect(visibleOrder).toEqual([orderGlobalName, orderPrivateName]);
-        await expect(globalRow).toHaveAttribute(
-          'href',
-          new RegExp(
-            `^/exercise-library/[0-9a-f-]+\\?workspace=${fixture.wsA.id}$`,
-          ),
-        );
-        await expect(privateRow).toHaveAttribute(
-          'href',
-          new RegExp(
-            `^/exercise-library/[0-9a-f-]+\\?workspace=${fixture.wsA.id}&scope=workspace$`,
-          ),
-        );
         await assertAxe(page);
         await page.screenshot({
           path: join(
@@ -263,6 +257,54 @@ for (const locale of ['ar', 'en'] as const) {
           ),
           fullPage: true,
         });
+
+        for (const [id, name, muscle] of [
+          [orderGlobalId, orderGlobalName, m['catalog.taxonomy.muscle.chest']],
+          [
+            privateExerciseId,
+            orderPrivateName,
+            m['catalog.taxonomy.muscle.lats'],
+          ],
+        ] as const) {
+          await page.locator(`button[data-id="${id}"]`).click();
+          const inspector =
+            viewport.width < 1100
+              ? page.getByRole('dialog')
+              : page.getByRole('complementary', { name: m['s98.lib.details'] });
+          await expect(inspector.getByRole('heading', { name })).toBeVisible();
+          await expect(
+            inspector.getByText(muscle, { exact: true }).first(),
+          ).toBeVisible();
+          await expect(page).toHaveURL(new RegExp(`[?&]exercise=${id}(?:&|$)`));
+          if (viewport.width < 1100) await page.keyboard.press('Escape');
+        }
+        for (const [id, name, muscle, suffix] of [
+          [
+            orderGlobalId,
+            orderGlobalName,
+            m['catalog.taxonomy.muscle.chest'],
+            '',
+          ],
+          [
+            privateExerciseId,
+            orderPrivateName,
+            m['catalog.taxonomy.muscle.lats'],
+            '&scope=workspace',
+          ],
+        ] as const) {
+          await page.goto(
+            `/exercise-library/${id}?workspace=${fixture.wsA.id}${suffix}`,
+          );
+          await expect(page.getByRole('heading', { name })).toBeVisible();
+          const detail = page
+            .getByTestId('exercise-detail')
+            .filter({ visible: true })
+            .first();
+          await expect(detail).toBeVisible();
+          await expect(
+            detail.getByText(muscle, { exact: true }).first(),
+          ).toBeVisible();
+        }
 
         await page.goto('/exercise-library/new');
         const editor = page.getByTestId('exercise-form');
