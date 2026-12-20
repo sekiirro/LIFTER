@@ -39,16 +39,16 @@ import {
   WorkspaceMark,
 } from '../../core/BookPrimitives';
 
-const P_COLOR = 'var(--doc-color-36e2c9)';
-const C_COLOR = 'var(--doc-color-5b8cff)';
-const F_COLOR = 'var(--doc-color-b48cff)';
+const P_COLOR = '#36E2C9';
+const C_COLOR = '#5B8CFF';
+const F_COLOR = '#B48CFF';
 const MEAL_BAR_COLORS = (tokens: DocumentBrandInfo['tokens']) => [
   tokens.brandHi,
   tokens.brand,
-  'var(--doc-color-7c6bff)',
-  'var(--doc-color-36e2c9)',
-  'var(--doc-color-5b8cff)',
-  'var(--doc-color-b48cff)',
+  '#7C6BFF',
+  '#36E2C9',
+  '#5B8CFF',
+  '#B48CFF',
 ];
 
 function MacroInline({

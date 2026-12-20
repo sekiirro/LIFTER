@@ -4,14 +4,14 @@
  * Scoped under `.pulse` so application Light/Dark modes never affect the book.
  */
 .pulse {
-  --ink: var(--doc-color-f3f6fb);
-  --ink-2: var(--doc-color-aeb9cc);
-  --ink-3: var(--doc-color-76839a);
-  --line: var(--doc-color-rgba-255-255-255-0-09);
-  --panel: var(--doc-color-rgba-255-255-255-0-035);
-  --p: var(--doc-color-36e2c9);
-  --c: var(--doc-color-5b8cff);
-  --f: var(--doc-color-b48cff);
+  --ink: #f3f6fb;
+  --ink-2: #aeb9cc;
+  --ink-3: #76839a;
+  --line: rgba(255, 255, 255, 0.09);
+  --panel: rgba(255, 255, 255, 0.035);
+  --p: #36e2c9;
+  --c: #5b8cff;
+  --f: #b48cff;
   color: var(--ink);
   font-size: 9pt;
   line-height: 1.45;
@@ -20,7 +20,7 @@
   line-height: 1.6;
 }
 .pulse .pg {
-  background: var(--doc-color-05070d);
+  background: #05070d;
 }
 .pulse .kick {
   display: flex;
@@ -138,19 +138,31 @@
 .pulse .cv-mid {
   position: absolute;
   top: 26mm;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
   max-width: 132mm;
 }
-.pulse[dir='rtl'] .cv-mid {
-  inset-inline-start: auto;
+.pulse .cv-mid:where(:dir(ltr)) {
+  inset-inline-start: 0;
   inset-inline-end: 0;
+}
+.pulse .cv-mid:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.pulse[dir='rtl'] .cv-mid {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
 }
 .pulse .cv-bottom {
   position: absolute;
+  bottom: 0;
+}
+.pulse .cv-bottom:where(:dir(ltr)) {
   inset-inline-start: 0;
   inset-inline-end: 0;
-  bottom: 0;
+}
+.pulse .cv-bottom:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
 }
 .pulse .cv-mid-w {
   max-width: 96mm;
@@ -188,7 +200,7 @@
   margin-top: 6mm;
   padding: 2mm 3.2mm;
   border-radius: 2.2mm;
-  background: var(--doc-color-rgba-5-7-13-0-78);
+  background: rgba(5, 7, 13, 0.78);
   border: 0.25mm solid var(--line);
   text-align: start;
   font-size: 7.4pt;
@@ -196,7 +208,7 @@
   white-space: nowrap;
 }
 .pulse[dir='rtl'] .cv-art-lab {
-  text-align: end;
+  text-align: start;
 }
 .pulse .cv-art-lab b {
   display: block;
@@ -304,7 +316,7 @@
   border-top: 0.8mm solid var(--brand);
 }
 .pulse .ov-rest {
-  border-top: 0.8mm solid var(--doc-color-7c6bff);
+  border-top: 0.8mm solid #7c6bff;
 }
 .pulse .ov-day header {
   display: flex;
@@ -326,8 +338,8 @@
   color: var(--brand-ink);
 }
 .pulse .pill-rest {
-  background: var(--doc-color-2a2450);
-  color: var(--doc-color-d5ccff);
+  background: #2a2450;
+  color: #d5ccff;
 }
 .pulse .ov-use {
   font-size: 7pt;
@@ -439,7 +451,7 @@
   position: relative;
   height: 2.2mm;
   border-radius: 2mm;
-  background: var(--doc-color-rgba-255-255-255-0-07);
+  background: rgba(255, 255, 255, 0.07);
 }
 .pulse .bl-p {
   position: absolute;
@@ -454,12 +466,17 @@
   bottom: -1mm;
   width: 0.5mm;
   border-radius: 0.3mm;
-  background: var(--doc-color-fff);
+  background: #fff;
+}
+.pulse .bl-g:where(:dir(ltr)) {
   inset-inline-start: var(--x);
 }
-.pulse[dir='rtl'] .bl-g {
-  inset-inline-start: auto;
+.pulse .bl-g:where(:dir(rtl)) {
   inset-inline-end: var(--x);
+}
+.pulse[dir='rtl'] .bl-g {
+  inset-inline-end: auto;
+  inset-inline-start: var(--x);
 }
 .pulse .bl-v {
   font-size: 7pt;
@@ -512,15 +529,20 @@
   content: '';
   position: absolute;
   top: 3.35mm;
-  inset-inline-start: 50%;
   width: 100%;
   height: 0.3mm;
   background: var(--brand);
   opacity: 0.7;
 }
-.pulse[dir='rtl'] .wk li:not(:last-child)::after {
-  inset-inline-start: auto;
+.pulse .wk li:not(:last-child):where(:dir(ltr))::after {
+  inset-inline-start: 50%;
+}
+.pulse .wk li:not(:last-child):where(:dir(rtl))::after {
   inset-inline-end: 50%;
+}
+.pulse[dir='rtl'] .wk li:not(:last-child)::after {
+  inset-inline-end: auto;
+  inset-inline-start: 50%;
 }
 .pulse .wk-dot {
   width: 7mm;
@@ -538,9 +560,9 @@
   color: var(--brand-ink);
 }
 .pulse .wk-rest .wk-dot {
-  background: var(--doc-color-0b0e18);
-  border: 0.35mm solid var(--doc-color-7c6bff);
-  color: var(--doc-color-b9aeff);
+  background: #0b0e18;
+  border: 0.35mm solid #7c6bff;
+  color: #b9aeff;
 }
 .pulse .wk-d {
   font-size: 6.6pt;
@@ -556,7 +578,7 @@
   padding: 0 0.6mm;
 }
 .pulse .wk-rest b {
-  color: var(--doc-color-b9aeff);
+  color: #b9aeff;
   font-weight: 500;
 }
 .pulse .wk em {
@@ -614,15 +636,21 @@
   position: relative;
   margin: 1.4mm 0 2mm;
   border-radius: 3mm;
-  background: var(--doc-color-rgba-255-255-255-0-05);
+  background: rgba(255, 255, 255, 0.05);
 }
 .pulse .sb-t i {
   position: absolute;
   bottom: 0;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
   border-radius: 3mm;
   background: linear-gradient(0deg, var(--brand-lo), var(--brand-hi));
+}
+.pulse .sb-t i:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.pulse .sb-t i:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
 }
 .pulse .sb-c strong {
   font-size: 7.6pt;
@@ -663,13 +691,18 @@
 }
 .pulse .rs figcaption {
   position: absolute;
-  inset-inline-start: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
   text-align: center;
   font-size: 10pt;
   font-weight: 700;
   line-height: 1;
+}
+.pulse .rs figcaption:where(:dir(ltr)) {
+  inset-inline-start: 50%;
+}
+.pulse .rs figcaption:where(:dir(rtl)) {
+  inset-inline-end: 50%;
 }
 .pulse .rs figcaption small {
   display: block;
@@ -802,10 +835,16 @@
   content: '';
   position: absolute;
   top: -0.3mm;
-  inset-inline-start: 6mm;
-  inset-inline-end: 6mm;
   height: 0.5mm;
   background: linear-gradient(90deg, transparent, var(--brand-hi), transparent);
+}
+.pulse .ml:where(:dir(ltr))::before {
+  inset-inline-start: 6mm;
+  inset-inline-end: 6mm;
+}
+.pulse .ml:where(:dir(rtl))::before {
+  inset-inline-end: 6mm;
+  inset-inline-start: 6mm;
 }
 .pulse .ml > header {
   display: flex;
@@ -895,7 +934,7 @@
   margin: 2.2mm 0 0.6mm;
   padding: 1.4mm 2.4mm;
   border-inline-start: 0.6mm solid var(--p);
-  background: var(--doc-color-rgba-54-226-201-0-06);
+  background: rgba(54, 226, 201, 0.06);
   border-radius: 0 1.5mm 1.5mm 0;
   font-size: 7.6pt;
   color: var(--ink-2);
@@ -963,17 +1002,17 @@
 }
 .pulse[dir='rtl'] .fl > li.f > :first-child,
 .pulse[dir='rtl'] .f-alt > :first-child {
-  padding-inline-start: 1mm;
-  padding-inline-end: 0;
+  padding-inline-end: 1mm;
+  padding-inline-start: 0;
 }
 .pulse[dir='rtl'] .fl > li.f > :last-child,
 .pulse[dir='rtl'] .f-alt > :last-child {
-  padding-inline-start: 0;
-  padding-inline-end: 1mm;
+  padding-inline-end: 0;
+  padding-inline-start: 1mm;
 }
 .pulse[dir='rtl'] .fk,
 .pulse[dir='rtl'] .fl .mc {
-  text-align: start;
+  text-align: end;
 }
 .pulse .q {
   font-size: 11.5pt;
@@ -1027,18 +1066,18 @@
   margin-bottom: 1.2mm;
 }
 .pulse[dir='rtl'] .alts {
-  border-inline-start: 0;
-  border-inline-end: 0.4mm solid var(--f);
-  margin-inline-start: 0;
-  margin-inline-end: 4mm;
-  padding-inline-start: 0;
-  padding-inline-end: 4mm;
+  border-inline-end: 0;
+  border-inline-start: 0.4mm solid var(--f);
+  margin-inline-end: 0;
+  margin-inline-start: 4mm;
+  padding-inline-end: 0;
+  padding-inline-start: 4mm;
 }
 .pulse .or {
   display: block;
   font-size: 6.2pt;
   font-weight: 700;
-  color: var(--doc-color-0b0e18);
+  color: #0b0e18;
   background: var(--f);
   border-radius: 2mm;
   text-align: center;
@@ -1072,11 +1111,17 @@
 .pulse .cn {
   margin-top: 4mm;
   position: relative;
-  background: var(--doc-color-rgba-5-7-13-0-82);
+  background: rgba(5, 7, 13, 0.82);
   border-radius: 3mm;
   padding: 3mm 3.4mm 1mm;
+}
+.pulse .cn:where(:dir(ltr)) {
   margin-inline-start: -3.4mm;
   margin-inline-end: -3.4mm;
+}
+.pulse .cn:where(:dir(rtl)) {
+  margin-inline-end: -3.4mm;
+  margin-inline-start: -3.4mm;
 }
 .pulse .cn h3 {
   display: flex;
@@ -1094,7 +1139,7 @@
   align-items: center;
   justify-content: center;
   background: var(--p);
-  color: var(--doc-color-05070d);
+  color: #05070d;
   font-size: 8pt;
 }
 .pulse .cn b {
@@ -1148,8 +1193,8 @@
   padding-inline-start: 5mm;
 }
 .pulse[dir='rtl'] .cn-t td + td {
-  padding-inline-start: 0;
-  padding-inline-end: 5mm;
+  padding-inline-end: 0;
+  padding-inline-start: 5mm;
 }
 .pulse .cn-t i {
   display: block;
@@ -1170,8 +1215,8 @@
   padding-inline-start: 6mm;
 }
 .pulse[dir='rtl'] .cn-t2 td + td {
-  padding-inline-start: 0;
-  padding-inline-end: 6mm;
+  padding-inline-end: 0;
+  padding-inline-start: 6mm;
 }
 
 /* exercises */
@@ -1206,8 +1251,8 @@
   padding-inline-end: 3mm !important;
 }
 .pulse[dir='rtl'] .ex-m {
-  padding-inline-end: 0 !important;
-  padding-inline-start: 3mm !important;
+  padding-inline-start: 0 !important;
+  padding-inline-end: 3mm !important;
 }
 .pulse .ex h3 {
   font-size: 11pt;
@@ -1261,10 +1306,10 @@
   line-height: 1.45;
 }
 .pulse[dir='rtl'] .ex-cue {
-  padding-inline-start: 0;
-  padding-inline-end: 2.2mm;
-  border-inline-start: 0;
-  border-inline-end: 0.5mm solid var(--p);
+  padding-inline-end: 0;
+  padding-inline-start: 2.2mm;
+  border-inline-end: 0;
+  border-inline-start: 0.5mm solid var(--p);
 }
 .pulse .ex-cue b {
   color: var(--p);
@@ -1281,8 +1326,8 @@
   margin-inline-end: 1.4mm;
 }
 .pulse[dir='rtl'] .ex-alt .sw {
-  margin-inline-end: 0;
-  margin-inline-start: 1.4mm;
+  margin-inline-start: 0;
+  margin-inline-end: 1.4mm;
 }
 .pulse .ex-alt small {
   color: var(--ink-3);
@@ -1296,7 +1341,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--doc-color-0b0e18);
+  color: #0b0e18;
   background: var(--f);
   padding: 0.2mm 1.6mm;
   border-radius: 2mm;
@@ -1314,12 +1359,17 @@
 .pulse .ex-rx {
   width: 28mm;
   text-align: end;
+}
+.pulse .ex-rx:where(:dir(ltr)) {
   padding-inline-end: 2.5mm !important;
 }
-.pulse[dir='rtl'] .ex-rx {
-  text-align: start;
-  padding-inline-end: 0 !important;
+.pulse .ex-rx:where(:dir(rtl)) {
   padding-inline-start: 2.5mm !important;
+}
+.pulse[dir='rtl'] .ex-rx {
+  text-align: end;
+  padding-inline-start: 0 !important;
+  padding-inline-end: 2.5mm !important;
 }
 .pulse .ex-rx b {
   display: block;
@@ -1362,8 +1412,8 @@
   margin-top: 4mm;
   padding: 3mm 4mm;
   border-radius: 3mm;
-  border: 0.3mm dashed var(--doc-color-rgba-180-140-255-0-5);
-  color: var(--doc-color-c9bcff);
+  border: 0.3mm dashed rgba(180, 140, 255, 0.5);
+  color: #c9bcff;
   font-size: 8pt;
   overflow: hidden;
 }
@@ -1375,10 +1425,16 @@
 }
 .pulse .rb svg {
   position: absolute;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
   bottom: 0;
   width: 100%;
   height: 4mm;
   opacity: 0.4;
+}
+.pulse .rb svg:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.pulse .rb svg:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
 }

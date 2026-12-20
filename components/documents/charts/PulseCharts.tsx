@@ -16,10 +16,10 @@ import {
 } from '../../../lib/documents/localization';
 import type { MacroTargets } from '../../../lib/documents/types';
 
-const P_COLOR = 'var(--doc-color-36e2c9)';
-const C_COLOR = 'var(--doc-color-5b8cff)';
-const F_COLOR = 'var(--doc-color-b48cff)';
-const VIOLET_GLOW = 'var(--doc-color-7c5cff)';
+const P_COLOR = '#36E2C9';
+const C_COLOR = '#5B8CFF';
+const F_COLOR = '#B48CFF';
+const VIOLET_GLOW = '#7C5CFF';
 
 function polarToCart(
   cx: number,
@@ -120,7 +120,7 @@ function PulseDefs({
         <path
           d="M6 0H0V6"
           fill="none"
-          stroke="var(--doc-color-ffffff)"
+          stroke="#ffffff"
           strokeOpacity="0.045"
           strokeWidth="0.18"
         />
@@ -168,7 +168,7 @@ export function PulseNutritionCoverBg({
       aria-hidden="true"
     >
       <PulseDefs idPrefix={idPrefix} tokens={tokens} />
-      <rect width="180" height="240" fill="var(--doc-color-04060b)" />
+      <rect width="180" height="240" fill="#04060B" />
       <rect width="180" height="240" fill={`url(#${idPrefix}grid)`} />
       {rings.map((ring) => (
         <circle
@@ -198,7 +198,7 @@ export function PulseNutritionCoverBg({
           cy={cy}
           r="54"
           fill="none"
-          stroke="var(--doc-color-fff)"
+          stroke="#fff"
           strokeOpacity="0.06"
           strokeWidth="0.25"
         />
@@ -207,7 +207,7 @@ export function PulseNutritionCoverBg({
           cy={cy}
           r="63"
           fill="none"
-          stroke="var(--doc-color-fff)"
+          stroke="#fff"
           strokeOpacity="0.06"
           strokeWidth="0.25"
         />
@@ -216,7 +216,7 @@ export function PulseNutritionCoverBg({
           cy={cy}
           r="72"
           fill="none"
-          stroke="var(--doc-color-fff)"
+          stroke="#fff"
           strokeOpacity="0.06"
           strokeWidth="0.25"
         />
@@ -225,7 +225,7 @@ export function PulseNutritionCoverBg({
           cy={cy}
           r="44"
           fill="none"
-          stroke="var(--doc-color-fff)"
+          stroke="#fff"
           strokeOpacity="0.05"
           strokeWidth="2.4"
         />
@@ -319,7 +319,7 @@ export function PulseWorkoutCoverBg({
       aria-hidden="true"
     >
       <PulseDefs idPrefix={idPrefix} tokens={tokens} />
-      <rect width="180" height="240" fill="var(--doc-color-04060b)" />
+      <rect width="180" height="240" fill="#04060B" />
       <rect width="180" height="240" fill={`url(#${idPrefix}grid)`} />
       <circle
         cx={isRtl ? 162 : 18}
@@ -381,7 +381,7 @@ export function PulseWorkoutCoverBg({
                 cx={x + barW / 2}
                 cy={y + 4.5}
                 r="2.2"
-                fill="var(--doc-color-ffffff)"
+                fill="#ffffff"
                 opacity="0.9"
               />
             </g>
@@ -389,7 +389,7 @@ export function PulseWorkoutCoverBg({
         })}
         <path
           d={`M${startX - 6} ${baseBottom + 2}H${startX + totalW + 6}`}
-          stroke="var(--doc-color-ffffff)"
+          stroke="#ffffff"
           strokeOpacity="0.18"
           strokeWidth="0.3"
         />
@@ -427,7 +427,7 @@ export function PulseInnerPageBg({
       aria-hidden="true"
     >
       <PulseDefs idPrefix={idPrefix} tokens={tokens} />
-      <rect width="180" height="240" fill="var(--doc-color-05070d)" />
+      <rect width="180" height="240" fill="#05070D" />
       <rect width="180" height="240" fill={`url(#${idPrefix}grid)`} />
       <circle
         cx={withHeaderWave ? 150 : 170}
@@ -492,7 +492,7 @@ export function PulseEnergyDonut({
           cy="50"
           r="41.5"
           fill="none"
-          stroke="var(--doc-color-ffffff)"
+          stroke="#ffffff"
           strokeOpacity="0.06"
           strokeWidth="9"
         />
@@ -514,7 +514,7 @@ export function PulseEnergyDonut({
           cy="50"
           r="31"
           fill="none"
-          stroke="var(--doc-color-ffffff)"
+          stroke="#ffffff"
           strokeOpacity="0.08"
           strokeWidth="0.3"
         />
@@ -558,7 +558,7 @@ export function PulseRoseChart({
           cy="50"
           r="42"
           fill="none"
-          stroke="var(--doc-color-fff)"
+          stroke="#fff"
           strokeOpacity="0.07"
           strokeWidth="0.25"
         />
@@ -567,7 +567,7 @@ export function PulseRoseChart({
           cy="50"
           r="28.5"
           fill="none"
-          stroke="var(--doc-color-fff)"
+          stroke="#fff"
           strokeOpacity="0.07"
           strokeWidth="0.25"
         />
@@ -576,7 +576,7 @@ export function PulseRoseChart({
           cy="50"
           r="15"
           fill="none"
-          stroke="var(--doc-color-fff)"
+          stroke="#fff"
           strokeOpacity="0.07"
           strokeWidth="0.25"
         />
