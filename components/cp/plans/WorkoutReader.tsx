@@ -54,6 +54,15 @@ function repsText(item: WorkoutExportItem, locale: Locale): string | null {
     : `${n(item.reps.min)}–${n(item.reps.max)}`;
 }
 
+function alternativeCount(count: number, locale: Locale) {
+  const value = formatUiNumber(count, locale);
+  if (locale === 'en')
+    return count === 1 ? '1 alternative' : value + ' alternatives';
+  if (count === 1) return 'بديل واحد';
+  if (count === 2) return 'بديلين';
+  return value + (count % 100 >= 3 && count % 100 <= 10 ? ' بدائل' : ' بديل');
+}
+
 function loadText(
   set: WorkoutExportItem['sets'][number],
   labels: WorkoutLabels,
@@ -62,7 +71,7 @@ function loadText(
   if (set.load.mode === 'bodyweight') return labels.bodyweight;
   const mode =
     set.load.mode === 'added_weight' ? labels.addedWeight : labels.assisted;
-  return `${mode} ${localizeUiDigits(set.load.value, locale)} ${set.load.unit}`;
+  return `${mode} \u2066${localizeUiDigits(set.load.value, locale)} ${set.load.unit}\u2069`;
 }
 
 function Exercise({
@@ -103,6 +112,9 @@ function Exercise({
   if (item.rir !== undefined)
     chips.push(L(t('workout.rir', { n: n(item.rir) })));
   if (warmups) chips.push(L(t('workout.warmups', { n: n(warmups) })));
+  if (video) chips.push(t('workout.watch'));
+  if (item.alternatives.length)
+    chips.push(alternativeCount(item.alternatives.length, locale));
 
   return (
     <li className={styles.exercise} data-open={open ? '' : undefined}>
@@ -118,9 +130,9 @@ function Exercise({
           </h3>
           {chips.length ? (
             <ul className={styles.chips}>
-              {chips.map((c) => (
+              {chips.map((c, i) => (
                 <li key={c} className={styles.chip}>
-                  {c}
+                  {i === 0 && working && reps ? <bdi dir="ltr">{c}</bdi> : c}
                 </li>
               ))}
             </ul>
@@ -129,9 +141,9 @@ function Exercise({
         {hasDetails ? (
           <button
             type="button"
-            className={`${styles.toggle} cp-press`}
+            className={styles.toggle}
             aria-expanded={open}
-            aria-controls={panelId}
+            aria-controls={open ? panelId : undefined}
             onClick={() => setOpen((v) => !v)}
           >
             <span className={styles.srOnly}>
@@ -144,105 +156,102 @@ function Exercise({
           </button>
         ) : null}
       </div>
-      <AnimatePresence initial={false}>
-        {open ? (
-          <motion.div
-            key="panel"
-            id={panelId}
-            className={styles.panel}
-            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
-            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={reduce ? { duration: 0.15 } : spring.ui}
-          >
-            <div className={styles.panelInner}>
-              {item.description ? (
-                <div className={styles.block}>
-                  <h4 className={styles.blockTitle}>{labels.description}</h4>
-                  <p className={styles.text}>
-                    <bdi>{item.description}</bdi>
-                  </p>
-                </div>
-              ) : null}
-              {item.sets.length ? (
-                <table className={styles.sets}>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('workout.set')}</th>
-                      <th scope="col">{labels.setType}</th>
-                      <th scope="col">{labels.load}</th>
+      {open ? (
+        <motion.div
+          id={panelId}
+          className={styles.panel}
+          initial={reduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.15 }}
+        >
+          <div className={styles.panelInner}>
+            {item.description ? (
+              <div className={styles.block}>
+                <h4 className={styles.blockTitle}>{labels.description}</h4>
+                <p className={styles.text}>
+                  <bdi>{item.description}</bdi>
+                </p>
+              </div>
+            ) : null}
+            {/* Static set prescriptions need row and column headers without interactive grid controls. */}
+            {item.sets.length ? (
+              <table className={styles.sets}>
+                <thead>
+                  <tr>
+                    <th scope="col">{t('workout.set')}</th>
+                    <th scope="col">{labels.setType}</th>
+                    <th scope="col">{labels.load}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {item.sets.map((s, i) => (
+                    <tr key={i} data-type={s.type}>
+                      <td className={styles.num}>{n(i + 1)}</td>
+                      <td>
+                        {s.type === 'warmup' ? labels.warmUp : labels.working}
+                      </td>
+                      <td>
+                        <bdi>{loadText(s, labels, locale)}</bdi>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {item.sets.map((s, i) => (
-                      <tr key={i} data-type={s.type}>
-                        <td className={styles.num}>{n(i + 1)}</td>
-                        <td>
-                          {s.type === 'warmup' ? labels.warmUp : labels.working}
-                        </td>
-                        <td>
-                          <bdi>{loadText(s, labels, locale)}</bdi>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : null}
-              {item.notes ? (
-                <div className={styles.block}>
-                  <h4 className={styles.blockTitle}>{labels.notes}</h4>
-                  <p className={styles.text}>
-                    <bdi>{item.notes}</bdi>
-                  </p>
-                </div>
-              ) : null}
-              {item.alternatives.length ? (
-                <div className={styles.block}>
-                  <h4 className={styles.blockTitle}>
-                    <Repeat2 size={15} aria-hidden /> {labels.alternatives}
-                  </h4>
-                  <ul className={styles.alts}>
-                    {item.alternatives.map((alt, i) => {
-                      const altVideo = safeUrl(alt.videoUrl);
-                      return (
-                        <li key={i} className={styles.alt}>
-                          <bdi dir="ltr" lang="en">
-                            {alt.name}
-                          </bdi>
-                          {altVideo ? (
-                            <a
-                              className={styles.altVideo}
-                              href={altVideo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label={t('workout.alternativeVideo', {
-                                name: alt.name,
-                              })}
-                            >
-                              <PlayCircle size={18} aria-hidden />
-                            </a>
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ) : null}
-              {video ? (
-                <a
-                  className={`${styles.watch} cp-press`}
-                  href={video}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <PlayCircle size={18} aria-hidden />
-                  {t('workout.watch')}
-                </a>
-              ) : null}
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+                  ))}
+                </tbody>
+              </table>
+            ) : null}
+            {item.notes ? (
+              <div className={styles.block}>
+                <h4 className={styles.blockTitle}>{labels.notes}</h4>
+                <p className={styles.text}>
+                  <bdi>{item.notes}</bdi>
+                </p>
+              </div>
+            ) : null}
+            {item.alternatives.length ? (
+              <div className={styles.block}>
+                <h4 className={styles.blockTitle}>
+                  <Repeat2 size={15} aria-hidden /> {labels.alternatives}
+                </h4>
+                <ul className={styles.alts}>
+                  {item.alternatives.map((alt, i) => {
+                    const altVideo = safeUrl(alt.videoUrl);
+                    return (
+                      <li key={i} className={styles.alt}>
+                        <bdi dir="ltr" lang="en">
+                          {alt.name}
+                        </bdi>
+                        {altVideo ? (
+                          <a
+                            className={styles.altVideo}
+                            href={altVideo}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={t('workout.alternativeVideo', {
+                              name: alt.name,
+                            })}
+                          >
+                            <PlayCircle size={18} aria-hidden />
+                          </a>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
+            {video ? (
+              <a
+                className={`${styles.watch} cp-press`}
+                href={video}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <PlayCircle size={18} aria-hidden />
+                {t('workout.watch')}
+              </a>
+            ) : null}
+          </div>
+        </motion.div>
+      ) : null}
     </li>
   );
 }
@@ -370,10 +379,13 @@ export function WorkoutReader({
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={active}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            initial={reduce ? false : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
-            transition={spring.ui}
+            exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.1 } }}
+            transition={{
+              duration: reduce ? 0 : 0.2,
+              ease: [0.22, 1, 0.36, 1],
+            }}
           >
             {day?.kind === 'rest' ? (
               <div className={styles.rest}>
@@ -405,7 +417,23 @@ export function WorkoutReader({
                           t('workout.exercises', {
                             n: formatUiNumber(day.items.length, locale),
                           }),
-                        )}{' '}
+                        )}
+                    {(() => {
+                      const workingSets = day.items.reduce(
+                        (sum, it) =>
+                          sum +
+                          it.sets.filter((s) => s.type === 'working').length,
+                        0,
+                      );
+                      return workingSets > 0
+                        ? `${locale === 'ar' ? '، ' : ' · '}${localizeUiDigits(
+                            t('workout.setsOnly', {
+                              n: formatUiNumber(workingSets, locale),
+                            }),
+                            locale,
+                          )}`
+                        : '';
+                    })()}{' '}
                     <InfoTip label={t('info.workout.label')}>
                       {t('info.workout')}
                     </InfoTip>

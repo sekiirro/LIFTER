@@ -58,7 +58,11 @@ export default async function ClientWorkoutPage({
   const t = cpCopy(locale);
   const unread = notices.status === 'ok' ? unreadCount(notices.notices) : 0;
   const frame = (body: ReactNode) => (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <ClientShell locale={locale} active="workout" unread={unread}>
           {body}

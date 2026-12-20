@@ -1,4 +1,5 @@
 import { cookies } from 'next/headers';
+import { cpCopy } from '../../../lib/client-portal/copy';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireActor } from '../../../lib/auth/actor';
@@ -12,6 +13,9 @@ import { LeaderboardDashboardNotice } from '../../../components/leaderboard/Dash
 import { Alert } from '../../../components/ui/Alert';
 import { Bidi } from '../../../components/ui/Bidi';
 import { EmptyState } from '../../../components/ui/States';
+import { CpRoot } from '../../../components/cp/core/CpRoot';
+import { ClientShell } from '../../../components/cp/shell/ClientShell';
+import { unreadCount } from '../../../lib/client-portal/today';
 import { SubscriptionFacts } from '../../../components/client-portal/SubscriptionFacts';
 import { ClientNotices } from '../../../components/client-portal/ClientNotices';
 import {
@@ -36,59 +40,74 @@ export default async function ClientPlansPage() {
       : 'not_shown';
   const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
+  const unread = notices.status === 'ok' ? unreadCount(notices.notices) : 0;
 
   return (
-    <main className={styles.main}>
-      <h1>{m['client.portal.title']}</h1>
-      <SubscriptionFacts
-        subscription={overview.subscription}
-        locale={locale}
-        messages={m}
-      />
-      {leaderboardNotice === 'first_view' && (
-        <LeaderboardDashboardNotice messages={m} />
-      )}
-      {/* FR-004: the restricted dashboard shows only status, end date and the restricted state. */}
-      {shouldShowClientNotices(overview.status) && (
-        <ClientNotices result={notices} locale={locale} messages={m} />
-      )}
-      {overview.status === 'restricted' ? (
-        <Alert
-          tone="warning"
-          title={m['client.portal.restricted']}
-          data-testid="client-portal-restricted"
-        />
-      ) : (
-        <section aria-labelledby="delivered-plans" className={styles.panel}>
-          <h2 id="delivered-plans">{m['client.portal.deliveredPlans']}</h2>
-          {overview.plans.length === 0 ? (
-            <EmptyState title={m['client.portal.emptyPlans']} />
-          ) : (
-            <ul className={styles.list} data-testid="client-portal-plans">
-              {overview.plans.map((plan) => (
-                <li key={plan.planId} className={styles.panel}>
-                  <strong>
-                    {plan.kind === 'workout'
-                      ? m['client.portal.workout']
-                      : m['client.portal.nutrition']}
-                  </strong>
-                  <p className={styles.meta}>
-                    {m['client.portal.revision']}{' '}
-                    <Bidi>{formatCount(plan.revisionNumber, locale)}</Bidi>
-                    {' · '}
-                    <time dateTime={plan.publishedAt}>
-                      <Bidi>{formatPublishedAt(plan.publishedAt, locale)}</Bidi>
-                    </time>
-                  </p>
-                  <Link className={styles.link} href={`/plans/${plan.planId}`}>
-                    {m['client.portal.viewPlan']}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+    <CpRoot>
+      <ClientShell locale={locale} active={null} unread={unread}>
+        <div className={`${styles.main} ${styles.archive}`}>
+          <h1>{m['client.portal.title']}</h1>
+          <SubscriptionFacts
+            subscription={overview.subscription}
+            locale={locale}
+            messages={m}
+          />
+          {leaderboardNotice === 'first_view' && (
+            <LeaderboardDashboardNotice messages={m} />
           )}
-        </section>
-      )}
-    </main>
+          {overview.status === 'restricted' ? (
+            <Alert
+              tone="warning"
+              title={m['client.portal.restricted']}
+              data-testid="client-portal-restricted"
+            />
+          ) : (
+            <section
+              aria-labelledby="delivered-plans"
+              className={styles.delivered}
+            >
+              <h2 id="delivered-plans">{m['client.portal.deliveredPlans']}</h2>
+              {overview.plans.length === 0 ? (
+                <EmptyState title={m['client.portal.emptyPlans']} />
+              ) : (
+                <ul className={styles.list} data-testid="client-portal-plans">
+                  {overview.plans.map((plan) => (
+                    <li key={plan.planId} className={styles.panel}>
+                      <strong>
+                        {plan.kind === 'workout'
+                          ? m['client.portal.workout']
+                          : m['client.portal.nutrition']}
+                      </strong>
+                      <p className={styles.meta}>
+                        {m['client.portal.revision']}{' '}
+                        <Bidi>{formatCount(plan.revisionNumber, locale)}</Bidi>
+                        {' · '}
+                        <time dateTime={plan.publishedAt}>
+                          <Bidi>
+                            {formatPublishedAt(plan.publishedAt, locale)}
+                          </Bidi>
+                        </time>
+                      </p>
+                      <Link
+                        className={styles.link}
+                        href={`/plans/${plan.planId}`}
+                      >
+                        {plan.kind === 'workout'
+                          ? cpCopy(locale)('kitchen.partial.openWorkout')
+                          : cpCopy(locale)('kitchen.partial.openNutrition')}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+          {/* FR-004: the restricted dashboard shows only status, end date and the restricted state. */}
+          {shouldShowClientNotices(overview.status) && (
+            <ClientNotices result={notices} locale={locale} messages={m} />
+          )}
+        </div>
+      </ClientShell>
+    </CpRoot>
   );
 }

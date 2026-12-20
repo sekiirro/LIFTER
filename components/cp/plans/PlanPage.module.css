@@ -1,9 +1,53 @@
 .page {
   inline-size: 100%;
-  max-inline-size: 880px;
+  max-inline-size: var(--cp-reader-max, 880px);
   margin-inline: auto;
   padding: clamp(20px, 4vw, 40px) var(--cp-gutter) 32px;
   display: grid;
   gap: clamp(20px, 3vw, 32px);
   min-inline-size: 0;
+}
+
+.page[data-testid='client-nutrition-plan'] {
+  --stage-gutter: max(var(--cp-gutter), 4vw, calc((100vw - 1420px) / 2));
+  max-inline-size: none;
+  padding-inline: var(--stage-gutter);
+  padding-block-start: 0;
+  gap: 0;
+}
+
+.page[data-testid='client-nutrition-plan']:has([data-feature-meal='0']) {
+  --meal-paper: var(--cp-token-fff) 7e6;
+}
+
+.page[data-testid='client-nutrition-plan']:has([data-feature-meal='1']) {
+  --meal-paper: var(--cp-token-eaf4df);
+}
+
+.page[data-testid='client-nutrition-plan']:has([data-feature-meal='2']) {
+  --meal-paper: var(--cp-token-eeedff);
+}
+
+.page[data-testid='client-nutrition-plan']:has([data-feature-meal='3']) {
+  --meal-paper: var(--cp-token-ffefec);
+}
+
+:root[data-theme='dark']
+  .page[data-testid='client-nutrition-plan']:has([data-feature-meal='0']) {
+  --meal-paper: var(--cp-token-261f16);
+}
+
+:root[data-theme='dark']
+  .page[data-testid='client-nutrition-plan']:has([data-feature-meal='1']) {
+  --meal-paper: var(--cp-token-11271e);
+}
+
+:root[data-theme='dark']
+  .page[data-testid='client-nutrition-plan']:has([data-feature-meal='2']) {
+  --meal-paper: var(--cp-token-211f36);
+}
+
+:root[data-theme='dark']
+  .page[data-testid='client-nutrition-plan']:has([data-feature-meal='3']) {
+  --meal-paper: var(--cp-token-301e24);
 }
