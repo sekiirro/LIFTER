@@ -1,10 +1,9 @@
-﻿.orbit {
-  --paper-soft: var(--cp-token-meal-paper-soft-0-light);
-  --paper: var(--meal-paper, var(--cp-token-fff) 7e6);
-  --band: var(--cp-token-f9d78b);
-  --ink: var(--cp-token-282011);
-  --quiet: var(--cp-token-66583d);
-  --accent: var(--cp-token-ae5305);
+.orbit {
+  --paper: var(--meal-paper, #fff7e6);
+  --band: #f9d78b;
+  --ink: #282011;
+  --quiet: #66583d;
+  --accent: #ae5305;
   isolation: isolate;
   position: relative;
   display: grid;
@@ -21,60 +20,53 @@
   touch-action: pan-y pinch-zoom;
 }
 .orbit[data-art='1'] {
-  --paper-soft: var(--cp-token-meal-paper-soft-1-light);
-  --paper: var(--meal-paper, var(--cp-token-eaf4df));
-  --band: var(--cp-token-b5d894);
-  --ink: var(--cp-token-172c1e);
-  --quiet: var(--cp-token-40573e);
-  --accent: var(--cp-token-2f702e);
+  --paper: var(--meal-paper, #eaf4df);
+  --band: #b5d894;
+  --ink: #172c1e;
+  --quiet: #40573e;
+  --accent: #2f702e;
 }
 .orbit[data-art='2'] {
-  --paper-soft: var(--cp-token-meal-paper-soft-2-light);
-  --paper: var(--meal-paper, var(--cp-token-eeedff));
-  --band: var(--cp-token-c5bdf2);
-  --ink: var(--cp-token-292142);
-  --quiet: var(--cp-token-56516b);
-  --accent: var(--cp-token-6142ae);
+  --paper: var(--meal-paper, #eeedff);
+  --band: #c5bdf2;
+  --ink: #292142;
+  --quiet: #56516b;
+  --accent: #6142ae;
 }
 .orbit[data-art='3'] {
-  --paper-soft: var(--cp-token-meal-paper-soft-3-light);
-  --paper: var(--meal-paper, var(--cp-token-ffefec));
-  --band: var(--cp-token-ffbbae);
-  --ink: var(--cp-token-361c20);
-  --quiet: var(--cp-token-70444a);
-  --accent: var(--cp-token-a73148);
+  --paper: var(--meal-paper, #ffefec);
+  --band: #ffbbae;
+  --ink: #361c20;
+  --quiet: #70444a;
+  --accent: #a73148;
 }
 :root[data-theme='dark'] .orbit {
-  --paper-soft: var(--cp-token-meal-paper-soft-0-dark);
-  --paper: var(--meal-paper, var(--cp-token-261f16));
-  --band: var(--cp-token-694722);
-  --ink: var(--cp-token-fff) 8ef;
-  --quiet: var(--cp-token-e6d7c0);
-  --accent: var(--cp-token-ffc574);
+  --paper: var(--meal-paper, #261f16);
+  --band: #694722;
+  --ink: #fff8ef;
+  --quiet: #e6d7c0;
+  --accent: #ffc574;
 }
 :root[data-theme='dark'] .orbit[data-art='1'] {
-  --paper-soft: var(--cp-token-meal-paper-soft-1-dark);
-  --paper: var(--meal-paper, var(--cp-token-11271e));
-  --band: var(--cp-token-2c523a);
-  --ink: var(--cp-token-f2ffeb);
-  --quiet: var(--cp-token-c6dfca);
-  --accent: var(--cp-token-b7f298);
+  --paper: var(--meal-paper, #11271e);
+  --band: #2c523a;
+  --ink: #f2ffeb;
+  --quiet: #c6dfca;
+  --accent: #b7f298;
 }
 :root[data-theme='dark'] .orbit[data-art='2'] {
-  --paper-soft: var(--cp-token-meal-paper-soft-2-dark);
-  --paper: var(--meal-paper, var(--cp-token-211f36));
-  --band: var(--cp-token-493f76);
-  --ink: var(--cp-token-f6f3ff);
-  --quiet: var(--cp-token-d3cce8);
-  --accent: var(--cp-token-ccbbff);
+  --paper: var(--meal-paper, #211f36);
+  --band: #493f76;
+  --ink: #f6f3ff;
+  --quiet: #d3cce8;
+  --accent: #ccbbff;
 }
 :root[data-theme='dark'] .orbit[data-art='3'] {
-  --paper-soft: var(--cp-token-meal-paper-soft-3-dark);
-  --paper: var(--meal-paper, var(--cp-token-301e24));
-  --band: var(--cp-token-6b3343);
-  --ink: var(--cp-token-fff) 0ef;
-  --quiet: var(--cp-token-edc8ce);
-  --accent: var(--cp-token-ffa99a);
+  --paper: var(--meal-paper, #301e24);
+  --band: #6b3343;
+  --ink: #fff0ef;
+  --quiet: #edc8ce;
+  --accent: #ffa99a;
 }
 .ribbon {
   position: absolute;
@@ -117,8 +109,8 @@
 .plate {
   position: absolute;
   inset: 2%;
-  filter: drop-shadow(0 18px 15px var(--cp-token-shadow-meal-19))
-    drop-shadow(0 4px 4px var(--cp-token-shadow-meal-13));
+  filter: drop-shadow(0 18px 15px rgb(49 30 8 / 0.19))
+    drop-shadow(0 4px 4px rgb(49 30 8 / 0.13));
 }
 .canvas {
   position: absolute;
@@ -166,7 +158,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   padding: 8px;
-  box-shadow: 0 6px 18px var(--cp-token-000) 2;
+  box-shadow: 0 6px 18px #0002;
 }
 .share strong {
   font-size: clamp(1.35rem, 2.1vw, 1.875rem);
@@ -386,7 +378,7 @@
 }
 .rail .photo {
   inline-size: 46px;
-  filter: drop-shadow(0 2px 3px var(--cp-token-000) 2);
+  filter: drop-shadow(0 2px 3px #0002);
 }
 @media (hover: hover) {
   .controls button:hover {
@@ -591,7 +583,7 @@
     inline-size: clamp(50px, 4.2vw, 70px);
   }
   .rail button[aria-pressed='true'] {
-    background: var(--paper-soft);
+    background: color-mix(in srgb, var(--paper) 76%, white);
     box-shadow: 0 0 0 1.5px var(--ink);
   }
   :root[data-theme='dark'] .rail button[aria-pressed='true'] {
