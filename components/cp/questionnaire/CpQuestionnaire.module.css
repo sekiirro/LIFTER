@@ -3,6 +3,7 @@
  * Floating global header keeps short-question midpoint aligned to viewport midpoint.
  */
 .page {
+  --cpq-header-offset: max(84px, calc(env(safe-area-inset-top) + 76px));
   position: relative;
   isolation: isolate;
   min-block-size: 100dvh;
@@ -24,7 +25,7 @@
   align-items: stretch;
   justify-content: center;
   gap: 16px;
-  padding-block: max(84px, calc(env(safe-area-inset-top) + 76px));
+  padding-block: var(--cpq-header-offset);
   padding-inline: var(--cp-gutter, 20px);
   transition: max-inline-size 260ms
     var(--cp-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
@@ -446,6 +447,9 @@
 
 /* ---------- Notices, loading, done, history ---------- */
 .notice {
+  position: sticky;
+  inset-block-start: var(--cpq-header-offset);
+  z-index: 15;
   display: grid;
   gap: 6px;
   margin: 0;
@@ -453,15 +457,26 @@
   border-radius: 14px;
   font-size: 14px;
   font-weight: 500;
+  scroll-margin-block-start: var(--cpq-header-offset);
 }
 
 .notice[data-tone='error'] {
-  background: var(--tinted-red, var(--fill-4));
+  background:
+    linear-gradient(
+      var(--tinted-red, var(--fill-4)),
+      var(--tinted-red, var(--fill-4))
+    ),
+    var(--cp-canvas);
   color: var(--sys-red-text, var(--sys-red));
 }
 
 .notice[data-tone='warning'] {
-  background: var(--tinted-orange, var(--fill-4));
+  background:
+    linear-gradient(
+      var(--tinted-orange, var(--fill-4)),
+      var(--tinted-orange, var(--fill-4))
+    ),
+    var(--cp-canvas);
   color: var(--sys-orange-text, var(--sys-orange));
 }
 
@@ -529,7 +544,6 @@
 @media (max-width: 480px) {
   .main {
     padding-inline: 16px;
-    padding-block: max(76px, calc(env(safe-area-inset-top) + 68px));
   }
   .stageGroup {
     gap: 16px;

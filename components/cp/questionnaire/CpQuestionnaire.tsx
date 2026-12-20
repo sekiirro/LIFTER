@@ -894,7 +894,12 @@ export function CpQuestionnaire({
         <IntakeSmokeBackdrop />
         {header}
         <main className={styles.main}>
-          <p role="alert" className={styles.notice} data-tone="error">
+          <p
+            role="alert"
+            className={styles.notice}
+            data-tone="error"
+            data-notice-placement="below-header"
+          >
             {messages['forms.invalidForm']}
           </p>
         </main>
@@ -911,7 +916,12 @@ export function CpQuestionnaire({
         data-width={isWideStep ? 'wide' : 'reading'}
       >
         {state === 'conflict' && (
-          <div role="status" className={styles.notice} data-tone="warning">
+          <div
+            role="status"
+            className={styles.notice}
+            data-tone="warning"
+            data-notice-placement="below-header"
+          >
             <strong>{messages['forms.conflictTitle']}</strong>
             <span>{messages['forms.conflictBody']}</span>
             <CpButton tone="secondary" onClick={() => void reloadLatestDraft()}>
@@ -920,12 +930,22 @@ export function CpQuestionnaire({
           </div>
         )}
         {state === 'missing-required' && (
-          <p role="alert" className={styles.notice} data-tone="error">
+          <p
+            role="alert"
+            className={styles.notice}
+            data-tone="error"
+            data-notice-placement="below-header"
+          >
             {messages['forms.submitMissing']}
           </p>
         )}
         {state === 'submit-error' && (
-          <p role="alert" className={styles.notice} data-tone="error">
+          <p
+            role="alert"
+            className={styles.notice}
+            data-tone="error"
+            data-notice-placement="below-header"
+          >
             {messages['forms.submitFailed']}
           </p>
         )}
