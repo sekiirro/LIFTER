@@ -102,7 +102,8 @@
   font-weight: 600;
   background: color-mix(in srgb, var(--label-2) 10%, var(--fill-4));
   color: var(--label);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label-3) 26%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--label-3) 26%, transparent);
 }
 
 .po-pk-tier-dot {
@@ -116,7 +117,8 @@
 .po-pk-tier[data-tier='2'] {
   background: color-mix(in srgb, var(--sys-orange) 14%, transparent);
   color: var(--sys-orange-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sys-orange) 28%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--sys-orange) 28%, transparent);
 }
 
 .po-pk-tier[data-tier='2'] .po-pk-tier-dot {
@@ -174,7 +176,8 @@
    the "Hidden" badge plus a dashed perimeter instead of dimming. */
 .po-pk-cell[data-hidden] {
   background: transparent;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--separator) 72%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--separator) 72%, transparent);
 }
 
 @media (hover: hover) {

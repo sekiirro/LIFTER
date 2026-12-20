@@ -151,7 +151,11 @@
 
 .po-pr-kpi[data-active='true'] {
   border-color: var(--tint);
-  background: color-mix(in srgb, var(--pr-panel, var(--bg-grouped-secondary)) 90%, var(--tint) 10%);
+  background: color-mix(
+    in srgb,
+    var(--pr-panel, var(--bg-grouped-secondary)) 90%,
+    var(--tint) 10%
+  );
 }
 
 .po-pr-kpi-top {
@@ -348,7 +352,8 @@
   text-transform: uppercase;
   letter-spacing: var(--type-caption-1-tracking);
   border-radius: 0;
-  border-block-end: 1px solid color-mix(in srgb, var(--separator) 55%, transparent);
+  border-block-end: 1px solid
+    color-mix(in srgb, var(--separator) 55%, transparent);
 }
 
 .po-pr-table[data-loc='ar'] .po-pr-head {
@@ -426,7 +431,14 @@
 }
 
 .po-pr-row-btn[data-selected='true'] {
-  background: var(--pr-sel, color-mix(in srgb, var(--tint) 11%, var(--pr-panel, var(--bg-grouped-secondary))));
+  background: var(
+    --pr-sel,
+    color-mix(
+      in srgb,
+      var(--tint) 11%,
+      var(--pr-panel, var(--bg-grouped-secondary))
+    )
+  );
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 36%, transparent);
 }
 
@@ -467,7 +479,10 @@
 }
 
 .po-pr-avatar[data-role='trainer'] {
-  background: var(--tinted-green, color-mix(in srgb, var(--sys-green) 14%, transparent));
+  background: var(
+    --tinted-green,
+    color-mix(in srgb, var(--sys-green) 14%, transparent)
+  );
   color: var(--sys-green-text);
 }
 
