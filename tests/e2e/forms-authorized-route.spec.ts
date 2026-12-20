@@ -783,7 +783,8 @@ test('approved F15 controls render in both locales, themes, and widths', async (
             'I barely feel hungry',
             'Very strong hunger',
           ]);
-        const slider = page.getByRole('slider');
+        const questionnaire = page.locator('[data-cp]');
+        const slider = questionnaire.getByRole('slider');
         expect(await slider.getAttribute('aria-valuemin')).toBe('0');
         expect(await slider.getAttribute('aria-valuemax')).toBe('10');
         const feedbackCases = [
@@ -834,7 +835,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
             .slice(0, imageAlts.length)
             .map((choice) => `${choice.split('-')[1]}%`),
         );
-        const gallery = page
+        const gallery = questionnaire
           .getByRole('group')
           .and(page.locator('[data-control="elastic-body-fat-gallery"]'));
         const previousImage = gallery.getByRole('button', {
