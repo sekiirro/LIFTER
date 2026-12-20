@@ -926,33 +926,6 @@ type QuestionControlProps = {
 
 export function QuestionControl({ onChange, ...rest }: QuestionControlProps) {
   const viaArrow = useRef(false);
-  const usesInfoCards =
-    ['T01', 'N01'].includes(rest.question.id) &&
-    rest.question.optionDescriptions?.some(
-      (description) => description.en.trim() || description.ar.trim(),
-    );
-  const useIntakeControl =
-    rest.question.presentation !== undefined ||
-    usesInfoCards ||
-    [
-      'B04',
-      'T03',
-      'T04',
-      'T06',
-      'T07.liked',
-      'T07.disliked',
-      'T08',
-      'N02',
-      'N03',
-      'N07.meal_count',
-      'N07.training_timing',
-      'N08',
-      'N09.liked',
-      'N09.disliked',
-      'N10',
-      'N11',
-      'N12',
-    ].includes(rest.question.id);
   return (
     <div
       style={{ display: 'contents' }}
@@ -963,27 +936,16 @@ export function QuestionControl({ onChange, ...rest }: QuestionControlProps) {
         viaArrow.current = false;
       }}
     >
-      {useIntakeControl ? (
-        <QuestionControlRegistry
-          question={rest.question}
-          value={rest.value}
-          answers={rest.answers}
-          profileValue={rest.profileValue}
-          locale={rest.locale}
-          messages={rest.messages}
-          disabled={rest.disabled}
-          onChange={(value) =>
-            onChange(value, { viaArrowKey: viaArrow.current })
-          }
-        />
-      ) : (
-        <QuestionControlInner
-          {...rest}
-          onChange={(value) =>
-            onChange(value, { viaArrowKey: viaArrow.current })
-          }
-        />
-      )}
+      <QuestionControlRegistry
+        question={rest.question}
+        value={rest.value}
+        answers={rest.answers}
+        profileValue={rest.profileValue}
+        locale={rest.locale}
+        messages={rest.messages}
+        disabled={rest.disabled}
+        onChange={(value) => onChange(value, { viaArrowKey: viaArrow.current })}
+      />
     </div>
   );
 }
@@ -1137,15 +1099,16 @@ function QuestionControlInner({
     const step = question.validation?.step ?? 1;
     const hasValue = typeof value === 'number' && Number.isFinite(value);
     const score = hasValue ? value : minimum;
-    const feedback =
-      question.id === 'N11'
+    const feedback = hasValue
+      ? question.id === 'N11'
         ? (getN11Feedback(score, locale) ??
           question.feedbackBands?.find(
             (band) => score >= band.min && score <= band.max,
           )?.text)
         : question.feedbackBands?.find(
             (band) => score >= band.min && score <= band.max,
-          )?.text;
+          )?.text
+      : undefined;
     const tickCount =
       step === 1 && maximum - minimum <= 12 ? maximum - minimum + 1 : 0;
     const ticks = Array.from({ length: tickCount }, (_, i) => minimum + i);
@@ -1420,15 +1383,15 @@ function LocalizedNumberField({
   const [lastValue, setLastValue] = useState<number | undefined>(value);
   if (value !== lastValue) {
     const parsedDraft = Number(normalizeLocalizedNumberInput(draftText));
-    if (!(
-      draftText.trim() !== '' &&
-      Number.isFinite(parsedDraft) &&
-      parsedDraft === value
-    )) {
+    if (
+      !(
+        draftText.trim() !== '' &&
+        Number.isFinite(parsedDraft) &&
+        parsedDraft === value
+      )
+    ) {
       setDraftText(
-        typeof value === 'number' && Number.isFinite(value)
-          ? String(value)
-          : '',
+        typeof value === 'number' && Number.isFinite(value) ? String(value) : '',
       );
     }
     setLastValue(value);
@@ -1439,8 +1402,7 @@ function LocalizedNumberField({
   const outOfRange =
     normalized !== '' &&
     Number.isFinite(parsed) &&
-    ((min !== undefined && parsed < min) ||
-      (max !== undefined && parsed > max));
+    ((min !== undefined && parsed < min) || (max !== undefined && parsed > max));
   const invalidSyntax =
     normalized !== '' && !/^-?\d*(?:\.\d*)?$/.test(normalized);
 
@@ -1455,7 +1417,9 @@ function LocalizedNumberField({
           disabled={disabled}
           aria-invalid={outOfRange || invalidSyntax || undefined}
           placeholder={
-            min !== undefined && max !== undefined ? `${min}–${max}` : undefined
+            min !== undefined && max !== undefined
+              ? `${min}–${max}`
+              : undefined
           }
           value={draftText}
           onChange={(event) => {

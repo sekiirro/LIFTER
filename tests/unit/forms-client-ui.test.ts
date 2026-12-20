@@ -344,7 +344,28 @@ describe('QuestionFlow', () => {
       }),
     );
     expect(slider).toContain('type="range"');
-    expect(slider).toContain('Score feedback');
+    expect(slider).not.toContain('Score feedback');
+    const answeredSlider = renderToStaticMarkup(
+      createElement(QuestionFlow, {
+        locale: 'en',
+        questions: [
+          {
+            id: 'slider',
+            sectionId: 's',
+            type: 'slider',
+            required: true,
+            title: { en: 'Score', ar: 'Ø§Ù„ØªÙ‚ÙŠÙŠÙ…' },
+            labels: { minimum: 'Low', middle: 'Mid', maximum: 'High' },
+            validation: { min: 0, max: 10, step: 1 },
+            feedbackBands: [{ min: 0, max: 10, text: 'Score feedback' }],
+          },
+        ],
+        initialAnswers: { slider: 5 },
+        adapter,
+        assignmentId: 'answered-slider',
+      }),
+    );
+    expect(answeredSlider).toContain('Score feedback');
   });
 
   it('renders the approved N07 English timing strings and canonical Arabic labels', () => {
