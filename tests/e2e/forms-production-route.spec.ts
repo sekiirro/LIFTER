@@ -255,7 +255,10 @@ test('production Builder keeps its tools in view and supports keyboard reorderin
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeInViewport();
 
-  await page.getByRole('button', { name: 'Outline' }).click();
+  const outlineToggle = page.getByRole('button', { name: 'Outline' });
+  if ((await outlineToggle.getAttribute('aria-pressed')) !== 'true')
+    await outlineToggle.click();
+  await expect(outlineToggle).toHaveAttribute('aria-pressed', 'true');
   const outlines = page.locator('.tfs-outline-list');
   const outlineCount = await outlines.count();
   const outlineVisibility = await outlines.evaluateAll((nodes) =>

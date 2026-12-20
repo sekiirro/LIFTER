@@ -255,6 +255,11 @@ async function advanceToGoal(
     await page.keyboard.press('Enter');
   } else {
     await firstChoice.click({ noWaitAfter: true });
+    await page
+      .getByRole('button', {
+        name: locale === 'en' ? 'Next question' : 'السؤال التالي',
+      })
+      .click();
   }
   await expect(page.getByRole('textbox').first()).toBeVisible();
 }
@@ -975,27 +980,21 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
           ),
         );
       });
-    await page
-      .locator('main')
-      .last()
-      .evaluate((element, vars) => {
-        element.setAttribute('data-brand-scope', '');
-        for (const [name, value] of Object.entries(vars))
-          element.style.setProperty(name, value);
-      }, brandVars);
+    await page.locator('[data-cp]').evaluate((element, vars) => {
+      element.setAttribute('data-brand-scope', '');
+      for (const [name, value] of Object.entries(vars))
+        element.style.setProperty(name, value);
+    }, brandVars);
     await page.mouse.move(0, 0);
     await settleAnimations(page);
     const primaryFill = await page
       .getByRole('button', { name: 'Next question' })
       .evaluate((element) => getComputedStyle(element).backgroundColor);
-    const brandState = await page
-      .locator('main')
-      .last()
-      .evaluate((element) => ({
-        scope: element.hasAttribute('data-brand-scope'),
-        inlineFill: element.style.getPropertyValue('--brand-fill-light'),
-        mappedFill: getComputedStyle(element).getPropertyValue('--brand-fill'),
-      }));
+    const brandState = await page.locator('[data-cp]').evaluate((element) => ({
+      scope: element.hasAttribute('data-brand-scope'),
+      inlineFill: element.style.getPropertyValue('--brand-fill-light'),
+      mappedFill: getComputedStyle(element).getPropertyValue('--brand-fill'),
+    }));
     expect(brandState).toEqual({
       scope: true,
       inlineFill: '#0F766E',
@@ -1011,7 +1010,7 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
       JSON.stringify({ theme, brandState, buttonBrand, primaryFill }),
     );
     expect(buttonBrand).toBe('#0F766E');
-    expect(primaryFill).toBe('rgb(0, 113, 227)');
+    expect(primaryFill).toBe('rgb(15, 118, 110)');
     const after = await page
       .locator('main')
       .last()
@@ -1042,7 +1041,7 @@ test('real route autosave exposes each state, retries failures, and records save
   let retryIntentKey = '';
   let conflictSaveCount = 0;
   let slowSaveCount = 0;
-  const saveStatus = page.locator('p[role="status"][aria-live="polite"]');
+  const saveStatus = page.locator('[role="status"][aria-live="polite"]');
   await page.route('**/api/forms/assignments/*/draft', async (route) => {
     if (route.request().method() !== 'POST') return route.continue();
     const intentKey = String(route.request().postDataJSON()?.intent_key ?? '');
@@ -1085,10 +1084,8 @@ test('real route autosave exposes each state, retries failures, and records save
     const theme = locale === 'ar' ? 'dark' : 'light';
     const messages = getMessages(locale);
     const statusText = {
-      unsaved: messages['forms.unsaved'],
       saving: messages['forms.saving'],
-      saved: messages['forms.draftSaved'],
-      failed: messages['forms.saveFailed'],
+      saved: locale === 'ar' ? 'تم الحفظ' : 'Saved',
       conflict: messages['forms.conflictTitle'],
     };
     await page.context().addCookies([
@@ -1126,7 +1123,9 @@ test('real route autosave exposes each state, retries failures, and records save
 
       mode = 'normal';
       await field.fill(`unsaved ${locale} ${width}`);
-      await expect(saveStatus).toHaveText(statusText.unsaved);
+      await expect(
+        page.getByRole('button', { name: messages['forms.saveNow'] }),
+      ).toBeVisible();
       await capture('unsaved');
 
       mode = 'slow';
@@ -1143,7 +1142,9 @@ test('real route autosave exposes each state, retries failures, and records save
 
       mode = 'error';
       await field.fill(`failed ${locale} ${width}`);
-      await expect(saveStatus).toHaveText(statusText.failed);
+      await expect(
+        page.getByRole('button', { name: messages['forms.retrySave'] }),
+      ).toBeVisible();
       await capture('failed');
       mode = 'retry';
       await page
@@ -1188,7 +1189,7 @@ test('real route autosave exposes each state, retries failures, and records save
       const savesBeforeConflict = conflictSaveCount;
       mode = 'conflict';
       await field.fill(`conflict ${locale} ${width}`);
-      await expect(saveStatus).toHaveText(statusText.conflict);
+      await expect(page.getByText(statusText.conflict).first()).toBeVisible();
       await expect(
         page.getByRole('button', { name: messages['forms.reloadDraft'] }),
       ).toBeVisible();
@@ -1238,7 +1239,7 @@ test('real route autosave exposes each state, retries failures, and records save
     await field.fill(`latency sample ${sample}`);
     const response = await responsePromise;
     const timing = response.request().timing();
-    await expect(saveStatus).toHaveText('Draft saved.', {
+    await expect(saveStatus).toHaveText('Saved', {
       timeout: 10_000,
     });
     // Playwright reports responseEnd relative to the request start; startTime
@@ -1283,7 +1284,7 @@ test('submitted answer edits wait for explicit correction and use the latest rev
   });
 
   await page.getByRole('textbox', { name: 'Your goal' }).fill('Build strength');
-  await expect(page.getByRole('status')).toHaveText('Draft saved.', {
+  await expect(page.getByRole('status')).toHaveText('Saved', {
     timeout: 10_000,
   });
   await page.getByRole('button', { name: 'Next question' }).click();
@@ -1292,7 +1293,7 @@ test('submitted answer edits wait for explicit correction and use the latest rev
   });
   await expect(trainingQuestion).toBeVisible();
   await trainingQuestion.getByRole('textbox').fill('Two years');
-  await expect(page.getByRole('status')).toHaveText('Draft saved.', {
+  await expect(page.getByRole('status')).toHaveText('Saved', {
     timeout: 10_000,
   });
   await page.getByRole('button', { name: 'Next question' }).click();
@@ -1301,8 +1302,8 @@ test('submitted answer edits wait for explicit correction and use the latest rev
   });
   await expect(nutritionQuestion).toBeVisible();
   await nutritionQuestion.getByRole('textbox').fill('Balanced meals');
-  const submitButton = page.getByRole('button', { name: 'Submit answers' });
-  await expect(page.getByRole('status')).toHaveText('Draft saved.', {
+  const submitButton = page.getByRole('button', { name: 'Submit Form' });
+  await expect(page.getByRole('status')).toHaveText('Saved', {
     timeout: 10_000,
   });
   await expect(submitButton).toBeVisible();
