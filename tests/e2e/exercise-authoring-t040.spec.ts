@@ -291,7 +291,13 @@ for (const locale of ['ar', 'en'] as const) {
         });
 
         await page.goto(`/exercise-library/${exerciseId}/edit`);
-        const editEditor = page.getByTestId('exercise-editor');
+        const editMain = page.getByRole('main').filter({
+          has: page.getByRole('heading', { name: m['catalog.editAsNewVersion'] }),
+        });
+        // Next's streamed replacement can temporarily retain a second editor.
+        await expect(page.getByTestId('exercise-editor')).toHaveCount(1);
+        await expect(editMain).toBeVisible();
+        const editEditor = editMain.getByTestId('exercise-editor');
         await expect(editEditor).toBeVisible();
         await expect(
           editEditor.getByLabel(m['catalog.editorDescription']),
