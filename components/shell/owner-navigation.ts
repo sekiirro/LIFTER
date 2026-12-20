@@ -57,10 +57,7 @@ export function activeOwnerDestination(
     path.startsWith('/trainer-check-ins/')
   )
     return 'team';
-  if (
-    path === '/workout-templates' ||
-    path.startsWith('/workout-templates/')
-  )
+  if (path === '/workout-templates' || path.startsWith('/workout-templates/'))
     return 'exercise';
   return (Object.keys(ownerDestinations) as OwnerDestination[]).find((key) => {
     const { href } = ownerDestinations[key];

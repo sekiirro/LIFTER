@@ -450,8 +450,7 @@ function PageTransition({
     const named = types.find((type): type is Effect => type in EFFECTS);
     const active = named ?? effectRef.current;
     const isRtl =
-      typeof document !== 'undefined' &&
-      document.documentElement.dir === 'rtl';
+      typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
     const rawBack = types.includes('nav-back');
     const back = HORIZONTAL_EFFECTS.has(active) ? rawBack !== isRtl : rawBack;
     const enter = frameOf(localRef.current!, pointRef.current);

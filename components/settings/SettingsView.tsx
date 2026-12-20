@@ -159,7 +159,9 @@ export function SettingsView({
                 >
                   <span
                     className={
-                      isActive ? 'text-[var(--tint-text)]' : 'text-[var(--label-2)]'
+                      isActive
+                        ? 'text-[var(--tint-text)]'
+                        : 'text-[var(--label-2)]'
                     }
                   >
                     {item.icon}
@@ -214,7 +216,9 @@ export function SettingsView({
                           </span>
                           <div className="min-w-0">
                             <p className="m-0 text-sm font-medium text-[var(--label)]">
-                              {locale === 'ar' ? 'استوديو الثيمات' : 'Theme Studio'}
+                              {locale === 'ar'
+                                ? 'استوديو الثيمات'
+                                : 'Theme Studio'}
                             </p>
                             <p className="m-0 truncate text-xs text-[var(--label-2)]">
                               {locale === 'ar'

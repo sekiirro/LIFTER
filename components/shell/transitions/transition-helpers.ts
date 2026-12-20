@@ -96,10 +96,11 @@ export function startThemeIrisTransition(
     update();
     return;
   }
-  const pt = origin ?? lastPointerOrigin ?? {
-    x: window.innerWidth / 2,
-    y: window.innerHeight / 2,
-  };
+  const pt = origin ??
+    lastPointerOrigin ?? {
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+    };
   const root = document.documentElement;
   const maxRadius = Math.hypot(
     Math.max(pt.x, window.innerWidth - pt.x),
@@ -142,9 +143,7 @@ export function startLocaleFadeTransition(update: () => void) {
 }
 
 export function isPrintPath(pathname: string): boolean {
-  return (
-    pathname.endsWith('/print') || pathname.endsWith('/nutrition-print')
-  );
+  return pathname.endsWith('/print') || pathname.endsWith('/nutrition-print');
 }
 
 const CP_ROUTE_RANK: Record<string, number> = {
