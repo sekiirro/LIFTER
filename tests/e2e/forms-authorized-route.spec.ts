@@ -682,7 +682,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         const dayOptions = await page
           .getByRole('radio')
           .evaluateAll((nodes) =>
-            nodes.map((node) => (node.parentElement?.textContent ?? '').trim()),
+            nodes.map((node) => node.getAttribute('aria-label') ?? ''),
           );
         expect(dayOptions).toEqual(
           locale === 'en'
