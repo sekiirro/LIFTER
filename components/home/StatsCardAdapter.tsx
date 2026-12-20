@@ -83,9 +83,9 @@ function AnimatedStatsValue({
     numericValue > 0 &&
     typeof formatNumeric === 'function';
   const spring = useSpring(canAnimate ? 0 : (numericValue ?? 0), {
-    damping: 30,
-    stiffness: 100,
-    mass: 1,
+    damping: 32,
+    stiffness: 280,
+    mass: 0.7,
   });
 
   React.useEffect(() => {
@@ -97,7 +97,7 @@ function AnimatedStatsValue({
 
   React.useEffect(() => {
     if (!canAnimate || !formatNumeric) return;
-    const snapThreshold = Math.max(1, Math.abs(numericValue) * 0.002);
+    const snapThreshold = Math.max(2, Math.abs(numericValue) * 0.01);
     const unsubscribe = spring.on('change', (latest) => {
       if (!ref.current) return;
       const rounded = Math.round(latest);

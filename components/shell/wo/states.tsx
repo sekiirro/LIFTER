@@ -126,7 +126,10 @@ export function GhostNotFound({
         exit="hidden"
       >
         <div
-          className="mb-8 flex items-center justify-center gap-4 md:mb-12 md:gap-6"
+          className={cn(
+            'flex items-center justify-center gap-4',
+            empty ? 'mb-4 md:mb-5' : 'mb-8 md:mb-12 md:gap-6',
+          )}
           aria-hidden
         >
           {!empty && (
@@ -165,13 +168,19 @@ export function GhostNotFound({
           )}
         </div>
         <motion.h1
-          className="mb-3 text-title-1 text-label"
+          className={cn(
+            'text-label',
+            empty ? 'mb-1.5 text-title-3 font-semibold' : 'mb-3 text-title-1',
+          )}
           variants={itemVariants}
         >
           {empty?.title ?? s.notFoundTitle}
         </motion.h1>
         <motion.p
-          className="mx-auto mb-8 max-w-md text-body text-label-secondary"
+          className={cn(
+            'mx-auto max-w-md text-label-secondary',
+            empty ? 'mb-0 text-subheadline' : 'mb-8 text-body',
+          )}
           variants={itemVariants}
         >
           {empty?.description ?? s.notFoundBody}
@@ -214,7 +223,7 @@ export function GhostNotFound({
   );
   return empty ? (
     <section
-      className="grid min-h-[calc(100dvh-var(--record-header-offset,107px))] place-items-center px-4"
+      className="mx-auto grid w-full max-w-[1720px] justify-items-center px-4 pb-16 pt-12 md:px-6 md:pt-16"
       role="status"
     >
       {content}

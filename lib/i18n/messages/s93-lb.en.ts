@@ -32,5 +32,5 @@ export const s93LbEn = {
   's93.lb.reviewDeniedTitle': 'Platform owner only',
   's93.lb.reviewDeniedBody':
     'Only the platform owner can review and approve monthly leaderboard results.',
-  's93.lb.backToLeaderboard': 'Back to Top 5',
+  's93.lb.backToLeaderboard': 'Back to Leaderboard',
 } as const;

@@ -102,6 +102,9 @@
     outline: 2px solid CanvasText;
   }
 }
+.ds-textfield-input:focus-visible {
+  outline: none;
+}
 [dir='rtl'] {
   --seg-dir: -1;
 }

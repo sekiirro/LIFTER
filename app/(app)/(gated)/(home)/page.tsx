@@ -13,7 +13,10 @@ import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { SalesHomeView } from '../../../../components/sales/SalesHomeView';
 import { TrainerToday } from '../../../../components/tp/today/TrainerToday';
 import { TodaySkeleton } from '../../../../components/tp/today/TodayStates';
-import { CommandCenterPage } from '../../../../components/po/overview/CommandCenterPage';
+import {
+  CommandCenterPage,
+  CommandCenterSkeleton,
+} from '../../../../components/po/overview/CommandCenterPage';
 
 export default async function HomePage({
   searchParams,
@@ -53,7 +56,7 @@ export default async function HomePage({
         {staffFormsShortcut}
         <Suspense
           fallback={
-            <HomeSkeleton
+            <CommandCenterSkeleton
               label={
                 (parseLocale(store.get(LOCALE_COOKIE)?.value) === 'ar'
                   ? s91HomeAr

@@ -133,12 +133,15 @@ function AnimatedCount({
       return;
     }
     const controls = animate(0, count, {
-      duration: 1.5,
+      duration: 0.38,
       ease: 'easeOut',
       onUpdate: (value) => {
         node.textContent = Math.round(value).toLocaleString(
           locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US',
         );
+      },
+      onComplete: () => {
+        node.textContent = formatted;
       },
     });
     return () => controls.stop();

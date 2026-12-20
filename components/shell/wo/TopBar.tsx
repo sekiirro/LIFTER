@@ -8,6 +8,7 @@
  * on every route so the controls never change the bar height during navigation.
  */
 import { usePathname } from 'next/navigation';
+import { Search } from 'lucide-react';
 import { SidebarTrigger } from '../../animate-ui/sidebar';
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher';
 import { ThemeSwitcher } from '../../ui/ThemeSwitcher';
@@ -20,10 +21,12 @@ export function TopBar({
   theme,
   workspaceId,
   workspaceName,
+  onOpenSearch,
 }: {
   theme: ThemePreference;
   workspaceId?: string;
   workspaceName?: string;
+  onOpenSearch?: () => void;
 }) {
   const { m, s, locale } = useShellCopy();
   const coarse = useCoarsePointer();
@@ -57,6 +60,25 @@ export function TopBar({
         data-shell-controls
         className="flex items-center gap-2"
       >
+        {onOpenSearch ? (
+          <div
+            data-shell-control="search"
+            className="flex items-center md:hidden"
+          >
+            <button
+              type="button"
+              onClick={onOpenSearch}
+              aria-label={s.searchOpen}
+              title={s.searchOpen}
+              className={cn(
+                'inline-flex items-center justify-center rounded-full text-label-secondary transition-colors hover:bg-fill-tertiary hover:text-label focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tint',
+                coarse || compact ? 'size-11' : 'size-8',
+              )}
+            >
+              <Search className="size-4" aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
         <div data-shell-control="notifications" className="flex items-center">
           <NotificationsControl size={size} workspaceId={workspaceId} />
         </div>

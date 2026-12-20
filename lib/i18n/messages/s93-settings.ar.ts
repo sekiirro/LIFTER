@@ -17,7 +17,7 @@ export const s93SettingsAr = {
   's93.set.colorHint':
     'لون واحد لصفحات التسجيل ولوحة الفريق. بنظبطه تلقائي عشان الكلام يفضل مقروء.',
   's93.set.hexLabel': 'كود اللون',
-  's93.set.colorInvalid': 'اكتب لون زي #0071E3.',
+  's93.set.colorInvalid': 'اكتب لون زي \u2066#0071E3\u2069.',
   's93.set.assetsHint':
     'الصور بتتضاف للمسودة بس. مفيش حاجة بتظهر للناس غير لما تنشر.',
   's93.set.dropTitle': 'اسحب صورة هنا',
