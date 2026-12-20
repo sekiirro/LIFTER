@@ -19,7 +19,11 @@ beforeAll(async () => {
   db = sql();
   seeded = await db.begin((tx) => graph(tx, fixture));
   await db.begin((tx) =>
-    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client),
+    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+      authoritative: true,
+      subscriptionId: seeded.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
   );
   await db`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,
     delivery_event_id,activation_source)

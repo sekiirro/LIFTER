@@ -7,6 +7,7 @@ import type { Context } from './registration-approval-fixture';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 
 let db: ReturnType<typeof sql>;
+const intakeSeeded = new Set<string>();
 beforeAll(async () => {
   db = sql();
 });
@@ -56,8 +57,18 @@ async function deliver(
     kind === 'nutrition'
       ? 'publish_nutrition_revision'
       : 'ready_and_publish_plan';
-  if (kind === 'workout')
-    await db.begin((tx) => seedSubmittedIntake(tx, workspaceId, clientId));
+  if (kind === 'workout' && !intakeSeeded.has(clientId)) {
+    const [subscription] = await db`select id from public.subscriptions
+      where workspace_id=${workspaceId} and client_id=${clientId} order by created_at desc limit 1`;
+    await db.begin((tx) =>
+      seedSubmittedIntake(tx, workspaceId, clientId, {
+        authoritative: true,
+        subscriptionId: subscription!.id as string,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
+    );
+    intakeSeeded.add(clientId);
+  }
   return client.rpc(rpcName, {
     p_plan_id: created.data,
     p_expected_draft_version: 1,
@@ -177,10 +188,13 @@ describe('F19 T021 automatic initial activation', () => {
       });
       expect(created.error).toBeNull();
       const planId = created.data as string;
-      if (kind === 'workout')
-        await db.begin((tx) =>
-          seedSubmittedIntake(tx, context.wsA.id, seeded.client),
-        );
+      await db.begin((tx) =>
+        seedSubmittedIntake(tx, context.wsA.id, seeded.client, {
+          authoritative: true,
+          subscriptionId: seeded.subscription,
+          deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+        }),
+      );
       const published = await context.trainerA.client.rpc(
         kind === 'nutrition'
           ? 'publish_nutrition_revision'
@@ -290,7 +304,11 @@ describe('F19 T021 automatic initial activation', () => {
     expect(created.error).toBeNull();
     const planId = String(created.data);
     await db.begin((tx) =>
-      seedSubmittedIntake(tx, context.wsA.id, seeded.client),
+      seedSubmittedIntake(tx, context.wsA.id, seeded.client, {
+        authoritative: true,
+        subscriptionId: seeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
     );
     const key = randomUUID();
     const publish = () =>

@@ -63,7 +63,11 @@ describe('F17 T022 workout revision contributors', () => {
     });
     expect(firstSave.error).toBeNull();
     await db.begin((tx) =>
-      seedSubmittedIntake(tx, fixture.wsA.id, seeded.client),
+      seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+        authoritative: true,
+        subscriptionId: seeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
     );
 
     const firstPublish = await fixture.trainerA.client.rpc(

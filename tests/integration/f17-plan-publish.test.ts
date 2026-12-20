@@ -64,7 +64,11 @@ describe('F17 T020 workout publish intake gate', () => {
     expect(refusedCounts).toEqual({ revisions: 0, deliveries: 0 });
 
     await db.begin((tx) =>
-      seedSubmittedIntake(tx, context.wsA.id, seeded.client),
+      seedSubmittedIntake(tx, context.wsA.id, seeded.client, {
+        authoritative: true,
+        subscriptionId: seeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
     );
 
     const published = await context.trainerA.client.rpc(
@@ -97,9 +101,6 @@ describe('F17 T020 workout publish intake gate', () => {
   });
 
   it('refuses publish for an expired subscription with no revision or delivery writes', async () => {
-    await db.begin((tx) =>
-      seedSubmittedIntake(tx, context.wsA.id, seeded.client),
-    );
     const expiredPlan = await context.trainerA.client.rpc('create_plan_draft', {
       p_workspace_id: context.wsA.id,
       p_client_id: seeded.client,

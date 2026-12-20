@@ -8,6 +8,7 @@ import { admin, createStaff } from './harness';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 
 let db: ReturnType<typeof sql>;
+const intakeSeeded = new Set<string>();
 let mutationOriginal: { definition: string; hash: string } | undefined;
 async function applyOverrideMutation(mode: string) {
   const [row] = await db<{ definition: string; hash: string }[]>`
@@ -141,8 +142,17 @@ async function deliver(
     kind === 'nutrition'
       ? 'publish_nutrition_revision'
       : 'ready_and_publish_plan';
-  if (kind === 'workout')
-    await db.begin((tx) => seedSubmittedIntake(tx, context.wsA.id, clientId));
+  if (kind === 'workout' && !intakeSeeded.has(clientId))
+    await db.begin(async (tx) => {
+      const [subscription] = await tx`select id from public.subscriptions
+        where workspace_id=${context.wsA.id} and client_id=${clientId} order by created_at desc limit 1`;
+      return seedSubmittedIntake(tx, context.wsA.id, clientId, {
+        authoritative: true,
+        subscriptionId: subscription!.id as string,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      });
+    });
+  if (kind === 'workout') intakeSeeded.add(clientId);
   const published = await context.trainerA.client.rpc(rpcName, {
     p_plan_id: created.data,
     p_expected_draft_version: 1,
