@@ -11,6 +11,32 @@ export type RecoveryEmailResult = {
   status: 'ok' | 'denied' | 'rate_limited' | 'unavailable';
 };
 
+export async function sendStaffInvitationEmail(
+  targetUserId: string,
+  locale: 'ar' | 'en' = 'en',
+): Promise<RecoveryEmailResult> {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(targetUserId))
+    return { status: 'denied' };
+  try {
+    const env = readServerEnv();
+    const actor = await getActor();
+    const admin = createAdminClient();
+    if (!env) return { status: 'unavailable' };
+    if (!actor || actor.role !== 'platform_owner') return { status: 'denied' };
+    if (!admin) return { status: 'unavailable' };
+    const user = await admin.auth.admin.getUserById(targetUserId);
+    if (user.error || !user.data.user?.email) return { status: 'unavailable' };
+    if (user.data.user.email_confirmed_at) return sendRecoveryEmail(targetUserId, locale);
+    const sent = await admin.auth.admin.inviteUserByEmail(user.data.user.email, {
+      redirectTo: buildStaffResetRedirectTo(env.appOrigin, locale),
+      data: { locale },
+    });
+    return sent.error ? { status: 'unavailable' } : { status: 'ok' };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
 export function buildRecoveryUrl(origin: string, tokenHash: string): string {
   if (!isSecureUrl(origin)) throw new Error('invalid_origin');
   const url = new URL('/auth/recovery', origin);

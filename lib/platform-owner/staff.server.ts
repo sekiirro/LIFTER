@@ -1,6 +1,6 @@
 import 'server-only';
 import { getActor } from '../auth/actor';
-import { sendRecoveryEmail } from '../auth/recovery-link';
+import { sendStaffInvitationEmail } from '../auth/recovery-link';
 import { createAdminClient } from '../supabase/admin';
 import { createSessionClient } from '../supabase/server';
 import { isUuid, type StaffProvisionError, type TeamRole } from './team';
@@ -160,7 +160,7 @@ export async function provisionStaff(
   }
 
   if (!claimData.setup_email_sent) {
-    const recovery = await sendRecoveryEmail(
+    const recovery = await sendStaffInvitationEmail(
       userId,
       input.locale === 'ar' ? 'ar' : 'en',
     );
@@ -228,7 +228,7 @@ export async function resendStaffSetupEmail(
   const actor = await getActor();
   if (!actor || actor.role !== 'platform_owner')
     return { ok: false, code: 'not_permitted' };
-  const sent = await sendRecoveryEmail(userId);
+  const sent = await sendStaffInvitationEmail(userId);
   if (sent.status === 'ok') return { ok: true };
   return {
     ok: false,

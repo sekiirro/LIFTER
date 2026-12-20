@@ -15,6 +15,14 @@ import {
   type TeamRole,
 } from './team';
 
+export type TeamPersonHit = {
+  userId: string;
+  name: string;
+  email: string | null;
+  role: TeamRole;
+  workspaces: string[];
+};
+
 export type TeamDirectoryResult =
   | { status: 'ok'; directory: TeamDirectory }
   | { status: 'not_permitted' }
@@ -41,6 +49,34 @@ type MembershipRow = {
   granted_at: string;
   revoked_at: string | null;
 };
+
+/** Server-side autocomplete across authorized staff. */
+export async function searchPlatformTeam(
+  text: string,
+  options?: { role?: TeamRole | 'all'; workspace?: string | null },
+): Promise<TeamPersonHit[] | null> {
+  const actor = await getActor();
+  if (!actor || actor.role !== 'platform_owner') return null;
+  const client = await createSessionClient();
+  if (!client) return null;
+  const q = String(text ?? '').slice(0, 120).trim();
+  if (!q) return [];
+  const role = options?.role && options.role !== 'all' ? options.role : null;
+  const workspaceId = options?.workspace && isUuid(options.workspace) ? options.workspace : null;
+  const { data, error } = await client.rpc('po_people_directory_search', {
+    p_q: q, p_role: role, p_workspace_id: workspaceId, p_page: 1, p_limit: 12,
+  });
+  if (error) return null;
+  const result = data as { status?: string; rows?: ProfileRow[] } | null;
+  if (result?.status !== 'ok' || !Array.isArray(result.rows)) return null;
+  const people = await hydrate(client, result.rows);
+  if (!people) return null;
+  return people.map((person) => ({
+    userId: person.userId, name: person.name, email: person.email ?? null,
+    role: person.role,
+    workspaces: person.memberships.filter((membership) => membership.active).map((membership) => membership.workspaceName),
+  }));
+}
 
 /** Memberships, workspace names, display names and trainer client counts for a set of people. */
 async function hydrate(
