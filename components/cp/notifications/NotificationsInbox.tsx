@@ -212,6 +212,19 @@ export function NotificationsInbox({
               ? t('notifications.noUnread')
               : labels.empty}
           </p>
+          {filter === 'unread' && items.length ? (
+            <button
+              type="button"
+              className={styles.recover}
+              onClick={() => setFilter('all')}
+            >
+              {t('notifications.all')}
+            </button>
+          ) : (
+            <Link href="/home" className={styles.recover}>
+              {t('nav.today')}
+            </Link>
+          )}
         </div>
       ) : (
         groups.map((g) => (
@@ -233,15 +246,10 @@ export function NotificationsInbox({
                       layout={!reduce}
                       className={styles.item}
                       data-unread={item.read ? undefined : ''}
-                      exit={
-                        reduce
-                          ? { opacity: 0 }
-                          : {
-                              opacity: 0,
-                              height: 0,
-                              transition: { duration: 0.2 },
-                            }
-                      }
+                      exit={{
+                        opacity: 0,
+                        transition: { duration: reduce ? 0 : 0.15 },
+                      }}
                     >
                       <Link
                         href={item.href}
@@ -317,10 +325,12 @@ export function NotificationsInbox({
 
 /** Read failure: approved generic error copy, nothing fabricated. */
 export function NotificationsError({
+  locale,
   title,
   heading,
   body,
 }: {
+  locale: Locale;
   title: string;
   heading: string;
   body: string;
@@ -334,6 +344,13 @@ export function NotificationsError({
         </span>
         <p className={styles.emptyTitle}>{heading}</p>
         <p className={styles.body}>{body}</p>
+        <button
+          type="button"
+          className={styles.recover}
+          onClick={() => window.location.reload()}
+        >
+          {cpCopy(locale)('common.retry')}
+        </button>
       </div>
     </div>
   );

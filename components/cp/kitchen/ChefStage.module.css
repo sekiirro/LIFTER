@@ -13,12 +13,20 @@
   inset-block-end: 0.5%;
   block-size: 5%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.2), transparent);
+  background: radial-gradient(
+    closest-side,
+    var(--cp-token-shadow-black-020),
+    transparent
+  );
   filter: blur(3px);
   animation: floor 3.8s ease-in-out infinite;
 }
 :global([data-theme='dark']) .floor {
-  background: radial-gradient(closest-side, rgb(0 0 0 / 0.6), transparent);
+  background: radial-gradient(
+    closest-side,
+    var(--cp-token-shadow-black-060),
+    transparent
+  );
 }
 
 .scene {
@@ -103,8 +111,8 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgb(255 255 255 / 0.85),
-    rgb(255 255 255 / 0)
+    var(--cp-token-shadow-white-085),
+    var(--cp-token-shadow-white-0)
   );
   filter: blur(6px);
   opacity: 0;
@@ -113,8 +121,8 @@
 :global([data-theme='light']) .steam {
   background: radial-gradient(
     closest-side,
-    rgb(255 255 255 / 0.95),
-    rgb(230 232 238 / 0)
+    var(--cp-token-shadow-white-095),
+    var(--cp-token-chef-mist-0)
   );
   mix-blend-mode: normal;
 }
@@ -122,8 +130,8 @@
   inline-size: calc(18% * var(--s, 1));
   background: radial-gradient(
     closest-side,
-    rgb(58 56 60 / 0.75),
-    rgb(58 56 60 / 0)
+    var(--cp-token-chef-ink-075),
+    var(--cp-token-chef-ink-0)
   );
   animation-name: smoke;
   animation-duration: 3.9s;
@@ -162,7 +170,7 @@
   aspect-ratio: 1;
   border-radius: 30%;
   background: var(--c);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 2px var(--cp-token-shadow-black-025);
   opacity: 0;
   animation: hop 2.7s cubic-bezier(0.3, 0.7, 0.4, 1) var(--d, 0s) infinite;
 }
@@ -194,7 +202,7 @@
   aspect-ratio: 1;
   border-radius: 22%;
   background: var(--c);
-  box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.2);
+  box-shadow: inset 0 -1px 0 var(--cp-token-shadow-black-020);
   opacity: 0;
   animation: fall 1.6s cubic-bezier(0.45, 0, 0.9, 0.6) var(--d, 0s) infinite;
 }
@@ -222,7 +230,7 @@
   aspect-ratio: 3 / 1;
   translate: -50% -50%;
   border-radius: 50%;
-  border: 2px solid rgb(255 255 255 / 0.55);
+  border: 2px solid var(--cp-token-shadow-white-055);
   opacity: 0;
   animation: ripple 1.8s ease-out infinite;
 }
@@ -241,7 +249,7 @@
   inline-size: 1.2%;
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 1.5px solid rgb(255 255 255 / 0.8);
+  border: 1.5px solid var(--cp-token-shadow-white-080);
   opacity: 0;
   animation: bubble 2.2s ease-out var(--d, 0s) infinite;
 }
@@ -269,7 +277,7 @@
   inline-size: calc(4% * var(--s, 1));
   aspect-ratio: 1;
   translate: -50% -50%;
-  background: #ffd75e;
+  background: var(--cp-token-chef-gold);
   clip-path: polygon(
     50% 0,
     61% 39%,
@@ -280,7 +288,7 @@
     0 50%,
     39% 39%
   );
-  filter: drop-shadow(0 0 4px rgb(255 215 94 / 0.9));
+  filter: drop-shadow(0 0 4px var(--cp-token-chef-gold-glow));
   opacity: 0;
   animation: twinkle 2.4s ease-in-out var(--d, 0s) infinite;
 }
@@ -306,8 +314,8 @@
   inline-size: 0.9%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #ff8a2a;
-  box-shadow: 0 0 6px 1px rgb(255 120 30 / 0.85);
+  background: var(--cp-token-chef-orange);
+  box-shadow: 0 0 6px 1px var(--cp-token-chef-orange-glow);
   opacity: 0;
   animation: ember 2.3s ease-out var(--d, 0s) infinite;
 }
@@ -334,8 +342,8 @@
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    rgb(255 214 120 / 0.55),
-    rgb(255 214 120 / 0)
+    var(--cp-token-chef-gold-mist-055),
+    var(--cp-token-chef-gold-mist-0)
   );
   z-index: -1;
   animation: halo 3.2s ease-in-out infinite;
@@ -360,7 +368,7 @@
   background: linear-gradient(
     105deg,
     transparent 35%,
-    rgb(255 255 255 / 0.75) 50%,
+    var(--cp-token-shadow-white-075) 50%,
     transparent 65%
   );
   background-size: 250% 100%;

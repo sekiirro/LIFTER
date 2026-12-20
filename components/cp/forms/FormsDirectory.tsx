@@ -10,7 +10,10 @@ import type { Locale } from '../../../lib/design/preferences';
 import type { Messages } from '../../../lib/i18n';
 import { cpCopy } from '../../../lib/client-portal/copy';
 import type { FormsItem } from '../../../lib/client-portal/forms';
-import { localizeUiDigits } from '../../../lib/i18n/format-digits';
+import {
+  formatUiNumber,
+  localizeUiDigits,
+} from '../../../lib/i18n/format-digits';
 import { formatPublishedAt } from '../../client-portal/format';
 import styles from './FormsDirectory.module.css';
 
@@ -29,6 +32,7 @@ export function FormsDirectory({
   items: FormsItem[];
 }) {
   const t = cpCopy(locale);
+  const sep = locale === 'ar' ? '، ' : ' · ';
   const chevron = locale === 'ar' ? styles.flip : '';
   const when = (iso: string) =>
     localizeUiDigits(formatPublishedAt(iso, locale), locale);
@@ -46,7 +50,9 @@ export function FormsDirectory({
             <span className={styles.rowTitle}>{title}</span>
             {item.submittedAt ? (
               <time className={styles.date} dateTime={item.submittedAt}>
-                {t('forms.sent')} · {when(item.submittedAt)}
+                {t('forms.sent')}
+                {sep}
+                {when(item.submittedAt)}
               </time>
             ) : null}
           </span>
@@ -69,7 +75,9 @@ export function FormsDirectory({
             <span className={styles.rowTitle}>{title}</span>
             {item.dueAt ? (
               <time className={styles.date} dateTime={item.dueAt}>
-                {t('forms.due')} · {when(item.dueAt)}
+                {t('forms.due')}
+                {sep}
+                {when(item.dueAt)}
               </time>
             ) : null}
           </span>
@@ -101,13 +109,22 @@ export function FormsDirectory({
           <p className={styles.lede}>{t('forms.lede')}</p>
         </header>
         {open.length ? (
-          <ul className={styles.list}>{open.map(renderItem)}</ul>
+          <section className={styles.group}>
+            <h2 className={styles.historyTitle}>
+              {t('forms.status.todo')}{' '}
+              <span>{formatUiNumber(open.length, locale)}</span>
+            </h2>
+            <ul className={styles.list}>{open.map(renderItem)}</ul>
+          </section>
         ) : null}
         {history.length ? (
-          <>
-            <h2 className={styles.historyTitle}>{t('forms.history')}</h2>
+          <section className={styles.group}>
+            <h2 className={styles.historyTitle}>
+              {t('forms.history')}{' '}
+              <span>{formatUiNumber(history.length, locale)}</span>
+            </h2>
             <ul className={styles.list}>{history.map(renderItem)}</ul>
-          </>
+          </section>
         ) : null}
         <p className={styles.note}>{m['checkin.completed.notGate']}</p>
       </div>
@@ -188,6 +205,9 @@ export function FormsDirectory({
           </span>
           <h2 className={styles.emptyTitle}>{t('forms.empty.title')}</h2>
           <p className={styles.lede}>{t('forms.empty.body')}</p>
+          <Link className={styles.home} href="/home">
+            {t('nav.today')}
+          </Link>
         </div>
       )}
       <p className={styles.note}>{m['checkin.completed.notGate']}</p>
