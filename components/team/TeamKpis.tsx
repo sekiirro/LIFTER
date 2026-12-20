@@ -274,55 +274,52 @@ export function TeamKpis({
         <div className={styles.foot}>
           {!trainers.length ? (
             none
-          ) : summary[done] === null ? null : (
-            <>
-              <MiniColumns
-                trainers={trainers}
-                series={series}
-                values={(member) => [member[done], member[late]]}
-                label={title}
-                locale={locale}
-                tip={tip}
-                tipFor={(member) => ({
-                  title: name(member),
-                  rows: [
-                    {
-                      series: series[0]!,
-                      value: n(member[done]),
-                      label:
-                        m[
-                          kind === 'plans'
-                            ? 's94.team.lgPlansDone'
-                            : 's94.team.lgCiDone'
-                        ],
-                    },
-                    {
-                      series: series[1]!,
-                      value: n(member[late]),
-                      label:
-                        m[
-                          kind === 'plans'
-                            ? 's94.team.lgPlansLate'
-                            : 's94.team.lgCiLate'
-                        ],
-                    },
-                  ],
-                  note: m['s94.team.overlap'],
-                })}
-                onSelect={onSelect}
-              />
-              {!hasPeriodData ? (
-                <p className={styles.caption}>
+          ) : summary[done] === null ? null : !hasPeriodData ? (
+            <p className={styles.miniEmpty}>
+              {
+                m[
+                  kind === 'plans'
+                    ? 's94.team.noPlansData'
+                    : 's94.team.noCheckinsData'
+                ]
+              }
+            </p>
+          ) : (
+            <MiniColumns
+              trainers={trainers}
+              series={series}
+              values={(member) => [member[done], member[late]]}
+              label={title}
+              locale={locale}
+              tip={tip}
+              tipFor={(member) => ({
+                title: name(member),
+                rows: [
                   {
-                    m[
-                      kind === 'plans'
-                        ? 's94.team.noPlansData'
-                        : 's94.team.noCheckinsData'
-                    ]
-                  }
-                </p>
-              ) : null}
-            </>
+                    series: series[0]!,
+                    value: n(member[done]),
+                    label:
+                      m[
+                        kind === 'plans'
+                          ? 's94.team.lgPlansDone'
+                          : 's94.team.lgCiDone'
+                      ],
+                  },
+                  {
+                    series: series[1]!,
+                    value: n(member[late]),
+                    label:
+                      m[
+                        kind === 'plans'
+                          ? 's94.team.lgPlansLate'
+                          : 's94.team.lgCiLate'
+                      ],
+                  },
+                ],
+                note: m['s94.team.overlap'],
+              })}
+              onSelect={onSelect}
+            />
           )}
         </div>
       </Card>
