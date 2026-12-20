@@ -20,7 +20,7 @@
   --cp-accent-text: color-mix(
     in srgb,
     var(--brand-text, var(--tint-text)) 80%,
-    #000
+    var(--cp-token-000)
   );
   --cp-accent-ring: var(--brand-ring, var(--ring));
   --cp-accent-soft: color-mix(in oklab, var(--cp-accent) 12%, transparent);
@@ -35,7 +35,8 @@
   --cp-radius-card: var(--radius-3xl);
   --cp-radius-hero: 28px;
   --cp-shadow-card:
-    0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+    0 1px 2px var(--cp-token-shadow-black-004),
+    0 8px 24px -12px var(--cp-token-shadow-black-012);
 
   /* Translucent chrome (Apple materials; falls back to solid when transparency is reduced). */
   --cp-glass: color-mix(in srgb, var(--bg) 74%, transparent);
@@ -59,33 +60,44 @@
   --cp-gutter: clamp(16px, 4vw, 32px);
 
   color: var(--label);
+  caret-color: var(--cp-accent);
+  accent-color: var(--cp-accent);
+  overflow-x: clip;
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
 :root[data-theme='dark'] [data-cp] {
-  --cp-stage-a: color-mix(in oklab, var(--sys-orange) 22%, #121214);
-  --cp-stage-b: #0b0b0c;
-  --cp-stage-burnt: #17171a;
-  --cp-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06);
-  --cp-thumb: #636366;
+  --cp-stage-a: color-mix(
+    in oklab,
+    var(--sys-orange) 22%,
+    var(--cp-token-121214)
+  );
+  --cp-stage-b: var(--cp-token-0b0b0c);
+  --cp-stage-burnt: var(--cp-token-17171a);
+  --cp-shadow-card: 0 0 0 1px var(--cp-token-shadow-white-006);
+  --cp-thumb: var(--cp-token-636366);
   --cp-accent-text: color-mix(
     in srgb,
     var(--brand-text, var(--tint-text)) 80%,
-    #fff
+    var(--cp-token-fff)
   );
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) [data-cp] {
-    --cp-stage-a: color-mix(in oklab, var(--sys-orange) 22%, #121214);
-    --cp-stage-b: #0b0b0c;
-    --cp-stage-burnt: #17171a;
-    --cp-shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06);
-    --cp-thumb: #636366;
+    --cp-stage-a: color-mix(
+      in oklab,
+      var(--sys-orange) 22%,
+      var(--cp-token-121214)
+    );
+    --cp-stage-b: var(--cp-token-0b0b0c);
+    --cp-stage-burnt: var(--cp-token-17171a);
+    --cp-shadow-card: 0 0 0 1px var(--cp-token-shadow-white-006);
+    --cp-thumb: var(--cp-token-636366);
     --cp-accent-text: color-mix(
       in srgb,
       var(--brand-text, var(--tint-text)) 80%,
-      #fff
+      var(--cp-token-fff)
     );
   }
 }

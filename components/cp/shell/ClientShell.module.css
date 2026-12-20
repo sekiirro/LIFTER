@@ -1,5 +1,8 @@
-/* D-SHELL-1 client chrome. Glass = --cp-glass tokens (P3-0). */
+/* D-SHELL-1 client chrome. */
 .shell {
+  /* Only authenticated portal screens inherit these layout widths. */
+  --cp-page-max: 1440px;
+  --cp-reader-max: 1120px;
   min-block-size: 100dvh;
   background: var(--cp-canvas);
 }
@@ -24,10 +27,8 @@
   inset-block-start: 0;
   z-index: 40;
   padding-block-start: env(safe-area-inset-top);
-  background: var(--cp-glass);
-  backdrop-filter: var(--cp-glass-blur);
-  -webkit-backdrop-filter: var(--cp-glass-blur);
-  border-block-end: 1px solid var(--cp-glass-border);
+  background: var(--cp-card);
+  border-block-end: 1px solid var(--cp-hairline);
 }
 .topInner {
   display: grid;
@@ -35,7 +36,7 @@
   align-items: center;
   gap: 12px;
   inline-size: 100%;
-  max-inline-size: 1120px;
+  max-inline-size: var(--cp-page-max);
   min-block-size: 56px;
   margin-inline: auto;
   padding-inline: var(--cp-gutter);
@@ -50,16 +51,16 @@
   justify-self: start;
 }
 .mark {
+  display: grid;
+  place-items: center;
   flex: none;
-  inline-size: 26px;
-  block-size: 26px;
-  border-radius: 8px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--cp-accent) 70%, white),
-    var(--cp-accent)
-  );
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 9px;
+  background: var(--cp-accent);
+  color: var(--cp-on-accent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--cp-on-accent) 25%, transparent);
 }
 .word {
   overflow: hidden;
@@ -85,8 +86,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
+  inline-size: 44px;
+  block-size: 44px;
   border: 0;
   border-radius: 50%;
   background: var(--fill-4);
@@ -94,8 +95,10 @@
   cursor: pointer;
   transition: background-color 150ms ease;
 }
-.iconButton:hover {
-  background: var(--fill-3);
+@media (hover: hover) {
+  .iconButton:hover {
+    background: var(--fill-3);
+  }
 }
 .iconButton:focus-visible {
   outline: var(--focus-width, 2px) solid var(--cp-accent-ring);
@@ -136,8 +139,10 @@
   white-space: nowrap;
   transition: color 150ms ease;
 }
-.tab:hover {
-  color: var(--label);
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--label);
+  }
 }
 .tab[data-active] {
   color: var(--cp-accent-text);
@@ -182,49 +187,36 @@
   }
 }
 
-/* phones/tablets: floating glass capsule */
+/* Keep the tab labels legible over charts and long plans. */
 .bottomNav {
   position: fixed;
   inset-inline: 0;
-  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  inset-block-end: 0;
   z-index: 40;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--cp-hairline);
+  background: var(--cp-card);
 }
 .bottomNav .tabs {
-  pointer-events: auto;
-  padding: 6px;
-  border-radius: 999px;
-  background: var(--cp-glass);
-  backdrop-filter: var(--cp-glass-blur);
-  -webkit-backdrop-filter: var(--cp-glass-blur);
-  box-shadow:
-    inset 0 0 0 1px var(--cp-glass-border),
-    0 10px 30px -10px rgb(0 0 0 / 0.28);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-inline-size: 560px;
+  margin-inline: auto;
 }
-/* iOS tab bar anatomy: every tab keeps its label (recognition over recall);
-   the shared pill marks the current one. */
 .bottomNav .tab {
   isolation: isolate;
+  inline-size: 100%;
   flex-direction: column;
-  gap: 2px;
-  min-inline-size: 68px;
-  min-block-size: 52px;
-  padding: 6px 10px;
-  border-radius: 22px;
+  gap: 4px;
+  min-block-size: 54px;
+  padding: 6px 2px;
+  border-radius: 14px;
+  white-space: normal;
+  text-align: center;
 }
 .bottomNav .tabLabel {
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-}
-@media (max-width: 359px) {
-  .bottomNav .tab {
-    min-inline-size: 60px;
-    padding-inline: 6px;
-  }
+  font-size: 0.75rem;
+  line-height: 1.25;
 }
 @media (min-width: 1024px) {
   .bottomNav {
@@ -253,12 +245,14 @@
   inset-inline-end: 0;
   z-index: 50;
   min-inline-size: 232px;
+  max-block-size: calc(100dvh - 88px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
+  border: 1px solid transparent;
   border-radius: 18px;
   background: var(--cp-card-raised);
-  box-shadow:
-    0 0 0 1px var(--cp-hairline),
-    0 18px 40px -12px rgb(0 0 0 / 0.3);
+  box-shadow: var(--shadow-popover);
   transform-origin: top right;
 }
 :global([dir='rtl']) .menu {
@@ -287,8 +281,10 @@
   text-decoration: none;
   cursor: pointer;
 }
-.menuItem:hover {
-  background: var(--fill-4);
+@media (hover: hover) {
+  .menuItem:hover {
+    background: var(--fill-4);
+  }
 }
 .menuItem:focus-visible {
   outline: var(--focus-width, 2px) solid var(--cp-accent-ring);
@@ -326,10 +322,6 @@
 
 /* PRODUCT: 44px touch targets below 1024px (P10-2 target audit). */
 @media (max-width: 1023px) {
-  .iconButton {
-    inline-size: 44px;
-    block-size: 44px;
-  }
   .brand {
     min-block-size: 44px;
   }

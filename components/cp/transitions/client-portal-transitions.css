@@ -1,0 +1,91 @@
+/* Client Portal unified View Transitions (scoped via active-view-transition-type).
+ * Zero impact on WO, PO, Trainer Portal, or Auth pages.
+ */
+
+/* Theme Iris wipe: unname nested elements so the entire viewport sweeps cleanly. */
+:root:active-view-transition-type(theme-iris) body,
+:root:active-view-transition-type(theme-iris) body *,
+:root[data-cp-vt='theme-iris'] body,
+:root[data-cp-vt='theme-iris'] body * {
+  view-transition-name: none !important;
+}
+
+:root:active-view-transition-type(theme-iris)::view-transition-old(root),
+:root:active-view-transition-type(theme-iris)::view-transition-new(root),
+:root[data-cp-vt='theme-iris']::view-transition-old(root),
+:root[data-cp-vt='theme-iris']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+:root:active-view-transition-type(theme-iris)::view-transition-old(root),
+:root[data-cp-vt='theme-iris']::view-transition-old(root) {
+  z-index: 1;
+}
+
+:root:active-view-transition-type(theme-iris)::view-transition-new(root),
+:root[data-cp-vt='theme-iris']::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Language switch: soft Fade + subtle blur across EN/AR reflow. */
+@keyframes cp-locale-out {
+  from {
+    opacity: 1;
+    filter: blur(0px);
+  }
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@keyframes cp-locale-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+:root:active-view-transition-type(locale-fade) body,
+:root:active-view-transition-type(locale-fade) body *,
+:root[data-cp-vt='locale-fade'] body,
+:root[data-cp-vt='locale-fade'] body * {
+  view-transition-name: none !important;
+}
+
+:root:active-view-transition-type(locale-fade)::view-transition-old(root),
+:root[data-cp-vt='locale-fade']::view-transition-old(root) {
+  animation: cp-locale-out 160ms cubic-bezier(0, 0, 0.58, 1) both;
+}
+
+:root:active-view-transition-type(locale-fade)::view-transition-new(root),
+:root[data-cp-vt='locale-fade']::view-transition-new(root) {
+  animation: cp-locale-in 280ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+/* Explicit instant opt-out for print or same-key navigations. */
+:root:active-view-transition-type(still)::view-transition-group(*),
+:root:active-view-transition-type(still)::view-transition-old(*),
+:root:active-view-transition-type(still)::view-transition-new(*) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:active-view-transition-type(theme-iris)::view-transition-old(*),
+  :root:active-view-transition-type(theme-iris)::view-transition-new(*),
+  :root:active-view-transition-type(locale-fade)::view-transition-old(*),
+  :root:active-view-transition-type(locale-fade)::view-transition-new(*),
+  :root[data-cp-vt]::view-transition-old(*),
+  :root[data-cp-vt]::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+.cp-page-transition {
+  min-block-size: 100dvh;
+}

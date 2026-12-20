@@ -37,23 +37,25 @@
   background: var(--brand-fill, var(--tint-fill));
   color: var(--brand-on-fill, var(--on-tint));
 }
-.primary:hover:not(:disabled) {
-  background: var(--brand-fill-hover, var(--tint-fill-hover));
-}
 .secondary {
   background: var(--fill-3);
   color: var(--label);
-}
-.secondary:hover:not(:disabled) {
-  background: var(--fill-2);
 }
 .plain {
   background: transparent;
   color: var(--cp-accent-text);
   padding-inline: 12px;
 }
-.plain:hover:not(:disabled) {
-  background: var(--fill-4);
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--brand-fill-hover, var(--tint-fill-hover));
+  }
+  .secondary:hover:not(:disabled) {
+    background: var(--fill-2);
+  }
+  .plain:hover:not(:disabled) {
+    background: var(--fill-4);
+  }
 }
 .btn svg {
   flex-shrink: 0;

@@ -4,6 +4,7 @@ import { resolveClientBrand } from '../../lib/client-portal/brand';
 import { WorkspaceThemeAssets } from '../../components/cp/core/WorkspaceThemeAssets';
 import { cookies } from 'next/headers';
 import { ReleaseHost } from '../../components/releases/ReleaseHost';
+import { ClientPortalTransitions } from '../../components/cp/transitions/ClientPortalTransitions';
 import { LOCALE_COOKIE, parseLocale } from '../../lib/design/preferences';
 
 export default async function ClientPortalThemeLayout({
@@ -20,7 +21,7 @@ export default async function ClientPortalThemeLayout({
       backgroundTone={brand.backgroundTone}
     >
       <WorkspaceThemeAssets workspaceId={brand.workspaceId ?? null}>
-        {children}
+        <ClientPortalTransitions>{children}</ClientPortalTransitions>
         {/* PO release announcements and tours for clients (prompt3 P10 runtime). */}
         <ReleaseHost
           portal="client"
