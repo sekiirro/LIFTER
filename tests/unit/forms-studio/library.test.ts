@@ -71,7 +71,10 @@ describe('forms studio library and parity actions', () => {
   it('searches without diacritics and sorts by status or name', async () => {
     await render(fakeAdapter(snapshotOf([published, draft])));
     expect(ids()).toEqual(['f-draft', 'f-pub']);
-    await key($<HTMLButtonElement>('button[aria-label="Sort forms"]')!, 'Enter');
+    await key(
+      $<HTMLButtonElement>('button[aria-label="Sort forms"]')!,
+      'Enter',
+    );
     await flush();
     const sortByName = Array.from(
       document.querySelectorAll<HTMLElement>('[role="menuitem"]'),

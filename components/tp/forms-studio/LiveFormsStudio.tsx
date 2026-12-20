@@ -104,7 +104,7 @@ export function LiveFormsStudio({
       removeDelivery={removeDelivery}
       readWeekly={readWeekly}
       configureWeekly={async (input) =>
-        (await loadFormActions()).formsConfigureWeekly(workspaceId, input)
+        (await loadFormActions()).formsConfigureWeekly(input)
       }
       readVersions={readVersions}
     />

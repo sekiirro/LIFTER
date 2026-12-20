@@ -45,7 +45,11 @@ export default async function ClientFormAssignmentPage({
       : Promise.resolve(false),
   ]);
   return (
-    <BrandScope color={brand.color} cornerStyle={brand.cornerStyle} backgroundTone={brand.backgroundTone}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <CpClientForm
           assignmentId={assignmentId}
