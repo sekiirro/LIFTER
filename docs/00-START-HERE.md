@@ -14,12 +14,12 @@ branch.
 
 ## Local layout
 
-| Path                        | Purpose                                                                                                 |
-| --------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `D:/wt/lifter-main`         | Canonical clean checkout of `main`. Fast-forward only (`git pull`). Never edit or commit here.          |
-| `D:/wt/<session>-<lane>`    | One linked worktree per task, created from fresh `origin/main`.                                         |
-| `~/.lifter/`                | Private, per-machine material: run evidence, briefs, recovery points. Never committed.                  |
-| Ignored files               | Secrets (`.env*`, `.dev.vars`), licensed fonts, local stack identity. Never committed, never in briefs. |
+| Path                     | Purpose                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `D:/wt/lifter-main`      | Canonical clean checkout of `main`. Fast-forward only (`git pull`). Never edit or commit here.          |
+| `D:/wt/<session>-<lane>` | One linked worktree per task, created from fresh `origin/main`.                                         |
+| `~/.lifter/`             | Private, per-machine material: run evidence, briefs, recovery points. Never committed.                  |
+| Ignored files            | Secrets (`.env*`, `.dev.vars`), licensed fonts, local stack identity. Never committed, never in briefs. |
 
 The other worktrees share the Git data of the original checkout, so never
 delete or move that checkout's `.git` while linked worktrees depend on it.
@@ -61,16 +61,16 @@ owns.
 
 ## Map of the project
 
-| Topic                            | Where                                                                                                                         |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Architecture                     | [02-architecture.md](02-architecture.md)                                                                                      |
-| Design system (Apple/S91 tokens) | [DESIGN.md](../DESIGN.md), `scripts/check-design-tokens.mjs`                                                                  |
-| Feature specs                    | `specs/<NNN-feature>/` (spec, plan, tasks)                                                                                    |
-| Database schema                  | `supabase/migrations/` (timestamped, append-only; versions must be valid clock times)                                         |
-| Requirements traceability        | [01-traceability.md](01-traceability.md), [10-feature-tracker.md](10-feature-tracker.md)                                      |
-| Agent workflow                   | [08-agent-workflow.md](08-agent-workflow.md), [AGENTS.md](../AGENTS.md)                                                       |
+| Topic                            | Where                                                                                                                                        |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture                     | [02-architecture.md](02-architecture.md)                                                                                                     |
+| Design system (Apple/S91 tokens) | [DESIGN.md](../DESIGN.md), `scripts/check-design-tokens.mjs`                                                                                 |
+| Feature specs                    | `specs/<NNN-feature>/` (spec, plan, tasks)                                                                                                   |
+| Database schema                  | `supabase/migrations/` (timestamped, append-only; versions must be valid clock times)                                                        |
+| Requirements traceability        | [01-traceability.md](01-traceability.md), [10-feature-tracker.md](10-feature-tracker.md)                                                     |
+| Agent workflow                   | [08-agent-workflow.md](08-agent-workflow.md), [AGENTS.md](../AGENTS.md)                                                                      |
 | Production readiness             | [13-production-readiness.md](13-production-readiness.md), [15-pre-production-evidence-checklist.md](15-pre-production-evidence-checklist.md) |
-| Security exceptions              | [SECURITY_EXCEPTIONS.md](SECURITY_EXCEPTIONS.md)                                                                              |
+| Security exceptions              | [SECURITY_EXCEPTIONS.md](SECURITY_EXCEPTIONS.md)                                                                                             |
 
 ## Project skills
 
