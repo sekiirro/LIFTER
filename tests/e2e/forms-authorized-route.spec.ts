@@ -961,7 +961,9 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
       },
     ]);
     await page.goto(`/forms/${assignmentId}`);
-    await expect(page.locator('output')).toBeVisible();
+    // The Lab renderer folds profileText/computedAge into its summary line and
+    // does not expose an <output>. Wait for the rendered assignment region.
+    await expect(page.locator('main').last()).toBeVisible();
     const before = await page
       .locator('main')
       .last()
