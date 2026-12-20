@@ -91,7 +91,9 @@ export function readCheckinQuestions(
         unit: localized(q.unit, locale),
         choices,
         optionDescriptions,
-        ...(typeof pres?.renderer === 'string' ? { renderer: pres.renderer } : {}),
+        ...(typeof pres?.renderer === 'string'
+          ? { renderer: pres.renderer }
+          : {}),
         locale,
       },
     ];
@@ -119,7 +121,10 @@ export function formatCheckinAnswer(
         ANATOMY_MUSCLE_OPTIONS.some((m) => m.code === trimmed)
       ) {
         const hit = ANATOMY_MUSCLE_OPTIONS.find((m) => m.code === trimmed);
-        if (hit && (question?.renderer === 'anatomy' || question?.type === 'multiChoice')) {
+        if (
+          hit &&
+          (question?.renderer === 'anatomy' || question?.type === 'multiChoice')
+        ) {
           return hit.label[loc];
         }
       }
@@ -132,14 +137,19 @@ export function formatCheckinAnswer(
     if (value && typeof value === 'object') {
       const obj = value as Record<string, unknown>;
       const parts = Object.entries(obj)
-        .filter(([, v]) => v !== null && v !== undefined && String(v).trim() !== '')
+        .filter(
+          ([, v]) => v !== null && v !== undefined && String(v).trim() !== '',
+        )
         .map(([k, v]) => `${k}: ${String(v)}`);
       return parts.join(loc === 'ar' ? '، ' : ', ');
     }
     return String(value);
   };
   const text = Array.isArray(raw)
-    ? raw.map(one).filter(Boolean).join(loc === 'ar' ? '، ' : ', ')
+    ? raw
+        .map(one)
+        .filter(Boolean)
+        .join(loc === 'ar' ? '، ' : ', ')
     : one(raw);
   return text.trim() === '' ? null : text;
 }

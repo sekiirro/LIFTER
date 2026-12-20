@@ -128,7 +128,9 @@ export function LeaderboardPodium({
             dir={dir}
             data-testid={entry ? 'leaderboard-row' : undefined}
             data-rank={item.rank}
-            initial={reduced ? false : { opacity: 0, y: item.rank === 1 ? 14 : 8 }}
+            initial={
+              reduced ? false : { opacity: 0, y: item.rank === 1 ? 14 : 8 }
+            }
             animate={{ opacity: 1, y: 0 }}
             transition={
               reduced
@@ -162,7 +164,11 @@ export function LeaderboardPodium({
               {entry ? (
                 <p className="m-0 truncate text-base font-semibold text-[var(--label)]">
                   <span className="sr-only">
-                    {formatRankLabel(entry.rank, m['leaderboard.rankLabel'], locale)}
+                    {formatRankLabel(
+                      entry.rank,
+                      m['leaderboard.rankLabel'],
+                      locale,
+                    )}
                     {': '}
                   </span>
                   <span aria-hidden className="text-[var(--label-3)]">
@@ -231,7 +237,11 @@ export function RunnerUpPair({
             </span>
             <span className="truncate text-sm font-semibold text-[var(--label)]">
               <span className="sr-only">
-                {formatRankLabel(entry.rank, m['leaderboard.rankLabel'], locale)}
+                {formatRankLabel(
+                  entry.rank,
+                  m['leaderboard.rankLabel'],
+                  locale,
+                )}
                 {': '}
               </span>
               <span aria-hidden className="text-[var(--label-3)]">
@@ -320,7 +330,9 @@ export function RankedEntriesTable({
               onQueryChange(e.target.value);
             }}
             aria-label={
-              ar ? 'ابحث باسم المستخدم أو المركز' : 'Search by @username or rank'
+              ar
+                ? 'ابحث باسم المستخدم أو المركز'
+                : 'Search by @username or rank'
             }
             placeholder={
               ar ? 'ابحث باسم المستخدم أو المركز…' : 'Search @username or rank…'
