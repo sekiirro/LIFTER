@@ -70,6 +70,8 @@ import styles from './CpQuestionnaire.module.css';
 
 type Props = {
   locale: Locale;
+  formTitle?: { en: string; ar: string };
+  sections?: readonly { id: string; title: { en: string; ar: string } }[];
   questions: readonly LabeledQuestion[];
   adapter: FormsClientAdapter;
   assignmentId: string;
@@ -84,6 +86,7 @@ type Props = {
   header?: ReactNode;
   /** Fired once when a first submission is confirmed by the server (P6-1 hand-off). */
   onSubmitted?: () => void;
+  handoffToIntro?: boolean;
 };
 
 function progressText(
@@ -109,6 +112,7 @@ function progressText(
 
 export function CpQuestionnaire({
   locale,
+  formTitle,
   questions,
   adapter,
   assignmentId,
@@ -120,6 +124,7 @@ export function CpQuestionnaire({
   relationshipActive = true,
   header,
   onSubmitted,
+  handoffToIntro = false,
 }: Props) {
   // ---- BEGIN verbatim QuestionFlow state machine (lines 144-677) ----
   const messages = getMessages(locale);
@@ -680,7 +685,7 @@ export function CpQuestionnaire({
     }
   }, [state, onSubmitted]);
 
-  const submitted = state === 'submitted';
+  const submitted = state === 'submitted' && !handoffToIntro;
   const locked = state === 'conflict' || state === 'submitting' || submitting;
   const total = progression.stepQuestionIds.length;
   const ratio = total > 0 ? Math.min(1, (index + 1) / total) : 0;
@@ -743,7 +748,9 @@ export function CpQuestionnaire({
       <main className={styles.main}>
         <div className={styles.top}>
           <p className={styles.eyebrow}>{t('form.eyebrow')}</p>
-          <h1 className={styles.h1}>{messages['forms.title']}</h1>
+          <h1 className={styles.h1}>
+            {formTitle?.[locale]?.trim() || messages['forms.title']}
+          </h1>
           {!submitted && current ? (
             <div className={styles.progressRow}>
               <div className={styles.bar} aria-hidden>
