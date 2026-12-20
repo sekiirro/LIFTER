@@ -6,7 +6,7 @@ Prior to UI Lab migration `20270215010000_forms_draft_sending_rules.sql`:
 
 1. **Conflated `schedulerActive` signal in `public.read_forms_sending_rules`**:
    - Migrations `20270108130000_forms_sending_rules_read.sql` and `20270108130100_forms_sending_rules_workspace_exists.sql` queried `cron.job` for `jobname = 'lifter-f15-alerts'` and exposed the boolean result as `schedulerActive`.
-   - In the UI (`StudioDelivery.tsx`), `schedulerActive` was rendered as *"Automatic sending is on / off"*.
+   - In the UI (`StudioDelivery.tsx`), `schedulerActive` was rendered as _"Automatic sending is on / off"_.
 
 2. **What `'lifter-f15-alerts'` actually does**:
    - Defined in `20261112022800_f15_alert_schedules.sql`, `'lifter-f15-alerts'` executes `app_private.f15_alert_schedule_run()` -> `app_private.evaluate_forms_alerts_core(clock_timestamp(), 250)`.
