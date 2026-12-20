@@ -8,7 +8,6 @@
  * converted to exact minor units; commission is entered in percent and stored in basis points.
  */
 import { Package, Plus } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import {
@@ -72,7 +71,6 @@ export function PackagesStudio({
   const { locale, dir } = useShellCopy();
   const t = poCopy(locale);
   const router = useRouter();
-  const reducedMotion = useReducedMotion() === true;
   const [market, setMarket] = useState<Market>('Egypt');
   const [type, setType] = useState<PackageType>('Year-round');
   const [target, setTarget] = useState<Target | null>(null);
@@ -94,21 +92,8 @@ export function PackagesStudio({
       if (result.status === 'ok') router.refresh();
     });
 
-  const enterMotion = reducedMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 6 },
-        animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const },
-      };
-
   return (
-    <motion.main
-      className="po-dir po-pk"
-      dir={dir}
-      data-packages-page=""
-      {...enterMotion}
-    >
+    <main className="po-dir po-pk" dir={dir} data-packages-page="">
       <ThemeStyle />
       <PageHeader
         icon={<Package />}
@@ -296,7 +281,7 @@ export function PackagesStudio({
           onDone={() => router.refresh()}
         />
       ) : null}
-    </motion.main>
+    </main>
   );
 }
 
