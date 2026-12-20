@@ -77,9 +77,10 @@
   --cp-stage-burnt: var(--cp-token-17171a);
   --cp-shadow-card: 0 0 0 1px var(--cp-token-shadow-white-006);
   --cp-thumb: var(--cp-token-636366);
+  /* 77%: AA (4.6:1) for small active-tab text on the accent-soft pill over the dark bar (axe 4.41 at 80%). */
   --cp-accent-text: color-mix(
     in srgb,
-    var(--brand-text, var(--tint-text)) 80%,
+    var(--brand-text, var(--tint-text)) 77%,
     var(--cp-token-fff)
   );
 }
@@ -96,7 +97,7 @@
     --cp-thumb: var(--cp-token-636366);
     --cp-accent-text: color-mix(
       in srgb,
-      var(--brand-text, var(--tint-text)) 80%,
+      var(--brand-text, var(--tint-text)) 77%,
       var(--cp-token-fff)
     );
   }
