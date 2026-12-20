@@ -155,7 +155,9 @@ export function InfoChoiceCards({
                   >
                     <p className={styles.seanPopoverTitle}>{title}</p>
                     <p className={styles.seanPopoverBody}>{desc}</p>
-                    <PopoverPrimitive.Arrow className={styles.seanPopoverArrow} />
+                    <PopoverPrimitive.Arrow
+                      className={styles.seanPopoverArrow}
+                    />
                   </PopoverPrimitive.Content>
                 </PopoverPrimitive.Portal>
               </PopoverPrimitive.Root>

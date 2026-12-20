@@ -64,18 +64,17 @@ export function QuestionControlRegistry({
   messages: ReturnType<typeof getMessages>;
   disabled: boolean;
   onChange: (value: FormAnswer | undefined) => void;
-  onCompanionChange?: (questionId: string, value: FormAnswer | undefined) => void;
+  onCompanionChange?: (
+    questionId: string,
+    value: FormAnswer | undefined,
+  ) => void;
   onValidityChange?: (valid: boolean) => void;
 }) {
   const pres = resolveQuestionPresentation(question);
   const label = question.title[locale];
 
   if (question.type === 'displayOnly') {
-    return (
-      <p role="note">
-        {question.displayText?.[locale] || label}
-      </p>
-    );
+    return <p role="note">{question.displayText?.[locale] || label}</p>;
   }
 
   if (question.type === 'profileText' || question.type === 'computedAge') {
@@ -109,7 +108,10 @@ export function QuestionControlRegistry({
           label={label}
           value={
             typeof value === 'string' && value.trim()
-              ? value.split(',').map((s) => s.trim()).filter(Boolean)
+              ? value
+                  .split(',')
+                  .map((s) => s.trim())
+                  .filter(Boolean)
               : []
           }
           tone={pres.tone ?? 'neutral'}
@@ -444,7 +446,14 @@ export function QuestionControlRegistry({
         otherCompanion?.id === 'T07.liked' ||
         otherCompanion?.id === 'T07.disliked';
       return (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18, inlineSize: '100%' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 18,
+            inlineSize: '100%',
+          }}
+        >
           <TagPreferenceInput
             id={question.id}
             label={label}
@@ -471,7 +480,8 @@ export function QuestionControlRegistry({
               autocompleteSource={
                 otherIsFreeEntryExerciseTags
                   ? undefined
-                  : resolveQuestionPresentation(otherCompanion).autocompleteSource
+                  : resolveQuestionPresentation(otherCompanion)
+                      .autocompleteSource
               }
               freeEntryOnly={otherIsFreeEntryExerciseTags}
               locale={locale}

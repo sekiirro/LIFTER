@@ -148,7 +148,8 @@
 @media (hover: hover) and (pointer: fine) {
   .rctBtn:hover:not(:disabled) {
     background: color-mix(in srgb, var(--signal) 14%, var(--fill-slab));
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--signal) 22%, transparent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--signal) 22%, transparent);
     transform: scale(1.03);
   }
 }
@@ -174,7 +175,8 @@
 .rctNum:focus-visible {
   outline: none;
   background: color-mix(in srgb, var(--signal) 8%, transparent);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--signal) 48%, transparent);
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--signal) 48%, transparent);
 }
 
 .rctDirectInput:focus-visible {
@@ -430,13 +432,18 @@
 .zchShell:focus-within,
 .zchShell[data-expanded='true'] {
   inline-size: min(520px, 100%);
-  border-color: color-mix(in srgb, var(--cp-accent, var(--tint)) 68%, var(--separator));
+  border-color: color-mix(
+    in srgb,
+    var(--cp-accent, var(--tint)) 68%,
+    var(--separator)
+  );
 }
 
 .zchShell:focus-within {
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--cp-accent, var(--tint)) 22%, transparent),
-    0 8px 26px -10px color-mix(in srgb, var(--cp-accent, var(--tint)) 28%, transparent);
+    0 8px 26px -10px
+      color-mix(in srgb, var(--cp-accent, var(--tint)) 28%, transparent);
 }
 
 .zchShell[data-kind='longText']:hover,
@@ -495,7 +502,11 @@
   inline-size: 56px;
   block-size: 56px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--cp-accent, var(--tint)) 20%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--cp-accent, var(--tint)) 20%,
+    transparent
+  );
   animation: zch-ping 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -621,7 +632,11 @@
 }
 
 .rsgItem:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--cp-accent, var(--tint)) 70%, transparent);
+  border-color: color-mix(
+    in srgb,
+    var(--cp-accent, var(--tint)) 70%,
+    transparent
+  );
   box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.14);
 }
 
@@ -636,7 +651,11 @@
 
 .rsgItem[data-state='checked'] {
   border-color: var(--cp-accent, var(--tint));
-  background: color-mix(in srgb, var(--cp-accent, var(--tint)) 12%, var(--bg-grouped-secondary));
+  background: color-mix(
+    in srgb,
+    var(--cp-accent, var(--tint)) 12%,
+    var(--bg-grouped-secondary)
+  );
   color: var(--cp-accent-text, var(--tint-text));
 }
 
@@ -659,7 +678,8 @@
   block-size: 10px;
   border-radius: 999px;
   background: var(--cp-accent, var(--tint));
-  box-shadow: 0 0 6px 2px color-mix(in srgb, var(--cp-accent, var(--tint)) 55%, transparent);
+  box-shadow: 0 0 6px 2px
+    color-mix(in srgb, var(--cp-accent, var(--tint)) 55%, transparent);
   animation: rsg-pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -720,7 +740,8 @@
   overflow: hidden;
   border-radius: 9px;
   background: var(--cp-accent, var(--tint-fill));
-  box-shadow: 0 2px 10px -2px color-mix(in srgb, var(--cp-accent, var(--tint)) 34%, transparent);
+  box-shadow: 0 2px 10px -2px
+    color-mix(in srgb, var(--cp-accent, var(--tint)) 34%, transparent);
   pointer-events: none;
 }
 
@@ -865,7 +886,8 @@
     var(--cp-accent, var(--tint-fill))
   );
   box-shadow:
-    0 0 18px color-mix(in srgb, var(--cp-accent, var(--tint-fill)) 48%, transparent),
+    0 0 18px
+      color-mix(in srgb, var(--cp-accent, var(--tint-fill)) 48%, transparent),
     inset 0 0 10px color-mix(in srgb, var(--on-color) 34%, transparent);
   transition:
     transform 500ms cubic-bezier(0.37, 1.95, 0.66, 0.56),
