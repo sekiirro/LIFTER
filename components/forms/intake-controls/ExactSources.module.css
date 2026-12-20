@@ -337,7 +337,7 @@
 .hlkThumb {
   position: absolute;
   inset-block: 3px;
-  left: 3px;
+  inset-inline-start: 3px;
   border-radius: 8px;
   background: var(--bg);
   box-shadow: 0 1px 3px color-mix(in srgb, var(--label) 14%, transparent);
@@ -738,7 +738,7 @@
 .ddoThumb {
   position: absolute;
   inset-block: 0;
-  left: 0;
+  inset-inline-start: 0;
   overflow: hidden;
   border-radius: 9px;
   background: var(--cp-accent, var(--tint-fill));
@@ -755,7 +755,7 @@
 .ddoMaskGrid {
   position: absolute;
   inset-block: 0;
-  left: 0;
+  inset-inline-start: 0;
   display: grid;
 }
 
