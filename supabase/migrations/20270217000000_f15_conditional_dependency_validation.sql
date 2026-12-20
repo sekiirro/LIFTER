@@ -218,7 +218,7 @@ begin
         from walk w join edges e on e.child=w.node_id where not w.cycle
     ) select 1 from walk where cycle
   ) then return false; end if;
-  if not app_private.f15_builder_dependencies_valid(p_definition) then
+  if p_publishing and not app_private.f15_builder_dependencies_valid(p_definition) then
     return false;
   end if;
   return true;

@@ -716,10 +716,10 @@ describe('T006/T009 persisted Builder writes', () => {
       async () =>
         expectInvariantFailure(async () => {
           const invalid = definition() as unknown as MutableDefinition;
-          invalid.questions[1]!.when = {
+          invalid.questions[2]!.when = {
             mode: 'all',
             conditions: [
-              { questionId: 'question-2', operator: 'contains', value: 'x' },
+              { questionId: 'question-1', operator: 'contains', value: 'x' },
             ],
           };
           const [row] =

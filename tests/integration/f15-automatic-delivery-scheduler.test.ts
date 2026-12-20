@@ -76,15 +76,15 @@ it('never delivers drafts, promotes draft rule on publish, delivers all automate
     ).toBe(0);
 
     // 2) Security: authenticated / anon cannot invoke internal scheduler runner or read internal state.
-    await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: f.po.userId, role: 'authenticated' })}, true)`;
-    await tx`set local role authenticated`;
     let blockedRpc = false;
     try {
-      await tx`select app_private.f15_intake_delivery_run(${today}::date, ${f.wsA.id}::uuid, 'cron')`;
+      await db.begin(async (deniedTx) => {
+        await deniedTx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: f.po.userId, role: 'authenticated' })}, true)`;
+        await deniedTx`set local role authenticated`;
+        await deniedTx`select app_private.f15_intake_delivery_run(${today}::date, ${f.wsA.id}::uuid, 'cron')`;
+      });
     } catch {
       blockedRpc = true;
-    } finally {
-      await tx`reset role`;
     }
     expect(blockedRpc).toBe(true);
 
