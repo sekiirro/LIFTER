@@ -321,7 +321,7 @@ declare
   draft_json jsonb := null;
 begin
   if auth.uid() is null or not app_private.is_platform_owner() then
-    return jsonb_build_object('status', 'forbidden');
+    raise exception 'not_permitted' using errcode = '42501';
   end if;
 
   select * into pub_row

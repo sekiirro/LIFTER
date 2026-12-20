@@ -804,6 +804,8 @@ declare
 begin
   if auth.uid() is null then raise exception 'not_permitted' using errcode='42501'; end if;
   select c.* into client_row from public.clients c
+    join app_private.f22_portal_client() portal
+      on portal.client_id=c.id and portal.workspace_id=c.workspace_id
    where c.auth_user_id=auth.uid() and c.approval_state='approved' and c.deactivated_at is null;
   if not found then raise exception 'not_permitted' using errcode='42501'; end if;
 
