@@ -97,7 +97,8 @@
   font-size: var(--type-caption-1-size, 12px);
   font-weight: 500;
   text-decoration: none;
-  transition: background-color var(--duration-fast, 150ms) var(--ease-standard, ease-out);
+  transition: background-color var(--duration-fast, 150ms)
+    var(--ease-standard, ease-out);
 }
 @media (hover: hover) {
   .po-pc-ws-chip:hover {
