@@ -119,11 +119,11 @@ export default async function ExerciseLibraryPage({
     actor.role === 'trainer';
   // PO, WO & Trainer: one unified library over the complete index. Templates keep their
   // own sidebar destination (/workout-templates), so neither view repeats it as a tab.
-  if (actor.role === 'workspace_owner' || actor.role === 'trainer') {
+  if (owner) {
     const library = await readOwnerLibrary(
       actor.activeWorkspaceIds,
       params.workspace === undefined ? null : workspaceId,
-      false,
+      actor.role === 'platform_owner',
     );
     if (library === 'not_permitted') notFound();
     if (library === 'unavailable')
