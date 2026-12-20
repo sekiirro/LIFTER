@@ -9,6 +9,7 @@ import type {
 import { admin, anonClient, checked } from './harness';
 import { clientContext, graph, sql } from './registration-approval-fixture';
 import { issue } from './registration-links-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import type { Context } from './registration-approval-fixture';
 
 let fixture: Context;
@@ -189,6 +190,13 @@ async function createClientGraph() {
     graph(tx, fixture, {
       authUserId: clientAuth.authUserId,
       linkId,
+    }),
+  );
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, fixture.wsA.id, g.client, {
+      authoritative: true,
+      subscriptionId: g.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
     }),
   );
   await activateSubscription(g.subscription);

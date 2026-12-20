@@ -7,6 +7,7 @@ import {
 } from '../../lib/plans/nutrition/macros';
 import type { NutritionDocumentV1 } from '../../lib/plans/nutrition/types';
 import { clientContext, graph, sql } from './registration-approval-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import type { Context } from './registration-approval-fixture';
 
 let fixture: Context;
@@ -45,6 +46,13 @@ beforeAll(async () => {
     `;
     return g;
   });
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+      authoritative: true,
+      subscriptionId: seeded.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
+  );
 });
 
 afterAll(async () => db?.end());
@@ -418,6 +426,13 @@ describe('F18 T009 publish_nutrition_revision', () => {
   it('refuses a new publish without a current subscription, but still returns an exact authorized replay', async () => {
     const expiredFixture = await clientContext();
     const subCtx = await db.begin((tx) => graph(tx, expiredFixture));
+    await db.begin((tx) =>
+      seedSubmittedIntake(tx, expiredFixture.wsA.id, subCtx.client, {
+        authoritative: true,
+        subscriptionId: subCtx.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
+    );
     const created = await expiredFixture.trainerA.client.rpc(
       'create_plan_draft',
       {
