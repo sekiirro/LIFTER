@@ -1,49 +1,18 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Activate your LIFTER staff account</title>
-  </head>
-  <body style="margin:0;padding:0;background-color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#18181b;">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:32px 16px;">
-      <tr>
-        <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:12px;padding:32px;">
-            <tr>
-              <td style="font-size:18px;font-weight:700;letter-spacing:-0.01em;color:#09090b;padding-bottom:16px;">
-                LIFTER
-              </td>
-            </tr>
-            <tr>
-              <td style="font-size:20px;font-weight:600;color:#09090b;padding-bottom:12px;">
-                Activate your staff account
-              </td>
-            </tr>
-            <tr>
-              <td style="font-size:14px;line-height:1.6;color:#3f3f46;padding-bottom:24px;">
-                You have been invited to join LIFTER. Use the button below to verify your invitation and set your password. This single-use link expires in 60 minutes.
-              </td>
-            </tr>
-            <tr>
-              <td style="padding-bottom:24px;">
-                <a
-                  href="{{ .SiteURL }}/auth/recovery?token_hash={{ .TokenHash }}&type=invite&flow=staff"
-                  style="display:inline-block;background-color:#09090b;color:#ffffff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 20px;border-radius:8px;"
-                >
-                  Activate account
-                </a>
-              </td>
-            </tr>
-            <tr>
-              <td style="font-size:12px;line-height:1.5;color:#71717a;border-top:1px solid #e4e4e7;padding-top:16px;word-break:break-all;">
-                If the button does not open, copy and paste this link into your browser:<br />
-                {{ .SiteURL }}/auth/recovery?token_hash={{ .TokenHash }}&amp;type=invite&amp;flow=staff
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
+﻿<!doctype html>
+<html lang="{{ if eq .Data.locale "ar" }}ar{{ else }}en{{ end }}" dir="{{ if eq .Data.locale "ar" }}rtl{{ else }}ltr{{ end }}">
+  <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ if eq .Data.locale "ar" }}فعّل حسابك في LIFTER{{ else }}Activate your LIFTER staff account{{ end }}</title></head>
+  <body style="margin:0;padding:32px 16px;background:#f4f4f5;font-family:Arial,sans-serif;color:#18181b">
+    <main style="max-width:520px;margin:auto;background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:32px">
+      <strong style="font-size:18px">LIFTER</strong>
+      {{ if eq .Data.locale "ar" }}
+      <h1 style="font-size:20px">فعّل حسابك كعضو في الفريق</h1>
+      <p style="font-size:14px;line-height:1.7">اتدعيت تنضم لفريق LIFTER. دوس على الزر عشان تأكد الدعوة وتختار كلمة السر. الرابط صالح لمدة ٦٠ دقيقة ويُستخدم مرة واحدة.</p>
+      <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite&amp;flow=staff&amp;locale=ar">فعّل حسابك</a>
+      {{ else }}
+      <h1 style="font-size:20px">Activate your staff account</h1>
+      <p style="font-size:14px;line-height:1.7">You have been invited to join LIFTER. Use the button to verify your invitation and set your password. This single-use link expires in 60 minutes.</p>
+      <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=invite&amp;flow=staff&amp;locale=en">Activate account</a>
+      {{ end }}
+    </main>
   </body>
 </html>

@@ -29,11 +29,11 @@ secrets = "v1,whsec_c3RhZmYtcmVzZXQtaG9vay1sb2NhbC1zdGFjay1kLXN5bnRoZXRpYy1zZWNy
 otp_expiry = 3600
 
 [auth.email.template.recovery]
-subject = "Reset your LIFTER password"
+subject = '{{ if eq .Data.locale "ar" }}إعادة تعيين كلمة مرورك في LIFTER{{ else }}Reset your LIFTER password{{ end }}'
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.invite]
-subject = "Activate your LIFTER staff account"
+subject = '{{ if eq .Data.locale "ar" }}فعّل حسابك في LIFTER{{ else }}Activate your LIFTER staff account{{ end }}'
 content_path = "./supabase/templates/invite.html"
 
 [storage]
