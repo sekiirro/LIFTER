@@ -19,7 +19,9 @@ import { PageHeader } from '../../ds/PageHeader';
 import { ThemeStyle } from '../../priorities/shared';
 import { AdaptiveSegments } from '../shell/AdaptiveSegments';
 import { useShellCopy } from '../../shell/wo/hooks';
-import FaviconSearch, { type FaviconSearchResult } from '../../ui/FaviconSearch';
+import FaviconSearch, {
+  type FaviconSearchResult,
+} from '../../ui/FaviconSearch';
 import MorphingPageDots from '../../ui/MorphingPageDots';
 import { fill, poCopy } from '../../../lib/platform-owner/copy';
 import {
@@ -309,10 +311,7 @@ export function TeamDirectory({
         />
 
         <div className="po-tm-toolbar-cta">
-          <CreateStaff
-            locale={locale}
-            previewWorkspaces={previewWorkspaces}
-          />
+          <CreateStaff locale={locale} previewWorkspaces={previewWorkspaces} />
         </div>
       </div>
 
@@ -378,7 +377,10 @@ export function TeamDirectory({
                   <div role="columnheader" className="po-tm-cell po-tm-num">
                     {t.tmColClients}
                   </div>
-                  <div role="columnheader" className="po-tm-cell po-tm-date-col">
+                  <div
+                    role="columnheader"
+                    className="po-tm-cell po-tm-date-col"
+                  >
                     {t.tmColJoined}
                   </div>
                 </div>

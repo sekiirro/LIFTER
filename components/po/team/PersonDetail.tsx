@@ -189,10 +189,7 @@ export function PersonDetail({
     <main className="po-studio po-pd-studio" dir={dir} data-person-page="">
       <ThemeStyle />
 
-      <Link
-        href={`${base}/team`}
-        className="po-link-btn justify-self-start"
-      >
+      <Link href={`${base}/team`} className="po-link-btn justify-self-start">
         <ChevronLeft size={16} aria-hidden="true" className="po-flip" />
         {t.tmBack}
       </Link>
@@ -286,7 +283,10 @@ export function PersonDetail({
                 <h2 id="po-pd-ws" className="m-0 text-title-3 text-label">
                   {t.tmMemberships}
                 </h2>
-                <InfoTooltip label={t.tmMemberships} text={t.tmMembershipsLead} />
+                <InfoTooltip
+                  label={t.tmMemberships}
+                  text={t.tmMembershipsLead}
+                />
               </div>
               {!preview ? (
                 <Button
@@ -504,9 +504,7 @@ export function PersonDetail({
                     data-pending={detail.setupPending || undefined}
                     data-active={!detail.setupPending || undefined}
                   >
-                    {detail.setupPending
-                      ? t.tmSetupPending
-                      : t.tmSetupComplete}
+                    {detail.setupPending ? t.tmSetupPending : t.tmSetupComplete}
                   </span>
                   {!preview && detail.setupPending ? (
                     <Button
@@ -651,7 +649,11 @@ export function PersonDetail({
                   : t.tmEmpty}
             </p>
           ) : (
-            <ul className="po-cs-hits" role="listbox" aria-label={t.tmGrantWorkspace}>
+            <ul
+              className="po-cs-hits"
+              role="listbox"
+              aria-label={t.tmGrantWorkspace}
+            >
               {availableWorkspaceHits.map((workspace) => {
                 const checked = selectedWorkspace === workspace.id;
                 return (
