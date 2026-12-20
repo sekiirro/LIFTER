@@ -5,7 +5,6 @@
  * with LIFTER's OKLCH contrast helpers for Studio warnings.
  */
 import { contrastRatio, parseHex, type Hex } from '../design/color';
-import { documentColors } from '../design/tokens';
 import type { DocumentBrandInfo, DocumentBrandTokens } from './types';
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -59,20 +58,16 @@ export function relativeLuminance(hex: string): number {
 /** Exact Opus `brandTokens(hex)` propagation formula. */
 export function brandTokens(
   rawHex: string,
-  fallback: string = documentColors.brandBlue,
+  fallback = '#0071E3',
 ): DocumentBrandTokens {
-  const parsed =
-    parseHex(rawHex) ?? parseHex(fallback) ?? (documentColors.brandBlue as Hex);
+  const parsed = parseHex(rawHex) ?? parseHex(fallback) ?? ('#0071E3' as Hex);
   const hex = parsed.toUpperCase();
   return {
     brand: hex,
-    brandHi: mixHex(hex, documentColors.white, 0.35),
-    brandLo: mixHex(hex, documentColors.black, 0.35),
-    brandSoft: mixHex(hex, documentColors.white, 0.88),
-    brandInk:
-      relativeLuminance(hex) > 0.35
-        ? documentColors.nearBlack
-        : documentColors.white,
+    brandHi: mixHex(hex, '#ffffff', 0.35),
+    brandLo: mixHex(hex, '#000000', 0.35),
+    brandSoft: mixHex(hex, '#ffffff', 0.88),
+    brandInk: relativeLuminance(hex) > 0.35 ? '#111111' : '#ffffff',
   };
 }
 
@@ -100,8 +95,8 @@ export function evaluateDocumentAccentContrast(rawHex: string): {
   const tokens = brandTokens(rawHex);
   const brandHex = tokens.brand as Hex;
   const inkHex = tokens.brandInk as Hex;
-  const onDarkPaper = contrastRatio(brandHex, documentColors.darkPaper);
-  const onLightPaper = contrastRatio(brandHex, documentColors.white);
+  const onDarkPaper = contrastRatio(brandHex, '#05070D');
+  const onLightPaper = contrastRatio(brandHex, '#FFFFFF');
   const onButtonInk = contrastRatio(brandHex, inkHex);
   return {
     onDarkPaper: Math.round(onDarkPaper * 100) / 100,

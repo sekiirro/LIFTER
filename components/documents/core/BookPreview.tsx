@@ -31,7 +31,7 @@ export function BookPreview({
   workspaceName,
   initialKind = 'nutrition',
   initialLocale = 'en',
-  initialAccent = 'var(--doc-color-0071e3)',
+  initialAccent = '#0071E3',
   initialTemplate = 'pulse',
 }: {
   nutrition: NutritionBookData;

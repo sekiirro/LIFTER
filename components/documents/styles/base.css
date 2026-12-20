@@ -207,21 +207,34 @@
 }
 .bk .pg > .bg {
   position: absolute;
-  inset-inline-start: 0;
   top: 0;
   width: 180mm;
   height: 240mm;
   display: block;
 }
+.bk .pg > .bg:where(:dir(ltr)) {
+  inset-inline-start: 0;
+}
+.bk .pg > .bg:where(:dir(rtl)) {
+  inset-inline-end: 0;
+}
 .bk .pg-in {
   position: absolute;
-  inset-inline: 14mm;
   top: 13mm;
   bottom: 17mm;
 }
+.bk .pg-in:where(:dir(ltr)) {
+  inset-inline-start: 14mm;
+  inset-inline-end: 14mm;
+}
+.bk .pg-in:where(:dir(rtl)) {
+  inset-inline-end: 14mm;
+  inset-inline-start: 14mm;
+}
 .bk .pg-foot {
   position: absolute;
-  inset-inline: 14mm;
+  inset-inline-start: 14mm;
+  inset-inline-end: 14mm;
   bottom: 7mm;
   height: 6mm;
   display: flex;

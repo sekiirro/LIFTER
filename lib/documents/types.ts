@@ -1,5 +1,3 @@
-import type { documentColors } from '../design/tokens';
-
 /**
  * Normalized, template-independent data contracts for the LIFTER Document Engine.
  * Templates NEVER touch Supabase, authorization, or raw database rows.
@@ -21,7 +19,7 @@ export type DocumentBrandTokens = {
   brandHi: string;
   brandLo: string;
   brandSoft: string;
-  brandInk: typeof documentColors.nearBlack | typeof documentColors.white;
+  brandInk: '#111111' | '#ffffff';
 };
 
 export type DocumentBrandInfo = {

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { documentColors } from '../../lib/design/tokens';
 import {
   brandTokens,
   deriveMonogram,
@@ -38,19 +37,17 @@ import type { NutritionExportProjection } from '../../lib/plans/nutrition/export
 
 describe('Document Engine — branding', () => {
   it('derives exact Opus brandTokens for default Pulse blue', () => {
-    const t = brandTokens(documentColors.brandBlue);
-    expect(t.brand).toBe(documentColors.brandBlue);
-    expect(t.brandInk).toBe(documentColors.white);
+    const t = brandTokens('#0071E3');
+    expect(t.brand).toBe('#0071E3');
+    expect(t.brandInk).toBe('#ffffff');
     expect(t.brandHi).toMatch(/^#[0-9a-f]{6}$/);
     expect(t.brandLo).toMatch(/^#[0-9a-f]{6}$/);
     expect(t.brandSoft).toMatch(/^#[0-9a-f]{6}$/);
   });
 
   it('switches brandInk to dark on bright accents and falls back on invalid hex', () => {
-    expect(brandTokens(documentColors.yellow).brandInk).toBe(
-      documentColors.nearBlack,
-    );
-    expect(brandTokens('not-a-color').brand).toBe(documentColors.brandBlue);
+    expect(brandTokens('#F5E663').brandInk).toBe('#111111');
+    expect(brandTokens('not-a-color').brand).toBe('#0071E3');
   });
 
   it('derives monogram and sanitizes logo URLs', () => {
@@ -65,7 +62,7 @@ describe('Document Engine — branding', () => {
   });
 
   it('flags low-contrast dark accents on dark paper', () => {
-    const report = evaluateDocumentAccentContrast(documentColors.darkSlate);
+    const report = evaluateDocumentAccentContrast('#111827');
     expect(report.lowContrastOnDark).toBe(true);
     expect(report.lowContrastOnLight).toBe(false);
   });
