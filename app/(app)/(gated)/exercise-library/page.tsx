@@ -1,10 +1,7 @@
 import { cookies } from 'next/headers';
 import Link from 'next/link';
-import { TemplatesPage } from '../../../../components/workout-templates/TemplatesPage';
-import { resolveTrainerWorkspace } from '../../../../lib/trainer-portal/workspace';
 import { notFound } from 'next/navigation';
 import { Video } from 'lucide-react';
-import { WorkoutTemplates } from '../../exercise-library/WorkoutTemplates';
 import { requireActor } from '../../../../lib/auth/actor';
 import { search, workspaceLibrary } from '../../../../lib/catalog/server';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
@@ -23,6 +20,9 @@ import { ExerciseLibraryFrame } from '../../../../components/exercise-library/Ex
 import { ExercisesView } from '../../../../components/exercise-library/ExercisesView';
 import { SectionError } from '../../../../components/exercise-library/SectionError';
 import { LibraryBoard } from '../../../../components/exercise-library-wo/LibraryBoard';
+import { TemplatesPage } from '../../../../components/workout-templates/TemplatesPage';
+import { resolveTrainerWorkspace } from '../../../../lib/trainer-portal/workspace';
+import { WorkoutTemplates } from '../../exercise-library/WorkoutTemplates';
 import { readOwnerLibrary } from '../../../../lib/exercise-library/index-read';
 
 const PAGE_SIZE = EXERCISE_PAGE_SIZE;
@@ -81,14 +81,49 @@ export default async function ExerciseLibraryPage({
   const cursorValue = value(params.cursor);
   const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
+  if (params.tab === 'templates') {
+    if (actor.role === 'platform_owner' && workspaceId)
+      return (
+        <WorkoutTemplates
+          workspaceId={workspaceId}
+          template={params.template}
+          locale={locale}
+        />
+      );
+    const trainerWorkspace =
+      actor.role === 'trainer'
+        ? await resolveTrainerWorkspace(actor, params.workspace)
+        : null;
+    if (actor.role === 'trainer' && !trainerWorkspace) notFound();
+    return (
+      <TemplatesPage
+        workspaceId={
+          actor.role === 'trainer'
+            ? trainerWorkspace
+            : params.workspace === undefined
+              ? null
+              : workspaceId
+        }
+        workspaceIds={actor.activeWorkspaceIds}
+        userId={actor.userId}
+        locale={locale}
+        template={params.template}
+        selected={params.selected}
+        allowAllWorkspaces={actor.role === 'platform_owner'}
+      />
+    );
+  }
   const owner =
-    actor.role === 'workspace_owner' || actor.role === 'platform_owner';
-  // Workspace Owner: one library over the complete index. Templates keep their
-  // own sidebar destination, so neither view repeats it as a tab.
-  if (actor.role === 'workspace_owner' && params.tab !== 'templates') {
+    actor.role === 'workspace_owner' ||
+    actor.role === 'platform_owner' ||
+    actor.role === 'trainer';
+  // PO, WO & Trainer: one unified library over the complete index. Templates keep their
+  // own sidebar destination (/workout-templates), so neither view repeats it as a tab.
+  if (actor.role === 'workspace_owner' || actor.role === 'trainer') {
     const library = await readOwnerLibrary(
       actor.activeWorkspaceIds,
       params.workspace === undefined ? null : workspaceId,
+      false,
     );
     if (library === 'not_permitted') notFound();
     if (library === 'unavailable')
@@ -127,67 +162,6 @@ export default async function ExerciseLibraryPage({
       </Link>
     </>
   );
-  if (actor.role === 'trainer' && params.tab === 'templates') {
-    // Trainer Portal (TP-BG-08): same templates page; RLS + actions are coaching_work-scoped.
-    const trainerWorkspace = await resolveTrainerWorkspace(
-      actor,
-      params.workspace,
-    );
-    if (!trainerWorkspace) notFound();
-    return (
-      <TemplatesPage
-        workspaceId={trainerWorkspace}
-        workspaceIds={actor.activeWorkspaceIds}
-        userId={actor.userId}
-        locale={locale}
-        template={params.template}
-        selected={params.selected}
-      />
-    );
-  }
-  if (
-    actor.role === 'workspace_owner' &&
-    params.tab === 'templates' &&
-    workspaceId
-  )
-    return (
-      <TemplatesPage
-        workspaceId={params.workspace === undefined ? null : workspaceId}
-        workspaceIds={actor.activeWorkspaceIds}
-        userId={actor.userId}
-        locale={locale}
-        template={params.template}
-        selected={params.selected}
-      />
-    );
-  if (owner && params.tab === 'templates')
-    return (
-      <ExerciseLibraryFrame
-        locale={locale}
-        workspaceId={workspaceId}
-        tab={actor.role === 'workspace_owner' ? null : 'templates'}
-        title={
-          actor.role === 'workspace_owner'
-            ? m['s99.tpl.title']
-            : m['catalog.exerciseTitle']
-        }
-        subtitle={
-          actor.role === 'workspace_owner' ? undefined : m['s93.ex.subtitle']
-        }
-      >
-        {workspaceId ? (
-          <WorkoutTemplates
-            workspaceId={workspaceId}
-            locale={locale}
-            template={params.template}
-          />
-        ) : (
-          <p className="m-0 text-subheadline text-label-secondary">
-            {m['wo.noWorkspace']}
-          </p>
-        )}
-      </ExerciseLibraryFrame>
-    );
   const CURSOR_HEX = /^[0-9a-f]+$/i;
   if (cursorValue && !(workspaceId ? CURSOR_HEX : UUID).test(cursorValue))
     notFound();

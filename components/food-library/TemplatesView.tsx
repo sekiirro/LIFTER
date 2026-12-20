@@ -16,7 +16,7 @@ import {
   navigateLibraryRows,
   useNarrowLibrary,
 } from './LibraryPanels';
-import { nutritionCopy } from './nutrition-copy';
+import { formatNutritionCount, nutritionCopy } from './nutrition-copy';
 import {
   TemplateInspector,
   TemplateActionsMenu,
@@ -244,9 +244,9 @@ export function TemplatesView({
           <span>{c.templates}</span>
           <span>{c.meals}</span>
           <span>{c.calories}</span>
-          <span>P</span>
-          <span>C</span>
-          <span>F</span>
+          <span>{locale === 'ar' ? 'ب' : 'P'}</span>
+          <span>{locale === 'ar' ? 'ك' : 'C'}</span>
+          <span>{locale === 'ar' ? 'د' : 'F'}</span>
           <span>{c.lastEdited}</span>
         </div>
         {notice && (
@@ -327,7 +327,13 @@ export function TemplatesView({
                       max={maximum}
                     />
                     <small>
-                      {initial?.meals.length ?? '—'} {c.meals} · {c.firstDay}
+                      {formatNutritionCount(
+                        initial?.meals.length ?? null,
+                        locale,
+                        'meal',
+                        c.meals,
+                      )}{' '}
+                      · {c.firstDay}
                     </small>
                   </span>
                   <span className="fl-row-split">

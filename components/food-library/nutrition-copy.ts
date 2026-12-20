@@ -162,3 +162,25 @@ const ar: typeof en = {
 };
 
 export const nutritionCopy = (locale: Locale) => (locale === 'ar' ? ar : en);
+
+export function formatNutritionCount(
+  count: number | null,
+  locale: Locale,
+  unit: 'meal' | 'item',
+  fallback = '',
+) {
+  if (count === null) return fallback ? `— ${fallback}` : '—';
+  if (locale === 'ar') {
+    if (unit === 'meal') {
+      if (count === 1) return '1 وجبة';
+      if (count === 2) return '2 وجبتين';
+      return `${count} ${count >= 3 && count <= 10 ? 'وجبات' : 'وجبة'}`;
+    }
+    if (count === 1) return '1 عنصر';
+    if (count === 2) return '2 عنصرين';
+    return `${count} ${count >= 3 && count <= 10 ? 'عناصر' : 'عنصر'}`;
+  }
+  const singular = unit === 'meal' ? 'meal' : 'item';
+  const plural = unit === 'meal' ? 'meals' : 'items';
+  return `${count} ${count === 1 ? singular : plural}`;
+}

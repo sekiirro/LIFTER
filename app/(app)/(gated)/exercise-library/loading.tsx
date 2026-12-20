@@ -10,7 +10,7 @@ export default async function Loading() {
   const store = await cookies();
   const m = getMessages(parseLocale(store.get(LOCALE_COOKIE)?.value));
   const actor = await requireActor();
-  if (actor.role === 'workspace_owner')
+  if (actor.role === 'workspace_owner' || actor.role === 'platform_owner')
     return (
       <LibraryLoading
         title={m['s98.lib.title']}
