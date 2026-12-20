@@ -1,11 +1,11 @@
-﻿<!doctype html>
+<!doctype html>
 <html
   lang="{{ if eq .Data.locale `ar` }}ar{{ else }}en{{ end }}"
   dir="{{ if eq .Data.locale `ar` }}rtl{{ else }}ltr{{ end }}"
 >
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>
       {{ if eq .Data.locale `ar` }}إعادة تعيين كلمة مرورك في LIFTER{{ else
       }}Reset your LIFTER password{{ end }}
@@ -14,44 +14,178 @@
   <body
     style="
       margin: 0;
-      padding: 32px 16px;
-      background: #f4f4f5;
-      font-family: Arial, sans-serif;
+      padding: 0;
+      background-color: #f4f4f5;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+        sans-serif;
       color: #18181b;
     "
   >
-    <main
-      style="
-        max-width: 520px;
-        margin: auto;
-        background: #fff;
-        border: 1px solid #e4e4e7;
-        border-radius: 12px;
-        padding: 32px;
-      "
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="padding: 32px 16px"
     >
-      <strong style="font-size: 18px">LIFTER</strong>
-      {{ if eq .Data.locale `ar` }}
-      <h1 style="font-size: 20px">غيّر كلمة السر بتاعتك</h1>
-      <p style="font-size: 14px; line-height: 1.7">
-        دوس على الزر عشان تأكد طلبك وتختار كلمة سر جديدة. الرابط صالح لمدة ٦٠
-        دقيقة ويُستخدم مرة واحدة.
-      </p>
-      <a
-        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;locale=ar"
-        >غيّر كلمة السر</a
-      >
-      {{ else }}
-      <h1 style="font-size: 20px">Set or reset your password</h1>
-      <p style="font-size: 14px; line-height: 1.7">
-        Use the button to verify your request and choose a new password. This
-        single-use link expires in 60 minutes.
-      </p>
-      <a
-        href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;locale=en"
-        >Continue to LIFTER</a
-      >
-      {{ end }}
-    </main>
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 520px;
+              background-color: #ffffff;
+              border: 1px solid #e4e4e7;
+              border-radius: 12px;
+              padding: 32px;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  font-size: 18px;
+                  font-weight: 700;
+                  letter-spacing: -0.01em;
+                  color: #09090b;
+                  padding-bottom: 16px;
+                "
+              >
+                LIFTER
+              </td>
+            </tr>
+            {{ if eq .Data.locale `ar` }}
+            <tr>
+              <td
+                style="
+                  font-size: 20px;
+                  font-weight: 600;
+                  color: #09090b;
+                  padding-bottom: 12px;
+                "
+              >
+                غيّر كلمة السر بتاعتك
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  font-size: 14px;
+                  line-height: 1.6;
+                  color: #3f3f46;
+                  padding-bottom: 24px;
+                "
+              >
+                دوس على الزر اللي تحت عشان تأكد طلبك وتختار كلمة سر جديدة.
+                الرابط صالح لمدة 60 دقيقة ويُستخدم مرة واحدة.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom: 24px">
+                <a
+                  href="{{.SiteURL}}/auth/confirm?token_hash={{.TokenHash}}&amp;type=recovery&amp;locale=ar"
+                  style="
+                    display: inline-block;
+                    background-color: #09090b;
+                    color: #ffffff;
+                    text-decoration: none;
+                    font-size: 14px;
+                    font-weight: 600;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                  "
+                >
+                  غيّر كلمة السر
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  font-size: 12px;
+                  line-height: 1.5;
+                  color: #71717a;
+                  border-top: 1px solid #e4e4e7;
+                  padding-top: 16px;
+                  word-break: break-all;
+                "
+              >
+                لو الزر مفتحش، انسخ الرابط ده والصقه في المتصفح:<br />
+                <span dir="ltr"
+                  >{{.SiteURL}}/auth/confirm?token_hash={{.TokenHash}}&amp;type=recovery&amp;locale=ar</span
+                >
+              </td>
+            </tr>
+            {{ else }}
+            <tr>
+              <td
+                style="
+                  font-size: 20px;
+                  font-weight: 600;
+                  color: #09090b;
+                  padding-bottom: 12px;
+                "
+              >
+                Set or reset your password
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  font-size: 14px;
+                  line-height: 1.6;
+                  color: #3f3f46;
+                  padding-bottom: 24px;
+                "
+              >
+                Use the button below to verify your link and choose your
+                password. This single-use link expires in 60 minutes.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom: 24px">
+                <a
+                  href="{{.SiteURL}}/auth/confirm?token_hash={{.TokenHash}}&amp;type=recovery&amp;locale=en"
+                  style="
+                    display: inline-block;
+                    background-color: #09090b;
+                    color: #ffffff;
+                    text-decoration: none;
+                    font-size: 14px;
+                    font-weight: 600;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                  "
+                >
+                  Continue to LIFTER
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  font-size: 12px;
+                  line-height: 1.5;
+                  color: #71717a;
+                  border-top: 1px solid #e4e4e7;
+                  padding-top: 16px;
+                  word-break: break-all;
+                "
+              >
+                If the button does not open, copy and paste this link into your
+                browser:<br />
+                <span dir="ltr"
+                  >{{.SiteURL}}/auth/confirm?token_hash={{.TokenHash}}&amp;type=recovery&amp;locale=en</span
+                >
+              </td>
+            </tr>
+            {{ end }}
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>
