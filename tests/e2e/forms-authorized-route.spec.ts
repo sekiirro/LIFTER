@@ -402,17 +402,20 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
             name: locale === 'en' ? 'Client intake' : 'بيانات العميل',
           }),
         ).toBeVisible();
+        // Lab presentation: read-only profile answers (name, computed age)
+        // are summarised under the title instead of occupying their own steps.
+        const age = String(calculateAgeInCairo('1990-04-12', new Date()));
         await expect(
-          page.getByRole('status', {
-            name: locale === 'en' ? 'Full name (three parts)' : 'الاسم الثلاثي',
-          }),
-        ).toHaveText(assignmentClient!.name);
+          page
+            .getByRole('main')
+            .getByText(`${assignmentClient!.name} · ${age}`, { exact: true }),
+        ).toBeVisible();
         await expect(
           page.getByRole('heading', {
             level: 2,
             name: locale === 'ar' ? 'الاسم الثلاثي' : 'Full name (three parts)',
           }),
-        ).toBeVisible();
+        ).toHaveCount(0);
         await expectAxeClean(page);
         await page.screenshot({
           path: join(
@@ -421,29 +424,14 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
           ),
           fullPage: true,
         });
-        await page.getByRole('button').nth(1).click();
-        await expect(
-          page.getByRole('status', {
-            name: locale === 'en' ? 'Age' : 'العمر',
-          }),
-        ).toHaveText(String(calculateAgeInCairo('1990-04-12', new Date())));
-        await expect(
-          page.getByRole('heading', {
-            level: 2,
-            name: locale === 'ar' ? 'العمر' : 'Age',
-          }),
-        ).toBeVisible();
-        await expectAxeClean(page);
-        await page.screenshot({
-          path: join(
-            supportScreenshotDir,
-            `${locale}-${theme}-${width}-b02.png`,
-          ),
-          fullPage: true,
-        });
-        await page.getByRole('button').nth(1).click();
         await expect(page.getByRole('radio')).toHaveCount(2);
         await page.getByRole('radio').first().click({ noWaitAfter: true });
+        // Lab presentation: choosing an option no longer auto-advances.
+        await page
+          .getByRole('button', {
+            name: locale === 'en' ? 'Next question' : 'السؤال التالي',
+          })
+          .click();
         await expect(
           page.getByRole('textbox', {
             name: locale === 'en' ? 'Your goal' : 'هدفك',

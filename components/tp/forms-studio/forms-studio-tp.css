@@ -732,7 +732,8 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--label-3);
+  /* label-2: AA for 11px text (label-3 measured 1.71:1). */
+  color: var(--label-2);
 }
 .tfs-section-title-group .tfs-copy {
   flex: 1;
