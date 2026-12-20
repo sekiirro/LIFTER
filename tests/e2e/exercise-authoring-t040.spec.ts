@@ -292,7 +292,9 @@ for (const locale of ['ar', 'en'] as const) {
 
         await page.goto(`/exercise-library/${exerciseId}/edit`);
         const editMain = page.getByRole('main').filter({
-          has: page.getByRole('heading', { name: m['catalog.editAsNewVersion'] }),
+          has: page.getByRole('heading', {
+            name: m['catalog.editAsNewVersion'],
+          }),
         });
         // Next's streamed replacement can temporarily retain a second editor.
         await expect(page.getByTestId('exercise-editor')).toHaveCount(1);
