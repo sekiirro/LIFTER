@@ -144,6 +144,7 @@ export function WoLeaderboardView({
                   workspaces={picker.workspaces}
                   selectedId={picker.selectedId}
                   label={m['registrationApproval.workspace']}
+                  closeLabel={m['auth.close']}
                   searchPlaceholder={m['s93.lb.searchWorkspaces']}
                   showingCountTemplate={m['s93.lb.showingWorkspaces']}
                   noMatchesLabel={m['s93.lb.noWorkspaceMatch']}
