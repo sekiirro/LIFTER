@@ -57,7 +57,7 @@ async function deliver(
     kind === 'nutrition'
       ? 'publish_nutrition_revision'
       : 'ready_and_publish_plan';
-  if (kind === 'workout' && !intakeSeeded.has(clientId)) {
+  if (!intakeSeeded.has(clientId)) {
     const [subscription] = await db`select id from public.subscriptions
       where workspace_id=${workspaceId} and client_id=${clientId} order by created_at desc limit 1`;
     await db.begin((tx) =>

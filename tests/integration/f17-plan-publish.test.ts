@@ -101,6 +101,13 @@ describe('F17 T020 workout publish intake gate', () => {
   });
 
   it('refuses publish for an expired subscription with no revision or delivery writes', async () => {
+    await db.begin((tx) =>
+      seedSubmittedIntake(tx, context.wsA.id, seeded.client, {
+        authoritative: true,
+        subscriptionId: seeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
+    );
     const expiredPlan = await context.trainerA.client.rpc('create_plan_draft', {
       p_workspace_id: context.wsA.id,
       p_client_id: seeded.client,
@@ -133,6 +140,9 @@ describe('F17 T020 workout publish intake gate', () => {
     );
     expect(expiredPublish.error).toBeNull();
     expect(expiredPublish.data).toMatchObject({ status: 'not_permitted' });
+    expect((expiredPublish.data as { reason?: string })?.reason).not.toBe(
+      'intake_required',
+    );
     const [expiredCounts] = await db`
       select
         (select count(*)::int from public.plan_revisions where plan_id = ${expiredPlanId}) as revisions,

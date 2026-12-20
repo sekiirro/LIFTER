@@ -72,6 +72,13 @@ describe('spec 023 first-activation check-in anchor (F19 T021)', () => {
     const context = await clientContext();
     const seeded = await db.begin((tx) => graph(tx, context));
     const ws = context.wsA.id;
+    await db.begin((tx) =>
+      seedSubmittedIntake(tx, ws, seeded.client, {
+        authoritative: true,
+        subscriptionId: seeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
+    );
 
     // One delivery kind alone does not activate, so no check-in can be due yet.
     const first = await deliver(
@@ -86,7 +93,13 @@ describe('spec 023 first-activation check-in anchor (F19 T021)', () => {
     expect(pending!.anchor).toBeNull();
 
     // F17 gate: a workout delivery requires a submitted F15 intake for the client.
-    await db.begin((tx) => seedSubmittedIntake(tx, ws, seeded.client));
+    await db.begin((tx) =>
+      seedSubmittedIntake(tx, ws, seeded.client, {
+        authoritative: true,
+        subscriptionId: seeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
+    );
     const completing = await deliver(
       context.trainerA.client,
       ws,
