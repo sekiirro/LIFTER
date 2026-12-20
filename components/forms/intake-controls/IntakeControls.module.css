@@ -55,9 +55,7 @@
   cursor: pointer;
   outline: none;
   color: var(--label);
-  transition:
-    background-color 160ms ease,
-    color 160ms ease;
+  transition: background-color 160ms ease, color 160ms ease;
 }
 
 .spOption:hover:not(:disabled):not([aria-checked='true']) {
@@ -78,29 +76,25 @@
   inset: 0;
   border-radius: 12px;
   pointer-events: none;
-  background: var(
-    --cp-accent-soft,
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 12%, transparent)
-  );
+  background: var(--cp-accent-soft, color-mix(in srgb, var(--cp-accent, var(--tint)) 12%, transparent));
   box-shadow:
-    inset 0 0 0 1px
-      color-mix(in srgb, var(--cp-accent, var(--tint)) 38%, transparent),
-    0 1px 3px color-mix(in srgb, var(--label) 5%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, var(--cp-accent, var(--tint)) 38%, transparent),
+    0 1px 3px rgb(0 0 0 / 0.05);
 }
 
 .spPill[data-kind='no'] {
   background: var(--cp-card, var(--bg-grouped-secondary));
   box-shadow:
     inset 0 0 0 1px var(--separator),
-    0 1px 3px color-mix(in srgb, var(--label) 6%, transparent);
+    0 1px 3px rgb(0 0 0 / 0.06);
 }
 
 :global(.dark) .spPill[data-kind='no'],
 :global([data-theme='dark']) .spPill[data-kind='no'] {
   background: color-mix(in srgb, var(--fill-3) 85%, var(--cp-card));
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--label) 14%, transparent),
-    0 2px 6px color-mix(in srgb, var(--label) 28%, transparent);
+    inset 0 0 0 1px color-mix(in srgb, #fff 14%, transparent),
+    0 2px 6px rgb(0 0 0 / 0.28);
 }
 
 .spIconWrap {
@@ -128,8 +122,7 @@
   block-size: 11px;
   border-radius: 999px;
   background: var(--cp-accent, var(--tint-fill));
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 22%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-accent, var(--tint)) 22%, transparent);
 }
 
 .spRingSvg {
@@ -190,17 +183,14 @@
   border: 1px solid var(--separator);
   background: var(--bg-grouped-secondary);
   overflow: hidden;
-  transition:
-    border-color 180ms ease,
-    box-shadow 220ms ease;
+  transition: border-color 180ms ease, box-shadow 220ms ease;
 }
 
 .growBox:focus-within {
   border-color: var(--cp-accent, var(--tint));
   box-shadow:
     0 0 0 3px color-mix(in srgb, var(--cp-accent, var(--tint)) 16%, transparent),
-    0 8px 24px -10px
-      color-mix(in srgb, var(--cp-accent, var(--tint)) 22%, transparent);
+    0 8px 24px -10px color-mix(in srgb, var(--cp-accent, var(--tint)) 22%, transparent);
 }
 
 .growBox[data-invalid='true'] {
@@ -213,8 +203,8 @@
   border-radius: 18px;
   pointer-events: none;
   opacity: 0;
-  box-shadow: inset 0 0 0 1px
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 28%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--cp-accent, var(--tint)) 28%, transparent);
   transition: opacity 220ms ease;
 }
 
@@ -243,11 +233,7 @@
   block-size: 56px;
   border-radius: 999px;
   pointer-events: none;
-  background: color-mix(
-    in srgb,
-    var(--cp-accent, var(--tint)) 18%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--cp-accent, var(--tint)) 18%, transparent);
   animation: grow-ripple-ping 600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -311,15 +297,12 @@
   border: 1px solid var(--separator);
   background: var(--bg-grouped-secondary);
   overflow: hidden;
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .numWrap:focus-within {
   border-color: var(--cp-accent, var(--tint));
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-accent, var(--tint)) 18%, transparent);
 }
 
 .numWrap[data-invalid='true'] {
@@ -404,7 +387,7 @@
   border: 3px solid transparent;
   box-shadow:
     inset 0 0 0 1px color-mix(in srgb, var(--separator) 70%, transparent),
-    0 6px 18px -10px color-mix(in srgb, var(--label) 14%, transparent);
+    0 6px 18px -10px rgb(0 0 0 / 0.14);
   background: var(--fill-3);
   filter: grayscale(1);
   opacity: 0.56;
@@ -433,8 +416,7 @@
   opacity: 1;
   box-shadow:
     0 0 0 4px color-mix(in srgb, var(--cp-accent, var(--tint)) 18%, transparent),
-    0 12px 28px -10px
-      color-mix(in srgb, var(--cp-accent, var(--tint)) 45%, transparent);
+    0 12px 28px -10px color-mix(in srgb, var(--cp-accent, var(--tint)) 45%, transparent);
 }
 
 .msAvatarImg {
@@ -474,26 +456,26 @@
   align-items: center;
   padding: 6px;
   border-radius: 999px;
-  background-color: color-mix(in srgb, var(--label-2) 36%, transparent);
+  background-color: rgba(190, 189, 189, 0.36);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow:
-    color-mix(in srgb, var(--label-2) 16%, transparent) 0 18px 36px -12px,
-    color-mix(in srgb, var(--label) 18%, transparent) 0 8px 22px -14px,
-    color-mix(in srgb, var(--label-2) 22%, transparent) 0 -2px 6px 0 inset,
-    color-mix(in srgb, var(--bg) 60%, transparent) 0 1px 0 inset;
+    rgba(50, 50, 93, 0.16) 0 18px 36px -12px,
+    rgba(0, 0, 0, 0.18) 0 8px 22px -14px,
+    rgba(10, 37, 64, 0.22) 0 -2px 6px 0 inset,
+    rgba(255, 255, 255, 0.6) 0 1px 0 inset;
   max-inline-size: 100%;
   overflow-x: auto;
 }
 
 :global(.dark) .r3dGlass,
 :global([data-theme='dark']) .r3dGlass {
-  background-color: color-mix(in srgb, var(--bg) 8%, transparent);
+  background-color: rgba(255, 255, 255, 0.08);
   box-shadow:
-    color-mix(in srgb, var(--label) 48%, transparent) 0 18px 38px -12px,
-    color-mix(in srgb, var(--label) 36%, transparent) 0 8px 22px -14px,
-    color-mix(in srgb, var(--label) 50%, transparent) 0 -2px 6px 0 inset,
-    color-mix(in srgb, var(--bg) 14%, transparent) 0 1px 0 inset;
+    rgba(0, 0, 0, 0.48) 0 18px 38px -12px,
+    rgba(0, 0, 0, 0.36) 0 8px 22px -14px,
+    rgba(0, 0, 0, 0.5) 0 -2px 6px 0 inset,
+    rgba(255, 255, 255, 0.14) 0 1px 0 inset;
 }
 
 .r3dGlassInner {
@@ -501,14 +483,14 @@
   align-items: center;
   border-radius: 999px;
   padding: 6px 10px;
-  border: 6px solid color-mix(in srgb, var(--label-2) 52%, transparent);
-  background: color-mix(in srgb, var(--label-2) 22%, transparent);
+  border: 6px solid rgba(245, 245, 245, 0.52);
+  background: rgba(245, 245, 245, 0.22);
 }
 
 :global(.dark) .r3dGlassInner,
 :global([data-theme='dark']) .r3dGlassInner {
-  border-color: color-mix(in srgb, var(--bg) 12%, transparent);
-  background: color-mix(in srgb, var(--label) 18%, transparent);
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.18);
 }
 
 .r3dChoices {
@@ -541,7 +523,7 @@
   background: transparent;
   cursor: pointer;
   outline: none;
-  color: color-mix(in srgb, var(--label-2) 100%, transparent);
+  color: rgb(138, 138, 144);
   transition: color 180ms ease;
 }
 
@@ -555,7 +537,7 @@
 
 :global(.dark) .r3dChoice,
 :global([data-theme='dark']) .r3dChoice {
-  color: color-mix(in srgb, var(--bg) 52%, transparent);
+  color: rgba(255, 255, 255, 0.52);
 }
 
 .r3dChoice:hover:not(:disabled) {
@@ -582,11 +564,11 @@
   inline-size: 38px;
   block-size: 38px;
   border-radius: 999px;
-  border: 7px solid color-mix(in srgb, var(--label-2) 58%, transparent);
-  background: color-mix(in srgb, var(--label-2) 14%, transparent);
+  border: 7px solid rgba(245, 245, 245, 0.58);
+  background: rgba(180, 180, 185, 0.14);
   box-shadow:
-    0 0 18px -10px color-mix(in srgb, var(--label) 45%, transparent),
-    0 0 14px -8px color-mix(in srgb, var(--label) 35%, transparent) inset;
+    0 0 18px -10px rgb(0 0 0 / 0.45),
+    0 0 14px -8px rgb(0 0 0 / 0.35) inset;
 }
 
 @media (max-width: 440px) {
@@ -599,11 +581,11 @@
 
 :global(.dark) .r3dSocket,
 :global([data-theme='dark']) .r3dSocket {
-  border-color: color-mix(in srgb, var(--bg) 16%, transparent);
-  background: color-mix(in srgb, var(--label) 25%, transparent);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.25);
   box-shadow:
-    0 0 16px -8px color-mix(in srgb, var(--label) 75%, transparent),
-    inset 0 2px 6px color-mix(in srgb, var(--label) 65%, transparent);
+    0 0 16px -8px rgb(0 0 0 / 0.75),
+    inset 0 2px 6px rgb(0 0 0 / 0.65);
 }
 
 .r3dBall {
@@ -611,19 +593,15 @@
   inset: -6px;
   z-index: 1;
   border-radius: 999px;
-  background: radial-gradient(
-    circle at 34% 26%,
-    color-mix(in srgb, var(--bg) 96%, transparent),
-    color-mix(in srgb, var(--label-2) 90%, transparent) 42%,
-    color-mix(in srgb, var(--label-2) 100%, transparent) 100%
-  );
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.96), rgba(240, 240, 244, 0.9) 42%, rgb(216, 218, 224) 100%);
   box-shadow:
-    color-mix(in srgb, var(--label) 16%, transparent) 0 -8px 9px 0 inset,
-    color-mix(in srgb, var(--label) 12%, transparent) 0 -14px 14px 0 inset,
-    color-mix(in srgb, var(--label) 8%, transparent) 0 2px 1px,
-    color-mix(in srgb, var(--label) 9%, transparent) 0 4px 2px,
-    color-mix(in srgb, var(--label) 9%, transparent) 0 8px 4px,
-    color-mix(in srgb, var(--label) 8%, transparent) 0 14px 8px,
+    rgba(0, 0, 0, 0.16) 0 -8px 9px 0 inset,
+    rgba(0, 0, 0, 0.12) 0 -14px 14px 0 inset,
+    rgba(0, 0, 0, 0.08) 0 2px 1px,
+    rgba(0, 0, 0, 0.09) 0 4px 2px,
+    rgba(0, 0, 0, 0.09) 0 8px 4px,
+    rgba(0, 0, 0, 0.08) 0 14px 8px,
     0 0 0 2px color-mix(in srgb, var(--cp-accent, var(--tint)) 45%, transparent);
   pointer-events: none;
 }
@@ -636,17 +614,13 @@
 
 :global(.dark) .r3dBall,
 :global([data-theme='dark']) .r3dBall {
-  background: radial-gradient(
-    circle at 34% 26%,
-    color-mix(in srgb, var(--bg) 92%, transparent),
-    color-mix(in srgb, var(--label-2) 85%, transparent) 38%,
-    color-mix(in srgb, var(--label-2) 100%, transparent) 100%
-  );
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.92), rgba(226, 228, 236, 0.85) 38%, rgb(172, 176, 188) 100%);
   box-shadow:
-    color-mix(in srgb, var(--label) 34%, transparent) 0 -8px 10px 0 inset,
-    color-mix(in srgb, var(--label) 24%, transparent) 0 -14px 14px 0 inset,
-    color-mix(in srgb, var(--label) 35%, transparent) 0 4px 8px,
-    color-mix(in srgb, var(--label) 28%, transparent) 0 10px 14px,
+    rgba(0, 0, 0, 0.34) 0 -8px 10px 0 inset,
+    rgba(0, 0, 0, 0.24) 0 -14px 14px 0 inset,
+    rgba(0, 0, 0, 0.35) 0 4px 8px,
+    rgba(0, 0, 0, 0.28) 0 10px 14px,
     0 0 0 2px color-mix(in srgb, var(--cp-accent, var(--tint)) 65%, transparent);
 }
 
@@ -698,14 +672,13 @@
   white-space: nowrap;
   transform-origin: center bottom;
   will-change: transform;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--label) 8%, transparent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
 }
 
 .trSpringBadge[data-answered='true'] {
   background: var(--cp-accent, var(--tint-fill));
   color: var(--on-color);
-  box-shadow: 0 4px 14px -4px
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 55%, transparent);
+  box-shadow: 0 4px 14px -4px color-mix(in srgb, var(--cp-accent, var(--tint)) 55%, transparent);
 }
 
 .trMainRow {
@@ -759,13 +732,8 @@
   block-size: 1.3em;
   inline-size: 0.62em;
   overflow: hidden;
-  mask-image: linear-gradient(transparent, black 22%, black 78%, transparent);
-  -webkit-mask-image: linear-gradient(
-    transparent,
-    black 22%,
-    black 78%,
-    transparent
-  );
+  mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent);
 }
 
 .trDigitStrip {
@@ -888,10 +856,7 @@
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .rulerPreset[aria-pressed='true'] {
@@ -940,11 +905,7 @@
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--cp-accent, var(--tint));
-  background: color-mix(
-    in srgb,
-    var(--cp-accent, var(--tint)) 14%,
-    var(--bg-grouped-secondary)
-  );
+  background: color-mix(in srgb, var(--cp-accent, var(--tint)) 14%, var(--bg-grouped-secondary));
   color: var(--tint-text);
   font-size: 0.8125rem;
   font-weight: 600;
@@ -967,10 +928,7 @@
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .muscleToggleBtn[aria-pressed='true'] {
@@ -1006,15 +964,12 @@
   border-radius: 14px;
   border: 1px solid var(--separator);
   background: var(--bg-grouped-secondary);
-  transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .tagBox:focus-within {
   border-color: var(--cp-accent, var(--tint));
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-accent, var(--tint)) 18%, transparent);
 }
 
 .tagBox[data-tone='positive']:focus-within {
@@ -1094,7 +1049,7 @@
   border-radius: 14px;
   border: 1px solid var(--separator);
   background: var(--bg-grouped-secondary);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--label) 14%, transparent);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.14);
   max-block-size: 210px;
   overflow-y: auto;
   z-index: 20;
@@ -1135,15 +1090,13 @@
   border-radius: 999px;
   border: 0;
   background: var(--cp-accent, var(--tint-fill));
-  color: var(--cp-on-accent, var(--label));
+  color: var(--cp-on-accent, #fff);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition:
-    opacity 150ms ease,
-    transform 120ms ease;
+  transition: opacity 150ms ease, transform 120ms ease;
 }
 
 .tagAddBtn:disabled {
@@ -1190,10 +1143,7 @@
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .chip:hover:not(:disabled):not([data-selected='true']) {
@@ -1201,11 +1151,7 @@
 }
 
 .chip[data-selected='true'] {
-  background: color-mix(
-    in srgb,
-    var(--cp-accent, var(--tint)) 14%,
-    var(--bg-grouped-secondary)
-  );
+  background: color-mix(in srgb, var(--cp-accent, var(--tint)) 14%, var(--bg-grouped-secondary));
   border-color: var(--cp-accent, var(--tint));
   color: var(--tint-text);
 }
@@ -1265,12 +1211,7 @@
   border-radius: 18px;
   border: 1px solid var(--separator);
   background: var(--bg-grouped-secondary);
-  transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 260ms ease,
-    filter 260ms ease,
-    border-color 180ms ease,
-    box-shadow 220ms ease;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease, filter 260ms ease, border-color 180ms ease, box-shadow 220ms ease;
 }
 
 /* @lavikatiyar/cards sibling dim/blur/scale hover-reveal mechanic */
@@ -1285,17 +1226,12 @@
   opacity: 1;
   filter: none;
   z-index: 2;
-  box-shadow: 0 10px 28px -12px
-    color-mix(in srgb, var(--label) 22%, transparent);
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.22);
 }
 
 .infoCardWrap[data-selected='true'] {
   border-color: var(--cp-accent, var(--tint));
-  background: color-mix(
-    in srgb,
-    var(--cp-accent, var(--tint)) 10%,
-    var(--bg-grouped-secondary)
-  );
+  background: color-mix(in srgb, var(--cp-accent, var(--tint)) 10%, var(--bg-grouped-secondary));
 }
 
 .infoCardSelect {
@@ -1361,9 +1297,7 @@
   background: transparent;
   color: var(--label-2);
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .infoTrigger:hover,
@@ -1381,7 +1315,7 @@
   border: 1px solid var(--separator);
   background: var(--bg-grouped-secondary);
   color: var(--label);
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--label) 18%, transparent);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.18);
   outline: none;
   animation: sean-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1442,9 +1376,7 @@
   background: transparent;
   color: var(--label);
   cursor: text;
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
 .heightValueBtn:hover {
@@ -1466,13 +1398,8 @@
   block-size: 1.5em;
   margin-block: -0.25em;
   overflow: hidden;
-  mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
-  -webkit-mask-image: linear-gradient(
-    transparent,
-    black 30%,
-    black 70%,
-    transparent
-  );
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
 }
 
 .tmsStrip {
@@ -1495,21 +1422,13 @@
 }
 
 @keyframes tms-blur-a {
-  from {
-    filter: blur(2px);
-  }
-  to {
-    filter: blur(0);
-  }
+  from { filter: blur(2px); }
+  to { filter: blur(0); }
 }
 
 @keyframes tms-blur-b {
-  from {
-    filter: blur(2px);
-  }
-  to {
-    filter: blur(0);
-  }
+  from { filter: blur(2px); }
+  to { filter: blur(0); }
 }
 
 .heightUnit {
@@ -1541,20 +1460,8 @@
   touch-action: pan-y;
   outline: none;
   border-radius: 12px;
-  mask-image: linear-gradient(
-    90deg,
-    transparent,
-    black 20%,
-    black 80%,
-    transparent
-  );
-  -webkit-mask-image: linear-gradient(
-    90deg,
-    transparent,
-    black 20%,
-    black 80%,
-    transparent
-  );
+  mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%, #000 80%, transparent);
 }
 
 .tmsRuler:active {
@@ -1653,29 +1560,17 @@
   border-radius: 18px;
   pointer-events: none;
   border: 1.5px solid var(--sys-blue);
-  background: color-mix(
-    in srgb,
-    var(--sys-blue) 9%,
-    var(--bg-grouped-secondary)
-  );
+  background: color-mix(in srgb, var(--sys-blue) 9%, var(--bg-grouped-secondary));
 }
 
 .budgetActivePlate[data-tone='purple'] {
   border-color: var(--sys-purple);
-  background: color-mix(
-    in srgb,
-    var(--sys-purple) 9%,
-    var(--bg-grouped-secondary)
-  );
+  background: color-mix(in srgb, var(--sys-purple) 9%, var(--bg-grouped-secondary));
 }
 
 .budgetActivePlate[data-tone='gold'] {
   border-color: var(--sys-orange);
-  background: color-mix(
-    in srgb,
-    var(--sys-yellow) 12%,
-    var(--bg-grouped-secondary)
-  );
+  background: color-mix(in srgb, var(--sys-yellow) 12%, var(--bg-grouped-secondary));
 }
 
 .budgetHeaderBtn {
@@ -1711,24 +1606,22 @@
   border-radius: 12px;
   background: var(--fill-4);
   color: var(--label-2);
-  transition:
-    background-color 180ms ease,
-    color 180ms ease;
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 .budgetRow[data-tone='blue'][data-selected='true'] .budgetIcon {
   background: var(--sys-blue);
-  color: var(--label);
+  color: #ffffff;
 }
 
 .budgetRow[data-tone='purple'][data-selected='true'] .budgetIcon {
   background: var(--sys-purple);
-  color: var(--label);
+  color: #ffffff;
 }
 
 .budgetRow[data-tone='gold'][data-selected='true'] .budgetIcon {
   background: var(--sys-orange);
-  color: var(--label);
+  color: #ffffff;
 }
 
 .budgetTitle {
@@ -1778,19 +1671,12 @@
   font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .foodChip[aria-pressed='true'] {
   border-color: var(--cp-accent, var(--tint));
-  background: color-mix(
-    in srgb,
-    var(--cp-accent, var(--tint)) 14%,
-    var(--bg-grouped-secondary)
-  );
+  background: color-mix(in srgb, var(--cp-accent, var(--tint)) 14%, var(--bg-grouped-secondary));
   color: var(--tint-text);
 }
 
@@ -1840,9 +1726,7 @@
   block-size: 100%;
   border-radius: 10px;
   background: var(--bg-grouped-secondary);
-  box-shadow:
-    0 2px 8px color-mix(in srgb, var(--label) 12%, transparent),
-    0 0 0 0.5px var(--separator);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12), 0 0 0 0.5px var(--separator);
   transform-origin: center;
 }
 
@@ -1851,15 +1735,9 @@
 }
 
 @keyframes caliper-plate-stretch {
-  0% {
-    transform: scaleX(1);
-  }
-  45% {
-    transform: scaleX(1.06) scaleY(0.95);
-  }
-  100% {
-    transform: scaleX(1);
-  }
+  0% { transform: scaleX(1); }
+  45% { transform: scaleX(1.06) scaleY(0.95); }
+  100% { transform: scaleX(1); }
 }
 
 .sarmaSegBtn {
@@ -2015,12 +1893,10 @@
   border-radius: 8px;
   background: var(--bg-grouped-secondary);
   border: 2.5px solid var(--label-3);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--label) 22%, transparent);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.22);
   cursor: grab;
   outline: none;
-  transition:
-    box-shadow 200ms ease,
-    border-color 180ms ease;
+  transition: box-shadow 200ms ease, border-color 180ms ease;
 }
 
 .amtThumb:active {
@@ -2028,8 +1904,7 @@
 }
 
 .amtThumb:focus-visible {
-  box-shadow: 0 0 0 3px
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 35%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cp-accent, var(--tint)) 35%, transparent);
 }
 
 .amountTicks {
@@ -2089,13 +1964,12 @@
 }
 
 .amountTickBtn[data-active='true'] {
-  color: var(--label);
+  color: #ffffff;
   font-weight: 700;
 }
 
 .amountTickBtn:focus-visible {
-  box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 55%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cp-accent, var(--tint)) 55%, transparent);
 }
 
 @media (max-width: 440px) {
@@ -2191,13 +2065,9 @@
 }
 
 .bfCoverItem:focus-visible .bfCoverImg {
-  filter: drop-shadow(
-      0 0 4px color-mix(in srgb, var(--cp-accent, var(--tint)) 60%, transparent)
-    )
-    drop-shadow(
-      0 0 12px
-        color-mix(in srgb, var(--cp-accent, var(--tint)) 34%, transparent)
-    );
+  filter:
+    drop-shadow(0 0 4px color-mix(in srgb, var(--cp-accent, var(--tint)) 60%, transparent))
+    drop-shadow(0 0 12px color-mix(in srgb, var(--cp-accent, var(--tint)) 34%, transparent));
 }
 
 .bfCoverImgWrap {
@@ -2210,14 +2080,15 @@
 .bfCoverImg {
   object-fit: contain;
   object-position: center bottom;
-  filter: drop-shadow(0 0 0px transparent) drop-shadow(0 0 0px transparent);
+  filter:
+    drop-shadow(0 0 0px transparent)
+    drop-shadow(0 0 0px transparent);
   transition: filter 280ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .bfCoverItem[data-selected='true'] .bfCoverImg {
-  filter: drop-shadow(
-      0 0 4px color-mix(in srgb, var(--sys-green) 58%, transparent)
-    )
+  filter:
+    drop-shadow(0 0 4px color-mix(in srgb, var(--sys-green) 58%, transparent))
     drop-shadow(0 0 14px color-mix(in srgb, var(--sys-green) 36%, transparent));
 }
 
@@ -2252,11 +2123,11 @@
 }
 
 .bfSideArrow[data-side='left'] {
-  inset-inline-start: 4px;
+  left: 4px;
 }
 
 .bfSideArrow[data-side='right'] {
-  inset-inline-end: 4px;
+  right: 4px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2315,9 +2186,8 @@
   block-size: 20px;
   border-radius: 999px;
   background: var(--sys-green);
-  color: var(--on-color, var(--label));
-  box-shadow: 0 4px 12px -4px
-    color-mix(in srgb, var(--sys-green) 55%, transparent);
+  color: var(--on-color, #fff);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--sys-green) 55%, transparent);
 }
 
 .bfConfirmSvg {
@@ -2386,8 +2256,7 @@
 }
 
 .bfScrubTrack:focus-visible {
-  box-shadow: 0 0 0 2px
-    color-mix(in srgb, var(--cp-accent, var(--tint)) 45%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--cp-accent, var(--tint)) 45%, transparent);
 }
 
 .bfScrubTick {
@@ -2456,7 +2325,7 @@
   border-radius: 999px;
   background: var(--cp-accent, var(--label));
   pointer-events: none;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--label) 25%, transparent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
 }
 
 /* =====================================================================
@@ -2480,10 +2349,7 @@
   font-weight: 600;
   cursor: pointer;
   overflow: hidden;
-  transition:
-    transform 180ms ease,
-    opacity 150ms ease,
-    background-color 180ms ease;
+  transition: transform 180ms ease, opacity 150ms ease, background-color 180ms ease;
 }
 
 .sendBtn:disabled {
@@ -2534,12 +2400,8 @@
 }
 
 @keyframes send-fly-1 {
-  from {
-    transform: translateY(0.1em);
-  }
-  to {
-    transform: translateY(-0.1em);
-  }
+  from { transform: translateY(0.1em); }
+  to { transform: translateY(-0.1em); }
 }
 
 /* =====================================================================
@@ -2563,10 +2425,7 @@
   cursor: pointer;
   overflow: hidden;
   user-select: none;
-  transition:
-    transform 150ms ease,
-    background-color 200ms ease,
-    opacity 150ms ease;
+  transition: transform 150ms ease, background-color 200ms ease, opacity 150ms ease;
 }
 
 .submitHoldBtn:disabled {
@@ -2585,7 +2444,7 @@
 .submitHoldFill {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--bg) 24%, transparent);
+  background: rgb(255 255 255 / 0.24);
   transform-origin: left center;
   pointer-events: none;
 }

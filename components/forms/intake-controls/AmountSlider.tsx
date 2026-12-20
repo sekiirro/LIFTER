@@ -17,10 +17,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
-import {
-  getN11Band,
-  type HungerBandTone,
-} from '../../../lib/forms/n11-feedback';
+import { getN11Band, type HungerBandTone } from '../../../lib/forms/n11-feedback';
 import { formatUiNumber } from '../../../lib/i18n/format-digits';
 import styles from './IntakeControls.module.css';
 
@@ -167,7 +164,7 @@ export function AmountSlider({
     let w = 0;
     let h = 0;
 
-    let accent = getComputedStyle(track).color;
+    let accent = 'rgb(37 99 235)';
     const readAccent = () => {
       const v = getComputedStyle(track).color.trim();
       if (v) accent = v;
@@ -224,8 +221,7 @@ export function AmountSlider({
           const reach = w - fillPx;
           const along = reach > 0 ? (cellPx - fillPx) / reach : 0;
           const envelope = Math.sin(along * Math.PI);
-          const pulse =
-            0.5 + 0.5 * Math.sin((cellPx / w) * 5 - hintPhase * 4.5);
+          const pulse = 0.5 + 0.5 * Math.sin((cellPx / w) * 5 - hintPhase * 4.5);
           colBase = hintStrength * envelope * pulse;
           if (colBase <= 0.002) continue;
           isTail = false;
@@ -360,14 +356,9 @@ export function AmountSlider({
         {scoreDigits ? (
           <bdi dir="ltr" className={styles.amtReadout}>
             {scoreDigits.map((d, i) => (
-              <RollingDigit
-                key={`${scoreDigits.length - i}`}
-                digit={Number(d)}
-              />
+              <RollingDigit key={`${scoreDigits.length - i}`} digit={Number(d)} />
             ))}
-            <span className={styles.amtDenominator}>
-              /{formatUiNumber(max, locale)}
-            </span>
+            <span className={styles.amtDenominator}>/{formatUiNumber(max, locale)}</span>
           </bdi>
         ) : (
           <span className={styles.amtDenominator} dir="ltr">
@@ -476,7 +467,7 @@ export function AmountSlider({
                     }
               }
               style={{
-                boxShadow: `0 4px 14px -4px ${activeStopBg}`,
+                boxShadow: `0 4px 14px -4px color-mix(in srgb, ${activeStopBg} 55%, transparent)`,
               }}
             />
           ) : null}
