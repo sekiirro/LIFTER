@@ -6,7 +6,7 @@ import { captureClientLocale } from '../../lib/i18n/client';
 import { useLocaleMessages } from '../../lib/i18n/LocaleProvider';
 import { CinematicSwitcher } from './CinematicSwitcher';
 import { useDocumentTheme } from './useDocumentTheme';
-import { startLocaleFadeTransition } from '../cp/transitions/cp-transition-helpers';
+import { startLocaleFadeTransition } from '../shell/transitions/transition-helpers';
 
 export function LanguageSwitcher({
   value,

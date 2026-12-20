@@ -10,7 +10,7 @@ import {
 } from '../../lib/design/preferences';
 import { useLocaleMessages } from '../../lib/i18n/LocaleProvider';
 import { CinematicSwitcher } from './CinematicSwitcher';
-import { startThemeIrisTransition } from '../cp/transitions/cp-transition-helpers';
+import { startThemeIrisTransition } from '../shell/transitions/transition-helpers';
 
 export function ThemeSwitcher({
   value,
