@@ -32,10 +32,16 @@
   grid-template-rows: auto 1fr;
   /* Explicit track: an implicit auto column grew to the widest child at 320px. */
   grid-template-columns: minmax(0, 1fr);
-  gap: clamp(20px, 4vh, 40px);
+  gap: clamp(16px, 2.8vh, 28px);
   padding: max(16px, env(safe-area-inset-top)) var(--cp-gutter)
-    max(32px, env(safe-area-inset-bottom));
+    max(28px, env(safe-area-inset-bottom));
   min-inline-size: 0;
+}
+@media (min-width: 960px) {
+  .page:not([data-variant]) .main {
+    padding-inline: clamp(28px, 4vw, 64px);
+    padding-block: var(--space-6, 24px);
+  }
 }
 .top {
   display: flex;
@@ -54,21 +60,21 @@
 
 .column {
   inline-size: 100%;
-  max-inline-size: 460px;
+  max-inline-size: 620px;
   margin-inline: auto;
   align-self: center;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  gap: 8px;
 }
 
 .eyebrow {
   justify-self: start;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  margin: 0;
-  padding: 6px 12px;
+  gap: 7px;
+  margin: 0 0 2px;
+  padding: 5px 11px;
   border-radius: 999px;
   background: var(--cp-accent-soft);
   color: var(--cp-accent-text);
@@ -77,27 +83,34 @@
 }
 .title {
   margin: 0;
-  font-size: var(--cp-display-l);
+  font-family: var(--font-display);
+  font-size: clamp(1.95rem, 2.75vw, 2.65rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+:lang(ar) .title {
+  letter-spacing: 0;
 }
 .body {
-  margin: 0;
-  max-inline-size: 44ch;
+  margin: 2px 0 0;
+  max-inline-size: 54ch;
   color: var(--label-2);
   font-size: var(--type-subheadline-size, 15px);
-  line-height: 1.55;
+  line-height: 1.48;
   text-wrap: pretty;
 }
 
 .card {
   margin-block-start: 10px;
-  padding: clamp(18px, 3vw, 24px);
-  border-radius: var(--cp-radius-card);
-  background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .signIn {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: var(--label-2);
   font-size: var(--type-subheadline-size, 15px);
   text-align: center;
@@ -203,7 +216,7 @@
   }
 }
 .asideCopy[data-on-photo] {
-  color: #fff;
+  color: var(--on-color);
 }
 .asideTitle {
   margin: 0;
@@ -213,6 +226,9 @@
   letter-spacing: -0.015em;
   text-wrap: balance;
   animation: enter 700ms 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+:lang(ar) .asideTitle {
+  letter-spacing: 0;
 }
 @media (min-width: 960px) {
   .asideTitle {

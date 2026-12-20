@@ -1,5 +1,6 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { createSessionClient } from '../../lib/supabase/server';
 import { readServerEnv } from '../../lib/supabase/env';
@@ -9,7 +10,7 @@ import {
   isLocalStaffResetEnvironment,
 } from '../../lib/auth/staff-reset';
 import { safeReturnTo } from '../../lib/auth/redirect';
-import { parseLocale } from '../../lib/design/preferences';
+import { LOCALE_COOKIE, parseLocale } from '../../lib/design/preferences';
 import type { SignInResult } from '../../lib/auth/results';
 
 export async function signIn(
@@ -23,7 +24,7 @@ export async function signIn(
     const password = form.get('password');
     if (typeof email !== 'string' || typeof password !== 'string')
       return { status: 'invalid_credentials' };
-    const { error } = await client.auth.signInWithPassword({ email, password });
+    const { data, error } = await client.auth.signInWithPassword({ email, password });
     if (error)
       return {
         status:
@@ -31,6 +32,18 @@ export async function signIn(
             ? 'unavailable'
             : 'invalid_credentials',
       };
+    try {
+      const store = await cookies();
+      const rawLocale = store.get(LOCALE_COOKIE)?.value;
+      if (rawLocale === 'en' || rawLocale === 'ar') {
+        const locale = parseLocale(rawLocale);
+        if (data?.user?.user_metadata?.locale !== locale && typeof client.auth.updateUser === 'function') {
+          await client.auth.updateUser({ data: { locale } });
+        }
+      }
+    } catch {
+      // Non-fatal: cookie locale sync must not block sign-in or unit tests outside request scope.
+    }
     if (typeof client.rpc === 'function') {
       const { data: selfStatus } = await client.rpc('client_self_status');
       if (

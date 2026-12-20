@@ -7,9 +7,10 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
 import { Bidi } from '../../../components/ui/Bidi';
-import { CpAnchorButton, CpButton } from '../../../components/cp/core/CpButton';
+import { LabelInput } from '../../../components/auth/LabelInput';
+import { LoadingSubmitButton } from '../../../components/auth/LoadingSubmitButton';
+import { CpAnchorButton } from '../../../components/cp/core/CpButton';
 import { PasswordRules } from '../../../components/cp/register/PasswordRules';
 import { PHONE_NUMBER_GROUP_DIRECTION } from '../../../components/branding/registration-hero';
 import { cpCopy } from '../../../lib/client-portal/copy';
@@ -125,9 +126,9 @@ export function SignupForm({
   const [telegramUsername, setTelegramUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [passwordVisible, setPasswordVisible] = useState(false);
   const cp = cpCopy(locale);
   const [submitted, setSubmitted] = useState(false);
+  const [errorSettledSeq, setErrorSettledSeq] = useState(0);
   const [usernameServerErrorDismissed, setUsernameServerErrorDismissed] =
     useState(false);
   const [touchedIdentityFields, setTouchedIdentityFields] = useState<
@@ -139,7 +140,6 @@ export function SignupForm({
   const [identityFocusRequest, setIdentityFocusRequest] = useState(0);
   const focusIdentityErrorAfterRenderRef = useRef(false);
   const focusPendingStatusRef = useRef(false);
-  const submitButtonRef = useRef<HTMLButtonElement>(null);
   const previousResultFocusRef = useRef<{
     result: SignupPublicResult;
     sequence: number;
@@ -180,6 +180,50 @@ export function SignupForm({
     !pending &&
     !usernameServerErrorDismissed &&
     result.invalidFields?.includes('username') === true;
+
+  const isNameInvalid =
+    (submitted || touchedIdentityFields.includes('name')) &&
+    (identityInvalidFields.includes('name') ||
+      result.invalidFields?.includes('name') === true);
+  const isDobInvalid =
+    (submitted || touchedIdentityFields.includes('dateOfBirth')) &&
+    (identityInvalidFields.includes('dateOfBirth') ||
+      result.invalidFields?.includes('dateOfBirth') === true);
+  const isUsernameInvalid =
+    (submitted || touchedIdentityFields.includes('username')) &&
+    (identityInvalidFields.includes('username') || showUsernameServerError);
+  const isTelegramInvalid =
+    (submitted || touchedIdentityFields.includes('telegramUsername')) &&
+    (identityInvalidFields.includes('telegramUsername') ||
+      result.invalidFields?.includes('telegramUsername') === true);
+  const isEmailInvalid =
+    submitted && result.invalidFields?.includes('email') === true;
+  const isPhoneInvalid =
+    submitted && result.invalidFields?.includes('phone') === true;
+  const isPasswordInvalid =
+    submitted && result.invalidFields?.includes('password') === true;
+
+  const submissionFailed =
+    submitted &&
+    !pending &&
+    submissionSequence > 0 &&
+    result.status !== 'complete' &&
+    result.status !== 'sign_out_required';
+
+  useEffect(() => {
+    if (!submissionFailed) return;
+    const seq = submissionSequence;
+    const timer = setTimeout(() => setErrorSettledSeq(seq), 1400);
+    return () => clearTimeout(timer);
+  }, [submissionFailed, submissionSequence]);
+
+  const submitStatus = pending
+    ? 'pending'
+    : !pending && submissionSequence > 0 && result.status === 'complete'
+      ? 'success'
+      : submissionFailed && errorSettledSeq !== submissionSequence
+        ? 'error'
+        : 'idle';
 
   function validateTouchedField(field: SignupIdentityField) {
     if (!formRef.current) return;
@@ -281,7 +325,7 @@ export function SignupForm({
       {packageProjection &&
       (packageProjection.description_ar || packageProjection.description_en) ? (
         <section
-          className="grid gap-2 rounded-xl border border-black/10 p-4"
+          className={styles.packageNote}
           aria-label={locale === 'ar' ? 'وصف الباقة' : 'Package description'}
           dir={locale === 'ar' ? 'rtl' : 'ltr'}
         >
@@ -330,8 +374,12 @@ export function SignupForm({
             return;
           }
           submittingRef.current = true;
+          const active = document.activeElement;
           focusPendingStatusRef.current =
-            document.activeElement === submitButtonRef.current;
+            active !== null &&
+            active.tagName === 'BUTTON' &&
+            active.getAttribute('type') === 'submit' &&
+            event.currentTarget.contains(active);
           setSubmitted(true);
           setUsernameServerErrorDismissed(false);
           const secret =
@@ -348,100 +396,69 @@ export function SignupForm({
           value={JSON.stringify({ country, nationalNumber })}
           readOnly
         />
+
         <fieldset className={styles.group}>
           <legend className={styles.legend}>{cp('register.aboutYou')}</legend>
-          <label className={styles.field}>
-            <span>{messages.name}</span>
-            <span
-              className={styles.control}
-              data-error={
-                (submitted || touchedIdentityFields.includes('name')) &&
-                (identityInvalidFields.includes('name') ||
-                  result.invalidFields?.includes('name'))
-                  ? 'true'
-                  : undefined
-              }
-            >
-              <input
-                ref={nameRef}
+
+          <div className={styles.rowIdentity}>
+            <div className={styles.fieldCell}>
+              <LabelInput
+                inputRef={nameRef}
+                label={messages.name}
+                ariaLabel={messages.name}
                 name="name"
-                aria-label={messages.name}
-                aria-describedby={
-                  (submitted || touchedIdentityFields.includes('name')) &&
-                  (identityInvalidFields.includes('name') ||
-                    result.invalidFields?.includes('name'))
-                    ? 'signup-name-error'
-                    : undefined
-                }
                 type="text"
-                value={name}
-                onChange={(event) => {
-                  setName(event.currentTarget.value);
-                  changeIdentityField('name');
-                }}
                 autoComplete="name"
                 required
                 disabled={pending}
+                value={name}
+                invalid={isNameInvalid}
+                describedBy={isNameInvalid ? 'signup-name-error' : undefined}
+                onValueChange={(value) => {
+                  setName(value);
+                  changeIdentityField('name');
+                }}
                 onBlur={() => blurIdentityField('name')}
-                aria-invalid={
-                  (submitted || touchedIdentityFields.includes('name')) &&
-                  (identityInvalidFields.includes('name') ||
-                    result.invalidFields?.includes('name'))
-                }
               />
-            </span>
-            {(submitted || touchedIdentityFields.includes('name')) &&
-              (identityInvalidFields.includes('name') ||
-                result.invalidFields?.includes('name')) && (
+              {isNameInvalid && (
                 <span id="signup-name-error" className={styles.fieldError}>
                   {messages.fieldError}
                 </span>
               )}
-          </label>
-          <label className={styles.field}>
-            <span>{messages.dateOfBirth}</span>
-            <span
-              className={styles.control}
-              data-error={
-                identityInvalidFields.includes('dateOfBirth') ||
-                result.invalidFields?.includes('dateOfBirth')
-                  ? 'true'
-                  : undefined
-              }
-            >
-              <input
-                ref={dateOfBirthRef}
-                name="dateOfBirth"
-                aria-label={messages.dateOfBirth}
-                aria-describedby={
-                  (submitted ||
-                    touchedIdentityFields.includes('dateOfBirth')) &&
-                  (identityInvalidFields.includes('dateOfBirth') ||
-                    result.invalidFields?.includes('dateOfBirth'))
-                    ? 'signup-date-of-birth-error'
-                    : undefined
-                }
-                type="date"
-                autoComplete="bday"
-                value={dateOfBirth}
-                onChange={(event) => {
-                  setDateOfBirth(event.currentTarget.value);
-                  changeIdentityField('dateOfBirth');
-                }}
-                onBlur={() => blurIdentityField('dateOfBirth')}
-                required
-                disabled={pending}
-                aria-invalid={
-                  (submitted ||
-                    touchedIdentityFields.includes('dateOfBirth')) &&
-                  (identityInvalidFields.includes('dateOfBirth') ||
-                    result.invalidFields?.includes('dateOfBirth'))
-                }
-              />
-            </span>
-            {(submitted || touchedIdentityFields.includes('dateOfBirth')) &&
-              (identityInvalidFields.includes('dateOfBirth') ||
-                result.invalidFields?.includes('dateOfBirth')) && (
+            </div>
+
+            <div className={styles.fieldCell}>
+              <label
+                className={styles.notchField}
+                data-invalid={isDobInvalid || undefined}
+              >
+                <span className={styles.notchLabel}>
+                  {messages.dateOfBirth}
+                </span>
+                <span className={styles.notchBox}>
+                  <input
+                    ref={dateOfBirthRef}
+                    name="dateOfBirth"
+                    aria-label={messages.dateOfBirth}
+                    aria-describedby={
+                      isDobInvalid ? 'signup-date-of-birth-error' : undefined
+                    }
+                    className={styles.notchInput}
+                    type="date"
+                    autoComplete="bday"
+                    value={dateOfBirth}
+                    onChange={(event) => {
+                      setDateOfBirth(event.currentTarget.value);
+                      changeIdentityField('dateOfBirth');
+                    }}
+                    onBlur={() => blurIdentityField('dateOfBirth')}
+                    required
+                    disabled={pending}
+                    aria-invalid={isDobInvalid}
+                  />
+                </span>
+              </label>
+              {isDobInvalid && (
                 <span
                   id="signup-date-of-birth-error"
                   className={styles.fieldError}
@@ -449,34 +466,28 @@ export function SignupForm({
                   {messages.fieldError}
                 </span>
               )}
-          </label>
-          <label className={styles.field}>
-            <span>{messages.username}</span>
-            <span
-              className={styles.control}
-              data-error={
-                identityInvalidFields.includes('username') ||
-                showUsernameServerError
-                  ? 'true'
-                  : undefined
-              }
-            >
-              <input
-                ref={usernameRef}
+            </div>
+          </div>
+
+          <div className={styles.rowPair}>
+            <div className={styles.fieldCell}>
+              <LabelInput
+                inputRef={usernameRef}
+                label={messages.username}
+                ariaLabel={messages.username}
                 name="username"
-                aria-label={messages.username}
-                aria-describedby={
-                  (submitted || touchedIdentityFields.includes('username')) &&
-                  (identityInvalidFields.includes('username') ||
-                    showUsernameServerError)
-                    ? 'signup-username-error'
-                    : undefined
-                }
                 type="text"
                 autoComplete="username"
+                ltrValue
+                required
+                disabled={pending}
                 value={username}
-                onChange={(event) => {
-                  setUsername(event.currentTarget.value);
+                invalid={isUsernameInvalid}
+                describedBy={
+                  isUsernameInvalid ? 'signup-username-error' : undefined
+                }
+                onValueChange={(value) => {
+                  setUsername(value);
                   if (result.invalidFields?.includes('username')) {
                     setUsernameServerErrorDismissed(true);
                     setTouchedIdentityFields((current) =>
@@ -489,18 +500,8 @@ export function SignupForm({
                   changeIdentityField('username');
                 }}
                 onBlur={() => blurIdentityField('username')}
-                required
-                disabled={pending}
-                aria-invalid={
-                  (submitted || touchedIdentityFields.includes('username')) &&
-                  (identityInvalidFields.includes('username') ||
-                    showUsernameServerError)
-                }
               />
-            </span>
-            {(submitted || touchedIdentityFields.includes('username')) &&
-              (identityInvalidFields.includes('username') ||
-                showUsernameServerError) && (
+              {isUsernameInvalid && (
                 <span id="signup-username-error" className={styles.fieldError}>
                   <Bidi>
                     {showUsernameServerError
@@ -511,226 +512,180 @@ export function SignupForm({
                   </Bidi>
                 </span>
               )}
-          </label>
-          <label className={styles.field}>
-            <span>
-              {messages.telegramUsername} ({messages.optional})
-            </span>
-            <span
-              className={styles.control}
-              data-error={
-                identityInvalidFields.includes('telegramUsername') ||
-                result.invalidFields?.includes('telegramUsername')
-                  ? 'true'
-                  : undefined
-              }
-            >
-              <input
-                ref={telegramUsernameRef}
+            </div>
+
+            <div className={styles.fieldCell}>
+              <LabelInput
+                inputRef={telegramUsernameRef}
+                label={`${messages.telegramUsername} (${messages.optional})`}
+                ariaLabel={`${messages.telegramUsername} (${messages.optional})`}
                 name="telegramUsername"
-                aria-label={`${messages.telegramUsername} (${messages.optional})`}
-                aria-describedby={
-                  (submitted ||
-                    touchedIdentityFields.includes('telegramUsername')) &&
-                  (identityInvalidFields.includes('telegramUsername') ||
-                    result.invalidFields?.includes('telegramUsername'))
-                    ? 'signup-telegram-error'
-                    : undefined
-                }
                 type="text"
                 autoComplete="off"
+                ltrValue
+                disabled={pending}
                 value={telegramUsername}
-                onChange={(event) => {
-                  setTelegramUsername(event.currentTarget.value);
+                invalid={isTelegramInvalid}
+                describedBy={
+                  isTelegramInvalid ? 'signup-telegram-error' : undefined
+                }
+                onValueChange={(value) => {
+                  setTelegramUsername(value);
                   changeIdentityField('telegramUsername');
                 }}
                 onBlur={() => blurIdentityField('telegramUsername')}
-                disabled={pending}
-                aria-invalid={
-                  (submitted ||
-                    touchedIdentityFields.includes('telegramUsername')) &&
-                  (identityInvalidFields.includes('telegramUsername') ||
-                    result.invalidFields?.includes('telegramUsername'))
-                }
               />
-            </span>
-            {(submitted ||
-              touchedIdentityFields.includes('telegramUsername')) &&
-              (identityInvalidFields.includes('telegramUsername') ||
-                result.invalidFields?.includes('telegramUsername')) && (
+              {isTelegramInvalid && (
                 <span id="signup-telegram-error" className={styles.fieldError}>
                   {messages.fieldError}
                 </span>
               )}
-          </label>
+            </div>
+          </div>
         </fieldset>
+
         <fieldset className={styles.group}>
           <legend className={styles.legend}>{cp('register.account')}</legend>
-          <label className={styles.field}>
-            <span>{messages.email}</span>
-            <span
-              className={styles.control}
-              data-error={
-                submitted && result.invalidFields?.includes('email')
-                  ? 'true'
-                  : undefined
-              }
-            >
-              <input
-                ref={emailRef}
-                name="email"
-                aria-label={messages.email}
-                aria-describedby={
-                  submitted && result.invalidFields?.includes('email')
-                    ? 'signup-email-error'
-                    : undefined
-                }
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.currentTarget.value)}
-                autoComplete="email"
-                required
-                disabled={pending}
-                aria-invalid={
-                  submitted && result.invalidFields?.includes('email')
-                }
-              />
-            </span>
-            {submitted && result.invalidFields?.includes('email') && (
+
+          <div className={styles.fieldCell}>
+            <LabelInput
+              inputRef={emailRef}
+              label={messages.email}
+              ariaLabel={messages.email}
+              name="email"
+              type="email"
+              autoComplete="email"
+              ltrValue
+              required
+              disabled={pending}
+              value={email}
+              invalid={isEmailInvalid}
+              describedBy={isEmailInvalid ? 'signup-email-error' : undefined}
+              onValueChange={setEmail}
+            />
+            {isEmailInvalid && (
               <span id="signup-email-error" className={styles.fieldError}>
                 {messages.fieldError}
               </span>
             )}
-          </label>
+          </div>
+
           <div className={styles.phoneFields}>
-            <label className={styles.field}>
-              <span>{messages.country}</span>
-              <span className={`${styles.control} ${styles.select}`}>
-                <select
-                  aria-label={messages.country}
-                  value={country}
-                  disabled={pending}
-                  onChange={(event) => setCountry(event.currentTarget.value)}
-                >
-                  {phoneCountries.map((option) => (
-                    <option key={option.code} value={option.code}>
-                      {option.name} (+{option.callingCode})
-                    </option>
-                  ))}
-                </select>
-              </span>
-            </label>
-            <label className={styles.field}>
-              <span>{messages.phone}</span>
-              <span
-                className={`${styles.control} ${styles.phoneNumber}`}
-                data-testid="phone-number-group"
-                dir={PHONE_NUMBER_GROUP_DIRECTION}
-                data-error={
-                  submitted && result.invalidFields?.includes('phone')
-                    ? 'true'
-                    : undefined
-                }
-              >
-                <span aria-hidden="true" data-testid="country-calling-code">
-                  <Bidi dir="ltr">+{selectedCountry?.callingCode ?? '20'}</Bidi>
+            <div className={styles.fieldCell}>
+              <label className={styles.notchField}>
+                <span className={styles.notchLabel}>{messages.country}</span>
+                <span className={`${styles.notchBox} ${styles.selectWrap}`}>
+                  <select
+                    aria-label={messages.country}
+                    className={styles.notchSelect}
+                    value={country}
+                    disabled={pending}
+                    onChange={(event) => setCountry(event.currentTarget.value)}
+                  >
+                    {phoneCountries.map((option) => (
+                      <option key={option.code} value={option.code}>
+                        {option.name} (+{option.callingCode})
+                      </option>
+                    ))}
+                  </select>
                 </span>
-                <input
-                  ref={phoneRef}
-                  aria-label={messages.phone}
-                  aria-describedby={
-                    submitted && result.invalidFields?.includes('phone')
-                      ? 'signup-phone-error'
-                      : undefined
-                  }
-                  type="tel"
-                  inputMode="tel"
-                  autoComplete="tel-national"
-                  required
-                  disabled={pending}
-                  value={nationalNumber}
-                  onChange={(event) =>
-                    setNationalNumber(event.currentTarget.value)
-                  }
-                  aria-invalid={
-                    submitted && result.invalidFields?.includes('phone')
-                  }
-                />
-              </span>
-              {submitted && result.invalidFields?.includes('phone') && (
+              </label>
+            </div>
+
+            <div className={styles.fieldCell}>
+              <label
+                className={styles.notchField}
+                data-invalid={isPhoneInvalid || undefined}
+              >
+                <span className={styles.notchLabel}>{messages.phone}</span>
+                <span
+                  className={`${styles.notchBox} ${styles.phoneNumber}`}
+                  data-testid="phone-number-group"
+                  dir={PHONE_NUMBER_GROUP_DIRECTION}
+                >
+                  <span
+                    className={styles.callingCode}
+                    aria-hidden="true"
+                    data-testid="country-calling-code"
+                  >
+                    <Bidi dir="ltr">
+                      +{selectedCountry?.callingCode ?? '20'}
+                    </Bidi>
+                  </span>
+                  <input
+                    ref={phoneRef}
+                    aria-label={messages.phone}
+                    aria-describedby={
+                      isPhoneInvalid ? 'signup-phone-error' : undefined
+                    }
+                    className={styles.notchInput}
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    required
+                    disabled={pending}
+                    value={nationalNumber}
+                    onChange={(event) =>
+                      setNationalNumber(event.currentTarget.value)
+                    }
+                    aria-invalid={isPhoneInvalid}
+                  />
+                </span>
+              </label>
+              {isPhoneInvalid && (
                 <span id="signup-phone-error" className={styles.fieldError}>
                   {messages.fieldError}
                 </span>
               )}
-            </label>
+            </div>
           </div>
-          <label className={styles.field}>
-            <span>{messages.password}</span>
-            <span
-              className={styles.control}
-              data-error={
-                submitted && result.invalidFields?.includes('password')
-                  ? 'true'
-                  : undefined
+
+          <div className={styles.fieldCell}>
+            <LabelInput
+              inputRef={passwordRef}
+              label={messages.password}
+              ariaLabel={messages.password}
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              ltrValue
+              required
+              disabled={pending}
+              showLabel={cp('register.showPassword')}
+              hideLabel={cp('register.hidePassword')}
+              value={password}
+              invalid={isPasswordInvalid}
+              describedBy={
+                isPasswordInvalid
+                  ? 'signup-password-rules signup-password-error'
+                  : 'signup-password-rules'
               }
-            >
-              <input
-                ref={passwordRef}
-                name="password"
-                aria-label={messages.password}
-                aria-describedby={
-                  submitted && result.invalidFields?.includes('password')
-                    ? 'signup-password-rules signup-password-error'
-                    : 'signup-password-rules'
-                }
-                type={passwordVisible ? 'text' : 'password'}
-                dir="ltr"
-                value={password}
-                onChange={(event) => setPassword(event.currentTarget.value)}
-                autoComplete="new-password"
-                required
-                disabled={pending}
-                aria-invalid={
-                  submitted && result.invalidFields?.includes('password')
-                }
-              />
-              <button
-                type="button"
-                className={styles.reveal}
-                aria-label={
-                  passwordVisible
-                    ? cp('register.hidePassword')
-                    : cp('register.showPassword')
-                }
-                aria-pressed={passwordVisible}
-                disabled={pending}
-                onClick={() => setPasswordVisible((visible) => !visible)}
-              >
-                {passwordVisible ? (
-                  <EyeOff size={18} aria-hidden />
-                ) : (
-                  <Eye size={18} aria-hidden />
-                )}
-              </button>
-            </span>
-            {submitted && result.invalidFields?.includes('password') && (
+              onValueChange={setPassword}
+            />
+            {isPasswordInvalid && (
               <span id="signup-password-error" className={styles.fieldError}>
                 {messages.fieldError}
               </span>
             )}
-          </label>
-          <PasswordRules value={password} locale={locale} />
+          </div>
+
+          <div className={styles.rulesRow}>
+            <PasswordRules value={password} locale={locale} />
+          </div>
         </fieldset>
-        <CpButton
-          ref={submitButtonRef}
-          type="submit"
-          size="lg"
-          block
-          disabled={pending}
-          aria-busy={pending || undefined}
-        >
-          {pending ? messages.pending : messages.submit}
-        </CpButton>
+
+        <div className={styles.submitWrap}>
+          <LoadingSubmitButton
+            status={submitStatus}
+            pendingLabel={messages.pending}
+            successLabel={messages.submit}
+            errorLabel={allMessages['auth.tryAgain']}
+            disabled={pending}
+          >
+            {messages.submit}
+          </LoadingSubmitButton>
+        </div>
+
         {submitted &&
           (pending || submissionSequence > 0) &&
           !(
@@ -763,6 +718,7 @@ export function SignupForm({
                   : result.message}
             </p>
           )}
+
         {!pending && submissionSequence > 0 && result.status === 'complete' && (
           <CpAnchorButton href="/login" tone="secondary" size="lg" block>
             {cp('register.completeNext')}

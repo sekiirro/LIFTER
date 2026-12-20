@@ -1,8 +1,17 @@
 'use server';
 
+import { cookies } from 'next/headers';
 import { revalidatePath } from 'next/cache';
+import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { getActor } from '../../../../lib/auth/actor';
-import { isUuid } from '../../../../lib/platform-owner/team';
+import {
+  isUuid,
+  type TeamRoleFilter,
+} from '../../../../lib/platform-owner/team';
+import {
+  searchPlatformTeam,
+  type TeamPersonHit,
+} from '../../../../lib/platform-owner/team.server';
 import { createSessionClient } from '../../../../lib/supabase/server';
 import {
   deactivateStaff,
@@ -15,6 +24,20 @@ import {
 } from '../../../../lib/platform-owner/staff.server';
 
 export type WorkspaceHit = { id: string; name: string };
+export type { TeamPersonHit };
+
+/** PO people autocomplete across all accessible staff (name, email, role, workspace). */
+export async function searchTeamPeopleAction(
+  text: string,
+  role?: TeamRoleFilter,
+  workspace?: string | null,
+): Promise<
+  { status: 'ok'; items: TeamPersonHit[] } | { status: 'unavailable' }
+> {
+  const hits = await searchPlatformTeam(text, { role, workspace });
+  if (!hits) return { status: 'unavailable' };
+  return { status: 'ok', items: hits };
+}
 
 /** PO workspace picker for account creation: top matches by name, never the whole list. */
 export async function searchWorkspacesAction(
@@ -66,7 +89,16 @@ export async function deactivateTrainerAction(
 }
 
 export async function provisionStaffAction(input: StaffProvisionInput) {
-  const result = await provisionStaff(input);
+  let locale = input.locale;
+  if (!locale) {
+    try {
+      const store = await cookies();
+      locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
+    } catch {
+      locale = undefined;
+    }
+  }
+  const result = await provisionStaff({ ...input, locale });
   if (result.ok) {
     revalidatePath('/team');
     revalidatePath(`/team/${result.userId}`);

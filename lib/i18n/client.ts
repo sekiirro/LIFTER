@@ -5,6 +5,17 @@ import {
   type Locale,
 } from '../design/preferences';
 
+/** Best-effort sync of the selected locale to Supabase user_metadata for signed-in users. */
+export function syncLocaleMetadata(locale: Locale): void {
+  if (typeof fetch !== 'function') return;
+  void fetch('/api/preferences/locale', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ locale }),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 /** Apply a locale preference without a route transition or RSC refresh. */
 export function applyClientLocale(
   locale: Locale,
@@ -15,6 +26,7 @@ export function applyClientLocale(
   const scrollX = view?.scrollX ?? 0;
   const scrollY = view?.scrollY ?? 0;
   documentRef.cookie = serializePreferenceCookie(LOCALE_COOKIE, locale);
+  syncLocaleMetadata(locale);
   // Locale belongs to the document root. Explicit language/direction islands
   // (for example Latin package names inside Arabic copy) retain their metadata.
   documentRef.documentElement.lang = locale;
@@ -30,5 +42,6 @@ export function captureClientLocale(
   const view = documentRef.defaultView;
   const scroll = { x: view?.scrollX ?? 0, y: view?.scrollY ?? 0 };
   documentRef.cookie = serializePreferenceCookie(LOCALE_COOKIE, locale);
+  syncLocaleMetadata(locale);
   return scroll;
 }

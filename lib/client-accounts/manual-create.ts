@@ -1,4 +1,6 @@
 import 'server-only';
+import { cookies } from 'next/headers';
+import { LOCALE_COOKIE, parseLocale } from '../design/preferences';
 import { getActor } from '../auth/actor';
 import { authorize } from '../auth/authorize';
 import { createSessionClient } from '../supabase/server';
@@ -48,6 +50,19 @@ export async function createManualClient(
     if (!request) return { status: 'invalid_input' };
     const client = await createSessionClient();
     if (!client) return { status: 'unavailable' };
+    let locale: 'en' | 'ar' | undefined =
+      raw.locale === 'en' || raw.locale === 'ar' ? raw.locale : undefined;
+    if (!locale) {
+      try {
+        const store = await cookies();
+        const rawCookie = store.get(LOCALE_COOKIE)?.value;
+        if (rawCookie === 'en' || rawCookie === 'ar') {
+          locale = parseLocale(rawCookie);
+        }
+      } catch {
+        locale = undefined;
+      }
+    }
     const result = await client.rpc('manual_client_create', {
       request: {
         workspace_id: request.workspaceId,
@@ -60,6 +75,7 @@ export async function createManualClient(
           email: request.fields.email,
           phone: request.fields.phone,
           password: request.fields.password,
+          ...(locale ? { locale } : {}),
         },
         installments:
           request.installments?.map((row) => ({

@@ -28,6 +28,14 @@ secrets = "v1,whsec_c3RhZmYtcmVzZXQtaG9vay1sb2NhbC1zdGFjay1kLXN5bnRoZXRpYy1zZWNy
 # PO ND-F4-3 (2026-10-29): local email OTPs and links, including recovery, expire after 60 minutes.
 otp_expiry = 3600
 
+[auth.email.template.recovery]
+subject = "Reset your LIFTER password"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.invite]
+subject = "Activate your LIFTER staff account"
+content_path = "./supabase/templates/invite.html"
+
 [storage]
 enabled = true
 

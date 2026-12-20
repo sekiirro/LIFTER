@@ -103,6 +103,7 @@ export async function generateRecoveryLink(
  */
 export async function sendRecoveryEmail(
   targetUserId: string,
+  locale: 'ar' | 'en' = 'en',
 ): Promise<RecoveryEmailResult> {
   if (
     typeof targetUserId !== 'string' ||
@@ -150,7 +151,7 @@ export async function sendRecoveryEmail(
     const user = await admin.auth.admin.getUserById(targetUserId);
     if (user.error || !user.data.user?.email) return { status: 'unavailable' };
     const sent = await client.auth.resetPasswordForEmail(user.data.user.email, {
-      redirectTo: buildStaffResetRedirectTo(env.appOrigin, 'en'),
+      redirectTo: buildStaffResetRedirectTo(env.appOrigin, locale),
     });
     return sent.error ? { status: 'unavailable' } : { status: 'ok' };
   } catch {

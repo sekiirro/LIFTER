@@ -80,6 +80,8 @@ export async function middleware(request: NextRequest) {
     [
       '/login',
       '/auth/recovery',
+      '/auth/confirm',
+      '/auth/callback',
       '/api/health',
       '/api/internal/staff-reset-hook',
       '/print-sample',

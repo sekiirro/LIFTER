@@ -8,6 +8,7 @@ import {
   serializePreferenceCookie,
   type Locale,
 } from '../../lib/design/preferences';
+import { syncLocaleMetadata } from '../../lib/i18n/client';
 import styles from './LanguageSwitcher.module.css';
 
 export function LanguageSwitcher({
@@ -34,6 +35,7 @@ export function LanguageSwitcher({
         onChange={(event) => {
           const next = parseLocale(event.currentTarget.value);
           document.cookie = serializePreferenceCookie(LOCALE_COOKIE, next);
+          syncLocaleMetadata(next);
           startTransition(() => {
             setSelected(next);
             router.refresh();

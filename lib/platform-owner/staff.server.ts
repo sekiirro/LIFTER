@@ -11,6 +11,7 @@ export type StaffProvisionInput = {
   email: string;
   role: TeamRole;
   workspaceIds: string[];
+  locale?: 'en' | 'ar';
   salary?: {
     amountMinor: string;
     currency: string;
@@ -99,6 +100,9 @@ export async function provisionStaff(
       user_metadata: {
         display_name: input.name.trim(),
         po_provision_key: input.idempotencyKey,
+        ...(input.locale === 'en' || input.locale === 'ar'
+          ? { locale: input.locale }
+          : {}),
       },
     });
     if (created.error) {
@@ -156,7 +160,10 @@ export async function provisionStaff(
   }
 
   if (!claimData.setup_email_sent) {
-    const recovery = await sendRecoveryEmail(userId);
+    const recovery = await sendRecoveryEmail(
+      userId,
+      input.locale === 'ar' ? 'ar' : 'en',
+    );
     if (recovery.status !== 'ok')
       return {
         ok: false,
