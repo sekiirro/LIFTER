@@ -211,7 +211,7 @@ describe('staff invitation and recovery delivery', () => {
 
   it('activated staff forgot-password sends and accepts a recovery link', async () => {
     const locale = 'en';
-    const email = `s97-${locale}-${randomUUID()}@example.test`;
+    const email = `staff-reset+${randomUUID()}@example.test`;
     const { provisionStaffAction } =
       await import('../../app/(app)/(gated)/team/po-actions');
     const provisioned = await provisionStaffAction({

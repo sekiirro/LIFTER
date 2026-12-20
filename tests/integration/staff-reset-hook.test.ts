@@ -1,5 +1,13 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { admin, anonClient, createStaff, loadEnv, sql } from './harness';
 
 let sessionClientOverride: (() => ReturnType<typeof anonClient>) | null = null;
@@ -33,6 +41,15 @@ async function capturedMessageCount() {
   if (!response.ok) throw new Error('Local message capture is unavailable');
   const result = (await response.json()) as { messages_count?: number };
   return result.messages_count ?? 0;
+}
+
+async function resetHookFixture() {
+  await db`delete from app_private.staff_password_reset_hook_requests`;
+  await db`
+    update auth.users
+    set recovery_sent_at = now() - interval '61 minutes'
+    where lower(email) in (${TEST_RECIPIENT}, ${REFUSED_TEST_EMAIL})
+  `;
 }
 
 function appOrigin() {
@@ -127,6 +144,10 @@ async function ensureRefusedStaffFixture() {
 describe.skipIf(!LOCAL_STACK)('staff reset send-email hook', () => {
   beforeAll(() => {
     loadEnv();
+  });
+
+  beforeEach(async () => {
+    await resetHookFixture();
   });
 
   afterAll(async () => {

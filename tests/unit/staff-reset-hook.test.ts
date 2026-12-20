@@ -36,12 +36,15 @@ describe('staff reset hook boundary', () => {
       expect(isEligibleStaffRole(role), String(role)).toBe(false);
   });
 
-  it('allows only synthetic example.test local recipients', () => {
+  it('allows only tagged aliases of the synthetic staff-reset recipient', () => {
     expect(isApprovedStaffResetTestRecipient('STAFF-RESET@example.test')).toBe(
       true,
     );
+    expect(
+      isApprovedStaffResetTestRecipient('staff-reset+s97-ar-123@example.test'),
+    ).toBe(true);
     expect(isApprovedStaffResetTestRecipient('s97-ar-123@example.test')).toBe(
-      true,
+      false,
     );
     expect(isApprovedStaffResetTestRecipient('outside@real-domain.test')).toBe(
       false,

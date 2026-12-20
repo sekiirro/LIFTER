@@ -1058,18 +1058,11 @@ async function capturedMessageCount() {
 
 async function ensureApprovedResetStaff() {
   const email = 'staff-reset@example.test';
-  let user: { id: string } | undefined;
-  for (let page = 1; page <= 100; page += 1) {
-    const users = await admin().auth.admin.listUsers({ page, perPage: 1000 });
-    if (users.error) throw new Error('Approved reset fixture lookup failed');
-    user = users.data.users.find((row) => row.email?.toLowerCase() === email);
-    if (user || users.data.users.length < 1000) break;
-  }
-  if (!user)
-    throw new Error(
-      'Approved reset fixture lookup exceeded the pagination limit',
-    );
-  if (!user) {
+  const [existing] = await db<{ id: string }[]>`
+    select id from auth.users where lower(email) = ${email} limit 1
+  `;
+  let userId = existing?.id;
+  if (!userId) {
     const created = await admin().auth.admin.createUser({
       email,
       password: `Reset-${randomUUID()}-aA1!`,
@@ -1077,15 +1070,15 @@ async function ensureApprovedResetStaff() {
     });
     if (created.error)
       throw new Error('Approved reset fixture creation failed');
-    user = created.data.user;
+    userId = created.data.user.id;
   }
   await db`
     insert into public.staff_profiles (user_id, role, display_name)
-    values (${user.id}, 'trainer', 'Reset recipient test')
+    values (${userId}, 'trainer', 'Reset recipient test')
     on conflict (user_id) do update
     set role = excluded.role, display_name = excluded.display_name
   `;
-  return { userId: user.id, email };
+  return { userId, email };
 }
 
 async function appReset(email: string) {
@@ -1139,6 +1132,11 @@ function tokenHashFromMessage(body: string) {
 
 async function resetHookRequests() {
   await db`delete from app_private.staff_password_reset_hook_requests`;
+  await db`
+    update auth.users
+    set recovery_sent_at = now() - interval '61 minutes'
+    where lower(email) = 'staff-reset@example.test'
+  `;
 }
 
 async function claimHookRequest(

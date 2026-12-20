@@ -18,7 +18,7 @@ export type StaffResetHookEvent = {
 };
 
 export function isApprovedStaffResetTestRecipient(email: string): boolean {
-  return /^[a-z0-9._+-]+@example\.test$/i.test(email.trim());
+  return /^staff-reset(?:\+[a-z0-9._-]+)?@example\.test$/i.test(email.trim());
 }
 
 export function verifyStaffResetHookSignature(
