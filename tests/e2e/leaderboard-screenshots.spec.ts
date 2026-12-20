@@ -311,9 +311,19 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
       await expect(
         page.getByRole('heading', { level: 1, name: m['leaderboard.title'] }),
       ).toBeVisible();
-      const reviewLink = page.getByRole('link', {
-        name: m['leaderboard.publish.action'],
-      });
+      // Lab copy: a pending ranking is offered for review; otherwise the publish action.
+      const pendingReviewLabel =
+        variant.locale === 'ar'
+          ? 'مراجعة واعتماد الترتيب'
+          : 'Review pending ranking';
+      const reviewLink = page
+        .getByRole('link', { name: pendingReviewLabel, exact: true })
+        .or(
+          page.getByRole('link', {
+            name: m['leaderboard.publish.action'],
+            exact: true,
+          }),
+        );
       await expect(reviewLink).toBeVisible();
       // Keyboard focus path on action link
       await reviewLink.focus();
