@@ -155,15 +155,11 @@ export default function FaviconSearch({
     index: number;
   }>({ key: '', index: -1 });
   const resetKey = `${value}:${loading ? '1' : '0'}`;
-  const activeIndex =
-    activeState.key === resetKey ? activeState.index : -1;
-  const setActiveIndex = (
-    updater: number | ((prev: number) => number),
-  ) => {
+  const activeIndex = activeState.key === resetKey ? activeState.index : -1;
+  const setActiveIndex = (updater: number | ((prev: number) => number)) => {
     setActiveState((prev) => {
       const current = prev.key === resetKey ? prev.index : -1;
-      const next =
-        typeof updater === 'function' ? updater(current) : updater;
+      const next = typeof updater === 'function' ? updater(current) : updater;
       return { key: resetKey, index: next };
     });
   };
