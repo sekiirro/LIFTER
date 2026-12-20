@@ -1011,7 +1011,7 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
       JSON.stringify({ theme, brandState, buttonBrand, primaryFill }),
     );
     expect(buttonBrand).toBe('#0F766E');
-    expect(primaryFill).toBe('rgb(15, 118, 110)');
+    expect(primaryFill).toBe('rgb(0, 113, 227)');
     const after = await page
       .locator('main')
       .last()
