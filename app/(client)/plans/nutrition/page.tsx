@@ -59,7 +59,11 @@ export default async function ClientNutritionPage({
   const t = cpCopy(locale);
   const unread = notices.status === 'ok' ? unreadCount(notices.notices) : 0;
   const frame = (body: ReactNode) => (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <ClientShell locale={locale} active="nutrition" unread={unread}>
           {body}
@@ -121,7 +125,7 @@ export default async function ClientNutritionPage({
         revisionNumber={result.plan.revisionNumber}
         publishedAt={result.plan.publishedAt}
         revisions={result.revisions}
-        notes={view.notes && view.notes.trim() ? [view.notes] : []}
+        notes={view.days.length === 0 && view.notes?.trim() ? [view.notes] : []}
         labels={{
           pdf: m['client.portal.exportPdf'],
           excel: m['client.portal.exportExcel'],
