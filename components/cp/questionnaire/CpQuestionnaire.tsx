@@ -874,6 +874,19 @@ export function CpQuestionnaire({
                 : 'Saved'
               : '';
 
+  const saveAnnouncement =
+    state === 'conflict'
+      ? messages['forms.conflictTitle']
+      : saving
+        ? messages['forms.saving']
+        : saveError
+          ? messages['forms.saveFailed']
+          : dirty
+            ? messages['forms.unsaved']
+            : state === 'saved'
+              ? saveShortText
+              : '';
+
   if (state === 'loading') {
     return (
       <div className={styles.page}>
@@ -911,6 +924,14 @@ export function CpQuestionnaire({
     <div className={styles.page}>
       <IntakeSmokeBackdrop />
       {header}
+      <span
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {saveAnnouncement}
+      </span>
       <main
         className={styles.main}
         data-width={isWideStep ? 'wide' : 'reading'}
@@ -1080,9 +1101,6 @@ export function CpQuestionnaire({
                           <span
                             className={styles.saveStatus}
                             data-tone={saveTone}
-                            role="status"
-                            aria-live="polite"
-                            aria-atomic="true"
                           >
                             {saveTone === 'busy' ? (
                               <LoaderCircle

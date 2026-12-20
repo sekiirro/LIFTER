@@ -10,6 +10,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { getMessages } from '../../lib/i18n';
 import { CpQuestionnaire } from '../../components/cp/questionnaire/CpQuestionnaire';
 import type {
   FormsClientAdapter,
@@ -122,4 +123,47 @@ describe('CpQuestionnaire submit error banner clearance', () => {
       /\.notice\s*\{[^}]*position:\s*sticky;[^}]*inset-block-start:\s*var\(--cpq-header-offset\);/s,
     );
   });
+});
+
+describe('save announcements', () => {
+  const messages = getMessages('en');
+  it.each(['error', 'conflict', 'saved'] as const)(
+    'announces unsaved changes and %s',
+    async (result) => {
+      const adapter = failingAdapter();
+      adapter.saveDraft = vi.fn(async () =>
+        result === 'saved'
+          ? { status: 'saved' as const, revision: 1 }
+          : { status: result },
+      );
+      render(
+        <CpQuestionnaire
+          locale="en"
+          sections={sections}
+          questions={questions}
+          adapter={adapter}
+          assignmentId="00000000-0000-4000-8000-000000000001"
+        />,
+      );
+      const status = screen.getByRole('status');
+      expect(status.getAttribute('aria-live')).toBe('polite');
+      expect(status.getAttribute('aria-atomic')).toBe('true');
+      fireEvent.change(screen.getByRole('textbox'), {
+        target: { value: 'Teacher' },
+      });
+      expect(status.textContent).toBe(messages['forms.unsaved']);
+      fireEvent.click(
+        screen.getByRole('button', { name: messages['forms.saveNow'] }),
+      );
+      await waitFor(() =>
+        expect(status.textContent).toBe(
+          result === 'saved'
+            ? 'Saved'
+            : messages[
+                result === 'error' ? 'forms.saveFailed' : 'forms.conflictTitle'
+              ],
+        ),
+      );
+    },
+  );
 });

@@ -603,7 +603,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         await page.goto(`/forms/${freshId}`);
         const next = nextFor(locale);
         const waitForSettledSave = async () => {
-          const savedStatus = page.locator('[role="status"][data-tone="ok"]');
+          const savedStatus = page.locator('[data-tone="ok"] span').last();
           await expect(savedStatus).toBeVisible({ timeout: 30_000 });
           await expect(savedStatus).toHaveText(/\S/u);
         };
@@ -1085,6 +1085,8 @@ test('real route autosave exposes each state, retries failures, and records save
     const messages = getMessages(locale);
     const statusText = {
       saving: messages['forms.saving'],
+      unsaved: messages['forms.unsaved'],
+      failed: messages['forms.saveFailed'],
       saved: locale === 'ar' ? 'تم الحفظ' : 'Saved',
       conflict: messages['forms.conflictTitle'],
     };
@@ -1126,6 +1128,7 @@ test('real route autosave exposes each state, retries failures, and records save
       await expect(
         page.getByRole('button', { name: messages['forms.saveNow'] }),
       ).toBeVisible();
+      await expect(saveStatus).toHaveText(statusText.unsaved);
       await capture('unsaved');
 
       mode = 'slow';
@@ -1145,6 +1148,7 @@ test('real route autosave exposes each state, retries failures, and records save
       await expect(
         page.getByRole('button', { name: messages['forms.retrySave'] }),
       ).toBeVisible();
+      await expect(saveStatus).toHaveText(statusText.failed);
       await capture('failed');
       mode = 'retry';
       await page
@@ -1193,6 +1197,7 @@ test('real route autosave exposes each state, retries failures, and records save
       await expect(
         page.getByRole('button', { name: messages['forms.reloadDraft'] }),
       ).toBeVisible();
+      await expect(saveStatus).toHaveText(statusText.conflict);
       await capture('conflict');
       await page.waitForTimeout(1_600);
       expect(conflictSaveCount - savesBeforeConflict).toBe(1);
