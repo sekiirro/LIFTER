@@ -9,6 +9,7 @@ import {
   expectHeroPreferencesSingleRow,
   expectHeroFocusRing,
   expectHeroMaterialContract,
+  installSurfaceProbe,
   expectHeroPhoneGroupLtr,
   expectHeroTextContrast,
   expectHeroTouchTargets,
@@ -317,6 +318,7 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
     await expectHeroAxeClean(page);
     await page.emulateMedia({ media: 'print', colorScheme: osTheme });
     await settleAnimations(page);
+    await installSurfaceProbe(page);
     const expectedTokens = await page.evaluate(() => {
       const probe = document.createElement('span');
       const card = document.querySelector<HTMLElement>(
@@ -392,7 +394,17 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
         );
       };
       const asRgb = (channels: number[]) => `rgb(${channels.join(', ')})`;
-      const cardBackground = getComputedStyle(card).backgroundColor;
+      const cardOwnBackground = getComputedStyle(card).backgroundColor;
+      const cardBackground = (
+        window as Window & { __lifterSurface?: (el: Element) => string }
+      ).__lifterSurface!(card);
+      const canvasProbe = document.createElement('span');
+      canvasProbe.style.backgroundColor = getComputedStyle(card)
+        .getPropertyValue('--cp-canvas')
+        .trim();
+      document.body.append(canvasProbe);
+      const tokenCanvas = getComputedStyle(canvasProbe).backgroundColor;
+      canvasProbe.remove();
       const inputSurface = asRgb(composite(inputBackground, cardBackground));
       const callingSurface = asRgb(
         composite(callingBackground, cardBackground),
@@ -419,6 +431,8 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
       };
       return {
         card: cardBackground,
+        cardOwnBackground,
+        tokenCanvas,
         tokenCard,
         inputColor: inputStyle.color,
         inputOpacity: inputStyle.opacity,
@@ -447,7 +461,9 @@ for (const { locale, theme, osTheme } of printRegistrationCases) {
     expect(contrast.theme).toBe(theme === 'follow-device' ? undefined : theme);
     expect(contrast.tokenCard).toBe(expectedTokens.card);
     expect(contrast.tokenText).toBe(expectedTokens.text);
-    expect(contrast.card).toBe(contrast.tokenCard);
+    // Lab S97: the form is flat on the canvas; measure the surface it sits on.
+    expect(contrast.cardOwnBackground).toBe('rgba(0, 0, 0, 0)');
+    expect(contrast.card).toBe(contrast.tokenCanvas);
     expect(contrast.inputColor).toBe(expectedTokens.text);
     expect(contrast.inputFill).toBe(expectedTokens.text);
     expect(contrast.callingColor).toBe(contrast.tokenCallingText);

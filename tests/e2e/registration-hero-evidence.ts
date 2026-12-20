@@ -16,6 +16,25 @@ import { inflateSync } from 'node:zlib';
 export const heroEvidenceDirectory =
   process.env.HERO_EVIDENCE_DIR ?? join(tmpdir(), 'lifter-s26-hero-r3');
 
+/**
+ * Lab (S97) renders the registration form flat on the page canvas: the card
+ * itself is transparent, so colour checks measure the nearest opaque surface.
+ */
+export async function installSurfaceProbe(page: Page) {
+  await page.evaluate(() => {
+    (
+      window as Window & { __lifterSurface?: (el: Element) => string }
+    ).__lifterSurface = (el: Element) => {
+      for (let n: Element | null = el; n; n = n.parentElement) {
+        const bg = getComputedStyle(n).backgroundColor;
+        const alpha = bg.match(/[\d.]+/g)?.map(Number)[3] ?? 1;
+        if (bg !== 'transparent' && alpha > 0) return bg;
+      }
+      return getComputedStyle(document.documentElement).backgroundColor;
+    };
+  });
+}
+
 /** Wait for finite entrance/exit animations before measuring rendered styles. */
 export async function settleAnimations(page: Page) {
   await page.evaluate(async () => {
@@ -80,6 +99,7 @@ export async function settleAnimations(page: Page) {
 
 export async function captureHeroScreenshot(page: Page, name: string) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   await mkdir(heroEvidenceDirectory, { recursive: true });
   const path = join(heroEvidenceDirectory, `${name}.png`);
   await page.screenshot({ path, fullPage: true });
@@ -88,6 +108,7 @@ export async function captureHeroScreenshot(page: Page, name: string) {
 
 export async function expectHeroAxeClean(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
@@ -96,6 +117,7 @@ export async function expectHeroAxeClean(page: Page) {
 
 export async function expectHeroPhoneGroupLtr(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const group = page.locator('[data-testid="phone-number-group"]');
   await expect(group).toHaveAttribute('dir', 'ltr');
   expect(
@@ -277,6 +299,7 @@ async function renderedBackdrop(
  */
 export async function expectHeroTextBackdropContrast(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const heading = page.locator('.formPlate h1, h1').first();
   await expect(heading).toBeVisible();
   const box = await heading.boundingBox();
@@ -321,6 +344,7 @@ export async function expectHeroTextBackdropContrast(page: Page) {
  */
 export async function expectHeroPreferenceLabelContrast(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const label = page
     .locator('[data-testid="registration-hero-preferences"] label[for]')
     .first();
@@ -370,6 +394,7 @@ export async function expectHeroPreferenceLabelContrast(page: Page) {
  */
 export async function expectHeroPreferenceSelectContrast(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const select = page.locator('[data-testid="language-select"]').first();
   await expect(select).toBeVisible();
   const box = await select.boundingBox();
@@ -427,6 +452,7 @@ export async function expectHeroPreferenceSelectContrast(page: Page) {
  */
 export async function expectHeroSamplingFallback(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const readSurface = () =>
     page.evaluate(() => {
       const stage = document.querySelector<HTMLElement>(
@@ -441,8 +467,9 @@ export async function expectHeroSamplingFallback(page: Page) {
       if (!stage || !card || !label)
         throw new Error('Hero fallback targets unavailable');
       const probeCard = document.createElement('span');
-      probeCard.style.background = 'var(--color-card)';
-      document.body.append(probeCard);
+      probeCard.style.background = 'var(--cp-canvas)';
+      // --cp-canvas is scoped to the client portal subtree; resolve it there.
+      card.append(probeCard);
       const resolvedCard = getComputedStyle(probeCard).backgroundColor;
       probeCard.remove();
       const probeText = document.createElement('span');
@@ -450,7 +477,9 @@ export async function expectHeroSamplingFallback(page: Page) {
       document.body.append(probeText);
       const resolvedText = getComputedStyle(probeText).color;
       probeText.remove();
-      const cardBackground = getComputedStyle(card).backgroundColor;
+      const cardBackground = (
+        window as Window & { __lifterSurface?: (el: Element) => string }
+      ).__lifterSurface!(card);
       const labelColor = getComputedStyle(label).color;
       return {
         sampling: stage.dataset.photoSampling ?? '',
@@ -495,6 +524,7 @@ export async function expectHeroSamplingFallback(page: Page) {
 /** Registration card follows the current client portal surface tokens. */
 export async function expectHeroMaterialContract(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const card = page.locator('[data-registration-card="premium-centered"]');
   const shell = await card.evaluate((element) => {
     const style = getComputedStyle(element);
@@ -502,15 +532,34 @@ export async function expectHeroMaterialContract(page: Page) {
       background: style.backgroundColor,
       radius: style.borderTopLeftRadius,
       shadow: style.boxShadow,
+      surface: (
+        window as Window & { __lifterSurface?: (el: Element) => string }
+      ).__lifterSurface!(element),
+      canvas: (() => {
+        const probe = document.createElement('span');
+        probe.style.backgroundColor = getComputedStyle(element)
+          .getPropertyValue('--cp-canvas')
+          .trim();
+        document.body.append(probe);
+        const value = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return value;
+      })(),
     };
   });
-  expect(shell.background).not.toBe('rgba(0, 0, 0, 0)');
-  expect(Number.parseFloat(shell.radius)).toBeGreaterThan(0);
+  // Lab S97: flat form on the canvas (no card plate, radius or shadow).
+  expect(shell.background).toBe('rgba(0, 0, 0, 0)');
+  expect(Number.parseFloat(shell.radius)).toBe(0);
+  expect(shell.shadow).toBe('none');
+  // The surface the form actually sits on is the opaque canvas token.
+  expect(shell.surface).toBe(shell.canvas);
+  expect(parseRenderedColor(shell.surface).alpha).toBe(1);
 }
 
 /** Contrast evidence for the registration form's resolved theme surface. */
 export async function expectHeroTextContrast(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const surface = await page.evaluate(() => {
     const card = document.querySelector<HTMLElement>(
       '[data-registration-card="premium-centered"]',
@@ -527,8 +576,8 @@ export async function expectHeroTextContrast(page: Page) {
     const root = getComputedStyle(document.documentElement);
     const buttonStyle = getComputedStyle(button);
     const tokenProbe = document.createElement('span');
-    tokenProbe.style.backgroundColor = root
-      .getPropertyValue('--color-card')
+    tokenProbe.style.backgroundColor = getComputedStyle(card)
+      .getPropertyValue('--cp-canvas')
       .trim();
     tokenProbe.style.color = root.getPropertyValue('--color-text').trim();
     document.body.append(tokenProbe);
@@ -539,7 +588,9 @@ export async function expectHeroTextContrast(page: Page) {
     return {
       labelColor: getComputedStyle(label).color,
       headingColor: getComputedStyle(heading).color,
-      cardBackground: getComputedStyle(card).backgroundColor,
+      cardBackground: (
+        window as Window & { __lifterSurface?: (el: Element) => string }
+      ).__lifterSurface!(card),
       buttonColor: buttonStyle.color,
       buttonBackground: buttonStyle.backgroundColor,
       tokenCard,
@@ -568,6 +619,7 @@ export async function expectHeroTextContrast(page: Page) {
 /** The registration card must use the resolved theme tokens regardless of artwork. */
 export async function expectHeroResolvedThemeContract(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const surface = await page.evaluate(() => {
     const card = document.querySelector<HTMLElement>(
       '[data-registration-card="premium-centered"]',
@@ -580,8 +632,8 @@ export async function expectHeroResolvedThemeContract(page: Page) {
       throw new Error('Hero resolved-theme targets unavailable');
     const root = getComputedStyle(document.documentElement);
     const tokenProbe = document.createElement('span');
-    tokenProbe.style.backgroundColor = root
-      .getPropertyValue('--color-card')
+    tokenProbe.style.backgroundColor = getComputedStyle(card)
+      .getPropertyValue('--cp-canvas')
       .trim();
     tokenProbe.style.color = root.getPropertyValue('--color-text').trim();
     document.body.append(tokenProbe);
@@ -592,7 +644,9 @@ export async function expectHeroResolvedThemeContract(page: Page) {
     };
     tokenProbe.remove();
     return {
-      cardBackground: getComputedStyle(card).backgroundColor,
+      cardBackground: (
+        window as Window & { __lifterSurface?: (el: Element) => string }
+      ).__lifterSurface!(card),
       labelColor: getComputedStyle(label).color,
       headingColor: getComputedStyle(heading).color,
       tokenCard: resolved.card,
@@ -616,6 +670,7 @@ export async function expectHeroResolvedThemeContract(page: Page) {
 /** The floating preference controls remain one compact row on narrow phones. */
 export async function expectHeroPreferencesSingleRow(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const metrics = await page.evaluate(() => {
     const group = document.querySelector<HTMLElement>('main > header');
     const buttons = group?.querySelectorAll<HTMLElement>('button');
@@ -708,6 +763,7 @@ export async function expectHeroPreferencesSingleRow(page: Page) {
 /** No-banner phone spacing keeps a full existing space-4 token below the pill. */
 export async function expectHeroPreferencesGap(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const metrics = await page.evaluate(() => {
     const pill = document.querySelector<HTMLElement>('main > header');
     const card = document.querySelector<HTMLElement>(
@@ -734,6 +790,7 @@ export async function expectHeroPreferencesGap(page: Page) {
 /** The primary action keeps its token fill and a visible boundary over art. */
 export async function expectHeroButtonBoundary(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   await page.locator('form button[type="submit"]').scrollIntoViewIfNeeded();
   const geometry = await page.evaluate(() => {
     const stage = document.querySelector<HTMLElement>(
@@ -811,6 +868,7 @@ export async function expectHeroButtonBoundary(page: Page) {
 /** iOS-scale touch controls keep 44pt targets; pointer-scale desktop uses its own density. */
 export async function expectHeroTouchTargets(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const { applies, targets } = await page.evaluate(() => ({
     applies: matchMedia('(max-width: 1023px), (pointer: coarse)').matches,
     targets: Array.from(
@@ -839,9 +897,11 @@ export async function expectHeroTouchTargets(page: Page) {
 /** The focused control shows the approved brand-ring focus indicator. */
 export async function expectHeroFocusRing(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const input = page.locator('input[name="name"]');
   await input.focus();
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const ring = await input.evaluate((element) => {
     const control = element.parentElement;
     if (!control) return null;
@@ -862,6 +922,7 @@ export async function expectHeroFocusRing(page: Page) {
 /** Measure the filled-button boundary without changing the existing helper. */
 export async function measureHeroButtonBoundary(page: Page) {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   await page.locator('form button[type="submit"]').scrollIntoViewIfNeeded();
   const geometry = await page.evaluate(() => {
     const stage = document.querySelector<HTMLElement>(
@@ -983,6 +1044,7 @@ export async function measureHeroGlisseContrast(
   page: Page,
 ): Promise<HeroGlisseContrastEvidence> {
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const heading = page.locator('.formPlate h1, h1').first();
   const label = page.locator('form label > span:first-child').first();
   const button = page.locator('form button[type="submit"]').first();
@@ -990,6 +1052,7 @@ export async function measureHeroGlisseContrast(
 
   await heading.scrollIntoViewIfNeeded();
   await settleAnimations(page);
+  await installSurfaceProbe(page);
   const headingBox = await heading.boundingBox();
   if (!headingBox) throw new Error('Hero heading is not measurable');
   const headingBackdrop = await renderedBackdrop(

@@ -681,6 +681,7 @@ export function SignupForm({
             successLabel={messages.submit}
             errorLabel={allMessages['auth.tryAgain']}
             disabled={pending}
+            announce={false}
           >
             {messages.submit}
           </LoadingSubmitButton>

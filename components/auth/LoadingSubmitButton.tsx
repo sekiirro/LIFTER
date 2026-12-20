@@ -114,6 +114,7 @@ export function LoadingSubmitButton({
   errorLabel = 'Try again',
   disabled = false,
   trailing,
+  announce = true,
 }: {
   status: SubmitStatus;
   children: string;
@@ -123,6 +124,8 @@ export function LoadingSubmitButton({
   disabled?: boolean;
   /** decorative trailing glyph on the idle face only (direction-aware by the caller). */
   trailing?: ReactNode;
+  /** Set false when the caller owns the live status message, so it is announced once. */
+  announce?: boolean;
 }) {
   const reduced = useReducedMotion();
   const pending = status === 'pending';
@@ -190,15 +193,17 @@ export function LoadingSubmitButton({
         </span>
       </motion.button>
 
-      <span role="status" aria-live="polite" className={styles.sr}>
-        {status === 'success'
-          ? successLabel
-          : status === 'error'
-            ? errorLabel
-            : pending
-              ? pendingLabel
-              : ''}
-      </span>
+      {announce && (
+        <span role="status" aria-live="polite" className={styles.sr}>
+          {status === 'success'
+            ? successLabel
+            : status === 'error'
+              ? errorLabel
+              : pending
+                ? pendingLabel
+                : ''}
+        </span>
+      )}
     </>
   );
 }
