@@ -160,14 +160,14 @@ export async function provisionStaff(
   }
 
   if (!claimData.setup_email_sent) {
-    const recovery = await sendStaffInvitationEmail(
+    const invitation = await sendStaffInvitationEmail(
       userId,
       input.locale === 'ar' ? 'ar' : 'en',
     );
-    if (recovery.status !== 'ok')
+    if (invitation.status !== 'ok')
       return {
         ok: false,
-        code: recovery.status === 'denied' ? 'not_permitted' : 'unavailable',
+        code: invitation.status === 'denied' ? 'not_permitted' : 'unavailable',
       };
     const marked = await client.rpc('po_mark_staff_setup_email_sent', {
       p_idempotency_key: input.idempotencyKey,

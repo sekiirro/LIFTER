@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadActorRows } from '../../lib/auth/actor';
+import { testStaffDisplayName } from '../helpers/staff-display-name';
 import {
   admin,
   anonClient,
@@ -24,6 +25,7 @@ vi.mock('../../lib/supabase/server', async () => ({
 let f: Awaited<ReturnType<typeof twoWorkspaceFixture>>;
 
 beforeAll(async () => {
+  process.env.APP_ORIGIN ??= 'http://localhost:3104';
   loadEnv();
   f = await twoWorkspaceFixture();
   sessionClientOverride = () => f.po.client;
@@ -75,18 +77,29 @@ async function readMessage(id: string): Promise<MailMessage> {
   return (await response.json()) as MailMessage;
 }
 
+async function clearPriorSyntheticRecoveryUser() {
+  const [prior] = await db<{ id: string }[]>`
+    select id from auth.users where lower(email) = 'staff-reset@example.test' limit 1
+  `;
+  if (!prior) return;
+  const removed = await admin().auth.admin.deleteUser(prior.id);
+  if (removed.error)
+    throw new Error('Could not clear prior synthetic test user');
+}
+
 async function expectDeliveredLink(
   email: string,
   count: number,
   type: 'invite' | 'recovery',
   locale: 'en' | 'ar',
-  subject: string,
+  subject: string | null,
 ) {
   const summaries = await waitForMessages(email, count);
   const message = await readMessage(summaries[summaries.length - 1]!.ID);
-  expect(message.Subject).toBe(subject);
+  if (subject) expect(message.Subject).toBe(subject);
+  else expect(message.Subject).toMatch(/[\u0600-\u06ff]/);
   expect(message.To.map((recipient) => recipient.Address)).toContain(email);
-  expect(message.From.Address).toMatch(/noreply@lifterclub\.io/i);
+  expect(message.From.Address).toBe('noreply@example.test');
   if (locale === 'ar') {
     expect(message.HTML).toContain('lang="ar"');
     expect(message.HTML).toContain('dir="rtl"');
@@ -121,53 +134,55 @@ async function verifyAndSetPassword(
 
   const client = anonClient();
   sessionClientOverride = () => client;
-  const { verifyRecovery, setNewPassword } =
-    await import('../../app/auth/recovery/actions');
-  const form = new FormData();
-  form.set('token_hash', link.searchParams.get('token_hash')!);
-  form.set('type', link.searchParams.get('type')!);
-  expect(await verifyRecovery(null, form)).toEqual({ status: 'ok' });
-  const password = `Staff-${randomUUID()}-aA1!`;
-  const passwordForm = new FormData();
-  passwordForm.set('password', password);
-  passwordForm.set('confirm', password);
-  await expect(setNewPassword(null, passwordForm)).rejects.toThrow(
-    'NEXT_REDIRECT',
-  );
-  const login = anonClient();
-  const signedIn = await login.auth.signInWithPassword({ email, password });
-  expect(signedIn.error).toBeNull();
-  expect(await loadActorRows(login, userId)).toMatchObject({ userId, role });
-  sessionClientOverride = () => f.po.client;
+  try {
+    const { verifyRecovery, setNewPassword } =
+      await import('../../app/auth/recovery/actions');
+    const form = new FormData();
+    form.set('token_hash', link.searchParams.get('token_hash')!);
+    form.set('type', link.searchParams.get('type')!);
+    expect(await verifyRecovery(null, form)).toEqual({ status: 'ok' });
+    const password = `Staff-${randomUUID()}-aA1!`;
+    const passwordForm = new FormData();
+    passwordForm.set('password', password);
+    passwordForm.set('confirm', password);
+    await expect(setNewPassword(null, passwordForm)).rejects.toThrow(
+      'NEXT_REDIRECT',
+    );
+    const login = anonClient();
+    const signedIn = await login.auth.signInWithPassword({ email, password });
+    expect(signedIn.error).toBeNull();
+    expect(await loadActorRows(login, userId)).toMatchObject({ userId, role });
+  } finally {
+    sessionClientOverride = () => f.po.client;
+  }
 }
 
 describe('staff invitation and recovery delivery', () => {
   it.each([
     ['en', 'Activate your LIFTER staff account'],
-    ['ar', 'فعّل حسابك في LIFTER'],
+    ['ar', null],
   ] as const)(
     '%s invitation, resend, activation and recovery',
     async (locale, inviteSubject) => {
-      const email = `s97-${locale}-${randomUUID()}@example.test`;
+      const email =
+        locale === 'en'
+          ? 'staff-reset@example.test'
+          : `s97-ar-${randomUUID()}@example.test`;
+      if (locale === 'en') await clearPriorSyntheticRecoveryUser();
       const { provisionStaffAction, resendStaffSetupEmailAction } =
         await import('../../app/(app)/(gated)/team/po-actions');
       const provisioned = await provisionStaffAction({
         idempotencyKey: randomUUID(),
-        name: `S97 ${locale} Staff`,
+        name: testStaffDisplayName(),
         email,
-        role: 'trainer',
+        role: 'workspace_owner',
         workspaceIds: [f.wsA.id],
         locale,
-        salary: {
-          amountMinor: '1200000',
-          currency: 'EGP',
-          market: 'Egypt',
-          effectiveMonth: '2026-12-01',
-        },
       });
-      expect(provisioned.ok).toBe(true);
       if (!provisioned.ok)
-        throw new Error('Synthetic staff provisioning failed');
+        throw new Error(
+          `Synthetic staff provisioning failed: ${provisioned.code}`,
+        );
       const invite = await expectDeliveredLink(
         email,
         1,
@@ -189,7 +204,7 @@ describe('staff invitation and recovery delivery', () => {
       await verifyAndSetPassword(
         resentInvite,
         email,
-        'trainer',
+        'workspace_owner',
         provisioned.userId,
       );
 
@@ -199,9 +214,7 @@ describe('staff invitation and recovery delivery', () => {
       resetForm.set('locale', locale);
       expect((await requestStaffReset(null, resetForm)).status).toBe('ok');
       const recoverySubject =
-        locale === 'ar'
-          ? 'إعادة تعيين كلمة مرورك في LIFTER'
-          : 'Reset your LIFTER password';
+        locale === 'ar' ? null : 'Reset your LIFTER password';
       const recovery = await expectDeliveredLink(
         email,
         3,

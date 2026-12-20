@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  buildStaffInviteEmailLink,
   buildStaffResetEmailLink,
   isApprovedStaffResetTestRecipient,
   parseStaffResetHookPayload,
@@ -110,6 +111,7 @@ describe('staff reset hook boundary', () => {
       email: 'staff-reset@example.test',
       tokenHash: 'opaque-token-hash',
       locale: 'en',
+      actionType: 'recovery',
     });
     expect(
       parseStaffResetHookPayload(
@@ -196,5 +198,30 @@ describe('staff reset hook boundary', () => {
       ),
     );
     expect(arabic.searchParams.get('locale')).toBe('ar');
+  });
+
+  it('parses and builds localized invite links without recovery flow markers', () => {
+    const event = parseStaffResetHookPayload(
+      {
+        user: {
+          id: '11111111-1111-4111-8111-111111111111',
+          email: 'invite@example.test',
+        },
+        email_data: {
+          email_action_type: 'invite',
+          token_hash: 'invite-token',
+          redirect_to: 'http://localhost:3104/auth/recovery?locale=ar',
+        },
+      },
+      'http://localhost:3104',
+    );
+    expect(event?.actionType).toBe('invite');
+    const link = new URL(
+      buildStaffInviteEmailLink('invite-token', 'http://localhost:3104', 'ar'),
+    );
+    expect(link.pathname).toBe('/auth/confirm');
+    expect(link.searchParams.get('token_hash')).toBe('invite-token');
+    expect(link.searchParams.get('type')).toBe('invite');
+    expect(link.searchParams.get('locale')).toBe('ar');
   });
 });

@@ -5,6 +5,7 @@ import { getMessages } from '../../../../lib/i18n';
 import { isEligibleStaffRole } from '../../../../lib/auth/staff-reset';
 import {
   buildStaffResetEmailLink,
+  buildStaffInviteEmailLink,
   isApprovedStaffResetTestRecipient,
   parseStaffResetHookPayload,
   STAFF_RESET_TEST_RECIPIENT,
@@ -54,7 +55,8 @@ export async function POST(request: NextRequest) {
       ? (payload as { email_data?: { email_action_type?: unknown } }).email_data
           ?.email_action_type
       : null;
-  if (emailActionType !== 'recovery') return emptyResponse();
+  if (emailActionType !== 'recovery' && emailActionType !== 'invite')
+    return emptyResponse();
 
   const env = readServerEnv();
   const event = parseStaffResetHookPayload(payload, env?.appOrigin);
@@ -79,6 +81,37 @@ export async function POST(request: NextRequest) {
       authUser.user?.email?.trim().toLowerCase() === event.email;
     const eligible =
       identityMatches && isEligibleStaffRole(staff?.role ?? null);
+    if (event.actionType === 'invite') {
+      if (!eligible) return emptyResponse(403);
+      const link = buildStaffInviteEmailLink(
+        event.tokenHash,
+        env.appOrigin,
+        event.locale,
+      );
+      const smtpPort = Number(
+        process.env.STAFF_RESET_LOCAL_SMTP_PORT ?? '45425',
+      );
+      if (!Number.isInteger(smtpPort) || smtpPort < 1 || smtpPort > 65535)
+        return emptyResponse(503);
+      const smtp = nodemailer.createTransport({
+        host: '127.0.0.1',
+        port: smtpPort,
+        secure: false,
+      });
+      const arabic = event.locale === 'ar';
+      await smtp.sendMail({
+        from: 'noreply@example.test',
+        to: event.email,
+        subject: arabic
+          ? 'فعّل حسابك في LIFTER'
+          : 'Activate your LIFTER staff account',
+        html: arabic
+          ? `<html lang="ar" dir="rtl"><body><h1>LIFTER</h1><p>اتدعيت تنضم لفريق LIFTER. دوس على الزر عشان تأكد الدعوة وتختار كلمة السر. الرابط صالح لمدة ٦٠ دقيقة ويُستخدم مرة واحدة.</p><a href="${link}">فعّل حسابك</a></body></html>`
+          : `<html lang="en" dir="ltr"><body><h1>LIFTER</h1><p>You have been invited to join LIFTER. Use this single-use link to activate your account and set a password. It expires in 60 minutes.</p><a href="${link}">Activate account</a></body></html>`,
+        text: `${arabic ? 'فعّل حسابك في LIFTER' : 'Activate your LIFTER staff account'}\n\n${link}`,
+      });
+      return emptyResponse();
+    }
     const permitted = isApprovedStaffResetTestRecipient(event.email);
     const targetHash = createHash('sha256').update(event.email).digest('hex');
     const hookId = request.headers.get('webhook-id');
