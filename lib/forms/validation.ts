@@ -18,6 +18,8 @@ export type {
   FormQuestion,
   FormValidationRules,
   LocalizedFormText,
+  QuestionPresentation,
+  QuestionRendererKey,
 } from './types';
 
 export const APPROVED_FORM_BOUNDS = {
@@ -130,6 +132,7 @@ const QUESTION_KEYS = new Set([
   'displayText',
   'profileField',
   'dateOfBirthField',
+  'presentation',
   'derivedOptions',
 ]);
 export const QUESTION_PRESENTATION_KEYS = new Set([
@@ -256,6 +259,137 @@ function allowedKeys(
   return Object.keys(value).every((key) => allowed.has(key));
 }
 
+const PRESENTATION_KEYS = new Set([
+  'renderer',
+  'autocompleteSource',
+  'tone',
+  'pairRole',
+  'pairKey',
+  'allowCustom',
+  'deselectable',
+  'presets',
+  'showInfoPopover',
+  'showImages',
+  'anatomyGenderSource',
+  'seriesSource',
+  'budgetStyle',
+  'disclaimer',
+  'placeholder',
+  'helperText',
+]);
+
+const RENDERER_KEYS = new Set([
+  'statusPicker',
+  'dynamicGrow',
+  'numberUnit',
+  'memberSelector',
+  'radio3d',
+  'timeRuler',
+  'anatomy',
+  'tagInput',
+  'chips',
+  'infoCards',
+  'heightScrubber',
+  'budgetCards',
+  'segmented',
+  'amountSlider',
+  'elasticGallery',
+  'date',
+]);
+
+function isValidPresentation(
+  value: unknown,
+): value is NonNullable<FormQuestion['presentation']> {
+  if (!isPlainRecord(value) || !hasOnlyDataProperties(value)) return false;
+  if (!allowedKeys(value, PRESENTATION_KEYS)) return false;
+  if (
+    value.renderer !== undefined &&
+    (typeof value.renderer !== 'string' || !RENDERER_KEYS.has(value.renderer))
+  ) {
+    return false;
+  }
+  if (
+    value.autocompleteSource !== undefined &&
+    value.autocompleteSource !== 'exercises' &&
+    value.autocompleteSource !== 'foods'
+  ) {
+    return false;
+  }
+  if (
+    value.tone !== undefined &&
+    value.tone !== 'neutral' &&
+    value.tone !== 'positive' &&
+    value.tone !== 'negative'
+  ) {
+    return false;
+  }
+  if (
+    value.pairRole !== undefined &&
+    value.pairRole !== 'liked' &&
+    value.pairRole !== 'disliked'
+  ) {
+    return false;
+  }
+  if (value.pairKey !== undefined && !validId(value.pairKey)) return false;
+  if (
+    value.allowCustom !== undefined &&
+    typeof value.allowCustom !== 'boolean'
+  ) {
+    return false;
+  }
+  if (
+    value.deselectable !== undefined &&
+    typeof value.deselectable !== 'boolean'
+  ) {
+    return false;
+  }
+  if (
+    value.showInfoPopover !== undefined &&
+    typeof value.showInfoPopover !== 'boolean'
+  ) {
+    return false;
+  }
+  if (value.showImages !== undefined && typeof value.showImages !== 'boolean') {
+    return false;
+  }
+  if (
+    value.budgetStyle !== undefined &&
+    typeof value.budgetStyle !== 'boolean'
+  ) {
+    return false;
+  }
+  if (
+    value.anatomyGenderSource !== undefined &&
+    !validId(value.anatomyGenderSource)
+  ) {
+    return false;
+  }
+  if (value.seriesSource !== undefined && !validId(value.seriesSource)) {
+    return false;
+  }
+  if (
+    value.presets !== undefined &&
+    (!Array.isArray(value.presets) ||
+      value.presets.length === 0 ||
+      value.presets.length > 8 ||
+      value.presets.some(
+        (preset) => typeof preset !== 'number' || !Number.isFinite(preset),
+      ))
+  ) {
+    return false;
+  }
+  if (value.disclaimer !== undefined && !isLocalizedText(value.disclaimer)) {
+    return false;
+  }
+  if (value.placeholder !== undefined && !isLocalizedText(value.placeholder)) {
+    return false;
+  }
+  if (value.helperText !== undefined && !isLocalizedText(value.helperText)) {
+    return false;
+  }
+  return true;
+}
+
 function validId(value: unknown): value is string {
   return typeof value === 'string' && /^[a-zA-Z0-9_.-]{1,64}$/.test(value);
 }
@@ -264,6 +398,13 @@ function compatibleCondition(
   source: FormQuestion,
   condition: ApplicabilityCondition,
 ): boolean {
+  if (
+    source.type === 'displayOnly' ||
+    source.type === 'profileText' ||
+    source.type === 'computedAge'
+  ) {
+    return false;
+  }
   if (condition.operator === 'isAnswered') return true;
   if (condition.operator === 'contains') {
     return (
@@ -290,9 +431,6 @@ function compatibleCondition(
     case 'boolean':
       return typeof condition.value === 'boolean';
     case 'multiChoice':
-    case 'displayOnly':
-    case 'profileText':
-    case 'computedAge':
       return false;
   }
   return false;
@@ -693,18 +831,32 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
                 candidate.dateOfBirthField as FormQuestion['dateOfBirthField'],
             }
           : {}),
+        ...(candidate.presentation !== undefined &&
+        isValidPresentation(candidate.presentation)
+          ? { presentation: candidate.presentation }
+          : {}),
         ...(candidate.derivedOptions === undefined ||
         !isValidDerivedOptions(candidate.derivedOptions)
           ? {}
           : { derivedOptions: candidate.derivedOptions }),
       };
       if (
+        candidate.presentation !== undefined &&
+        !isValidPresentation(candidate.presentation)
+      ) {
+        issues.push({ code: 'invalid_presentation', questionId });
+      }
+      if (
         (question.type === 'singleChoice' ||
           question.type === 'multiChoice' ||
           question.type === 'imageChoice' ||
           question.type === 'mealCount' ||
           question.type === 'derivedChoice') !==
-        (question.choices !== undefined)
+          (question.choices !== undefined) &&
+        !(
+          question.type === 'multiChoice' &&
+          question.presentation?.allowCustom === true
+        )
       ) {
         issues.push({ code: 'choices_required_for_type', questionId });
       }
@@ -759,7 +911,10 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
           question.assetReferences.length !== question.choices?.length ||
           question.assetReferences.some(
             (asset) =>
-              !asset.startsWith('/images/body-fat/') || asset.includes('..'),
+              !(
+                asset.startsWith('/images/body-fat/') ||
+                asset.startsWith('/images/body-fat-transparent/')
+              ) || asset.includes('..'),
           ))
       ) {
         issues.push({ code: 'invalid_image_choice_assets', questionId });
@@ -829,12 +984,30 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
   }
 
   const byId = new Map(questions.map((question) => [question.id, question]));
+  const indexById = new Map(
+    questions.map((question, index) => [question.id, index]),
+  );
   const graph = new Map<string, string[]>();
   for (const question of questions) {
+    const questionIndex = indexById.get(question.id) ?? -1;
     const dependencies: string[] = [];
     const derived = question.derivedOptions;
     if (derived) {
       const source = byId.get(derived.sourceQuestionId);
+      if (source !== undefined) {
+        const sourceIndex = indexById.get(source.id) ?? -1;
+        if (source.id === question.id) {
+          issues.push({
+            code: 'self_referencing_condition',
+            questionId: question.id,
+          });
+        } else if (sourceIndex >= questionIndex) {
+          issues.push({
+            code: 'forward_condition_dependency',
+            questionId: question.id,
+          });
+        }
+      }
       if (
         source === undefined ||
         !['singleChoice', 'mealCount', 'derivedChoice'].includes(source.type) ||
@@ -865,6 +1038,18 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
       if (source === undefined) {
         issues.push({ code: 'unknown_question_id', questionId: question.id });
         continue;
+      }
+      const sourceIndex = indexById.get(source.id) ?? -1;
+      if (source.id === question.id) {
+        issues.push({
+          code: 'self_referencing_condition',
+          questionId: question.id,
+        });
+      } else if (sourceIndex >= questionIndex) {
+        issues.push({
+          code: 'forward_condition_dependency',
+          questionId: question.id,
+        });
       }
       if (!compatibleCondition(source, condition)) {
         issues.push({
@@ -1053,16 +1238,26 @@ export function validateAnswerSet(
       }
     } else if (Array.isArray(value)) {
       const unique = new Set(value);
+      const allowsCustom =
+        question.type === 'multiChoice' &&
+        question.presentation?.allowCustom === true;
       if (
         value.length > APPROVED_FORM_BOUNDS.maxChoices ||
         unique.size !== value.length ||
-        value.some(
-          (choice) =>
-            !derivedOptionsForAnswer(
-              question,
-              answers as Record<string, unknown>,
-            ).includes(choice),
-        )
+        (allowsCustom
+          ? value.some(
+              (entry) =>
+                typeof entry !== 'string' ||
+                entry.trim().length === 0 ||
+                measureTextAnswerBytes(entry) > 256,
+            )
+          : value.some(
+              (choice) =>
+                !derivedOptionsForAnswer(
+                  question,
+                  answers as Record<string, unknown>,
+                ).includes(choice),
+            ))
       ) {
         issues.push({ code: 'invalid_choice', questionId });
       }

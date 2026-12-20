@@ -1,3 +1,6 @@
+import { formatTagEntryLabel } from '../forms/tag-entries';
+import { ANATOMY_MUSCLE_OPTIONS } from '../forms/presentation';
+
 /**
  * Check-in answers are keyed by stable question id inside one immutable form version snapshot.
  * Comparison matches by (form id, question id) only, never by label text, and never across different forms.
@@ -10,6 +13,8 @@ export type CheckinQuestion = {
   choices: Record<string, string>;
   /** Optional descriptions are retained for future card renderers. */
   optionDescriptions?: Record<string, string>;
+  renderer?: string;
+  locale?: 'en' | 'ar';
 };
 
 export type CheckinForm = {
@@ -74,6 +79,10 @@ export function readCheckinQuestions(
         if (description) optionDescriptions[id] = description;
       }
     });
+    const pres =
+      q.presentation && typeof q.presentation === 'object'
+        ? (q.presentation as { renderer?: unknown })
+        : null;
     return [
       {
         id: q.id,
@@ -82,6 +91,10 @@ export function readCheckinQuestions(
         unit: localized(q.unit, locale),
         choices,
         optionDescriptions,
+        ...(typeof pres?.renderer === 'string'
+          ? { renderer: pres.renderer }
+          : {}),
+        locale,
       },
     ];
   });
@@ -92,14 +105,52 @@ export function formatCheckinAnswer(
   raw: unknown,
 ): string | null {
   if (raw === null || raw === undefined) return null;
+  const loc = question?.locale ?? 'en';
   const one = (value: unknown): string => {
-    if (typeof value === 'string')
-      return question?.choices[value] ?? value.trim();
-    if (typeof value === 'number' || typeof value === 'boolean')
-      return String(value);
-    return JSON.stringify(value);
+    if (typeof value === 'boolean') {
+      return loc === 'ar' ? (value ? 'نعم' : 'لأ') : value ? 'Yes' : 'No';
+    }
+    if (typeof value === 'number') return String(value);
+    if (typeof value === 'string') {
+      const trimmed = value.trim();
+      if (!trimmed) return '';
+      if (question?.choices[trimmed]) return question.choices[trimmed];
+      if (trimmed.startsWith('ref:')) return formatTagEntryLabel(trimmed);
+      if (
+        question?.renderer === 'anatomy' ||
+        ANATOMY_MUSCLE_OPTIONS.some((m) => m.code === trimmed)
+      ) {
+        const hit = ANATOMY_MUSCLE_OPTIONS.find((m) => m.code === trimmed);
+        if (
+          hit &&
+          (question?.renderer === 'anatomy' || question?.type === 'multiChoice')
+        ) {
+          return hit.label[loc];
+        }
+      }
+      if (question?.type === 'derivedChoice' && trimmed.startsWith('meal-')) {
+        const n = trimmed.slice(5);
+        return loc === 'ar' ? `بعد الوجبة ${n}` : `After meal ${n}`;
+      }
+      return trimmed;
+    }
+    if (value && typeof value === 'object') {
+      const obj = value as Record<string, unknown>;
+      const parts = Object.entries(obj)
+        .filter(
+          ([, v]) => v !== null && v !== undefined && String(v).trim() !== '',
+        )
+        .map(([k, v]) => `${k}: ${String(v)}`);
+      return parts.join(loc === 'ar' ? '، ' : ', ');
+    }
+    return String(value);
   };
-  const text = Array.isArray(raw) ? raw.map(one).join(', ') : one(raw);
+  const text = Array.isArray(raw)
+    ? raw
+        .map(one)
+        .filter(Boolean)
+        .join(loc === 'ar' ? '، ' : ', ')
+    : one(raw);
   return text.trim() === '' ? null : text;
 }
 

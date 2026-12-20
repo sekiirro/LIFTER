@@ -6,8 +6,15 @@ import { applicableClientAnswers } from './client-answer-state';
 import { buildProfilePrefill, type SignupProfile } from './profile-prefill';
 import { createSessionClient } from '../supabase/server';
 
+export type AssignmentSection = {
+  id: string;
+  title: { en: string; ar: string };
+};
+
 type LoadedAssignment = {
   status: 'loaded';
+  formTitle?: { en: string; ar: string };
+  sections?: readonly AssignmentSection[];
   questions: readonly LabeledQuestion[];
   initialAnswers: FormAnswerSet;
   initialRevision: number;
@@ -28,7 +35,10 @@ function answerSet(value: unknown): FormAnswerSet | null {
   return record(value) ? (value as FormAnswerSet) : null;
 }
 
-function localizedQuestions(value: unknown): readonly LabeledQuestion[] | null {
+function localizedQuestions(
+  value: unknown,
+  sectionsValue?: unknown,
+): readonly LabeledQuestion[] | null {
   if (!Array.isArray(value)) return null;
   const questions: LabeledQuestion[] = [];
   for (const candidate of value) {
@@ -47,6 +57,25 @@ function localizedQuestions(value: unknown): readonly LabeledQuestion[] | null {
       Object.entries(candidate).filter(([key]) => key !== 'label'),
     );
     questions.push({ ...question, title: copy } as unknown as LabeledQuestion);
+  }
+  if (Array.isArray(sectionsValue) && sectionsValue.length > 0) {
+    const sectionOrder = new Map<string, number>();
+    sectionsValue.forEach((sec, index) => {
+      if (record(sec) && typeof sec.id === 'string') {
+        sectionOrder.set(sec.id, index);
+      }
+    });
+    if (sectionOrder.size > 0) {
+      const grouped = questions
+        .map((q, index) => ({
+          q,
+          secOrder: sectionOrder.get(q.sectionId) ?? Number.MAX_SAFE_INTEGER,
+          index,
+        }))
+        .sort((a, b) => a.secOrder - b.secOrder || a.index - b.index)
+        .map(({ q }) => q);
+      return grouped;
+    }
   }
   return questions;
 }
@@ -88,9 +117,35 @@ export async function loadClientAssignment(
       return { status: 'unavailable' };
     const snapshot = context.version_snapshot;
     const questions = record(snapshot)
-      ? localizedQuestions(snapshot.questions)
+      ? localizedQuestions(snapshot.questions, snapshot.sections)
       : null;
     if (!questions) return { status: 'not_found' };
+    const rawTitle = record(snapshot) ? snapshot.title : null;
+    const formTitle =
+      record(rawTitle) &&
+      typeof rawTitle.en === 'string' &&
+      typeof rawTitle.ar === 'string'
+        ? { en: rawTitle.en, ar: rawTitle.ar }
+        : undefined;
+    const rawSections =
+      record(snapshot) && Array.isArray(snapshot.sections)
+        ? snapshot.sections
+        : [];
+    const sections: AssignmentSection[] = [];
+    for (const sec of rawSections) {
+      if (
+        record(sec) &&
+        typeof sec.id === 'string' &&
+        record(sec.title) &&
+        typeof sec.title.en === 'string' &&
+        typeof sec.title.ar === 'string'
+      ) {
+        sections.push({
+          id: sec.id,
+          title: { en: sec.title.en, ar: sec.title.ar },
+        });
+      }
+    }
     const rawProfile = context.signup_profile;
     const signupProfile: SignupProfile | null =
       record(rawProfile) &&
@@ -149,6 +204,8 @@ export async function loadClientAssignment(
     }));
     return {
       status: 'loaded',
+      formTitle,
+      sections: sections.length > 0 ? sections : undefined,
       questions,
       initialAnswers,
       initialRevision: latest?.version ?? (draftData.revision as number),

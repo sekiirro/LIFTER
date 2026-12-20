@@ -65,4 +65,59 @@ describe('Forms sending-rules read adapter', () => {
       status: 'unavailable',
     });
   });
+
+  it('surfaces separate intake delivery, alert monitor telemetry, draft rules, and last run status', async () => {
+    const rpc = vi.fn().mockResolvedValue({
+      data: {
+        status: 'ok',
+        policies: [],
+        draftRules: [
+          {
+            formId: 'form-draft-1',
+            draftRevision: 1,
+            audienceKind: 'all_active_clients',
+            specificClientIds: [],
+            triggerKind: 'joining',
+            timing: { client_deadline_days: 3 },
+            stopConditions: { frozen: true, inactive: true },
+            configuredAt: '2026-12-18T00:00:00Z',
+            updatedAt: '2026-12-18T00:00:00Z',
+          },
+        ],
+        deactivatedFormIds: ['form-deactivated-1'],
+        approvedClients: [],
+        schedulerActive: true,
+        alertsSchedulerActive: false,
+        lastDeliveryRunAt: '2026-12-18T10:00:00Z',
+        lastDeliveryRunStatus: 'ok',
+      },
+      error: null,
+    });
+    const reader = createFormsSendingRulesReader(clientFor(rpc));
+    await expect(reader.read('workspace-1')).resolves.toEqual({
+      status: 'ok',
+      rules: {
+        policies: [],
+        draftRules: [
+          {
+            formId: 'form-draft-1',
+            draftRevision: 1,
+            audienceKind: 'all_active_clients',
+            specificClientIds: [],
+            triggerKind: 'joining',
+            timing: { client_deadline_days: 3 },
+            stopConditions: { frozen: true, inactive: true },
+            configuredAt: '2026-12-18T00:00:00Z',
+            updatedAt: '2026-12-18T00:00:00Z',
+          },
+        ],
+        deactivatedFormIds: ['form-deactivated-1'],
+        approvedClients: [],
+        schedulerActive: true,
+        alertsSchedulerActive: false,
+        lastDeliveryRunAt: '2026-12-18T10:00:00Z',
+        lastDeliveryRunStatus: 'ok',
+      },
+    });
+  });
 });

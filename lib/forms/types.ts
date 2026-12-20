@@ -64,6 +64,43 @@ export type FormFeedbackBand = {
   text: string;
 };
 
+export type QuestionRendererKey =
+  | 'statusPicker'
+  | 'dynamicGrow'
+  | 'numberUnit'
+  | 'memberSelector'
+  | 'radio3d'
+  | 'timeRuler'
+  | 'anatomy'
+  | 'tagInput'
+  | 'chips'
+  | 'infoCards'
+  | 'heightScrubber'
+  | 'budgetCards'
+  | 'segmented'
+  | 'amountSlider'
+  | 'elasticGallery'
+  | 'date';
+
+export type QuestionPresentation = {
+  renderer?: QuestionRendererKey;
+  autocompleteSource?: 'exercises' | 'foods';
+  tone?: 'neutral' | 'positive' | 'negative';
+  pairRole?: 'liked' | 'disliked';
+  pairKey?: string;
+  allowCustom?: boolean;
+  deselectable?: boolean;
+  presets?: readonly number[];
+  showInfoPopover?: boolean;
+  showImages?: boolean;
+  anatomyGenderSource?: string;
+  seriesSource?: string;
+  budgetStyle?: boolean;
+  disclaimer?: LocalizedFormText;
+  placeholder?: LocalizedFormText;
+  helperText?: LocalizedFormText;
+};
+
 export type FormQuestion = {
   id: string;
   sectionId: string;
@@ -89,6 +126,7 @@ export type FormQuestion = {
   displayText?: LocalizedFormText;
   profileField?: 'fullName';
   dateOfBirthField?: 'dateOfBirth';
+  presentation?: QuestionPresentation;
   derivedOptions?: {
     sourceQuestionId: string;
     /** Legacy N07 choices appended to the count-derived meal options. */

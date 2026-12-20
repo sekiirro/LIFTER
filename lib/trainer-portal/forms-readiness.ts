@@ -1,4 +1,7 @@
-import { findConditionCycles } from '../forms/builder-model';
+import {
+  findInvalidDependencies,
+  orderedQuestions,
+} from '../forms/builder-model';
 import type {
   StaffFormDraft,
   StaffFormQuestion,
@@ -31,22 +34,56 @@ function questionSlots(q: StaffFormQuestion): LocalizedFormsCopy[] {
   return slots;
 }
 
-/** Definition problems, available at any time: engine validation plus condition cycles. */
+/** Definition problems, available at any time: engine validation plus dependency order/cycles. */
 export function formIssues(
   form: StaffFormDraft,
-): readonly { code: string; questionId?: string }[] {
-  return [
-    ...validateFormDefinition(
-      form.questions.map(({ label, ...question }) => {
-        void label;
-        return question;
-      }),
-    ),
-    ...findConditionCycles(form).map((questionId) => ({
-      code: 'condition_cycle',
-      questionId,
-    })),
-  ];
+): readonly { code: string; questionId?: string; sourceId?: string }[] {
+  const ordered = orderedQuestions(form);
+  const engineIssues = validateFormDefinition(
+    ordered.map(({ label, ...question }) => {
+      void label;
+      return question;
+    }),
+  );
+  const depIssues = findInvalidDependencies(form);
+  const filteredEngine = engineIssues.filter((issue) => {
+    if (
+      issue.code === 'forward_condition_dependency' &&
+      depIssues.some(
+        (d) =>
+          (d.code === 'condition_order' || d.code === 'condition_cycle') &&
+          d.questionId === issue.questionId,
+      )
+    ) {
+      return false;
+    }
+    if (
+      issue.code === 'self_referencing_condition' &&
+      depIssues.some(
+        (d) => d.code === 'self_condition' && d.questionId === issue.questionId,
+      )
+    ) {
+      return false;
+    }
+    if (
+      issue.code === 'unknown_question_id' &&
+      depIssues.some(
+        (d) =>
+          d.code === 'condition_missing_source' &&
+          d.questionId === issue.questionId,
+      )
+    ) {
+      return false;
+    }
+    if (
+      issue.code === 'cyclic_applicability' &&
+      depIssues.some((d) => d.code === 'condition_cycle')
+    ) {
+      return false;
+    }
+    return true;
+  });
+  return [...depIssues, ...filteredEngine];
 }
 
 export function publishReadiness(form: StaffFormDraft): Readiness {

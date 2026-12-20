@@ -11,8 +11,8 @@ describe('S14 derived N7 meal timing options', () => {
     'derives 1..N and fixed options for %i meals',
     (count) => {
       expect(deriveMealTimingOptions(count)).toEqual([
-        ...Array.from({ length: count }, (_, index) => `meal-${index + 1}`),
         'before-first',
+        ...Array.from({ length: count }, (_, index) => `meal-${index + 1}`),
         'no-fixed-time',
       ]);
     },
