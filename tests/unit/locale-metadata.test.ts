@@ -62,7 +62,10 @@ describe('POST /api/preferences/locale', () => {
       data: { user: { id: 'u1' } },
       error: null,
     });
-    mocks.updateUser.mockResolvedValue({ data: { user: { id: 'u1' } }, error: null });
+    mocks.updateUser.mockResolvedValue({
+      data: { user: { id: 'u1' } },
+      error: null,
+    });
 
     const res = await POST(
       new Request('http://localhost/api/preferences/locale', {

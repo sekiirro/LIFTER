@@ -59,12 +59,19 @@ export async function searchPlatformTeam(
   if (!actor || actor.role !== 'platform_owner') return null;
   const client = await createSessionClient();
   if (!client) return null;
-  const q = String(text ?? '').slice(0, 120).trim();
+  const q = String(text ?? '')
+    .slice(0, 120)
+    .trim();
   if (!q) return [];
   const role = options?.role && options.role !== 'all' ? options.role : null;
-  const workspaceId = options?.workspace && isUuid(options.workspace) ? options.workspace : null;
+  const workspaceId =
+    options?.workspace && isUuid(options.workspace) ? options.workspace : null;
   const { data, error } = await client.rpc('po_people_directory_search', {
-    p_q: q, p_role: role, p_workspace_id: workspaceId, p_page: 1, p_limit: 12,
+    p_q: q,
+    p_role: role,
+    p_workspace_id: workspaceId,
+    p_page: 1,
+    p_limit: 12,
   });
   if (error) return null;
   const result = data as { status?: string; rows?: ProfileRow[] } | null;
@@ -72,9 +79,13 @@ export async function searchPlatformTeam(
   const people = await hydrate(client, result.rows);
   if (!people) return null;
   return people.map((person) => ({
-    userId: person.userId, name: person.name, email: person.email ?? null,
+    userId: person.userId,
+    name: person.name,
+    email: person.email ?? null,
     role: person.role,
-    workspaces: person.memberships.filter((membership) => membership.active).map((membership) => membership.workspaceName),
+    workspaces: person.memberships
+      .filter((membership) => membership.active)
+      .map((membership) => membership.workspaceName),
   }));
 }
 

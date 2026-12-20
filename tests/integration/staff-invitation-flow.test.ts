@@ -119,7 +119,9 @@ describe('staff invitation & activation flow', () => {
         const verifyForm = new FormData();
         verifyForm.set('token_hash', tokenHash);
         verifyForm.set('type', 'recovery');
-        expect(await verifyRecovery(null, verifyForm)).toEqual({ status: 'ok' });
+        expect(await verifyRecovery(null, verifyForm)).toEqual({
+          status: 'ok',
+        });
 
         // Previously used single-use token must be rejected on replay.
         expect(await verifyRecovery(null, verifyForm)).toEqual({
@@ -320,9 +322,10 @@ describe('staff invitation & activation flow', () => {
     const msgRes = await fetch(`${mailpitBase}/api/v1/message/${messageId}`);
     expect(msgRes.ok).toBe(true);
     const msg = (await msgRes.json()) as { HTML?: string };
-    const hrefMatch = /href="(https:\/\/lifterclub\.io\/auth\/recovery\?[^"]+)"/i.exec(
-      msg.HTML ?? '',
-    );
+    const hrefMatch =
+      /href="(https:\/\/lifterclub\.io\/auth\/recovery\?[^"]+)"/i.exec(
+        msg.HTML ?? '',
+      );
     expect(hrefMatch?.[1]).toBeTruthy();
     const deliveredHref = hrefMatch?.[1];
     expect(deliveredHref).toBeTruthy();

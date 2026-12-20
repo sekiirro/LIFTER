@@ -154,7 +154,9 @@ export function RecoveryForm({
     startTransition(() => setHashState('verifying'));
     void establishRecoverySession(accessToken, refreshToken).then((res) => {
       if (cancelled) return;
-      startTransition(() => setHashState(res.status === 'ok' ? 'ok' : 'invalid'));
+      startTransition(() =>
+        setHashState(res.status === 'ok' ? 'ok' : 'invalid'),
+      );
     });
     return () => {
       cancelled = true;

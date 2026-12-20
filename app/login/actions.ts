@@ -24,7 +24,10 @@ export async function signIn(
     const password = form.get('password');
     if (typeof email !== 'string' || typeof password !== 'string')
       return { status: 'invalid_credentials' };
-    const { data, error } = await client.auth.signInWithPassword({ email, password });
+    const { data, error } = await client.auth.signInWithPassword({
+      email,
+      password,
+    });
     if (error)
       return {
         status:
@@ -37,7 +40,10 @@ export async function signIn(
       const rawLocale = store.get(LOCALE_COOKIE)?.value;
       if (rawLocale === 'en' || rawLocale === 'ar') {
         const locale = parseLocale(rawLocale);
-        if (data?.user?.user_metadata?.locale !== locale && typeof client.auth.updateUser === 'function') {
+        if (
+          data?.user?.user_metadata?.locale !== locale &&
+          typeof client.auth.updateUser === 'function'
+        ) {
           await client.auth.updateUser({ data: { locale } });
         }
       }

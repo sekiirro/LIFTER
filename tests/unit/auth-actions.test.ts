@@ -137,7 +137,7 @@ describe('recovery actions', () => {
     expect(
       await verifyRecovery(
         null,
-          form({ token_hash: 'fixture-hash', type: 'invite' }),
+        form({ token_hash: 'fixture-hash', type: 'invite' }),
       ),
     ).toEqual({ status: 'ok' });
     expect(mocks.verifyOtp).toHaveBeenCalledWith({
@@ -145,7 +145,10 @@ describe('recovery actions', () => {
       type: 'invite',
     });
     expect(
-      await verifyRecovery(null, form({ token_hash: 'fixture-hash', type: 'signup' })),
+      await verifyRecovery(
+        null,
+        form({ token_hash: 'fixture-hash', type: 'signup' }),
+      ),
     ).toEqual({ status: 'invalid_link' });
   });
   it.each(['provider', 'network', 'env'])(

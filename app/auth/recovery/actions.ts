@@ -78,10 +78,7 @@ export async function establishRecoverySession(
     const claims = await client.auth.getClaims();
     if (
       claims.error ||
-      !isRecoverySession(
-        claims.data?.claims.amr,
-        Math.floor(Date.now() / 1000),
-      )
+      !isRecoverySession(claims.data?.claims.amr, Math.floor(Date.now() / 1000))
     ) {
       await client.auth.signOut({ scope: 'local' });
       return { status: 'invalid_link' };
