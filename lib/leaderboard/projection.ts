@@ -27,6 +27,7 @@ export type LeaderboardView =
       /** First day of the approved result month (YYYY-MM-01). */
       periodMonth: string;
       entries: LeaderboardEntryView[];
+      totalParticipants?: number;
     }
   | { status: 'empty' }
   | { status: 'not_permitted' }
@@ -81,7 +82,18 @@ export function toLeaderboardView(
   entries.sort((left, right) => left.rank - right.rank);
   // Every visible entry may have opted out since approval (FR-008).
   if (entries.length === 0) return { status: 'empty' };
-  return { status: 'available', periodMonth: record.period_month, entries };
+  const totalParticipants =
+    typeof record.total_participants === 'number' &&
+    Number.isInteger(record.total_participants) &&
+    record.total_participants >= entries.length
+      ? record.total_participants
+      : undefined;
+  return {
+    status: 'available',
+    periodMonth: record.period_month,
+    entries,
+    ...(totalParticipants !== undefined ? { totalParticipants } : {}),
+  };
 }
 
 export type PendingCandidateView =
