@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { clientContext, graph, sql } from './registration-approval-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import type { Context } from './registration-approval-fixture';
 
 let fixture: Context;
@@ -64,6 +65,13 @@ beforeAll(async () => {
   fixture = await clientContext();
   db = sql();
   seeded = await db.begin((tx) => graph(tx, fixture));
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+      authoritative: true,
+      subscriptionId: seeded.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
+  );
   await db`insert into public.subscription_activations(
     workspace_id, subscription_id, activated_at, delivery_event_id, activation_source
   ) values (${fixture.wsA.id}, ${seeded.subscription}, clock_timestamp(), ${randomUUID()}, 'po_override')`;

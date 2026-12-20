@@ -4,6 +4,7 @@ import type postgres from 'postgres';
 import { computeDocumentValues } from '../../lib/plans/nutrition/macros';
 import type { NutritionDocumentV1 } from '../../lib/plans/nutrition/types';
 import { clientContext, graph, sql } from './registration-approval-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 
 let db: ReturnType<typeof sql>;
 let fixture: Awaited<ReturnType<typeof clientContext>>;
@@ -13,6 +14,13 @@ beforeAll(async () => {
   fixture = await clientContext();
   db = sql();
   seeded = await db.begin((tx) => graph(tx, fixture));
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+      authoritative: true,
+      subscriptionId: seeded.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
+  );
 });
 
 afterAll(async () => db?.end());
