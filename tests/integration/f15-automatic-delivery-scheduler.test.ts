@@ -68,6 +68,9 @@ it('never delivers drafts, promotes draft rule on publish, delivers all automate
       await tx`reset role`;
     }
 
+    // pg_cron owns and invokes this internal runner as postgres; mirror that
+    // execution context for delivery assertions without granting API access.
+    await tx`select set_config('role', 'postgres', true)`;
     const [beforePublish] = await tx`
       select app_private.f15_intake_delivery_run(${today}::date, ${f.wsA.id}::uuid, 'manual_sweep') as res
     `;
