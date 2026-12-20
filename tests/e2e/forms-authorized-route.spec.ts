@@ -527,7 +527,8 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
         // Lab presentation skips displayOnly steps (STOP 2 decision D-HEALTHNOTE).
         await expect(
           page.getByRole('heading', {
-            name: locale === 'ar' ? 'عن بياناتك الصحية' : 'About your health data',
+            name:
+              locale === 'ar' ? 'عن بياناتك الصحية' : 'About your health data',
           }),
         ).toHaveCount(0);
         const submitButton = page.getByRole('button', {
