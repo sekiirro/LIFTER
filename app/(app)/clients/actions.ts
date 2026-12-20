@@ -2,7 +2,10 @@
 import { revalidatePath } from 'next/cache';
 import { createManualClient } from '../../../lib/client-accounts/manual-create';
 import type { ManualClientResult } from '../../../lib/client-accounts/manual-create';
-import { loadClientDirectoryV2 } from '../../../lib/client-directory/service';
+import {
+  loadClientDirectoryV2,
+  loadPlatformClientDirectoryV2,
+} from '../../../lib/client-directory/service';
 import { loadClientTrainerFacets } from '../../../lib/client-directory/trainer-facets';
 import { getActor } from '../../../lib/auth/actor';
 import { canReadDirectory } from '../../../lib/client-directory/query';
@@ -32,6 +35,14 @@ export async function loadClientsDirectoryAction(input: unknown) {
   const actor = await getActor();
   const client = actor ? await createSessionClient() : null;
   if (!actor || !client) return { status: 'not_permitted' as const };
+  if (
+    input &&
+    typeof input === 'object' &&
+    !Array.isArray(input) &&
+    (input as Record<string, unknown>).workspaceId == null
+  ) {
+    return loadPlatformClientDirectoryV2(client, actor, input);
+  }
   return loadClientDirectoryV2(client, actor, input);
 }
 
