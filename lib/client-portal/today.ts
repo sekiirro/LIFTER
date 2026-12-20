@@ -88,14 +88,26 @@ export type JourneyState =
 
 /**
  * Journey hand-off: with plan access granted, both kinds delivered → Plan
- * mode; one kind → the partial kitchen; none → the kitchen story. Restricted
- * access always stays in Plan mode (status card, no plan content).
+ * mode; one kind → the partial kitchen; none → the kitchen story. A brand-new
+ * approved client whose subscription is `awaiting_activation` (not overdue)
+ * is waiting on their coach's first delivery, so they also enter the kitchen
+ * rather than seeing a "paused" error card. Other restricted states (frozen,
+ * expired, refunded, overdue, future) stay in Plan mode with their status card.
  */
 export function journeyState(
   access: 'granted' | 'restricted',
   plans: DeliveredPlanSummary[],
+  subscription?: Pick<SubscriptionSummary, 'status' | 'overdue'>,
 ): JourneyState {
-  if (access === 'restricted') return { kind: 'plan' };
+  if (access === 'restricted') {
+    if (
+      subscription?.status === 'awaiting_activation' &&
+      !subscription.overdue
+    ) {
+      return { kind: 'cooking' };
+    }
+    return { kind: 'plan' };
+  }
   const workout = plans.some((p) => p.kind === 'workout');
   const nutrition = plans.some((p) => p.kind === 'nutrition');
   if (workout && nutrition) return { kind: 'plan' };

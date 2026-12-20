@@ -1,3 +1,4 @@
+import { EnergyDial } from '../core/EnergyDial';
 import Link from 'next/link';
 import {
   BellRing,
@@ -18,7 +19,6 @@ import { cpCopy } from '../../../lib/client-portal/copy';
 import {
   NUTRITION_HREF,
   WORKOUT_HREF,
-  type MacroDay,
   type TodayModel,
 } from '../../../lib/client-portal/today';
 import {
@@ -62,16 +62,6 @@ function todayLabel(date: string, locale: Locale): string {
   ).format(new Date(Date.UTC(y, m - 1, d, 12)));
 }
 
-/** Energy share of each macro (4/4/9 kcal per gram) — composition, never "consumed". */
-function macroShares(day: MacroDay) {
-  const p = day.protein * 4;
-  const c = day.carbs * 4;
-  const f = day.fat * 9;
-  const sum = p + c + f;
-  if (sum <= 0) return null;
-  return { protein: p / sum, carbs: c / sum, fat: f / sum };
-}
-
 /**
  * D-TODAY-1 — Plan-mode home. Cadence from the Steadyfit "today" reference:
  * date + greeting, what needs the client, one hero (workout), then the
@@ -95,9 +85,6 @@ export function TodayView({
   const sep = locale === 'ar' ? '، ' : ' · ';
   const restricted = model.access === 'restricted';
   const sub = model.subscription;
-  const shares = model.nutrition?.perDay
-    ? macroShares(model.nutrition.perDay)
-    : null;
 
   return (
     <div className={styles.page}>
@@ -171,9 +158,8 @@ export function TodayView({
             className={`${styles.card} ${styles.hero}`}
             aria-labelledby="cp-today-workout"
           >
-            <div className={styles.heroGlow} aria-hidden />
             <span className={styles.badge} aria-hidden>
-              <Dumbbell size={22} strokeWidth={2} />
+              <span className={styles.stripes} /> LIFTER
             </span>
             <h2 id="cp-today-workout" className={styles.heroTitle}>
               {t('today.workout.title')}
@@ -202,7 +188,7 @@ export function TodayView({
               size="lg"
               className={styles.heroCta}
             >
-              {t('today.open')}
+              {t('kitchen.partial.openWorkout')}
               <Chevron aria-hidden size={18} />
             </CpLinkButton>
           </section>
@@ -221,7 +207,7 @@ export function TodayView({
                 {t('today.nutrition.title')}
               </h2>
               <Link href={NUTRITION_HREF} className={`${styles.more} cp-press`}>
-                {t('today.open')}
+                {t('kitchen.partial.openNutrition')}
                 <Chevron size={16} aria-hidden />
               </Link>
             </div>
@@ -232,44 +218,9 @@ export function TodayView({
                     ? t('today.nutrition.average')
                     : t('today.nutrition.daily')}
                 </p>
-                <p className={styles.figure}>
+                <EnergyDial macros={model.nutrition.perDay} locale={locale}>
                   {n(model.nutrition.perDay.kcal)}
-                  <span className={styles.unit}>{t('today.macro.kcal')}</span>
-                </p>
-                {shares ? (
-                  <div className={styles.macroBar} aria-hidden>
-                    <span
-                      style={{ flexGrow: shares.protein }}
-                      data-macro="protein"
-                    />
-                    <span
-                      style={{ flexGrow: shares.carbs }}
-                      data-macro="carbs"
-                    />
-                    <span style={{ flexGrow: shares.fat }} data-macro="fat" />
-                  </div>
-                ) : null}
-                <dl className={styles.macros}>
-                  {(['protein', 'carbs', 'fat'] as const).map((k) => (
-                    <div key={k} className={styles.macro}>
-                      <dt>
-                        <span
-                          className={styles.swatch}
-                          data-macro={k}
-                          aria-hidden
-                        />
-                        {t(`today.macro.${k}`)}
-                      </dt>
-                      <dd>
-                        {L(
-                          t('today.macro.gram', {
-                            n: n(model.nutrition!.perDay![k]),
-                          }),
-                        )}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                </EnergyDial>
               </>
             ) : null}
             <p className={styles.fine}>
@@ -333,13 +284,27 @@ export function TodayView({
                   ) : null}
                 </div>
                 <p className={styles.fine}>
-                  {model.progress.delta !== null
-                    ? L(
-                        t('today.progress.since', {
-                          delta: `${model.progress.delta > 0 ? '+' : model.progress.delta < 0 ? '−' : ''}${n(Math.abs(model.progress.delta))}`,
-                        }),
-                      )
-                    : t('today.progress.first')}
+                  <span
+                    className={styles.deltaPill}
+                    data-trend={
+                      model.progress.delta === null
+                        ? 'base'
+                        : model.progress.delta > 0
+                          ? 'up'
+                          : model.progress.delta < 0
+                            ? 'down'
+                            : 'flat'
+                    }
+                  >
+                    {model.progress.delta !== null
+                      ? L(
+                          t('today.progress.since', {
+                            delta:
+                              `\u2066${model.progress.delta > 0 ? '+' : model.progress.delta < 0 ? '−' : ''}${n(Math.abs(model.progress.delta))}\u2069 ${(locale === 'ar' ? model.progress.unitAr : model.progress.unitEn) ?? ''}`.trim(),
+                          }),
+                        )
+                      : t('today.progress.first')}
+                  </span>
                   {sep}
                   <time dateTime={model.progress.recordedOn}>
                     {t('today.progress.recorded', {
@@ -372,31 +337,50 @@ export function TodayView({
               <Chevron size={16} aria-hidden />
             </Link>
           </div>
-          {sub.labelKey ? (
-            <p
-              className={styles.status}
-              data-status={sub.status}
-              data-testid="client-portal-subscription-status"
-            >
-              {m[sub.labelKey]}
-            </p>
-          ) : null}
-          {sub.daysLeft !== null ? (
-            <p className={styles.figure}>
-              {sub.daysLeft === 1
-                ? t('today.subscription.lastToday')
-                : L(t('today.subscription.daysLeft', { n: n(sub.daysLeft) }))}
-            </p>
-          ) : null}
-          {sub.lastDay ? (
-            <p className={styles.fine}>
-              <time dateTime={sub.lastDay}>
-                {t('today.subscription.lastDay', {
-                  date: L(formatCalendarDate(sub.lastDay, locale)),
-                })}
-              </time>
-            </p>
-          ) : null}
+          <div className={styles.membership}>
+            <div>
+              {sub.labelKey ? (
+                <p
+                  className={styles.status}
+                  data-status={sub.status}
+                  data-testid="client-portal-subscription-status"
+                >
+                  {m[sub.labelKey]}
+                </p>
+              ) : null}
+              {sub.daysLeft !== null ? (
+                <p className={styles.figure}>
+                  {sub.daysLeft === 1
+                    ? t('today.subscription.lastToday')
+                    : L(
+                        t('today.subscription.daysLeft', {
+                          n: n(sub.daysLeft),
+                        }),
+                      )}
+                </p>
+              ) : null}
+              {sub.lastDay ? (
+                <p className={styles.fine}>
+                  <time dateTime={sub.lastDay}>
+                    {t('today.subscription.lastDay', {
+                      date: L(formatCalendarDate(sub.lastDay, locale)),
+                    })}
+                  </time>
+                </p>
+              ) : null}
+            </div>
+            {sub.lastDay && (
+              <div className={styles.calendar} aria-hidden="true">
+                <span>
+                  {new Intl.DateTimeFormat(
+                    locale === 'ar' ? 'ar-EG' : 'en-GB',
+                    { month: 'short', timeZone: 'UTC' },
+                  ).format(new Date(sub.lastDay))}
+                </span>
+                <strong>{n(Number(sub.lastDay.slice(-2)))}</strong>
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </div>

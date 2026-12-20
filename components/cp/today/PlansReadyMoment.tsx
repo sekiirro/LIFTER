@@ -62,6 +62,20 @@ export function PlansReadyMoment({
     if (!open) return;
     returnFocus.current = document.activeElement as HTMLElement | null;
     button.current?.focus({ preventScroll: true });
+
+    const inertEls: HTMLElement[] = [];
+    let cur: HTMLElement | null =
+      button.current?.closest('[role="dialog"]')?.parentElement ?? null;
+    while (cur && cur.parentElement && cur.parentElement !== document.body) {
+      for (const sib of Array.from(cur.parentElement.children)) {
+        if (sib !== cur && sib instanceof HTMLElement && !sib.inert) {
+          sib.inert = true;
+          inertEls.push(sib);
+        }
+      }
+      cur = cur.parentElement;
+    }
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
       if (e.key === 'Tab') {
@@ -73,6 +87,7 @@ export function PlansReadyMoment({
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
+      for (const el of inertEls) el.inert = false;
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = overflow;
       returnFocus.current?.focus?.({ preventScroll: true });
