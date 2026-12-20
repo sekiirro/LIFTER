@@ -43,7 +43,9 @@ export async function settleAnimations(page: Page) {
         const endTime = animation.effect?.getComputedTiming().endTime;
         return Number.isFinite(endTime) && animation.playState === 'running';
       });
-    for (let pass = 0; pass < 4; pass += 1) {
+    // Inherited colour transitions cascade one DOM level per finish (the
+    // floating label's per-letter spans and SVG ring are deep), so allow more passes.
+    for (let pass = 0; pass < 12; pass += 1) {
       const running = runningFiniteAnimations();
       if (running.length > 0) {
         const reducedMotionTransitions = running.filter((animation) => {
@@ -179,6 +181,14 @@ function parseRenderedColor(color: string): { rgb: Rgb; alpha: number } {
     rgb: [channels[0]! * scale, channels[1]! * scale, channels[2]! * scale],
     alpha: channels[3] ?? 1,
   };
+}
+
+/** Contrast of a possibly translucent foreground as rendered over an opaque surface. */
+function compositedContrast(foreground: string, background: string) {
+  const fg = parseRenderedColor(foreground);
+  const bg = parseRenderedColor(background).rgb;
+  const [r, g, b] = composite(fg.rgb, fg.alpha, bg);
+  return contrast(luminance(r, g, b), luminance(bg[0], bg[1], bg[2]));
 }
 
 function cssLuminance(color: string) {
@@ -580,7 +590,12 @@ export async function expectHeroTextContrast(page: Page) {
       .getPropertyValue('--cp-canvas')
       .trim();
     tokenProbe.style.color = root.getPropertyValue('--color-text').trim();
-    document.body.append(tokenProbe);
+    // The approved floating field label rests in the secondary label colour.
+    const labelProbe = document.createElement('span');
+    labelProbe.style.color = root.getPropertyValue('--label-2').trim();
+    document.body.append(tokenProbe, labelProbe);
+    const tokenLabel = getComputedStyle(labelProbe).color;
+    labelProbe.remove();
     const tokens = getComputedStyle(tokenProbe);
     const tokenCard = tokens.backgroundColor;
     const tokenText = tokens.color;
@@ -595,17 +610,15 @@ export async function expectHeroTextContrast(page: Page) {
       buttonBackground: buttonStyle.backgroundColor,
       tokenCard,
       tokenText,
+      tokenLabel,
     };
   });
 
   expect(surface.cardBackground).toBe(surface.tokenCard);
-  expect(surface.labelColor).toBe(surface.tokenText);
+  expect(surface.labelColor).toBe(surface.tokenLabel);
   expect(surface.headingColor).toBe(surface.tokenText);
   expect(
-    contrast(
-      cssLuminance(surface.labelColor),
-      cssLuminance(surface.cardBackground),
-    ),
+    compositedContrast(surface.labelColor, surface.cardBackground),
   ).toBeGreaterThanOrEqual(4.5);
 
   const buttonContrast = contrast(
@@ -636,7 +649,12 @@ export async function expectHeroResolvedThemeContract(page: Page) {
       .getPropertyValue('--cp-canvas')
       .trim();
     tokenProbe.style.color = root.getPropertyValue('--color-text').trim();
-    document.body.append(tokenProbe);
+    // The approved floating field label rests in the secondary label colour.
+    const labelProbe = document.createElement('span');
+    labelProbe.style.color = root.getPropertyValue('--label-2').trim();
+    document.body.append(tokenProbe, labelProbe);
+    const tokenLabel = getComputedStyle(labelProbe).color;
+    labelProbe.remove();
     const tokens = getComputedStyle(tokenProbe);
     const resolved = {
       card: tokens.backgroundColor,
@@ -651,18 +669,16 @@ export async function expectHeroResolvedThemeContract(page: Page) {
       headingColor: getComputedStyle(heading).color,
       tokenCard: resolved.card,
       tokenText: resolved.text,
+      tokenLabel,
       theme: document.documentElement.dataset.theme ?? 'system',
     };
   });
 
   expect(surface.cardBackground).toBe(surface.tokenCard);
-  expect(surface.labelColor).toBe(surface.tokenText);
+  expect(surface.labelColor).toBe(surface.tokenLabel);
   expect(surface.headingColor).toBe(surface.tokenText);
   expect(
-    contrast(
-      cssLuminance(surface.labelColor),
-      cssLuminance(surface.cardBackground),
-    ),
+    compositedContrast(surface.labelColor, surface.cardBackground),
   ).toBeGreaterThanOrEqual(4.5);
   return surface;
 }
@@ -903,18 +919,30 @@ export async function expectHeroFocusRing(page: Page) {
   await settleAnimations(page);
   await installSurfaceProbe(page);
   const ring = await input.evaluate((element) => {
-    const control = element.parentElement;
-    if (!control) return null;
+    // Approved Lab field: the notched SVG ring is the focus indicator.
+    const control = element.closest<HTMLElement>('[data-focus]');
+    const path = control?.querySelector<SVGPathElement>('svg path');
+    if (!control || !path) return null;
+    const probe = document.createElement('span');
+    probe.style.color = getComputedStyle(document.documentElement)
+      .getPropertyValue('--tint')
+      .trim();
+    document.body.append(probe);
+    const tint = getComputedStyle(probe).color;
+    probe.remove();
     return {
       focused: document.activeElement === element,
-      boxShadow: getComputedStyle(control).boxShadow,
-      inputOutline: getComputedStyle(element).outlineStyle,
+      focusState: control.dataset.focus,
+      stroke: getComputedStyle(path).stroke,
+      strokeWidth: Number.parseFloat(getComputedStyle(path).strokeWidth),
+      tint,
     };
   });
   expect(ring).not.toBeNull();
   expect(ring!.focused).toBe(true);
-  expect(ring!.boxShadow).not.toBe('none');
-  expect(ring!.inputOutline).toBe('solid');
+  expect(ring!.focusState).toBe('true');
+  expect(ring!.stroke).toBe(ring!.tint);
+  expect(ring!.strokeWidth).toBeGreaterThanOrEqual(2);
   // Leave the surface in its resting state for the matrix capture.
   await input.evaluate((element) => element.blur());
 }
