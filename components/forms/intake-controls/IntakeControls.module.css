@@ -2251,11 +2251,12 @@
 }
 
 .bfSideArrow[data-side='left'] {
-  left: 4px;
+  /* Physical side (the body view's left), exact inset without left/right. */
+  inset: 50% auto auto 4px;
 }
 
 .bfSideArrow[data-side='right'] {
-  right: 4px;
+  inset: 50% 4px auto auto;
 }
 
 @media (hover: hover) and (pointer: fine) {
