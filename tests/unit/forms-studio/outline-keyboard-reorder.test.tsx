@@ -51,9 +51,10 @@ describe('outline keyboard reordering', () => {
     });
 
     expect(
-      within(list).getAllByRole('button').filter((button) =>
-        button.hasAttribute('data-outline'),
-      ).map((button) => button.getAttribute('data-outline')),
+      within(list)
+        .getAllByRole('button')
+        .filter((button) => button.hasAttribute('data-outline'))
+        .map((button) => button.getAttribute('data-outline')),
     ).toEqual(['q2', 'q1', 'q3']);
   });
 });
