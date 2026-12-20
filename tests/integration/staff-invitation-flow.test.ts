@@ -324,7 +324,9 @@ describe('staff invitation & activation flow', () => {
       msg.HTML ?? '',
     );
     expect(hrefMatch?.[1]).toBeTruthy();
-    const deliveredUrl = new URL(hrefMatch![1].replace(/&amp;/g, '&'));
+    const deliveredHref = hrefMatch?.[1];
+    expect(deliveredHref).toBeTruthy();
+    const deliveredUrl = new URL(deliveredHref!.replace(/&amp;/g, '&'));
     expect(deliveredUrl.pathname).toBe('/auth/recovery');
     expect(deliveredUrl.searchParams.get('token_hash')).toBe(tokenHash);
     expect(deliveredUrl.searchParams.get('type')).toBe('recovery');
