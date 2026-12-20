@@ -7,8 +7,11 @@ import { withFormsPolicyF13Fixtures } from './forms-policy-fixtures';
 const db = sql();
 afterAll(() => db.end());
 
-async function createDraftForm(tx: TransactionSql, workspaceId: string) {
-  const terms = `auto-delivery-${randomUUID()}`;
+async function createDraftForm(
+  tx: TransactionSql,
+  workspaceId: string,
+  terms: string,
+) {
   const formId = randomUUID();
   const definition = {
     sections: [{ id: 's1', titleAr: 'عام', titleEn: 'General' }],
@@ -23,8 +26,6 @@ async function createDraftForm(tx: TransactionSql, workspaceId: string) {
       },
     ],
   };
-  await tx`insert into app_private.terms_policy_versions(version, policy_kind, status)
-    values(${terms}, 'terms', 'published')`;
   await tx`insert into public.forms(id, workspace_id, name)
     values(${formId}, ${workspaceId}, 'Auto delivery intake')`;
   await tx`insert into public.form_versions(workspace_id, form_id, version_number, terms_policy_version, definition, status)
@@ -34,7 +35,10 @@ async function createDraftForm(tx: TransactionSql, workspaceId: string) {
 
 it('never delivers drafts, promotes draft rule on publish, delivers all automated triggers once per occurrence, respects workspace isolation, and denies unauthorized roles', async () => {
   await withFormsPolicyF13Fixtures(async (tx, f, scenarios) => {
-    const { formId, terms } = await createDraftForm(tx, f.wsA.id);
+    const terms = `auto-delivery-${randomUUID()}`;
+    await tx`insert into app_private.terms_policy_versions(version, policy_kind, status)
+      values(${terms}, 'terms', 'published')`;
+    const { formId } = await createDraftForm(tx, f.wsA.id, terms);
     const [todayRow] = await tx`
       select (clock_timestamp() at time zone 'Africa/Cairo')::date::text as today
     `;
