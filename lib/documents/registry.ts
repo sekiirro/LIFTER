@@ -55,7 +55,35 @@ const CORE_FALLBACK: TemplateDefinition = {
   },
 };
 
-export const TEMPLATE_REGISTRY: readonly TemplateDefinition[] = [];
+const PULSE_TEMPLATE: TemplateDefinition = {
+  id: 'pulse',
+  name: { en: 'Pulse', ar: 'Pulse' },
+  description: {
+    en: 'Athletic dark book with radial energy glows, pulse waves, and crisp tabular numbers.',
+    ar: 'كتاب رياضي داكن بإضاءات متدرجة وموجات طاقة وأرقام واضحة.',
+  },
+  version: '1.0.0',
+  active: true,
+  implemented: true,
+  supportedKinds: ['nutrition', 'workout'],
+  supportedLocales: ['en', 'ar'],
+  defaultAccent: documentColors.brandBlue,
+  paperBg: documentColors.darkPaper,
+  appearance: 'dark',
+  pageSizeMm: { width: 180, height: 240 },
+  capabilities: {
+    supportsCustomAccent: true,
+    supportsWorkspaceLogo: true,
+    printFriendly: false,
+    hasNutritionWaffle: false,
+    hasWorkoutRose: true,
+    hasEditorialFrame: false,
+  },
+};
+
+export const TEMPLATE_REGISTRY: readonly TemplateDefinition[] = [
+  PULSE_TEMPLATE,
+];
 export const DEFAULT_TEMPLATE_ID: DocumentTemplateId = 'pulse';
 export const VIEWER_SWATCHES = [
   documentColors.brandBlue,

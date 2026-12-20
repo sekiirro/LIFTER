@@ -8,6 +8,9 @@ import type {
 } from '../../lib/documents/types';
 import { WorkspaceMark } from './core/BookPrimitives';
 import './styles/base.css';
+import './styles/pulse.css';
+import { PulseNutritionBook } from './templates/pulse/PulseNutritionBook';
+import { PulseWorkoutBook } from './templates/pulse/PulseWorkoutBook';
 
 export function DocumentBookRenderer({
   templateId,
@@ -22,6 +25,13 @@ export function DocumentBookRenderer({
   showCover?: boolean;
   idScope?: string;
 }) {
+  if (templateId === 'pulse') {
+    return data.kind === 'nutrition' ? (
+      <PulseNutritionBook data={data} brand={brand} locale={locale} />
+    ) : (
+      <PulseWorkoutBook data={data} brand={brand} locale={locale} />
+    );
+  }
   return (
     <main className="bk" lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
       <section className="pg">
