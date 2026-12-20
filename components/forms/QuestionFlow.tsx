@@ -926,6 +926,29 @@ type QuestionControlProps = {
 
 export function QuestionControl({ onChange, ...rest }: QuestionControlProps) {
   const viaArrow = useRef(false);
+  const useIntakeControl =
+    rest.question.presentation !== undefined ||
+    [
+      'B04',
+      'T01',
+      'N01',
+      'T03',
+      'T04',
+      'T06',
+      'T07.liked',
+      'T07.disliked',
+      'T08',
+      'N02',
+      'N03',
+      'N07.meal_count',
+      'N07.training_timing',
+      'N08',
+      'N09.liked',
+      'N09.disliked',
+      'N10',
+      'N11',
+      'N12',
+    ].includes(rest.question.id);
   return (
     <div
       style={{ display: 'contents' }}
@@ -936,16 +959,25 @@ export function QuestionControl({ onChange, ...rest }: QuestionControlProps) {
         viaArrow.current = false;
       }}
     >
-      <QuestionControlRegistry
-        question={rest.question}
-        value={rest.value}
-        answers={rest.answers}
-        profileValue={rest.profileValue}
-        locale={rest.locale}
-        messages={rest.messages}
-        disabled={rest.disabled}
-        onChange={(value) => onChange(value, { viaArrowKey: viaArrow.current })}
-      />
+      {useIntakeControl ? (
+        <QuestionControlRegistry
+          question={rest.question}
+          value={rest.value}
+          answers={rest.answers}
+          profileValue={rest.profileValue}
+          locale={rest.locale}
+          messages={rest.messages}
+          disabled={rest.disabled}
+          onChange={(value) =>
+            onChange(value, { viaArrowKey: viaArrow.current })
+          }
+        />
+      ) : (
+        <QuestionControlInner
+          {...rest}
+          onChange={(value, meta) => onChange(value, meta)}
+        />
+      )}
     </div>
   );
 }
@@ -1099,16 +1131,15 @@ function QuestionControlInner({
     const step = question.validation?.step ?? 1;
     const hasValue = typeof value === 'number' && Number.isFinite(value);
     const score = hasValue ? value : minimum;
-    const feedback = hasValue
-      ? question.id === 'N11'
+    const feedback =
+      question.id === 'N11'
         ? (getN11Feedback(score, locale) ??
           question.feedbackBands?.find(
             (band) => score >= band.min && score <= band.max,
           )?.text)
         : question.feedbackBands?.find(
             (band) => score >= band.min && score <= band.max,
-          )?.text
-      : undefined;
+          )?.text;
     const tickCount =
       step === 1 && maximum - minimum <= 12 ? maximum - minimum + 1 : 0;
     const ticks = Array.from({ length: tickCount }, (_, i) => minimum + i);

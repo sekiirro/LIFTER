@@ -8,6 +8,7 @@
  * and prefers-reduced-motion support.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import type { Locale } from '../../../lib/design/preferences';
 import styles from './IntakeControls.module.css';
@@ -43,7 +44,7 @@ export function ChoiceChips({
   helperText?: string;
   locale: Locale;
   disabled?: boolean;
-  formatLabel?: (choice: string, index: number) => string;
+  formatLabel?: (choice: string, index: number) => ReactNode;
   onChange: (next: string | string[] | undefined) => void;
 }) {
   const reduced = useReducedMotion();
