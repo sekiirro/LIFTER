@@ -26,7 +26,8 @@
   min-block-size: 24px;
   padding-inline: 10px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--pill-tint, var(--sys-blue)) 26%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--pill-tint, var(--sys-blue)) 26%, transparent);
   background: var(--tinted-blue);
   color: var(--sys-blue-text);
   font-size: 12px;
@@ -70,7 +71,9 @@
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 150ms ease-out, color 150ms ease-out;
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out;
 }
 .po-tm-chip:hover {
   background: var(--fill-3);
@@ -161,7 +164,8 @@
   min-inline-size: 0;
 }
 .po-tm-grid {
-  --po-tm-cols: minmax(240px, 1.4fr) minmax(132px, 0.7fr) minmax(190px, 1.1fr) minmax(76px, 0.4fr) minmax(112px, 0.55fr);
+  --po-tm-cols: minmax(240px, 1.4fr) minmax(132px, 0.7fr) minmax(190px, 1.1fr)
+    minmax(76px, 0.4fr) minmax(112px, 0.55fr);
   min-inline-size: 780px;
   inline-size: 100%;
   display: grid;
