@@ -364,6 +364,10 @@ for (const locale of ['ar', 'en'] as const) {
         await expect(
           override.getByText(m['catalog.overrideInherited']).first(),
         ).toBeVisible();
+        // Text inputs are disabled until the override panel hydrates.
+        await expect(
+          override.getByLabel(m['catalog.editorNameEn']),
+        ).toBeEnabled();
         await assertAxe(page);
         await page.screenshot({
           path: join(
