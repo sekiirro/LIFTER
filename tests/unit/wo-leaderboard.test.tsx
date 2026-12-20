@@ -2,6 +2,8 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { MotionConfig } from 'motion/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getMessages } from '../../lib/i18n';
@@ -390,6 +392,7 @@ describe('P15W WO leaderboard view', () => {
 
 describe('P15W workspace chooser (approved menu-button contract)', () => {
   it('opens by keyboard, selects a workspace, and supports Escape in LTR and RTL', async () => {
+    const user = userEvent.setup();
     const { WorkspaceSelectNav } =
       await import('../../components/leaderboard/wo/WorkspaceSelectNav');
     const long = 'A very long synthetic workspace name '.repeat(4);
@@ -411,24 +414,16 @@ describe('P15W workspace chooser (approved menu-button contract)', () => {
     expect(trigger?.getAttribute('aria-expanded')).toBe('false');
     expect(trigger?.textContent).toContain(long.trim());
 
-    await act(async () => {
-      trigger?.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
-      );
-    });
+    trigger?.focus();
+    await user.keyboard('{ArrowDown}');
     expect(trigger?.getAttribute('aria-expanded')).toBe('true');
-    expect(document.body.textContent).toContain('B');
-    const menuItems = [
-      ...document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-    ];
-    expect(menuItems).toHaveLength(2);
-    await act(async () => {
-      menuItems[1]?.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
-      );
-      menuItems[1]?.click();
-    });
+    await screen.findByRole('menu');
+    await user.keyboard('{ArrowDown}{Enter}');
     expect(push).toHaveBeenCalledWith('/settings?workspace=b');
+    await waitFor(() =>
+      expect(trigger?.getAttribute('aria-expanded')).toBe('false'),
+    );
+    await view.unmount();
 
     const rtlView = await mount(
       createElement(WorkspaceSelectNav, {
@@ -447,17 +442,15 @@ describe('P15W workspace chooser (approved menu-button contract)', () => {
     expect(rtlTrigger?.getAttribute('aria-label')).toContain(
       'مساحة العمل: اسم مساحة',
     );
-    await act(async () => {
-      rtlTrigger?.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
-      );
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
-      );
-    });
-    expect(rtlTrigger?.getAttribute('aria-expanded')).toBe('false');
+    rtlTrigger?.focus();
+    await user.keyboard('{ArrowDown}');
+    await screen.findByRole('menu');
+    await user.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(rtlTrigger?.getAttribute('aria-expanded')).toBe('false'),
+    );
+    expect(document.activeElement).toBe(rtlTrigger);
     await rtlView.unmount();
-    await view.unmount();
   });
 
   it('bounds long workspace lists to 50 options, keeps selected visible, and filters by search', async () => {

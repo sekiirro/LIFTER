@@ -4,7 +4,7 @@
  * Workspace chooser using the 21st.dev Radix Dropdown Menu (@skyleen77/components/radix-dropdown-menu).
  * Navigates with ?workspace= and includes inline search when the workspace list is long.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Building2, Check, ChevronDown, Search } from 'lucide-react';
 import type { Locale } from '../../../lib/design/preferences';
@@ -50,6 +50,7 @@ export function WorkspaceSelectNav({
   const router = useRouter();
   const pathname = usePathname();
   const targetPath = basePath ?? pathname;
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
 
@@ -75,6 +76,7 @@ export function WorkspaceSelectNav({
     >
       <DropdownMenuTrigger asChild disabled={disabled}>
         <button
+          ref={triggerRef}
           type="button"
           aria-label={`${label}: ${selected?.name ?? ''}`}
           disabled={disabled}
@@ -98,6 +100,14 @@ export function WorkspaceSelectNav({
       <DropdownMenuContent
         align={dir === 'rtl' ? 'start' : 'end'}
         className="w-72"
+        onEscapeKeyDown={() => {
+          setOpen(false);
+          queueMicrotask(() => triggerRef.current?.focus());
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          triggerRef.current?.focus();
+        }}
       >
         <DropdownMenuLabel>{label}</DropdownMenuLabel>
         {isLong ? (
