@@ -10,7 +10,7 @@
   overflow-x: clip;
 }
 .header {
-  max-inline-size: var(--cp-page-max);
+  max-inline-size: 1240px;
   inline-size: 100%;
   margin-inline: auto;
 }
@@ -21,7 +21,7 @@
 }
 .main {
   inline-size: 100%;
-  max-inline-size: 1120px;
+  max-inline-size: 1240px;
   margin-inline: auto;
   display: grid;
   align-content: start;
@@ -46,29 +46,8 @@
 }
 @media (max-width: 959px) {
   .stageWrap {
-    inline-size: min(78vw, 340px);
+    inline-size: min(58vw, 28svh, 320px);
   }
-}
-.stageGlow {
-  position: absolute;
-  inset: 6% -6% 2%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, var(--cp-stage-a), transparent 72%);
-  filter: blur(8px);
-}
-.page[data-tone='burnt'] .stageGlow {
-  background: radial-gradient(
-    closest-side,
-    var(--cp-stage-burnt),
-    transparent 72%
-  );
-}
-.page[data-tone='ready'] .stageGlow {
-  background: radial-gradient(
-    closest-side,
-    color-mix(in oklab, var(--sys-yellow, #ffcc00) 22%, var(--bg-secondary)),
-    transparent 72%
-  );
 }
 .stage {
   position: relative;
@@ -77,7 +56,7 @@
 /* ---------- copy ---------- */
 .copy {
   display: grid;
-  gap: 20px;
+  gap: 16px;
   text-align: center;
 }
 @media (min-width: 960px) {
@@ -159,7 +138,7 @@
   padding: 16px 18px 18px;
   border-radius: var(--cp-radius-card);
   background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  border: 1px solid var(--cp-hairline);
   text-align: start;
 }
 .trackHead {
@@ -238,24 +217,6 @@
   border-radius: 50%;
   background: var(--cp-accent);
 }
-.ping::after {
-  content: '';
-  position: absolute;
-  inset: -5px;
-  border-radius: 50%;
-  border: 2px solid var(--cp-accent);
-  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-@keyframes ping {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.8);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-}
 .dayLabel {
   color: var(--label-2);
   font-size: var(--type-caption1-size, 12px);
@@ -263,12 +224,6 @@
 }
 .dayItem[data-state='current'] .dayLabel {
   color: var(--label);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ping::after {
-    animation: none;
-    opacity: 0;
-  }
 }
 
 /* error: calm, desaturated stage — nothing is "happening" we can vouch for */

@@ -17,7 +17,6 @@ import {
 } from '../../../lib/client-portal/kitchen';
 import { CpAnchorButton, CpButton, CpLinkButton } from '../core/CpButton';
 import { JourneyRail } from '../core/JourneyRail';
-import { spring } from '../core/motion';
 import {
   contactHref,
   type SupportContact,
@@ -230,9 +229,6 @@ export function KitchenExperience({
       break;
   }
 
-  const enter = reduce
-    ? { opacity: 0 }
-    : { opacity: 0, y: 12, filter: 'blur(4px)' };
   return (
     <div className={styles.page} data-tone={tone}>
       {header ? <div className={styles.header}>{header}</div> : null}
@@ -245,10 +241,10 @@ export function KitchenExperience({
       </div>
       <main className={styles.main}>
         <div className={styles.stageWrap}>
-          <div className={styles.stageGlow} aria-hidden />
           <ChefStage
             scene={scene}
             alt={t('kitchen.sceneAlt')}
+            sizes="(min-width: 960px) 520px, min(58vw, 320px)"
             priority
             className={styles.stage}
           />
@@ -258,10 +254,10 @@ export function KitchenExperience({
             <motion.div
               key={`${status.kind}-${scene}`}
               className={styles.copyInner}
-              initial={enter}
-              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, transition: { duration: 0.15 } }}
-              transition={spring.calm}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.15 }}
             >
               <p className={styles.eyebrow} data-tone={tone}>
                 {eyebrow}
@@ -275,6 +271,7 @@ export function KitchenExperience({
               ))}
             </motion.div>
           </AnimatePresence>
+          {action ? <div className={styles.actions}>{action}</div> : null}
           {where && projection ? (
             <DayTrack
               where={where}
@@ -282,7 +279,6 @@ export function KitchenExperience({
               dueDate={projection.dayFiveDate}
             />
           ) : null}
-          {action ? <div className={styles.actions}>{action}</div> : null}
         </div>
       </main>
     </div>

@@ -34,7 +34,11 @@ export default async function NotificationsPage() {
       ? notificationItems(notices.notices, m, locale, new Date())
       : [];
   return (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <ClientShell
           locale={locale}
@@ -56,6 +60,7 @@ export default async function NotificationsPage() {
             />
           ) : (
             <NotificationsError
+              locale={locale}
               title={cpCopy(locale)('nav.notifications')}
               heading={m['states.error.title']}
               body={m['states.error.description']}
