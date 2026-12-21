@@ -1,5 +1,5 @@
-import { TpPageSkeleton } from '../../../../components/tp/shell/TpPageSkeleton';
+import { MeSkeleton } from '../../../../components/tp/me/MeSkeleton';
 
 export default function Loading() {
-  return <TpPageSkeleton />;
+  return <MeSkeleton />;
 }

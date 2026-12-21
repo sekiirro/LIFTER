@@ -1,73 +1,103 @@
 'use client';
 
 /*
- * My work (T10-1, Decision D): one calm personal page, three questions.
- *   Workload  "What am I carrying?"     my clients by status, open responsibilities, follow-ups this month
- *   Pay       "What am I paid?"         own basic salary, approval state, six-month approved totals
- *   Points    "How is it measured?"     own totals by approved category (TP-BG-09) + how points work
- * Never: other staff, strike counts, reasons, adjustment records, points → money conversion.
+ * Trainer My Work Redesign (/me — شغلي).
+ * Modular personal performance & compensation dashboard:
+ *   1. PageHeader + PO-parity Month Stepper (clamped to the 12 authorized months)
+ *   2. Unified 4-tile KPI strip (My clients w/ proportional bar, Open workload, Follow-ups, Points)
+ *   3. Balanced Bento row: Compensation (hero total, breakdown, Recharts 6-month history distinguishing
+ *      approved vs genuine zero vs unapproved) + Check-in Follow-ups (Recharts stacked weekly chart)
+ *   4. Performance Points 3×2 category grid (no horizontal divider lines) + InfoTooltip & rules
+ * Strictly preserves all authorized metrics, date semantics, privacy rules (never other staff,
+ * strikes, reasons, or points→money conversion), and static formatting for financial totals.
  */
+import NumberFlow from '@number-flow/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
+  ArrowRight,
   CalendarCheck2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Gauge,
   Info,
+  ListTodo,
   Lock,
+  Table2,
   Users,
   Wallet,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useShellCopy } from '../../shell/wo/hooks';
+import { useMemo, useState } from 'react';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { tpCopy } from '../../../lib/trainer-portal/copy';
 import { bucketOf } from '../../../lib/trainer-portal/model';
 import type { MeData, PayMonth } from '../../../lib/trainer-portal/me-load';
 import { tpHref } from '../../../lib/trainer-portal/navigation';
+import { InfoTooltip } from '../../ds/InfoTooltip';
+import { PageHeader } from '../../ds/PageHeader';
+import { useShellCopy } from '../../shell/wo/hooks';
+import { num } from '../../team/bits';
 import { useTpPreview } from '../shell/preview';
-import '../today/today.css';
 import './me.css';
 
 const COPY = {
   en: {
     title: 'My work',
-    subtitle:
-      'Your clients, your pay and how your work is measured — only you see this.',
-    monthLabel: 'Month',
-    workload: 'Workload',
+    subtitle: 'Your clients, pay, and performance — visible only to you.',
+    prevMonth: 'Previous month',
+    nextMonth: 'Next month',
+    thisMonth: 'This month',
     myClients: 'My clients',
-    noClients: 'No clients are assigned to you in this workspace.',
-    open: 'Open now',
-    openOverdue: 'overdue',
-    openPlans: 'Plans to deliver',
-    openFollowups: 'Check-ins to review',
-    openFood: 'Food requests',
+    noClients: 'No clients assigned yet.',
+    clientsUnavailable: 'Client count unavailable.',
+    open: 'Open workload',
+    overdue: 'overdue',
+    plansShort: 'plans',
+    checkinsShort: 'check-ins',
+    foodShort: 'food',
     goPriorities: 'Go to Priorities',
-    followTitle: 'Check-in follow-ups this month',
-    submitted: 'Sent by your clients',
+    followTitle: 'Check-in follow-ups',
+    weeklyBreakdown: 'Weekly breakdown',
+    submitted: 'Sent',
     done: 'Followed up',
     onTime: 'On time',
+    lateOther: 'After 24h',
     stillOpen: 'Still open',
-    followUnavailable: 'Follow-ups didn’t load.',
-    week: 'Week {n}',
-    weekTip: 'Week {n}: {d} followed up, {o} on time',
+    followUnavailable: 'Follow-ups didn’t load for this month.',
     noFollowups: 'No check-ins were sent this month yet.',
-    pay: 'Pay',
+    week: 'W{n}',
+    weekLong: 'Week {n}',
+    pay: 'Compensation',
     basic: 'Basic salary',
-    notSet: 'Not set for this month yet',
+    notSet: 'Not set yet',
     approved: 'Approved',
     approvedTotal: 'Approved total',
-    pending: 'Not approved yet',
-    pendingHint: 'The total appears once the month is approved.',
+    pending: 'Pending approval',
+    pendingHint: 'The approved total appears once this month is finalized.',
     payError: 'Pay for this month didn’t load.',
     history: 'Last 6 months',
-    historyTip: '{m}: {v}',
-    historyPending: '{m}: not approved yet',
+    historyPending: 'Not approved yet',
+    historyZero: 'Approved · 0',
     payNote:
-      'Salary is set once for you, not per workspace. Points never turn into money automatically.',
-    points: 'Points',
-    pointsUnavailable: 'Your points for this month didn’t load.',
-    pointsTotal: 'Total this month',
-    pointsSoFar: 'So far — the month isn’t closed yet',
-    pointsFinal: 'Final for this month',
+      'Salary is set once for you, not per workspace. Points never convert to money automatically.',
+    points: 'Performance points',
+    pointsUnavailable: 'Points for this month didn’t load.',
+    pointsTotal: 'Total',
+    pointsSoFar: 'In progress',
+    pointsFinal: 'Final',
+    pointsInfo:
+      'Points reflect eligible new clients and delivery timeliness. They never convert into salary automatically.',
     cat: {
       earned: 'New clients',
       transformationFeedback: 'Transformation feedback',
@@ -83,53 +113,61 @@ const COPY = {
     rulePlus: '+1 for each eligible new client, once.',
     rulePlan: '−1 when initial plans are delivered after their deadline.',
     ruleFollow: '−0.5 when a check-in follow-up is late.',
-    ruleClient: 'Nothing is counted against you when the client is late.',
+    ruleClient: 'Nothing counts against you when the client is late.',
     ruleNone: 'Renewals and ordinary plan edits don’t add points.',
-    table: 'Show as table',
+    showTable: 'Show as table',
+    hideTable: 'Hide table',
     monthCol: 'Month',
     valueCol: 'Amount',
+    statusCol: 'Status',
     weekCol: 'Week',
   },
   ar: {
     title: 'شغلي',
-    subtitle: 'عملاءك، مرتبك، وإزاي شغلك بيتقاس — إنت بس اللي بتشوف ده.',
-    monthLabel: 'الشهر',
-    workload: 'الشغل',
+    subtitle: 'عملاءك ومرتبك وأداؤك — إنت بس اللي بتشوف ده.',
+    prevMonth: 'الشهر اللي فات',
+    nextMonth: 'الشهر الجاي',
+    thisMonth: 'الشهر ده',
     myClients: 'عملائي',
-    noClients: 'مفيش عملاء متسجلين باسمك في الجيم ده.',
-    open: 'مفتوح دلوقتي',
-    openOverdue: 'متأخر',
-    openPlans: 'خطط لازم تتسلّم',
-    openFollowups: 'متابعات تتراجع',
-    openFood: 'طلبات بدائل',
+    noClients: 'مفيش عملاء متسجلين باسمك لسه.',
+    clientsUnavailable: 'عدد العملاء مش متاح.',
+    open: 'المهام المفتوحة',
+    overdue: 'متأخر',
+    plansShort: 'خطط',
+    checkinsShort: 'متابعات',
+    foodShort: 'بدائل',
     goPriorities: 'روح للأولويات',
-    followTitle: 'متابعات الشهر ده',
-    submitted: 'بعتها عملاءك',
-    done: 'اتتابعت',
+    followTitle: 'متابعات الشهر',
+    weeklyBreakdown: 'التوزيع الأسبوعي',
+    submitted: 'اتبعتت',
+    done: 'اتراجعت',
     onTime: 'في ميعادها',
-    stillOpen: 'لسه مفتوحة',
-    followUnavailable: 'المتابعات ماتحمّلتش.',
-    week: 'أسبوع {n}',
-    weekTip: 'أسبوع {n}: {d} اتتابعت، {o} في ميعادها',
-    noFollowups: 'لسه مفيش متابعات اتبعتت الشهر ده.',
+    lateOther: 'بعد 24 س',
+    stillOpen: 'مفتوحة',
+    followUnavailable: 'المتابعات ماتحمّلتش للشهر ده.',
+    noFollowups: 'مفيش متابعات اتبعتت الشهر ده لسه.',
+    week: 'أ{n}',
+    weekLong: 'أسبوع {n}',
     pay: 'المرتب',
     basic: 'المرتب الأساسي',
-    notSet: 'لسه ماتحددش للشهر ده',
+    notSet: 'لسه ماتحددش',
     approved: 'اتعتمد',
     approvedTotal: 'الإجمالي المعتمد',
     pending: 'لسه ماتعتمدش',
-    pendingHint: 'الإجمالي هيظهر لما الشهر يتعتمد.',
+    pendingHint: 'الإجمالي المعتمد هيظهر لما الشهر يتقفل ويتعتمد.',
     payError: 'مرتب الشهر ده ماتحمّلش.',
     history: 'آخر 6 شهور',
-    historyTip: '{m}: {v}',
-    historyPending: '{m}: لسه ماتعتمدش',
+    historyPending: 'لسه ماتعتمدش',
+    historyZero: 'معتمد · 0',
     payNote:
       'المرتب بيتحدد ليك مرة واحدة، مش لكل جيم. النقط عمرها ما بتتحول لفلوس لوحدها.',
-    points: 'النقط',
+    points: 'نقط الأداء',
     pointsUnavailable: 'نقط الشهر ده ماتحمّلتش.',
-    pointsTotal: 'إجمالي الشهر',
-    pointsSoFar: 'لحد دلوقتي — الشهر لسه ماتقفلش',
-    pointsFinal: 'نهائي للشهر ده',
+    pointsTotal: 'الإجمالي',
+    pointsSoFar: 'لحد دلوقتي',
+    pointsFinal: 'نهائي',
+    pointsInfo:
+      'النقط بتعكس العملاء الجداد المستحقين والالتزام بالمواعيد، ومش بتتحول لمرتب لوحدها.',
     cat: {
       earned: 'عملاء جداد',
       transformationFeedback: 'تقييم التحوّل',
@@ -147,9 +185,11 @@ const COPY = {
     ruleFollow: '−0.5 لما متابعة تتأخر.',
     ruleClient: 'مفيش حاجة بتتحسب عليك لما العميل يتأخر.',
     ruleNone: 'التجديدات وتعديلات الخطة العادية مابتزودش نقط.',
-    table: 'اعرض كجدول',
+    showTable: 'اعرض كجدول',
+    hideTable: 'اخفي الجدول',
     monthCol: 'الشهر',
     valueCol: 'المبلغ',
+    statusCol: 'الحالة',
     weekCol: 'الأسبوع',
   },
 } as const;
@@ -164,7 +204,15 @@ const POINT_ORDER = [
   'poAdjustment',
 ] as const;
 
-/** Points are scale-2 decimal strings: show "+6", "−0.5", "0" without float maths. */
+const LOAD_PARTS = [
+  { key: 'active', labelKey: 'loadActive' },
+  { key: 'expiring', labelKey: 'loadExpiring' },
+  { key: 'waiting', labelKey: 'loadWaiting' },
+  { key: 'frozen', labelKey: 'loadFrozen' },
+  { key: 'expired', labelKey: 'loadExpired' },
+] as const;
+
+/** Points are scale-2 decimal strings: show "+6", "−0.5", "0" without float math. */
 function signed(value: string): string {
   const negative = value.startsWith('-');
   const abs = (negative ? value.slice(1) : value).replace(/\.?0+$/, '') || '0';
@@ -186,26 +234,41 @@ export function MeView({
   const preview = useTpPreview();
   const router = useRouter();
   const pathname = usePathname() ?? '/me';
+  const reduce = useReducedMotion() ?? false;
   const tag = ar ? 'ar-EG-u-nu-latn' : 'en-GB';
+
   const monthName = (m: string, style: 'long' | 'short' = 'long') =>
     new Intl.DateTimeFormat(tag, {
       month: style,
       year: style === 'long' ? 'numeric' : undefined,
       timeZone: 'UTC',
     }).format(new Date(`${m}T00:00:00Z`));
+
   const money = (v: string, currency: string | null) =>
     new Intl.NumberFormat(tag, {
       style: currency ? 'currency' : 'decimal',
       currency: currency ?? undefined,
-      maximumFractionDigits: 0,
+      maximumFractionDigits: 2,
+      minimumFractionDigits: Number(v) % 1 === 0 ? 0 : 2,
     }).format(Number(v));
 
-  const months = Array.from({ length: 12 }, (_, i) => {
-    const [y, m] = data.currentMonth.split('-').map(Number);
-    return new Date(Date.UTC(y!, m! - 1 - i, 1)).toISOString().slice(0, 10);
-  });
+  const months = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, i) => {
+        const [y, m] = data.currentMonth.split('-').map(Number);
+        return new Date(Date.UTC(y!, m! - 1 - i, 1)).toISOString().slice(0, 10);
+      }),
+    [data.currentMonth],
+  );
+  const monthIdx = months.indexOf(data.month);
+  const canPrev = monthIdx >= 0 && monthIdx < months.length - 1;
+  const canNext = monthIdx > 0;
+  const isCurrentMonth = data.month === data.currentMonth;
+
   const setMonth = (m: string) => {
-    const q = new URLSearchParams(window.location.search);
+    const q = new URLSearchParams(
+      typeof window !== 'undefined' ? window.location.search : '',
+    );
     if (m === data.currentMonth) q.delete('month');
     else q.set('month', m.slice(0, 7));
     router.push(`${pathname}${q.size ? `?${q}` : ''}`, { scroll: false });
@@ -214,439 +277,831 @@ export function MeView({
   const mineItems = (data.today?.items ?? []).filter(
     (i) => i.mine && i.kind !== 'awaiting',
   );
-  const now = data.now;
   const overdue = mineItems.filter(
-    (i) => bucketOf(i, now) === 'overdue',
+    (i) => bucketOf(i, data.now) === 'overdue',
   ).length;
   const byKind = (k: string) => mineItems.filter((i) => i.kind === k).length;
   const load = data.today?.load ?? null;
   const pay = data.pay[0];
+  const hasApprovedTotal = Boolean(pay?.approved && pay?.approvedTotal);
+  const heroPayLabel = hasApprovedTotal ? c.approvedTotal : c.basic;
+  const heroPayValue =
+    pay?.status === 'ok'
+      ? hasApprovedTotal
+        ? money(pay.approvedTotal!, pay.currency)
+        : pay.basic
+          ? money(pay.basic, pay.currency)
+          : null
+      : null;
 
   return (
-    <div className="tp-me" dir={dir} data-tour="tp-my-workload">
-      <header className="tp-me-head">
-        <div className="grid gap-1">
-          <h1 className="tp-page-title" data-tour="tp-title">
-            {c.title}
-          </h1>
-          <p className="m-0 text-subheadline text-label-secondary">
-            {c.subtitle}
-          </p>
-        </div>
-        <label className="tp-me-month">
-          <span className="sr-only">{c.monthLabel}</span>
-          <select value={data.month} onChange={(e) => setMonth(e.target.value)}>
-            {months.map((m) => (
-              <option key={m} value={m}>
-                {monthName(m)}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={16} aria-hidden />
-        </label>
-      </header>
+    <main className="tp-mw" dir={dir} data-tour="tp-my-workload">
+      <PageHeader
+        icon={<Gauge />}
+        title={c.title}
+        titleTestId="tp-title"
+        subtitle={`${c.subtitle} · ${monthName(data.month)}`}
+        actions={
+          <div className="tp-mw-head-actions">
+            {!isCurrentMonth ? (
+              <button
+                type="button"
+                className="tp-mw-now-btn"
+                onClick={() => setMonth(data.currentMonth)}
+              >
+                {c.thisMonth}
+              </button>
+            ) : null}
+            <div
+              className="tp-mw-month"
+              role="group"
+              aria-label={monthName(data.month)}
+            >
+              <button
+                type="button"
+                className="tp-mw-month-btn"
+                aria-label={c.prevMonth}
+                disabled={!canPrev}
+                onClick={() => canPrev && setMonth(months[monthIdx + 1]!)}
+              >
+                <ChevronLeft
+                  size={16}
+                  aria-hidden="true"
+                  className="tp-mw-flip"
+                />
+              </button>
+              <span className="tp-mw-month-label">{monthName(data.month)}</span>
+              <button
+                type="button"
+                className="tp-mw-month-btn"
+                aria-label={c.nextMonth}
+                disabled={!canNext}
+                onClick={() => canNext && setMonth(months[monthIdx - 1]!)}
+              >
+                <ChevronRight
+                  size={16}
+                  aria-hidden="true"
+                  className="tp-mw-flip"
+                />
+              </button>
+            </div>
+          </div>
+        }
+      />
 
-      {/* Workload */}
-      <section className="tp-me-section" aria-labelledby="tp-me-work">
-        <h2 id="tp-me-work" className="tp-me-h2">
-          <Users size={18} aria-hidden />
-          {c.workload}
-        </h2>
-        <div className="tp-me-grid">
-          <article className="tp-card tp-me-card">
-            <h3 className="tp-card-title">{c.myClients}</h3>
-            {!load || load.total === 0 ? (
-              <p className="m-0 text-subheadline text-label-secondary">
-                {c.noClients}
-              </p>
-            ) : (
-              <>
-                <p className="tp-me-big">{load.total}</p>
-                <dl className="tp-me-split">
-                  {(
-                    [
-                      ['active', t.loadActive],
-                      ['expiring', t.loadExpiring],
-                      ['frozen', t.loadFrozen],
-                      ['waiting', t.loadWaiting],
-                      ['expired', t.loadExpired],
-                    ] as const
-                  ).map(([key, label]) =>
-                    load[key] ? (
-                      <div key={key}>
-                        <dt>{label}</dt>
-                        <dd>{load[key]}</dd>
-                      </div>
-                    ) : null,
+      {/* Row 1: 4-tile KPI Strip */}
+      <section className="tp-mw-kpis" aria-label={c.title}>
+        {/* KPI 1: My clients */}
+        <article className="tp-mw-kpi">
+          <div className="tp-mw-kpi-top">
+            <span className="tp-mw-kpi-label">
+              <Users size={15} aria-hidden="true" />
+              {c.myClients}
+            </span>
+          </div>
+          {!load ? (
+            <p className="tp-mw-card-sub">{c.clientsUnavailable}</p>
+          ) : (
+            <>
+              <div className="tp-mw-kpi-val-row">
+                <span className="tp-mw-kpi-val">
+                  {reduce ? (
+                    num(load.total, locale)
+                  ) : (
+                    <NumberFlow value={load.total} />
                   )}
-                </dl>
-              </>
-            )}
-          </article>
-
-          <article className="tp-card tp-me-card">
-            <h3 className="tp-card-title">{c.open}</h3>
-            <p className="tp-me-big">
-              {mineItems.length}
-              {overdue ? (
-                <span className="tp-me-flag">
-                  {overdue} {c.openOverdue}
                 </span>
-              ) : null}
-            </p>
-            <dl className="tp-me-split">
-              <div>
-                <dt>{c.openPlans}</dt>
-                <dd>{byKind('plan')}</dd>
               </div>
-              <div>
-                <dt>{c.openFollowups}</dt>
-                <dd>{byKind('followup')}</dd>
-              </div>
-              <div>
-                <dt>{c.openFood}</dt>
-                <dd>{byKind('food')}</dd>
-              </div>
-            </dl>
+              {load.total > 0 ? (
+                <>
+                  <div className="tp-mw-bar-track" aria-hidden="true">
+                    {LOAD_PARTS.filter((p) => load[p.key] > 0).map((p) => (
+                      <span
+                        key={p.key}
+                        className="tp-mw-bar-seg"
+                        data-part={p.key}
+                        style={{ flexGrow: load[p.key] }}
+                      />
+                    ))}
+                  </div>
+                  <div className="tp-mw-kpi-meta">
+                    {LOAD_PARTS.filter((p) => load[p.key] > 0).map((p) => (
+                      <span
+                        key={p.key}
+                        className="tp-mw-legend-dot"
+                        data-part={p.key}
+                      >
+                        {t[p.labelKey]} <b>{num(load[p.key], locale)}</b>
+                      </span>
+                    ))}
+                  </div>
+                </>
+              ) : (
+                <p className="tp-mw-card-sub">{c.noClients}</p>
+              )}
+            </>
+          )}
+        </article>
+
+        {/* KPI 2: Open workload */}
+        <article className="tp-mw-kpi">
+          <div className="tp-mw-kpi-top">
+            <span className="tp-mw-kpi-label">
+              <ListTodo size={15} aria-hidden="true" />
+              {c.open}
+            </span>
+            {overdue > 0 ? (
+              <span className="tp-mw-pill" data-tone="bad">
+                {num(overdue, locale)} {c.overdue}
+              </span>
+            ) : null}
+          </div>
+          <div className="tp-mw-kpi-val-row">
+            <span className="tp-mw-kpi-val">
+              {reduce ? (
+                num(mineItems.length, locale)
+              ) : (
+                <NumberFlow value={mineItems.length} />
+              )}
+            </span>
+          </div>
+          <div className="tp-mw-kpi-meta">
+            <span>
+              <b>{num(byKind('plan'), locale)}</b> {c.plansShort}
+            </span>
+            <span>
+              <b>{num(byKind('followup'), locale)}</b> {c.checkinsShort}
+            </span>
+            <span>
+              <b>{num(byKind('food'), locale)}</b> {c.foodShort}
+            </span>
             <Link
-              className="tp-me-link"
+              className="tp-mw-link"
               href={tpHref('priorities', workspaceId, preview)}
             >
               {c.goPriorities}
+              <ArrowRight size={12} aria-hidden="true" className="tp-mw-flip" />
             </Link>
-          </article>
+          </div>
+        </article>
 
-          <article className="tp-card tp-me-card tp-me-wide">
-            <h3 className="tp-card-title">
-              <CalendarCheck2 size={16} aria-hidden />
+        {/* KPI 3: Month follow-ups */}
+        <article className="tp-mw-kpi">
+          <div className="tp-mw-kpi-top">
+            <span className="tp-mw-kpi-label">
+              <CalendarCheck2 size={15} aria-hidden="true" />
               {c.followTitle}
-            </h3>
-            {data.followups.status !== 'ok' ? (
-              <p className="m-0 text-subheadline text-label-secondary">
-                {c.followUnavailable}
-              </p>
-            ) : data.followups.submitted === 0 ? (
-              <p className="m-0 text-subheadline text-label-secondary">
-                {c.noFollowups}
-              </p>
-            ) : (
-              <FollowupChart c={c} f={data.followups} />
-            )}
-          </article>
-        </div>
+            </span>
+          </div>
+          {data.followups.status !== 'ok' ? (
+            <p className="tp-mw-card-sub">{c.followUnavailable}</p>
+          ) : (
+            <>
+              <div className="tp-mw-kpi-val-row">
+                <span className="tp-mw-kpi-val">
+                  {reduce ? (
+                    num(data.followups.done, locale)
+                  ) : (
+                    <NumberFlow value={data.followups.done} />
+                  )}
+                </span>
+                <span className="tp-mw-kpi-of">
+                  / {num(data.followups.submitted, locale)}
+                </span>
+              </div>
+              <div className="tp-mw-kpi-meta">
+                <span>
+                  <b>{num(data.followups.onTime, locale)}</b> {c.onTime}
+                </span>
+                <span>
+                  <b>{num(data.followups.open, locale)}</b> {c.stillOpen}
+                </span>
+              </div>
+            </>
+          )}
+        </article>
+
+        {/* KPI 4: Points this month */}
+        <article className="tp-mw-kpi">
+          <div className="tp-mw-kpi-top">
+            <span className="tp-mw-kpi-label">
+              <Lock size={15} aria-hidden="true" />
+              {c.points}
+            </span>
+            {data.points.status === 'ok' ? (
+              <span
+                className="tp-mw-pill"
+                data-tone={data.points.data.closed ? 'good' : 'info'}
+              >
+                {data.points.data.closed ? c.pointsFinal : c.pointsSoFar}
+              </span>
+            ) : null}
+          </div>
+          {data.points.status !== 'ok' ? (
+            <p className="tp-mw-card-sub">{c.pointsUnavailable}</p>
+          ) : (
+            <>
+              <div className="tp-mw-kpi-val-row">
+                <span className="tp-mw-kpi-val" dir="ltr">
+                  {signed(data.points.data.total)}
+                </span>
+              </div>
+              <div className="tp-mw-kpi-meta">
+                <span>{monthName(data.month)}</span>
+              </div>
+            </>
+          )}
+        </article>
       </section>
 
-      {/* Pay */}
-      <section
-        className="tp-me-section"
-        aria-labelledby="tp-me-pay"
-        data-tour="tp-my-pay"
-      >
-        <h2 id="tp-me-pay" className="tp-me-h2">
-          <Wallet size={18} aria-hidden />
-          {c.pay}
-        </h2>
-        <div className="tp-me-grid">
-          <article className="tp-card tp-me-card">
-            <h3 className="tp-card-title">{monthName(data.month)}</h3>
-            {!pay || pay.status !== 'ok' ? (
-              <p className="m-0 text-subheadline text-label-secondary">
-                {c.payError}
-              </p>
-            ) : (
-              <dl className="tp-me-pay">
-                <div>
+      {/* Row 2: Compensation & Check-in Follow-ups Bento */}
+      <section className="tp-mw-bento">
+        {/* Compensation Card */}
+        <article
+          className="tp-mw-card"
+          aria-labelledby="tp-mw-pay-title"
+          data-tour="tp-my-pay"
+        >
+          <header className="tp-mw-card-head">
+            <h2 id="tp-mw-pay-title" className="tp-mw-card-title">
+              <Wallet size={15} aria-hidden="true" />
+              {c.pay} · {monthName(data.month)}
+            </h2>
+            {pay?.status === 'ok' ? (
+              <span
+                className="tp-mw-pill"
+                data-tone={
+                  pay.approved ? 'good' : pay.basic ? 'warn' : undefined
+                }
+              >
+                {pay.approved ? c.approved : pay.basic ? c.pending : c.notSet}
+              </span>
+            ) : null}
+          </header>
+
+          {!pay || pay.status !== 'ok' ? (
+            <div className="tp-mw-empty">{c.payError}</div>
+          ) : (
+            <>
+              <div className="tp-mw-hero-money">
+                <span className="tp-mw-hero-money-label">{heroPayLabel}</span>
+                <span className="tp-mw-hero-money-val">
+                  {heroPayValue ? (
+                    <bdi dir="ltr">{heroPayValue}</bdi>
+                  ) : (
+                    <span className="tp-mw-card-sub">{c.notSet}</span>
+                  )}
+                </span>
+                {!hasApprovedTotal ? (
+                  <span className="tp-mw-card-sub">{c.pendingHint}</span>
+                ) : null}
+              </div>
+
+              <dl className="tp-mw-fin-grid m-0">
+                <div className="tp-mw-fin-cell">
                   <dt>{c.basic}</dt>
-                  <dd className="tp-me-money">
+                  <dd data-tone={!pay.basic ? 'muted' : undefined}>
                     {pay.basic ? (
-                      money(pay.basic, pay.currency)
+                      <bdi dir="ltr">{money(pay.basic, pay.currency)}</bdi>
                     ) : (
-                      <span className="tp-muted">{c.notSet}</span>
+                      c.notSet
                     )}
                   </dd>
                 </div>
-                {data.extras.status === 'ok' ? (
-                  <>
-                    <div>
-                      <dt>{c.incentives}</dt>
-                      <dd className="tp-me-money tp-me-money-sm">
-                        {data.extras.incentives &&
-                        Number(data.extras.incentives) !== 0 ? (
-                          money(data.extras.incentives, data.extras.currency)
-                        ) : (
-                          <span className="tp-muted">{c.none}</span>
-                        )}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{c.deductions}</dt>
-                      <dd className="tp-me-money tp-me-money-sm">
-                        {data.extras.deductions &&
-                        Number(data.extras.deductions) !== 0 ? (
-                          money(data.extras.deductions, data.extras.currency)
-                        ) : (
-                          <span className="tp-muted">{c.none}</span>
-                        )}
-                      </dd>
-                    </div>
-                  </>
-                ) : null}
-                <div>
-                  <dt>{c.approvedTotal}</dt>
-                  <dd>
-                    {pay.approved && pay.approvedTotal ? (
-                      <>
-                        <span className="tp-me-money">
-                          {money(pay.approvedTotal, pay.currency)}
-                        </span>
-                        <span className="tp-pill" data-tone="good">
-                          {c.approved}
-                        </span>
-                      </>
+                <div className="tp-mw-fin-cell">
+                  <dt>{c.incentives}</dt>
+                  <dd
+                    data-tone={
+                      data.extras.status === 'ok' &&
+                      data.extras.incentives &&
+                      Number(data.extras.incentives) > 0
+                        ? 'good'
+                        : 'muted'
+                    }
+                  >
+                    {data.extras.status === 'ok' &&
+                    data.extras.incentives &&
+                    Number(data.extras.incentives) !== 0 ? (
+                      <bdi dir="ltr">
+                        {money(data.extras.incentives, data.extras.currency)}
+                      </bdi>
                     ) : (
-                      <>
-                        <span className="tp-pill">{c.pending}</span>
-                        <span className="tp-muted block pt-1">
-                          {c.pendingHint}
-                        </span>
-                      </>
+                      c.none
+                    )}
+                  </dd>
+                </div>
+                <div className="tp-mw-fin-cell">
+                  <dt>{c.deductions}</dt>
+                  <dd
+                    data-tone={
+                      data.extras.status === 'ok' &&
+                      data.extras.deductions &&
+                      Number(data.extras.deductions) > 0
+                        ? 'warn'
+                        : 'muted'
+                    }
+                  >
+                    {data.extras.status === 'ok' &&
+                    data.extras.deductions &&
+                    Number(data.extras.deductions) !== 0 ? (
+                      <bdi dir="ltr">
+                        {money(data.extras.deductions, data.extras.currency)}
+                      </bdi>
+                    ) : (
+                      c.none
                     )}
                   </dd>
                 </div>
               </dl>
-            )}
-          </article>
-          <article className="tp-card tp-me-card">
-            <h3 className="tp-card-title">{c.history}</h3>
-            <PayChart
-              c={c}
-              pay={data.pay}
-              monthName={monthName}
-              money={money}
-            />
-            <p className="tp-me-note">
-              <Info size={14} aria-hidden />
-              {c.payNote}
-            </p>
-          </article>
-        </div>
-      </section>
 
-      {/* Points */}
-      <section className="tp-me-section" aria-labelledby="tp-me-points">
-        <h2 id="tp-me-points" className="tp-me-h2">
-          <Lock size={18} aria-hidden />
-          {c.points}
-        </h2>
-        <div className="tp-me-grid">
-          <article className="tp-card tp-me-card">
-            {data.points.status === 'ok' ? (
-              <>
-                <h3 className="tp-card-title">{monthName(data.month)}</h3>
-                <div className="tp-me-points-total">
-                  <span className="tp-me-points-value" dir="ltr">
-                    {signed(data.points.data.total)}
-                  </span>
-                  <span className="text-footnote text-label-secondary">
-                    {c.pointsTotal} ·{' '}
-                    {data.points.data.closed ? c.pointsFinal : c.pointsSoFar}
-                  </span>
-                </div>
-                <dl className="tp-me-points">
-                  {POINT_ORDER.map((key) => {
-                    const value =
-                      data.points.status === 'ok'
-                        ? data.points.data.categories[key]
-                        : '0.00';
-                    return (
-                      <div
-                        key={key}
-                        data-zero={Number(value) === 0 || undefined}
-                      >
-                        <dt>{c.cat[key]}</dt>
-                        <dd dir="ltr">{signed(value)}</dd>
-                      </div>
-                    );
-                  })}
-                </dl>
-              </>
-            ) : (
-              <p className="m-0 text-subheadline text-label-secondary">
-                {c.pointsUnavailable}
-              </p>
-            )}
-          </article>
-          <article className="tp-card tp-me-card">
-            <h3 className="tp-card-title">{c.pointsHow}</h3>
-            <ul className="tp-me-rules">
-              <li data-sign="plus">{c.rulePlus}</li>
-              <li data-sign="minus">{c.rulePlan}</li>
-              <li data-sign="minus">{c.ruleFollow}</li>
-              <li data-sign="zero">{c.ruleClient}</li>
-              <li data-sign="zero">{c.ruleNone}</li>
-            </ul>
-          </article>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-function FollowupChart({
-  c,
-  f,
-}: {
-  c: C;
-  f: Extract<MeData['followups'], { status: 'ok' }>;
-}) {
-  const max = Math.max(1, ...f.weeks.map((w) => w.done));
-  const weeks = f.weeks.filter((w, i) => i < 4 || w.done > 0);
-  return (
-    <div className="grid gap-4">
-      <dl className="tp-me-split tp-me-split-4">
-        <div>
-          <dt>{c.submitted}</dt>
-          <dd>{f.submitted}</dd>
-        </div>
-        <div>
-          <dt>{c.done}</dt>
-          <dd>{f.done}</dd>
-        </div>
-        <div>
-          <dt>{c.onTime}</dt>
-          <dd>{f.onTime}</dd>
-        </div>
-        <div>
-          <dt>{c.stillOpen}</dt>
-          <dd>{f.open}</dd>
-        </div>
-      </dl>
-      <div className="tp-me-bars" role="img" aria-label={c.followTitle}>
-        {weeks.map((w, i) => {
-          const tip = c.weekTip
-            .replace('{n}', String(i + 1))
-            .replace('{d}', String(w.done))
-            .replace('{o}', String(w.onTime));
-          return (
-            <div
-              key={w.start}
-              className="tp-me-bar-col"
-              tabIndex={0}
-              aria-label={tip}
-              data-tip={tip}
-            >
-              <span className="tp-me-bar-val">{w.done || ''}</span>
-              <span
-                className="tp-me-bar"
-                style={{ blockSize: `${(w.done / max) * 100}%` }}
-                data-empty={!w.done || undefined}
+              <PayHistoryChart
+                c={c}
+                pay={data.pay}
+                monthName={monthName}
+                money={money}
+                reduce={reduce}
               />
-              <span className="tp-me-bar-label">
-                {c.week.replace('{n}', String(i + 1))}
+            </>
+          )}
+
+          <p className="tp-mw-note">
+            <Info size={14} aria-hidden="true" />
+            <span>{c.payNote}</span>
+          </p>
+        </article>
+
+        {/* Check-in Follow-ups Card */}
+        <article className="tp-mw-card" aria-labelledby="tp-mw-ci-title">
+          <header className="tp-mw-card-head">
+            <h2 id="tp-mw-ci-title" className="tp-mw-card-title">
+              <CalendarCheck2 size={15} aria-hidden="true" />
+              {c.followTitle}
+            </h2>
+            {data.followups.status === 'ok' && data.followups.submitted > 0 ? (
+              <span className="tp-mw-pill" data-tone="info">
+                {num(data.followups.done, locale)} /{' '}
+                {num(data.followups.submitted, locale)}
               </span>
+            ) : null}
+          </header>
+
+          {data.followups.status !== 'ok' ? (
+            <div className="tp-mw-empty">{c.followUnavailable}</div>
+          ) : data.followups.submitted === 0 ? (
+            <div className="tp-mw-empty">
+              <CalendarCheck2 size={22} aria-hidden="true" />
+              <span>{c.noFollowups}</span>
             </div>
-          );
-        })}
-      </div>
-      <details className="tp-me-table">
-        <summary>{c.table}</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{c.weekCol}</th>
-              <th scope="col">{c.done}</th>
-              <th scope="col">{c.onTime}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {weeks.map((w, i) => (
-              <tr key={w.start}>
-                <th scope="row">{c.week.replace('{n}', String(i + 1))}</th>
-                <td>{w.done}</td>
-                <td>{w.onTime}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-    </div>
+          ) : (
+            <FollowupAnalytics
+              c={c}
+              f={data.followups}
+              locale={locale}
+              reduce={reduce}
+            />
+          )}
+        </article>
+      </section>
+
+      {/* Row 3: Performance Points & Policy */}
+      <section className="tp-mw-points-row">
+        <article className="tp-mw-card" aria-labelledby="tp-mw-pts-title">
+          <header className="tp-mw-card-head">
+            <div className="flex items-center gap-1.5">
+              <h2 id="tp-mw-pts-title" className="tp-mw-card-title">
+                <Lock size={15} aria-hidden="true" />
+                {c.points}
+              </h2>
+              <InfoTooltip label={c.points} text={c.pointsInfo} />
+            </div>
+            {data.points.status === 'ok' ? (
+              <span
+                className="tp-mw-pill"
+                data-tone={data.points.data.closed ? 'good' : 'info'}
+              >
+                {data.points.data.closed ? c.pointsFinal : c.pointsSoFar}
+              </span>
+            ) : null}
+          </header>
+
+          {data.points.status !== 'ok' ? (
+            <div className="tp-mw-empty">{c.pointsUnavailable}</div>
+          ) : (
+            <>
+              <div className="tp-mw-pts-head">
+                <span className="tp-mw-pts-total" dir="ltr">
+                  {signed(data.points.data.total)}
+                </span>
+                <span className="tp-mw-card-sub">
+                  {c.pointsTotal} · {monthName(data.month)}
+                </span>
+              </div>
+              <dl className="tp-mw-pts-grid">
+                {POINT_ORDER.map((key) => {
+                  const value =
+                    data.points.status === 'ok'
+                      ? data.points.data.categories[key]
+                      : '0.00';
+                  const numeric = Number(value);
+                  const sign =
+                    numeric > 0 ? 'plus' : numeric < 0 ? 'minus' : 'zero';
+                  return (
+                    <div
+                      key={key}
+                      className="tp-mw-pt-cell"
+                      data-sign={sign}
+                      data-zero={numeric === 0 || undefined}
+                    >
+                      <dt>{c.cat[key]}</dt>
+                      <dd dir="ltr">{signed(value)}</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </>
+          )}
+        </article>
+
+        <article className="tp-mw-card" aria-labelledby="tp-mw-rules-title">
+          <header className="tp-mw-card-head">
+            <h2 id="tp-mw-rules-title" className="tp-mw-card-title">
+              {c.pointsHow}
+            </h2>
+          </header>
+          <ul className="tp-mw-rules">
+            <li data-sign="plus">{c.rulePlus}</li>
+            <li data-sign="minus">{c.rulePlan}</li>
+            <li data-sign="minus">{c.ruleFollow}</li>
+            <li>{c.ruleClient}</li>
+            <li>{c.ruleNone}</li>
+          </ul>
+        </article>
+      </section>
+    </main>
   );
 }
 
-function PayChart({
+function PayHistoryChart({
   c,
   pay,
   monthName,
   money,
+  reduce,
 }: {
   c: C;
   pay: PayMonth[];
   monthName: (m: string, style?: 'long' | 'short') => string;
   money: (v: string, currency: string | null) => string;
+  reduce: boolean;
 }) {
-  const ordered = [...pay].reverse();
-  const values = ordered.map((p) =>
-    p.approved && p.approvedTotal ? Number(p.approvedTotal) : 0,
+  const [showTable, setShowTable] = useState(false);
+  const ordered = useMemo(() => [...pay].reverse(), [pay]);
+  const chartData = useMemo(
+    () =>
+      ordered.map((p) => {
+        const isApproved = Boolean(p.approved && p.approvedTotal !== null);
+        const amount = isApproved ? Number(p.approvedTotal) : null;
+        return {
+          month: p.month,
+          label: monthName(p.month, 'short'),
+          fullLabel: monthName(p.month, 'long'),
+          approved: isApproved,
+          value: amount,
+          formatted: isApproved
+            ? money(p.approvedTotal!, p.currency)
+            : c.historyPending,
+        };
+      }),
+    [ordered, monthName, money, c.historyPending],
   );
-  const max = Math.max(1, ...values);
+  const hasAnyApproved = chartData.some(
+    (d) => d.approved && d.value !== null && d.value > 0,
+  );
+  const currency = pay.find((p) => p.currency)?.currency ?? null;
+
   return (
-    <div className="grid gap-3">
-      <div className="tp-me-bars" role="img" aria-label={c.history}>
-        {ordered.map((p, i) => {
-          const approved = p.approved && p.approvedTotal;
-          const tip = approved
-            ? c.historyTip
-                .replace('{m}', monthName(p.month))
-                .replace('{v}', money(p.approvedTotal!, p.currency))
-            : c.historyPending.replace('{m}', monthName(p.month));
-          return (
-            <div
-              key={p.month}
-              className="tp-me-bar-col"
-              tabIndex={0}
-              aria-label={tip}
-              data-tip={tip}
-            >
-              <span className="tp-me-bar-val">
-                {approved ? money(p.approvedTotal!, null) : ''}
-              </span>
-              <span
-                className="tp-me-bar"
-                data-pending={!approved || undefined}
-                style={{
-                  blockSize: approved ? `${(values[i]! / max) * 100}%` : '100%',
-                }}
-              />
-              <span className="tp-me-bar-label">
-                {monthName(p.month, 'short')}
-              </span>
-            </div>
-          );
-        })}
+    <div className="grid gap-2.5">
+      <div className="tp-mw-chart-head">
+        <span className="tp-mw-card-title">{c.history}</span>
+        <ul className="tp-mw-chart-legend" aria-hidden="true">
+          <li>
+            <span className="tp-mw-swatch" data-tone="pay" />
+            {c.approved}
+          </li>
+          <li>
+            <span className="tp-mw-swatch" data-tone="pending" />
+            {c.historyPending}
+          </li>
+        </ul>
       </div>
-      <details className="tp-me-table">
-        <summary>{c.table}</summary>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{c.monthCol}</th>
-              <th scope="col">{c.valueCol}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {ordered.map((p) => (
-              <tr key={p.month}>
-                <th scope="row">{monthName(p.month)}</th>
-                <td>
-                  {p.approved && p.approvedTotal
-                    ? money(p.approvedTotal, p.currency)
-                    : c.pending}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+
+      <div className="tp-mw-chart-box" role="img" aria-label={c.history}>
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={chartData}
+            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+            barCategoryGap="28%"
+          >
+            <CartesianGrid
+              vertical={false}
+              stroke="var(--separator)"
+              strokeOpacity={0.5}
+            />
+            <XAxis
+              dataKey="label"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: 'var(--label-2)', fontSize: 12 }}
+            />
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              width={48}
+              domain={[0, hasAnyApproved ? 'auto' : 1]}
+              tick={{ fill: 'var(--label-2)', fontSize: 12 }}
+              tickFormatter={(v: number) =>
+                hasAnyApproved
+                  ? v >= 1000
+                    ? `${Math.round(v / 100) / 10}k`
+                    : String(v)
+                  : v === 0
+                    ? '0'
+                    : ''
+              }
+            />
+            <Tooltip
+              cursor={{ fill: 'var(--fill-4)' }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const row = payload[0]?.payload as (typeof chartData)[number];
+                return (
+                  <div className="tp-mw-tooltip">
+                    <b>{row.fullLabel}</b>
+                    <span dir="ltr">{row.formatted}</span>
+                  </div>
+                );
+              }}
+            />
+            <Bar
+              dataKey="value"
+              radius={[6, 6, 0, 0]}
+              maxBarSize={44}
+              isAnimationActive={!reduce}
+              animationDuration={300}
+            >
+              {chartData.map((entry) => (
+                <Cell
+                  key={entry.month}
+                  fill={entry.approved ? 'var(--tint)' : 'var(--fill-2)'}
+                  fillOpacity={entry.approved ? 1 : 0.45}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <button
+        type="button"
+        className="tp-mw-toggle"
+        aria-expanded={showTable}
+        onClick={() => setShowTable((v) => !v)}
+      >
+        <Table2 size={14} aria-hidden="true" />
+        {showTable ? c.hideTable : c.showTable}
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          style={{
+            transform: showTable ? 'rotate(180deg)' : 'rotate(0deg)',
+            transition: reduce ? 'none' : 'transform 160ms ease',
+          }}
+        />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {showTable ? (
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: reduce ? 0 : 0.16 }}
+            className="tp-mw-table-wrap"
+          >
+            <table className="tp-mw-table">
+              <thead>
+                <tr>
+                  <th scope="col">{c.monthCol}</th>
+                  <th scope="col">{c.statusCol}</th>
+                  <th scope="col">{c.valueCol}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ordered.map((p) => {
+                  const approved = Boolean(
+                    p.approved && p.approvedTotal !== null,
+                  );
+                  return (
+                    <tr key={p.month}>
+                      <th scope="row">{monthName(p.month)}</th>
+                      <td>
+                        {approved ? c.approved : p.basic ? c.pending : c.notSet}
+                      </td>
+                      <td dir="ltr">
+                        {approved
+                          ? money(p.approvedTotal!, p.currency ?? currency)
+                          : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function FollowupAnalytics({
+  c,
+  f,
+  locale,
+  reduce,
+}: {
+  c: C;
+  f: Extract<MeData['followups'], { status: 'ok' }>;
+  locale: 'en' | 'ar';
+  reduce: boolean;
+}) {
+  const [showTable, setShowTable] = useState(false);
+  const weeks = useMemo(
+    () =>
+      f.weeks
+        .filter((w, i) => i < 4 || w.done > 0)
+        .map((w, i) => ({
+          label: c.week.replace('{n}', num(i + 1, locale)),
+          fullLabel: c.weekLong.replace('{n}', num(i + 1, locale)),
+          done: w.done,
+          onTime: w.onTime,
+          late: Math.max(0, w.done - w.onTime),
+        })),
+    [f.weeks, c.week, c.weekLong, locale],
+  );
+
+  return (
+    <div className="flex flex-1 flex-col gap-3">
+      <dl className="tp-mw-stat-row m-0">
+        <div className="tp-mw-stat-cell">
+          <dt>{c.submitted}</dt>
+          <dd>{num(f.submitted, locale)}</dd>
+        </div>
+        <div className="tp-mw-stat-cell">
+          <dt>{c.done}</dt>
+          <dd>{num(f.done, locale)}</dd>
+        </div>
+        <div className="tp-mw-stat-cell">
+          <dt>{c.onTime}</dt>
+          <dd>{num(f.onTime, locale)}</dd>
+        </div>
+        <div className="tp-mw-stat-cell">
+          <dt>{c.stillOpen}</dt>
+          <dd>{num(f.open, locale)}</dd>
+        </div>
+      </dl>
+
+      <div className="tp-mw-chart-head">
+        <span className="tp-mw-card-sub">{c.weeklyBreakdown}</span>
+        <ul className="tp-mw-chart-legend" aria-hidden="true">
+          <li>
+            <span className="tp-mw-swatch" />
+            {c.onTime}
+          </li>
+          <li>
+            <span className="tp-mw-swatch" data-tone="late" />
+            {c.lateOther}
+          </li>
+        </ul>
+      </div>
+
+      <div
+        className="tp-mw-chart-box tp-mw-chart-fill"
+        role="img"
+        aria-label={c.followTitle}
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={weeks}
+            margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+            barCategoryGap="36%"
+          >
+            <CartesianGrid
+              vertical={false}
+              stroke="var(--separator)"
+              strokeOpacity={0.5}
+            />
+            <XAxis
+              dataKey="label"
+              axisLine={false}
+              tickLine={false}
+              tick={{ fill: 'var(--label-2)', fontSize: 12 }}
+            />
+            <YAxis
+              axisLine={false}
+              tickLine={false}
+              allowDecimals={false}
+              width={28}
+              tick={{ fill: 'var(--label-2)', fontSize: 12 }}
+            />
+            <Tooltip
+              cursor={{ fill: 'var(--fill-4)' }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const row = payload[0]?.payload as (typeof weeks)[number];
+                return (
+                  <div className="tp-mw-tooltip">
+                    <b>{row.fullLabel}</b>
+                    <span>
+                      {c.done}: {num(row.done, locale)}
+                    </span>
+                    <span>
+                      {c.onTime}: {num(row.onTime, locale)}
+                    </span>
+                  </div>
+                );
+              }}
+            />
+            <Bar
+              dataKey="onTime"
+              stackId="ci"
+              fill="var(--sys-green)"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={42}
+              isAnimationActive={!reduce}
+              animationDuration={300}
+            />
+            <Bar
+              dataKey="late"
+              stackId="ci"
+              fill="var(--sys-orange)"
+              radius={[4, 4, 0, 0]}
+              maxBarSize={42}
+              isAnimationActive={!reduce}
+              animationDuration={300}
+            />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <button
+        type="button"
+        className="tp-mw-toggle"
+        aria-expanded={showTable}
+        onClick={() => setShowTable((v) => !v)}
+      >
+        <Table2 size={14} aria-hidden="true" />
+        {showTable ? c.hideTable : c.showTable}
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          style={{
+            transform: showTable ? 'rotate(180deg)' : 'rotate(0deg)',
+            transition: reduce ? 'none' : 'transform 160ms ease',
+          }}
+        />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {showTable ? (
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: reduce ? 0 : 0.16 }}
+            className="tp-mw-table-wrap"
+          >
+            <table className="tp-mw-table">
+              <thead>
+                <tr>
+                  <th scope="col">{c.weekCol}</th>
+                  <th scope="col">{c.done}</th>
+                  <th scope="col">{c.onTime}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {weeks.map((w) => (
+                  <tr key={w.fullLabel}>
+                    <th scope="row">{w.fullLabel}</th>
+                    <td>{num(w.done, locale)}</td>
+                    <td>{num(w.onTime, locale)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

@@ -594,7 +594,22 @@ function Horizon({
                       style={{ insetInlineStart: `${needle * 100}%` }}
                       aria-hidden
                     >
-                      <span>{t.horizonNow}</span>
+                      <span
+                        style={{
+                          insetInlineStart: needle > 0.85 ? 'auto' : 0,
+                          insetInlineEnd: needle > 0.85 ? 0 : 'auto',
+                          translate:
+                            needle > 0.85
+                              ? '0 0'
+                              : needle < 0.15
+                                ? '0 0'
+                                : locale === 'ar'
+                                  ? '50% 0'
+                                  : '-50% 0',
+                        }}
+                      >
+                        {t.horizonNow}
+                      </span>
                     </span>
                   ) : null}
                 </li>

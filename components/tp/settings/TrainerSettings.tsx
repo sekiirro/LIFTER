@@ -101,7 +101,7 @@ export function TrainerSettings({
     <div className="min-h-full bg-[var(--owner-page-background,var(--bg-grouped))]">
       <main
         dir={locale === 'ar' ? 'rtl' : 'ltr'}
-        className="mx-auto grid w-full max-w-6xl min-w-0 gap-6 px-4 pt-6 pb-24 sm:px-6 md:pb-6"
+        className="mx-auto grid w-full max-w-[var(--tp-page-max,1760px)] min-w-0 gap-6 px-4 pt-4 pb-24 sm:px-5 md:pb-6"
         data-settings-page=""
         data-testid="trainer-settings"
       >

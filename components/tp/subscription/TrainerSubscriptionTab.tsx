@@ -72,6 +72,21 @@ export async function TrainerSubscriptionTab({
   if (facts?.status === 'frozen') status = 'frozen';
   else if (facts?.status === 'active' && status === 'frozen') status = 'active';
 
+  const formatRenewal = (opt: NonNullable<typeof facts>['renewal']) =>
+    opt
+      ? {
+          offerId: opt.offerId,
+          packageName: locale === 'ar' ? opt.nameAr : opt.nameEn,
+          // The formatted amount already carries its currency.
+          amount: formatMinorUnits(opt.amountMinor, opt.currency, locale, true),
+          currency: '',
+          durationDays: opt.durationDays,
+        }
+      : null;
+  const renewalOptions = (facts?.renewalOptions ?? [])
+    .map((opt) => formatRenewal(opt))
+    .filter((opt): opt is NonNullable<typeof opt> => opt !== null);
+
   const model: SubscriptionModel = {
     status,
     statusLabel,
@@ -82,20 +97,8 @@ export async function TrainerSubscriptionTab({
       (row?.effectiveExpiry ? cairoDateAt(row.effectiveExpiry) : null),
     today: cairoDateAt(new Date()),
     freezes: facts?.freezes ?? null,
-    renewal: facts?.renewal
-      ? {
-          packageName:
-            locale === 'ar' ? facts.renewal.nameAr : facts.renewal.nameEn,
-          // The formatted amount already carries its currency.
-          amount: formatMinorUnits(
-            facts.renewal.amountMinor,
-            facts.renewal.currency,
-            locale,
-            true,
-          ),
-          currency: '',
-        }
-      : null,
+    renewal: formatRenewal(facts?.renewal ?? null),
+    renewalOptions,
   };
 
   const freeze: ActionAvailability = !facts
@@ -107,7 +110,7 @@ export async function TrainerSubscriptionTab({
     ? blocked
     : !can('confirm_renewal_payment')
       ? { state: 'unavailable', reason: r.forbidden }
-      : facts.renewal
+      : facts.renewal || renewalOptions.length > 0
         ? { state: 'live' }
         : {
             state: 'unavailable',

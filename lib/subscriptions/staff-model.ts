@@ -1,6 +1,15 @@
 /* Pure parsing of the staff_subscription_state projection (TP-BG-14). No I/O. */
 import type { FreezeApplication } from './freeze-service';
 
+export type RenewalOption = {
+  offerId: string;
+  nameEn: string;
+  nameAr: string;
+  amountMinor: string;
+  currency: string;
+  durationDays: number;
+};
+
 export type StaffSubscription = {
   subscriptionId: string;
   /** subscription_freeze_operation expected_revision. */
@@ -18,14 +27,8 @@ export type StaffSubscription = {
   baseEndExclusive: string | null;
   effectiveEndExclusive: string | null;
   freezes: FreezeApplication[];
-  renewal: {
-    offerId: string;
-    nameEn: string;
-    nameAr: string;
-    amountMinor: string;
-    currency: string;
-    durationDays: number;
-  } | null;
+  renewal: RenewalOption | null;
+  renewalOptions: RenewalOption[];
 };
 
 export type StaffStateResult =
@@ -52,6 +55,27 @@ const isDate = (value: unknown): value is string =>
   typeof value === 'string' && DATE.test(value);
 const isCount = (value: unknown): value is number =>
   Number.isSafeInteger(value) && (value as number) >= 0;
+
+function parseRenewalOption(value: unknown): RenewalOption | null {
+  if (
+    !isRow(value) ||
+    !isId(value.offer_id) ||
+    typeof value.name_en !== 'string' ||
+    typeof value.name_ar !== 'string' ||
+    typeof value.amount_minor !== 'string' ||
+    typeof value.currency !== 'string' ||
+    !isCount(value.duration_days)
+  )
+    return null;
+  return {
+    offerId: value.offer_id,
+    nameEn: value.name_en,
+    nameAr: value.name_ar,
+    amountMinor: value.amount_minor,
+    currency: value.currency,
+    durationDays: value.duration_days,
+  };
+}
 
 export function parseStaffSubscriptionState(value: unknown): StaffStateResult {
   const unavailable = { status: 'unavailable' } as const;
@@ -90,24 +114,16 @@ export function parseStaffSubscriptionState(value: unknown): StaffStateResult {
   const r = s.renewal;
   let renewal: StaffSubscription['renewal'] = null;
   if (r !== null && r !== undefined) {
-    if (
-      !isRow(r) ||
-      !isId(r.offer_id) ||
-      typeof r.name_en !== 'string' ||
-      typeof r.name_ar !== 'string' ||
-      typeof r.amount_minor !== 'string' ||
-      typeof r.currency !== 'string' ||
-      !isCount(r.duration_days)
-    )
-      return unavailable;
-    renewal = {
-      offerId: r.offer_id,
-      nameEn: r.name_en,
-      nameAr: r.name_ar,
-      amountMinor: r.amount_minor,
-      currency: r.currency,
-      durationDays: r.duration_days,
-    };
+    renewal = parseRenewalOption(r);
+    if (!renewal) return unavailable;
+  }
+  const renewalOptions: RenewalOption[] = [];
+  if (Array.isArray(s.renewal_options)) {
+    for (const item of s.renewal_options as unknown[]) {
+      const parsed = parseRenewalOption(item);
+      if (!parsed) return unavailable;
+      renewalOptions.push(parsed);
+    }
   }
   return {
     status: 'ok',
@@ -125,6 +141,7 @@ export function parseStaffSubscriptionState(value: unknown): StaffStateResult {
         : null,
       freezes,
       renewal,
+      renewalOptions,
     },
   };
 }

@@ -121,20 +121,22 @@ export function LiveSubscriptionPanel({
               freezeId,
             }),
           ),
-        onRenew: async () =>
-          settle(
+        onRenew: async (offerId) => {
+          const selectedOfferId = offerId ?? target.offerId;
+          return settle(
             await confirmRenewalAction({
               workspaceId,
               clientId,
               subscriptionId,
-              offerId: target.offerId,
+              offerId: selectedOfferId,
               expectedRevision: target.renewalRevision,
               requestKey: keyFor(
-                `renew:${target.offerId}:${target.renewalRevision}`,
+                `renew:${selectedOfferId}:${target.renewalRevision}`,
               ),
               paymentReceived: true,
             }),
-          ),
+          );
+        },
         onRecovery: async () => {
           const result = await clientRecoveryLinkAction({
             workspaceId,

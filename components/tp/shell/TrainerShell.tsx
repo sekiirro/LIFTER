@@ -18,6 +18,7 @@ import {
   ListTodo,
   Salad,
   Search,
+  Settings,
   Users,
   UtensilsCrossed,
   type LucideIcon,
@@ -53,6 +54,11 @@ import '../../ui/sheet-c25/sheet.css';
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher';
 import { ThemeSwitcher } from '../../ui/ThemeSwitcher';
 import { AccountMenu } from '../../shell/wo/AccountMenu';
+import {
+  LiquidNavbar,
+  NimbusIcons,
+  type LiquidNavItem,
+} from '../../shell/wo/MobileTabBar';
 import { WorkspaceSwitcher } from '../../shell/wo/WorkspaceSwitcher';
 import {
   useCoarsePointer,
@@ -316,7 +322,7 @@ export function TrainerShell({
           </Sidebar>
           <SidebarInset
             as="div"
-            className="min-w-0 max-w-full flex-1 overflow-x-clip max-md:pb-[calc(72px+env(safe-area-inset-bottom))]"
+            className="min-w-0 max-w-full flex-1 overflow-x-clip max-md:pb-[calc(88px+env(safe-area-inset-bottom))]"
           >
             <header data-tp-topbar className="tp-topbar">
               <SidebarTrigger
@@ -330,7 +336,7 @@ export function TrainerShell({
               <div className="flex items-center gap-2" role="group">
                 <button
                   type="button"
-                  className="tp-icon-btn md:hidden"
+                  className="tp-icon-btn tp-mobile-search md:hidden"
                   style={{ width: control, height: control }}
                   aria-label={t.search}
                   onClick={() => setPaletteOpen(true)}
@@ -368,38 +374,51 @@ export function TrainerShell({
             ) : null}
           </SidebarInset>
 
-          <nav className="tp-tabbar" aria-label={t.navLabel}>
-            {TP_TABS.map((key) => {
-              const Icon = ICONS[key];
-              const isActive = active === key && !moreOpen;
-              return (
-                <Link
-                  key={key}
-                  href={href(key)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className="tp-tab"
-                >
-                  <Icon size={21} aria-hidden />
-                  <span>{t[key]}</span>
-                  {counts?.[key] ? (
-                    <span className="tp-tab-dot" aria-hidden />
-                  ) : null}
-                </Link>
-              );
-            })}
-            <button
-              type="button"
-              className="tp-tab"
-              aria-expanded={moreOpen}
-              aria-current={
-                active && overflow.includes(active) ? 'page' : undefined
+          <div className="tp-mobile-tabs" data-mobile-nav-mount>
+            <LiquidNavbar
+              className="tp-mobile-nav"
+              label={t.navLabel}
+              tone={theme === 'dark' ? 'dark' : 'light'}
+              active={
+                moreOpen || (active !== undefined && overflow.includes(active))
+                  ? TP_TABS.length
+                  : active
+                    ? TP_TABS.findIndex((key) => key === active)
+                    : -1
               }
-              onClick={() => setMoreOpen(true)}
-            >
-              <Ellipsis size={21} aria-hidden />
-              <span>{t.more}</span>
-            </button>
-          </nav>
+              items={[
+                ...TP_TABS.map((key): LiquidNavItem => {
+                  const Icon = ICONS[key];
+                  const fxMap: Partial<
+                    Record<TpDestination, LiquidNavItem['fx']>
+                  > = {
+                    today: 'glow',
+                    priorities: 'pop',
+                    clients: 'wave',
+                    checkins: 'drop',
+                  };
+                  return {
+                    label: t[key],
+                    href: href(key),
+                    icon:
+                      key === 'today' ? (
+                        NimbusIcons.home
+                      ) : (
+                        <Icon size={18} aria-hidden />
+                      ),
+                    fx: fxMap[key] ?? 'pop',
+                  };
+                }),
+                {
+                  label: t.more,
+                  icon: <Ellipsis size={20} aria-hidden />,
+                  fx: 'drop',
+                  expanded: moreOpen,
+                  onPress: () => setMoreOpen(true),
+                },
+              ]}
+            />
+          </div>
 
           <Sheet
             open={moreOpen}
@@ -441,6 +460,23 @@ export function TrainerShell({
                   </section>
                 );
               })}
+              {settingsHref ? (
+                <ul className="m-0 grid list-none gap-0.5 p-0">
+                  <li>
+                    <Link
+                      href={settingsHref}
+                      onClick={() => setMoreOpen(false)}
+                      aria-current={
+                        pathname === '/settings' ? 'page' : undefined
+                      }
+                      className="tp-sheet-link"
+                    >
+                      <Settings size={19} aria-hidden />
+                      {m['settings.title']}
+                    </Link>
+                  </li>
+                </ul>
+              ) : null}
             </nav>
           </Sheet>
 
