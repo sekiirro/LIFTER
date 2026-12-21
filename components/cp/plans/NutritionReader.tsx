@@ -1,10 +1,17 @@
 'use client';
 
+import * as Tabs from '@radix-ui/react-tabs';
+import { Sheet } from '../../ui/sheet-c25/Sheet';
+import '../../ui/sheet-c25/sheet.css';
+import { MealOrbit } from './MealOrbit';
+import { EnergyDial } from '../core/EnergyDial';
 import { AnimatePresence, motion } from 'motion/react';
+import NumberFlow from '@number-flow/react';
 import { InfoTip } from '../core/InfoTip';
 import { useRouter } from 'next/navigation';
 import {
   useEffect,
+  useSyncExternalStore,
   useId,
   useRef,
   useState,
@@ -12,6 +19,11 @@ import {
   type KeyboardEvent,
 } from 'react';
 import {
+  Utensils,
+  ArrowLeftRight,
+  ArrowUpRight,
+  ChartPie,
+  MessageSquareText,
   BookOpen,
   Check,
   ChevronDown,
@@ -51,6 +63,7 @@ const REQUEST_MAX = 1000;
 const MINUS = '−';
 
 type Ctx = {
+  drafts: Map<string, string>;
   locale: Locale;
   mode: NutritionMode;
   canEdit: boolean;
@@ -59,15 +72,6 @@ type Ctx = {
 
 const pick = (b: { ar: string; en: string }, locale: Locale) =>
   locale === 'ar' ? b.ar || b.en : b.en || b.ar;
-
-function shares(m: MacroDisplay) {
-  const p = Number(m.protein) * 4;
-  const c = Number(m.carbs) * 4;
-  const f = Number(m.fat) * 9;
-  const sum = p + c + f;
-  if (!(sum > 0)) return null;
-  return { protein: p / sum, carbs: c / sum, fat: f / sum };
-}
 
 function delta(
   to: string,
@@ -116,7 +120,7 @@ function MacroLine({
       {(['protein', 'carbs', 'fat'] as const).map((k) => (
         <span key={k} className={styles.macroMini}>
           <span className={styles.swatch} data-macro={k} aria-hidden />
-          <span className={styles.srOnly}>{t(`today.macro.${k}`)} </span>
+          <span>{t(`today.macro.${k}`)}</span>
           {L(t('today.macro.gram', { n: macros[k] }))}
         </span>
       ))}
@@ -148,7 +152,13 @@ function RequestBlock({
   const router = useRouter();
   const fieldId = useId();
   const countId = useId();
-  const [text, setText] = useState('');
+  const draftKey = ctx.planVersionId + ':' + item.id;
+  const [text, updateText] = useState(() => ctx.drafts.get(draftKey) ?? '');
+  function setText(value: string) {
+    updateText(value);
+    if (value) ctx.drafts.set(draftKey, value);
+    else ctx.drafts.delete(draftKey);
+  }
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{
     tone: 'ok' | 'error';
@@ -427,7 +437,7 @@ function OptionCard({
         <MacroLine macros={option.macros} locale={ctx.locale} />
       </span>
       {kcal || protein ? (
-        <span className={styles.deltas} aria-hidden>
+        <span className={styles.deltas}>
           {kcal ? (
             <span className={styles.delta}>
               <bdi dir="ltr">{L(kcal.text)}</bdi> {t('today.macro.kcal')}
@@ -435,7 +445,10 @@ function OptionCard({
           ) : null}
           {protein ? (
             <span className={styles.delta}>
-              <bdi dir="ltr">{L(protein.text)}</bdi> {t('today.macro.protein')}
+              <bdi dir="ltr">
+                {L(t('today.macro.gram', { n: protein.text }))}
+              </bdi>{' '}
+              {t('today.macro.protein')}
             </span>
           ) : null}
         </span>
@@ -446,12 +459,8 @@ function OptionCard({
 
 function Item({ item, ctx }: { item: ItemView; ctx: Ctx }) {
   const t = cpCopy(ctx.locale);
-  const L = (s: string) => localizeUiDigits(s, ctx.locale);
   const router = useRouter();
-  const reduce = usePrefersReducedMotion();
-  const panelId = useId();
   const groupName = useId();
-  const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(item.selected);
   const [request, setRequest] = useState(item.request);
   const [pending, setPending] = useState(false);
@@ -505,162 +514,451 @@ function Item({ item, ctx }: { item: ItemView; ctx: Ctx }) {
   };
 
   return (
-    <li className={styles.item} data-open={open ? '' : undefined}>
-      <div className={styles.itemHead}>
-        <div className={styles.itemMain}>
-          <p className={styles.itemName}>
-            <bdi>{name}</bdi>
-            {selected !== 0 ? (
-              <span className={styles.swapped}>{t('nutrition.swapped')}</span>
-            ) : null}
-          </p>
-          <p className={styles.qty}>
-            <bdi>
-              {L(current.quantity)} {pick(current.unit, ctx.locale)}
-            </bdi>
-            {current.macros ? (
-              <>
-                <span aria-hidden className={styles.dot}>
-                  ·
-                </span>
-                {L(current.macros.kcal)} {t('today.macro.kcal')}
-              </>
-            ) : null}
-          </p>
-          {item.note ? (
-            <p className={styles.itemNote}>
-              <bdi>{item.note}</bdi>
+    <div className={styles.panelInner}>
+      <fieldset className={styles.options} aria-busy={pending || undefined}>
+        <legend className={styles.legend}>
+          {t('nutrition.choicesFor', { name })}
+        </legend>
+        {alternatives > 0 ? (
+          <>
+            <p className={styles.fine}>
+              {ctx.canEdit ? t('nutrition.choose') : t('nutrition.oldVersion')}
             </p>
-          ) : null}
-        </div>
-        <button
-          type="button"
-          className={`${styles.swapBtn} cp-press`}
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((v) => !v)}
-          data-has-request={request?.status === 'open' ? '' : undefined}
-          data-empty={alternatives === 0 ? '' : undefined}
-        >
-          <span>{t('nutrition.choices')}</span>
-          {alternatives > 0 ? (
-            <span className={styles.altCount}>
-              {formatUiNumber(alternatives, ctx.locale)}
-            </span>
-          ) : null}
-          <span className={styles.srOnly}> — {name}</span>
-          <ChevronDown size={16} aria-hidden className={styles.chev} />
-        </button>
-      </div>
-      <AnimatePresence initial={false}>
-        {open ? (
-          <motion.div
-            key="panel"
-            id={panelId}
-            className={styles.panel}
-            initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            animate={reduce ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
-            exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-            transition={reduce ? { duration: 0.15 } : spring.ui}
-          >
-            <div className={styles.panelInner}>
-              <fieldset
-                className={styles.options}
-                aria-busy={pending || undefined}
-              >
-                <legend className={styles.legend}>
-                  {t('nutrition.choicesFor', { name })}
-                </legend>
-                {alternatives > 0 ? (
-                  <>
-                    <p className={styles.fine}>
-                      {ctx.canEdit
-                        ? t('nutrition.choose')
-                        : t('nutrition.oldVersion')}
-                    </p>
-                    {item.options.map((o, i) => (
-                      <OptionCard
-                        key={o.alternativeId ?? 'coach'}
-                        option={o}
-                        index={i}
-                        current={current}
-                        name={groupName}
-                        ctx={ctx}
-                        disabled={!ctx.canEdit || pending}
-                        onPick={() => choose(i)}
-                      />
-                    ))}
-                  </>
-                ) : (
-                  <p className={styles.fine}>{t('nutrition.noAlternatives')}</p>
-                )}
-                <p
-                  className={styles.live}
-                  role="status"
-                  aria-live="polite"
-                  data-tone={note?.tone}
-                >
-                  {pending ? (
-                    <Loader2 size={14} className={styles.spin} aria-hidden />
-                  ) : note?.tone === 'ok' ? (
-                    <Check size={14} aria-hidden />
-                  ) : null}
-                  {note?.text ?? ''}
-                </p>
-              </fieldset>
-              <RequestBlock
-                item={item}
-                name={name}
+            {item.options.map((o, i) => (
+              <OptionCard
+                key={o.alternativeId ?? 'coach'}
+                option={o}
+                index={i}
+                current={current}
+                name={groupName}
                 ctx={ctx}
-                request={request}
-                onRequest={setRequest}
+                disabled={!ctx.canEdit || pending}
+                onPick={() => choose(i)}
               />
-            </div>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </li>
+            ))}
+          </>
+        ) : (
+          <p className={styles.fine}>{t('nutrition.noAlternatives')}</p>
+        )}
+        <p
+          className={styles.live}
+          role="status"
+          aria-live="polite"
+          data-tone={note?.tone}
+        >
+          {pending ? (
+            <Loader2 size={14} className={styles.spin} aria-hidden />
+          ) : note?.tone === 'ok' ? (
+            <Check size={14} aria-hidden />
+          ) : null}
+          {note?.text ?? ''}
+        </p>
+      </fieldset>
+      <RequestBlock
+        item={item}
+        name={name}
+        ctx={ctx}
+        request={request}
+        onRequest={setRequest}
+      />
+    </div>
   );
 }
 
-function Meal({ meal, ctx }: { meal: MealView; ctx: Ctx }) {
-  const t = cpCopy(ctx.locale);
-  const L = (s: string) => localizeUiDigits(s, ctx.locale);
-  const recipe = safeUrl(meal.recipeUrl);
+const kitchenCopy = {
+  en: {
+    ingredients: 'Ingredients',
+    day: 'View full day',
+    hide: 'Close full day',
+    edit: 'Choose ingredient',
+    open: 'Open meal',
+    request: 'Request swap',
+  },
+  ar: {
+    ingredients: 'المكونات',
+    day: 'عرض اليوم كاملًا',
+    hide: 'إغلاق تفاصيل اليوم',
+    edit: 'اختار مكوّن',
+    open: 'فتح الوجبة',
+    request: 'اطلب بديل',
+  },
+};
+
+const foodArt = [
+  /\beggs?\b|بيض/i,
+  /\boats?\b|oatmeal|شوفان/i,
+  /\bchicken\b|فراخ|دجاج/i,
+  /\brice\b|أرز|رز بسمتي/i,
+  /salmon|سلمون/i,
+  /broccoli|بروكلي/i,
+  /yogh?urt|زبادي/i,
+  /berr(y|ies)|توت|فراولة/i,
+  /banana|موز/i,
+];
+function IngredientArt({ food }: { food: FoodOption }) {
+  const index = foodArt.findIndex((pattern) =>
+    pattern.test(food.name.en + ' ' + food.name.ar),
+  );
   return (
-    <section className={styles.meal} aria-label={pick(meal.name, ctx.locale)}>
-      <header className={styles.mealHead}>
-        <h3 className={styles.mealName}>
-          <bdi>{pick(meal.name, ctx.locale)}</bdi>
-        </h3>
-        {meal.macros ? (
-          <span className={styles.mealKcal}>
-            {L(meal.macros.kcal)} {t('today.macro.kcal')}
-          </span>
-        ) : null}
-      </header>
-      {meal.note ? (
-        <p className={styles.mealNote}>
-          <bdi>{meal.note}</bdi>
-        </p>
-      ) : null}
-      <ul className={styles.items}>
-        {meal.items.map((item) => (
-          <Item key={item.id} item={item} ctx={ctx} />
-        ))}
-      </ul>
-      {recipe ? (
-        <a
-          className={`${styles.recipe} cp-press`}
-          href={recipe}
-          target="_blank"
-          rel="noopener noreferrer"
+    <span className={styles.art} aria-hidden="true">
+      {index < 0 ? (
+        <Utensils size={23} />
+      ) : (
+        <span
+          style={{
+            backgroundPosition:
+              (index % 3) * 50 + '% ' + Math.floor(index / 3) * 50 + '%',
+          }}
+        />
+      )}
+    </span>
+  );
+}
+
+function Ingredients({ meal, ctx }: { meal: MealView; ctx: Ctx }) {
+  const t = cpCopy(ctx.locale);
+  const copy = kitchenCopy[ctx.locale];
+  const L = (s: string) => localizeUiDigits(s, ctx.locale);
+  const [tab, setTab] = useState('foods');
+  const [active, setActive] = useState(0);
+  const swapTab = useRef<HTMLButtonElement>(null);
+  const swapBody = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const body = swapBody.current;
+    if (!body || tab !== 'swaps' || !body.closest('[role="dialog"]')) return;
+    // The sheet captures pointerdown for drag dismissal. Preserve the label's
+    // native click so tapping anywhere on an option activates its radio.
+    const keepTap = (event: PointerEvent) => {
+      if (event.target instanceof Element && event.target.closest('label'))
+        event.stopPropagation();
+    };
+    body.addEventListener('pointerdown', keepTap);
+    return () => body.removeEventListener('pointerdown', keepTap);
+  }, [tab]);
+  const recipe = safeUrl(meal.recipeUrl);
+  const currentIndex = Math.min(active, meal.items.length - 1);
+  const item = meal.items[currentIndex];
+  const current = (entry: ItemView) =>
+    entry.options[entry.selected] ?? entry.options[0]!;
+  return (
+    <Tabs.Root
+      className={styles.inspector}
+      value={tab}
+      dir={ctx.locale === 'ar' ? 'rtl' : 'ltr'}
+      onValueChange={setTab}
+    >
+      <Tabs.List
+        className={styles.panelTabs}
+        aria-label={pick(meal.name, ctx.locale)}
+      >
+        <Tabs.Trigger value="foods">{copy.ingredients}</Tabs.Trigger>
+        <Tabs.Trigger value="swaps" disabled={!item} ref={swapTab}>
+          {t('nutrition.choices')}
+        </Tabs.Trigger>
+      </Tabs.List>
+      <Tabs.Content value="foods" className={styles.inside}>
+        {meal.note && (
+          <p className={styles.mealNote}>
+            <bdi>{meal.note}</bdi>
+          </p>
+        )}
+        {!item && <p className={styles.fine}>{t('nutrition.empty')}</p>}
+        <ul className={styles.ingredients}>
+          {meal.items.map((entry, i) => {
+            const food = current(entry);
+            const name = pick(food.name, ctx.locale);
+            const count = entry.options.length - 1;
+            return (
+              <li key={entry.id} className={styles.ingredient}>
+                <IngredientArt food={food} />
+                <div className={styles.itemMain}>
+                  <p className={styles.itemName}>
+                    <bdi>{name}</bdi>
+                    {entry.selected !== 0 && (
+                      <span className={styles.swapped}>
+                        {t('nutrition.swapped')}
+                      </span>
+                    )}
+                  </p>
+                  <p className={styles.qty}>
+                    <bdi>
+                      {L(food.quantity)} {pick(food.unit, ctx.locale)}
+                    </bdi>
+                    {food.macros && (
+                      <>
+                        <span aria-hidden="true"> · </span>
+                        <bdi>
+                          {L(food.macros.kcal)} {t('today.macro.kcal')}
+                        </bdi>
+                      </>
+                    )}
+                  </p>
+                  {entry.note && (
+                    <p className={styles.itemNote}>
+                      <bdi>{entry.note}</bdi>
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    className={styles.swapBtn}
+                    data-has-request={
+                      entry.request?.status === 'open' ? '' : undefined
+                    }
+                    onClick={() => {
+                      setActive(i);
+                      setTab('swaps');
+                      swapTab.current?.focus({ preventScroll: true });
+                    }}
+                  >
+                    <ArrowLeftRight size={15} aria-hidden="true" />
+                    {count || !ctx.canEdit || entry.request
+                      ? t('nutrition.choices')
+                      : copy.request}
+                    {count > 0 && (
+                      <span className={styles.altCount}>
+                        {formatUiNumber(count, ctx.locale)}
+                      </span>
+                    )}
+                    <span className={styles.srOnly}> — {name}</span>
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {recipe && (
+          <a
+            className={styles.recipe}
+            href={recipe}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <BookOpen size={16} aria-hidden />
+            {t('nutrition.recipe')}
+          </a>
+        )}
+      </Tabs.Content>
+      <Tabs.Content value="swaps" className={styles.inside} ref={swapBody}>
+        {item && (
+          <>
+            <div
+              className={styles.foodPicker}
+              role="group"
+              aria-label={copy.edit}
+            >
+              {meal.items.map((entry, i) => (
+                <button
+                  type="button"
+                  key={entry.id}
+                  aria-pressed={i === currentIndex}
+                  onClick={() => {
+                    setActive(i);
+                    if (swapBody.current) swapBody.current.scrollTop = 0;
+                  }}
+                >
+                  <IngredientArt food={current(entry)} />
+                  <bdi>{pick(current(entry).name, ctx.locale)}</bdi>
+                </button>
+              ))}
+            </div>
+            <Item item={item} key={item.id} ctx={ctx} />
+          </>
+        )}
+      </Tabs.Content>
+    </Tabs.Root>
+  );
+}
+
+// The tablet layout has room for the inspector below the plate.
+const inlineQuery = '(min-width: 721px)';
+function subscribeToLayout(notify: () => void) {
+  const query = window.matchMedia(inlineQuery);
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+}
+const inlineLayout = () => window.matchMedia(inlineQuery).matches;
+
+function NutritionDay({
+  day,
+  ctx,
+  notes,
+}: {
+  day: DayView;
+  ctx: Ctx;
+  notes: string | null;
+}) {
+  const { locale } = ctx;
+  const t = cpCopy(locale),
+    copy = kitchenCopy[locale];
+  const [selection, setSelection] = useState({ index: 0, sign: 1 });
+  const [sheet, setSheet] = useState(false);
+  const [full, setFull] = useState(false);
+  const inline = useSyncExternalStore(
+    subscribeToLayout,
+    inlineLayout,
+    () => true,
+  );
+  if (inline && sheet) setSheet(false);
+  const reduced = usePrefersReducedMotion();
+  const meal = day.meals[Math.min(selection.index, day.meals.length - 1)];
+  const top = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const panel = meal ? (
+    <Ingredients key={meal.id} meal={meal} ctx={ctx} />
+  ) : null;
+  const openMeal = (i: number) => {
+    setSelection({
+      index: i,
+      sign: (i < selection.index ? -1 : 1) * (locale === 'ar' ? -1 : 1),
+    });
+    if (!inline) {
+      setSheet(true);
+      return;
+    }
+    top.current?.focus({ preventScroll: true });
+    top.current?.scrollIntoView({
+      block: 'start',
+      behavior: reduced ? 'instant' : 'smooth',
+    });
+  };
+  return (
+    <div className={styles.dayView}>
+      <div ref={top} tabIndex={-1} className={styles.focusArea}>
+        {meal ? (
+          <MealOrbit
+            day={day}
+            locale={locale}
+            selection={selection}
+            onSelect={setSelection}
+            panel={inline ? panel : null}
+            onOpen={() => setSheet(true)}
+          />
+        ) : (
+          <p className={tabStyles.empty}>{t('nutrition.empty')}</p>
+        )}
+      </div>
+      {!inline && meal && (
+        <Sheet
+          open={sheet}
+          onOpenChange={setSheet}
+          title={pick(meal.name, locale)}
+          closeLabel={t('common.close')}
+          size="lg"
         >
-          <BookOpen size={16} aria-hidden />
-          {t('nutrition.recipe')}
-        </a>
-      ) : null}
-    </section>
+          {panel}
+        </Sheet>
+      )}
+      <div className={styles.dailyStrip}>
+        <div className={styles.dayFigure}>
+          <ChartPie aria-hidden size={22} />
+          <div>
+            <span>{t('nutrition.dayTotal')}</span>
+            {day.macros && (
+              <strong>
+                {localizeUiDigits(day.macros.kcal, locale)}{' '}
+                {t('today.macro.kcal')}
+              </strong>
+            )}
+          </div>
+        </div>
+        {day.macros && (
+          <dl className={styles.dayMacros}>
+            {(['protein', 'carbs', 'fat'] as const).map((key) => (
+              <div key={key}>
+                <dt>{t(`today.macro.${key}`)}</dt>
+                <dd>
+                  {localizeUiDigits(
+                    t('today.macro.gram', { n: day.macros![key] }),
+                    locale,
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <button
+          type="button"
+          aria-expanded={full}
+          aria-controls={id}
+          onClick={(event) => {
+            const strip = event.currentTarget.parentElement;
+            setFull(!full);
+            if (!full)
+              requestAnimationFrame(() =>
+                strip?.scrollIntoView({
+                  block: 'start',
+                  behavior: reduced ? 'instant' : 'smooth',
+                }),
+              );
+          }}
+        >
+          {full ? copy.hide : copy.day}
+          <ChevronDown aria-hidden size={17} />
+        </button>
+      </div>
+      <div id={id} hidden={!full}>
+        {full && (
+          <div className={styles.dayExpanded}>
+            <DaySummary day={day} locale={locale} />
+            <div className={styles.dayList}>
+              {day.meals.map((entry, i) => (
+                <section key={entry.id}>
+                  <button type="button" onClick={() => openMeal(i)}>
+                    <bdi>{pick(entry.name, locale)}</bdi>
+                    {entry.macros && (
+                      <span>
+                        {localizeUiDigits(entry.macros.kcal, locale)}{' '}
+                        {t('today.macro.kcal')}
+                      </span>
+                    )}
+                    <ArrowUpRight size={17} aria-hidden />
+                    <span className={styles.srOnly}>{copy.open}</span>
+                  </button>
+                  <ul>
+                    {entry.items.map((it) => {
+                      const food = it.options[it.selected] ?? it.options[0]!;
+                      return (
+                        <li key={it.id}>
+                          <IngredientArt food={food} />
+                          <bdi>{pick(food.name, locale)}</bdi>
+                          <bdi>
+                            {localizeUiDigits(food.quantity, locale)}{' '}
+                            {pick(food.unit, locale)}
+                          </bdi>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {entry.note && (
+                    <p>
+                      <bdi>{entry.note}</bdi>
+                    </p>
+                  )}
+                </section>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+      {(notes?.trim() || day.note) && (
+        <section className={styles.coach}>
+          <MessageSquareText size={18} aria-hidden />
+          <h2>{t('plan.coachNotes')}</h2>
+          <div>
+            {notes?.trim() && (
+              <p>
+                <bdi>{notes}</bdi>
+              </p>
+            )}
+            {day.note && (
+              <p>
+                <bdi>{day.note}</bdi>
+              </p>
+            )}
+          </div>
+        </section>
+      )}
+    </div>
   );
 }
 
@@ -668,7 +966,6 @@ function DaySummary({ day, locale }: { day: DayView; locale: Locale }) {
   const t = cpCopy(locale);
   const L = (s: string) => localizeUiDigits(s, locale);
   const m = day.macros;
-  const s = m ? shares(m) : null;
   return (
     <div className={styles.summary}>
       <div className={styles.summaryTop}>
@@ -679,12 +976,6 @@ function DaySummary({ day, locale }: { day: DayView; locale: Locale }) {
               {t('info.nutrition')}
             </InfoTip>
           </p>
-          {m ? (
-            <p className={styles.figure}>
-              {L(m.kcal)}
-              <span className={styles.unit}>{t('today.macro.kcal')}</span>
-            </p>
-          ) : null}
         </div>
         {day.dayType ? (
           <span
@@ -700,25 +991,19 @@ function DaySummary({ day, locale }: { day: DayView; locale: Locale }) {
           </span>
         ) : null}
       </div>
-      {s ? (
-        <div className={styles.macroBar} aria-hidden>
-          <span style={{ flexGrow: s.protein }} data-macro="protein" />
-          <span style={{ flexGrow: s.carbs }} data-macro="carbs" />
-          <span style={{ flexGrow: s.fat }} data-macro="fat" />
-        </div>
-      ) : null}
       {m ? (
-        <dl className={styles.macros}>
-          {(['protein', 'carbs', 'fat'] as const).map((k) => (
-            <div key={k} className={styles.macro}>
-              <dt>
-                <span className={styles.swatch} data-macro={k} aria-hidden />
-                {t(`today.macro.${k}`)}
-              </dt>
-              <dd>{L(t('today.macro.gram', { n: m[k] }))}</dd>
-            </div>
-          ))}
-        </dl>
+        <EnergyDial macros={m} locale={locale}>
+          {Number.isFinite(Number(m.kcal)) ? (
+            <NumberFlow
+              value={Number(m.kcal)}
+              locales="en-US"
+              format={{ useGrouping: false, maximumFractionDigits: 1 }}
+              respectMotionPreference
+            />
+          ) : (
+            L(m.kcal)
+          )}
+        </EnergyDial>
       ) : null}
       {day.dayType?.targets ? (
         <p className={styles.fine}>
@@ -754,7 +1039,14 @@ export function NutritionReader({
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
   const base = useId();
   const day = view.days[active];
-  const ctx: Ctx = { locale, mode, canEdit, planVersionId: view.planVersionId };
+  const [drafts] = useState(() => new Map<string, string>());
+  const ctx: Ctx = {
+    locale,
+    mode,
+    drafts,
+    canEdit,
+    planVersionId: view.planVersionId,
+  };
 
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     const last = view.days.length - 1;
@@ -777,23 +1069,12 @@ export function NutritionReader({
   };
 
   const body = (d: DayView) => (
-    <>
-      <DaySummary day={d} locale={locale} />
-      {d.note ? (
-        <p className={tabStyles.dayNotes}>
-          <bdi>{d.note}</bdi>
-        </p>
-      ) : null}
-      {d.meals.length ? (
-        <div className={styles.meals}>
-          {d.meals.map((meal) => (
-            <Meal key={meal.id} meal={meal} ctx={ctx} />
-          ))}
-        </div>
-      ) : (
-        <p className={tabStyles.empty}>{t('nutrition.empty')}</p>
-      )}
-    </>
+    <NutritionDay
+      key={view.planVersionId + '-' + d.key}
+      day={d}
+      ctx={ctx}
+      notes={view.notes}
+    />
   );
 
   if (!view.days.length)
@@ -863,10 +1144,13 @@ export function NutritionReader({
           <motion.div
             key={active}
             className={styles.dayBody}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8 }}
+            initial={reduce ? false : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.1 } }}
-            transition={spring.ui}
+            exit={{ opacity: 0, transition: { duration: reduce ? 0 : 0.1 } }}
+            transition={{
+              duration: reduce ? 0 : 0.2,
+              ease: [0.22, 1, 0.36, 1],
+            }}
           >
             {day ? body(day) : null}
           </motion.div>
