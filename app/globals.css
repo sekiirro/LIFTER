@@ -6,6 +6,27 @@
 
 :root {
   --workspace-canvas: light-dark(#f0f0f2, #0a0a0b);
+  /* Leaderboard medal fills retain the approved podium tint strengths. */
+  --leaderboard-silver-tint: color-mix(
+    in srgb,
+    var(--sys-gray) 16%,
+    transparent
+  );
+  --leaderboard-gold-ring: color-mix(
+    in srgb,
+    var(--sys-yellow) 45%,
+    transparent
+  );
+  --leaderboard-bronze-ring: color-mix(
+    in srgb,
+    var(--sys-orange) 30%,
+    transparent
+  );
+  --leaderboard-rank-silver-tint: color-mix(
+    in srgb,
+    var(--sys-gray) 18%,
+    transparent
+  );
   /* Floating layers (select/menu/popover/tooltip content) render above every modal scrim,
      drawer and palette (max 100) so they stay clickable inside dialogs. */
   --z-popover: 200;

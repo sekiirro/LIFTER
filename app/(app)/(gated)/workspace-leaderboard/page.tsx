@@ -9,7 +9,7 @@ import {
   canDecideLeaderboard,
   canViewWorkspaceLeaderboard,
 } from '../../../../lib/leaderboard/authorization';
-import { readWorkspaceLeaderboard } from '../../../../lib/leaderboard/service';
+import { readStaffFullWorkspaceLeaderboard } from '../../../../lib/leaderboard/service';
 import {
   loadViewableWorkspaces,
   selectWorkspace,
@@ -49,7 +49,8 @@ export default async function WorkspaceLeaderboardPage({
   const workspace = selectWorkspace(workspaces, requested);
   if (!workspace || !canViewWorkspaceLeaderboard(actor, workspace.id))
     notFound();
-  const view = await readWorkspaceLeaderboard(actor, workspace.id);
+  const { view, fullAccess, pendingStatus } =
+    await readStaffFullWorkspaceLeaderboard(actor, workspace.id);
   if (view.status === 'not_permitted') notFound();
   if (view.status === 'unavailable') throw new Error('leaderboard_unavailable');
 
@@ -66,9 +67,17 @@ export default async function WorkspaceLeaderboardPage({
       }
       list={
         view.status === 'available'
-          ? { periodMonth: view.periodMonth, entries: view.entries }
+          ? {
+              periodMonth: view.periodMonth,
+              entries: view.entries,
+              totalParticipants: view.totalParticipants,
+            }
           : null
       }
+      fullEntries={
+        fullAccess && view.status === 'available' ? view.entries : undefined
+      }
+      pendingStatus={pendingStatus}
       reviewHref={
         canDecideLeaderboard(actor)
           ? `/workspace-leaderboard/review?workspace=${encodeURIComponent(workspace.id)}`

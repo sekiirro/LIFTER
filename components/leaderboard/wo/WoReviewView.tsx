@@ -1,28 +1,33 @@
 'use client';
 
 /*
- * WO leaderboard review (P15W, PO only: FR-003/FR-028). Flat page on the canonical readable-width rail: header, then
- * either the pending full ranking (C55 rows, C42 zero-based page dots) with C41 Approve / Reject behind a C34 confirm
- * and C42 ToastSave feedback at the decision footer, or an aligned empty state with a C41 "Prepare" button.
- * Outcomes are bound to the originating (workspaceId, publicationId) so stale async completions after a workspace
- * switch are ignored (SOL-P15W-15 / AR-P15W-8).
+ * Monthly Leaderboard Review (PO only, FR-003/FR-028):
+ * - Reuses shared PageHeader, LeaderboardPodium (#2/#1/#3), RunnerUpPair (#4-#5),
+ *   and RankedEntriesTable (search + MorphingPageDots)
+ * - Displays workspace, month, participant count, pending/approval status
+ * - Preserves AlertDialog confirmations, LoadingButton states, ToastSave feedback,
+ *   stale-workspace race protection, and WhatsApp verification workflow
  */
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ArrowLeft, ArrowRight, Trophy } from 'lucide-react';
 import type { Locale } from '../../../lib/design/preferences';
 import { getMessages } from '../../../lib/i18n';
 import { formatNumber } from '../../../lib/i18n/format';
 import { formatResultsMonth } from '../../../lib/leaderboard/format';
 import type { LeaderboardEntryView } from '../../../lib/leaderboard/projection';
 import {
+  REVIEW_PAGE_SIZE,
   fillTemplate,
   reviewPageCount,
   reviewPageSlice,
 } from '../../../lib/leaderboard/wo-view';
+import { buttonVariants } from '../../ds/Button';
+import { PageHeader } from '../../ds/PageHeader';
 import { Alert } from '../../ui/Alert';
 import { AlertDialog } from '../../ui/AlertDialog';
 import { LoadingButton, type AsyncActionStatus } from '../../ui/LoadingButton';
-import MorphingPageDots from '../../ui/MorphingPageDots';
 import { EmptyState } from '../../ui/States';
 import { ToastSave } from '../../ui/ToastSave';
 import type {
@@ -33,7 +38,12 @@ import {
   decisionNotice,
   generateNotice,
 } from '../../../app/(app)/workspace-leaderboard/review/ApproveForm';
-import { RankRows } from './RankRows';
+import {
+  LeaderboardPodium,
+  LeaderboardStatusPill,
+  RankedEntriesTable,
+  RunnerUpPair,
+} from './LeaderboardShowcase';
 import { WorkspaceSelectNav } from './WorkspaceSelectNav';
 
 export type WoReviewProps = {
@@ -57,7 +67,6 @@ export type WoReviewProps = {
 };
 
 export function WoReviewView(props: WoReviewProps) {
-  // Keyed by workspace: every pending state, notice, and C42 ToastSave belongs strictly to one workspace.
   return <Review key={props.workspaceId} {...props} />;
 }
 
@@ -76,7 +85,9 @@ function Review({
   generate,
 }: WoReviewProps) {
   const m = getMessages(locale);
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const ar = locale === 'ar';
+  const dir = ar ? 'rtl' : 'ltr';
+  const BackIcon = ar ? ArrowRight : ArrowLeft;
   const router = useRouter();
   const [, startTransition] = useTransition();
 
@@ -95,9 +106,12 @@ function Review({
     title: string;
   } | null>(null);
 
+  const [query, setQuery] = useState('');
+
   const approveBtnRef = useRef<HTMLButtonElement>(null);
   const rejectBtnRef = useRef<HTMLButtonElement>(null);
   const outcomeRef = useRef<HTMLDivElement>(null);
+
   const aliveRef = useRef(true);
   const contextRef = useRef({
     workspaceId,
@@ -118,15 +132,25 @@ function Review({
     };
   }, []);
 
-  // Page belongs to one (workspace, candidate) subject: a different subject starts at page 1 (derived, no effect).
   const subject = `${workspaceId}:${pending?.publicationId ?? 'none'}`;
   const [pageState, setPageState] = useState({ subject, page: 1 });
   const page = pageState.subject === subject ? pageState.page : 1;
   const setPage = (next: number) => setPageState({ subject, page: next });
 
-  const total = pending?.entries.length ?? 0;
+  const trimmedQuery = query.trim().toLocaleLowerCase().replace(/^[@#]/, '');
+  const filteredEntries = useMemo(() => {
+    const base = pending?.entries ?? [];
+    if (!trimmedQuery) return base;
+    return base.filter(
+      (e) =>
+        e.username.toLocaleLowerCase().includes(trimmedQuery) ||
+        String(e.rank) === trimmedQuery,
+    );
+  }, [pending?.entries, trimmedQuery]);
+
+  const total = filteredEntries.length;
   const totalPages = reviewPageCount(total);
-  const slice = pending ? reviewPageSlice(pending.entries, page) : null;
+  const slice = pending ? reviewPageSlice(filteredEntries, page) : null;
   const busy = decisionStatus === 'pending';
 
   const formattedMonth = pending
@@ -153,7 +177,6 @@ function Review({
       text:
         decision === 'approve' ? m['s93.lb.approving'] : m['s93.lb.rejecting'],
     });
-    // Keep keyboard focus on the triggering C41 control while the decision runs.
     queueMicrotask(() => {
       if (aliveRef.current) triggerRef.current?.focus();
     });
@@ -168,7 +191,6 @@ function Review({
       next = { status: 'unavailable', decision };
     }
 
-    // SOL-P15W-15 / AR-P15W-8: discard stale completion if unmounted or workspace/candidate changed.
     if (
       !aliveRef.current ||
       contextRef.current.workspaceId !== originWorkspaceId ||
@@ -252,7 +274,6 @@ function Review({
       startTransition(() => router.refresh());
       return;
     }
-    // SOL-P15W-03: neutral/info outcomes return the button to idle rather than flashing a red error face.
     if (next.status === 'pending_exists') {
       startTransition(() => router.refresh());
       return 'idle';
@@ -263,11 +284,12 @@ function Review({
     throw new Error(next.status);
   }
 
+  const allCount = pending?.entries.length ?? 0;
   const countLine =
-    total === 1
+    allCount === 1
       ? m['s93.lb.rankedCountOne']
       : fillTemplate(m['s93.lb.rankedCount'], {
-          count: formatNumber(total, locale),
+          count: formatNumber(allCount, locale),
         });
 
   const rangeStart = slice?.rows[0]?.rank ?? 0;
@@ -292,86 +314,102 @@ function Review({
 
   return (
     <main
-      style={{ maxWidth: 'var(--readable-width)' }}
-      className="mx-auto flex w-full min-w-0 flex-col gap-6 px-4 py-6 md:px-6 md:py-8"
+      dir={dir}
+      className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-6 px-4 py-6 md:px-6 md:py-8"
     >
-      <header className="flex min-w-0 flex-col gap-4">
-        <div className="grid min-w-0 gap-1">
-          <h1 className="m-0 text-title-1 text-label">
-            {m['leaderboard.publish.action']}
-          </h1>
-          <p className="m-0 text-subheadline text-label-secondary">
+      <PageHeader
+        icon={<Trophy />}
+        title={m['leaderboard.publish.action']}
+        subtitle={
+          <span className="inline-flex flex-wrap items-center gap-2">
             <bdi>{workspaceName}</bdi>
             {pending && !committed ? (
               <>
-                {' · '}
-                {formattedMonth}
-                {' · '}
-                {countLine}
+                <span aria-hidden>·</span>
+                <span>{formattedMonth}</span>
+                <span aria-hidden>·</span>
+                <span className="tabular-nums">{countLine}</span>
+                <LeaderboardStatusPill tone="warning">
+                  {ar ? 'في انتظار المراجعة' : 'Pending approval'}
+                </LeaderboardStatusPill>
               </>
-            ) : null}
-          </p>
-          {showPendingList ? (
-            <p className="m-0 text-subheadline text-label-secondary">
-              {m['s93.lb.reviewIntro']}
-            </p>
-          ) : null}
-        </div>
-        {workspaces.length > 1 ? (
-          <WorkspaceSelectNav
-            workspaces={workspaces}
-            selectedId={workspaceId}
-            label={m['registrationApproval.workspace']}
-            closeLabel={m['auth.close']}
-            searchPlaceholder={m['s93.lb.searchWorkspaces']}
-            showingCountTemplate={m['s93.lb.showingWorkspaces']}
-            noMatchesLabel={m['s93.lb.noWorkspaceMatch']}
-            locale={locale}
-            dir={dir}
-            disabled={busy}
-          />
-        ) : null}
-      </header>
-
-      {showPendingList && pending && slice ? (
-        <section className="flex min-w-0 flex-col gap-4">
-          <RankRows
-            entries={slice.rows}
-            locale={locale}
-            messages={m}
-            label={m['leaderboard.publish.action']}
-          />
-          {totalPages > 1 ? (
-            <div className="flex w-full min-w-0 flex-col items-center gap-2">
-              <p
-                className="m-0 text-center text-footnote text-label-secondary tabular-nums"
-                role="status"
-                aria-live="polite"
-                data-testid="review-page-status"
-              >
-                {rangeText}
-                {' · '}
-                {pageText}
-              </p>
-              <MorphingPageDots
-                total={totalPages}
-                page={slice.page - 1}
-                onPageChange={(index) => setPage(index + 1)}
-                label={m['s93.lb.pages']}
-                previousLabel={m['staff.clientDirectory.previousPage']}
-                nextLabel={m['staff.clientDirectory.nextPage']}
-                pageLabel={(n, count) =>
-                  fillTemplate(m['s93.lb.pageOf'], {
-                    page: formatNumber(n, locale),
-                    total: formatNumber(count, locale),
-                  })
-                }
+            ) : (
+              <LeaderboardStatusPill tone="neutral">
+                {ar ? 'مفيش مسودة شهرية' : 'No pending candidate'}
+              </LeaderboardStatusPill>
+            )}
+          </span>
+        }
+        actions={
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            {workspaces.length > 1 ? (
+              <WorkspaceSelectNav
+                workspaces={workspaces}
+                selectedId={workspaceId}
+                label={m['registrationApproval.workspace']}
+                closeLabel={m['auth.close']}
+                searchPlaceholder={m['s93.lb.searchWorkspaces']}
+                showingCountTemplate={m['s93.lb.showingWorkspaces']}
+                noMatchesLabel={m['s93.lb.noWorkspaceMatch']}
+                locale={locale}
                 dir={dir}
                 disabled={busy}
               />
-            </div>
+            ) : null}
+            <Link
+              href={`/workspace-leaderboard?workspace=${encodeURIComponent(workspaceId)}`}
+              className={buttonVariants({ variant: 'gray', size: 'lg' })}
+            >
+              <BackIcon className="size-4" aria-hidden />
+              {m['s93.lb.backToLeaderboard']}
+            </Link>
+          </div>
+        }
+      />
+
+      {showPendingList && pending && slice ? (
+        <section className="flex min-w-0 flex-col gap-5">
+          <Alert tone="info" title={m['s93.lb.reviewIntro']} />
+
+          {!trimmedQuery ? (
+            <>
+              <LeaderboardPodium
+                entries={pending.entries}
+                locale={locale}
+                messages={m}
+                label={ar ? 'منصة الأوائل المرشحة' : 'Candidate Top 3 Podium'}
+                variant="review"
+              />
+              <RunnerUpPair
+                entries={pending.entries}
+                locale={locale}
+                messages={m}
+                variant="review"
+              />
+            </>
           ) : null}
-          <div className="flex min-w-0 flex-col items-start gap-3 pt-2">
+
+          <RankedEntriesTable
+            entries={filteredEntries}
+            locale={locale}
+            messages={m}
+            heading={
+              ar ? 'الترتيب الكامل للمرشحين' : 'Complete candidate ranking'
+            }
+            query={query}
+            onQueryChange={(next) => {
+              setQuery(next);
+              setPage(1);
+            }}
+            page={slice.page}
+            pageSize={REVIEW_PAGE_SIZE}
+            onPageChange={setPage}
+            statusText={[rangeText, pageText].filter(Boolean).join(' · ')}
+            statusTestId="review-page-status"
+            disabled={busy}
+          />
+
+          <div className="flex min-w-0 flex-col items-start gap-3 rounded-2xl bg-[var(--bg-grouped-secondary)] p-4 ring-1 ring-[var(--separator)]">
             <div className="flex min-w-0 flex-wrap items-center gap-3">
               <LoadingButton
                 buttonRef={approveBtnRef}
@@ -444,6 +482,7 @@ function Review({
               />
             ) : null}
           </div>
+
           <AlertDialog
             open={confirm !== null}
             onOpenChange={(open) => {
@@ -474,7 +513,7 @@ function Review({
           />
         </section>
       ) : (
-        <div className="flex min-w-0 flex-col items-start gap-4">
+        <div className="flex min-w-0 flex-col items-start gap-4 rounded-2xl bg-[var(--bg-grouped-secondary)] p-6 ring-1 ring-[var(--separator)]">
           {decisionFeedback?.state === 'success' ? (
             <div
               ref={outcomeRef}

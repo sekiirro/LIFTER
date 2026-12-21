@@ -14,6 +14,7 @@ import {
   type CandidateStatus,
 } from './generation';
 import {
+  MAX_RANKED_ENTRIES,
   toClientLeaderboardSelf,
   toDashboardNoticeStatus,
   type DashboardNoticeStatus,
@@ -89,6 +90,69 @@ export async function readWorkspaceLeaderboard(
     toLeaderboardView,
     { status: 'unavailable' },
   );
+}
+
+/**
+ * Staff-scoped (Platform Owner & Workspace Owner) complete approved monthly
+ * leaderboard read (1..N) from leaderboard_entries. Trainers/Sales remain scoped
+ * strictly to public Top 5. Never combines approved standings with live candidates.
+ */
+export async function readStaffFullWorkspaceLeaderboard(
+  actor: Actor | null,
+  workspaceId: string,
+): Promise<{
+  view: LeaderboardView;
+  fullAccess: boolean;
+  pendingStatus: 'pending' | 'none';
+}> {
+  if (!canViewWorkspaceLeaderboard(actor, workspaceId)) {
+    return {
+      view: { status: 'not_permitted' },
+      fullAccess: false,
+      pendingStatus: 'none',
+    };
+  }
+
+  const fullAccess =
+    actor?.role === 'platform_owner' || actor?.role === 'workspace_owner';
+
+  const view = fullAccess
+    ? await call(
+        'staff_workspace_leaderboard_read',
+        { p_workspace_id: workspaceId },
+        (raw) => toLeaderboardView(raw, MAX_RANKED_ENTRIES),
+        { status: 'unavailable' },
+      )
+    : await readWorkspaceLeaderboard(actor, workspaceId);
+
+  let pendingStatus: 'pending' | 'none' = 'none';
+  if (canDecideLeaderboard(actor)) {
+    const pending = await readPendingCandidate(actor, workspaceId);
+    if (pending.status === 'pending') pendingStatus = 'pending';
+  }
+
+  return { view, fullAccess, pendingStatus };
+}
+
+/**
+ * Legacy wrapper preserved for compatibility; now strictly returns consistent
+ * approved monthly rankings via readStaffFullWorkspaceLeaderboard.
+ */
+export async function readPoFullLeaderboard(
+  actor: Actor | null,
+  workspaceId: string,
+): Promise<{
+  approved: LeaderboardView;
+  fullEntries: Extract<LeaderboardView, { status: 'available' }>['entries'];
+  pendingStatus: 'pending' | 'none';
+}> {
+  const { view, fullAccess, pendingStatus } =
+    await readStaffFullWorkspaceLeaderboard(actor, workspaceId);
+  return {
+    approved: view,
+    fullEntries: fullAccess && view.status === 'available' ? view.entries : [],
+    pendingStatus,
+  };
 }
 
 export async function readClientLeaderboardSelf(
