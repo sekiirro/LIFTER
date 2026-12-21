@@ -4245,37 +4245,37 @@ For each review-needed repository, every in-scope script path is enumerated. `pa
 - `C:\Users\NEW LAP\.claude\plugins\synced\b7a5b75c-ed1c-4a15-9b05-189a916b448f_1fa4e0d7-c38b-4019-9de9-608b993f3410\cowork-plugin-management\skills\cowork-plugin-customizer` (cowork-plugin-customizer) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
 - `C:\Users\NEW LAP\.claude\plugins\synced\b7a5b75c-ed1c-4a15-9b05-189a916b448f_1fa4e0d7-c38b-4019-9de9-608b993f3410\cowork-plugin-management\skills\create-cowork-plugin` (create-cowork-plugin) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
 
-### `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills`
+### `D:\wt\lifter-main\.agents\skills`
 
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\codex-delegate` (codex-delegate) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\delegate-setup` (delegate-setup) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\opencode-delegate` (opencode-delegate) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-analyze` (speckit-analyze) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-checklist` (speckit-checklist) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-clarify` (speckit-clarify) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-constitution` (speckit-constitution) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-converge` (speckit-converge) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-implement` (speckit-implement) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-plan` (speckit-plan) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-specify` (speckit-specify) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-tasks` (speckit-tasks) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.agents\skills\speckit-taskstoissues` (speckit-taskstoissues) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\codex-delegate` (codex-delegate) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\delegate-setup` (delegate-setup) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\opencode-delegate` (opencode-delegate) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-analyze` (speckit-analyze) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-checklist` (speckit-checklist) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-clarify` (speckit-clarify) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-constitution` (speckit-constitution) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-converge` (speckit-converge) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-implement` (speckit-implement) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-plan` (speckit-plan) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-specify` (speckit-specify) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-tasks` (speckit-tasks) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.agents\skills\speckit-taskstoissues` (speckit-taskstoissues) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
 
-### `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills`
+### `D:\wt\lifter-main\.claude\skills`
 
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\codex-delegate` (codex-delegate) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\delegate-setup` (delegate-setup) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\opencode-delegate` (opencode-delegate) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-analyze` (speckit-analyze) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-checklist` (speckit-checklist) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-clarify` (speckit-clarify) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-constitution` (speckit-constitution) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-converge` (speckit-converge) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-implement` (speckit-implement) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-plan` (speckit-plan) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-specify` (speckit-specify) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-tasks` (speckit-tasks) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
-- `C:\Users\NEW LAP\Desktop\LFTR\.claude\skills\speckit-taskstoissues` (speckit-taskstoissues) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\codex-delegate` (codex-delegate) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\delegate-setup` (delegate-setup) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\opencode-delegate` (opencode-delegate) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-analyze` (speckit-analyze) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-checklist` (speckit-checklist) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-clarify` (speckit-clarify) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-constitution` (speckit-constitution) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-converge` (speckit-converge) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-implement` (speckit-implement) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-plan` (speckit-plan) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-specify` (speckit-specify) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-tasks` (speckit-tasks) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
+- `D:\wt\lifter-main\.claude\skills\speckit-taskstoissues` (speckit-taskstoissues) — NOT FROM THESE REPOS; NOT FROM THESE REPOS.
 
 ## Agent Browser package and CLI
 

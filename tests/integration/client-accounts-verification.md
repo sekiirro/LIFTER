@@ -1,6 +1,6 @@
 # F11 U1 verification — T001–T005
 
-Worktree: `C:\Users\NEW LAP\Desktop\LFTR-011`; branch `011-client-accounts`.
+Worktree: `historical 011-client-accounts worktree`; branch `011-client-accounts`.
 Starting SHA: `25befa8e31bea8a206afb1c2ee227a4b8b75513f`.
 Initial tree clean; `git pull --ff-only` reported already up to date.
 Only this worktree and the owned loopback Docker `lifter` stack were used.

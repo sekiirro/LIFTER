@@ -1,6 +1,6 @@
 # Quickstart / Validation: Registration Links (P1-F10)
 
-Future implementation and verification runbook. This artifact-only run does not claim these application tests passed. Use local disposable Docker and synthetic terms/accounts only. No remote migration, deployment, shared-data reset, stash, force push or YBS access. Never touch `C:\Users\NEW LAP\Desktop\LFTR` (protected deletions). Existing production gates stay open; ND-F10-3 adds a rate-value production blocker.
+Future implementation and verification runbook. This artifact-only run does not claim these application tests passed. Use local disposable Docker and synthetic terms/accounts only. No remote migration, deployment, shared-data reset, stash, force push or YBS access. Never touch `D:\wt\lifter-main` (protected deletions). Existing production gates stay open; ND-F10-3 adds a rate-value production blocker.
 
 ## 1. Prerequisites and ordinary gates
 

@@ -374,8 +374,8 @@ Schedule on the operator machine; this feature creates no scheduled job:
 
 - **Windows Task Scheduler:** create a daily 02:00 task running as the operator.
   Program: `C:\Program Files\nodejs\node.exe`. Arguments:
-  `"C:\Users\NEW LAP\Desktop\LFTR\scripts\backup\backup.mjs" --recipient-file "C:\Operator\lifter-recipient.txt" --out-root "C:\Operator\backups"`.
-  Start in: `C:\Users\NEW LAP\Desktop\LFTR`. Provide `BACKUP_DB_URL` in that
+  `"D:\wt\lifter-main\scripts\backup\backup.mjs" --recipient-file "C:\Operator\lifter-recipient.txt" --out-root "C:\Operator\backups"`.
+  Start in: `D:\wt\lifter-main`. Provide `BACKUP_DB_URL` in that
   account's protected environment and ensure npm and Docker are discoverable.
   Set “Do not start a new instance” and review task exit codes daily.
 - **cron:** use `0 2 * * * /home/operator/lifter-daily-backup.sh`. In that

@@ -10,13 +10,13 @@ The standard wrapper context for the SQL commands below was:
 
 ```powershell
 $env:SUPABASE_SAFE_CLI='node "C:/Program Files/nodejs/node_modules/npm/bin/npx-cli.js"'
-node 'C:/Users/NEW LAP/.lifter/tools/supabase-safe.mjs' --stack C --workdir 'C:/Users/NEW LAP/Desktop/LFTR-s69-009mut/supabase-stack-c' db query --local '<SQL below>'
+node 'C:/Users/NEW LAP/.lifter/tools/supabase-safe.mjs' --stack C --workdir 'D:/wt/lifter-main/supabase-stack-c' db query --local '<SQL below>'
 ```
 
 The standard integration-test wrapper context set `$env:LIFTER_SUPABASE_STACK='c'` and ran:
 
 ```powershell
-node 'C:/Users/NEW LAP/.lifter/tools/supabase-safe.mjs' --stack C --workdir 'C:/Users/NEW LAP/Desktop/LFTR-s69-009mut/supabase-stack-c' exec -- npm run test:integration -- <exact file> -t '<test title fragment>'
+node 'C:/Users/NEW LAP/.lifter/tools/supabase-safe.mjs' --stack C --workdir 'D:/wt/lifter-main/supabase-stack-c' exec -- npm run test:integration -- <exact file> -t '<test title fragment>'
 ```
 
 ## Mutant results
