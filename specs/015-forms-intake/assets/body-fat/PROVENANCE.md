@@ -57,3 +57,36 @@
 - Derivative settings: maximum image display width 384 CSS pixels, maximum source width 768 pixels (2x), preserved aspect ratio, and a 150,000-byte budget per file. Only `female/` and standard `male/` sources are emitted; `male-cinematic/` is hash-checked but never emitted.
 - Verified output: 25 standard-series sources produced 25 WebP and 25 AVIF files at 768 × 658. Each is below 150,000 bytes; smallest 6,260 bytes, largest 20,380 bytes. The catalog records each derivative SHA-256 and its matching source SHA-256.
 - The tracked asset set contains only optimized `.webp`/`.avif` derivatives under `public/images/body-fat/`; original binaries remain outside this repository.
+
+## Transparent intake derivatives
+
+- Authority: D-S14-1 (2026-10-30), same YBS source inventory above.
+- Derivative files: optimized transparent WebP outputs from the listed standard `female/` and `male/` PNG sources. The corresponding source entry above records the source SHA-256; rows below record the committed derivative's bytes and SHA-256.
+
+| Derivative file                                     | Bytes | SHA-256                                                            | Derived from    |
+| --------------------------------------------------- | ----: | ------------------------------------------------------------------ | --------------- |
+| `public/images/body-fat-transparent/female-18.webp` | 25524 | `cfd531b9f2db0c04f00c38aec99e279c4e72080c26e56a8d87e9ee8b883e1217` | `female/18.png` |
+| `public/images/body-fat-transparent/female-20.webp` | 25014 | `de4f7aa627ebde241455c4c0b56bb0b6d521b09e17818b46c6d0214c6e052b68` | `female/20.png` |
+| `public/images/body-fat-transparent/female-22.webp` | 24906 | `c2139b480542f11e6ee52b9f505838fdfb056a410f17bec45903a80b0f3b879c` | `female/22.png` |
+| `public/images/body-fat-transparent/female-25.webp` | 27414 | `0b82fc23ff5e3ddaa7485b4cebd5096053cd2d275d6e117a37d7ec24eb5a4359` | `female/25.png` |
+| `public/images/body-fat-transparent/female-28.webp` | 24388 | `b93fd9b968d50eb5e7eb9df9389a1b6acb3d031e6abcb95d678a1302ee7f448b` | `female/28.png` |
+| `public/images/body-fat-transparent/female-30.webp` | 26614 | `7871f4eb24b542b17a6ce1239438122128f0109e271b75f92d5f8149dd343afe` | `female/30.png` |
+| `public/images/body-fat-transparent/female-32.webp` | 31632 | `b9b2a3227c5e6965dce0e95d6d13528e3aff74b43789c7f8ebba835e6bb57295` | `female/32.png` |
+| `public/images/body-fat-transparent/female-35.webp` | 28152 | `3f32df55dba1ac05d68e36685cc941e739e212d733c6e8657eac5768ba95e077` | `female/35.png` |
+| `public/images/body-fat-transparent/female-38.webp` | 27252 | `1e6c017ee1f1fd43e6948670c12babf595c98829268832e53175a2bc56fc81ee` | `female/38.png` |
+| `public/images/body-fat-transparent/female-40.webp` | 28064 | `d24d2ac33e6e5df1e02eb660899c92a6a052fc8adff6e9b56013e4adbccec57f` | `female/40.png` |
+| `public/images/body-fat-transparent/female-42.webp` | 25256 | `c8c92f9141855db84b6fbf95bc5446b302d6e8282906be3bfefc4676d31704e1` | `female/42.png` |
+| `public/images/body-fat-transparent/female-45.webp` | 29180 | `d85523eb63f6211f8aa12f9849cceac1f9a25ecc6e18291609f99af9f2d85534` | `female/45.png` |
+| `public/images/body-fat-transparent/female-50.webp` | 23696 | `bdda8e29155c982ee92e70dbb9854dc83c727099fa7488a52cc73497eb610d83` | `female/50.png` |
+| `public/images/body-fat-transparent/male-10.webp`   | 37684 | `247f16c36503767bd197ae784144e27ca7a06460cabdd0fd55570b4f6beee4d3` | `male/10.png`   |
+| `public/images/body-fat-transparent/male-12.webp`   | 27886 | `adadabc2813fab62f3ebb5635bb6a713ead5ba328f067bc35eb0b012f97ecd04` | `male/12.png`   |
+| `public/images/body-fat-transparent/male-15.webp`   | 24852 | `12ede1be5bea65a6729a8654ca6ac781c7363e8e4bda4d7b1a6062dfd6a5592b` | `male/15.png`   |
+| `public/images/body-fat-transparent/male-18.webp`   | 26440 | `e45b3397244490544403ab405390a5e94d7258b6482814ad3f4206f09362137b` | `male/18.png`   |
+| `public/images/body-fat-transparent/male-20.webp`   | 25756 | `352ce11ccdef5a041dd26a2d70033f4382ef3a0cefdda1fb7f8bead76ac97ea8` | `male/20.png`   |
+| `public/images/body-fat-transparent/male-22.webp`   | 25426 | `6424b58e9537589799fb37b900b6b7eb892c4ee6ecf9ba8dbff77b66b173f104` | `male/22.png`   |
+| `public/images/body-fat-transparent/male-25.webp`   | 28140 | `7d0ad80cf0442b4c18dd3efe694eb395fd9d54d810c00d3a8be3aca07f413b49` | `male/25.png`   |
+| `public/images/body-fat-transparent/male-28.webp`   | 29600 | `cdac69e506a8200a76bf08d5c18e086e5376773dce663d0bf3d2a24967940840` | `male/28.png`   |
+| `public/images/body-fat-transparent/male-30.webp`   | 29702 | `615cd3d7ebaef50547e5eda0a0fcaa0aa3be4c062aa1de63f04c76e5ba51a479` | `male/30.png`   |
+| `public/images/body-fat-transparent/male-32.webp`   | 26324 | `8b002db1781bb02f3824ad54e489d03bd77c4faeec9f9d5c2460308d264066ac` | `male/32.png`   |
+| `public/images/body-fat-transparent/male-35.webp`   | 26962 | `c9e47f9997e2db75ea5ea4e7398ec7c003ffddc954addb79f47db9717b39fb86` | `male/35.png`   |
+| `public/images/body-fat-transparent/male-40.webp`   | 28608 | `7d66bacf26aafdbdb12578212b4999d532fed32b5f041d1a0bc9419a517d38c2` | `male/40.png`   |
