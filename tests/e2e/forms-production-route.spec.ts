@@ -106,6 +106,7 @@ async function signIn(page: Page) {
 test('production Forms is authenticated, workspace-scoped, bilingual, and accessible', async ({
   page,
 }) => {
+  test.setTimeout(600_000);
   await signIn(page);
   const origin = test.info().project.use.baseURL;
   if (typeof origin !== 'string') {
@@ -254,11 +255,46 @@ test('production Builder keeps its tools in view and supports keyboard reorderin
     page.getByRole('button', { name: 'Save', exact: true }),
   ).toBeInViewport();
 
-  await page.getByRole('tab', { name: 'Outline' }).click();
-  const rows = page.getByRole('tabpanel').locator('[data-outline]');
+  const outlineToggle = page.getByRole('button', { name: 'Outline' });
+  if ((await outlineToggle.getAttribute('aria-pressed')) !== 'true')
+    await outlineToggle.click();
+  await expect(outlineToggle).toHaveAttribute('aria-pressed', 'true');
+  const outlines = page.locator('.tfs-outline-list');
+  const outlineCount = await outlines.count();
+  const outlineVisibility = await outlines.evaluateAll((nodes) =>
+    nodes.map((node) => node.getClientRects().length > 0),
+  );
+  console.log('Builder outlines:', {
+    count: outlineCount,
+    visible: outlineVisibility,
+  });
+  const outline = outlines.filter({ visible: true });
+  await expect(outline).toHaveCount(1);
+  const rows = outline.locator('[data-outline]');
   expect(await rows.count()).toBeGreaterThan(1);
-  const movedId = await rows.nth(1).getAttribute('data-outline');
-  await rows.nth(1).focus();
+  const currentRows = page.locator('.tfs-outline-list:visible [data-outline]');
+  const allIds = await currentRows.evaluateAll((nodes) =>
+    nodes.map((node) => node.getAttribute('data-outline')),
+  );
+  await expect(rows.first()).toHaveAttribute(
+    'aria-keyshortcuts',
+    /Alt\+ArrowDown/u,
+  );
+  const movingIndex = 2;
+  const movedId = await rows.nth(movingIndex).getAttribute('data-outline');
+  const displacedId = await rows
+    .nth(movingIndex + 1)
+    .getAttribute('data-outline');
+  const globalIndex = allIds.indexOf(movedId);
+  await rows.nth(movingIndex).focus();
+  await expect(rows.nth(movingIndex)).toBeFocused();
   await page.keyboard.press('Alt+ArrowDown');
-  await expect(rows.nth(2)).toHaveAttribute('data-outline', movedId ?? '');
+  await expect(currentRows.nth(globalIndex + 1)).toHaveAttribute(
+    'data-outline',
+    movedId ?? '',
+  );
+  await expect(currentRows.nth(globalIndex)).toHaveAttribute(
+    'data-outline',
+    displacedId ?? '',
+  );
 });

@@ -1,416 +1,580 @@
-/* P5-1 Client intake: one question per screen, Apple-calm. Native controls
-   rendered by QuestionControl are styled by element selectors scoped to
-   .control (no dependence on QuestionFlow's hashed class names). */
+/* Client intake — centered, cardless experience (Apple/S91 semantic tokens).
+ * Zero outer panel, zero shadow perimeter, zero nested cards, zero decorative dividers.
+ * Floating global header keeps short-question midpoint aligned to viewport midpoint.
+ */
 .page {
+  --cpq-header-offset: max(84px, calc(env(safe-area-inset-top) + 76px));
+  position: relative;
+  isolation: isolate;
   min-block-size: 100dvh;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   background: var(--cp-canvas);
-}
-.main {
-  inline-size: 100%;
-  max-inline-size: 640px;
-  margin-inline: auto;
-  display: grid;
-  align-content: start;
-  gap: 18px;
-  padding: clamp(16px, 4vh, 40px) var(--cp-gutter)
-    max(32px, env(safe-area-inset-bottom));
+  overflow-x: clip;
 }
 
-.top {
-  display: grid;
-  gap: 4px;
+.main {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  max-inline-size: 720px;
+  min-block-size: 100dvh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 16px;
+  padding-block: var(--cpq-header-offset);
+  padding-inline: var(--cp-gutter, 20px);
+  transition: max-inline-size 260ms
+    var(--cp-ease-out, cubic-bezier(0.22, 1, 0.36, 1));
 }
-.eyebrow {
-  margin: 0;
-  color: var(--cp-accent-text);
-  font-size: var(--type-footnote-size, 13px);
-  font-weight: 600;
+
+.main[data-width='wide'] {
+  max-inline-size: 860px;
 }
+
 .h1 {
   margin: 0;
-  color: var(--label-2);
-  font-size: var(--type-subheadline-size, 15px);
+  color: var(--label);
+  font-size: 20px;
   font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.25;
 }
-.progressRow {
+
+.profileInline {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--label) 78%, transparent);
+  line-height: 1.3;
+}
+
+/* ---------- Cardless centered group ---------- */
+.flow {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.stageGroup {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-block-start: 10px;
+  flex-direction: column;
+  gap: 20px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
 }
-.bar {
+
+.stageHeader {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-inline-size: 0;
+}
+
+.stageHeaderInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+/* Single slim animated progress track */
+.progressTrack {
   position: relative;
-  flex: 1;
-  block-size: 6px;
+  inline-size: 100%;
+  block-size: 3px;
   border-radius: 999px;
-  background: var(--fill-3);
+  background: color-mix(in srgb, var(--separator) 55%, transparent);
   overflow: hidden;
 }
-.barFill {
+
+.progressFill {
   position: absolute;
   inset: 0;
-  border-radius: inherit;
-  background: var(--cp-accent);
+  border-radius: 999px;
+  background: var(--cp-accent, var(--tint));
   transform-origin: left center;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-:global([dir='rtl']) .barFill {
+
+:global([dir='rtl']) .progressFill {
   transform-origin: right center;
 }
-.progress {
-  margin: 0;
-  flex: none;
-  color: var(--label-2);
-  font-size: var(--type-footnote-size, 13px);
-  font-variant-numeric: tabular-nums;
+
+/* Focal question block */
+.question {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 18px;
+  min-inline-size: 0;
+  padding-block: 12px 6px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
-/* ---------- question card ---------- */
-.flow {
-  display: grid;
-  gap: 16px;
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-block-size: 30px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
 }
-.question {
-  display: grid;
-  gap: 12px;
-  padding: clamp(20px, 4vw, 32px);
-  border-radius: var(--cp-radius-card);
-  background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+
+.metaStart {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-inline-size: 0;
 }
-.health {
-  justify-self: start;
-  margin: 0;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--tinted-purple, var(--fill-4));
-  color: var(--sys-purple-text, var(--label-2));
-  font-size: var(--type-footnote-size, 13px);
+
+.requiredText {
+  color: var(--cp-accent-text, var(--tint-text));
   font-weight: 600;
 }
+
+.optionalText {
+  color: var(--label-2);
+}
+
+.healthInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--label-2);
+}
+
+.metaDot {
+  color: var(--label-3);
+}
+
+/* Single compact stateful save control — never shows Saved + Save now together */
+.saveSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-block-size: 30px;
+  min-inline-size: 84px;
+  flex: none;
+}
+
+.saveStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--label-2);
+  white-space: nowrap;
+}
+
+.saveStatus[data-tone='ok'] {
+  color: var(--sys-green-text, var(--sys-green));
+}
+
+.saveActionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid
+    color-mix(in srgb, var(--cp-accent, var(--tint)) 34%, transparent);
+  background: color-mix(in srgb, var(--cp-accent, var(--tint)) 8%, transparent);
+  color: var(--cp-accent-text, var(--tint-text));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.saveActionBtn:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--cp-accent, var(--tint)) 14%,
+    transparent
+  );
+}
+
+.saveActionBtn[data-tone='error'] {
+  border-color: color-mix(in srgb, var(--sys-red) 42%, transparent);
+  background: color-mix(in srgb, var(--sys-red) 10%, transparent);
+  color: var(--sys-red-text, var(--sys-red));
+}
+
+.saveActionBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.saveActionBtn:focus-visible {
+  outline: 2px solid var(--cp-accent-ring, var(--tint));
+  outline-offset: 2px;
+}
+
 .title {
   margin: 0;
-  font-size: var(--cp-display-m);
-  line-height: var(--cp-display-leading);
-  letter-spacing: var(--cp-display-tracking);
+  font-size: clamp(24px, 2.8vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
   font-weight: 700;
+  text-align: center;
   text-wrap: balance;
-}
-.description {
-  margin: 0;
-  color: var(--label-2);
-  font-size: var(--type-subheadline-size, 15px);
-  line-height: 1.5;
-}
-.required {
-  justify-self: start;
-  margin: 0;
-  color: var(--label-2);
-  font-size: var(--type-caption1-size, 12px);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--label);
 }
 
-/* ---------- native controls from QuestionControl ---------- */
-.control {
-  display: grid;
-  gap: 12px;
-  margin-block-start: 4px;
+:global([dir='rtl']) .title {
+  letter-spacing: 0;
+  line-height: 1.38;
 }
+
+.description {
+  margin: -6px auto 0;
+  color: var(--label-2);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+  max-inline-size: 56ch;
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--sys-red-text, var(--sys-red));
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* ---------- Controls container (centered independently) ---------- */
+.control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding-block: 6px;
+}
+
 .control fieldset {
   margin: 0;
   padding: 0;
   border: 0;
+  inline-size: 100%;
   min-inline-size: 0;
   display: grid;
   gap: 10px;
 }
+
 .control legend {
   padding: 0;
-  margin-block-end: 6px;
+  margin-block-end: 8px;
   font-weight: 600;
-}
-/* choice rows (radio / checkbox labels) */
-.control fieldset > label,
-.control [role='radiogroup'] > label,
-.control div:has(> label > input[type='radio']) > label,
-.control div:has(> label > input[type='checkbox']) > label {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-block-size: 56px;
-  padding: 12px 16px;
-  border-radius: 16px;
-  background: var(--fill-4);
-  box-shadow: inset 0 0 0 1px var(--cp-hairline);
-  font-size: var(--type-body-size, 17px);
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    box-shadow 150ms ease,
-    transform 150ms var(--cp-ease-out);
-}
-.control label:has(> input[type='radio']):hover,
-.control label:has(> input[type='checkbox']):hover {
-  background: var(--fill-3);
-}
-.control label:has(> input[type='radio']):active,
-.control label:has(> input[type='checkbox']):active {
-  transform: scale(0.985);
-}
-.control label:has(> input:checked) {
-  background: var(--cp-accent-soft);
-  box-shadow: inset 0 0 0 2px var(--cp-accent);
-  font-weight: 600;
-}
-.control label:has(> input:focus-visible) {
-  outline: var(--focus-width, 2px) solid var(--cp-accent-ring);
-  outline-offset: 2px;
-}
-/* N01 option cards: title/description hierarchy (mirrors QuestionFlow
-   .choiceCardTitle / .choiceCardDescription — hashed module classes, so by structure) */
-.control label > input + span {
-  display: grid;
-  gap: 4px;
-  min-inline-size: 0;
-}
-.control label > input + span > span:first-child:not(:only-child) {
-  font-weight: 600;
-}
-.control label > input + span > span:not(:first-child) {
-  color: var(--label-2);
-  font-size: 0.875rem;
-  font-weight: 400;
-  line-height: 1.4;
-}
-.control input[type='radio'],
-.control input[type='checkbox'] {
-  flex: none;
-  inline-size: 22px;
-  block-size: 22px;
-  margin: 0;
-  accent-color: var(--cp-accent);
-}
-.control img {
-  border-radius: 12px;
-  max-inline-size: 100%;
-  block-size: auto;
+  font-size: 15px;
+  color: var(--label);
+  text-align: center;
 }
 
-/* text / number / date inputs and textareas */
-.control input:not([type='radio']):not([type='checkbox']):not([type='range']),
-.control textarea,
-.control select {
-  inline-size: 100%;
-  min-block-size: 52px;
-  padding: 12px 16px;
-  border: 0;
+.control > input:not([type='radio']):not([type='checkbox']):not([type='range']),
+.control > textarea,
+.control > select {
+  inline-size: min(440px, 100%);
+  min-block-size: 48px;
+  padding: 10px 16px;
+  border: 1px solid var(--separator);
   border-radius: 14px;
-  background: var(--fill-4);
-  box-shadow: inset 0 0 0 1px var(--cp-hairline);
+  background: var(--bg-grouped-secondary);
   color: var(--label);
   font: inherit;
-  font-size: 17px;
-  transition:
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+  font-size: 16px;
 }
-.control textarea {
-  min-block-size: 132px;
-  line-height: 1.5;
-  resize: vertical;
+
+/* Slider (N11 hunger scale) */
+.control [data-control='slider'] {
+  display: grid;
+  gap: 12px;
+  inline-size: 100%;
 }
-.control input:not([type='radio']):not([type='checkbox']):focus-visible,
-.control textarea:focus-visible,
-.control select:focus-visible {
-  outline: none;
-  background: var(--cp-card-raised);
-  box-shadow:
-    inset 0 0 0 1.5px var(--cp-accent),
-    0 0 0 4px color-mix(in oklab, var(--cp-accent) 18%, transparent);
-}
-.control input[aria-invalid='true'],
-.control textarea[aria-invalid='true'] {
-  box-shadow: inset 0 0 0 1.5px var(--sys-red);
-}
+
 .control input[type='range'] {
   inline-size: 100%;
   accent-color: var(--cp-accent);
 }
-.control label {
-  font-size: var(--type-subheadline-size, 15px);
-}
+
 .control output {
   display: block;
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: var(--fill-4);
-  font-size: var(--type-body-size, 17px);
-  font-weight: 600;
-}
-.control [role='note'] {
-  margin: 0;
-  color: var(--label-2);
-  line-height: 1.6;
-}
-
-/* Text questions (inside QuestionControl's display:contents wrapper): TextAnswerField renders the title as its <label> (the
-   approved contract — the textbox is named by it), so it takes the same
-   display typography as the h2 of other question types. */
-.control > div > div:has(> label[for]:first-child) {
-  display: grid;
-  gap: 10px;
-}
-.control > div > div:has(> label[for]:first-child) > label:first-child {
-  margin: 0 0 4px;
-  color: var(--label);
-  font-size: var(--cp-display-m);
-  line-height: var(--cp-display-leading);
-  letter-spacing: var(--cp-display-tracking);
+  text-align: center;
+  font-size: 16px;
   font-weight: 700;
-  text-wrap: balance;
-}
-.control > div > div:has(> label[for]:first-child) > p {
-  margin: 0;
-  color: var(--label-2);
-  font-size: var(--type-footnote-size, 13px);
-  line-height: 1.45;
-  text-align: start;
-}
-.control > div > div:has(> label[for]:first-child) > p[id$='-error'] {
-  color: var(--sys-red-text, var(--label));
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
 }
 
-/* ---------- actions ---------- */
-.actions {
+/* ---------- Stable primary navigation row ---------- */
+.stageFooter {
   display: flex;
-  gap: 10px;
-}
-.back {
-  flex: none;
-  inline-size: 52px;
-  padding-inline: 0;
-}
-.forward {
-  flex: 1;
-}
-
-.saveRow {
-  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-block-size: 44px;
+  padding-block-start: 8px;
+  min-inline-size: 0;
 }
-.saveStatus {
+
+.footerStart {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.footerEnd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.navIconBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--separator) 80%, transparent);
+  background: transparent;
+  color: var(--label);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+.navIconBtn:hover:not(:disabled) {
+  background: var(--fill-4);
+}
+
+.navIconBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.navIconBtn:focus-visible {
+  outline: 2px solid var(--cp-accent-ring, var(--tint));
+  outline-offset: 2px;
+}
+
+.stepCounter {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stepSep {
+  color: var(--label-3);
+  font-weight: 400;
+}
+
+/* Separate lightweight row for optional Clear answer + Skip */
+.secondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding-block-start: 2px;
+}
+
+.skipBtn,
+.textActionBtn {
+  min-block-size: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--label-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.skipBtn:hover:not(:disabled),
+.textActionBtn:hover:not(:disabled) {
+  background: var(--fill-4);
+  color: var(--label);
+}
+
+.skipBtn:focus-visible,
+.textActionBtn:focus-visible {
+  outline: 2px solid var(--cp-accent-ring, var(--tint));
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .skipBtn,
+  .textActionBtn,
+  .saveActionBtn {
+    min-block-size: 44px;
+  }
+}
+
+/* ---------- Notices, loading, done, history ---------- */
+.notice {
+  position: sticky;
+  inset-block-start: var(--cpq-header-offset);
+  z-index: 15;
+  display: grid;
   gap: 6px;
   margin: 0;
-  color: var(--label-2);
-  font-size: var(--type-footnote-size, 13px);
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  scroll-margin-block-start: var(--cpq-header-offset);
 }
-.saveStatus[data-tone='ok'] {
-  color: var(--sys-green-text, var(--label-2));
-}
-.saveStatus[data-tone='error'] {
+
+.notice[data-tone='error'] {
+  background:
+    linear-gradient(
+      var(--tinted-red, var(--fill-4)),
+      var(--tinted-red, var(--fill-4))
+    ),
+    var(--cp-canvas);
   color: var(--sys-red-text, var(--sys-red));
 }
 
-.notice {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: 16px;
-  font-size: var(--type-subheadline-size, 15px);
-}
-.notice[data-tone='error'] {
-  background: var(--tinted-red, var(--fill-4));
-  color: var(--sys-red-text, var(--label));
-}
 .notice[data-tone='warning'] {
-  background: var(--tinted-orange, var(--fill-4));
-  color: var(--sys-orange-text, var(--label));
+  background:
+    linear-gradient(
+      var(--tinted-orange, var(--fill-4)),
+      var(--tinted-orange, var(--fill-4))
+    ),
+    var(--cp-canvas);
+  color: var(--sys-orange-text, var(--sys-orange));
 }
 
 .loading {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  margin: 40px auto;
   color: var(--label-2);
-}
-.spin {
-  animation: spin 0.9s linear infinite;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+  font-size: 15px;
 }
 
-/* ---------- submitted ---------- */
 .done {
   display: grid;
   justify-items: center;
-  gap: 10px;
-  padding: clamp(28px, 6vw, 48px) 20px;
-  border-radius: var(--cp-radius-card);
-  background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  gap: 12px;
+  padding: clamp(28px, 6vw, 48px) 16px;
   text-align: center;
-  animation: rise 600ms var(--cp-ease-out) both;
 }
+
 .doneIcon {
   display: grid;
   place-items: center;
   inline-size: 64px;
   block-size: 64px;
   border-radius: 999px;
-  background: var(--sys-green);
-  color: var(--on-tint, #fff);
-  animation: pop 520ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  background: var(--tinted-green, var(--cp-accent-soft));
+  color: var(--sys-green-text, var(--cp-accent-text));
 }
+
 .doneStatus {
   margin: 0;
-  color: var(--label-2);
-  font-size: var(--type-footnote-size, 13px);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sys-green-text, var(--cp-accent-text));
 }
+
 .doneTitle {
   margin: 0;
-  font-size: var(--cp-display-m);
+  font-size: clamp(22px, 3vw, 28px);
 }
+
 .doneBody {
   margin: 0;
-  max-inline-size: 36ch;
+  max-inline-size: 46ch;
   color: var(--label-2);
+  font-size: 15px;
   line-height: 1.5;
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@keyframes pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
 }
 
 .history {
-  margin-block-start: 8px;
+  margin-block-start: 16px;
+}
+
+.spin {
+  animation: cpq-spin 900ms linear infinite;
+}
+
+@keyframes cpq-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 480px) {
+  .page {
+    --cpq-header-offset: max(76px, calc(env(safe-area-inset-top) + 68px));
+  }
+  .main {
+    padding-inline: 16px;
+  }
+  .stageGroup {
+    gap: 16px;
+  }
+  .stageHeader {
+    gap: 10px;
+  }
+  .h1 {
+    font-size: 18px;
+  }
+  .profileInline {
+    font-size: 13px;
+  }
+  .title {
+    font-size: 22px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spin,
-  .done,
-  .doneIcon {
+  .main,
+  .progressFill,
+  .navIconBtn,
+  .saveActionBtn,
+  .skipBtn,
+  .textActionBtn {
+    transition: none;
+  }
+  .spin {
     animation: none;
   }
 }

@@ -27,6 +27,8 @@ import {
   compatibleOperators,
   formatWesternNumber,
   hasChoices,
+  isNonAnswerable,
+  orderedQuestions,
 } from '../../../lib/forms/builder-model';
 import {
   addCondition,
@@ -56,10 +58,12 @@ const pathKey = (path: RulePath) => (path.length ? path.join('.') : 'root');
 type Ctx = {
   locale: Locale;
   uid: string;
+  ruleQuestionId: string;
   rule: RuleGroup;
   /** Every other question in the form (labels, choices). */
   others: readonly StaffFormQuestion[];
   questionPositions: ReadonlyMap<string, number>;
+  questionNumbers: ReadonlyMap<string, number>;
   currentPosition: number;
   /** Questions a condition may depend on (answerable, acyclic). */
   candidates: readonly StaffFormQuestion[];
@@ -143,12 +147,22 @@ export function RuleGroupBuilder({
     else setAnnouncement(msg);
   };
 
+  const ordered = orderedQuestions(form);
+  const questionNumbers = new Map<string, number>();
+  {
+    let n = 0;
+    for (const item of ordered) {
+      if (item.type !== 'displayOnly') n++;
+      questionNumbers.set(item.id, n);
+    }
+  }
+
   const ctx: Ctx = {
     locale,
-    questionPositions: new Map(
-      form.questions.map(({ id }, index) => [id, index]),
-    ),
-    currentPosition: form.questions.findIndex(({ id }) => id === question.id),
+    ruleQuestionId: question.id,
+    questionPositions: new Map(ordered.map(({ id }, index) => [id, index])),
+    questionNumbers,
+    currentPosition: ordered.findIndex(({ id }) => id === question.id),
     uid,
     rule,
     others,
@@ -467,20 +481,54 @@ function ConditionRow({
       setCondition(rule, path, index, next),
       m['s93.fr.announceConditionChanged'],
     );
-  // The current source stays selectable even if it would now form a cycle elsewhere.
-  const questionData = [
-    ...candidates,
-    ...(source && !candidates.some((c) => c.id === source.id) ? [source] : []),
-  ].map((o) => ({
-    value: o.id,
-    label: o.label[locale] || o.label.en || o.id,
-    description:
-      (ctx.questionPositions.get(o.id) ?? -1) > ctx.currentPosition
+  const isSourceEligible = candidates.some(
+    (c) => c.id === condition.questionId,
+  );
+  const invalidReason = isSourceEligible
+    ? null
+    : condition.questionId === ctx.ruleQuestionId
+      ? locale === 'ar'
+        ? 'السؤال ماينفعش يعتمد على نفسه'
+        : 'Cannot depend on itself'
+      : !source
         ? locale === 'ar'
-          ? 'جاي بعد السؤال ده'
-          : 'Comes after this question'
-        : undefined,
-  }));
+          ? 'السؤال المرجعي غير موجود'
+          : 'Referenced question is missing'
+        : isNonAnswerable(source.type)
+          ? locale === 'ar'
+            ? 'العنصر ده بدون إجابة'
+            : 'Cannot depend on a non-answerable item'
+          : (ctx.questionPositions.get(source.id) ?? -1) >= ctx.currentPosition
+            ? locale === 'ar'
+              ? 'السؤال ده جاي بعد السؤال الحالي — اختار سؤال سابق'
+              : 'Comes later in the form — pick an earlier question'
+            : locale === 'ar'
+              ? 'شرط دائري غير صالح — اختار سؤال سابق'
+              : 'Creates a dependency loop — pick an earlier question';
+  const questionData = [
+    ...candidates.map((o) => {
+      const base = o.label[locale] || o.label.en || o.id;
+      const n = ctx.questionNumbers.get(o.id);
+      return {
+        value: o.id,
+        label: n && o.type !== 'displayOnly' ? `Q${n} · ${base}` : base,
+      };
+    }),
+    ...(!isSourceEligible && condition.questionId
+      ? [
+          {
+            value: condition.questionId,
+            label: `${locale === 'ar' ? 'غير صالح:' : 'Invalid:'} ${
+              source
+                ? source.label[locale] || source.label.en || source.id
+                : condition.questionId
+            }`,
+            description: invalidReason ?? undefined,
+            disabled: true,
+          },
+        ]
+      : []),
+  ];
 
   const valueField =
     condition.operator === 'isAnswered' ? null : source?.type === 'boolean' ? (
@@ -551,9 +599,18 @@ function ConditionRow({
         '{n}',
         formatWesternNumber(index + 1),
       )}
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-1 gap-y-2 rounded-xl bg-background-secondary py-2.5 ps-2.5 pe-1"
+      data-invalid={!isSourceEligible || undefined}
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-1 gap-y-2 rounded-xl bg-background-secondary py-2.5 ps-2.5 pe-1 data-[invalid=true]:ring-1 data-[invalid=true]:ring-[var(--sys-red)]"
       data-rule-row={`${key}-c${index}`}
     >
+      {invalidReason ? (
+        <p
+          role="alert"
+          className="col-span-2 m-0 px-1 text-caption-1 font-medium text-[var(--sys-red-text)]"
+        >
+          {invalidReason}
+        </p>
+      ) : null}
       <div className="grid min-w-0 gap-2 @md:grid-cols-2">
         <div data-rule-focus={`${key}-c${index}`} className="min-w-0">
           <Select

@@ -1,20 +1,14 @@
 'use client';
 
 /**
- * P5-1 Client intake questionnaire (Client Portal view).
- *
- * PROVENANCE: the state machine below (answers, progression, autosave with
- * retry/backoff, conflict reload, submit/correct, CR-007/CR-008 fixes) is
- * copied VERBATIM from components/forms/QuestionFlow.tsx lines 144-677 at
- * worktree HEAD a105cff1 + PO edits. QuestionFlow is shared with the WO
- * studio preview and carries a PO edit, so it is not restyled in place
- * (DESIGN-DECISIONS D-FORM-1). Any fix to that logic must be mirrored here.
- * Controls are the exported QuestionControl, restyled by scoped CSS only.
- * Contract kept for e2e: h1 = forms.title, question h2s, Previous/Next are
- * the first two buttons, success announced in a status region.
+ * Unified Client Intake Questionnaire (Approval Card shell + QuestionControlRegistry).
+ * - Uses SectionStepper (adapted from 21st.dev MultiStepForm, id 9660) with real
+ *   form sections only (NO Review step in Intake).
+ * - Footer inside the card: Previous arrow, single step counter, Skip (optional only),
+ *   Clear answer (explicit), Next (Send style) or IntakeSubmitButton (last step).
+ * - Save status + Save now / Retry grouped directly below the card footer.
  */
 import { AnimatePresence, motion } from 'motion/react';
-import { usePrefersReducedMotion } from '../core/usePrefersReducedMotion';
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,6 +17,7 @@ import {
   LoaderCircle,
 } from 'lucide-react';
 import {
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -32,12 +27,18 @@ import {
 } from 'react';
 import { evaluateProgression } from '../../../lib/forms/progression';
 import {
-  answersForClientProgression,
   answersForBudgetSelection,
+  answersForClientProgression,
+  answersForGenderSelection,
+  answersForMealCountSelection,
   applicableClientAnswers,
   setClientAnswer,
 } from '../../../lib/forms/client-answer-state';
-import { validateAnswerSet } from '../../../lib/forms/validation';
+import {
+  getGroupedCompanionQuestions,
+  resolveQuestionPresentation,
+} from '../../../lib/forms/presentation';
+import { isAnswered, validateAnswerSet } from '../../../lib/forms/validation';
 import type {
   FormAnswer,
   FormAnswerSet,
@@ -57,21 +58,37 @@ import {
   CorrectionHistory,
   type AnswerHistoryEntry,
 } from '../../forms/CorrectionHistory';
-import {
-  QuestionControl,
-  shouldAutoAdvanceAfterAnswer,
-  type AnswerChangeMeta,
-  type FormsClientAdapter,
-  type LabeledQuestion,
+import type {
+  FormsClientAdapter,
+  LabeledQuestion,
 } from '../../forms/QuestionFlow';
+import { QuestionControlRegistry } from '../../forms/intake-controls/QuestionControlRegistry';
+import { IntakeSubmitButton } from '../../forms/intake-controls/IntakeSubmitButton';
+import { NextSendButton } from '../../forms/intake-controls/NextSendButton';
+import { RollingCounter } from '../../forms/intake-controls/RollingCounter';
 import { CpButton } from '../core/CpButton';
-import { spring } from '../core/motion';
+import { usePrefersReducedMotion } from '../core/usePrefersReducedMotion';
+import { IntakeSmokeBackdrop } from './IntakeSmokeBackdrop';
+import { SectionStepper, type StepperSection } from './SectionStepper';
 import styles from './CpQuestionnaire.module.css';
+
+type FormSectionMeta = {
+  id: string;
+  title: { en: string; ar: string };
+};
+
+function isReadOnlyProfileOrDisplay(q: Pick<FormQuestion, 'type'>): boolean {
+  return (
+    q.type === 'profileText' ||
+    q.type === 'computedAge' ||
+    q.type === 'displayOnly'
+  );
+}
 
 type Props = {
   locale: Locale;
   formTitle?: { en: string; ar: string };
-  sections?: readonly { id: string; title: { en: string; ar: string } }[];
+  sections?: readonly FormSectionMeta[];
   questions: readonly LabeledQuestion[];
   adapter: FormsClientAdapter;
   assignmentId: string;
@@ -82,37 +99,17 @@ type Props = {
     'ready' | 'loading' | 'missing-required' | 'submitted' | 'conflict';
   history?: readonly AnswerHistoryEntry[];
   relationshipActive?: boolean;
-  /** Journey chrome (wordmark + rail); must not contain buttons (e2e order). */
   header?: ReactNode;
-  /** Fired once when a first submission is confirmed by the server (P6-1 hand-off). */
   onSubmitted?: () => void;
+  /** True on a client's first pending intake so successful submit hands straight
+   * to IntakeIntro without flashing the done/revision screen underneath. */
   handoffToIntro?: boolean;
 };
-
-function progressText(
-  template: string,
-  current: number,
-  total: number,
-  locale: Locale,
-) {
-  return template.split(/(\{current\}|\{total\})/g).map((part, i) =>
-    part === '{current}' ? (
-      <Bidi key={i} dir="ltr">
-        {formatUiNumber(current, locale)}
-      </Bidi>
-    ) : part === '{total}' ? (
-      <Bidi key={i} dir="ltr">
-        {formatUiNumber(total, locale)}
-      </Bidi>
-    ) : (
-      part
-    ),
-  );
-}
 
 export function CpQuestionnaire({
   locale,
   formTitle,
+  sections = [],
   questions,
   adapter,
   assignmentId,
@@ -126,7 +123,6 @@ export function CpQuestionnaire({
   onSubmitted,
   handoffToIntro = false,
 }: Props) {
-  // ---- BEGIN verbatim QuestionFlow state machine (lines 144-677) ----
   const messages = getMessages(locale);
   const runtimeQuestions = useMemo(
     () =>
@@ -172,22 +168,31 @@ export function CpQuestionnaire({
   const inFlight = useRef(false);
   const pending = useRef(false);
   const conflicted = useRef(initialState === 'conflict');
-  // CR-007: a save that failed with a permanent client error ('error'
-  // status) must not be re-sent automatically. The flag is cleared when
-  // the user changes an answer, when a save succeeds, or when the user
-  // presses the explicit retry/save control (persist(true)).
   const permanentSaveErrorRef = useRef(false);
   const wakeRetry = useRef<(() => void) | undefined>(undefined);
   const intentKey = useRef<string | undefined>(undefined);
   const revisionRef = useRef(revision);
   const dirtySince = useRef<number | undefined>(undefined);
-  const [questionId, setQuestionId] = useState<string | undefined>(
-    () =>
-      evaluateProgression({
-        questions: runtimeQuestions,
-        answers: applicableClientAnswers(runtimeQuestions, initialAnswers),
-      }).applicableQuestionIds[0],
+  const [stepRequiredError, setStepRequiredError] = useState<string | null>(
+    null,
   );
+  const [controlInvalid, setControlInvalid] = useState(false);
+  const handleValidityChange = useCallback((valid: boolean) => {
+    setControlInvalid(!valid);
+  }, []);
+  const cardHeadingRef = useRef<HTMLHeadingElement>(null);
+
+  const [questionId, setQuestionId] = useState<string | undefined>(() => {
+    const first = evaluateProgression({
+      questions: runtimeQuestions,
+      answers: applicableClientAnswers(runtimeQuestions, initialAnswers),
+    }).stepQuestionIds.find((qid) => {
+      const q = runtimeQuestions.find((x) => x.id === qid);
+      return q ? !isReadOnlyProfileOrDisplay(q) : false;
+    });
+    return first;
+  });
+
   const progression = useMemo(
     () =>
       evaluateProgression({
@@ -200,19 +205,70 @@ export function CpQuestionnaire({
       }),
     [answers, questionId, runtimeQuestions],
   );
-  const current = progression.currentQuestion
-    ? (questions.find(({ id }) => id === progression.currentQuestion?.id) ??
-      null)
-    : null;
-  const index = current ? progression.stepQuestionIds.indexOf(current.id) : -1;
+
+  const answerableStepIds = useMemo(
+    () =>
+      progression.stepQuestionIds.filter((qid) => {
+        const q = runtimeQuestions.find((item) => item.id === qid);
+        return q ? !isReadOnlyProfileOrDisplay(q) : false;
+      }),
+    [progression.stepQuestionIds, runtimeQuestions],
+  );
+
+  const profileSummaryItems = useMemo(
+    () =>
+      questions
+        .filter(
+          (q) =>
+            (q.type === 'profileText' || q.type === 'computedAge') &&
+            Boolean(profileValues[q.id]?.trim()),
+        )
+        .map((q) => ({
+          id: q.id,
+          label: q.title[locale],
+          value: profileValues[q.id] ?? '',
+          isAge: q.type === 'computedAge',
+        })),
+    [questions, profileValues, locale],
+  );
+
+  const current =
+    progression.currentQuestion &&
+    !isReadOnlyProfileOrDisplay(progression.currentQuestion)
+      ? (questions.find(({ id }) => id === progression.currentQuestion?.id) ??
+        null)
+      : (questions.find(({ id }) => id === answerableStepIds[0]) ?? null);
+
+  const index = current ? answerableStepIds.indexOf(current.id) : -1;
+  const previousStepId =
+    index > 0 ? (answerableStepIds[index - 1] ?? null) : null;
+  const nextStepId =
+    index >= 0 && index < answerableStepIds.length - 1
+      ? (answerableStepIds[index + 1] ?? null)
+      : null;
+  const isLastStep = current !== null && nextStepId === null;
+
   const applicableIds = useMemo(
     () => new Set(progression.applicableQuestionIds),
     [progression.applicableQuestionIds],
   );
+
+  const applicableLabeledQuestions = useMemo(
+    () => questions.filter((q) => applicableIds.has(q.id)),
+    [questions, applicableIds],
+  );
+
+  const companionQuestions = useMemo(
+    () =>
+      current
+        ? getGroupedCompanionQuestions(current, applicableLabeledQuestions)
+        : [],
+    [current, applicableLabeledQuestions],
+  );
+
   const [localHistory, setLocalHistory] = useState<
     readonly AnswerHistoryEntry[]
   >([]);
-
   const [removedQuestionIds, setRemovedQuestionIds] = useState<Set<string>>(
     () => new Set(),
   );
@@ -227,19 +283,16 @@ export function CpQuestionnaire({
       historyEntries.map((entry) => ({
         ...entry,
         answers: Object.fromEntries(
-          Object.entries(entry.answers).filter(([questionId]) =>
-            applicableIds.has(questionId),
+          Object.entries(entry.answers).filter(([qid]) =>
+            applicableIds.has(qid),
           ),
         ),
       })),
     [applicableIds, historyEntries],
   );
 
-  function updateAnswer(
-    id: string,
-    value: FormAnswer | undefined,
-    meta?: AnswerChangeMeta,
-  ) {
+  function updateAnswer(id: string, value: FormAnswer | undefined) {
+    setStepRequiredError(null);
     if (value === undefined) {
       if (hasSubmitted) {
         setRemovedQuestionIds((prev) => new Set(prev).add(id));
@@ -253,12 +306,26 @@ export function CpQuestionnaire({
       });
     }
     let next = setClientAnswer(
-      applicableClientAnswers(runtimeQuestions, answers),
+      applicableClientAnswers(runtimeQuestions, latestAnswers.current),
       id,
       value,
     );
-    if (id === 'N08' && typeof value === 'string') {
-      next = answersForBudgetSelection(next, value);
+    if (id === 'N08') {
+      next = answersForBudgetSelection(
+        next,
+        typeof value === 'string' ? value : undefined,
+      );
+    }
+    if (id === 'B06' && typeof value === 'string') {
+      next = answersForGenderSelection(next, value);
+    }
+    if (id === 'N07.meal_count') {
+      next = answersForMealCountSelection(
+        next,
+        typeof value === 'string' || typeof value === 'number'
+          ? value
+          : undefined,
+      );
     }
     const currentAnswers = applicableClientAnswers(runtimeQuestions, next);
     setAnswers(currentAnswers);
@@ -269,25 +336,7 @@ export function CpQuestionnaire({
     dirtyRef.current = true;
     setDirty(true);
     setSaveError(false);
-    // The payload changed, so a previously permanent save error no longer
-    // blocks autosave: the next automatic save sends the new answers.
     permanentSaveErrorRef.current = false;
-    // WCAG 3.2.2: arrow-key browsing of a radiogroup must not change context.
-    if (shouldAutoAdvanceAfterAnswer(current?.type) && !meta?.viaArrowKey) {
-      const nextProgression = evaluateProgression({
-        questions: runtimeQuestions,
-        answers: currentAnswers,
-        currentQuestionId: id,
-      });
-      const firstMissing = nextProgression.missingRequiredQuestionIds[0];
-      setQuestionId(
-        firstMissing === 'N08.foods'
-          ? 'N08'
-          : (firstMissing ?? (id === 'N08.foods' ? 'N08' : id)),
-      );
-    } else {
-      setQuestionId(id === 'N08.foods' ? 'N08' : id);
-    }
     setState('ready');
   }
 
@@ -343,9 +392,6 @@ export function CpQuestionnaire({
 
   async function persist(force = false) {
     if (conflicted.current) return false;
-    // CR-007: after a permanent client error, do not re-send the same
-    // payload automatically. Only an explicit retry (force) may try again;
-    // an answer change clears the flag in updateAnswer.
     if (permanentSaveErrorRef.current && !force) return false;
     if (inFlight.current) {
       if (wakeRetry.current) wakeRetry.current();
@@ -429,12 +475,8 @@ export function CpQuestionnaire({
               applicableClientAnswers(runtimeQuestions, latestAnswers.current),
             );
           if (changedDuringSave) {
-            // The user already changed an answer: the pending retry in the
-            // finally block must send the new payload, so do not block it.
             intentKey.current = crypto.randomUUID();
           } else {
-            // Permanent client error for the current payload: keep the
-            // save-error state and stop automatic re-sends of it.
             permanentSaveErrorRef.current = true;
           }
           return false;
@@ -505,14 +547,6 @@ export function CpQuestionnaire({
     };
   }, [dirty, saving, saveError]);
 
-  /**
-   * CR-008: after a successful submission or correction, re-fetch the
-   * submitted record with the existing loader and rebuild the
-   * just-appended history entry from the server's authoritative answers
-   * and revision. Silent and best-effort: when the loader is absent or
-   * the fetch fails, the locally appended entry stays as-is and no error
-   * state is shown for the (already successful) submission.
-   */
   async function refreshSubmittedHistory(entryVersion: number) {
     const loader = adapter.reloadSubmitted;
     if (!loader) return;
@@ -536,7 +570,7 @@ export function CpQuestionnaire({
         ),
       );
     } catch {
-      // Keep the locally appended entry.
+      // Best-effort refresh only.
     }
   }
 
@@ -570,8 +604,7 @@ export function CpQuestionnaire({
     }
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function performSubmit() {
     if (submittingRef.current) return;
     submittingRef.current = true;
     setSubmitting(true);
@@ -603,7 +636,10 @@ export function CpQuestionnaire({
         currentQuestionId: questionId,
       });
       if (!submissionProgression.complete) {
-        setQuestionId(submissionProgression.missingRequiredQuestionIds[0]);
+        const missingId = submissionProgression.missingRequiredQuestionIds[0];
+        const targetId = missingId === 'N08.foods' ? 'N08' : missingId;
+        setQuestionId(targetId);
+        setStepRequiredError(targetId ?? null);
         setState('missing-required');
         return;
       }
@@ -644,21 +680,22 @@ export function CpQuestionnaire({
             answers: hasSubmitted ? correctionAnswers : submissionAnswers,
           },
         ]);
+        const isFirstIntroHandoff = handoffToIntro && !submittedOnce.current;
+        if (isFirstIntroHandoff) {
+          submittedOnce.current = true;
+          onSubmitted?.();
+          setState('submitted');
+          submittingRef.current = false;
+          setSubmitting(false);
+          return;
+        }
         setState('submitted');
-        // S74-R21: the submission is confirmed here — end the submitting
-        // phase before the best-effort history refresh. While submitting
-        // is true the form stays locked, which disables the history Clear
-        // buttons at reduced opacity (3.99:1) and fails axe
-        // color-contrast in the submitted state. The refresh is a read,
-        // not part of the submission, and must not hold the lock.
         submittingRef.current = false;
         setSubmitting(false);
-        // CR-008: refresh the just-appended history entry from the server
-        // so the displayed history shows the authoritative answers and
-        // revision instead of the client-side guess, without a reload.
         await refreshSubmittedHistory(nextRev);
-      } else
+      } else {
         setState(result.status === 'conflict' ? 'conflict' : 'submit-error');
+      }
     } catch {
       setState('submit-error');
     } finally {
@@ -666,12 +703,19 @@ export function CpQuestionnaire({
       setSubmitting(false);
     }
   }
-  // ---- END verbatim QuestionFlow state machine (lines 144-677) ----
+
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isLastStep) {
+      void performSubmit();
+    } else {
+      goToNextStep(false);
+    }
+  }
 
   const t = cpCopy(locale);
   const reduced = usePrefersReducedMotion();
   const submittedOnce = useRef(initialState === 'submitted');
-  // Slide direction: derived state updated during render (no refs read in render).
   const [lastIndex, setLastIndex] = useState(index);
   const [direction, setDirection] = useState(1);
   if (index !== lastIndex) {
@@ -685,26 +729,125 @@ export function CpQuestionnaire({
     }
   }, [state, onSubmitted]);
 
-  const submitted = state === 'submitted' && !handoffToIntro;
+  const submitted = state === 'submitted';
+  const suppressingForIntro = submitted && handoffToIntro;
   const locked = state === 'conflict' || state === 'submitting' || submitting;
-  const total = progression.stepQuestionIds.length;
-  const ratio = total > 0 ? Math.min(1, (index + 1) / total) : 0;
-  const dirX = (locale === 'ar' ? -1 : 1) * direction;
+  const total = answerableStepIds.length;
+  const slideDir = (direction >= 0 ? 1 : -1) * (locale === 'ar' ? -1 : 1);
   const Back = locale === 'ar' ? ArrowRight : ArrowLeft;
-  const Forward = locale === 'ar' ? ArrowLeft : ArrowRight;
 
-  const saveLabel =
-    state === 'conflict'
-      ? messages['forms.conflictTitle']
-      : saving
-        ? messages['forms.saving']
-        : saveError
-          ? messages['forms.saveFailed']
-          : dirty
-            ? messages['forms.unsaved']
-            : state === 'saved'
-              ? messages['forms.draftSaved']
-              : '';
+  // Dynamic sections derived strictly from form definition (NO Review section in Intake!).
+  const orderedSections = useMemo<FormSectionMeta[]>(() => {
+    const byId = new Map<string, FormSectionMeta>();
+    for (const sec of sections) byId.set(sec.id, sec);
+    const seen: FormSectionMeta[] = [];
+    const added = new Set<string>();
+    for (const qid of answerableStepIds) {
+      const q = questions.find((x) => x.id === qid);
+      if (!q || added.has(q.sectionId)) continue;
+      added.add(q.sectionId);
+      seen.push(
+        byId.get(q.sectionId) ?? {
+          id: q.sectionId,
+          title: { en: q.sectionId, ar: q.sectionId },
+        },
+      );
+    }
+    return seen;
+  }, [sections, answerableStepIds, questions]);
+
+  const currentSectionId = current?.sectionId ?? orderedSections[0]?.id ?? '';
+
+  const stepperSections: StepperSection[] = orderedSections.map((sec) => {
+    const qids = answerableStepIds.filter(
+      (qid) => questions.find((x) => x.id === qid)?.sectionId === sec.id,
+    );
+    const answeredCount = qids.filter((qid) => isAnswered(answers[qid])).length;
+    const missingReq = qids.some((qid) => {
+      const q = runtimeQuestions.find((x) => x.id === qid);
+      return Boolean(q?.required && !isAnswered(answers[qid]));
+    });
+    const currentIdx = orderedSections.findIndex(
+      (s) => s.id === currentSectionId,
+    );
+    const secIdx = orderedSections.findIndex((s) => s.id === sec.id);
+    let stepState: StepperSection['state'] = 'upcoming';
+    if (sec.id === currentSectionId) {
+      stepState = 'current';
+    } else if (secIdx < currentIdx && !missingReq) {
+      stepState = 'completed';
+    } else if (qids.length > 0 && answeredCount === qids.length) {
+      stepState = 'completed';
+    }
+    return {
+      id: sec.id,
+      label: sec.title[locale],
+      state: stepState,
+      answeredCount,
+      totalCount: qids.length,
+    };
+  });
+
+  const currentMissingRequired =
+    Boolean(current && current.required && !isAnswered(answers[current.id])) &&
+    stepRequiredError === current?.id;
+
+  const pres = current ? resolveQuestionPresentation(current) : null;
+  const isPairedTagStep =
+    pres?.renderer === 'tagInput' && companionQuestions.length > 0;
+
+  const isWideStep =
+    pres?.renderer === 'elasticGallery' ||
+    pres?.renderer === 'anatomy' ||
+    pres?.renderer === 'infoCards' ||
+    pres?.renderer === 'chips';
+
+  const progressRatio =
+    total > 0 ? Math.min(1, Math.max(0.04, (index + 1) / total)) : 0;
+
+  const compactProfileLine = profileSummaryItems
+    .map((item) => item.value)
+    .filter(Boolean)
+    .join(' · ');
+
+  function goToNextStep(skip = false) {
+    if (!current) return;
+    if (!skip && controlInvalid) {
+      return;
+    }
+    if (
+      !skip &&
+      current.required &&
+      !isAnswered(latestAnswers.current[current.id])
+    ) {
+      setStepRequiredError(current.id);
+      return;
+    }
+    setStepRequiredError(null);
+    setControlInvalid(false);
+    void saveRef.current();
+    if (nextStepId) {
+      setQuestionId(nextStepId);
+      requestAnimationFrame(() => {
+        cardHeadingRef.current?.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function handleSelectSection(sectionId: string) {
+    setStepRequiredError(null);
+    setControlInvalid(false);
+    void saveRef.current();
+    const firstInSection = answerableStepIds.find(
+      (qid) => questions.find((x) => x.id === qid)?.sectionId === sectionId,
+    );
+    if (firstInSection) {
+      setQuestionId(firstInSection);
+    }
+  }
+
+  const displayTitle = formTitle?.[locale]?.trim() || messages['forms.title'];
+
   const saveTone =
     saveError || state === 'conflict'
       ? 'error'
@@ -716,9 +859,38 @@ export function CpQuestionnaire({
             ? 'ok'
             : 'idle';
 
+  const saveShortText =
+    state === 'conflict'
+      ? messages['forms.conflictTitle']
+      : saving
+        ? messages['forms.saving']
+        : saveError
+          ? messages['forms.retrySave']
+          : dirty
+            ? messages['forms.saveNow']
+            : state === 'saved'
+              ? locale === 'ar'
+                ? 'تم الحفظ'
+                : 'Saved'
+              : '';
+
+  const saveAnnouncement =
+    state === 'conflict'
+      ? messages['forms.conflictTitle']
+      : saving
+        ? messages['forms.saving']
+        : saveError
+          ? messages['forms.saveFailed']
+          : dirty
+            ? messages['forms.unsaved']
+            : state === 'saved'
+              ? saveShortText
+              : '';
+
   if (state === 'loading') {
     return (
       <div className={styles.page}>
+        <IntakeSmokeBackdrop />
         {header}
         <main className={styles.main} aria-busy="true">
           <p role="status" className={styles.loading}>
@@ -732,9 +904,15 @@ export function CpQuestionnaire({
   if (progression.errors.length > 0) {
     return (
       <div className={styles.page}>
+        <IntakeSmokeBackdrop />
         {header}
         <main className={styles.main}>
-          <p role="alert" className={styles.notice} data-tone="error">
+          <p
+            role="alert"
+            className={styles.notice}
+            data-tone="error"
+            data-notice-placement="below-header"
+          >
             {messages['forms.invalidForm']}
           </p>
         </main>
@@ -744,53 +922,56 @@ export function CpQuestionnaire({
 
   return (
     <div className={styles.page}>
+      <IntakeSmokeBackdrop />
       {header}
-      <main className={styles.main}>
-        <div className={styles.top}>
-          <p className={styles.eyebrow}>{t('form.eyebrow')}</p>
-          <h1 className={styles.h1}>
-            {formTitle?.[locale]?.trim() || messages['forms.title']}
-          </h1>
-          {!submitted && current ? (
-            <div className={styles.progressRow}>
-              <div className={styles.bar} aria-hidden>
-                <motion.span
-                  className={styles.barFill}
-                  initial={false}
-                  animate={{ scaleX: ratio }}
-                  transition={reduced ? { duration: 0 } : spring.calm}
-                />
-              </div>
-              <p className={styles.progress}>
-                {progressText(
-                  messages['forms.progress'],
-                  index + 1,
-                  total,
-                  locale,
-                )}
-              </p>
-            </div>
-          ) : null}
-        </div>
-
+      <span
+        className="sr-only"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {saveAnnouncement}
+      </span>
+      <main
+        className={styles.main}
+        data-width={isWideStep ? 'wide' : 'reading'}
+      >
         {state === 'conflict' && (
-          <div role="status" className={styles.notice} data-tone="warning">
+          <div
+            role="status"
+            className={styles.notice}
+            data-tone="warning"
+            data-notice-placement="below-header"
+          >
             <strong>{messages['forms.conflictTitle']}</strong>
             <span>{messages['forms.conflictBody']}</span>
+            <CpButton tone="secondary" onClick={() => void reloadLatestDraft()}>
+              {messages['forms.reloadDraft']}
+            </CpButton>
           </div>
         )}
         {state === 'missing-required' && (
-          <p role="alert" className={styles.notice} data-tone="error">
+          <p
+            role="alert"
+            className={styles.notice}
+            data-tone="error"
+            data-notice-placement="below-header"
+          >
             {messages['forms.submitMissing']}
           </p>
         )}
         {state === 'submit-error' && (
-          <p role="alert" className={styles.notice} data-tone="error">
+          <p
+            role="alert"
+            className={styles.notice}
+            data-tone="error"
+            data-notice-placement="below-header"
+          >
             {messages['forms.submitFailed']}
           </p>
         )}
 
-        {submitted && (
+        {submitted && !suppressingForIntro && (
           <section className={styles.done} aria-labelledby="cpq-done">
             <span className={styles.doneIcon} aria-hidden>
               <Check size={28} strokeWidth={3} />
@@ -805,207 +986,286 @@ export function CpQuestionnaire({
           </section>
         )}
 
-        {!submitted && current && (
-          <form className={styles.flow} onSubmit={submit}>
-            <AnimatePresence mode="popLayout" initial={false} custom={dirX}>
-              <motion.section
-                key={current.id}
-                custom={dirX}
-                aria-label={current.title[locale]}
-                className={styles.question}
-                initial={
-                  reduced
-                    ? { opacity: 0 }
-                    : { opacity: 0, x: 28 * dirX, filter: 'blur(4px)' }
-                }
-                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-                exit={
-                  reduced
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        x: -20 * dirX,
-                        transition: { duration: 0.15 },
-                      }
-                }
-                transition={spring.ui}
-                onBlurCapture={(event) => {
-                  const target = event.relatedTarget;
-                  const submitAttempt =
-                    target instanceof HTMLButtonElement &&
-                    target.type === 'submit';
-                  if (dirty && !submitAttempt) void saveRef.current();
-                }}
-              >
-                {current.privacy === 'health' && (
-                  <p className={styles.health}>
-                    {messages['forms.aboutHealthData']}
-                  </p>
-                )}
-                {current.type !== 'shortText' &&
-                  current.type !== 'longText' && (
-                    <h2 className={styles.title}>{current.title[locale]}</h2>
-                  )}
-                {current.description &&
-                  current.type !== 'shortText' &&
-                  current.type !== 'longText' && (
+        {(!submitted || suppressingForIntro) && current && (
+          <form className={styles.flow} onSubmit={handleFormSubmit} noValidate>
+            <div className={styles.stageGroup}>
+              {/* Top row: form title + client identity at logical start, 3 connected animated icons at logical end */}
+              <div className={styles.stageHeader}>
+                <div className={styles.stageHeaderInfo}>
+                  <h1 className={styles.h1}>{displayTitle}</h1>
+                  {compactProfileLine ? (
+                    <p className={styles.profileInline}>
+                      <Bidi dir="auto">{compactProfileLine}</Bidi>
+                    </p>
+                  ) : null}
+                </div>
+                {stepperSections.length > 1 ? (
+                  <SectionStepper
+                    locale={locale}
+                    variant="icons"
+                    sections={stepperSections}
+                    onSelect={handleSelectSection}
+                  />
+                ) : null}
+              </div>
+
+              {/* Single slim animated progress track reflecting real visible question sequence */}
+              <div className={styles.progressTrack} aria-hidden="true">
+                <div
+                  className={styles.progressFill}
+                  style={{ transform: `scaleX(${progressRatio})` }}
+                />
+              </div>
+
+              {/* Question body — natural flow height so tall controls (anatomy, tags) never overlap footer */}
+              <AnimatePresence mode="wait" initial={false} custom={slideDir}>
+                <motion.section
+                  key={current.id}
+                  custom={slideDir}
+                  aria-label={current.title[locale]}
+                  className={styles.question}
+                  data-type={current.type}
+                  data-renderer={pres?.renderer}
+                  initial={
+                    reduced ? { opacity: 0 } : { opacity: 0, x: 36 * slideDir }
+                  }
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={
+                    reduced
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          x: -28 * slideDir,
+                          transition: { duration: 0.15, ease: [0, 0, 0.58, 1] },
+                        }
+                  }
+                  transition={
+                    reduced
+                      ? { duration: 0.01 }
+                      : { duration: 0.28, ease: [0.23, 1, 0.32, 1] }
+                  }
+                  onBlurCapture={(event) => {
+                    const target = event.relatedTarget;
+                    const submitAttempt =
+                      target instanceof HTMLButtonElement &&
+                      target.type === 'submit';
+                    if (dirty && !submitAttempt) void saveRef.current();
+                  }}
+                >
+                  {/* Meta row: Required/Optional + health disclosure at logical start, ONE compact save control opposite */}
+                  <div className={styles.metaRow}>
+                    <div className={styles.metaStart}>
+                      <span
+                        className={
+                          current.required
+                            ? styles.requiredText
+                            : styles.optionalText
+                        }
+                      >
+                        {current.required
+                          ? messages['forms.required']
+                          : locale === 'ar'
+                            ? 'اختياري'
+                            : 'Optional'}
+                      </span>
+                      {current.privacy === 'health' ? (
+                        <span className={styles.healthInline}>
+                          <span className={styles.metaDot} aria-hidden>
+                            ·
+                          </span>
+                          {messages['forms.aboutHealthData']}
+                        </span>
+                      ) : null}
+                    </div>
+
+                    {!hasSubmitted ? (
+                      <div className={styles.saveSlot} data-tone={saveTone}>
+                        {saveTone === 'dirty' || saveTone === 'error' ? (
+                          <button
+                            type="button"
+                            className={styles.saveActionBtn}
+                            data-tone={saveTone}
+                            disabled={saving || (locked && !saveError)}
+                            onClick={() =>
+                              state === 'conflict'
+                                ? void reloadLatestDraft()
+                                : void persist(true)
+                            }
+                          >
+                            {saveTone === 'error' ? (
+                              <CloudOff size={14} aria-hidden />
+                            ) : null}
+                            <span>{saveShortText}</span>
+                          </button>
+                        ) : (
+                          <span
+                            className={styles.saveStatus}
+                            data-tone={saveTone}
+                          >
+                            {saveTone === 'busy' ? (
+                              <LoaderCircle
+                                size={14}
+                                className={styles.spin}
+                                aria-hidden
+                              />
+                            ) : saveTone === 'ok' ? (
+                              <Check size={14} strokeWidth={2.8} aria-hidden />
+                            ) : null}
+                            <span>{saveShortText}</span>
+                          </span>
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {!isPairedTagStep ? (
+                    <h2
+                      ref={cardHeadingRef}
+                      tabIndex={-1}
+                      className={styles.title}
+                    >
+                      {current.title[locale]}
+                    </h2>
+                  ) : null}
+
+                  {current.description && !isPairedTagStep ? (
                     <p className={styles.description}>
                       {current.description[locale]}
                     </p>
-                  )}
-                {current.required && (
-                  <p className={styles.required}>
-                    {messages['forms.required']}
-                  </p>
-                )}
-                <div className={styles.control}>
-                  <QuestionControl
-                    question={current}
-                    value={answers[current.id]}
-                    answers={answers}
-                    profileValue={profileValues[current.id]}
-                    locale={locale}
-                    messages={messages}
-                    disabled={locked}
-                    onChange={(value, meta) =>
-                      updateAnswer(current.id, value, meta)
-                    }
-                  />
-                  {current.id === 'N08' &&
-                    progression.applicableQuestionIds.includes('N08.foods') &&
-                    questions.find(({ id }) => id === 'N08.foods') && (
-                      <QuestionControl
-                        question={questions.find(
-                          ({ id }) => id === 'N08.foods',
-                        )!}
-                        value={answers['N08.foods']}
-                        answers={answers}
-                        profileValue={undefined}
-                        locale={locale}
-                        messages={messages}
-                        disabled={locked}
-                        onChange={(value) => updateAnswer('N08.foods', value)}
-                      />
-                    )}
-                </div>
-              </motion.section>
-            </AnimatePresence>
-
-            <div className={styles.actions}>
-              <CpButton
-                tone="secondary"
-                size="lg"
-                className={styles.back}
-                disabled={locked || !progression.previousQuestionId}
-                aria-label={messages['forms.previous']}
-                onClick={(event) => {
-                  event.preventDefault();
-                  void saveRef.current();
-                  setQuestionId(progression.previousQuestionId ?? undefined);
-                }}
-              >
-                <Back size={20} aria-hidden />
-              </CpButton>
-              {progression.nextQuestionId ? (
-                <CpButton
-                  type="button"
-                  size="lg"
-                  className={styles.forward}
-                  disabled={locked}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    void saveRef.current();
-                    setQuestionId(progression.nextQuestionId ?? undefined);
-                  }}
-                >
-                  {messages['forms.next']}
-                  <Forward size={18} aria-hidden />
-                </CpButton>
-              ) : (
-                <CpButton
-                  type="submit"
-                  size="lg"
-                  className={styles.forward}
-                  disabled={state === 'conflict' || state === 'submitting'}
-                  aria-busy={state === 'submitting' || undefined}
-                >
-                  {state === 'submitting' ? (
-                    <LoaderCircle
-                      size={18}
-                      className={styles.spin}
-                      aria-hidden
-                    />
                   ) : null}
-                  {
-                    messages[
-                      hasSubmitted ? 'forms.saveCorrection' : 'forms.submit'
-                    ]
-                  }
-                </CpButton>
-              )}
-            </div>
 
-            {state === 'conflict' && (
-              <CpButton
-                tone="secondary"
-                onClick={() => void reloadLatestDraft()}
-              >
-                {messages['forms.reloadDraft']}
-              </CpButton>
-            )}
-            {!current.required &&
-              answers[current.id] !== undefined &&
-              answers[current.id] !== '' && (
-                <CpButton
-                  tone="plain"
-                  disabled={locked}
-                  aria-label={`${messages['forms.clearAnswer']}: ${current.title[locale]}`}
-                  onClick={() => updateAnswer(current.id, undefined)}
-                >
-                  {messages['forms.clearAnswer']}
-                </CpButton>
-              )}
+                  <div className={styles.control}>
+                    <QuestionControlRegistry
+                      question={current}
+                      companionQuestions={companionQuestions}
+                      value={answers[current.id]}
+                      answers={answers}
+                      profileValue={profileValues[current.id]}
+                      locale={locale}
+                      messages={messages}
+                      disabled={locked}
+                      onChange={(value) => updateAnswer(current.id, value)}
+                      onCompanionChange={(cid, val) => updateAnswer(cid, val)}
+                      onValidityChange={handleValidityChange}
+                    />
+                  </div>
+
+                  {currentMissingRequired ? (
+                    <p role="alert" className={styles.fieldError}>
+                      {locale === 'ar'
+                        ? 'من فضلك جاوب على السؤال ده قبل ما تكمل.'
+                        : 'Please answer this question to continue.'}
+                    </p>
+                  ) : null}
+                </motion.section>
+              </AnimatePresence>
+
+              {/* Stable primary navigation row: Back + count at start, primary CTA at end */}
+              <div className={styles.stageFooter}>
+                <div className={styles.footerStart}>
+                  <button
+                    type="button"
+                    className={styles.navIconBtn}
+                    disabled={locked || !previousStepId}
+                    aria-label={messages['forms.previous']}
+                    onClick={() => {
+                      setStepRequiredError(null);
+                      setControlInvalid(false);
+                      void saveRef.current();
+                      if (previousStepId) setQuestionId(previousStepId);
+                    }}
+                  >
+                    <Back size={18} aria-hidden />
+                  </button>
+                  <span className={styles.stepCounter} dir="ltr">
+                    <RollingCounter value={formatUiNumber(index + 1, locale)} />
+                    <span className={styles.stepSep}> / </span>
+                    {formatUiNumber(total, locale)}
+                  </span>
+                </div>
+
+                <div className={styles.footerEnd}>
+                  {isLastStep ? (
+                    <IntakeSubmitButton
+                      locale={locale}
+                      status={
+                        state === 'submitting' || submitting
+                          ? 'submitting'
+                          : 'idle'
+                      }
+                      disabled={locked}
+                      isCorrection={hasSubmitted && !suppressingForIntro}
+                      onClick={() => void performSubmit()}
+                    />
+                  ) : (
+                    <NextSendButton
+                      label={messages['forms.next']}
+                      disabled={locked}
+                    />
+                  )}
+                </div>
+              </div>
+
+              {/* Separate lightweight row for optional Clear answer + Skip so Next never overflows */}
+              {(() => {
+                const clearableIds: string[] = [];
+                if (!current.required && isAnswered(answers[current.id])) {
+                  clearableIds.push(current.id);
+                }
+                for (const comp of companionQuestions) {
+                  if (!comp.required && isAnswered(answers[comp.id])) {
+                    clearableIds.push(comp.id);
+                  }
+                }
+                const canClear = clearableIds.length > 0;
+                const canSkip = !current.required && !isLastStep;
+                if (!canClear && !canSkip) return null;
+                return (
+                  <div className={styles.secondaryActions}>
+                    {canClear ? (
+                      <button
+                        type="button"
+                        className={styles.textActionBtn}
+                        disabled={locked}
+                        aria-label={`${messages['forms.clearAnswer']}: ${current.title[locale]}`}
+                        onClick={() => {
+                          for (const cid of clearableIds) {
+                            updateAnswer(cid, undefined);
+                          }
+                        }}
+                      >
+                        {messages['forms.clearAnswer']}
+                      </button>
+                    ) : null}
+
+                    {canSkip ? (
+                      <button
+                        type="button"
+                        className={styles.skipBtn}
+                        disabled={locked}
+                        onClick={() => goToNextStep(true)}
+                      >
+                        {locale === 'ar' ? 'تخطي' : 'Skip'}
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })()}
+            </div>
           </form>
         )}
 
-        <div className={styles.saveRow}>
-          <p
-            className={styles.saveStatus}
-            data-tone={saveTone}
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-          >
-            {saveTone === 'ok' ? (
-              <Check size={14} strokeWidth={3} aria-hidden />
-            ) : null}
-            {saveTone === 'error' ? <CloudOff size={14} aria-hidden /> : null}
-            {saveLabel}
-          </p>
-          {!submitted && current && !hasSubmitted && (
-            <CpButton
-              tone="plain"
-              disabled={saving || (locked && !saveError)}
-              onClick={() => void persist(true)}
-            >
-              {saveError
-                ? messages['forms.retrySave']
-                : messages['forms.saveNow']}
-            </CpButton>
-          )}
-        </div>
-
-        {submitted && relationshipActive && (
+        {submitted && !suppressingForIntro && relationshipActive && (
           <CpButton tone="secondary" onClick={() => setState('ready')}>
             {messages['forms.correct']}
           </CpButton>
         )}
-        {submitted && !relationshipActive && (
+        {submitted && !suppressingForIntro && !relationshipActive && (
           <p className={styles.description}>
             {messages['forms.correctionUnavailable']}
           </p>
         )}
-        {visibleHistory.length > 0 && (
+        {!suppressingForIntro && visibleHistory.length > 0 && (
           <div className={styles.history}>
             <CorrectionHistory
               locale={locale}

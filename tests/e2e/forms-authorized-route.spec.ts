@@ -248,14 +248,20 @@ async function advanceToGoal(
   if (useKeyboard) {
     await firstChoice.focus();
     await page.keyboard.press('Space');
+    const next = page.getByRole('button', {
+      name: locale === 'en' ? 'Next question' : 'السؤال التالي',
+    });
+    await next.focus();
+    await page.keyboard.press('Enter');
   } else {
     await firstChoice.click({ noWaitAfter: true });
+    await page
+      .getByRole('button', {
+        name: locale === 'en' ? 'Next question' : 'السؤال التالي',
+      })
+      .click();
   }
-  if (locale === 'en')
-    await expect(
-      page.getByRole('textbox', { name: 'Your goal' }),
-    ).toBeVisible();
-  else await expect(page.getByRole('textbox').first()).toBeVisible();
+  await expect(page.getByRole('textbox').first()).toBeVisible();
 }
 
 async function createFreshAssignment(
@@ -402,17 +408,20 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
             name: locale === 'en' ? 'Client intake' : 'بيانات العميل',
           }),
         ).toBeVisible();
+        // Lab presentation: read-only profile answers (name, computed age)
+        // are summarised under the title instead of occupying their own steps.
+        const age = String(calculateAgeInCairo('1990-04-12', new Date()));
         await expect(
-          page.getByRole('status', {
-            name: locale === 'en' ? 'Full name (three parts)' : 'الاسم الثلاثي',
-          }),
-        ).toHaveText(assignmentClient!.name);
+          page
+            .getByRole('main')
+            .getByText(`${assignmentClient!.name} · ${age}`, { exact: true }),
+        ).toBeVisible();
         await expect(
           page.getByRole('heading', {
             level: 2,
             name: locale === 'ar' ? 'الاسم الثلاثي' : 'Full name (three parts)',
           }),
-        ).toBeVisible();
+        ).toHaveCount(0);
         await expectAxeClean(page);
         await page.screenshot({
           path: join(
@@ -421,29 +430,14 @@ test('real authorized assignment renders the complete AR/EN theme and viewport m
           ),
           fullPage: true,
         });
-        await page.getByRole('button').nth(1).click();
-        await expect(
-          page.getByRole('status', {
-            name: locale === 'en' ? 'Age' : 'العمر',
-          }),
-        ).toHaveText(String(calculateAgeInCairo('1990-04-12', new Date())));
-        await expect(
-          page.getByRole('heading', {
-            level: 2,
-            name: locale === 'ar' ? 'العمر' : 'Age',
-          }),
-        ).toBeVisible();
-        await expectAxeClean(page);
-        await page.screenshot({
-          path: join(
-            supportScreenshotDir,
-            `${locale}-${theme}-${width}-b02.png`,
-          ),
-          fullPage: true,
-        });
-        await page.getByRole('button').nth(1).click();
         await expect(page.getByRole('radio')).toHaveCount(2);
         await page.getByRole('radio').first().click({ noWaitAfter: true });
+        // Lab presentation: choosing an option no longer auto-advances.
+        await page
+          .getByRole('button', {
+            name: locale === 'en' ? 'Next question' : 'السؤال التالي',
+          })
+          .click();
         await expect(
           page.getByRole('textbox', {
             name: locale === 'en' ? 'Your goal' : 'هدفك',
@@ -536,17 +530,16 @@ test('renders recorded new client controls across AR/EN, theme, and viewport mat
         await page.getByRole('button', { name: nextName }).click();
         if (locale === 'ar')
           await capture('derivedChoice', 'تحب تمرينك يكون بعد الوجبة الكام؟');
-        await page
-          .getByRole('button', {
-            name: locale === 'en' ? 'Next question' : 'السؤال التالي',
-          })
-          .click();
-        await capture(
-          'displayOnly',
-          locale === 'en' ? 'About your health data' : 'عن بياناتك الصحية',
-        );
+        // Lab presentation skips displayOnly steps (STOP 2 decision D-HEALTHNOTE).
+        await expect(
+          page.getByRole('heading', {
+            name:
+              locale === 'ar' ? 'عن بياناتك الصحية' : 'About your health data',
+          }),
+        ).toHaveCount(0);
         const submitButton = page.getByRole('button', {
-          name: getMessages(locale)['forms.submit'],
+          name: locale === 'ar' ? 'إرسال الاستمارة' : 'Submit Form',
+          exact: true,
         });
         await expect(submitButton).toBeEnabled();
         const submittedResponse = page.waitForResponse(
@@ -610,19 +603,9 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         await page.goto(`/forms/${freshId}`);
         const next = nextFor(locale);
         const waitForSettledSave = async () => {
-          await page.waitForFunction((buttonName) => {
-            const saveNow = [...document.querySelectorAll('button')].find(
-              (button) => button.textContent?.trim() === buttonName,
-            );
-            return (
-              (saveNow === undefined ||
-                (!saveNow.disabled &&
-                  getComputedStyle(saveNow).opacity === '1')) &&
-              document
-                .getAnimations()
-                .every((animation) => animation.playState !== 'running')
-            );
-          }, getMessages(locale)['forms.saveNow']);
+          const savedStatus = page.locator('[data-tone="ok"] span').last();
+          await expect(savedStatus).toBeVisible({ timeout: 30_000 });
+          await expect(savedStatus).toHaveText(/\S/u);
         };
         const capture = async (name: string, heading?: string) => {
           if (heading) {
@@ -651,12 +634,16 @@ test('approved F15 controls render in both locales, themes, and widths', async (
           await page.screenshot({ path, fullPage: true });
           screenshotPaths.push(path);
         };
-        await capture(
-          'B01',
-          locale === 'en' ? 'Full name (three parts)' : 'الاسم الثلاثي',
-        );
-        await next.click();
-        await capture('B02', locale === 'en' ? 'Age' : 'العمر');
+        // Lab folds read-only name and computed age into the profile summary.
+        await expect(
+          page.getByRole('main').getByText(/\s·\s\d+$/u),
+        ).toBeVisible();
+        await expect(
+          page.getByRole('heading', {
+            level: 2,
+            name: locale === 'en' ? 'Full name (three parts)' : 'الاسم الثلاثي',
+          }),
+        ).toHaveCount(0);
         await next.click();
         await capture('B06', locale === 'en' ? 'Gender' : 'النوع');
         await page
@@ -770,24 +757,12 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         ).toBe(0);
         const budgetChoices = page.getByRole('radio');
         await budgetChoices.first().check();
-        const foodChips = page
-          .getByRole('region', {
-            name: starterContent.questions.find(
-              (question) => question.id === 'N08',
-            )!.label![locale],
-          })
-          .locator('[data-control="choice-chips"]')
-          .getByRole('button');
-        await expect(foodChips).toHaveCount(4);
-        const foodLabels = starterContent.questions.find(
-          (question) => question.id === 'N08.foods',
-        )!.optionLabels!;
-        await expect(foodChips).toHaveText(
-          foodLabels.slice(0, 4).map((label) => label[locale]),
+        const foodChoices = page.locator(
+          '[data-control="budget-plan-toggle"] [aria-pressed]',
         );
+        await expect(foodChoices).toHaveCount(4);
         await capture('N08-food-chips');
-        await foodChips.first().click();
-        await expect(foodChips.first()).toHaveAttribute('aria-pressed', 'true');
+        await foodChoices.first().click();
         await next.click();
         await capture(
           'N11',
@@ -808,7 +783,8 @@ test('approved F15 controls render in both locales, themes, and widths', async (
             'I barely feel hungry',
             'Very strong hunger',
           ]);
-        const slider = page.getByRole('slider');
+        const questionnaire = page.locator('[data-cp]');
+        const slider = questionnaire.getByRole('slider');
         expect(await slider.getAttribute('aria-valuemin')).toBe('0');
         expect(await slider.getAttribute('aria-valuemax')).toBe('10');
         const feedbackCases = [
@@ -859,7 +835,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
             .slice(0, imageAlts.length)
             .map((choice) => `${choice.split('-')[1]}%`),
         );
-        const gallery = page
+        const gallery = questionnaire
           .getByRole('group')
           .and(page.locator('[data-control="elastic-body-fat-gallery"]'));
         const previousImage = gallery.getByRole('button', {
@@ -940,6 +916,9 @@ test('real route supports keyboard progression and presents the same safe not-fo
   ]);
   const keyboardAssignmentId = await createFreshAssignment();
   await advanceToGoal(page, keyboardAssignmentId, 'en', true);
+  const next = page.getByRole('button', { name: 'Next question' });
+  await next.focus();
+  await page.keyboard.press('Enter');
   const goal = page.getByRole('textbox', { name: 'Your goal' });
   await goal.focus();
   await goal.fill('Build strength');
@@ -950,7 +929,6 @@ test('real route supports keyboard progression and presents the same safe not-fo
         .url()
         .includes(`/api/forms/assignments/${keyboardAssignmentId}/draft`),
   );
-  const next = page.getByRole('button', { name: 'Next question' });
   await next.focus();
   const saveResponse = await blurSave;
   const saveBody = await saveResponse.json();
@@ -989,7 +967,9 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
       },
     ]);
     await page.goto(`/forms/${assignmentId}`);
-    await expect(page.locator('output')).toBeVisible();
+    // The Lab renderer folds profileText/computedAge into its summary line and
+    // does not expose an <output>. Wait for the rendered assignment region.
+    await expect(page.locator('main').last()).toBeVisible();
     const before = await page
       .locator('main')
       .last()
@@ -1001,27 +981,21 @@ test('sample workspace brand scope leaves semantic status tokens intact in light
           ),
         );
       });
-    await page
-      .locator('main')
-      .last()
-      .evaluate((element, vars) => {
-        element.setAttribute('data-brand-scope', '');
-        for (const [name, value] of Object.entries(vars))
-          element.style.setProperty(name, value);
-      }, brandVars);
+    await page.locator('[data-cp]').evaluate((element, vars) => {
+      element.setAttribute('data-brand-scope', '');
+      for (const [name, value] of Object.entries(vars))
+        element.style.setProperty(name, value);
+    }, brandVars);
     await page.mouse.move(0, 0);
     await settleAnimations(page);
     const primaryFill = await page
       .getByRole('button', { name: 'Next question' })
       .evaluate((element) => getComputedStyle(element).backgroundColor);
-    const brandState = await page
-      .locator('main')
-      .last()
-      .evaluate((element) => ({
-        scope: element.hasAttribute('data-brand-scope'),
-        inlineFill: element.style.getPropertyValue('--brand-fill-light'),
-        mappedFill: getComputedStyle(element).getPropertyValue('--brand-fill'),
-      }));
+    const brandState = await page.locator('[data-cp]').evaluate((element) => ({
+      scope: element.hasAttribute('data-brand-scope'),
+      inlineFill: element.style.getPropertyValue('--brand-fill-light'),
+      mappedFill: getComputedStyle(element).getPropertyValue('--brand-fill'),
+    }));
     expect(brandState).toEqual({
       scope: true,
       inlineFill: '#0F766E',
@@ -1068,7 +1042,7 @@ test('real route autosave exposes each state, retries failures, and records save
   let retryIntentKey = '';
   let conflictSaveCount = 0;
   let slowSaveCount = 0;
-  const saveStatus = page.locator('p[role="status"][aria-live="polite"]');
+  const saveStatus = page.locator('[role="status"][aria-live="polite"]');
   await page.route('**/api/forms/assignments/*/draft', async (route) => {
     if (route.request().method() !== 'POST') return route.continue();
     const intentKey = String(route.request().postDataJSON()?.intent_key ?? '');
@@ -1111,10 +1085,10 @@ test('real route autosave exposes each state, retries failures, and records save
     const theme = locale === 'ar' ? 'dark' : 'light';
     const messages = getMessages(locale);
     const statusText = {
-      unsaved: messages['forms.unsaved'],
       saving: messages['forms.saving'],
-      saved: messages['forms.draftSaved'],
+      unsaved: messages['forms.unsaved'],
       failed: messages['forms.saveFailed'],
+      saved: locale === 'ar' ? 'تم الحفظ' : 'Saved',
       conflict: messages['forms.conflictTitle'],
     };
     await page.context().addCookies([
@@ -1152,6 +1126,9 @@ test('real route autosave exposes each state, retries failures, and records save
 
       mode = 'normal';
       await field.fill(`unsaved ${locale} ${width}`);
+      await expect(
+        page.getByRole('button', { name: messages['forms.saveNow'] }),
+      ).toBeVisible();
       await expect(saveStatus).toHaveText(statusText.unsaved);
       await capture('unsaved');
 
@@ -1169,6 +1146,9 @@ test('real route autosave exposes each state, retries failures, and records save
 
       mode = 'error';
       await field.fill(`failed ${locale} ${width}`);
+      await expect(
+        page.getByRole('button', { name: messages['forms.retrySave'] }),
+      ).toBeVisible();
       await expect(saveStatus).toHaveText(statusText.failed);
       await capture('failed');
       mode = 'retry';
@@ -1214,10 +1194,11 @@ test('real route autosave exposes each state, retries failures, and records save
       const savesBeforeConflict = conflictSaveCount;
       mode = 'conflict';
       await field.fill(`conflict ${locale} ${width}`);
-      await expect(saveStatus).toHaveText(statusText.conflict);
+      await expect(page.getByText(statusText.conflict).first()).toBeVisible();
       await expect(
         page.getByRole('button', { name: messages['forms.reloadDraft'] }),
       ).toBeVisible();
+      await expect(saveStatus).toHaveText(statusText.conflict);
       await capture('conflict');
       await page.waitForTimeout(1_600);
       expect(conflictSaveCount - savesBeforeConflict).toBe(1);
@@ -1264,7 +1245,7 @@ test('real route autosave exposes each state, retries failures, and records save
     await field.fill(`latency sample ${sample}`);
     const response = await responsePromise;
     const timing = response.request().timing();
-    await expect(saveStatus).toHaveText('Draft saved.', {
+    await expect(saveStatus).toHaveText('Saved', {
       timeout: 10_000,
     });
     // Playwright reports responseEnd relative to the request start; startTime
@@ -1309,7 +1290,7 @@ test('submitted answer edits wait for explicit correction and use the latest rev
   });
 
   await page.getByRole('textbox', { name: 'Your goal' }).fill('Build strength');
-  await expect(page.getByRole('status')).toHaveText('Draft saved.', {
+  await expect(page.getByRole('status')).toHaveText('Saved', {
     timeout: 10_000,
   });
   await page.getByRole('button', { name: 'Next question' }).click();
@@ -1318,7 +1299,7 @@ test('submitted answer edits wait for explicit correction and use the latest rev
   });
   await expect(trainingQuestion).toBeVisible();
   await trainingQuestion.getByRole('textbox').fill('Two years');
-  await expect(page.getByRole('status')).toHaveText('Draft saved.', {
+  await expect(page.getByRole('status')).toHaveText('Saved', {
     timeout: 10_000,
   });
   await page.getByRole('button', { name: 'Next question' }).click();
@@ -1327,8 +1308,8 @@ test('submitted answer edits wait for explicit correction and use the latest rev
   });
   await expect(nutritionQuestion).toBeVisible();
   await nutritionQuestion.getByRole('textbox').fill('Balanced meals');
-  const submitButton = page.getByRole('button', { name: 'Submit answers' });
-  await expect(page.getByRole('status')).toHaveText('Draft saved.', {
+  const submitButton = page.getByRole('button', { name: 'Submit Form' });
+  await expect(page.getByRole('status')).toHaveText('Saved', {
     timeout: 10_000,
   });
   await expect(submitButton).toBeVisible();

@@ -3,13 +3,7 @@
 // The reusable LIFTER muscle map. Geometry is lazy-loaded (lib/anatomy), the box
 // is reserved from the viewBox so nothing moves when it arrives, and the figure is
 // never mirrored in RTL. Without onToggle it is a read-only picture.
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   regionOf,
   toneOf,
@@ -17,14 +11,12 @@ import {
   type Sex,
   type View,
 } from '../../lib/anatomy/regions';
-import type { AnatomyGeometry } from '../../lib/anatomy/geometry.generated';
+import geometryData from '../../lib/anatomy/geometry.generated';
 import type { MuscleGroupCode } from '../../lib/catalog/schemas';
 import styles from './anatomy.module.css';
 
 const BOX: Record<Sex, string> = { male: '727 / 1280', female: '650 / 1450' };
 const VIEWS: readonly View[] = ['front', 'back'];
-
-let cached: AnatomyGeometry | null = null;
 
 type Tip = { code: MuscleGroupCode; x: number; y: number };
 
@@ -50,21 +42,9 @@ export function Anatomy({
   selected,
   className,
 }: AnatomyProps) {
-  const [geometry, setGeometry] = useState<AnatomyGeometry | null>(cached);
+  const geometry = geometryData;
   const [tip, setTip] = useState<Tip | null>(null);
   const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (geometry) return;
-    let live = true;
-    void import('../../lib/anatomy/geometry.generated').then((module) => {
-      cached = module.default;
-      if (live) setGeometry(module.default);
-    });
-    return () => {
-      live = false;
-    };
-  }, [geometry]);
 
   const views = useMemo(() => {
     if (!geometry) return null;

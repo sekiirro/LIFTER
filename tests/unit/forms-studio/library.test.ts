@@ -12,6 +12,7 @@ import {
   fakeAdapter,
   flush,
   installDom,
+  key,
   openForm,
   published,
   render,
@@ -70,13 +71,18 @@ describe('forms studio library and parity actions', () => {
   it('searches without diacritics and sorts by status or name', async () => {
     await render(fakeAdapter(snapshotOf([published, draft])));
     expect(ids()).toEqual(['f-draft', 'f-pub']);
-    const sort = $<HTMLSelectElement>('.tfs-sort')!;
-    await act(async () => {
-      sort.value = 'name';
-      sort.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+    await key(
+      $<HTMLButtonElement>('button[aria-label="Sort forms"]')!,
+      'Enter',
+    );
+    await flush();
+    const sortByName = Array.from(
+      document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+    ).find((item) => item.textContent?.includes('By name'))!;
+    await click(sortByName);
+    await flush();
     expect(ids()).toEqual(['f-pub', 'f-draft']);
-    const search = $<HTMLInputElement>('.tfs-search input')!;
+    const search = $<HTMLInputElement>('input[type="search"]')!;
     await type(search, 'accented');
     expect(ids()).toEqual(['f-pub']);
     await type(search, 'اشتراك');

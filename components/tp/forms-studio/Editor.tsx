@@ -13,9 +13,14 @@ import {
   Check,
   Copy,
   Eye,
+  GitBranch,
+  History,
+  Languages,
   ListTree,
   MoreHorizontal,
+  PenLine,
   Redo2,
+  Send,
   Settings2,
   Sparkles,
   TriangleAlert,
@@ -23,6 +28,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   useEffect,
   useMemo,
@@ -33,6 +39,7 @@ import {
 import {
   clampDeadlineDays,
   dropQuestion,
+  eligibleConditionSources,
   isNonAnswerable,
   questionsOf,
   titleIsValid,
@@ -58,28 +65,28 @@ import {
 } from '../../ds/Overlays';
 import { QuestionInspector } from './QuestionInspector';
 import { StudioDelivery, type DeliveryActions } from './StudioDelivery';
-import { translationCounts } from './form-labels';
+import { localized, translationCounts } from './form-labels';
 import { StudioLogic, StudioVersions } from './StudioMetadata';
 import { StudioPreview } from './StudioPreview';
 import { AlertDialog } from '../../ui/AlertDialog';
 import { ResponsiveDialog } from '../../ui/ResponsiveDialog';
-import { Canvas, CopyInput, type WritingLang } from './Canvas';
+import { Canvas, type WritingLang } from './Canvas';
 import { moveAnnouncement } from './move';
 import { Outline } from './Outline';
-import { Overview } from './Overview';
 import { fillN, type StudioCopy } from './studio-copy';
 import { needsReload, type StudioSession } from './useStudioSession';
 
-export type PanelTab =
-  'outline' | 'question' | 'logic' | 'preview' | 'sending' | 'history';
-const PANEL_TABS: readonly PanelTab[] = [
-  'outline',
-  'question',
+export type StudioMode = 'build' | 'logic' | 'delivery' | 'preview' | 'history';
+const STUDIO_MODES: readonly StudioMode[] = [
+  'build',
   'logic',
+  'delivery',
   'preview',
-  'sending',
   'history',
 ];
+
+export type PanelTab = 'outline' | 'question' | 'logic';
+const PANEL_TABS: readonly PanelTab[] = ['outline', 'question', 'logic'];
 const NARROW = '(max-width: 1100px)';
 
 function useNarrow() {
@@ -110,6 +117,7 @@ export function Editor({
   workspaceId,
   readVersions,
   configureDelivery,
+  removeDelivery,
   readWeekly,
   configureWeekly,
   c,
@@ -131,10 +139,14 @@ export function Editor({
 }) {
   const form = s.form!;
   const narrow = useNarrow();
+  const reducedMotion = useReducedMotion();
   const [lang, setLang] = useState<WritingLang>(locale);
+  const [mode, setMode] = useState<StudioMode>('build');
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [tab, setTab] = useState<PanelTab>('question');
+  const [tab, setTab] = useState<PanelTab>('outline');
+  const [panelOpen, setPanelOpen] = useState(true);
   const [sheet, setSheet] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirm, setConfirm] = useState<
     null | 'publish' | 'retire' | 'discard' | 'reload' | 'weeklyCopy'
   >(null);
@@ -169,7 +181,7 @@ export function Editor({
     return () => {
       live = false;
     };
-  }, [readVersions, persisted]);
+  }, [readVersions, persisted, form.status, form.revision]);
 
   const liveVersion =
     form.status === 'published'
@@ -198,18 +210,78 @@ export function Editor({
   const issues = useMemo(() => formIssues(form), [form]);
   const translations = useMemo(() => translationCounts(form), [form]);
   const qCount = form.questions.filter((q) => !isNonAnswerable(q.type)).length;
+  const conditionalCount = form.questions.filter((q) => q.when).length;
   const issuesLabel = issues.length
     ? fillN(c.issuesCount, { n: issues.length })
     : c.noIssues;
+  const missingTransTotal = translations.ar + translations.en;
 
-  const openTab = (t: PanelTab) => {
+  const hasDeliveryRule =
+    policies?.status === 'ok' &&
+    (policies.rules.policies.some((p) => p.formId === form.id) ||
+      Boolean(policies.rules.draftRules?.some((d) => d.formId === form.id)));
+
+  const openBuildTab = (t: PanelTab) => {
+    setMode('build');
     setTab(t);
-    setSheet(true);
+    if (narrow) setSheet(true);
+    else setPanelOpen(true);
+  };
+  const toggleBuildTab = (t: PanelTab) => {
+    if (mode !== 'build') {
+      openBuildTab(t);
+      return;
+    }
+    if (!narrow && panelOpen && tab === t) {
+      setPanelOpen(false);
+      if (t === 'question') setSelectedId(null);
+      return;
+    }
+    setTab(t);
+    if (narrow) setSheet(true);
+    else setPanelOpen(true);
   };
   const inspect = (id: string) => {
+    setMode('build');
     setSelectedId(id);
-    openTab('question');
+    setTab('question');
+    if (narrow) setSheet(true);
+    else setPanelOpen(true);
     scrollToQuestion(id);
+  };
+  const inspectLogic = (id: string) => {
+    setSelectedId(id);
+    const target = form.questions.find((q) => q.id === id);
+    if (target && !target.when && s.editable) {
+      const eligible = eligibleConditionSources(form, id);
+      // Prefer the closest preceding answerable question so follow-ups default naturally (e.g. Q2 after Q1).
+      const source = eligible.at(-1);
+      if (source) {
+        const starter =
+          source.type === 'boolean'
+            ? {
+                questionId: source.id,
+                operator: 'equals' as const,
+                value: true,
+              }
+            : source.choices?.length
+              ? {
+                  questionId: source.id,
+                  operator: 'equals' as const,
+                  value: source.choices[0]!,
+                }
+              : { questionId: source.id, operator: 'isAnswered' as const };
+        edit({
+          ...form,
+          questions: form.questions.map((q) =>
+            q.id === id
+              ? { ...q, when: { mode: 'all', conditions: [starter] } }
+              : q,
+          ),
+        });
+      }
+    }
+    setMode('logic');
   };
   const edit = (next: typeof form) => {
     setLimitHit(false);
@@ -243,7 +315,10 @@ export function Editor({
     setConfirm(null);
   };
   const publish = async () => {
-    if (await s.publish()) setAnnouncement(c.donePublished);
+    if (await s.publish()) {
+      setAnnouncement(c.donePublished);
+      await refreshDelivery();
+    }
     setConfirm(null);
   };
 
@@ -341,39 +416,20 @@ export function Editor({
         form={form}
         locale={locale}
         issues={issues as Parameters<typeof StudioLogic>[0]['issues']}
+        editable={s.editable}
+        focusedQuestionId={selectedId}
         onEdit={inspect}
+        onChange={edit}
       />
-    ) : tab === 'preview' ? (
-      <StudioPreview
-        key={form.id}
-        form={form}
-        locale={locale}
-        isDefault={isDefault}
-        onEdit={inspect}
-      />
-    ) : tab === 'sending' ? (
-      configureDelivery && snapshot ? (
-        <StudioDelivery
-          locale={locale}
-          workspaceId={workspaceId}
-          forms={persisted ? snapshot.forms : [...snapshot.forms, form]}
-          selectedId={form.id}
-          defaultId={snapshot.defaultOnboardingFormId ?? null}
-          policies={policies}
-          weekly={weekly}
-          actions={{ configureDelivery, readWeekly, configureWeekly }}
-          refresh={refreshDelivery}
-        />
-      ) : (
-        <p className="tfs-panel-empty">{c.sendingUnavailable}</p>
-      )
     ) : (
-      <StudioVersions
+      <StudioLogic
         form={form}
         locale={locale}
-        result={versions?.key === versionKey ? versions.result : undefined}
-        readVersions={readVersions}
-        onBuild={() => setTab('question')}
+        issues={issues as Parameters<typeof StudioLogic>[0]['issues']}
+        editable={s.editable}
+        focusedQuestionId={selectedId}
+        onEdit={inspect}
+        onChange={edit}
       />
     );
 
@@ -386,11 +442,7 @@ export function Editor({
     >
       <Tabs.List className="tfs-panel-tabs" aria-label={c.settings}>
         {PANEL_TABS.map((t) => (
-          <Tabs.Trigger
-            key={t}
-            value={t}
-            disabled={(t === 'sending' || t === 'history') && s.isNew}
-          >
+          <Tabs.Trigger key={t} value={t}>
             {c.panel[t]}
           </Tabs.Trigger>
         ))}
@@ -404,242 +456,346 @@ export function Editor({
   return (
     <div className="tfs" dir={dir}>
       <header className="tfs-bar">
-        <button
-          type="button"
-          className="tfs-icon-btn"
-          aria-label={c.back}
-          disabled={s.busy}
-          onClick={() => void leave()}
-        >
-          <Back size={18} aria-hidden />
-        </button>
-        <div className="tfs-bar-title">
-          <CopyInput
-            value={form.title}
-            lang={lang}
-            editable={s.editable}
-            className="tfs-title-input"
-            placeholder={c.titlePlaceholder}
-            label={c.titlePlaceholder}
-            invalid={s.issue === 'title'}
-            onChange={(title) => edit({ ...form, title })}
-          />
-          <span className="tfs-bar-sub">
-            <span className="tfs-status" data-status={form.status}>
-              {c.status[form.status]}
-            </span>
-            {isWeekly ? <span className="tfs-badge">{c.weekly}</span> : null}
-            {isDefault ? (
-              <span className="tfs-badge">{c.onboarding}</span>
-            ) : null}
-            {s.editable ? (
-              <span className="tfs-save" aria-live="polite">
-                {saveLabel}
+        <div className="tfs-bar-start">
+          <button
+            type="button"
+            className="tfs-icon-btn"
+            aria-label={c.back}
+            disabled={s.busy}
+            onClick={() => void leave()}
+          >
+            <Back size={18} aria-hidden />
+          </button>
+          <div className="tfs-bar-title">
+            <button
+              type="button"
+              className="tfs-bar-name"
+              onClick={() => {
+                if (mode !== 'build') setMode('build');
+                requestAnimationFrame(() => {
+                  const titleEl =
+                    document.querySelector<HTMLInputElement>(
+                      '.tfs-title-input',
+                    );
+                  titleEl?.focus();
+                  titleEl?.scrollIntoView({
+                    block: 'nearest',
+                    behavior: reducedMotion ? 'instant' : 'smooth',
+                  });
+                });
+              }}
+            >
+              <bdi>{localized(form.title, locale) || c.untitled}</bdi>
+            </button>
+            <span className="tfs-bar-sub">
+              <span className="tfs-status" data-status={form.status}>
+                {c.status[form.status]}
               </span>
-            ) : null}
-          </span>
+              {liveVersion ? (
+                <span className="tfs-bar-ver tabular-nums">v{liveVersion}</span>
+              ) : null}
+              {s.editable ? (
+                <span
+                  className="tfs-save"
+                  data-dirty={s.dirty || undefined}
+                  aria-live="polite"
+                >
+                  {saveLabel}
+                </span>
+              ) : null}
+            </span>
+          </div>
         </div>
 
-        <div className="tfs-bar-tools">
-          <div
-            role="group"
-            aria-label={c.writing}
-            className="tfs-seg tfs-seg-sm"
-          >
-            {(['en', 'ar', 'both'] as const).map((l) => (
-              <button
-                key={l}
-                type="button"
-                aria-pressed={lang === l}
-                onClick={() => setLang(l)}
-              >
-                {l === 'en' ? 'EN' : l === 'ar' ? 'ع' : c.both}
-              </button>
-            ))}
+        <nav className="tfs-modebar" aria-label={c.modes.build}>
+          <div className="tfs-mode-pills" role="tablist">
+            {STUDIO_MODES.map((mKey) => {
+              const ModeIcon =
+                mKey === 'build'
+                  ? PenLine
+                  : mKey === 'logic'
+                    ? GitBranch
+                    : mKey === 'delivery'
+                      ? Send
+                      : mKey === 'preview'
+                        ? Eye
+                        : History;
+              const badge =
+                mKey === 'logic' && conditionalCount > 0
+                  ? conditionalCount
+                  : mKey === 'build' && qCount > 0
+                    ? qCount
+                    : mKey === 'delivery' && hasDeliveryRule
+                      ? '•'
+                      : mKey === 'history' &&
+                          versions?.formId === form.id &&
+                          versions.result.status === 'ok' &&
+                          versions.result.versions.length > 0
+                        ? versions.result.versions.length
+                        : null;
+              const active = mode === mKey;
+              return (
+                <button
+                  key={mKey}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className="tfs-mode-tab"
+                  onClick={() => {
+                    setMode(mKey);
+                    setSheet(false);
+                  }}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="tfs-mode-pill"
+                      className="tfs-mode-pill-bg"
+                      transition={
+                        reducedMotion
+                          ? { duration: 0 }
+                          : {
+                              type: 'spring',
+                              stiffness: 480,
+                              damping: 36,
+                              mass: 0.7,
+                            }
+                      }
+                      aria-hidden
+                    />
+                  ) : null}
+                  <ModeIcon size={14} aria-hidden />
+                  <span>{c.modes[mKey]}</span>
+                  {badge !== null ? (
+                    <span className="tfs-mode-badge tabular-nums">{badge}</span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
-          {s.editable ? (
-            <>
+        </nav>
+
+        <div className="tfs-bar-end">
+          <div className="tfs-bar-tools">
+            <div
+              role="group"
+              aria-label={c.writing}
+              className="tfs-seg tfs-seg-sm tfs-lang-seg"
+            >
+              <Languages size={13} className="tfs-lang-icon" aria-hidden />
+              {(['en', 'ar', 'both'] as const).map((l) => (
+                <button
+                  key={l}
+                  type="button"
+                  aria-pressed={lang === l}
+                  onClick={() => setLang(l)}
+                >
+                  {l === 'en' ? 'EN' : l === 'ar' ? 'AR' : c.both}
+                </button>
+              ))}
+            </div>
+            {missingTransTotal > 0 ? (
+              <button
+                type="button"
+                className="tfs-badge tfs-trans-badge"
+                data-tone="warn"
+                onClick={() => {
+                  setLang('both');
+                  setMode('build');
+                }}
+              >
+                {fillN(translations.ar > 0 ? c.missingAr : c.missingEn, {
+                  n: translations.ar > 0 ? translations.ar : translations.en,
+                })}
+              </button>
+            ) : null}
+            {s.editable ? (
+              <div className="tfs-tool-cluster">
+                <button
+                  type="button"
+                  className="tfs-icon-btn"
+                  aria-label={c.undo}
+                  title={c.undo}
+                  disabled={!s.canUndo || s.busy}
+                  onClick={s.undo}
+                >
+                  <Undo2 size={16} aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  className="tfs-icon-btn"
+                  aria-label={c.redo}
+                  title={c.redo}
+                  disabled={!s.canRedo || s.busy}
+                  onClick={s.redo}
+                >
+                  <Redo2 size={16} aria-hidden />
+                </button>
+                <Popover open={settingsOpen} onOpenChange={setSettingsOpen}>
+                  <PopoverTrigger
+                    className="tfs-icon-btn"
+                    aria-label={c.settings}
+                    title={c.settings}
+                  >
+                    <Settings2 size={16} aria-hidden />
+                  </PopoverTrigger>
+                  <PopoverContent
+                    aria-label={c.settings}
+                    align="end"
+                    className="tfs-settings"
+                  >
+                    {isDefault ? (
+                      <>
+                        <p>
+                          <strong>{c.deadlineLabel}</strong>
+                        </p>
+                        <p className="tp-muted">{c.fixedDefault}</p>
+                      </>
+                    ) : (
+                      <>
+                        <label className="tfs-field">
+                          <span>{c.deadlineLabel}</span>
+                          <input
+                            type="number"
+                            min={1}
+                            max={14}
+                            inputMode="numeric"
+                            value={form.deadlineDays}
+                            onChange={(e) =>
+                              edit({
+                                ...form,
+                                deadlineDays:
+                                  clampDeadlineDays(
+                                    Number(e.target.value) || 1,
+                                  ) ?? form.deadlineDays,
+                              })
+                            }
+                          />
+                        </label>
+                        <p className="tp-muted">
+                          {fillN(c.deadline, { n: form.deadlineDays })}
+                        </p>
+                      </>
+                    )}
+                  </PopoverContent>
+                </Popover>
+              </div>
+            ) : (
+              <span className="tfs-readonly">{c.readOnly}</span>
+            )}
+            <button
+              type="button"
+              className="tfs-text-btn tfs-issues-btn"
+              data-warn={issues.length > 0 || undefined}
+              aria-haspopup="dialog"
+              aria-label={issuesLabel}
+              title={issuesLabel}
+              onClick={() => setIssuesOpen(true)}
+            >
+              {issues.length ? (
+                <TriangleAlert size={14} aria-hidden />
+              ) : (
+                <Check size={14} aria-hidden />
+              )}
+              <span>{issuesLabel}</span>
+            </button>
+
+            {mode === 'build' ? (
               <button
                 type="button"
                 className="tfs-icon-btn"
-                aria-label={c.undo}
-                disabled={!s.canUndo || s.busy}
-                onClick={s.undo}
+                aria-label={c.panel.outline}
+                title={c.panel.outline}
+                aria-pressed={
+                  (!narrow && panelOpen && tab === 'outline') ||
+                  (narrow && sheet)
+                }
+                onClick={() =>
+                  narrow ? openBuildTab('outline') : toggleBuildTab('outline')
+                }
               >
-                <Undo2 size={17} aria-hidden />
+                <ListTree size={16} aria-hidden />
               </button>
+            ) : null}
+            <Menu>
+              <MenuTrigger className="tfs-icon-btn" aria-label={c.more}>
+                <MoreHorizontal size={17} aria-hidden />
+              </MenuTrigger>
+              <MenuContent align="end">
+                {!s.isNew ? (
+                  <MenuItem
+                    disabled={s.busy}
+                    onSelect={() =>
+                      isWeekly ? setConfirm('weeklyCopy') : void duplicate()
+                    }
+                  >
+                    <Copy size={15} aria-hidden /> {c.copy}
+                  </MenuItem>
+                ) : null}
+                {form.status === 'published' && !isDefault ? (
+                  <MenuItem
+                    disabled={s.busy}
+                    onSelect={async () => {
+                      if (await s.selectDefault(form.id))
+                        setAnnouncement(c.doneDefault);
+                    }}
+                  >
+                    <UserPlus size={15} aria-hidden /> {c.makeDefault}
+                  </MenuItem>
+                ) : null}
+                {!s.isNew &&
+                form.status !== 'retired' &&
+                !isDefault &&
+                !isWeekly ? (
+                  <MenuItem
+                    destructive
+                    disabled={s.busy}
+                    onSelect={() => setConfirm('retire')}
+                  >
+                    <Archive size={15} aria-hidden /> {c.retire}
+                  </MenuItem>
+                ) : null}
+              </MenuContent>
+            </Menu>
+          </div>
+          <div className="tfs-bar-cta">
+            {s.editable ? (
               <button
                 type="button"
-                className="tfs-icon-btn"
-                aria-label={c.redo}
-                disabled={!s.canRedo || s.busy}
-                onClick={s.redo}
-              >
-                <Redo2 size={17} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="tfs-text-btn"
+                className="tp-sub-btn tfs-save-btn"
+                data-variant="secondary"
                 disabled={s.busy || !s.dirty}
                 onClick={saveNow}
               >
                 {c.save}
               </button>
-              <Popover>
-                <PopoverTrigger
-                  className="tfs-icon-btn"
-                  aria-label={c.settings}
-                >
-                  <Settings2 size={17} aria-hidden />
-                </PopoverTrigger>
-                <PopoverContent
-                  aria-label={c.settings}
-                  align="end"
-                  className="tfs-settings"
-                >
-                  {isDefault ? (
-                    <>
-                      <p>
-                        <strong>{c.deadlineLabel}</strong>
-                      </p>
-                      <p className="tp-muted">{c.fixedDefault}</p>
-                    </>
-                  ) : (
-                    <>
-                      <label className="tfs-field">
-                        <span>{c.deadlineLabel}</span>
-                        <input
-                          type="number"
-                          min={1}
-                          max={14}
-                          inputMode="numeric"
-                          value={form.deadlineDays}
-                          onChange={(e) =>
-                            edit({
-                              ...form,
-                              deadlineDays:
-                                clampDeadlineDays(
-                                  Number(e.target.value) || 1,
-                                ) ?? form.deadlineDays,
-                            })
-                          }
-                        />
-                      </label>
-                      <p className="tp-muted">
-                        {fillN(c.deadline, { n: form.deadlineDays })}
-                      </p>
-                    </>
-                  )}
-                </PopoverContent>
-              </Popover>
-            </>
-          ) : (
-            <span className="tfs-readonly">{c.readOnly}</span>
-          )}
-          <button
-            type="button"
-            className="tfs-text-btn tfs-issues-btn"
-            data-warn={issues.length > 0 || undefined}
-            aria-haspopup="dialog"
-            aria-label={issuesLabel}
-            onClick={() => setIssuesOpen(true)}
-          >
-            {issues.length ? (
-              <TriangleAlert size={15} aria-hidden />
-            ) : (
-              <Check size={15} aria-hidden />
-            )}
-            <span>{issuesLabel}</span>
-          </button>
-
-          {narrow ? (
-            <>
+            ) : null}
+            {form.status === 'draft' ? (
               <button
                 type="button"
-                className="tfs-icon-btn"
-                aria-label={c.panel.outline}
-                onClick={() => openTab('outline')}
+                className="tp-sub-btn"
+                data-variant="primary"
+                disabled={s.busy}
+                onClick={() => {
+                  if (!titleIsValid(form)) setLang('both');
+                  setConfirm('publish');
+                }}
               >
-                <ListTree size={18} aria-hidden />
+                <Sparkles size={14} aria-hidden />
+                {c.publish}
               </button>
+            ) : form.status === 'published' ? (
               <button
                 type="button"
-                className="tfs-icon-btn"
-                aria-label={c.panel.preview}
-                onClick={() => openTab('preview')}
+                className="tp-sub-btn"
+                data-variant="secondary"
+                disabled={s.busy}
+                title={c.editHint}
+                onClick={() => void s.startEditing()}
               >
-                <Eye size={18} aria-hidden />
+                {c.edit}
               </button>
-            </>
-          ) : null}
-          <Menu>
-            <MenuTrigger className="tfs-icon-btn" aria-label={c.more}>
-              <MoreHorizontal size={18} aria-hidden />
-            </MenuTrigger>
-            <MenuContent align="end">
-              {!s.isNew ? (
-                <MenuItem
-                  disabled={s.busy}
-                  onSelect={() =>
-                    isWeekly ? setConfirm('weeklyCopy') : void duplicate()
-                  }
-                >
-                  <Copy size={15} aria-hidden /> {c.copy}
-                </MenuItem>
-              ) : null}
-              {form.status === 'published' && !isDefault ? (
-                <MenuItem
-                  disabled={s.busy}
-                  onSelect={async () => {
-                    if (await s.selectDefault(form.id))
-                      setAnnouncement(c.doneDefault);
-                  }}
-                >
-                  <UserPlus size={15} aria-hidden /> {c.makeDefault}
-                </MenuItem>
-              ) : null}
-              {!s.isNew &&
-              form.status !== 'retired' &&
-              !isDefault &&
-              !isWeekly ? (
-                <MenuItem
-                  destructive
-                  disabled={s.busy}
-                  onSelect={() => setConfirm('retire')}
-                >
-                  <Archive size={15} aria-hidden /> {c.retire}
-                </MenuItem>
-              ) : null}
-            </MenuContent>
-          </Menu>
-        </div>
-        <div className="tfs-bar-cta">
-          {form.status === 'draft' ? (
-            <button
-              type="button"
-              className="tp-sub-btn"
-              data-variant="primary"
-              disabled={s.busy}
-              onClick={() => {
-                if (!titleIsValid(form)) setLang('both');
-                setConfirm('publish');
-              }}
-            >
-              <Sparkles size={15} aria-hidden />
-              {c.publish}
-            </button>
-          ) : form.status === 'published' ? (
-            <button
-              type="button"
-              className="tp-sub-btn"
-              data-variant="secondary"
-              disabled={s.busy}
-              title={c.editHint}
-              onClick={() => void s.startEditing()}
-            >
-              {c.edit}
-            </button>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       </header>
 
@@ -683,51 +839,199 @@ export function Editor({
         </div>
       ) : null}
 
-      <div className="tfs-body">
-        <main
-          className="tfs-canvas tfs-reuse"
-          onClick={(e) => {
-            // Portaled menus bubble through React; only real canvas clicks clear the selection.
-            if (e.currentTarget.contains(e.target as Node)) setSelectedId(null);
-          }}
-        >
-          <Overview
+      {mode === 'preview' ? (
+        <main className="tfs-preview-stage tfs-reuse">
+          <StudioPreview
+            key={form.id}
             form={form}
-            c={c}
-            liveVersion={liveVersion}
-            isDefault={isDefault}
-            isWeekly={isWeekly}
-            policies={policies}
-            onSending={s.isNew ? undefined : () => openTab('sending')}
-          />
-          {form.status === 'published' ? (
-            <p className="tfs-hint">{c.editHint}</p>
-          ) : null}
-          <Canvas
-            form={form}
-            editable={s.editable}
             locale={locale}
-            lang={lang}
-            c={c}
-            selectedId={selectedId}
-            onSelect={(id) => {
-              setSelectedId(id);
-              if (id && !narrow)
-                setTab((t) => (t === 'outline' ? t : 'question'));
-            }}
-            onInspect={inspect}
-            onChange={edit}
-            onLimit={() => setLimitHit(true)}
-            onAnnounce={setAnnouncement}
+            isDefault={isDefault}
+            onEdit={(id) => inspect(id)}
           />
         </main>
+      ) : mode === 'logic' ? (
+        <main className="tfs-stage-center tfs-reuse">
+          <StudioLogic
+            form={form}
+            locale={locale}
+            issues={issues as Parameters<typeof StudioLogic>[0]['issues']}
+            editable={s.editable}
+            focusedQuestionId={selectedId}
+            onEdit={(id) => inspect(id)}
+            onChange={edit}
+          />
+        </main>
+      ) : mode === 'delivery' ? (
+        <main className="tfs-stage-center tfs-reuse">
+          {s.isNew ? (
+            <div className="fs-block tfs-save-first">
+              <p className="m-0">{c.saveDraftForDelivery}</p>
+              <button
+                type="button"
+                className="fs-button fs-primary"
+                disabled={s.busy}
+                onClick={() => void s.save()}
+              >
+                {c.saveNow}
+              </button>
+            </div>
+          ) : configureDelivery && snapshot ? (
+            <StudioDelivery
+              locale={locale}
+              workspaceId={workspaceId}
+              forms={persisted ? snapshot.forms : [...snapshot.forms, form]}
+              selectedId={form.id}
+              defaultId={snapshot.defaultOnboardingFormId ?? null}
+              policies={policies}
+              weekly={weekly}
+              actions={{
+                configureDelivery,
+                removeDelivery,
+                readWeekly,
+                configureWeekly,
+              }}
+              refresh={refreshDelivery}
+            />
+          ) : (
+            <p className="tfs-panel-empty">{c.sendingUnavailable}</p>
+          )}
+        </main>
+      ) : mode === 'history' ? (
+        <main className="tfs-stage-center tfs-reuse">
+          {s.isNew ? (
+            <div className="fs-block tfs-save-first">
+              <p className="m-0">{c.saveDraftForHistory}</p>
+              <button
+                type="button"
+                className="fs-button fs-primary"
+                disabled={s.busy}
+                onClick={() => void s.save()}
+              >
+                {c.saveNow}
+              </button>
+            </div>
+          ) : (
+            <StudioVersions
+              form={form}
+              locale={locale}
+              result={
+                versions?.key === versionKey ? versions.result : undefined
+              }
+              readVersions={readVersions}
+              onBuild={() => setMode('build')}
+            />
+          )}
+        </main>
+      ) : (
+        <div
+          className="tfs-body"
+          data-panel={!narrow && panelOpen ? 'open' : 'closed'}
+        >
+          <main
+            className="tfs-canvas tfs-reuse"
+            onClick={(e) => {
+              // Portaled menus bubble through React; only real blank-canvas clicks clear the selection.
+              const target = e.target as HTMLElement | null;
+              if (
+                target &&
+                e.currentTarget.contains(target) &&
+                !target.closest(
+                  '[data-qid], .tfs-empty-canvas, .tfs-insert, button, input, textarea, a',
+                )
+              ) {
+                setSelectedId(null);
+                if (tab === 'question') setPanelOpen(false);
+              }
+            }}
+          >
+            {form.status === 'published' ? (
+              <p className="tfs-hint">{c.editHint}</p>
+            ) : null}
+            <Canvas
+              form={form}
+              editable={s.editable}
+              locale={locale}
+              lang={lang}
+              c={c}
+              selectedId={selectedId}
+              header={{
+                isDefault,
+                isWeekly,
+                liveVersion: liveVersion ?? null,
+                missingAr: translations.ar,
+                missingEn: translations.en,
+                hasDeliveryRule: Boolean(hasDeliveryRule),
+                titleInvalid: s.issue === 'title',
+                onFixTranslations: () => setLang('both'),
+                onOpenSettings: s.editable
+                  ? () => setSettingsOpen(true)
+                  : undefined,
+                onOpenDelivery: s.isNew ? undefined : () => setMode('delivery'),
+              }}
+              onSelect={(id) => {
+                setSelectedId(id);
+                if (id && !narrow) {
+                  setTab('question');
+                  setPanelOpen(true);
+                } else if (!id && tab === 'question') {
+                  setPanelOpen(false);
+                }
+              }}
+              onInspectLogic={inspectLogic}
+              onChange={edit}
+              onLimit={() => setLimitHit(true)}
+              onAnnounce={setAnnouncement}
+            />
+          </main>
 
-        {narrow ? null : (
-          <aside className="tfs-panel" aria-label={c.panel[tab]}>
-            {panel}
-          </aside>
-        )}
-      </div>
+          <AnimatePresence initial={false}>
+            {!narrow && panelOpen ? (
+              <motion.aside
+                key="inspector-panel"
+                className="tfs-panel"
+                aria-label={c.panel[tab]}
+                initial={
+                  reducedMotion
+                    ? false
+                    : { opacity: 0, x: dir === 'rtl' ? -12 : 12 }
+                }
+                animate={{ opacity: 1, x: 0 }}
+                exit={
+                  reducedMotion
+                    ? { opacity: 0 }
+                    : { opacity: 0, x: dir === 'rtl' ? -10 : 10 }
+                }
+                transition={{
+                  duration: reducedMotion ? 0 : 0.16,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <div className="tfs-panel-head">
+                  <span className="tfs-panel-title">
+                    {tab === 'question' && selected
+                      ? number > 0
+                        ? `Q${number}`
+                        : c.panel.question
+                      : c.panel[tab]}
+                  </span>
+                  <button
+                    type="button"
+                    className="tfs-icon-btn"
+                    aria-label={c.close}
+                    onClick={() => {
+                      setPanelOpen(false);
+                      if (tab === 'question') setSelectedId(null);
+                    }}
+                  >
+                    <X size={16} aria-hidden />
+                  </button>
+                </div>
+                {panel}
+              </motion.aside>
+            ) : null}
+          </AnimatePresence>
+        </div>
+      )}
       {narrow ? (
         <ResponsiveDialog
           open={sheet}
@@ -762,11 +1066,23 @@ export function Editor({
                 return (
                   <li key={`${code}:${questionId}:${i}`}>
                     <span>
-                      {code === 'condition_cycle'
+                      {code === 'condition_cycle' ||
+                      code === 'cyclic_applicability'
                         ? c.issueCycle
-                        : locale === 'ar'
-                          ? c.issueCheck
-                          : code.replaceAll('_', ' ')}
+                        : code === 'condition_order' ||
+                            code === 'forward_condition_dependency'
+                          ? c.issueOrder
+                          : code === 'self_condition' ||
+                              code === 'self_referencing_condition'
+                            ? c.issueSelf
+                            : code === 'condition_missing_source' ||
+                                code === 'unknown_question_id'
+                              ? c.issueMissingSource
+                              : code === 'condition_non_answerable'
+                                ? c.issueNonAnswerable
+                                : locale === 'ar'
+                                  ? c.issueCheck
+                                  : code.replaceAll('_', ' ')}
                     </span>
                     {question ? (
                       <button
@@ -836,7 +1152,13 @@ export function Editor({
           title={c.notReadyTitle}
           description={
             <>
-              <span className="tfs-confirm-line">{c.notReadyBody}</span>
+              <span className="tfs-confirm-line">
+                {readiness.missingAr === 0 &&
+                readiness.missingEn === 0 &&
+                readiness.invalid.length > 0
+                  ? c.notReadyLogicBody
+                  : c.notReadyBody}
+              </span>
               <span className="tfs-todo">
                 {form.questions.length === 0 ? (
                   <span>{c.notReadyEmpty}</span>

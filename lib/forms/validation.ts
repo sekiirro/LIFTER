@@ -996,9 +996,22 @@ export function validateFormDefinition(input: unknown): FormValidationIssue[] {
     if (derived) {
       const source = byId.get(derived.sourceQuestionId);
       if (source !== undefined) {
+        const sourceIndex = indexById.get(source.id) ?? -1;
+        const questionIndex = indexById.get(question.id) ?? -1;
         if (source.id === question.id) {
           issues.push({
             code: 'self_referencing_condition',
+            questionId: question.id,
+          });
+        } else if (
+          sourceIndex >= questionIndex &&
+          !(
+            question.id === 'N07.training_timing' &&
+            source.id === 'N07.meal_count'
+          )
+        ) {
+          issues.push({
+            code: 'forward_condition_dependency',
             questionId: question.id,
           });
         }

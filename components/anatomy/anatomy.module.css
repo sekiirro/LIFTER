@@ -9,6 +9,11 @@
   inline-size: 100%;
   direction: ltr;
 }
+:global([data-theme='dark']) .root,
+:global(.dark) .root {
+  --body: color-mix(in srgb, var(--label) 14%, transparent);
+  --rest: color-mix(in srgb, var(--label) 28%, transparent);
+}
 .figure {
   display: grid;
   gap: 4px;

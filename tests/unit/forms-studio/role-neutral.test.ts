@@ -8,6 +8,7 @@ import {
   draft,
   fakeAdapter,
   installDom,
+  key,
   openForm,
   render,
   snapshotOf,
@@ -16,21 +17,10 @@ import {
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
-const select = vi.hoisted(() => ({
-  onChange: undefined as ((id: string) => void) | undefined,
-}));
-vi.mock('../../../components/ui/Select', () => ({
-  Select: (props: { onChange: (id: string) => void }) => {
-    select.onChange = props.onChange;
-    return null;
-  },
-}));
-
 describe('forms studio roles', () => {
   beforeAll(installDom);
   afterEach(async () => {
     await unmount();
-    select.onChange = undefined;
     push.mockClear();
   });
 
@@ -53,7 +43,13 @@ describe('forms studio roles', () => {
         { id: 'w 2', name: 'Two' },
       ],
     });
-    await act(async () => select.onChange!('w 2'));
+    await key($('[aria-label="Workspace: One"]') as HTMLButtonElement, 'Enter');
+    await act(async () => {
+      const workspace = Array.from(
+        document.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+      ).find((item) => item.textContent?.includes('Two'));
+      workspace?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(push).toHaveBeenCalledWith('/forms?workspace=w%202');
   });
 
@@ -61,7 +57,7 @@ describe('forms studio roles', () => {
     await render(fakeAdapter(snapshotOf([draft])), {
       workspaces: [{ id: 'w1', name: 'One' }],
     });
-    expect(select.onChange).toBeUndefined();
+    expect($('[aria-label^="Workspace:"]')).toBeNull();
   });
 
   it('applies the published workspace colour', async () => {

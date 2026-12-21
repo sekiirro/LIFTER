@@ -8,7 +8,12 @@ import { resolveClientBrand } from '../../../../lib/client-portal/brand';
 import { isPendingIntakeAssignment } from '../../../../lib/client-portal/intake';
 import { ClientFormUnavailable } from '../../../../components/forms/ClientFormUnavailable';
 import { loadClientAssignment } from '../../../../lib/forms/client-assignment';
-import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
+import {
+  LOCALE_COOKIE,
+  THEME_COOKIE,
+  parseLocale,
+  parseTheme,
+} from '../../../../lib/design/preferences';
 
 export const dynamic = 'force-dynamic';
 export const fetchCache = 'force-no-store';
@@ -26,6 +31,7 @@ export default async function ClientFormAssignmentPage({
     cookies(),
   ]);
   const locale = parseLocale(preferences.get(LOCALE_COOKIE)?.value);
+  const theme = parseTheme(preferences.get(THEME_COOKIE)?.value);
   if (!uuidPattern.test(assignmentId)) notFound();
   const assignment = await loadClientAssignment(assignmentId);
   if (assignment.status === 'not_found') notFound();
@@ -39,13 +45,17 @@ export default async function ClientFormAssignmentPage({
       : Promise.resolve(false),
   ]);
   return (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <CpClientForm
           assignmentId={assignmentId}
           locale={locale}
           assignment={assignment}
-          header={<QuestionnaireHeader locale={locale} />}
+          header={<QuestionnaireHeader locale={locale} theme={theme} />}
           introOnSubmit={pendingIntake}
         />
       </CpRoot>
