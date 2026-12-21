@@ -12,6 +12,8 @@ import { RatingScaleGroup } from '../../components/forms/intake-controls/RatingS
 import { StatusPicker } from '../../components/forms/intake-controls/StatusPicker';
 import { TagPreferenceInput } from '../../components/forms/intake-controls/TagPreferenceInput';
 import { searchIntakeSuggestions } from '../../lib/forms/intake-suggestions';
+import { N11_FEEDBACK_BANDS } from '../../lib/forms/n11-feedback';
+import { getMessages } from '../../lib/i18n';
 
 vi.mock('../../lib/forms/intake-suggestions', () => ({
   searchIntakeSuggestions: vi.fn(async () => []),
@@ -461,5 +463,166 @@ describe('Intake redesign exact-source regression guards', () => {
     });
     expect(onChange).toHaveBeenCalledTimes(2);
     expect(onChange).toHaveBeenLastCalledWith(78.5);
+  });
+
+  it('STOP4-3: DynamicGrowInput restores over-limit text, alert role, aria-describedby, and exact-limit announcement', () => {
+    const enMessages = getMessages('en');
+    const arMessages = getMessages('ar');
+
+    // Under limit: no error, no aria-invalid
+    const under = mount(
+      createElement(DynamicGrowInput, {
+        id: 'Q1',
+        kind: 'shortText',
+        label: 'Notes',
+        value: 'hello',
+        locale: 'en',
+        charLimit: 10,
+        onChange: vi.fn(),
+      }),
+    );
+    const underTa = under.querySelector('textarea')!;
+    expect(underTa.getAttribute('aria-invalid')).toBeNull();
+    expect(under.querySelector('[role="alert"]')).toBeNull();
+    expect(underTa.getAttribute('aria-describedby')).toMatch(/-count$/);
+
+    // At exact limit: polite threshold announcement, no over-limit error
+    const atLimit = mount(
+      createElement(DynamicGrowInput, {
+        id: 'Q1',
+        kind: 'shortText',
+        label: 'Notes',
+        value: 'a'.repeat(10),
+        locale: 'en',
+        charLimit: 10,
+        onChange: vi.fn(),
+      }),
+    );
+    const atLimitTa = atLimit.querySelector('textarea')!;
+    expect(atLimitTa.getAttribute('aria-invalid')).toBeNull();
+    expect(atLimit.querySelector('[role="alert"]')).toBeNull();
+    expect(
+      atLimit.querySelector('[aria-live="polite"][aria-atomic="true"]')
+        ?.textContent,
+    ).toBe(enMessages['forms.limitReached']);
+
+    // Over limit EN
+    const overEn = mount(
+      createElement(DynamicGrowInput, {
+        id: 'Q1',
+        kind: 'shortText',
+        label: 'Notes',
+        value: 'a'.repeat(11),
+        locale: 'en',
+        charLimit: 10,
+        onChange: vi.fn(),
+      }),
+    );
+    const overEnTa = overEn.querySelector('textarea')!;
+    const overEnAlert = overEn.querySelector('[role="alert"]')!;
+    expect(overEnTa.getAttribute('aria-invalid')).toBe('true');
+    expect(overEnAlert.textContent).toBe(enMessages['forms.answerTooLong']);
+    expect(overEnTa.getAttribute('aria-describedby')).toBe(
+      `${overEn.querySelector('[data-over="true"]')!.id} ${overEnAlert.id}`,
+    );
+
+    // Over limit AR
+    const overAr = mount(
+      createElement(DynamicGrowInput, {
+        id: 'Q1',
+        kind: 'shortText',
+        label: 'Notes',
+        value: 'أ'.repeat(11),
+        locale: 'ar',
+        charLimit: 10,
+        onChange: vi.fn(),
+      }),
+    );
+    const overArTa = overAr.querySelector('textarea')!;
+    const overArAlert = overAr.querySelector('[role="alert"]')!;
+    expect(overArTa.getAttribute('aria-invalid')).toBe('true');
+    expect(overArAlert.textContent).toBe(arMessages['forms.answerTooLong']);
+    expect(overArTa.getAttribute('aria-describedby')).toBe(
+      `${overAr.querySelector('[data-over="true"]')!.id} ${overArAlert.id}`,
+    );
+  });
+
+  it('STOP4-4: N11 AmountSlider hides feedback on fresh load, shows it after selection, and shows it for saved answers (including 0)', () => {
+    for (const locale of ['en', 'ar'] as const) {
+      // Fresh load: no value selected
+      const fresh = mount(
+        createElement(AmountSlider, {
+          id: 'N11',
+          label: 'Hunger',
+          value: undefined,
+          min: 0,
+          max: 10,
+          step: 1,
+          locale,
+          onChange: vi.fn(),
+        }),
+      );
+      const freshWrap = fresh.querySelector('[data-control="amount-slider"]')!;
+      expect(freshWrap.getAttribute('data-answered')).toBe('false');
+      const freshStatus = freshWrap.querySelector('[role="status"]')!;
+      for (const band of N11_FEEDBACK_BANDS) {
+        expect(freshStatus.textContent).not.toContain(band[locale]);
+      }
+
+      // User selection via tick buttons (bands 0, 3, 5, 7, 9)
+      const onChange = vi.fn();
+      const interactive = mount(
+        createElement(AmountSlider, {
+          id: 'N11',
+          label: 'Hunger',
+          value: undefined,
+          min: 0,
+          max: 10,
+          step: 1,
+          locale,
+          onChange,
+        }),
+      );
+      const ticks = [
+        ...interactive.querySelectorAll<HTMLButtonElement>(
+          '[role="group"] button',
+        ),
+      ];
+      for (const score of [0, 3, 5, 7, 9]) {
+        act(() => {
+          ticks[score]!.click();
+        });
+        expect(onChange).toHaveBeenLastCalledWith(score);
+
+        // Loaded with saved answer (including falsy 0)
+        const saved = mount(
+          createElement(AmountSlider, {
+            id: 'N11',
+            label: 'Hunger',
+            value: score,
+            min: 0,
+            max: 10,
+            step: 1,
+            locale,
+            onChange: vi.fn(),
+          }),
+        );
+        const savedWrap = saved.querySelector(
+          '[data-control="amount-slider"]',
+        )!;
+        const expected = N11_FEEDBACK_BANDS.find(
+          (band) => score >= band.min && score <= band.max,
+        )![locale];
+        expect(savedWrap.getAttribute('data-answered')).toBe('true');
+        expect(savedWrap.querySelector('[role="status"]')!.textContent).toBe(
+          expected,
+        );
+        expect(
+          savedWrap
+            .querySelector('[role="slider"]')!
+            .getAttribute('aria-valuetext'),
+        ).toContain(expected);
+      }
+    }
   });
 });

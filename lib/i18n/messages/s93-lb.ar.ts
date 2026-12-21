@@ -31,4 +31,8 @@ export const s93LbAr = {
   's93.lb.reviewDeniedBody':
     'مالك المنصة بس هو اللي يقدر يراجع ويعتمد نتايج لوحة المتصدرين الشهرية.',
   's93.lb.backToLeaderboard': 'رجوع للوحة الترتيب',
+  's93.lb.statusPendingApproval': 'مستني الاعتماد',
+  's93.lb.reviewPendingRanking': 'راجع واعتمد الترتيب',
+  's93.lb.statusPendingReview': 'مستني المراجعة',
+  's93.lb.noPendingCandidate': 'مفيش مسودة شهرية',
 } as const;

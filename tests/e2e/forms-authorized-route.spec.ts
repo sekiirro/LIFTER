@@ -794,6 +794,14 @@ test('approved F15 controls render in both locales, themes, and widths', async (
           { value: 7, en: 'High hunger', ar: 'جوع مرتفع' },
           { value: 9, en: 'Very strong hunger', ar: 'جوع شديد جدًا' },
         ];
+        // Fresh load before interaction must not display any N11 band feedback.
+        const amountSlider = page.locator('[data-control="amount-slider"]');
+        await expect(amountSlider).toHaveAttribute('data-answered', 'false');
+        for (const feedback of feedbackCases) {
+          await expect(
+            amountSlider.locator('[role="status"]'),
+          ).not.toContainText(feedback[locale]);
+        }
         await slider.focus();
         await slider.press('Home');
         let sliderValue = 0;

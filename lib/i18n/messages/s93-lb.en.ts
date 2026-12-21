@@ -33,4 +33,8 @@ export const s93LbEn = {
   's93.lb.reviewDeniedBody':
     'Only the platform owner can review and approve monthly leaderboard results.',
   's93.lb.backToLeaderboard': 'Back to Leaderboard',
+  's93.lb.statusPendingApproval': 'Pending approval',
+  's93.lb.reviewPendingRanking': 'Review pending ranking',
+  's93.lb.statusPendingReview': 'Pending approval',
+  's93.lb.noPendingCandidate': 'No pending candidate',
 } as const;

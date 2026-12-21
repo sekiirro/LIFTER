@@ -23,6 +23,7 @@ import {
 import { useReducedMotion } from 'motion/react';
 import type { Locale } from '../../../lib/design/preferences';
 import { countTextAnswer } from '../../../lib/forms/validation';
+import { getMessages } from '../../../lib/i18n';
 import { formatUiNumber } from '../../../lib/i18n/format-digits';
 import styles from './ExactSources.module.css';
 
@@ -53,6 +54,9 @@ export function DynamicGrowInput({
   const uid = useId();
   const inputId = `${uid}-${id}`;
   const countId = `${uid}-count`;
+  const errorId = `${uid}-error`;
+  const announcementId = `${uid}-announcement`;
+  const messages = getMessages(locale);
   const containerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const throttleRef = useRef<number | null>(null);
@@ -66,6 +70,9 @@ export function DynamicGrowInput({
   const { used, over } = countTextAnswer(value, limit);
   const hasContent = value.length > 0;
   const expanded = focused || hasContent;
+  const describedBy = [countId, over ? errorId : undefined]
+    .filter(Boolean)
+    .join(' ');
   const defaultPlaceholder =
     placeholder ?? (locale === 'ar' ? 'اكتب إجابتك هنا' : 'Type your answer');
 
@@ -190,7 +197,7 @@ export function DynamicGrowInput({
           ref={textareaRef}
           id={inputId}
           aria-label={label}
-          aria-describedby={countId}
+          aria-describedby={describedBy}
           aria-invalid={over || undefined}
           rows={1}
           disabled={disabled}
@@ -218,6 +225,19 @@ export function DynamicGrowInput({
           {formatUiNumber(used, locale)} / {formatUiNumber(limit, locale)}
         </bdi>
       </div>
+      {over ? (
+        <p id={errorId} className={styles.zchError} role="alert">
+          {messages['forms.answerTooLong']}
+        </p>
+      ) : null}
+      <p
+        id={announcementId}
+        className="sr-only"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {used === limit ? messages['forms.limitReached'] : ''}
+      </p>
     </div>
   );
 }

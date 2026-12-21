@@ -92,7 +92,7 @@ export function WoLeaderboardView({
     </LeaderboardStatusPill>
   ) : pendingStatus === 'pending' ? (
     <LeaderboardStatusPill tone="warning">
-      {ar ? 'في انتظار الاعتماد' : 'Pending approval'}
+      {m['s93.lb.statusPendingApproval']}
     </LeaderboardStatusPill>
   ) : (
     <LeaderboardStatusPill tone="neutral">
@@ -158,9 +158,7 @@ export function WoLeaderboardView({
                   className={buttonVariants({ variant: 'filled', size: 'lg' })}
                 >
                   {pendingStatus === 'pending'
-                    ? ar
-                      ? 'مراجعة واعتماد الترتيب'
-                      : 'Review pending ranking'
+                    ? m['s93.lb.reviewPendingRanking']
                     : m['leaderboard.publish.action']}
                 </Link>
               ) : null}

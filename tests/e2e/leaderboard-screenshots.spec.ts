@@ -311,13 +311,12 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
       await expect(
         page.getByRole('heading', { level: 1, name: m['leaderboard.title'] }),
       ).toBeVisible();
-      // Lab copy: a pending ranking is offered for review; otherwise the publish action.
-      const pendingReviewLabel =
-        variant.locale === 'ar'
-          ? 'مراجعة واعتماد الترتيب'
-          : 'Review pending ranking';
+      // Pending ranking is offered for review; otherwise the publish action.
       const reviewLink = page
-        .getByRole('link', { name: pendingReviewLabel, exact: true })
+        .getByRole('link', {
+          name: m['s93.lb.reviewPendingRanking'],
+          exact: true,
+        })
         .or(
           page.getByRole('link', {
             name: m['leaderboard.publish.action'],

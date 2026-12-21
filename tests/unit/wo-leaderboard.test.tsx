@@ -388,6 +388,83 @@ describe('P15W WO leaderboard view', () => {
     expect(html).not.toContain('لحد دلوقتي');
     expect(html).not.toMatch(/[\u0660-\u0669]/u);
   });
+
+  it('uses localized Leaderboard title and Egyptian AR pending-review labels', async () => {
+    const { WoLeaderboardView } =
+      await import('../../components/leaderboard/wo/WoLeaderboardView');
+    const { WoReviewView } =
+      await import('../../components/leaderboard/wo/WoReviewView');
+    const enMessages = getMessages('en');
+    const arMessages = getMessages('ar');
+    expect(enMessages['leaderboard.title']).toBe('Leaderboard');
+    expect(arMessages['leaderboard.title']).toBe('لوحة الصدارة');
+
+    const enBoard = renderToStaticMarkup(
+      createElement(WoLeaderboardView, {
+        locale: 'en',
+        messages: enMessages,
+        workspaceName: 'P9 Cairo Studio',
+        picker: null,
+        list: null,
+        pendingStatus: 'pending',
+        reviewHref: '/workspace-leaderboard/review?workspace=w',
+      }),
+    );
+    expect(enBoard).toContain('Leaderboard');
+    expect(enBoard).toContain(enMessages['s93.lb.statusPendingApproval']);
+    expect(enBoard).toContain(enMessages['s93.lb.reviewPendingRanking']);
+
+    const arBoard = renderToStaticMarkup(
+      createElement(WoLeaderboardView, {
+        locale: 'ar',
+        messages: arMessages,
+        workspaceName: 'P9 Cairo Studio',
+        picker: null,
+        list: null,
+        pendingStatus: 'pending',
+        reviewHref: '/workspace-leaderboard/review?workspace=w',
+      }),
+    );
+    expect(arBoard).toContain('لوحة الصدارة');
+    expect(arBoard).toContain(arMessages['s93.lb.statusPendingApproval']);
+    expect(arBoard).toContain(arMessages['s93.lb.reviewPendingRanking']);
+
+    const arReviewPending = renderToStaticMarkup(
+      createElement(WoReviewView, {
+        locale: 'ar',
+        workspaceId: 'w',
+        workspaceName: 'P9 Cairo Studio',
+        workspaces: [{ id: 'w', name: 'P9 Cairo Studio' }],
+        pending: {
+          publicationId: 'pub-1',
+          periodMonth: '2026-11-01',
+          entries: entries(3),
+        },
+        decide: async () => ({
+          status: 'idle' as const,
+          decision: 'approve' as const,
+        }),
+        generate: async () => ({ status: 'idle' as const }),
+      }),
+    );
+    expect(arReviewPending).toContain(arMessages['s93.lb.statusPendingReview']);
+
+    const enReviewEmpty = renderToStaticMarkup(
+      createElement(WoReviewView, {
+        locale: 'en',
+        workspaceId: 'w',
+        workspaceName: 'P9 Cairo Studio',
+        workspaces: [{ id: 'w', name: 'P9 Cairo Studio' }],
+        pending: null,
+        decide: async () => ({
+          status: 'idle' as const,
+          decision: 'approve' as const,
+        }),
+        generate: async () => ({ status: 'idle' as const }),
+      }),
+    );
+    expect(enReviewEmpty).toContain(enMessages['s93.lb.noPendingCandidate']);
+  });
 });
 
 describe('P15W workspace chooser (approved menu-button contract)', () => {
