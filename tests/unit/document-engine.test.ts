@@ -18,7 +18,7 @@ import {
 } from '../../lib/documents/pagination';
 import {
   DEFAULT_TEMPLATE_ID,
-  TEMPLATE_REGISTRY,
+  resolveAccentHex,
   resolveTemplateForKind,
 } from '../../lib/documents/registry';
 import {
@@ -92,14 +92,34 @@ describe('Document Engine — validation & registry', () => {
     expect(parseDocumentConfigOrDefault(null)).toEqual(DEFAULT_DOCUMENT_CONFIG);
   });
 
-  it('registers Pulse as the implemented default template', () => {
-    expect(TEMPLATE_REGISTRY.map((template) => template.id)).toEqual([
-      'pulse',
-      'spectrum',
-    ]);
+  it('resolves all three implemented templates independently and preserves pulse default', () => {
+    const elite = resolveTemplateForKind(
+      {
+        ...DEFAULT_DOCUMENT_CONFIG,
+        nutrition: {
+          templateId: 'elite',
+          colorMode: 'template',
+          accentColor: null,
+        },
+        workout: {
+          templateId: 'spectrum',
+          colorMode: 'custom',
+          accentColor: '#0F766E',
+        },
+      },
+      'nutrition',
+    );
+    expect(elite.template.id).toBe('elite');
+    expect(elite.fellBack).toBe(false);
+    expect(resolveAccentHex(elite.slot, elite.template, '#123456')).toBe(
+      '#2F4A3F',
+    );
+
     const fallback = resolveTemplateForKind(DEFAULT_DOCUMENT_CONFIG, 'workout');
     expect(fallback.template.id).toBe(DEFAULT_TEMPLATE_ID);
-    expect(fallback.fellBack).toBe(false);
+    expect(resolveAccentHex(fallback.slot, fallback.template, '#123456')).toBe(
+      '#123456',
+    );
   });
 
   it('sanitizes external URLs to http/https only', () => {

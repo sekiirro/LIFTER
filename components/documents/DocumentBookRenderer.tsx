@@ -1,4 +1,11 @@
-/** Core dispatch boundary. Template registrations are added by their own PRs. */
+/**
+ * Single authoritative Document Engine dispatcher.
+ * Used identically by:
+ * - PO Theme Studio live preview & template thumbnails
+ * - Staff Nutrition & Workout print routes
+ * - Client Nutrition & Workout print routes
+ * - Dev parity harness
+ */
 import type {
   DocumentBrandInfo,
   DocumentLocale,
@@ -6,20 +13,24 @@ import type {
   NutritionBookData,
   WorkoutBookData,
 } from '../../lib/documents/types';
-import { WorkspaceMark } from './core/BookPrimitives';
-import './styles/base.css';
-import './styles/pulse.css';
+import { EliteNutritionBook } from './templates/elite/EliteNutritionBook';
+import { EliteWorkoutBook } from './templates/elite/EliteWorkoutBook';
 import { PulseNutritionBook } from './templates/pulse/PulseNutritionBook';
 import { PulseWorkoutBook } from './templates/pulse/PulseWorkoutBook';
-import './styles/spectrum.css';
 import { SpectrumNutritionBook } from './templates/spectrum/SpectrumNutritionBook';
 import { SpectrumWorkoutBook } from './templates/spectrum/SpectrumWorkoutBook';
+import './styles/base.css';
+import './styles/pulse.css';
+import './styles/spectrum.css';
+import './styles/elite.css';
 
 export function DocumentBookRenderer({
   templateId,
   data,
   brand,
   locale,
+  showCover = true,
+  idScope,
 }: {
   templateId: DocumentTemplateId;
   data: NutritionBookData | WorkoutBookData;
@@ -28,27 +39,69 @@ export function DocumentBookRenderer({
   showCover?: boolean;
   idScope?: string;
 }) {
-  if (templateId === 'pulse') {
-    return data.kind === 'nutrition' ? (
-      <PulseNutritionBook data={data} brand={brand} locale={locale} />
-    ) : (
-      <PulseWorkoutBook data={data} brand={brand} locale={locale} />
+  if (data.kind === 'nutrition') {
+    if (templateId === 'spectrum') {
+      return (
+        <SpectrumNutritionBook
+          data={data}
+          brand={brand}
+          locale={locale}
+          showCover={showCover}
+          idScope={idScope}
+        />
+      );
+    }
+    if (templateId === 'elite') {
+      return (
+        <EliteNutritionBook
+          data={data}
+          brand={brand}
+          locale={locale}
+          showCover={showCover}
+          idScope={idScope}
+        />
+      );
+    }
+    return (
+      <PulseNutritionBook
+        data={data}
+        brand={brand}
+        locale={locale}
+        showCover={showCover}
+        idScope={idScope}
+      />
     );
   }
+
   if (templateId === 'spectrum') {
-    return data.kind === 'nutrition' ? (
-      <SpectrumNutritionBook data={data} brand={brand} locale={locale} />
-    ) : (
-      <SpectrumWorkoutBook data={data} brand={brand} locale={locale} />
+    return (
+      <SpectrumWorkoutBook
+        data={data}
+        brand={brand}
+        locale={locale}
+        showCover={showCover}
+        idScope={idScope}
+      />
+    );
+  }
+  if (templateId === 'elite') {
+    return (
+      <EliteWorkoutBook
+        data={data}
+        brand={brand}
+        locale={locale}
+        showCover={showCover}
+        idScope={idScope}
+      />
     );
   }
   return (
-    <main className="bk" lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-      <section className="pg">
-        <WorkspaceMark brand={brand} />
-        <h1>{data.kind === 'nutrition' ? 'Nutrition plan' : 'Workout plan'}</h1>
-        <p>{templateId}</p>
-      </section>
-    </main>
+    <PulseWorkoutBook
+      data={data}
+      brand={brand}
+      locale={locale}
+      showCover={showCover}
+      idScope={idScope}
+    />
   );
 }

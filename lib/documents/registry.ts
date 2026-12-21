@@ -1,5 +1,8 @@
-/** Template definitions register here as their renderer PRs land. */
-import { documentColors } from '../design/tokens';
+/**
+ * Extensible template registry for the LIFTER Document Engine.
+ * Adding a 4th or 5th template requires registering its definition and renderer
+ * without rewriting data adapters, branding, auth, or export routes.
+ */
 import type {
   DocumentConfig,
   DocumentKind,
@@ -15,6 +18,7 @@ export type TemplateDefinition = {
   description: LocalizedText;
   version: string;
   active: boolean;
+  /** Whether this template has a live React implementation in this build. */
   implemented: boolean;
   supportedKinds: readonly DocumentKind[];
   supportedLocales: readonly DocumentLocale[];
@@ -32,101 +36,107 @@ export type TemplateDefinition = {
   };
 };
 
-const CORE_FALLBACK: TemplateDefinition = {
-  id: 'pulse',
-  name: { en: 'Document', ar: 'Document' },
-  description: { en: 'Document preview', ar: 'Document preview' },
-  version: '1.0.0',
-  active: false,
-  implemented: false,
-  supportedKinds: ['nutrition', 'workout'],
-  supportedLocales: ['en', 'ar'],
-  defaultAccent: documentColors.brandBlue,
-  paperBg: documentColors.darkPaper,
-  appearance: 'dark',
-  pageSizeMm: { width: 180, height: 240 },
-  capabilities: {
-    supportsCustomAccent: true,
-    supportsWorkspaceLogo: true,
-    printFriendly: false,
-    hasNutritionWaffle: false,
-    hasWorkoutRose: false,
-    hasEditorialFrame: false,
-  },
-};
-
-const PULSE_TEMPLATE: TemplateDefinition = {
-  id: 'pulse',
-  name: { en: 'Pulse', ar: 'Pulse' },
-  description: {
-    en: 'Athletic dark book with radial energy glows, pulse waves, and crisp tabular numbers.',
-    ar: 'كتاب رياضي داكن بإضاءات متدرجة وموجات طاقة وأرقام واضحة.',
-  },
-  version: '1.0.0',
-  active: true,
-  implemented: true,
-  supportedKinds: ['nutrition', 'workout'],
-  supportedLocales: ['en', 'ar'],
-  defaultAccent: documentColors.brandBlue,
-  paperBg: documentColors.darkPaper,
-  appearance: 'dark',
-  pageSizeMm: { width: 180, height: 240 },
-  capabilities: {
-    supportsCustomAccent: true,
-    supportsWorkspaceLogo: true,
-    printFriendly: false,
-    hasNutritionWaffle: false,
-    hasWorkoutRose: true,
-    hasEditorialFrame: false,
-  },
-};
-
-const SPECTRUM_TEMPLATE: TemplateDefinition = {
-  id: 'spectrum',
-  name: { en: 'Spectrum', ar: 'Spectrum' },
-  description: {
-    en: 'Bright white book with semantic macro and muscle colors and energy waffles.',
-    ar: 'كتاب أبيض واضح بألوان الماكروز والعضلات ومخططات مربعة.',
-  },
-  version: '1.0.0',
-  active: true,
-  implemented: true,
-  supportedKinds: ['nutrition', 'workout'],
-  supportedLocales: ['en', 'ar'],
-  defaultAccent: documentColors.violet,
-  paperBg: documentColors.white,
-  appearance: 'light',
-  pageSizeMm: { width: 180, height: 240 },
-  capabilities: {
-    supportsCustomAccent: true,
-    supportsWorkspaceLogo: true,
-    printFriendly: true,
-    hasNutritionWaffle: true,
-    hasWorkoutRose: false,
-    hasEditorialFrame: false,
-  },
-};
-
 export const TEMPLATE_REGISTRY: readonly TemplateDefinition[] = [
-  PULSE_TEMPLATE,
-  SPECTRUM_TEMPLATE,
+  {
+    id: 'pulse',
+    name: { en: 'Pulse', ar: 'Pulse' },
+    description: {
+      en: 'Athletic dark book with radial energy glows, pulse waves, and crisp tabular numbers.',
+      ar: 'كتاب رياضي داكن بإضاءات متدرجة وموجات طاقة وأرقام واضحة.',
+    },
+    version: '1.0.0',
+    active: true,
+    implemented: true,
+    supportedKinds: ['nutrition', 'workout'],
+    supportedLocales: ['en', 'ar'],
+    defaultAccent: '#0071E3',
+    paperBg: '#05070D',
+    appearance: 'dark',
+    pageSizeMm: { width: 180, height: 240 },
+    capabilities: {
+      supportsCustomAccent: true,
+      supportsWorkspaceLogo: true,
+      printFriendly: false,
+      hasNutritionWaffle: false,
+      hasWorkoutRose: true,
+      hasEditorialFrame: false,
+    },
+  },
+  {
+    id: 'spectrum',
+    name: { en: 'Spectrum', ar: 'Spectrum' },
+    description: {
+      en: 'Bright white book with semantic macro & muscle colours and 10×10 energy waffles.',
+      ar: 'كتاب أبيض واضح بألوان دلالية للماكروز والعضلات ومخططات مربعة.',
+    },
+    version: '1.0.0',
+    active: true,
+    implemented: true,
+    supportedKinds: ['nutrition', 'workout'],
+    supportedLocales: ['en', 'ar'],
+    defaultAccent: '#5B3CFF',
+    paperBg: '#FFFFFF',
+    appearance: 'light',
+    pageSizeMm: { width: 180, height: 240 },
+    capabilities: {
+      supportsCustomAccent: true,
+      supportsWorkspaceLogo: true,
+      printFriendly: true,
+      hasNutritionWaffle: true,
+      hasWorkoutRose: false,
+      hasEditorialFrame: false,
+    },
+  },
+  {
+    id: 'elite',
+    name: { en: 'Elite', ar: 'Elite' },
+    description: {
+      en: 'Ivory luxury editorial book framed in hairline gold with menu-style meals and training sheets.',
+      ar: 'كتاب تحريري فاخر بلون عاجي وإطار ذهبي رفيع وتنسيق راقي.',
+    },
+    version: '1.0.0',
+    active: true,
+    implemented: true,
+    supportedKinds: ['nutrition', 'workout'],
+    supportedLocales: ['en', 'ar'],
+    defaultAccent: '#2F4A3F',
+    paperBg: '#F6F1E7',
+    appearance: 'light',
+    pageSizeMm: { width: 180, height: 240 },
+    capabilities: {
+      supportsCustomAccent: true,
+      supportsWorkspaceLogo: true,
+      printFriendly: true,
+      hasNutritionWaffle: false,
+      hasWorkoutRose: false,
+      hasEditorialFrame: true,
+    },
+  },
 ];
+
 export const DEFAULT_TEMPLATE_ID: DocumentTemplateId = 'pulse';
+
 export const VIEWER_SWATCHES = [
-  documentColors.brandBlue,
-  documentColors.teal,
-  documentColors.purple,
-  documentColors.red,
-  documentColors.amber,
-  documentColors.darkSlate,
+  '#0071E3',
+  '#00A884',
+  '#7C5CFF',
+  '#E5484D',
+  '#F5A524',
+  '#111827',
 ] as const;
 
 export function getTemplate(id: DocumentTemplateId): TemplateDefinition {
   return (
-    TEMPLATE_REGISTRY.find((template) => template.id === id) ?? CORE_FALLBACK
+    TEMPLATE_REGISTRY.find((template) => template.id === id) ??
+    TEMPLATE_REGISTRY[0]!
   );
 }
 
+/**
+ * Resolve the effective template for a workspace + document kind.
+ * Never silently fails if a configured template is disabled or not yet implemented:
+ * falls back cleanly to `pulse` and marks `fellBack: true` for auditability.
+ */
 export function resolveTemplateForKind(
   config: DocumentConfig,
   kind: DocumentKind,
@@ -144,9 +154,14 @@ export function resolveTemplateForKind(
   ) {
     return { template: requested, slot, fellBack: false };
   }
-  return { template: CORE_FALLBACK, slot, fellBack: true };
+  return {
+    template: getTemplate(DEFAULT_TEMPLATE_ID),
+    slot,
+    fellBack: true,
+  };
 }
 
+/** Resolve effective accent hex according to slot colorMode. */
 export function resolveAccentHex(
   slot: DocumentSlotConfig,
   template: TemplateDefinition,

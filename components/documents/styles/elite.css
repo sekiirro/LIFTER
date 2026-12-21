@@ -1,0 +1,1344 @@
+/*
+ * Concept C — ELITE.
+ * Quiet luxury editorial book on ivory paper (#F6F1E7), charcoal ink (#1E1D1B),
+ * and hairline metallic gold (#B08D57) with muted oxblood/ochre/slate macros.
+ * Ported faithfully from `design-references/document-engine/LIFTER-Digital-Books.html`.
+ */
+.elite {
+  --gold: #b08d57;
+  --ink: #1e1d1b;
+  --ink-2: #4c4942;
+  --ink-3: #76726a;
+  --line: rgba(30, 29, 27, 0.14);
+  --panel: transparent;
+  --p: #8e3b46;
+  --c: #b8893b;
+  --f: #4f6f6a;
+  color: var(--ink);
+  font-size: 9pt;
+  line-height: 1.45;
+}
+.elite:lang(ar) {
+  line-height: 1.6;
+}
+.elite .pg {
+  background: #f6f1e7;
+}
+.elite .pg-in {
+  top: 16mm;
+  bottom: 19mm;
+}
+.elite .pg-in:where(:dir(ltr)) {
+  inset-inline-start: 17mm;
+  inset-inline-end: 17mm;
+}
+.elite .pg-in:where(:dir(rtl)) {
+  inset-inline-end: 17mm;
+  inset-inline-start: 17mm;
+}
+.elite .pg-foot {
+  inset-inline-start: 17mm;
+  inset-inline-end: 17mm;
+  bottom: 10mm;
+  font-size: 7pt;
+  color: var(--ink-3);
+  display: block;
+}
+.elite .ft-s {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  white-space: nowrap;
+}
+.elite .ft-left {
+  inset-inline-start: 0;
+}
+.elite .ft-right {
+  inset-inline-end: 0;
+}
+.elite .ft-s i {
+  width: 1mm;
+  height: 1mm;
+  border-radius: 50%;
+  background: var(--gold);
+  display: inline-block;
+}
+.elite .ft-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5mm;
+  height: 5mm;
+  border-radius: 50%;
+  border: 0.25mm solid var(--gold);
+  color: var(--gold);
+}
+.elite[dir='rtl'] .ft-back .ico {
+  transform: scaleX(-1);
+}
+.elite .ft-no b {
+  font-weight: 600;
+  letter-spacing: 0.4em;
+  color: var(--ink);
+  font-size: 6.6pt;
+}
+.elite .kick {
+  display: flex;
+  align-items: center;
+  gap: 1.4mm;
+  color: var(--gold);
+  letter-spacing: 0.24em;
+  font-weight: 600;
+  font-size: 7pt;
+  text-transform: uppercase;
+}
+.elite:lang(ar) .kick {
+  letter-spacing: 0;
+  font-size: 8.4pt;
+}
+.elite .fine {
+  font-size: 7.2pt;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+.elite h1,
+.elite h2,
+.elite .dh h2,
+.elite .sec-h h2 {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+.elite:lang(ar) h1,
+.elite:lang(ar) h2 {
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* cover */
+.elite .cv-in {
+  display: block;
+}
+.elite .cv-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.elite .wm {
+  font-weight: 600;
+  letter-spacing: 0.5em;
+  font-size: 8.5pt;
+  direction: ltr;
+}
+.elite .ws {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  white-space: nowrap;
+  font-size: 8pt;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.elite .ws-mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7mm;
+  height: 7mm;
+  border-radius: 50%;
+  background: none;
+  border: 0.3mm solid var(--gold);
+  color: #1e1d1b;
+  font-weight: 600;
+  font-size: 7pt;
+  direction: ltr;
+  overflow: hidden;
+}
+.elite .ws-logo {
+  width: 7mm;
+  height: 7mm;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  border: 0.3mm solid var(--gold);
+}
+.elite .cv-mid,
+.elite .cv-mid-w {
+  position: absolute;
+  top: 24mm;
+  max-width: none;
+  text-align: center;
+}
+.elite .cv-mid:where(:dir(ltr)),
+.elite .cv-mid-w:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.elite .cv-mid:where(:dir(rtl)),
+.elite .cv-mid-w:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.elite .cv .kick {
+  justify-content: center;
+}
+.elite .cv h1 {
+  font-size: 27pt;
+  line-height: 1.08;
+  font-weight: 300;
+  margin-top: 4mm;
+}
+.elite:lang(ar) .cv h1 {
+  font-size: 28pt;
+  line-height: 1.35;
+}
+.elite .cv-for {
+  margin-top: 4mm;
+  font-size: 10pt;
+  color: var(--ink-2);
+}
+.elite .cv-for b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.elite .cv-med {
+  position: absolute;
+  top: 110mm;
+  text-align: center;
+  line-height: 1.2;
+}
+.elite .cv-med:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.elite .cv-med:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.elite .cv-med b {
+  display: block;
+  font-size: 20pt;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+.elite .cv-med span {
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.elite:lang(ar) .cv-med span {
+  letter-spacing: 0;
+  font-size: 7.4pt;
+}
+.elite .cv-medl {
+  position: absolute;
+  top: 166mm;
+  text-align: center;
+  font-size: 6.8pt;
+  color: var(--ink-3);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.elite .cv-medl:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.elite .cv-medl:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.elite:lang(ar) .cv-medl {
+  letter-spacing: 0;
+  font-size: 7.6pt;
+}
+.elite .cv-medl b {
+  display: block;
+  margin-top: 1mm;
+  font-size: 9pt;
+  color: #1e1d1b;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.elite .cv-medl i {
+  font-style: normal;
+  font-weight: 600;
+}
+.elite .cv-dl {
+  position: absolute;
+  width: 18mm;
+  margin-top: -3.4mm;
+  text-align: center;
+  font-size: 6pt;
+  color: var(--ink-3);
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.elite .cv-dl:where(:dir(ltr)) {
+  margin-inline-start: -9mm;
+}
+.elite .cv-dl:where(:dir(rtl)) {
+  margin-inline-end: -9mm;
+}
+.elite:lang(ar) .cv-dl {
+  letter-spacing: 0;
+  font-size: 6.8pt;
+}
+.elite .cv-dl b {
+  display: block;
+  font-size: 9pt;
+  color: #1e1d1b;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.elite .cv-dl-r b {
+  font-size: 6.6pt;
+  color: var(--gold);
+  font-weight: 500;
+}
+.elite .cv-bottom {
+  position: absolute;
+  bottom: 0;
+  text-align: center;
+}
+.elite .cv-bottom:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.elite .cv-bottom:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.elite .cv-meta {
+  display: flex;
+  border-top: 0.25mm solid var(--gold);
+  padding-top: 4mm;
+  margin-top: 5mm;
+  justify-content: center;
+}
+.elite .cv-meta > div {
+  flex: 1 1 0;
+}
+.elite .cv-meta dt {
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.elite:lang(ar) .cv-meta dt {
+  letter-spacing: 0;
+  font-size: 7.4pt;
+}
+.elite .cv-meta dd {
+  font-size: 10pt;
+  font-weight: 500;
+  margin-top: 0.6mm;
+}
+.elite .cv-sample {
+  margin-top: 3mm;
+  font-size: 6.8pt;
+  color: var(--ink-3);
+}
+
+/* section + day headers */
+.elite .sec-h {
+  display: flex;
+  align-items: flex-end;
+  gap: 4mm;
+  margin-bottom: 5mm;
+  border-bottom: 0.25mm solid var(--gold);
+  padding-bottom: 4mm;
+}
+.elite .sec-no,
+.elite .dh-no {
+  color: var(--gold);
+  font-weight: 300;
+  line-height: 0.82;
+}
+.elite .sec-no {
+  font-size: 34pt;
+}
+.elite .sec-h h2 {
+  font-size: 19pt;
+  line-height: 1.1;
+  margin-top: 1mm;
+}
+.elite .toc {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 1.6mm;
+}
+.elite .toc a {
+  display: flex;
+  flex-direction: column;
+  padding: 1.2mm 2.6mm;
+  border: 0;
+  border-inline-start: 0.25mm solid var(--gold);
+  font-size: 7pt;
+  color: var(--ink-2);
+  min-width: 17mm;
+}
+.elite[dir='rtl'] .toc a {
+  border-inline-end: 0;
+  border-inline-start: 0.25mm solid var(--gold);
+}
+.elite .toc b {
+  font-size: 10pt;
+  font-weight: 500;
+  color: var(--ink);
+}
+.elite .dh {
+  display: flex;
+  align-items: flex-end;
+  gap: 4mm;
+  margin-bottom: 4mm;
+  border-bottom: 0.25mm solid var(--gold);
+  padding-bottom: 3mm;
+}
+.elite .dh-no {
+  font-size: 46pt;
+}
+.elite .dh-c .dh-no {
+  font-size: 22pt;
+}
+.elite .dh h2 {
+  font-size: 24pt;
+  line-height: 1.04;
+  margin-top: 1mm;
+}
+.elite .dh-sub {
+  font-size: 8pt;
+  color: var(--ink-2);
+  margin-top: 1mm;
+}
+.elite .dh-stats {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 4mm;
+  text-align: end;
+}
+.elite .dh-stats dd {
+  font-size: 22pt;
+  font-weight: 300;
+  line-height: 1;
+  color: #1e1d1b;
+}
+.elite .dh-stats dt {
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+/* overview */
+.elite .ov-grid {
+  display: flex;
+  gap: 5mm;
+}
+.elite .ov-day {
+  flex: 1 1 0;
+  padding: 4mm;
+  background: none;
+  border: 0.25mm solid var(--line);
+  border-top: 0.6mm solid #1e1d1b;
+}
+.elite .ov-rest {
+  border-top-color: var(--gold);
+}
+.elite .ov-day header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.elite .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2mm;
+  padding: 0;
+  font-size: 10pt;
+  font-weight: 500;
+  color: #1e1d1b;
+  white-space: nowrap;
+}
+.elite .ov-use {
+  font-size: 7pt;
+  color: var(--ink-3);
+}
+.elite .ov-ring {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin: 4mm 0 3mm;
+}
+.elite .fr {
+  position: relative;
+  flex: none;
+}
+.elite .fr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.elite .fr figcaption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  direction: ltr;
+}
+.elite .fr figcaption b {
+  font-size: 12pt;
+  font-weight: 300;
+}
+.elite .fr figcaption span {
+  font-size: 6pt;
+  color: var(--ink-3);
+}
+.elite .sl {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6mm;
+}
+.elite .sl li {
+  display: grid;
+  grid-template-columns: 2.2mm 1fr auto;
+  column-gap: 1.6mm;
+  align-items: baseline;
+}
+.elite .sl i {
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 50%;
+  display: block;
+  align-self: center;
+}
+.elite .sl span {
+  font-size: 7.2pt;
+  color: var(--ink-2);
+}
+.elite .sl b {
+  font-size: 10pt;
+  font-weight: 500;
+}
+.elite .sl em {
+  grid-column: 2 / 4;
+  font-style: normal;
+  font-size: 7pt;
+  color: var(--ink-3);
+  margin-top: -0.6mm;
+}
+.elite .ov-day h4,
+.elite .ov-week h4,
+.elite .pnl h4,
+.elite .md h4 {
+  font-size: 6.8pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 2mm;
+}
+.elite:lang(ar) .ov-day h4,
+.elite:lang(ar) .ov-week h4,
+.elite:lang(ar) .pnl h4,
+.elite:lang(ar) .md h4 {
+  letter-spacing: 0;
+  font-size: 7.6pt;
+}
+.elite .bl {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2mm;
+}
+.elite .bl li {
+  display: grid;
+  grid-template-columns: 18mm 1fr 24mm;
+  align-items: center;
+  column-gap: 2mm;
+}
+.elite .bl-n {
+  font-size: 7.4pt;
+  color: var(--ink-2);
+}
+.elite .bl-t {
+  position: relative;
+  height: 0.8mm;
+  background: rgba(30, 29, 27, 0.12);
+}
+.elite .bl-p {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+}
+.elite .bl-g {
+  position: absolute;
+  top: -1.4mm;
+  bottom: -1.4mm;
+  width: 0.5mm;
+  background: var(--gold);
+}
+.elite .bl-g:where(:dir(ltr)) {
+  inset-inline-start: var(--x);
+}
+.elite .bl-g:where(:dir(rtl)) {
+  inset-inline-end: var(--x);
+}
+.elite[dir='rtl'] .bl-g {
+  inset-inline-end: auto;
+  inset-inline-start: var(--x);
+}
+.elite .bl-v {
+  font-size: 7pt;
+  color: var(--ink-3);
+  text-align: end;
+  white-space: nowrap;
+}
+.elite .bl-v b {
+  font-size: 9pt;
+  color: var(--ink);
+  font-weight: 500;
+}
+.elite .bl-v em {
+  font-style: normal;
+  margin-inline-start: 0.6mm;
+}
+.elite .bl-d {
+  display: block;
+  font-size: 6.4pt;
+  color: var(--ink-3);
+}
+
+/* week strip */
+.elite .ov-week {
+  margin-top: 6mm;
+}
+.elite .wk {
+  display: flex;
+  position: relative;
+}
+.elite[dir='rtl'] .wk {
+  direction: ltr;
+  flex-direction: row-reverse;
+}
+.elite[dir='rtl'] .wk li {
+  direction: rtl;
+}
+.elite .wk li {
+  flex: none;
+  width: 14.2857%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+.elite .wk li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 3.4mm;
+  width: 100%;
+  height: 0.2mm;
+  background: var(--gold);
+  opacity: 0.6;
+}
+.elite .wk li:not(:last-child):where(:dir(ltr))::after {
+  inset-inline-start: 50%;
+}
+.elite .wk li:not(:last-child):where(:dir(rtl))::after {
+  inset-inline-end: 50%;
+}
+.elite[dir='rtl'] .wk li:not(:last-child)::after {
+  inset-inline-end: auto;
+  inset-inline-start: 50%;
+}
+.elite .wk-dot {
+  width: 7mm;
+  height: 7mm;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f6f1e7;
+  border: 0.3mm solid #1e1d1b;
+  color: #1e1d1b;
+  position: relative;
+  z-index: 1;
+}
+.elite .wk-rest .wk-dot {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.elite .wk-d {
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  margin-top: 1.6mm;
+}
+.elite .wk b {
+  font-size: 8pt;
+  font-weight: 500;
+  margin-top: 0.2mm;
+  line-height: 1.25;
+}
+.elite .wk-rest b {
+  color: var(--gold);
+}
+.elite .wk em {
+  font-style: normal;
+  font-size: 6.6pt;
+  color: var(--ink-3);
+}
+.elite .ov-week + .fine,
+.elite .ov-w-grid + .fine {
+  margin-top: 4mm;
+}
+
+/* workout overview */
+.elite .ov-week-w {
+  padding: 3mm 2mm;
+  margin-bottom: 4mm;
+  border: 0.25mm solid var(--line);
+}
+.elite .ov-w-grid {
+  display: flex;
+  gap: 5mm;
+}
+.elite .pnl {
+  flex: 1 1 0;
+  padding: 4mm;
+  border: 0.25mm solid var(--line);
+}
+.elite .sb {
+  display: flex;
+  gap: 3mm;
+  height: 40mm;
+  align-items: stretch;
+}
+.elite .sb-c {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.elite .sb-c > b {
+  font-size: 15pt;
+  font-weight: 300;
+}
+.elite .sb-t {
+  flex: 1 1 auto;
+  width: 5mm;
+  position: relative;
+  margin: 1.4mm 0 2mm;
+  background: rgba(30, 29, 27, 0.06);
+}
+.elite .sb-t i {
+  position: absolute;
+  bottom: 0;
+  background: #1e1d1b;
+}
+.elite .sb-t i:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.elite .sb-t i:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.elite .sb-c strong {
+  font-size: 7.4pt;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.elite .sb-c em {
+  font-style: normal;
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.elite .hb {
+  width: 100%;
+  border-collapse: collapse;
+}
+.elite .hb th {
+  font-size: 7.2pt;
+  font-weight: 500;
+  color: var(--ink-2);
+  text-align: start;
+  white-space: nowrap;
+  padding: 0.55mm 0;
+  width: 20mm;
+}
+.elite[dir='rtl'] .hb th {
+  text-align: start;
+}
+.elite .hb td {
+  padding: 0.55mm 0 0.55mm 2mm;
+}
+.elite[dir='rtl'] .hb td {
+  padding: 0.55mm 2mm 0.55mm 0;
+}
+.elite .hb-t {
+  display: block;
+  height: 0.9mm;
+  background: rgba(30, 29, 27, 0.1);
+  position: relative;
+}
+.elite .hb-t i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--gold);
+}
+.elite .hb-t i:where(:dir(ltr)) {
+  inset-inline-start: 0;
+}
+.elite .hb-t i:where(:dir(rtl)) {
+  inset-inline-end: 0;
+}
+.elite[dir='rtl'] .hb-t i {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+}
+.elite .hb-v {
+  width: 6mm;
+  font-size: 8.4pt;
+  font-weight: 500;
+  text-align: end;
+}
+.elite[dir='rtl'] .hb-v {
+  text-align: end;
+}
+.elite .hb-tot {
+  margin-top: 2mm;
+  font-size: 7pt;
+  color: var(--ink-3);
+}
+
+/* meal distribution ledger */
+.elite .md {
+  margin-bottom: 3.6mm;
+}
+.elite .md-bar {
+  display: flex;
+  gap: 0.8mm;
+  height: 1.2mm;
+}
+.elite .md-bar span {
+  display: block;
+  height: 1.2mm;
+}
+.elite .md-l {
+  display: flex;
+  gap: 3mm;
+  margin-top: 2mm;
+}
+.elite .md-l li {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.elite .md-l i {
+  display: inline-block;
+  width: 2mm;
+  height: 2mm;
+  border-radius: 50%;
+  margin-inline-end: 1.2mm;
+}
+.elite .md-l b {
+  font-size: 11pt;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.elite .md-l span {
+  font-size: 7pt;
+  color: var(--ink-2);
+}
+.elite .md-l em {
+  font-style: normal;
+  font-size: 6.6pt;
+  color: var(--ink-3);
+}
+
+/* menu-style meals */
+.elite .ml {
+  margin-bottom: 3.6mm;
+  padding: 2.6mm 0 1mm;
+  border-top: 0.25mm solid #1e1d1b;
+}
+.elite .ml > header {
+  display: flex;
+  align-items: center;
+  gap: 2.6mm;
+}
+.elite .ml-i {
+  width: 7.5mm;
+  height: 7.5mm;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 7.6pt;
+  font-weight: 500;
+  border: 0.25mm solid var(--gold);
+  color: var(--gold);
+}
+.elite .ml-ctx {
+  display: block;
+  font-size: 6.2pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.elite .ml h3 {
+  font-size: 13pt;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.elite .ml-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+  font-size: 7pt;
+  color: var(--gold);
+}
+.elite .ml-tot {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 1.2mm;
+  white-space: nowrap;
+}
+.elite .ml-tot b {
+  font-size: 15pt;
+  font-weight: 300;
+}
+.elite .ml-tot > small {
+  font-size: 6.8pt;
+  color: var(--ink-3);
+  margin-inline-end: 1.4mm;
+}
+.elite .mc {
+  font-size: 7.2pt;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.elite .mc i {
+  font-style: normal;
+  font-weight: 600;
+  margin-inline-start: 1.4mm;
+  margin-inline-end: 0.4mm;
+}
+.elite .mc i:first-child {
+  margin-inline-start: 0;
+}
+.elite .ml-note {
+  display: flex;
+  gap: 1.6mm;
+  margin: 2mm 0 0.6mm;
+  padding: 1mm 2.4mm;
+  border-inline-start: 0.4mm solid var(--gold);
+  font-size: 7.6pt;
+  color: var(--ink-2);
+  font-style: italic;
+}
+.elite[dir='rtl'] .ml-note {
+  border-inline-end: 0;
+  border-inline-start: 0.4mm solid var(--gold);
+  font-style: normal;
+}
+.elite .ml-note b,
+.elite .ml-note .ico {
+  color: var(--gold);
+  font-style: normal;
+}
+.elite .fl {
+  margin-top: 1.4mm;
+}
+.elite .fl > li.f,
+.spectrum .f-alt,
+.elite .f-alt {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.elite .fl > li.f > *,
+.elite .f-alt > * {
+  display: table-cell;
+  vertical-align: baseline;
+  padding: 1.3mm 1mm;
+}
+.elite .fl > li.f > * {
+  border-top: 0.25mm dotted var(--line);
+}
+.elite .fl > li.f > .q {
+  width: 20mm;
+}
+.elite .fl .fk {
+  width: 19mm;
+}
+.elite .fl .mc {
+  width: 34mm;
+  text-align: end;
+}
+.elite .f-alt > .or-c {
+  width: 9mm;
+  vertical-align: middle;
+}
+.elite .f-alt > .q {
+  width: 14mm;
+}
+.elite[dir='rtl'] .fk,
+.elite[dir='rtl'] .fl .mc {
+  text-align: end;
+}
+.elite .q {
+  font-size: 10.5pt;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.elite .fn {
+  font-size: 9.4pt;
+  font-weight: 500;
+}
+.elite .fn small {
+  font-size: 7pt;
+  font-weight: 400;
+  color: var(--ink-3);
+  margin-inline-start: 1.2mm;
+}
+.elite .fn small.an {
+  display: block;
+  margin-inline-start: 0;
+}
+.elite .fk {
+  font-size: 8.8pt;
+  font-weight: 500;
+  text-align: end;
+  white-space: nowrap;
+}
+.elite .fk small {
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  margin-inline-start: 0.6mm;
+}
+.elite .alts {
+  margin-inline-start: 4mm;
+  padding-inline-start: 4mm;
+  border-inline-start: 0.3mm solid var(--gold);
+  margin-bottom: 1mm;
+}
+.elite[dir='rtl'] .alts {
+  border-inline-end: 0;
+  border-inline-start: 0.3mm solid var(--gold);
+  margin-inline-end: 0;
+  margin-inline-start: 4mm;
+  padding-inline-end: 0;
+  padding-inline-start: 4mm;
+}
+.elite .or,
+.elite .sw {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1.4;
+  font-size: 6.2pt;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  background: none;
+  border: 0.25mm solid var(--gold);
+  color: #7e5a1c;
+  padding: 0.2mm 1.6mm;
+}
+.elite .or {
+  display: block;
+  text-align: center;
+  padding: 0.25mm 0;
+}
+.elite .f-alt .q {
+  font-size: 8.8pt;
+  color: var(--ink-2);
+}
+.elite .f-alt .fn {
+  font-size: 8.4pt;
+  color: var(--ink-2);
+}
+.elite .f-alt .fk,
+.elite .f-alt .mc {
+  font-size: 7.8pt;
+  color: var(--ink-3);
+}
+
+/* notes */
+.elite .cn {
+  margin-top: 4mm;
+  border-top: 0.25mm solid var(--gold);
+  padding-top: 3mm;
+}
+.elite .cn h3 {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 12pt;
+  font-weight: 400;
+  margin-bottom: 2.6mm;
+}
+.elite .cn-mark {
+  display: inline-flex;
+  width: 6.5mm;
+  height: 6.5mm;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  border: 0.25mm solid var(--gold);
+  color: var(--gold);
+}
+.elite .cn b {
+  font-size: 8.4pt;
+  font-weight: 600;
+}
+.elite .cn p {
+  font-size: 7.6pt;
+  color: var(--ink-2);
+  margin-top: 0.6mm;
+  line-height: 1.5;
+}
+.elite .cn-ov {
+  margin-top: 3mm;
+  padding-top: 3mm;
+  border-top: 0.25mm solid var(--gold);
+}
+.elite .cn-ov h3 {
+  font-size: 10pt;
+  font-weight: 400;
+  margin-bottom: 2mm;
+}
+.elite .cn-ov h3 .ico {
+  width: 3.4mm;
+  height: 3.4mm;
+  color: var(--gold);
+}
+.elite .cn-ov p {
+  font-size: 7.2pt;
+  line-height: 1.45;
+}
+.elite .cn-t {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.elite .cn-t td {
+  vertical-align: top;
+  padding: 0 0 2.4mm;
+  width: 33.33%;
+}
+.elite .cn-t td + td {
+  padding-inline-start: 5mm;
+}
+.elite .cn-t i {
+  display: block;
+  font-style: normal;
+  font-size: 6.6pt;
+  font-weight: 500;
+  color: var(--gold);
+  margin-bottom: 0.4mm;
+}
+.elite .cn-t b {
+  display: block;
+}
+.elite .cn-t2 td {
+  width: 50%;
+  padding-bottom: 2.6mm;
+}
+
+/* training sheet */
+.elite .exl {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.elite .ex {
+  display: table-row;
+}
+.elite .ex > * {
+  display: table-cell;
+  vertical-align: top;
+  padding: 2.2mm 0;
+  border-top: 0.25mm solid rgba(30, 29, 27, 0.14);
+}
+.elite .ex:last-child > * {
+  border-bottom: 0.25mm solid rgba(30, 29, 27, 0.14);
+}
+.elite .ex-i {
+  width: 8mm;
+  padding-top: 1.8mm !important;
+}
+.elite .ex-i em {
+  display: inline-block;
+  font-style: normal;
+  width: 6.4mm;
+  height: 6.4mm;
+  line-height: 6.2mm;
+  border-radius: 50%;
+  text-align: center;
+  font-size: 7.4pt;
+  font-weight: 500;
+  border: 0.25mm solid var(--gold);
+  color: #7e5a1c;
+}
+.elite .ex-m {
+  padding-inline-end: 3mm !important;
+}
+.elite .ex h3 {
+  font-size: 11pt;
+  font-weight: 500;
+  line-height: 1.2;
+}
+.elite .ex-ar {
+  display: block;
+  font-size: 7.6pt;
+  color: var(--ink-3);
+}
+.elite .ex-mu {
+  margin-top: 1mm;
+  line-height: 1.8;
+}
+.elite .mu-p,
+.elite .mu-s {
+  display: inline-block;
+  font-size: 6.6pt;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-inline-end: 2mm;
+}
+.elite .mu-p {
+  color: #1e1d1b;
+}
+.elite .mu-s {
+  color: var(--ink-3);
+}
+.elite:lang(ar) .mu-p,
+.elite:lang(ar) .mu-s {
+  letter-spacing: 0;
+  font-size: 7.4pt;
+}
+.elite .mu-p::before {
+  content: '';
+  display: inline-block;
+  width: 1.4mm;
+  height: 1.4mm;
+  transform: rotate(45deg);
+  background: var(--gold);
+  margin-inline-end: 1.2mm;
+  vertical-align: 0.2mm;
+}
+.elite .vid {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8mm;
+  white-space: nowrap;
+  font-size: 6.8pt;
+  font-weight: 600;
+  color: #7e5a1c;
+  margin-inline-start: 1.4mm;
+}
+.elite .ex-cue {
+  margin-top: 1.2mm;
+  font-size: 7.8pt;
+  color: var(--ink-2);
+  padding-inline-start: 2.2mm;
+  border-inline-start: 0.4mm solid var(--gold);
+  font-style: italic;
+  line-height: 1.45;
+}
+.elite:lang(ar) .ex-cue {
+  font-style: normal;
+  border-inline-end: 0;
+  border-inline-start: 0.4mm solid var(--gold);
+}
+.elite .ex-cue b {
+  color: #7e5a1c;
+  font-style: normal;
+  font-weight: 600;
+}
+.elite .ex-alt {
+  margin-top: 1.2mm;
+  font-size: 8pt;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.elite .ex-alt .sw {
+  margin-inline-end: 1.4mm;
+}
+.elite .ex-alt small {
+  color: var(--ink-3);
+  font-size: 7pt;
+}
+.elite .ex-rx {
+  width: 28mm;
+  text-align: end;
+}
+.elite .ex-rx:where(:dir(ltr)) {
+  padding-inline-end: 2.5mm !important;
+}
+.elite .ex-rx:where(:dir(rtl)) {
+  padding-inline-start: 2.5mm !important;
+}
+.elite[dir='rtl'] .ex-rx {
+  text-align: end;
+  padding-inline-start: 0 !important;
+  padding-inline-end: 2.5mm !important;
+}
+.elite .ex-rx b {
+  display: block;
+  font-size: 13.5pt;
+  font-weight: 300;
+  color: #1e1d1b;
+  white-space: nowrap;
+}
+.elite .ex-rx span {
+  display: block;
+  font-size: 7.4pt;
+  color: var(--ink-2);
+  margin-top: 0.6mm;
+  white-space: nowrap;
+}
+.elite .ex-sets {
+  width: 5mm;
+  text-align: center;
+  padding-top: 3.2mm !important;
+}
+.elite .ex-sets i {
+  width: 3mm;
+  height: 3mm;
+  border: 0.25mm solid #1e1d1b;
+  display: block;
+  margin: 0 auto 1.2mm;
+}
+.elite .rb {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin-top: 4mm;
+  padding: 3mm 2mm;
+  border-top: 0.25mm solid var(--gold);
+  border-bottom: 0.25mm solid var(--gold);
+  color: #57534a;
+  font-size: 8pt;
+}
+.elite .rb b {
+  font-weight: 600;
+  color: #1e1d1b;
+}
