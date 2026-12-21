@@ -79,8 +79,15 @@ export async function publishWorkoutPlan(
         status === 'stale_version' ||
         status === 'key_conflict' ||
         status === 'unavailable'
-      )
+      ) {
+        if (
+          status === 'not_permitted' &&
+          response.data.reason === 'intake_required'
+        ) {
+          return { status: 'not_permitted', reason: 'intake_required' };
+        }
         return { status };
+      }
       return { status: 'unavailable' };
     }
 

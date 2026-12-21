@@ -16,10 +16,12 @@ import {
   type NutritionSnapshotEntry,
 } from '../../../lib/plans/nutrition/macros';
 import {
+  NutritionDocumentError,
   validateNutritionDocument,
   type NutritionAlternative,
   type NutritionDocumentV1,
   type NutritionItem,
+  type NutritionSchemaErrorCode,
 } from '../../../lib/plans/nutrition/schema';
 import {
   foodName,
@@ -100,9 +102,13 @@ export function NutritionAlternativesEditor({
   const base = useId();
   const [foodIndex, setFoodIndex] = useState(0);
   const [addQuantity, setAddQuantity] = useState('100');
-  const [addInvalid, setAddInvalid] = useState(false);
+  const [addError, setAddError] = useState<NutritionSchemaErrorCode | null>(
+    null,
+  );
   const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [invalid, setInvalid] = useState<Record<string, boolean>>({});
+  const [invalid, setInvalid] = useState<
+    Record<string, NutritionSchemaErrorCode>
+  >({});
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
 
   const snapshotMap = useMemo(() => snapshotMapFromEntries(foods), [foods]);
@@ -143,21 +149,24 @@ export function NutritionAlternativesEditor({
 
   const originalEntry = entryFor(item);
 
-  function commit(next: NutritionDocumentV1): boolean {
+  function commit(next: NutritionDocumentV1): NutritionSchemaErrorCode | null {
     try {
       // Reuse the merged v1 validator; never re-implement quantity rules.
       validateNutritionDocument(next, context);
-    } catch {
-      return false;
+    } catch (error) {
+      return error instanceof NutritionDocumentError
+        ? error.code
+        : 'invalid_document';
     }
     onDocumentChange?.(next);
-    return true;
+    return null;
   }
 
   function commitQuantity(alternativeId: string, raw: string) {
     const value = normalizeQuantityInput(raw);
     const next = setAlternativeQuantity(document, itemId, alternativeId, value);
-    if (commit(next)) {
+    const code = commit(next);
+    if (!code) {
       setDrafts((current) => {
         const next = { ...current };
         delete next[alternativeId];
@@ -170,7 +179,7 @@ export function NutritionAlternativesEditor({
       });
     } else {
       setDrafts((current) => ({ ...current, [alternativeId]: raw }));
-      setInvalid((current) => ({ ...current, [alternativeId]: true }));
+      setInvalid((current) => ({ ...current, [alternativeId]: code }));
     }
   }
 
@@ -187,11 +196,12 @@ export function NutritionAlternativesEditor({
         unit: unitForEntry(entry),
       },
     };
-    if (commit(addAlternative(document, itemId, alternative))) {
+    const code = commit(addAlternative(document, itemId, alternative));
+    if (!code) {
       setAddQuantity('100');
-      setAddInvalid(false);
+      setAddError(null);
     } else {
-      setAddInvalid(true);
+      setAddError(code);
     }
   }
 
@@ -311,7 +321,9 @@ export function NutritionAlternativesEditor({
                       quantityInputText(alternative.quantity.value, locale)
                     }
                     disabled={disabled}
-                    aria-invalid={invalid[alternative.id] || undefined}
+                    aria-invalid={
+                      invalid[alternative.id] !== undefined || undefined
+                    }
                     aria-describedby={
                       invalid[alternative.id] ? `${rowId}-qty-error` : undefined
                     }
@@ -328,7 +340,9 @@ export function NutritionAlternativesEditor({
                 </p>
                 {invalid[alternative.id] && (
                   <p className={styles.error} id={`${rowId}-qty-error`}>
-                    {m['nutritionAlternatives.invalidQuantity']}
+                    {invalid[alternative.id] === 'quantity'
+                      ? m['nutritionAlternatives.invalidQuantity']
+                      : m['nutritionAlternatives.errorTitle']}
                   </p>
                 )}
                 {available ? (
@@ -416,17 +430,22 @@ export function NutritionAlternativesEditor({
               inputMode="decimal"
               value={addQuantity}
               disabled={disabled || atLimit}
-              aria-invalid={addInvalid || undefined}
-              aria-describedby={addInvalid ? `${base}-add-error` : undefined}
-              onChange={(event) => setAddQuantity(event.target.value)}
+              aria-invalid={addError !== null || undefined}
+              aria-describedby={addError ? `${base}-add-error` : undefined}
+              onChange={(event) => {
+                setAddQuantity(event.target.value);
+                setAddError(null);
+              }}
             />
           </label>
           <Button type="submit" disabled={disabled || atLimit}>
             {m['nutritionAlternatives.add']}
           </Button>
-          {addInvalid && (
+          {addError && (
             <p className={styles.error} id={`${base}-add-error`}>
-              {m['nutritionAlternatives.invalidQuantity']}
+              {addError === 'quantity'
+                ? m['nutritionAlternatives.invalidQuantity']
+                : m['nutritionAlternatives.errorTitle']}
             </p>
           )}
           {(showHelperText || atLimit) && (

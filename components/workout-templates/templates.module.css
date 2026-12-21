@@ -198,9 +198,9 @@
 }
 .page .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(90px, 34%);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   inline-size: 100%;
   padding: 11px 12px;
   border-radius: 12px;
@@ -243,6 +243,8 @@
 }
 .ribbon {
   block-size: 30px;
+  justify-content: flex-end;
+  min-inline-size: 96px;
 }
 .ribbonLarge {
   block-size: 72px;

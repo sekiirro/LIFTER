@@ -202,7 +202,7 @@ function assertLocalizedName(
 }
 
 function assertOptionalNote(value: unknown, field: string): string | null {
-  if (value === null) return null;
+  if (value === null || value === undefined) return null;
   if (typeof value !== 'string') {
     throw new NutritionDocumentError(
       'note',
@@ -323,7 +323,7 @@ function resolveFood(
 }
 
 function assertRecipeUrl(value: unknown, field: string): string | null {
-  if (value === null) return null;
+  if (value === null || value === undefined) return null;
   if (typeof value !== 'string') {
     throw new NutritionDocumentError(
       'recipe_url',

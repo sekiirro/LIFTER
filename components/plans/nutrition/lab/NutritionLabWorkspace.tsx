@@ -717,8 +717,8 @@ function PlanLab({
     requestAnimationFrame(() => addFoodRef.current?.focus());
   }
 
-  function pickFood(food: PickedFood) {
-    if (!meal) return false;
+  function pickFood(food: PickedFood): string | null {
+    if (!meal) return 'structure';
     const replace = picker?.replace;
     const next = replace
       ? replaceItemFood(document, replace, food)
@@ -728,12 +728,13 @@ function PlanLab({
           note: null,
           alternatives: [],
         });
-    if (tryCommit(next)) return false;
+    const code = tryCommit(next);
+    if (code) return code;
     if (replace) {
       clearInvalid(replace);
       closePicker();
     }
-    return true;
+    return null;
   }
 
   function selectCycle(index: number) {

@@ -82,7 +82,7 @@ export function TemplatesBoard({
   // Stable per attempt, so a retry never creates a second copy.
   const operation = useRef('');
 
-  const base = `/exercise-library?tab=templates&workspace=${workspaceId}`;
+  const base = `/workout-templates?workspace=${workspaceId}`;
   const templates = useMemo(
     () =>
       records.map((record) =>

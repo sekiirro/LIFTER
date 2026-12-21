@@ -104,10 +104,18 @@ export function mapReadyAndPublishResult(
   if (!data || typeof data !== 'object' || Array.isArray(data))
     return { status: 'unavailable' };
   const value = data as Record<string, unknown>;
-  if (value.status !== 'ok')
-    return closedStatuses.has(String(value.status))
-      ? ({ status: value.status } as PlanOperationError)
-      : { status: 'unavailable' };
+  if (value.status !== 'ok') {
+    if (!closedStatuses.has(String(value.status))) {
+      return { status: 'unavailable' };
+    }
+    if (
+      value.status === 'not_permitted' &&
+      value.reason === 'intake_required'
+    ) {
+      return { status: 'not_permitted', reason: 'intake_required' };
+    }
+    return { status: value.status } as PlanOperationError;
+  }
   if (
     value.plan_id !== request.planId ||
     !isUuid(value.revision_id) ||

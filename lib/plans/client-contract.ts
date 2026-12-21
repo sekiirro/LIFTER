@@ -61,7 +61,7 @@ export type ReadyAndPublishRequest = {
 };
 
 export type PlanOperationError =
-  | { status: 'not_permitted' }
+  | { status: 'not_permitted'; reason?: 'intake_required' }
   | { status: 'invalid_input' }
   | { status: 'invalid_document' }
   | { status: 'stale_version' }

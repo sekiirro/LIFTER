@@ -62,6 +62,8 @@ export type ClientWorkoutExportResult =
       status: 'ok';
       format: 'pdf';
       revisionNumber: number;
+      workspaceId: string;
+      publishedAt: string;
       payload: WorkoutExportPayload;
     }
   | {
@@ -157,6 +159,8 @@ export async function exportClientWorkoutPlan(
         status: 'ok',
         format: 'pdf',
         revisionNumber: projection.plan.revisionNumber,
+        workspaceId: projection.plan.workspaceId,
+        publishedAt: projection.plan.publishedAt,
         payload,
       };
     } else {

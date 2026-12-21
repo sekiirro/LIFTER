@@ -115,7 +115,7 @@ export function TemplateLab({
   const saving = useRef(false);
   const dirtyRef = useRef(false);
 
-  const base = `/exercise-library?tab=templates&workspace=${workspaceId}`;
+  const base = `/workout-templates?workspace=${workspaceId}`;
   const back = savedId ? `${base}&selected=${savedId}` : base;
 
   const measure = useCallback(() => {

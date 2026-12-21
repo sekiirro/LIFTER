@@ -1,9 +1,19 @@
 'use client';
 
 /*
- * TP-BG-16: the food-replacement request the trainer is resolving. The replacement picked here is
- * sent to the approve operation, which writes it into the draft; publishing stays a separate step.
+ * TP-BG-16: Compact contextual food-alternative request banner above Nutrition Lab.
+ * Preserves the exact request lifecycle: approving writes to the draft; publishing remains
+ * a separate action in Nutrition Lab's toolbar (never duplicated here, never auto-closed).
  */
+import {
+  AlertCircle,
+  CheckCircle2,
+  ChevronDown,
+  Clock,
+  Info,
+  UtensilsCrossed,
+} from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Locale } from '../../../../lib/design/preferences';
 import type { getMessages } from '../../../../lib/i18n';
@@ -42,7 +52,7 @@ const COPY = {
     title: 'Resolving {client}’s request',
     client: 'the client',
     replace: 'Replace {food} in {place}.',
-    gone: 'The food this request is about is no longer in the draft. Decline it from the requests inbox if nothing else is needed.',
+    gone: 'The requested food is no longer in the draft. Decline it from Food requests if nothing else is needed.',
     said: 'Client’s note',
     choose: 'Choose replacement',
     change: 'Change replacement',
@@ -51,15 +61,30 @@ const COPY = {
     pickOne: 'Select an alternative',
     approve: 'Approve request',
     approving: 'Approving…',
+    expand: 'Show request details',
+    collapse: 'Hide request details',
     draftOnly:
       'Approving saves the alternative to the draft. The client sees it only after you use “{publish}”.',
     saving: 'Waiting for your draft to finish saving.',
     reload: 'Reload',
+    badge: {
+      open: 'Open request',
+      saving: 'Saving draft…',
+      approved: 'Saved in draft',
+      prepared: 'In draft · awaiting publish',
+      conflict: 'Draft changed',
+      closed: 'Closed',
+      denied: 'Unavailable',
+      missing: 'Food removed',
+      cap: 'Limit reached',
+      food: 'Invalid portion',
+      failed: 'Approval failed',
+    },
     outcome: {
       approved:
-        'Approved and saved to the draft. It stays a draft until you use “{publish}”; the request closes then.',
+        'Approved. This stays a draft until you use “{publish}” in the toolbar to send it and close the request.',
       prepared:
-        'The replacement is already in the draft. Use “{publish}” to send it and close the request.',
+        'The replacement is already in the draft. Use “{publish}” to send it and close this request.',
       conflict:
         'The draft changed since you opened it. Reload, then approve again.',
       closed: 'This request is already closed.',
@@ -74,7 +99,7 @@ const COPY = {
     title: 'طلب {client}',
     client: 'العميل',
     replace: 'بدّل {food} في {place}.',
-    gone: 'الأكلة اللي في الطلب مبقتش موجودة في المسودة. لو مفيش حاجة تانية، ارفض الطلب من صفحة الطلبات.',
+    gone: 'الأكلة المطلوبة مبقتش موجودة في المسودة. ارفض الطلب من صفحة طلبات البدائل لو مفيش حاجة تانية.',
     said: 'رسالة العميل',
     choose: 'اختار البديل',
     change: 'غيّر البديل',
@@ -83,15 +108,30 @@ const COPY = {
     pickOne: 'اختار بديل',
     approve: 'وافق على الطلب',
     approving: 'بنوافق…',
+    expand: 'اعرض تفاصيل الطلب',
+    collapse: 'اخفي تفاصيل الطلب',
     draftOnly:
       'الموافقة بتحفظ البديل في المسودة. العميل مش هيشوفه غير لما تدوس «{publish}».',
     saving: 'استنى لحد ما المسودة تتحفظ.',
     reload: 'حمّل تاني',
+    badge: {
+      open: 'طلب مفتوح',
+      saving: 'بنحفظ المسودة…',
+      approved: 'اتحفظ في المسودة',
+      prepared: 'في المسودة · مستني النشر',
+      conflict: 'المسودة اتغيرت',
+      closed: 'مقفول',
+      denied: 'مش متاح',
+      missing: 'الأكلة اتحذفت',
+      cap: 'الحد الأقصى',
+      food: 'كمية غير صالحة',
+      failed: 'فشلت الموافقة',
+    },
     outcome: {
       approved:
-        'تمت الموافقة واتحفظ في المسودة. هتفضل مسودة لحد ما تدوس «{publish}»، وساعتها الطلب يتقفل.',
+        'تمت الموافقة واتحفظ في المسودة. دوس «{publish}» من الشريط عشان يوصل للعميل والطلب يتقفل.',
       prepared:
-        'البديل موجود في المسودة بالفعل. دوس «{publish}» عشان يوصل للعميل والطلب يتقفل.',
+        'البديل محفوظ في المسودة. دوس «{publish}» عشان يوصل للعميل والطلب يتقفل.',
       conflict: 'المسودة اتغيرت من وقت ما فتحتها. حمّل تاني ووافق من جديد.',
       closed: 'الطلب ده اتقفل بالفعل.',
       denied: 'الطلب ده مش موجود أو مش متاح ليك.',
@@ -112,6 +152,30 @@ const FINAL: ReadonlySet<LabApproval> = new Set([
   'denied',
   'missing',
 ]);
+
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '؟';
+  return parts
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0])
+    .join('')
+    .toLocaleUpperCase();
+}
+
+function badgeToneFor(
+  outcome: LabApproval | null,
+  busy: boolean,
+): 'info' | 'good' | 'warn' | 'bad' | 'muted' {
+  if (outcome === 'approved' || outcome === 'prepared') return 'good';
+  if (outcome === 'conflict' || outcome === 'cap' || outcome === 'food')
+    return 'warn';
+  if (outcome === 'denied' || outcome === 'missing' || outcome === 'failed')
+    return 'bad';
+  if (outcome === 'closed') return 'muted';
+  if (busy) return 'warn';
+  return 'info';
+}
 
 export function RequestBanner({
   locale,
@@ -146,10 +210,13 @@ export function RequestBanner({
   }) => void;
 }) {
   const c = COPY[locale];
+  const reduce = useReducedMotion();
   const titleId = useId();
+  const bodyId = useId();
   const replaceId = useId();
   const root = useRef<HTMLElement>(null);
   const [choosing, setChoosing] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [choice, setChoice] = useState<PickedFood | null>(null);
   const [replace, setReplace] = useState('');
   const [sending, setSending] = useState(false);
@@ -181,6 +248,7 @@ export function RequestBanner({
     : null;
   const publish = m['s93.nlab.publishPlan'];
   const open = !!found && !(outcome && FINAL.has(outcome));
+  const displayClient = clientName.trim() || c.client;
 
   function pick(food: PickedFood) {
     const { value } = food.quantity;
@@ -201,7 +269,6 @@ export function RequestBanner({
       replaceAlternativeId: full ? replaced : null,
       expectedDraftVersion: draftVersion,
     };
-    // A retry of the same approval reuses its key so the database can replay it.
     const of = JSON.stringify(input);
     if (operation.current.of !== of)
       operation.current = { of, key: crypto.randomUUID() };
@@ -215,7 +282,6 @@ export function RequestBanner({
       );
       let next = approvalOutcome(result.status);
       if (next === 'approved') {
-        // Never overwrite an edit made while the approval was running.
         if (result.draft && latest.current === before) onApproved(result.draft);
         else next = 'conflict';
       }
@@ -228,7 +294,7 @@ export function RequestBanner({
     }
   }
 
-  const meal = found
+  const mealContext = found
     ? [
         found.meal.name[locale] || found.meal.name.en,
         cycleName(m, locale, document, found.slot),
@@ -237,105 +303,206 @@ export function RequestBanner({
         .join(' · ')
     : '';
 
+  const badgeTone = badgeToneFor(outcome, open && (dirty || busy));
+  const badgeLabel = outcome
+    ? c.badge[outcome]
+    : open && (dirty || busy)
+      ? c.badge.saving
+      : c.badge.open;
+  const statusText = outcome
+    ? c.outcome[outcome].replace('{publish}', publish)
+    : open && (dirty || busy)
+      ? c.saving
+      : open
+        ? c.draftOnly.replace('{publish}', publish)
+        : '';
+
+  const BadgeIcon =
+    badgeTone === 'good'
+      ? CheckCircle2
+      : badgeTone === 'warn'
+        ? Clock
+        : badgeTone === 'bad'
+          ? AlertCircle
+          : Info;
+
   return (
-    <section
+    <motion.section
       ref={root}
       tabIndex={-1}
       className="nl-request"
       aria-labelledby={titleId}
       data-testid="request-banner"
       data-outcome={outcome ?? undefined}
+      data-collapsed={collapsed || undefined}
+      initial={reduce ? false : { opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reduce ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
     >
-      <h3 id={titleId}>
-        {c.title.replace('{client}', clientName.trim() || c.client)}
-      </h3>
-      <p>
-        {found
-          ? c.replace
-              .replace('{food}', `⁨${label(found.item).name}⁩`)
-              .replace('{place}', `⁨${meal}⁩`)
-          : c.gone}
-      </p>
-      <p className="nl-request-note">
-        {c.said}: <bdi>{request.text}</bdi>
-      </p>
-      {open && choice && (
-        <p data-testid="request-choice">
-          {c.chosen}: <bdi>{label(choice).name}</bdi> ·{' '}
-          <bdi>{label(choice).quantity}</bdi>
-        </p>
-      )}
-      {open && full && (
-        <label className="nl-request-swap" htmlFor={replaceId}>
-          <span>
-            {c.swap.replace('{max}', String(MAX_ALTERNATIVES_PER_ITEM))}
+      <div className="nl-request-bar">
+        <div className="nl-request-id">
+          <span className="nl-request-avatar" aria-hidden="true">
+            {initialsOf(displayClient)}
           </span>
-          <select
-            id={replaceId}
-            className="nl-select"
-            value={replaced ?? ''}
-            onChange={(event) => setReplace(event.target.value)}
-          >
-            <option value="">{c.pickOne}</option>
-            {found.item.alternatives.map((alt) => (
-              <option key={alt.id} value={alt.id}>
-                {label(alt).name} · {label(alt).quantity}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <p role="status" className="nl-request-status">
-        {outcome
-          ? c.outcome[outcome].replace('{publish}', publish)
-          : open && (dirty || busy)
-            ? c.saving
-            : open
-              ? c.draftOnly.replace('{publish}', publish)
-              : ''}
-      </p>
-      <div className="nl-request-actions">
-        {open && (
-          <>
-            <Button
-              variant="gray"
-              disabled={sending}
-              aria-expanded={choosing}
-              data-testid="request-choose"
-              onClick={() => setChoosing((value) => !value)}
-            >
-              {choice ? c.change : c.choose}
-            </Button>
-            {choice && (
+          <div className="nl-request-title-group">
+            <div className="nl-request-title-row">
+              <UtensilsCrossed
+                size={14}
+                aria-hidden="true"
+                className="nl-request-icon"
+              />
+              <h3 id={titleId}>{c.title.replace('{client}', displayClient)}</h3>
+              <span className="nl-request-badge" data-tone={badgeTone}>
+                <BadgeIcon size={12} aria-hidden="true" />
+                {badgeLabel}
+              </span>
+            </div>
+            <p className="nl-request-context">
+              {found
+                ? c.replace
+                    .replace('{food}', `\u2068${label(found.item).name}\u2069`)
+                    .replace('{place}', `\u2068${mealContext}\u2069`)
+                : c.gone}
+            </p>
+          </div>
+        </div>
+
+        <div className="nl-request-actions">
+          {open && (
+            <>
               <Button
-                data-testid="request-approve"
-                disabled={
-                  sending || dirty || busy || choosing || (full && !replaced)
-                }
-                onClick={() => void approve()}
+                size="lg"
+                variant="gray"
+                disabled={sending}
+                aria-expanded={choosing}
+                data-testid="request-choose"
+                onClick={() => {
+                  setCollapsed(false);
+                  setChoosing((value) => !value);
+                }}
               >
-                {sending ? c.approving : c.approve}
+                {choice ? c.change : c.choose}
               </Button>
-            )}
-          </>
-        )}
-        {outcome === 'conflict' && (
-          <Button variant="gray" onClick={() => window.location.reload()}>
-            {c.reload}
-          </Button>
-        )}
+              {choice && (
+                <Button
+                  size="lg"
+                  data-testid="request-approve"
+                  disabled={
+                    sending || dirty || busy || choosing || (full && !replaced)
+                  }
+                  onClick={() => void approve()}
+                >
+                  {sending ? c.approving : c.approve}
+                </Button>
+              )}
+            </>
+          )}
+          {outcome === 'conflict' && (
+            <Button
+              size="lg"
+              variant="gray"
+              onClick={() => window.location.reload()}
+            >
+              {c.reload}
+            </Button>
+          )}
+          <button
+            type="button"
+            className="nl-request-toggle"
+            aria-expanded={!collapsed}
+            aria-controls={bodyId}
+            aria-label={collapsed ? c.expand : c.collapse}
+            onClick={() => setCollapsed((v) => !v)}
+          >
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              style={{
+                transform: collapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
+                transition: reduce ? 'none' : 'transform 180ms ease',
+              }}
+            />
+          </button>
+        </div>
       </div>
-      {open && choosing && (
-        <FoodPicker
-          locale={locale}
-          m={m}
-          workspaceId={workspaceId}
-          foods={foods}
-          onFoods={onFoods}
-          onPick={pick}
-          onClose={() => setChoosing(false)}
-        />
-      )}
-    </section>
+
+      <AnimatePresence initial={false}>
+        {!collapsed && (
+          <motion.div
+            id={bodyId}
+            className="nl-request-body"
+            initial={reduce ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={{
+              duration: reduce ? 0 : 0.2,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+          >
+            <div className="nl-request-grid">
+              <div className="nl-request-quote">
+                <span className="nl-request-quote-label">{c.said}</span>
+                <p dir="auto">
+                  <bdi>{request.text}</bdi>
+                </p>
+              </div>
+              <div className="nl-request-guidance">
+                {statusText && (
+                  <p role="status" className="nl-request-status">
+                    {statusText}
+                  </p>
+                )}
+                {open && choice && (
+                  <p className="nl-request-choice" data-testid="request-choice">
+                    <span>{c.chosen}:</span>{' '}
+                    <strong>
+                      <bdi>{label(choice).name}</bdi>
+                    </strong>{' '}
+                    · <bdi>{label(choice).quantity}</bdi>
+                  </p>
+                )}
+                {open && full && (
+                  <label className="nl-request-swap" htmlFor={replaceId}>
+                    <span>
+                      {c.swap.replace(
+                        '{max}',
+                        String(MAX_ALTERNATIVES_PER_ITEM),
+                      )}
+                    </span>
+                    <select
+                      id={replaceId}
+                      className="nl-select"
+                      value={replaced ?? ''}
+                      onChange={(event) => setReplace(event.target.value)}
+                    >
+                      <option value="">{c.pickOne}</option>
+                      {found.item.alternatives.map((alt) => (
+                        <option key={alt.id} value={alt.id}>
+                          {label(alt).name} · {label(alt).quantity}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
+            </div>
+
+            {open && choosing && (
+              <div className="nl-request-picker">
+                <FoodPicker
+                  locale={locale}
+                  m={m}
+                  workspaceId={workspaceId}
+                  foods={foods}
+                  onFoods={onFoods}
+                  onPick={pick}
+                  onClose={() => setChoosing(false)}
+                />
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.section>
   );
 }

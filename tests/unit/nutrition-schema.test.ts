@@ -656,4 +656,36 @@ describe('nutrition document v1 validator (F18-FR-002, T001)', () => {
     expectReject([], CONTEXT, 'structure');
     expectReject({ schemaVersion: 1 }, CONTEXT, 'structure');
   });
+  it('normalizes omitted optional note, recipeUrl and targets to null (SQL parity)', () => {
+    const doc = singleDayDocument({
+      dayTypes: [
+        {
+          id: 'dt-rest',
+          name: { ar: 'يوم متوازن', en: 'Balanced day' },
+          trainingDay: false,
+        },
+      ],
+      meals: [
+        {
+          id: 'm-1',
+          name: { ar: 'إفطار', en: 'Breakfast' },
+          items: [
+            {
+              id: '33333333-3333-4333-8333-333333333331',
+              foodId: '11111111-1111-1111-1111-111111111111',
+              foodVersion: 3,
+              quantity: { value: '200', unit: { kind: 'basis', value: 'g' } },
+              alternatives: [],
+            },
+          ],
+        },
+      ],
+    });
+    const parsed = validateNutritionDocument(doc, CONTEXT);
+    expect(parsed.dayTypes[0]?.targets).toBeNull();
+    expect(parsed.meals?.[0]?.note).toBeNull();
+    expect(parsed.meals?.[0]?.recipeUrl).toBeNull();
+    expect(parsed.meals?.[0]?.items[0]?.note).toBeNull();
+    expect(parsed.meals?.[0]?.items[0]?.quantity.value).toBe('200');
+  });
 });
