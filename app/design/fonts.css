@@ -1,6 +1,5 @@
 /*
- * Apple system fonts (S91-PO-1). LOCAL FILES ONLY: public/fonts/apple/ is
- * git-ignored (proprietary licence, public repo) and never served from a CDN.
+ * Apple system fonts are stored in public/fonts/apple/.
  * Without the files the stacks in tokens.css fall back to -apple-system /
  * system-ui, so builds and tests keep working.
  * SF Pro is a variable font (wght + opsz); `font-optical-sizing: auto` picks
@@ -8,68 +7,99 @@
  */
 @font-face {
   font-family: 'SF Pro';
-  src: url('/fonts/apple/SF-Pro.ttf') format('truetype');
+  src: url('/fonts/apple/SF-Pro.woff2') format('woff2');
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'SF Pro';
-  src: url('/fonts/apple/SF-Pro-Italic.ttf') format('truetype');
+  src: url('/fonts/apple/SF-Pro-Italic.woff2') format('woff2');
   font-style: italic;
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'SF Pro Rounded';
-  src: url('/fonts/apple/SF-Pro-Rounded-Regular.otf') format('opentype');
+  src: url('/fonts/apple/SF-Pro-Rounded-Regular.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: 'SF Pro Rounded';
-  src: url('/fonts/apple/SF-Pro-Rounded-Medium.otf') format('opentype');
+  src: url('/fonts/apple/SF-Pro-Rounded-Medium.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: 'SF Pro Rounded';
-  src: url('/fonts/apple/SF-Pro-Rounded-Semibold.otf') format('opentype');
+  src: url('/fonts/apple/SF-Pro-Rounded-Semibold.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: 'SF Pro Rounded';
-  src: url('/fonts/apple/SF-Pro-Rounded-Bold.otf') format('opentype');
+  src: url('/fonts/apple/SF-Pro-Rounded-Bold.woff2') format('woff2');
   font-weight: 700 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'SF Arabic';
-  src: url('/fonts/apple/SF-Arabic.ttf') format('truetype');
+  src: url('/fonts/apple/SF-Arabic.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 @font-face {
   font-family: 'SF Arabic Rounded';
-  src: url('/fonts/apple/SF-Arabic-Rounded.ttf') format('truetype');
+  src: url('/fonts/apple/SF-Arabic-Rounded.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
-/* Metric-matched local fallbacks to minimize cold-load CLS before SF Pro / SF Arabic swap. */
+/*
+ * Metric-matched local fallbacks computed with fontkit against SF Pro / SF Arabic
+ * at opsz=17 (hhea metrics, UPM=2048). SF Pro Fallback splits regular (wght=400)
+ * and bold (wght=700) so semibold/bold headings and controls wrap identically to
+ * SF Pro instead of using a narrower faux-bolded regular fallback.
+ * Arial and Liberation Sans (Playwright Linux) share identical metrics.
+ * On Playwright Ubuntu Noble (Linux), FreeSerif is the installed Arabic fallback.
+ */
 @font-face {
   font-family: 'SF Pro Fallback';
-  src: local('Arial'), local('Segoe UI');
-  ascent-override: 95%;
-  descent-override: 24%;
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 100 500;
+  ascent-override: 90.44%;
+  descent-override: 22.91%;
   line-gap-override: 0%;
-  size-adjust: 100%;
+  size-adjust: 105.28%;
 }
 @font-face {
-  font-family: 'SF Arabic Fallback';
-  src: local('Segoe UI'), local('Tahoma'), local('Arial');
-  ascent-override: 100%;
-  descent-override: 30%;
+  font-family: 'SF Pro Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold');
+  font-weight: 600 900;
+  ascent-override: 91.24%;
+  descent-override: 23.11%;
   line-gap-override: 0%;
-  size-adjust: 94%;
+  size-adjust: 104.36%;
+}
+@font-face {
+  font-family: 'SF Arabic Fallback Win';
+  src: local('Segoe UI');
+  unicode-range:
+    U+0020-0040, U+005B-005D, U+007B-007E, U+0600-06FF, U+0750-077F,
+    U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+  ascent-override: 107.24%;
+  descent-override: 25.84%;
+  line-gap-override: 7.32%;
+  size-adjust: 93.34%;
+}
+@font-face {
+  font-family: 'SF Arabic Fallback Linux';
+  src: local('FreeSerif');
+  unicode-range:
+    U+0020-0040, U+005B-005D, U+007B-007E, U+0600-06FF, U+0750-077F,
+    U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
+  ascent-override: 88.21%;
+  descent-override: 21.26%;
+  line-gap-override: 6.02%;
+  size-adjust: 113.47%;
 }

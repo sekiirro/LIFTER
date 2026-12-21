@@ -796,7 +796,7 @@
           "lineHeight": "52px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 700
@@ -809,7 +809,7 @@
           "lineHeight": "44px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 700
@@ -822,7 +822,7 @@
           "lineHeight": "36px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 700
@@ -835,7 +835,7 @@
           "lineHeight": "32px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -848,7 +848,7 @@
           "lineHeight": "28px",
           "letterSpacing": "0px",
           "fontWeight": 600,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -861,7 +861,7 @@
           "lineHeight": "28px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -874,7 +874,7 @@
           "lineHeight": "26px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -887,7 +887,7 @@
           "lineHeight": "24px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -900,7 +900,7 @@
           "lineHeight": "22px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -913,7 +913,7 @@
           "lineHeight": "20px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 500
@@ -926,7 +926,7 @@
           "lineHeight": "18px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -1086,7 +1086,7 @@
           "lineHeight": "40px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 700
@@ -1099,7 +1099,7 @@
           "lineHeight": "34px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 700
@@ -1112,7 +1112,7 @@
           "lineHeight": "28px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 700
@@ -1125,7 +1125,7 @@
           "lineHeight": "26px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -1138,7 +1138,7 @@
           "lineHeight": "22px",
           "letterSpacing": "0px",
           "fontWeight": 700,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 700
@@ -1151,7 +1151,7 @@
           "lineHeight": "22px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -1164,7 +1164,7 @@
           "lineHeight": "20px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -1177,7 +1177,7 @@
           "lineHeight": "18px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -1190,7 +1190,7 @@
           "lineHeight": "17px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
@@ -1203,7 +1203,7 @@
           "lineHeight": "17px",
           "letterSpacing": "0px",
           "fontWeight": 400,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 500
@@ -1216,7 +1216,7 @@
           "lineHeight": "16px",
           "letterSpacing": "0px",
           "fontWeight": 500,
-          "fontFamily": "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif"
+          "fontFamily": "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif"
         },
         "$extensions": {
           "emphasizedWeight": 600
