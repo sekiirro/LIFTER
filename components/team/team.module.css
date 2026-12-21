@@ -445,6 +445,29 @@ span.iconButton {
 .segments > div {
   min-inline-size: max-content;
 }
+@container team-list (max-width: 580px) {
+  .segments {
+    overflow: visible;
+  }
+  .segments > div {
+    display: flex;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    inline-size: 100%;
+    gap: 4px;
+  }
+  .segments > div > span[aria-hidden='true'] {
+    display: none;
+  }
+  .segments button {
+    flex: 1 1 auto;
+    min-block-size: 44px;
+  }
+  .segments button[aria-checked='true'] {
+    background: var(--grouped-secondary);
+    box-shadow: var(--segment-thumb-shadow);
+  }
+}
 .segments button {
   font-size: 0.78125rem;
   font-variant-numeric: tabular-nums;
@@ -1153,11 +1176,12 @@ th[aria-sort='ascending'] .sort svg {
 }
 @container (max-width: 460px) {
   .kpis {
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
   .kpi {
     min-block-size: 0;
-    padding: 12px;
+    padding: 14px;
   }
   .n {
     font-size: 1.625rem;
@@ -1169,16 +1193,13 @@ th[aria-sort='ascending'] .sort svg {
     gap: 4px 12px;
   }
   .mini {
-    block-size: 30px;
-  }
-  .caption,
-  .attNames {
-    display: none;
+    min-block-size: 46px;
+    block-size: 46px;
   }
   .ringBox,
   .ringBox .ring {
-    inline-size: 48px;
-    block-size: 48px;
+    inline-size: 52px;
+    block-size: 52px;
   }
 }
 

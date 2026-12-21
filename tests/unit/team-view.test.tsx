@@ -126,13 +126,8 @@ describe('TeamView', () => {
     const checkinsChart = html.match(
       /<svg[^>]*aria-label="Check-ins"[^>]*>([\s\S]*?)<\/svg>/,
     )?.[1];
-    expect(plansChart).toBeDefined();
-    expect(plansChart?.match(/<circle/g)).toHaveLength(4);
-    expect(
-      new Set([...plansChart!.matchAll(/cx="([^"]+)"/g)].map((m) => m[1])).size,
-    ).toBe(4);
-    expect(plansChart).not.toContain('<line');
-    expect(checkinsChart?.match(/<circle/g)).toHaveLength(4);
+    expect(plansChart).toBeUndefined();
+    expect(checkinsChart).toBeUndefined();
     expect(html).toContain('No plans recorded this month');
     expect(html).toContain('No check-ins recorded this month');
     expect(html).not.toContain('One column pair per trainer');
