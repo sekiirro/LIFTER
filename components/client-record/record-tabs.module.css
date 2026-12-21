@@ -15,7 +15,7 @@
   inset-inline-start: 0;
   background: linear-gradient(
     to inline-end,
-    var(--bg-grouped, var(--bg)) 20%,
+    var(--workspace-canvas, var(--bg-grouped)) 20%,
     transparent
   );
 }
@@ -23,7 +23,7 @@
   inset-inline-end: 0;
   background: linear-gradient(
     to inline-start,
-    var(--bg-grouped, var(--bg)) 20%,
+    var(--workspace-canvas, var(--bg-grouped)) 20%,
     transparent
   );
 }
@@ -33,7 +33,7 @@
   margin: 0;
   padding: 3px;
   border-radius: 12px;
-  background: var(--bg-grouped);
+  background: var(--fill-4);
   list-style: none;
   overflow-x: auto;
   scrollbar-width: none;
@@ -60,6 +60,7 @@
 .tab:hover,
 .tab[data-active] {
   color: var(--label);
+  font-weight: 600;
 }
 .tab:focus-visible {
   outline: 2px solid var(--ring);
@@ -93,8 +94,10 @@
   position: absolute;
   inset: 0;
   border-radius: 9px;
-  background: var(--bg);
-  box-shadow: 0 1px 2px var(--fill-3);
+  background: var(--bg-grouped-secondary);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 10%, transparent),
+    0 1px 2px color-mix(in srgb, var(--label) 6%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   .tab,

@@ -80,14 +80,15 @@
   outline: 2px solid var(--ring);
   outline-offset: 1px;
 }
-@media (pointer: coarse) {
+@media (max-width: 1023px), (pointer: coarse) {
   .pill {
     min-block-size: var(--hit-min);
     padding-inline-end: calc(var(--hit-min) + var(--space-1));
   }
   .round {
-    inline-size: 40px;
-    block-size: 40px;
+    inset-inline-end: 0;
+    inline-size: 44px;
+    block-size: 44px;
   }
 }
 .error {

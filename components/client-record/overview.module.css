@@ -56,11 +56,23 @@
   font-variant-numeric: tabular-nums;
 }
 .cardTitle a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
   margin-inline-start: auto;
   color: var(--tint-text);
   font-size: var(--type-footnote-size);
   font-weight: 550;
   text-decoration: none;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .cardTitle a::after {
+    content: '';
+    position: absolute;
+    inset: -10px -8px;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
 }
 .muted {
   margin: 0;
