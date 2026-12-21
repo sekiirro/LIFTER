@@ -1,5 +1,9 @@
 # LIFTER Production Readiness Register
 
+## S97 final state (2026-12-22)
+
+[Release evidence](evidence/s97-production-release.md): production is live on `445797c6`; 16 migrations applied, 562 total and none pending; Auth hook, SMTP and templates configured. Hook activation, hosted OTP expiry and SMTP configuration are complete observations, but AI-03/AI-04/AI-05 and F13-PB-03 remain open until their other evidence is verified, including delivery and applicable hook tests. The release approval covered this release only; PI-02 remains open for future actions. DB and Storage backup/restore remain open before real clients. Earlier descriptions in individual rows may describe prior state; do not infer that all gate criteria are closed.
+
 ## Purpose and use
 
 This is the single current register of Production Blockers and Go-Live gates for LIFTER. It covers production with real client data, hosted operation, and the separately approved deployment action. A `Done` row closes only that row's evidence requirement; it does not imply that the system is Production Ready. Local development and ordinary PR merges remain governed by their own gates.

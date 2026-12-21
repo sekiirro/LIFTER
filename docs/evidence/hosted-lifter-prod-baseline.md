@@ -1,5 +1,11 @@
 # Hosted `lifter-prod` pre-production baseline
 
+## S97 final state (2026-12-22)
+
+The baseline below is historical. Production now runs `445797c6` with 562 migrations applied and none pending; the access-token hook is enabled, Resend SMTP configured and all 12 template/subject fields verified. See [S97 production release](s97-production-release.md) for evidence and outstanding checks. Prior references below to an empty schema, disabled hook or unconfigured SMTP are not current state.
+
+## Historical baseline
+
 Observed: 2026-11-23 UTC. Target: Supabase project `lifter-prod`, ref `aaxswvjjxdmwbhgcgjyo`. This evidence is pre-production only. No client data or synthetic fixtures were created or loaded. The project was treated as empty. No schema push was performed.
 
 Authority: S70-PO-1 items 2 and 6; S70-PO-3; S70-PO-4. PO states Egyptian legal advice was obtained. Retention for client, audit, payment, refund, and invoice data is 30 days. Record no counsel identity or legal-document details.

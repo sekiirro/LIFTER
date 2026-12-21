@@ -2,6 +2,10 @@
 
 **New here? Start with [docs/00-START-HERE.md](docs/00-START-HERE.md).**
 
+## Production release
+
+As of 2026-12-22, production runs `445797c6c1682e6a748b674376d9301e71900bc6`. See [S97 release evidence](docs/evidence/s97-production-release.md) for deployment, migrations, Auth and pending PO items. The production-readiness register still contains open gates; deployment is not blanket approval for real-client use.
+
 ## Development
 
 Prerequisites: Node.js 24 (see `.nvmrc`) and npm 11.17.0.
@@ -45,15 +49,16 @@ validation.
 
 The LIFTER account ID `c3a2ab30d3888eda7071b02916732b69` is pinned in
 both `wrangler.jsonc` and `workers/cron/wrangler.jsonc`. Worker commands must
-use the `lifter` Wrangler profile via `--profile lifter` or a directory binding
-of the repository checkout to that profile. Credentials stay in Wrangler's own
-config outside the repository.
+use an explicitly verified Wrangler profile for the LIFTER account. As of S97,
+`D:/wt/lifter-main` is bound to the expired `lifter` profile; the `default`
+profile reaches the LIFTER account. Credentials stay in Wrangler's own config
+outside the repository.
 
-Verify with `npx --yes wrangler@4.153.0 whoami` from the bound checkout, or with
-`npx --yes wrangler@4.153.0 whoami --cwd <checkout>`, and confirm that the account
-ID is `c3a2ab30d3888eda7071b02916732b69`.
-Never run Wrangler for LIFTER with the personal profile. Deployment requires
-PO approval.
+When authorized, verify the account using the explicitly selected profile and
+confirm that the account ID is `c3a2ab30d3888eda7071b02916732b69`. The expired
+checkout binding must not be assumed to select a working profile.
+Never run Wrangler for LIFTER against a personal account. Deploy through GitHub
+Actions with explicit PO approval; do not infer account identity from a profile name.
 
 ## Free-tier validation
 
