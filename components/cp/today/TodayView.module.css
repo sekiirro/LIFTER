@@ -3,9 +3,9 @@
   inline-size: 100%;
   max-inline-size: var(--cp-page-max);
   margin-inline: auto;
-  padding: clamp(20px, 4vw, 40px) var(--cp-gutter) 32px;
+  padding: clamp(16px, 2vw, 28px) var(--cp-gutter) 32px;
   display: grid;
-  gap: clamp(20px, 3vw, 28px);
+  gap: 20px;
 }
 
 .head {
@@ -27,7 +27,7 @@
 }
 .greeting {
   margin: 0;
-  font-size: var(--cp-display-l);
+  font-size: var(--cp-display-m);
   line-height: var(--cp-display-leading);
   letter-spacing: var(--cp-display-tracking);
   font-weight: 700;
@@ -54,7 +54,7 @@
   padding: 0;
   border-radius: 20px;
   background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  border: 0;
   overflow: hidden;
 }
 .actionList li + li .action::before {
@@ -73,7 +73,7 @@
   padding: 10px 16px;
   color: var(--label);
   text-decoration: none;
-  transition: background-color 160ms var(--cp-ease-out);
+  transition: background-color 150ms var(--cp-ease-out);
 }
 @media (hover: hover) {
   .action:hover {
@@ -91,7 +91,7 @@
   inline-size: 32px;
   block-size: 32px;
   border-radius: 10px;
-  color: #fff;
+  color: var(--on-color);
   background: var(--sys-blue);
 }
 .actionIcon[data-kind='nutrition'],
@@ -114,6 +114,28 @@
 .chev {
   flex: none;
   color: var(--label-3);
+}
+
+@media (min-width: 1024px) {
+  .actionList {
+    display: flex;
+  }
+  .actionList li {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .action {
+    block-size: 100%;
+  }
+  .actionList li + li .action::before {
+    inset-inline: 0 auto;
+    inset-block: 12px;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--cp-hairline);
+  }
+  .actionText {
+    flex: 0 1 auto;
+  }
 }
 
 /* ---------- grid ---------- */
@@ -154,36 +176,21 @@
   padding: clamp(18px, 2.4vw, 24px);
   border-radius: var(--cp-radius-card);
   background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  border: 0;
   overflow: hidden;
-  animation: rise 520ms var(--cp-ease-out) both;
-}
-.grid > .card:nth-child(2) {
-  animation-delay: 60ms;
-}
-.grid > .card:nth-child(3) {
-  animation-delay: 120ms;
-}
-.grid > .card:nth-child(4) {
-  animation-delay: 180ms;
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
 }
 
 .cardHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   min-inline-size: 0;
 }
 .cardTitle {
   margin: 0;
-  flex: 1;
-  min-inline-size: 0;
+  flex: 1 0 auto;
+  max-inline-size: 100%;
   font-size: 1.0625rem;
   font-weight: 600;
   line-height: 1.3;
@@ -195,7 +202,7 @@
   inline-size: 30px;
   block-size: 30px;
   border-radius: 9px;
-  color: #fff;
+  color: var(--on-color);
 }
 .icon[data-tone='nutrition'] {
   background: var(--sys-green);
@@ -273,151 +280,20 @@
   text-wrap: pretty;
 }
 
-/* ---------- hero (workout) ---------- */
-.hero {
-  gap: 8px;
-  min-block-size: 248px;
-  padding: clamp(22px, 3vw, 32px);
-  border-radius: var(--cp-radius-hero);
-  color: var(--cp-on-accent);
-  background:
-    radial-gradient(
-      120% 90% at 100% 0%,
-      color-mix(in oklab, white 22%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(
-      150deg,
-      color-mix(in oklab, var(--cp-accent) 82%, black),
-      var(--cp-accent)
-    );
-  box-shadow: 0 18px 40px -22px color-mix(in oklab, var(--cp-accent) 70%, black);
-}
-:dir(rtl) .hero {
-  background:
-    radial-gradient(
-      120% 90% at 0% 0%,
-      color-mix(in oklab, white 22%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(
-      210deg,
-      color-mix(in oklab, var(--cp-accent) 82%, black),
-      var(--cp-accent)
-    );
-}
-.heroGlow {
-  position: absolute;
-  inset-inline-end: -60px;
-  inset-block-end: -80px;
-  inline-size: 240px;
-  block-size: 240px;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in oklab, white 18%, transparent),
-    transparent
-  );
-  pointer-events: none;
-}
-.badge {
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  margin-block-end: auto;
-  border-radius: 14px;
-  background: color-mix(in oklab, white 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, white 25%, transparent);
-}
-.heroTitle {
-  margin: 18px 0 0;
-  font-size: var(--cp-display-m);
-  line-height: var(--cp-display-leading);
-  letter-spacing: var(--cp-display-tracking);
-  font-weight: 700;
-}
-.heroMeta {
-  margin: 0;
-  font-size: 1.0625rem;
-  font-weight: 500;
-  opacity: 0.92;
-}
-.hero .fine {
-  margin: 0;
-  color: inherit;
-  /* 0.78 measured 4.0–4.4:1 on the brand gradient (detector P10-2); 0.92 keeps AA. */
-  opacity: 0.92;
-}
-.heroCta {
-  align-self: flex-start;
-  margin-block-start: 12px;
-  background: #fff !important;
-  color: color-mix(in oklab, var(--cp-accent) 70%, black) !important;
-}
-
-/* ---------- nutrition ---------- */
-.macroBar {
-  display: flex;
-  gap: 3px;
-  block-size: 10px;
-  margin-block: 6px 2px;
-}
-.macroBar span {
-  flex-basis: 0;
-  min-inline-size: 6px;
-  border-radius: 999px;
-  transform-origin: left center;
-  animation: grow 700ms var(--cp-ease-out) 200ms both;
-}
-:dir(rtl) .macroBar span {
-  transform-origin: right center;
-}
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-}
-.macroBar [data-macro='protein'],
-.swatch[data-macro='protein'] {
-  background: var(--sys-blue);
-}
-.macroBar [data-macro='carbs'],
-.swatch[data-macro='carbs'] {
-  background: var(--sys-orange);
-}
-.macroBar [data-macro='fat'],
-.swatch[data-macro='fat'] {
-  background: var(--sys-pink);
-}
-.macros {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
-}
-.macro {
-  display: grid;
-  gap: 2px;
-  min-inline-size: 0;
-}
-.macro dt {
+.deltaPill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.8125rem;
-  color: var(--label-2);
-}
-.macro dd {
-  margin: 0;
-  font-size: 1.0625rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--fill-4);
+  color: var(--label);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.swatch {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 50%;
+.deltaPill[data-trend='up'],
+.deltaPill[data-trend='down'] {
+  background: color-mix(in oklab, var(--sys-indigo) 14%, transparent);
+  color: var(--sys-indigo-text, var(--sys-indigo));
 }
 
 /* ---------- progress ---------- */
@@ -430,14 +306,6 @@
 .sparkSvg {
   display: block;
   overflow: visible;
-  /* time always runs left → right (S83-PO-11), so the reveal does too */
-  clip-path: inset(-8px);
-  animation: reveal 900ms var(--cp-ease-out) 240ms both;
-}
-@keyframes reveal {
-  from {
-    clip-path: inset(-8px 100% -8px -8px);
-  }
 }
 .sparkArea {
   fill: var(--sys-indigo);
@@ -503,14 +371,6 @@
   color: var(--label-2);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .card,
-  .macroBar span,
-  .sparkSvg {
-    animation: none;
-  }
-}
-
 /* ---------- unavailable (overview denied) ---------- */
 .unavailablePage {
   min-block-size: 100dvh;
@@ -536,10 +396,244 @@
   padding: 32px 24px;
   border-radius: var(--cp-radius-card);
   background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  border: 0;
   text-align: center;
 }
 .unavailable .cardTitle {
   flex: none;
   font-size: 1.375rem;
+}
+
+/* The photograph follows reading direction. The copy stays on the ink field. */
+.hero {
+  --training-ink: var(--cp-token-020915);
+  background: var(--training-ink);
+  color: white;
+  isolation: isolate;
+  justify-content: center;
+  padding: clamp(22px, 3vw, 44px);
+  min-block-size: clamp(325px, 27vw, 402px);
+  border-radius: var(--cp-radius-hero);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: 82%;
+  background: url('/client-portal/strength.webp') left 20% / cover no-repeat;
+  mask-image: linear-gradient(to right, black 35%, transparent 83%);
+  transform: scaleX(-1);
+}
+.hero:dir(rtl)::before {
+  transform: none;
+}
+.badge {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  direction: ltr;
+  align-self: flex-start;
+}
+.stripes {
+  inline-size: 20px;
+  block-size: 15px;
+  transform: skew(-20deg);
+  border-inline: 5px solid var(--sys-blue);
+  display: grid;
+  place-items: center;
+}
+.stripes::after {
+  content: '';
+  background: var(--sys-blue);
+  inline-size: 5px;
+  block-size: 100%;
+}
+.heroTitle {
+  margin: 12px 0 0;
+  font-size: clamp(1.75rem, 3vw, 2.875rem);
+  font-weight: 750;
+  line-height: 1.12;
+  letter-spacing: var(--cp-display-tracking);
+  text-wrap: balance;
+}
+.heroMeta {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 550;
+}
+.hero .fine {
+  margin: 0;
+  padding: 0;
+  color: var(--cp-token-today-hero-caption);
+}
+.heroCta {
+  align-self: flex-start;
+  margin-block-start: 16px;
+}
+.hero > :is(.heroTitle, .heroMeta, .fine) {
+  max-inline-size: 58%;
+}
+.nutrition {
+  gap: 12px;
+  border-radius: var(--cp-radius-hero);
+}
+.nutrition .fine {
+  margin: 0;
+}
+.progress {
+  background: color-mix(in srgb, var(--sys-indigo) 9%, var(--cp-card));
+}
+.subscription {
+  background: color-mix(in srgb, var(--sys-orange) 8%, var(--cp-card));
+}
+.progress .spark {
+  max-inline-size: 48%;
+  block-size: 60px;
+}
+@media (min-width: 1024px) {
+  .actions {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 20px;
+  }
+  .action {
+    min-block-size: 52px;
+  }
+  .head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-direction: row-reverse;
+  }
+  .actionList {
+    border-radius: 16px;
+  }
+}
+@media (max-width: 959px) and (min-width: 768px) {
+  .hero,
+  .nutrition,
+  .subscription,
+  .progress {
+    grid-column: span 6;
+  }
+  .hero::before {
+    mask-image: linear-gradient(to right, black 12%, transparent 75%);
+  }
+}
+@media (max-width: 767px) {
+  .page {
+    gap: 16px;
+  }
+  .hero {
+    min-block-size: 260px;
+    gap: 8px;
+    padding: 20px;
+  }
+  .hero::before {
+    inline-size: 86%;
+    mask-image: linear-gradient(to right, black 16%, transparent 78%);
+  }
+  .heroTitle {
+    margin-block-start: 6px;
+    font-size: 1.625rem;
+  }
+  .heroMeta {
+    font-size: 0.875rem;
+  }
+  .heroCta {
+    margin-block-start: 6px;
+  }
+  .action {
+    min-block-size: 48px;
+    padding: 7px 12px;
+    gap: 10px;
+  }
+  .actionText {
+    font-size: 0.875rem;
+  }
+  .sectionTitle {
+    font-size: 0.8125rem;
+  }
+  .actions {
+    gap: 6px;
+  }
+}
+@media (forced-colors: active) {
+  .hero::before {
+    display: none;
+  }
+}
+
+.guides {
+  fill: none;
+  stroke: var(--sys-indigo);
+  stroke-dasharray: 3 5;
+  opacity: 0.35;
+}
+.membership {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: 1;
+}
+.membership .status {
+  display: inline-flex;
+  margin-block-end: 8px;
+}
+.calendar {
+  display: grid;
+  justify-items: center;
+  overflow: hidden;
+  background: var(--cp-card);
+  border-radius: 16px;
+  min-inline-size: clamp(70px, 7.5vw, 106px);
+  transform: rotate(-5deg);
+  margin-inline-end: 6px;
+}
+.calendar:dir(rtl) {
+  transform: rotate(5deg);
+}
+.calendar span {
+  padding: 5px 12px;
+  background: var(--sys-orange);
+  color: var(--cp-token-15100a);
+  text-align: center;
+  inline-size: 100%;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.calendar strong {
+  font-size: clamp(1.625rem, 2.6vw, 2.375rem);
+  padding: 6px 0;
+  line-height: 1.25;
+}
+.heroMeta,
+.hero .fine {
+  text-wrap: balance;
+}
+@media (min-width: 960px) {
+  .hero {
+    min-block-size: clamp(328px, 25vw, 378px);
+  }
+  .nutrition {
+    gap: 6px;
+  }
+}
+@media (max-width: 767px) {
+  .hero .heroMeta {
+    max-inline-size: 65%;
+  }
+  .hero .fine {
+    line-height: 1.3;
+  }
+  .heroCta {
+    max-inline-size: 95%;
+  }
 }

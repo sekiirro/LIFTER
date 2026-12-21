@@ -99,6 +99,9 @@ const controlVars = [
   `--toggle-thumb-shadow: ${T.control.toggle.thumbShadow};`,
   `--segment-inset: ${px(T.control.segment.inset)};`,
 ].join('\n  ');
+const clientPortalVars = Object.entries(T.clientPortal)
+  .map(([k, v]) => `--${k}: ${v};`)
+  .join('\n  ');
 const touchControlVars = [
   ...Object.entries(T.control.touch).map(
     ([k, v]) => `--control-${k}: ${px(v)};`,
@@ -126,6 +129,7 @@ emit(
   `${BANNER}/* Light is the default; dark applies via [data-theme=dark] or the OS when no explicit theme is set. */
 :root {
   ${modeVars('light')}
+  ${clientPortalVars}
   ${spaceVars}
   ${radiusVars}
   ${motionVars}

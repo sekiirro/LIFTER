@@ -74,7 +74,11 @@ export default async function ClientHomePage() {
     if (self.status === 'ok' && self.approval_state !== 'approved')
       redirect('/account/status');
     return (
-      <BrandScope color={brand.color}>
+      <BrandScope
+        color={brand.color}
+        cornerStyle={brand.cornerStyle}
+        backgroundTone={brand.backgroundTone}
+      >
         <CpRoot>
           <TodayUnavailable locale={locale} />
         </CpRoot>
@@ -85,7 +89,7 @@ export default async function ClientHomePage() {
   const now = new Date();
   const base = todayBase(now, overview.subscription);
   const plans = overview.status === 'ok' ? overview.plans : [];
-  const journey = journeyState(base.access, plans);
+  const journey = journeyState(base.access, plans, overview.subscription);
 
   if (journey.kind !== 'plan') {
     // CP-BG-01..03: server-owned preparation status + coach contact (null → honest fallback).
@@ -94,7 +98,11 @@ export default async function ClientHomePage() {
       readSupportContact(),
     ]);
     return (
-      <BrandScope color={brand.color}>
+      <BrandScope
+        color={brand.color}
+        cornerStyle={brand.cornerStyle}
+        backgroundTone={brand.backgroundTone}
+      >
         <CpRoot>
           <KitchenExperience
             locale={locale}
@@ -168,7 +176,11 @@ export default async function ClientHomePage() {
   };
 
   return (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <ClientShell
           locale={locale}

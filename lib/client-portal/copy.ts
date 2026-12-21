@@ -40,7 +40,7 @@ const ar = {
   'today.afternoon': 'يومك حلو',
   'today.evening': 'مساء الخير',
   'today.workout.title': 'خطة التمرين',
-  'today.workout.meta': '{sessions} أيام تمرين و{rest} أيام راحة',
+  'today.workout.meta': 'أيام التمرين: {sessions}، أيام الراحة: {rest}',
   'today.nutrition.title': 'خطة الأكل',
   'today.nutrition.daily': 'هدفك في اليوم',
   'today.nutrition.average': 'متوسط اليوم',
@@ -105,6 +105,7 @@ const ar = {
   'nutrition.meals': '{n} وجبات',
   'nutrition.oneMeal': 'وجبة واحدة',
   'nutrition.recipe': 'الوصفة',
+  'nutrition.request.short': 'اطلب بديل',
   'nutrition.choices': 'البدائل',
   'nutrition.choicesFor': 'بدائل {name}',
   'nutrition.choose': 'اختار اللي هتاكله',
@@ -185,7 +186,7 @@ const ar = {
   'pending.step2': 'تملا استمارة قصير عن هدفك وأكلك وتمرينك',
   'pending.step3': 'الشيف يطبخلك خطة تمرين وأكل على مقاسك',
   'pending.noEta': 'مفيش ميعاد ثابت للمراجعة — هنبلّغك هنا أول ما يتوافق.',
-  'pending.approvedTitle': 'اتوافق على طلبك 🎉',
+  'pending.approvedTitle': 'اتوافق على طلبك',
   'pending.approvedBody': 'يلا نكمّل — هنوديك للخطوة الجاية.',
   'pending.continue': 'كمّل',
   'pending.rejectedTitle': 'طلبك متوافقش عليه',
@@ -213,7 +214,7 @@ const ar = {
     'بعتّ الاستمارة بعد 6 بالليل يوم الخميس، فالعدّ بيبدأ من السبت.',
   'cooking.partial': 'نص الطبخة جاهز!',
   'cooking.partialBody': '{kind} جاهزة دلوقتي — والباقي على النار.',
-  'cooking.early': 'الشيف خلّص بدري 🎉',
+  'cooking.early': 'الشيف خلّص بدري',
   'cooking.stage.d1': 'بيجهّز المكوّنات',
   'cooking.stage.d1.body':
     'بيقرا إجاباتك كويس وبيختار المكونات المناسبة لهدفك.',
@@ -229,7 +230,7 @@ const ar = {
   'cooking.stage.preparing.body':
     'الكوتش بيجهّز خطتك دلوقتي. مش محتاج تعمل حاجة — هنبلّغك أول ما تجهز.',
 
-  'burnt.title': 'الطبخة اتحرقت شوية 😅',
+  'burnt.title': 'الطبخة اتحرقت شوية',
   'burnt.body':
     'خطتك اتأخرت عن ميعادها. ده مش منك — الكوتش اتبلّغ وبيخلّصها في أسرع وقت.',
   'burnt.contact': 'كلّم الكوتش على تليجرام',
@@ -484,7 +485,7 @@ const en: Record<CpKey, string> = {
   'today.afternoon': 'Good afternoon',
   'today.evening': 'Good evening',
   'today.workout.title': 'Workout plan',
-  'today.workout.meta': '{sessions} training days · {rest} rest',
+  'today.workout.meta': 'Training days: {sessions} · Rest days: {rest}',
   'today.nutrition.title': 'Nutrition plan',
   'today.nutrition.daily': 'Your daily target',
   'today.nutrition.average': 'Average day',
@@ -551,6 +552,7 @@ const en: Record<CpKey, string> = {
   'nutrition.meals': '{n} meals',
   'nutrition.oneMeal': '1 meal',
   'nutrition.recipe': 'Recipe',
+  'nutrition.request.short': 'Request swap',
   'nutrition.choices': 'Alternatives',
   'nutrition.choicesFor': 'Alternatives for {name}',
   'nutrition.choose': 'Choose what you will eat',
@@ -637,7 +639,7 @@ const en: Record<CpKey, string> = {
   'pending.step3': 'The chef cooks a workout and nutrition plan made for you',
   'pending.noEta':
     'Reviews have no fixed time — we will tell you here as soon as you are approved.',
-  'pending.approvedTitle': 'You are approved 🎉',
+  'pending.approvedTitle': 'You are approved',
   'pending.approvedBody': 'Let’s continue — taking you to the next step.',
   'pending.continue': 'Continue',
   'pending.rejectedTitle': 'Your request was not approved',
@@ -667,7 +669,7 @@ const en: Record<CpKey, string> = {
   'cooking.partial': 'Half the meal is ready!',
   'cooking.partialBody':
     'Your {kind} is ready now — the rest is still cooking.',
-  'cooking.early': 'The chef finished early 🎉',
+  'cooking.early': 'The chef finished early',
   'cooking.stage.d1': 'Preparing the ingredients',
   'cooking.stage.d1.body':
     'Reading your answers carefully and picking what fits your goal.',
@@ -683,7 +685,7 @@ const en: Record<CpKey, string> = {
   'cooking.stage.preparing.body':
     'Your coach is preparing your plans now. Nothing to do on your side — we will notify you when they are ready.',
 
-  'burnt.title': 'The dish got a little burnt 😅',
+  'burnt.title': 'The dish got a little burnt',
   'burnt.body':
     'Your plans are past their due time. This is not on you — your coach has been notified and is finishing them as fast as possible.',
   'burnt.contact': 'Message your coach on Telegram',

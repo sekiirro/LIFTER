@@ -112,6 +112,24 @@ describe('client portal Today model (D-TODAY-1)', () => {
     });
     expect(journeyState('granted', [w, n])).toEqual({ kind: 'plan' });
     expect(journeyState('restricted', [])).toEqual({ kind: 'plan' });
+    expect(
+      journeyState('restricted', [], {
+        status: 'awaiting_activation',
+        overdue: false,
+      }),
+    ).toEqual({ kind: 'cooking' });
+    expect(
+      journeyState('restricted', [], {
+        status: 'awaiting_activation',
+        overdue: true,
+      }),
+    ).toEqual({ kind: 'plan' });
+    expect(
+      journeyState('restricted', [], {
+        status: 'frozen',
+        overdue: false,
+      }),
+    ).toEqual({ kind: 'plan' });
   });
 
   it('picks the newest plan of a kind and counts training days', () => {

@@ -36,12 +36,25 @@ export function Sparkline({
       preserveAspectRatio="none"
       className={`${styles.sparkSvg} ${className ?? ''}`}
     >
+      <path
+        d="M3 3H97 M3 16H97 M3 29H97"
+        className={styles.guides}
+        vectorEffect="non-scaling-stroke"
+      />
       <path d={`${d}L${lx},32L${fx},32Z`} className={styles.sparkArea} />
       <path
         d={d}
         className={styles.sparkLine}
         vectorEffect="non-scaling-stroke"
       />
+      {xy.slice(0, -1).map(([x, y]) => (
+        <path
+          key={x}
+          d={`M${x},${y}h0`}
+          className={styles.sparkDot}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
       <path
         d={`M${lx},${ly}h0`}
         className={styles.sparkHalo}
