@@ -156,11 +156,7 @@ export function TrendChart({
           </defs>
           {points.length > 1 ? (
             <>
-              <path
-                d={geo.area}
-                fill={`url(#${gradient})`}
-                className={styles.area}
-              />
+              <path d={geo.area} fill={`url(#${gradient})`} />
               <path
                 d={geo.line}
                 className={styles.line}

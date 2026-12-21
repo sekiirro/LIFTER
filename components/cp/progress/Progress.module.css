@@ -4,7 +4,7 @@
   gap: clamp(20px, 3vw, 28px);
   padding: clamp(20px, 4vw, 40px) var(--cp-gutter) 32px;
   inline-size: 100%;
-  max-inline-size: 880px;
+  max-inline-size: var(--cp-page-max, 960px);
   margin-inline: auto;
   min-inline-size: 0;
 }
@@ -55,12 +55,12 @@
 }
 .empty {
   margin: 0;
-  padding: 16px;
-  border-radius: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
   background: var(--fill-4);
   color: var(--label-2);
-  font-size: 0.9375rem;
-  text-align: center;
+  font-size: 0.875rem;
+  text-align: start;
 }
 .card {
   display: grid;
@@ -69,7 +69,7 @@
   padding: 20px;
   border-radius: var(--cp-radius-card);
   background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  border: 1px solid var(--cp-hairline);
   min-inline-size: 0;
 }
 
@@ -82,13 +82,22 @@
   display: grid;
   gap: 16px;
 }
+@media (min-width: 900px) {
+  .trends {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trends:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .trend {
   display: grid;
+  align-content: start;
   gap: 14px;
   padding: 20px;
   border-radius: var(--cp-radius-card);
   background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  border: 1px solid var(--cp-hairline);
   min-inline-size: 0;
 }
 .trendHead {
@@ -131,16 +140,13 @@
 }
 .change {
   margin: 0;
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--cp-accent-soft);
+  padding-block: 4px;
   color: var(--cp-accent-text);
   font-size: 0.875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .change[data-flat] {
-  background: var(--fill-4);
   color: var(--label-2);
 }
 
@@ -152,7 +158,7 @@
 }
 .plot {
   position: relative;
-  block-size: 180px;
+  block-size: clamp(128px, 18svh, 184px);
   border-radius: 12px;
   touch-action: pan-y;
   cursor: crosshair;
@@ -182,27 +188,12 @@
   stop-color: var(--cp-accent);
   stop-opacity: 0;
 }
-.area {
-  animation: fade 600ms var(--cp-ease-out) 250ms both;
-}
 .line {
   fill: none;
   stroke: var(--cp-accent);
   stroke-width: 2.25;
   stroke-linecap: round;
   stroke-linejoin: round;
-  clip-path: inset(0 100% 0 0);
-  animation: reveal 900ms var(--cp-ease-out) 100ms forwards;
-}
-@keyframes reveal {
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
 }
 .point,
 .focusDot {
@@ -217,7 +208,6 @@
 }
 .point {
   opacity: 0.55;
-  animation: fade 400ms ease 700ms both;
 }
 .point[data-end] {
   inline-size: 10px;
@@ -248,9 +238,7 @@
   padding: 6px 10px;
   border-radius: 10px;
   background: var(--cp-card-raised);
-  box-shadow:
-    0 0 0 1px var(--cp-hairline),
-    0 8px 24px -8px rgb(0 0 0 / 0.3);
+  box-shadow: var(--shadow-popover);
   pointer-events: none;
   white-space: nowrap;
   transform: translateX(14px);
@@ -267,13 +255,13 @@
   font-variant-numeric: tabular-nums;
 }
 .readDate {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--label-2);
 }
 .axis {
   position: relative;
   block-size: 16px;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: var(--label-2);
   font-variant-numeric: tabular-nums;
 }
@@ -286,7 +274,7 @@
 /* history */
 .history {
   border-block-start: 1px solid var(--cp-hairline);
-  padding-block-start: 10px;
+  padding-block-start: 4px;
 }
 .historySummary {
   display: flex;
@@ -298,6 +286,12 @@
   cursor: pointer;
   list-style: none;
 }
+.historyCount {
+  margin-inline-end: auto;
+  margin-inline-start: 8px;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums;
+}
 .historySummary::-webkit-details-marker {
   display: none;
 }
@@ -305,7 +299,8 @@
   content: '';
   inline-size: 7px;
   block-size: 7px;
-  margin-inline-start: 8px;
+  margin-inline: 6px;
+  direction: ltr;
   border-inline-end: 1.5px solid currentColor;
   border-block-end: 1.5px solid currentColor;
   transform: rotate(45deg) translateY(-2px);
@@ -335,6 +330,19 @@
 }
 .row:first-child {
   border-block-start: 0;
+}
+@media (max-width: 479px) {
+  .trend,
+  .card {
+    padding: 16px;
+  }
+  .row {
+    gap: 8px;
+    min-block-size: 54px;
+  }
+  .row .rowDate {
+    font-size: 0.875rem;
+  }
 }
 .rowDate {
   font-size: 0.9375rem;
@@ -370,15 +378,17 @@
   background: var(--cp-accent-soft);
   color: var(--cp-accent-text);
 }
-.addSlot > button:hover {
-  background: color-mix(in oklab, var(--cp-accent) 18%, transparent);
+@media (hover: hover) {
+  .addSlot > button:hover {
+    background: color-mix(in oklab, var(--cp-accent) 18%, transparent);
+  }
+  .rowAction > button:hover {
+    background: var(--fill-3);
+  }
 }
 .rowAction > button {
   background: var(--fill-4);
   color: var(--label);
-}
-.rowAction > button:hover {
-  background: var(--fill-3);
 }
 .addSlot > button:focus-visible,
 .rowAction > button:focus-visible {
@@ -406,6 +416,9 @@
 @media (min-width: 900px) {
   .lower {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lower:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 .board {
@@ -572,15 +585,51 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .area,
-  .point {
-    animation: none;
-  }
-  .line {
-    animation: none;
-    clip-path: none;
-  }
   .historySummary::after {
     transition: none;
+  }
+}
+
+/* The shared measurement controls consume the older Field/Dialog aliases.
+   Bind them only inside this client screen, including native top-layer dialogs. */
+.page dialog {
+  --radius-card: var(--cp-radius-card);
+  --radius-button: var(--radius-xl);
+  --color-card: var(--cp-card-raised);
+  --color-text: var(--label);
+  --color-text-muted: var(--label-2-solid);
+  --color-border-strong: var(--cp-hairline);
+  --color-error-fg: var(--sys-red-text);
+  --color-overlay: var(--overlay);
+  --shadow-md: var(--shadow-popover);
+  --text-sm: 0.875rem;
+}
+.page dialog[open] {
+  display: grid;
+  gap: 16px;
+}
+.page dialog h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.page dialog p {
+  margin: 0;
+}
+.page dialog input {
+  --color-border-strong: var(--label-2-solid);
+  --color-card: var(--bg-secondary);
+  font-size: 1rem;
+}
+.page dialog input:focus-visible {
+  outline: 2px solid var(--cp-accent-ring);
+  outline-offset: 2px;
+}
+@media (max-width: 479px) {
+  .page dialog > div:has(> [data-testid='dialog-confirm']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-block-start: 0;
   }
 }

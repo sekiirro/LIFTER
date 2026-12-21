@@ -39,7 +39,11 @@ export default async function ClientAccountSettingsPage() {
   const list = notices.status === 'ok' ? notices.notices : [];
 
   return (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <ClientShell locale={locale} active={null} unread={unreadCount(list)}>
           <SettingsView

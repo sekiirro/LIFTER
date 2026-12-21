@@ -11,7 +11,7 @@
   block-size: 100%;
 }
 .dim {
-  fill: rgb(0 0 0 / 0.52);
+  fill: var(--cp-token-shadow-black-052);
 }
 .ring {
   fill: none;
@@ -26,13 +26,14 @@
   display: grid;
   gap: 10px;
   padding: 18px 18px 16px;
-  padding-block-start: 40px;
+  padding-block-start: 44px;
+  border: 1px solid transparent;
   border-radius: 22px;
   background: var(--cp-card-raised);
   color: var(--label);
   box-shadow:
     0 0 0 1px var(--cp-hairline),
-    0 24px 48px -16px rgb(0 0 0 / 0.35);
+    0 24px 48px -16px var(--cp-token-shadow-black-035);
 }
 .mascot {
   position: absolute;
@@ -40,7 +41,7 @@
   inset-inline-start: 16px;
   inline-size: 64px;
   block-size: auto;
-  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.22));
+  filter: drop-shadow(0 8px 12px var(--cp-token-shadow-black-022));
   pointer-events: none;
   user-select: none;
 }
@@ -49,8 +50,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-inline-start: 72px;
-  margin-block-start: -28px;
+  padding-inline-start: 80px;
+  margin-block-start: -30px;
 }
 .count {
   font-size: 0.8125rem;
@@ -62,16 +63,30 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-block-size: 32px;
-  padding-inline: 10px;
+  min-block-size: 36px;
+  padding-inline: 12px;
   border: 0;
   border-radius: 999px;
   background: var(--fill-4);
   color: var(--label-2);
   font: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--type-footnote-size, 0.8125rem);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+@media (hover: hover) {
+  .skip:hover {
+    background: var(--fill-3);
+    color: var(--label);
+  }
+}
+@media (pointer: coarse), (max-width: 1023px) {
+  .skip {
+    min-block-size: 44px;
+  }
 }
 .title {
   margin: 4px 0 0;
@@ -117,14 +132,15 @@
 }
 .primary,
 .secondary {
-  min-block-size: 40px;
-  padding-inline: 16px;
+  min-block-size: 44px;
+  padding-inline: 18px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--type-subheadline-size, 0.9375rem);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 150ms ease;
 }
 .primary {
   background: var(--cp-accent);

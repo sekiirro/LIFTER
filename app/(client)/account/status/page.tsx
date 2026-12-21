@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { SignOutForm } from '../../../../components/auth/SignOutForm';
 import { JourneyHeaderView } from '../../../../components/cp/core/JourneyHeader';
+import journeyStyles from '../../../../components/cp/core/JourneyHeader.module.css';
 import { CpRoot } from '../../../../components/cp/core/CpRoot';
 import { ClientStatus } from '../../../../components/registration-approval/ClientStatus';
 import { BrandScope } from '../../../../components/ui/BrandScope';
@@ -19,7 +20,11 @@ export default async function ClientRegistrationStatusPage() {
   const messages = getMessages(locale);
 
   return (
-    <BrandScope color={brand.color}>
+    <BrandScope
+      color={brand.color}
+      cornerStyle={brand.cornerStyle}
+      backgroundTone={brand.backgroundTone}
+    >
       <CpRoot>
         <main>
           <ClientStatus
@@ -35,6 +40,8 @@ export default async function ClientRegistrationStatusPage() {
                     failureLabel={messages['states.error.description']}
                     pendingLabel={messages['button.loading']}
                     variant="secondary"
+                    showIcon
+                    className={journeyStyles.signOut}
                   />
                 }
               />
