@@ -1045,9 +1045,13 @@ test('real route autosave exposes each state, retries failures, and records save
 }) => {
   test.setTimeout(120_000);
   await signIn(page);
-  let mode: 'normal' | 'slow' | 'error' | 'retry' | 'conflict' = 'normal';
+  let mode: 'normal' | 'slow' | 'error' | 'retryable' | 'retry' | 'conflict' =
+    'normal';
   let failedIntentKey = '';
   let retryIntentKey = '';
+  let retryableAttempts = 0;
+  let retryableFailedIntentKey = '';
+  let retryableRetryIntentKey = '';
   let conflictSaveCount = 0;
   let slowSaveCount = 0;
   const saveStatus = page.locator('[role="status"][aria-live="polite"]');
@@ -1062,10 +1066,34 @@ test('real route autosave exposes each state, retries failures, and records save
     }
     if (mode === 'error')
       return route.fulfill({
-        status: 503,
+        status: 400,
         contentType: 'application/json',
         body: JSON.stringify({ status: 'error' }),
       });
+    if (mode === 'retryable') {
+      const rawBody = route.request().postData() ?? '';
+      if (!rawBody.includes('retryable en 1440')) return route.continue();
+      const payload = route.request().postDataJSON();
+      retryableAttempts += 1;
+      if (retryableAttempts === 1) {
+        retryableFailedIntentKey = intentKey;
+        return route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({ status: 'error' }),
+        });
+      }
+      retryableRetryIntentKey = intentKey;
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          status: 'saved',
+          revision: payload.expected_revision,
+          intent_key: intentKey,
+        }),
+      });
+    }
     if (mode === 'retry') {
       const payload = route.request().postDataJSON();
       return route.fulfill({
@@ -1153,19 +1181,31 @@ test('real route autosave exposes each state, retries failures, and records save
       await capture('saved');
 
       mode = 'error';
+      const failedSaveResponse = page.waitForResponse(
+        (response) =>
+          response.url().endsWith('/draft') &&
+          response.request().method() === 'POST',
+      );
       await field.fill(`failed ${locale} ${width}`);
-      await expect(
-        page.getByRole('button', { name: messages['forms.retrySave'] }),
-      ).toBeVisible();
+      expect((await failedSaveResponse).status()).toBe(400);
+      const retryButton = page.getByRole('button', {
+        name: messages['forms.retrySave'],
+      });
+      await expect(retryButton).toBeVisible();
       await expect(saveStatus).toHaveText(statusText.failed);
       await capture('failed');
       mode = 'retry';
-      await page
-        .getByRole('button', { name: messages['forms.retrySave'] })
-        .click();
+      const retrySaveResponse = page.waitForResponse(
+        (response) =>
+          response.url().endsWith('/draft') &&
+          response.request().method() === 'POST',
+      );
+      await retryButton.click();
+      expect((await retrySaveResponse).status()).toBe(200);
       await expect(saveStatus).toHaveText(statusText.saved, {
         timeout: 10_000,
       });
+      expect(failedIntentKey).not.toBe('');
       expect(retryIntentKey).toBe(failedIntentKey);
       failedIntentKey = '';
       retryIntentKey = '';
@@ -1242,6 +1282,43 @@ test('real route autosave exposes each state, retries failures, and records save
   await advanceToGoal(page, latencyAssignmentId, 'en');
   const field = page.getByRole('textbox').first();
   await expect(field).toBeVisible();
+  await expect(saveStatus).toHaveText('Saved', { timeout: 10_000 });
+  mode = 'retryable';
+  retryableAttempts = 0;
+  retryableFailedIntentKey = '';
+  retryableRetryIntentKey = '';
+  const retryableValue = 'retryable en 1440';
+  const firstRetryableResponse = page.waitForResponse((response) => {
+    if (
+      !response.url().endsWith('/draft') ||
+      response.request().method() !== 'POST'
+    )
+      return false;
+    return (
+      response.status() === 503 &&
+      (response.request().postData()?.includes(retryableValue) ?? false)
+    );
+  });
+  const secondRetryableResponse = page.waitForResponse((response) => {
+    if (
+      !response.url().endsWith('/draft') ||
+      response.request().method() !== 'POST'
+    )
+      return false;
+    return (
+      response.status() === 200 &&
+      (response.request().postData()?.includes(retryableValue) ?? false)
+    );
+  });
+  await field.fill(retryableValue);
+  expect((await firstRetryableResponse).status()).toBe(503);
+  expect((await secondRetryableResponse).status()).toBe(200);
+  await expect(saveStatus).toHaveText('Saved', {
+    timeout: 10_000,
+  });
+  expect(retryableFailedIntentKey).not.toBe('');
+  expect(retryableRetryIntentKey).toBe(retryableFailedIntentKey);
+  mode = 'normal';
   const samples: number[] = [];
   for (let sample = 0; sample < 8; sample += 1) {
     const responsePromise = page.waitForResponse(
