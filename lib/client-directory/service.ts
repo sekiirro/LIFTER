@@ -11,9 +11,11 @@ import {
 import {
   parseClientDirectoryRequest,
   parseClientDirectoryRow,
+  parsePlatformClientDirectoryRequest,
   validClientDirectoryCursor,
   type ClientDirectoryRequest,
   type ClientDirectoryRow,
+  type PlatformClientDirectoryRequest,
 } from './directory-v2';
 
 type DirectoryRpc = {
@@ -26,6 +28,33 @@ type DirectoryRpc = {
 export type ClientDirectoryV2Result =
   | { status: 'ok'; rows: ClientDirectoryRow[]; nextCursor: string | null }
   | { status: 'invalid_input' | 'not_permitted' | 'unavailable' };
+
+function parseDirectoryRpcResult(
+  data: unknown,
+  error: unknown,
+): ClientDirectoryV2Result {
+  if (error) {
+    const code = isRecord(error) ? error.code : undefined;
+    return code === '42501'
+      ? { status: 'not_permitted' }
+      : { status: 'unavailable' };
+  }
+  if (!isRecord(data)) return { status: 'unavailable' };
+  if (data.status === 'invalid_input') return { status: 'invalid_input' };
+  if (
+    data.status !== 'ok' ||
+    !Array.isArray(data.clients) ||
+    !validClientDirectoryCursor(data.next_cursor)
+  )
+    return { status: 'unavailable' };
+  const rows: ClientDirectoryRow[] = [];
+  for (const value of data.clients) {
+    const row = parseClientDirectoryRow(value);
+    if (!row) return { status: 'unavailable' };
+    rows.push(row);
+  }
+  return { status: 'ok', rows, nextCursor: data.next_cursor };
+}
 
 /** Authenticated, strictly parsed server projection for the rebuilt table. */
 export async function loadClientDirectoryV2(
@@ -42,33 +71,35 @@ export async function loadClientDirectoryV2(
       p_workspace_id: request.workspaceId,
       p_query: rpcQuery(request),
     });
-    if (error) {
-      const code = isRecord(error) ? error.code : undefined;
-      return code === '42501'
-        ? { status: 'not_permitted' }
-        : { status: 'unavailable' };
-    }
-    if (!isRecord(data)) return { status: 'unavailable' };
-    if (data.status === 'invalid_input') return { status: 'invalid_input' };
-    if (
-      data.status !== 'ok' ||
-      !Array.isArray(data.clients) ||
-      !validClientDirectoryCursor(data.next_cursor)
-    )
-      return { status: 'unavailable' };
-    const rows: ClientDirectoryRow[] = [];
-    for (const value of data.clients) {
-      const row = parseClientDirectoryRow(value);
-      if (!row) return { status: 'unavailable' };
-      rows.push(row);
-    }
-    return { status: 'ok', rows, nextCursor: data.next_cursor };
+    return parseDirectoryRpcResult(data, error);
   } catch {
     return { status: 'unavailable' };
   }
 }
 
-function rpcQuery(request: ClientDirectoryRequest): Record<string, unknown> {
+/** Platform Owner cross-workspace v2 directory projection. */
+export async function loadPlatformClientDirectoryV2(
+  client: DirectoryRpc,
+  actor: Actor,
+  input: unknown,
+): Promise<ClientDirectoryV2Result> {
+  const request = parsePlatformClientDirectoryRequest(input);
+  if (!request) return { status: 'invalid_input' };
+  if (actor.role !== 'platform_owner' || actor.deleted)
+    return { status: 'not_permitted' };
+  try {
+    const { data, error } = await client.rpc('po_client_directory_v2', {
+      p_query: rpcQuery(request),
+    });
+    return parseDirectoryRpcResult(data, error);
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
+function rpcQuery(
+  request: ClientDirectoryRequest | PlatformClientDirectoryRequest,
+): Record<string, unknown> {
   return {
     search_tokens: request.searchTokens,
     filters: request.filters,

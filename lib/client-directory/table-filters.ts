@@ -21,6 +21,7 @@ export type ExpiryFilter =
   'active' | 'expiringSoon' | 'expired' | 'frozen' | 'awaiting';
 
 export type FilterState = {
+  workspaceIds: string[];
   status: StatusFilter[];
   packageIds: string[];
   trainerIds: string[];
@@ -30,6 +31,7 @@ export type FilterState = {
 export type FilterCategory = keyof FilterState;
 
 export const FILTER_CATEGORIES: readonly FilterCategory[] = [
+  'workspaceIds',
   'status',
   'packageIds',
   'trainerIds',
@@ -57,6 +59,7 @@ export const URGENCY_FILTERS: readonly UrgencyLevel[] = ['HIGH', 'MID', 'LOW'];
 export const TRAINER_UNASSIGNED = 'unassigned';
 
 export const EMPTY_FILTERS: FilterState = {
+  workspaceIds: [],
   status: [],
   packageIds: [],
   trainerIds: [],
@@ -92,6 +95,7 @@ export function toRequestFilters(
   packageGroups: Readonly<Record<string, readonly string[]>> = {},
 ): DirectoryFilters {
   const filters: DirectoryFilters = {};
+  if (state.workspaceIds.length) filters.workspaceIds = [...state.workspaceIds];
   if (state.status.length)
     filters.status = [
       ...new Set(state.status.flatMap((value) => STATUS_RPC[value])),

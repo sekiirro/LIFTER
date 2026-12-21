@@ -54,9 +54,11 @@ export function triggerDownload(download: ExportSummary['downloads'][number]) {
 export function useClientExport({
   workspaceId,
   locale,
+  resolveWorkspaceId,
 }: {
-  workspaceId: string;
+  workspaceId: string | null;
   locale: Locale;
+  resolveWorkspaceId?: (clientId: string) => string | undefined;
 }) {
   const [state, setState] = useState<ExportState>({ phase: 'idle' });
   const running = useRef(false);
@@ -68,19 +70,30 @@ export function useClientExport({
       format: ExportFormat,
     ) => {
       if (running.current || clientIds.length === 0) return;
+      const byWorkspace = new Map<string, string[]>();
+      for (const id of clientIds) {
+        const wsId = workspaceId ?? resolveWorkspaceId?.(id);
+        if (!wsId) continue;
+        const list = byWorkspace.get(wsId);
+        if (list) list.push(id);
+        else byWorkspace.set(wsId, [id]);
+      }
+      if (byWorkspace.size === 0) return;
       running.current = true;
       setState({ phase: 'working' });
       try {
         let summary: ExportSummary = EMPTY_SUMMARY;
-        for (const ids of chunkIds(clientIds)) {
-          const result = await exportSelectedClientsAction({
-            workspaceId,
-            clientIds: ids,
-            kind,
-            format,
-            locale,
-          });
-          summary = mergeExportResult(summary, result);
+        for (const [wsId, wsClientIds] of byWorkspace) {
+          for (const ids of chunkIds(wsClientIds)) {
+            const result = await exportSelectedClientsAction({
+              workspaceId: wsId,
+              clientIds: ids,
+              kind,
+              format,
+              locale,
+            });
+            summary = mergeExportResult(summary, result);
+          }
         }
         const blocked: ExportSummary['pdfTabs'] = [];
         let opened = 0;
@@ -111,7 +124,7 @@ export function useClientExport({
         running.current = false;
       }
     },
-    [locale, workspaceId],
+    [locale, resolveWorkspaceId, workspaceId],
   );
 
   const dismiss = useCallback(() => setState({ phase: 'idle' }), []);

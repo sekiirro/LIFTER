@@ -3,6 +3,7 @@ import { isUuid } from '../client-access/portal-projection';
 export type DirectorySort = 'status' | 'package' | 'expiry' | 'urgency';
 export type SortDirection = 'asc' | 'desc';
 export type DirectoryFilters = {
+  workspaceIds?: string[];
   status?: string[];
   packageVersionIds?: string[];
   trainerIds?: string[];
@@ -17,9 +18,15 @@ export type ClientDirectoryRequest = {
   sort: { field: DirectorySort; direction: SortDirection };
   page: { limit: number; cursor: string | null };
 };
+export type PlatformClientDirectoryRequest = Omit<
+  ClientDirectoryRequest,
+  'workspaceId'
+> & { workspaceId: null };
 
 export type ClientDirectoryRow = {
   clientId: string;
+  workspaceId?: string;
+  workspaceName?: string;
   platformUsername: string | null;
   telegramUsername: string | null;
   firstName: string | null;
@@ -60,6 +67,7 @@ const SORTS: readonly DirectorySort[] = [
 ];
 const URGENCY = ['HIGH', 'MID', 'LOW'] as const;
 const ALLOWED_FILTER_KEYS = new Set([
+  'workspaceIds',
   'status',
   'packageVersionIds',
   'trainerIds',
@@ -124,14 +132,11 @@ function filterValues<T extends string>(
   return [...new Set(value as string[])];
 }
 
-export function parseClientDirectoryRequest(
-  value: unknown,
-): ClientDirectoryRequest | null {
-  if (!isRecord(value)) return null;
-  const { workspaceId, searchTokens, filters, sort, page } = value;
+function parseQueryBody(
+  value: Record<string, unknown>,
+): Omit<ClientDirectoryRequest, 'workspaceId'> | null {
+  const { searchTokens, filters, sort, page } = value;
   if (
-    typeof workspaceId !== 'string' ||
-    !isUuid(workspaceId) ||
     !Array.isArray(searchTokens) ||
     !isRecord(filters) ||
     !isRecord(sort) ||
@@ -141,6 +146,7 @@ export function parseClientDirectoryRequest(
     return null;
 
   const tokens = stringList(searchTokens, 10);
+  const workspaces = filterValues(filters.workspaceIds, null, true);
   const statuses = filterValues(filters.status, null);
   const packages = filterValues(filters.packageVersionIds, null, true);
   const trainers = filterValues(filters.trainerIds, null, true);
@@ -157,6 +163,7 @@ export function parseClientDirectoryRequest(
   const urgencies = filterValues(filters.urgency, URGENCY);
   if (
     !tokens ||
+    !workspaces ||
     !statuses ||
     !packages ||
     !trainers ||
@@ -174,9 +181,9 @@ export function parseClientDirectoryRequest(
     return null;
 
   return {
-    workspaceId,
     searchTokens: tokens,
     filters: {
+      ...(workspaces.length ? { workspaceIds: workspaces } : {}),
       status: statuses,
       packageVersionIds: packages,
       trainerIds: trainers,
@@ -190,6 +197,26 @@ export function parseClientDirectoryRequest(
     },
     page: { limit: Number(page.limit), cursor: page.cursor as string | null },
   };
+}
+
+export function parseClientDirectoryRequest(
+  value: unknown,
+): ClientDirectoryRequest | null {
+  if (!isRecord(value)) return null;
+  if (typeof value.workspaceId !== 'string' || !isUuid(value.workspaceId))
+    return null;
+  const body = parseQueryBody(value);
+  return body ? { workspaceId: value.workspaceId, ...body } : null;
+}
+
+export function parsePlatformClientDirectoryRequest(
+  value: unknown,
+): PlatformClientDirectoryRequest | null {
+  if (!isRecord(value)) return null;
+  if (value.workspaceId !== null && value.workspaceId !== undefined)
+    return null;
+  const body = parseQueryBody(value);
+  return body ? { workspaceId: null, ...body } : null;
 }
 
 export function urgencyFor(input: {
@@ -289,7 +316,17 @@ export function parseClientDirectoryRow(
     'urgencySourceAssignmentId',
     'urgencySourceSubmissionId',
   ];
-  if (Object.keys(value).sort().join('|') !== [...expected].sort().join('|'))
+  const extraKeys = Object.keys(value).filter(
+    (key) => key !== 'workspaceId' && key !== 'workspaceName',
+  );
+  if (extraKeys.sort().join('|') !== [...expected].sort().join('|'))
+    return null;
+  if (
+    ('workspaceId' in value &&
+      (typeof value.workspaceId !== 'string' ||
+        !UUID.test(value.workspaceId))) ||
+    ('workspaceName' in value && typeof value.workspaceName !== 'string')
+  )
     return null;
   if (
     typeof value.clientId !== 'string' ||

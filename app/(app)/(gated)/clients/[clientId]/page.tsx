@@ -718,7 +718,7 @@ export default async function ClientDetailsPage({
       ) : null}
       <div
         data-client-record-header
-        className="min-w-0 bg-grouped-secondary px-4 py-[7px] md:px-5"
+        className="min-w-0 bg-[var(--workspace-canvas,var(--bg-grouped))] px-4 py-[7px] md:px-5"
       >
         {header}
       </div>

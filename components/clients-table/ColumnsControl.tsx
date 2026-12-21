@@ -13,7 +13,7 @@ import type { ClientsColumnId } from '../../lib/client-directory/table-columns';
 import { PINNED_COLUMN } from '../../lib/client-directory/table-layout';
 import type { ClientsTableCopy } from '../../lib/client-directory/table-copy';
 
-export function ColumnsControl({
+export function ColumnsControl<T extends string = ClientsColumnId>({
   columns,
   isVisible,
   onToggle,
@@ -21,14 +21,18 @@ export function ColumnsControl({
   resetDisabled,
   copy,
   dir,
+  pinnedColumn = PINNED_COLUMN as unknown as T,
+  columnLabels,
 }: {
-  columns: readonly ClientsColumnId[];
-  isVisible: (id: ClientsColumnId) => boolean;
-  onToggle: (id: ClientsColumnId, visible: boolean) => void;
+  columns: readonly T[];
+  isVisible: (id: T) => boolean;
+  onToggle: (id: T, visible: boolean) => void;
   onReset: () => void;
   resetDisabled: boolean;
   copy: ClientsTableCopy;
   dir: 'ltr' | 'rtl';
+  pinnedColumn?: T;
+  columnLabels?: Record<T, string>;
 }) {
   return (
     <DropdownMenu.Root dir={dir} modal={false}>
@@ -50,7 +54,9 @@ export function ColumnsControl({
           </DropdownMenu.Label>
           <DropdownMenu.Separator className="ct-menu-sep" />
           {columns.map((id) => {
-            const pinned = id === PINNED_COLUMN;
+            const pinned = id === pinnedColumn;
+            const label =
+              columnLabels?.[id] ?? copy.columns[id as ClientsColumnId];
             return (
               <DropdownMenu.CheckboxItem
                 key={id}
@@ -65,7 +71,7 @@ export function ColumnsControl({
                     <Check aria-hidden="true" />
                   </DropdownMenu.ItemIndicator>
                 </span>
-                <span className="ct-menu-text">{copy.columns[id]}</span>
+                <span className="ct-menu-text">{label}</span>
                 {pinned ? (
                   <span className="ct-menu-hint">
                     {copy.toolbar.pinnedColumn}
