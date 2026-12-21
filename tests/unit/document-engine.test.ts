@@ -92,11 +92,11 @@ describe('Document Engine — validation & registry', () => {
     expect(parseDocumentConfigOrDefault(null)).toEqual(DEFAULT_DOCUMENT_CONFIG);
   });
 
-  it('keeps the registry extensible and falls back until a template registers', () => {
-    expect(TEMPLATE_REGISTRY).toEqual([]);
+  it('registers Pulse as the implemented default template', () => {
+    expect(TEMPLATE_REGISTRY.map((template) => template.id)).toEqual(['pulse']);
     const fallback = resolveTemplateForKind(DEFAULT_DOCUMENT_CONFIG, 'workout');
     expect(fallback.template.id).toBe(DEFAULT_TEMPLATE_ID);
-    expect(fallback.fellBack).toBe(true);
+    expect(fallback.fellBack).toBe(false);
   });
 
   it('sanitizes external URLs to http/https only', () => {

@@ -1,0 +1,1440 @@
+/*
+ * Concept A — PULSE.
+ * Ported faithfully from `design-references/document-engine/LIFTER-Digital-Books.html`.
+ * Scoped under `.pulse` so application Light/Dark modes never affect the book.
+ */
+.pulse {
+  --ink: #f3f6fb;
+  --ink-2: #aeb9cc;
+  --ink-3: #76839a;
+  --line: rgba(255, 255, 255, 0.09);
+  --panel: rgba(255, 255, 255, 0.035);
+  --p: #36e2c9;
+  --c: #5b8cff;
+  --f: #b48cff;
+  color: var(--ink);
+  font-size: 9pt;
+  line-height: 1.45;
+}
+.pulse:lang(ar) {
+  line-height: 1.6;
+}
+.pulse .pg {
+  background: #05070d;
+}
+.pulse .kick {
+  display: flex;
+  align-items: center;
+  gap: 1.4mm;
+  font-size: 7.6pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-hi);
+}
+.pulse:lang(ar) .kick {
+  letter-spacing: 0;
+  font-size: 8.6pt;
+}
+.pulse .fine {
+  font-size: 7.2pt;
+  color: var(--ink-3);
+  line-height: 1.45;
+}
+
+/* footer */
+.pulse .pg-foot {
+  font-size: 7pt;
+  color: var(--ink-3);
+  display: block;
+}
+.pulse .ft-s {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  white-space: nowrap;
+}
+.pulse .ft-left {
+  inset-inline-start: 0;
+}
+.pulse .ft-right {
+  inset-inline-end: 0;
+}
+.pulse .ft-s i {
+  width: 1mm;
+  height: 1mm;
+  border-radius: 50%;
+  background: var(--ink-3);
+  display: inline-block;
+}
+.pulse .ft-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 5mm;
+  height: 5mm;
+  border-radius: 50%;
+  border: 0.3mm solid var(--line);
+  color: var(--brand-hi);
+}
+.pulse[dir='rtl'] .ft-back .ico {
+  transform: scaleX(-1);
+}
+.pulse .ft-no b {
+  font-weight: 800;
+  letter-spacing: 0.28em;
+  color: var(--ink);
+  font-size: 6.6pt;
+}
+
+/* cover */
+.pulse .cv-in {
+  display: block;
+}
+.pulse .cv-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pulse .wm {
+  font-weight: 800;
+  letter-spacing: 0.34em;
+  font-size: 8.5pt;
+  direction: ltr;
+}
+.pulse .ws {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  white-space: nowrap;
+  font-size: 8pt;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.pulse .ws-mono {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7mm;
+  height: 7mm;
+  border-radius: 2mm;
+  background: var(--brand);
+  color: var(--brand-ink);
+  font-weight: 700;
+  font-size: 7pt;
+  direction: ltr;
+  overflow: hidden;
+}
+.pulse .ws-logo {
+  width: 7mm;
+  height: 7mm;
+  border-radius: 2mm;
+  object-fit: cover;
+  display: block;
+}
+.pulse .cv-mid {
+  position: absolute;
+  top: 26mm;
+  max-width: 132mm;
+}
+.pulse .cv-mid:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.pulse .cv-mid:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.pulse[dir='rtl'] .cv-mid {
+  inset-inline-end: auto;
+  inset-inline-start: 0;
+}
+.pulse .cv-bottom {
+  position: absolute;
+  bottom: 0;
+}
+.pulse .cv-bottom:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.pulse .cv-bottom:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.pulse .cv-mid-w {
+  max-width: 96mm;
+}
+.pulse .cv h1 {
+  font-size: 35pt;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  margin-top: 3mm;
+}
+.pulse:lang(ar) .cv h1 {
+  letter-spacing: 0;
+  font-size: 31pt;
+  line-height: 1.3;
+  font-weight: 700;
+}
+.pulse .cv-for {
+  margin-top: 4mm;
+  font-size: 11pt;
+  color: var(--ink-2);
+}
+.pulse .cv-for b {
+  color: var(--ink);
+  font-weight: 600;
+}
+/* cover data label: in the text column, never over the art */
+.pulse .cv-art-lab,
+.pulse .cv-art-w,
+.pulse[dir='rtl'] .cv-art-w,
+.pulse[dir='ltr'] .cv-art-w {
+  position: static;
+  display: inline-block;
+  width: auto;
+  margin-top: 6mm;
+  padding: 2mm 3.2mm;
+  border-radius: 2.2mm;
+  background: rgba(5, 7, 13, 0.78);
+  border: 0.25mm solid var(--line);
+  text-align: start;
+  font-size: 7.4pt;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.pulse[dir='rtl'] .cv-art-lab {
+  text-align: start;
+}
+.pulse .cv-art-lab b {
+  display: block;
+  font-size: 9.5pt;
+  color: var(--ink);
+  font-weight: 600;
+  margin-top: 0.8mm;
+}
+.pulse .cv-art-lab i {
+  font-style: normal;
+  font-weight: 700;
+}
+.pulse .cv-meta {
+  display: flex;
+  gap: 0;
+  border-top: 0.3mm solid var(--line);
+  padding-top: 4mm;
+  margin-top: 5mm;
+}
+.pulse .cv-meta > div {
+  flex: 1 1 0;
+}
+.pulse .cv-meta dt {
+  font-size: 6.8pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.pulse:lang(ar) .cv-meta dt {
+  letter-spacing: 0;
+  font-size: 7.6pt;
+}
+.pulse .cv-meta dd {
+  font-size: 10pt;
+  font-weight: 600;
+  margin-top: 0.6mm;
+}
+.pulse .cv-sample {
+  margin-top: 3mm;
+  font-size: 6.8pt;
+  color: var(--ink-3);
+}
+
+/* section header */
+.pulse .sec-h {
+  display: flex;
+  align-items: flex-end;
+  gap: 4mm;
+  margin-bottom: 6mm;
+}
+.pulse .sec-no {
+  font-size: 34pt;
+  font-weight: 800;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  color: var(--brand);
+}
+.pulse .sec-h h2 {
+  font-size: 19pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  margin-top: 1mm;
+}
+.pulse:lang(ar) .sec-h h2 {
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.pulse .toc {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 1.6mm;
+}
+.pulse .toc a {
+  display: flex;
+  flex-direction: column;
+  padding: 1.6mm 2.6mm;
+  border-radius: 2mm;
+  border: 0.3mm solid var(--line);
+  background: var(--panel);
+  font-size: 7pt;
+  color: var(--ink-2);
+  min-width: 18mm;
+}
+.pulse .toc b {
+  font-size: 10pt;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* overview: day panels */
+.pulse .ov-grid {
+  display: flex;
+  gap: 5mm;
+}
+.pulse .ov-day {
+  flex: 1 1 0;
+  padding: 4mm;
+  border-radius: 3mm;
+  background: var(--panel);
+  border: 0.3mm solid var(--line);
+  position: relative;
+}
+.pulse .ov-training {
+  border-top: 0.8mm solid var(--brand);
+}
+.pulse .ov-rest {
+  border-top: 0.8mm solid #7c6bff;
+}
+.pulse .ov-day header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pulse .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2mm;
+  padding: 0.8mm 2.4mm;
+  border-radius: 10mm;
+  font-size: 8pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pulse .pill-training {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.pulse .pill-rest {
+  background: #2a2450;
+  color: #d5ccff;
+}
+.pulse .ov-use {
+  font-size: 7pt;
+  color: var(--ink-3);
+}
+.pulse .ov-ring {
+  display: flex;
+  align-items: center;
+  gap: 3mm;
+  margin: 4mm 0 3mm;
+}
+.pulse .dn {
+  position: relative;
+  flex: none;
+}
+.pulse .dn svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pulse .dn figcaption {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  direction: ltr;
+}
+.pulse .dn figcaption b {
+  font-size: 12.5pt;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.pulse .dn figcaption span {
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  margin-top: 0.6mm;
+}
+.pulse .sl {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6mm;
+}
+.pulse .sl li {
+  display: grid;
+  grid-template-columns: 2.2mm 1fr auto;
+  column-gap: 1.6mm;
+  align-items: baseline;
+}
+.pulse .sl i {
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 50%;
+  display: block;
+  align-self: center;
+}
+.pulse .sl span {
+  font-size: 7.2pt;
+  color: var(--ink-2);
+}
+.pulse .sl b {
+  font-size: 10pt;
+  font-weight: 700;
+}
+.pulse .sl em {
+  grid-column: 2 / 4;
+  font-style: normal;
+  font-size: 7pt;
+  color: var(--ink-3);
+  margin-top: -0.6mm;
+}
+.pulse .ov-day h4,
+.pulse .ov-week h4,
+.pulse .pnl h4,
+.pulse .md h4 {
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 2mm;
+}
+.pulse:lang(ar) .ov-day h4,
+.pulse:lang(ar) .ov-week h4,
+.pulse:lang(ar) .pnl h4,
+.pulse:lang(ar) .md h4 {
+  letter-spacing: 0;
+  font-size: 7.8pt;
+}
+.pulse .bl {
+  display: flex;
+  flex-direction: column;
+  gap: 2.2mm;
+}
+.pulse .bl li {
+  display: grid;
+  grid-template-columns: 18mm 1fr 25mm;
+  align-items: center;
+  column-gap: 2mm;
+}
+.pulse .bl-n {
+  font-size: 7.4pt;
+  color: var(--ink-2);
+}
+.pulse .bl-t {
+  position: relative;
+  height: 2.2mm;
+  border-radius: 2mm;
+  background: rgba(255, 255, 255, 0.07);
+}
+.pulse .bl-p {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: 0;
+  border-radius: 2mm;
+}
+.pulse .bl-g {
+  position: absolute;
+  top: -1mm;
+  bottom: -1mm;
+  width: 0.5mm;
+  border-radius: 0.3mm;
+  background: #fff;
+}
+.pulse .bl-g:where(:dir(ltr)) {
+  inset-inline-start: var(--x);
+}
+.pulse .bl-g:where(:dir(rtl)) {
+  inset-inline-end: var(--x);
+}
+.pulse[dir='rtl'] .bl-g {
+  inset-inline-end: auto;
+  inset-inline-start: var(--x);
+}
+.pulse .bl-v {
+  font-size: 7pt;
+  color: var(--ink-3);
+  text-align: end;
+  white-space: nowrap;
+}
+.pulse .bl-v b {
+  font-size: 9pt;
+  color: var(--ink);
+  font-weight: 700;
+}
+.pulse .bl-v em {
+  font-style: normal;
+  margin-inline-start: 0.6mm;
+}
+.pulse .bl-d {
+  display: block;
+  font-size: 6.4pt;
+  color: var(--ink-3);
+}
+
+/* week strip */
+.pulse .ov-week {
+  margin-top: 6mm;
+}
+.pulse .wk {
+  display: flex;
+  position: relative;
+}
+.pulse[dir='rtl'] .wk {
+  direction: ltr;
+  flex-direction: row-reverse;
+  padding: 0;
+}
+.pulse[dir='rtl'] .wk li {
+  direction: rtl;
+}
+.pulse .wk li {
+  flex: none;
+  width: 14.2857%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+.pulse .wk li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 3.35mm;
+  width: 100%;
+  height: 0.3mm;
+  background: var(--brand);
+  opacity: 0.7;
+}
+.pulse .wk li:not(:last-child):where(:dir(ltr))::after {
+  inset-inline-start: 50%;
+}
+.pulse .wk li:not(:last-child):where(:dir(rtl))::after {
+  inset-inline-end: 50%;
+}
+.pulse[dir='rtl'] .wk li:not(:last-child)::after {
+  inset-inline-end: auto;
+  inset-inline-start: 50%;
+}
+.pulse .wk-dot {
+  width: 7mm;
+  height: 7mm;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8pt;
+  position: relative;
+  z-index: 1;
+}
+.pulse .wk-training .wk-dot {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.pulse .wk-rest .wk-dot {
+  background: #0b0e18;
+  border: 0.35mm solid #7c6bff;
+  color: #b9aeff;
+}
+.pulse .wk-d {
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  margin-top: 1.6mm;
+}
+.pulse .wk b {
+  font-size: 8pt;
+  font-weight: 700;
+  margin-top: 0.2mm;
+  white-space: normal;
+  line-height: 1.25;
+  padding: 0 0.6mm;
+}
+.pulse .wk-rest b {
+  color: #b9aeff;
+  font-weight: 500;
+}
+.pulse .wk em {
+  font-style: normal;
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  white-space: normal;
+  line-height: 1.25;
+  padding: 0 0.6mm;
+}
+.pulse .ov-week + .fine,
+.pulse .ov-w-grid + .fine {
+  margin-top: 5mm;
+}
+
+/* workout overview */
+.pulse .ov-week-w {
+  margin-top: 0;
+  margin-bottom: 4.5mm;
+  padding: 4mm 2mm;
+  border-radius: 3mm;
+  background: var(--panel);
+  border: 0.3mm solid var(--line);
+}
+.pulse .ov-w-grid {
+  display: flex;
+  gap: 5mm;
+}
+.pulse .pnl {
+  flex: 1 1 0;
+  padding: 4mm;
+  border-radius: 3mm;
+  background: var(--panel);
+  border: 0.3mm solid var(--line);
+}
+.pulse .sb {
+  display: flex;
+  gap: 3mm;
+  height: 50mm;
+  align-items: stretch;
+}
+.pulse .sb-c {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.pulse .sb-c > b {
+  font-size: 13pt;
+  font-weight: 700;
+}
+.pulse .sb-t {
+  flex: 1 1 auto;
+  width: 6mm;
+  position: relative;
+  margin: 1.4mm 0 2mm;
+  border-radius: 3mm;
+  background: rgba(255, 255, 255, 0.05);
+}
+.pulse .sb-t i {
+  position: absolute;
+  bottom: 0;
+  border-radius: 3mm;
+  background: linear-gradient(0deg, var(--brand-lo), var(--brand-hi));
+}
+.pulse .sb-t i:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.pulse .sb-t i:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
+.pulse .sb-c strong {
+  font-size: 7.6pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pulse .sb-c em {
+  font-style: normal;
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.pulse .rs {
+  position: relative;
+  width: 52mm;
+  height: 52mm;
+  margin: 1mm auto 0;
+}
+.pulse .rs svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.pulse .rs-l {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 6.2pt;
+  color: var(--ink-2);
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.15;
+}
+.pulse .rs-l b {
+  display: block;
+  font-size: 7.6pt;
+  color: var(--ink);
+  font-weight: 700;
+}
+.pulse .rs figcaption {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  font-size: 10pt;
+  font-weight: 700;
+  line-height: 1;
+}
+.pulse .rs figcaption:where(:dir(ltr)) {
+  inset-inline-start: 50%;
+}
+.pulse .rs figcaption:where(:dir(rtl)) {
+  inset-inline-end: 50%;
+}
+.pulse .rs figcaption small {
+  display: block;
+  font-size: 5.6pt;
+  color: var(--ink-3);
+  font-weight: 500;
+}
+
+/* day header */
+.pulse .dh {
+  display: flex;
+  align-items: flex-end;
+  gap: 4mm;
+  margin-bottom: 4mm;
+  position: relative;
+}
+.pulse .dh-no {
+  font-size: 56pt;
+  font-weight: 800;
+  line-height: 0.78;
+  letter-spacing: -0.06em;
+  color: var(--brand);
+  opacity: 0.9;
+}
+.pulse .dh h2 {
+  font-size: 25pt;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  margin-top: 1mm;
+}
+.pulse:lang(ar) .dh h2 {
+  letter-spacing: 0;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.pulse .dh-sub {
+  font-size: 8pt;
+  color: var(--ink-2);
+  margin-top: 1.2mm;
+}
+.pulse .dh-c {
+  margin-bottom: 4mm;
+}
+.pulse .dh-c .dh-no {
+  font-size: 22pt;
+}
+.pulse .dh-stats {
+  margin-inline-start: auto;
+  display: flex;
+  gap: 4mm;
+  text-align: end;
+}
+.pulse .dh-stats dd {
+  font-size: 22pt;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.pulse .dh-stats dt {
+  font-size: 6.6pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.pulse:lang(ar) .dh-stats dt {
+  letter-spacing: 0;
+  font-size: 7.4pt;
+}
+
+/* meal distribution */
+.pulse .md {
+  margin-bottom: 4mm;
+}
+.pulse .md-bar {
+  display: flex;
+  gap: 0.6mm;
+  height: 3mm;
+}
+.pulse .md-bar span {
+  display: block;
+  height: 3mm;
+  border-radius: 1.5mm;
+}
+.pulse .md-l {
+  display: flex;
+  gap: 3mm;
+  margin-top: 2mm;
+}
+.pulse .md-l li {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.pulse .md-l i {
+  display: inline-block;
+  width: 2.2mm;
+  height: 2.2mm;
+  border-radius: 50%;
+  margin-inline-end: 1.2mm;
+  vertical-align: 0.2mm;
+}
+.pulse .md-l b {
+  font-size: 10pt;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.pulse .md-l span {
+  font-size: 7pt;
+  color: var(--ink-2);
+  line-height: 1.25;
+}
+.pulse .md-l em {
+  font-style: normal;
+  font-size: 6.6pt;
+  color: var(--ink-3);
+}
+
+/* meals */
+.pulse .ml {
+  position: relative;
+  margin-bottom: 4mm;
+  padding: 3.2mm 3.6mm 2.4mm;
+  border-radius: 3mm;
+  background: var(--panel);
+  border: 0.3mm solid var(--line);
+}
+.pulse .ml::before {
+  content: '';
+  position: absolute;
+  top: -0.3mm;
+  height: 0.5mm;
+  background: linear-gradient(90deg, transparent, var(--brand-hi), transparent);
+}
+.pulse .ml:where(:dir(ltr))::before {
+  inset-inline-start: 6mm;
+  inset-inline-end: 6mm;
+}
+.pulse .ml:where(:dir(rtl))::before {
+  inset-inline-end: 6mm;
+  inset-inline-start: 6mm;
+}
+.pulse .ml > header {
+  display: flex;
+  align-items: center;
+  gap: 2.6mm;
+}
+.pulse:lang(ar) .fl,
+.pulse:lang(ar) .ml > header {
+  line-height: 1.3;
+}
+.pulse .ml-i {
+  width: 8mm;
+  height: 8mm;
+  flex: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8pt;
+  font-weight: 700;
+  border: 0.35mm solid var(--brand);
+  color: var(--brand-hi);
+}
+.pulse .ml-ctx {
+  display: block;
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.pulse:lang(ar) .ml-ctx {
+  letter-spacing: 0;
+  font-size: 7pt;
+}
+.pulse .ml h3 {
+  font-size: 12.5pt;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.pulse:lang(ar) .ml h3 {
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.pulse .ml-when {
+  display: inline-flex;
+  align-items: center;
+  gap: 1mm;
+  font-size: 7pt;
+  color: var(--brand-hi);
+  font-weight: 600;
+}
+.pulse .ml-tot {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 1.2mm;
+  white-space: nowrap;
+}
+.pulse .ml-tot b {
+  font-size: 14pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.pulse .ml-tot > small {
+  font-size: 6.8pt;
+  color: var(--ink-3);
+  margin-inline-end: 1.4mm;
+}
+.pulse .mc {
+  font-size: 7.2pt;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.pulse .mc i {
+  font-style: normal;
+  font-weight: 700;
+  margin-inline-start: 1.4mm;
+  margin-inline-end: 0.4mm;
+}
+.pulse .mc i:first-child {
+  margin-inline-start: 0;
+}
+.pulse .ml-note {
+  display: flex;
+  gap: 1.6mm;
+  margin: 2.2mm 0 0.6mm;
+  padding: 1.4mm 2.4mm;
+  border-inline-start: 0.6mm solid var(--p);
+  background: rgba(54, 226, 201, 0.06);
+  border-radius: 0 1.5mm 1.5mm 0;
+  font-size: 7.6pt;
+  color: var(--ink-2);
+}
+.pulse[dir='rtl'] .ml-note {
+  border-radius: 1.5mm 0 0 1.5mm;
+}
+.pulse .ml-note .ico {
+  color: var(--p);
+  margin-top: 0.5mm;
+}
+.pulse .ml-note b {
+  color: var(--p);
+  font-weight: 700;
+}
+.pulse .fl {
+  margin-top: 1.6mm;
+}
+.pulse .fl > li.f,
+.pulse .f-alt {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.pulse .fl > li.f > *,
+.pulse .f-alt > * {
+  display: table-cell;
+  vertical-align: baseline;
+  padding: 0 1mm;
+}
+.pulse .fl > li.f > * {
+  padding-top: 1.5mm;
+  padding-bottom: 1.5mm;
+  border-top: 0.25mm solid var(--line);
+}
+.pulse .f-alt > * {
+  padding-top: 1mm;
+  padding-bottom: 1mm;
+}
+.pulse .fl > li.f > .q {
+  width: 21mm;
+}
+.pulse .fl .fk {
+  width: 20mm;
+}
+.pulse .fl .mc {
+  width: 35mm;
+  text-align: end;
+}
+.pulse .f-alt > .or-c {
+  width: 9mm;
+  vertical-align: middle;
+}
+.pulse .f-alt > .q {
+  width: 15mm;
+}
+.pulse .fl > li.f > :first-child,
+.pulse .f-alt > :first-child {
+  padding-inline-start: 0;
+}
+.pulse .fl > li.f > :last-child,
+.pulse .f-alt > :last-child {
+  padding-inline-end: 0;
+}
+.pulse[dir='rtl'] .fl > li.f > :first-child,
+.pulse[dir='rtl'] .f-alt > :first-child {
+  padding-inline-end: 1mm;
+  padding-inline-start: 0;
+}
+.pulse[dir='rtl'] .fl > li.f > :last-child,
+.pulse[dir='rtl'] .f-alt > :last-child {
+  padding-inline-end: 0;
+  padding-inline-start: 1mm;
+}
+.pulse[dir='rtl'] .fk,
+.pulse[dir='rtl'] .fl .mc {
+  text-align: end;
+}
+.pulse .q {
+  font-size: 11.5pt;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pulse .q small {
+  display: block;
+  font-size: 6.6pt;
+  font-weight: 500;
+  color: var(--ink-3);
+  letter-spacing: 0;
+}
+.pulse .fn {
+  font-size: 9.6pt;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pulse .fn small {
+  font-size: 7pt;
+  font-weight: 400;
+  color: var(--ink-3);
+  margin-inline-start: 1.2mm;
+}
+.pulse .fn small.an {
+  display: block;
+  margin-inline-start: 0;
+}
+.pulse:lang(ar) .fn small.an {
+  line-height: 1.3;
+}
+.pulse .fk {
+  font-size: 9pt;
+  font-weight: 700;
+  text-align: end;
+  white-space: nowrap;
+}
+.pulse .fk small {
+  font-size: 6.4pt;
+  color: var(--ink-3);
+  font-weight: 500;
+  margin-inline-start: 0.6mm;
+}
+.pulse .alts {
+  margin-inline-start: 4mm;
+  padding-inline-start: 4mm;
+  border-inline-start: 0.4mm solid var(--f);
+  margin-top: -0.4mm;
+  margin-bottom: 1.2mm;
+}
+.pulse[dir='rtl'] .alts {
+  border-inline-end: 0;
+  border-inline-start: 0.4mm solid var(--f);
+  margin-inline-end: 0;
+  margin-inline-start: 4mm;
+  padding-inline-end: 0;
+  padding-inline-start: 4mm;
+}
+.pulse .or {
+  display: block;
+  font-size: 6.2pt;
+  font-weight: 700;
+  color: #0b0e18;
+  background: var(--f);
+  border-radius: 2mm;
+  text-align: center;
+  padding: 0.3mm 0;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.pulse:lang(ar) .or {
+  letter-spacing: 0;
+  font-size: 7pt;
+}
+.pulse .f-alt .q {
+  font-size: 9pt;
+  color: var(--ink-2);
+}
+.pulse .f-alt .fn {
+  font-size: 8.6pt;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.pulse .f-alt .fk {
+  font-size: 8pt;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.pulse .f-alt .mc {
+  color: var(--ink-3);
+}
+
+/* coach notes */
+.pulse .cn {
+  margin-top: 4mm;
+  position: relative;
+  background: rgba(5, 7, 13, 0.82);
+  border-radius: 3mm;
+  padding: 3mm 3.4mm 1mm;
+}
+.pulse .cn:where(:dir(ltr)) {
+  margin-inline-start: -3.4mm;
+  margin-inline-end: -3.4mm;
+}
+.pulse .cn:where(:dir(rtl)) {
+  margin-inline-end: -3.4mm;
+  margin-inline-start: -3.4mm;
+}
+.pulse .cn h3 {
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  font-size: 12pt;
+  font-weight: 700;
+  margin-bottom: 3mm;
+}
+.pulse .cn-mark {
+  display: inline-flex;
+  width: 7mm;
+  height: 7mm;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  background: var(--p);
+  color: #05070d;
+  font-size: 8pt;
+}
+.pulse .cn b {
+  font-size: 8.4pt;
+  font-weight: 700;
+}
+.pulse .cn p {
+  font-size: 7.8pt;
+  color: var(--ink-2);
+  margin-top: 0.6mm;
+  line-height: 1.5;
+}
+.pulse:lang(ar) .cn p {
+  line-height: 1.65;
+}
+.pulse .cn-ov {
+  margin-top: 4mm;
+  padding-top: 3.4mm;
+  border-top: 0.25mm solid var(--line);
+}
+.pulse .cn-ov h3 {
+  font-size: 10pt;
+  margin-bottom: 2.6mm;
+}
+.pulse .cn-ov h3 .ico {
+  width: 3.4mm;
+  height: 3.4mm;
+  color: var(--brand-hi);
+}
+.pulse .cn-ov p {
+  font-size: 7.4pt;
+  line-height: 1.45;
+}
+.pulse .cn-ov b {
+  font-size: 8.2pt;
+}
+.pulse .cn-ov + .fine {
+  margin-top: 3mm;
+}
+.pulse .cn-t {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.pulse .cn-t td {
+  vertical-align: top;
+  padding: 0 0 2.6mm;
+  width: 33.33%;
+}
+.pulse .cn-t td + td {
+  padding-inline-start: 5mm;
+}
+.pulse[dir='rtl'] .cn-t td + td {
+  padding-inline-end: 0;
+  padding-inline-start: 5mm;
+}
+.pulse .cn-t i {
+  display: block;
+  font-style: normal;
+  font-size: 6.6pt;
+  font-weight: 700;
+  color: var(--brand-hi);
+  margin-bottom: 0.4mm;
+}
+.pulse .cn-t b {
+  display: block;
+}
+.pulse .cn-t2 td {
+  width: 50%;
+  padding-bottom: 3mm;
+}
+.pulse .cn-t2 td + td {
+  padding-inline-start: 6mm;
+}
+.pulse[dir='rtl'] .cn-t2 td + td {
+  padding-inline-end: 0;
+  padding-inline-start: 6mm;
+}
+
+/* exercises */
+.pulse .dh-w {
+  margin-bottom: 4mm;
+}
+.pulse .exl {
+  display: table;
+  width: 100%;
+  border-collapse: collapse;
+}
+.pulse .ex {
+  display: table-row;
+}
+.pulse .ex > * {
+  display: table-cell;
+  vertical-align: top;
+  padding: 2.4mm 0;
+  border-top: 0.25mm solid var(--line);
+}
+.pulse .ex:last-child > * {
+  border-bottom: 0.25mm solid var(--line);
+}
+.pulse .ex-i {
+  width: 7mm;
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--brand-hi);
+  padding-top: 3mm !important;
+}
+.pulse .ex-m {
+  padding-inline-end: 3mm !important;
+}
+.pulse[dir='rtl'] .ex-m {
+  padding-inline-start: 0 !important;
+  padding-inline-end: 3mm !important;
+}
+.pulse .ex h3 {
+  font-size: 11pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.pulse .ex-ar {
+  display: block;
+  font-size: 7.6pt;
+  color: var(--ink-3);
+}
+.pulse .ex-mu {
+  margin-top: 1mm;
+  line-height: 1.9;
+}
+.pulse .mu-p,
+.pulse .mu-s {
+  display: inline-block;
+  font-size: 6.6pt;
+  font-weight: 600;
+  padding: 0 1.6mm;
+  border-radius: 2mm;
+  line-height: 1.6;
+  margin-inline-end: 1mm;
+}
+.pulse .mu-p {
+  background: var(--brand);
+  color: var(--brand-ink);
+}
+.pulse .mu-s {
+  border: 0.25mm solid var(--line);
+  color: var(--ink-2);
+}
+.pulse .vid {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8mm;
+  white-space: nowrap;
+  font-size: 6.8pt;
+  font-weight: 700;
+  color: var(--p);
+  margin-inline-start: 1.4mm;
+}
+.pulse .ex-cue {
+  margin-top: 1.4mm;
+  font-size: 7.8pt;
+  color: var(--ink-2);
+  padding-inline-start: 2.2mm;
+  border-inline-start: 0.5mm solid var(--p);
+  line-height: 1.45;
+}
+.pulse[dir='rtl'] .ex-cue {
+  padding-inline-end: 0;
+  padding-inline-start: 2.2mm;
+  border-inline-end: 0;
+  border-inline-start: 0.5mm solid var(--p);
+}
+.pulse .ex-cue b {
+  color: var(--p);
+  font-weight: 700;
+  font-size: 7pt;
+}
+.pulse .ex-alt {
+  margin-top: 1.4mm;
+  font-size: 8pt;
+  color: var(--ink-2);
+  line-height: 1.6;
+}
+.pulse .ex-alt .sw {
+  margin-inline-end: 1.4mm;
+}
+.pulse[dir='rtl'] .ex-alt .sw {
+  margin-inline-start: 0;
+  margin-inline-end: 1.4mm;
+}
+.pulse .ex-alt small {
+  color: var(--ink-3);
+  font-size: 7pt;
+}
+.pulse .sw {
+  display: inline-block;
+  white-space: nowrap;
+  line-height: 1.5;
+  font-size: 6.4pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #0b0e18;
+  background: var(--f);
+  padding: 0.2mm 1.6mm;
+  border-radius: 2mm;
+}
+.pulse:lang(ar) .sw {
+  letter-spacing: 0;
+  font-size: 7pt;
+}
+.pulse .sw .ico {
+  width: 2.4mm;
+  height: 2.4mm;
+  margin-inline-end: 0.6mm;
+  vertical-align: -0.4mm;
+}
+.pulse .ex-rx {
+  width: 28mm;
+  text-align: end;
+}
+.pulse .ex-rx:where(:dir(ltr)) {
+  padding-inline-end: 2.5mm !important;
+}
+.pulse .ex-rx:where(:dir(rtl)) {
+  padding-inline-start: 2.5mm !important;
+}
+.pulse[dir='rtl'] .ex-rx {
+  text-align: end;
+  padding-inline-start: 0 !important;
+  padding-inline-end: 2.5mm !important;
+}
+.pulse .ex-rx b {
+  display: block;
+  font-size: 13.5pt;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.pulse .ex-rx small {
+  display: block;
+  font-size: 6.6pt;
+  color: var(--ink-3);
+}
+.pulse .ex-rx span {
+  display: block;
+  font-size: 7.4pt;
+  color: var(--ink-2);
+  margin-top: 0.6mm;
+  white-space: nowrap;
+}
+.pulse .ex-sets {
+  width: 5mm;
+  text-align: center;
+  padding-top: 3.2mm !important;
+}
+.pulse .ex-sets i {
+  width: 3.4mm;
+  height: 3.4mm;
+  border-radius: 50%;
+  border: 0.35mm solid var(--brand-hi);
+  display: block;
+  margin: 0 auto 1mm;
+}
+.pulse .rb {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2mm;
+  margin-top: 4mm;
+  padding: 3mm 4mm;
+  border-radius: 3mm;
+  border: 0.3mm dashed rgba(180, 140, 255, 0.5);
+  color: #c9bcff;
+  font-size: 8pt;
+  overflow: hidden;
+}
+.pulse .rb b {
+  font-weight: 700;
+}
+.pulse .rb span {
+  color: var(--ink-3);
+}
+.pulse .rb svg {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 4mm;
+  opacity: 0.4;
+}
+.pulse .rb svg:where(:dir(ltr)) {
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+}
+.pulse .rb svg:where(:dir(rtl)) {
+  inset-inline-end: 0;
+  inset-inline-start: 0;
+}
