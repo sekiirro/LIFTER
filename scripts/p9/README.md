@@ -3,7 +3,7 @@
 Load a state from this worktree through the Stack C safe wrapper:
 
 ```powershell
-node "C:/Users/NEW LAP/.lifter/tools/supabase-safe.mjs" --workdir "C:/Users/NEW LAP/Desktop/LFTR-s79-datasets" --stack C exec -- node scripts/p9/seed-dataset.mjs --stack C --state sparse
+node "C:/Users/NEW LAP/.lifter/tools/supabase-safe.mjs" --workdir "D:/wt/lifter-main" --stack C exec -- node scripts/p9/seed-dataset.mjs --stack C --state sparse
 ```
 
 The loader accepts `empty`, `sparse`, `full`, and `overflow`. It rejects non-loopback URLs and wrong-stack ports, and resets only the selected stack. Credentials remain in `C:/Users/NEW LAP/.lifter/p9/datasets/credentials-stack<X>.md`. The empty state provisions each role's identity (auth users plus the 4 staff_profiles role rows for platform_owner, workspace_owner, trainer, and sales) while keeping all workspaces, memberships, and domain rows at zero (ruling S78-R177).
