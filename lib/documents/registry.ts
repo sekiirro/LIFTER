@@ -81,8 +81,35 @@ const PULSE_TEMPLATE: TemplateDefinition = {
   },
 };
 
+const SPECTRUM_TEMPLATE: TemplateDefinition = {
+  id: 'spectrum',
+  name: { en: 'Spectrum', ar: 'Spectrum' },
+  description: {
+    en: 'Bright white book with semantic macro and muscle colors and energy waffles.',
+    ar: 'كتاب أبيض واضح بألوان الماكروز والعضلات ومخططات مربعة.',
+  },
+  version: '1.0.0',
+  active: true,
+  implemented: true,
+  supportedKinds: ['nutrition', 'workout'],
+  supportedLocales: ['en', 'ar'],
+  defaultAccent: documentColors.violet,
+  paperBg: documentColors.white,
+  appearance: 'light',
+  pageSizeMm: { width: 180, height: 240 },
+  capabilities: {
+    supportsCustomAccent: true,
+    supportsWorkspaceLogo: true,
+    printFriendly: true,
+    hasNutritionWaffle: true,
+    hasWorkoutRose: false,
+    hasEditorialFrame: false,
+  },
+};
+
 export const TEMPLATE_REGISTRY: readonly TemplateDefinition[] = [
   PULSE_TEMPLATE,
+  SPECTRUM_TEMPLATE,
 ];
 export const DEFAULT_TEMPLATE_ID: DocumentTemplateId = 'pulse';
 export const VIEWER_SWATCHES = [
