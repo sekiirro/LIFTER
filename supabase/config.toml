@@ -36,6 +36,22 @@ content_path = "./supabase/templates/recovery.html"
 subject = '{{ if eq .Data.locale "ar" }}فعّل حسابك في LIFTER{{ else }}Activate your LIFTER staff account{{ end }}'
 content_path = "./supabase/templates/invite.html"
 
+[auth.email.template.confirmation]
+subject = '{{ if eq .Data.locale "ar" }}أكّد إيميلك في LIFTER{{ else }}Confirm your LIFTER email address{{ end }}'
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.magic_link]
+subject = '{{ if eq .Data.locale "ar" }}رابط تسجيل الدخول لـ LIFTER{{ else }}Your LIFTER sign-in link{{ end }}'
+content_path = "./supabase/templates/magic-link.html"
+
+[auth.email.template.email_change]
+subject = '{{ if eq .Data.locale "ar" }}أكّد تغيير إيميلك في LIFTER{{ else }}Confirm your new LIFTER email address{{ end }}'
+content_path = "./supabase/templates/email-change.html"
+
+[auth.email.template.reauthentication]
+subject = '{{ if eq .Data.locale "ar" }}كود التحقق بتاعك من LIFTER{{ else }}Your LIFTER verification code{{ end }}'
+content_path = "./supabase/templates/reauthentication.html"
+
 [storage]
 enabled = true
 
