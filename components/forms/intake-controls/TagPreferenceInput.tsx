@@ -74,7 +74,7 @@ export function TagPreferenceInput({
           if (!cancelled) {
             setError(
               locale === 'ar'
-                ? 'تعذر تحميل الاقتراحات. حاول مرة أخرى.'
+                ? 'مقدرناش نجيب الاقتراحات. جرّب تاني.'
                 : 'Suggestions could not be loaded. Try again.',
             );
           }
