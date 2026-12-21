@@ -1,6 +1,5 @@
 /*
- * Apple system fonts (S91-PO-1). LOCAL FILES ONLY: public/fonts/apple/ is
- * git-ignored (proprietary licence, public repo) and never served from a CDN.
+ * Apple system fonts are stored in public/fonts/apple/.
  * Without the files the stacks in tokens.css fall back to -apple-system /
  * system-ui, so builds and tests keep working.
  * SF Pro is a variable font (wght + opsz); `font-optical-sizing: auto` picks

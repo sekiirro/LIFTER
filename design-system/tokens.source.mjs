@@ -400,7 +400,7 @@ export const typeScaleAr = {
 };
 
 export const fonts = {
-  // Local files only (public/fonts/apple, git-ignored). Metric-matched fallback
+  // Font files are in public/fonts/apple. Metric-matched fallback
   // faces keep builds and cold loads stable without layout shift.
   latin:
     "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif",

@@ -106,8 +106,6 @@ age-identity*.txt
 !scripts/backup/lib/*.mjs
 !scripts/backup/lib/*.d.mts
 
-# Apple fonts: proprietary, local preview only, NEVER commit (public repo) or serve from a CDN (S91-PO-1)
-/public/fonts/apple/
 *.ttf
 *.otf
 *.ttc
