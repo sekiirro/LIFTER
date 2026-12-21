@@ -57,17 +57,29 @@
 }
 /*
  * Metric-matched local fallbacks computed with fontkit against SF Pro / SF Arabic
- * at opsz=17, wght=400 (UI body optical size; hhea metrics, UPM=2048).
+ * at opsz=17 (hhea metrics, UPM=2048). SF Pro Fallback splits regular (wght=400)
+ * and bold (wght=700) so semibold/bold headings and controls wrap identically to
+ * SF Pro instead of using a narrower faux-bolded regular fallback.
  * Arial and Liberation Sans (Playwright Linux) share identical metrics.
  * On Playwright Ubuntu Noble (Linux), FreeSerif is the installed Arabic fallback.
  */
 @font-face {
   font-family: 'SF Pro Fallback';
   src: local('Arial'), local('Liberation Sans');
+  font-weight: 100 500;
   ascent-override: 90.44%;
   descent-override: 22.91%;
   line-gap-override: 0%;
   size-adjust: 105.28%;
+}
+@font-face {
+  font-family: 'SF Pro Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold');
+  font-weight: 600 900;
+  ascent-override: 91.24%;
+  descent-override: 23.11%;
+  line-gap-override: 0%;
+  size-adjust: 104.36%;
 }
 @font-face {
   font-family: 'SF Arabic Fallback Win';
