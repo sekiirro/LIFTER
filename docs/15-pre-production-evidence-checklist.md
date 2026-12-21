@@ -85,6 +85,15 @@ Authority record: `C:/Users/NEW LAP/.lifter/runs/s70-po/s70-po-1.verbatim.txt`, 
 - **Evidence artifact:** SMTP configuration record, verified Mail Sender proof, test recovery to permitted addresses (rate limit 2/hour), PO decision register, and evidence that staff password recovery remains disabled until this test passes.
 - **Pass criterion:** External SMTP is configured and the Mail Sender is verified; recovery is tested on permitted addresses; rate limits are approved/enforced; general rollout remains gated and staff recovery is **not** enabled before these tests pass, per S70-PO-1 item 2.
 
+#### Automated Auth email template deployment
+
+Deploy the six Auth templates and subjects from `supabase/config.toml` only after the target release is live and serves `/email/lifter-logo.png` with HTTP 200 `image/png` matching `public/email/lifter-logo.png`:
+
+- Env: `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `APP_ORIGIN` (in-process only; never logged or committed).
+- Dry-run (default, GET only, prints per-field SHA-256 diff): `npm run auth:templates -- --backup-dir <dir>`
+- Apply (checks HEAD SHA == `--release-sha`, live logo 200 + SHA-256, backs up, PATCHes only the 12 template/subject fields plus optional `--otp-expiry 3600`, then re-GETs and verifies SHA-256): `npm run auth:templates -- --apply --release-sha <sha> --backup-dir <dir>`
+- Rollback (PATCHes saved backup back and verifies): `npm run auth:templates -- --rollback <backup-dir> --apply`
+
 ### S09 — Hosted Storage: identities, RLS, capacity and limits
 
 - **Depends on:** S03, S04.

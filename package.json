@@ -35,7 +35,8 @@
     "free-tier:db": "node scripts/free-tier/db-usage.mjs",
     "free-tier:probe": "node scripts/free-tier/http-probe.mjs",
     "free-tier:tail": "node scripts/free-tier/parse-tail.mjs",
-    "free-tier:project": "node scripts/free-tier/project.mjs"
+    "free-tier:project": "node scripts/free-tier/project.mjs",
+    "auth:templates": "node scripts/auth/deploy-email-templates.mjs"
   },
   "dependencies": {
     "@animate-ui/react": "2.4.6",
