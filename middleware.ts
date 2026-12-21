@@ -91,7 +91,7 @@ export async function middleware(request: NextRequest) {
     path.startsWith('/_next/') ||
     (!path.startsWith('/register') &&
       !path.startsWith('/registration-links') &&
-      /\.(?:ico|png|jpe?g|gif|svg|webp|avif|css|js|map|woff2?|ttf|otf|txt|webmanifest)$/i.test(
+      /\.(?:ico|png|jpe?g|gif|svg|webp|avif|css|js|map|woff2?|ttf|txt|webmanifest)$/i.test(
         path,
       ));
   if (!authenticated && !publicPath) {

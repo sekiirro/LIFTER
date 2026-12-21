@@ -107,7 +107,7 @@ Colour is never the only carrier of meaning: every pill carries a text label.
 
 ## 4. Typography
 
-Fonts: SF Pro (variable, optical sizing automatic), SF Pro Rounded, SF Arabic, SF Arabic Rounded. Font files are in `public/fonts/apple/`. Fallback stack: `-apple-system, BlinkMacSystemFont, system-ui`. Western digits everywhere, including Arabic. `font-variant-numeric: tabular-nums` on body.
+Fonts: SF Pro (variable, optical sizing automatic), SF Pro Rounded, SF Arabic, SF Arabic Rounded. Lossless WOFF2 font files are in `public/fonts/apple/`. Fallback stack: `-apple-system, BlinkMacSystemFont, system-ui`. Western digits everywhere, including Arabic. `font-variant-numeric: tabular-nums` on body.
 
 ### 4.1 Which scale applies when
 

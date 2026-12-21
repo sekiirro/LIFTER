@@ -129,14 +129,14 @@ describe('Font binary policy', () => {
           !f.startsWith('public/fonts/documents/'),
       );
     expect(tracked).toEqual([
-      'public/fonts/apple/SF-Arabic-Rounded.ttf',
-      'public/fonts/apple/SF-Arabic.ttf',
-      'public/fonts/apple/SF-Pro-Italic.ttf',
-      'public/fonts/apple/SF-Pro-Rounded-Bold.otf',
-      'public/fonts/apple/SF-Pro-Rounded-Medium.otf',
-      'public/fonts/apple/SF-Pro-Rounded-Regular.otf',
-      'public/fonts/apple/SF-Pro-Rounded-Semibold.otf',
-      'public/fonts/apple/SF-Pro.ttf',
+      'public/fonts/apple/SF-Arabic-Rounded.woff2',
+      'public/fonts/apple/SF-Arabic.woff2',
+      'public/fonts/apple/SF-Pro-Italic.woff2',
+      'public/fonts/apple/SF-Pro-Rounded-Bold.woff2',
+      'public/fonts/apple/SF-Pro-Rounded-Medium.woff2',
+      'public/fonts/apple/SF-Pro-Rounded-Regular.woff2',
+      'public/fonts/apple/SF-Pro-Rounded-Semibold.woff2',
+      'public/fonts/apple/SF-Pro.woff2',
     ]);
   });
 });
