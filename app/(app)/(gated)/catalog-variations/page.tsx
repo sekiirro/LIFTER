@@ -32,7 +32,7 @@ export default async function CatalogVariationsPage({
   const messages = getMessages(locale);
   const query = await searchParams;
   const requestedWorkspace = query.workspace;
-  if (actor.role === 'workspace_owner') {
+  if (actor.role === 'workspace_owner' || actor.role === 'trainer') {
     if (
       requestedWorkspace !== undefined &&
       typeof requestedWorkspace !== 'string'

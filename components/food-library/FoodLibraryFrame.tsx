@@ -63,6 +63,9 @@ export function FoodLibraryFrame({
                   <Link
                     href={templatesHref(workspaceId, 'new')}
                     aria-current={tab === 'new' ? 'page' : undefined}
+                    className={
+                      tab === 'templates' ? 'fl-cta-primary' : undefined
+                    }
                   >
                     <Plus size={14} aria-hidden />
                     {locale === 'ar' ? 'قالب جديد' : 'New template'}

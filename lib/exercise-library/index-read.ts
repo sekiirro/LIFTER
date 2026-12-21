@@ -15,16 +15,17 @@ export type OwnerLibrary = {
 export async function readOwnerLibrary(
   workspaceIds: readonly string[],
   requested: string | null,
+  allowAllWorkspaces = false,
 ): Promise<OwnerLibrary | 'not_permitted' | 'unavailable'> {
-  if (requested && !workspaceIds.includes(requested)) return 'not_permitted';
+  if (!allowAllWorkspaces && requested && !workspaceIds.includes(requested))
+    return 'not_permitted';
   try {
     const client = await createSessionClient();
     if (!client) return 'unavailable';
-    const listed = await client
-      .from('workspaces')
-      .select('id,name')
-      .in('id', [...workspaceIds])
-      .order('name');
+    const baseQuery = client.from('workspaces').select('id,name').order('name');
+    const listed = allowAllWorkspaces
+      ? await (requested ? baseQuery.eq('id', requested) : baseQuery.limit(50))
+      : await baseQuery.in('id', [...workspaceIds]);
     if (listed.error || !listed.data) return 'unavailable';
     const workspaces = listed.data as { id: string; name: string }[];
     const workspaceId = requested ?? workspaces[0]?.id;

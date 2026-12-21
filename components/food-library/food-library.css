@@ -70,6 +70,21 @@
   color: var(--fl-accent-ink);
   background: var(--fl-selected);
 }
+.fl-tabs a.fl-cta-primary {
+  background: var(--fl-accent);
+  color: var(--on-color);
+  border-radius: 999px;
+  padding-inline: 14px;
+  transition: opacity 140ms;
+}
+.fl-tabs a.fl-cta-primary:hover {
+  opacity: 0.9;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .fl-tabs a {
+    min-block-size: 44px;
+  }
+}
 .fl-tabs small {
   font-variant-numeric: tabular-nums;
 }
@@ -552,7 +567,10 @@
 }
 @media (min-width: 1180px) {
   .nutrition-library[data-library-directory] {
-    block-size: 100dvh;
+    block-size: var(
+      --owner-page-height,
+      calc(100dvh - var(--tp-topbar-h, 52px))
+    );
   }
 }
 @media (max-width: 1599px) {

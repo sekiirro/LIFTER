@@ -15,7 +15,7 @@ import { fmtNumber, templatesHref } from '../../lib/food-library/model';
 import type { NutritionTemplatePreview } from '../../lib/food-library/template-preview';
 import { buttonVariants } from '../ds/Button';
 import { EnergyBar, macroKeys, macroShares } from './LibraryPanels';
-import { nutritionCopy } from './nutrition-copy';
+import { formatNutritionCount, nutritionCopy } from './nutrition-copy';
 
 export type TemplateRowView = {
   id: string;
@@ -177,7 +177,7 @@ export function TemplateInspector({
               <div className="fl-section-head">
                 <h3>{c.meals}</h3>
                 <span className="fl-caption">
-                  {day.meals.length} {c.meals}
+                  {formatNutritionCount(day.meals.length, locale, 'meal')}
                 </span>
               </div>
               {day.meals.length === 0 && (
@@ -206,7 +206,11 @@ export function TemplateInspector({
                             <bdi>{meal.name}</bdi>
                           </strong>
                           <small>
-                            {meal.items.length} {c.items}
+                            {formatNutritionCount(
+                              meal.items.length,
+                              locale,
+                              'item',
+                            )}
                           </small>
                         </span>
                         <span className="fl-meal-track" aria-hidden>
