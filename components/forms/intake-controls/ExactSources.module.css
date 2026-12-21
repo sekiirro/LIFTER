@@ -584,6 +584,15 @@
   font-weight: 600;
 }
 
+.zchError {
+  margin: 0;
+  inline-size: min(580px, 100%);
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sys-red-text, var(--sys-red));
+}
+
 /* ══ 4. Ruixen UI — Rating Scale Group (id 8241, T03 1–6) ══ */
 .rsgRoot {
   display: flex;

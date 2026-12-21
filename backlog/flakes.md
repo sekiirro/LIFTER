@@ -9,3 +9,4 @@
 | 2026-12-07 | `tests/unit/client-notes-ui.test.tsx` — `removes a deleted later-page note without moving the server cursor or resurrecting it from an in-flight page` | Timed out at 5 seconds in this merge's static gate                                                                      | Passed once (`npx vitest run tests/unit/client-notes-ui.test.tsx`; 81/81)                                                                                                            | Isolated rerun for S93 MERGE-2; full-suite failure remains recorded. |
 
 | 2026-12-21 | `forms-authorized-route` autosave retry race | CI run 50735424790 at `de20dca31`, shard 2/3 failed | Failed-job rerun passed | Investigate deterministic retry synchronization. |
+| 2026-12-21 | Branding logo-remove `idle` flake | One CI occurrence on PR #549 (`s97/intake-presentation`) | Passed on rerun heads | Recorded per S97 STOP 2/STOP 4; investigate intermittent `idle` state during logo removal. |

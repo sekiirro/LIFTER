@@ -330,12 +330,12 @@ function Review({
                 <span aria-hidden>·</span>
                 <span className="tabular-nums">{countLine}</span>
                 <LeaderboardStatusPill tone="warning">
-                  {ar ? 'في انتظار المراجعة' : 'Pending approval'}
+                  {m['s93.lb.statusPendingReview']}
                 </LeaderboardStatusPill>
               </>
             ) : (
               <LeaderboardStatusPill tone="neutral">
-                {ar ? 'مفيش مسودة شهرية' : 'No pending candidate'}
+                {m['s93.lb.noPendingCandidate']}
               </LeaderboardStatusPill>
             )}
           </span>

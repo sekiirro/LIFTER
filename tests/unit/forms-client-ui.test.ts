@@ -524,6 +524,9 @@ describe('QuestionFlow', () => {
     expect(html).toContain('aria-invalid="true"');
     expect(html).toContain('data-over="true"');
     expect(html).toContain('<bdi dir="ltr">151 / 150</bdi>');
+    expect(html).toContain(getMessages('en')['forms.answerTooLong']);
+    expect(html).toContain('role="alert"');
+    expect(html).toMatch(/aria-describedby="[^"]+-count [^"]+-error"/);
     expect(html).toContain(`>${'x'.repeat(151)}</textarea>`);
   });
 

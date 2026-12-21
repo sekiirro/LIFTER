@@ -1,6 +1,6 @@
 # Copy Proposal — Client Top-5 Leaderboard (spec 024)
 
-**Status**: APPROVED — S55-PO-10 (2026-11-14); S55-PO-11 (2026-11-14); S57-PO-12 (2026-11-15); S57-PO-13 (2026-11-15). Every row below is approved.
+**Status**: APPROVED — S55-PO-10 (2026-11-14); S55-PO-11 (2026-11-14); S57-PO-12 (2026-11-15); S57-PO-13 (2026-11-15); S97 STOP 4 (2026-12-21). Every row below is approved.
 **Approved strings file**: `C:/Users/NEW LAP/.lifter/runs/s55-po/s55-po-10-approved-copy.md` (SHA-256 `1636510f8578e681db88a51b4f69b9ab4c5732f22150d6c5409eb6b52b4d3858`)
 **Feature**: `specs/024-client-leaderboard`
 **Languages**: Professional English and natural spoken Egyptian Arabic.
@@ -9,7 +9,7 @@ Approved strings below are byte-exact from the approved file. Rows marked PENDIN
 
 | Key                                       | English (professional)                                                                        | Egyptian colloquial Arabic                                                               | Status                                                                                |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `leaderboard.title`                       | Top 5                                                                                         | أفضل 5                                                                                   | APPROVED — S55-PO-10                                                                  |
+| `leaderboard.title`                       | Leaderboard                                                                                   | لوحة الصدارة                                                                             | APPROVED — S97 STOP 4 (2026-12-21; supersedes S55-PO-10)                              |
 | `leaderboard.empty`                       | No leaderboard is available right now.                                                        | مفيش ترتيب متاح دلوقتي.                                                                  | APPROVED — S55-PO-10                                                                  |
 | `leaderboard.fewerThanFive`               | {count} clients qualify so far.                                                               | لحد دلوقتي فيه {count} عميل مؤهل.                                                        | APPROVED — S55-PO-10                                                                  |
 | `leaderboard.rankLabel`                   | Rank {rank}                                                                                   | المركز {rank}                                                                            | APPROVED — S55-PO-10                                                                  |
@@ -32,7 +32,7 @@ Approved strings below are byte-exact from the approved file. Rows marked PENDIN
 
 Notes:
 
-- The heading is **أفضل 5** (Top 5), with a separate label identifying the approved results month (`leaderboard.resultsMonthLabel`). A current-month label must never misdescribe older winners kept visible pending approval.
+- The heading is **لوحة الصدارة** (Leaderboard), per S97 STOP 4 (2026-12-21; supersedes S55-PO-10's "Top 5" / "أفضل 5"), with a separate label identifying the approved results month (`leaderboard.resultsMonthLabel`). A current-month label must never misdescribe older winners kept visible pending approval.
 - The last PO-approved Top 5 stays displayed until the next month's PO-approved result supersedes it; ranking is recalculated on fresh monthly data.
 - Copy reflects the decided direct, immediate opt-out and later username editing. Username is chosen at signup, editable later; English letters, digits, `_` and `.`, 3-20 characters; case-insensitive unique per workspace; reserved names blocked. Reuse the actual F11 signup field if it exists; never duplicate it.
 - PO alone approves final monthly winners (after independent verification). Client opt-out removes the username from visible rankings immediately without PO approval.
