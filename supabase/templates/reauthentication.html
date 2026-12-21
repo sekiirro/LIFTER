@@ -1,0 +1,299 @@
+{{ if eq .Data.locale `ar` }}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
+  <title>كود التحقق بتاعك من LIFTER</title>
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { border: 0; line-height: 100%; outline: none; text-decoration: none; display: block; }
+    @media only screen and (max-width: 600px) {
+      .outer-pad { padding: 0 !important; }
+      .card-shell { padding: 16px 12px !important; }
+      .hero-box { padding: 40px 24px !important; }
+      .header-row { padding: 0 8px 12px 8px !important; }
+      .cta-btn { display: block !important; width: 100% !important; text-align: center !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #000000 !important; }
+      .card-shell { background-color: #1C1C1E !important; }
+      .hero-box { background-color: #2C2C2E !important; }
+      .otp-box { background-color: #1C1C1E !important; border-color: #38383A !important; }
+      .text-primary { color: #FFFFFF !important; }
+      .text-body { color: #E5E5EA !important; }
+      .text-muted { color: #98989D !important; }
+      .cta-btn { background-color: #FFFFFF !important; color: #000000 !important; }
+      .divider { border-top-color: #38383A !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #000000 !important; }
+    [data-ogsc] .card-shell { background-color: #1C1C1E !important; }
+    [data-ogsc] .hero-box { background-color: #2C2C2E !important; }
+    [data-ogsc] .otp-box { background-color: #1C1C1E !important; border-color: #38383A !important; }
+    [data-ogsc] .text-primary { color: #FFFFFF !important; }
+    [data-ogsc] .text-body { color: #E5E5EA !important; }
+    [data-ogsc] .text-muted { color: #98989D !important; }
+    [data-ogsc] .cta-btn { background-color: #FFFFFF !important; color: #000000 !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0;padding:0;background-color:#F2F2F7;font-family:'SF Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;">
+  <!-- Preheader -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
+    دخّل كود التحقق اللي بيستخدم مرة واحدة عشان تأكد هويتك.
+    &nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#F2F2F7;">
+    <tr>
+      <td align="center" class="outer-pad" style="padding:32px 16px;">
+        <!--[if mso]>
+        <table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" border="0">
+        <tr><td>
+        <![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;margin:0 auto;">
+          <tr>
+            <td class="card-shell" style="background-color:#FFFFFF;border-radius:16px;padding:24px;">
+              <!-- Top Brand Row -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="header-row" style="padding:0 12px 16px 12px;">
+                <tr>
+                  <td align="right" valign="middle" style="padding:6px 0;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td valign="middle" style="padding-left:10px;">
+                          <img src="{{ .SiteURL }}/email/lifter-logo.png" alt="LIFTER" width="24" height="24" style="width:24px;height:24px;border-radius:6px;" />
+                        </td>
+                        <td valign="middle">
+                          <span dir="ltr" class="text-primary" style="font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:13px;font-weight:800;letter-spacing:0.2em;color:#000000;">LIFTER</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="left" valign="middle" style="padding:6px 0;">
+                    <span class="text-muted" style="font-family:'SF Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;font-size:13px;font-weight:400;color:#6C6C70;">
+                      كود التحقق
+                    </span>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Barebone Hero Surface -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" class="hero-box" style="background-color:#F2F2F7;border-radius:12px;padding:56px 40px;text-align:center;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px auto;">
+                      <tr>
+                        <td align="center">
+                          <img src="{{ .SiteURL }}/email/lifter-logo.png" alt="LIFTER" width="48" height="48" style="width:48px;height:48px;border-radius:12px;" />
+                        </td>
+                      </tr>
+                    </table>
+
+                    <h1 class="text-primary" style="margin:0 0 12px 0;font-family:'SF Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;font-size:26px;font-weight:600;line-height:1.3;letter-spacing:0;color:#000000;text-align:center;">
+                      تأكيد الهوية
+                    </h1>
+
+                    <p class="text-body" style="margin:0 auto 28px auto;max-width:400px;font-family:'SF Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;font-size:16px;font-weight:400;line-height:1.65;color:#3C3C43;text-align:center;">
+                      دخّل كود التحقق اللي تحت عشان تأكد الخطوة دي لحسابك <bdi dir="ltr">{{ .Email }}</bdi>. الكود صالح لمدة 60 دقيقة ويُستخدم مرة واحدة.
+                    </p>
+
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 24px auto;">
+                      <tr>
+                        <td align="center">
+                          <div class="otp-box" style="display:inline-block;background-color:#FFFFFF;border:1px solid #C6C6C8;border-radius:12px;padding:16px 32px;">
+                            <div class="text-muted" style="font-family:'SF Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;font-size:12px;font-weight:500;line-height:16px;color:#6C6C70;margin:0 0 6px 0;">
+                              كود التحقق
+                            </div>
+                            <div dir="ltr" class="text-primary" style="font-family:'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:30px;font-weight:700;letter-spacing:6px;line-height:36px;color:#000000;">
+                              {{ .Token }}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p class="text-muted" style="margin:8px auto 0 auto;max-width:400px;font-family:'SF Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;font-size:13px;font-weight:400;line-height:1.5;color:#6C6C70;text-align:center;">
+                      ماتشاركش الكود ده مع حد. لو ماطلبتوش، تقدر تتجاهل الإيميل ده بأمان.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Minimal Transactional Footer -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="padding:28px 16px 8px 16px;text-align:center;">
+                    <p class="text-muted" style="margin:0 0 8px 0;font-family:'SF Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;font-size:12px;font-weight:400;line-height:18px;color:#6C6C70;">
+                      رسالة أمان تلقائية من LIFTER.
+                    </p>
+                    <p class="text-muted" style="margin:0;font-family:'SF Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Arial, sans-serif;font-size:12px;font-weight:400;line-height:18px;color:#6C6C70;">
+                      <span dir="ltr">&copy; LIFTER</span> &middot; <a href="{{ .SiteURL }}" class="text-muted" style="color:#6C6C70;text-decoration:underline;"><bdi dir="ltr">{{ .SiteURL }}</bdi></a>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <!--[if mso]>
+        </td></tr></table>
+        <![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+{{ else }}
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
+  <title>Your LIFTER verification code</title>
+  <style>
+    :root { color-scheme: light dark; supported-color-schemes: light dark; }
+    body { margin: 0; padding: 0; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { border-collapse: collapse; mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { border: 0; line-height: 100%; outline: none; text-decoration: none; display: block; }
+    @media only screen and (max-width: 600px) {
+      .outer-pad { padding: 0 !important; }
+      .card-shell { padding: 16px 12px !important; }
+      .hero-box { padding: 40px 24px !important; }
+      .header-row { padding: 0 8px 12px 8px !important; }
+      .cta-btn { display: block !important; width: 100% !important; text-align: center !important; }
+    }
+    @media (prefers-color-scheme: dark) {
+      body, .email-bg { background-color: #000000 !important; }
+      .card-shell { background-color: #1C1C1E !important; }
+      .hero-box { background-color: #2C2C2E !important; }
+      .otp-box { background-color: #1C1C1E !important; border-color: #38383A !important; }
+      .text-primary { color: #FFFFFF !important; }
+      .text-body { color: #E5E5EA !important; }
+      .text-muted { color: #98989D !important; }
+      .cta-btn { background-color: #FFFFFF !important; color: #000000 !important; }
+      .divider { border-top-color: #38383A !important; }
+    }
+    [data-ogsc] body, [data-ogsc] .email-bg { background-color: #000000 !important; }
+    [data-ogsc] .card-shell { background-color: #1C1C1E !important; }
+    [data-ogsc] .hero-box { background-color: #2C2C2E !important; }
+    [data-ogsc] .otp-box { background-color: #1C1C1E !important; border-color: #38383A !important; }
+    [data-ogsc] .text-primary { color: #FFFFFF !important; }
+    [data-ogsc] .text-body { color: #E5E5EA !important; }
+    [data-ogsc] .text-muted { color: #98989D !important; }
+    [data-ogsc] .cta-btn { background-color: #FFFFFF !important; color: #000000 !important; }
+  </style>
+</head>
+<body class="email-bg" style="margin:0;padding:0;background-color:#F2F2F7;font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <!-- Preheader -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all;">
+    Enter this one-time verification code to confirm your identity.
+    &nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="email-bg" style="background-color:#F2F2F7;">
+    <tr>
+      <td align="center" class="outer-pad" style="padding:32px 16px;">
+        <!--[if mso]>
+        <table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" border="0">
+        <tr><td>
+        <![endif]-->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;margin:0 auto;">
+          <tr>
+            <td class="card-shell" style="background-color:#FFFFFF;border-radius:16px;padding:24px;">
+              <!-- Top Brand Row -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="header-row" style="padding:0 12px 16px 12px;">
+                <tr>
+                  <td align="left" valign="middle" style="padding:6px 0;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                      <tr>
+                        <td valign="middle" style="padding-right:10px;">
+                          <img src="{{ .SiteURL }}/email/lifter-logo.png" alt="LIFTER" width="24" height="24" style="width:24px;height:24px;border-radius:6px;" />
+                        </td>
+                        <td valign="middle">
+                          <span dir="ltr" class="text-primary" style="font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;font-size:13px;font-weight:800;letter-spacing:0.2em;color:#000000;">LIFTER</span>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                  <td align="right" valign="middle" style="padding:6px 0;">
+                    <span class="text-muted" style="font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;font-weight:400;color:#6C6C70;">
+                      Verification Code
+                    </span>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Barebone Hero Surface -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" class="hero-box" style="background-color:#F2F2F7;border-radius:12px;padding:56px 40px;text-align:center;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px auto;">
+                      <tr>
+                        <td align="center">
+                          <img src="{{ .SiteURL }}/email/lifter-logo.png" alt="LIFTER" width="48" height="48" style="width:48px;height:48px;border-radius:12px;" />
+                        </td>
+                      </tr>
+                    </table>
+
+                    <h1 class="text-primary" style="margin:0 0 12px 0;font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:26px;font-weight:600;line-height:1.3;letter-spacing:-0.02em;color:#000000;text-align:center;">
+                      Verify your identity
+                    </h1>
+
+                    <p class="text-body" style="margin:0 auto 28px auto;max-width:400px;font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;font-weight:400;line-height:1.5;color:#3C3C43;text-align:center;">
+                      Enter the verification code below to confirm this sensitive action for <bdi dir="ltr">{{ .Email }}</bdi>. This single-use code expires in 60 minutes.
+                    </p>
+
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 24px auto;">
+                      <tr>
+                        <td align="center">
+                          <div class="otp-box" style="display:inline-block;background-color:#FFFFFF;border:1px solid #C6C6C8;border-radius:12px;padding:16px 32px;">
+                            <div class="text-muted" style="font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;font-weight:500;line-height:16px;color:#6C6C70;margin:0 0 6px 0;">
+                              Verification code
+                            </div>
+                            <div dir="ltr" class="text-primary" style="font-family:'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:30px;font-weight:700;letter-spacing:6px;line-height:36px;color:#000000;">
+                              {{ .Token }}
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+
+                    <p class="text-muted" style="margin:8px auto 0 auto;max-width:400px;font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;font-weight:400;line-height:1.5;color:#6C6C70;text-align:center;">
+                      Never share this code with anyone. If you didn’t request it, you can safely ignore this email.
+                    </p>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Minimal Transactional Footer -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="center" style="padding:28px 16px 8px 16px;text-align:center;">
+                    <p class="text-muted" style="margin:0 0 8px 0;font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;font-weight:400;line-height:18px;color:#6C6C70;">
+                      Sent by LIFTER for account security.
+                    </p>
+                    <p class="text-muted" style="margin:0;font-family:'SF Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;font-weight:400;line-height:18px;color:#6C6C70;">
+                      <span dir="ltr">&copy; LIFTER</span> &middot; <a href="{{ .SiteURL }}" class="text-muted" style="color:#6C6C70;text-decoration:underline;"><bdi dir="ltr">{{ .SiteURL }}</bdi></a>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        <!--[if mso]>
+        </td></tr></table>
+        <![endif]-->
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+{{ end }}
