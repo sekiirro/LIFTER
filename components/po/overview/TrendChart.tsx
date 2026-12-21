@@ -1,12 +1,5 @@
 'use client';
 
-/*
- * Monthly net collections (converted to EGP). Structure ported from 21st "Revenue Bars Chart"
- * (id 29223, @olewandowski1/charts-1: recharts BarChart + horizontal grid + LabelList), restyled to
- * LIFTER tokens. dataviz skill: one series → one hue, no legend, 4px rounded data end on the
- * baseline, recessive grid, selective direct label (selected month only), hover tooltip, table view.
- * The time axis runs left→right in Arabic too (S83-PO-11).
- */
 import { useState } from 'react';
 import {
   Bar,
@@ -14,6 +7,7 @@ import {
   CartesianGrid,
   Cell,
   LabelList,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -94,42 +88,38 @@ export function TrendChart({
   const empty = data.every((point) => point.value === 0);
 
   return (
-    <section aria-labelledby="po-cc-trend" className="grid gap-3">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="po-cc-trend" className="m-0 text-headline text-label">
+    <section aria-labelledby="po-cc-trend" className="po-cc-chart-panel">
+      <div className="po-cc-card-head">
+        <h2 id="po-cc-trend" className="po-cc-title">
           {t.ccTrendTitle}
         </h2>
         <button
           type="button"
           className="po-link-btn"
           onClick={() => setView(view === 'chart' ? 'table' : 'chart')}
-          aria-pressed={view === 'table'}
         >
           {view === 'chart' ? t.ccShowTable : t.ccShowChart}
         </button>
       </div>
-      {empty ? (
+      {view === 'chart' && empty ? (
         <p className="m-0 py-10 text-center text-subheadline text-label-secondary">
           {t.ccTrendEmpty}
         </p>
       ) : view === 'chart' ? (
-        <div
-          dir="ltr"
-          className="h-56 w-full"
-          role="img"
-          aria-label={t.ccTrendTitle}
-        >
+        <div dir="ltr" className="po-cc-plot">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
-              margin={{ top: 22, right: 18, bottom: 0, left: 4 }}
+              accessibilityLayer
+              aria-label={t.ccTrendTitle}
+              margin={{ top: 24, right: 16, bottom: 0, left: 0 }}
               barCategoryGap="22%"
             >
               <CartesianGrid
                 vertical={false}
                 stroke="var(--separator)"
-                strokeDasharray="0"
-                strokeOpacity={0.6}
+                syncWithTicks
+                strokeOpacity={0.5}
               />
               <XAxis
                 dataKey="label"
@@ -141,12 +131,14 @@ export function TrendChart({
                 minTickGap={6}
               />
               <YAxis
-                width={44}
+                width={52}
+                tickCount={3}
                 tickLine={false}
                 axisLine={false}
-                tick={{ fill: 'var(--label-3)', fontSize: 11 }}
+                tick={{ fill: 'var(--label-2)', fontSize: 12 }}
                 tickFormatter={(value: number) => compact(value, locale)}
               />
+              <ReferenceLine y={0} stroke="var(--separator)" />
               <Tooltip
                 cursor={{ fill: 'var(--fill-4)' }}
                 content={<TrendTooltip locale={locale} />}
@@ -161,9 +153,8 @@ export function TrendChart({
                 {data.map((point) => (
                   <Cell
                     key={point.month}
-                    fill="var(--tint)"
-                    fillOpacity={
-                      selected === null || point.month === selected ? 1 : 0.42
+                    fill={
+                      point.month === focus ? 'var(--tint-text)' : 'var(--tint)'
                     }
                   />
                 ))}
@@ -183,7 +174,12 @@ export function TrendChart({
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="max-h-72 overflow-auto">
+        <div
+          className="po-cc-partitions po-cc-trend-table"
+          role="region"
+          aria-label={t.ccTrendTitle}
+          tabIndex={0}
+        >
           <table className="po-table">
             <thead>
               <tr>

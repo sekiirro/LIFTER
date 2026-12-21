@@ -1,19 +1,10 @@
 'use client';
 
-/*
- * Platform Owner Command center (P4-1, prompt3 §10). Original layout (D-PO-CC):
- *  1. headline sentence — how many things need a decision, else calm;
- *  2. money: EGP-converted net (labelled "not profit") + per-currency partitions, never summed;
- *  3. 12-month trend; 4. needs-your-decision list (real FX count; other items wait for backend);
- *  5. workspace ranking with inline bars; 6. package share; 7. new clients / subscriptions.
- * Every block drills down to its owning page. Synthetic data only exists in the showcase.
- */
 import {
   ArrowDownRight,
   ArrowUpRight,
   ChevronRight,
   Clock,
-  Gauge,
   type LucideIcon,
   Banknote,
   Building2,
@@ -45,6 +36,12 @@ const ATTENTION_ICON: Record<AttentionItem['kind'], LucideIcon> = {
   payroll: Wallet,
   overdue: CalendarClock,
 };
+
+function attentionPriority(item: AttentionItem): number {
+  if (item.status === 'waiting_backend') return 3;
+  if (item.count === 0) return 2;
+  return item.kind === 'fx' || item.kind === 'overdue' ? 0 : 1;
+}
 
 export function CommandCenter({
   model,
@@ -96,13 +93,10 @@ export function CommandCenter({
     <div className="po-cc" dir={dir}>
       <header className="po-cc-head">
         <div className="min-w-0">
-          <h1 className="m-0 flex items-center gap-2 text-large-title text-label">
-            <Gauge className="po-cc-head-icon" aria-hidden size={26} />
+          <h1 className="m-0 flex items-center gap-2 text-title-1 text-label">
             {t.ccTitle}
           </h1>
-          <p className="m-0 mt-1 text-title-3 font-normal text-label-secondary">
-            {headline}
-          </p>
+          <p className="m-0 mt-1 text-sm text-label-secondary">{headline}</p>
         </div>
         <AdaptiveSegments<CommandCenterPeriod>
           aria-label={t.ccPeriod}
@@ -123,30 +117,34 @@ export function CommandCenter({
           className="po-cc-card po-cc-money"
           aria-labelledby="po-cc-money"
         >
-          <h2 id="po-cc-money" className="po-cc-eyebrow">
-            {t.ccMoney}
-            {model.month ? ` · ${monthLabel(model.month, locale, 'long')}` : ''}
-          </h2>
+          <div className="po-cc-card-head">
+            <h2 id="po-cc-money" className="po-cc-title">
+              {t.ccMoney}
+            </h2>
+            {model.month ? (
+              <span className="text-xs text-label-secondary">
+                {monthLabel(model.month, locale, 'long')}
+              </span>
+            ) : null}
+          </div>
           <div className="po-cc-hero">
-            <div className="min-w-0">
-              <p className="m-0 text-subheadline text-label-secondary">
-                {t.ccConverted}
+            <p className="m-0 text-subheadline text-label-secondary">
+              {t.ccConverted}
+            </p>
+            <p className="po-cc-hero-value tabular-nums">
+              <bdi>{money(model.converted.egpMinor, 'EGP', locale)}</bdi>
+            </p>
+            <p className="m-0 text-footnote text-label-secondary">
+              {t.ccConvertedHint}
+            </p>
+            {model.converted.pendingFx > 0 ? (
+              <p className="po-cc-warn">
+                <Clock size={14} aria-hidden />
+                {fill(t.ccConvertedExcludes, {
+                  n: integer(model.converted.pendingFx, locale),
+                })}
               </p>
-              <p className="po-cc-hero-value tabular-nums">
-                {money(model.converted.egpMinor, 'EGP', locale)}
-              </p>
-              <p className="m-0 text-footnote text-label-secondary">
-                {t.ccConvertedHint}
-              </p>
-              {model.converted.pendingFx > 0 ? (
-                <p className="po-cc-warn">
-                  <Clock size={14} aria-hidden />
-                  {fill(t.ccConvertedExcludes, {
-                    n: integer(model.converted.pendingFx, locale),
-                  })}
-                </p>
-              ) : null}
-            </div>
+            ) : null}
             {model.previousMonth ? (
               <p className="po-cc-delta tabular-nums">
                 {delta === null ? (
@@ -166,7 +164,7 @@ export function CommandCenter({
                     )}
                     <span className="font-semibold text-label">
                       {deltaPct !== null
-                        ? percent(Math.abs(deltaPct), locale, 1)
+                        ? percent(deltaPct, locale, 1)
                         : money(delta.toString(), 'EGP', locale)}
                     </span>
                     <span className="text-label-secondary">
@@ -180,8 +178,16 @@ export function CommandCenter({
             ) : null}
           </div>
 
-          <PartitionTable rows={model.currencies} locale={locale} t={t} />
-          <p className="m-0 text-caption-1 text-label-secondary">
+          <p className="po-cc-table-hint text-xs text-label-secondary">
+            {t.ccTableScroll}
+          </p>
+          <PartitionTable
+            rows={model.currencies}
+            locale={locale}
+            t={t}
+            reportsHref={link('/reports')}
+          />
+          <p className="m-0 text-xs text-label-secondary">
             {t.ccNetCollectionsHint} {t.ccSourceNote}
           </p>
         </section>
@@ -191,66 +197,69 @@ export function CommandCenter({
           className="po-cc-card po-cc-attention"
           aria-labelledby="po-cc-attn"
         >
-          <h2 id="po-cc-attn" className="po-cc-eyebrow">
+          <h2 id="po-cc-attn" className="po-cc-title">
             {t.ccAttention}
           </h2>
           <ul className="po-cc-list">
-            {model.attention.map((item) => {
-              const Icon = ATTENTION_ICON[item.kind];
-              const title =
-                item.kind === 'fx'
-                  ? t.ccAttentionFx
-                  : item.kind === 'approvals'
-                    ? t.ccAttentionApprovals
-                    : item.kind === 'capacity'
-                      ? t.ccAttentionCapacity
-                      : item.kind === 'payroll'
-                        ? t.ccAttentionPayroll
-                        : t.ccAttentionOverdue;
-              const waiting = item.status === 'waiting_backend';
-              return (
-                <li key={item.kind}>
-                  <Link
-                    href={link(item.href)}
-                    className="po-cc-row"
-                    data-waiting={waiting || undefined}
-                  >
-                    <span className="po-cc-row-icon" data-kind={item.kind}>
-                      <Icon size={16} aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-body text-label">
-                        {title}
+            {[...model.attention]
+              .sort((a, b) => attentionPriority(a) - attentionPriority(b))
+              .map((item) => {
+                const Icon = ATTENTION_ICON[item.kind];
+                const title =
+                  item.kind === 'fx'
+                    ? t.ccAttentionFx
+                    : item.kind === 'approvals'
+                      ? t.ccAttentionApprovals
+                      : item.kind === 'capacity'
+                        ? t.ccAttentionCapacity
+                        : item.kind === 'payroll'
+                          ? t.ccAttentionPayroll
+                          : t.ccAttentionOverdue;
+                const waiting = item.status === 'waiting_backend';
+                return (
+                  <li key={item.kind}>
+                    <Link
+                      href={link(item.href)}
+                      className="po-cc-row"
+                      data-waiting={waiting || undefined}
+                    >
+                      <span className="po-cc-row-icon" data-kind={item.kind}>
+                        <Icon size={16} aria-hidden />
                       </span>
-                      <span className="block text-footnote text-label-secondary">
-                        {waiting
-                          ? t.ccWaitingGap
-                          : item.kind === 'fx'
-                            ? item.count > 0
-                              ? fill(t.ccAttentionFxBody, {
-                                  n: integer(item.count, locale),
-                                })
-                              : t.ccAttentionEmpty
-                            : null}
+                      <span className="min-w-0 flex-1">
+                        <span className="po-cc-row-title">{title}</span>
+                        <span className="block text-footnote text-label-secondary">
+                          {waiting
+                            ? t.ccWaitingGap
+                            : item.kind === 'fx'
+                              ? item.count > 0
+                                ? fill(t.ccAttentionFxBody, {
+                                    n: integer(item.count, locale),
+                                  })
+                                : t.ccAttentionEmpty
+                              : null}
+                        </span>
                       </span>
-                    </span>
-                    {waiting ? null : (
-                      <span
-                        className="po-cc-badge tabular-nums"
-                        data-zero={item.count === 0 || undefined}
-                      >
-                        {integer(item.count, locale)}
-                      </span>
-                    )}
-                    <ChevronRight
-                      size={16}
-                      aria-hidden
-                      className="po-cc-chev"
-                    />
-                  </Link>
-                </li>
-              );
-            })}
+                      {waiting ? null : (
+                        <span
+                          className="po-cc-badge tabular-nums"
+                          data-urgent={
+                            attentionPriority(item) === 0 || undefined
+                          }
+                          data-zero={item.count === 0 || undefined}
+                        >
+                          {integer(item.count, locale)}
+                        </span>
+                      )}
+                      <ChevronRight
+                        size={16}
+                        aria-hidden
+                        className="po-cc-chev"
+                      />
+                    </Link>
+                  </li>
+                );
+              })}
           </ul>
         </section>
 
@@ -269,7 +278,7 @@ export function CommandCenter({
           className="po-cc-card po-cc-counts"
           aria-labelledby="po-cc-counts"
         >
-          <h2 id="po-cc-counts" className="po-cc-eyebrow">
+          <h2 id="po-cc-counts" className="po-cc-title">
             {t.ccClientsLead}
           </h2>
           <dl className="po-cc-stats">
@@ -294,7 +303,7 @@ export function CommandCenter({
           </p>
           {model.platformReads ? (
             <>
-              <h3 className="po-cc-eyebrow po-cc-now">{t.ccNow}</h3>
+              <h3 className="po-cc-now">{t.ccNow}</h3>
               <ul className="po-cc-status">
                 {(
                   [
@@ -318,7 +327,10 @@ export function CommandCenter({
               </ul>
             </>
           ) : null}
-          <Link href={link('/clients')} className="po-link-btn self-start">
+          <Link
+            href={link('/clients')}
+            className="po-link-btn justify-self-start"
+          >
             {t.clients}
             <ChevronRight size={14} aria-hidden className="po-cc-chev" />
           </Link>
@@ -326,8 +338,8 @@ export function CommandCenter({
 
         {/* Workspaces */}
         <section className="po-cc-card po-cc-ws" aria-labelledby="po-cc-ws">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="po-cc-ws" className="m-0 text-headline text-label">
+          <div className="po-cc-card-head">
+            <h2 id="po-cc-ws" className="po-cc-title">
               {t.ccWorkspaces}
             </h2>
             <Link href={link('/workspaces')} className="po-link-btn">
@@ -348,7 +360,7 @@ export function CommandCenter({
                 const value = BigInt(ws.convertedEgp);
                 const width =
                   topWorkspace > 0n && value > 0n
-                    ? Math.max(2, Number((value * 1000n) / topWorkspace) / 10)
+                    ? Number((value * 10000n) / topWorkspace) / 100
                     : 0;
                 return (
                   <li key={ws.id}>
@@ -362,21 +374,26 @@ export function CommandCenter({
                         <bdi>{ws.name}</bdi>
                       </span>
                       <span className="po-cc-rank-value tabular-nums">
-                        {money(ws.convertedEgp, 'EGP', locale)}
+                        <bdi>{money(ws.convertedEgp, 'EGP', locale)}</bdi>
                       </span>
                       <span className="po-cc-bar" aria-hidden>
                         <span style={{ inlineSize: `${width}%` }} />
                       </span>
                       <span className="po-cc-rank-meta tabular-nums">
-                        {ws.net
-                          .filter((entry) => entry.currency !== 'EGP')
-                          .map((entry) =>
-                            money(entry.amount, entry.currency, locale),
-                          )
-                          .join(' · ')}
-                        {ws.pendingFx > 0
-                          ? ` ${fill(t.ccPendingFx, { n: integer(ws.pendingFx, locale) })}`
-                          : ''}
+                        {[
+                          ...ws.net
+                            .filter((entry) => entry.currency !== 'EGP')
+                            .map((entry) =>
+                              money(entry.amount, entry.currency, locale),
+                            ),
+                          ...(ws.pendingFx > 0
+                            ? [
+                                fill(t.ccPendingFx, {
+                                  n: integer(ws.pendingFx, locale),
+                                }),
+                              ]
+                            : []),
+                        ].join(' · ')}
                       </span>
                     </Link>
                   </li>
@@ -392,8 +409,8 @@ export function CommandCenter({
 
         {/* Packages */}
         <section className="po-cc-card po-cc-pkg" aria-labelledby="po-cc-pkg">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 id="po-cc-pkg" className="m-0 text-headline text-label">
+          <div className="po-cc-card-head">
+            <h2 id="po-cc-pkg" className="po-cc-title">
               {t.ccPackages}
             </h2>
             <Link href={link('/packages')} className="po-link-btn">
@@ -408,20 +425,20 @@ export function CommandCenter({
               {model.packages.map((pkg) => (
                 <li key={pkg.id} className="po-cc-rank-row" data-static>
                   <span className="po-cc-rank-name">
-                    <bdi dir="ltr">{pkg.label}</bdi>
+                    <bdi>{pkg.label}</bdi>
                   </span>
                   <span className="po-cc-rank-value tabular-nums">
-                    {pkg.share !== null ? percent(pkg.share, locale) : '—'}
+                    <bdi>{money(pkg.convertedEgp, 'EGP', locale)}</bdi>
                   </span>
                   <span className="po-cc-bar" aria-hidden>
                     <span
                       style={{
-                        inlineSize: `${pkg.share !== null ? Math.max(2, pkg.share * 100) : 0}%`,
+                        inlineSize: `${pkg.share !== null ? Math.min(100, Math.max(0, pkg.share * 100)) : 0}%`,
                       }}
                     />
                   </span>
-                  <span className="po-cc-rank-meta tabular-nums">
-                    {money(pkg.convertedEgp, 'EGP', locale)}
+                  <span className="po-cc-share tabular-nums">
+                    {pkg.share !== null ? percent(pkg.share, locale) : '—'}
                   </span>
                 </li>
               ))}
@@ -475,11 +492,10 @@ function TeamCard({
   locale: Locale;
   t: PoCopy;
 }) {
-  const top = Math.max(0, ...workforce.distribution.map((b) => b.trainers));
   return (
     <section className="po-cc-card po-cc-team" aria-labelledby="po-cc-team">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="po-cc-team" className="m-0 text-headline text-label">
+      <div className="po-cc-card-head">
+        <h2 id="po-cc-team" className="po-cc-title">
           {t.ccTeam}
         </h2>
         <Link href={href} className="po-link-btn">
@@ -525,14 +541,17 @@ function TeamCard({
                   {loadLabel(band, locale, t)}
                 </span>
                 <span className="po-cc-rank-value tabular-nums">
-                  {fill(t.ccLoadTrainers, {
-                    n: integer(band.trainers, locale),
-                  })}
+                  {fill(
+                    band.trainers === 1 ? t.ccLoadTrainer : t.ccLoadTrainers,
+                    {
+                      n: integer(band.trainers, locale),
+                    },
+                  )}
                 </span>
                 <span className="po-cc-bar" aria-hidden>
                   <span
                     style={{
-                      inlineSize: `${top > 0 && band.trainers > 0 ? Math.max(2, (band.trainers / top) * 100) : 0}%`,
+                      inlineSize: `${workforce.trainers > 0 ? (band.trainers / workforce.trainers) * 100 : 0}%`,
                     }}
                   />
                 </span>

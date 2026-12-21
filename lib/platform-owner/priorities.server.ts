@@ -1,30 +1,16 @@
 import 'server-only';
 import { getActor } from '../auth/actor';
 import { createSessionClient } from '../supabase/server';
-
-export type PoPriorityKind =
-  | 'fx_pending'
-  | 'registration'
-  | 'capacity'
-  | 'payroll'
-  | 'overdue'
-  | 'release';
-export type PoPriority = {
-  eventKey: string;
-  kind: PoPriorityKind;
-  workspaceId: string | null;
-  workspaceName: string;
-  createdAt: string;
-  quantity: number;
-  href: string;
-  read: boolean;
-};
-export type PoPriorityPage = {
-  items: PoPriority[];
-  nextCursor: string | null;
-  totalCount: number;
-  unreadCount: number;
-};
+export type {
+  PoPriority,
+  PoPriorityKind,
+  PoPriorityPage,
+} from './priority-types';
+import type {
+  PoPriority,
+  PoPriorityKind,
+  PoPriorityPage,
+} from './priority-types';
 type Result<T> =
   | { ok: true; data: T }
   | { ok: false; code: 'not_permitted' | 'invalid_input' | 'unavailable' };

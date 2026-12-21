@@ -3,12 +3,15 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fill, poCopy } from '../../../lib/platform-owner/copy';
+import { poPriorityCopy } from '../../../lib/platform-owner/priority-rows';
 
 const shell = vi.hoisted(() => ({ locale: 'en' as 'en' | 'ar' }));
 const actions = vi.hoisted(() => ({
   read: vi.fn(),
   markRead: vi.fn(),
 }));
+vi.mock('server-only', () => ({}));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 vi.mock('next/link', () => ({
   default: ({ children, ...props }: React.ComponentProps<'a'>) =>
@@ -26,6 +29,10 @@ vi.mock('../../../app/(app)/po-priorities-actions', () => ({
 }));
 vi.mock('../../../components/priorities/shared', () => ({
   ThemeStyle: () => null,
+  RollingBadge: ({ value }: { value: number }) =>
+    createElement('span', null, value),
+  reducedMotion: () => true,
+  useSegPill: () => ({}),
 }));
 
 import { PoPriorityBell } from '../../../components/po/shell/PoPriorityBell';
@@ -71,7 +78,7 @@ describe('PoPriorityBell', () => {
 
     const button = host.querySelector('button');
     expect(actions.read).toHaveBeenCalledWith({ limit: 1 });
-    expect(host.querySelector('.po-bell-badge')?.textContent).toBe('4');
+    expect(button?.textContent).toContain('4');
     expect(button?.getAttribute('aria-label')).toBe(
       fill(poCopy('en').poPriorityBellUnread, { n: 4 }),
     );
@@ -86,10 +93,11 @@ describe('PoPriorityBell', () => {
     await act(async () => button?.click());
     await flushEffects();
     const dialog = document.body.querySelector('[role="dialog"]');
-    expect(dialog?.getAttribute('aria-label')).toBe(
+    expect(dialog?.getAttribute('aria-labelledby')).toBe('pr-bp-t');
+    expect(dialog?.querySelector('#pr-bp-t')?.textContent).toBe(
       poCopy('ar').poPrioritiesTitle,
     );
-    expect(dialog?.textContent).toContain(poCopy('ar').poPriorityEmpty);
+    expect(dialog?.textContent).toContain(poPriorityCopy('ar').e_none_s);
 
     const close = dialog?.querySelector<HTMLButtonElement>(
       `[aria-label="${poCopy('ar').poPriorityClose}"]`,

@@ -61,6 +61,8 @@ vi.mock('../../lib/packages/tier-names', () => ({
 }));
 // prompt3 P4-1: the PO lands on the Command center (its Packages card links to /packages).
 vi.mock('../../components/po/overview/CommandCenterPage', () => ({
+  CommandCenterSkeleton: () =>
+    createElement('div', { 'data-testid': 'command-center-skeleton' }),
   CommandCenterPage: () =>
     createElement(
       'div',

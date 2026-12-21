@@ -326,6 +326,7 @@ export function WorkspaceStudio({
                 rows={studio.money.currencies}
                 locale={locale}
                 t={t}
+                reportsHref={scoped('/reports')}
               />
             </section>
             <div className="po-cc-card po-cc-trend">

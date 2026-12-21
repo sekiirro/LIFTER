@@ -47,6 +47,7 @@ import {
   serverReleaseStore,
 } from '../../../lib/platform-owner/release-store';
 import { Button } from '../../ds/Button';
+import { PageHeader } from '../../ds/PageHeader';
 import { SegmentedControl } from '../../ds/SegmentedControl';
 import { TextField } from '../../ds/TextField';
 import { useShellCopy } from '../../shell/wo/hooks';
@@ -124,7 +125,7 @@ export function ReleaseStudio({
   const [toast, setToast] = useState<string | null>(null);
   const [saveFailed, setSaveFailed] = useState(initialError !== null);
   const [serverError, setServerError] = useState<string | null>(initialError);
-  const firstServerSave = useRef(true);
+  const prevServerReleases = useRef(initialReleases);
   const now = useMemo(() => new Date(), [releases]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Local mode: drafts live in this browser (PO-BG-14).
@@ -137,13 +138,14 @@ export function ReleaseStudio({
   }, [mode]);
   useEffect(() => {
     if (mode !== 'server' || !loaded) return;
-    if (firstServerSave.current) {
-      firstServerSave.current = false;
-      return;
-    }
+    if (prevServerReleases.current === releases) return;
+    const prev = prevServerReleases.current;
+    prevServerReleases.current = releases;
+    const changed = releases.filter((r) => !prev.includes(r));
+    if (changed.length === 0) return;
     const timer = window.setTimeout(() => {
       void Promise.all(
-        releases.map((release) => serverReleaseStore.saveRelease(release)),
+        changed.map((release) => serverReleaseStore.saveRelease(release)),
       ).then((results) => {
         setSaveFailed(results.some((result) => !result.ok));
         const failed = results.find((result) => !result.ok);
@@ -304,17 +306,20 @@ export function ReleaseStudio({
         />
       ) : (
         <>
-          <header className="po-wd-head">
-            <div className="grid min-w-0 gap-1">
-              <h1 className="m-0 text-large-title text-label">{c.releases}</h1>
-              <p className="m-0 text-subheadline text-label-secondary">
-                {c.releasesLead}
-              </p>
-            </div>
-            <Button size="lg" shape="capsule" onClick={() => setChoosing(true)}>
-              <Plus size={18} aria-hidden /> {c.newRelease}
-            </Button>
-          </header>
+          <PageHeader
+            icon={<Megaphone />}
+            title={c.releases}
+            subtitle={c.releasesLead}
+            actions={
+              <Button
+                size="lg"
+                shape="capsule"
+                onClick={() => setChoosing(true)}
+              >
+                <Plus size={18} aria-hidden /> {c.newRelease}
+              </Button>
+            }
+          />
 
           {mode === 'local' ? (
             <WaitingNote title={c.localNote} body={c.localNoteBody} />
