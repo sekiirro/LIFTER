@@ -58,12 +58,14 @@ export function PlanHeader({
   );
   return (
     <header className={styles.header}>
-      <p className={styles.eyebrow}>
-        <span className={styles.icon} aria-hidden>
-          {icon}
-        </span>
-        {eyebrow}
-      </p>
+      {title.trim().toLowerCase() !== eyebrow.trim().toLowerCase() ? (
+        <p className={styles.eyebrow}>
+          <span className={styles.icon} aria-hidden>
+            {icon}
+          </span>
+          {eyebrow}
+        </p>
+      ) : null}
       <h1 className={styles.title}>
         <bdi>{title}</bdi>
       </h1>

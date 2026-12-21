@@ -139,9 +139,7 @@
   padding: 6px;
   border-radius: 16px;
   background: var(--cp-card-raised);
-  box-shadow:
-    0 0 0 1px var(--cp-hairline),
-    0 18px 40px -12px rgb(0 0 0 / 0.3);
+  box-shadow: var(--shadow-popover);
 }
 .download[data-align='end'] .downloadMenu {
   inset-inline-start: auto;
@@ -156,9 +154,39 @@
   border-radius: 10px;
   color: var(--label);
   text-decoration: none;
+  transition: background-color 150ms var(--cp-ease-out);
 }
-.downloadItem:hover {
-  background: var(--fill-4);
+@media (hover: hover) {
+  .downloadBtn:hover {
+    background: var(--fill-3);
+  }
+  .downloadItem:hover {
+    background: var(--fill-4);
+  }
+}
+.download[open] .downloadMenu {
+  transform-origin: top left;
+  animation: menuReveal 200ms var(--cp-ease-out);
+}
+:dir(rtl) .download[open] .downloadMenu {
+  transform-origin: top right;
+}
+.download[open][data-align='end'] .downloadMenu {
+  transform-origin: top right;
+}
+:dir(rtl) .download[open][data-align='end'] .downloadMenu {
+  transform-origin: top left;
+}
+@keyframes menuReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .download[open] .downloadMenu {
+    animation: none;
+  }
 }
 .downloadItem:focus-visible {
   outline: 2px solid var(--cp-accent-ring);
@@ -173,7 +201,7 @@
   padding: 16px 18px;
   border-radius: 20px;
   background: var(--cp-card);
-  box-shadow: var(--cp-shadow-card);
+  border: 1px solid var(--cp-hairline);
 }
 .notesTitle {
   margin: 0;
@@ -186,4 +214,104 @@
   font-size: 0.9375rem;
   line-height: 1.55;
   white-space: pre-line;
+}
+
+@media (min-width: 900px) {
+  .header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+  }
+  .title,
+  .meta,
+  .eyebrow {
+    grid-column: 1;
+  }
+  .actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    margin-block-start: 0;
+  }
+  .old,
+  .notes {
+    grid-column: 1 / -1;
+  }
+}
+
+[data-testid='client-nutrition-plan'] .header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 18px;
+  align-items: center;
+}
+[data-testid='client-nutrition-plan'] .title {
+  grid-column: 1;
+  font-size: clamp(1.25rem, 2vw, 1.875rem);
+  line-height: 1.25;
+}
+[data-testid='client-nutrition-plan'] .eyebrow {
+  grid-column: 1;
+  font-size: 0.8125rem;
+}
+[data-testid='client-nutrition-plan'] .icon {
+  background: none;
+  color: var(--cp-accent-text);
+  inline-size: auto;
+  block-size: auto;
+}
+[data-testid='client-nutrition-plan'] .meta {
+  grid-column: 1;
+  font-size: 0.8125rem;
+}
+[data-testid='client-nutrition-plan'] .actions {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  margin: 0;
+  justify-content: flex-end;
+}
+[data-testid='client-nutrition-plan'] .downloadBtn {
+  background: var(--cp-card);
+}
+@media (max-width: 700px) {
+  [data-testid='client-nutrition-plan'] .header {
+    gap: 6px;
+  }
+  [data-testid='client-nutrition-plan'] .eyebrow {
+    display: none;
+  }
+  [data-testid='client-nutrition-plan'] .actions {
+    grid-row: 1 / span 2;
+  }
+  [data-testid='client-nutrition-plan'] .header:has(.picker) .actions {
+    grid-row: auto;
+    grid-column: 1/-1;
+    justify-content: start;
+  }
+  [data-testid='client-nutrition-plan'] .header:has(.picker) {
+    grid-template-columns: 1fr;
+  }
+  [data-testid='client-nutrition-plan'] .downloadBtn {
+    font-size: 0.8125rem;
+    padding-inline: 10px;
+  }
+}
+
+[data-testid='client-nutrition-plan'] .header {
+  padding-block: clamp(14px, 1.8vw, 25px) 12px;
+  background: var(--meal-paper, var(--cp-canvas));
+  margin-inline: calc(-1 * var(--stage-gutter));
+  padding-inline: var(--stage-gutter);
+}
+[data-testid='client-nutrition-plan'] .title {
+  font-size: clamp(1.25rem, 1.75vw, 1.625rem);
+}
+@media (max-width: 700px) {
+  [data-testid='client-nutrition-plan'] .title {
+    font-size: 1.125rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-testid='client-nutrition-plan'] .header {
+    transition: background-color 300ms ease;
+  }
 }
