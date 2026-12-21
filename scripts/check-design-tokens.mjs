@@ -48,8 +48,9 @@ const IGNORED_DIRS = new Set([
   'coverage',
 ]);
 
+// Bundled document font families are OFL-licensed and live under public/fonts/documents.
 const APPROVED_FONT_FAMILY_RE =
-  /^(?:inherit|initial|unset|revert|revert-layer|var\(--font-(?:sans|mono|display|heading|body|latin|rounded|arabic|arabic-rounded)(?:\s*,[^)]+)?\))$/i;
+  /^(?:inherit|initial|unset|revert|revert-layer|var\(--font-(?:sans|mono|display|heading|body|latin|rounded|arabic|arabic-rounded)(?:\s*,[^)]+)?\)|'?(?:LifterDocInter|LifterDocArabic)'?(?:,\s*'?(?:LifterDocInter|LifterDocArabic|sans-serif)'?)*)$/i;
 
 const TAILWIND_ARBITRARY_COLOR_RE =
   /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|decoration|accent|caret|shadow)-\[(?:#[0-9a-fA-F]{3,8}|(?:rgba?|hsla?|oklch|color-mix)\([^\]\n]*\))\]/g;

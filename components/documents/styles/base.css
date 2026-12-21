@@ -1,0 +1,256 @@
+/*
+ * LIFTER Digital Books — shared page frame & static OFL fonts.
+ * Page: 180 × 240 mm (3:4 portrait).
+ * Static Inter (300–700) + IBM Plex Sans Arabic (300–700) avoid Chromium's
+ * variable-TTF Type 3 Arabic text-extraction bug and proprietary SF fonts.
+ */
+
+@font-face {
+  font-family: 'LifterDocInter';
+  src: url('/fonts/documents/inter-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'LifterDocInter';
+  src: url('/fonts/documents/inter-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'LifterDocInter';
+  src: url('/fonts/documents/inter-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'LifterDocInter';
+  src: url('/fonts/documents/inter-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'LifterDocInter';
+  src: url('/fonts/documents/inter-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'LifterDocInter';
+  src: url('/fonts/documents/inter-800.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: block;
+}
+@font-face {
+  font-family: 'LifterDocArabic';
+  src: url('/fonts/documents/ibm-plex-sans-arabic-300.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'LifterDocArabic';
+  src: url('/fonts/documents/ibm-plex-sans-arabic-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'LifterDocArabic';
+  src: url('/fonts/documents/ibm-plex-sans-arabic-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'LifterDocArabic';
+  src: url('/fonts/documents/ibm-plex-sans-arabic-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'LifterDocArabic';
+  src: url('/fonts/documents/ibm-plex-sans-arabic-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1,
+    U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF,
+    U+FE70-FE74, U+FE76-FEFC;
+}
+
+@page {
+  size: 180mm 240mm;
+  margin: 0;
+}
+
+.bk,
+.bk h1,
+.bk h2,
+.bk h3,
+.bk h4,
+.bk h5,
+.bk h6,
+.bk p,
+.bk dd,
+.bk dt,
+.bk li,
+.bk span,
+.bk a,
+.bk b,
+.bk strong,
+.bk em,
+.bk small,
+.bk td,
+.bk th {
+  font-family: 'LifterDocInter', 'LifterDocArabic', sans-serif;
+  font-optical-sizing: none;
+}
+.bk {
+  --pw: 180mm;
+  --ph: 240mm;
+  font-feature-settings:
+    'tnum' 1,
+    'cv11' 1;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+.bk:lang(ar),
+.bk:lang(ar) h1,
+.bk:lang(ar) h2,
+.bk:lang(ar) h3,
+.bk:lang(ar) h4,
+.bk:lang(ar) h5,
+.bk:lang(ar) h6,
+.bk:lang(ar) p,
+.bk:lang(ar) dd,
+.bk:lang(ar) dt,
+.bk:lang(ar) li,
+.bk:lang(ar) span,
+.bk:lang(ar) a,
+.bk:lang(ar) b,
+.bk:lang(ar) strong,
+.bk:lang(ar) em,
+.bk:lang(ar) small,
+.bk:lang(ar) td,
+.bk:lang(ar) th {
+  font-family: 'LifterDocArabic', 'LifterDocInter', sans-serif;
+}
+.bk *,
+.bk *::before,
+.bk *::after {
+  box-sizing: border-box;
+}
+.bk h1,
+.bk h2,
+.bk h3,
+.bk h4,
+.bk p,
+.bk ol,
+.bk ul,
+.bk dl,
+.bk dd,
+.bk figure {
+  margin: 0;
+  padding: 0;
+}
+.bk ol,
+.bk ul {
+  list-style: none;
+}
+.bk .num,
+.bk .lat {
+  unicode-bidi: isolate;
+}
+.bk .num,
+.bk:lang(ar) .num {
+  font-family: 'LifterDocInter', sans-serif;
+}
+.bk .pg {
+  position: relative;
+  width: 180mm;
+  height: 240mm;
+  overflow: hidden;
+  break-after: page;
+  page-break-after: always;
+  break-inside: avoid;
+}
+.bk .pg:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+.bk .pg > .bg {
+  position: absolute;
+  top: 0;
+  width: 180mm;
+  height: 240mm;
+  display: block;
+}
+.bk .pg > .bg:where(:dir(ltr)) {
+  inset-inline-start: 0;
+}
+.bk .pg > .bg:where(:dir(rtl)) {
+  inset-inline-end: 0;
+}
+.bk .pg-in {
+  position: absolute;
+  top: 13mm;
+  bottom: 17mm;
+}
+.bk .pg-in:where(:dir(ltr)) {
+  inset-inline-start: 14mm;
+  inset-inline-end: 14mm;
+}
+.bk .pg-in:where(:dir(rtl)) {
+  inset-inline-end: 14mm;
+  inset-inline-start: 14mm;
+}
+.bk .pg-foot {
+  position: absolute;
+  inset-inline-start: 14mm;
+  inset-inline-end: 14mm;
+  bottom: 7mm;
+  height: 6mm;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4mm;
+}
+.bk .ico {
+  width: 2.8mm;
+  height: 2.8mm;
+  display: inline-block;
+  vertical-align: -0.5mm;
+  flex: none;
+  overflow: hidden;
+}
+.bk a {
+  color: inherit;
+  text-decoration: none;
+}

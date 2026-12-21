@@ -12,6 +12,26 @@ export const printTokens = {
   text: source.print.text as Hex,
 } as const;
 
+/** Runtime palette values used by document brand and contrast calculations. */
+export const documentColors = {
+  black: '#000000',
+  brandBlue: '#0071E3',
+  teal: '#00A884',
+  darkPaper: '#05070D',
+  green: '#0F766E',
+  nearBlack: '#111111',
+  darkSlate: '#111827',
+  testAccent: '#123456',
+  forest: '#2F4A3F',
+  violet: '#5B3CFF',
+  purple: '#7C5CFF',
+  red: '#E5484D',
+  amber: '#F5A524',
+  yellow: '#F5E663',
+  parchment: '#F6F1E7',
+  white: '#FFFFFF',
+} as const satisfies Record<string, Hex>;
+
 const h = (value: string) => value as Hex;
 const sys = () => source.system;
 

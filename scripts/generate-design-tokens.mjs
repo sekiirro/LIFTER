@@ -43,6 +43,8 @@ function modeVars(mode) {
   lines.push(
     `--tinted-gray: color-mix(in srgb, ${T.grays.gray[mode]} ${T.tintedAlpha[mode] * 100}%, transparent);`,
   );
+  for (const [name, value] of Object.entries(T.documentPalette))
+    lines.push(`--doc-${name}: ${value};`);
   for (const [k, v] of Object.entries(T.shadow[mode]))
     lines.push(`--shadow-${k}: ${v};`);
   lines.push(

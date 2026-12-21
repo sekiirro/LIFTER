@@ -123,7 +123,11 @@ describe('Apple font licence guard', () => {
     if (out.status !== 0) return; // not a git checkout (e.g. exported tree)
     const tracked = out.stdout
       .split(/\r?\n/)
-      .filter((f) => /\.(ttf|otf|ttc|woff2?)$/i.test(f));
+      .filter(
+        (f) =>
+          /\.(ttf|otf|ttc|woff2?)$/i.test(f) &&
+          !f.startsWith('public/fonts/documents/'),
+      );
     expect(tracked).toEqual([]);
   });
 });

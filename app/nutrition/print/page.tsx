@@ -1,12 +1,20 @@
+import { unstable_noStore as noStore } from 'next/cache';
 import { notFound } from 'next/navigation';
-import { PrintFrame } from '../../../components/print/PrintFrame';
-import { NutritionPrintView } from '../../../components/plans/nutrition/NutritionPrintView';
+import { DocumentBookRenderer } from '../../../components/documents/DocumentBookRenderer';
+import { DocumentExportShell } from '../../../components/documents/core/DocumentExportShell';
 import { getActor } from '../../../lib/auth/actor';
 import { authorize } from '../../../lib/auth/authorize';
 import { isUuid } from '../../../lib/client-notes/validation';
+import {
+  readAuthorizedClientName,
+  resolveDocumentExportContext,
+} from '../../../lib/documents/metadata.server';
+import { adaptNutritionProjection } from '../../../lib/documents/nutrition-adapter';
 import { readNutritionExport } from '../../../lib/plans/nutrition/export';
 import { getMessages } from '../../../lib/i18n';
 import { createSessionClient } from '../../../lib/supabase/server';
+
+export const dynamic = 'force-dynamic';
 
 export default async function NutritionPrintPage({
   searchParams,
@@ -17,6 +25,7 @@ export default async function NutritionPrintPage({
     locale?: string;
   }>;
 }) {
+  noStore();
   const [{ plan, revision, locale }, actor, client] = await Promise.all([
     searchParams,
     getActor(),
@@ -41,7 +50,9 @@ export default async function NutritionPrintPage({
   const workspaceId = root?.data?.workspace_id;
   if (!isUuid(workspaceId) || !authorize(actor, 'coaching_work', workspaceId))
     notFound();
-  const [exported, branding, workspace] = await Promise.all([
+
+  const requestedLocale = locale === 'ar' ? 'ar' : 'en';
+  const [exported, docCtx] = await Promise.all([
     readNutritionExport({
       planId: plan,
       revisionId: revision,
@@ -54,44 +65,46 @@ export default async function NutritionPrintPage({
         membershipRevoked: false,
       },
     }).catch(() => null),
-    client.rpc('branding_current_read', { workspace_id: workspaceId }),
-    client
-      .from('workspaces')
-      .select('name')
-      .eq('id', workspaceId)
-      .maybeSingle(),
+    resolveDocumentExportContext({
+      client,
+      workspaceId,
+      kind: 'nutrition',
+      requestedLocale,
+    }),
   ]);
   if (
     !exported?.success ||
-    exported.projection.plan.workspaceId !== workspaceId ||
-    !workspace.data?.name
+    exported.projection.plan.workspaceId !== workspaceId
   )
     notFound();
-  const printLocale = locale === 'ar' ? 'ar' : 'en';
-  const m = getMessages(printLocale);
+
+  const clientName = await readAuthorizedClientName(
+    client,
+    exported.projection.plan.clientId,
+    workspaceId,
+  );
+  const data = adaptNutritionProjection(exported.projection, {
+    clientName,
+  });
+  const m = getMessages(docCtx.locale);
+
   return (
-    <PrintFrame
-      locale={printLocale}
-      kind="nutrition"
+    <DocumentExportShell
+      locale={docCtx.locale}
+      title={data.title[docCtx.locale] || data.title.en}
       revisionLabel={m['s92.lab.revision'].replace(
         '{n}',
         String(exported.projection.revision.revisionNumber),
       )}
     >
-      <NutritionPrintView
-        projection={exported.projection}
-        locale={printLocale}
-        brand={{
-          name:
-            typeof branding.data?.name === 'string' && branding.data.name.trim()
-              ? branding.data.name
-              : workspace.data.name,
-          color:
-            typeof branding.data?.color === 'string'
-              ? branding.data.color
-              : undefined,
-        }}
+      <DocumentBookRenderer
+        templateId={docCtx.templateId}
+        data={data}
+        brand={docCtx.brand}
+        locale={docCtx.locale}
+        showCover={docCtx.showCover}
+        idScope="staff-nutrition"
       />
-    </PrintFrame>
+    </DocumentExportShell>
   );
 }
