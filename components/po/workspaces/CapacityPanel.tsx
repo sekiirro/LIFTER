@@ -6,7 +6,7 @@
  * PO-BG-01 enforces limits server-side (race-safe, audited); used counts are real. Showcase: edits
  * are simulated and the confirmation says nothing was saved.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 import { Button } from '../../ds/Button';
 import { Toggle } from '../../ds/Toggle';
 import { useShellCopy } from '../../shell/wo/hooks';
@@ -14,8 +14,8 @@ import { fill, poCopy } from '../../../lib/platform-owner/copy';
 import type { CapacityState } from '../../../lib/platform-owner/workspaces';
 import { integer } from '../overview/format';
 import { CapacityMeter } from './CapacityMeter';
+import { StudioSectionHeader } from './StudioSectionHeader';
 import { WaitingNote } from './WaitingNote';
-import { useTransition } from 'react';
 import { setWorkspaceLimitsAction } from '../../../app/actions/platform-owner-workspace';
 import { useParams } from 'next/navigation';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
@@ -32,10 +32,12 @@ export function CapacityPanel({
   capacity,
   used,
   preview,
+  onDirtyChange,
 }: {
   capacity: CapacityState;
   used: Record<Kind, number>;
   preview: boolean;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const params = useParams<{ workspaceId: string }>();
   const workspaceId = params.workspaceId;
@@ -65,8 +67,15 @@ export function CapacityPanel({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [review, setReview] = useState<ClientOveragePreview | null>(null);
-  const dirty = KINDS.some((kind) => limits[kind] !== baseline[kind]);
-  const editable = ready && true;
+  const invalid = (kind: Kind) =>
+    ready &&
+    limits[kind] !== null &&
+    (!/^\d{1,6}$/.test(text[kind]) || Number(text[kind]) < 1);
+  const hasInvalid = KINDS.some(invalid);
+  const dirty =
+    hasInvalid || KINDS.some((kind) => limits[kind] !== baseline[kind]);
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+  const editable = ready;
   const label = {
     clients: t.clients,
     trainers: t.wsTrainers,
@@ -84,12 +93,96 @@ export function CapacityPanel({
 
   return (
     <section className="po-st-panel" aria-labelledby="po-st-capacity">
-      <h2 id="po-st-capacity" className="m-0 text-title-3 text-label">
-        {t.stCapacity}
-      </h2>
-      <p className="m-0 max-w-[68ch] text-subheadline text-label-secondary">
-        {t.stCapacityLead}
-      </p>
+      <StudioSectionHeader
+        id="po-st-capacity"
+        title={t.stCapacity}
+        info={t.stCapacityLead}
+        status={
+          saved
+            ? preview
+              ? t.stPreviewSaved
+              : t.stSaved
+            : dirty
+              ? t.stUnsaved
+              : undefined
+        }
+        actions={
+          editable ? (
+            <>
+              <Button
+                size="sm"
+                variant="gray"
+                disabled={!dirty || pending}
+                onClick={() => {
+                  setLimits(baseline);
+                  setText(
+                    Object.fromEntries(
+                      KINDS.map((kind) => [
+                        kind,
+                        baseline[kind]?.toString() ?? '',
+                      ]),
+                    ) as Record<Kind, string>,
+                  );
+                  setSaved(false);
+                  setError(null);
+                }}
+              >
+                {t.csCancel}
+              </Button>
+              <Button
+                size="sm"
+                disabled={!dirty || hasInvalid || pending}
+                onClick={() => {
+                  if (preview) {
+                    setBaseline(limits);
+                    setSaved(true);
+                    return;
+                  }
+                  startTransition(async () => {
+                    if (
+                      limits.clients !== null &&
+                      (baseline.clients === null ||
+                        limits.clients < baseline.clients)
+                    ) {
+                      const previewResult = await previewClientOverageAction({
+                        workspaceId,
+                        maxClients: limits.clients,
+                      });
+                      if (!previewResult.ok) {
+                        setError(t.stSaveError);
+                        return;
+                      }
+                      if (previewResult.preview.overage > 0) {
+                        setReview(previewResult.preview);
+                        return;
+                      }
+                    }
+                    const result = await setWorkspaceLimitsAction({
+                      workspaceId,
+                      maxClients: limits.clients,
+                      maxTrainers: limits.trainers,
+                      maxSales: limits.sales,
+                    });
+                    if (result.ok) {
+                      setBaseline(limits);
+                      setSaved(true);
+                      setError(null);
+                    } else {
+                      setError(
+                        result.code === 'capacity_reached'
+                          ? t.stCapacityReached
+                          : t.stSaveError,
+                      );
+                    }
+                  });
+                }}
+              >
+                {t.stSave}
+              </Button>
+            </>
+          ) : undefined
+        }
+      />
       {!ready ? (
         <WaitingNote title={t.stWaitingTitle} body={t.stCapacityWaiting} />
       ) : null}
@@ -102,6 +195,8 @@ export function CapacityPanel({
         {KINDS.map((kind) => {
           const unlimited = limits[kind] === null;
           const inputId = `po-cap-${kind}`;
+          const limit = limits[kind];
+          const valid = !invalid(kind);
           return (
             <div key={kind} className="po-st-seat">
               <div className="flex items-baseline justify-between gap-3">
@@ -113,7 +208,7 @@ export function CapacityPanel({
               <Toggle
                 label={t.stSeatUnlimited}
                 checked={ready ? unlimited : false}
-                disabled={!editable}
+                disabled={!editable || pending || review !== null}
                 onCheckedChange={(on) => {
                   setSaved(false);
                   setError(null);
@@ -127,34 +222,52 @@ export function CapacityPanel({
                   }));
                 }}
               />
-              <div className="po-st-limit">
-                <label
-                  htmlFor={inputId}
-                  className="text-subheadline text-label"
+              {!unlimited && ready ? (
+                <div className="po-st-limit">
+                  <label
+                    htmlFor={inputId}
+                    className="text-subheadline text-label"
+                  >
+                    {t.stSeatLimit}
+                  </label>
+                  <input
+                    id={inputId}
+                    inputMode="numeric"
+                    name={kind}
+                    spellCheck={false}
+                    autoComplete="off"
+                    dir="ltr"
+                    aria-invalid={!valid || undefined}
+                    aria-describedby={!valid ? `${inputId}-error` : undefined}
+                    value={ready ? text[kind] : ''}
+                    disabled={!editable || pending || review !== null}
+                    onChange={(event) => {
+                      const value = event.target.value.replace(
+                        /[٠-٩۰-۹]/g,
+                        (digit) => String(digit.charCodeAt(0) & 15),
+                      );
+                      setSaved(false);
+                      setError(null);
+                      setText((prev) => ({ ...prev, [kind]: value }));
+                      if (/^\d{1,6}$/.test(value) && Number(value) > 0)
+                        setLimits((prev) => ({
+                          ...prev,
+                          [kind]: Number(value),
+                        }));
+                    }}
+                  />
+                </div>
+              ) : null}
+              {!valid ? (
+                <p
+                  id={`${inputId}-error`}
+                  className="m-0 text-sm text-label"
+                  role="status"
                 >
-                  {t.stSeatLimit}
-                </label>
-                <input
-                  id={inputId}
-                  inputMode="numeric"
-                  pattern="[0-9]*"
-                  dir="ltr"
-                  value={ready ? text[kind] : ''}
-                  placeholder={ready && unlimited ? '∞' : '—'}
-                  disabled={!editable || unlimited}
-                  onChange={(event) => {
-                    const value = event.target.value
-                      .replace(/[^0-9]/g, '')
-                      .slice(0, 6);
-                    setSaved(false);
-                    setError(null);
-                    setText((prev) => ({ ...prev, [kind]: value }));
-                    if (value !== '')
-                      setLimits((prev) => ({ ...prev, [kind]: Number(value) }));
-                  }}
-                />
-              </div>
-              {ready ? (
+                  {t.stInvalidLimit}
+                </p>
+              ) : null}
+              {ready && valid ? (
                 <CapacityMeter
                   capacity={{
                     status: 'ready',
@@ -165,87 +278,17 @@ export function CapacityPanel({
                   }}
                 />
               ) : null}
+              {ready && valid && limit !== null ? (
+                <p className="m-0 text-xs text-label-secondary">
+                  {fill(t.stRemaining, {
+                    n: integer(Math.max(0, limit - used[kind]), locale),
+                  })}
+                </p>
+              ) : null}
             </div>
           );
         })}
       </div>
-      {editable ? (
-        <div className="po-st-actions">
-          {saved ? (
-            <p className="m-0 text-footnote text-label-secondary" role="status">
-              {preview ? t.stPreviewSaved : t.stSaved}
-            </p>
-          ) : dirty ? (
-            <p className="m-0 text-footnote text-label-secondary">
-              {t.stUnsaved}
-            </p>
-          ) : null}
-          <Button
-            variant="gray"
-            disabled={!dirty || pending}
-            onClick={() => {
-              setLimits(baseline);
-              setText(
-                Object.fromEntries(
-                  KINDS.map((kind) => [kind, baseline[kind]?.toString() ?? '']),
-                ) as Record<Kind, string>,
-              );
-              setSaved(false);
-              setError(null);
-            }}
-          >
-            {t.stDiscard}
-          </Button>
-          <Button
-            disabled={!dirty || pending}
-            onClick={() => {
-              if (preview) {
-                setSaved(true);
-                return;
-              }
-              startTransition(async () => {
-                if (
-                  limits.clients !== null &&
-                  (baseline.clients === null ||
-                    limits.clients < baseline.clients)
-                ) {
-                  const previewResult = await previewClientOverageAction({
-                    workspaceId,
-                    maxClients: limits.clients,
-                  });
-                  if (!previewResult.ok) {
-                    setError(t.stSaveError);
-                    return;
-                  }
-                  if (previewResult.preview.overage > 0) {
-                    setReview(previewResult.preview);
-                    return;
-                  }
-                }
-                const result = await setWorkspaceLimitsAction({
-                  workspaceId,
-                  maxClients: limits.clients,
-                  maxTrainers: limits.trainers,
-                  maxSales: limits.sales,
-                });
-                if (result.ok) {
-                  setBaseline(limits);
-                  setSaved(true);
-                  setError(null);
-                } else {
-                  setError(
-                    result.code === 'capacity_reached'
-                      ? t.stCapacityReached
-                      : t.stSaveError,
-                  );
-                }
-              });
-            }}
-          >
-            {t.stSave}
-          </Button>
-        </div>
-      ) : null}
       <ConfirmDialog
         open={review !== null}
         tone="destructive"
@@ -256,7 +299,9 @@ export function CapacityPanel({
         confirmLabel={t.stOverageConfirm}
         cancelLabel={t.csCancel}
         loading={pending}
-        onCancel={() => setReview(null)}
+        onCancel={() => {
+          if (!pending) setReview(null);
+        }}
         onConfirm={() => {
           if (!review) return;
           startTransition(async () => {

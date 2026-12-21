@@ -158,6 +158,19 @@
     padding: var(--s4);
   }
 }
+@media (max-width: 1023px), (pointer: coarse) {
+  .rvx .ib,
+  .rvx .btn.sm,
+  .rvx .per-btn,
+  .rvx .seg > button,
+  .rvx .revnav a,
+  .rvx .crumb a {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
 @media (max-width: 719px) {
   .rvx {
     padding: var(--s3) var(--s3) var(--s8);
@@ -876,7 +889,7 @@
   font-size: 12px;
   color: var(--text2);
 }
-.rvx .slegend span {
+.rvx .slegend > span {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2049,6 +2062,19 @@
 }
 @media (max-width: 1023px) {
 }
+@media (max-width: 1023px), (pointer: coarse) {
+  .rvx .ib,
+  .rvx .btn.sm,
+  .rvx .per-btn,
+  .rvx .seg > button,
+  .rvx .revnav a,
+  .rvx .crumb a {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
 @media (max-width: 719px) {
   .rvx h1 {
     font-size: 22px;
@@ -2071,21 +2097,14 @@
     display: none;
   }
   .rvx .accounts {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding: 6px;
-    scrollbar-width: none;
-  }
-  .rvx .accounts::-webkit-scrollbar {
-    display: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+    overflow-x: visible;
+    padding: 0;
   }
   .rvx .acct {
-    flex: 0 0 calc(100% - 40px);
-    scroll-snap-align: start;
-  }
-  .rvx .accounts.one .acct {
-    flex-basis: 100%;
+    flex: none;
   }
   .rvx .acct .big {
     font-size: 26px;
@@ -2240,6 +2259,19 @@
 }
 .rvx .comm .note-line {
   flex-wrap: wrap;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .rvx .ib,
+  .rvx .btn.sm,
+  .rvx .per-btn,
+  .rvx .seg > button,
+  .rvx .revnav a,
+  .rvx .crumb a {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
 }
 @media (max-width: 719px) {
   .rvx .r-ctl .seg > button .tnum {

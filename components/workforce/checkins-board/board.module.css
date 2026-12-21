@@ -114,13 +114,14 @@
 .overview {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
   gap: 12px;
 }
 .overview > section {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 12px;
+  padding: 16px;
 }
 @container (min-width: 760px) {
   .overview {
@@ -316,9 +317,10 @@
   transform: translateY(-2px);
 }
 .cell[data-selected] {
+  transform: scale(1.06);
   box-shadow:
-    0 0 0 2px var(--bg-grouped-secondary),
-    0 0 0 4px var(--label);
+    0 0 0 1.5px var(--bg-grouped-secondary),
+    0 0 0 3px var(--ring);
 }
 .more {
   inline-size: 20px;
@@ -529,8 +531,9 @@
   max-inline-size: 300px;
   min-block-size: 36px;
   padding-inline: 12px;
+  border: 1px solid var(--hairline);
   border-radius: 10px;
-  background: var(--fill-tertiary);
+  background: var(--fill-quaternary);
   color: var(--label-2);
 }
 .search:focus-within {
@@ -989,6 +992,29 @@
 /* Counts change after a review: the segments glide, and never start from zero width. */
 .seg {
   transition: flex-grow 0.4s var(--ease);
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .page :is(button, a[href], [role='tab'], [role='radio']):not(.cell),
+  .search,
+  .search input,
+  .chip,
+  .slotLabel {
+    min-block-size: 44px !important;
+  }
+  .page :is(button, a[href], [role='tab'], [role='radio']):not(.cell) {
+    min-inline-size: 44px !important;
+  }
+  .cell {
+    position: relative;
+  }
+  .cell::after {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+  .search input {
+    font-size: 1rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .seg {

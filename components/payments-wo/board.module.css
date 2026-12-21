@@ -321,8 +321,11 @@
 .tabs {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  inline-size: min(640px, 100%);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  inline-size: min(860px, 100%);
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 3px;
   border-radius: 13px;
   background: var(--wash);
@@ -331,7 +334,7 @@
   position: absolute;
   inset-block: 3px;
   inset-inline-start: 3px;
-  inline-size: calc((100% - 6px) / 4);
+  inline-size: calc((100% - 6px) / 5);
   border-radius: 10px;
   background: color-mix(in srgb, var(--label) 7%, var(--card));
   box-shadow: var(--shadow-sm);
@@ -346,9 +349,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 6px;
-  min-block-size: 36px;
-  padding-inline: 6px;
+  gap: 5px;
+  min-block-size: 40px;
+  padding-inline: 8px;
   font-weight: 600;
   color: var(--label-2);
 }
@@ -929,6 +932,27 @@
 @keyframes draw {
   from {
     stroke-dasharray: 0 100;
+  }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .nav > *,
+  .page .workspaceBox button,
+  .page .filterBox button,
+  .page .sortBox button,
+  .page .tabs button,
+  .page .chips button:not(.link),
+  .page .rowButtons button,
+  .page .who,
+  .page .link,
+  .page .rowAction {
+    min-block-size: 44px;
+  }
+  .page .link {
+    display: inline-flex;
+    align-items: center;
+  }
+  .page .who {
+    align-content: center;
   }
 }
 @media (prefers-reduced-motion: reduce) {

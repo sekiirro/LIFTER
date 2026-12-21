@@ -65,7 +65,7 @@ export function Amt({
 }) {
   const f = fmtMinor(minor);
   return (
-    <span className={`amt ${className}`}>
+    <span className={`amt ${className}`} dir="ltr">
       {f.whole}
       <span className="fr">{f.frac}</span>
       <span className="c">{cur}</span>

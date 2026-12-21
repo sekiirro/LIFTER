@@ -377,13 +377,11 @@ export function PricingPlans({
 
       {marketData ? (
         <>
-          <h2 className="m-0 max-w-[var(--readable-width)] text-center text-headline text-label text-balance [overflow-wrap:anywhere]">
-            {sharedPackageName ? (
+          {sharedPackageName ? (
+            <h2 className="m-0 max-w-[var(--readable-width)] text-center text-headline text-label text-balance [overflow-wrap:anywhere]">
               <bdi>{sharedPackageName}</bdi>
-            ) : (
-              typeLabels[entry.type]
-            )}
-          </h2>
+            </h2>
+          ) : null}
 
           <div ref={gridBox} className="@container w-full">
             <ul
@@ -525,7 +523,7 @@ function PlanCard({
       className={cn(
         'relative flex min-w-0 flex-col rounded-3xl border bg-grouped-secondary p-6 text-center continuous @4xl:px-7 @4xl:py-8',
         highlighted
-          ? 'z-10 border-tint'
+          ? 'z-10 border-tint/40 ring-1 ring-tint/15'
           : cn('z-0 border-separator-opaque', offsetClass),
         edgeGeometryClass,
       )}

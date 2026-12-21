@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Page from '../../app/(app)/(gated)/payroll/page';
 import { PayrollManager } from '../../components/payroll/PayrollManager';
+import { PayrollEmployeeSheet } from '../../components/po/payroll/PayrollEmployeeSheet';
 import { ToastProvider } from '../../components/ui/Toast';
 import { en } from '../../lib/i18n/messages/en';
 import { ar } from '../../lib/i18n/messages/ar';
@@ -78,12 +79,49 @@ describe('Payroll UI: Page & Components', () => {
 
       const html = renderToStaticMarkup(await Page());
 
-      // P9-4 (prompt3): the PO gets PayrollStudio; on a failed month read it renders the
-      // scope error and no payroll step (salary/adjust/freeze/approve) controls at all.
+      // P9-4: the PO gets PayrollStudio; on a failed month read it renders the
+      // scope error when opening the sheet and no payroll sheet body.
       expect(html).toContain('data-testid="payroll-studio"');
-      expect(html).toContain('data-testid="payroll-scope-error"');
-      expect(html).not.toContain('data-testid="payroll-steps"');
-      expect(html).not.toContain('po-pr-step-head');
+      expect(html).not.toContain('data-testid="payroll-sheet-body"');
+
+      const sheetHtml = renderToStaticMarkup(
+        <PayrollEmployeeSheet
+          open
+          onOpenChange={() => {}}
+          row={{
+            userId: '00000000-0000-0000-0000-000000000001',
+            displayName: 'Coach Samira',
+            role: 'trainer',
+            workspaces: [],
+            salaryMinor: null,
+            salaryCurrency: null,
+            bonusesMinor: '0',
+            deductionsMinor: '0',
+            correctionsMinor: '0',
+            netMinor: null,
+            isFrozen: false,
+            isPaid: false,
+            paymentStatus: 'no_salary',
+            monthState: {
+              salary: null,
+              inputs: [],
+              snapshot: null,
+              approval: null,
+            },
+          }}
+          month="2026-12"
+          monthLabel="December 2026"
+          state={{ salary: null, inputs: [], snapshot: null, approval: null }}
+          setState={() => {}}
+          loadFailed
+          preview={false}
+          feedback={null}
+          setFeedback={() => {}}
+          onReload={() => {}}
+        />,
+      );
+      expect(sheetHtml).toContain('data-testid="payroll-scope-error"');
+      expect(sheetHtml).not.toContain('data-testid="payroll-sheet-body"');
     });
 
     it('grants access to platform_owner and renders payroll manager', async () => {
@@ -107,15 +145,70 @@ describe('Payroll UI: Page & Components', () => {
       const html = renderToStaticMarkup(element);
 
       expect(html).not.toContain('data-testid="payroll-denied"');
-      // P9-4 (prompt3): PayrollStudio with all four steps (salary, adjustments, freeze, approve).
       expect(html).toContain('data-testid="payroll-studio"');
-      expect(html).toContain('data-testid="payroll-steps"');
-      expect(html.match(/po-pr-step-head/g)).toHaveLength(4);
+      expect(html).toContain('data-testid="payroll-kpis"');
       expect(html).toContain('Coach Samira');
       expect(mocks.getPayrollMonth).toHaveBeenCalledWith({
         employeeId: '00000000-0000-0000-0000-000000000001',
         effectiveMonth: expect.stringMatching(/^\d{4}-\d{2}$/),
       });
+
+      const sheetHtml = renderToStaticMarkup(
+        <PayrollEmployeeSheet
+          open
+          onOpenChange={() => {}}
+          row={{
+            userId: '00000000-0000-0000-0000-000000000001',
+            displayName: 'Coach Samira',
+            role: 'trainer',
+            workspaces: [],
+            salaryMinor: '500000',
+            salaryCurrency: 'EGP',
+            bonusesMinor: '0',
+            deductionsMinor: '0',
+            correctionsMinor: '0',
+            netMinor: '500000',
+            isFrozen: false,
+            isPaid: false,
+            paymentStatus: 'draft',
+            monthState: {
+              salary: {
+                id: 'sal-1',
+                revision: 1,
+                amountMinor: '500000',
+                currency: 'EGP',
+                market: 'Egypt',
+              },
+              inputs: [],
+              snapshot: null,
+              approval: null,
+            },
+          }}
+          month="2026-12"
+          monthLabel="December 2026"
+          state={{
+            salary: {
+              id: 'sal-1',
+              revision: 1,
+              amountMinor: '500000',
+              currency: 'EGP',
+              market: 'Egypt',
+            },
+            inputs: [],
+            snapshot: null,
+            approval: null,
+          }}
+          setState={() => {}}
+          loadFailed={false}
+          preview={false}
+          feedback={null}
+          setFeedback={() => {}}
+          onReload={() => {}}
+        />,
+      );
+      expect(sheetHtml).toContain('data-testid="payroll-sheet-body"');
+      expect(sheetHtml).toContain('data-testid="payroll-net-hero"');
+      expect(sheetHtml).toContain('data-testid="payroll-breakdown"');
     });
   });
 
