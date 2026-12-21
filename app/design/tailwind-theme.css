@@ -4,6 +4,21 @@
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @source not '../../components/vendor';
+@source '../../components/vendor/dhxwhy__expiring-badge/expiring-badge.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/cn.ts';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/icons/panel-left.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/ui/button.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/ui/collapsible.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/ui/dropdown-menu.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/ui/input.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/ui/separator.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/ui/sheet.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/ui/skeleton.tsx';
+@source '../../components/vendor/animate-ui__base-ui-sidebar/upstream/ui/tooltip.tsx';
+@source '../../components/vendor/animate-ui__typing-text/commit-a/upstream/registry/hooks/use-is-in-view/index.tsx';
+@source '../../components/vendor/animate-ui__typing-text/commit-a/upstream/registry/lib/get-strict-context/index.tsx';
+@source '../../components/vendor/beui__motion-table/commit-a/upstream/lib/ease.ts';
+@source '../../components/vendor/deepraj21__glass-date-picker/commit-a/upstream/src/components/ui/glass-date-picker-utils/use-active-indicator.ts';
 
 @theme inline {
   --color-*: initial;
