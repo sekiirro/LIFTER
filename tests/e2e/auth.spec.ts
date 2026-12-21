@@ -247,6 +247,11 @@ async function resetHookRequests() {
   const db = sql();
   try {
     await db`delete from app_private.staff_password_reset_hook_requests`;
+    await db`
+      update auth.users
+      set recovery_sent_at = now() - interval '61 minutes'
+      where lower(email) = ${STAFF_RESET_TEST_RECIPIENT}
+    `;
   } finally {
     await db.end();
   }
@@ -473,7 +478,7 @@ test.describe.serial('staff reset recovery e2e (T041)', () => {
     const freshId = fresh[0]?.ID ?? fresh[0]?.id;
     if (!freshId) throw new Error('Staff reset email was not captured');
     const body = await capturedMessageBody(freshId);
-    const linkMatch = /https?:\/\/[^\s"'<>]*\/auth\/recovery\?[^\s"'<>]*/.exec(
+    const linkMatch = /https?:\/\/[^\s"'<>]*\/auth\/confirm\?[^\s"'<>]*/.exec(
       body,
     );
     if (!linkMatch) throw new Error('Captured recovery email has no link');

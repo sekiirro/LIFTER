@@ -11,6 +11,42 @@ export type RecoveryEmailResult = {
   status: 'ok' | 'denied' | 'rate_limited' | 'unavailable';
 };
 
+export async function sendStaffInvitationEmail(
+  targetUserId: string,
+  locale?: 'ar' | 'en',
+): Promise<RecoveryEmailResult> {
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      targetUserId,
+    )
+  )
+    return { status: 'denied' };
+  try {
+    const env = readServerEnv();
+    const actor = await getActor();
+    const admin = createAdminClient();
+    if (!env) return { status: 'unavailable' };
+    if (!actor || actor.role !== 'platform_owner') return { status: 'denied' };
+    if (!admin) return { status: 'unavailable' };
+    const user = await admin.auth.admin.getUserById(targetUserId);
+    if (user.error || !user.data.user?.email) return { status: 'unavailable' };
+    const resolvedLocale =
+      locale ?? (user.data.user.user_metadata?.locale === 'ar' ? 'ar' : 'en');
+    if (user.data.user.email_confirmed_at)
+      return sendRecoveryEmail(targetUserId, resolvedLocale);
+    const sent = await admin.auth.admin.inviteUserByEmail(
+      user.data.user.email,
+      {
+        redirectTo: buildStaffResetRedirectTo(env.appOrigin, resolvedLocale),
+        data: { locale: resolvedLocale },
+      },
+    );
+    return sent.error ? { status: 'unavailable' } : { status: 'ok' };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
 export function buildRecoveryUrl(origin: string, tokenHash: string): string {
   if (!isSecureUrl(origin)) throw new Error('invalid_origin');
   const url = new URL('/auth/recovery', origin);
@@ -103,6 +139,7 @@ export async function generateRecoveryLink(
  */
 export async function sendRecoveryEmail(
   targetUserId: string,
+  locale: 'ar' | 'en' = 'en',
 ): Promise<RecoveryEmailResult> {
   if (
     typeof targetUserId !== 'string' ||
@@ -150,7 +187,7 @@ export async function sendRecoveryEmail(
     const user = await admin.auth.admin.getUserById(targetUserId);
     if (user.error || !user.data.user?.email) return { status: 'unavailable' };
     const sent = await client.auth.resetPasswordForEmail(user.data.user.email, {
-      redirectTo: buildStaffResetRedirectTo(env.appOrigin, 'en'),
+      redirectTo: buildStaffResetRedirectTo(env.appOrigin, locale),
     });
     return sent.error ? { status: 'unavailable' } : { status: 'ok' };
   } catch {

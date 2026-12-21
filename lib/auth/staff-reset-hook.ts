@@ -14,10 +14,11 @@ export type StaffResetHookEvent = {
   email: string;
   tokenHash: string;
   locale: 'ar' | 'en';
+  actionType: 'recovery' | 'invite';
 };
 
 export function isApprovedStaffResetTestRecipient(email: string): boolean {
-  return email.trim().toLowerCase() === STAFF_RESET_TEST_RECIPIENT;
+  return /^staff-reset(?:\+[a-z0-9._-]+)?@example\.test$/i.test(email.trim());
 }
 
 export function verifyStaffResetHookSignature(
@@ -85,7 +86,8 @@ export function parseStaffResetHookPayload(
   };
   const { user, email_data: email } = payload;
   if (
-    email?.email_action_type !== 'recovery' ||
+    (email?.email_action_type !== 'recovery' &&
+      email?.email_action_type !== 'invite') ||
     typeof user?.id !== 'string' ||
     !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
       user.id,
@@ -109,7 +111,9 @@ export function parseStaffResetHookPayload(
     redirectUrl.pathname === '/' && !redirectUrl.search && !redirectUrl.hash;
   if (
     redirectUrl.origin !== appUrl.origin ||
-    (redirectUrl.pathname !== '/auth/recovery' && !defaultSiteRedirect) ||
+    (redirectUrl.pathname !== '/auth/recovery' &&
+      redirectUrl.pathname !== '/auth/confirm' &&
+      !defaultSiteRedirect) ||
     redirectUrl.username ||
     redirectUrl.password
   )
@@ -120,7 +124,21 @@ export function parseStaffResetHookPayload(
     email: user.email.trim().toLowerCase(),
     tokenHash: email.token_hash,
     locale: redirectUrl.searchParams.get('locale') === 'en' ? 'en' : 'ar',
+    actionType: email.email_action_type,
   };
+}
+
+export function buildStaffInviteEmailLink(
+  tokenHash: string,
+  appOrigin: string,
+  locale: 'ar' | 'en',
+): string {
+  const url = new URL('/auth/confirm', appOrigin);
+  url.searchParams.set('token_hash', tokenHash);
+  url.searchParams.set('type', 'invite');
+  url.searchParams.set('flow', 'staff');
+  url.searchParams.set('locale', locale);
+  return url.toString();
 }
 
 export function buildStaffResetEmailLink(
@@ -128,7 +146,7 @@ export function buildStaffResetEmailLink(
   appOrigin: string,
   locale: 'ar' | 'en',
 ): string {
-  const url = new URL('/auth/recovery', appOrigin);
+  const url = new URL('/auth/confirm', appOrigin);
   url.searchParams.set('token_hash', tokenHash);
   url.searchParams.set('type', 'recovery');
   url.searchParams.set('flow', 'staff');

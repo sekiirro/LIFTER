@@ -113,19 +113,33 @@ test.describe.serial('S35 Hero error-border design evidence', () => {
           ).toHaveAttribute('dir', 'auto');
           await expect(page.locator('form [role="alert"]')).toHaveCount(0);
           await page.getByRole('heading', { level: 1 }).click();
+          // The ring eases from the focus tint to the error red on blur.
+          await settleAnimations(page);
           const colors = await username.evaluate((input) => {
-            const control = input.parentElement;
-            if (!control || control.dataset.error !== 'true')
+            // Approved Lab field: the notched SVG ring carries the error border.
+            const control = input.closest<HTMLElement>('[data-invalid]');
+            const ring = control?.querySelector<SVGPathElement>('svg path');
+            if (!control || control.dataset.invalid !== 'true' || !ring)
               throw new Error('Username error control surface unavailable');
-            const style = getComputedStyle(control);
+            let painted: Element | null = control;
+            let background = 'rgba(0, 0, 0, 0)';
+            while (painted) {
+              background = getComputedStyle(painted).backgroundColor;
+              if (!/rgba\(.*,\s*0\)$|transparent/.test(background)) break;
+              painted = painted.parentElement;
+            }
+            if (!painted)
+              background = getComputedStyle(
+                document.documentElement,
+              ).backgroundColor;
             const tokenProbe = document.createElement('span');
             tokenProbe.style.color = 'var(--sys-red)';
             document.body.append(tokenProbe);
             const errorToken = getComputedStyle(tokenProbe).color;
             tokenProbe.remove();
             return {
-              borderColor: style.boxShadow.match(/rgba?\([^)]*\)/)?.[0] ?? '',
-              background: style.backgroundColor,
+              borderColor: getComputedStyle(ring).stroke,
+              background,
               errorToken,
             };
           });

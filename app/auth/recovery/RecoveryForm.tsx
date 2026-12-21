@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  startTransition,
   useActionState,
   useEffect,
   useRef,
@@ -12,7 +13,12 @@ import { AuthAlertNotification } from '../../../components/auth/AuthAlertNotific
 import { LabelInput } from '../../../components/auth/LabelInput';
 import { LoadingSubmitButton } from '../../../components/auth/LoadingSubmitButton';
 import { PasswordStrengthField } from '../../../components/auth/PasswordStrengthField';
-import { verifyRecovery, setNewPassword } from './actions';
+import {
+  establishRecoverySession,
+  setNewPassword,
+  verifyRecovery,
+} from './actions';
+import type { RecoveryOtpType } from '../../../lib/auth/recovery-callback';
 import styles from '../../../components/auth/smoke-login.module.css';
 
 function StepHeading({
@@ -99,25 +105,74 @@ export function PasswordForm() {
 
 export function RecoveryForm({
   tokenHash,
+  code = null,
+  tokenType = 'recovery',
   isStaffFlow = false,
 }: {
   tokenHash: string | null;
+  code?: string | null;
+  tokenType?: RecoveryOtpType;
   isStaffFlow?: boolean;
 }) {
   const { messages: m } = useLocaleMessages('en');
   const [result, action, pending] = useActionState(verifyRecovery, null);
+  const [hashState, setHashState] = useState<
+    'idle' | 'verifying' | 'ok' | 'invalid'
+  >('idle');
   const [dismissedResult, setDismissedResult] = useState<typeof result>(null);
   const [missingDismissed, setMissingDismissed] = useState(false);
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const backLinkRef = useRef<HTMLAnchorElement | null>(null);
   const prevStep = useRef<string | null>(null);
 
-  const step: 'password' | 'invalid' | 'verify' =
-    result?.status === 'ok'
+  useEffect(() => {
+    if (tokenHash || code) return;
+    const rawHash = window.location.hash;
+    if (!rawHash || rawHash.length <= 1) return;
+    const hashParams = new URLSearchParams(rawHash.slice(1));
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}`,
+    );
+    if (hashParams.get('error') || hashParams.get('error_code')) {
+      startTransition(() => setHashState('invalid'));
+      return;
+    }
+    const accessToken = hashParams.get('access_token');
+    const refreshToken = hashParams.get('refresh_token');
+    const hashType = hashParams.get('type');
+    if (
+      !accessToken ||
+      !refreshToken ||
+      (hashType && hashType !== 'recovery' && hashType !== 'invite')
+    ) {
+      startTransition(() => setHashState('invalid'));
+      return;
+    }
+    let cancelled = false;
+    startTransition(() => setHashState('verifying'));
+    void establishRecoverySession(accessToken, refreshToken).then((res) => {
+      if (cancelled) return;
+      startTransition(() =>
+        setHashState(res.status === 'ok' ? 'ok' : 'invalid'),
+      );
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [tokenHash, code]);
+
+  const step: 'password' | 'invalid' | 'verifying' | 'verify' =
+    result?.status === 'ok' || hashState === 'ok'
       ? 'password'
-      : !tokenHash || result?.status === 'invalid_link'
-        ? 'invalid'
-        : 'verify';
+      : hashState === 'verifying'
+        ? 'verifying'
+        : hashState === 'invalid' ||
+            (!tokenHash && !code) ||
+            result?.status === 'invalid_link'
+          ? 'invalid'
+          : 'verify';
 
   useEffect(() => {
     if (prevStep.current !== null && prevStep.current !== step) {
@@ -180,6 +235,16 @@ export function RecoveryForm({
     );
   }
 
+  if (step === 'verifying') {
+    return (
+      <StepHeading
+        headingRef={headingRef}
+        title={m['auth.recoveryVerifyTitle']}
+        subtitle={m['button.loading']}
+      />
+    );
+  }
+
   return (
     <>
       <StepHeading
@@ -189,6 +254,8 @@ export function RecoveryForm({
       />
       <form action={action} className={styles.stack}>
         <input type="hidden" name="token_hash" value={tokenHash ?? ''} />
+        <input type="hidden" name="code" value={code ?? ''} />
+        <input type="hidden" name="type" value={tokenType} />
         <LoadingSubmitButton status={pending ? 'pending' : 'idle'}>
           {m['auth.continue']}
         </LoadingSubmitButton>

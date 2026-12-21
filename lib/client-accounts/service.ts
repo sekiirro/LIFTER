@@ -163,6 +163,7 @@ export async function processClientSignup(
         date_of_birth: fields.dateOfBirth,
         username: fields.username,
         telegram_username: fields.telegramUsername,
+        locale: input.locale,
       },
     });
     if (completed.error) return signupResult('unavailable', input.locale);

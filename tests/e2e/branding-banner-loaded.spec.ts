@@ -434,9 +434,18 @@ async function expectInvalidInputContrast(page: Page) {
       throw new Error('Expected valid and invalid inputs');
     const color = getComputedStyle(invalid).color;
     const validColor = getComputedStyle(valid).color;
-    const control = invalid.closest<HTMLElement>('[class*="control"]');
+    const control = invalid.closest<HTMLElement>('[data-invalid="true"]');
     if (!control) throw new Error('Invalid registration control unavailable');
-    const background = getComputedStyle(control).backgroundColor;
+    // The approved field is transparent: measure against the first painted surface.
+    let painted: Element | null = control;
+    let background = 'rgba(0, 0, 0, 0)';
+    while (painted) {
+      background = getComputedStyle(painted).backgroundColor;
+      if (!/rgba\(.*,\s*0\)$|transparent/.test(background)) break;
+      painted = painted.parentElement;
+    }
+    if (!painted)
+      background = getComputedStyle(document.documentElement).backgroundColor;
     const channels = (value: string) =>
       value
         .match(/[\d.]+/g)

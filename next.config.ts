@@ -64,6 +64,8 @@ const nextConfig: NextConfig = {
     ];
     return [
       { source: '/auth/recovery', headers },
+      { source: '/auth/confirm', headers },
+      { source: '/auth/callback', headers },
       { source: '/register/:token', headers },
       { source: '/register/:token/:path*', headers },
     ];

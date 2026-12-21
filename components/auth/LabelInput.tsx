@@ -50,6 +50,8 @@ export type LabelInputProps = {
   onBlur?: () => void;
   /** P10W delta: ref to focus the read-only URL input on issuance success. */
   inputRef?: Ref<HTMLInputElement>;
+  /** Optional disabled state for pending form actions. */
+  disabled?: boolean;
 };
 
 export function LabelInput({
@@ -70,6 +72,8 @@ export function LabelInput({
   readOnly,
   onBlur,
   inputRef,
+  ariaLabel,
+  disabled,
 }: LabelInputProps) {
   const secret = type === 'password';
   const id = `lbi-${useId().replace(/:/g, '')}`;
@@ -89,6 +93,7 @@ export function LabelInput({
     if (!el) return;
     const measure = () => setW(Math.max(160, Math.round(el.clientWidth)));
     measure();
+    if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
@@ -102,6 +107,7 @@ export function LabelInput({
     if (!el) return;
     const measure = () => setLw(el.offsetWidth);
     measure();
+    if (typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
@@ -188,8 +194,10 @@ export function LabelInput({
           autoComplete={autoComplete}
           inputMode={inputMode}
           readOnly={readOnly}
+          disabled={disabled}
           required={required}
-          aria-invalid={invalid || undefined}
+          aria-label={ariaLabel}
+          aria-invalid={invalid}
           aria-describedby={describedBy}
           autoCorrect="off"
           autoCapitalize="off"
@@ -218,6 +226,7 @@ export function LabelInput({
           <button
             className={styles.eye}
             type="button"
+            disabled={disabled}
             data-show={show}
             onPointerDown={(e) => e.preventDefault()}
             onClick={reveal}

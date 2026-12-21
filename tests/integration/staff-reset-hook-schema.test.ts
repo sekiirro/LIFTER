@@ -39,9 +39,10 @@ async function claimRequest(
 }
 
 describe.skipIf(!LOCAL_STACK)('T044 staff reset hook schema', () => {
-  beforeAll(() => {
+  beforeAll(async () => {
     loadEnv();
     testUserId = randomUUID();
+    await db`delete from app_private.staff_password_reset_hook_requests`;
   });
 
   afterEach(async () => {

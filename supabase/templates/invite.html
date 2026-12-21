@@ -1,0 +1,192 @@
+<!doctype html>
+<html
+  lang="{{ if eq .Data.locale `ar` }}ar{{ else }}en{{ end }}"
+  dir="{{ if eq .Data.locale `ar` }}rtl{{ else }}ltr{{ end }}"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      {{ if eq .Data.locale `ar` }}فعّل حسابك في LIFTER{{ else }}Activate your
+      LIFTER staff account{{ end }}
+    </title>
+  </head>
+  <body
+    style="
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f5;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial,
+        sans-serif;
+      color: #18181b;
+    "
+  >
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="padding: 32px 16px"
+    >
+      <tr>
+        <td align="center">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 520px;
+              background-color: #ffffff;
+              border: 1px solid #e4e4e7;
+              border-radius: 12px;
+              padding: 32px;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  font-size: 18px;
+                  font-weight: 700;
+                  letter-spacing: -0.01em;
+                  color: #09090b;
+                  padding-bottom: 16px;
+                "
+              >
+                LIFTER
+              </td>
+            </tr>
+            {{ if eq .Data.locale `ar` }}
+            <tr>
+              <td
+                style="
+                  font-size: 20px;
+                  font-weight: 600;
+                  color: #09090b;
+                  padding-bottom: 12px;
+                "
+              >
+                فعّل حسابك كعضو في الفريق
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  font-size: 14px;
+                  line-height: 1.6;
+                  color: #3f3f46;
+                  padding-bottom: 24px;
+                "
+              >
+                اتدعيت تنضم لفريق LIFTER. دوس على الزر اللي تحت عشان تأكد الدعوة
+                وتختار كلمة السر. الرابط صالح لمدة 60 دقيقة ويُستخدم مرة واحدة.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom: 24px">
+                <a
+                  href="{{.SiteURL}}/auth/confirm?token_hash={{.TokenHash}}&amp;type=invite&amp;flow=staff&amp;locale=ar"
+                  style="
+                    display: inline-block;
+                    background-color: #09090b;
+                    color: #ffffff;
+                    text-decoration: none;
+                    font-size: 14px;
+                    font-weight: 600;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                  "
+                >
+                  فعّل حسابك
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  font-size: 12px;
+                  line-height: 1.5;
+                  color: #71717a;
+                  border-top: 1px solid #e4e4e7;
+                  padding-top: 16px;
+                  word-break: break-all;
+                "
+              >
+                لو الزر مفتحش، انسخ الرابط ده والصقه في المتصفح:<br />
+                <span dir="ltr"
+                  >{{.SiteURL}}/auth/confirm?token_hash={{.TokenHash}}&amp;type=invite&amp;flow=staff&amp;locale=ar</span
+                >
+              </td>
+            </tr>
+            {{ else }}
+            <tr>
+              <td
+                style="
+                  font-size: 20px;
+                  font-weight: 600;
+                  color: #09090b;
+                  padding-bottom: 12px;
+                "
+              >
+                Activate your staff account
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  font-size: 14px;
+                  line-height: 1.6;
+                  color: #3f3f46;
+                  padding-bottom: 24px;
+                "
+              >
+                You have been invited to join LIFTER. Use the button below to
+                verify your invitation and set your password. This single-use
+                link expires in 60 minutes.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-bottom: 24px">
+                <a
+                  href="{{.SiteURL}}/auth/confirm?token_hash={{.TokenHash}}&amp;type=invite&amp;flow=staff&amp;locale=en"
+                  style="
+                    display: inline-block;
+                    background-color: #09090b;
+                    color: #ffffff;
+                    text-decoration: none;
+                    font-size: 14px;
+                    font-weight: 600;
+                    padding: 12px 20px;
+                    border-radius: 8px;
+                  "
+                >
+                  Activate account
+                </a>
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  font-size: 12px;
+                  line-height: 1.5;
+                  color: #71717a;
+                  border-top: 1px solid #e4e4e7;
+                  padding-top: 16px;
+                  word-break: break-all;
+                "
+              >
+                If the button does not open, copy and paste this link into your
+                browser:<br />
+                <span dir="ltr"
+                  >{{.SiteURL}}/auth/confirm?token_hash={{.TokenHash}}&amp;type=invite&amp;flow=staff&amp;locale=en</span
+                >
+              </td>
+            </tr>
+            {{ end }}
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -1,6 +1,6 @@
 import 'server-only';
 import { getActor } from '../auth/actor';
-import { sendRecoveryEmail } from '../auth/recovery-link';
+import { sendStaffInvitationEmail } from '../auth/recovery-link';
 import { createAdminClient } from '../supabase/admin';
 import { createSessionClient } from '../supabase/server';
 import { isUuid, type StaffProvisionError, type TeamRole } from './team';
@@ -11,6 +11,7 @@ export type StaffProvisionInput = {
   email: string;
   role: TeamRole;
   workspaceIds: string[];
+  locale?: 'en' | 'ar';
   salary?: {
     amountMinor: string;
     currency: string;
@@ -99,6 +100,9 @@ export async function provisionStaff(
       user_metadata: {
         display_name: input.name.trim(),
         po_provision_key: input.idempotencyKey,
+        ...(input.locale === 'en' || input.locale === 'ar'
+          ? { locale: input.locale }
+          : {}),
       },
     });
     if (created.error) {
@@ -156,11 +160,14 @@ export async function provisionStaff(
   }
 
   if (!claimData.setup_email_sent) {
-    const recovery = await sendRecoveryEmail(userId);
-    if (recovery.status !== 'ok')
+    const invitation = await sendStaffInvitationEmail(
+      userId,
+      input.locale === 'ar' ? 'ar' : 'en',
+    );
+    if (invitation.status !== 'ok')
       return {
         ok: false,
-        code: recovery.status === 'denied' ? 'not_permitted' : 'unavailable',
+        code: invitation.status === 'denied' ? 'not_permitted' : 'unavailable',
       };
     const marked = await client.rpc('po_mark_staff_setup_email_sent', {
       p_idempotency_key: input.idempotencyKey,
@@ -221,7 +228,7 @@ export async function resendStaffSetupEmail(
   const actor = await getActor();
   if (!actor || actor.role !== 'platform_owner')
     return { ok: false, code: 'not_permitted' };
-  const sent = await sendRecoveryEmail(userId);
+  const sent = await sendStaffInvitationEmail(userId);
   if (sent.status === 'ok') return { ok: true };
   return {
     ok: false,
