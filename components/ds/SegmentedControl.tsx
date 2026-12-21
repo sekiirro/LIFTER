@@ -87,7 +87,7 @@ export function SegmentedControl<T extends string>({
           onClick={() => onValueChange(segment.value)}
           onKeyDown={(event) => onKeyDown(event, i)}
           className={cn(
-            'relative z-10 min-w-0 truncate rounded-[calc(var(--radius-lg)-var(--segment-inset))] px-3 text-subheadline font-medium transition-colors pointer-coarse:min-h-[var(--hit-min)]',
+            'relative z-10 min-w-0 truncate rounded-[calc(var(--radius-lg)-var(--segment-inset))] px-3 text-subheadline font-medium transition-colors max-lg:min-h-11 pointer-coarse:min-h-11',
             segment.value === value ? 'text-label' : 'text-label-secondary',
           )}
         >

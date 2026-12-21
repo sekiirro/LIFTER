@@ -126,7 +126,6 @@ export function HomeInsights(props: Props) {
           chartData={collectionsSparkline}
           chartEmptyLabel={copy.s.noHistory}
           chartAriaLabel={copy.t['s90.dash.collections.trend']}
-          className="col-span-2 @sm:col-span-6 @2xl:col-span-1"
         />
         <StatsCardAdapter
           as="static"
@@ -141,8 +140,6 @@ export function HomeInsights(props: Props) {
           formatNumeric={(n) => formatCount(n, locale)}
           valueIsText={props.activeClients === null}
           description={copy.s.tabClients}
-          chartEmptyLabel={copy.s.noHistory}
-          className="col-span-1 @sm:col-span-2 @2xl:col-span-1"
         />
         <StatsCardAdapter
           as="link"
@@ -158,8 +155,6 @@ export function HomeInsights(props: Props) {
           formatNumeric={(n) => formatCount(n, locale)}
           valueIsText={props.followUpsUnavailable}
           description={copy.t['s89.kpi.period.last30Days']}
-          chartEmptyLabel={copy.s.noHistory}
-          className="col-span-1 @sm:col-span-2 @2xl:col-span-1"
         />
         <PendingApprovalsCard
           count={props.approvals}

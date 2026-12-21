@@ -10,18 +10,21 @@ import {
 } from '../../lib/design/preferences';
 import { useLocaleMessages } from '../../lib/i18n/LocaleProvider';
 import { CinematicSwitcher } from './CinematicSwitcher';
+import { startThemeIrisTransition } from '../shell/transitions/transition-helpers';
 
 export function ThemeSwitcher({
   value,
   locale = 'en',
   onChange,
   scale,
+  useIrisTransition = false,
 }: {
   value: ThemePreference;
   label?: string;
   locale?: 'en' | 'ar';
   onChange?: (theme: 'dark' | 'light') => void;
   scale?: number;
+  useIrisTransition?: boolean;
 }) {
   const currentLocale = useLocaleMessages(locale).locale;
   const documentTheme = useDocumentTheme();
@@ -52,10 +55,14 @@ export function ThemeSwitcher({
 
   const choose = (target: string) => {
     if ((target !== 'dark' && target !== 'light') || target === theme) return;
-    setSelection({ base: value, value: target });
-    document.cookie = serializePreferenceCookie(THEME_COOKIE, target);
-    document.documentElement.dataset.theme = target;
-    onChange?.(target);
+    const apply = () => {
+      setSelection({ base: value, value: target });
+      document.cookie = serializePreferenceCookie(THEME_COOKIE, target);
+      document.documentElement.dataset.theme = target;
+      onChange?.(target);
+    };
+    if (useIrisTransition) startThemeIrisTransition(apply);
+    else apply();
   };
 
   return (

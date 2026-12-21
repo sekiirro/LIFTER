@@ -86,7 +86,7 @@ function stepsFor(
   if (row.kind === 'approval') add(c.sp_signup, row.arrived);
   if (row.kind === 'replacement') add(c.sp_req, row.arrived);
   if (row.kind === 'exp_soon') add(c.sp_notice, row.arrived);
-  for (const activity of row.item.activities) {
+  for (const activity of row.item?.activities ?? []) {
     const at = activity.createdAt ? Date.parse(activity.createdAt) : Number.NaN;
     if (!Number.isNaN(at))
       add(stageLabel(activity.stage, messages), at, overdue ? 'lateseg' : '');
@@ -129,6 +129,7 @@ export function Inspector({
   lang,
   now,
   messages,
+  copy,
   open,
   onClose,
   onRead,
@@ -139,12 +140,13 @@ export function Inspector({
   lang: Lang;
   now: number;
   messages: Record<string, string>;
+  copy?: ReturnType<typeof copyFor>;
   open: boolean;
   onClose: () => void;
   onRead: (key: string, read: boolean) => void;
   onSelect: (key: string) => void;
 }) {
-  const c = copyFor(lang);
+  const c = copy ?? copyFor(lang);
   const cls = `insp${open ? ' open' : ''}`;
   if (!row)
     return (
@@ -174,11 +176,20 @@ export function Inspector({
 
   const steps = stepsFor(row, lang, now, messages);
   const left = Math.max(0, row.dueDays ?? 0);
-  const readText = row.read
-    ? fill(c.readOn, { t: fWhen(row.readAt ?? now, lang, now) })
-    : '';
+  const readText =
+    row.read && row.platform
+      ? c.readS
+      : row.read
+        ? fill(c.readOn, { t: fWhen(row.readAt ?? now, lang, now) })
+        : '';
   return (
-    <aside className={cls} aria-label={c.insp} tabIndex={-1}>
+    <aside
+      className={cls}
+      aria-label={c.insp}
+      role={row.platform && open ? 'dialog' : undefined}
+      aria-modal={row.platform && open ? true : undefined}
+      tabIndex={-1}
+    >
       {/* Keyed by item so the content fade replays on selection only. */}
       <div className="ib-in" key={row.key}>
         <div className="ih">
@@ -190,10 +201,11 @@ export function Inspector({
             <Icon n={KIND_ICON[row.kind]} c="s14" />
           </span>
           <span className="ty">
-            {(row.dueDays ?? 0) < 0 &&
-            (row.kind === 'review' || row.kind === 'plan')
-              ? c[`it_${row.kind}_late`]
-              : c[`it_${row.kind}`]}
+            {row.platform?.label ??
+              ((row.dueDays ?? 0) < 0 &&
+              (row.kind === 'review' || row.kind === 'plan')
+                ? c[`it_${row.kind}_late`]
+                : c[`it_${row.kind}`])}
           </span>
           <span className="rs">
             {row.read ? (
@@ -225,13 +237,15 @@ export function Inspector({
             <p className="cut">{row.packageName || row.context}</p>
           </div>
         </div>
-        <p className="isent">
-          <Sentence text={sentenceFor(row, lang, now)} name={row.name} />
-        </p>
+        {row.platform ? null : (
+          <p className="isent">
+            <Sentence text={sentenceFor(row, lang, now)} name={row.name} />
+          </p>
+        )}
         <div className="iact">
           {row.href ? (
             <Link className="btn primary" href={row.href}>
-              {c[`go_${row.kind}`]}
+              {row.platform?.destination ?? c[`go_${row.kind}`]}
               <Icon n="arrow" c="s14 flip" />
             </Link>
           ) : null}
@@ -268,11 +282,12 @@ export function Inspector({
             <Icon n={row.status.icon} />
             <div>
               <b>
-                {fill(c[`stl_${row.kind}`], {
-                  d: fOn(row.due ?? row.arrived, lang, now),
-                })}
+                {row.platform?.label ??
+                  fill(c[`stl_${row.kind}`], {
+                    d: fOn(row.due ?? row.arrived, lang, now),
+                  })}
               </b>
-              <small>{c[`sts_${row.kind}`]}</small>
+              {row.platform ? null : <small>{c[`sts_${row.kind}`]}</small>}
             </div>
           </div>
         </div>
@@ -297,29 +312,31 @@ export function Inspector({
           </div>
         ) : null}
 
-        <div className="isec">
-          <h3>{c.stepsT}</h3>
-          <ol className="steps">
-            {steps.map((step, i) => (
-              <li
-                key={`${step.label}${step.at}${i}`}
-                className={step.cls}
-                style={{ '--i': i } as React.CSSProperties}
-              >
-                <span className="sd" aria-hidden="true" />
-                <span>
-                  <span className="sl">
-                    {step.label}
-                    {step.tag ? (
-                      <span className="stag"> {step.tag}</span>
-                    ) : null}
+        {row.platform ? null : (
+          <div className="isec">
+            <h3>{c.stepsT}</h3>
+            <ol className="steps">
+              {steps.map((step, i) => (
+                <li
+                  key={`${step.label}${step.at}${i}`}
+                  className={step.cls}
+                  style={{ '--i': i } as React.CSSProperties}
+                >
+                  <span className="sd" aria-hidden="true" />
+                  <span>
+                    <span className="sl">
+                      {step.label}
+                      {step.tag ? (
+                        <span className="stag"> {step.tag}</span>
+                      ) : null}
+                    </span>
                   </span>
-                </span>
-                <span className="stm">{step.time}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
+                  <span className="stm">{step.time}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
 
         <div className="isec">
           <dl className="facts">
@@ -372,7 +389,11 @@ export function Inspector({
             <dt>{c.f_read}</dt>
             <dd>
               <span>
-                {row.read ? fFull(row.readAt ?? now, lang) : c.f_notRead}
+                {row.read
+                  ? row.platform
+                    ? c.readS
+                    : fFull(row.readAt ?? now, lang)
+                  : c.f_notRead}
               </span>
             </dd>
           </dl>

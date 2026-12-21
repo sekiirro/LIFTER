@@ -6,6 +6,7 @@
  * toolbar, keyboard model and read-state choreography. Data and read state come
  * from the same store as the bell panel.
  */
+import { Zap } from 'lucide-react';
 import { PageHeader } from '../ds/PageHeader';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -46,6 +47,7 @@ import {
   peekPriorities,
   setPriorityRead,
   usePriorities,
+  type PrioritiesState,
 } from '../../lib/priorities/store';
 import { ownerHref } from '../shell/owner-navigation';
 import { useShellCopy } from '../shell/wo/hooks';
@@ -260,23 +262,82 @@ function Row({
 }
 
 export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
-  const { m, locale } = useShellCopy();
-  const lang: Lang = locale === 'ar' ? 'ar' : 'en';
-  const c = copyFor(lang);
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const { locale, m } = useShellCopy();
   const store = usePriorities(workspaceId);
-  const params = useSearchParams();
-  const wide = useMediaQuery('(min-width: 1360px)');
   const now = useNow();
   const facts = useClientFacts(
     workspaceId,
     store.status === 'ready' ? (store.arrivals?.seq ?? 0) + 1 : 0,
   );
-
   const rows = useMemo(
-    () => store.items.map((item) => toRow(item, lang, now, workspaceId, facts)),
-    [store.items, lang, now, workspaceId, facts],
+    () =>
+      store.items.map((item) => toRow(item, locale, now, workspaceId, facts)),
+    [store.items, locale, now, workspaceId, facts],
   );
+  const onRead = useCallback(
+    (key: string, read: boolean) => setPriorityRead(workspaceId, key, read),
+    [workspaceId],
+  );
+  return (
+    <PrioritiesDirectory
+      rows={rows}
+      store={store}
+      workspaceId={workspaceId}
+      now={now}
+      onRead={onRead}
+      onMarkAll={() => markAllPrioritiesRead(workspaceId)}
+      onRetry={() => loadPriorities(workspaceId)}
+      onRefresh={() => loadPriorities(workspaceId, { silent: true })}
+      getUnread={() => peekPriorities(workspaceId).unreadCount}
+      announcement={formatPriorityAnnouncement(
+        store.announcement,
+        new Map(store.items.map((item) => [item.key, item])),
+        m,
+      )}
+    />
+  );
+}
+
+export function PrioritiesDirectory({
+  rows,
+  store,
+  now,
+  workspaceId,
+  scopeName,
+  emptyHref = '/',
+  copy,
+  onRead,
+  onMarkAll,
+  onRetry,
+  onRefresh,
+  getUnread,
+  announcement: storeAnnouncement,
+  onLoadMore,
+}: {
+  rows: PriorityRow[];
+  store: Pick<
+    PrioritiesState,
+    'status' | 'totalCount' | 'unreadCount' | 'updatedAt' | 'stale' | 'busy'
+  > &
+    Partial<Pick<PrioritiesState, 'arrivals' | 'announcement'>>;
+  now: number;
+  workspaceId?: string;
+  scopeName?: string;
+  emptyHref?: string;
+  copy?: ReturnType<typeof copyFor>;
+  onRead: (key: string, read: boolean) => Promise<boolean | void>;
+  onMarkAll: () => Promise<boolean | void>;
+  onRetry: () => unknown;
+  onRefresh: () => unknown;
+  getUnread: () => number;
+  announcement?: string;
+  onLoadMore?: () => void;
+}) {
+  const { m, locale: lang } = useShellCopy();
+  const c = copy ?? copyFor(lang);
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
+  const params = useSearchParams();
+  const wide = useMediaQuery('(min-width: 1360px)');
   const byKey = useMemo(() => new Map(rows.map((r) => [r.key, r])), [rows]);
 
   const [scope, setScope] = useState<'all' | 'unread'>('all');
@@ -316,14 +377,16 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
     return () => pendingTimers.forEach((t) => window.clearTimeout(t));
   }, []);
 
-  /* The header lives in the shell toolbar row, as in the prototype. */
+  /* WO header lives in the shell toolbar row; PO header lives inside the page content area. */
   const mounted = useSyncExternalStore(
     noSubscribe,
     () => true,
     () => false,
   );
-  const slot = mounted ? document.getElementById('pr-head-slot') : null;
-  const workspaceName = slot?.dataset.workspaceName ?? '';
+  const isPo = !workspaceId;
+  const slot =
+    mounted && !isPo ? document.getElementById('pr-head-slot') : null;
+  const workspaceName = scopeName ?? slot?.dataset.workspaceName ?? '';
 
   const q = normalize(query);
   const visible = useMemo(
@@ -508,17 +571,10 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
   }, [store.arrivals, later]);
 
   useEffect(() => {
-    if (!store.announcement.seq) return;
+    if (!store.announcement?.seq || !storeAnnouncement) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setAnnouncement(
-      formatPriorityAnnouncement(
-        store.announcement,
-        new Map(store.items.map((i) => [i.key, i])),
-        m,
-      ),
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store.announcement.seq]);
+    setAnnouncement(storeAnnouncement);
+  }, [store.announcement?.seq, storeAnnouncement]);
 
   const say = useCallback(
     (message: string) => {
@@ -566,16 +622,16 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
         setLinger((s) => new Set(s).add(key));
         later(() => collapse(key), reducedMotion() ? 0 : 700);
       }
-      void setPriorityRead(workspaceId, key, read).then((ok) => {
+      void onRead(key, read).then((ok) => {
         if (ok === false) say(c.t_fail);
       });
     },
-    [scope, selected, later, collapse, workspaceId, say, c.t_fail],
+    [scope, selected, later, collapse, onRead, say, c.t_fail],
   );
 
   const markAll = () => {
     setConfirm(null);
-    const count = peekPriorities(workspaceId).unreadCount;
+    const count = getUnread();
     // Dots clear in a short wave; in Unread the rows stay, then leave together.
     const leaving =
       scope === 'unread'
@@ -586,7 +642,7 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
       setMarking(true);
       setLinger((s) => new Set([...s, ...leaving]));
     }
-    void markAllPrioritiesRead(workspaceId).then((ok) => {
+    void onMarkAll().then((ok) => {
       say(ok === false ? c.t_fail : fill(c.t_allread, { n: count }));
       later(
         () => {
@@ -780,7 +836,7 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
       <button
         type="button"
         className="btn primary"
-        onClick={() => void loadPriorities(workspaceId)}
+        onClick={() => void onRetry()}
       >
         <Icon n="retry" c="s14" />
         {c.retry}
@@ -791,18 +847,24 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
       'empty',
       c.e_none_t,
       c.e_none_s,
-      <>
-        <Link
-          className="btn"
-          href={`/registration-links?workspace=${workspaceId}`}
-        >
-          <Icon n="link" c="s14" />
+      workspaceId ? (
+        <>
+          <Link
+            className="btn"
+            href={`/registration-links?workspace=${workspaceId}`}
+          >
+            <Icon n="link" c="s14" />
+            {c.e_links}
+          </Link>
+          <Link className="btn ghost" href={ownerHref('clients', workspaceId)}>
+            {c.e_clients}
+          </Link>
+        </>
+      ) : (
+        <Link className="btn" href={emptyHref}>
           {c.e_links}
         </Link>
-        <Link className="btn ghost" href={ownerHref('clients', workspaceId)}>
-          {c.e_clients}
-        </Link>
-      </>,
+      ),
     );
   else if (!sections.length)
     body = query
@@ -924,7 +986,7 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
   const head = (
     <PageHeader
       className="pr pr-head"
-      icon={<Icon n="bolt" />}
+      icon={isPo ? <Zap aria-hidden="true" /> : <Icon n="bolt" />}
       title={c.title}
       subtitle={
         <span className="subtitle">
@@ -997,11 +1059,18 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
   return (
     <main
       className={`pr prio${entering ? ' entering' : ''}${marking ? ' marking' : ''}`}
+      data-po-priorities={isPo ? '' : undefined}
       dir={dir}
       ref={root}
     >
       <ThemeStyle />
-      {slot ? createPortal(head, slot) : <h1 className="sr">{c.title}</h1>}
+      {isPo ? (
+        head
+      ) : slot ? (
+        createPortal(head, slot)
+      ) : (
+        <h1 className="sr">{c.title}</h1>
+      )}
       {solo ? null : loading ? (
         <SkeletonBar />
       ) : (
@@ -1122,7 +1191,7 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
           <button
             type="button"
             className="lnk"
-            onClick={() => void loadPriorities(workspaceId, { silent: true })}
+            onClick={() => void onRefresh()}
           >
             {c.retry}
           </button>
@@ -1154,6 +1223,23 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
             <div className="plate" ref={plate} aria-hidden="true" />
             <div className="lc" ref={content}>
               {body}
+              {onLoadMore && ready ? (
+                <div className="lfoot">
+                  <span>
+                    {fill(c.showing, { a: rows.length, b: store.totalCount })}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn sm"
+                    disabled={store.busy}
+                    onClick={onLoadMore}
+                  >
+                    {fill(c.gMore, {
+                      n: Math.min(50, store.totalCount - rows.length),
+                    })}
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </section>
@@ -1166,6 +1252,7 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
             lang={lang}
             now={now}
             messages={m}
+            copy={copy}
             open={overlayOpen}
             onClose={closeDetail}
             onRead={setRead}

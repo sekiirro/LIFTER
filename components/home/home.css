@@ -205,18 +205,15 @@
 }
 @container (min-width: 40rem) {
   .home-kpi-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .home-kpi-grid > :nth-child(1) {
-    grid-column: span 6;
-  }
-  .home-kpi-grid > :nth-child(n + 2) {
-    grid-column: span 2;
+  .home-kpi-grid > :nth-child(n) {
+    grid-column: span 1;
   }
 }
-@container (min-width: 80rem) {
+@container (min-width: 64rem) {
   .home-kpi-grid {
-    grid-template-columns: minmax(0, 1.7fr) repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
     column-gap: 1.5rem;
   }
   .home-kpi-grid > :nth-child(n) {
@@ -364,7 +361,15 @@
     border-bottom: 0;
   }
   .mini-chart-column {
+    overflow: clip;
     border-bottom: 1px solid var(--separator-opaque);
+  }
+  .mini-chart-column > button {
+    max-block-size: 100%;
+    padding-block-start: 6px;
+  }
+  .mini-chart-column > button > span:first-child {
+    max-block-size: 86px;
   }
 }
 @container (max-width: 300px) {
@@ -377,6 +382,16 @@
   [data-home-dashboard] :is(button, a[href]) {
     min-inline-size: 44px;
     min-block-size: 44px;
+  }
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  .home-payments-select {
+    position: relative;
+  }
+  .home-payments-select::after {
+    content: '';
+    position: absolute;
+    inset: -13px;
   }
 }
 
@@ -521,11 +536,19 @@
   background: var(--bg-grouped-secondary);
   box-shadow: 0 2px 10px rgb(0 0 0 / 10%);
 }
-[data-shell-topbar][data-floating] [data-shell-control='notifications'] button {
+[data-shell-topbar][data-floating]
+  :is([data-shell-control='notifications'], [data-shell-control='search'])
+  button {
   background: transparent;
 }
 [data-shell-topbar][data-floating]
-  [data-shell-control='notifications']
+  :is([data-shell-control='notifications'], [data-shell-control='search'])
   button:hover {
   background: var(--fill-tertiary);
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  [data-shell-topbar][data-floating] > button {
+    inline-size: var(--hit-min);
+    block-size: var(--hit-min);
+  }
 }

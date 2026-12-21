@@ -186,6 +186,7 @@ export function WoShell({
             theme={theme}
             workspaceId={workspace?.id}
             workspaceName={workspace?.label}
+            onOpenSearch={openSearch}
           />
           <div
             id="wo-content"

@@ -372,6 +372,15 @@ type PageTransitionProps = React.ComponentProps<'div'> & {
   pageKey?: React.Key;
 };
 
+const HORIZONTAL_EFFECTS = new Set<Effect>([
+  'slide',
+  'push',
+  'wipe',
+  'bands',
+  'flow',
+  'chop',
+]);
+
 function PageTransition({
   effect = 'fade',
   pageKey,
@@ -439,9 +448,14 @@ function PageTransition({
     markRoot();
     refreshStyle();
     const named = types.find((type): type is Effect => type in EFFECTS);
+    const active = named ?? effectRef.current;
+    const isRtl =
+      typeof document !== 'undefined' && document.documentElement.dir === 'rtl';
+    const rawBack = types.includes('nav-back');
+    const back = HORIZONTAL_EFFECTS.has(active) ? rawBack !== isRtl : rawBack;
     const enter = frameOf(localRef.current!, pointRef.current);
-    return (reduce ? instant : EFFECTS[named ?? effectRef.current])(
-      types.includes('nav-back'),
+    return (reduce ? instant : EFFECTS[active])(
+      back,
       enter,
       exitRef.current ?? enter,
     );

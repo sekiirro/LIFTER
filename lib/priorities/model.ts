@@ -204,7 +204,8 @@ export type PriorityRow = {
   dueDays: number | null;
   read: boolean;
   readAt: number | null;
-  item: PriorityItem;
+  item?: PriorityItem;
+  platform?: { label: string; destination: string };
 };
 
 const CLIENT_ID =

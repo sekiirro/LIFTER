@@ -30,5 +30,5 @@ export const s93LbAr = {
   's93.lb.reviewDeniedTitle': 'لمالك المنصة بس',
   's93.lb.reviewDeniedBody':
     'مالك المنصة بس هو اللي يقدر يراجع ويعتمد نتايج لوحة المتصدرين الشهرية.',
-  's93.lb.backToLeaderboard': 'رجوع لأعلى 5',
+  's93.lb.backToLeaderboard': 'رجوع للوحة الترتيب',
 } as const;

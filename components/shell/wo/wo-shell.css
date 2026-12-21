@@ -140,7 +140,7 @@
     pointer-events: auto;
   }
   [data-owner-shell] [data-client-record-header] {
-    padding-inline: 52px 180px;
+    padding-inline: 52px 268px;
   }
 }
 [data-owner-shell] [data-client-record-header] {

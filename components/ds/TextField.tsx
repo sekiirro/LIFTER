@@ -69,9 +69,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             id={fieldId}
             aria-invalid={error ? true : undefined}
             aria-describedby={note ? noteId : undefined}
-            className="h-full min-w-0 flex-1 bg-transparent text-body text-label outline-none max-lg:[font-size:max(16px,var(--type-body-size))] placeholder:text-label-secondary disabled:opacity-40"
-            // The wrapper carries the focus ring (focus-within); the unlayered global :focus-visible rule would otherwise draw a second box.
-            style={{ outline: 'none' }}
+            className="ds-textfield-input h-full min-w-0 flex-1 bg-transparent text-body text-label outline-none max-lg:[font-size:max(16px,var(--type-body-size))] placeholder:text-label-secondary disabled:opacity-40"
             {...props}
           />
           {end}

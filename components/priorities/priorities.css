@@ -3,7 +3,7 @@
  * Colors are the --pr-* palette in lib/design/tokens.ts. Fonts are the app's.
  * Decorative row and section rules are omitted on purpose (PO: no dividers).
  */
-/* Prototype header: 48px row, 16px above, 24px inline. */
+/* Prototype header: 48px row, 16px above, 24px inline (WO only; PO uses in-page PageHeader). */
 [data-owner-shell]:has(main.pr.prio) [data-shell-topbar] {
   min-height: 64px;
   padding: 16px 24px 0;
@@ -19,7 +19,7 @@
     padding: 8px 12px 0;
     gap: 4px;
   }
-  .pr.pr-head {
+  [data-owner-shell] .pr.pr-head {
     padding-inline-start: 0;
   }
 }
@@ -35,7 +35,8 @@
   }
 }
 /* #wo-content is a view-transition stacking context; lift it while the detail overlays. */
-[data-owner-shell] #wo-content:has(.pr.prio .insp.open) {
+[data-owner-shell] #wo-content:has(.pr.prio .insp.open),
+[data-platform-shell] #po-content:has(.pr.prio .insp.open) {
   view-transition-name: none;
 }
 
@@ -487,6 +488,19 @@
   min-height: 420px;
   padding: 0 24px;
   background: var(--pr-bg);
+
+  &[data-po-priorities] {
+    height: calc(100dvh - var(--tp-topbar-h, 52px));
+    padding: 16px 24px 0;
+  }
+  &[data-po-priorities] > .pr-head {
+    padding-inline-start: 0;
+    margin-block-end: 16px;
+    flex: none;
+  }
+  &[data-po-priorities] > .bar {
+    padding: 0 0 12px;
+  }
 
   & .bar {
     display: flex;
@@ -1782,6 +1796,10 @@
   .pr.prio {
     padding: 0 16px;
 
+    &[data-po-priorities] {
+      padding: 16px 16px 0;
+    }
+
     & .bar {
       flex-wrap: wrap;
       row-gap: 10px;
@@ -1798,6 +1816,45 @@
     }
   }
 }
+@media (max-width: 1023px), (pointer: coarse) {
+  .pr {
+    & .ib,
+    & .newpill {
+      min-width: 44px;
+      min-height: 44px;
+      height: 44px;
+    }
+    & .seg > button {
+      min-height: 44px;
+      height: 44px;
+    }
+    & .seg-pill {
+      height: 44px;
+    }
+    & .chip {
+      min-height: 44px;
+      height: 44px;
+    }
+    & .btn.sm.mark-all {
+      min-width: 44px;
+      min-height: 44px;
+      height: 44px;
+    }
+    & .search input {
+      height: 44px;
+      font-size: 16px;
+    }
+    & .search > .i {
+      top: 15px;
+    }
+    & .search .clr {
+      top: 0;
+      inset-inline-end: 0;
+      width: 44px;
+      height: 44px;
+    }
+  }
+}
 @media (max-width: 767px) {
   /* room for the shell's mobile tab bar */
   .pr.prio {
@@ -1809,10 +1866,7 @@
 @media (max-width: 719px) {
   .pr.pr-head {
     & .rel,
-    & [data-page-icon],
-    & .kbd-btn,
-    & .wsl,
-    & .wsl + .dot {
+    & .kbd-btn {
       display: none;
     }
     & .subtitle {
@@ -1823,9 +1877,26 @@
       font-size: 21px;
     }
   }
+  [data-owner-shell] .pr.pr-head {
+    & [data-page-icon],
+    & .wsl,
+    & .wsl + .dot {
+      display: none;
+    }
+  }
   .pr.prio {
     --rowh: 64px;
     padding: 0 12px;
+
+    &[data-po-priorities] {
+      padding: 12px 12px 0;
+    }
+    &[data-po-priorities] > .pr-head {
+      margin-block-end: 12px;
+    }
+    &[data-po-priorities] > .bar {
+      padding: 0 0 8px;
+    }
 
     & .bar {
       gap: 8px;
@@ -2090,7 +2161,7 @@
 
 /* One stack for both locales: SF Pro for Latin, SF Arabic for Arabic (no Arial/Segoe fallback). */
 html :is(.pr, .bpanel, .cpop) {
-  font-family: 'SF Pro', 'SF Arabic', var(--font-latin);
+  font-family: var(--font-body);
 }
 
 /* Mark all as read: rows clear one after another (capped near 300ms). */

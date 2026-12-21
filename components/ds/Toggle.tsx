@@ -7,6 +7,7 @@ import { cn } from '../../lib/utils';
 /** HIG toggle (switch): 51x31 on touch, 38x22 on pointer. Label is always present for assistive tech. */
 export function Toggle({
   label,
+  labelAccessory,
   checked,
   onCheckedChange,
   disabled,
@@ -15,6 +16,7 @@ export function Toggle({
   className,
 }: {
   label: ReactNode;
+  labelAccessory?: ReactNode;
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
   disabled?: boolean;
@@ -23,18 +25,34 @@ export function Toggle({
   className?: string;
 }) {
   const id = useId();
+  const labelElement = (
+    <label htmlFor={id} className="block text-body text-label">
+      {label}
+    </label>
+  );
   return (
     <div className={cn('flex items-center justify-between gap-4', className)}>
       <div className={cn('min-w-0', hideLabel && 'sr-only')}>
-        <label htmlFor={id} className="block text-body text-label">
-          {label}
-        </label>
+        {labelAccessory ? (
+          <div className="flex items-center gap-1">
+            {labelElement}
+            {labelAccessory}
+          </div>
+        ) : (
+          labelElement
+        )}
         {description ? (
-          <p className="text-footnote text-label-secondary">{description}</p>
+          <p
+            id={`${id}-description`}
+            className="text-footnote text-label-secondary"
+          >
+            {description}
+          </p>
         ) : null}
       </div>
       <Switch.Root
         id={id}
+        aria-describedby={description ? `${id}-description` : undefined}
         checked={checked}
         onCheckedChange={onCheckedChange}
         disabled={disabled}

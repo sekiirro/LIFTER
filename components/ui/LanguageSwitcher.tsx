@@ -6,17 +6,20 @@ import { captureClientLocale } from '../../lib/i18n/client';
 import { useLocaleMessages } from '../../lib/i18n/LocaleProvider';
 import { CinematicSwitcher } from './CinematicSwitcher';
 import { useDocumentTheme } from './useDocumentTheme';
+import { startLocaleFadeTransition } from '../shell/transitions/transition-helpers';
 
 export function LanguageSwitcher({
   value,
   label,
   onChange,
   scale,
+  useLocaleFade = false,
 }: {
   value: Locale;
   label?: string;
   onChange?: (locale: Locale) => void;
   scale?: number;
+  useLocaleFade?: boolean;
 }) {
   const { locale, messages } = useLocaleMessages(value);
   const documentTheme = useDocumentTheme();
@@ -41,11 +44,15 @@ export function LanguageSwitcher({
           }),
         );
       });
-    const canFade =
-      typeof document.startViewTransition === 'function' &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (canFade) document.startViewTransition(apply);
-    else apply();
+    if (useLocaleFade) {
+      startLocaleFadeTransition(apply);
+    } else {
+      const canFade =
+        typeof document.startViewTransition === 'function' &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (canFade) document.startViewTransition(apply);
+      else apply();
+    }
     onChange?.(next);
   };
 

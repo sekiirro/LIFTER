@@ -57,6 +57,8 @@ export function activeOwnerDestination(
     path.startsWith('/trainer-check-ins/')
   )
     return 'team';
+  if (path === '/workout-templates' || path.startsWith('/workout-templates/'))
+    return 'exercise';
   return (Object.keys(ownerDestinations) as OwnerDestination[]).find((key) => {
     const { href } = ownerDestinations[key];
     return path === href || (href !== '/' && path.startsWith(href + '/'));
@@ -128,6 +130,7 @@ export function ownerSidebarGroups(
       '/exercise-library?tab=templates',
       '/exercise-library',
       'templates',
+      '/workout-templates',
     ),
   ];
   const foodLinks = [
@@ -268,12 +271,9 @@ export function activeOwnerSidebarLink(
   if (!link.activePath) return false;
   const matches = (base: string) =>
     pathname === base || pathname.startsWith(`${base}/`);
-  if (
-    !matches(link.activePath) &&
-    !(link.activeAlias && matches(link.activeAlias))
-  )
-    return false;
-  if (link.activeTab) return tab === link.activeTab;
+  const onAlias = Boolean(link.activeAlias && matches(link.activeAlias));
+  if (!matches(link.activePath) && !onAlias) return false;
+  if (link.activeTab) return onAlias || tab === link.activeTab;
   if (link.id === 'exercise-library' || link.id === 'food-library')
     return tab !== 'templates';
   return true;

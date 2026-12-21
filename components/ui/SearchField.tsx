@@ -10,7 +10,7 @@ export function SearchField({
   return (
     <label
       className={cn(
-        'ui-glass flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
+        'flex min-h-11 min-w-0 items-center gap-2 rounded-xl border border-separator/70 bg-fill-quaternary px-3 transition-colors focus-within:border-transparent focus-within:bg-fill-tertiary focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring',
         className,
       )}
     >

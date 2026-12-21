@@ -8,6 +8,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  type GroupId,
+  type Lang,
+  type PriorityRow,
   copyFor,
   FAMILY,
   fill,
@@ -17,9 +20,9 @@ import {
   rowLabel,
   summarize,
   toRow,
-  type Lang,
   plural,
 } from '../../lib/priorities/model';
+import type { PriorityCopy } from '../../lib/i18n/messages/s101-priorities.en';
 import {
   loadPriorities,
   markAllPrioritiesRead,
@@ -53,14 +56,88 @@ export function BellPanel({
   closing: boolean;
   onClose: (restoreFocus: boolean) => void;
 }) {
-  const c = copyFor(lang);
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const router = useRouter();
   const now = useNow();
   const facts = useClientFacts(
     workspaceId,
     store.status === 'ready' ? (store.arrivals?.seq ?? 0) + 1 : 0,
   );
+  const rows = useMemo(
+    () =>
+      store.items
+        .map((item) => toRow(item, lang, now, workspaceId, facts))
+        .sort((a, b) => b.arrived - a.arrived),
+    [store.items, lang, now, workspaceId, facts],
+  );
+  const go = (query: Record<string, string>) => {
+    const href = ownerHref('priority', workspaceId);
+    const extra = new URLSearchParams(query).toString();
+    onClose(false);
+    router.push(
+      extra ? `${href}${href.includes('?') ? '&' : '?'}${extra}` : href,
+    );
+  };
+  return (
+    <BellPanelView
+      rows={rows}
+      status={store.status}
+      stale={store.stale}
+      busy={store.busy}
+      unreadCount={store.unreadCount}
+      lang={lang}
+      trigger={trigger}
+      closing={closing}
+      onClose={onClose}
+      onOpenRow={(row) => go({ item: row.key })}
+      onOpenGroup={(group) => go({ group })}
+      onOpenAll={() => go({})}
+      onMarkRead={(key) => void setPriorityRead(workspaceId, key, true)}
+      onMarkAllRead={() => void markAllPrioritiesRead(workspaceId)}
+      onRetry={() => void loadPriorities(workspaceId)}
+      onRefresh={() => void loadPriorities(workspaceId, { silent: true })}
+    />
+  );
+}
+
+export function BellPanelView({
+  rows,
+  status,
+  stale,
+  busy,
+  unreadCount,
+  lang,
+  copy,
+  trigger,
+  closing,
+  onClose,
+  onOpenRow,
+  onOpenGroup,
+  onOpenAll,
+  onMarkRead,
+  onMarkAllRead,
+  onRetry,
+  onRefresh,
+}: {
+  rows: PriorityRow[];
+  status: 'loading' | 'ready' | 'error';
+  stale: boolean;
+  busy: boolean;
+  unreadCount: number;
+  lang: Lang;
+  copy?: PriorityCopy;
+  trigger: React.RefObject<HTMLButtonElement | null>;
+  closing: boolean;
+  onClose: (restoreFocus: boolean) => void;
+  onOpenRow: (row: PriorityRow) => void;
+  onOpenGroup: (group: GroupId) => void;
+  onOpenAll: () => void;
+  onMarkRead: (key: string) => void;
+  onMarkAllRead: () => void;
+  onRetry: () => void;
+  onRefresh: () => void;
+}) {
+  const c = copy ?? copyFor(lang);
+  const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const [scope, setScope] = useState<'all' | 'unread'>('all');
   const [linger, setLinger] = useState<ReadonlySet<string>>(new Set());
   const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
@@ -72,21 +149,14 @@ export function BellPanel({
     return () => pendingTimers.forEach((t) => window.clearTimeout(t));
   }, []);
 
-  const rows = useMemo(
-    () =>
-      store.items
-        .map((item) => toRow(item, lang, now, workspaceId, facts))
-        .sort((a, b) => b.arrived - a.arrived),
-    [store.items, lang, now, workspaceId, facts],
-  );
   const summary = useMemo(() => summarize(rows), [rows]);
   const list = rows.filter(
     (r) => scope === 'all' || !r.read || linger.has(r.key),
   );
   const shown = list.slice(0, MAX_ROWS);
   const rest = list.length - shown.length;
-  const unread = store.unreadCount;
-  const segRef = useSegPill(`${scope}${store.status}${unread}`);
+  const unread = unreadCount;
+  const segRef = useSegPill(`${scope}${status}${unread}`);
 
   useLayoutEffect(() => {
     const place = () => {
@@ -118,13 +188,13 @@ export function BellPanel({
 
   const focused = useRef(false);
   useEffect(() => {
-    if (focused.current || store.status !== 'ready') return;
+    if (focused.current || status !== 'ready') return;
     focused.current = true;
     const first =
       panel.current?.querySelector<HTMLElement>('.hit, .bp-f .btn') ??
       panel.current?.querySelector<HTMLElement>('.bp-h .ib');
     first?.focus({ preventScroll: true });
-  }, [store.status]);
+  }, [status]);
 
   useEffect(() => {
     const onDown = (event: PointerEvent) => {
@@ -193,15 +263,6 @@ export function BellPanel({
     };
   }, [onClose, trigger]);
 
-  const go = (query: Record<string, string>) => {
-    const href = ownerHref('priority', workspaceId);
-    const extra = new URLSearchParams(query).toString();
-    onClose(false);
-    router.push(
-      extra ? `${href}${href.includes('?') ? '&' : '?'}${extra}` : href,
-    );
-  };
-
   const read = (key: string) => {
     if (scope === 'unread') {
       const drop = (s: ReadonlySet<string>) =>
@@ -216,7 +277,7 @@ export function BellPanel({
         }, wait + 300),
       );
     }
-    void setPriorityRead(workspaceId, key, true);
+    onMarkRead(key);
   };
 
   const state = (
@@ -233,7 +294,7 @@ export function BellPanel({
     </div>
   );
 
-  const ready = store.status === 'ready';
+  const ready = status === 'ready';
   return createPortal(
     <>
       <div className="pr bp-scrim" onClick={() => onClose(true)} />
@@ -256,7 +317,7 @@ export function BellPanel({
             <button
               type="button"
               className="btn ghost sm"
-              disabled={store.busy}
+              disabled={busy}
               onClick={(e) => setConfirm(e.currentTarget)}
             >
               {c.markAll}
@@ -271,20 +332,16 @@ export function BellPanel({
             <Icon n="x" c="s14" />
           </button>
         </div>
-        {store.stale && ready ? (
+        {stale && ready ? (
           <div className="banner" role="status">
             <Icon n="alert" c="s14" />
             <span>{c.stale}</span>
-            <button
-              type="button"
-              className="lnk"
-              onClick={() => void loadPriorities(workspaceId, { silent: true })}
-            >
+            <button type="button" className="lnk" onClick={onRefresh}>
               {c.retry}
             </button>
           </div>
         ) : null}
-        {store.status === 'loading' ? (
+        {status === 'loading' ? (
           <div className="bp-list" aria-busy="true">
             {Array.from({ length: 4 }, (_, i) => (
               <div className="brow" key={i}>
@@ -301,16 +358,12 @@ export function BellPanel({
               </div>
             ))}
           </div>
-        ) : store.status === 'error' ? (
+        ) : status === 'error' ? (
           state(
             'err',
             c.e_err_t,
             c.e_err_s,
-            <button
-              type="button"
-              className="btn"
-              onClick={() => void loadPriorities(workspaceId)}
-            >
+            <button type="button" className="btn" onClick={onRetry}>
               {c.retry}
             </button>,
           )
@@ -354,7 +407,7 @@ export function BellPanel({
                   key={g}
                   style={{ '--fam': GROUP_TONE[g] } as React.CSSProperties}
                   title={fill(c.bp_go, { g: c[`g_${g}`] })}
-                  onClick={() => go({ group: g })}
+                  onClick={() => onOpenGroup(g)}
                 >
                   <span className="sw" aria-hidden="true" />
                   {c[`g_${g}`]}
@@ -384,7 +437,7 @@ export function BellPanel({
                             type="button"
                             className="hit"
                             aria-label={rowLabel(row, lang)}
-                            onClick={() => go({ item: row.key })}
+                            onClick={() => onOpenRow(row)}
                           />
                           <span className="udot" aria-hidden="true" />
                           <span className="tile" aria-hidden="true">
@@ -433,11 +486,7 @@ export function BellPanel({
               )
             )}
             <div className="bp-f">
-              <button
-                type="button"
-                className="btn primary"
-                onClick={() => go({})}
-              >
+              <button type="button" className="btn primary" onClick={onOpenAll}>
                 {c.bp_open}
               </button>
               {rest > 0 ? (
@@ -455,7 +504,7 @@ export function BellPanel({
           onCancel={() => setConfirm(null)}
           onConfirm={() => {
             setConfirm(null);
-            void markAllPrioritiesRead(workspaceId);
+            onMarkAllRead();
           }}
         />
       ) : null}

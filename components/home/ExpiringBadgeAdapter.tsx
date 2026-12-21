@@ -48,7 +48,8 @@ const COLOR_VAR: { [phase in ExpiringBadgePhase]: string } = {
   ok: 'var(--eb-tone)',
   warn: 'var(--eb-warn)',
   danger: 'var(--color-destructive)',
-  expired: 'var(--color-muted-foreground)',
+  expired:
+    'color-mix(in oklab, var(--color-muted-foreground) 70%, var(--color-foreground))',
 };
 
 const SURFACE: { [phase in ExpiringBadgePhase]: string } = {
@@ -64,7 +65,8 @@ const TEXT: { [phase in ExpiringBadgePhase]: string } = {
   warn: 'var(--color-foreground)',
   danger:
     'color-mix(in oklab, var(--color-destructive) 80%, var(--color-foreground))',
-  expired: 'var(--color-muted-foreground)',
+  expired:
+    'color-mix(in oklab, var(--color-muted-foreground) 70%, var(--color-foreground))',
 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));

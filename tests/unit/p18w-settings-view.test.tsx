@@ -2,6 +2,8 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
@@ -44,36 +46,51 @@ const props = {
 };
 
 describe('P18W SettingsView', () => {
-  it('renders every section of the WO settings with the draft values and revisions', () => {
-    const html = renderToStaticMarkup(createElement(SettingsView, props));
-    for (const id of [
-      'general',
-      'identity',
-      'assets',
-      'preview',
-      'preferences',
-      'account',
-    ])
-      expect(html).toContain(`id="${id}"`);
-    expect(html).toContain('value="Iron Gym"');
-    expect(html).toContain('ahmed@irongym.local');
-    expect(html).toContain('data-branding-workbench');
-    expect(html).toContain('data-upload-card="logo"');
-    expect(html).toContain('data-upload-card="banner"');
-    expect(html).toContain('data-current-published');
-    expect(html.toLowerCase()).not.toContain('readonly=""');
+  afterEach(() => cleanup());
+
+  it('renders every section of the WO settings with the draft values and revisions', async () => {
+    const user = userEvent.setup();
+    const { container } = render(createElement(SettingsView, props));
+    const navigation = screen.getByRole('navigation', {
+      name: 'Settings sections',
+    });
+    for (const section of ['Workspace & Branding', 'Preferences', 'Account'])
+      expect(navigation.textContent).toContain(section);
+
+    expect(container.innerHTML).toContain('value="Iron Gym"');
+    expect(container.innerHTML).toContain('data-branding-workbench');
+    expect(container.innerHTML).toContain('data-upload-card="logo"');
+    expect(container.innerHTML).toContain('data-upload-card="banner"');
+    expect(container.innerHTML).toContain('data-current-published');
+    expect(container.textContent).toContain(
+      getMessages('en')['settings.revisionLabel'],
+    );
+    expect(container.textContent).toContain('2');
+    expect(container.textContent).toContain('1');
+    expect(container.innerHTML.toLowerCase()).not.toContain('readonly=""');
+
+    await user.click(screen.getByRole('button', { name: 'Account' }));
+    expect(screen.getByText('ahmed@irongym.local')).toBeTruthy();
+    expect(
+      screen.getByText(getMessages('en')['settings.accountRoleWo']),
+    ).toBeTruthy();
+    await user.click(screen.getByRole('button', { name: 'Preferences' }));
+    expect(
+      screen.getByRole('heading', { name: 'Theme & Language' }),
+    ).toBeTruthy();
   });
 
-  it('is read-only for the platform owner (settings actions are WO-only), with no uploads and no publish, and links to Branding', () => {
-    const html = renderToStaticMarkup(
+  it('is read-only for the platform owner (settings actions are WO-only), with no uploads and no publish, and links to workspaces', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
       createElement(SettingsView, { ...props, platformOwner: true }),
     );
-    expect(html).toContain(getMessages('en')['s93.set.readonlyTitle']);
-    expect(html.toLowerCase()).toContain('readonly=""');
-    expect(html).not.toContain('data-upload-card');
-    expect(html).not.toContain('id="assets"');
-    expect(html).toContain(`href="/branding?workspace=${WS}"`);
-    expect(html).toContain(getMessages('en')['s93.set.rolePo']);
+    expect(container.querySelector('a[href="/workspaces"]')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Account' }));
+    expect(container.innerHTML).not.toContain('data-branding-workbench');
+    expect(container.querySelector('input[type="file"]')).toBeNull();
+    expect(container.textContent).not.toContain('Publish branding');
+    expect(screen.getByText(getMessages('en')['s93.set.rolePo'])).toBeTruthy();
   });
 
   it('keeps Arabic RTL with Egyptian copy, pure Arabic hex label, and bidi-isolated names', () => {

@@ -278,7 +278,7 @@ export function PaymentsList({
               </caption>
               <thead>
                 <tr>
-                  <th scope="col" className="w-11 px-2 py-1">
+                  <th scope="col" className="w-11 px-0.5 py-1 @2xl:px-2">
                     {/* P03-08 & P03-14 & P03-18: 44px hit label, page-scope aria-label, disabled on 0 matches */}
                     <label className="inline-flex size-[var(--hit-min)] cursor-pointer items-center justify-center sm:min-h-[var(--hit-min)] sm:min-w-[var(--hit-min)] sm:size-[var(--hit-min)]">
                       <input
@@ -303,7 +303,7 @@ export function PaymentsList({
                   </th>
                   <th
                     scope="col"
-                    className="w-11 px-2 py-1"
+                    className="w-11 px-0.5 py-1 @2xl:px-2"
                     aria-label={copy.t['s90.dash.payments.expandRow']}
                   />
                   {sortHead(
@@ -314,7 +314,7 @@ export function PaymentsList({
                   {sortHead(
                     'amount',
                     copy.t['s90.dash.payments.amount'],
-                    'w-[42%] @2xl:w-[18%]',
+                    'w-[32%] @2xl:w-[18%]',
                   )}
                   <th
                     scope="col"
@@ -347,7 +347,7 @@ export function PaymentsList({
                         data-selected={selected.has(row.id)}
                         data-open={expanded === row.id}
                       >
-                        <td className="w-11 px-2 py-1">
+                        <td className="w-11 px-0.5 py-1 @2xl:px-2">
                           <label className="inline-flex size-[var(--hit-min)] cursor-pointer items-center justify-center sm:min-h-[var(--hit-min)] sm:min-w-[var(--hit-min)] sm:size-[var(--hit-min)]">
                             <input
                               type="checkbox"
@@ -361,7 +361,7 @@ export function PaymentsList({
                             />
                           </label>
                         </td>
-                        <td className="w-11 px-2 py-1">
+                        <td className="w-11 px-0.5 py-1 @2xl:px-2">
                           <button
                             type="button"
                             aria-label={copy.t['s90.dash.payments.expandRow']}
@@ -371,7 +371,7 @@ export function PaymentsList({
                                 current === row.id ? null : row.id,
                               )
                             }
-                            className="home-press inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-label-secondary transition-colors hover:bg-fill-tertiary hover:text-label focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-tint pointer-coarse:size-[var(--hit-min)]"
+                            className="home-press inline-flex size-8 max-lg:size-[var(--hit-min)] cursor-pointer items-center justify-center rounded-full text-label-secondary transition-colors hover:bg-fill-tertiary hover:text-label focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-tint pointer-coarse:size-[var(--hit-min)]"
                           >
                             <ChevronDown
                               aria-hidden
