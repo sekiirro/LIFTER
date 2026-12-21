@@ -117,8 +117,8 @@ describe('canonical Apple token source', () => {
   });
 });
 
-describe('Apple font licence guard', () => {
-  it('tracks no font binaries (public repo; Apple fonts are local-only)', () => {
+describe('Font binary policy', () => {
+  it('tracks only the approved Apple font binaries outside document fonts', () => {
     const out = spawnSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' });
     if (out.status !== 0) return; // not a git checkout (e.g. exported tree)
     const tracked = out.stdout
@@ -128,6 +128,15 @@ describe('Apple font licence guard', () => {
           /\.(ttf|otf|ttc|woff2?)$/i.test(f) &&
           !f.startsWith('public/fonts/documents/'),
       );
-    expect(tracked).toEqual([]);
+    expect(tracked).toEqual([
+      'public/fonts/apple/SF-Arabic-Rounded.woff2',
+      'public/fonts/apple/SF-Arabic.woff2',
+      'public/fonts/apple/SF-Pro-Italic.woff2',
+      'public/fonts/apple/SF-Pro-Rounded-Bold.woff2',
+      'public/fonts/apple/SF-Pro-Rounded-Medium.woff2',
+      'public/fonts/apple/SF-Pro-Rounded-Regular.woff2',
+      'public/fonts/apple/SF-Pro-Rounded-Semibold.woff2',
+      'public/fonts/apple/SF-Pro.woff2',
+    ]);
   });
 });

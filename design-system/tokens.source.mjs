@@ -400,15 +400,16 @@ export const typeScaleAr = {
 };
 
 export const fonts = {
-  // Local files only (public/fonts/apple, git-ignored). Metric-matched fallback
+  // Font files are in public/fonts/apple (lossless WOFF2). Metric-matched fallback
   // faces keep builds and cold loads stable without layout shift.
   latin:
     "'SF Pro', 'SF Pro Fallback', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif",
   rounded:
-    "'SF Pro Rounded', ui-rounded, 'SF Pro', -apple-system, system-ui, sans-serif",
+    "'SF Pro Rounded', ui-rounded, 'SF Pro', 'SF Pro Fallback', -apple-system, system-ui, sans-serif",
   arabic:
-    "'SF Arabic', 'SF Arabic Fallback', 'SF Pro', -apple-system, system-ui, 'Segoe UI', sans-serif",
-  arabicRounded: "'SF Arabic Rounded', 'SF Arabic', system-ui, sans-serif",
+    "'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', -apple-system, system-ui, 'Segoe UI', sans-serif",
+  arabicRounded:
+    "'SF Arabic Rounded', 'SF Arabic', 'SF Pro', 'SF Arabic Fallback Win', 'SF Arabic Fallback Linux', 'SF Pro Fallback', system-ui, sans-serif",
   mono: "'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 };
 
