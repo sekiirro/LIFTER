@@ -273,8 +273,10 @@ export function parsePublishedTheme(value: unknown): PublishedTheme {
   };
 }
 
-export type ThemeTab = 'theme' | 'assets' | 'login';
+export type ThemeTab = 'theme' | 'assets' | 'login' | 'documents';
 
 export function parseThemeTab(value: unknown): ThemeTab {
-  return value === 'assets' || value === 'login' ? value : 'theme';
+  return value === 'assets' || value === 'login' || value === 'documents'
+    ? value
+    : 'theme';
 }

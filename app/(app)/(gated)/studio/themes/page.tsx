@@ -7,6 +7,7 @@ import { DEFAULT_BRAND } from '../../../../../lib/design/color';
 import { createSessionClient } from '../../../../../lib/supabase/server';
 import { loadThemeStudio } from '../../../../../lib/platform-owner/themes.server';
 import { readThemeAssetDrafts } from '../../../../../lib/platform-owner/assets.server';
+import { loadDocumentStudio } from '../../../../../lib/documents/settings.server';
 
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -52,6 +53,7 @@ export default async function ThemeStudioPage({
   let loginStyle;
   let loginRevision;
   let assets;
+  let documentStudio;
   try {
     const loaded = await loadThemeStudio(workspace.data.id);
     if (!loaded) throw new Error('theme_studio_theme_read_failed');
@@ -59,13 +61,18 @@ export default async function ThemeStudioPage({
     entryToken = loaded.entryToken;
     loginStyle = loaded.loginStyle;
     loginRevision = loaded.loginRevision;
-    const loadedAssets = await readThemeAssetDrafts(workspace.data.id);
+    const [loadedAssets, loadedDocs, loadedDraft, loadedCurrent] =
+      await Promise.all([
+        readThemeAssetDrafts(workspace.data.id),
+        loadDocumentStudio(workspace.data.id),
+        repository.getDraft(workspace.data.id),
+        repository.getCurrentPublication(workspace.data.id),
+      ]);
     if (!loadedAssets.ok) throw new Error('theme_studio_assets_read_failed');
     assets = loadedAssets.assets;
-    [draft, current] = await Promise.all([
-      repository.getDraft(workspace.data.id),
-      repository.getCurrentPublication(workspace.data.id),
-    ]);
+    documentStudio = loadedDocs;
+    draft = loadedDraft;
+    current = loadedCurrent;
   } catch {
     throw new Error('theme_studio_read_failed');
   }
@@ -120,6 +127,7 @@ export default async function ThemeStudioPage({
       loginStyle={loginStyle}
       loginRevision={loginRevision}
       assets={assets}
+      documentStudio={documentStudio}
     />
   );
 }

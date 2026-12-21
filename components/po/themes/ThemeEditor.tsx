@@ -263,7 +263,10 @@ export function ThemeEditor({
   return (
     <div className="po-th-layout">
       <div className="po-th-controls">
-        <section aria-labelledby="po-th-presets" className="grid gap-3">
+        <section
+          aria-labelledby="po-th-presets"
+          className="po-th-panel grid gap-3"
+        >
           <h2 id="po-th-presets" className="po-cc-eyebrow">
             {t.thPresets}
           </h2>
@@ -307,7 +310,10 @@ export function ThemeEditor({
           </ul>
         </section>
 
-        <section aria-labelledby="po-th-custom" className="grid gap-4">
+        <section
+          aria-labelledby="po-th-custom"
+          className="po-th-panel grid gap-4"
+        >
           <h2 id="po-th-custom" className="po-cc-eyebrow">
             {t.thCustomize}
           </h2>
@@ -362,7 +368,10 @@ export function ThemeEditor({
           </p>
         </section>
 
-        <section aria-labelledby="po-th-protected" className="grid gap-2">
+        <section
+          aria-labelledby="po-th-protected"
+          className="po-th-panel grid gap-2"
+        >
           <h2
             id="po-th-protected"
             className="po-cc-eyebrow flex items-center gap-1.5"
