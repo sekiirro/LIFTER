@@ -43,8 +43,6 @@ export default defineConfig([
   },
   globalIgnores([
     'components/vendor/**',
-    'app/dev/vendor/_gen/**',
-    'app/dev/vendor/_shadcn/**',
     '.next/**',
     '.open-next/**',
     '.wrangler/**',

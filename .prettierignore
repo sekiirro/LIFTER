@@ -15,8 +15,6 @@ vendor/glisse
 components/vendor/**
 DESIGN.md
 lib/staff/display-name-unicode-ranges.ts
-app/dev/vendor/_gen
-app/dev/vendor/_shadcn
 app/design/tokens.css
 app/design/tailwind-theme.css
 app/design/shadcn-theme.css
