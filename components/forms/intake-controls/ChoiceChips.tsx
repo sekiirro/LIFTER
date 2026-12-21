@@ -2,12 +2,13 @@
 
 /**
  * Source port: 21st.dev @uniquesonu/components/cuisine-selector-chips (id 6940)
- * Archived verbatim: components/vendor/uniquesonu__cuisine-selector-chips/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: Apple/S91 semantic tokens, logical inline-end padding for RTL Arabic,
  * single-select radio mode + deselectable option + split description note panel (T08),
  * and prefers-reduced-motion support.
  */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import type { ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import type { Locale } from '../../../lib/design/preferences';
 import styles from './IntakeControls.module.css';
@@ -43,7 +44,7 @@ export function ChoiceChips({
   helperText?: string;
   locale: Locale;
   disabled?: boolean;
-  formatLabel?: (choice: string, index: number) => string;
+  formatLabel?: (choice: string, index: number) => ReactNode;
   onChange: (next: string | string[] | undefined) => void;
 }) {
   const reduced = useReducedMotion();

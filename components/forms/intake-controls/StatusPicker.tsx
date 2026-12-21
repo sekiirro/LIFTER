@@ -3,7 +3,7 @@
 /**
  * Adapted from Halaska UI SegmentedControl (https://ui.halaska.com) — MIT License, Copyright (c) Halaska. See THIRD_PARTY_NOTICES.md.
  * Source: 21st.dev @halaska-studio/components/segmented-control/two-segments (id 34763)
- * Archived verbatim: components/vendor/halaska-studio__segmented-control/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  *
  * Preserved original mechanics:
  *   - Equal two-segment horizontal control with sliding elevated thumb

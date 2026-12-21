@@ -1313,6 +1313,23 @@
   cursor: pointer;
 }
 
+.infoCardRadio {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.infoCardDescription {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .infoCardIcon {
   display: grid;
   place-items: center;
@@ -1950,7 +1967,7 @@
 .amtDenominator {
   font-size: 1.375rem;
   font-weight: 600;
-  opacity: 0.88;
+  /* AA: full-strength label (S97) */
   margin-inline-start: 2px;
 }
 
@@ -2224,7 +2241,7 @@
   margin-block-start: 4px;
   font-size: 1rem;
   font-weight: 600;
-  color: var(--label-2);
+  color: var(--label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2251,7 +2268,6 @@
 }
 
 .bfSideArrow[data-side='left'] {
-  /* Physical side (the body view's left), exact inset without left/right. */
   inset: 50% auto auto 4px;
 }
 

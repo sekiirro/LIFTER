@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @ruixen.ui/components/rating-scale-group (id 8241)
- * Archived provenance: components/vendor/ruixen.ui__rating-scale-group/upstream/PROVENANCE.md
+ * Archived provenance: docs/vendor-provenance/intake-controls.md
  *
  * LIFTER adaptations for T03 (training days per week):
  *   - Uses real form choices (currently 1–6), no 1–10 demo scale
@@ -12,6 +12,7 @@
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import type { Locale } from '../../../lib/design/preferences';
 import { formatUiNumber } from '../../../lib/i18n/format-digits';
+import { Bidi } from '../../ui/Bidi';
 import styles from './ExactSources.module.css';
 
 export function RatingScaleGroup({
@@ -58,7 +59,7 @@ export function RatingScaleGroup({
             aria-label={ariaLabel}
             className={styles.rsgItem}
           >
-            <span dir="ltr">{text}</span>
+            <Bidi dir="ltr">{text}</Bidi>
             <RadioGroupPrimitive.Indicator className={styles.rsgIndicator}>
               <span className={styles.rsgDot} aria-hidden />
             </RadioGroupPrimitive.Indicator>

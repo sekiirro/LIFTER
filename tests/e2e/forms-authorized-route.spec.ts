@@ -682,7 +682,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         const dayOptions = await page
           .getByRole('radio')
           .evaluateAll((nodes) =>
-            nodes.map((node) => (node.parentElement?.textContent ?? '').trim()),
+            nodes.map((node) => node.getAttribute('aria-label') ?? ''),
           );
         expect(dayOptions).toEqual(
           locale === 'en'
@@ -720,7 +720,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         const mealOptions = await page
           .getByRole('radio')
           .evaluateAll((nodes) =>
-            nodes.map((node) => (node.parentElement?.textContent ?? '').trim()),
+            nodes.map((node) => node.getAttribute('aria-label') ?? ''),
           );
         if (locale === 'en')
           expect(mealOptions).toEqual([
@@ -740,7 +740,7 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         const timingOptions = await page
           .getByRole('radio')
           .evaluateAll((nodes) =>
-            nodes.map((node) => (node.parentElement?.textContent ?? '').trim()),
+            nodes.map((node) => (node.textContent ?? '').trim()),
           );
         if (locale === 'en')
           expect(timingOptions).toEqual([
@@ -770,9 +770,24 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         ).toBe(0);
         const budgetChoices = page.getByRole('radio');
         await budgetChoices.first().check();
-        await expect(page.getByRole('checkbox')).toHaveCount(4);
+        const foodChips = page
+          .getByRole('region', {
+            name: starterContent.questions.find(
+              (question) => question.id === 'N08',
+            )!.label![locale],
+          })
+          .locator('[data-control="choice-chips"]')
+          .getByRole('button');
+        await expect(foodChips).toHaveCount(4);
+        const foodLabels = starterContent.questions.find(
+          (question) => question.id === 'N08.foods',
+        )!.optionLabels!;
+        await expect(foodChips).toHaveText(
+          foodLabels.slice(0, 4).map((label) => label[locale]),
+        );
         await capture('N08-food-chips');
-        await page.getByRole('checkbox').first().check();
+        await foodChips.first().click();
+        await expect(foodChips.first()).toHaveAttribute('aria-pressed', 'true');
         await next.click();
         await capture(
           'N11',
@@ -783,44 +798,87 @@ test('approved F15 controls render in both locales, themes, and widths', async (
         const n11Labels = starterContent.questions.find(
           (question) => question.id === 'N11',
         )!.labels!;
-        const renderedN11Labels = [
-          n11Labels.minimum,
-          n11Labels.middle,
-          n11Labels.maximum,
-        ].map((label) => (typeof label === 'string' ? label : label[locale]));
+        const renderedN11Labels = [n11Labels.minimum, n11Labels.maximum].map(
+          (label) => (typeof label === 'string' ? label : label[locale]),
+        );
         for (const label of renderedN11Labels)
-          await expect(page.getByText(label, { exact: true })).toBeVisible();
+          await expect(page.getByText(label, { exact: false })).toBeVisible();
         if (locale === 'en')
           expect(renderedN11Labels).toEqual([
             'I barely feel hungry',
-            'Moderate hunger',
             'Very strong hunger',
           ]);
         const slider = page.getByRole('slider');
-        expect(await slider.getAttribute('min')).toBe('0');
-        expect(await slider.getAttribute('max')).toBe('10');
-        const n11Feedback = starterContent.questions.find(
-          (question) => question.id === 'N11',
-        )!.feedbackBands![0]!.text;
-        await expect(
-          page.getByText(locale === 'en' ? 'Very little hunger' : n11Feedback, {
-            exact: true,
-          }),
-        ).toBeVisible();
+        expect(await slider.getAttribute('aria-valuemin')).toBe('0');
+        expect(await slider.getAttribute('aria-valuemax')).toBe('10');
+        const feedbackCases = [
+          { value: 0, en: 'I barely feel hungry', ar: 'مش بجوع تقريبًا' },
+          { value: 3, en: 'Mild hunger', ar: 'جوع خفيف' },
+          { value: 5, en: 'Moderate hunger', ar: 'جوع متوسط' },
+          { value: 7, en: 'High hunger', ar: 'جوع مرتفع' },
+          { value: 9, en: 'Very strong hunger', ar: 'جوع شديد جدًا' },
+        ];
+        await slider.focus();
+        await slider.press('Home');
+        let sliderValue = 0;
+        for (const feedback of feedbackCases) {
+          while (sliderValue < feedback.value) {
+            await slider.press('ArrowRight');
+            sliderValue += 1;
+          }
+          await expect(slider).toHaveAttribute(
+            'aria-valuenow',
+            String(feedback.value),
+          );
+          await expect(slider).toHaveAttribute(
+            'aria-valuetext',
+            new RegExp(feedback[locale]),
+          );
+          await expect(
+            page
+              .locator('[data-control="amount-slider"]')
+              .getByText(feedback[locale], { exact: true }),
+          ).toBeVisible();
+        }
         await next.click();
         await settleAnimations(page);
-        const images = page.locator('fieldset img');
+        const images = page.locator(
+          '[data-control="elastic-body-fat-gallery"] img',
+        );
         const imageCount = await images.count();
         const expectedCards = starterContent.questions
           .find((question) => question.id === 'N12')!
           .choices!.filter((choice) => choice.startsWith(`${series}-`));
-        expect(imageCount).toBe(expectedCards.length);
+        expect(imageCount).toBeGreaterThanOrEqual(5);
+        expect(imageCount).toBeLessThanOrEqual(6);
         const imageAlts = await images.evaluateAll((nodes) =>
           nodes.map((node) => (node as HTMLImageElement).alt),
         );
         expect(imageAlts).toEqual(
-          expectedCards.map((choice) => `${choice.split('-')[1]}%`),
+          expectedCards
+            .slice(0, imageAlts.length)
+            .map((choice) => `${choice.split('-')[1]}%`),
         );
+        const gallery = page
+          .getByRole('group')
+          .and(page.locator('[data-control="elastic-body-fat-gallery"]'));
+        const previousImage = gallery.getByRole('button', {
+          name: locale === 'ar' ? 'الصورة السابقة' : 'Previous image',
+        });
+        const nextImage = gallery.getByRole('button', {
+          name: locale === 'ar' ? 'الصورة التالية' : 'Next image',
+        });
+        for (let index = 0; index < expectedCards.length; index += 1) {
+          if (!(await previousImage.isEnabled())) break;
+          await previousImage.click();
+        }
+        await expect(previousImage).toBeDisabled();
+        for (const [index, choice] of expectedCards.entries()) {
+          const label = `${choice.split('-')[1]}%`;
+          const active = gallery.locator('button[data-expanded="true"]');
+          await expect(active.getByRole('img', { name: label })).toBeVisible();
+          if (index < expectedCards.length - 1) await nextImage.click();
+        }
         await settleAnimations(page);
         const maleAssetPaths = starterContent.questions
           .find((question) => question.id === 'N12')!

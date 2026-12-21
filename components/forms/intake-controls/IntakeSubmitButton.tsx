@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @rafa-porto/components/publish-button
- * Archived verbatim: components/vendor/rafa-porto__publish-button/commit-a/upstream/component.tsx
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: preserves upstream circular SVG progress ring, label slide-in, Check icon,
  * and scale feedback; triggers REAL backend submit immediately on click/Enter/hold completion
  * (never a fake success timer — success renders strictly from the server-confirmed `status` prop).

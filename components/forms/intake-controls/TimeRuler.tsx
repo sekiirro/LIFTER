@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @romanvasnev/components/time-ruler (id 40126)
- * Archived verbatim: components/vendor/romanvasnev__time-ruler/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: Apple/S91 semantic tokens, duration-only ruler (0m start, NO clock tabs,
  * NO easter eggs), AR/EN localized labels, presets 45/60/90/120, neutral unanswered state,
  * preserved spring cursor, proximity tick magnification, tilting spring badge, rolling digits,

@@ -4,6 +4,11 @@ import { Bidi } from '../ui/Bidi';
 import { Button } from '../ui/Button';
 import { formatUiNumber, localizeUiDigits } from '../../lib/i18n/format-digits';
 import type { LabeledQuestion } from './QuestionFlow';
+import { formatTagEntryLabel } from '../../lib/forms/tag-entries';
+import {
+  ANATOMY_MUSCLE_OPTIONS,
+  resolveQuestionPresentation,
+} from '../../lib/forms/presentation';
 import { formatPublishedAt } from '../client-portal/format';
 import styles from './QuestionFlow.module.css';
 
@@ -42,6 +47,14 @@ export function CorrectionHistory({
     if (typeof value === 'boolean')
       return value ? messages['forms.yes'] : messages['forms.no'];
     if (typeof value === 'string' && question) {
+      const pres = resolveQuestionPresentation(question);
+      if (pres.renderer === 'tagInput') {
+        return formatTagEntryLabel(value);
+      }
+      if (pres.renderer === 'anatomy') {
+        const hit = ANATOMY_MUSCLE_OPTIONS.find((m) => m.code === value);
+        if (hit) return hit.label[locale];
+      }
       if (question.type === 'derivedChoice' && value.startsWith('meal-')) {
         return (
           <>
@@ -55,7 +68,11 @@ export function CorrectionHistory({
         choiceIndex >= 0 ? question.optionLabels?.[choiceIndex]?.[locale] : '';
       if (localized) return localized;
     }
-    if (typeof value === 'number') return formatUiNumber(value, locale);
+    if (typeof value === 'number') {
+      const unit = question?.unit?.[locale] ?? question?.unit?.en;
+      const formatted = formatUiNumber(value, locale);
+      return unit ? `${formatted} ${unit}` : formatted;
+    }
     if (locale === 'ar' && typeof value === 'string')
       return localizeUiDigits(value, locale);
     return String(value);
@@ -111,7 +128,7 @@ export function CorrectionHistory({
                         {Array.isArray(answer)
                           ? answer
                               .map((value) => answerLabel(questionId, value))
-                              .join(', ')
+                              .join(locale === 'ar' ? '، ' : ', ')
                           : answerLabel(questionId, answer)}
                         {isLatest && (
                           <div className={styles.clearAction}>

@@ -6,7 +6,10 @@ import { resolveFormLabel } from '../../lib/forms/types';
 import {
   answersForClientProgression,
   answersForBudgetSelection,
+  answersForGenderSelection,
+  answersForMealCountSelection,
   applicableClientAnswers,
+  normalizeLocalizedNumberInput,
   setClientAnswer,
 } from '../../lib/forms/client-answer-state';
 import { validateAnswerSet } from '../../lib/forms/validation';
@@ -37,6 +40,7 @@ import {
   CorrectionHistory,
   type AnswerHistoryEntry,
 } from './CorrectionHistory';
+import { QuestionControlRegistry } from './intake-controls/QuestionControlRegistry';
 import styles from './QuestionFlow.module.css';
 
 export type LabeledQuestion = FormQuestion & {
@@ -273,6 +277,19 @@ export function QuestionFlow({
     );
     if (id === 'N08' && typeof value === 'string') {
       next = answersForBudgetSelection(next, value);
+    } else if (id === 'N08' && value === undefined) {
+      next = answersForBudgetSelection(next, undefined);
+    }
+    if (id === 'B06' && typeof value === 'string') {
+      next = answersForGenderSelection(next, value);
+    }
+    if (id === 'N07.meal_count') {
+      next = answersForMealCountSelection(
+        next,
+        typeof value === 'string' || typeof value === 'number'
+          ? value
+          : undefined,
+      );
     }
     const currentAnswers = applicableClientAnswers(runtimeQuestions, next);
     setAnswers(currentAnswers);
@@ -919,13 +936,22 @@ export function QuestionControl({ onChange, ...rest }: QuestionControlProps) {
         viaArrow.current = false;
       }}
     >
-      <QuestionControlInner
-        {...rest}
+      <QuestionControlRegistry
+        question={rest.question}
+        value={rest.value}
+        answers={rest.answers}
+        profileValue={rest.profileValue}
+        locale={rest.locale}
+        messages={rest.messages}
+        disabled={rest.disabled}
         onChange={(value) => onChange(value, { viaArrowKey: viaArrow.current })}
       />
     </div>
   );
 }
+
+// Legacy renderer preserved temporarily for reference check; unused.
+void QuestionControlInner;
 
 function QuestionControlInner({
   question,
@@ -1071,18 +1097,27 @@ function QuestionControlInner({
     const minimum = question.validation?.min ?? 0;
     const maximum = question.validation?.max ?? 10;
     const step = question.validation?.step ?? 1;
-    const score = typeof value === 'number' ? value : minimum;
-    const feedback =
-      question.id === 'N11'
+    const hasValue = typeof value === 'number' && Number.isFinite(value);
+    const score = hasValue ? value : minimum;
+    const feedback = hasValue
+      ? question.id === 'N11'
         ? (getN11Feedback(score, locale) ??
           question.feedbackBands?.find(
             (band) => score >= band.min && score <= band.max,
           )?.text)
         : question.feedbackBands?.find(
             (band) => score >= band.min && score <= band.max,
-          )?.text;
+          )?.text
+      : undefined;
+    const tickCount =
+      step === 1 && maximum - minimum <= 12 ? maximum - minimum + 1 : 0;
+    const ticks = Array.from({ length: tickCount }, (_, i) => minimum + i);
     return (
-      <div className={styles.inputField}>
+      <div
+        className={styles.inputField}
+        data-control="slider"
+        data-answered={hasValue ? 'true' : 'false'}
+      >
         <label htmlFor={`answer-${question.id}`}>
           {question.title[locale]}
         </label>
@@ -1094,12 +1129,51 @@ function QuestionControlInner({
           step={step}
           value={score}
           disabled={disabled}
-          aria-valuetext={`${formatUiNumber(score, locale)} / ${formatUiNumber(maximum, locale)}`}
+          aria-valuetext={
+            hasValue
+              ? `${formatUiNumber(score, locale)} / ${formatUiNumber(maximum, locale)}`
+              : locale === 'ar'
+                ? 'لم يتم الاختيار بعد'
+                : 'Not selected yet'
+          }
           onChange={(event) => onChange(Number(event.currentTarget.value))}
+          onPointerUp={(event) => {
+            if (!hasValue) onChange(Number(event.currentTarget.value));
+          }}
         />
-        <output aria-live="polite">
-          <Bidi dir="ltr">{formatUiNumber(score, locale)}</Bidi>/
-          <Bidi dir="ltr">{formatUiNumber(maximum, locale)}</Bidi>
+        {ticks.length > 0 ? (
+          <div
+            data-control="slider-ticks"
+            role="group"
+            aria-label={question.title[locale]}
+          >
+            {ticks.map((tick) => {
+              const active = hasValue && value === tick;
+              return (
+                <button
+                  key={tick}
+                  type="button"
+                  disabled={disabled}
+                  aria-pressed={active}
+                  onClick={() => onChange(tick)}
+                >
+                  <Bidi dir="ltr">{formatUiNumber(tick, locale)}</Bidi>
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+        <output aria-live="polite" data-answered={hasValue ? 'true' : 'false'}>
+          {hasValue ? (
+            <>
+              <Bidi dir="ltr">{formatUiNumber(score, locale)}</Bidi>/
+              <Bidi dir="ltr">{formatUiNumber(maximum, locale)}</Bidi>
+            </>
+          ) : locale === 'ar' ? (
+            'حرّك المؤشر أو اضغط على رقم للاختيار'
+          ) : (
+            'Move the slider or tap a number to select'
+          )}
         </output>
         {question.labels && (
           <div className={styles.sliderLabels}>
@@ -1131,7 +1205,7 @@ function QuestionControlInner({
         series ? reference.includes(`/body-fat/${series}-`) : true,
       );
     return (
-      <fieldset className={styles.choices}>
+      <fieldset className={styles.choices} data-control="image-grid">
         <legend>{question.title[locale]}</legend>
         {allowed.map(({ reference, index }) => {
           const choice = question.choices?.[index];
@@ -1152,8 +1226,12 @@ function QuestionControlInner({
                 alt={label}
                 width={384}
                 height={329}
-                sizes="(max-width: 40rem) 100vw, 24rem"
-                style={{ maxInlineSize: '100%', blockSize: 'auto' }}
+                sizes="(max-width: 40rem) 48vw, 18rem"
+                style={{
+                  maxInlineSize: '100%',
+                  blockSize: 'auto',
+                  objectFit: 'contain',
+                }}
               />
               <Bidi>{label}</Bidi>
             </label>
@@ -1254,36 +1332,120 @@ function QuestionControlInner({
       </div>
     );
   }
-  if (question.type === 'number' || question.type === 'date') {
+  if (question.type === 'number') {
+    return (
+      <LocalizedNumberField
+        question={question}
+        value={typeof value === 'number' ? value : undefined}
+        locale={locale}
+        disabled={disabled}
+        onChange={onChange}
+      />
+    );
+  }
+  if (question.type === 'date') {
     return (
       <label className={styles.inputField}>
         {question.title[locale]}
         <input
-          type={question.type}
+          type="date"
           dir="ltr"
           disabled={disabled}
-          value={
-            typeof value === 'string' || typeof value === 'number' ? value : ''
-          }
-          min={question.validation?.min}
-          max={question.validation?.max}
-          onChange={(event) => {
-            if (
-              question.type === 'number' &&
-              event.currentTarget.value === ''
-            ) {
-              onChange(undefined);
-              return;
-            }
-            onChange(
-              question.type === 'number'
-                ? Number(event.currentTarget.value)
-                : event.currentTarget.value,
-            );
-          }}
+          value={typeof value === 'string' ? value : ''}
+          onChange={(event) => onChange(event.currentTarget.value)}
         />
       </label>
     );
   }
   return null;
+}
+
+function LocalizedNumberField({
+  question,
+  value,
+  locale,
+  disabled,
+  onChange,
+}: {
+  question: LabeledQuestion;
+  value: number | undefined;
+  locale: Locale;
+  disabled: boolean;
+  onChange: (value: FormAnswer | undefined) => void;
+}) {
+  const unit = question.unit?.[locale] ?? question.unit?.en ?? '';
+  const min = question.validation?.min;
+  const max = question.validation?.max;
+  const step = question.validation?.step;
+  const [draftText, setDraftText] = useState<string>(() =>
+    typeof value === 'number' && Number.isFinite(value) ? String(value) : '',
+  );
+  const [lastValue, setLastValue] = useState<number | undefined>(value);
+  if (value !== lastValue) {
+    const parsedDraft = Number(normalizeLocalizedNumberInput(draftText));
+    if (!(
+      draftText.trim() !== '' &&
+      Number.isFinite(parsedDraft) &&
+      parsedDraft === value
+    )) {
+      setDraftText(
+        typeof value === 'number' && Number.isFinite(value)
+          ? String(value)
+          : '',
+      );
+    }
+    setLastValue(value);
+  }
+
+  const normalized = normalizeLocalizedNumberInput(draftText);
+  const parsed = normalized === '' ? Number.NaN : Number(normalized);
+  const outOfRange =
+    normalized !== '' &&
+    Number.isFinite(parsed) &&
+    ((min !== undefined && parsed < min) ||
+      (max !== undefined && parsed > max));
+  const invalidSyntax =
+    normalized !== '' && !/^-?\d*(?:\.\d*)?$/.test(normalized);
+
+  return (
+    <label className={styles.inputField} data-control="number">
+      <span>{question.title[locale]}</span>
+      <div data-control="number-wrap">
+        <input
+          type="text"
+          inputMode={step !== undefined && step < 1 ? 'decimal' : 'numeric'}
+          dir="ltr"
+          disabled={disabled}
+          aria-invalid={outOfRange || invalidSyntax || undefined}
+          placeholder={
+            min !== undefined && max !== undefined ? `${min}–${max}` : undefined
+          }
+          value={draftText}
+          onChange={(event) => {
+            const raw = event.currentTarget.value;
+            setDraftText(raw);
+            const norm = normalizeLocalizedNumberInput(raw);
+            if (norm === '') {
+              onChange(undefined);
+              return;
+            }
+            if (/^-?\d+(?:\.\d+)?$/.test(norm)) {
+              const num = Number(norm);
+              if (Number.isFinite(num)) {
+                onChange(num);
+              }
+            }
+          }}
+        />
+        {unit ? <span data-control="number-unit">{unit}</span> : null}
+      </div>
+      {outOfRange ? (
+        <span role="alert" data-control="field-hint">
+          {locale === 'ar'
+            ? `أدخل قيمة بين ${min ?? '—'} و ${max ?? '—'}`
+            : `Enter a value between ${min ?? '—'} and ${max ?? '—'}`}
+        </span>
+      ) : null}
+    </label>
+  );
 }

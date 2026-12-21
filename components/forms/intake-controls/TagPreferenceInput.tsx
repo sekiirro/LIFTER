@@ -2,7 +2,7 @@
 
 /**
  * Source port: 21st.dev @chetanverma16/components/input-with-tags (id 346)
- * Archived verbatim: components/vendor/chetanverma16__input-with-tags/upstream/mcp-payload.md
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  * LIFTER adaptations: Apple/S91 semantic tokens, safe catalog RPC autocomplete,
  * liked/disliked conflict validation, comma/Arabic-comma/Enter/Backspace/arrow support,
  * IME composition guard, blur preservation, and prefers-reduced-motion.
@@ -11,10 +11,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
-import {
-  searchIntakeSuggestions,
-  type CatalogSuggestion,
-} from '../../../lib/forms/intake-suggestions';
+import { type CatalogSuggestion } from '../../../lib/forms/intake-suggestions';
 import {
   encodeCatalogTag,
   formatTagEntryLabel,
@@ -61,21 +58,33 @@ export function TagPreferenceInput({
     if (freeEntryOnly || !autocompleteSource || !open) return;
     let cancelled = false;
     const handle = window.setTimeout(() => {
-      void searchIntakeSuggestions(autocompleteSource, draft, 10).then(
-        (rows) => {
+      void import('../../../lib/forms/intake-suggestions')
+        .then(({ searchIntakeSuggestions }) =>
+          searchIntakeSuggestions(autocompleteSource, draft, 10),
+        )
+        .then((rows) => {
           if (!cancelled) {
             setSuggestions(rows);
             setActiveIndex(0);
             activeRef.current = 0;
+            setError(null);
           }
-        },
-      );
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setError(
+              locale === 'ar'
+                ? 'مقدرناش نجيب الاقتراحات. جرّب تاني.'
+                : 'Suggestions could not be loaded. Try again.',
+            );
+          }
+        });
     }, 150);
     return () => {
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [freeEntryOnly, autocompleteSource, draft, open]);
+  }, [freeEntryOnly, autocompleteSource, draft, open, locale]);
 
   function addRawEntry(raw: string) {
     const labelText = formatTagEntryLabel(raw).trim();

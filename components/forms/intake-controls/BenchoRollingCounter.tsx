@@ -3,7 +3,7 @@
 /**
  * Adapted from Bencho Rolling Counter (https://bencho.dev/licence) — MIT License, Copyright (c) Bencho (holder per upstream attribution; verify). See THIRD_PARTY_NOTICES.md.
  * Supplied verbatim by PO.
- * Archived verbatim: components/vendor/bencho__rolling-counter/upstream/po-supplied-source.txt
+ * Archived verbatim: docs/vendor-provenance/intake-controls.md
  *
  * LIFTER adaptations for B04 current weight:
  *   - Supports decimal weight (schema min/max/step, unit badge)

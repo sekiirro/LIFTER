@@ -123,8 +123,11 @@ describe('N01 single-choice cards', () => {
 
   it('falls back to the plain group when there are no descriptions', () => {
     render(base, undefined);
-    expect(container?.querySelector('[role="radiogroup"]')).toBeNull();
-    expect(container?.querySelector('[role="group"]')).not.toBeNull();
+    // Without descriptions the approved Lab glass radio group renders instead of cards.
+    expect(
+      container?.querySelector('[data-control="info-choice-cards"]'),
+    ).toBeNull();
+    expect(container?.querySelector('[role="radiogroup"]')).not.toBeNull();
     expect(container?.querySelector('[aria-describedby]')).toBeNull();
   });
 });
