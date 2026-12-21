@@ -8,7 +8,6 @@ import type { Locale } from '../../lib/design/preferences';
 import type { Messages } from '../../lib/i18n';
 import { Alert } from '../ui/Alert';
 import { Bidi } from '../ui/Bidi';
-import { Button } from '../ui/Button';
 import { formatCalendarDate, formatPublishedAt } from './format';
 import styles from './client-portal.module.css';
 
@@ -66,7 +65,7 @@ export function ClientNotices({
             </time>
           </p>
           {!notice.dismissedAt && (
-            <>
+            <div className={styles.noticeActions}>
               {!notice.readAt && (
                 <form action={markClientNoticeReadFormAction}>
                   <input
@@ -74,18 +73,24 @@ export function ClientNotices({
                     name="noticeId"
                     value={notice.noticeId}
                   />
-                  <Button type="submit" variant="secondary">
+                  <button
+                    type="submit"
+                    className={`${styles.noticeBtn} cp-press`}
+                  >
                     {m['client.portal.inbox.markRead']}
-                  </Button>
+                  </button>
                 </form>
               )}
               <form action={dismissClientNoticeFormAction}>
                 <input type="hidden" name="noticeId" value={notice.noticeId} />
-                <Button type="submit" variant="secondary">
+                <button
+                  type="submit"
+                  className={`${styles.noticeBtn} cp-press`}
+                >
                   {m['toast.dismiss']}
-                </Button>
+                </button>
               </form>
-            </>
+            </div>
           )}
         </li>
       ))}

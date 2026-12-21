@@ -7,6 +7,7 @@ import {
   formatUiNumber,
   localizeUiDigits,
 } from '../../../lib/i18n/format-digits';
+import { BrandMark } from '../core/BrandMark';
 import { CpPreferences } from '../core/CpPreferences';
 import { AccountMenu, type AccountMenuLabels } from './AccountMenu';
 import { TabBar, type ClientTab } from './TabBar';
@@ -75,8 +76,14 @@ export function ClientShell({
           {t('nav.skip')}
         </a>
         <div className={styles.topInner}>
-          <Link href="/home" className={styles.brand}>
-            <span className={styles.mark} aria-hidden />
+          <Link
+            href="/home"
+            transitionTypes={
+              active && active !== 'today' ? ['nav-back'] : undefined
+            }
+            className={styles.brand}
+          >
+            <BrandMark className={styles.mark} />
             <span className={styles.word}>{workspaceName ?? 'LIFTER'}</span>
           </Link>
           <TabBar

@@ -9,6 +9,11 @@ import {
   THEME_COOKIE,
   type Locale,
 } from '../../../lib/design/preferences';
+import {
+  originFromEventOrElement,
+  startLocaleFadeTransition,
+  startThemeIrisTransition,
+} from '../../shell/transitions/transition-helpers';
 import styles from './CpPreferences.module.css';
 import { useThemePreference } from './useThemePreference';
 
@@ -45,8 +50,13 @@ export function CpPreferences({
             LOCALE_COOKIE,
             nextLocale,
           );
-          if (router) start(() => router.refresh());
-          else window.location.reload();
+          if (router) {
+            startLocaleFadeTransition(() => {
+              start(() => router.refresh());
+            });
+          } else {
+            window.location.reload();
+          }
         }}
       >
         <span className={styles.lang} lang={nextLocale}>
@@ -58,10 +68,13 @@ export function CpPreferences({
         className={`${styles.btn} cp-press`}
         aria-label={dark ? labels.light : labels.dark}
         aria-pressed={dark}
-        onClick={() => {
+        onClick={(event) => {
           const next = dark ? 'light' : 'dark';
-          document.cookie = serializePreferenceCookie(THEME_COOKIE, next);
-          document.documentElement.dataset.theme = next;
+          const origin = originFromEventOrElement(event, event.currentTarget);
+          startThemeIrisTransition(() => {
+            document.cookie = serializePreferenceCookie(THEME_COOKIE, next);
+            document.documentElement.dataset.theme = next;
+          }, origin);
         }}
       >
         {dark ? <Sun size={18} aria-hidden /> : <Moon size={18} aria-hidden />}

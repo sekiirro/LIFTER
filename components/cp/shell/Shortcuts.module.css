@@ -3,7 +3,7 @@
   position: fixed;
   inset: 0;
   z-index: 90;
-  background: rgb(0 0 0 / 0.42);
+  background: var(--cp-token-shadow-black-042);
   animation: fade 160ms ease-out;
 }
 .panel {
@@ -15,15 +15,17 @@
   inline-size: min(440px, calc(100vw - 24px));
   max-block-size: calc(100dvh - 32px);
   overflow: auto;
+  overscroll-behavior: contain;
   display: grid;
   gap: 12px;
   padding: 20px;
+  border: 1px solid transparent;
   border-radius: 22px;
   background: var(--cp-card-raised);
   color: var(--label);
   box-shadow:
     0 0 0 1px var(--cp-hairline),
-    0 24px 48px -16px rgb(0 0 0 / 0.35);
+    0 24px 48px -16px var(--cp-token-shadow-black-035);
   animation: pop 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .panel:dir(rtl) {
@@ -43,13 +45,26 @@
 .close {
   display: grid;
   place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
+  inline-size: 40px;
+  block-size: 40px;
   border: 0;
   border-radius: 999px;
   background: var(--fill-4);
   color: var(--label-2);
   cursor: pointer;
+  transition: background-color 150ms ease;
+}
+@media (hover: hover) {
+  .close:hover {
+    background: var(--fill-3);
+    color: var(--label);
+  }
+}
+@media (pointer: coarse), (max-width: 1023px) {
+  .close {
+    inline-size: 44px;
+    block-size: 44px;
+  }
 }
 .lede {
   margin: 0;
@@ -154,8 +169,8 @@
   inline-size: 27px;
   block-size: 27px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.2);
+  background: var(--on-color);
+  box-shadow: var(--cp-shadow-card);
   transition: translate 200ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .switch[aria-checked='true'] .knob {

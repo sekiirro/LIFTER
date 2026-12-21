@@ -6,6 +6,7 @@ import {
   parseLocale,
   type Locale,
 } from '../../../lib/design/preferences';
+import { BrandMark } from './BrandMark';
 import { CpPreferences } from './CpPreferences';
 import styles from './JourneyHeader.module.css';
 
@@ -21,7 +22,7 @@ export function JourneyHeaderView({
   return (
     <header className={styles.header}>
       <div className={styles.brand}>
-        <span className={styles.mark} aria-hidden />
+        <BrandMark className={styles.mark} />
         <span className={styles.word}>{workspaceName ?? 'LIFTER'}</span>
       </div>
       <div className={styles.end}>

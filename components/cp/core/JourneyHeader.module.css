@@ -9,18 +9,20 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  flex: none;
   min-inline-size: 0;
 }
 .mark {
-  inline-size: 26px;
-  block-size: 26px;
-  border-radius: 8px;
-  background: linear-gradient(
-    135deg,
-    color-mix(in oklab, var(--cp-accent) 70%, white),
-    var(--cp-accent)
-  );
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25);
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 9px;
+  background: var(--cp-accent);
+  color: var(--cp-on-accent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--cp-on-accent) 25%, transparent);
 }
 .word {
   font-weight: 700;
@@ -34,4 +36,49 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.end .signOut {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill-4);
+  color: var(--label);
+  font: inherit;
+  font-size: var(--type-subheadline-size, 15px);
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    transform 150ms var(--cp-ease-out);
+}
+.end .signOut:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.end .signOut:focus-visible {
+  outline: var(--focus-width, 2px) solid var(--cp-accent-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .end .signOut:hover:not(:disabled) {
+    background: var(--fill-3);
+  }
+}
+@media (pointer: coarse), (max-width: 1023px) {
+  .end .signOut {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 480px) {
+  .end .signOut {
+    padding-inline: 12px;
+    font-size: 0.875rem;
+    gap: 5px;
+  }
 }
