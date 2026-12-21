@@ -3,7 +3,7 @@
 /**
  * Genuine odometer counter extracted from 21st.dev Approval Card by @shehryarali8709
  * https://21st.dev/@shehryarali8709/components/approval-card (id 50086)
- * Adapted from Beautiful UI (MIT License © 2026 Shane Levine).
+ * Adapted from Beautiful UI (https://beautifului.dev) — MIT License, Copyright (c) 2026 Shane Levine. See THIRD_PARTY_NOTICES.md.
  *
  * Preserves the exact rolling-digit vertical reel animation with direction
  * detection (up/down) and prefers-reduced-motion instant swap.

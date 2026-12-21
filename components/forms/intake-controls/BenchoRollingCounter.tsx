@@ -1,7 +1,8 @@
 'use client';
 
 /**
- * Rolling counter — MIT licensed, bencho.dev/licence (supplied verbatim by PO).
+ * Adapted from Bencho Rolling Counter (https://bencho.dev/licence) — MIT License, Copyright (c) Bencho (holder per upstream attribution; verify). See THIRD_PARTY_NOTICES.md.
+ * Supplied verbatim by PO.
  * Archived verbatim: components/vendor/bencho__rolling-counter/upstream/po-supplied-source.txt
  *
  * LIFTER adaptations for B04 current weight:

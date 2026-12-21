@@ -1,7 +1,8 @@
 'use client';
 
 /**
- * Source port: bencho.dev/blocks/time-scrubber (Scrub.tsx + Scrub.css)
+ * Adapted from Bencho Time Scrubber (https://bencho.dev/blocks/time-scrubber) — MIT License, Copyright (c) Bencho <https://bencho.dev> (holder per upstream attribution; verify). See THIRD_PARTY_NOTICES.md.
+ * Source files: Scrub.tsx + Scrub.css
  * Archived verbatim: components/vendor/bencho__time-scrubber/upstream/Scrub.tsx & Scrub.css
  * LIFTER adaptations: Apple/S91 semantic tokens, height range (120..230 cm),
  * preserved single near-critical inertial throw+snap spring, radial wheel-perspective tick fade,

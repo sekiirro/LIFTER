@@ -1,10 +1,12 @@
 /*
  * Exact source CSS for PO-selected intake controls:
  *   1. Bencho Rolling Counter (MIT, bencho.dev/licence) — .rct*
+ *      Adapted from Bencho Rolling Counter (https://bencho.dev/licence) — MIT License, Copyright (c) Bencho (holder per upstream attribution; verify). See THIRD_PARTY_NOTICES.md.
  *   2. Ruixen UI Rating Scale Group (id 8241) — .rsg*
  *   3. ddoemonn Segmented Control (id 23552) — .ddo*
  *   4. Ravi Katiyar Glass Radio Group (id 5408, vertical) — .grg*
  *   5. Halaska Studio Segmented Control Two Segments (id 34763) — .hlk*
+ *      Adapted from Halaska UI SegmentedControl (https://ui.halaska.com) — MIT License, Copyright (c) Halaska. See THIRD_PARTY_NOTICES.md.
  *   6. Zochory Prompt Input Dynamic Grow (id 9313) — .zch*
  *
  * Every token maps to LIFTER Apple/S91 semantic tokens locally on each root
@@ -12,6 +14,7 @@
  */
 
 /* ══ 1. Bencho Rolling counter ═════════════════════════════════════
+   Adapted from Bencho Rolling Counter (https://bencho.dev/licence) — MIT License, Copyright (c) Bencho (holder per upstream attribution; verify). See THIRD_PARTY_NOTICES.md.
    Local token mapping (no new globals):
      --card       -> var(--bg-grouped-secondary)
      --fill-on    -> var(--label)
@@ -313,7 +316,8 @@
   text-align: center;
 }
 
-/* ══ 2. Halaska Studio — Segmented Control Two Segments (id 34763) ══ */
+/* ══ 2. Halaska Studio — Segmented Control Two Segments (id 34763) ══
+   Adapted from Halaska UI SegmentedControl (https://ui.halaska.com) — MIT License, Copyright (c) Halaska. See THIRD_PARTY_NOTICES.md. */
 .hlkWrap {
   display: flex;
   justify-content: center;
