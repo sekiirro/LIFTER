@@ -1,5 +1,7 @@
 # LIFTER
 
+**New here? Start with [docs/00-START-HERE.md](docs/00-START-HERE.md).**
+
 ## Development
 
 Prerequisites: Node.js 24 (see `.nvmrc`) and npm 11.17.0.
