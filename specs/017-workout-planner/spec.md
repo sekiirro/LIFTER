@@ -20,7 +20,7 @@ This draft adds no client-facing planner surface; client plan viewing is P4/Plan
 Priority, highest first:
 
 1. **PO binding decisions** — `runs/s42-po/f17-f18-po-decisions-source.md` Section A (A1–A4 F17-specific; A6 shared context; A7 environment/delegation). Section B is explicitly _not_ decisions.
-2. **F19 PO decisions** S42-PO-2..6 in `runs/s42-po/s42-po-1.verbatim.txt`, and the in-progress F19 spec at `D:/wt/lifter-main/specs/019-plan-core/` (pending F19 PR).
+2. **F19 PO decisions** S42-PO-2..6 in `runs/s42-po/s42-po-1.verbatim.txt`, and the in-progress F19 spec at `C:/Users/NEW LAP/Desktop/LFTR-s42-f19/specs/019-plan-core/` (pending F19 PR).
 3. **`origin/main`**: Constitution 1.10.0, `docs/04-changes-and-questions.md` S20-14..S20-16 (D17-1..D17-9), `specs/016-exercise-food-catalogs/`, `lib/auth/capabilities.ts`, `specs/013-freeze-renewal-refunds/`.
 4. **Historic references only** — `origin/sk-017`, `origin/017-workout-planner`, `origin/017-t037-templates`. Valid wording may be reused; superseded assumptions and code may not.
 

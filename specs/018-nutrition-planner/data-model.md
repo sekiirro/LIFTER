@@ -2,7 +2,7 @@
 
 **Status**: Spec-only design for implementation planning. **No migration version is reserved.** The historic range `20261108000000-20261108235959` (`docs/03-roadmap.md:63-65`) is obsolete and is not used. Implementation must scan every `origin` ref for `supabase/migrations/` and pick a unique, strictly greater version at implementation time (F16 FR-032 rule).
 
-**Boundaries**: F19 owns plan identity, drafts, revisions, delivery, activation and productivity (pending: `D:/wt/lifter-main/specs/019-plan-core/data-model.md`). F16 owns food identities, immutable versions, serving units and snapshot transport. F18 owns the nutrition document, its computed values, nutrition templates, template assignment and client selections. F18 creates **no** plan/draft/revision/delivery/activation table and no second lifecycle path.
+**Boundaries**: F19 owns plan identity, drafts, revisions, delivery, activation and productivity (pending: `C:/Users/NEW LAP/Desktop/LFTR-s42-f19/specs/019-plan-core/data-model.md`). F16 owns food identities, immutable versions, serving units and snapshot transport. F18 owns the nutrition document, its computed values, nutrition templates, template assignment and client selections. F18 creates **no** plan/draft/revision/delivery/activation table and no second lifecycle path.
 
 ## Relationship map
 

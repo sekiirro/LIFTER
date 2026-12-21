@@ -1,6 +1,6 @@
 # F17 conflict register — old vs new, cross-feature collisions
 
-**Status**: spec-only draft (S42). Verified against live files on `origin/main` `d0c5d1ac7ec8adb13ad12712f85cf9702a97a414`, the pending F19 PR working tree (`D:/wt/lifter-main/specs/019-plan-core/`), and historic F17 refs (`origin/sk-017` `86a763cb`, `origin/017-workout-planner` `fd84fbaa`, `origin/017-t037-templates` `7743aee3`).
+**Status**: spec-only draft (S42). Verified against live files on `origin/main` `d0c5d1ac7ec8adb13ad12712f85cf9702a97a414`, the pending F19 PR working tree (`C:/Users/NEW LAP/Desktop/LFTR-s42-f19/specs/019-plan-core/`), and historic F17 refs (`origin/sk-017` `86a763cb`, `origin/017-workout-planner` `fd84fbaa`, `origin/017-t037-templates` `7743aee3`).
 
 **Resolution rule**: PO Section A > F19 PO decisions S42-PO-2..6 + pending F19 spec > `origin/main` (Constitution, decision register, F16, F13) > historic references. A historic statement is never retained merely because code implemented it.
 

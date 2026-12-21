@@ -6,7 +6,7 @@
 
 ## Coder rules
 
-- Implement only these binding artifacts; no application code in the current writing run. One writer per worktree. Use `historical F9 worktree`, branch stacked on F9; never touch protected `D:\wt\lifter-main`. No stash/reset/force-push/push/deploy/cloud migration.
+- Implement only these binding artifacts; no application code in the current writing run. One writer per worktree. Use `C:\Users\NEW LAP\Desktop\LFTR-008`, branch stacked on F9; never touch protected `C:\Users\NEW LAP\Desktop\LFTR`. No stash/reset/force-push/push/deploy/cloud migration.
 - No role/capability matrix change, approved source edits, F11 signup/account/duplicate flow, branding, revocation, payment/ledger or catalog seeding. S31-PO-3/4 decisions were recorded rather than implemented in that writing run; T035 now implements and CI-verifies the S31-PO-3 issuance limit; no historical 50/50 rule or guessed installment bounds. Local placeholders are not production policy.
 - Tests first and confirm the relevant assertion fails before implementation; do not accept failures caused solely by unavailable env. Use signed user JWTs for staff app/RPC tests; privileged connection only fixture/assertion/integrity probes. No service-key F10 application path.
 - One new forward migration `20261030120000_registration_links.sql`; keep it uncommitted until coherent. Extend latest F9 audit body, preserve legacy mappings/grants. All SQL edits in this file are sequential, including tasks marked independent in other files. Never mutate committed migrations.
