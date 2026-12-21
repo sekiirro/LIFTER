@@ -1,0 +1,1350 @@
+{
+  "title": {
+    "en": "Your First Step",
+    "ar": "خطوتك الأولى"
+  },
+  "sections": [
+    {
+      "id": "basic",
+      "title": {
+        "en": "Basic Information",
+        "ar": "البيانات الأساسية"
+      }
+    },
+    {
+      "id": "training",
+      "title": {
+        "en": "Training",
+        "ar": "التمرين"
+      }
+    },
+    {
+      "id": "nutrition",
+      "title": {
+        "en": "Nutrition",
+        "ar": "التغذية"
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "B01",
+      "sectionId": "basic",
+      "type": "profileText",
+      "required": false,
+      "label": {
+        "en": "Full name",
+        "ar": "الاسم الثلاثي"
+      },
+      "profileField": "fullName"
+    },
+    {
+      "id": "B02",
+      "sectionId": "basic",
+      "type": "computedAge",
+      "required": false,
+      "label": {
+        "en": "Age",
+        "ar": "العمر"
+      },
+      "dateOfBirthField": "dateOfBirth"
+    },
+    {
+      "id": "B03",
+      "sectionId": "basic",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "en": "Do you have any chronic conditions?",
+        "ar": "عندك أي أمراض مزمنة؟"
+      },
+      "presentation": {
+        "renderer": "statusPicker"
+      }
+    },
+    {
+      "id": "B03.details",
+      "sectionId": "basic",
+      "type": "longText",
+      "required": true,
+      "charLimit": 1000,
+      "label": {
+        "en": "Please describe your chronic conditions.",
+        "ar": "اكتب تفاصيل الأمراض المزمنة اللي عندك"
+      },
+      "privacy": "health",
+      "when": {
+        "mode": "all",
+        "conditions": [
+          {
+            "questionId": "B03",
+            "operator": "equals",
+            "value": true
+          }
+        ]
+      },
+      "presentation": {
+        "renderer": "dynamicGrow"
+      }
+    },
+    {
+      "id": "B04",
+      "sectionId": "basic",
+      "type": "number",
+      "required": true,
+      "label": {
+        "en": "What is your current weight?",
+        "ar": "وزنك الحالي كام؟"
+      },
+      "unit": {
+        "en": "kg",
+        "ar": "kg"
+      },
+      "validation": {
+        "min": 1,
+        "max": 300,
+        "step": 0.1
+      },
+      "presentation": {
+        "renderer": "numberUnit"
+      }
+    },
+    {
+      "id": "B05",
+      "sectionId": "basic",
+      "type": "shortText",
+      "required": false,
+      "charLimit": 150,
+      "label": {
+        "en": "What is your occupation?",
+        "ar": "إيه وظيفتك؟"
+      },
+      "presentation": {
+        "renderer": "dynamicGrow"
+      }
+    },
+    {
+      "id": "B06",
+      "sectionId": "basic",
+      "type": "singleChoice",
+      "required": true,
+      "label": {
+        "en": "Gender",
+        "ar": "النوع"
+      },
+      "privacy": "personal",
+      "choices": ["male", "female"],
+      "optionLabels": [
+        {
+          "en": "Male",
+          "ar": "ذكر"
+        },
+        {
+          "en": "Female",
+          "ar": "أنثى"
+        }
+      ],
+      "purpose": "n12-series",
+      "presentation": {
+        "renderer": "memberSelector"
+      }
+    },
+    {
+      "id": "T02",
+      "sectionId": "training",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "en": "Do you have any injuries?",
+        "ar": "عندك أي إصابة؟"
+      },
+      "presentation": {
+        "renderer": "statusPicker"
+      }
+    },
+    {
+      "id": "T02.details",
+      "sectionId": "training",
+      "type": "longText",
+      "required": true,
+      "charLimit": 1000,
+      "label": {
+        "en": "Tell us about the injury.",
+        "ar": "احكيلنا تفاصيل الإصابة"
+      },
+      "privacy": "health",
+      "when": {
+        "mode": "all",
+        "conditions": [
+          {
+            "questionId": "T02",
+            "operator": "equals",
+            "value": true
+          }
+        ]
+      },
+      "presentation": {
+        "renderer": "dynamicGrow"
+      }
+    },
+    {
+      "id": "T03",
+      "sectionId": "training",
+      "type": "singleChoice",
+      "required": true,
+      "label": {
+        "en": "How many days a week would you like to train?",
+        "ar": "حابب تتمرن كام يوم في الأسبوع؟"
+      },
+      "choices": ["1", "2", "3", "4", "5", "6"],
+      "optionLabels": [
+        {
+          "en": "1 day",
+          "ar": "يوم واحد"
+        },
+        {
+          "en": "2 days",
+          "ar": "يومين"
+        },
+        {
+          "en": "3 days",
+          "ar": "3 أيام"
+        },
+        {
+          "en": "4 days",
+          "ar": "4 أيام"
+        },
+        {
+          "en": "5 days",
+          "ar": "5 أيام"
+        },
+        {
+          "en": "6 days",
+          "ar": "6 أيام"
+        }
+      ],
+      "presentation": {
+        "renderer": "radio3d"
+      }
+    },
+    {
+      "id": "T04",
+      "sectionId": "training",
+      "type": "number",
+      "required": true,
+      "label": {
+        "en": "How much time can you set aside for a workout?",
+        "ar": "تقدر تخصص وقت قد إيه للتمرينة؟"
+      },
+      "unit": {
+        "en": "min",
+        "ar": "دقيقة"
+      },
+      "validation": {
+        "min": 15,
+        "max": 180,
+        "step": 5
+      },
+      "presentation": {
+        "renderer": "timeRuler",
+        "presets": [45, 60, 90, 120]
+      }
+    },
+    {
+      "id": "T05",
+      "sectionId": "training",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "en": "Do you play a sport in addition to going to the gym?",
+        "ar": "بتلعب أي رياضة بجانب الجيم؟"
+      },
+      "presentation": {
+        "renderer": "statusPicker"
+      }
+    },
+    {
+      "id": "T05.sport",
+      "sectionId": "training",
+      "type": "shortText",
+      "required": true,
+      "charLimit": 150,
+      "label": {
+        "en": "Which sport do you play?",
+        "ar": "إيه الرياضة اللي بتلعبها؟"
+      },
+      "when": {
+        "mode": "all",
+        "conditions": [
+          {
+            "questionId": "T05",
+            "operator": "equals",
+            "value": true
+          }
+        ]
+      },
+      "presentation": {
+        "renderer": "dynamicGrow"
+      }
+    },
+    {
+      "id": "T06",
+      "sectionId": "training",
+      "type": "multiChoice",
+      "required": false,
+      "label": {
+        "en": "What do you consider your weak points?",
+        "ar": "شايف إيه نقاط ضعفك؟"
+      },
+      "choices": [
+        "chest",
+        "front_delts",
+        "side_delts",
+        "rear_delts",
+        "biceps",
+        "triceps",
+        "forearms",
+        "abs",
+        "traps",
+        "upper_back",
+        "lats",
+        "spinal_erectors",
+        "glutes",
+        "abductors",
+        "quads",
+        "hamstrings",
+        "adductors",
+        "calves"
+      ],
+      "optionLabels": [
+        {
+          "en": "Chest",
+          "ar": "الصدر"
+        },
+        {
+          "en": "Front Delts",
+          "ar": "الكتف الأمامي"
+        },
+        {
+          "en": "Side Delts",
+          "ar": "الكتف الجانبي"
+        },
+        {
+          "en": "Rear Delts",
+          "ar": "الكتف الخلفي"
+        },
+        {
+          "en": "Biceps",
+          "ar": "البايسيبس"
+        },
+        {
+          "en": "Triceps",
+          "ar": "الترايسيبس"
+        },
+        {
+          "en": "Forearms",
+          "ar": "الساعد"
+        },
+        {
+          "en": "Abs / Core",
+          "ar": "البطن"
+        },
+        {
+          "en": "Traps",
+          "ar": "الترابيس"
+        },
+        {
+          "en": "Upper Back",
+          "ar": "الظهر العلوي"
+        },
+        {
+          "en": "Lats",
+          "ar": "المجنص (اللاتس)"
+        },
+        {
+          "en": "Lower Back",
+          "ar": "أسفل الظهر"
+        },
+        {
+          "en": "Glutes",
+          "ar": "الأرداف"
+        },
+        {
+          "en": "Abductors / Outer Glutes",
+          "ar": "الجوانب / أعلى الأرداف"
+        },
+        {
+          "en": "Quads",
+          "ar": "الأمامية (الفخذ)"
+        },
+        {
+          "en": "Hamstrings",
+          "ar": "الخلفية (الفخذ)"
+        },
+        {
+          "en": "Adductors / Inner Thigh",
+          "ar": "الضامة"
+        },
+        {
+          "en": "Calves",
+          "ar": "السمانة"
+        }
+      ],
+      "presentation": {
+        "renderer": "anatomy",
+        "anatomyGenderSource": "B06"
+      }
+    },
+    {
+      "id": "T07.liked",
+      "sectionId": "training",
+      "type": "multiChoice",
+      "required": false,
+      "label": {
+        "en": "Which exercises do you like most?",
+        "ar": "إيه أكتر تمارين بتحبها؟"
+      },
+      "presentation": {
+        "renderer": "tagInput",
+        "autocompleteSource": "exercises",
+        "tone": "positive",
+        "pairRole": "liked",
+        "pairKey": "T07",
+        "allowCustom": true
+      }
+    },
+    {
+      "id": "T07.disliked",
+      "sectionId": "training",
+      "type": "multiChoice",
+      "required": false,
+      "label": {
+        "en": "Which exercises do you dislike?",
+        "ar": "إيه التمارين اللي مش بتحبها؟"
+      },
+      "presentation": {
+        "renderer": "tagInput",
+        "autocompleteSource": "exercises",
+        "tone": "negative",
+        "pairRole": "disliked",
+        "pairKey": "T07",
+        "allowCustom": true
+      }
+    },
+    {
+      "id": "T08",
+      "sectionId": "training",
+      "type": "singleChoice",
+      "required": false,
+      "label": {
+        "en": "Do you have a preferred training split?",
+        "ar": "في نظام تمرين معين حابب تمشي عليه؟"
+      },
+      "choices": [
+        "full_body",
+        "ppl",
+        "upper_lower",
+        "anterior_posterior",
+        "upper_lower_upper",
+        "arnold",
+        "torso_limbs",
+        "ppl_ul",
+        "ppl_ap",
+        "ppl_arnold",
+        "ppl_torso_limbs",
+        "arnold_ul",
+        "arnold_ap",
+        "arnold_torso_limbs",
+        "home_workouts"
+      ],
+      "optionLabels": [
+        {
+          "en": "Full Body",
+          "ar": "Full Body"
+        },
+        {
+          "en": "Push Pull Legs (PPL)",
+          "ar": "Push Pull Legs (PPL)"
+        },
+        {
+          "en": "Upper / Lower",
+          "ar": "Upper / Lower"
+        },
+        {
+          "en": "Anterior / Posterior",
+          "ar": "Anterior / Posterior"
+        },
+        {
+          "en": "Upper / Lower / Upper",
+          "ar": "Upper / Lower / Upper"
+        },
+        {
+          "en": "Arnold Split",
+          "ar": "Arnold Split"
+        },
+        {
+          "en": "Torso / Limbs",
+          "ar": "Torso / Limbs"
+        },
+        {
+          "en": "PPL / UL",
+          "ar": "PPL / UL"
+        },
+        {
+          "en": "PPL / AP",
+          "ar": "PPL / AP"
+        },
+        {
+          "en": "PPL / Arnold",
+          "ar": "PPL / Arnold"
+        },
+        {
+          "en": "PPL / Torso Limbs",
+          "ar": "PPL / Torso Limbs"
+        },
+        {
+          "en": "Arnold / UL",
+          "ar": "Arnold / UL"
+        },
+        {
+          "en": "Arnold / AP",
+          "ar": "Arnold / AP"
+        },
+        {
+          "en": "Arnold / Torso Limbs",
+          "ar": "Arnold / Torso Limbs"
+        },
+        {
+          "en": "Home Workouts",
+          "ar": "Home Workouts"
+        }
+      ],
+      "optionDescriptions": [
+        {
+          "en": "3 days a week; each workout trains the full body, so sessions may run a bit longer.",
+          "ar": "3 أيام في الأسبوع، كل تمرينة هنمرّن فيها الجسم كله، فممكن مدة التمرينة تكون طويلة شوية."
+        },
+        {
+          "en": "6 days a week: Day 1 chest, front/side delts & triceps; Day 2 back, biceps & rear delts; Day 3 legs; then repeat.",
+          "ar": "6 أيام في الأسبوع، اليوم الأول بنمرّن شيست وكتف أمامي وجانبي وترايسيبس، اليوم التاني ضهر وبايسيبس وكتف خلفي، واليوم التالت رجل، وبنكرر التقسيمة."
+        },
+        {
+          "en": "4 days a week: two full upper-body days and two full lower-body days.",
+          "ar": "4 أيام في الأسبوع، يومين بنمرّن فيهم الجزء العلوي كله ويومين للجزء السفلي كله."
+        },
+        {
+          "en": "4 days a week: two days focused on anterior (front-chain) muscles and two on posterior (back-chain) muscles.",
+          "ar": "4 أيام في الأسبوع، يومين بنركز فيهم على العضلات الأمامية من الجسم ويومين بنركز فيهم على العضلات الخلفية."
+        },
+        {
+          "en": "3 days a week: two upper-body days and one lower-body day, ideal for extra upper-body emphasis.",
+          "ar": "3 أيام في الأسبوع، يومين للجزء العلوي ويوم للجزء السفلي، ودي مناسبة لو حابب تدي تركيز أكبر لعضلات الجزء العلوي."
+        },
+        {
+          "en": "6 days a week: Day 1 chest & back; Day 2 shoulders, biceps & triceps; Day 3 legs; then repeat.",
+          "ar": "6 أيام في الأسبوع، اليوم الأول شيست وضهر، اليوم التاني كتف وبايسيبس وترايسيبس، واليوم التالت رجل، وبنكرر التقسيمة."
+        },
+        {
+          "en": "4 days a week: two torso days (chest, back & shoulders) and two limb days (legs, biceps & triceps).",
+          "ar": "4 أيام في الأسبوع، يومين بنمرّن فيهم الشيست والضهر والكتف، ويومين بنمرّن فيهم الرجل والبايسيبس والترايسيبس."
+        },
+        {
+          "en": "5 days a week: 3 Push/Pull/Legs days followed by one full upper-body day and one full lower-body day.",
+          "ar": "5 أيام في الأسبوع، أول 3 أيام Push وPull وLegs، وبعدهم يوم بنمرّن فيه الجزء العلوي كله ويوم للجزء السفلي كله."
+        },
+        {
+          "en": "5 days a week: 3 Push/Pull/Legs days followed by one anterior day and one posterior day.",
+          "ar": "5 أيام في الأسبوع، أول 3 أيام Push وPull وLegs، وبعدهم يوم للعضلات الأمامية من الجسم ويوم للعضلات الخلفية."
+        },
+        {
+          "en": "6 days a week: 3 Push/Pull/Legs days followed by chest & back, shoulders & arms, and legs.",
+          "ar": "6 أيام في الأسبوع، أول 3 أيام Push وPull وLegs، وبعدهم يوم شيست وضهر، ويوم كتف ودراعات، ويوم رجل."
+        },
+        {
+          "en": "5 days a week: 3 Push/Pull/Legs days, Day 4 chest/back/shoulders, and Day 5 legs & arms.",
+          "ar": "5 أيام في الأسبوع، أول 3 أيام Push وPull وLegs، واليوم الرابع شيست وضهر وكتف، واليوم الخامس رجل ودراعات."
+        },
+        {
+          "en": "5 days a week: chest & back, shoulders & arms, legs, then one upper-body day and one lower-body day.",
+          "ar": "5 أيام في الأسبوع، أول 3 أيام شيست وضهر، وكتف ودراعات، ورجل، وبعدهم يوم للجزء العلوي كله ويوم للجزء السفلي كله."
+        },
+        {
+          "en": "5 days a week: 3 Arnold split days followed by one anterior day and one posterior day.",
+          "ar": "5 أيام في الأسبوع، أول 3 أيام بنمشي بتقسيمة أرنولد، وبعدهم يوم للعضلات الأمامية من الجسم ويوم للعضلات الخلفية."
+        },
+        {
+          "en": "5 days a week: 3 Arnold split days, Day 4 chest/back/shoulders, and Day 5 legs & arms.",
+          "ar": "5 أيام في الأسبوع، أول 3 أيام بنمشي بتقسيمة أرنولد، واليوم الرابع شيست وضهر وكتف، واليوم الخامس رجل ودراعات."
+        },
+        {
+          "en": "If you train at home without gym access, we will build your plan around the equipment you have available.",
+          "ar": "لو بتتمرن في البيت ومش متاح ليك تروح الجيم، هنظبط نظام تمرين على حسب الأدوات والإمكانيات المتاحة عندك."
+        }
+      ],
+      "presentation": {
+        "renderer": "chips",
+        "deselectable": true,
+        "helperText": {
+          "en": "If you have no preference, leave this blank.",
+          "ar": "لو مش فارق معاك نظام التمرين، سيب السؤال من غير اختيار."
+        }
+      }
+    },
+    {
+      "id": "T01",
+      "sectionId": "nutrition",
+      "type": "singleChoice",
+      "required": true,
+      "label": {
+        "en": "What’s your near-term goal?",
+        "ar": "إيه هدفك على المستوى القريب؟"
+      },
+      "choices": ["cutting", "extreme_cutting", "muscle_gain", "recomposition"],
+      "optionLabels": [
+        {
+          "en": "Cutting",
+          "ar": "تنشيف"
+        },
+        {
+          "en": "Extreme Cutting",
+          "ar": "تنشيف سريع"
+        },
+        {
+          "en": "Muscle Gain",
+          "ar": "تضخيم"
+        },
+        {
+          "en": "Body Recomposition",
+          "ar": "زيادة عضلات وخسارة دهون"
+        }
+      ],
+      "optionDescriptions": [
+        {
+          "en": "If you’d like to lose fat at a moderate pace while keeping as much muscle as possible and giving yourself a chance to build more.",
+          "ar": "لو حابب تخسر دهون بمعدل معتدل، وفي نفس الوقت تحافظ على كتلتك العضلية لأقصى درجة ممكنة، وتدي لنفسك فرصة إنك تزود عضلاتك"
+        },
+        {
+          "en": "If you have a significant amount of weight to lose and fat loss is your current priority, this option focuses more on weight loss. You may have less opportunity to gain muscle than with a more gradual approach.",
+          "ar": "لو وزنك زايد بشكل كبير وخسارة الدهون هي أولويتك دلوقتي، الاختيار ده بيركز أكتر على نزول الوزن. بس خليك عارف إن فرص زيادة كتلتك العضلية ممكن تكون أقل مقارنة بالتنشيف بشكل أهدى"
+        },
+        {
+          "en": "If your weight is low and you’d like to build muscle while keeping fat gain to a minimum.",
+          "ar": "لو وزنك قليل وحابب تزيد في الكتلة العضلية، مع أقل زيادة ممكنة في نسبة الدهون."
+        },
+        {
+          "en": "If you’re new to training, have a slim build with relatively little muscle, or have a higher body fat percentage, and want to lose fat while building muscle, this may suit you. Your weight may change slowly even when you see a noticeable difference in your physique.",
+          "ar": "لو لسه مبتدئ، أو Skinny Fat، أو نسبة دهونك عالية، وحابب تقلل دهونك وتزود كتلتك العضلية في نفس الوقت، فالاختيار ده ممكن يكون مناسب ليك. بس خليك عارف إن نزول الوزن ممكن يكون بطيء، حتى لو شكل جسمك بيتحسن بشكل ملحوظ."
+        }
+      ],
+      "presentation": {
+        "renderer": "infoCards",
+        "showInfoPopover": true
+      }
+    },
+    {
+      "id": "N02",
+      "sectionId": "nutrition",
+      "type": "number",
+      "required": true,
+      "label": {
+        "en": "What is your height in centimeters?",
+        "ar": "طولك كام بالسنتيمتر؟"
+      },
+      "unit": {
+        "en": "cm",
+        "ar": "cm"
+      },
+      "validation": {
+        "min": 120,
+        "max": 230,
+        "step": 1
+      },
+      "presentation": {
+        "renderer": "heightScrubber"
+      }
+    },
+    {
+      "id": "N03",
+      "sectionId": "nutrition",
+      "type": "singleChoice",
+      "required": true,
+      "label": {
+        "en": "How active are you during the day, outside your workouts?",
+        "ar": "مستوى نشاطك وحركتك خلال اليوم بعيد عن التمرين عامل إزاي؟"
+      },
+      "choices": ["sedentary", "light", "moderate", "high"],
+      "optionLabels": [
+        {
+          "en": "Sedentary",
+          "ar": "نشاط قليل جدًا"
+        },
+        {
+          "en": "Lightly Active",
+          "ar": "نشاط خفيف"
+        },
+        {
+          "en": "Moderately Active",
+          "ar": "نشاط متوسط"
+        },
+        {
+          "en": "Highly Active",
+          "ar": "نشاط عالي"
+        }
+      ],
+      "optionDescriptions": [
+        {
+          "en": "You spend most of the day sitting at work or studying, with little movement.",
+          "ar": "أغلب يومك قاعد، سواء شغل مكتبي أو دراسة، وحركتك قليلة."
+        },
+        {
+          "en": "You do a little walking and move around occasionally during the day.",
+          "ar": "بتتحرك وتمشي شوية خلال اليوم."
+        },
+        {
+          "en": "You spend a good part of your day standing, walking or moving around.",
+          "ar": "جزء كبير من يومك فيه وقوف ومشي وحركة."
+        },
+        {
+          "en": "You’re on the move most of the day or have a physically demanding job.",
+          "ar": "بتتحرك معظم اليوم أو طبيعة شغلك فيها مجهود بدني كبير."
+        }
+      ],
+      "presentation": {
+        "renderer": "infoCards",
+        "showInfoPopover": true,
+        "showImages": true
+      }
+    },
+    {
+      "id": "N04",
+      "sectionId": "nutrition",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "en": "Are you allergic to any foods?",
+        "ar": "عندك حساسية من أكل معين؟"
+      },
+      "presentation": {
+        "renderer": "statusPicker"
+      }
+    },
+    {
+      "id": "N04.details",
+      "sectionId": "nutrition",
+      "type": "longText",
+      "required": true,
+      "charLimit": 1000,
+      "label": {
+        "en": "List the foods you are allergic to.",
+        "ar": "اكتب الأكلات اللي عندك حساسية منها"
+      },
+      "privacy": "health",
+      "when": {
+        "mode": "all",
+        "conditions": [
+          {
+            "questionId": "N04",
+            "operator": "equals",
+            "value": true
+          }
+        ]
+      },
+      "presentation": {
+        "renderer": "dynamicGrow"
+      }
+    },
+    {
+      "id": "N05",
+      "sectionId": "nutrition",
+      "type": "boolean",
+      "required": true,
+      "label": {
+        "en": "Are you currently taking any medications or supplements?",
+        "ar": "بتستخدم أدوية أو مكملات حاليًا؟"
+      },
+      "presentation": {
+        "renderer": "statusPicker"
+      }
+    },
+    {
+      "id": "N05.medications",
+      "sectionId": "nutrition",
+      "type": "longText",
+      "required": true,
+      "charLimit": 1000,
+      "label": {
+        "en": "List the medications and supplements you take.",
+        "ar": "اكتب أسماء الأدوية والمكملات اللي بتستخدمها"
+      },
+      "privacy": "health",
+      "when": {
+        "mode": "all",
+        "conditions": [
+          {
+            "questionId": "N05",
+            "operator": "equals",
+            "value": true
+          }
+        ]
+      },
+      "presentation": {
+        "renderer": "dynamicGrow"
+      }
+    },
+    {
+      "id": "N05.supplement_suggestion",
+      "sectionId": "nutrition",
+      "type": "boolean",
+      "required": false,
+      "label": {
+        "en": "Would you like us to suggest dietary supplements?",
+        "ar": "تحب نقترح عليك مكملات غذائية؟"
+      },
+      "when": {
+        "mode": "all",
+        "conditions": [
+          {
+            "questionId": "N05",
+            "operator": "equals",
+            "value": false
+          }
+        ]
+      },
+      "presentation": {
+        "renderer": "statusPicker"
+      }
+    },
+    {
+      "id": "N06",
+      "sectionId": "nutrition",
+      "type": "longText",
+      "required": true,
+      "charLimit": 1000,
+      "label": {
+        "en": "Tell us what a typical day of eating looks like for you.",
+        "ar": "احكيلي يوم أكلك المعتاد عبارة عن إيه؟"
+      },
+      "presentation": {
+        "renderer": "dynamicGrow"
+      }
+    },
+    {
+      "id": "N07.meal_count",
+      "sectionId": "nutrition",
+      "type": "mealCount",
+      "required": true,
+      "label": {
+        "en": "How many meals would you like to eat per day?",
+        "ar": "حابب تاكل كام وجبة في اليوم؟"
+      },
+      "choices": ["2", "3", "4", "5"],
+      "optionLabels": [
+        {
+          "en": "2 meals",
+          "ar": "وجبتين"
+        },
+        {
+          "en": "3 meals",
+          "ar": "3 وجبات"
+        },
+        {
+          "en": "4 meals",
+          "ar": "4 وجبات"
+        },
+        {
+          "en": "5 meals",
+          "ar": "5 وجبات"
+        }
+      ],
+      "presentation": {
+        "renderer": "radio3d"
+      }
+    },
+    {
+      "id": "N07.training_timing",
+      "sectionId": "nutrition",
+      "type": "derivedChoice",
+      "required": true,
+      "label": {
+        "en": "After which meal would you like to train?",
+        "ar": "تحب تمرينك يكون بعد الوجبة الكام؟"
+      },
+      "choices": [
+        "meal-1",
+        "meal-2",
+        "meal-3",
+        "meal-4",
+        "meal-5",
+        "before-first",
+        "no-fixed-time"
+      ],
+      "optionLabels": [
+        {
+          "en": "After meal {number}",
+          "ar": "بعد الوجبة رقم {number}"
+        },
+        {
+          "en": "After meal {number}",
+          "ar": "بعد الوجبة رقم {number}"
+        },
+        {
+          "en": "After meal {number}",
+          "ar": "بعد الوجبة رقم {number}"
+        },
+        {
+          "en": "After meal {number}",
+          "ar": "بعد الوجبة رقم {number}"
+        },
+        {
+          "en": "After meal {number}",
+          "ar": "بعد الوجبة رقم {number}"
+        },
+        {
+          "en": "Before the first meal",
+          "ar": "قبل أول وجبة"
+        },
+        {
+          "en": "I don’t have a fixed time",
+          "ar": "معنديش ميعاد ثابت"
+        }
+      ],
+      "derivedOptions": {
+        "sourceQuestionId": "N07.meal_count",
+        "fixedChoices": ["before-first", "no-fixed-time"]
+      },
+      "presentation": {
+        "renderer": "chips",
+        "deselectable": true
+      }
+    },
+    {
+      "id": "N08",
+      "sectionId": "nutrition",
+      "type": "singleChoice",
+      "required": true,
+      "label": {
+        "en": "What’s your food budget?",
+        "ar": "ميزانيتك للأكل عاملة إزاي؟"
+      },
+      "choices": ["low", "medium", "high"],
+      "optionLabels": [
+        {
+          "en": "Low Budget",
+          "ar": "ميزانية اقتصادية"
+        },
+        {
+          "en": "Medium Budget",
+          "ar": "ميزانية متوسطة"
+        },
+        {
+          "en": "High Budget",
+          "ar": "ميزانية مرتفعة"
+        }
+      ],
+      "presentation": {
+        "renderer": "budgetCards",
+        "budgetStyle": true
+      }
+    },
+    {
+      "id": "N08.foods",
+      "sectionId": "nutrition",
+      "type": "multiChoice",
+      "required": false,
+      "label": {
+        "en": "Foods in your budget",
+        "ar": "الأكلات المتاحة في ميزانيتك"
+      },
+      "choices": [
+        "low:cottage-cheese",
+        "low:plant-protein",
+        "low:eggs",
+        "low:baladi-bread",
+        "medium:eggs",
+        "medium:chicken",
+        "medium:meat",
+        "medium:toast",
+        "medium:fish",
+        "high:salmon",
+        "high:smoked-turkey",
+        "high:steak",
+        "high:ribeye"
+      ],
+      "optionLabels": [
+        {
+          "en": "Cottage cheese",
+          "ar": "جبنة قريش"
+        },
+        {
+          "en": "Plant protein",
+          "ar": "بروتين نباتي"
+        },
+        {
+          "en": "Eggs",
+          "ar": "بيض"
+        },
+        {
+          "en": "Baladi bread",
+          "ar": "عيش بلدي"
+        },
+        {
+          "en": "Eggs",
+          "ar": "بيض"
+        },
+        {
+          "en": "Chicken",
+          "ar": "فراخ"
+        },
+        {
+          "en": "Meat",
+          "ar": "لحمة"
+        },
+        {
+          "en": "Toast",
+          "ar": "توست"
+        },
+        {
+          "en": "Fish",
+          "ar": "سمك"
+        },
+        {
+          "en": "Salmon",
+          "ar": "سالمون"
+        },
+        {
+          "en": "Smoked turkey",
+          "ar": "تركي مدخن"
+        },
+        {
+          "en": "Steak",
+          "ar": "ستيك"
+        },
+        {
+          "en": "Ribeye",
+          "ar": "ريب آي"
+        }
+      ],
+      "when": {
+        "mode": "any",
+        "conditions": [
+          {
+            "questionId": "N08",
+            "operator": "equals",
+            "value": "low"
+          },
+          {
+            "questionId": "N08",
+            "operator": "equals",
+            "value": "medium"
+          },
+          {
+            "questionId": "N08",
+            "operator": "equals",
+            "value": "high"
+          }
+        ]
+      },
+      "presentation": {
+        "renderer": "chips"
+      }
+    },
+    {
+      "id": "N09.liked",
+      "sectionId": "nutrition",
+      "type": "multiChoice",
+      "required": false,
+      "label": {
+        "en": "Which foods do you like most?",
+        "ar": "إيه أكتر أكلات بتحبها؟"
+      },
+      "presentation": {
+        "renderer": "tagInput",
+        "autocompleteSource": "foods",
+        "tone": "positive",
+        "pairRole": "liked",
+        "pairKey": "N09",
+        "allowCustom": true
+      }
+    },
+    {
+      "id": "N09.disliked",
+      "sectionId": "nutrition",
+      "type": "multiChoice",
+      "required": false,
+      "label": {
+        "en": "Which foods do you dislike?",
+        "ar": "إيه الأكلات اللي مش بتحبها؟"
+      },
+      "presentation": {
+        "renderer": "tagInput",
+        "autocompleteSource": "foods",
+        "tone": "negative",
+        "pairRole": "disliked",
+        "pairKey": "N09",
+        "allowCustom": true
+      }
+    },
+    {
+      "id": "N10",
+      "sectionId": "nutrition",
+      "type": "singleChoice",
+      "required": true,
+      "label": {
+        "en": "Would you rather weigh food before or after cooking?",
+        "ar": "تحب توزن أكلك قبل الطبخ ولا بعده؟"
+      },
+      "choices": ["before", "after", "no_preference"],
+      "optionLabels": [
+        {
+          "en": "Before Cooking",
+          "ar": "قبل الطبخ"
+        },
+        {
+          "en": "After Cooking",
+          "ar": "بعد الطبخ"
+        },
+        {
+          "en": "No Preference",
+          "ar": "مش فارق معايا"
+        }
+      ],
+      "presentation": {
+        "renderer": "segmented"
+      }
+    },
+    {
+      "id": "N11",
+      "sectionId": "nutrition",
+      "type": "slider",
+      "required": true,
+      "label": {
+        "en": "How hungry do you feel, from 0 to 10?",
+        "ar": "بتقيّم إحساسك بالجوع كام من 10؟"
+      },
+      "validation": {
+        "min": 0,
+        "max": 10,
+        "step": 1
+      },
+      "labels": {
+        "minimum": {
+          "en": "I barely feel hungry",
+          "ar": "مش بجوع تقريبًا"
+        },
+        "middle": {
+          "en": "Moderate hunger",
+          "ar": "جوع متوسط"
+        },
+        "maximum": {
+          "en": "Very strong hunger",
+          "ar": "جوع شديد جدًا"
+        }
+      },
+      "feedbackBands": [
+        {
+          "min": 0,
+          "max": 2,
+          "text": "مش بجوع تقريبًا"
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "text": "جوع خفيف"
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "text": "جوع متوسط"
+        },
+        {
+          "min": 7,
+          "max": 8,
+          "text": "جوع مرتفع"
+        },
+        {
+          "min": 9,
+          "max": 10,
+          "text": "جوع شديد جدًا"
+        }
+      ],
+      "presentation": {
+        "renderer": "amountSlider"
+      }
+    },
+    {
+      "id": "N12",
+      "sectionId": "nutrition",
+      "type": "imageChoice",
+      "required": true,
+      "label": {
+        "en": "Choose the body-fat reference that most closely resembles your body shape.",
+        "ar": "اختار أقرب نسبة دهون لشكل جسمك"
+      },
+      "choices": [
+        "male-10",
+        "male-12",
+        "male-15",
+        "male-18",
+        "male-20",
+        "male-22",
+        "male-25",
+        "male-28",
+        "male-30",
+        "male-32",
+        "male-35",
+        "male-40",
+        "female-18",
+        "female-20",
+        "female-22",
+        "female-25",
+        "female-28",
+        "female-30",
+        "female-32",
+        "female-35",
+        "female-38",
+        "female-40",
+        "female-42",
+        "female-45",
+        "female-50"
+      ],
+      "optionLabels": [
+        {
+          "en": "10%",
+          "ar": "10%"
+        },
+        {
+          "en": "12%",
+          "ar": "12%"
+        },
+        {
+          "en": "15%",
+          "ar": "15%"
+        },
+        {
+          "en": "18%",
+          "ar": "18%"
+        },
+        {
+          "en": "20%",
+          "ar": "20%"
+        },
+        {
+          "en": "22%",
+          "ar": "22%"
+        },
+        {
+          "en": "25%",
+          "ar": "25%"
+        },
+        {
+          "en": "28%",
+          "ar": "28%"
+        },
+        {
+          "en": "30%",
+          "ar": "30%"
+        },
+        {
+          "en": "32%",
+          "ar": "32%"
+        },
+        {
+          "en": "35%",
+          "ar": "35%"
+        },
+        {
+          "en": "40%",
+          "ar": "40%"
+        },
+        {
+          "en": "18%",
+          "ar": "18%"
+        },
+        {
+          "en": "20%",
+          "ar": "20%"
+        },
+        {
+          "en": "22%",
+          "ar": "22%"
+        },
+        {
+          "en": "25%",
+          "ar": "25%"
+        },
+        {
+          "en": "28%",
+          "ar": "28%"
+        },
+        {
+          "en": "30%",
+          "ar": "30%"
+        },
+        {
+          "en": "32%",
+          "ar": "32%"
+        },
+        {
+          "en": "35%",
+          "ar": "35%"
+        },
+        {
+          "en": "38%",
+          "ar": "38%"
+        },
+        {
+          "en": "40%",
+          "ar": "40%"
+        },
+        {
+          "en": "42%",
+          "ar": "42%"
+        },
+        {
+          "en": "45%",
+          "ar": "45%"
+        },
+        {
+          "en": "50%",
+          "ar": "50%"
+        }
+      ],
+      "assetReferences": [
+        "/images/body-fat-transparent/male-10.webp",
+        "/images/body-fat-transparent/male-12.webp",
+        "/images/body-fat-transparent/male-15.webp",
+        "/images/body-fat-transparent/male-18.webp",
+        "/images/body-fat-transparent/male-20.webp",
+        "/images/body-fat-transparent/male-22.webp",
+        "/images/body-fat-transparent/male-25.webp",
+        "/images/body-fat-transparent/male-28.webp",
+        "/images/body-fat-transparent/male-30.webp",
+        "/images/body-fat-transparent/male-32.webp",
+        "/images/body-fat-transparent/male-35.webp",
+        "/images/body-fat-transparent/male-40.webp",
+        "/images/body-fat-transparent/female-18.webp",
+        "/images/body-fat-transparent/female-20.webp",
+        "/images/body-fat-transparent/female-22.webp",
+        "/images/body-fat-transparent/female-25.webp",
+        "/images/body-fat-transparent/female-28.webp",
+        "/images/body-fat-transparent/female-30.webp",
+        "/images/body-fat-transparent/female-32.webp",
+        "/images/body-fat-transparent/female-35.webp",
+        "/images/body-fat-transparent/female-38.webp",
+        "/images/body-fat-transparent/female-40.webp",
+        "/images/body-fat-transparent/female-42.webp",
+        "/images/body-fat-transparent/female-45.webp",
+        "/images/body-fat-transparent/female-50.webp"
+      ],
+      "presentation": {
+        "renderer": "elasticGallery",
+        "seriesSource": "B06",
+        "disclaimer": {
+          "en": "This percentage is an estimate and is not a substitute for a body-fat measurement.",
+          "ar": "النسبة دي تقديرية ومش بديل عن قياس نسبة الدهون."
+        }
+      }
+    }
+  ],
+  "deadlineDays": 3
+}

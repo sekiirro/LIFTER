@@ -131,6 +131,106 @@ export function wouldCreateConditionCycle(
   return false;
 }
 
+export function orderedQuestions(
+  form: Pick<StaffFormDraft, 'sections' | 'questions'>,
+): StaffFormQuestion[] {
+  const seenSections = new Set(form.sections.map((section) => section.id));
+  const grouped = form.sections.flatMap((section) =>
+    form.questions.filter((question) => question.sectionId === section.id),
+  );
+  const orphans = form.questions.filter(
+    (question) => !seenSections.has(question.sectionId),
+  );
+  return [...grouped, ...orphans];
+}
+
+export function questionPositionMap(
+  form: Pick<StaffFormDraft, 'sections' | 'questions'>,
+): Map<string, number> {
+  return new Map(
+    orderedQuestions(form).map((question, index) => [question.id, index]),
+  );
+}
+
+export function eligibleConditionSources(
+  form: StaffFormDraft,
+  questionId: string,
+): StaffFormQuestion[] {
+  const ordered = orderedQuestions(form);
+  const targetIndex = ordered.findIndex((item) => item.id === questionId);
+  if (targetIndex <= 0) return [];
+  return ordered.filter(
+    (candidate, index) =>
+      index < targetIndex &&
+      candidate.id !== questionId &&
+      !isNonAnswerable(candidate.type) &&
+      !wouldCreateConditionCycle(form, questionId, candidate.id),
+  );
+}
+
+export type DependencyIssueCode =
+  | 'self_condition'
+  | 'condition_cycle'
+  | 'condition_order'
+  | 'condition_non_answerable'
+  | 'condition_missing_source';
+
+export type DependencyIssue = {
+  code: DependencyIssueCode;
+  questionId: string;
+  sourceId: string;
+};
+
+export function findInvalidDependencies(
+  form: StaffFormDraft,
+): DependencyIssue[] {
+  const ordered = orderedQuestions(form);
+  const byId = new Map(ordered.map((q) => [q.id, q]));
+  const positions = new Map(ordered.map((q, idx) => [q.id, idx]));
+  const issues: DependencyIssue[] = [];
+  const seen = new Set<string>();
+  const push = (
+    code: DependencyIssueCode,
+    questionId: string,
+    sourceId: string,
+  ) => {
+    const key = `${code}:${questionId}:${sourceId}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    issues.push({ code, questionId, sourceId });
+  };
+
+  for (const q of ordered) {
+    const qPos = positions.get(q.id) ?? -1;
+    const refs = [
+      ...flattenApplicability(q.when).map((condition) => condition.questionId),
+      ...(q.derivedOptions?.sourceQuestionId
+        ? [q.derivedOptions.sourceQuestionId]
+        : []),
+    ];
+    for (const sourceId of refs) {
+      if (sourceId === q.id) {
+        push('self_condition', q.id, sourceId);
+        continue;
+      }
+      const source = byId.get(sourceId);
+      if (!source) {
+        push('condition_missing_source', q.id, sourceId);
+        continue;
+      }
+      if (isNonAnswerable(source.type)) {
+        push('condition_non_answerable', q.id, sourceId);
+      }
+      if (wouldCreateConditionCycle(form, q.id, sourceId)) {
+        push('condition_cycle', q.id, sourceId);
+      } else if ((positions.get(sourceId) ?? -1) >= qPos) {
+        push('condition_order', q.id, sourceId);
+      }
+    }
+  }
+  return issues;
+}
+
 export function findConditionCycles(form: StaffFormDraft): string[] {
   const cyclic: string[] = [];
   for (const q of form.questions) {
@@ -421,7 +521,10 @@ export function addQuestion(
     questionId: created.id,
     form: {
       ...form,
-      questions: insertInSection(form.questions, created, position),
+      questions: orderedQuestions({
+        sections: form.sections,
+        questions: insertInSection(form.questions, created, position),
+      }),
     },
   };
 }
@@ -568,8 +671,14 @@ export function moveSection(
   const target = index + offset;
   if (index < 0 || target < 0 || target >= form.sections.length) return form;
   const sections = [...form.sections];
-  [sections[index], sections[target]] = [sections[target]!, sections[index]!];
-  return { ...form, sections };
+  const moved = sections[index]!;
+  sections[index] = sections[target]!;
+  sections[target] = moved;
+  return {
+    ...form,
+    sections,
+    questions: orderedQuestions({ sections, questions: form.questions }),
+  };
 }
 
 export function addSection(form: StaffFormDraft): {

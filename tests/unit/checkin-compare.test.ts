@@ -103,4 +103,47 @@ describe('check-in comparison', () => {
       ),
     ).toEqual({ comparable: false });
   });
+
+  it('formats structured Intake answers human-readably with zero raw ref/UUID/snake_case', () => {
+    const qs = readCheckinQuestions(
+      {
+        questions: [
+          {
+            id: 'muscles',
+            type: 'multiChoice',
+            label: { en: 'Weak points', ar: 'نقاط الضعف' },
+            presentation: { renderer: 'anatomy' },
+          },
+          {
+            id: 'fav_ex',
+            type: 'multiChoice',
+            label: { en: 'Favorite exercises', ar: 'التمارين المفضلة' },
+            presentation: { renderer: 'tagInput' },
+          },
+          {
+            id: 'chronic',
+            type: 'boolean',
+            label: { en: 'Chronic conditions', ar: 'أمراض مزمنة' },
+          },
+          {
+            id: 'timing',
+            type: 'derivedChoice',
+            label: { en: 'Training timing', ar: 'توقيت التمرين' },
+          },
+        ],
+      },
+      'ar',
+    );
+    expect(formatCheckinAnswer(qs[0], ['front_delts', 'lats'])).toBe(
+      'الكتف الأمامي، المجنص (اللاتس)',
+    );
+    expect(
+      formatCheckinAnswer(qs[1], [
+        'ref:11111111-2222-3333-4444-555555555555:Bench Press',
+        'Custom Lift',
+      ]),
+    ).toBe('Bench Press، Custom Lift');
+    expect(formatCheckinAnswer(qs[2], false)).toBe('لأ');
+    expect(formatCheckinAnswer(qs[3], 'meal-2')).toBe('بعد الوجبة 2');
+  });
 });

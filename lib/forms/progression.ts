@@ -1,3 +1,4 @@
+import { isSecondaryGroupedQuestion, getStepGroupKey } from './presentation';
 import {
   isAnswered,
   validateAnswerSet,
@@ -47,8 +48,9 @@ export function deriveMealTimingOptions(
     return [];
   }
   return [
+    N7_FIXED_TIMING_OPTIONS[0],
     ...Array.from({ length: mealCount }, (_, index) => `meal-${index + 1}`),
-    ...N7_FIXED_TIMING_OPTIONS,
+    N7_FIXED_TIMING_OPTIONS[1],
   ];
 }
 
@@ -189,7 +191,9 @@ export function evaluateProgression(
 
   const activeInOrder = input.questions.filter(({ id }) => applicable.has(id));
   const activeIds = activeInOrder.map(({ id }) => id);
-  const stepQuestions = activeInOrder.filter(({ id }) => id !== 'N08.foods');
+  const stepQuestions = activeInOrder.filter(
+    (question) => !isSecondaryGroupedQuestion(question, activeInOrder),
+  );
   const stepIds = stepQuestions.map(({ id }) => id);
   const missingRequiredQuestionIds = activeInOrder
     .filter(
@@ -203,8 +207,20 @@ export function evaluateProgression(
       ? -1
       : stepIds.indexOf(input.currentQuestionId);
   const firstMissingId = missingRequiredQuestionIds[0];
+  const firstMissingQuestion = firstMissingId
+    ? activeInOrder.find((q) => q.id === firstMissingId)
+    : undefined;
+  const firstMissingGroupKey = firstMissingQuestion
+    ? getStepGroupKey(firstMissingQuestion)
+    : null;
   const firstMissingStepId =
-    firstMissingId === 'N08.foods' ? 'N08' : firstMissingId;
+    firstMissingId === 'N08.foods'
+      ? 'N08'
+      : firstMissingGroupKey
+        ? (stepQuestions.find(
+            (q) => getStepGroupKey(q) === firstMissingGroupKey,
+          )?.id ?? firstMissingId)
+        : firstMissingId;
   const currentId =
     requestedIndex >= 0
       ? input.currentQuestionId!

@@ -11,14 +11,32 @@ export type FormsSendingPolicy = {
   stopConditions: Record<string, unknown>;
   configuredAt: string;
   updatedAt: string;
+  active?: boolean;
+};
+
+export type FormsDraftSendingRule = {
+  formId: string;
+  draftRevision: number;
+  audienceKind: FormsSendingPolicy['audienceKind'];
+  specificClientIds: string[];
+  triggerKind: FormsSendingPolicy['triggerKind'];
+  timing: Record<string, unknown>;
+  stopConditions: Record<string, unknown>;
+  configuredAt: string;
+  updatedAt: string;
 };
 
 export type ApprovedClientOption = { id: string; name: string };
 
 export type FormsSendingRules = {
   policies: FormsSendingPolicy[];
+  draftRules?: FormsDraftSendingRule[];
+  deactivatedFormIds?: string[];
   approvedClients: ApprovedClientOption[];
   schedulerActive: boolean;
+  alertsSchedulerActive?: boolean;
+  lastDeliveryRunAt?: string | null;
+  lastDeliveryRunStatus?: 'ok' | 'partial_error' | null;
 };
 
 export type FormsSendingRulesResult =
@@ -28,8 +46,13 @@ export type FormsSendingRulesResult =
 type RpcResponse = {
   status?: string;
   policies?: FormsSendingPolicy[];
+  draftRules?: FormsDraftSendingRule[];
+  deactivatedFormIds?: string[];
   approvedClients?: ApprovedClientOption[];
   schedulerActive?: boolean;
+  alertsSchedulerActive?: boolean;
+  lastDeliveryRunAt?: string | null;
+  lastDeliveryRunStatus?: 'ok' | 'partial_error' | null;
 };
 
 function isResponse(value: unknown): value is RpcResponse {
@@ -60,6 +83,22 @@ export function createFormsSendingRulesReader(client: SupabaseClient) {
           policies: response.policies!,
           approvedClients: response.approvedClients!,
           schedulerActive: response.schedulerActive!,
+          ...(Array.isArray(response.draftRules)
+            ? { draftRules: response.draftRules }
+            : {}),
+          ...(Array.isArray(response.deactivatedFormIds)
+            ? { deactivatedFormIds: response.deactivatedFormIds }
+            : {}),
+          ...(typeof response.alertsSchedulerActive === 'boolean'
+            ? { alertsSchedulerActive: response.alertsSchedulerActive }
+            : {}),
+          ...(typeof response.lastDeliveryRunAt === 'string'
+            ? { lastDeliveryRunAt: response.lastDeliveryRunAt }
+            : {}),
+          ...(response.lastDeliveryRunStatus === 'ok' ||
+          response.lastDeliveryRunStatus === 'partial_error'
+            ? { lastDeliveryRunStatus: response.lastDeliveryRunStatus }
+            : {}),
         },
       };
     },

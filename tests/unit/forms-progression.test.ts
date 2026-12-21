@@ -146,7 +146,7 @@ describe('evaluateProgression', () => {
     expect(evaluateProgression(input)).toEqual(evaluateProgression(input));
   });
 
-  it('evaluates dependencies even when the referenced question appears later', () => {
+  it('rejects forward dependencies when the referenced question appears later', () => {
     const reverseOrderedQuestions = [
       questions[1]!,
       questions[0]!,
@@ -156,11 +156,10 @@ describe('evaluateProgression', () => {
       questions: reverseOrderedQuestions,
       answers: { 'has-injury': true },
     });
-    expect(result.applicableQuestionIds).toEqual([
-      'injury-detail',
-      'has-injury',
-      'training-goal',
-    ]);
+    expect(result.applicableQuestionIds).toEqual([]);
+    expect(result.errors.map((e) => e.code)).toContain(
+      'forward_condition_dependency',
+    );
   });
 
   it('rejects cyclic rules and unknown answer IDs before presenting a question', () => {

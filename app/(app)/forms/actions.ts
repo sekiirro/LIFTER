@@ -31,6 +31,10 @@ import type {
   StudioVersionHistory,
   StudioVersion,
 } from '../../../lib/forms/studio-versions';
+import type {
+  MasterIntakeMutationResult,
+  MasterIntakeReadResult,
+} from '../../../lib/forms/master-intake';
 import { createSessionClient } from '../../../lib/supabase/server';
 
 async function authenticatedAdapter(workspaceId: string): Promise<{
@@ -188,13 +192,7 @@ export async function formsConfigureDelivery(
   const existing = delivery.rules.policies.find(
     ({ formId }) => formId === input.formId,
   );
-  if (
-    !form ||
-    form.status === 'retired' ||
-    (!(form.status === 'published' && form.revision === input.versionNumber) &&
-      existing?.versionNumber !== input.versionNumber)
-  )
-    return 'invalid';
+  if (!form || form.status === 'retired') return 'invalid';
   const isOnboarding = snapshot.defaultOnboardingFormId === input.formId;
   if (
     isOnboarding &&
@@ -203,6 +201,42 @@ export async function formsConfigureDelivery(
       input.deadlineDays !== 3)
   )
     return 'invalid';
+
+  const timingPayload = {
+    client_deadline_days: input.deadlineDays,
+    ...(input.trigger === 'recurring'
+      ? {
+          recurrence_interval_days: input.intervalDays,
+          recurrence_starts_on: input.startsOn,
+        }
+      : {}),
+  };
+  const uniqueClients = [...new Set(input.clientIds)];
+
+  if (form.status === 'draft') {
+    const { data, error } = await context.client.rpc(
+      'configure_form_draft_sending_rule',
+      {
+        p_workspace_id: workspaceId,
+        p_form_id: input.formId,
+        p_draft_revision: form.revision,
+        p_audience_kind: input.audience,
+        p_specific_client_ids: uniqueClients,
+        p_trigger_kind: input.trigger,
+        p_timing: timingPayload,
+        p_stop_conditions: { frozen: true, inactive: true },
+      },
+    );
+    if (error) return 'unavailable';
+    return data?.status === 'configured' ? 'configured' : 'invalid';
+  }
+
+  if (
+    !(form.status === 'published' && form.revision === input.versionNumber) &&
+    existing?.versionNumber !== input.versionNumber
+  )
+    return 'invalid';
+
   const { data, error } = await context.client.rpc(
     'configure_intake_assignment_policy',
     {
@@ -210,22 +244,57 @@ export async function formsConfigureDelivery(
       p_form_id: input.formId,
       p_version_number: input.versionNumber,
       p_audience_kind: input.audience,
-      p_specific_client_ids: [...new Set(input.clientIds)],
+      p_specific_client_ids: uniqueClients,
       p_trigger_kind: input.trigger,
-      p_timing: {
-        client_deadline_days: input.deadlineDays,
-        ...(input.trigger === 'recurring'
-          ? {
-              recurrence_interval_days: input.intervalDays,
-              recurrence_starts_on: input.startsOn,
-            }
-          : {}),
-      },
+      p_timing: timingPayload,
       p_stop_conditions: { frozen: true, inactive: true },
     },
   );
   if (error) return 'unavailable';
-  return data?.status === 'configured' ? 'configured' : 'invalid';
+  if (data?.status === 'configured') {
+    await context.client.rpc('activate_configured_form_sending_rule', {
+      p_workspace_id: workspaceId,
+      p_form_id: input.formId,
+    });
+    return 'configured';
+  }
+  return 'invalid';
+}
+
+export async function formsRemoveDelivery(
+  workspaceId: string,
+  formId: string,
+  scope: 'all' | 'draft_only' = 'all',
+): Promise<
+  'deleted' | 'deactivated' | 'not_found' | 'invalid' | 'unavailable'
+> {
+  if (
+    !isUuid(workspaceId) ||
+    !isUuid(formId) ||
+    (scope !== 'all' && scope !== 'draft_only')
+  )
+    return 'invalid';
+
+  const actor = await getActor();
+  if (!actor || !authorize(actor, 'assign_intake_form', workspaceId))
+    return 'unavailable';
+  const context = await authenticatedAdapter(workspaceId);
+  if (!context) return 'unavailable';
+
+  const { data, error } = await context.client.rpc('remove_form_sending_rule', {
+    p_workspace_id: workspaceId,
+    p_form_id: formId,
+    p_scope: scope,
+  });
+  if (error) return 'unavailable';
+  const status = (data as { status?: string } | null)?.status;
+  if (
+    status === 'deleted' ||
+    status === 'deactivated' ||
+    status === 'not_found'
+  )
+    return status;
+  return 'invalid';
 }
 
 export async function formsReadVersions(
@@ -273,4 +342,90 @@ export async function formsReadVersions(
           }
         : null,
   };
+}
+
+export async function formsMasterIntakeRead(): Promise<MasterIntakeReadResult> {
+  const actor = await getActor();
+  if (actor?.role !== 'platform_owner') return { status: 'forbidden' };
+  const client = await createSessionClient();
+  if (!client) return { status: 'unavailable' };
+  const { data, error } = await client.rpc('read_platform_master_intake');
+  if (error || !data || typeof data !== 'object')
+    return { status: 'unavailable' };
+  const payload = data as MasterIntakeReadResult;
+  if (payload.status === 'forbidden') return { status: 'forbidden' };
+  if (payload.status !== 'ok') return { status: 'unavailable' };
+  return payload;
+}
+
+export async function formsMasterIntakeSaveDraft(
+  expectedVersion: number,
+  name: string,
+  definition: Record<string, unknown>,
+  requestId: string,
+): Promise<MasterIntakeMutationResult> {
+  const actor = await getActor();
+  if (actor?.role !== 'platform_owner') return { status: 'forbidden' };
+  if (
+    !Number.isSafeInteger(expectedVersion) ||
+    expectedVersion < 0 ||
+    typeof name !== 'string' ||
+    !name.trim() ||
+    name.trim().length > 120 ||
+    !definition ||
+    typeof definition !== 'object' ||
+    !isUuid(requestId)
+  ) {
+    return { status: 'invalid' };
+  }
+  const client = await createSessionClient();
+  if (!client) return { status: 'unavailable' };
+  const { data, error } = await client.rpc(
+    'save_platform_master_intake_draft',
+    {
+      p_expected_version: expectedVersion,
+      p_name: name.trim(),
+      p_definition: definition,
+      p_request_id: requestId,
+    },
+  );
+  if (error || !data || typeof data !== 'object')
+    return { status: 'unavailable' };
+  const status = (data as { status?: string }).status;
+  if (status === 'ok') return data as MasterIntakeMutationResult;
+  if (
+    status === 'forbidden' ||
+    status === 'invalid' ||
+    status === 'conflict' ||
+    status === 'missing'
+  ) {
+    return { status };
+  }
+  return { status: 'unavailable' };
+}
+
+export async function formsMasterIntakePublish(
+  requestId: string,
+): Promise<MasterIntakeMutationResult> {
+  const actor = await getActor();
+  if (actor?.role !== 'platform_owner') return { status: 'forbidden' };
+  if (!isUuid(requestId)) return { status: 'invalid' };
+  const client = await createSessionClient();
+  if (!client) return { status: 'unavailable' };
+  const { data, error } = await client.rpc('publish_platform_master_intake', {
+    p_request_id: requestId,
+  });
+  if (error || !data || typeof data !== 'object')
+    return { status: 'unavailable' };
+  const status = (data as { status?: string }).status;
+  if (status === 'ok') return data as MasterIntakeMutationResult;
+  if (
+    status === 'forbidden' ||
+    status === 'invalid' ||
+    status === 'conflict' ||
+    status === 'missing'
+  ) {
+    return { status };
+  }
+  return { status: 'unavailable' };
 }

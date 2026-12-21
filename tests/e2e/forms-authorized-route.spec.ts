@@ -744,16 +744,16 @@ test('approved F15 controls render in both locales, themes, and widths', async (
           );
         if (locale === 'en')
           expect(timingOptions).toEqual([
+            'Before the first meal',
             'After meal 1',
             'After meal 2',
-            'Before the first meal',
             "I don't have a fixed time",
           ]);
         else
           expect(timingOptions).toEqual([
+            'قبل أول وجبة',
             'الوجبة رقم 1',
             'الوجبة رقم 2',
-            'قبل أول وجبة',
             'معنديش ميعاد ثابت',
           ]);
         await next.click();

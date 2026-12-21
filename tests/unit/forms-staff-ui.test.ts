@@ -192,13 +192,41 @@ describe('staff builder and assignment views', () => {
     if (edited.status !== 'ok') return;
 
     const editedQuestions = edited.form.questions;
+    const invalidOrder = [...editedQuestions];
+    const conditionSourceIndex = invalidOrder.findIndex(
+      (question) => question.id === 'T08',
+    );
+    const conditionDependentIndex = invalidOrder.findIndex(
+      (question) => question.id === 'T08.system',
+    );
+    [
+      invalidOrder[conditionSourceIndex],
+      invalidOrder[conditionDependentIndex],
+    ] = [
+      invalidOrder[conditionDependentIndex]!,
+      invalidOrder[conditionSourceIndex]!,
+    ];
+    expect(
+      (
+        await adapter.saveDraft('wo', {
+          ...edited.form,
+          questions: invalidOrder,
+        })
+      ).status,
+    ).toBe('invalid');
+
+    const safeOrder = [
+      editedQuestions[1]!,
+      editedQuestions[0]!,
+      ...editedQuestions.slice(2),
+    ];
     const reordered = await adapter.saveDraft('wo', {
       ...edited.form,
-      questions: [...editedQuestions].reverse(),
+      questions: safeOrder,
     });
     expect(reordered.status).toBe('ok');
     if (reordered.status !== 'ok') return;
-    expect(reordered.form.questions[0]?.id).toBe(editedQuestions.at(-1)?.id);
+    expect(reordered.form.questions[0]?.id).toBe(editedQuestions[1]?.id);
 
     const removed = await adapter.saveDraft('wo', {
       ...reordered.form,
