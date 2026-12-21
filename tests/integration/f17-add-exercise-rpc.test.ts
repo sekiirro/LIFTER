@@ -295,7 +295,11 @@ describe('F17 T031 — Add exercise RPC', () => {
 
     // Publish and verify trainer-edited name & description + original pins are frozen, no video stored
     await db.begin((tx) =>
-      seedSubmittedIntake(tx, fixture.wsA.id, seeded.client),
+      seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+        authoritative: true,
+        subscriptionId: seeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
     );
     const pubRes = await fixture.trainerA.client.rpc('ready_and_publish_plan', {
       p_plan_id: planId,

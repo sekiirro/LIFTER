@@ -7,6 +7,7 @@ import { admin, anonClient, checked, sql } from './harness';
 import { clientContext, graph } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
 import { issue } from './registration-links-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 
 // Spec 023 US3 shared fixture: a trainer-published F18 nutrition plan for a client
 // with an active subscription, a second client of the same workspace, and the foods
@@ -113,6 +114,13 @@ export async function setupFoodReplacement(): Promise<FoodReplacementFixture> {
     return { own, other };
   });
   await activate(db, f.wsA.id, seeded.own.subscription);
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, f.wsA.id, seeded.own.client, {
+      authoritative: true,
+      subscriptionId: seeded.own.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
+  );
 
   const alt = (id: string, foodId: string, value: string) => ({
     id,

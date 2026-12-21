@@ -196,21 +196,21 @@ describe('T006 persisted Builder mutation probes', () => {
         const cyclic = {
           ...base,
           questions: base.questions.map((question) =>
-            question.id === 'B01'
+            question.id === 'B05'
               ? {
                   ...question,
                   when: {
                     mode: 'all',
-                    conditions: [{ questionId: 'B02', operator: 'isAnswered' }],
+                    conditions: [{ questionId: 'B06', operator: 'isAnswered' }],
                   },
                 }
-              : question.id === 'B02'
+              : question.id === 'B06'
                 ? {
                     ...question,
                     when: {
                       mode: 'all',
                       conditions: [
-                        { questionId: 'B01', operator: 'isAnswered' },
+                        { questionId: 'B05', operator: 'isAnswered' },
                       ],
                     },
                   }

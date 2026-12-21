@@ -16,6 +16,20 @@ export async function seedSubmittedIntake(
   } = {},
   answers: Record<string, string> = { q1: 'submitted' },
 ) {
+  if (options.authoritative && options.subscriptionId) {
+    const [existing] = await tx`
+      select a.id
+      from app_private.form_assignment_consumptions c
+      join public.form_assignments a
+        on a.workspace_id=c.workspace_id and a.id=c.assignment_id
+      join app_private.form_submissions s
+        on s.workspace_id=a.workspace_id and s.assignment_id=a.id
+      where c.workspace_id=${workspaceId} and c.client_id=${clientId}
+        and c.subscription_id=${options.subscriptionId}
+      limit 1
+    `;
+    if (existing) return existing.id as string;
+  }
   const policy = await currentTermsPolicyVersion(tx);
   const formId = randomUUID();
   const assignmentId = randomUUID();

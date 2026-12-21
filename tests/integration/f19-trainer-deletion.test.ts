@@ -166,7 +166,11 @@ describe('F19 T031 trainer deletion retention integration', () => {
     ) as string;
 
     await db.begin((tx) =>
-      seedSubmittedIntake(tx, context.wsA.id, seeded.client),
+      seedSubmittedIntake(tx, context.wsA.id, seeded.client, {
+        authoritative: true,
+        subscriptionId: seeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
     );
 
     checked(

@@ -71,6 +71,7 @@ export async function workoutFixture() {
   const db = sql();
   let firstLinkUsed = false;
   const intakeSeeded = new Set<string>();
+  const subscriptionByClient = new Map<string, string>();
 
   async function makeClient(options: {
     activate: boolean;
@@ -80,6 +81,7 @@ export async function workoutFixture() {
       : fixture.link;
     firstLinkUsed = true;
     const ids = await db.begin((tx) => graph(tx, fixture, { linkId }));
+    subscriptionByClient.set(ids.client, ids.subscription);
     if (options.activate)
       // F19 T021 guard: a synthetic activation without deliveries is a PO override.
       await db`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,delivery_event_id,activation_source)
@@ -98,7 +100,16 @@ export async function workoutFixture() {
     content: unknown,
   ): Promise<string> {
     if (!intakeSeeded.has(clientId)) {
-      await db.begin((tx) => seedSubmittedIntake(tx, fixture.wsA.id, clientId));
+      const subscriptionId = subscriptionByClient.get(clientId);
+      if (!subscriptionId)
+        throw new Error('workout fixture subscription missing for client');
+      await db.begin((tx) =>
+        seedSubmittedIntake(tx, fixture.wsA.id, clientId, {
+          authoritative: true,
+          subscriptionId,
+          deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+        }),
+      );
       intakeSeeded.add(clientId);
     }
     const created = await fixture.trainerA.client.rpc('create_plan_draft', {

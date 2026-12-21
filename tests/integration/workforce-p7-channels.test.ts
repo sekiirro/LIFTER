@@ -661,7 +661,9 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
           'trainer_self_performance', 'trainer_self_payroll',
           'trainer_client_checkin_history',
           -- PO staff projections: target-bound fields and audit receipt are covered by test 14a below.
-          'po_person_account', 'po_audit_staff_salary'
+          'po_person_account', 'po_audit_staff_salary',
+          -- PO directory uses only check-in transition existence for derived urgency, not P7 facts.
+          'po_client_directory_v2'
         )
         and pg_catalog.pg_get_functiondef(p.oid) ~* '(p7_salary_revisions|p7_monetary_payroll_inputs|p7_payroll_snapshots|p7_payroll_approvals|workforce_checkin_transitions)'
     `;

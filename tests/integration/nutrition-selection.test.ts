@@ -9,6 +9,7 @@ import type {
 import { admin, anonClient, checked } from './harness';
 import { clientContext, graph, sql } from './registration-approval-fixture';
 import { issue } from './registration-links-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import type { Context } from './registration-approval-fixture';
 
 let fixture: Context;
@@ -227,6 +228,13 @@ beforeAll(async () => {
     return g;
   });
   await activateSubscription(seeded.subscription);
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+      authoritative: true,
+      subscriptionId: seeded.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
+  );
 });
 
 afterAll(async () => db?.end());
@@ -687,6 +695,13 @@ describe('F18 T010 select_nutrition_alternative', () => {
       graph(tx, fixture, {
         authUserId: expClientAuth.authUserId,
         linkId: expLink,
+      }),
+    );
+    await db.begin((tx) =>
+      seedSubmittedIntake(tx, fixture.wsA.id, expSeeded.client, {
+        authoritative: true,
+        subscriptionId: expSeeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
       }),
     );
     await activateSubscription(expSeeded.subscription);

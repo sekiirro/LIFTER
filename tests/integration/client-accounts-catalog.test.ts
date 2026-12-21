@@ -359,6 +359,18 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         args[0] = "'tour_v1'::text";
         args[1] = "'done'::text";
       }
+      if (fn.proname === 'activate_configured_form_sending_rule') {
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          const [row] = await inner.unsafe(
+            `select public."${fn.proname}"(${args.join(',')}) as result`,
+          );
+          // PostgreSQL exposes a void RPC as the empty string through postgres-js.
+          expect(row!.result, fn.proname).toBe('');
+          await inner`reset role`;
+        });
+        continue;
+      }
       // Guarded status-returning RPCs deny pending clients and non-PO callers.
       if (
         [
@@ -368,6 +380,7 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
           'client_leaderboard_read',
           'client_leaderboard_self',
           'workspace_leaderboard_read',
+          'staff_workspace_leaderboard_read',
           'leaderboard_candidate_pool',
           'create_leaderboard_candidate',
           'leaderboard_pending_read',
@@ -435,6 +448,9 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                 expect(
                   value === null ||
                     value === false ||
+                    (fn.proname === 'search_client_intake_suggestions' &&
+                      Array.isArray(value) &&
+                      value.length === 0) ||
                     (typeof value === 'object' &&
                       value !== null &&
                       'status' in value &&
@@ -461,6 +477,8 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                           value.status === 'not_permitted') ||
                         ([
                           'read_client_form_draft',
+                          'configure_form_draft_sending_rule',
+                          'remove_form_sending_rule',
                           'read_forms_studio_versions', // 20270117100000
                           'read_forms_sending_rules',
                           'set_priority_read_state', // 20270107100300
@@ -480,7 +498,13 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                         (['subscription_freeze_operation'].includes(
                           fn.proname,
                         ) &&
-                          value.status === 'invalid_input'))),
+                          value.status === 'invalid_input') ||
+                        ([
+                          // F15 platform Master Intake RPCs return their documented forbidden envelope.
+                          'save_platform_master_intake_draft',
+                          'publish_platform_master_intake',
+                        ].includes(fn.proname) &&
+                          value.status === 'forbidden'))),
                   fn.proname,
                 ).toBe(true);
           } catch (error) {

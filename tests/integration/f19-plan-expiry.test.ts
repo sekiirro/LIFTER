@@ -38,7 +38,11 @@ beforeAll(async () => {
     delivery_event_id,activation_source)
     values(${fixture.wsA.id},${seeded.subscription},clock_timestamp(),${randomUUID()},'po_override')`;
   await db.begin((tx) =>
-    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client),
+    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+      authoritative: true,
+      subscriptionId: seeded.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
   );
 
   const created = await fixture.trainerA.client.rpc('create_plan_draft', {

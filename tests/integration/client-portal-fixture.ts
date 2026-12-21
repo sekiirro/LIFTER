@@ -48,6 +48,7 @@ export async function portalFixture() {
   const run = `F22-${randomUUID().slice(0, 8)}`;
   const planKinds = new Map<string, PlanKind>();
   const intakeSeeded = new Set<string>();
+  const clientSubscriptions = new Map<string, string>();
 
   async function makeClient(options: {
     activate: boolean;
@@ -73,6 +74,7 @@ export async function portalFixture() {
       await tx`set local session_replication_role = origin`;
       return created;
     });
+    clientSubscriptions.set(ids.client, ids.subscription);
     if (options.activate)
       // F19 T021 guard: a synthetic activation without deliveries is a PO override.
       await db`insert into public.subscription_activations(workspace_id,subscription_id,activated_at,delivery_event_id,activation_source)
@@ -98,10 +100,22 @@ export async function portalFixture() {
     // that same creator (F19 plan_revision_contributors rule).
     creator: { rpc: typeof fixture.trainerA.client.rpc } = fixture.trainerA
       .client,
+    seedIntake = true,
   ): Promise<string> {
-    // F17 T020: workout delivery requires a submitted F15 intake.
-    if (kind === 'workout' && !intakeSeeded.has(clientId)) {
-      await db.begin((tx) => seedSubmittedIntake(tx, fixture.wsA.id, clientId));
+    // F17 T020 / F15 platform intake gate: all plan publication requires a
+    // submitted authoritative intake, regardless of plan kind.
+    if (seedIntake && !intakeSeeded.has(clientId)) {
+      const subscriptionId = clientSubscriptions.get(clientId);
+      if (!subscriptionId)
+        throw new Error('F22 fixture client subscription missing');
+      await db.begin((tx) =>
+        seedSubmittedIntake(tx, fixture.wsA.id, clientId, {
+          authoritative: true,
+          subscriptionId,
+          deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+          occurrenceKey: 'initial',
+        }),
+      );
       intakeSeeded.add(clientId);
     }
     const created = await creator.rpc('create_plan_draft', {
@@ -134,15 +148,27 @@ export async function portalFixture() {
     expectedDraftVersion: number,
     expectedPublishedVersion: number,
   ) {
-    const result = await fixture.trainerA.client.rpc(publishRpc(planId), {
+    const result = await publishResult(
+      planId,
+      expectedDraftVersion,
+      expectedPublishedVersion,
+    );
+    if (result.error || (result.data as { status?: string })?.status !== 'ok')
+      throw new Error('F22 fixture publish failed');
+    return result.data as { revision_number: number };
+  }
+
+  async function publishResult(
+    planId: string,
+    expectedDraftVersion: number,
+    expectedPublishedVersion: number,
+  ) {
+    return fixture.trainerA.client.rpc(publishRpc(planId), {
       p_plan_id: planId,
       p_expected_draft_version: expectedDraftVersion,
       p_expected_published_version: expectedPublishedVersion,
       p_operation_key: randomUUID(),
     });
-    if (result.error || (result.data as { status?: string })?.status !== 'ok')
-      throw new Error('F22 fixture publish failed');
-    return result.data as { revision_number: number };
   }
 
   async function revise(planId: string, draftVersion: number, title: string) {
@@ -165,6 +191,7 @@ export async function portalFixture() {
     publishRpc,
     planKind,
     publish,
+    publishResult,
     revise,
     close: () => db.end(),
   };

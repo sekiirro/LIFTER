@@ -9,6 +9,7 @@ import {
   graph,
   type Context,
 } from './registration-approval-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 
 const db = sql();
 const NUTRITION_ITEM_ID = '00000000-0000-4000-8000-000000000001';
@@ -177,6 +178,13 @@ beforeAll(async () => {
     ) on conflict (workspace_id, subscription_id) do update set activated_at=excluded.activated_at`;
     await tx`alter table public.subscription_activations enable trigger user`;
   });
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+      authoritative: true,
+      subscriptionId: seeded.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
+  );
   await db.unsafe(`
     create or replace function app_private.f18_t019_pause_selection_insert()
     returns trigger language plpgsql set search_path = '' as $$

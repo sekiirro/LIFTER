@@ -34,6 +34,30 @@ beforeAll(async () => {
 });
 afterAll(async () => p?.close());
 
+it('rejects plan publication before authoritative intake submission', async () => {
+  const noIntake = await portalFixture();
+  try {
+    const unsubmitted = await noIntake.makeClient({
+      activate: true,
+      label: 'publish without intake',
+    });
+    const plan = await noIntake.createDraft(
+      unsubmitted.clientId,
+      'nutrition',
+      'must wait for intake',
+      undefined,
+      false,
+    );
+    const result = await noIntake.publishResult(plan, 1, 0);
+    expect(result.data).toMatchObject({
+      status: 'not_permitted',
+      reason: 'intake_required',
+    });
+  } finally {
+    await noIntake.close();
+  }
+});
+
 async function stubOverdue(tx: TransactionSql) {
   await tx`create or replace function app_private.f13_client_overdue_state(ws uuid, cid uuid, as_of date)
     returns jsonb language sql stable as $$ select '{"overdue": true}'::jsonb $$`;

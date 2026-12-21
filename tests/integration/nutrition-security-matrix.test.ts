@@ -21,6 +21,7 @@ import {
 import { clientContext, graph } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
 import { issue } from './registration-links-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 
 let f: Awaited<ReturnType<typeof twoWorkspaceFixture>>;
 let fixtureA: Context;
@@ -209,6 +210,13 @@ beforeAll(async () => {
   });
 
   await activateSubscription(fixtureA.wsA.id, seededA.subscription);
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, fixtureA.wsA.id, seededA.client, {
+      authoritative: true,
+      subscriptionId: seededA.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
+  );
 });
 
 afterAll(async () => {
@@ -428,6 +436,13 @@ describe('F18 T018: Authorization and security matrix (contracts/nutrition-api.m
         linkId: expLink,
       }),
     );
+    await db.begin((tx) =>
+      seedSubmittedIntake(tx, fixtureA.wsA.id, expSeeded.client, {
+        authoritative: true,
+        subscriptionId: expSeeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+      }),
+    );
     await activateSubscription(fixtureA.wsA.id, expSeeded.subscription);
 
     const draft = await fixtureA.trainerA.client.rpc('create_plan_draft', {
@@ -623,6 +638,13 @@ describe('F18 T018: Authorization and security matrix (contracts/nutrition-api.m
       graph(tx, fixtureA, {
         authUserId: unSubAuth.authUserId,
         linkId: unSubLink,
+      }),
+    );
+    await db.begin((tx) =>
+      seedSubmittedIntake(tx, fixtureA.wsA.id, unSubSeeded.client, {
+        authoritative: true,
+        subscriptionId: unSubSeeded.subscription,
+        deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
       }),
     );
     await activateSubscription(fixtureA.wsA.id, unSubSeeded.subscription);

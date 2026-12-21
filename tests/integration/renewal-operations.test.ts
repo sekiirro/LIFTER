@@ -964,7 +964,13 @@ it('S22-PO-5 exposes no unguarded standalone activation writer to anon or authen
         coalesce(bool_or(has_function_privilege('authenticated',p.oid,'EXECUTE')),false) as authenticated_activation_writer
       from pg_proc p join pg_namespace n on n.oid=p.pronamespace
       where n.nspname in ('public','app_private') and p.proname ~* '(activation|activate)'
-        and p.proname not in ('record_renewal', 'override_activate_subscription', 'f3_deactivate_trainer')
+        and p.proname not in (
+          'record_renewal',
+          'override_activate_subscription',
+          'f3_deactivate_trainer',
+          -- This RPC activates an intake-sending rule, not a subscription activation.
+          'activate_configured_form_sending_rule'
+        )
     `;
     expect(privileges[0]).toEqual({
       anon_insert: false,

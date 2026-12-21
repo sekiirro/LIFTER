@@ -11,6 +11,7 @@ import {
 } from '../../lib/plans/nutrition/schema';
 import type { NutritionDocumentV1 } from '../../lib/plans/nutrition/types';
 import { clientContext, graph, sql } from './registration-approval-fixture';
+import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import type { Context } from './registration-approval-fixture';
 
 let fixture: Context;
@@ -40,6 +41,13 @@ beforeAll(async () => {
     ) values (${foodId}, 1, 'g', 'g', 'جرام', 'Gram', 1.000)`;
     return g;
   });
+  await db.begin((tx) =>
+    seedSubmittedIntake(tx, fixture.wsA.id, seeded.client, {
+      authoritative: true,
+      subscriptionId: seeded.subscription,
+      deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    }),
+  );
 });
 
 afterAll(async () => db?.end());
