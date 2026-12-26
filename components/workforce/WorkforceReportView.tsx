@@ -742,13 +742,13 @@ export function WorkforceReportView({
                   <thead>
                     <tr>
                       <th scope="col">
-                        {m['workforce.report.ledger.column.points']}
-                      </th>
-                      <th scope="col">{m['workforce.report.ledger.title']}</th>
-                      <th scope="col">
                         {m['staff.clientDirectory.assignment']} /{' '}
                         {m['forms.staffRole.sales']}
                       </th>
+                      <th scope="col">
+                        {m['workforce.report.ledger.column.points']}
+                      </th>
+                      <th scope="col">{m['workforce.report.ledger.title']}</th>
                       <th scope="col">
                         {m['workforce.report.ledger.column.reason']}
                       </th>
@@ -794,6 +794,14 @@ export function WorkforceReportView({
                       return (
                         <React.Fragment key={entry.id}>
                           <tr>
+                            <td
+                              id={`ledger-staff-${rowIdentifier}`}
+                              className={styles.ledgerStaffCell}
+                            >
+                              {entry.staff_name ? (
+                                <Bidi dir="auto">{entry.staff_name}</Bidi>
+                              ) : null}
+                            </td>
                             <td className={styles.numericCell}>
                               <span
                                 className={
@@ -864,14 +872,6 @@ export function WorkforceReportView({
                               </div>
                             </td>
                             <td>{categoryLabel(entry.category)}</td>
-                            <td
-                              id={`ledger-staff-${rowIdentifier}`}
-                              className={styles.ledgerStaffCell}
-                            >
-                              {entry.staff_name ? (
-                                <Bidi dir="auto">{entry.staff_name}</Bidi>
-                              ) : null}
-                            </td>
                             <td className={styles.metaText}>
                               {displayReason ? (
                                 <Bidi dir="auto">{displayReason}</Bidi>
