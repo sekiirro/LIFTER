@@ -54,12 +54,6 @@ import {
 import { numberingLocale } from '../../lib/i18n/format';
 import { formatCalendarDate, formatPublishedAt } from '../client-portal/format';
 import {
-  loadClientFilterOptionsAction,
-  loadClientTrainerFacetsAction,
-  loadClientsDirectoryAction,
-  reassignClientTrainerAction,
-} from '../../app/(app)/clients/actions';
-import {
   clientsActionsCopy,
   type ClientsActionsCopy,
 } from '../../lib/client-directory/table-actions-copy';
@@ -125,7 +119,7 @@ import {
   PoUrgency,
   PoWorkspace,
 } from './po-cells';
-import { placeClientsAction } from '../../app/(app)/po-clients';
+import { useListPort } from './port';
 import {
   writeListAddress,
   type ListAddress,
@@ -1122,6 +1116,7 @@ export function ClientsTable({
   onRows,
   canExport = false,
 }: ClientsTableProps) {
+  const port = useListPort();
   const baseCopy = clientsTableCopy(locale);
   const trainerViewCopy = viewer ? clientsTrainerViewCopy(locale) : null;
   const copy = useMemo<ClientsTableCopy>(
@@ -1284,7 +1279,8 @@ export function ClientsTable({
     if (preview || !workspaceId) return;
     if (options) return;
     let live = true;
-    loadClientFilterOptionsAction({ workspaceId })
+    port
+      .packages({ workspaceId })
       .then((result) => {
         if (live && result.status === 'ok')
           setOptions({ packages: result.packages, trainers: result.trainers });
@@ -1293,13 +1289,14 @@ export function ClientsTable({
     return () => {
       live = false;
     };
-  }, [options, preview, workspaceId]);
+  }, [options, port, preview, workspaceId]);
 
   useEffect(() => {
     if (preview || !workspaceId) return;
     if (trainerState.status === 'ok') return;
     let live = true;
-    loadClientTrainerFacetsAction({ workspaceId })
+    port
+      .coaches({ workspaceId })
       .then((result) => {
         if (!live) return;
         if (result.status === 'ok') {
@@ -1322,7 +1319,7 @@ export function ClientsTable({
     return () => {
       live = false;
     };
-  }, [preview, trainerState.status, workspaceId]);
+  }, [port, preview, trainerState.status, workspaceId]);
 
   /* One request path for query changes and server page changes; a sequence number drops stale answers. */
   const seq = useRef(0);
@@ -1359,7 +1356,7 @@ export function ClientsTable({
       const MAX_PROBE_PAGES = 10;
       while (next && cursors.length <= MAX_PROBE_PAGES) {
         try {
-          const result = await loadClientsDirectoryAction(request(next));
+          const result = await port.page(request(next));
           if (querySeq !== seq.current) return;
           if (result.status !== 'ok') return;
           counts[cursors.length - 1] = result.rows.length;
@@ -1374,7 +1371,7 @@ export function ClientsTable({
       setPageCounts(counts);
       setHasMoreBeyond(Boolean(next));
     },
-    [preview, request],
+    [port, preview, request],
   );
 
   useEffect(() => {
@@ -1404,8 +1401,8 @@ export function ClientsTable({
       const question = request(null);
       /* The platform list is told once where all its pages begin; the others look ahead page by page. */
       const [result, place] = await Promise.all([
-        loadClientsDirectoryAction(question),
-        look === 'po' ? placeClientsAction(question).catch(() => null) : null,
+        port.page(question),
+        look === 'po' ? port.place(question).catch(() => null) : null,
       ]);
       if (mine !== seq.current) return;
       if (result.status !== 'ok') {
@@ -1439,7 +1436,15 @@ export function ClientsTable({
     } catch {
       if (mine === seq.current) setPhase('error');
     }
-  }, [copy.grid.resultsUpdated, discoverPages, fmt, look, preview, request]);
+  }, [
+    copy.grid.resultsUpdated,
+    discoverPages,
+    fmt,
+    look,
+    port,
+    preview,
+    request,
+  ]);
 
   /* Asks again only when the question is another one: not on opening, where the page brought its own answer. */
   const asked = useRef(JSON.stringify(request(null)));
@@ -1461,7 +1466,7 @@ export function ClientsTable({
       const pageMine = ++pageSeq.current;
       setPhase('loading');
       try {
-        const result = await loadClientsDirectoryAction(request(targetCursor));
+        const result = await port.page(request(targetCursor));
         if (queryMine !== seq.current || pageMine !== pageSeq.current) return;
         if (result.status !== 'ok') {
           setPhase('error');
@@ -1490,7 +1495,7 @@ export function ClientsTable({
           setPhase('error');
       }
     },
-    [pageCursors, pageIndex, phase, preview, request],
+    [pageCursors, pageIndex, phase, port, preview, request],
   );
 
   /* Select every client that matches the current search + filters, across pages (capped), keeping what is already selected. */
@@ -1507,7 +1512,7 @@ export function ClientsTable({
       let capped = false;
       const MAX_PAGES = 20;
       for (let page = 0; page < MAX_PAGES; page += 1) {
-        const result = await loadClientsDirectoryAction(request(next));
+        const result = await port.page(request(next));
         if (queryMine !== seq.current) return;
         if (result.status !== 'ok') {
           partial = true;
@@ -1545,6 +1550,7 @@ export function ClientsTable({
     actionsCopy.bar.selectAllPartial,
     fmt,
     phase,
+    port,
     preview,
     request,
     selectingAll,
@@ -1556,7 +1562,7 @@ export function ClientsTable({
       const targetWorkspaceId = row.workspaceId ?? workspaceId;
       if (!targetWorkspaceId) return false;
       try {
-        const result = await reassignClientTrainerAction({
+        const result = await port.reassign({
           workspaceId: targetWorkspaceId,
           clientId: row.clientId,
           trainerUserId: trainer.id,
@@ -1574,7 +1580,7 @@ export function ClientsTable({
         return false;
       }
     },
-    [preview, workspaceId],
+    [port, preview, workspaceId],
   );
 
   const rowAction = useCallback(

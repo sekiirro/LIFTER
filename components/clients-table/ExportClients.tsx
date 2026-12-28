@@ -13,10 +13,7 @@ import {
 } from 'lucide-react';
 import { Dialog } from 'radix-ui';
 import { useEffect, useId, useRef, useState } from 'react';
-import {
-  clientsCsvAction,
-  countClientsAction,
-} from '../../app/(app)/po-clients';
+import { useListPort } from './port';
 import type { Locale } from '../../lib/design/preferences';
 import { PO_EXPORT_MAX_ROWS } from '../../lib/po-export/manifest';
 import { CSV_COLUMNS } from '../../lib/platform-owner/clients-csv';
@@ -47,6 +44,7 @@ export function ExportClients({
   tokens: readonly string[];
   scopeName: string | null;
 }) {
+  const port = useListPort();
   const ar = locale === 'ar',
     t = (en: string, arabic: string) => (ar ? arabic : en);
   const n = (v: number) =>
@@ -69,7 +67,7 @@ export function ExportClients({
   useEffect(() => {
     if (!open) return;
     let live = true;
-    void countClientsAction(JSON.parse(key)).then(
+    void port.count(JSON.parse(key)).then(
       (r) =>
         live &&
         (r === null ? setState({ at: 'failed', why: 'failed' }) : setTotal(r)),
@@ -78,7 +76,7 @@ export function ExportClients({
     return () => {
       live = false;
     };
-  }, [key, open]);
+  }, [key, open, port]);
   const filtered = chips.length + tokens.length > 0;
   const said = [
     ...tokens.map((w) => (ar ? `«${w}»` : `“${w}”`)),
@@ -126,15 +124,17 @@ export function ExportClients({
   const make = async () => {
     const mine = ++run.current;
     setState({ at: 'working' });
-    const r = await clientsCsvAction(
-      JSON.parse(key),
-      scope === 'results'
-        ? null
-        : scope === 'page'
-          ? [...pageIds]
-          : [...selectedIds],
-      locale,
-    ).catch(() => ({ ok: false as const, why: 'failed' as const }));
+    const r = await port
+      .csv(
+        JSON.parse(key),
+        scope === 'results'
+          ? null
+          : scope === 'page'
+            ? [...pageIds]
+            : [...selectedIds],
+        locale,
+      )
+      .catch(() => ({ ok: false as const, why: 'failed' as const }));
     if (mine !== run.current) return;
     setState(
       r.ok

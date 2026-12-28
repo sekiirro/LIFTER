@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Link from 'next/link';
-import { clientRowsAction } from '../../../app/(app)/po-clients';
 import type { ClientDirectoryRow } from '../../../lib/client-directory/directory-v2';
 import type { PackageFilterGroup } from '../../../lib/client-directory/filter-options';
 import type { ClientTablePreferencesShape } from '../../../lib/client-directory/table-layout';
@@ -15,6 +14,7 @@ import {
 import { ClientsEmptyState } from '../../clients-table/ClientsEmptyState';
 import { ClientsLoadError } from '../../clients-table/ClientsLoadError';
 import { ClientsTable } from '../../clients-table/ClientsTable';
+import { useListPort } from '../../clients-table/port';
 import { useShellCopy } from '../../shell/wo/hooks';
 import { KeysSheet } from './Keys';
 import { LangProvider, sayIn } from './kit';
@@ -92,7 +92,8 @@ export function Directory({
   const { locale } = useShellCopy(),
     { t, n } = sayIn(locale),
     router = useRouter(),
-    q = useSearchParams();
+    q = useSearchParams(),
+    port = useListPort();
   /* The browser's Back can bring an old answer: for another address, or from before something was changed on a client. Then the list
      is asked again, and until it has answered the rows wait. */
   const [old, setOld] = useState(() => {
@@ -147,24 +148,28 @@ export function Directory({
     },
     [facts],
   );
-  const onRows = useCallback((ids: string[]) => {
-    const want = ids.filter((id) => !known.current[id]);
-    if (!want.length) return;
-    void clientRowsAction(want)
-      .catch(() => null)
-      .then((got) =>
-        setMore((m) => ({
-          ...m,
-          /* One that could not be read is drawn as nothing, not as something still coming. */
-          ...Object.fromEntries(
-            want.map((id) => [
-              id,
-              got?.rows[id] ?? { picture: null, coach: null },
-            ]),
-          ),
-        })),
-      );
-  }, []);
+  const onRows = useCallback(
+    (ids: string[]) => {
+      const want = ids.filter((id) => !known.current[id]);
+      if (!want.length) return;
+      void port
+        .facts(want)
+        .catch(() => null)
+        .then((got) =>
+          setMore((m) => ({
+            ...m,
+            /* One that could not be read is drawn as nothing, not as something still coming. */
+            ...Object.fromEntries(
+              want.map((id) => [
+                id,
+                got?.rows[id] ?? { picture: null, coach: null },
+              ]),
+            ),
+          })),
+        );
+    },
+    [port],
+  );
   useKeys({
     Slash: () =>
       document.querySelector<HTMLElement>('.ct-po .ct-tokens input')?.focus(),
