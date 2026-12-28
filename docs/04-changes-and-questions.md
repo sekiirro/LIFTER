@@ -1801,9 +1801,9 @@ Architect mapping (not PO words, recorded as such in the PO source): S70-R3-MCQ-
 > 3. Remove the pregnancy question from the Master Intake Form. I never requested it. Preserve existing historical submissions and remove any unintended dependencies.
 > 4. Downgrade rules are approved as implemented. Previous refunds and manually adjusted dates block mid-term downgrades only within the current term. Sales keeps its point.
 
-| Decision | Recorded in                                                                                   | Change                                                                                     |
-| -------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 1        | `specs/014-workspace-branding/spec.md` (FR-013), `AGENTS.md`                                  | None: the code already does it                                                             |
-| 2        | `specs/018-nutrition-planner/addendum-safety-before-publishing-2026-12-28.md`                 | Publishing blocks or asks, on the page and on the server. Classification: gate `DP-10`     |
-| 3        | The same addendum, `specs/015-forms-intake/spec.md`                                           | The form never had the question. Removed from the nutrition calculator, where it really was |
-| 4        | `specs/013-freeze-renewal-refunds/addendum-upgrade-credit-and-downgrade-2026-12-27.md`        | None: approved as built                                                                    |
+| Decision | Recorded in                                                                            | Change                                                                                      |
+| -------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1        | `specs/014-workspace-branding/spec.md` (FR-013), `AGENTS.md`                           | None: the code already does it                                                              |
+| 2        | `specs/018-nutrition-planner/addendum-safety-before-publishing-2026-12-28.md`          | Publishing blocks or asks, on the page and on the server. Classification: gate `DP-10`      |
+| 3        | The same addendum, `specs/015-forms-intake/spec.md`                                    | The form never had the question. Removed from the nutrition calculator, where it really was |
+| 4        | `specs/013-freeze-renewal-refunds/addendum-upgrade-credit-and-downgrade-2026-12-27.md` | None: approved as built                                                                     |
