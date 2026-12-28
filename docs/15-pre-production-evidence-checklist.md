@@ -1,5 +1,9 @@
 # Pre-Production Evidence Checklist
 
+## S97 final state (2026-12-22)
+
+The hosted project and S97 migrations are applied; hosted OTP expiry, SMTP configuration, hook activation and all 12 template/subject fields are verified as configuration observations. See [S97 release evidence](evidence/s97-production-release.md). These observations do not close broader gates without their remaining tests and approvals: first login with hook enabled, invite/recovery delivery, domain status, and DB plus Storage backup/restore before real clients remain open. The following checklist preserves historical prerequisites and must be reconciled with the current register; it is not authorization to repeat hosted changes.
+
 ## Purpose and authority
 
 This is the ordered, dependency-sorted execution checklist for the hosted-Supabase build-out and for closing every **open** gate row in the production register [`docs/13-production-readiness.md`](13-production-readiness.md) (source head `212b6026b462e0d70a763a7d1fdfcd6b7ebe91b0`). It was prepared under **S70-PO-1 item 6** ("Supabase: Set up real hosted project; prepare ordered pre-production evidence checklist covering all open `docs/13-production-readiness.md` gates"), with two directly related PO decisions applied: **S70-PO-1 item 2** (staff password recovery stays disabled until SMTP + a verified Mail Sender are configured and tested) and **S70-PO-1 item 3** (client-data and audit retention set to **30 days**, subject to Egyptian legal requirements for financial/audit records).

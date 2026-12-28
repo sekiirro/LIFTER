@@ -1,5 +1,9 @@
 # LIFTER — Production Readiness (outstanding)
 
+## S97 final state (2026-12-22)
+
+Production is live on `445797c6`; see [release evidence](evidence/s97-production-release.md). Backup was deferred for this release because no real clients were present. DB and Storage backup/restore proof remains required before real clients; historical instructions below do not constitute approval to execute them.
+
 ## PO laptop: encrypted Google Drive backup
 
 The F7 job backs up database content only; Storage export is still unsupported.
