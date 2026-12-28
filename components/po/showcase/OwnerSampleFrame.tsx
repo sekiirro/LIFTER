@@ -52,6 +52,7 @@ export function OwnerSampleFrame({ children }: { children: ReactNode }) {
           finish: 0,
           clients: 24,
           since: 2024,
+          look: {},
         },
       ],
       total: 1,

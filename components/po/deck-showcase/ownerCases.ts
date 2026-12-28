@@ -36,7 +36,7 @@ const gym = (
   clients,
   since: 2022,
   finish: 1,
-  ...(color ? { look: { color } } : {}),
+  look: { color },
   ...more,
 });
 const nile = (color?: string) => gym(NILE, 'Nile Strength Club', color);
