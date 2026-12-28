@@ -284,73 +284,138 @@ export function usePay({ W, on }: { W: number; on: boolean }) {
     return out;
   }, [items, hit, live, term, TODAY]);
   const boundedSummary = book.monthSummaries?.[month] ?? null;
+  const boundedOpen = book.openSummary ?? null;
   const [boundedPage, setBoundedPage] = useState(1);
   const [boundedTotalPages, setBoundedTotalPages] = useState(1);
+  const [duesPage, setDuesPage] = useState(1);
+  const [duesTotalPages, setDuesTotalPages] = useState(1);
   const [loadingMoreLines, setLoadingMoreLines] = useState(false);
   const [linesError, setLinesError] = useState(false);
   const boundedSeq = useRef(0);
 
-  // When viewing a bounded large month (>2,000 lines), fetch matching server lines on search/workspace change.
+  // When viewing a bounded large month (>2,000 lines) or bounded open dues (>1,000 dues), fetch matching server rows on search/workspace change.
   useEffect(() => {
-    if (!on || !boundedSummary) return;
+    if (!on || (!boundedSummary && !boundedOpen)) return;
     if (!term && !ws) return;
     const seq = ++boundedSeq.current;
     let active = true;
-    void act
-      .loadLines({
-        month,
-        workspaceId: ws?.id ?? null,
-        search: term || null,
-        page: 1,
-        pageSize: 100,
-      })
-      .then((res) => {
-        if (!active || boundedSeq.current !== seq) return;
-        if (!res) {
-          setLinesError(true);
-          return;
-        }
-        setLinesError(false);
-        setBoundedPage(res.page);
-        setBoundedTotalPages(res.totalPages);
-      });
+    void Promise.all([
+      boundedSummary
+        ? act.loadLines({
+            month,
+            workspaceId: ws?.id ?? null,
+            search: term || null,
+            page: 1,
+            pageSize: 50,
+          })
+        : Promise.resolve(null),
+      boundedOpen
+        ? act.loadDues({
+            workspaceId: ws?.id ?? null,
+            search: term || null,
+            page: 1,
+            pageSize: 50,
+          })
+        : Promise.resolve(null),
+    ]).then(([linesRes, duesRes]) => {
+      if (!active || boundedSeq.current !== seq) return;
+      if ((boundedSummary && !linesRes) || (boundedOpen && !duesRes)) {
+        setLinesError(true);
+        return;
+      }
+      setLinesError(false);
+      if (linesRes) {
+        setBoundedPage(linesRes.page);
+        setBoundedTotalPages(linesRes.totalPages);
+      }
+      if (duesRes) {
+        setDuesPage(duesRes.page);
+        setDuesTotalPages(duesRes.totalPages);
+      }
+    });
     return () => {
       active = false;
     };
-  }, [on, boundedSummary, month, ws, term, act]);
+  }, [on, boundedSummary, boundedOpen, month, ws, term, act]);
 
   const loadMoreBoundedLines = useCallback(() => {
-    if (!boundedSummary || loadingMoreLines) return;
-    const nextPage = boundedPage + 1;
+    if ((!boundedSummary && !boundedOpen) || loadingMoreLines) return;
+    const needLines = Boolean(
+      boundedSummary &&
+      (boundedPage < boundedTotalPages ||
+        (!term &&
+          !ws &&
+          now.pays.length + now.refunds.length < boundedSummary.totalLines)),
+    );
+    const needDues = Boolean(
+      boundedOpen &&
+      (duesPage < duesTotalPages ||
+        (!term && !ws && now.dues.length < boundedOpen.totalDues)),
+    );
+    if (!needLines && !needDues) return;
     const seq = ++boundedSeq.current;
     setLoadingMoreLines(true);
     setLinesError(false);
-    void act
-      .loadLines({
-        month,
-        workspaceId: ws?.id ?? null,
-        search: term || null,
-        page: nextPage,
-        pageSize: 100,
-      })
-      .then((res) => {
-        if (boundedSeq.current !== seq) return;
-        setLoadingMoreLines(false);
-        if (!res) {
-          setLinesError(true);
-          return;
-        }
-        setBoundedPage(res.page);
-        setBoundedTotalPages(res.totalPages);
-      });
-  }, [boundedSummary, loadingMoreLines, boundedPage, month, ws, term, act]);
+    void Promise.all([
+      needLines
+        ? act.loadLines({
+            month,
+            workspaceId: ws?.id ?? null,
+            search: term || null,
+            page: boundedPage + 1,
+            pageSize: 50,
+          })
+        : Promise.resolve(null),
+      needDues
+        ? act.loadDues({
+            workspaceId: ws?.id ?? null,
+            search: term || null,
+            page: duesPage + 1,
+            pageSize: 50,
+          })
+        : Promise.resolve(null),
+    ]).then(([linesRes, duesRes]) => {
+      if (boundedSeq.current !== seq) return;
+      setLoadingMoreLines(false);
+      if ((needLines && !linesRes) || (needDues && !duesRes)) {
+        setLinesError(true);
+        return;
+      }
+      if (linesRes) {
+        setBoundedPage(linesRes.page);
+        setBoundedTotalPages(linesRes.totalPages);
+      }
+      if (duesRes) {
+        setDuesPage(duesRes.page);
+        setDuesTotalPages(duesRes.totalPages);
+      }
+    });
+  }, [
+    boundedSummary,
+    boundedOpen,
+    loadingMoreLines,
+    boundedPage,
+    boundedTotalPages,
+    duesPage,
+    duesTotalPages,
+    now.pays.length,
+    now.refunds.length,
+    now.dues.length,
+    month,
+    ws,
+    term,
+    act,
+  ]);
 
   const hasMoreBoundedLines = Boolean(
-    boundedSummary &&
-    (boundedPage < boundedTotalPages ||
-      (!term &&
-        !ws &&
-        now.pays.length + now.refunds.length < boundedSummary.totalLines)),
+    (boundedSummary &&
+      (boundedPage < boundedTotalPages ||
+        (!term &&
+          !ws &&
+          now.pays.length + now.refunds.length < boundedSummary.totalLines))) ||
+    (boundedOpen &&
+      (duesPage < duesTotalPages ||
+        (!term && !ws && now.dues.length < boundedOpen.totalDues))),
   );
 
   /* Nobody by that name in this month: somebody who paid in another one is still found, with the way to it. */

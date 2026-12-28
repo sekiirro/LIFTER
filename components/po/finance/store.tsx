@@ -138,6 +138,17 @@ export type Fin = {
       totalPages: number;
       totalMatched: number;
     } | null>;
+    /** On-demand bounded open-dues loader when open dues exceed 1,000. Merges returned page into `book`. */
+    loadDues: (input: {
+      workspaceId?: string | null;
+      search?: string | null;
+      page?: number;
+      pageSize?: number;
+    }) => Promise<{
+      page: number;
+      totalPages: number;
+      totalMatched: number;
+    } | null>;
   };
   /** Why the last change was not kept, in words. */ whyNot: string;
   note: Note | null;
@@ -1005,6 +1016,25 @@ export function FinanceStore({
             ...b.refunds,
             ...res.refunds.filter((r) => !refIds.has(r.id)),
           ],
+        };
+      });
+      return {
+        page: res.page,
+        totalPages: res.totalPages,
+        totalMatched: res.totalMatched,
+      };
+    },
+    loadDues: async (input) => {
+      if (!here.current.port.readDues) return null;
+      const res = await here.current.port.readDues(input).catch(() => null);
+      if (!res) return null;
+      setBook((b) => {
+        const dueIds = new Set(b.dues.map((d) => d.id));
+        return {
+          ...b,
+          clients: { ...b.clients, ...res.clients },
+          plans: { ...b.plans, ...res.plans },
+          dues: [...b.dues, ...res.dues.filter((d) => !dueIds.has(d.id))],
         };
       });
       return {

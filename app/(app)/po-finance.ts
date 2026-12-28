@@ -8,6 +8,7 @@ import type {
   Answer,
   BaseRow,
   MonthLinesPage,
+  OpenDuesPage,
   PayRow,
   Found,
   PriceRow,
@@ -25,6 +26,7 @@ import type {
 import {
   cairoDay,
   clientsFrom,
+  duesFrom,
   foundFrom,
   linesFrom,
   plansFrom,
@@ -35,6 +37,7 @@ import {
   readFinance,
   readFinanceMonthLines,
   readFinanceMonthSummary,
+  readFinanceOpenDues,
 } from '../../lib/platform-owner/finance.server';
 import { executeRegistrationApprovalAction } from '../../lib/registration-approval/service';
 import { isUuid } from '../../lib/registration-links/validation';
@@ -92,6 +95,30 @@ export async function readFinanceMonthLinesAction(input: {
     totalPages: Number(raw.total_pages ?? 1),
     payments,
     refunds,
+    clients: clientsFrom(raw.clients),
+    plans: plansFrom(raw.plans),
+  };
+}
+
+/** Bounded PO Finance on-demand open dues page (<45 KiB @ 50 rows even at 10,000 clients), hydrated to client model types. */
+export async function readFinanceOpenDuesAction(input: {
+  workspaceId?: string | null;
+  search?: string | null;
+  page?: number;
+  pageSize?: number;
+}): Promise<OpenDuesPage | null> {
+  const client = await financeOwner();
+  if (!client) return null;
+  if (input.workspaceId && !isUuid(input.workspaceId)) return null;
+  const pageSize = Math.min(100, Math.max(1, Number(input.pageSize ?? 50)));
+  const raw = await readFinanceOpenDues(client, { ...input, pageSize });
+  if (!raw || raw.status !== 'ok') return null;
+  return {
+    page: Number(raw.page ?? input.page ?? 1),
+    pageSize: Number(raw.page_size ?? pageSize),
+    totalMatched: Number(raw.total_matched ?? 0),
+    totalPages: Number(raw.total_pages ?? 1),
+    dues: duesFrom(raw.dues),
     clients: clientsFrom(raw.clients),
     plans: plansFrom(raw.plans),
   };

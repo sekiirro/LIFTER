@@ -2,6 +2,7 @@
 import type {
   Book,
   BoundedMonthSummary,
+  BoundedOpenSummary,
   Cur,
   Due,
   PastMoney,
@@ -38,7 +39,11 @@ export type Slice = {
   people: Omit<Staff, 'pay'>[];
   prices: Price[];
   rates?: Book['rates'];
-  open?: { workspaces: Workspace[]; dues: Due[] };
+  open?: {
+    workspaces: Workspace[];
+    dues: Due[];
+    summary?: BoundedOpenSummary;
+  };
   year?: { first: string; money: PastMoney[]; pay: PastPay[] };
 };
 /**
@@ -106,6 +111,16 @@ export type MonthLinesPage = {
   plans: Record<string, Step[]>;
 };
 
+export type OpenDuesPage = {
+  page: number;
+  pageSize: number;
+  totalMatched: number;
+  totalPages: number;
+  dues: Due[];
+  clients: Record<string, Client>;
+  plans: Record<string, Step[]>;
+};
+
 export type Port = {
   /** Somebody else can change it too, so it is read again after every change and when the window comes back. */
   live: boolean;
@@ -118,6 +133,12 @@ export type Port = {
     page?: number;
     pageSize?: number;
   }) => Promise<MonthLinesPage | null>;
+  readDues?: (input: {
+    workspaceId?: string | null;
+    search?: string | null;
+    page?: number;
+    pageSize?: number;
+  }) => Promise<OpenDuesPage | null>;
   record: (
     due: Due,
     on: string,
@@ -202,6 +223,7 @@ export function lay(book: Book, s: Slice): Book {
     first: s.year?.first ?? book.first,
     workspaces: s.open?.workspaces ?? book.workspaces,
     dues: s.open?.dues ?? book.dues,
+    openSummary: s.open ? s.open.summary : book.openSummary,
     clients: { ...book.clients, ...s.clients },
     plans: { ...book.plans, ...s.plans },
     payments: [

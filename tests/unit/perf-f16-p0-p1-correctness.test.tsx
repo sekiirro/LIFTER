@@ -39,11 +39,95 @@ import { PrioritiesView } from '../../components/priorities/PrioritiesView';
 const WS_A = '11111111-1111-4111-8111-111111111111';
 const WS_B = '22222222-2222-4222-8222-222222222222';
 
-function makeMockRpcClient(lineCount: number, malformedSummary = false) {
+function makeMockRpcClient(
+  lineCount: number,
+  malformedSummary = false,
+  openDuesCount = 10,
+  malformedOpenSummary = false,
+) {
   const calls: { name: string; args: Record<string, unknown> }[] = [];
   const client = {
     rpc: async (name: string, args: Record<string, unknown> = {}) => {
       calls.push({ name, args });
+      if (name === 'po_finance_open_summary') {
+        if (malformedOpenSummary) {
+          return {
+            data: { status: 'ok', total_dues: openDuesCount },
+            error: null,
+          };
+        }
+        return {
+          data: {
+            status: 'ok',
+            today: '2026-12-28',
+            total_dues: openDuesCount,
+            workspaces: [
+              { id: WS_A, name: 'Gym A', rate: 15, open: true },
+              { id: WS_B, name: 'Gym B', rate: 15, open: true },
+            ],
+            late_by_workspace: [
+              {
+                ws: WS_A,
+                count: 20,
+                oldest_id: 'due-a-1',
+                by_currency: [{ cur: 'EGP', share_minor: 30000 }],
+              },
+              {
+                ws: WS_B,
+                count: 50,
+                oldest_id: 'due-b-1',
+                by_currency: [
+                  { cur: 'EGP', share_minor: 75000 },
+                  { cur: 'USD', share_minor: 1500 },
+                ],
+              },
+            ],
+            due_by_day: [{ ws: WS_B, day: '2026-12-20', count: 50 }],
+          },
+          error: null,
+        };
+      }
+      if (name === 'po_finance_open_dues') {
+        const ps = Number(args.p_page_size ?? 50);
+        if (!Number.isInteger(ps) || ps < 1 || ps > 100) {
+          return { data: { status: 'invalid_input' }, error: null };
+        }
+        return {
+          data: {
+            status: 'ok',
+            today: '2026-12-28',
+            page: Number(args.p_page ?? 1),
+            page_size: ps,
+            total_matched: openDuesCount,
+            total_pages: Math.ceil(openDuesCount / ps),
+            dues: [
+              {
+                id: 'due-a-1',
+                ws: WS_A,
+                client: 'c-1',
+                sub: 's-1',
+                plan: 'pl-1',
+                raw: 1,
+                seq: 1,
+                of: 2,
+                why: 'new',
+                pack: 'Pro',
+                minor: 10000,
+                share: 1500,
+                cur: 'EGP',
+                on: '2026-12-10',
+                rev: 0,
+                can: true,
+              },
+            ],
+            clients: {
+              'c-1': { name: 'Client One', ws: WS_A, since: '2026-12-01' },
+            },
+            plans: {},
+          },
+          error: null,
+        };
+      }
       if (name === 'po_finance_open') {
         return {
           data: {
@@ -309,6 +393,42 @@ describe('P0 PO Finance large-month correctness', () => {
     const malformed = makeMockRpcClient(2001, true);
     const slice = await readFinance(malformed.client, ['2026-12'], true);
     expect(slice).toBeNull();
+  });
+
+  it('uses full po_finance_open at 999 and 1,000 dues, and bounded po_finance_open_summary + po_finance_open_dues (<=100) at 1,001 dues with exact multi-workspace late totals', async () => {
+    const c999 = makeMockRpcClient(100, false, 999);
+    const s999 = await readFinance(c999.client, ['2026-12'], true);
+    expect(s999).not.toBeNull();
+    expect(c999.calls.some((c) => c.name === 'po_finance_open')).toBe(true);
+
+    const c1000 = makeMockRpcClient(100, false, 1000);
+    const s1000 = await readFinance(c1000.client, ['2026-12'], true);
+    expect(s1000).not.toBeNull();
+    expect(c1000.calls.some((c) => c.name === 'po_finance_open')).toBe(true);
+
+    const c1001 = makeMockRpcClient(100, false, 1001);
+    const s1001 = await readFinance(c1001.client, ['2026-12'], true);
+    expect(s1001).not.toBeNull();
+    expect(c1001.calls.some((c) => c.name === 'po_finance_open')).toBe(false);
+    const duesCall = c1001.calls.find((c) => c.name === 'po_finance_open_dues');
+    expect(duesCall).toBeDefined();
+    expect(Number(duesCall!.args.p_page_size)).toBeLessThanOrEqual(100);
+
+    // WS_B has ZERO dues on page 1, yet lateSummary MUST report exact count=50, oldestId='due-b-1', EGP=75000, USD=1500!
+    const book: Book = lay(emptyBook('2026-12-28'), s1001!);
+    const viewAll = read(book, '2026-12', null);
+    expect(viewAll.lateSummary?.count).toBe(70);
+    const viewB = read(book, '2026-12', WS_B);
+    expect(viewB.lateSummary?.count).toBe(50);
+    expect(viewB.lateSummary?.oldestId).toBe('due-b-1');
+    expect(viewB.lateSummary?.byCurrency).toEqual([
+      { cur: 'EGP', share: 75000 },
+      { cur: 'USD', share: 1500 },
+    ]);
+
+    // Malformed open summary MUST fail explicitly (return null)
+    const badOpen = makeMockRpcClient(100, false, 1001, true);
+    expect(await readFinance(badOpen.client, ['2026-12'], true)).toBeNull();
   });
 });
 

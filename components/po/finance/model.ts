@@ -219,6 +219,18 @@ export type BoundedMonthSummary = {
   waitingFx: BoundedWaitingFxRow[];
 };
 
+export type BoundedLateSummary = {
+  count: number;
+  oldestId: string | null;
+  byCurrency: { cur: Cur; share: number }[];
+};
+
+export type BoundedOpenSummary = {
+  totalDues: number;
+  lateByWorkspace: Record<string, BoundedLateSummary>;
+  dueByDay: { ws: string; day: string; count: number }[];
+};
+
 export type Book = {
   today: string;
   /** Nothing happened before this month. */
@@ -229,6 +241,8 @@ export type Book = {
   payments: Payment[];
   refunds: Refund[];
   dues: Due[];
+  /** Exact server-aggregated open dues summary when open dues exceed 1,000. */
+  openSummary?: BoundedOpenSummary;
   staff: Staff[];
   /** By person and salary month. */
   points: Record<string, Points>;
@@ -412,6 +426,8 @@ export type View = Sum & {
   waiting: Waiting[];
   /** Exact server-aggregated daily totals when the month is in bounded mode (>2,000 lines). */
   boundedDays?: BoundedDayRow[];
+  /** Exact global/per-workspace late dues summary (server-aggregated when open dues > 1,000). */
+  lateSummary?: BoundedLateSummary;
   dues: Due[];
   salaries: {
     rows: SalaryRow[];
@@ -714,6 +730,59 @@ export function read(
   };
   for (const p of pays) at(p.ws).ps.push(p);
   for (const x of refunds) at(x.ws).rs.push(x);
+  const filteredDues = book.dues
+    .filter((d) => !ws || d.ws === ws)
+    .sort(
+      (a, b) =>
+        (a.on ?? '9').localeCompare(b.on ?? '9') || a.id.localeCompare(b.id),
+    );
+  const lateSummary: BoundedLateSummary = (() => {
+    if (book.openSummary) {
+      if (ws) {
+        return (
+          book.openSummary.lateByWorkspace[ws] ?? {
+            count: 0,
+            oldestId: null,
+            byCurrency: [],
+          }
+        );
+      }
+      let count = 0;
+      let oldestId: string | null = null;
+      const byCur = new Map<Cur, number>();
+      for (const entry of Object.values(book.openSummary.lateByWorkspace)) {
+        count += entry.count;
+        if (!oldestId && entry.oldestId) oldestId = entry.oldestId;
+        for (const c of entry.byCurrency) {
+          byCur.set(c.cur, (byCur.get(c.cur) ?? 0) + c.share);
+        }
+      }
+      const byCurrency = [...byCur.entries()]
+        .map(([cur, share]) => ({ cur, share }))
+        .sort((a, b) =>
+          a.cur === 'EGP'
+            ? -1
+            : b.cur === 'EGP'
+              ? 1
+              : a.cur.localeCompare(b.cur),
+        );
+      return { count, oldestId, byCurrency };
+    }
+    const lateDues = filteredDues.filter((d) => d.on && d.on < book.today);
+    const byCur = new Map<Cur, number>();
+    for (const d of lateDues)
+      byCur.set(d.cur, (byCur.get(d.cur) ?? 0) + d.share);
+    const byCurrency = [...byCur.entries()]
+      .map(([cur, share]) => ({ cur, share }))
+      .sort((a, b) =>
+        a.cur === 'EGP' ? -1 : b.cur === 'EGP' ? 1 : a.cur.localeCompare(b.cur),
+      );
+    return {
+      count: lateDues.length,
+      oldestId: lateDues[0] ? lateDues[0].id.replace(/^d-/, '') : null,
+      byCurrency,
+    };
+  })();
   return {
     ...s,
     month,
@@ -725,6 +794,7 @@ export function read(
     boundedDays: bounded
       ? bounded.byDay.filter((d) => d.day <= last && (!ws || d.ws === ws))
       : undefined,
+    lateSummary,
     byWs: book.workspaces
       .filter((w) => !ws || w.id === ws)
       .map((w) => {
@@ -741,12 +811,7 @@ export function read(
         };
       })
       .sort((a, b) => b.net - a.net),
-    dues: book.dues
-      .filter((d) => !ws || d.ws === ws)
-      .sort(
-        (a, b) =>
-          (a.on ?? '9').localeCompare(b.on ?? '9') || a.id.localeCompare(b.id),
-      ),
+    dues: filteredDues,
     salaries: {
       rows,
       total,

@@ -74,7 +74,16 @@ export function useTodo(): Todo[] {
     c = useClosing();
   return useMemo(() => {
     if (month !== THIS_MONTH) return [];
-    const late = now.dues.filter((d) => d.on && d.on < TODAY).length,
+    const late =
+        now.lateSummary?.count ??
+        now.dues.filter((d) => d.on && d.on < TODAY).length,
+      oldestLate =
+        now.lateSummary?.oldestId ??
+        now.dues
+          .filter((d) => d.on && d.on < TODAY)
+          .sort((p, q) => p.on!.localeCompare(q.on!))[0]
+          ?.id.replace(/^d-/, '') ??
+        '',
       rows = now.salaries.rows,
       ready = rows.filter(
         (r) =>
@@ -105,10 +114,7 @@ export function useTodo(): Todo[] {
         text: put(x.sLate, { n: n(late, 'payment') }),
         go: to('payments', {
           at: 'late',
-          open: now.dues
-            .filter((d) => d.on && d.on < TODAY)
-            .sort((p, q) => p.on!.localeCompare(q.on!))[0]!
-            .id.replace(/^d-/, ''),
+          ...(oldestLate ? { open: oldestLate } : {}),
         }),
       });
     for (const w of c.ws)
