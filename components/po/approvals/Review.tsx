@@ -660,7 +660,10 @@ function Money({
   const GAP = phone ? 5 : 6;
   const n = Math.max(
     3,
-    Math.min(14, Math.floor((wide - PAD) / (phone ? 62 : 68))),
+    Math.min(
+      14,
+      Math.floor((wide - PAD) / (!phone ? 68 : locale === 'ar' ? 62 : 66)),
+    ),
   );
   const cell = (wide - PAD) / n - GAP;
   const days = useMemo(

@@ -10,6 +10,8 @@
   --t-money: 650 16px/21px var(--font-sans); /* cardTitle */
   --t-head: 600 13px/18px var(--font-sans); /* tableHeader */
   --soft: var(--label-2-solid);
+  /* Coloured words. A gym's own have to be readable on the page too, which its button's colour doesn't promise. */
+  --link: var(--gym-text, var(--tint-text));
   /* Small words that have to be read, not only seen. */
   --strong: color-mix(in srgb, var(--label) 70%, var(--card));
   --card: var(--bg-grouped-secondary);
@@ -238,12 +240,12 @@
 }
 .ap-link {
   min-block-size: 32px;
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   cursor: pointer;
 }
 .ap a:not([class]) {
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -491,7 +493,7 @@
   padding-inline: 10px 8px;
   border-radius: var(--radius-capsule);
   background: color-mix(in srgb, var(--tint-fill) 10%, transparent);
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-item);
   white-space: nowrap;
   cursor: pointer;
@@ -583,7 +585,7 @@
   inset: 2px;
   pointer-events: none;
   filter: drop-shadow(
-    0 2px 3px color-mix(in srgb, var(--tint-text) 34%, transparent)
+    0 2px 3px color-mix(in srgb, var(--link) 34%, transparent)
   );
 }
 .ap-seg-top {
@@ -666,7 +668,7 @@
 }
 .ap-filter[data-on] {
   background: var(--wash);
-  color: var(--tint-text);
+  color: var(--link);
 }
 .ap-chosen {
   display: flex;
@@ -685,7 +687,7 @@
   padding-inline: 12px 9px;
   border-radius: var(--radius-capsule);
   background: var(--wash);
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   cursor: pointer;
 }
@@ -872,7 +874,7 @@
 /* The tick is drawn when you choose, and simply goes when you choose something else. */
 .ap-filters label svg {
   flex: none;
-  color: var(--tint-text);
+  color: var(--link);
   opacity: 0;
   transition: opacity 110ms ease-out;
 }
@@ -1015,7 +1017,7 @@
   cursor: default;
 }
 .ap-days [aria-current] {
-  color: var(--tint-text);
+  color: var(--link);
   font-weight: 700;
 }
 .ap-days [aria-pressed='true'] {

@@ -63,7 +63,7 @@
 }
 .jr .jr-text > :is(a, button) {
   min-block-size: 24px;
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
 }
 

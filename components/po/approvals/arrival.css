@@ -112,7 +112,8 @@
   border-radius: 0 0 var(--round) var(--round);
   background: var(--card);
   box-shadow: var(--lift-up);
-  clip-path: inset(0 -60px -60px -60px);
+  /* Its own upper edge stays unseen, or a line would run through the card while it moves. */
+  clip-path: inset(2px -60px -60px -60px);
   visibility: hidden;
 }
 .ar-list > li:is([data-open], [data-leaving]) > .ar-plate {
@@ -359,7 +360,7 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 28px;
   margin-inline-end: 14px;
   border-radius: var(--radius-sm);
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   white-space: nowrap;
 }
@@ -381,11 +382,11 @@ button.ar-row[aria-expanded='false']:active::before {
 }
 /* One thing after the other: what was decided steps out, then its record is there. */
 .ar-done :is(.ar-who, .ar-then) {
-  animation: ar-fade 170ms 90ms ease-out backwards;
+  animation: ar-fade 170ms 60ms ease-out backwards;
 }
 /* The seal that came down on the button, now on the record. */
 .ar-seal .hd-seal {
-  animation-delay: 110ms;
+  animation-delay: 80ms;
 }
 .ar-seal .hd-seal > :last-child {
   animation: none;
@@ -831,7 +832,7 @@ button.ar-row[aria-expanded='false']:active::before {
   font-weight: 400;
 }
 .ar-more {
-  min-block-size: 0;
+  min-block-size: 24px;
 }
 
 /* The order of payments, as stations: hollow until it happened. */
@@ -896,7 +897,7 @@ button.ar-row[aria-expanded='false']:active::before {
   block-size: 32px;
   padding-inline: 12px;
   border-radius: 11px;
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-money);
   white-space: nowrap;
   cursor: grab;
@@ -911,9 +912,9 @@ button.ar-row[aria-expanded='false']:active::before {
   border-radius: inherit;
   background: var(--card);
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tint-text) 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--link) 30%, transparent),
     0 1px 2px color-mix(in srgb, var(--cast) 8%, transparent),
-    0 5px 10px -4px color-mix(in srgb, var(--tint-text) 34%, transparent);
+    0 5px 10px -4px color-mix(in srgb, var(--link) 34%, transparent);
   transition:
     background-color 60ms ease-out,
     box-shadow 160ms ease-out;
@@ -999,7 +1000,7 @@ button.ar-row[aria-expanded='false']:active::before {
 }
 .ar-token[data-held]::before {
   box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--tint-text) 30%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--link) 30%, transparent),
     0 10px 18px -8px color-mix(in srgb, var(--cast) 46%, transparent);
 }
 .ar-token[data-locked] {
@@ -1216,7 +1217,7 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 36px;
   padding-inline: 8px 10px;
   border-radius: var(--radius-capsule);
-  color: var(--tint-text);
+  color: var(--link);
   font: var(--t-button);
   cursor: pointer;
   transition: background-color 140ms ease-out;
