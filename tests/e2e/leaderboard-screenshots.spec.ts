@@ -343,6 +343,8 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
         '/workspace-leaderboard/review',
       ]) {
         await page.goto(`${path}?workspace=${encodeURIComponent(f.wsA.id)}`);
+        // While the page streams in, its hidden copy is in the document too.
+        await expect(main).toHaveCount(1);
         await expect(
           main.getByRole('heading', { level: 1, name: c.title }),
         ).toBeVisible();

@@ -377,6 +377,14 @@ test.describe('product tours, kept for real', () => {
   test('only the platform owner gets in, also to the sample pages', async ({
     browser,
   }) => {
+    const visitor = await browser.newContext();
+    const open =
+      (
+        await visitor.request.get('/showcase/trainer/requests', {
+          maxRedirects: 0,
+        })
+      ).status() === 200;
+    await visitor.close();
     for (const [who, allowed] of [
       [fx.po, true],
       [fx.woA, false],
@@ -388,8 +396,8 @@ test.describe('product tours, kept for real', () => {
       if (allowed)
         await expect(page.locator('[data-product-tours]')).toBeVisible();
       else await expect(page.locator('[data-product-tours]')).toHaveCount(0);
-      // The showcase may be open to everybody on a developer's machine; then this says nothing.
-      if (process.env.LIFTER_SHOWCASE !== '1')
+      // A server that opens the showcase to everybody says nothing about rights here.
+      if (!open)
         expect(
           (await page.request.get('/showcase/trainer/requests')).status(),
         ).toBe(allowed ? 200 : 404);
