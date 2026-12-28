@@ -7,7 +7,7 @@
   --rv-head: 650 20px/26px var(--font-sans); /* sectionTitle */
   --rv-label: 600 13px/18px var(--font-sans); /* tableHeader */
   --rv-row: 600 15px/22px var(--font-sans); /* body, at the weight of buttonPrimary */
-  /* The owner's Riptide shades, used by .rv-light and nowhere else. */
+  /* The owner's Riptide shades, used by .rv-light and nowhere else. In a gym's own frame the frame's light stands there. */
   --rv-ice: #d8f5f3;
   --rv-sky: #3ea3e1;
   --rv-blue: #2475c4;
@@ -299,7 +299,11 @@
   inline-size: 820px;
   block-size: 400px;
   border-radius: 50%;
-  background: radial-gradient(
+  background: var(--gym-halo, var(--rv-tide));
+  rotate: 24deg;
+}
+.rv.rv {
+  --rv-tide: radial-gradient(
     closest-side in oklab,
     color-mix(in oklab, var(--rv-ice) 92%, transparent) 0%,
     color-mix(in oklab, var(--rv-sky) 46%, transparent) 30%,
@@ -307,7 +311,6 @@
     color-mix(in oklab, var(--rv-deep) 7%, transparent) 78%,
     transparent 100%
   );
-  rotate: 24deg;
 }
 .rv .rv-light:dir(rtl) {
   transform-origin: 22% 12%;
@@ -315,8 +318,8 @@
 .rv .rv-light:dir(rtl)::before {
   rotate: -24deg;
 }
-[data-theme='dark'] .rv .rv-light::before {
-  background: radial-gradient(
+[data-theme='dark'] .rv.rv {
+  --rv-tide: radial-gradient(
     closest-side in oklab,
     color-mix(in oklab, var(--rv-sky) 62%, transparent) 0%,
     color-mix(in oklab, var(--rv-blue) 50%, transparent) 28%,
@@ -326,8 +329,8 @@
   );
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .rv .rv-light::before {
-    background: radial-gradient(
+  :root:not([data-theme='light']) .rv.rv {
+    --rv-tide: radial-gradient(
       closest-side in oklab,
       color-mix(in oklab, var(--rv-sky) 62%, transparent) 0%,
       color-mix(in oklab, var(--rv-blue) 50%, transparent) 28%,

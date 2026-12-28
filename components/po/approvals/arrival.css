@@ -4,6 +4,9 @@
   --gap: 20px;
   --side: 20px;
   --round: var(--radius-3xl);
+  /* A gym in its own frame is lit in its own colour. On the platform a row brings one of LIFTER's finishes. */
+  --ws-glow: var(--gym-glow, var(--tint-fill));
+  --ws-accent: var(--gym-data, var(--tint-fill));
 }
 .ar-mark {
   position: relative;

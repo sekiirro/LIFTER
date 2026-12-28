@@ -20,7 +20,6 @@ import {
   queryFrom,
   type Item,
 } from '../../../lib/platform-owner/registration-approvals';
-import { useDeckContext } from '../deck/context';
 import { PHONE, useFlow, useMedia } from './flow';
 import {
   Amount,
@@ -172,12 +171,12 @@ export function Arrival({ find }: { find: string | null }) {
 
   /* The shell heard of someone new, or that someone was decided elsewhere. The list follows, unless a person is open or was
      just decided: nothing moves while it is being used. */
-  const news = useDeckContext();
-  const waits = news?.decisions.find(
-    (d) => d.kind === 'registration' && d.workspaceId === ws,
-  )?.quantity;
-  const heard = news?.asOf ?? null;
+  const waits = shell.waitingOn('approvals');
+  const heard = shell.asOf;
   const known = data?.totals.pending;
+  /* On the platform a workspace has one of LIFTER's finishes. In its own frame it has its own colour, from the page. */
+  const gym = shell.byId.get(ws);
+  const finish = gym?.look ? undefined : gym?.finish;
   const { busy: reading, refresh } = queue;
   const followed = useRef<number | null>(null);
   useEffect(() => {
@@ -187,7 +186,8 @@ export function Arrival({ find }: { find: string | null }) {
       reading ||
       shown ||
       kept ||
-      (waits ?? 0) === known ||
+      waits === null ||
+      waits === known ||
       heard <= (data?.at ?? 0) ||
       followed.current === heard
     )
@@ -268,9 +268,7 @@ export function Arrival({ find }: { find: string | null }) {
                   data-open={on || undefined}
                   data-leaving={(!on && leaving === id) || undefined}
                   data-done={r.outcome ? r.outcome.kind : undefined}
-                  data-finish={
-                    shell.workspaces.find((w) => w.id === ws)?.finish
-                  }
+                  data-finish={finish}
                 >
                   <span className="ar-plate" aria-hidden />
                   {r.outcome ? (

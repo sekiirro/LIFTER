@@ -8,7 +8,7 @@ import {
   type Query,
   type Reading,
 } from '../../../lib/platform-owner/registration-approvals';
-import { useDeckContext } from '../deck/context';
+import { useDeckPage } from '../deck/context';
 import { Arrival } from './Arrival';
 import { liveVisit } from '../approval-detail/live';
 import { Returning, Sure } from '../approval-detail/Return';
@@ -32,10 +32,9 @@ export function LiveApprovals({
   find: string | null;
   first: Promise<Reading | null>;
 }) {
-  const shell = useDeckContext();
-  const refresh = shell?.refresh;
+  const { refresh } = useDeckPage();
   const params = useSearchParams();
-  const tell = useCallback(() => void refresh?.(), [refresh]);
+  const tell = useCallback(() => void refresh(), [refresh]);
   /* Going back restores the page as the server first made it, but the address as it was left. The address is right. */
   const [page] = useState(() => {
     const here = queryFrom((key) => params.get(key));

@@ -36,8 +36,18 @@ export type Approval = {
   /** They were rejected before, and this takes that back. */
   again: boolean;
 };
+/** What this reader can do about something that stands in the way. Whoever can't is told who can. */
+export type Ways = {
+  /** Start a suspended workspace again. */
+  resume: boolean;
+  /** Make room for more clients. */
+  seats: boolean;
+  /** Correct a payment that is on record. */
+  correct: boolean;
+};
 /** Everything the page asks of the server. `null` always means "could not be read", never "nothing there". */
 export type ApprovalsPort = {
+  readonly ways: Ways;
   list(query: Query): Promise<Reading | null>;
   detail(id: string): Promise<Detail | null>;
   approve(a: Approval): Promise<Answer<Receipt>>;

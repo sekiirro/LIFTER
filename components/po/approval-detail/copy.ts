@@ -75,6 +75,7 @@ const en = {
   seatLost:
     'None taken until the first plans are delivered. The free seats didn’t load.',
   seatGo: 'Open seats',
+  seatAsk: 'Ask LIFTER for more.',
   payNo: 'No money is recorded.',
   payNoDone: 'No money was recorded.',
   which: 'The one who signed up {when} for {pkg}.',
@@ -87,6 +88,7 @@ const en = {
   laterNo: 'You can reconsider it any time.',
   state: '{amount} from {name} reached you {when}.',
   history: 'If you correct it later, both records stay.',
+  final: 'Once it’s recorded, only LIFTER can correct it.',
   reconsider: 'Reconsider',
   stop: 'Leave it rejected',
   doneYes: '{name} is approved',
@@ -104,6 +106,7 @@ const en = {
   suspendedSub:
     'Nobody can be approved until it’s resumed. You can still reject.',
   suspendedGo: 'Open workspace',
+  suspendedAsk: 'Only LIFTER can start it again.',
   leaving: 'This account is being deleted',
   leavingSub: 'Nothing can be decided about it any more.',
   next: 'Review {name}',
@@ -201,6 +204,7 @@ const ar: Copy = {
   seatLost:
     'مش هيتحجز مكان غير يوم تسليم أول خطط. عدد الأماكن الفاضية ماحمّلش.',
   seatGo: 'افتح الأماكن',
+  seatAsk: 'اطلب من LIFTER أماكن زيادة.',
   payNo: 'مش هيتسجّل أي مبلغ.',
   payNoDone: 'ماتسجّلش أي مبلغ.',
   which: 'اللي سجّل {when} في {pkg}.',
@@ -213,6 +217,7 @@ const ar: Copy = {
   laterNo: 'تقدر ترجع في القرار في أي وقت.',
   state: '{amount} من {name} وصلوا {when}.',
   history: 'لو صححتها بعدين، التسجيلين هيفضلوا موجودين.',
+  final: 'بعد ما تتسجّل، LIFTER بس اللي تقدر تصححها.',
   reconsider: 'راجع القرار',
   stop: 'سيبه مرفوض',
   doneYes: 'اتوافق على {name}',
@@ -228,6 +233,7 @@ const ar: Copy = {
   suspended: 'مساحة الشغل دي موقوفة',
   suspendedSub: 'مش هينفع توافق على حد قبل ما ترجع تشتغل. الرفض لسه متاح.',
   suspendedGo: 'افتح مساحة الشغل',
+  suspendedAsk: 'LIFTER بس اللي تقدر ترجّعها.',
   leaving: 'الحساب ده بيتمسح',
   leavingSub: 'مابقاش ينفع يتاخد فيه قرار.',
   next: 'راجع {name}',

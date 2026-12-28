@@ -25,13 +25,16 @@ import { sampleServer, SCENES, type Log, type Scene } from './sample';
 import { visitTo } from './visit';
 import './prototype.css';
 
+/** A gym owner decides, and leaves the rest to LIFTER. */
+const NONE = { resume: false, seats: false, correct: false };
+
 function stage(kind: OwnerCase, scene: Scene) {
   const gyms = gymsFor(kind).map((w, i) => ({
     ...w,
     finish: w.finish ?? finishOf(w.id),
     ...(scene === 'suspended' && !i ? { status: 'suspended' as const } : {}),
   }));
-  const servers = new Map(gyms.map((w, i) => [w.id, sampleServer(scene, !!i)]));
+  const servers = new Map(gyms.map((w, i) => [w.id, sampleServer(scene, !!i, NONE)]));
   const known = new Map([...servers].map(([id, s]) => [id, visitTo(s)]));
   const decisions = () => {
     const items = gyms.flatMap((w) =>

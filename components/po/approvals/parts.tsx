@@ -33,10 +33,9 @@ import { shiftDay, shiftMonth } from '../../approvals/inbox/format';
 import { translator } from '../../approvals/studio/model';
 import type { Locale } from '../../../lib/design/preferences';
 import { currencyExponent } from '../../../lib/packages/money';
-import { useDeckContext } from '../deck/context';
+import { useDeckPage, type DeckPage } from '../deck/context';
 import { hrefOf } from '../deck/core';
 import { DeckDialog, Kbd, Panel } from '../deck/shared';
-import type { Deck } from '../deck/useDeck';
 import { approvalsCopy, type Copy } from './copy';
 import { initialsOf } from '../../shell/wo/types';
 import type {
@@ -50,12 +49,12 @@ import { useApprovals, type Queue, type Review } from './store';
 import { useTwice } from './twice';
 
 export function useWords(): {
-  shell: Deck;
+  shell: DeckPage;
   locale: Locale;
   t: Copy;
   rtl: boolean;
 } {
-  const shell = useDeckContext()!;
+  const shell = useDeckPage();
   return {
     shell,
     locale: shell.locale,
@@ -1017,11 +1016,15 @@ export function usePlaces(id = '') {
 export function TroubleNote({ review, item }: { review: Review; item: Item }) {
   const { t } = useWords();
   const go = usePlaces(item.id);
+  const { ways } = useApprovals().port;
   const { trouble } = review;
   if (!trouble) return null;
-  const [title, body] = t.problems[trouble]!;
+  const [title, body] =
+    t.problems[
+      trouble === 'suspended' && !ways.resume ? 'suspendedAsk' : trouble
+    ]!;
   const fix = {
-    suspended: go.workspace,
+    suspended: ways.resume ? go.workspace : undefined,
     missing_intake: go.client,
     invalid_translation: go.forms,
   }[trouble as string];

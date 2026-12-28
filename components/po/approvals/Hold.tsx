@@ -55,6 +55,13 @@ const virtual = (e: PointerEvent) =>
     !e.detail &&
     e.pointerType === 'mouse');
 
+const inkOf = (el: Element) => {
+  const [r = 255, g = 255, b = 255] = (
+    getComputedStyle(el).color.match(/[\d.]+/g) ?? []
+  ).map(Number);
+  return r + g + b < 384 ? 'dark' : 'light';
+};
+
 /** The line under the button belongs to it. Pressing something there is not pressing elsewhere. */
 const beside = (x: EventTarget | null) =>
   x instanceof Element && !!x.closest('.hd-says');
@@ -135,6 +142,9 @@ export function Hold({
     }
   }, []);
   const go = useCallback((next: Phase) => {
+    /* Which way the fill goes depends on the words that lie on it, and those on the colour of the gym. */
+    const el = button.current;
+    if (el && next !== 'rest') el.dataset.ink = inkOf(el);
     now.current = next;
     setPhase(next);
   }, []);

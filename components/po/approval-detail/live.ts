@@ -23,6 +23,7 @@ function inTime<T>(answer: Promise<T>): Promise<T> {
   ]).finally(() => window.clearTimeout(id));
 }
 const portOf = (who: string, ws: string): ReviewPort => ({
+  ways: { resume: true, seats: true, correct: true },
   list: (query) => inTime(readRegistrationsAction(ws, query)).catch(() => null),
   detail: (id) => inTime(readRegistrationAction(ws, id)).catch(() => null),
   approve: (a) => inTime(approveRegistrationForAction(who, ws, a)),

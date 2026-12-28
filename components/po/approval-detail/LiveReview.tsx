@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 import type { Detail } from '../../../lib/platform-owner/registration-approvals';
 import { queryFrom } from '../../../lib/platform-owner/registration-approvals';
 import { ApprovalsContext } from '../approvals/store';
-import { useDeckContext } from '../deck/context';
+import { useDeckPage } from '../deck/context';
 import { ApprovalDetail } from './ApprovalDetail';
 import { liveVisit } from './live';
 import { Sure } from './Return';
@@ -21,9 +21,8 @@ export function LiveReview({
   /** null: it could not be read. */
   story: Detail | null;
 }) {
-  const shell = useDeckContext();
-  const refresh = shell?.refresh;
-  const tell = useCallback(() => void refresh?.(), [refresh]);
+  const { refresh } = useDeckPage();
+  const tell = useCallback(() => void refresh(), [refresh]);
   const [visit] = useState(() => {
     const visit = liveVisit(who, ws);
     if (story) visit.stories.learn([story]);

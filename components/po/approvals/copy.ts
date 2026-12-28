@@ -142,6 +142,10 @@ const en = {
       'This workspace is suspended',
       'Resume it, then approve. Nothing was recorded.',
     ],
+    suspendedAsk: [
+      'This workspace is suspended',
+      'Only LIFTER can start it again. Nothing was recorded.',
+    ],
     leaving: [
       'This account is being deleted',
       'Nothing can be decided about it any more. Nothing was recorded.',
@@ -393,6 +397,10 @@ const ar: Copy = {
     suspended: [
       'مساحة الشغل دي موقوفة',
       'شغّلها تاني وبعدها وافق. ماتسجّلتش أي حاجة.',
+    ],
+    suspendedAsk: [
+      'مساحة الشغل دي موقوفة',
+      'LIFTER بس اللي تقدر ترجّعها. ماتسجّلتش أي حاجة.',
     ],
     leaving: [
       'الحساب ده بيتمسح',

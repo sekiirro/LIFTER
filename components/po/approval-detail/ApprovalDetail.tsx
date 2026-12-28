@@ -761,7 +761,8 @@ function Sheet({
   fromList: boolean;
 }) {
   const { c, t, locale, shell } = useCopy();
-  const { ws, stories } = useApprovals();
+  const { ws, stories, port } = useApprovals();
+  const { ways } = port;
   const twin = !!about?.twins.length;
   const params = useSearchParams();
   const router = useGo();
@@ -800,9 +801,7 @@ function Sheet({
     setTopicWas(topic);
     setNote(null);
   }
-  const suspended = !!shell.workspaces.find(
-    (w) => w.id === ws && w.status === 'suspended',
-  );
+  const suspended = shell.byId.get(ws)?.status === 'suspended';
   const leaving = now.leaving || trouble === 'leaving';
   const decided = !!outcome || (now.tab !== 'pending' && !review.open);
   const deciding = !decided && !leaving;
@@ -998,12 +997,16 @@ function Sheet({
     ) : room.used >= room.limit ? (
       <>
         {say(c.seatFull, { n: String(room.limit) })}{' '}
-        <Link
-          className="ap-link"
-          href={`${go.workspace}${go.workspace.includes('?') ? '&' : '?'}section=seats`}
-        >
-          {c.seatGo}
-        </Link>
+        {ways.seats ? (
+          <Link
+            className="ap-link"
+            href={`${go.workspace}${go.workspace.includes('?') ? '&' : '?'}section=seats`}
+          >
+            {c.seatGo}
+          </Link>
+        ) : (
+          c.seatAsk
+        )}
       </>
     ) : (
       say(c.seatRoom, { n: String(room.limit - room.used) })
@@ -1041,10 +1044,19 @@ function Sheet({
           live
         />
       ) : suspended && deciding ? (
-        <Notice title={c.suspended} body={c.suspendedSub}>
-          <Link className="ap-quiet" href={go.workspace}>
-            {c.suspendedGo}
-          </Link>
+        <Notice
+          title={c.suspended}
+          body={
+            ways.resume
+              ? c.suspendedSub
+              : `${c.suspendedSub} ${c.suspendedAsk}`
+          }
+        >
+          {ways.resume ? (
+            <Link className="ap-quiet" href={go.workspace}>
+              {c.suspendedGo}
+            </Link>
+          ) : null}
         </Notice>
       ) : null}
 
@@ -1151,7 +1163,10 @@ function Sheet({
                   ) : coach.state === 'none' ? (
                     <>
                       {c.coachNone}{' '}
-                      <Link className="ap-link" href="/clients?coach=none">
+                      <Link
+                        className="ap-link"
+                        href={`/clients?workspace=${encodeURIComponent(ws)}&coach=none`}
+                      >
                         {c.coachGo}
                       </Link>
                     </>
@@ -1248,7 +1263,9 @@ function Sheet({
                   <Say
                     text={c.openPayments}
                     with={{
-                      more: <span className="rv-long">{c.openMore}</span>,
+                      more: ways.correct ? (
+                        <span className="rv-long">{c.openMore}</span>
+                      ) : null,
                     }}
                   />
                 </span>
@@ -1416,6 +1433,7 @@ function Statement({
   twin: boolean;
 }) {
   const { c, locale } = useCopy();
+  const { ways } = useApprovals().port;
   return (
     <p className="rv-state" role="status">
       <span key={day}>
@@ -1449,7 +1467,7 @@ function Statement({
           <span>{c.twinLost}</span>
         </span>
       ) : null}
-      <small>{c.history}</small>
+      <small>{ways.correct ? c.history : c.final}</small>
     </p>
   );
 }

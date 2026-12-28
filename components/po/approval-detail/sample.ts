@@ -13,7 +13,7 @@ import {
   type Receipt,
 } from '../../../lib/platform-owner/registration-approvals';
 import type { DeckWorkspace } from '../deck/core';
-import type { Approval } from '../approvals/store';
+import type { Approval, Ways } from '../approvals/store';
 import type { ReviewPort } from './visit';
 
 export const SCENES = [
@@ -255,6 +255,7 @@ export function sampleServer(
   scene: Scene,
   /** Another gym of the same owner has other people. */
   branch = false,
+  ways: Ways = { resume: true, seats: true, correct: true },
 ): ReviewPort & { log: Log; waiting: () => Detail[] } {
   const all = branch ? others() : people(scene);
   const sent = new Map<string, Receipt>();
@@ -282,6 +283,7 @@ export function sampleServer(
   };
   return {
     log,
+    ways,
     waiting: () => all.filter((p) => p.tab === 'pending'),
     async about(who) {
       await wait(160);

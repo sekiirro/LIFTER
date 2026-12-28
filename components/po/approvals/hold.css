@@ -1,4 +1,5 @@
-/* Hold to decide. The button fills with a deeper shade of itself, so the words on it only ever get easier to read. */
+/* Hold to decide. The button fills with a shade of itself that moves away from its words: deeper under light words, lit
+   under dark ones. So whatever colour a gym has, they only ever get easier to read. */
 .hd {
   --full: color-mix(in oklab, var(--tint-fill) 77%, var(--shade));
   overflow: hidden;
@@ -7,6 +8,9 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+.hd.ap-go[data-ink='dark'] {
+  --full: var(--gym-lit, color-mix(in oklab, var(--tint-fill) 70%, white));
 }
 .hd.ap-stop {
   --full: color-mix(in oklab, var(--sys-red-text) 75%, var(--label));
