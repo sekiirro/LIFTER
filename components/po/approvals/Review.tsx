@@ -947,7 +947,7 @@ function Money({
         <span className="ar-slim-says">{say(t.signedAgo, { n: wait })}</span>
         <span className="ar-slim-go">
           {detail && detail.parts.length > 1 ? (
-            <More detail={detail} text={t.schedule} />
+            <More detail={detail} text={t.scheduleShort} />
           ) : null}
           <Link
             href={go.review(queryFrom((k) => params.get(k)))}

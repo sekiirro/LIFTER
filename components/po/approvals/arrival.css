@@ -1304,6 +1304,14 @@ button.ar-row[aria-expanded='false']:active::before {
   .ar-who[data-twin] > .ar-with {
     color: var(--soft);
   }
+  /* Two people of one name are told apart by the minute they signed up, so that is never cut short. */
+  .ar-who[data-twin] > .ar-when {
+    white-space: normal;
+  }
+  .ar-slim-says,
+  .ar-slim-go {
+    white-space: nowrap;
+  }
   [data-open] .ar-with > .ap-wait,
   [data-open] .ar-who > .ar-when {
     display: none;
