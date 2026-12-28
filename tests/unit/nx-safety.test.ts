@@ -75,7 +75,7 @@ describe('what the review says before a plan is sent', () => {
 
   it('under 18 is said whatever the plan is, also when nothing else is known', () => {
     expect(
-      review([{ target: 2600 }], profile({ ageYears: fact(17) })).stop,
+      review([{ target: 2600 }], profile({ ageYears: fact(17) })).care,
     ).toEqual(['under-18']);
     const only = {
       ...profile(),
@@ -85,8 +85,8 @@ describe('what the review says before a plan is sent', () => {
       dailyActivity: null,
       ageYears: fact(15),
     } as ClientNutritionProfile;
-    expect(review([{ food: 2000 }], only).stop).toEqual(['under-18']);
-    expect(review([{ target: 2600 }]).stop).toEqual([]);
+    expect(review([{ food: 2000 }], only).care).toEqual(['under-18']);
+    expect(review([{ target: 2600 }]).notes).toEqual([]);
   });
 
   it('the birth date is believed before the age on the form', () => {
@@ -95,7 +95,7 @@ describe('what the review says before a plan is sent', () => {
       ageYears: fact(25),
       dateOfBirth: fact(`${year - 16}-01-01`),
     });
-    expect(review([{ target: 2600 }], person).stop).toContain('under-18');
+    expect(review([{ target: 2600 }], person).care).toContain('under-18');
   });
 
   it('under 800 is said for a target, for food written by hand and for a rest day', () => {
@@ -119,11 +119,12 @@ describe('what the review says before a plan is sent', () => {
   it('needs nothing about the client to see a day under 800', () =>
     expect(review([{ target: 600 }], null).stop).toEqual(['below-800']));
 
-  it('an underweight client who is to lose more is said once, by the graver of the two', () => {
+  it('an underweight client who is to lose more is warned about once, and not blocked', () => {
     const light = profile({ weightKg: fact(55) });
     const theirs = solve(startCalc(), light).result!.need;
     const loses = review([{ target: Math.round(theirs - 300) }], light);
-    expect(loses.stop).toEqual(['underweight-loss']);
+    expect(loses.stop).toEqual([]);
+    expect(loses.care).toContain('underweight-loss');
     expect(loses.care).not.toContain('underweight');
     const gains = review([{ target: Math.round(theirs + 200) }], light);
     expect(gains.stop).toEqual([]);

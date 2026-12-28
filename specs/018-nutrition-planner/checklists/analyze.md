@@ -215,3 +215,4 @@ Compared this change with its base commit, line by line, for `spec.md`, `plan.md
 
 - **Changed:** Safety warnings block publishing or need an acknowledgement; the calculator's pregnancy question is removed; one traceability row.
 - **Result:** The S93 section said that publishing is unchanged; the new section supersedes it for this point. S44-PO-7 only rules out blockers about training and rest-day meals, so there is no conflict with it. The classification waits for the clinical review (`DP-10`). Open: CRITICAL 0, HIGH 0, MEDIUM 1 (`DP-10`), LOW 0.
+- **Revalidated after the owner's final classification:** only a day under 800 kcal blocks; under 18 and underweight with a deficit are acknowledged. Spec, addendum, code and tests agree. `DP-10` stays open.

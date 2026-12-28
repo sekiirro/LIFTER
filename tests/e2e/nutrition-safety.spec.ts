@@ -8,7 +8,8 @@ import {
 import { randomUUID } from 'node:crypto';
 import { omitApiKeyBearer } from '../../lib/supabase/api-key-fetch';
 
-/* Owner, 2026-12-28: a critical warning blocks publishing, every other one has to be acknowledged first. */
+/* Owner, 2026-12-28: a day under 800 kcal blocks publishing. Every other warning is acknowledged first, also under 18 and
+   underweight with a deficit. The client here is both. */
 const expect = strict.configure({ timeout: 20_000 });
 test.skip(
   !process.env.LIFTER_SUPABASE_STACK,
@@ -31,7 +32,7 @@ let clientId: string;
 let planId: string;
 let foodId: string;
 
-/** 2,475 kcal of food, beside whatever target is asked for. */
+/** 1,897.5 kcal of food, beside whatever target is asked for. */
 const plan = (kcal: string) => ({
   schemaVersion: 1,
   structure: 'single_day',
@@ -55,7 +56,7 @@ const plan = (kcal: string) => ({
           id: randomUUID(),
           foodId,
           foodVersion: 1,
-          quantity: { value: '1500', unit: { kind: 'basis', value: 'g' } },
+          quantity: { value: '1150', unit: { kind: 'basis', value: 'g' } },
           note: null,
           alternatives: [],
         },
@@ -105,8 +106,8 @@ test.beforeAll(async () => {
         deadlineAt: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000),
       },
       {
-        B02: '30',
-        B04: '80',
+        B02: '16',
+        B04: '55',
         B06: 'male',
         N02: '180',
         N03: 'light',
@@ -190,7 +191,7 @@ test('a day under 800 kcal cannot be published', async ({
   expect(await revisions()).toBe(0);
 });
 
-test('an allergy is acknowledged first, then the plan is sent', async ({
+test('under 18, underweight and an allergy are acknowledged first, then the plan is sent', async ({
   page,
   context,
   baseURL,
@@ -198,12 +199,14 @@ test('an allergy is acknowledged first, then the plan is sent', async ({
   const saved = await fixture.trainerA.client.rpc('save_plan_draft', {
     p_plan_id: planId,
     p_expected_draft_version: 1,
-    p_content: plan('2475'),
+    p_content: plan('1900'),
     p_operation_key: randomUUID(),
   });
   expect(saved.error).toBeNull();
   const dialog = await review(page, context, baseURL!);
   await expect(dialog.getByText(/Has an allergy: Peanuts/)).toBeVisible();
+  await expect(dialog.locator('[data-code=under-18]')).toBeVisible();
+  await expect(dialog.locator('[data-code=underweight-loss]')).toBeVisible();
   await expect(dialog.locator('[data-code=below-800]')).toHaveCount(0);
   const send = dialog.getByRole('button', { name: 'Publish plan' });
   await expect(send).toBeDisabled();

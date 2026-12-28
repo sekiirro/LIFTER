@@ -89,18 +89,26 @@ describe('the check the server does before a plan is sent', () => {
   it('lets an ordinary plan through with nothing to acknowledge', async () =>
     expect(await send(plan(Math.round(need - 300)))).toBe('ok'));
 
+  it('blocks a day under 800, whatever was acknowledged', async () => {
+    const all = ['below-800', 'under-18', 'underweight-loss', 'below-resting'];
+    expect(await send(plan(700), all)).toBe('safety_blocked');
+    server.profile = person({ ageYears: fact(16) });
+    expect(await send(plan(700), all)).toBe('safety_blocked');
+  });
+
   it.each([
-    ['under 800 a day', plan(700), person()],
-    ['under 18', plan(2600), person({ ageYears: fact(16) })],
+    ['under 18', 'under-18', plan(2600), person({ ageYears: fact(16) })],
     [
       'an underweight client losing more',
-      plan(1500),
+      'underweight-loss',
+      plan(2050),
       person({ weightKg: fact(55) }),
     ],
-  ])('blocks %s, whatever was acknowledged', async (_, doc, who) => {
+  ])('sends %s once it was acknowledged', async (_, code, doc, who) => {
     server.profile = who;
-    const all = ['below-800', 'under-18', 'underweight-loss', 'below-resting'];
-    expect(await send(doc, all)).toBe('safety_blocked');
+    expect(await send(doc)).toBe('safety_not_acknowledged');
+    expect(await send(doc, ['allergy'])).toBe('safety_not_acknowledged');
+    expect(await send(doc, [code])).toBe('ok');
   });
 
   it('asks for each other warning by name', async () => {
@@ -135,7 +143,7 @@ describe('the check the server does before a plan is sent', () => {
 
   it('believes a correction the coach typed', async () => {
     server.profile = person({ ageYears: fact(3) });
-    expect(await send(plan(2600))).toBe('safety_blocked');
+    expect(await send(plan(2600))).toBe('safety_not_acknowledged');
     expect(await send(plan(2600), [], { age: 30 })).toBe('ok');
   });
 
