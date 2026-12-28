@@ -10,6 +10,7 @@ import {
   compareCairoDates,
   daysBetweenCairoDates,
 } from '../time/cairo-calendar';
+import { isUrgent } from './urgent';
 import type { PriorityItem } from './contract';
 import { fillTemplate, itemHref } from './present';
 
@@ -23,7 +24,7 @@ export type VKind =
   | 'exp_soon'
   | 'expired';
 export type GroupId = 'late' | 'decide' | 'subs';
-export type Tone = 'late' | 'soon' | 'ended' | 'wait';
+export type Tone = 'late' | 'urgent' | 'soon' | 'ended' | 'wait';
 
 export const KINDS: VKind[] = [
   'review',
@@ -237,8 +238,8 @@ export function toRow(
   facts: Record<string, { trainer: string | null; packageName: string | null }>,
 ): PriorityRow {
   const c = copyFor(lang);
-  const due = item.dueAt ? Date.parse(item.dueAt) : Number.NaN;
-  const dueDays = Number.isNaN(due) ? null : dayOffset(due, now);
+  let due = item.dueAt ? Date.parse(item.dueAt) : Number.NaN;
+  let dueDays = Number.isNaN(due) ? null : dayOffset(due, now);
   const arrived = Date.parse(item.createdAt);
   // A notice's due_at is the exclusive end date: today or earlier means ended.
   const kind: VKind =
@@ -247,6 +248,11 @@ export function toRow(
         ? 'expired'
         : 'exp_soon'
       : item.kind;
+  /* The end is the first moment without the subscription. Said to a person, it ends on the last day they still have, as on Home. */
+  if (kind === 'exp_soon' && dueDays !== null) {
+    due -= 1;
+    dueDays = dayOffset(due, now);
+  }
   const overdue = dueDays !== null && dueDays < 0;
   const group: GroupId =
     kind === 'payment' || kind === 'exp_soon' || kind === 'expired'
@@ -262,10 +268,16 @@ export function toRow(
     status =
       kind === 'exp_soon'
         ? {
-            tone: 'soon',
-            icon: 'calc',
+            /* The same one notice, only louder in its last 72 hours. */
+            ...(isUrgent(item.dueAt, now)
+              ? { tone: 'urgent' as const, icon: 'alarm' }
+              : { tone: 'soon' as const, icon: 'calc' }),
             label:
-              left === 1 ? c.st_soon1 : fill(c.st_soonN, { d: days(left) }),
+              left === 0
+                ? c.st_soon0
+                : left === 1
+                  ? c.st_soon1
+                  : fill(c.st_soonN, { d: days(left) }),
           }
         : {
             tone: 'ended',

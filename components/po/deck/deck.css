@@ -508,6 +508,11 @@ html:has(.dk-shell) {
 .dk-stage:has(#po-content [aria-modal='true']) {
   z-index: 50;
 }
+/* A page's own panel that fills the screen without being a dialog says so. A named page is a layer of its own, which
+   would keep the panel under the bar at the top. */
+#po-content:has([data-over-frame]) {
+  view-transition-name: none;
+}
 /* Another workspace's page is on its way: this one is gone at once, and its place is held only if that takes a while. */
 .dk-main[data-switching] {
   block-size: 0;
@@ -1162,8 +1167,12 @@ html:has(.dk-shell) {
     transition: z-index 0s 260ms;
   }
   .dk-sel[data-open] {
-    z-index: 40;
+    z-index: 51;
     transition: none;
+  }
+  /* And it stands above the tab bar. */
+  .dk-stage:has(#po-content [data-over-frame]) {
+    z-index: 50;
   }
   .dk-sel-veil {
     display: none;

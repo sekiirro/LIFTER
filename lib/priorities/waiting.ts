@@ -18,6 +18,8 @@ export type WaitingTally = {
   unread: number;
   /** Open items by the feed's own kind. */
   kinds: Record<string, number>;
+  /** What waits for the owner personally, by the same kinds: Home's rule, counted by the database. */
+  yours?: Record<string, number>;
 };
 
 export function useWaiting(
@@ -27,11 +29,19 @@ export function useWaiting(
   const store = usePriorities(workspaceId, { mode: 'count' });
   /* Beside the count, not instead of it: the numbers stay while the items come and go. */
   usePriorities(open ? workspaceId : undefined, { mode: 'full' });
-  const { kindCounts, unreadCount, countsFailed, query } = store;
+  const { kindCounts, ownerKindCounts, unreadCount, countsFailed, query } =
+    store;
   const known = Object.keys(kindCounts).length > 0;
   const tally = useMemo(
-    () => (known ? { unread: unreadCount, kinds: kindCounts } : null),
-    [known, unreadCount, kindCounts],
+    () =>
+      known
+        ? {
+            unread: unreadCount,
+            kinds: kindCounts,
+            ...(ownerKindCounts ? { yours: ownerKindCounts } : {}),
+          }
+        : null,
+    [known, unreadCount, kindCounts, ownerKindCounts],
   );
   /* The page may have narrowed the shared list; the bell always shows the latest of everything. */
   const narrowed = !!(query.unreadOnly || query.kind || query.search);

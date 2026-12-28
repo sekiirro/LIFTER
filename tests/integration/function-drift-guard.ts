@@ -506,12 +506,12 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.staff_client_directory_v2(uuid,jsonb)',
-    migration: '20270328010400_smaller_package_in_a_term.sql',
+    migration: '20270330001000_ending_soon_7_days.sql',
     name: 'public.staff_client_directory_v2',
   },
   {
     identity: 'public.read_priorities(uuid,jsonb,integer)',
-    migration: '20270128101002_wo_priority_activity_batch.sql',
+    migration: '20270329001000_priorities_filtered_parity.sql',
     name: 'public.read_priorities',
   },
   {
@@ -672,12 +672,12 @@ export const guardedFunctions = [
   },
   {
     identity: 'app_private.f23_subscription_expiry_schedule_run()',
-    migration: '20270104060000_c18_expiry_schedule_and_form_alert_dismiss.sql',
+    migration: '20270330001000_ending_soon_7_days.sql',
     name: 'app_private.f23_subscription_expiry_schedule_run',
   },
   {
     identity: 'app_private.f23_subscription_expiry_schedule_activate()',
-    migration: '20270104060000_c18_expiry_schedule_and_form_alert_dismiss.sql',
+    migration: '20270330001000_ending_soon_7_days.sql',
     name: 'app_private.f23_subscription_expiry_schedule_activate',
   },
   {

@@ -118,3 +118,42 @@ describe('what waits', () => {
     expect(ownerPlan.waits([], tally).get('a')).toEqual({ n: 75 });
   });
 });
+
+describe('what waits for the owner', () => {
+  const kinds = { approval: 5, replacement: 1, notice: 3, plan: 9, payment: 0 };
+  it("is the database's own answer when it gives one: ended subscriptions and other coaches' work are not in it", () => {
+    const tally = {
+      a: { unread: 18, kinds, yours: { approval: 5, review: 2, plan: 1 } },
+      b: { unread: 4, kinds, yours: {} },
+    };
+    const waits = ownerPlan.waits([], tally);
+    expect(waits.get('a')).toEqual({ n: 8 });
+    expect(waits.has('b')).toBe(false);
+    const n = (key: Parameters<typeof ownerPlan.count>[0], ws = 'a') =>
+      ownerPlan.count(key, [], ws, tally);
+    expect([n('priorities'), n('approvals'), n('payments')]).toEqual([8, 5, 0]);
+    expect([n('followups'), n('clients'), n('priorities', 'b')]).toEqual([
+      2, 0, 0,
+    ]);
+  });
+  it('is counted by kind until the database gives one', () => {
+    const tally = { a: { unread: 18, kinds } };
+    expect(ownerPlan.waits([], tally).get('a')).toEqual({ n: 9 });
+  });
+  it('is read for other gyms too, and an empty answer stays an answer', async () => {
+    client.rpc.mockImplementation(
+      async (_: string, a: { p_workspace_id: string }) => ({
+        data: {
+          status: 'ok',
+          unread_count: 1,
+          kind_counts: kinds,
+          ...(a.p_workspace_id === 'a' ? { owner_kind_counts: {} } : {}),
+        },
+        error: null,
+      }),
+    );
+    const { tally } = await loadOwnFacts(owner, [{ id: 'a' }, { id: 'b' }]);
+    expect(tally?.a?.yours).toEqual({});
+    expect(tally?.b).not.toHaveProperty('yours');
+  });
+});

@@ -410,7 +410,7 @@ export function RegistrationInbox({
       if (failed || emptyWorkspace) return;
       if (
         target.closest?.(
-          '[role="menu"],[role="dialog"],[data-shell-topbar],[data-sidebar]',
+          '[role="menu"],[role="dialog"],.dk-side,.dk-bar,.dk-ph-top',
         )
       )
         return;
@@ -1071,6 +1071,7 @@ export function RegistrationInbox({
             </section>
             <div
               className={`backdrop${drawer ? ' show' : ''}`}
+              data-over-frame={drawer || undefined}
               onClick={closeDrawer}
             />
             <aside

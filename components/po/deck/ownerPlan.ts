@@ -140,6 +140,21 @@ const sum = (
         : n,
     0,
   );
+/** What waits for the owner: the database's own answer, or by kind where it does not give one. */
+const forYou = (
+  {
+    kinds,
+    yours,
+  }: { kinds: Record<string, number>; yours?: Record<string, number> },
+  here: (kind: OwnerItem['kind']) => boolean = () => true,
+) =>
+  yours
+    ? Object.entries(yours).reduce(
+        (n, [kind, some]) =>
+          kind in KIND_PLACE && here(kind as OwnerItem['kind']) ? n + some : n,
+        0,
+      )
+    : sum(kinds, here);
 const ofWs = (items: readonly PoPriority[], ws?: string) =>
   items.filter((d) => d.workspaceId === ws);
 
@@ -240,8 +255,8 @@ export const ownerPlan: DeckPlan = {
   },
   waits: (items, tally) => {
     const all = new Map<string, Waiting>();
-    for (const [id, { kinds }] of Object.entries(tally ?? {})) {
-      const n = sum(kinds, () => true);
+    for (const [id, one] of Object.entries(tally ?? {})) {
+      const n = forYou(one);
       if (n) all.set(id, { n });
     }
     for (const d of items) {
@@ -258,7 +273,7 @@ export const ownerPlan: DeckPlan = {
       key === 'priorities' || (key !== 'clients' && KIND_PLACE[kind] === key);
     const exact = ws ? tally?.[ws] : undefined;
     return exact
-      ? sum(exact.kinds, here)
+      ? forYou(exact, here)
       : ofWs(items, ws).filter((d) => yours(d) && here(mine(d).kind)).length;
   },
   line: (w, waiting, c, locale) =>

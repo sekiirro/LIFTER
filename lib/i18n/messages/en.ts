@@ -24,9 +24,7 @@ import { s93FoodEn } from './s93-food.en';
 import { s93ExEn } from './s93-exercise.en';
 import { s93LbEn } from './s93-lb.en';
 import type { ar } from './ar';
-import { s89KpiEn } from './s89-kpi.en';
 import { s91PackagesEn } from './s91-packages.en';
-import { s90DashEn } from './s90-dash.en';
 import { s91AuthEn } from './s91-auth.en';
 
 export const en: Record<keyof typeof ar, string> = {
@@ -1637,7 +1635,7 @@ export const en: Record<keyof typeof ar, string> = {
   'staff.notifications.retry': 'Retry',
   'staff.notifications.markRead': 'Mark as read',
   'staff.notices.expiryT3':
-    "{clientName}'s subscription expires in 3 days ({expiryDate})",
+    "{clientName}'s subscription ends on {expiryDate}",
   'staff.notices.expiryT3ShortLead':
     "{clientName}'s subscription expires soon ({expiryDate})",
   'staff.notices.clientAssigned': '{clientName} is now your client',
@@ -1791,9 +1789,7 @@ export const en: Record<keyof typeof ar, string> = {
   'staff.clientDirectory.empty.description':
     'Add a client manually or share a registration link to get your first one.',
   'builder.dragHandle': 'Drag to reorder exercise {name}',
-  ...s89KpiEn,
   ...s91PackagesEn,
-  ...s90DashEn,
   ...s91AuthEn,
   ...s92RecordEn,
   ...s92LabEn,

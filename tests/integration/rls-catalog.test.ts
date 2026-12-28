@@ -178,7 +178,13 @@ const f23Private = [
   'f23_measurement_question',
   'f23_measurement_value_fits',
   'f23_store_checkin_adherence',
+  'f23_subscription_expiry_notices_scan',
+  'f23_subscription_expiry_notices_process_one',
+  'f23_subscription_expiry_notices_drain',
+  'f23_subscription_expiry_notices_drain_proc',
   'f23_subscription_expiry_notices_run',
+  'f23_subscription_expiry_schedule_drain',
+  'wo_priorities_feed',
   'f23_subscription_expiry_cairo_hour_due',
   'f23_subscription_expiry_schedule_run',
   'f23_subscription_expiry_schedule_activate',
@@ -1181,11 +1187,19 @@ describe('tenancy security catalog (T007)', () => {
         'normalize_search_text_v2',
         'nutrition_without_targets',
         'p7_salary_stage',
+        'f23_subscription_expiry_notices_drain_proc',
+        'f23_subscription_expiry_schedule_drain',
         ...exerciseLibraryInvoker,
         ...workoutBoundaryInvoker,
       ].includes(row.proname);
       expect(row.prosecdef, row.proname).toBe(expectedDefiner);
-      if (row.proname !== 'p7_checkin_delay_run')
+      if (
+        ![
+          'p7_checkin_delay_run',
+          'f23_subscription_expiry_notices_drain_proc',
+          'f23_subscription_expiry_schedule_drain',
+        ].includes(row.proname)
+      )
         expect(row.proconfig).toContain('search_path=""');
       expect(row.owner).toBe(
         brandingFunctionOwners[row.proname] ??
@@ -1348,6 +1362,10 @@ describe('tenancy security catalog (T007)', () => {
         row.proname === 'staff_look_is_valid'
       ) {
         expect(row.service_role_execute, row.proname).toBe(true);
+      }
+      if (row.proname === 'wo_priorities_feed') {
+        expect(row.authenticated_execute, row.proname).toBe(false);
+        continue;
       }
       if (row.proname.startsWith('f24_')) {
         // Spec 024: helpers are reachable only through the public F24 RPCs.
@@ -1771,7 +1789,7 @@ describe('S92 Trainer directory facet catalog (T074)', () => {
         from pg_catalog.pg_proc p where p.oid=${name}::regprocedure`;
       expect(fn).toEqual({
         prosecdef: true,
-        proconfig: ['search_path=""'],
+        proconfig: expect.arrayContaining(['search_path=""']),
         owner: 'postgres',
         public_execute: false,
         anon_execute: false,

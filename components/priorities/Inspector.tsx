@@ -22,6 +22,8 @@ import { stageLabel } from '../../lib/priorities/present';
 import { Art, Icon } from './icons';
 
 const DAY = 864e5;
+/** A subscription is announced this many days before it ends. */
+const SOON = 7;
 
 /** Renders the copy's <b> and {c} placeholders without injecting HTML. */
 function Sentence({ text, name }: { text: string; name: string }) {
@@ -173,7 +175,8 @@ export function Inspector({
     );
 
   const steps = stepsFor(row, lang, now, messages);
-  const left = Math.max(0, row.dueDays ?? 0);
+  /* Days they still have, today included. */
+  const left = Math.max(0, (row.dueDays ?? 0) + (row.kind === 'exp_soon' ? 1 : 0));
   const readText = row.read
     ? fill(c.readOn, { t: fWhen(row.readAt ?? now, lang, now) })
     : '';
@@ -278,7 +281,10 @@ export function Inspector({
         </div>
 
         {row.kind === 'exp_soon' && row.due !== null ? (
-          <div className="meter">
+          <div
+            className="meter"
+            data-urgent={row.status.tone === 'urgent' || undefined}
+          >
             <div className="mh">
               <span>{c.mtT}</span>
               <b>{fill(c.mtLeft, { d: plural(left, 'day', lang) })}</b>
@@ -286,12 +292,12 @@ export function Inspector({
             <div className="mbar">
               <i
                 style={{
-                  width: `${Math.max(6, Math.min(100, Math.round(((3 - left) / 3) * 100)))}%`,
+                  width: `${Math.max(6, Math.min(100, Math.round(((SOON - left) / SOON) * 100)))}%`,
                 }}
               />
             </div>
             <div className="mk">
-              <span>{fDay(row.due - 3 * DAY, lang)}</span>
+              <span>{fDay(row.due - (SOON - 1) * DAY, lang)}</span>
               <span>{fDay(row.due, lang)}</span>
             </div>
           </div>
@@ -396,6 +402,9 @@ export function Inspector({
                   </span>
                   <span className="cut">{c[`it_${other.kind}`]}</span>
                   <span className={`st ${other.status.tone}`}>
+                    {other.status.tone === 'urgent' ? (
+                      <Icon n={other.status.icon} />
+                    ) : null}
                     {other.status.label}
                   </span>
                 </button>

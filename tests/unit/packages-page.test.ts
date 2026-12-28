@@ -32,8 +32,8 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => '/packages',
 }));
-vi.mock('../../components/home/OwnerHome', () => ({
-  OwnerHome: ({ actor }: { actor: { role: string | null } }) =>
+vi.mock('../../components/home/OwnerDay', () => ({
+  OwnerDay: ({ actor }: { actor: { role: string | null } }) =>
     createElement(
       'div',
       { 'data-testid': 'owner-home', 'data-role': actor.role ?? '' },

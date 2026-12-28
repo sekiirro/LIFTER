@@ -55,6 +55,7 @@ export const s101En = {
   st_dueIn: 'Due in {d}',
   st_wait: 'Waiting {d}',
   st_waitNow: 'Just now',
+  st_soon0: 'Ends today',
   st_soon1: 'Ends tomorrow',
   st_soonN: 'Ends in {d}',
   st_end0: 'Ended today',
@@ -134,7 +135,7 @@ export const s101En = {
   sp_req: 'Request sent',
   sp_notice: 'Ending notice',
   late: 'late {d}',
-  mtT: '3-day notice',
+  mtT: '7-day notice',
   mtLeft: '{d} left',
   alsoT: 'Also for {c}',
   readNote:
