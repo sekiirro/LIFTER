@@ -1,7 +1,7 @@
 import type { Locale, ThemePreference } from '../../../lib/design/preferences';
 import { cpCopy } from '../../../lib/client-portal/copy';
 import { getMessages } from '../../../lib/i18n';
-import { BrandMark } from '../core/BrandMark';
+import { WorkspaceMark, WorkspaceName } from '../core/WorkspaceName';
 import { LanguageSwitcher } from '../../ui/LanguageSwitcher';
 import { ThemeSwitcher } from '../../ui/ThemeSwitcher';
 import { QuestionnaireSignOut } from './QuestionnaireSignOut';
@@ -16,18 +16,25 @@ export function QuestionnaireHeader({
   locale,
   theme = 'system',
   workspaceName,
+  preview = false,
 }: {
   locale: Locale;
   theme?: ThemePreference;
   workspaceName?: string;
+  /** Tried by staff: language and theme change here only, and signing out does nothing. */
+  preview?: boolean;
 }) {
   const t = cpCopy(locale);
   const m = getMessages(locale);
   return (
     <header className={styles.header}>
       <div className={styles.brand}>
-        <BrandMark className={styles.mark} />
-        <span>{workspaceName ?? 'LIFTER'}</span>
+        <WorkspaceMark
+          locale={locale}
+          name={workspaceName}
+          className={styles.mark}
+        />
+        <WorkspaceName locale={locale} name={workspaceName} />
       </div>
       <div className={styles.tools}>
         <div className={styles.switcherSlot}>
@@ -36,6 +43,7 @@ export function QuestionnaireHeader({
             label={m['language.label']}
             scale={0.72}
             useLocaleFade
+            keep={!preview}
           />
         </div>
         <div className={styles.switcherSlot}>
@@ -45,9 +53,10 @@ export function QuestionnaireHeader({
             locale={locale}
             scale={0.72}
             useIrisTransition
+            keep={!preview}
           />
         </div>
-        <QuestionnaireSignOut label={t('nav.signOut')} />
+        <QuestionnaireSignOut label={t('nav.signOut')} inert={preview} />
       </div>
     </header>
   );

@@ -22,7 +22,8 @@ export type FxSnapshot =
       status: 'ready';
       rate: string;
       publicationDate: string | null;
-      provider: FxProviderKey | null;
+      /** `TYPED`: the platform owner typed it because the bank had none. Never a bank's own. */
+      provider: FxProviderKey | 'TYPED' | null;
     }
   | { status: 'pending' };
 export type FxPublication = { date: string; rate: string };
@@ -321,7 +322,8 @@ function snapshotMatchesPin(
     return snapshot.provider === null && snapshot.rate === '1';
   if (!isPinnedCurrency(currency)) return false;
   return (
-    snapshot.provider === FX_PROVIDER_PINS[currency] &&
+    (snapshot.provider === FX_PROVIDER_PINS[currency] ||
+      snapshot.provider === 'TYPED') &&
     isValidRate(snapshot.rate)
   );
 }

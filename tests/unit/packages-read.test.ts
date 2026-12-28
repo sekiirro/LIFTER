@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   loadPackageOffers,
-  loadPackageManagement,
   SAFE_VERSION_COLUMNS,
 } from '../../lib/packages/read';
 const m = vi.hoisted(() => ({
@@ -129,7 +128,7 @@ describe('scoped package reads', () => {
         created_by: 'actor',
       },
     ]);
-    const result = await loadPackageManagement(
+    const result = await loadPackageOffers(
       { ...actor, role: 'platform_owner', activeWorkspaceIds: [] },
       ws,
     );
@@ -153,21 +152,6 @@ describe('scoped package reads', () => {
         expect(result.versions[0]).toHaveProperty('commission_rate_bp', 17);
     },
   );
-  it('PO needs no membership', async () =>
-    expect(
-      (
-        await loadPackageManagement(
-          { ...actor, role: 'platform_owner', activeWorkspaceIds: [] },
-          ws,
-        )
-      ).status,
-    ).toBe('ok'));
-  it('denies management before reads for all non-PO', async () => {
-    expect(await loadPackageManagement(actor, ws)).toEqual({
-      status: 'denied',
-    });
-    expect(m.session).not.toHaveBeenCalled();
-  });
   it.each([
     { ...actor, activeWorkspaceIds: [] },
     { ...actor, role: null },

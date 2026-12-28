@@ -2,8 +2,10 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { Suspense, type ReactNode } from 'react';
 import { isShowcaseEnabled } from '../../../../lib/design/showcase';
-import { parseTheme, THEME_COOKIE } from '../../../../lib/design/preferences';
-import { PlatformShowcaseFrame } from '../../../../components/po/showcase/PlatformShowcaseFrame';
+import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
+import { poCopy } from '../../../../lib/platform-owner/copy';
+import '../../../../components/ds/ds.css';
+import '../../../../components/po/shell/po-shell.css';
 import '../../../../components/po/overview/command-center.css';
 
 /**
@@ -16,10 +18,15 @@ export default async function PlatformShowcaseLayout({
   children: ReactNode;
 }) {
   if (!isShowcaseEnabled(process.env)) notFound();
-  const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   return (
     <Suspense fallback={null}>
-      <PlatformShowcaseFrame theme={theme}>{children}</PlatformShowcaseFrame>
+      <main id="po-content" className="min-w-0">
+        {children}
+      </main>
+      <div className="po-preview-banner" role="note">
+        {poCopy(locale).previewBanner}
+      </div>
     </Suspense>
   );
 }

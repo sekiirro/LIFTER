@@ -5,8 +5,8 @@
  *   ~/.lifter/platform-owner-portal/research/designlang/<site>) or `original` (LIFTER-made). No
  *   preset copies a brand's identity: only one colour is taken and names are generic; the source is
  *   shown as provenance. Lime is excluded (DESIGN-WORKFLOW: no Lime), so the Fitness+ primary is not offered.
- * - Only the brand colour is persisted today (F14 branding draft/publish). Corner style and surface
- *   tone are preview-only until PO-BG-03.
+ * - Colour, corner style and background tone are saved as a draft and published together
+ *   (po_theme_draft_save, po_theme_publish).
  * - Protected semantic tokens never change with a theme: status colours, label contrast, focus ring
  *   minimum contrast, destructive actions. deriveBrand() already adjusts the brand for AA contrast.
  * - The Platform Owner portal itself is never re-themed (PlatformShell has no BrandScope).
@@ -88,7 +88,51 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     source: 'original',
     name: { en: 'Graphite', ar: 'جرافيت' },
   },
+  {
+    id: 'plum',
+    color: '#8E3FB0',
+    source: 'original',
+    name: { en: 'Plum', ar: 'برقوقي' },
+  },
+  {
+    id: 'rose',
+    color: '#C2316F',
+    source: 'original',
+    name: { en: 'Rose', ar: 'وردي' },
+  },
+  {
+    id: 'crimson',
+    color: '#C8263A',
+    source: 'original',
+    name: { en: 'Crimson', ar: 'قرمزي' },
+  },
+  {
+    id: 'brass',
+    color: '#8A6A00',
+    source: 'original',
+    name: { en: 'Brass', ar: 'نحاسي' },
+  },
+  {
+    id: 'forest',
+    color: '#2E7D4F',
+    source: 'original',
+    name: { en: 'Forest', ar: 'أخضر غامق' },
+  },
 ];
+
+/** What is offered now. The blues above stay valid for workspaces that already use them. */
+export const OFFERED_PRESETS = [
+  'lifter',
+  'violet',
+  'plum',
+  'rose',
+  'crimson',
+  'ember',
+  'brass',
+  'forest',
+  'nile',
+  'graphite',
+] as const;
 
 export type CornerStyle = 'compact' | 'standard' | 'rounded';
 export type SurfaceTone = 'neutral' | 'warm' | 'cool';
@@ -107,15 +151,6 @@ export const SURFACE_TINT: Record<
   warm: { light: '#F6F3EE', dark: '#0D0B09' },
   cool: { light: '#EEF3F8', dark: '#070A0E' },
 };
-
-export const PROTECTED_TOKENS = [
-  'success',
-  'warning',
-  'danger',
-  'labels',
-  'focus',
-] as const;
-export type ProtectedToken = (typeof PROTECTED_TOKENS)[number];
 
 /** Mascot / illustration slots used by the Client Portal (components/cp/core/Mascot.tsx, chef scenes). */
 export type AssetSlot = {
@@ -153,8 +188,8 @@ export const ASSET_SLOTS: readonly AssetSlot[] = [
     height: 794,
     name: { en: 'Mascot', ar: 'الشخصية' },
     usage: {
-      en: 'Client home greeting, empty states and the product tour.',
-      ar: 'ترحيب العميل في الرئيسية، والحالات الفاضية، والجولة التعريفية.',
+      en: 'While the registration waits for approval.',
+      ar: 'والعميل مستني الموافقة على التسجيل.',
     },
   },
   scene(
@@ -206,16 +241,6 @@ export const LOGIN_COACH_SLOT: AssetSlot = {
 };
 
 export const THEME_ASSET_SLOTS = [...ASSET_SLOTS, LOGIN_COACH_SLOT] as const;
-
-export type ThemeAssetDraft = {
-  bucket: 'branding-validated';
-  object: string;
-  contentType: 'image/png' | 'image/webp';
-  byteSize: number;
-  width: number;
-  height: number;
-  revision: number;
-};
 
 export const ASSET_LIMITS = {
   types: ['image/png', 'image/webp'] as const,
@@ -275,7 +300,29 @@ export function parsePublishedTheme(value: unknown): PublishedTheme {
 
 export type ThemeTab = 'theme' | 'assets' | 'login' | 'documents';
 
-export function parseThemeTab(value: unknown): ThemeTab {
+/** Where each tab of the retired theme studio went. */
+export function retiredThemeAddress(tab: unknown): {
+  page: 'look' | 'books';
+  /** What the section should open with. */
+  keep?: string;
+  query: string;
+} {
+  const to = parseThemeTab(tab);
+  if (to === 'documents') return { page: 'books', query: 'section=documents' };
+  const keep =
+    to === 'assets'
+      ? 'look=images'
+      : to === 'login'
+        ? 'look=signin'
+        : undefined;
+  return {
+    page: 'look',
+    keep,
+    query: `section=appearance${keep ? `&${keep}` : ''}`,
+  };
+}
+
+function parseThemeTab(value: unknown): ThemeTab {
   return value === 'assets' || value === 'login' || value === 'documents'
     ? value
     : 'theme';

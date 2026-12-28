@@ -9,7 +9,14 @@
  */
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
-import { useEffect, useId, useRef, useState } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import type { Locale } from '../../../lib/design/preferences';
 import { type CatalogSuggestion } from '../../../lib/forms/intake-suggestions';
 import {
@@ -18,11 +25,34 @@ import {
   hasTagConflict,
   normalizeTagKey,
 } from '../../../lib/forms/tag-entries';
+import {
+  MAX_CUSTOM_ENTRY_BYTES,
+  measureTextAnswerBytes,
+} from '../../../lib/forms/validation';
 import styles from './IntakeControls.module.css';
+
+export type SuggestionSearch = (
+  kind: 'exercises' | 'foods',
+  query: string,
+  limit: number,
+) => Promise<CatalogSuggestion[]>;
+
+/**
+ * Where typed names are looked up. Null is the client's own catalog search on the server; a preview
+ * provides its own source so it never needs a client's session.
+ */
+export const SuggestionSource = createContext<SuggestionSearch | null>(null);
+
+const serverSearch: SuggestionSearch = async (kind, query, limit) => {
+  const { searchIntakeSuggestions } =
+    await import('../../../lib/forms/intake-suggestions');
+  return searchIntakeSuggestions(kind, query, limit);
+};
 
 export function TagPreferenceInput({
   id,
   label,
+  labelHidden = false,
   value,
   otherList = [],
   tone = 'neutral',
@@ -34,6 +64,8 @@ export function TagPreferenceInput({
 }: {
   id: string;
   label: string;
+  /** The question's own heading already says it: keep the label for assistive tech only. */
+  labelHidden?: boolean;
   value: readonly string[];
   otherList?: readonly string[];
   tone?: 'neutral' | 'positive' | 'negative';
@@ -44,6 +76,7 @@ export function TagPreferenceInput({
   onChange: (next: string[]) => void;
 }) {
   const reduced = useReducedMotion();
+  const search = useContext(SuggestionSource);
   const uid = useId();
   const inputId = `${uid}-${id}`;
   const listId = `${uid}-list`;
@@ -58,10 +91,7 @@ export function TagPreferenceInput({
     if (freeEntryOnly || !autocompleteSource || !open) return;
     let cancelled = false;
     const handle = window.setTimeout(() => {
-      void import('../../../lib/forms/intake-suggestions')
-        .then(({ searchIntakeSuggestions }) =>
-          searchIntakeSuggestions(autocompleteSource, draft, 10),
-        )
+      void (search ?? serverSearch)(autocompleteSource, draft, 10)
         .then((rows) => {
           if (!cancelled) {
             setSuggestions(rows);
@@ -84,7 +114,7 @@ export function TagPreferenceInput({
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [freeEntryOnly, autocompleteSource, draft, open, locale]);
+  }, [freeEntryOnly, autocompleteSource, draft, open, locale, search]);
 
   function addRawEntry(raw: string) {
     const labelText = formatTagEntryLabel(raw).trim();
@@ -99,6 +129,14 @@ export function TagPreferenceInput({
         locale === 'ar'
           ? 'مينفعش تحط نفس الاختيار في المفضّل وغير المفضّل.'
           : 'Cannot appear in both liked and disliked lists.',
+      );
+      return;
+    }
+    if (measureTextAnswerBytes(raw) > MAX_CUSTOM_ENTRY_BYTES) {
+      setError(
+        locale === 'ar'
+          ? 'الاسم ده طويل، اختصره شوية.'
+          : 'That name is too long. Shorten it a little.',
       );
       return;
     }
@@ -148,7 +186,10 @@ export function TagPreferenceInput({
       data-control="tag-preference-input"
       data-tone={tone}
     >
-      <label htmlFor={inputId} className={styles.tagFieldLabel}>
+      <label
+        htmlFor={inputId}
+        className={labelHidden ? 'sr-only' : styles.tagFieldLabel}
+      >
         {label}
       </label>
       <motion.div
@@ -211,7 +252,7 @@ export function TagPreferenceInput({
           aria-controls={freeEntryOnly ? undefined : listId}
           disabled={disabled}
           value={draft}
-          dir="auto"
+          dir={draft ? 'auto' : locale === 'ar' ? 'rtl' : 'ltr'}
           placeholder={
             freeEntryOnly
               ? locale === 'ar'

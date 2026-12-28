@@ -1,5 +1,5 @@
-import { PackagesSkeleton } from '../../../../components/po/packages/PackagesSkeleton';
+import { LoadingPackages } from '../../../../components/po/packages/range/Live';
 
 export default function Loading() {
-  return <PackagesSkeleton />;
+  return <LoadingPackages />;
 }

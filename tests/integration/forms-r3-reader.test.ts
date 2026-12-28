@@ -60,6 +60,10 @@ describe('T004 single audited answer reader', () => {
         and p.prosrc ilike '%form_answer_revisions%'
         and (p.prosrc ilike '%answer_values%' or p.prosrc ilike '%form_answer_drafts%')
         and p.proname not in ('save_form_draft', 'submit_form_assignment', 'correct_form_answer')
+        -- The replies page of Forms Studio reads many at once and audits each one (forms-studio.test.ts).
+        and p.oid <> to_regprocedure('public.read_form_replies(uuid,uuid)')
+        -- The Nutrition Lab's client profile checks the plan editor's right and audits each read (nutrition-lab-integration.test.ts).
+        and p.oid <> to_regprocedure('public.read_client_nutrition_profile(uuid,uuid)')
         and has_function_privilege('authenticated',p.oid,'execute')
     `;
 

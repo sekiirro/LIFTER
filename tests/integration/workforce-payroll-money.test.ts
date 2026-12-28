@@ -40,6 +40,7 @@ const input = (overrides: Record<string, unknown> = {}) => ({
   p_reason_ref: randomUUID(),
   p_supersedes_input_id: null,
   p_idempotency_key: randomUUID(),
+  p_reason: 'Synthetic reason',
   ...overrides,
 });
 
@@ -305,15 +306,20 @@ describe('P7 own compensation read', () => {
     });
     const reviewed = await snapshot(po, sales.userId, approvedMonth);
     await approve(po, sales.userId, approvedMonth, reviewed);
-    await setSalary(po, {
-      p_employee_id: sales.userId,
-      p_effective_month: approvedMonth,
-      p_market: 'International',
-      p_amount_minor: '200000',
-      p_currency: 'SAR',
-      p_expected_revision: 1,
-      p_idempotency_key: randomUUID(),
-    });
+    // A paid month refuses a new salary since 2026-12-25; one written before that rule must still not show.
+    await expect(
+      setSalary(po, {
+        p_employee_id: sales.userId,
+        p_effective_month: approvedMonth,
+        p_market: 'International',
+        p_amount_minor: '200000',
+        p_currency: 'SAR',
+        p_expected_revision: 1,
+        p_idempotency_key: randomUUID(),
+      }),
+    ).rejects.toThrow(/payroll_already_approved/);
+    await db`insert into public.p7_salary_revisions(employee_id, effective_month, revision, amount_minor, market, currency, actor_id, idempotency_key, request_hash)
+      values (${sales.userId}, ${approvedMonth}, 2, 200000, 'International', 'SAR', ${po.userId}, ${randomUUID()}, 'x')`;
 
     for (const actor of [sales, po]) {
       const own = await actor.client.rpc('p7_get_own_compensation', {
@@ -382,15 +388,9 @@ describe('P7 own compensation read', () => {
     });
     const reviewed = await snapshot(po, sales.userId, month);
     await approve(po, sales.userId, month, reviewed);
-    await setSalary(po, {
-      p_employee_id: sales.userId,
-      p_effective_month: month,
-      p_market: 'International',
-      p_amount_minor: '200000',
-      p_currency: 'SAR',
-      p_expected_revision: 1,
-      p_idempotency_key: randomUUID(),
-    });
+    // Written straight into the table: a paid month refuses a new salary, but older data may hold one.
+    await db`insert into public.p7_salary_revisions(employee_id, effective_month, revision, amount_minor, market, currency, actor_id, idempotency_key, request_hash)
+      values (${sales.userId}, ${month}, 2, 200000, 'International', 'SAR', ${po.userId}, ${randomUUID()}, 'x')`;
 
     const [definition] = await db`
       select pg_catalog.pg_get_functiondef(

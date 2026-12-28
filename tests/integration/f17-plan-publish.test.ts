@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { clientContext, graph, sql } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
+import { trainingDay } from './support/training-day';
 
 let context: Context;
 let db: ReturnType<typeof sql>;
@@ -28,7 +29,7 @@ describe('F17 T020 workout publish intake gate', () => {
       p_plan_kind: 'workout',
       p_content: {
         schema_version: 1,
-        days: [],
+        days: [trainingDay],
         notes: 'latest autosaved plan',
       },
       p_operation_key: randomUUID(),
@@ -112,7 +113,11 @@ describe('F17 T020 workout publish intake gate', () => {
       p_workspace_id: context.wsA.id,
       p_client_id: seeded.client,
       p_plan_kind: 'workout',
-      p_content: { schema_version: 1, days: [], notes: 'expired subscription' },
+      p_content: {
+        schema_version: 1,
+        days: [trainingDay],
+        notes: 'expired subscription',
+      },
       p_operation_key: randomUUID(),
     });
     expect(expiredPlan.error).toBeNull();

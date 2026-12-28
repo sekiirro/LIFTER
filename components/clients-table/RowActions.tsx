@@ -12,11 +12,11 @@ import type { ClientsActionsCopy } from '../../lib/client-directory/table-action
 import type { ClientsTableCopy } from '../../lib/client-directory/table-copy';
 import { fill } from '../../lib/client-directory/table-copy';
 import {
-  rowActionHref,
   type ExportFormat,
   type ExportKind,
   type RowActionTarget,
 } from '../../lib/client-directory/export-client';
+import { useListLook } from './list-look';
 import NestedMenu, { type NestedMenuItem } from './NestedMenu';
 import { exportKindItems, parseExportId } from './ExportMenu';
 
@@ -31,6 +31,7 @@ const TARGETS: { id: RowActionTarget; key: keyof ClientsActionsCopy['row'] }[] =
 
 export function RowActions({
   clientId,
+  workspaceId = null,
   name,
   dir,
   copy,
@@ -39,6 +40,7 @@ export function RowActions({
   onOpenChange,
 }: {
   clientId: string;
+  workspaceId?: string | null;
   name: string;
   locale: Locale;
   dir: 'ltr' | 'rtl';
@@ -48,6 +50,7 @@ export function RowActions({
   onOpenChange: (open: boolean) => void;
 }) {
   const router = useRouter();
+  const look = useListLook();
   const items = useMemo<NestedMenuItem[]>(
     () => [
       ...TARGETS.map(({ id, key }) => ({
@@ -83,7 +86,9 @@ export function RowActions({
       onSelect={(item) => {
         const id = item.id ?? '';
         if (id.startsWith('go:')) {
-          router.push(rowActionHref(clientId, id.slice(3) as RowActionTarget));
+          router.push(
+            look.client(clientId, workspaceId, id.slice(3) as RowActionTarget),
+          );
           return;
         }
         const parsed = parseExportId(id);

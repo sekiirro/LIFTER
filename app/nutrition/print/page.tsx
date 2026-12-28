@@ -1,13 +1,13 @@
 import { unstable_noStore as noStore } from 'next/cache';
 import { notFound } from 'next/navigation';
-import { DocumentBookRenderer } from '../../../components/documents/DocumentBookRenderer';
-import { DocumentExportShell } from '../../../components/documents/core/DocumentExportShell';
+import { ExportedBook } from '../../../components/documents/ExportedBook';
+import { BookUnavailable } from '../../../components/documents/BookUnavailable';
 import { getActor } from '../../../lib/auth/actor';
 import { authorize } from '../../../lib/auth/authorize';
 import { isUuid } from '../../../lib/client-notes/validation';
 import {
+  documentExportContextOrNull,
   readAuthorizedClientName,
-  resolveDocumentExportContext,
 } from '../../../lib/documents/metadata.server';
 import { adaptNutritionProjection } from '../../../lib/documents/nutrition-adapter';
 import { readNutritionExport } from '../../../lib/plans/nutrition/export';
@@ -65,7 +65,7 @@ export default async function NutritionPrintPage({
         membershipRevoked: false,
       },
     }).catch(() => null),
-    resolveDocumentExportContext({
+    documentExportContextOrNull({
       client,
       workspaceId,
       kind: 'nutrition',
@@ -77,6 +77,7 @@ export default async function NutritionPrintPage({
     exported.projection.plan.workspaceId !== workspaceId
   )
     notFound();
+  if (!docCtx) return <BookUnavailable locale={requestedLocale} />;
 
   const clientName = await readAuthorizedClientName(
     client,
@@ -85,26 +86,25 @@ export default async function NutritionPrintPage({
   );
   const data = adaptNutritionProjection(exported.projection, {
     clientName,
+    everyDay: docCtx.edition === 2,
   });
   const m = getMessages(docCtx.locale);
 
   return (
-    <DocumentExportShell
+    <ExportedBook
+      edition={docCtx.edition}
       locale={docCtx.locale}
       title={data.title[docCtx.locale] || data.title.en}
       revisionLabel={m['s92.lab.revision'].replace(
         '{n}',
         String(exported.projection.revision.revisionNumber),
       )}
-    >
-      <DocumentBookRenderer
-        templateId={docCtx.templateId}
-        data={data}
-        brand={docCtx.brand}
-        locale={docCtx.locale}
-        showCover={docCtx.showCover}
-        idScope="staff-nutrition"
-      />
-    </DocumentExportShell>
+      templateId={docCtx.templateId}
+      artwork={docCtx.artwork}
+      data={data}
+      brand={docCtx.brand}
+      showCover={docCtx.showCover}
+      idScope="staff-nutrition"
+    />
   );
 }

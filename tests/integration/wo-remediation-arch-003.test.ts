@@ -10,6 +10,7 @@ import {
   sql,
   type Context,
 } from './registration-approval-operations-fixture';
+import { trainingDay } from './support/training-day';
 
 const db = sql();
 let context: Context;
@@ -111,7 +112,11 @@ describe('ARCH-003 approved intake before subscription activation', () => {
         p_workspace_id: context.wsA.id,
         p_client_id: clientRecord.id,
         p_plan_kind: 'workout',
-        p_content: { schema_version: 1, days: [], notes: 'ARCH-003 workout' },
+        p_content: {
+          schema_version: 1,
+          days: [trainingDay],
+          notes: 'ARCH-003 workout',
+        },
         p_operation_key: randomUUID(),
       },
     );

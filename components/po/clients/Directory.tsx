@@ -1,0 +1,338 @@
+'use client';
+/* eslint-disable react-hooks/preserve-manual-memoization -- the compiler does not run here; these hold what is heavy to draw */
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
+import Link from 'next/link';
+import { clientRowsAction } from '../../../app/(app)/po-clients';
+import type { ClientDirectoryRow } from '../../../lib/client-directory/directory-v2';
+import type { PackageFilterGroup } from '../../../lib/client-directory/filter-options';
+import type { ClientTablePreferencesShape } from '../../../lib/client-directory/table-layout';
+import {
+  readListAddress,
+  type ListAddress,
+} from '../../../lib/client-directory/list-address';
+import { ClientsEmptyState } from '../../clients-table/ClientsEmptyState';
+import { ClientsLoadError } from '../../clients-table/ClientsLoadError';
+import { ClientsTable } from '../../clients-table/ClientsTable';
+import { useShellCopy } from '../../shell/wo/hooks';
+import { KeysSheet } from './Keys';
+import { LangProvider, sayIn } from './kit';
+import type { RowFacts } from './rows';
+import { arrive, travel } from './travel';
+import { Face, isImeKey, useKeys } from './vis';
+import './cx.css';
+import './tide.css';
+
+export type ListStart = {
+  rows: ClientDirectoryRow[];
+  page: number;
+  total: number;
+  cursors: (string | null)[];
+  counts: number[];
+  facts: RowFacts | null;
+  /** When the server answered: another answer is another table. */
+  stamp: number;
+};
+export type ListOptions = {
+  workspaces: { id: string; name: string }[];
+  packages: PackageFilterGroup[];
+  trainers: { id: string; name: string; workspaceIds?: string[] }[];
+  unassigned: number;
+};
+/** What the owner looks for first stands next to the name. Everything can still be moved, sized and shown again. */
+export const FIRST_LOOK: ClientTablePreferencesShape = {
+  columns: (
+    [
+      ['name', 306],
+      ['status', 172],
+      ['expiry', 480],
+      ['urgency', 200],
+      ['trainer', 210],
+      ['package', 200],
+      ['workspace', 168],
+      ['joined', 96],
+    ] as const
+  ).map(([id, width], order) => ({
+    id,
+    width,
+    order,
+    visible: id !== 'joined' && id !== 'workspace' && id !== 'package',
+  })),
+};
+const rows = () => [
+  ...document.querySelectorAll<HTMLElement>('.ct-po .ct-body .ct-name'),
+];
+const move = (d: number) => {
+  const l = rows(),
+    i = l.findIndex((x) =>
+      x.closest('.ct-row')!.contains(document.activeElement),
+    );
+  l[Math.max(0, Math.min(l.length - 1, i < 0 ? 0 : i + d))]?.focus();
+};
+const press = (q: string) => () =>
+  document.querySelector<HTMLElement>(q)?.click();
+const same = (a: ListAddress, b: ListAddress) =>
+  JSON.stringify(a) === JSON.stringify(b);
+
+export function Directory({
+  address,
+  start,
+  options,
+  ws,
+  preferences,
+}: {
+  address: ListAddress;
+  /** null: the list could not be read. */
+  start: ListStart | null;
+  options: ListOptions;
+  ws: { id: string; name: string } | null;
+  preferences: ClientTablePreferencesShape | null;
+}) {
+  const { locale } = useShellCopy(),
+    { t, n } = sayIn(locale),
+    router = useRouter(),
+    q = useSearchParams();
+  /* The browser's Back can bring an old answer: for another address, or from before something was changed on a client. Then the list
+     is asked again, and until it has answered the rows wait. */
+  const [old, setOld] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const o: Record<string, string[]> = {};
+    for (const [k, v] of q) (o[k] ??= []).push(v);
+    return (
+      sessionStorage.getItem('clients:stale') !== null ||
+      !same(readListAddress(o), address)
+    );
+  });
+  const seen = useRef(start?.stamp);
+  useEffect(() => {
+    sessionStorage.removeItem('clients:stale');
+    if (
+      old &&
+      seen.current === start?.stamp &&
+      Date.now() - (start?.stamp ?? 0) > 3000
+    )
+      router.refresh();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the fresh answer is only known here
+    else if (old) setOld(false);
+  }, [old, router, start?.stamp]);
+
+  const [more, setMore] = useState<RowFacts['rows']>({}),
+    facts = useMemo(
+      () => ({ ...start?.facts?.rows, ...more }),
+      [more, start?.facts],
+    ),
+    known = useRef(facts);
+  useEffect(() => {
+    known.current = facts;
+  });
+  const picture = useCallback(
+    (id: string) => (facts[id] ? facts[id].picture : undefined),
+    [facts],
+  );
+  const face = useCallback(
+    (row: ClientDirectoryRow, size: number) => {
+      const coach = facts[row.clientId]?.coach,
+        name = row.responsibleTrainerName;
+      return (
+        <Face
+          who={
+            name
+              ? { name, look: coach?.name === name ? coach.look : null }
+              : null
+          }
+          size={size}
+        />
+      );
+    },
+    [facts],
+  );
+  const onRows = useCallback((ids: string[]) => {
+    const want = ids.filter((id) => !known.current[id]);
+    if (!want.length) return;
+    void clientRowsAction(want)
+      .catch(() => null)
+      .then((got) =>
+        setMore((m) => ({
+          ...m,
+          /* One that could not be read is drawn as nothing, not as something still coming. */
+          ...Object.fromEntries(
+            want.map((id) => [
+              id,
+              got?.rows[id] ?? { picture: null, coach: null },
+            ]),
+          ),
+        })),
+      );
+  }, []);
+  useKeys({
+    Slash: () =>
+      document.querySelector<HTMLElement>('.ct-po .ct-tokens input')?.focus(),
+    KeyS: () =>
+      document.querySelector<HTMLElement>('.ct-po .ct-tokens input')?.focus(),
+    KeyF: press('.ct-po .ct-toolbar-actions [aria-haspopup=menu]'),
+    KeyE: press('.ct-po [data-export]'),
+    ArrowDown: () => move(1),
+    ArrowUp: () => move(-1),
+    KeyJ: () => move(1),
+    KeyK: () => move(-1),
+    KeyX: () =>
+      document.activeElement
+        ?.closest('.ct-row')
+        ?.querySelector<HTMLElement>('.ct-select button, .ct-select input')
+        ?.click(),
+  });
+  useEffect(() => {
+    arrive();
+  }, []);
+  /* From an empty search box, the arrow goes on into the results. */
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (
+        e.defaultPrevented ||
+        e.repeat ||
+        isImeKey(e) ||
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.shiftKey
+      )
+        return;
+      if (
+        e.key === 'ArrowDown' &&
+        e.target instanceof HTMLInputElement &&
+        e.target.closest('.ct-po .ct-tokens') &&
+        !e.target.value &&
+        !document.querySelector(
+          'dialog[open], [aria-modal="true"]:not([hidden]), [role="dialog"][data-state="open"], [role="menu"], [role="listbox"]',
+        )
+      ) {
+        e.preventDefault();
+        rows()[0]?.focus();
+      }
+    };
+    window.addEventListener('keydown', down);
+    return () => window.removeEventListener('keydown', down);
+  }, []);
+  const total = start?.total ?? 0,
+    narrowed =
+      address.tokens.length > 0 ||
+      Object.values(address.filters).some((x) => x.length),
+    many = (v: number) =>
+      t(
+        `${n(v)} ${v === 1 ? 'client' : 'clients'}`,
+        v === 1
+          ? 'عميل واحد'
+          : v === 2
+            ? 'عميلين'
+            : `${n(v)} ${v % 100 >= 3 && v % 100 <= 10 ? 'عملاء' : 'عميل'}`,
+      ),
+    gyms = options.workspaces.length;
+  return (
+    <LangProvider value={locale}>
+      <main className="cx cx-list" data-tour="wo-clients-title">
+        <header className="cx-title">
+          <span aria-hidden>
+            <svg viewBox="0 0 32 32">
+              <circle cx="12" cy="10" r="5.2" />
+              <path d="M2.500 26.500a9.500 9.500 0 0 1 19 0 1.500 1.500 0 0 1-1.500 1.500H4a1.500 1.500 0 0 1-1.500-1.500z" />
+              <path
+                opacity="0.6"
+                d="M20 5.300a5.200 5.200 0 1 1 .4 9.700M24.500 28H28a1.500 1.500 0 0 0 1.500-1.500 9.500 9.500 0 0 0-7.300-9.200"
+              />
+            </svg>
+          </span>
+          <div>
+            <h1>{t('Clients', 'العملاء')}</h1>
+            <p>
+              {ws && <bdi>{ws.name}</bdi>}
+              {start && !narrowed && (
+                <>
+                  {ws ? ' · ' : ''}
+                  {ws
+                    ? many(total)
+                    : t(
+                        `${many(total)} in ${n(gyms)} ${gyms === 1 ? 'workspace' : 'workspaces'}`,
+                        `${many(total)} في ${gyms === 1 ? 'مساحة واحدة' : gyms === 2 ? 'مساحتين' : `${n(gyms)} ${gyms <= 10 ? 'مساحات' : 'مساحة'}`}`,
+                      )}
+                </>
+              )}
+            </p>
+          </div>
+          <ul
+            className="tw-key"
+            aria-label={t('How to read a row', 'إزاي تقرا الصف')}
+          >
+            <li data-k="top">
+              <i aria-hidden />
+              {t('check-in sent', 'متابعة اتبعتت')}
+            </li>
+            <li data-k="low">
+              <i aria-hidden />
+              {t('reviewed', 'اتراجعت')}
+            </li>
+            <li data-k="line" data-m="weight">
+              <i aria-hidden />
+              {t('weight', 'الوزن')}
+            </li>
+          </ul>
+          {ws && (
+            <Link
+              className="cx-go cx-add"
+              href={`/clients/add?workspace=${ws.id}`}
+            >
+              <Plus size={17} aria-hidden />
+              {t('Add client', 'ضيف عميل')}
+            </Link>
+          )}
+          <KeysSheet where="list" />
+        </header>
+        {!start ? (
+          <ClientsLoadError locale={locale} />
+        ) : ws && !total && !narrowed ? (
+          <ClientsEmptyState locale={locale} workspaceId={ws.id} canAdd />
+        ) : (
+          <div className="contents" aria-busy={old || undefined}>
+            <ClientsTable
+              key={start.stamp}
+              look="po"
+              picture={picture}
+              face={face}
+              leave={travel}
+              onRows={onRows}
+              initialLook={FIRST_LOOK}
+              initialPreferences={preferences ?? FIRST_LOOK}
+              canExport
+              platformMode={!ws}
+              workspaces={options.workspaces}
+              rows={start.rows}
+              nextCursor={null}
+              start={{
+                tokens: address.tokens,
+                filters: address.filters,
+                page: start.page,
+                cursors: start.cursors,
+                counts: start.counts,
+              }}
+              expiringHours={address.within}
+              sort={address.sort}
+              locale={locale}
+              workspaceId={ws?.id ?? null}
+              canAdd={!!ws}
+              canReassignTrainer
+              filterOptions={{
+                packages: options.packages,
+                trainers: options.trainers,
+              }}
+              initialTrainerFacets={{
+                status: 'ok',
+                trainers: options.trainers,
+                unassignedCount: options.unassigned,
+              }}
+            />
+          </div>
+        )}
+      </main>
+    </LangProvider>
+  );
+}

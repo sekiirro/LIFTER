@@ -3,7 +3,7 @@
   "pages": {
     "/": {
       "desktop": {
-        "v": "b06ae37c",
+        "v": "971dee86",
         "h": { "en": 1279, "ar": 1354 },
         "en": {
           "tp-nav-today": [12, 140, 232, 36],
@@ -41,7 +41,7 @@
         }
       },
       "phone": {
-        "v": "2a7bef6c",
+        "v": "89914719",
         "bare": 1,
         "h": { "en": 1900, "ar": 1900 },
         "en": {
@@ -68,7 +68,7 @@
     },
     "/priority": {
       "desktop": {
-        "v": "dd2f9402",
+        "v": "4c2fc9df",
         "h": { "en": 1000, "ar": 1000 },
         "en": {
           "tp-nav-today": [12, 140, 232, 36],
@@ -102,7 +102,7 @@
         }
       },
       "phone": {
-        "v": "51270720",
+        "v": "da5d3863",
         "bare": 1,
         "h": { "en": 1090, "ar": 1182 },
         "en": {
@@ -125,7 +125,7 @@
     },
     "/trainer-check-ins": {
       "desktop": {
-        "v": "708f78fa",
+        "v": "af766c02",
         "h": { "en": 1000, "ar": 1000 },
         "en": {
           "tp-nav-today": [12, 140, 232, 36],
@@ -159,7 +159,7 @@
         }
       },
       "phone": {
-        "v": "c9dc2abd",
+        "v": "55e3a2b5",
         "bare": 1,
         "h": { "en": 1338, "ar": 1341 },
         "en": {
@@ -218,7 +218,7 @@
         }
       },
       "phone": {
-        "v": "3d879304",
+        "v": "db369af3",
         "h": { "en": 780, "ar": 780 },
         "en": {
           "tp-requests-list": [0, 60, 390, 535],
@@ -240,7 +240,7 @@
     },
     "/clients": {
       "desktop": {
-        "v": "9cc37cfb",
+        "v": "31911001",
         "h": { "en": 1000, "ar": 1000 },
         "en": {
           "tp-nav-today": [12, 140, 232, 36],
@@ -254,9 +254,9 @@
           "tp-nav-foodlibrary": [12, 508, 232, 36],
           "tp-nav-forms": [12, 544, 232, 36],
           "tp-nav-mywork": [12, 620, 232, 36],
-          "wo-clients-title": [256, 52, 1024, 473],
+          "wo-clients-title": [256, 52, 1024, 425],
           "wo-clients-search": [288, 132, 960, 50],
-          "wo-clients-table": [289, 199, 992, 212]
+          "wo-clients-table": [289, 183, 992, 212]
         },
         "ar": {
           "tp-nav-today": [1036, 140, 232, 36],
@@ -270,28 +270,28 @@
           "tp-nav-foodlibrary": [1036, 508, 232, 36],
           "tp-nav-forms": [1036, 544, 232, 36],
           "tp-nav-mywork": [1036, 620, 232, 36],
-          "wo-clients-title": [0, 52, 1024, 477],
+          "wo-clients-title": [0, 52, 1024, 431],
           "wo-clients-search": [32, 132, 960, 50],
-          "wo-clients-table": [-1, 199, 992, 212]
+          "wo-clients-table": [-1, 183, 992, 214]
         }
       },
       "phone": {
-        "v": "d61179b4",
+        "v": "3752fdc2",
         "bare": 1,
-        "h": { "en": 907, "ar": 911 },
+        "h": { "en": 859, "ar": 863 },
         "en": {
-          "wo-clients-title": [0, 60, 390, 759],
+          "wo-clients-title": [0, 60, 390, 711],
           "wo-clients-search": [16, 140, 358, 122],
-          "wo-clients-table": [17, 279, 992, 365],
+          "wo-clients-table": [17, 263, 992, 365],
           "tp-nav-today": [24, 720, 67, 44],
           "tp-nav-priorities": [93, 720, 67, 44],
           "tp-nav-clients": [162, 720, 67, 44],
           "tp-nav-checkins": [230, 720, 67, 44]
         },
         "ar": {
-          "wo-clients-title": [0, 60, 390, 763],
+          "wo-clients-title": [0, 60, 390, 715],
           "wo-clients-search": [16, 140, 358, 122],
-          "wo-clients-table": [-619, 279, 992, 365],
+          "wo-clients-table": [-619, 263, 992, 365],
           "tp-nav-today": [299, 720, 67, 44],
           "tp-nav-priorities": [230, 720, 67, 44],
           "tp-nav-clients": [162, 720, 67, 44],
@@ -335,7 +335,7 @@
         }
       },
       "phone": {
-        "v": "5418356c",
+        "v": "bfb635b5",
         "bare": 1,
         "h": { "en": 1900, "ar": 1900 },
         "en": {

@@ -320,6 +320,42 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+.tp-mw-why {
+  display: grid;
+  gap: 6px;
+}
+.tp-mw-why h3 {
+  margin: 0;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--label);
+}
+.tp-mw-why ul {
+  font-size: 0.9375rem;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tp-mw-why li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--label-2);
+}
+.tp-mw-why li > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.tp-mw-why li > bdi {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--label);
+}
 .tp-mw-fin-cell {
   display: grid;
   gap: 2px;

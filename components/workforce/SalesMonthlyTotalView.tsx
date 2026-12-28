@@ -6,6 +6,10 @@ import { getMessages, type Messages } from '../../lib/i18n';
 import { Card } from '../ui/Card';
 import { EmptyState, ErrorState, Skeleton } from '../ui/States';
 import { Bidi } from '../ui/Bidi';
+import {
+  adjustmentAmount,
+  type SalaryAdjustment,
+} from '../../lib/workforce/my-adjustments';
 import styles from './SalesProjection.module.css';
 
 export function formatCairoMonth(
@@ -40,6 +44,8 @@ export type SalesMonthlyTotalViewProps = {
   status: SalesProjectionState;
   total?: string | null;
   ownBasicSalary?: { amount: string; currency: string };
+  /** Their own extras and deductions of the month. null: they could not be read. */
+  adjustments?: SalaryAdjustment[] | null;
   onRetry?: () => void;
   onMonthChange?: (month: string) => void;
 };
@@ -50,9 +56,11 @@ export function SalesMonthlyTotalView({
   status,
   total,
   ownBasicSalary,
+  adjustments = [],
   onRetry,
 }: SalesMonthlyTotalViewProps) {
   const messages: Messages = getMessages(locale);
+  const reasons = <Adjustments list={adjustments} messages={messages} />;
 
   // 1. Denied state: no existence disclosure
   if (status === 'denied') {
@@ -155,6 +163,7 @@ export function SalesMonthlyTotalView({
               {messages['workforce.salesProjection.notAvailableUntilNextMonth']}
             </p>
           </Card>
+          {reasons}
         </div>
       </main>
     );
@@ -179,6 +188,7 @@ export function SalesMonthlyTotalView({
         </header>
         <div data-testid="sales-projection-empty">
           <EmptyState title={messages['workforce.salesProjection.empty']} />
+          {reasons}
         </div>
       </main>
     );
@@ -215,7 +225,45 @@ export function SalesMonthlyTotalView({
             <Bidi>{total ?? '0.00'}</Bidi>
           </div>
         </Card>
+        {reasons}
       </div>
     </main>
+  );
+}
+
+/** What was added to or taken off their salary by hand, and why. Nothing here is about points. */
+function Adjustments({
+  list,
+  messages,
+}: {
+  list: SalaryAdjustment[] | null;
+  messages: Messages;
+}) {
+  if (list && !list.length) return null;
+  return (
+    <Card elevated className={styles.adjustments}>
+      <h2 className={styles.totalLabel}>
+        {messages['workforce.compensation.own.adjustments']}
+      </h2>
+      {list ? (
+        <ul>
+          {list.map((r, i) => (
+            <li key={`${r.on}${i}`}>
+              <span dir="auto">
+                {r.reason ?? messages['workforce.compensation.own.noReason']}
+              </span>
+              <Bidi dir="ltr">
+                {r.amountMinor.startsWith('-') ? '−' : '+'}
+                {adjustmentAmount(r.amountMinor)} {r.currency}
+              </Bidi>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p role="status">
+          {messages['workforce.compensation.own.adjustmentsError']}
+        </p>
+      )}
+    </Card>
   );
 }

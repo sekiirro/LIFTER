@@ -333,7 +333,11 @@ export function PaymentHistory({
               allowRecord &&
               !readOnlyPreview &&
               isNext &&
-              ((obligation.seq === 1 && planned) ||
+              ((obligation.seq === 1 &&
+                (planned ||
+                  // Taken back by a correction: the right day goes on record here, whether or not the time has started.
+                  (role === 'platform_owner' &&
+                    obligation.kind === 'correction_reversal'))) ||
                 obligation.activation_eligible === true) &&
               Boolean(obId && workspaceId && clientId && subscriptionId);
             const canCorrect =

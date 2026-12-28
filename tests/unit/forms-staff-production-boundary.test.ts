@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = process.cwd();
+const read = (file: string) => readFileSync(resolve(root, file), 'utf8');
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(resolve(root, directory)).flatMap((entry) => {
@@ -14,111 +15,59 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe('production staff Forms route boundary', () => {
-  it('binds the authenticated route to the persisted adapter without mock modules', () => {
+  it('binds the authenticated routes to the server, without sample data', () => {
     const route = [
       'app/(app)/(gated)/forms/page.tsx',
       'app/(app)/(gated)/studio/forms/page.tsx',
       'app/(app)/forms/loadFormsStudio.tsx',
     ]
-      .map((file) => readFileSync(resolve(root, file), 'utf8'))
+      .map(read)
       .join('\n');
-    const productionClient = readFileSync(
-      resolve(root, 'components/tp/forms-studio/LiveFormsStudio.tsx'),
-      'utf8',
-    );
-    const serverActions = readFileSync(
-      resolve(root, 'app/(app)/forms/actions.ts'),
-      'utf8',
-    );
-    const staffConsole = readFileSync(
-      resolve(root, 'components/forms/FormsStaffConsole.tsx'),
-      'utf8',
-    );
-    const appHome = readFileSync(
-      resolve(root, 'app/(app)/(gated)/(home)/page.tsx'),
-      'utf8',
-    );
-    const mockImports = [
-      ...sourceFiles('app'),
-      ...sourceFiles('components'),
-    ].filter((file) =>
-      readFileSync(resolve(root, file), 'utf8').includes(
-        "from '../../lib/forms/mock-staff-adapter'",
-      ),
-    );
-
     expect(route).toContain('requireCachedActor');
     expect(route).toContain('author_forms');
     expect(route).toContain('activeWorkspaceIds');
-    expect(serverActions).toContain("'use server'");
-    expect(serverActions).toContain('createSessionClient');
-    expect(serverActions).toContain('createPersistedFormsStaffAdapter');
-    expect(serverActions).toContain('author_forms');
-    expect(productionClient).not.toMatch(/@supabase\//u);
-    expect(productionClient).not.toContain('createBrowserClient');
-    expect(productionClient).not.toContain('mock-staff-adapter');
-    expect(productionClient).not.toContain('FormsStaffDemo');
-    expect(staffConsole).not.toContain('mock-staff-adapter');
-    // The shared studio has no demo mode at all (stronger than demo={false}).
-    expect(productionClient).toContain('<FormsStudio');
-    expect(productionClient).not.toMatch(/demo/iu);
-    expect(mockImports).toEqual(['components/forms/FormsStaffDemo.tsx']);
+
+    const actions = read('app/(app)/forms/studio-actions.ts');
+    expect(actions).toContain("'use server'");
+    expect(actions).toContain('createSessionClient');
+    expect(actions).toContain("'author_forms'");
+    expect(actions).toContain("'assign_intake_form'");
+
+    const live = read('components/forms-studio/live/LiveStudio.tsx');
+    expect(live).not.toMatch(/@supabase\//u);
+    expect(live).not.toContain('createBrowserClient');
+    expect(`${route}\n${live}`).not.toMatch(/shared\/sample|SampleStudio/u);
+
+    const appHome = read('app/(app)/(gated)/(home)/page.tsx');
     expect(appHome).toContain("roleHasCapability(actor.role, 'author_forms')");
     expect(appHome).toContain("m['forms.staffTitle']");
   });
 
-  it('keeps role simulation and the preview notice behind demo mode', () => {
-    const staffConsole = readFileSync(
-      resolve(root, 'components/forms/FormsStaffConsole.tsx'),
-      'utf8',
-    );
-    expect(staffConsole).toMatch(/\{demo\s*&&\s*\(\s*<label/u);
-    expect(staffConsole).toMatch(
-      /\{demo\s*&&\s*\(\s*<p className=\{styles\.previewNotice\}/u,
-    );
+  it('has one studio: nothing leads to an earlier one', () => {
+    const earlier =
+      /tp\/forms-studio|FormsStaffConsole|components\/forms\/FormBuilder|mock-staff-adapter/u;
+    expect(
+      [
+        ...sourceFiles('app'),
+        ...sourceFiles('components'),
+        ...sourceFiles('lib'),
+      ].filter((file) => earlier.test(read(file))),
+    ).toEqual([]);
+    expect(read('app/(app)/forms/loadFormsStudio.tsx')).not.toContain('legacy');
   });
 
-  it('accepts the saved draft before starting publish', () => {
-    const staffConsole = readFileSync(
-      resolve(root, 'components/forms/FormsStaffConsole.tsx'),
-      'utf8',
+  it('keeps the master intake with the platform owner, on the page and on the server', () => {
+    expect(read('app/(app)/forms/loadFormsStudio.tsx')).toContain(
+      "const master = role === 'po' && tab === 'master'",
     );
-    const publishAction = staffConsole.slice(
-      staffConsole.indexOf('async function publish()'),
-      staffConsole.indexOf('async function retire()'),
-    );
-
-    // The failed-save branch must report the failure and return before publish;
-    // only the success path may accept the saved draft and then publish it.
-    // Searching from the failed-save return proves this is the success-path
-    // acceptResult, not the earlier failed-save call that the old assertion
-    // could match.
-    const failureGuard = publishAction.indexOf("if (saved.status !== 'ok')");
-    const failureReturn = publishAction.indexOf('return;', failureGuard);
-    const successAccept = publishAction.indexOf(
-      'acceptResult(saved,',
-      failureReturn,
-    );
-    const publishCall = publishAction.indexOf('adapter.publish(');
-
-    expect(failureGuard).toBeGreaterThan(-1);
-    expect(failureReturn).toBeGreaterThan(failureGuard);
-    expect(successAccept).toBeGreaterThan(failureReturn);
-    expect(publishCall).toBeGreaterThan(successAccept);
-  });
-
-  it('preserves the active draft when changing the default form', () => {
-    const staffConsole = readFileSync(
-      resolve(root, 'components/forms/FormsStaffConsole.tsx'),
-      'utf8',
-    );
-    const selectionAction = staffConsole.slice(
-      staffConsole.indexOf('async function selectDefaultOnboardingForm('),
-      staffConsole.indexOf('async function create()'),
-    );
-
-    expect(selectionAction).not.toContain('setForm(');
-    expect(selectionAction).toContain('defaultOnboardingFormId: formId');
+    const actions = read('app/(app)/forms/actions.ts');
+    for (const name of ['Read', 'SaveDraft', 'Publish']) {
+      const at = actions.indexOf(`function formsMasterIntake${name}(`);
+      expect(at, name).toBeGreaterThan(-1);
+      expect(actions.slice(at, actions.indexOf('\n}\n', at)), name).toContain(
+        "if (actor?.role !== 'platform_owner') return { status: 'forbidden' };",
+      );
+    }
   });
 
   it('submits the latest answer snapshot after waiting for autosave', () => {

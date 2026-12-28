@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { normalizeQuantityInput } from '../../components/plans/nutrition/display';
 import {
   addAlternative,
-  appendNutritionFood,
-  replaceItemFood,
+  insertItems,
+  makeItem,
+  replaceItem,
   setAlternativeQuantity,
-  setItemQuantity,
-} from '../../components/plans/nutrition/model';
+  setQuantity,
+} from '../../lib/nutrition-lab/ops';
 import {
   computeDocumentValues,
   snapshotMapKey,
@@ -129,18 +130,20 @@ describe('nutrition quantity normalization & validation regression', () => {
   it('accepts adding, replacing, editing quantity and adding alternatives on persisted docs with omitted optional fields', () => {
     const base = persistedDocWithoutOptionalNulls();
 
-    // Add food with 200 g
-    const added = appendNutritionFood(base, 'meal-1', {
-      id: ADDED_ITEM_ID,
-      foodId: ALT_FOOD_ID,
-      foodVersion: 1,
-      quantity: {
-        value: normalizeQuantityInput(' 200 '),
-        unit: { kind: 'basis', value: 'g' },
-      },
-      note: null,
-      alternatives: [],
+    const grams = (typed: string) => ({
+      value: normalizeQuantityInput(typed),
+      unit: { kind: 'basis' as const, value: 'g' as const },
     });
+    const oats = { id: FOOD_ID, version: 1 };
+    const rice = { id: ALT_FOOD_ID, version: 1 };
+
+    // Add food with 200 g
+    const added = insertItems(
+      base,
+      'meal-1',
+      [makeItem(rice, grams(' 200 '), () => ADDED_ITEM_ID)],
+      1,
+    );
     const validatedAdded = validateNutritionDocument(added, CONTEXT);
     expect(validatedAdded.meals?.[0]?.items).toHaveLength(2);
     expect(
@@ -148,41 +151,34 @@ describe('nutrition quantity normalization & validation regression', () => {
     ).toBe('454.50');
 
     // Edit quantity with Arabic numerals
-    const edited = setItemQuantity(
-      validatedAdded,
-      ITEM_ID,
-      normalizeQuantityInput('١٠٠٫٥'),
-    );
+    const edited = setQuantity(validatedAdded, ITEM_ID, grams('١٠٠٫٥'));
     const validatedEdited = validateNutritionDocument(edited, CONTEXT);
     expect(validatedEdited.meals?.[0]?.items[0]?.quantity.value).toBe('100.5');
 
     // Replace food with 150 g
-    const replaced = replaceItemFood(validatedEdited, ADDED_ITEM_ID, {
-      foodId: FOOD_ID,
-      foodVersion: 1,
-      quantity: {
-        value: normalizeQuantityInput('150'),
-        unit: { kind: 'basis', value: 'g' },
-      },
-    });
+    const replaced = replaceItem(
+      validatedEdited,
+      ADDED_ITEM_ID,
+      oats,
+      grams('150'),
+      { keepNote: false },
+    );
     const validatedReplaced = validateNutritionDocument(replaced, CONTEXT);
     expect(validatedReplaced.meals?.[0]?.items[1]?.quantity.value).toBe('150');
 
     // Add and update alternative with Arabic decimal
-    const withAlt = addAlternative(validatedReplaced, ITEM_ID, {
-      id: ALT_ID,
-      foodId: ALT_FOOD_ID,
-      foodVersion: 1,
-      quantity: {
-        value: normalizeQuantityInput('٢٠٠'),
-        unit: { kind: 'basis', value: 'g' },
-      },
-    });
+    const withAlt = addAlternative(
+      validatedReplaced,
+      ITEM_ID,
+      rice,
+      grams('٢٠٠'),
+      () => ALT_ID,
+    );
     const updatedAlt = setAlternativeQuantity(
       withAlt,
       ITEM_ID,
       ALT_ID,
-      normalizeQuantityInput('١٧٥٫٢٥'),
+      grams('١٧٥٫٢٥'),
     );
     const validatedAlt = validateNutritionDocument(updatedAlt, CONTEXT);
     expect(
@@ -196,7 +192,10 @@ describe('nutrition quantity normalization & validation regression', () => {
       CONTEXT,
     );
     for (const bad of ['0', '0.000', '-10', '1.2345', 'abc', '٢٠٠٫١٢٣٤']) {
-      const next = setItemQuantity(base, ITEM_ID, normalizeQuantityInput(bad));
+      const next = setQuantity(base, ITEM_ID, {
+        value: normalizeQuantityInput(bad),
+        unit: { kind: 'basis', value: 'g' },
+      });
       let caught: unknown;
       try {
         validateNutritionDocument(next, CONTEXT);

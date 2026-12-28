@@ -3,8 +3,8 @@
 /*
  * P09W full-page review (FR-021): header (name, status, package), details list (C53), decision panel (first payment amount
  * read-only, C27 date, C06 confirmation, C41 submit, C34 reject) and the installment schedule (C54, PaymentHistory).
- * Actions, request keys and permissions are unchanged; only PO/WO reach this page (Sales records later installments from
- * /payments/[subscriptionId], which renders the same schedule).
+ * Only the Workspace Owner reaches this page: the Platform Owner reviews in components/po/approval-detail, and Sales records
+ * later installments from /payments/[subscriptionId], which renders the same schedule.
  */
 import {
   useMemo,
@@ -83,15 +83,6 @@ type PaymentContext = {
     kind: string;
   }[];
 };
-type CorrectionContext = {
-  subscriptionId: string | null;
-  corrections: {
-    seq: number;
-    obligationId: string;
-    revision: number;
-    tailEventId: string;
-  }[];
-};
 
 export type ReviewResult = {
   action: 'approve' | 'reject' | 'reconsider';
@@ -112,7 +103,6 @@ export function ApprovalReview({
   workspaceId,
   role,
   messages,
-  correctionContext = null,
   paymentContext = null,
   paymentContextStatus = 'not_applicable',
   locale = 'en',
@@ -125,7 +115,6 @@ export function ApprovalReview({
   workspaceId: string;
   role: Role;
   messages: Messages;
-  correctionContext?: CorrectionContext | null;
   paymentContext?: PaymentContext | null;
   paymentContextStatus?:
     'ok' | 'unavailable' | 'not_permitted' | 'not_applicable';
@@ -157,14 +146,15 @@ export function ApprovalReview({
     getServerHydrationSnapshot,
   );
   const requestKey = useRef(createApprovalRequestKeyStore()).current;
-  const owner = role === 'platform_owner';
   const westernDigits = locale === 'ar';
-  const canApprove = !readOnlyPreview && resolvedState === 'pending-approval';
-  const canReconsider =
-    !readOnlyPreview && resolvedState === 'rejected' && owner;
-  const canDecide = canApprove || canReconsider;
+  /** A rejection being looked at again. Opening and leaving it changes nothing. */
+  const [reopened, setReopened] = useState(false);
+  const again = resolvedState === 'rejected' && reopened;
+  const reconsiderRef = useRef<HTMLButtonElement>(null);
+  const canApprove =
+    !readOnlyPreview && (resolvedState === 'pending-approval' || again);
 
-  const run = async (action: 'approve' | 'reject' | 'reconsider') => {
+  const run = async (action: ReviewResult['action']) => {
     setPending(true);
     setDateError('');
     setNotice('');
@@ -184,16 +174,16 @@ export function ApprovalReview({
         paymentConfirmed: true,
       };
       const result =
-        action === 'approve'
-          ? await approveRegistrationAction(input)
-          : action === 'reconsider'
-            ? await reconsiderRegistrationAction(input)
-            : await rejectRegistrationAction({
-                workspaceId,
-                clientId: item.client_id,
-                requestKey: key,
-                reasonCode: 'registration_rejected',
-              });
+        action !== 'reject'
+          ? await (action === 'reconsider'
+              ? reconsiderRegistrationAction(input)
+              : approveRegistrationAction(input))
+          : await rejectRegistrationAction({
+              workspaceId,
+              clientId: item.client_id,
+              requestKey: key,
+              reasonCode: 'registration_rejected',
+            });
       if (result.status === 'ok') {
         status = 'ok';
         setNotice('');
@@ -230,12 +220,9 @@ export function ApprovalReview({
     onResult?.({ action, status }, item);
   };
 
-  const handleConfirmAttempt = (
-    action: 'approve' | 'reconsider',
-    confirmed: boolean,
-  ) => {
+  const handleConfirmAttempt = (confirmed: boolean) => {
     if (confirmed && paymentDate) {
-      void run(action);
+      void run(again ? 'reconsider' : 'approve');
     } else {
       setDateError(messages['registrationApproval.paymentDateHint']);
       dateTriggerRef.current?.focus();
@@ -277,19 +264,15 @@ export function ApprovalReview({
 
   const decisionTitle = canApprove
     ? messages['s93.apw.decision.pending']
-    : canReconsider
-      ? messages['s93.ap.detail.reconsiderHeading']
-      : resolvedState === 'rejected'
-        ? messages['s93.apw.decision.rejected']
-        : messages['s93.apw.decision.approved'];
+    : resolvedState === 'rejected'
+      ? messages['s93.apw.decision.rejected']
+      : messages['s93.apw.decision.approved'];
   const decisionBody = canApprove
     ? messages['s93.apw.decision.pendingBody']
-    : canReconsider
-      ? messages['s93.apw.decision.rejectedBody']
-      : resolvedState === 'rejected'
-        ? messages['s93.apw.decision.rejectedStaff']
-        : messages['s93.apw.decision.approvedBody'];
-  const confirmation = canDecide ? (
+    : resolvedState === 'rejected'
+      ? messages['s93.apw.decision.rejectedStaff']
+      : messages['s93.apw.decision.approvedBody'];
+  const confirmation = canApprove ? (
     <PaymentConfirmation
       amountMinor={amountDue}
       currency={currencyDue}
@@ -298,18 +281,24 @@ export function ApprovalReview({
       requestKey=""
       showAmount={false}
       pending={pending}
-      submitLabel={
-        canReconsider ? messages['registrationApproval.reconsider'] : undefined
-      }
-      onConfirm={(confirmed) =>
-        handleConfirmAttempt(
-          canReconsider ? 'reconsider' : 'approve',
-          confirmed,
-        )
-      }
+      onConfirm={handleConfirmAttempt}
       messages={messages}
       secondary={
-        canApprove ? (
+        again ? (
+          <Button
+            variant="tinted"
+            size="lg"
+            disabled={pending}
+            onClick={() => {
+              setReopened(false);
+              setNotice('');
+              setDateError('');
+              requestAnimationFrame(() => reconsiderRef.current?.focus());
+            }}
+          >
+            {messages['s93.apw.decision.keepRejected']}
+          </Button>
+        ) : (
           <Button
             ref={rejectTriggerRef}
             variant="tinted"
@@ -320,7 +309,7 @@ export function ApprovalReview({
           >
             {messages['registrationApproval.reject']}
           </Button>
-        ) : undefined
+        )
       }
     />
   ) : null;
@@ -401,7 +390,22 @@ export function ApprovalReview({
                 {decisionBody}
               </p>
             </div>
-            {canDecide && (
+            {resolvedState === 'rejected' && !again && !readOnlyPreview && (
+              <Button
+                ref={reconsiderRef}
+                variant="tinted"
+                size="lg"
+                className="justify-self-start"
+                onClick={() => {
+                  setSuccessNotice('');
+                  setReopened(true);
+                  requestAnimationFrame(() => dateTriggerRef.current?.focus());
+                }}
+              >
+                {messages['s93.apw.decision.reconsider']}
+              </Button>
+            )}
+            {canApprove && (
               <div
                 className={
                   modalMode
@@ -513,31 +517,20 @@ export function ApprovalReview({
               </div>
             ) : null}
             {resolvedState === 'approved' &&
-            paymentContextStatus === 'unavailable' &&
-            !correctionContext?.subscriptionId ? null : (
+            paymentContextStatus === 'unavailable' ? null : (
               <PaymentHistory
                 obligations={
                   paymentContext?.obligations ??
-                  item.installments.map((row) => {
-                    const correction = correctionContext?.corrections.find(
-                      (candidate) => candidate.seq === row.seq,
-                    );
-                    return {
-                      seq: row.seq,
-                      amount_minor: row.amount_minor,
-                      currency: row.currency,
-                      due_on: null,
-                      paid: correctionContext?.subscriptionId
-                        ? correction !== undefined
-                        : null,
-                      collected_on: null,
-                      obligation_id: correction?.obligationId,
-                      revision: correction?.revision,
-                      tail_event_id: correction?.tailEventId,
-                      kind: correction ? 'collection' : null,
-                      issued_day_offset: row.issued_day_offset,
-                    };
-                  })
+                  item.installments.map((row) => ({
+                    seq: row.seq,
+                    amount_minor: row.amount_minor,
+                    currency: row.currency,
+                    due_on: null,
+                    paid: null,
+                    collected_on: null,
+                    kind: null,
+                    issued_day_offset: row.issued_day_offset,
+                  }))
                 }
                 commissionEvents={paymentContext?.commissionEvents ?? []}
                 role={role}
@@ -545,21 +538,9 @@ export function ApprovalReview({
                 locale={locale}
                 allowRecord={Boolean(paymentContext)}
                 readOnlyPreview={readOnlyPreview}
-                workspaceId={
-                  paymentContext || correctionContext?.subscriptionId
-                    ? workspaceId
-                    : undefined
-                }
-                clientId={
-                  paymentContext || correctionContext?.subscriptionId
-                    ? item.client_id
-                    : undefined
-                }
-                subscriptionId={
-                  paymentContext?.subscriptionId ??
-                  correctionContext?.subscriptionId ??
-                  undefined
-                }
+                workspaceId={paymentContext ? workspaceId : undefined}
+                clientId={paymentContext ? item.client_id : undefined}
+                subscriptionId={paymentContext?.subscriptionId}
               />
             )}
           </section>
@@ -575,7 +556,7 @@ export function ApprovalReview({
           <KeyValueList items={details} />
         </aside>
       </div>
-      {modalMode && canDecide && (
+      {modalMode && canApprove && (
         <footer className="-mx-4 shrink-0 border-t border-separator bg-grouped-secondary px-4 pt-3 pb-1">
           {confirmation}
         </footer>

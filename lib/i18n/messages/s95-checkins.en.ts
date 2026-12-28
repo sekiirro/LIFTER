@@ -76,6 +76,7 @@ export const s95CheckinsEn = {
   's95.ci.st.onTime': 'Reviewed',
   's95.ci.st.late': 'Reviewed late',
   's95.ci.st.missing': 'Not submitted',
+  's95.ci.st.rejected': 'Rejected',
   's95.ci.showing': '{a}–{b} of {n}',
   's95.ci.pages': 'Check-in pages',
   's95.ci.prev': 'Previous page',
@@ -119,5 +120,4 @@ export const s95CheckinsEn = {
   's95.ci.durD': '{d}d {h}h',
   's95.ci.durH': '{h}h {m}m',
   's95.ci.durM': '{m}m',
-  's95.ci.st.rejected': 'Rejected',
 } as const;

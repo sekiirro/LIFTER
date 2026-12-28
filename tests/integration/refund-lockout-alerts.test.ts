@@ -26,7 +26,7 @@ async function lockoutFixture() {
       client_id: ids.client,
       purchase_id: ids.subscription,
       request_key: randomUUID(),
-      amount_minor: '600',
+      amount_minor: '1200',
       external_confirmation: true,
     },
   });

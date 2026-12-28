@@ -28,13 +28,37 @@
   padding: 4px;
 }
 
+/* Every control measures the space it is given, not the window: a phone, a wide
+ * page and a preview inside the staff studio all lay the same control out alike. */
+.space {
+  container-type: inline-size;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.dateChoice {
+  display: flex;
+  justify-content: center;
+}
+
+.dateChoice .dateTrigger {
+  justify-content: center;
+  inline-size: min(280px, 100%);
+  min-block-size: 52px;
+  border: 1px solid var(--separator);
+  border-radius: 14px;
+  background: var(--bg-grouped-secondary);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
 .spGroup {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
 }
 
-@media (max-width: 440px) {
+@container (max-width: 408px) {
   .spGroup {
     grid-template-columns: 1fr;
   }
@@ -348,6 +372,7 @@
 
 .numUnit {
   display: inline-flex;
+  flex: none;
   align-items: center;
   padding-inline: 14px;
   border-inline-start: 1px solid var(--separator);
@@ -355,6 +380,7 @@
   color: var(--label-2);
   font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* =====================================================================
@@ -366,7 +392,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: center;
-  gap: clamp(28px, 6vw, 56px);
+  gap: clamp(16px, calc(11cqi - 11px), 56px);
   inline-size: 100%;
   padding-block: 12px 6px;
 }
@@ -415,7 +441,7 @@
     box-shadow 240ms ease;
 }
 
-@media (max-width: 480px) {
+@container (max-width: 448px) {
   .msAvatarCircle {
     inline-size: 100px;
     block-size: 100px;
@@ -517,7 +543,7 @@
   gap: 8px;
 }
 
-@media (max-width: 440px) {
+@container (max-width: 408px) {
   .r3dGlassInner {
     padding: 5px 6px;
     border-width: 5px;
@@ -545,7 +571,7 @@
   transition: color 180ms ease;
 }
 
-@media (max-width: 440px) {
+@container (max-width: 408px) {
   .r3dChoice {
     min-inline-size: 44px;
     padding: 5px 4px;
@@ -589,7 +615,7 @@
     0 0 14px -8px rgb(0 0 0 / 0.35) inset;
 }
 
-@media (max-width: 440px) {
+@container (max-width: 408px) {
   .r3dSocket {
     inline-size: 32px;
     block-size: 32px;
@@ -628,7 +654,7 @@
   pointer-events: none;
 }
 
-@media (max-width: 440px) {
+@container (max-width: 408px) {
   .r3dBall {
     inset: -5px;
   }
@@ -715,7 +741,7 @@
   inline-size: 100%;
 }
 
-@media (max-width: 520px) {
+@container (max-width: 488px) {
   .trMainRow {
     flex-wrap: wrap;
   }
@@ -859,7 +885,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-@media (max-width: 420px) {
+@container (max-width: 388px) {
   .trMainRow {
     flex-wrap: wrap;
     justify-content: space-between;
@@ -1252,7 +1278,7 @@
   margin-inline: auto;
 }
 
-@media (max-width: 560px) {
+@container (max-width: 515px) {
   .infoGrid {
     grid-template-columns: 1fr;
   }
@@ -2114,7 +2140,7 @@
     color-mix(in srgb, var(--cp-accent, var(--tint)) 55%, transparent);
 }
 
-@media (max-width: 440px) {
+@container (max-width: 408px) {
   .amountTickPill {
     inline-size: 30px;
     block-size: 34px;
@@ -2127,7 +2153,7 @@
   }
 }
 
-@media (max-width: 360px) {
+@container (max-width: 328px) {
   .amountTickPill {
     inline-size: 24px;
     block-size: 32px;
@@ -2442,7 +2468,7 @@
   color: var(--sys-green-text);
 }
 
-@media (max-width: 640px) {
+@container (max-width: 589px) {
   .bfCoverStage {
     block-size: 248px;
     padding-block: 14px;
@@ -2456,7 +2482,7 @@
   }
 }
 
-@media (max-width: 560px) {
+@container (max-width: 515px) {
   .bfScrubLabel:not([data-active='true']):not([data-confirmed='true']) {
     display: none;
   }

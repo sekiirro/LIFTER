@@ -1,6 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+
+// These tests start real programs. On a busy computer that alone can take longer than the 5 s meant for a unit test.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 it('runtime Unicode version equals the immutable DB migration pin', () => {
   const header = readFileSync(

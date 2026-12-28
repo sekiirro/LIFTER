@@ -1,11 +1,15 @@
 import { cookies } from 'next/headers';
+import { OpeningApprovals } from '../../../../components/po/approvals/Arrival';
+import { getCachedActor } from '../../../../lib/auth/actor';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { COPY } from '../../../../components/approvals/studio/copy';
 import '../../../../components/approvals/studio/studio.css';
 import buttonStyles from '../../../../components/ui/Button.module.css';
 
-/* Mirrors the settled studio (header, toolbar, list, inspector) so nothing shifts on arrival. */
+/* Each portal has its own page here, so each has its own skeleton. This one mirrors the settled studio (header, toolbar, list, inspector) so nothing shifts on arrival. */
 export default async function Loading() {
+  if ((await getCachedActor())?.role === 'platform_owner')
+    return <OpeningApprovals />;
   const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const t = COPY[locale];
   return (

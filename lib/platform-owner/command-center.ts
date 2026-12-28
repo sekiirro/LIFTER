@@ -356,9 +356,3 @@ export function buildCommandCenter(input: {
     attention: input.attention,
   };
 }
-
-/** Number of items that need a PO decision (ready items with a positive count). */
-export function decisionCount(items: readonly AttentionItem[]): number {
-  return items.filter((item) => item.status === 'ready' && item.count > 0)
-    .length;
-}

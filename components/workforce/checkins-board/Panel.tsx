@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, ChevronRight, X } from 'lucide-react';
 import type { Locale } from '../../../lib/design/preferences';
+import { getMessages } from '../../../lib/i18n';
 import type { BoardRow } from '../../../lib/workforce/checkin-board-model';
 import type { CheckinDetail } from '../../../app/(app)/workforce/check-ins/detail-actions';
 import { LoadingButton, type AsyncActionStatus } from '../../ui/LoadingButton';
@@ -61,6 +62,7 @@ export function Panel({
     };
   }, [assignmentId, clientId, reviewedAt, loadDetail]);
 
+  const messages = getMessages(locale);
   const state = deadlineState(row, now, t, locale);
   const end = row.reviewedAt ? Date.parse(row.reviewedAt) : now;
   const gap = row.dueAt ? Date.parse(row.dueAt) - end : 0;
@@ -103,7 +105,7 @@ export function Panel({
             </h2>
             <p>
               <span className={s.pill} data-b={state.bucket}>
-                {t(`s95.ci.st.${state.bucket}`)}
+                {state.label}
               </span>
               {t('s95.ci.week', { date: day(row.scheduledAt, locale) })}
             </p>
@@ -177,6 +179,12 @@ export function Panel({
               : ''}
             {t('s95.ci.rule')}
           </p>
+          {row.rejected ? (
+            <p className="text-footnote text-red-text [overflow-wrap:anywhere]">
+              {messages['s93.checkins.rejectedReason']}{' '}
+              <bdi>{row.rejected}</bdi>
+            </p>
+          ) : null}
         </section>
 
         <section>
@@ -242,7 +250,7 @@ export function Panel({
                         })}
                       </span>
                       <span className={s.pill} data-b={past.bucket}>
-                        {t(`s95.ci.st.${past.bucket}`)}
+                        {past.label}
                       </span>
                     </li>
                   );

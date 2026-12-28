@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 195,
+  "count": 193,
   "violations": [
     {
       "file": "app/(client)/welcome/page.tsx",
@@ -25,18 +25,6 @@
       "line": 184,
       "rule": "hex-color",
       "match": "#2563EB"
-    },
-    {
-      "file": "app/(dev)/showcase/f14-branding/page.tsx",
-      "line": 26,
-      "rule": "hex-color",
-      "match": "#2563EB"
-    },
-    {
-      "file": "app/(dev)/showcase/f14-branding/page.tsx",
-      "line": 31,
-      "rule": "hex-color",
-      "match": "#059669"
     },
     {
       "file": "app/(dev)/showcase/f14-hero/page.tsx",
@@ -526,18 +514,6 @@
     },
     {
       "file": "components/payroll/payroll.module.css",
-      "line": 115,
-      "rule": "hex-color",
-      "match": "#059669"
-    },
-    {
-      "file": "components/payroll/payroll.module.css",
-      "line": 116,
-      "rule": "color-function",
-      "match": "rgba(5, 150, 105, 0.2)"
-    },
-    {
-      "file": "components/payroll/payroll.module.css",
       "line": 126,
       "rule": "hex-color",
       "match": "#4b5563"
@@ -571,18 +547,6 @@
       "line": 148,
       "rule": "hex-color",
       "match": "#ffffff"
-    },
-    {
-      "file": "components/payroll/payroll.module.css",
-      "line": 153,
-      "rule": "hex-color",
-      "match": "#059669"
-    },
-    {
-      "file": "components/payroll/payroll.module.css",
-      "line": 154,
-      "rule": "color-function",
-      "match": "rgba(5, 150, 105, 0.05)"
     },
     {
       "file": "components/payroll/payroll.module.css",
@@ -627,12 +591,6 @@
       "match": "#e5e7eb"
     },
     {
-      "file": "components/payroll/payroll.module.css",
-      "line": 202,
-      "rule": "hex-color",
-      "match": "#059669"
-    },
-    {
       "file": "components/shell/AccessibleTooltip.module.css",
       "line": 21,
       "rule": "hex-color",
@@ -649,12 +607,6 @@
       "line": 25,
       "rule": "hex-color",
       "match": "#fff"
-    },
-    {
-      "file": "components/shell/BottomBar.module.css",
-      "line": 26,
-      "rule": "hex-color",
-      "match": "#059669"
     },
     {
       "file": "components/shell/NavRail.module.css",
@@ -814,24 +766,6 @@
     },
     {
       "file": "components/shell/NavRail.module.css",
-      "line": 111,
-      "rule": "hex-color",
-      "match": "#059669"
-    },
-    {
-      "file": "components/shell/NavRail.module.css",
-      "line": 112,
-      "rule": "hex-color",
-      "match": "#059669"
-    },
-    {
-      "file": "components/shell/NavRail.module.css",
-      "line": 115,
-      "rule": "hex-color",
-      "match": "#059669"
-    },
-    {
-      "file": "components/shell/NavRail.module.css",
       "line": 131,
       "rule": "color-function",
       "match": "color-mix(in srgb, white 30%, transparent)"
@@ -877,12 +811,6 @@
       "line": 141,
       "rule": "color-function",
       "match": "color-mix(in srgb, black 8%, transparent)"
-    },
-    {
-      "file": "components/ui/glass/GlassPopoverMenu.module.css",
-      "line": 68,
-      "rule": "hex-color",
-      "match": "#059669"
     },
     {
       "file": "components/ui/glass/GlassSurface.module.css",
@@ -1024,18 +952,6 @@
     },
     {
       "file": "components/workforce/FinalizeMonth.module.css",
-      "line": 90,
-      "rule": "hex-color",
-      "match": "#059669"
-    },
-    {
-      "file": "components/workforce/FinalizeMonth.module.css",
-      "line": 91,
-      "rule": "color-function",
-      "match": "rgba(5, 150, 105, 0.2)"
-    },
-    {
-      "file": "components/workforce/FinalizeMonth.module.css",
       "line": 96,
       "rule": "hex-color",
       "match": "#64748b"
@@ -1045,42 +961,6 @@
       "line": 101,
       "rule": "hex-color",
       "match": "#94a3b8"
-    },
-    {
-      "file": "components/workforce/FinalizeMonth.module.css",
-      "line": 115,
-      "rule": "color-function",
-      "match": "rgba(5, 150, 105, 0.15)"
-    },
-    {
-      "file": "components/workforce/FinalizeMonth.module.css",
-      "line": 116,
-      "rule": "hex-color",
-      "match": "#059669"
-    },
-    {
-      "file": "components/workforce/FinalizeMonth.module.css",
-      "line": 117,
-      "rule": "color-function",
-      "match": "rgba(5, 150, 105, 0.3)"
-    },
-    {
-      "file": "components/workforce/FinalizeMonth.module.css",
-      "line": 121,
-      "rule": "color-function",
-      "match": "rgba(16, 185, 129, 0.2)"
-    },
-    {
-      "file": "components/workforce/FinalizeMonth.module.css",
-      "line": 122,
-      "rule": "hex-color",
-      "match": "#34d399"
-    },
-    {
-      "file": "components/workforce/FinalizeMonth.module.css",
-      "line": 123,
-      "rule": "color-function",
-      "match": "rgba(16, 185, 129, 0.4)"
     },
     {
       "file": "lib/client-directory/query.ts",

@@ -1,4 +1,6 @@
 import { cookies } from 'next/headers';
+import { OpeningReview } from '../../../../../components/po/approval-detail/ApprovalDetail';
+import { getCachedActor } from '../../../../../lib/auth/actor';
 import {
   LOCALE_COOKIE,
   parseLocale,
@@ -17,6 +19,8 @@ function Pulse({ className }: { className: string }) {
 }
 
 export default async function Loading() {
+  if ((await getCachedActor())?.role === 'platform_owner')
+    return <OpeningReview />;
   const store = await cookies();
   const m = getMessages(parseLocale(store.get(LOCALE_COOKIE)?.value));
   return (

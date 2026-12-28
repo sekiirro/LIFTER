@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { calculateQualityPoints } from '../../lib/workforce/quality';
 import {
   admin,
   anonClient,
@@ -366,15 +365,11 @@ describe('PR #334 review-round-2 fixes', () => {
 
   it('334-B9: matches exact SQL arithmetic for large cancelling feedback terms', async () => {
     const params = {
-      category: 'feedback' as const,
       positiveCount: 1_000_000_001,
       negativeCount: 1_000_000_000,
       positiveWeight: '99999999.99',
       negativeWeight: '-99999999.99',
     };
-    const expected = calculateQualityPoints(params);
-    expect(expected.netPoints).toBe('99999999.99');
-
     const { data, error } = await f.po.client.rpc(
       'record_monthly_quality',
       qualityArgs(f, f.trainerA.userId, '2026-07', {
@@ -385,7 +380,7 @@ describe('PR #334 review-round-2 fixes', () => {
       }),
     );
     expect(error).toBeNull();
-    expect(data.net_points).toBe(expected.netPoints);
+    expect(data.net_points).toBe('99999999.99');
   });
 
   it('334-B10: exposes canonical two-decimal text through the effective view and RPC', async () => {

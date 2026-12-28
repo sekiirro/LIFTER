@@ -47,7 +47,8 @@ export type WorkoutExportDay = {
 };
 
 export type WorkoutExportPayload = {
-  planTitle: string;
+  /** Left out when the plan has no name: each output then has its own word for a plan. */
+  planTitle?: string;
   planIdentity: string;
   planNotes?: string;
   documentNotes?: string;
@@ -62,7 +63,7 @@ export type WorkoutExportLibrary = {
 };
 
 export type BuildWorkoutExportPayloadInput = {
-  plan: { title: string; identity: string; notes?: string };
+  plan: { title?: string | null; identity: string; notes?: string };
   document: unknown;
   library: WorkoutExportLibrary;
 };
@@ -146,7 +147,7 @@ export function buildWorkoutExportPayload(
   input: BuildWorkoutExportPayloadInput,
 ): WorkoutExportPayload {
   const document = parseWorkoutDocumentV1(input.document);
-  const planTitle = requiredText(input.plan?.title);
+  const planTitle = input.plan?.title?.trim();
   const planIdentity = requiredText(input.plan.identity);
   const days = document.days.map((day): WorkoutExportDay => {
     const title = textOrUndefined(day.title);
@@ -173,7 +174,7 @@ export function buildWorkoutExportPayload(
   const documentNotes =
     document.notes === undefined ? {} : { documentNotes: document.notes };
   return {
-    planTitle,
+    ...(planTitle ? { planTitle } : {}),
     planIdentity,
     ...planNotes,
     ...documentNotes,

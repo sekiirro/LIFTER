@@ -7,7 +7,7 @@ import {
   formatUiNumber,
   localizeUiDigits,
 } from '../../../lib/i18n/format-digits';
-import { BrandMark } from '../core/BrandMark';
+import { WorkspaceMark, WorkspaceName } from '../core/WorkspaceName';
 import { CpPreferences } from '../core/CpPreferences';
 import { AccountMenu, type AccountMenuLabels } from './AccountMenu';
 import { TabBar, type ClientTab } from './TabBar';
@@ -49,6 +49,7 @@ export function ClientShell({
   active: ClientTab | null;
   /** Unread notices from read_client_notices (0 hides the dot). */
   unread?: number;
+  /** Only for a preview: the app itself asks for the name of the client's workspace. */
   workspaceName?: string;
   /** P8-1: "auto" starts the mascot tour once on first visit (Today only). */
   tour?: 'auto' | 'manual';
@@ -83,8 +84,16 @@ export function ClientShell({
             }
             className={styles.brand}
           >
-            <BrandMark className={styles.mark} />
-            <span className={styles.word}>{workspaceName ?? 'LIFTER'}</span>
+            <WorkspaceMark
+              locale={locale}
+              name={workspaceName}
+              className={styles.mark}
+            />
+            <WorkspaceName
+              locale={locale}
+              name={workspaceName}
+              className={styles.word}
+            />
           </Link>
           <TabBar
             active={active}

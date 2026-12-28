@@ -5,6 +5,7 @@ import type { NutritionDocumentV1 } from '../../lib/plans/nutrition/types';
 import { clientContext, sql, graph } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
+import { trainingDay } from './support/training-day';
 
 let db: ReturnType<typeof sql>;
 const intakeSeeded = new Set<string>();
@@ -41,7 +42,7 @@ async function deliver(
           ],
           meals: [],
         }
-      : { schema_version: 1, days: [], notes: `T021 ${kind}` };
+      : { schema_version: 1, days: [trainingDay], notes: `T021 ${kind}` };
   const created = await client.rpc('create_plan_draft', {
     p_workspace_id: workspaceId,
     p_client_id: clientId,
@@ -155,7 +156,7 @@ describe('F19 T021 automatic initial activation', () => {
     const { context, seeded } = await newInitialSubscription();
     const workoutDocument = {
       schema_version: 1,
-      days: [],
+      days: [trainingDay],
       notes: 'F19 T032 workout-owned content',
     };
     const nutritionDocument = {
@@ -298,7 +299,11 @@ describe('F19 T021 automatic initial activation', () => {
       p_workspace_id: context.wsA.id,
       p_client_id: seeded.client,
       p_plan_kind: 'workout',
-      p_content: { schema_version: 1, days: [], notes: 'T049 retry publish' },
+      p_content: {
+        schema_version: 1,
+        days: [trainingDay],
+        notes: 'T049 retry publish',
+      },
       p_operation_key: randomUUID(),
     });
     expect(created.error).toBeNull();
@@ -744,7 +749,7 @@ describe('F19 T021 automatic initial activation', () => {
       p_workspace_id: context.wsA.id,
       p_client_id: seeded.client,
       p_plan_kind: 'workout',
-      p_content: { schema_version: 1, days: [] },
+      p_content: { schema_version: 1, days: [trainingDay] },
       p_operation_key: randomUUID(),
     });
     const denied = await context.salesA.client.rpc('ready_and_publish_plan', {

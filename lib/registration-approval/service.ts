@@ -50,6 +50,7 @@ const FAILURE_STATUSES = new Set([
   'capacity_reached',
   'missing_intake',
   'invalid_translation',
+  'workspace_suspended',
   'unavailable',
 ]);
 
@@ -264,13 +265,12 @@ function sanitizeResult(
 
 function canPerform(role: Role | null, operation: Mutation): boolean {
   if (role === null) return false;
+  if (operation === 'correct' && role !== 'platform_owner') return false;
+  // Whoever may approve and reject in a workspace may also take a rejection back there (owner, 2026-12-27).
   if (
-    (operation === 'correct' || operation === 'reconsider') &&
-    role !== 'platform_owner'
-  )
-    return false;
-  if (
-    (operation === 'approve' || operation === 'reject') &&
+    (operation === 'approve' ||
+      operation === 'reject' ||
+      operation === 'reconsider') &&
     role !== 'platform_owner' &&
     role !== 'workspace_owner'
   )

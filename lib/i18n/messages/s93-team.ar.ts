@@ -77,6 +77,9 @@ export const s93TeamAr = {
     'استمارات المتابعة الأسبوعية في مساحة العمل دي. علّم كل متابعة إنها اتراجعت أول ما تخلّص منها.',
   's93.checkins.tabReview': 'محتاجة مراجعة',
   's93.checkins.tabReviewed': 'اتراجعت',
+  's93.checkins.reject': 'ارفضها',
+  's93.checkins.rejected': 'اترفضت',
+  's93.checkins.rejectedReason': 'صاحب المنصة رفض المتابعة دي:',
   's93.checkins.tabLate': 'متأخرة',
   's93.checkins.tabAll': 'الكل',
   's93.checkins.filters': 'فلاتر المتابعات',
@@ -111,7 +114,4 @@ export const s93TeamAr = {
   's93.checkins.resultLabel': 'قايمة مراجعة المتابعات',
   's93.checkins.contact': 'التواصل',
   's93.checkins.disputesTitle': 'اعتراضات التواصل',
-  's93.checkins.reject': 'ارفضها',
-  's93.checkins.rejected': 'اترفضت',
-  's93.checkins.rejectedReason': 'صاحب المنصة رفض المتابعة دي:',
 } as const;

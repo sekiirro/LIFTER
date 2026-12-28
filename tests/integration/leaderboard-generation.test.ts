@@ -7,6 +7,8 @@ import {
   spec023SourceFor,
   type LeaderboardRpc,
 } from '../../lib/leaderboard/generation';
+import { ledgerFrom } from '../../lib/platform-owner/leaderboard';
+import type { Ledger } from '../../components/po/leaderboard/model';
 import { sql } from './harness';
 import {
   leaderboardClient,
@@ -84,7 +86,8 @@ function txRpc(tx: Tx): LeaderboardRpc {
       case 'create_leaderboard_candidate': {
         const [row] = await tx`select public.create_leaderboard_candidate(
           ${a.p_workspace_id as string}::uuid, ${a.p_client_ids as string[]}::uuid[],
-          ${a.p_operation_key as string}::uuid) as result`;
+          ${a.p_operation_key as string}::uuid, ${a.p_ahead_by as string[]}::text[],
+          ${tx.json(a.p_left_out as JSONValue)}::jsonb) as result`;
         return row!.result;
       }
       case 'progress_weekly_adherence':
@@ -151,6 +154,7 @@ describe('end-to-end candidate generation (PO 2026-11-14)', () => {
       status: string;
       pending: unknown;
       poolGoals: Record<string, unknown>;
+      ledger: Ledger;
     } | null = null;
     try {
       await db.begin(async (tx) => {
@@ -227,7 +231,14 @@ describe('end-to-end candidate generation (PO 2026-11-14)', () => {
         });
         const [pending] =
           await tx`select public.leaderboard_pending_read(${ws}::uuid) as result`;
-        outcome = { status, pending: pending!.result, poolGoals };
+        const [book] =
+          await tx`select public.po_leaderboard_ledger(${ws}::uuid) as result`;
+        outcome = {
+          status,
+          pending: pending!.result,
+          poolGoals,
+          ledger: ledgerFrom(book!.result)!.ledger,
+        };
         await tx`reset role`;
         throw rollback;
       });
@@ -245,6 +256,23 @@ describe('end-to-end candidate generation (PO 2026-11-14)', () => {
         { rank: 1, username: keeper.username },
         { rank: 2, username: loser.username },
       ],
+    });
+    // The Platform Owner's page reads the same order, the rule behind it, and who was left out and why.
+    const [month] = outcome!.ledger.results;
+    expect(month).toMatchObject({
+      state: 'waiting',
+      reasons: true,
+      entries: [
+        { id: keeper.clientId, rank: 1, name: keeper.username },
+        { id: loser.clientId, rank: 2, name: loser.username },
+      ],
+    });
+    expect(month!.entries[0]).not.toHaveProperty('tie');
+    expect(
+      Object.fromEntries(month!.out!.map((o) => [o.id, o.why])),
+    ).toMatchObject({
+      [noGoal.clientId]: 'goal',
+      [noWeight.clientId]: 'weight',
     });
     const usernames = JSON.stringify(outcome!.pending);
     expect(usernames).not.toContain(noGoal.username);

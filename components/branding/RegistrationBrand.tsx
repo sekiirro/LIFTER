@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import { BrandScope } from '../ui/BrandScope';
-import { DEFAULT_BRAND } from '../../lib/design/color';
 import { getMessages } from '../../lib/i18n';
 import type { PublicBrandingProjection } from '../../lib/registration-links/open';
 import type { Locale } from '../../lib/design/preferences';
@@ -37,7 +36,7 @@ export function RegistrationBrand({
 
   return (
     <BrandScope
-      color={brand?.color ?? DEFAULT_BRAND}
+      color={brand?.color}
       className={styles.identity}
       data-registration-identity=""
       data-registration-banner-mode={bannerMode}

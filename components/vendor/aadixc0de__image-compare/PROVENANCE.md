@@ -7,4 +7,4 @@
 - Licence: published on the 21st.dev catalogue; the API returned no licence field
 - Pinned npm dependencies: none added (upstream declares none)
 - `commit-a/`: unmodified source (`source/get.json`), component and demo; the app does not import them
-- Adaptation: `components/po/releases/ImageCompare.tsx` (+ token mapping in `components/po/releases/releases.css`)
+- Adaptation: `components/releases/message/ImageCompare.tsx` (+ token mapping in `components/releases/message/image-compare.css`)

@@ -13,10 +13,8 @@ import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { SalesHomeView } from '../../../../components/sales/SalesHomeView';
 import { TrainerToday } from '../../../../components/tp/today/TrainerToday';
 import { TodaySkeleton } from '../../../../components/tp/today/TodayStates';
-import {
-  CommandCenterPage,
-  CommandCenterSkeleton,
-} from '../../../../components/po/overview/CommandCenterPage';
+import { Dashboard } from '../../../../components/po/overview/dashboard/Dashboard';
+import { DashboardWaiting } from '../../../../components/po/overview/dashboard/DashboardView';
 
 export default async function HomePage({
   searchParams,
@@ -49,27 +47,14 @@ export default async function HomePage({
         </Link>
       </nav>
     ) : null;
-  // Platform Owner Portal Command center (prompt3 P4-1); WO keeps OwnerHome.
-  if (actor.role === 'platform_owner')
+  if (actor.role === 'platform_owner') {
+    const query = (await searchParams) ?? {};
     return (
-      <>
-        {staffFormsShortcut}
-        <Suspense
-          fallback={
-            <CommandCenterSkeleton
-              label={
-                (parseLocale(store.get(LOCALE_COOKIE)?.value) === 'ar'
-                  ? s91HomeAr
-                  : s91HomeEn
-                ).loadingHome
-              }
-            />
-          }
-        >
-          <CommandCenterPage query={(await searchParams) ?? {}} />
-        </Suspense>
-      </>
+      <Suspense fallback={<DashboardWaiting />}>
+        <Dashboard query={query} />
+      </Suspense>
     );
+  }
   if (actor.role === 'workspace_owner')
     return (
       <>

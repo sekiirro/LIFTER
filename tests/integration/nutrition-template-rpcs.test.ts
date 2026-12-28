@@ -265,7 +265,8 @@ describe('F18 nutrition template operations', () => {
           await tx`select content from public.plan_drafts where workspace_id=${plan.workspaceId} and plan_id=${planId}`;
         expect(draft?.content).toMatchObject({
           structure: source.structure,
-          title: source.title,
+          // The name the template has now, not the title inside its food.
+          title: { ar: 'Load source', en: 'Load source' },
         });
         expect(draft?.content).not.toEqual(source);
         expect((draft?.content as typeof source).implicitDayTypeId).not.toBe(

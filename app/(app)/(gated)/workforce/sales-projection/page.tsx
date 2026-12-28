@@ -5,6 +5,8 @@ import {
   parseLocale,
 } from '../../../../../lib/design/preferences';
 import { getMessages } from '../../../../../lib/i18n/index';
+import { createSessionClient } from '../../../../../lib/supabase/server';
+import { readMyAdjustments } from '../../../../../lib/workforce/my-adjustments';
 import { ToastProvider } from '../../../../../components/ui/Toast';
 import {
   readOwnBasicSalary,
@@ -90,9 +92,17 @@ export default async function SalesMonthlyTotalPage({
     }
   }
 
+  /* Their own extras and deductions of the month, with the reasons. Points and their reasons are never part of it. */
+  const session = status === 'denied' ? null : await createSessionClient();
+  const shown = result.month ?? month;
+  const adjustments = session
+    ? await readMyAdjustments(session, `${shown.slice(0, 7)}-01`)
+    : [];
+
   return (
     <ToastProvider dismissLabel={messages['toast.dismiss']}>
       <SalesMonthlyTotalView
+        adjustments={adjustments}
         workspaceId={workspaceId}
         locale={locale}
         month={result.month ?? month}

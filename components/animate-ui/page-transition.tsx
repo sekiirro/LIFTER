@@ -3,7 +3,10 @@
 import * as React from 'react';
 import { usePathname } from 'next/navigation';
 import type { TargetAndTransition } from 'motion/react';
-import { AnimateView } from 'motion/react-animate-view';
+import {
+  AnimateView,
+  AnimateView as useAnimateView,
+} from 'motion/react-animate-view';
 
 import {
   blur,
@@ -381,6 +384,17 @@ const HORIZONTAL_EFFECTS = new Set<Effect>([
   'chop',
 ]);
 
+// Only entering and leaving a page is a view transition. AnimateView also asks for
+// one on every update inside the page, and the browser drops key presses while one
+// runs: a search box that defers its list (useDeferredValue, startTransition) lost
+// letters. AnimateView has no prop to say so, hence its element is told here.
+function PageView(props: React.ComponentProps<typeof AnimateView>) {
+  return React.cloneElement(
+    useAnimateView(props) as React.ReactElement<{ update: string }>,
+    { update: 'none' },
+  );
+}
+
 function PageTransition({
   effect = 'fade',
   pageKey,
@@ -462,7 +476,7 @@ function PageTransition({
   };
 
   return (
-    <AnimateView
+    <PageView
       key={key}
       enter={(types) => animation(types).enter}
       exit={(types) => animation(types).exit}
@@ -481,7 +495,7 @@ function PageTransition({
         <style ref={styleRef} />
         {children}
       </div>
-    </AnimateView>
+    </PageView>
   );
 }
 

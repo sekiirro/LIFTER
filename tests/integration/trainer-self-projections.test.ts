@@ -244,6 +244,7 @@ describe('self performance and payroll', () => {
           p_reason_ref: randomUUID(),
           p_supersedes_input_id: supersedes,
           p_idempotency_key: randomUUID(),
+          p_reason: 'Synthetic reason',
         },
       );
       expect(result.error).toBeNull();
@@ -265,6 +266,7 @@ describe('self performance and payroll', () => {
       basic_salary_minor: '100000',
       incentive_total_minor: '5000',
       deduction_total_minor: '1500',
+      points_incentive_minor: null,
       approved: false,
       approved_total_minor: null,
     });

@@ -228,7 +228,7 @@ describe('PO-only authorization (FR-028)', () => {
     try {
       await db.begin(async (tx) => {
         const [row] = await tx`
-          select pg_get_functiondef('public.decide_leaderboard_candidate(uuid,text)'::regprocedure) as definition`;
+          select pg_get_functiondef('public.decide_leaderboard_candidate(uuid,text,text[])'::regprocedure) as definition`;
         const definition = row!.definition as string;
         const mutated = definition.replace(
           swap,
@@ -256,7 +256,7 @@ describe('PO-only authorization (FR-028)', () => {
       { rank: 1, username: eligible[0]!.username },
     ]);
     const [definition] = await db`
-      select pg_get_functiondef('public.decide_leaderboard_candidate(uuid,text)'::regprocedure) as body`;
+      select pg_get_functiondef('public.decide_leaderboard_candidate(uuid,text,text[])'::regprocedure) as body`;
     expect(definition?.body).toContain(swap);
   });
 
@@ -267,8 +267,8 @@ describe('PO-only authorization (FR-028)', () => {
     try {
       await db.begin(async (tx) => {
         for (const signature of [
-          'public.create_leaderboard_candidate(uuid,uuid[],uuid)',
-          'public.decide_leaderboard_candidate(uuid,text)',
+          'public.create_leaderboard_candidate(uuid,uuid[],uuid,text[],jsonb)',
+          'public.decide_leaderboard_candidate(uuid,text,text[])',
         ]) {
           const [row] = await tx`
             select pg_get_functiondef(${signature}::regprocedure) as definition`;
@@ -294,8 +294,8 @@ describe('PO-only authorization (FR-028)', () => {
     expect(mutantOutcomes[0]).toMatchObject({ status: 'created' });
     expect(mutantOutcomes[1]).toEqual({ status: 'approved' });
     for (const signature of [
-      'public.create_leaderboard_candidate(uuid,uuid[],uuid)',
-      'public.decide_leaderboard_candidate(uuid,text)',
+      'public.create_leaderboard_candidate(uuid,uuid[],uuid,text[],jsonb)',
+      'public.decide_leaderboard_candidate(uuid,text,text[])',
     ]) {
       const [definition] = await db`
         select pg_get_functiondef(${signature}::regprocedure) as body`;

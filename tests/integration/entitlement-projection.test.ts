@@ -27,7 +27,7 @@ it('T011 exposes a tenant-scoped immutable-fact projection and service-only mate
   expect(projection!.proconfig).toContain('search_path=""');
   expect(projection!.prosrc).toMatch(/subscription_activations/i);
   expect(projection!.prosrc).toMatch(/subscription_freezes/i);
-  expect(projection!.prosrc).toMatch(/refund_operations/i);
+  expect(projection!.prosrc).toMatch(/ending_refunds/i);
   expect(projection!.prosrc).not.toMatch(
     /subscription_entitlement_projection/i,
   );

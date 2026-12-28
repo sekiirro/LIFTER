@@ -1,0 +1,1010 @@
+'use client';
+
+import { pageKeyAllowed, tellPageKeys } from '../deck/pageKeys';
+
+/**
+ * The Line, refined. Rows follow the approved order of priorities; along each row, time runs left to right into now,
+ * in both languages. Colour is a place in time: every bar is a window onto the same cloth, deep where it is old.
+ */
+import {
+  AlertTriangle,
+  Building2,
+  CalendarClock,
+  ChevronRight,
+  CircleCheck,
+  Coins,
+  Hourglass,
+  Info,
+  ListOrdered,
+  PackageMinus,
+  ReceiptText,
+  UserRoundPlus,
+  UsersRound,
+  Wallet,
+  X,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useSearchParams } from 'next/navigation';
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type SyntheticEvent,
+} from 'react';
+import type { Locale } from '../../../lib/design/preferences';
+import { useCompactViewport } from '../../shell/wo/hooks';
+import { PRIORITY_GROUPS } from '../../../lib/platform-owner/priority-rows';
+import { When, type AxisHandle } from './Axis';
+import { Card } from './cards';
+import { usePriorities } from './context';
+import { lineCopy } from './copy';
+import { Fresh } from './Fresh';
+import { useGlide } from './glide';
+import { Hints } from './Hints';
+import { Mark } from './Mark';
+import {
+  countOf,
+  DAY,
+  heldUp,
+  isDecision,
+  type Item,
+  type Kind,
+} from './model';
+import { CATEGORIES, gather, ORDER, type By, type Group } from './order';
+import { days, dayText, dueDay, timeText, useParts } from './parts';
+import { Name, Tile } from './Place';
+import { Segments } from './Segments';
+import { Sheet } from './Sheet';
+import { bright, Unroll } from './Unroll';
+import { useLine } from './use';
+import './priorities.css';
+
+const FAR = 30;
+/** Share of the past still to the left of a moment. Recent days get more room than old ones. */
+const at = (d: number) => 1 - Math.sqrt(Math.min(d, FAR) / FAR);
+const TICKS = [30, 14, 7, 3, 1];
+const PER_GROUP = 6;
+export const ICON: Record<Kind, LucideIcon> = {
+  registration: UserRoundPlus,
+  overdue: ReceiptText,
+  smaller: PackageMinus,
+  capacity: UsersRound,
+  payroll: Wallet,
+  fx_pending: Coins,
+  release: CalendarClock,
+};
+
+const forget = (name: string) => {
+  const url = new URL(location.href);
+  url.searchParams.delete(name);
+  window.history.replaceState(null, '', url);
+};
+
+/** Room a label needs before it may sit inside its own bar. Erring wide keeps every word readable. */
+const needs = (text: string, wait: string) =>
+  text.length * 8.4 + wait.length * 7.4 + 64;
+
+function waitText(i: Item, now: number, l: Locale) {
+  const t = lineCopy(l);
+  const d = days(i, now);
+  if (i.kind === 'release')
+    return `${dueDay(i.at, now, l)} ${timeText(i.at, l)}`;
+  return d === null ? t.full : t.waited(d);
+}
+
+export function TheLine() {
+  const { shell, locale } = useParts();
+  const { t } = useLine();
+  const data = usePriorities();
+  const { items, now } = data;
+  const compact = useCompactViewport();
+  const still = !!useReducedMotion();
+  const params = useSearchParams();
+  const asked = params.get('item');
+  const group = params.get('group');
+
+  const [only, setOnly] = useState<Kind | 'all'>('all');
+  const [by, setBy] = useState<By>('kind');
+  const [wide, setWide] = useState<ReadonlySet<string>>(new Set());
+  const [open, setOpen] = useState<string | null>(asked);
+  const [seen, setSeen] = useState(asked);
+  const [closing, setClosing] = useState(false);
+  if (seen !== asked) {
+    setSeen(asked);
+    setOpen(asked);
+    setClosing(false);
+  }
+  /* What is open stays on the board until it has folded back, even when it has just been finished. */
+  const live = items.find((i) => i.key === open);
+  const [kept, setKept] = useState<Item | null>(null);
+  if (live && live !== kept) setKept(live);
+  const opened = live ?? (open && kept?.key === open ? kept : null);
+  const finished = !!opened && !live;
+  const view = useMemo(
+    () => (finished && opened ? [...items, opened] : items),
+    [items, finished, opened],
+  );
+
+  const page = useRef<HTMLElement>(null);
+  const board = useRef<HTMLDivElement>(null);
+  const ground = useRef<HTMLDivElement>(null);
+  const pastRef = useRef<HTMLDivElement>(null);
+  const axis = useRef<AxisHandle>(null);
+  const [lines, setLines] = useState<HTMLElement | null>(null);
+  const [past, setPast] = useState(0);
+  const ready = data.status === 'ready';
+  useLayoutEffect(() => {
+    const el = pastRef.current;
+    if (!el) return;
+    const read = () => setPast(el.offsetWidth);
+    read();
+    const seen = new ResizeObserver(read);
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [ready, compact]);
+  /* The bars grow out of now once, when the page first has them. */
+  const [entering, setEntering] = useState(!asked);
+  useEffect(() => {
+    if (!ready || !entering) return;
+    const id = setTimeout(() => setEntering(false), 1000);
+    return () => clearTimeout(id);
+  }, [ready, entering]);
+
+  const kinds = CATEGORIES.filter((k) => view.some((i) => i.kind === k));
+  const filter =
+    only !== 'all' && (kinds as Kind[]).includes(only) ? only : 'all';
+  const groups = useMemo(
+    () =>
+      gather(
+        view.filter((i) => filter === 'all' || i.kind === filter),
+        by,
+      ),
+    [view, filter, by],
+  );
+  const cut = (g: Group) =>
+    wide.has(g.key) || g.items.length <= PER_GROUP + 1
+      ? g.items
+      : g.items.filter((i, n) => n < PER_GROUP || i.key === open);
+  const line = groups.flatMap(cut);
+  const place = line.findIndex((i) => i.key === open);
+  /* With little or nothing waiting, the line also says what was checked and is fine. */
+  const calm =
+    filter === 'all' && line.filter((i) => i.kind !== 'release').length <= 3
+      ? CATEGORIES.filter((k) => !view.some((i) => i.kind === k))
+      : [];
+  const [told, setTold] = useState(0);
+  useGlide(
+    board,
+    'data-glide',
+    still,
+    [line.map((i) => i.key).join(), by, wide, ready, compact, calm.join()],
+    ground,
+  );
+  useGlide(page, 'data-slide', still, [told, ready, compact, kinds.length > 1]);
+
+  const origin = useCallback(
+    (key: string) =>
+      board.current?.querySelector<HTMLElement>(
+        `[data-key="${CSS.escape(key)}"] [data-from]`,
+      ) ?? null,
+    [],
+  );
+  const reveal = useCallback(
+    (key: string) => {
+      const r = origin(key)?.getBoundingClientRect();
+      /* Any part of it in sight is enough: what was just clicked never moves. */
+      if (!r || (r.bottom > 112 && r.top < innerHeight - 8)) return;
+      window.scrollBy({ top: r.top - innerHeight * 0.4, behavior: 'instant' });
+    },
+    [origin],
+  );
+  const edge = useCallback(
+    () => pastRef.current?.getBoundingClientRect().right ?? 0,
+    [],
+  );
+  const show = (key: string) => {
+    axis.current?.leave();
+    setClosing(false);
+    setOpen(key);
+    /* Kept at once, or the page would have to draw itself a second time to notice. */
+    setKept(items.find((i) => i.key === key) ?? null);
+  };
+  const close = useCallback(() => setClosing(true), []);
+  const after = () => {
+    const key = open;
+    const gone = !items.some((i) => i.key === key);
+    const bars = [
+      ...(board.current?.querySelectorAll<HTMLElement>('[data-key]') ?? []),
+    ];
+    const n = bars.findIndex((b) => b.dataset.key === key);
+    const to = gone ? (bars[n + 1] ?? bars[n - 1]) : bars[n];
+    /* The pointer now rests over some other bar without having gone there. Nothing lights up until it moves. */
+    const b = board.current;
+    if (b) {
+      b.dataset.still = '';
+      const moved = (e: PointerEvent) => {
+        if (!e.movementX && !e.movementY) return;
+        delete b.dataset.still;
+        window.removeEventListener('pointermove', moved);
+      };
+      window.addEventListener('pointermove', moved);
+    }
+    setOpen(null);
+    setClosing(false);
+    /* The address no longer names what is closed, so the same item can be asked for again. */
+    if (asked) forget('item');
+    to?.focus({ preventScroll: true });
+  };
+  const { seen: look } = data;
+  /* Opened and still open once it has settled: the owner has seen it. */
+  useEffect(() => {
+    if (!open || !ready) return;
+    const id = setTimeout(() => look(open), 900);
+    return () => clearTimeout(id);
+  }, [open, ready, look]);
+  /* The bell sends the owner to one of its groups: go to the first of it. */
+  useEffect(() => {
+    if (!group || !ready || !past) return;
+    const to = [
+      ...(board.current?.querySelectorAll<HTMLElement>('[data-key]') ?? []),
+    ].find((b) => PRIORITY_GROUPS[b.dataset.kind as Kind] === group);
+    forget('group');
+    if (!to) return;
+    const top = (to.closest('.ln-group') ?? to).getBoundingClientRect().top;
+    window.scrollBy({ top: Math.max(0, top - 112), behavior: 'instant' });
+    to.focus({ preventScroll: true });
+  }, [group, ready, past]);
+  /* A finished decision shows its result for a moment, then folds itself away. */
+  useEffect(() => {
+    if (!finished || closing) return;
+    const id = setTimeout(() => setClosing(true), 900);
+    return () => clearTimeout(id);
+  }, [finished, closing]);
+
+  /* One listener for the board: rows stay as they are while the light moves over them. */
+  const point = (e: SyntheticEvent) => {
+    const row = (e.target as Element).closest<HTMLElement>('[data-row]');
+    const i = row && items.find((x) => x.key === row.dataset.row);
+    const d = i && i.kind !== 'capacity' ? days(i, now) : null;
+    const bar = i && origin(i.key);
+    if (!i || d === null || !bar || !lines || compact)
+      return axis.current?.leave();
+    axis.current?.point({
+      x: at(d) * past,
+      y: bar.getBoundingClientRect().top - lines.getBoundingClientRect().top,
+      text:
+        d > FAR
+          ? t.overScale
+          : d < 1
+            ? timeText(i.since!, locale)
+            : dayText(i.since!, locale),
+    });
+  };
+  const arrows = (e: KeyboardEvent) => {
+    const down = e.key === 'ArrowDown';
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-key]');
+    if ((!down && e.key !== 'ArrowUp') || !el) return;
+    const bars = [
+      ...board.current!.querySelectorAll<HTMLElement>('[data-key]'),
+    ];
+    e.preventDefault();
+    bars[bars.indexOf(el) + (down ? 1 : -1)]?.focus();
+  };
+
+  useEffect(() => {
+    if (!ready || open || closing || !view.length) return;
+    const clear = tellPageKeys(t.title, [
+      [t.next, ['J']],
+      [t.prev, ['K']],
+    ]);
+    const walk = (e: globalThis.KeyboardEvent) => {
+      if (
+        e.shiftKey ||
+        !['KeyJ', 'KeyK'].includes(e.code) ||
+        !pageKeyAllowed(e)
+      )
+        return;
+      const rows = Array.from(
+        board.current?.querySelectorAll<HTMLElement>('.ln-row [data-key]') ??
+          [],
+      );
+      const at = rows.findIndex((row) => row === document.activeElement);
+      const next =
+        e.code === 'KeyJ' ? rows[at + 1] : at < 0 ? rows.at(-1) : rows[at - 1];
+      if (!next) return;
+      e.preventDefault();
+      next.focus();
+    };
+    document.addEventListener('keydown', walk);
+    return () => {
+      clear();
+      document.removeEventListener('keydown', walk);
+    };
+  }, [ready, open, closing, view.length, t]);
+
+  if (data.status === 'failed') return <Lost />;
+  if (data.status === 'loading') return <Bones />;
+
+  const decisions = items.filter(isDecision);
+  const waits = decisions
+    .map((i) => ({ i, d: days(i, now) }))
+    .filter((x): x is { i: Item; d: number } => x.d !== null)
+    .sort((a, b) => b.d - a.d);
+  const oldest = waits[0];
+  const hasNext = view.some((i) => i.kind === 'release') && filter === 'all';
+  const ticks = TICKS.map((d, n) => ({
+    x: at(d),
+    text: t.ticks[4 - n]!,
+    /* On a phone the longer "as of" label needs the room of the date beside it. */
+    thin: d === 1 || d === 14 || (d === 3 && compact && data.stale),
+    far: d === FAR,
+  }));
+
+  const heading = (g: Group) => {
+    const i = g.items[0]!;
+    const Icon = ICON[i.kind];
+    return (
+      <h2
+        className="ln-group-name"
+        data-place={by === 'place' || undefined}
+        data-glide={`head:${by}:${g.key}`}
+      >
+        {by === 'kind' ? (
+          <>
+            <Icon size={16} aria-hidden />
+            {t.kinds[i.kind]}
+          </>
+        ) : (
+          <>
+            <Tile item={i} size={22} />
+            <Name item={i} hint />
+          </>
+        )}
+      </h2>
+    );
+  };
+  const said =
+    finished && data.last?.n && data.last.item.key === opened?.key
+      ? t.done(data.last.item.kind, data.last.n)
+      : null;
+  let n = 0;
+
+  return (
+    <main
+      ref={page}
+      className="ln"
+      style={{ '--past': `${past}px` } as CSSProperties}
+      data-ready={past > 0 || undefined}
+    >
+      <header className="ln-head">
+        <Mark waits={waits.slice(0, 3).map((x) => x.d)} />
+        <div className="ln-head-says">
+          <h1>{t.title}</h1>
+          <div className="ln-facts-row">
+            {decisions.length ? (
+              <button
+                type="button"
+                className="ln-fact"
+                data-hint={t.counted}
+                data-hint-tap
+              >
+                {t.toDecide(decisions.length)}
+                <Info size={15} aria-hidden />
+              </button>
+            ) : (
+              <p>{t.allClear}</p>
+            )}
+            {oldest ? (
+              <button
+                type="button"
+                className="ln-fact ln-fact-go"
+                data-hint={t.openIt}
+                aria-haspopup="dialog"
+                onClick={() => show(oldest.i.key)}
+              >
+                <Hourglass size={15} aria-hidden />
+                <span>
+                  {t.longest} <b>{t.waited(oldest.d)}</b>
+                </span>
+                <ChevronRight size={15} className="dk-flip" aria-hidden />
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <Fresh onGone={() => setTold((x) => x + 1)} />
+      </header>
+      {kinds.length > 1 ? (
+        <div className="ln-controls" data-slide="controls">
+          <Segments<Kind | 'all'>
+            label={t.filter}
+            value={filter}
+            onChange={setOnly}
+            options={[
+              {
+                value: 'all',
+                label: t.all,
+                count: decisions.length,
+                hint: t.counted,
+              },
+              ...kinds.map((k) => {
+                const mine = items.filter((i) => i.kind === k);
+                const people = mine.reduce((n, i) => n + countOf(i), 0);
+                return {
+                  value: k,
+                  label: t.kinds[k],
+                  /* Only decisions are counted, so these add up to All. */
+                  count: k === 'fx_pending' ? undefined : mine.length,
+                  hint: t.inside[k](people, mine.length),
+                };
+              }),
+            ]}
+          />
+          <Segments<By>
+            quiet
+            label={t.by}
+            value={by}
+            onChange={setBy}
+            options={[
+              {
+                value: 'kind',
+                label: t.byKind,
+                hint: t.byKind,
+                icon: <ListOrdered size={18} aria-hidden />,
+              },
+              {
+                value: 'place',
+                label: t.byPlace,
+                hint: t.byPlace,
+                icon: <Building2 size={18} aria-hidden />,
+              },
+            ]}
+          />
+        </div>
+      ) : null}
+      <div
+        ref={board}
+        className="ln-board"
+        data-slide="board"
+        data-enter={entering || undefined}
+        onKeyDown={arrows}
+        onPointerOver={(e) => e.pointerType === 'mouse' && point(e)}
+        onPointerLeave={() => axis.current?.leave()}
+        onFocus={(e) => e.target.matches(':focus-visible') && point(e)}
+        onBlur={() => axis.current?.leave()}
+        onClick={(e) => {
+          const row = (e.target as Element).closest<HTMLElement>('[data-row]');
+          if (row) show(row.dataset.row!);
+        }}
+      >
+        <div ref={ground} className="ln-ground" aria-hidden />
+        <div className="ln-axis" aria-hidden>
+          <span />
+          <div ref={pastRef} dir="ltr">
+            <When
+              ref={axis}
+              past={past}
+              dir={shell.dir}
+              ticks={ticks}
+              lines={lines}
+            />
+            <b data-old={data.stale || undefined}>
+              <bdi>{data.stale ? t.asOf(timeText(now, locale)) : t.now}</bdi>
+            </b>
+          </div>
+          <div dir="ltr">{hasNext ? <span>{t.coming}</span> : null}</div>
+        </div>
+        <div className="ln-lines" ref={setLines} aria-hidden dir="ltr">
+          {TICKS.map((d) => (
+            <i key={d} style={{ left: `${at(d) * 100}%` }} />
+          ))}
+          <b />
+        </div>
+        {groups.map((g) => {
+          const shown = cut(g);
+          const rest = g.items.length - shown.length;
+          return (
+            <section key={`${by}-${g.key}`} className="ln-group">
+              {heading(g)}
+              <ul>
+                {shown.map((i) => (
+                  <RowOf
+                    key={i.key}
+                    item={i}
+                    by={by}
+                    past={past}
+                    now={now}
+                    compact={compact}
+                    n={Math.min(9, n++)}
+                    blocked={i.kind === 'registration' && !!heldUp(i, view)}
+                  />
+                ))}
+              </ul>
+              {rest > 0 || wide.has(g.key) ? (
+                <button
+                  type="button"
+                  className="ln-text ln-rest"
+                  data-glide={`rest:${by}:${g.key}`}
+                  onClick={() => {
+                    const next = new Set(wide);
+                    if (!next.delete(g.key)) next.add(g.key);
+                    setWide(next);
+                  }}
+                >
+                  {rest > 0 ? t.moreOf(rest) : t.fewer}
+                </button>
+              ) : null}
+            </section>
+          );
+        })}
+        {calm.length ? (
+          <ul className="ln-calm">
+            {calm.map((k, n) => (
+              <li
+                key={k}
+                data-glide={`calm:${k}`}
+                style={{ '--n': n } as CSSProperties}
+              >
+                <CircleCheck size={20} aria-hidden />
+                {t.clear[k]}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      <Snack onSeats={(key) => show(key)} />
+      <Hints dir={shell.dir} />
+
+      {!compact && opened && past > 0 ? (
+        <Unroll
+          item={opened}
+          origin={origin}
+          reveal={reveal}
+          past={past}
+          edge={edge}
+          tile={<Tile item={opened} size={36} />}
+          place={<Name item={opened} />}
+          label={t.short(opened)}
+          wait={waitText(opened, now, locale)}
+          done={said}
+          closing={closing}
+          onClose={close}
+          onClosed={after}
+          first={place <= 0}
+          last={place === line.length - 1}
+          onAim={(x, y) => {
+            const row = [
+              ...(board.current?.querySelectorAll<HTMLElement>('[data-row]') ??
+                []),
+            ].find((el) => {
+              const r = el.getBoundingClientRect();
+              return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+            });
+            if (row) show(row.dataset.row!);
+          }}
+          onStep={(n) => line[place + n] && show(line[place + n]!.key)}
+        >
+          <Card item={opened} />
+        </Unroll>
+      ) : null}
+      {compact && opened ? (
+        <Sheet
+          id={opened.key}
+          label={t.short(opened)}
+          closing={closing}
+          onClose={close}
+          onClosed={after}
+          head={
+            <header
+              className="ln-sheet-head ln-skin"
+              data-kind={opened.kind}
+              data-scope-theme={bright(opened) ? 'light' : undefined}
+            >
+              <i className="ln-cloth" />
+              <i className="ln-grab" aria-hidden />
+              {said ? (
+                <span className="ln-done-tile" aria-hidden>
+                  <CircleCheck size={24} />
+                </span>
+              ) : (
+                <Tile item={opened} size={40} />
+              )}
+              <span className="ln-strip-say">
+                <h2 tabIndex={-1}>
+                  <bdi role={said ? 'status' : undefined}>
+                    {said ?? t.short(opened)}
+                  </bdi>
+                </h2>
+                <span className="ln-strip-sub">
+                  <Name item={opened} />
+                  {said ? null : (
+                    <bdi className="ln-strip-wait">
+                      {waitText(opened, now, locale)}
+                    </bdi>
+                  )}
+                </span>
+              </span>
+              <button
+                type="button"
+                className="ln-sheet-x"
+                aria-label={t.close}
+                onClick={close}
+              >
+                <X size={20} aria-hidden />
+              </button>
+            </header>
+          }
+        >
+          <div className="ln-roll-in" inert={finished} key={opened.key}>
+            <Card item={opened} />
+          </div>
+        </Sheet>
+      ) : null}
+    </main>
+  );
+}
+
+/** One thing waiting. It draws itself again only when it changes itself. */
+const RowOf = memo(function RowOf({
+  item: i,
+  by,
+  past,
+  now,
+  compact,
+  blocked,
+  n,
+}: {
+  item: Item;
+  by: By;
+  past: number;
+  now: number;
+  compact: boolean;
+  blocked: boolean;
+  n: number;
+}) {
+  const { shell, locale } = useParts();
+  const { t } = useLine();
+  const d = days(i, now);
+  const label = t.short(i);
+  const wait = waitText(i, now, locale);
+  /* A full workspace is a pin at now. Since when, where that is recorded, is said in words. */
+  const bar = i.kind === 'capacity' ? null : d;
+  const size = bar === null ? 0 : Math.max((1 - at(bar)) * past, 22);
+  const words = needs(label, wait);
+  /* Where time is narrow the seats note keeps its icon, then leaves: the card says it in full. */
+  const note = !blocked
+    ? 0
+    : compact
+      ? 118
+      : ([118, 34].find((w) => words + w - 56 <= Math.max(size, past - size)) ??
+        0);
+  const room = words + note;
+  /* Inside when it fits. Beside the bar when that fits. When neither quite does, wherever there is more room. */
+  const inside = room < size || (room > past - size && size > past / 2);
+  const Icon = ICON[i.kind];
+  const name = (
+    <span className="ln-name" aria-hidden={!compact || undefined}>
+      {by === 'kind' ? (
+        <Tile item={i} size={compact ? 36 : 30} />
+      ) : (
+        <span className="ln-kind-tile" aria-hidden>
+          <Icon size={17} />
+        </span>
+      )}
+      {by === 'kind' ? <Name item={i} hint /> : <span>{t.kinds[i.kind]}</span>}
+    </span>
+  );
+  const chip = blocked ? (
+    <span className={note ? 'ln-chip' : 'sr-only'}>
+      <UsersRound size={14} aria-hidden />
+      <span className={note === 34 ? 'sr-only' : undefined}>{t.noSeats}</span>
+    </span>
+  ) : null;
+  const says = (
+    <span className="ln-say" dir={shell.dir}>
+      <bdi data-label>{label}</bdi>
+      {chip}
+      <bdi className="ln-wait">{wait}</bdi>
+    </span>
+  );
+  const common = {
+    type: 'button' as const,
+    'data-key': i.key,
+    'data-kind': i.kind,
+    'aria-haspopup': 'dialog' as const,
+  };
+  const seat = i.kind === 'capacity' ? i.seats[0] : undefined;
+  const seats = seat ? t.seatsShort(seat.used, seat.limit) : '';
+  const cap =
+    i.kind === 'capacity' ? (
+      <span
+        className="ln-pin"
+        data-from
+        style={
+          {
+            '--w': `${Math.max(116, seats.length * 9 + 48)}px`,
+          } as CSSProperties
+        }
+      >
+        <UsersRound size={16} aria-hidden />
+        <span aria-hidden dir="ltr">
+          {seats}
+        </span>
+        <span className="sr-only">
+          {seat ? `${t.seatsShortSr(seat.used, seat.limit)}. ` : null}
+          {i.since === null ? t.noStart : null}
+        </span>
+      </span>
+    ) : null;
+  return (
+    <li
+      className="ln-row"
+      data-row={i.key}
+      data-glide={`row:${i.key}`}
+      style={{ '--n': n } as CSSProperties}
+    >
+      {compact ? (
+        <button {...common} className="ln-phone">
+          {name}
+          <span className="ln-phone-say">
+            <bdi>{label}</bdi>
+            {chip}
+          </span>
+          {cap ?? <bdi className="ln-wait">{wait}</bdi>}
+          {bar === null ? null : (
+            <span className="ln-phone-track" dir="ltr" aria-hidden>
+              <i
+                className="ln-fill ln-skin"
+                data-kind={i.kind}
+                data-scope-theme={bright(i) ? 'light' : undefined}
+                style={{ inlineSize: `${Math.max(3, (1 - at(bar)) * 100)}%` }}
+              >
+                <i
+                  className="ln-cloth"
+                  style={{ width: `${100 / Math.max(0.03, 1 - at(bar))}%` }}
+                />
+              </i>
+            </span>
+          )}
+        </button>
+      ) : (
+        <>
+          {name}
+          <span className="ln-past" dir="ltr">
+            <button {...common} className="ln-bar">
+              {inside ? null : says}
+              {cap ??
+                (bar === null ? (
+                  <span className="ln-due-at" data-from />
+                ) : (
+                  <span
+                    className="ln-fill ln-skin"
+                    data-from
+                    data-kind={i.kind}
+                    data-scope-theme={bright(i) ? 'light' : undefined}
+                    data-over={bar > FAR || undefined}
+                    style={{ inlineSize: size }}
+                  >
+                    <i className="ln-cloth" />
+                    <Arrivals item={i} past={past} size={size} />
+                    {inside ? says : null}
+                  </span>
+                ))}
+              <span className="sr-only" dir={shell.dir}>
+                <Name item={i} />
+              </span>
+            </button>
+          </span>
+          <span className="ln-future" dir="ltr" aria-hidden>
+            {i.kind === 'release' ? (
+              <i
+                style={
+                  {
+                    '--to': Math.min(0.9, (i.at - now) / DAY / 3),
+                  } as CSSProperties
+                }
+              />
+            ) : null}
+          </span>
+        </>
+      )}
+    </li>
+  );
+});
+
+/**
+ * Inside a bar, each later arrival lies over the ones before it, like cards on a deck. You can see whether three
+ * payments all slipped at once or one after another.
+ */
+function Arrivals({
+  item,
+  past,
+  size,
+}: {
+  item: Item;
+  past: number;
+  size: number;
+}) {
+  if (!('rows' in item) || item.kind === 'payroll') return null;
+  /* The first to arrive is the bar itself. */
+  const all = [...new Set(item.rows.map((r) => r.days))]
+    .sort((a, b) => b - a)
+    .slice(1)
+    .map((d) => Math.round((1 - at(d)) * past));
+  const starts = [...new Set(all)].filter((x) => x < size - 10 && x > 14);
+  const step = Math.max(1, Math.ceil(starts.length / 5));
+  return (
+    <>
+      {starts
+        .filter((_, i) => i % step === 0)
+        .map((x) => (
+          <i key={x} className="ln-layer" style={{ width: x }} />
+        ))}
+    </>
+  );
+}
+
+/** What just happened, out of the way of the board, with the way back when there is one. */
+function Snack({ onSeats }: { onSeats: (key: string) => void }) {
+  const { t } = useLine();
+  const { last, dismiss, items } = usePriorities();
+  const stays = !!last?.undo || !!last?.missed;
+  const bye = useRef(dismiss);
+  useEffect(() => {
+    bye.current = dismiss;
+  });
+  useEffect(() => {
+    if (!last || stays) return;
+    const id = setTimeout(() => bye.current(), 6000);
+    return () => clearTimeout(id);
+  }, [last, stays]);
+  const seats =
+    last?.missed?.reason === 'seats' &&
+    items.find((i) => i.kind === 'capacity' && i.ws === last.item.ws);
+  return (
+    <div className="ln-snack-slot" role="status">
+      <AnimatePresence mode="popLayout">
+        {last ? (
+          <motion.div
+            key={last.id}
+            className="ln-snack"
+            data-warn={last.missed ? true : undefined}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8, transition: { duration: 0.15 } }}
+            transition={{ type: 'spring', duration: 0.36, bounce: 0 }}
+          >
+            {last.missed ? (
+              <AlertTriangle size={18} aria-hidden />
+            ) : (
+              <CircleCheck size={18} aria-hidden />
+            )}
+            <p>
+              {last.missed ? (
+                <bdi>
+                  {last.item.kind === 'capacity'
+                    ? t.limitKept(last.missed.reason)
+                    : t.missed(last.n, last.missed)}
+                </bdi>
+              ) : (
+                <>
+                  <b>{t.done(last.item.kind, last.n)}</b>{' '}
+                  <span>
+                    <Name item={last.item} />
+                  </span>
+                </>
+              )}
+            </p>
+            {last.undo ? (
+              <button type="button" onClick={last.undo}>
+                <Undo2 size={16} className="dk-flip" aria-hidden />
+                {t.undo}
+              </button>
+            ) : null}
+            {seats ? (
+              <button type="button" onClick={() => onSeats(seats.key)}>
+                {t.seeSeats}
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="ln-snack-x"
+              aria-label={t.dismiss}
+              onClick={dismiss}
+            >
+              <X size={16} aria-hidden />
+            </button>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------- quiet states */
+
+export function Bones() {
+  const { t } = useLine();
+  return (
+    <main className="ln" aria-busy>
+      <p className="sr-only" role="status">
+        {t.loading}
+      </p>
+      <header className="ln-head">
+        <Mark waits={[1, 0.6, 0.25]} />
+        <div>
+          <h1>{t.title}</h1>
+          <div className="ln-facts-row">
+            <i className="ln-bone" style={{ inlineSize: 220 }} />
+          </div>
+        </div>
+      </header>
+      <div className="ln-bone ln-bone-seg" />
+      <div className="ln-board" data-bone>
+        <div className="ln-lines" aria-hidden dir="ltr">
+          <b />
+        </div>
+        {ORDER.slice(0, 5).map((k, n) => (
+          <div key={k} className="ln-group">
+            <h2 className="ln-group-name">{t.kinds[k]}</h2>
+            {Array.from({ length: n < 2 ? 2 : 1 }, (_, i) => (
+              <div key={i} className="ln-row">
+                <span className="ln-name">
+                  <i className="ln-bone ln-bone-tile" />
+                  <i className="ln-bone" style={{ inlineSize: '58%' }} />
+                </span>
+                <span className="ln-past" dir="ltr">
+                  <i
+                    className="ln-bone ln-bone-bar"
+                    style={{
+                      inlineSize: `${[58, 34, 44, 26, 30][n]! - i * 13}%`,
+                    }}
+                  />
+                </span>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </main>
+  );
+}
+
+/** The line is cut: we cannot see what is waiting. Says what is safe before asking for anything. */
+function Lost() {
+  const { t } = useLine();
+  const { busy, retry } = usePriorities();
+  return (
+    <main className="ln">
+      <header className="ln-head">
+        <Mark waits={[0.4, 0.4, 0.4]} />
+        <div>
+          <h1>{t.title}</h1>
+        </div>
+      </header>
+      <section className="ln-board ln-lost-board" role="alert">
+        <div className="ln-cutline" aria-hidden dir="ltr">
+          <i />
+          <i />
+        </div>
+        <h2>{t.failTitle}</h2>
+        <p>{t.failBody}</p>
+        <button
+          type="button"
+          className="ln-go"
+          data-busy={busy || undefined}
+          onClick={retry}
+        >
+          <span>{t.retry}</span>
+        </button>
+      </section>
+    </main>
+  );
+}

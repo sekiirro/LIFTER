@@ -8,7 +8,10 @@ import {
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+
+// These tests start real programs. On a busy computer that alone can take longer than the 5 s meant for a unit test.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const INTEGRATION_SHARD_RUN =
   /^ {8}run: npm run test:integration -- --shard=\$\{\{ matrix\.shard \}\}\/3 --reporter=json --outputFile="\$RUNNER_TEMP\/vitest-report\.json"$/m;

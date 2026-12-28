@@ -19,6 +19,8 @@ import {
 import { getMessages } from '../../../../../lib/i18n/index';
 import { readClientGoal } from '../../../../../lib/leaderboard/client-goals';
 import {
+  readStaffReadings,
+  type StaffReadings,
   readStaffClientProgress,
   type StaffProgressResult,
 } from '../../../../../lib/progress-coaching/service';
@@ -48,16 +50,19 @@ import {
 } from '../../../../../lib/client-record/shape';
 import { measurementFieldLabel } from '../../../../../components/progress-coaching/ProgressView';
 import { MeasurementCorrection } from '../../../../../components/progress-coaching/MeasurementCorrection';
+import { StaffMeasurementAdd } from '../../../../../components/progress-coaching/StaffMeasurementAdd';
 import { ToastProvider } from '../../../../../components/ui/Toast';
 import { StatusPill } from '../../../../../components/ds/StatusPill';
 import { RecordSkeleton } from '../../../../../components/client-record/RecordSkeleton';
-import { NutritionLabSkeleton } from '../../../../../components/plans/nutrition/lab/NutritionLabSkeleton';
+import { LabSkeleton } from '../../../../../components/plans/nutrition/nx/Skeleton';
+import { WorkoutLabSkeleton } from '../../../../../components/workout-lab/Skeleton';
 import { RecordTabs } from '../../../../../components/client-record/RecordTabs';
 import {
   RecordRail,
   Pill,
   type RailGroup,
 } from '../../../../../components/client-record/RecordRail';
+import { FilePage } from '../../../../../components/po/clients/FilePage';
 import { ClientHeader } from '../../../../../components/client-record/ClientHeader';
 import { Overview } from '../../../../../components/client-record/Overview';
 import {
@@ -74,7 +79,10 @@ import { TpRecordVisit } from '../../../../../components/tp/clients/TpRecordVisi
 import { TrainerSubscriptionTab } from '../../../../../components/tp/subscription/TrainerSubscriptionTab';
 import { FollowupButton } from '../../../clients/[clientId]/progress/FollowupButton';
 import { isolatedDateFormat } from '../../../../../lib/i18n/isolated-date';
-import { correctMeasurementAction } from '../../../clients/[clientId]/progress/actions';
+import {
+  addMeasurementAction,
+  correctMeasurementAction,
+} from '../../../clients/[clientId]/progress/actions';
 import { setClientGoalTypeAction } from '../../../clients/[clientId]/goal-actions';
 import { selectIntakeFormAction } from '../../../clients/[clientId]/intake-actions';
 import {
@@ -248,6 +256,7 @@ export default async function ClientDetailsPage({
     sort?: string | string[];
     dir?: string | string[];
     __state?: string;
+    [key: string]: string | string[] | undefined;
   }>;
 }) {
   const { clientId } = await params;
@@ -289,6 +298,24 @@ export default async function ClientDetailsPage({
     );
     if (href) redirect(href);
   }
+  if (actor.role === 'platform_owner')
+    return (
+      <FilePage
+        session={session}
+        ws={workspaceId}
+        id={clientId}
+        query={query ?? {}}
+        locale={locale}
+        label={m['clientNotes.loading']}
+      />
+    );
+
+  const labSkeleton = (workout: boolean) =>
+    workout ? (
+      <WorkoutLabSkeleton label={m['clientNotes.loading']} locale={locale} />
+    ) : (
+      <LabSkeleton label={m['clientNotes.loading']} />
+    );
 
   // Dev-only state harness for evidence captures (never active in production builds).
   if (process.env.NODE_ENV !== 'production') {
@@ -296,14 +323,7 @@ export default async function ClientDetailsPage({
     if (query?.__state === 'loading')
       return resolveRecordTab(query?.tab) === 'nutrition' ||
         resolveRecordTab(query?.tab) === 'workout' ? (
-        <NutritionLabSkeleton
-          label={m['clientNotes.loading']}
-          testId={
-            resolveRecordTab(query?.tab) === 'workout'
-              ? 'workout-lab-skeleton'
-              : undefined
-          }
-        />
+        labSkeleton(resolveRecordTab(query?.tab) === 'workout')
       ) : (
         <RecordSkeleton label={m['clientNotes.loading']} />
       );
@@ -480,6 +500,7 @@ export default async function ClientDetailsPage({
       : null;
   };
 
+  const inLab = tab === 'nutrition' || tab === 'workout';
   const header = (
     <ClientHeader
       key={`head-${clientId}`}
@@ -505,7 +526,7 @@ export default async function ClientDetailsPage({
       action={
         isOwner && lifecycle === 'pending_approval' ? (
           <Link
-            href={`/registration-approvals/${clientId}?workspace=${encodeURIComponent(workspaceId)}`}
+            href={`/registration-approvals/${clientId}?workspace=${encodeURIComponent(workspaceId)}&from=client`}
             className="inline-flex min-h-[var(--hit-min)] items-center rounded-lg bg-tint-fill px-4 text-subheadline font-semibold text-on-tint no-underline focus-visible:outline-2 focus-visible:outline-ring"
           >
             {m['registrationApproval.review']}
@@ -518,6 +539,19 @@ export default async function ClientDetailsPage({
       next={neighbour('next')}
       position={posLabel}
       orderLabel={m['s92.rec.navOrderDefault']}
+      compact={
+        inLab
+          ? {
+              active: tab,
+              tabsLabel: m['s92.rec.tabs'],
+              tabs: tabs.map((t) => ({
+                id: t.id,
+                label: t.label,
+                href: recordHref(clientId, t.id, hrefOpts),
+              })),
+            }
+          : undefined
+      }
       tabs={
         <RecordTabs
           label={m['s92.rec.tabs']}
@@ -533,21 +567,9 @@ export default async function ClientDetailsPage({
   );
 
   let body: React.ReactNode;
-  if (tab === 'nutrition' || tab === 'workout') {
+  if (inLab) {
     body = (
-      <Suspense
-        fallback={
-          <NutritionLabSkeleton
-            embedded
-            label={m['clientNotes.loading']}
-            testId={
-              tab === 'workout'
-                ? 'workout-lab-skeleton'
-                : 'nutrition-lab-skeleton'
-            }
-          />
-        }
-      >
+      <Suspense fallback={labSkeleton(tab === 'workout')}>
         <ClientPlans
           target={clientContext}
           kind={tab}
@@ -582,6 +604,7 @@ export default async function ClientDetailsPage({
           m={m}
           locale={locale}
           progress={okProgress}
+          readings={await readStaffReadings(clientContext)}
           target={clientContext}
         />
       </ToastProvider>
@@ -702,7 +725,9 @@ export default async function ClientDetailsPage({
 
   return (
     <main
-      className="mx-auto grid min-h-[calc(100dvh-var(--record-shell-offset,49px))] w-full min-w-0 grid-rows-[auto_1fr]"
+      className={`mx-auto grid w-full min-w-0 grid-rows-[auto_1fr] ${
+        inLab ? '' : 'min-h-[calc(100dvh-var(--record-shell-offset,49px))]'
+      }`}
       data-client-record={clientId}
     >
       {isTrainer && row ? (
@@ -718,7 +743,11 @@ export default async function ClientDetailsPage({
       ) : null}
       <div
         data-client-record-header
-        className="min-w-0 bg-[var(--workspace-canvas,var(--bg-grouped))] px-4 py-[7px] md:px-5"
+        className={
+          inLab
+            ? 'min-w-0'
+            : 'min-w-0 bg-[var(--workspace-canvas,var(--bg-grouped))] px-4 py-[7px] md:px-5'
+        }
       >
         {header}
       </div>
@@ -999,11 +1028,14 @@ function ProgressSection({
   m,
   locale,
   progress,
+  readings,
   target,
 }: {
   m: Messages;
   locale: Locale;
   progress: OkProgress;
+  /** Null: it could not be read. The readings themselves are there all the same. */
+  readings: StaffReadings | null;
   target: { workspaceId: string; clientId: string };
 }) {
   const correctionLabels = {
@@ -1054,6 +1086,22 @@ function ProgressSection({
     }),
     locale,
   );
+  const story: Record<string, string[]> = {};
+  for (const x of readings?.story ?? []) {
+    const by = x.client
+      ? m['s92.rec.progress.byClient']
+      : (x.by ?? m['s92.rec.progress.bySomeone']);
+    (story[x.id] ??= []).push(
+      m[
+        x.kind === 'added'
+          ? 's92.rec.progress.added'
+          : 's92.rec.progress.changed'
+      ]
+        .replace('{n}', () => String(x.was ?? ''))
+        .replace('{who}', () => `\u2068${by}\u2069`)
+        .replace('{date}', () => dateFmt.format(new Date(x.at))),
+    );
+  }
   const sortedTimeline = sortTimelineNewestFirst(progress.timeline).slice(0, 8);
   return (
     <ProgressPanel
@@ -1062,6 +1110,36 @@ function ProgressSection({
       locale={locale}
       nowIso={new Date().toISOString()}
       rowActions={rowActions}
+      story={story}
+      addAction={
+        readings?.asked.length ? (
+          <StaffMeasurementAdd
+            workspaceId={target.workspaceId}
+            clientId={target.clientId}
+            today={readings.today}
+            types={readings.asked.map((x) => ({
+              id: x.id,
+              name: x.label ? x.label[locale] : x.id,
+              unit: locale === 'en' ? x.unitEn : x.unitAr,
+              min: x.min,
+              max: x.max,
+            }))}
+            labels={{
+              add: m['progress.measurement.add'],
+              what: m['s92.rec.progress.metric'],
+              range: m['s92.rec.progress.between'],
+              value: m['progress.measurement.value'],
+              date: m['progress.measurement.date'],
+              save: m['progress.measurement.save'],
+              cancel: m['dialog.cancel'],
+              saved: m['progress.measurement.saved'],
+              duplicate: m['progress.measurement.duplicateSameDay'],
+              failed: m['states.error.description'],
+            }}
+            record={addMeasurementAction}
+          />
+        ) : null
+      }
       timeline={sortedTimeline.map((e) => ({
         id: `${e.eventType}:${e.planKind ?? ''}:${e.referenceId}`,
         label: timelineLabel(e, m),

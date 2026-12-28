@@ -1,16 +1,15 @@
-import { notFound } from 'next/navigation';
-import { PersonDetail } from '../../../../../components/po/team/PersonDetail';
-import { loadPersonDetail } from '../../../../../lib/platform-owner/team.server';
+import { notFound, redirect } from 'next/navigation';
+import { getActor } from '../../../../../lib/auth/actor';
+import { isUuid } from '../../../../../lib/platform-owner/team';
 
-/** Platform Owner person detail (P7-2). Other roles never reach a person page. */
+/** Links to one person open them on the Team page. Other roles never reach a person page. */
 export default async function PersonPage({
   params,
 }: {
   params: Promise<{ userId: string }>;
 }) {
-  const result = await loadPersonDetail((await params).userId);
-  if (result.status === 'not_found' || result.status === 'not_permitted')
+  const { userId } = await params;
+  if ((await getActor())?.role !== 'platform_owner' || !isUuid(userId))
     notFound();
-  if (result.status !== 'ok') throw new Error('person_unavailable');
-  return <PersonDetail detail={result.detail} />;
+  redirect(`/team?person=${userId}`);
 }

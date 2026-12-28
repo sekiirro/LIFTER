@@ -109,6 +109,7 @@ export function WoSidebar({
   onWorkspaceSelect,
   searchTriggerRef,
   onOpenSearch,
+  prefetch,
 }: {
   profile: ShellProfile;
   actorRole?: 'platform_owner' | 'workspace_owner';
@@ -119,6 +120,8 @@ export function WoSidebar({
   onWorkspaceSelect: (id: string) => void;
   searchTriggerRef?: RefObject<HTMLButtonElement | null>;
   onOpenSearch: (seed?: string) => void;
+  /** Off for the sample pages, whose menu leads nowhere. */
+  prefetch?: false;
 }) {
   const { m, s, locale, dir } = useShellCopy();
   const pathname = usePathname() ?? '/';
@@ -177,6 +180,7 @@ export function WoSidebar({
                         tab={tab}
                         messages={m}
                         side={side}
+                        prefetch={prefetch}
                       />
                     ) : (
                       <NavLink
@@ -185,6 +189,7 @@ export function WoSidebar({
                         label={m[link.label]}
                         active={activeOwnerSidebarLink(link, pathname, tab)}
                         side={side}
+                        prefetch={prefetch}
                       />
                     ),
                   )}
@@ -208,6 +213,7 @@ function Subgroup({
   tab,
   messages,
   side,
+  prefetch,
 }: {
   link: OwnerSidebarLink;
   label: string;
@@ -215,6 +221,7 @@ function Subgroup({
   tab: string | null;
   messages: Record<string, string>;
   side: 'left' | 'right';
+  prefetch?: false;
 }) {
   const active = isOwnerSidebarGroupActive(link.children ?? [], pathname);
   const [open, setOpen] = useState(active);
@@ -268,7 +275,9 @@ function Subgroup({
                     render={
                       <Link
                         href={child.href ?? '/'}
+                        prefetch={prefetch}
                         aria-current={childActive ? 'page' : undefined}
+                        data-tour={`wo-nav-${child.id}`}
                       />
                     }
                     isActive={childActive}
@@ -291,11 +300,13 @@ function NavLink({
   label,
   active,
   side,
+  prefetch,
 }: {
   link: OwnerSidebarLink;
   label: string;
   active: boolean;
   side: 'left' | 'right';
+  prefetch?: false;
 }) {
   const Icon = icons[link.id] ?? Package;
   return (
@@ -304,7 +315,9 @@ function NavLink({
         render={
           <Link
             href={link.href ?? '/'}
+            prefetch={prefetch}
             aria-current={active ? 'page' : undefined}
+            data-tour={`wo-nav-${link.id}`}
           />
         }
         isActive={active}

@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { DuplicateReview } from '../../../../components/catalog/DuplicateReview';
-import { VideoVariationEditor } from '../../../../components/catalog/VideoVariationEditor';
 import { getMessages } from '../../../../lib/i18n';
 import type { Locale } from '../../../../lib/design/preferences';
 import type { DuplicateCandidate } from '../../../../lib/catalog/food-editor';
@@ -25,7 +24,6 @@ export function CatalogFoodsShowcaseClient({
 }) {
   const messages = getMessages(locale);
   const [selected, setSelected] = useState<DuplicateCandidate | null>(null);
-  const [saved, setSaved] = useState(false);
   if (state === 'exact' || state === 'near')
     return (
       <>
@@ -41,49 +39,6 @@ export function CatalogFoodsShowcaseClient({
           state={state}
           candidates={candidates}
           onSelectExisting={(candidate) => setSelected(candidate)}
-        />
-      </>
-    );
-  if (state === 'video')
-    return (
-      <>
-        {saved && (
-          <p role="status">{messages['catalog.videoVariationSaved']}</p>
-        )}
-        <VideoVariationEditor
-          locale={locale}
-          workspaces={[
-            {
-              id: 'fixture-kendo',
-              label: messages['catalog.showcaseKendoWorkspace'],
-            },
-            {
-              id: 'fixture-north',
-              label:
-                locale === 'ar'
-                  ? 'مساحة الشمال التجريبية'
-                  : 'North demo workspace',
-            },
-          ]}
-          exercises={[
-            {
-              id: 'fixture-squat',
-              label: locale === 'ar' ? 'تمرين القرفصاء' : 'Squat',
-            },
-          ]}
-          initialWorkspaceId="fixture-kendo"
-          mapping={{
-            workspaceId: 'fixture-kendo',
-            exerciseId: 'fixture-squat',
-            videoUrl: 'https://youtu.be/abcdefghijk',
-            note:
-              locale === 'ar'
-                ? 'رابط تجريبي لمساحة العمل المحددة فقط'
-                : 'Fixture mapping for this workspace only',
-            version: 1,
-          }}
-          onWorkspaceChange={() => setSaved(false)}
-          onSubmit={() => setSaved(true)}
         />
       </>
     );

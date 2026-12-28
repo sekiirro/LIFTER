@@ -1,53 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
-import { blankDraft, addQuestion } from '../../../lib/forms/builder-model';
-import type { StaffFormDraft } from '../../../lib/forms/staff-contracts';
 import { labelAnswers } from '../../../lib/trainer-portal/checkin-answers';
-import { publishReadiness } from '../../../lib/trainer-portal/forms-readiness';
 import {
   minorToDecimal,
   parseMeMonth,
   shiftMonth,
 } from '../../../lib/trainer-portal/me-load';
-
-const bi = (en: string, ar: string) => ({ en, ar });
-
-function formWith(label: { en: string; ar: string }): StaffFormDraft {
-  const base: StaffFormDraft = {
-    ...blankDraft('f1'),
-    title: bi('Weekly', 'أسبوعي'),
-    sections: [{ id: 's1', title: bi('Progress', 'التقدم') }],
-  };
-  const added = addQuestion(base, 's1', 'number');
-  if (!added.ok) throw new Error('add failed');
-  return {
-    ...added.form,
-    questions: added.form.questions.map((q) => ({ ...q, label })),
-  };
-}
-
-describe('publishReadiness (T8)', () => {
-  it('is ready when every text has English and Arabic', () => {
-    const r = publishReadiness(formWith(bi('Weight', 'الوزن')));
-    expect(r).toMatchObject({ ready: true, missingAr: 0, missingEn: 0 });
-  });
-  it('counts missing Arabic and points at the question', () => {
-    const form = formWith(bi('Weight', ''));
-    const r = publishReadiness(form);
-    expect(r.ready).toBe(false);
-    expect(r.missingAr).toBe(1);
-    expect(r.firstQuestionId).toBe(form.questions[0]!.id);
-  });
-  it('is not ready with no questions', () => {
-    const empty: StaffFormDraft = {
-      ...blankDraft('f2'),
-      title: bi('A', 'أ'),
-      sections: [{ id: 's1', title: bi('S', 'س') }],
-    };
-    expect(publishReadiness(empty).ready).toBe(false);
-  });
-});
 
 describe('labelAnswers (T9-1)', () => {
   const snapshot = {

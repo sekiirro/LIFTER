@@ -10,7 +10,7 @@ export function TodaySkeleton() {
   const { locale } = useShellCopy();
   const t = tpCopy(locale);
   return (
-    <div className="tp-today" aria-busy="true" aria-label={t.today}>
+    <main className="tp-today" aria-busy="true" aria-label={t.today}>
       <div className="grid gap-2">
         <span className="tp-skel h-4 w-40 rounded" />
         <span className="tp-skel h-9 w-72 rounded-lg" />
@@ -46,7 +46,7 @@ export function TodaySkeleton() {
           <span className="tp-card tp-skel h-40" />
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -65,7 +65,7 @@ export function TodayUnavailable({
         ? t.revoked
         : t.partial;
   return (
-    <div className="tp-today">
+    <main className="tp-today">
       <div className="tp-empty" role={reason === 'error' ? 'alert' : undefined}>
         {reason === 'error' ? (
           <AlertCircle size={26} aria-hidden />
@@ -84,6 +84,6 @@ export function TodayUnavailable({
           </button>
         ) : null}
       </div>
-    </div>
+    </main>
   );
 }

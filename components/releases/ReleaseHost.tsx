@@ -1,45 +1,29 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import {
-  screensFor,
-  shouldAutoOpen,
-  type Portal,
-  type Release,
-  type Tour,
-} from '../../lib/platform-owner/releases';
-import { releasesCopy } from '../../lib/platform-owner/releases-copy';
-import {
-  eligibleReleasesAction,
-  recordReleaseStateAction,
-} from '../../app/(app)/(gated)/studio/releases/actions';
-import { Announcement } from './Announcement';
-import { TourRunner, windowHost } from '../tours/TourRunner';
+/*
+ * What's New in one of the four apps: knows how many are new, opens the panel when somebody asks, and lets at most one
+ * update open by itself in a visit. The panel itself is only fetched when it is needed.
+ */
+import dynamic from 'next/dynamic';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useMemo, useState } from 'react';
+import type { Portal } from '../../lib/platform-owner/releases';
+import { opensNow, unread } from '../../lib/releases/model';
+import { windowHost } from '../tours/TourRunner';
+import { tellNews, whenAsked, type Asked } from './whats-new/bus';
+import { useNewsFeed } from './whats-new/feed';
+import './whats-new/entry.css';
 
-type HostPortal = Portal | 'platform_owner';
-type Eligible = { contextKey: string; releases: Release[]; tours: Tour[] };
-
-export function newestAutomaticRelease(releases: Release[]): Release | null {
-  return (
-    [...releases]
-      .filter(
-        (release) =>
-          !release.viewerState?.dismissedAt &&
-          !release.viewerState?.finishedAt &&
-          shouldAutoOpen(release, {
-            seen: Boolean(release.viewerState?.seenAt),
-            dismissed: Boolean(release.viewerState?.dismissedAt),
-            finished: Boolean(release.viewerState?.finishedAt),
-          }),
-      )
-      .sort(
-        (a, b) =>
-          Date.parse(b.publishAt ?? b.updatedAt) -
-          Date.parse(a.publishAt ?? a.updatedAt),
-      )[0] ?? null
+const load = () => import('./whats-new/WhatsNew').then((m) => m.WhatsNew);
+/** The light of the first message is made while nothing moves. */
+const warm = () =>
+  void import('./light/shader').then((m) =>
+    (
+      window.requestIdleCallback ??
+      ((f: () => void) => window.setTimeout(f, 200))
+    )(() => m.warmLight()),
   );
-}
+const WhatsNew = dynamic(load, { ssr: false });
 
 export function isSafeReleasePath(path: string): boolean {
   if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\'))
@@ -58,133 +42,56 @@ export function ReleaseHost({
   workspaceId,
   locale,
 }: {
-  portal: HostPortal;
+  portal: Portal | 'platform_owner';
   workspaceId: string | null;
   locale: 'en' | 'ar';
 }) {
+  const app = portal === 'platform_owner' ? null : portal;
   const router = useRouter();
-  const [eligible, setEligible] = useState<Eligible | null>(null);
-  const [tour, setTour] = useState<Tour | null>(null);
-  const called = useRef<string | null>(null);
-  const seen = useRef<string | null>(null);
-  const contextKey = `${portal}:${workspaceId ?? ''}`;
-  const copy = releasesCopy(locale);
-  const labels = {
-    announcement: {
-      close: copy.close,
-      back: copy.rtBack,
-      screenOf: copy.rtScreenOf,
-      compare: copy.rtCompare,
-      imageMissing: copy.rtImageMissing,
-      mediaPending: copy.rtMediaPending,
-    },
-    tour: {
-      next: copy.rtNext,
-      back: copy.rtBack,
-      skip: copy.rtSkip,
-      finish: copy.rtFinish,
-      stepOf: copy.rtStepOf,
-      clickHint: copy.rtClickHint,
-      close: copy.close,
-    },
-  };
-  const activeRelease = useMemo(
-    () =>
-      eligible?.contextKey === contextKey
-        ? newestAutomaticRelease(eligible.releases)
-        : null,
-    [contextKey, eligible],
+  const path = usePathname() ?? '/';
+  const { feed, record, retry } = useNewsFeed(app, workspaceId);
+  const [asked, setAsked] = useState<Asked | null>(null);
+  const count =
+    feed.state === 'ready' ? feed.releases.filter(unread).length : 0;
+  // A client's workspace may have switched this off: nothing shows until that is known.
+  const on =
+    app !== null &&
+    feed.state !== 'denied' &&
+    !(feed.state === 'loading' && app === 'client');
+  const waits = feed.state === 'ready' && opensNow(feed.releases) !== null;
+  useEffect(() => {
+    if (!waits) return;
+    const t = window.setTimeout(warm, 300);
+    return () => window.clearTimeout(t);
+  }, [waits]);
+  const [used, setUsed] = useState(false);
+  if ((asked || waits) && !used) setUsed(true);
+
+  useEffect(() => {
+    if (!app) return;
+    tellNews({ on, count });
+    return () => tellNews({ on: false, count: 0 });
+  }, [app, on, count]);
+  useEffect(
+    () => (app ? whenAsked(setAsked, () => void load().then(warm)) : undefined),
+    [app],
   );
-
-  useEffect(() => {
-    if (portal === 'platform_owner' || called.current === contextKey) return;
-    called.current = contextKey;
-    setTour(null);
-    let cancelled = false;
-    void eligibleReleasesAction(portal, workspaceId)
-      .then((result) => {
-        if (!cancelled && result.ok)
-          setEligible({
-            contextKey,
-            releases: result.releases,
-            tours: result.tours,
-          });
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [contextKey, portal, workspaceId]);
-
-  useEffect(() => {
-    if (!activeRelease || seen.current === `${contextKey}:${activeRelease.id}`)
-      return;
-    seen.current = `${contextKey}:${activeRelease.id}`;
-    void recordReleaseStateAction(activeRelease.id, 'seen').catch(() => {});
-  }, [activeRelease, contextKey]);
-
-  if (
-    portal === 'platform_owner' ||
-    !activeRelease ||
-    eligible?.contextKey !== contextKey
-  )
-    return null;
-
-  const onAction = (
-    action: { kind: 'open'; path: string } | { kind: 'tour'; tourId: string },
-  ) => {
-    if (action.kind === 'open') {
-      if (isSafeReleasePath(action.path)) router.push(action.path);
-      return;
-    }
-    const match = eligible.tours.find((entry) => entry.id === action.tourId);
-    if (match) setTour(match);
-  };
-
-  return tour ? (
-    <TourRunner
-      tour={tour}
+  const host = useMemo(
+    () =>
+      windowHost((to) => (isSafeReleasePath(to) ? router.push(to) : undefined)),
+    [router],
+  );
+  if (!app || !used) return null;
+  return (
+    <WhatsNew
+      portal={app}
       locale={locale}
-      host={windowHost((path) => router.push(path))}
-      labels={labels.tour}
-      onEnd={(end) => {
-        if (end === 'finished')
-          void recordReleaseStateAction(
-            activeRelease.id,
-            'tour_completed',
-          ).catch(() => {});
-        setTour(null);
-      }}
-    />
-  ) : (
-    <Announcement
-      screens={screensFor(activeRelease, portal as Portal)}
-      locale={locale}
-      presentation={activeRelease.presentation}
-      labels={labels.announcement}
-      layer="fixed"
-      initialScreen={activeRelease.viewerState?.lastStep ?? 0}
-      onScreenChange={(step) => {
-        void recordReleaseStateAction(
-          activeRelease.id,
-          'last_step',
-          step,
-        ).catch(() => {});
-      }}
-      onEnd={(end) => {
-        void recordReleaseStateAction(activeRelease.id, end).catch(() => {});
-        setEligible((current) =>
-          current
-            ? {
-                ...current,
-                releases: current.releases.filter(
-                  (release) => release.id !== activeRelease.id,
-                ),
-              }
-            : current,
-        );
-      }}
-      onAction={onAction}
+      feed={feed}
+      record={record}
+      host={host}
+      path={path}
+      asked={asked}
+      onRetry={retry}
     />
   );
 }

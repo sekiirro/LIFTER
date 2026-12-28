@@ -181,6 +181,7 @@ const toBoardRow = (r: ReviewRow): BoardRow => ({
   reviewedAt: r.followupAt,
   reviewerName: null,
   formStatus: r.formStatus,
+  rejected: r.rejected ?? null,
 });
 
 const toWoTab = (tab: Tab): WoTab =>
@@ -798,7 +799,7 @@ export function ReviewView({
                             </span>
                           ) : (
                             <span className={s.pill} data-b={state.bucket}>
-                              {t(`s95.ci.st.${state.bucket}`)}
+                              {state.label}
                             </span>
                           )}
                         </td>
@@ -1117,7 +1118,7 @@ function TrainerCheckinPanel({
                 <span className="tp-rev-disputed">{c.tabs.disputed}</span>
               ) : (
                 <span className={s.pill} data-b={state.bucket}>
-                  {t(`s95.ci.st.${state.bucket}`)}
+                  {state.label}
                 </span>
               )}
               {t('s95.ci.week', { date: day(row.scheduledAt, locale) })}
@@ -1200,7 +1201,14 @@ function TrainerCheckinPanel({
               </div>
             ))}
           </dl>
-          {raw.followupStatus === 'Late' ? (
+          {row.rejected ? (
+            <p className="tp-rev-notice" data-tone="warn">
+              <AlertTriangle size={15} aria-hidden="true" />
+              <span>
+                {msg['s93.checkins.rejectedReason']} <bdi>{row.rejected}</bdi>
+              </span>
+            </p>
+          ) : raw.followupStatus === 'Late' ? (
             <p className="tp-rev-notice" data-tone="warn">
               <AlertTriangle size={15} aria-hidden="true" />
               <span>{msg['workforce.checkin.lateWarning']}</span>
@@ -1310,7 +1318,7 @@ function TrainerCheckinPanel({
                       })}
                     </span>
                     <span className={s.pill} data-b={past.bucket}>
-                      {t(`s95.ci.st.${past.bucket}`)}
+                      {past.label}
                     </span>
                   </li>
                 );

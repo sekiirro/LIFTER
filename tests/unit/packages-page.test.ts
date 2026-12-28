@@ -8,6 +8,7 @@ import PackagesError from '../../app/(app)/(gated)/packages/error';
 const m = vi.hoisted(() => ({
   actor: vi.fn(),
   load: vi.fn(),
+  there: vi.fn(),
   offers: vi.fn(),
   session: vi.fn(),
   from: vi.fn(),
@@ -18,7 +19,6 @@ const m = vi.hoisted(() => ({
 vi.mock('server-only', () => ({}));
 vi.mock('../../lib/auth/actor', () => ({ requireActor: m.actor }));
 vi.mock('../../lib/packages/read', () => ({
-  loadPackageManagement: m.load,
   loadPackageOffers: m.offers,
 }));
 vi.mock('../../lib/supabase/server', () => ({
@@ -28,7 +28,9 @@ vi.mock('next/headers', () => ({ cookies: m.cookies }));
 vi.mock('next/navigation', () => ({
   notFound: m.notFound,
   forbidden: m.forbidden,
-  useRouter: () => ({ replace: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+  usePathname: () => '/packages',
 }));
 vi.mock('../../components/home/OwnerHome', () => ({
   OwnerHome: ({ actor }: { actor: { role: string | null } }) =>
@@ -38,37 +40,32 @@ vi.mock('../../components/home/OwnerHome', () => ({
       createElement('a', { href: '/packages' }, 'Packages'),
     ),
 }));
-vi.mock('../../app/(app)/packages/PackagesManager', () => ({
-  PackagesManager: (props: { data: unknown }) =>
+vi.mock('../../lib/platform-owner/packages-page.server', () => ({
+  readPackages: m.load,
+}));
+vi.mock('../../lib/platform-owner/workspace-studio-page.server', () => ({
+  workspaceIsThere: m.there,
+}));
+vi.mock('../../components/po/deck/ChooseWorkspace', () => ({
+  ChooseWorkspace: () =>
+    createElement('div', { 'data-testid': 'choose-workspace' }),
+}));
+vi.mock('../../components/po/packages/range/Live', async (original) => ({
+  ...(await original<object>()),
+  LivePackages: (props: { ws: string; first: unknown }) =>
     createElement(
       'div',
       { 'data-testid': 'manager' },
-      JSON.stringify(props.data),
+      props.first === null ? 'unread' : JSON.stringify(props.first),
     ),
 }));
-// P9-1 (prompt3): the PO route renders PackagesStudio over the same F09 reads; the marker
-// stays 'manager' so every guard assertion below keeps its meaning.
-vi.mock('../../components/po/packages/PackagesStudio', () => ({
-  PackagesStudio: (props: { data: unknown }) =>
-    createElement(
-      'div',
-      { 'data-testid': 'manager' },
-      JSON.stringify(props.data),
-    ),
-}));
-vi.mock('../../lib/packages/tier-names', () => ({
-  loadWorkspaceTierNames: async () => ({ status: 'ok', names: [] }),
-}));
+vi.mock('../../app/(app)/po-packages', () => ({}));
 // prompt3 P4-1: the PO lands on the Command center (its Packages card links to /packages).
-vi.mock('../../components/po/overview/CommandCenterPage', () => ({
-  CommandCenterSkeleton: () =>
-    createElement('div', { 'data-testid': 'command-center-skeleton' }),
-  CommandCenterPage: () =>
-    createElement(
-      'div',
-      { 'data-testid': 'command-center' },
-      createElement('a', { href: '/packages' }, 'Packages'),
-    ),
+vi.mock('../../components/po/overview/dashboard/Dashboard', () => ({
+  Dashboard: () => createElement('div', { 'data-testid': 'dashboard' }),
+}));
+vi.mock('../../components/po/overview/dashboard/DashboardView', () => ({
+  DashboardWaiting: () => null,
 }));
 const ws = '00000000-0000-0000-0000-000000000001';
 beforeEach(() => {
@@ -100,12 +97,8 @@ beforeEach(() => {
     offers: [],
     versions: [],
   });
-  m.load.mockResolvedValue({
-    status: 'ok',
-    packages: [],
-    offers: [],
-    versions: [],
-  });
+  m.load.mockResolvedValue({ packs: [] });
+  m.there.mockResolvedValue(true);
 });
 describe('PO package page', () => {
   it('loading shell contains no management values', async () => {
@@ -175,53 +168,55 @@ describe('PO package page', () => {
     );
     expect(m.load).not.toHaveBeenCalled();
   });
-  it('loads selected real workspace only after PO guard', async () => {
+  it('reads the chosen workspace only after the Platform Owner guard', async () => {
     const html = renderToStaticMarkup(
       await Page({ searchParams: Promise.resolve({ workspace: ws }) }),
     );
     expect(html).toContain('manager');
-    expect(m.load).toHaveBeenCalledWith(
-      expect.objectContaining({ role: 'platform_owner' }),
-      ws,
-    );
+    expect(m.load).toHaveBeenCalledWith(ws);
   });
-  it.each(['forged', '00000000-0000-0000-0000-000000000002'])(
-    'handles invalid/absent workspace %s generically',
-    async (workspace) => {
-      const html = renderToStaticMarkup(
-        await Page({ searchParams: Promise.resolve({ workspace }) }),
-      );
-      expect(html).not.toContain('manager');
-      expect(m.load).not.toHaveBeenCalled();
-    },
-  );
-  it('shows no fabricated catalog for no workspaces', async () => {
-    m.from.mockReturnValue({
-      select: () => ({ order: async () => ({ data: [], error: null }) }),
-    });
+  it('asks which workspace when none is named', async () => {
     const html = renderToStaticMarkup(
       await Page({ searchParams: Promise.resolve({}) }),
     );
-    expect(html).not.toContain('manager');
+    expect(html).toContain('choose-workspace');
     expect(m.load).not.toHaveBeenCalled();
   });
-  it('shows generic safe error without provider text', async () => {
-    m.load.mockResolvedValue({ status: 'unavailable' });
-    const html = renderToStaticMarkup(
-      await Page({ searchParams: Promise.resolve({ workspace: ws }) }),
-    );
-    expect(html).not.toContain('manager');
-    expect(html).toContain('alert');
+  it.each([['forged'], [[ws, ws]]])(
+    'answers 404 to the address %s without reading',
+    async (workspace) => {
+      await expect(
+        Page({ searchParams: Promise.resolve({ workspace }) }),
+      ).rejects.toThrow('404');
+      expect(m.load).not.toHaveBeenCalled();
+    },
+  );
+  it('answers 404 to a workspace that is not there', async () => {
+    m.load.mockResolvedValue(null);
+    m.there.mockResolvedValue(false);
+    await expect(
+      Page({ searchParams: Promise.resolve({ workspace: ws }) }),
+    ).rejects.toThrow('404');
   });
-  it('landing link is PO-only', async () => {
-    expect(renderToStaticMarkup(await Home())).toContain('href="/packages"');
+  it('says it could not read, and invents nothing', async () => {
+    m.load.mockResolvedValue(null);
+    expect(
+      renderToStaticMarkup(
+        await Page({ searchParams: Promise.resolve({ workspace: ws }) }),
+      ),
+    ).toContain('unread');
+  });
+  it('lands only the Platform Owner on the Dashboard', async () => {
+    expect(renderToStaticMarkup(await Home())).toContain(
+      'data-testid="dashboard"',
+    );
     m.actor.mockResolvedValue({
       userId: ws,
       role: 'sales',
       activeWorkspaceIds: [ws],
     });
     expect(renderToStaticMarkup(await Home())).not.toContain(
-      'href="/packages"',
+      'data-testid="dashboard"',
     );
   });
 });

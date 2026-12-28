@@ -59,6 +59,7 @@ function section(
       locale,
       workspaces,
       initialScope,
+      workspaceId: workspaces[0]!.id,
       messages: getMessages(locale),
     }),
   );
@@ -306,6 +307,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
     locale: 'ar' | 'en' = 'en',
     canExport = true,
     initialScope: 'all' | 'workspace' = 'all',
+    workspaceId: string | undefined = workspaces[0]!.id,
   ) {
     await act(async () => {
       root.render(
@@ -314,6 +316,7 @@ describe('spec 030 interactive ExportSection behavior', () => {
           locale,
           workspaces,
           initialScope,
+          workspaceId,
           messages: getMessages(locale),
         }),
       );
@@ -638,6 +641,26 @@ describe('spec 030 interactive ExportSection behavior', () => {
     const key2 = call2?.[1];
 
     expect(key2).not.toBe(key1);
+  });
+
+  it('preselects no workspace when the page is about all of them', async () => {
+    await act(async () => {
+      root.render(
+        createElement(ExportSection, {
+          canExport: true,
+          locale: 'en',
+          workspaces,
+          initialScope: 'workspace',
+          messages: getMessages('en'),
+        }),
+      );
+    });
+    expect(container.textContent).not.toContain(workspaces[0]!.name);
+    expect(
+      container.querySelector<HTMLButtonElement>(
+        '[data-testid="export-action-slot"] button',
+      )!.disabled,
+    ).toBe(true);
   });
 
   it('generates a new idempotency key when export scope changes', async () => {

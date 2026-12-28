@@ -648,7 +648,7 @@ export function CheckinsBoard({
                         </td>
                         <td className={s.colStatus}>
                           <span className={s.pill} data-b={state.bucket}>
-                            {t(`s95.ci.st.${state.bucket}`)}
+                            {state.label}
                           </span>
                         </td>
                         <td

@@ -22,19 +22,16 @@ describe('UI-1 overlay layering (F02-002)', () => {
 describe('UI-1 Arabic copy', () => {
   it('uses الاستمارات, never الفورمز/فورم, for form navigation and copy', () => {
     for (const file of [
-      'components/tp/forms-studio/studio-copy.ts',
+      'components/forms-studio/Library.tsx',
+      'components/forms-studio/Editor.tsx',
+      'components/forms-studio/live/words.ts',
+      'components/forms-studio/master/MasterIntake.tsx',
       'lib/client-portal/copy.ts',
       'lib/platform-owner/features.ts',
       'lib/trainer-portal/copy.ts',
       'lib/i18n/messages/ar.ts',
     ])
       expect(read(file), file).not.toMatch(/الفورمز|فورمات|فورم(?! الدخول)/);
-    expect(read('components/tp/forms-studio/studio-copy.ts')).toContain(
-      'دوّر في الاستمارات',
-    );
-    expect(read('components/tp/forms-studio/studio-copy.ts')).toContain(
-      'الاستمارات ماتحمّلتش',
-    );
   });
   it('uses Western digits in approvals studio copy', () => {
     expect(read('components/approvals/studio/copy.ts')).not.toMatch(/[٠-٩۰-۹]/);
@@ -128,9 +125,6 @@ describe('UI-1 accessible names (WCAG 2.5.3)', () => {
     expect(src).not.toMatch(/<span aria-hidden>\{initials\}<\/span>/);
   });
   it('mobile text inputs are at least 16px', () => {
-    expect(read('components/exercise-library-wo/board.module.css')).toContain(
-      'font-size: max(16px, 1em);',
-    );
     expect(read('components/ds/TextField.tsx')).toContain(
       'max-lg:[font-size:max(16px,var(--type-body-size))]',
     );

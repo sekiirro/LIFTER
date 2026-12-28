@@ -660,12 +660,13 @@ it('T008 reports partial and full upgrade-backed refunds once with source curren
   const usd = aggregateResult.data.currency_totals.find(
     (row: { currency: string }) => row.currency === 'USD',
   );
+  // Since 2026-12-26 (owner's decision) the two upgrade payments of 500 count too, and wait for a rate like the others.
   expect(usd).toMatchObject({
-    collection_minor: '800',
+    collection_minor: '1800',
     reversal_minor: '-400',
     refund_minor: '-1025',
     converted_egp_exact: '0.0',
-    pending_fx_count: 4,
+    pending_fx_count: 6,
   });
   for (const partition of [
     aggregateResult.data.workspaces,

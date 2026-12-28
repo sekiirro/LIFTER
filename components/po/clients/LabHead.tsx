@@ -1,0 +1,74 @@
+'use client';
+
+/** In a Lab the client's own header folds into the bar above it. Nothing of this page's styles reaches the Labs. */
+import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import { CompactClientHeader } from '../../client-record/CompactClientHeader';
+import { StatusPill, type StatusKey } from '../../ds/StatusPill';
+import { useShellCopy } from '../../shell/wo/hooks';
+import { sayIn } from './kit';
+import type { Life } from './model';
+import { fileHref, lifeWords, listHref, sectionNames, TABS } from './Record';
+
+const TONE: Record<string, StatusKey> = {
+  pending_approval: 'pending',
+  active: 'active',
+  expiring: 'expiring',
+  expired: 'expired',
+  frozen: 'frozen',
+};
+export function LabHead({
+  id,
+  ws,
+  name,
+  life,
+  tab,
+  list,
+  place,
+}: {
+  id: string;
+  ws: string;
+  name: string;
+  life: Life;
+  tab: 'nutrition' | 'workout';
+  list: string;
+  place: PlaceInList | null;
+}) {
+  const { locale } = useShellCopy(),
+    { t, n } = sayIn(locale),
+    names = sectionNames(t),
+    word = lifeWords(sayIn(locale))[life];
+  const step = (x: PlaceInList['prev'] | undefined, l: string) =>
+    x
+      ? { href: fileHref(x.id, x.ws, tab, list), label: `${l}: ${x.name}` }
+      : null;
+  return (
+    <CompactClientHeader
+      rtl={locale === 'ar'}
+      back={{ href: listHref(list, ws), label: t('Clients', 'العملاء') }}
+      name={name}
+      status={
+        <StatusPill status={TONE[life] ?? 'awaitingActivation'}>
+          {word}
+        </StatusPill>
+      }
+      tabs={TABS.map((x) => ({
+        id: x,
+        label: names[x],
+        href: fileHref(id, ws, x, list),
+      }))}
+      active={tab}
+      tabsLabel={t('Sections', 'الأقسام')}
+      prev={step(place?.prev, t('Previous', 'السابق'))}
+      next={step(place?.next, t('Next', 'التالي'))}
+      position={
+        place?.position
+          ? t(
+              `${n(place.position)} of ${n(place.total)}`,
+              `${n(place.position)} من ${n(place.total)}`,
+            )
+          : null
+      }
+      orderLabel={t('Clients in this list', 'العملاء اللي في القايمة')}
+    />
+  );
+}

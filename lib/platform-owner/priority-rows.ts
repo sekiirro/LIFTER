@@ -5,6 +5,7 @@ import {
   type PriorityRow,
   type VKind,
 } from '../priorities/model';
+import { waitingSince } from './priority-order';
 import type { PoPriority } from './priority-types';
 
 export function poPriorityKindLabel(kind: PoPriority['kind'], ar: boolean) {
@@ -16,7 +17,8 @@ export function poPriorityKindLabel(kind: PoPriority['kind'], ar: boolean) {
     capacity: ar ? 'سعة مساحة وصلت للحد' : 'Workspace capacity at its limit',
     payroll: ar ? 'شهر مرتبات محتاج اعتماد' : 'Payroll month awaiting approval',
     overdue: ar ? 'أقساط متأخرة' : 'Overdue installments',
-    release: ar ? 'إصدار مجدول' : 'Scheduled release',
+    smaller: ar ? 'تغيير باقة جه ميعاده' : 'Package changes due',
+    release: ar ? 'تحديث مجدول' : 'Scheduled release',
   }[kind];
 }
 
@@ -26,15 +28,18 @@ const KINDS = {
   capacity: 'plan',
   payroll: 'replacement',
   overdue: 'payment',
+  smaller: 'plan',
   release: 'exp_soon',
 } as const satisfies Record<PoPriority['kind'], VKind>;
 
-const GROUPS = {
+/** The bell's groups. It sends the owner to the first item of one. */
+export const PRIORITY_GROUPS = {
   fx_pending: 'late',
   registration: 'decide',
   capacity: 'decide',
   payroll: 'decide',
   overdue: 'late',
+  smaller: 'decide',
   release: 'subs',
 } as const;
 
@@ -44,7 +49,7 @@ export function poPriorityCopy(locale: Lang) {
     ...copyFor(locale),
     g_late: ar ? 'المدفوعات وأسعار الصرف' : 'Payments and exchange rates',
     g_decide: ar ? 'قرارات المنصة' : 'Platform decisions',
-    g_subs: ar ? 'الإصدارات' : 'Releases',
+    g_subs: ar ? 'التحديثات' : 'Releases',
     gd_late: '',
     gd_decide: '',
     gd_subs: '',
@@ -75,7 +80,8 @@ export function mapPoPrioritiesToRows(
   return items.map((item) => {
     const title = poPriorityKindLabel(item.kind, ar);
     const kind = KINDS[item.kind];
-    const group = GROUPS[item.kind];
+    const group = PRIORITY_GROUPS[item.kind];
+    const since = waitingSince(item);
     const status =
       item.kind === 'overdue'
         ? ar
@@ -103,17 +109,14 @@ export function mapPoPrioritiesToRows(
         icon: KIND_ICON[kind],
         label: status,
       },
-      time: date.format(new Date(item.createdAt)),
+      // An unknown start is left out, never replaced by another date.
+      time: since ? date.format(new Date(since)) : '',
       arrived: Date.parse(item.createdAt),
       hasArrival: true,
       due: null,
       dueDays: null,
       read: item.read,
       readAt: null,
-      platform: {
-        label: title,
-        destination: ar ? 'افتح التفاصيل' : 'Open details',
-      },
     };
   });
 }

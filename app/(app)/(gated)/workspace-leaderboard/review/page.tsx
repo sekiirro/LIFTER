@@ -1,6 +1,9 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { WoReviewView } from '../../../../../components/leaderboard/wo/WoReviewView';
+import {
+  LiveLeaderboard,
+  LiveLeaderboards,
+} from '../../../../../components/po/leaderboard/Live';
 import { PermissionDenied } from '../../../../../components/shell/wo/states';
 import { requireActor } from '../../../../../lib/auth/actor';
 import {
@@ -9,23 +12,18 @@ import {
 } from '../../../../../lib/design/preferences';
 import { getMessages } from '../../../../../lib/i18n/index';
 import { canDecideLeaderboard } from '../../../../../lib/leaderboard/authorization';
-import { readPendingCandidate } from '../../../../../lib/leaderboard/service';
+import {
+  readLeaderboards,
+  readLedger,
+} from '../../../../../lib/platform-owner/leaderboard.server';
+import { workspaceIsThere } from '../../../../../lib/platform-owner/workspace-studio-page.server';
 import { isUuid } from '../../../../../lib/registration-links/validation';
-import {
-  decideLeaderboardAction,
-  generateLeaderboardAction,
-} from '../../../workspace-leaderboard/actions';
-import {
-  loadViewableWorkspaces,
-  selectWorkspace,
-} from '../../../workspace-leaderboard/workspaces';
 
 export const dynamic = 'force-dynamic';
 
 /**
- * FR-003/FR-028: Platform Owner review of the pending monthly candidate. It
- * shows rank and username only; the WhatsApp verification happens off-app.
- * Other staff roles get a distinct PO-only permission-denied state (ERR-02), not a 404.
+ * FR-003/FR-028: the Platform Owner's leaderboard, opened at the month that waits for a decision. The WhatsApp
+ * verification happens off-app. Other staff roles get a distinct PO-only permission-denied state (ERR-02), not a 404.
  */
 export default async function LeaderboardReviewPage({
   searchParams,
@@ -58,32 +56,14 @@ export default async function LeaderboardReviewPage({
       />
     );
   }
-  const workspaces = await loadViewableWorkspaces(actor, requested);
-  if (!workspaces) throw new Error('leaderboard_review_unavailable');
-  const workspace = selectWorkspace(workspaces, requested);
-  if (!workspace) notFound();
-  const pending = await readPendingCandidate(actor, workspace.id);
-  if (pending.status === 'not_permitted') notFound();
-  if (pending.status === 'unavailable')
-    throw new Error('leaderboard_review_unavailable');
-
+  if (requested === undefined)
+    return <LiveLeaderboards first={readLeaderboards(m['wo.ironGym'])} />;
+  if (!isUuid(requested) || (await workspaceIsThere(requested)) === false)
+    notFound();
   return (
-    <WoReviewView
-      locale={locale}
-      workspaceId={workspace.id}
-      workspaceName={workspace.name}
-      workspaces={workspaces}
-      pending={
-        pending.status === 'pending' && pending.entries.length > 0
-          ? {
-              publicationId: pending.publicationId,
-              periodMonth: pending.periodMonth,
-              entries: pending.entries,
-            }
-          : null
-      }
-      decide={decideLeaderboardAction}
-      generate={generateLeaderboardAction}
+    <LiveLeaderboard
+      ws={requested}
+      first={readLedger(requested).then((r) => (r === 'missing' ? null : r))}
     />
   );
 }

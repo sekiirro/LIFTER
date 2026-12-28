@@ -17,13 +17,13 @@ import {
 
 // F22 T017 (FR-004; S57-PO-9): the shared F17 read-only print view renders a
 // client projection with no second renderer, in both locales.
-function payload(locale: 'en' | 'ar') {
+function payload() {
   const result = projectClientWorkoutPlan(rawOk(), {
     planId: PLAN_ID,
     revisionNumber: 2,
   });
   if (result.status !== 'ok') throw new Error('projection');
-  return buildClientWorkoutPayload(result.projection, locale);
+  return buildClientWorkoutPayload(result.projection);
 }
 
 describe('client workout print view reuse', () => {
@@ -31,7 +31,7 @@ describe('client workout print view reuse', () => {
     'renders names, live videos, notes and alternatives from the projection (%s)',
     (locale) => {
       const html = renderToStaticMarkup(
-        <WorkoutPrintView payload={payload(locale)} locale={locale} />,
+        <WorkoutPrintView payload={payload()} locale={locale} />,
       );
       expect(html).toContain('Bench Press');
       expect(html).toContain('Dumbbell Press');
@@ -45,7 +45,7 @@ describe('client workout print view reuse', () => {
 
   it('contains nothing but the projection: no ids, workspace or staff attribution', () => {
     const html = renderToStaticMarkup(
-      <WorkoutPrintView payload={payload('en')} locale="en" />,
+      <WorkoutPrintView payload={payload()} locale="en" />,
     );
     for (const forbidden of [
       '00000000-0000-4000-8000',

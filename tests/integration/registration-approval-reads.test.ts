@@ -14,7 +14,7 @@ import {
   type Purchase,
 } from './registration-approval-payment-fixture';
 import { probe } from './registration-approval-fixture';
-import { createRecoveryClientTarget } from './client-accounts-fixture';
+import { createRecoveryClientTarget, pending } from './client-accounts-fixture';
 import {
   call as callApproval,
   request as approvalRequest,
@@ -614,7 +614,10 @@ it('T063 mutation probe: removing the status filter makes the Pending assertion 
 });
 
 it('T063 mutation probe: removing workspace scope leaks totals across tenants', async () => {
+  // Somebody waiting in another workspace, whatever ran before this file.
+  const elsewhere = await clientContext();
   await probe(async (tx) => {
+    await pending(tx, elsewhere);
     const [row] =
       await tx`select pg_catalog.pg_get_functiondef('public.registration_approval_queue(uuid,text,uuid,integer)'::regprocedure) as definition`;
     const original = row!.definition as string;

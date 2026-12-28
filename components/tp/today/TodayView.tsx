@@ -211,7 +211,7 @@ export function TodayView({
     x.summaryClear;
 
   return (
-    <div className="tp-today" dir={dir} data-tour="tp-title">
+    <main className="tp-today" dir={dir} data-tour="tp-title">
       <header className="tp-today-head">
         <div className="grid min-w-0 gap-1">
           <p className="m-0 text-subheadline text-label-secondary">
@@ -357,7 +357,7 @@ export function TodayView({
           />
         </aside>
       </div>
-    </div>
+    </main>
   );
 }
 
@@ -534,7 +534,11 @@ function Horizon({
   const empty = dated.length === 0;
 
   return (
-    <section className="tp-horizon" aria-labelledby="tp-horizon-title">
+    <section
+      className="tp-horizon"
+      aria-labelledby="tp-horizon-title"
+      data-tour="tp-today-week"
+    >
       <div className="tp-horizon-head">
         <h2 id="tp-horizon-title" className="tp-section-title">
           {t.horizonTitle}

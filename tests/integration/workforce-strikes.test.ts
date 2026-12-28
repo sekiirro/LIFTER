@@ -8,6 +8,7 @@ import {
   graph,
   type Context,
 } from './registration-approval-fixture';
+import { trainingDay } from './support/training-day';
 
 const db = sql();
 afterAll(() => db.end());
@@ -163,7 +164,11 @@ async function seedPlanPair(
       const operationKey = randomUUID();
       const content =
         kind === 'workout'
-          ? { schema_version: 1, days: [], notes: 'strike boundary fixture' }
+          ? {
+              schema_version: 1,
+              days: [trainingDay],
+              notes: 'strike boundary fixture',
+            }
           : {
               schemaVersion: 1,
               structure: 'single_day',

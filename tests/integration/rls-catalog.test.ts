@@ -57,6 +57,111 @@ const signupPrivate = [
   'redeem_signup_admission_ticket',
   'signup_guard_attempt_delete',
 ];
+// Forms Studio (20270304001000, 20270304002000): reached only through its public functions and the daily job.
+const formsStudioPrivate = [
+  'checkin_followup_state',
+  'deliver_form_once',
+  'form_draft_removable',
+  'form_policy_on_ends_pause',
+  'form_send_on',
+  'form_studio_clients',
+  // 20270319001000: one switch for automatic sending.
+  'forms_sending_activate',
+  'forms_sending_deactivate',
+  'forms_sending_status',
+  'guard_checkin_confirmation',
+  'keep_weekly_checkin_history',
+  'move_form_sending',
+  'stamp_form_draft_edit',
+];
+// The Platform Owner's money pages. They read for the public functions that have asked who it is.
+const poFinancePrivate = [
+  // The credit of an upgrade after a refund, and a smaller package agreed for the next renewal.
+  'close_subscription_downgrade',
+  'guard_subscription_downgrade',
+  'subscription_downgrade_now',
+  'subscription_last_version',
+  // A smaller package inside a paid term (20270328010400).
+  'guard_package_change',
+  'renewed_term_money',
+  'smaller_facts',
+  'smaller_packages_due',
+  'smaller_quote',
+  'smaller_sources',
+  'subscription_current_version',
+  'subscription_upgrade_credit',
+  'guard_refund_reason',
+  'guard_upgrade_rate',
+  'p7_close_due_months',
+  'p7_close_month',
+  'p7_salaries_due',
+  'p7_salary_stage',
+  'po_money_lines',
+  'po_money_names',
+  'po_plan_steps',
+  'po_rate_may_be_typed',
+  'po_refund_state',
+  'po_step_key',
+  'seed_upgrade_rate',
+];
+// The Platform Owner's Packages page.
+const poPackagesPrivate = [
+  'po_package_people',
+  'po_package_same',
+  'po_package_terms_ok',
+  'po_packages_wall',
+];
+// Sending nutrition and workout templates to other workspaces.
+const poSharingPrivate = [
+  'nutrition_template_places',
+  'workout_template_left_out',
+  'workout_template_places',
+  'workout_template_to_share',
+  'workout_template_trouble',
+  'workout_title_may_travel',
+  'workspace_people_words',
+];
+// The Platform Owner's Clients pages.
+const poClientsPrivate = [
+  'client_entitlements',
+  'client_terms',
+  'client_weeks',
+  'po_client_list',
+  'po_client_question',
+  'po_client_question_problem',
+  'subscription_family',
+];
+// The Platform Owner's Workspaces page.
+const poWorkspacesPrivate = [
+  'finish_owner_on_join',
+  'fold_name',
+  'free_address',
+  'po_finish_owner',
+  'po_hold_people',
+  'po_is_already',
+  'po_put_features',
+  'po_put_limits',
+  'po_put_look',
+  // One published look per workspace: one writer, a version for every part, a draft for every person.
+  'look_branding_parts',
+  'look_branding_published',
+  'look_versions',
+  'look_lock',
+  'look_write',
+  'po_put_owner',
+  'po_put_packages',
+  'po_put_rate',
+  'po_spread_rate',
+  'po_stop',
+  'po_workspace_facts',
+  'po_workspace_list',
+  'po_workspace_mark',
+  'po_workspace_parts',
+  'po_workspace_row',
+  'po_workspace_stamps',
+  'staff_invitation',
+  'workspace_rate',
+];
 // Spec 023 private helpers.
 const f23Private = [
   'f23_adherence_question_valid',
@@ -85,6 +190,7 @@ const f23Private = [
   'f23_weekly_checkin_run',
   'f23_weekly_checkin_schedule_activate',
   'f23_weekly_checkin_schedule_deactivate',
+  'f23_weekly_checkin_tick', // 20270319001000
   'f23_write_measurement_correction',
   'f23_derived_uuid_v4',
   'f23_food_request_audit',
@@ -101,6 +207,7 @@ const f24Private = [
   'f24_client_rankable',
   'f24_current_view',
   'f24_eligibility_facts',
+  'f24_first_five',
   'f24_guard_current',
   'f24_guard_entry',
   'f24_guard_publication',
@@ -149,14 +256,45 @@ const p7PlanDelayPrivate = [
   'guard_workforce_plan_delay_immutable',
   'record_due_workforce_strikes',
 ];
+// Plan books: what a configuration may say, and who may reach an uploaded design.
+const planBooksInvoker = [
+  'book_artwork_files',
+  'book_artwork_object',
+  'book_artwork_pages_valid',
+  'default_document_config',
+  'document_config_artworks_ready',
+  'is_valid_document_slot_v2',
+];
+/** Asked by storage policies, for whoever is asking. */
+const planBooksPolicies = [
+  'book_artwork_object_expected',
+  'book_artwork_object_visible',
+  'book_logo_read_allowed',
+];
+const planBooksPrivate = [
+  ...planBooksInvoker,
+  ...planBooksPolicies,
+  'book_artwork_published',
+];
+// The food library and the one rule for who may read a food.
+const foodLibraryPrivate = [
+  'food_library_admit',
+  'food_library_entry',
+  'food_library_may_see',
+  'food_weighing_of',
+];
 const privateAuthenticated = [
   'f15_alert_trainer_assignment_visible',
   'purge_retention_for_platform_owner',
   'retention_purge_audit_context_allows',
   'po_theme_asset_storage_read_allowed',
   'workspace_feature_enabled',
+  // Asked by the food policies, so whoever reads foods has to be able to run it.
+  'foods_open_to_me',
 ];
 const poPrivate = [
+  'po_tour_is_live',
+  'po_tour_json',
   'workspace_feature_allows_capability',
   'enforce_workspace_seat_limit',
   'guard_staff_role_capacity',
@@ -168,6 +306,14 @@ const poPrivate = [
   'po_skip_suspended_workspace_notice',
   'po_login_asset_proxy_read_allowed',
   'po_priority_source',
+  'po_fx_waiting_lines',
+  'po_open_installments',
+  'workspace_full_kinds',
+  'workspace_full_seats',
+  'record_workspace_full',
+  'track_workspace_full',
+  'settle_workspace_full',
+  'check_workspace_full',
   'po_submission_revision_identifier',
   'po_theme_preset_valid',
 ];
@@ -239,6 +385,12 @@ const brandingPrivate = [
   'branding_gc_finalize',
   'branding_gc_lock_object',
   'branding_publish',
+  'branding_publish_mine',
+  'branding_part_from',
+  'branding_draft_mine',
+  'branding_touch',
+  'branding_draft_open',
+  'branding_draft_take',
   'branding_render_handles_cleanup',
   'branding_asset_context',
   'branding_staging_upload_allowed',
@@ -293,6 +445,21 @@ const deletionPrivate = [
 afterAll(async () => {
   await db.end();
 });
+
+// Releases: one rule for who gets an update and its pictures, and how one is written.
+const releasesPrivate = [
+  'can_read_release_media',
+  'my_release_places',
+  'my_releases',
+  'release_content',
+  'release_note_change',
+  'release_put_targets',
+  'release_reach',
+  'release_screens',
+  'release_write_ok',
+];
+// Asked by the storage policy, so the person who asks for a picture has to be able to run it.
+const releasesPolicies = ['can_read_release_media'];
 
 describe('recovery security catalog', () => {
   it('forces RLS with no policies and no API privileges', async () => {
@@ -355,6 +522,84 @@ describe('recovery security catalog', () => {
     }
   });
 });
+
+// 20270306*: points history, overdue check-ins, points and pay, the Team page. All private: no role but postgres may run them.
+const p7PointsDefiner = [
+  'p7_evaluate_checkins',
+  'p7_guard_paid_quality_month',
+  'p7_guard_point_moved_once',
+  'p7_may_charge_checkin',
+  'staff_is_leaving',
+];
+const p7PointsInvoker = [
+  'p7_checkin_answered_in_time',
+  // A procedure that commits after each workspace, so PostgreSQL allows it neither SECURITY DEFINER nor SET.
+  'p7_checkin_delay_run',
+  'p7_payable_total',
+  'p7_payroll_rows',
+  'p7_points_are_paid',
+  'p7_points_pay',
+  'p7_points_pay_json',
+  'p7_points_pay_lock',
+  'p7_salary_blocked',
+  'p7_salary_currency',
+  'p7_salary_sum',
+];
+
+// 20270320*: what a workout plan may carry to another client, and what may be published.
+const workoutBoundaryPrivate = [
+  'workout_for_other_client',
+  'workout_names_of',
+  'workout_person',
+  'workout_publish_stop',
+  'workout_shape',
+  'workout_spoken_lines',
+  'workout_title_is_training',
+  'workout_words_of_library',
+];
+const workoutBoundaryInvoker = [
+  'workout_publish_stop',
+  'workout_shape',
+  'workout_spoken_lines',
+  'workout_title_is_training',
+];
+
+const exerciseLibraryPrivate = [
+  'exercise_library_beside',
+  'exercise_library_blank_ok',
+  'exercise_library_carry',
+  'exercise_library_differs',
+  'exercise_library_draft',
+  'exercise_library_draft_ok',
+  'exercise_library_effective',
+  'exercise_library_fields_ok',
+  'exercise_library_hash',
+  'exercise_library_may',
+  'exercise_library_movement_ok',
+  'exercise_library_override',
+  'exercise_library_own',
+  'exercise_library_part',
+  'exercise_library_private',
+  'exercise_library_publish',
+  'exercise_library_read',
+  'exercise_library_set',
+  'exercise_library_shared',
+  'exercise_library_taken',
+  'exercise_library_video_counts',
+  'exercise_library_whole',
+] as const;
+// They only work with what they are handed.
+const exerciseLibraryInvoker: readonly string[] = [
+  'exercise_library_blank_ok',
+  'exercise_library_differs',
+  'exercise_library_draft_ok',
+  'exercise_library_effective',
+  'exercise_library_fields_ok',
+  'exercise_library_hash',
+  'exercise_library_override',
+  'exercise_library_read',
+  'exercise_library_whole',
+];
 
 describe('tenancy security catalog (T007)', () => {
   it.each(['staff_profiles', 'workspaces', 'workspace_memberships'])(
@@ -451,6 +696,38 @@ describe('tenancy security catalog (T007)', () => {
           ...deletionPrivate,
           ...approvalFunctions.map((signature) => signature.split('(')[0]!),
           'client_has_access',
+          // One person's story for the Registration approvals page.
+          'registration_approval_story',
+          // Spellings of one name, for the Registration review page.
+          'registration_name_key',
+          // Seats are taken when a subscription starts.
+          'workspace_client_room',
+          'guard_subscription_start_seat',
+          'guard_registration_link_room',
+          'workspace_seat_states',
+          'workspace_look_visible',
+          // Team, Performance: every answered check-in of a month, for the platform owner's reading.
+          'po_checkin_marks',
+          // The Platform Owner's Registration links page.
+          'po_registration_link_rows',
+          'po_registration_link_items',
+          'registration_link_message_ok',
+          // Nutrition templates: facts of every saved plan version, for searching.
+          'nutrition_document_facts',
+          'nutrition_plan_facts_write',
+          'nutrition_plan_facts_on_save',
+          'nutrition_for_other_client',
+          'nutrition_named_after_template',
+          // Nutrition Lab: the food import, its search text, and plans that leave a template without its targets.
+          'nutrition_lab_import_food',
+          'normalize_search_text_v2',
+          'nutrition_without_targets',
+          ...releasesPrivate,
+          // Exercise Library: optional fields, the private queue and taking a step back.
+          ...exerciseLibraryPrivate,
+          ...workoutBoundaryPrivate,
+          // Exercise Lab: a published plan keeps the name it had.
+          'name_workout_revision',
           'client_note_trim_whitespace',
           'can_read_staff_display_name',
           'can_write_staff_display_name',
@@ -477,6 +754,9 @@ describe('tenancy security catalog (T007)', () => {
           ...p7Private,
           'p7_checkin_late_penalty_after_insert',
           'p7_record_checkin_delay_penalty',
+          ...p7PointsDefiner,
+          ...p7PointsInvoker,
+          'staff_look_is_valid',
           ...p7StrikePrivate,
           ...p7PlanDelayPrivate,
           ...privateAuthenticated,
@@ -500,6 +780,14 @@ describe('tenancy security catalog (T007)', () => {
           'f15_latest_published_terms_version',
           'f15_renewal_auto_delivery_trigger',
           'f15_valid_presentation',
+          ...formsStudioPrivate,
+          ...poWorkspacesPrivate,
+          ...poPackagesPrivate,
+          ...poClientsPrivate,
+          ...poSharingPrivate,
+          ...poFinancePrivate,
+          ...planBooksPrivate,
+          ...foodLibraryPrivate,
           'f17_has_authoritative_submitted_intake',
           'guard_active_assignment_policy_occurrence',
           'guard_platform_master_intake_template',
@@ -746,10 +1034,15 @@ describe('tenancy security catalog (T007)', () => {
     for (const row of rows) {
       const expectedDefiner = ![
         // Union of F15/F16 and client-notes intentionally invoker-mode functions.
+        ...planBooksInvoker,
         'f23_checkin_reminders_run',
         'f23_weekly_checkin_run',
         'f23_weekly_checkin_schedule_activate',
         'f23_weekly_checkin_schedule_deactivate',
+        'f23_weekly_checkin_tick',
+        'forms_sending_activate',
+        'forms_sending_deactivate',
+        'forms_sending_status',
         'f23_subscription_expiry_cairo_hour_due',
         'f23_subscription_expiry_schedule_run',
         'f23_subscription_expiry_schedule_activate',
@@ -765,6 +1058,8 @@ describe('tenancy security catalog (T007)', () => {
         'f15_alert_schedule_immutable',
         'f15_alert_schedule_run',
         // F15 delivery primitive mutates only the caller-locked policy transaction and is invoker-mode.
+        'deliver_form_once',
+        'form_send_on',
         'f15_deliver_single_policy',
         'f15_builder_dependencies_valid',
         'is_valid_document_config',
@@ -852,15 +1147,46 @@ describe('tenancy security catalog (T007)', () => {
         'f17_client_safe_set',
         'f17_client_safe_item',
         'f17_client_safe_workout_document',
+        ...p7PointsInvoker,
+        'staff_look_is_valid',
+        // Workspaces: they only work with what they are handed.
+        'fold_name',
+        'po_is_already',
+        'po_stop',
+        'po_workspace_stamps',
+        // Money pages: only makes one key out of another.
+        'po_step_key',
         'p7_payroll_lineage',
         'p7_payroll_lock',
         'p7_reject_immutable_write',
         'p7_earn_sales_productivity_unit',
         'p7_backfill_sales_productivity_units',
         'p7_require_payroll_employee',
+        // Releases: they only work with what they are handed, inside definer callers.
+        'release_content',
+        'release_screens',
+        'release_write_ok',
+        // Only turn one shape of a look into another.
+        'look_branding_parts',
+        'branding_part_from',
+        // Only turns one word into another.
+        'food_weighing_of',
+        // Run only inside their definer callers, which decide who is asking.
+        'po_registration_link_rows',
+        'po_registration_link_items',
+        'registration_link_message_ok',
+        'nutrition_document_facts',
+        'nutrition_for_other_client',
+        'nutrition_named_after_template',
+        'normalize_search_text_v2',
+        'nutrition_without_targets',
+        'p7_salary_stage',
+        ...exerciseLibraryInvoker,
+        ...workoutBoundaryInvoker,
       ].includes(row.proname);
       expect(row.prosecdef, row.proname).toBe(expectedDefiner);
-      expect(row.proconfig).toContain('search_path=""');
+      if (row.proname !== 'p7_checkin_delay_run')
+        expect(row.proconfig).toContain('search_path=""');
       expect(row.owner).toBe(
         brandingFunctionOwners[row.proname] ??
           (brandingPrivate.includes(row.proname)
@@ -974,6 +1300,32 @@ describe('tenancy security catalog (T007)', () => {
         expect(row.authenticated_execute, row.proname).toBe(false);
         expect(row.service_role_execute, row.proname).toBe(false);
       }
+      if (releasesPrivate.includes(row.proname)) {
+        expect(row.authenticated_execute, row.proname).toBe(
+          releasesPolicies.includes(row.proname),
+        );
+        expect(row.service_role_execute, row.proname).toBe(false);
+        continue;
+      }
+      if (planBooksPrivate.includes(row.proname)) {
+        expect(row.authenticated_execute, row.proname).toBe(
+          planBooksPolicies.includes(row.proname),
+        );
+        expect(row.service_role_execute, row.proname).toBe(false);
+        continue;
+      }
+      if (
+        formsStudioPrivate.includes(row.proname) ||
+        poWorkspacesPrivate.includes(row.proname) ||
+        poPackagesPrivate.includes(row.proname) ||
+        poClientsPrivate.includes(row.proname) ||
+        poSharingPrivate.includes(row.proname) ||
+        poFinancePrivate.includes(row.proname)
+      ) {
+        expect(row.authenticated_execute, row.proname).toBe(false);
+        expect(row.service_role_execute, row.proname).toBe(false);
+        continue;
+      }
       if (row.proname === 'archive_f15_selection_update') {
         expect(row.service_role_execute, row.proname).toBe(false);
       }
@@ -990,7 +1342,11 @@ describe('tenancy security catalog (T007)', () => {
         expect(row.service_role_execute, row.proname).toBe(false);
         continue;
       }
-      if (row.proname === 'staff_display_name_is_valid') {
+      // Read by a check on staff_profiles, so whoever writes a profile has to be able to run it.
+      if (
+        row.proname === 'staff_display_name_is_valid' ||
+        row.proname === 'staff_look_is_valid'
+      ) {
         expect(row.service_role_execute, row.proname).toBe(true);
       }
       if (row.proname.startsWith('f24_')) {
@@ -1018,11 +1374,15 @@ describe('tenancy security catalog (T007)', () => {
           'branding_asset_attach',
           'branding_asset_detach',
           'branding_publish',
+          'branding_publish_mine',
+          'branding_draft_open',
+          'branding_draft_take',
           'branding_current_read',
           'branding_draft_read',
           'branding_draft_asset_read_allowed',
           'branding_staging_upload_allowed',
           'deletion_actor_is_denied',
+          'staff_look_is_valid',
           'staff_display_name_is_valid',
         ].includes(row.proname) ||
           (!row.proname.startsWith('f12_') &&
@@ -1033,6 +1393,28 @@ describe('tenancy security catalog (T007)', () => {
             !assignmentPrivate.includes(row.proname) &&
             !deletionPrivate.includes(row.proname) &&
             ![
+              'registration_approval_story',
+              'registration_name_key',
+              'workspace_client_room',
+              'guard_subscription_start_seat',
+              'guard_registration_link_room',
+              'workspace_seat_states',
+              'workspace_look_visible',
+              'po_checkin_marks',
+              'po_registration_link_rows',
+              'po_registration_link_items',
+              'registration_link_message_ok',
+              'nutrition_document_facts',
+              'nutrition_plan_facts_write',
+              'nutrition_plan_facts_on_save',
+              'name_workout_revision',
+              'nutrition_for_other_client',
+              'nutrition_named_after_template',
+              'nutrition_lab_import_food',
+              'nutrition_without_targets',
+              ...foodLibraryPrivate,
+              ...exerciseLibraryPrivate,
+              ...workoutBoundaryPrivate,
               'capture_workforce_checkin_pending',
               'guard_workforce_checkin_transition',
               'p7_guard_refund_review_mutation',
@@ -1040,6 +1422,8 @@ describe('tenancy security catalog (T007)', () => {
               'p7_recheck_f19_earned_actor',
               'p7_checkin_late_penalty_after_insert',
               'p7_record_checkin_delay_penalty',
+              ...p7PointsDefiner,
+              ...p7PointsInvoker,
               'f15_deliver_single_policy',
               'f15_builder_dependencies_valid',
               'is_valid_document_config',
@@ -2169,7 +2553,7 @@ describe('registration security catalog', () => {
       }
       const triggers =
         await db`select tgname,tgenabled,tgdeferrable,tginitdeferred from pg_trigger where tgrelid=${'public.' + table}::regclass and not tgisinternal`;
-      expect(triggers.length).toBe(table === 'registration_links' ? 8 : 5);
+      expect(triggers.length).toBe(table === 'registration_links' ? 9 : 5);
       for (const t of triggers) {
         expect(t.tgenabled).toBe('O');
         if (t.tgname.includes('schedule') || t.tgname.endsWith('_issued'))
@@ -2500,6 +2884,15 @@ describe('registration security catalog', () => {
         tgdeferrable: false,
         tginitdeferred: false,
         proname: 'guard_registration_link_promotion_period',
+      },
+      {
+        tgname: 'registration_links_room_guard',
+        relname: 'registration_links',
+        type: 7,
+        tgenabled: 'O',
+        tgdeferrable: false,
+        tginitdeferred: false,
+        proname: 'guard_registration_link_room',
       },
       {
         tgname: 'registration_links_schedule',
@@ -3676,6 +4069,12 @@ describe('package tier name security catalog (T078)', () => {
           type: 19,
           tgenabled: 'O',
         },
+        // A month whose points are in a paid salary takes no new results.
+        {
+          tgname: 'p7_monthly_quality_revisions_paid_month',
+          type: 7,
+          tgenabled: 'O',
+        },
       ].sort((a, b) => a.tgname.localeCompare(b.tgname)),
     );
 
@@ -3760,10 +4159,12 @@ describe('P7 T017/T026/T027 payroll security catalog', () => {
     'public.p7_monetary_payroll_inputs',
     'public.p7_payroll_snapshots',
     'public.p7_payroll_approvals',
+    'public.p7_point_values',
   ];
   const publicFunctions = [
+    'public.p7_set_point_value(uuid,date,bigint,text,integer,uuid)',
     'public.p7_set_basic_salary(uuid,date,text,bigint,text,integer,uuid)',
-    'public.p7_post_monetary_payroll_input(uuid,date,text,bigint,text,uuid,uuid,uuid)',
+    'public.p7_post_monetary_payroll_input(uuid,date,text,bigint,text,uuid,uuid,uuid,text)',
     'public.p7_create_payroll_snapshot(uuid,date,uuid)',
     'public.p7_approve_external_payroll(uuid,date,uuid,integer,bigint,text,uuid)',
   ];
@@ -4240,7 +4641,7 @@ describe('P7 T036 follow-up dispute security catalog', () => {
   it('exposes dispute RPCs only to authenticated callers through hardened definer functions', async () => {
     for (const signature of [
       'public.open_workforce_checkin_dispute(uuid,uuid,text,uuid)',
-      'public.resolve_workforce_checkin_dispute(uuid,uuid,text,text,uuid)',
+      'public.resolve_workforce_checkin_dispute(uuid,uuid,text,text,uuid,text)',
       'public.p7_list_followup_disputes(uuid,integer,timestamptz,uuid)',
     ]) {
       const [fn] = await db`

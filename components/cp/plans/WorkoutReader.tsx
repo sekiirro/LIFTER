@@ -327,6 +327,7 @@ export function WorkoutReader({
         <div
           role="tablist"
           aria-label={t('workout.days')}
+          data-tour="workout-days"
           className={styles.tabs}
           onKeyDown={onKey}
         >
@@ -445,7 +446,7 @@ export function WorkoutReader({
                   ) : null}
                 </header>
                 {day.items.length ? (
-                  <ol className={styles.list}>
+                  <ol className={styles.list} data-tour="workout-exercises">
                     {day.items.map((item, i) => (
                       <Exercise
                         key={i}

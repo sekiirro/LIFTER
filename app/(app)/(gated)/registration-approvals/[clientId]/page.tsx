@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { requireActor } from '../../../../../lib/auth/actor';
 import { roleHasCapability } from '../../../../../lib/auth/capabilities';
 import {
-  readRegistrationApprovalCorrection,
   readRegistrationApprovalPaymentContext,
   readSubscriptionCommission,
 } from '../../../../../lib/registration-approval/read';
@@ -19,6 +18,8 @@ import { getMessages } from '../../../../../lib/i18n/index';
 import { isUuid } from '../../../../../lib/registration-links/validation';
 import { devWorstCaseItems } from '../../../../../lib/registration-approval/dev-worst-case';
 import { QUEUE_TABS } from '../../../../../lib/registration-approval/queue-model';
+import { LiveReview } from '../../../../../components/po/approval-detail/LiveReview';
+import { readReview } from '../../../../../lib/platform-owner/registration-approvals.server';
 import { ApprovalReview } from '../../../../../components/registration-approval/ApprovalReview';
 import { RegistrationReviewDialog } from '../../../../../components/registration-approval/RegistrationReviewDialog';
 
@@ -53,6 +54,19 @@ export default async function RegistrationApprovalReviewPage({
     !(await cachedWorkspaceExists(workspace))
   )
     notFound();
+  // The Platform Owner's own page. What follows is the Workspace Owner's.
+  if (actor.role === 'platform_owner') {
+    const story = await readReview(workspace, clientId);
+    if (story === 'missing') notFound();
+    return (
+      <LiveReview
+        key={workspace}
+        who={actor.userId}
+        ws={workspace}
+        story={story}
+      />
+    );
+  }
   const store = await cookies();
   const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
@@ -127,13 +141,6 @@ export default async function RegistrationApprovalReviewPage({
         </p>
       </>,
     );
-  const correctionResult =
-    actor.role === 'platform_owner'
-      ? await readRegistrationApprovalCorrection({
-          workspaceId: workspace,
-          clientId,
-        })
-      : null;
   const reviewItem = (
     result as { item: { approval_state?: string; name: string } }
   ).item;
@@ -150,8 +157,7 @@ export default async function RegistrationApprovalReviewPage({
     obligations?: unknown[];
   } | null;
   const commissionResult =
-    paymentContextOk?.status === 'ok' &&
-    (actor.role === 'platform_owner' || actor.role === 'workspace_owner')
+    paymentContextOk?.status === 'ok'
       ? await readSubscriptionCommission({
           workspaceId: workspace,
           subscriptionId: paymentContextOk.subscriptionId!,
@@ -178,9 +184,6 @@ export default async function RegistrationApprovalReviewPage({
       messages={m}
       locale={locale}
       backHref={back}
-      correctionContext={
-        correctionResult?.status === 'ok' ? correctionResult : null
-      }
       paymentContextStatus={paymentContextStatus}
       paymentContext={
         paymentContextOk?.status === 'ok'

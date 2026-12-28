@@ -1,11 +1,7 @@
 import { beforeEach, expect, it, vi } from 'vitest';
-import {
-  publishBrandingAction,
-  saveBrandingAction,
-} from '../../app/(dashboard)/branding/actions';
+import { saveBrandingDraftAction } from '../../app/(dashboard)/branding/actions';
 import { BrandingServiceError } from '../../lib/branding/service';
 import { BrandingValidationError } from '../../lib/branding/validation';
-import { getMessages } from '../../lib/i18n';
 
 const mocks = vi.hoisted(() => ({
   requireActor: vi.fn(),
@@ -13,8 +9,6 @@ const mocks = vi.hoisted(() => ({
   createBrandingService: vi.fn(),
   createSessionClient: vi.fn(),
   saveDraft: vi.fn(),
-  publishDraft: vi.fn(),
-  redirect: vi.fn(),
   revalidatePath: vi.fn(),
 }));
 
@@ -33,7 +27,6 @@ vi.mock('../../lib/branding/service', async (importOriginal) => {
 vi.mock('../../lib/supabase/server', () => ({
   createSessionClient: mocks.createSessionClient,
 }));
-vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
 
 beforeEach(() => {
@@ -43,34 +36,19 @@ beforeEach(() => {
   mocks.createSessionClient.mockResolvedValue({});
   mocks.createBrandingService.mockReturnValue({
     saveDraft: mocks.saveDraft,
-    publishDraft: mocks.publishDraft,
   });
-  mocks.saveDraft.mockResolvedValue({});
-  mocks.publishDraft.mockRejectedValue(
-    new BrandingValidationError('Branding fields are invalid'),
-  );
-  mocks.redirect.mockImplementation(() => {
-    throw new Error('redirect');
-  });
+  mocks.saveDraft.mockResolvedValue({ revision: 4 });
 });
 
-function saveForm({
-  ar = '',
-  en = '',
-}: {
-  ar?: string;
-  en?: string;
-} = {}) {
-  const form = new FormData();
-  form.set('workspaceId', 'workspace-1');
-  form.set('revision', '3');
-  form.set('nameAr', 'اسم المساحة');
-  form.set('nameEn', 'Workspace name');
-  form.set('color', '#123456');
-  form.set('bannerAltAr', ar);
-  form.set('bannerAltEn', en);
-  return form;
-}
+const draft = ({ ar = '', en = '' } = {}) => ({
+  workspaceId: 'workspace-1',
+  expectedRevision: 3,
+  nameAr: 'اسم المساحة',
+  nameEn: 'Workspace name',
+  color: '#123456',
+  bannerAltAr: ar,
+  bannerAltEn: en,
+});
 
 it.each([
   {
@@ -94,9 +72,11 @@ it.each([
 ])(
   'forwards trimmed $label banner alt text with the existing revision',
   async ({ ar, en, expected }) => {
-    await expect(saveBrandingAction(saveForm({ ar, en }))).rejects.toThrow(
-      'redirect',
-    );
+    await expect(saveBrandingDraftAction(draft({ ar, en }))).resolves.toEqual({
+      ok: true,
+      status: 'saved',
+      revision: 4,
+    });
 
     expect(mocks.saveDraft).toHaveBeenCalledWith({
       actor: { id: 'user-1', role: 'owner' },
@@ -108,14 +88,11 @@ it.each([
         bannerAltText: expected,
       },
     });
-    expect(mocks.redirect).toHaveBeenCalledWith(
-      '/branding?workspace=workspace-1&status=saved',
-    );
   },
 );
 
 it('clearing both banner alt fields clears saved alt text', async () => {
-  await expect(saveBrandingAction(saveForm())).rejects.toThrow('redirect');
+  await saveBrandingDraftAction(draft());
 
   expect(mocks.saveDraft).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -129,45 +106,23 @@ it('clearing both banner alt fields clears saved alt text', async () => {
   );
 });
 
-it('maps a stale draft revision to the stale status', async () => {
-  mocks.saveDraft.mockRejectedValue(
-    new BrandingServiceError('Draft revision is stale', 'stale_revision'),
-  );
-
-  await expect(
-    saveBrandingAction(saveForm({ en: 'Description' })),
-  ).rejects.toThrow('redirect');
-
-  expect(mocks.redirect).toHaveBeenCalledWith(
-    '/branding?workspace=workspace-1&status=stale',
-  );
+it.each([
+  ['stale', new BrandingServiceError('Draft is stale', 'stale_revision')],
+  ['invalid', new BrandingValidationError('Branding fields are invalid')],
+  ['unavailable', new Error('down')],
+])('answers %s and never throws', async (code, error) => {
+  mocks.saveDraft.mockRejectedValue(error);
+  await expect(saveBrandingDraftAction(draft())).resolves.toEqual({
+    ok: false,
+    code,
+  });
 });
 
-it('denies publish when an attached banner has both alt fields empty', async () => {
-  const form = new FormData();
-  form.set('workspaceId', 'workspace-1');
-  form.set('revision', '3');
-  mocks.publishDraft.mockRejectedValue(
-    new BrandingValidationError('Banner alt text is required to publish'),
-  );
-
-  await expect(publishBrandingAction(form)).rejects.toThrow('redirect');
-
-  expect(mocks.redirect).toHaveBeenCalledWith(
-    '/branding?workspace=workspace-1&status=invalid_branding',
-  );
-});
-
-it('routes publish validation failures to the generic localized invalid status', async () => {
-  const form = new FormData();
-  form.set('workspaceId', 'workspace-1');
-  form.set('revision', '3');
-
-  await expect(publishBrandingAction(form)).rejects.toThrow('redirect');
-
-  expect(mocks.redirect).toHaveBeenCalledWith(
-    '/branding?workspace=workspace-1&status=invalid_branding',
-  );
-  expect(getMessages('en')).toHaveProperty('branding.invalidFields');
-  expect(getMessages('ar')).toHaveProperty('branding.invalidFields');
+it('writes nothing for somebody who may not manage the branding', async () => {
+  mocks.authorize.mockReturnValue(false);
+  await expect(saveBrandingDraftAction(draft())).resolves.toEqual({
+    ok: false,
+    code: 'unavailable',
+  });
+  expect(mocks.saveDraft).not.toHaveBeenCalled();
 });

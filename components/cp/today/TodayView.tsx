@@ -104,7 +104,11 @@ export function TodayView({
       </header>
 
       {model.actions.length ? (
-        <section className={styles.actions} aria-labelledby="cp-today-actions">
+        <section
+          className={styles.actions}
+          aria-labelledby="cp-today-actions"
+          data-tour="today-waiting"
+        >
           <h2 id="cp-today-actions" className={styles.sectionTitle}>
             <BellRing size={16} strokeWidth={2.2} aria-hidden />
             {t('today.actions.title')}
@@ -157,6 +161,7 @@ export function TodayView({
           <section
             className={`${styles.card} ${styles.hero}`}
             aria-labelledby="cp-today-workout"
+            data-tour="today-workout"
           >
             <span className={styles.badge} aria-hidden>
               <span className={styles.stripes} /> LIFTER
@@ -198,6 +203,7 @@ export function TodayView({
           <section
             className={`${styles.card} ${styles.nutrition}`}
             aria-labelledby="cp-today-nutrition"
+            data-tour="today-nutrition"
           >
             <div className={styles.cardHead}>
               <span className={styles.icon} data-tone="nutrition" aria-hidden>
@@ -241,6 +247,7 @@ export function TodayView({
           <section
             className={`${styles.card} ${styles.progress}`}
             aria-labelledby="cp-today-progress"
+            data-tour="today-progress"
           >
             <div className={styles.cardHead}>
               <span className={styles.icon} data-tone="progress" aria-hidden>
@@ -324,6 +331,7 @@ export function TodayView({
         <section
           className={`${styles.card} ${styles.subscription}`}
           aria-labelledby="cp-today-subscription"
+          data-tour="today-subscription"
         >
           <div className={styles.cardHead}>
             <span className={styles.icon} data-tone="subscription" aria-hidden>

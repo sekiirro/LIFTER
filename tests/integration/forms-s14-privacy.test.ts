@@ -140,6 +140,10 @@ describe('T048 personal-data authorization and erasure', () => {
         -- T012-T014 writers return only allow-listed acknowledgement metadata;
         -- their focused tests assert exact shapes and no answer bytes.
         and p.proname not in ('save_form_draft','submit_form_assignment','correct_form_answer','read_client_form_draft')
+        -- The replies page of Forms Studio reads many at once and audits each one (forms-studio.test.ts).
+        and p.oid <> to_regprocedure('public.read_form_replies(uuid,uuid)')
+        -- The Nutrition Lab's client profile checks the plan editor's right and audits each read (nutrition-lab-integration.test.ts).
+        and p.oid <> to_regprocedure('public.read_client_nutrition_profile(uuid,uuid)')
         and has_function_privilege('authenticated',p.oid,'execute')
         and (p.prosrc ilike '%form_answer_revisions%'
           or p.prosrc ilike '%form_answer_drafts%')

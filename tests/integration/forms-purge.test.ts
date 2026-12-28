@@ -80,15 +80,23 @@ describe.runIf(process.env.LIFTER_SUPABASE_STACK === 'd')(
         where workspace_id=${f.wsA.id} and client_id=${ids.client}`,
         ).toHaveLength(0);
 
-        const result = await refund(tx, f.po.userId, {
-          workspace_id: f.wsA.id,
-          client_id: ids.client,
-          purchase_id: ids.subscription,
-          request_key: randomUUID(),
-          amount_minor: '600',
-          external_confirmation: true,
-        });
-        expect(result.status).toBe('ok');
+        // A part of the money back: the plan goes on, so nothing may start counting down.
+        const giveBack = () =>
+          refund(tx, f.po.userId, {
+            workspace_id: f.wsA.id,
+            client_id: ids.client,
+            purchase_id: ids.subscription,
+            request_key: randomUUID(),
+            amount_minor: '600',
+            external_confirmation: true,
+          });
+        expect((await giveBack()).status).toBe('ok');
+        expect(
+          await tx`select id from app_private.form_retention_windows
+        where workspace_id=${f.wsA.id} and client_id=${ids.client}`,
+        ).toHaveLength(0);
+        // The rest of it back: the plan ends here.
+        expect((await giveBack()).status).toBe('ok');
 
         const [source] = await tx`
       select r.recorded_at as refund_at, c.deactivated_at,c.deactivation_reason,
@@ -97,7 +105,7 @@ describe.runIf(process.env.LIFTER_SUPABASE_STACK === 'd')(
           where a.workspace_id=r.workspace_id and a.refund_operation_id=r.id) as allocation_amount,
         (select sum(a.commission_minor)::text from public.refund_allocation_events a
           where a.workspace_id=r.workspace_id and a.refund_operation_id=r.id) as commission_correction
-      from public.refund_operations r
+      from app_private.ending_refunds r
       join public.clients c on c.workspace_id=r.workspace_id and c.id=r.client_id
       where r.workspace_id=${f.wsA.id} and r.client_id=${ids.client}
     `;
@@ -143,9 +151,9 @@ describe.runIf(process.env.LIFTER_SUPABASE_STACK === 'd')(
           prosecdef: false,
           authenticated_can_activate: false,
         });
-        expect(await tx`select count(*)::int as count from cron.job`).toEqual([
-          { count: 0 },
-        ]);
+        expect(
+          await tx`select count(*)::int as count from cron.job where command ilike '%purge%'`,
+        ).toEqual([{ count: 0 }]);
         const key = randomUUID();
         const formId = randomUUID();
         const assignmentId = randomUUID();
@@ -311,9 +319,9 @@ describe.runIf(process.env.LIFTER_SUPABASE_STACK === 'd')(
             (select count(*)::int from public.subscription_obligation_cancellations where workspace_id=${f.wsA.id} and subscription_id=${ids.subscription}) as cancellations
         `,
         ).toEqual(financialBefore);
-        expect(await tx`select count(*)::int as count from cron.job`).toEqual([
-          { count: 0 },
-        ]);
+        expect(
+          await tx`select count(*)::int as count from cron.job where command ilike '%purge%'`,
+        ).toEqual([{ count: 0 }]);
         await expect(
           tx.savepoint(async (sp) => {
             await sp`update public.clients set deactivation_reason='refund' where workspace_id=${f.wsA.id} and id=${ids.client}`;

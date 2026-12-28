@@ -135,8 +135,9 @@
     pointer-events: none;
     background: transparent;
   }
+  /* Its children by name: with "everything in it" the browser works out the whole page again whenever anything on it changes. */
   [data-shell-topbar]:has(+ [data-shell-page-content] [data-client-record])
-    > * {
+    > :is(button, a, div, nav) {
     pointer-events: auto;
   }
   [data-owner-shell] [data-client-record-header] {

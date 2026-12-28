@@ -2,18 +2,24 @@ import 'server-only';
 
 import { getActor } from '../auth/actor';
 import { createSessionClient } from '../supabase/server';
+import { toursUsed, troubles } from '../releases/model';
+import { fromShown, inPrivate, MEDIA_BUCKET, toShown } from '../releases/media';
 import {
   ANCHOR,
   HIGHLIGHT_ICONS,
   PORTALS,
-  validateRelease,
   validateTour,
   type Release,
+  type StoredRelease,
+  type StoredTour,
   type Tour,
 } from './releases';
 import { TOUR_PAGES } from './tour-pages';
 
-export type ReleaseStudioData = { releases: Release[]; tours: Tour[] };
+export type ReleaseStudioData = {
+  releases: StoredRelease[];
+  tours: StoredTour[];
+};
 export type ReleaseResult = { ok: true } | { ok: false; code: string };
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -27,9 +33,9 @@ const BLOCKS = new Set([
   'divider',
   'buttons',
 ]);
-const MAX_JSON = 2_500_000;
+const MAX_JSON = 400_000;
 
-async function poClient() {
+export async function poClient() {
   const actor = await getActor();
   if (!actor || actor.deleted || actor.role !== 'platform_owner')
     return { error: 'not_permitted' as const };
@@ -51,104 +57,23 @@ function isBilingual(value: unknown): value is { en: string; ar: string } {
   );
 }
 
-function validMediaReference(value: string, allowData = true): boolean {
-  if (!value) return true;
-  if (allowData && /^data:image\/(png|jpeg|webp|gif);base64,/.test(value))
-    return true;
-  if (value.startsWith('storage://po-release-media/'))
-    return /^[A-Za-z0-9._/-]+$/.test(
-      value.slice('storage://po-release-media/'.length),
-    );
-  return (
-    /^https:\/\/[^\s]+$/i.test(value) ||
-    (value.startsWith('/') && !value.startsWith('//'))
-  );
-}
-
-const MEDIA_PREFIX = 'storage://po-release-media/';
-function storedMediaPath(reference: string): string | null {
-  if (reference.startsWith(MEDIA_PREFIX))
-    return reference.slice(MEDIA_PREFIX.length);
-  try {
-    const path = new URL(reference).pathname;
-    const marker = '/object/sign/po-release-media/';
-    const offset = path.indexOf(marker);
-    return offset < 0
-      ? null
-      : decodeURIComponent(path.slice(offset + marker.length));
-  } catch {
-    return null;
-  }
-}
-
-function mapReleaseMedia(
-  release: Release,
-  rewrite: (value: string) => string,
-): Release {
-  const mapScreens = (screens: Release['screens']) =>
-    screens.map((screen) => ({
-      ...screen,
-      blocks: screen.blocks.map((block) => {
-        if (block.type === 'image')
-          return { ...block, src: rewrite(block.src) };
-        if (block.type === 'compare')
-          return {
-            ...block,
-            before: rewrite(block.before),
-            after: rewrite(block.after),
-          };
-        return block;
-      }),
-    }));
-  return {
-    ...release,
-    screens: mapScreens(release.screens),
-    screensByPortal: Object.fromEntries(
-      Object.entries(release.screensByPortal).flatMap(([portal, screens]) =>
-        screens ? [[portal, mapScreens(screens)]] : [],
-      ),
-    ) as Release['screensByPortal'],
-  };
-}
-
-async function signReleaseMedia(
-  client: NonNullable<Awaited<ReturnType<typeof createSessionClient>>>,
-  release: Release,
-): Promise<Release> {
-  const refs = new Set<string>();
-  for (const screen of [
-    ...release.screens,
-    ...Object.values(release.screensByPortal).flat(),
-  ]) {
-    for (const block of screen.blocks) {
-      if (block.type === 'image') refs.add(block.src);
-      if (block.type === 'compare') {
-        refs.add(block.before);
-        refs.add(block.after);
-      }
-    }
-  }
-  const urls = new Map<string, string>();
-  await Promise.all(
-    [...refs].map(async (reference) => {
-      const path = storedMediaPath(reference);
-      if (!path) return;
-      const signed = await client.storage
-        .from('po-release-media')
-        .createSignedUrl(path, 3600);
-      if (!signed.error && signed.data?.signedUrl)
-        urls.set(reference, signed.data.signedUrl);
-    }),
-  );
-  return mapReleaseMedia(release, (value) => urls.get(value) ?? value);
-}
-
-function canonicalReleaseMedia(release: Release): Release {
-  return mapReleaseMedia(release, (reference) => {
-    const path = storedMediaPath(reference);
-    return path ? `${MEDIA_PREFIX}${path}` : reference;
-  });
-}
+/** Pictures live in the app or in the private place. Nothing people open may send them to somebody else's server. */
+const validPicture = (value: string) =>
+  value === '' ||
+  inPrivate(value) !== null ||
+  (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\'));
+const validFilm = (value: string) =>
+  value === '' ||
+  /^https:\/\/[^\s"'<>\\]+$/i.test(value) ||
+  (value.startsWith('/') && !value.startsWith('//') && !value.includes('\\'));
+const share = (n: unknown) => typeof n === 'number' && n >= 0 && n <= 1;
+const validLift = (value: unknown) =>
+  value === undefined ||
+  (isRecord(value) &&
+    share(value.x) &&
+    share(value.y) &&
+    share(value.w) &&
+    share(value.h));
 
 function validAction(value: unknown): boolean {
   if (!isRecord(value) || typeof value.kind !== 'string') return false;
@@ -179,18 +104,19 @@ function validBlock(value: unknown): boolean {
     case 'image':
       return (
         typeof value.src === 'string' &&
-        value.src.length <= 2_900_000 &&
-        validMediaReference(value.src) &&
+        value.src.length <= 400 &&
+        validPicture(value.src) &&
+        validLift(value.lift) &&
         isBilingual(value.alt)
       );
     case 'compare':
       return (
         typeof value.before === 'string' &&
         typeof value.after === 'string' &&
-        value.before.length <= 2_900_000 &&
-        value.after.length <= 2_900_000 &&
-        validMediaReference(value.before) &&
-        validMediaReference(value.after) &&
+        value.before.length <= 400 &&
+        value.after.length <= 400 &&
+        validPicture(value.before) &&
+        validPicture(value.after) &&
         isBilingual(value.beforeLabel) &&
         isBilingual(value.afterLabel) &&
         isBilingual(value.alt) &&
@@ -202,7 +128,7 @@ function validBlock(value: unknown): boolean {
       return (
         typeof value.src === 'string' &&
         value.src.length <= 4000 &&
-        validMediaReference(value.src, false) &&
+        validFilm(value.src) &&
         isBilingual(value.caption)
       );
     case 'highlights':
@@ -249,24 +175,6 @@ function validBlocks(screens: unknown): boolean {
   );
 }
 
-function hasInlineMedia(release: Release): boolean {
-  const screens = [
-    ...release.screens,
-    ...Object.values(release.screensByPortal).flat(),
-  ];
-  return screens.some((screen) =>
-    screen.blocks.some((block) => {
-      if (block.type === 'image' || block.type === 'video')
-        return block.src.startsWith('data:');
-      if (block.type === 'compare')
-        return (
-          block.before.startsWith('data:') || block.after.startsWith('data:')
-        );
-      return false;
-    }),
-  );
-}
-
 export function validReleasePayload(r: Release): boolean {
   if (
     !isRecord(r) ||
@@ -291,7 +199,6 @@ export function validReleasePayload(r: Release): boolean {
     ) ||
     !(r.audience.scope === 'all' || r.audience.scope === 'workspaces') ||
     !Array.isArray(r.portals) ||
-    !r.portals.length ||
     r.portals.some((p) => !PORTALS.includes(p))
   )
     return false;
@@ -348,184 +255,262 @@ export function validTourPayload(t: Tour, publishable = false): boolean {
   );
 }
 
+/** What the database has now, with pictures as addresses this app opens. */
+async function catalog(client: Client): Promise<ReleaseStudioData | null> {
+  const { data, error } = await client.rpc('po_release_catalog');
+  const row = data as {
+    status?: string;
+    releases?: StoredRelease[];
+    tours?: StoredTour[];
+  } | null;
+  if (
+    error ||
+    row?.status !== 'ok' ||
+    !Array.isArray(row.releases) ||
+    !Array.isArray(row.tours)
+  )
+    return null;
+  return { releases: row.releases.map(toShown), tours: row.tours };
+}
+type Client = NonNullable<Awaited<ReturnType<typeof createSessionClient>>>;
+
 export async function loadReleaseStudio(): Promise<
   ReleaseStudioData | ReleaseResult
 > {
   const auth = await poClient();
   if ('error' in auth) return { ok: false, code: auth.error ?? 'unavailable' };
-  const { data, error } = await auth.client.rpc('po_release_catalog');
-  if (error || !data || typeof data !== 'object')
-    return { ok: false, code: 'unavailable' };
-  const row = data as { status?: string; releases?: Release[]; tours?: Tour[] };
-  if (
-    row.status !== 'ok' ||
-    !Array.isArray(row.releases) ||
-    !Array.isArray(row.tours)
-  )
-    return { ok: false, code: 'unavailable' };
-  const releases = await Promise.all(
-    row.releases.map((release) => signReleaseMedia(auth.client, release)),
-  );
-  return { releases, tours: row.tours };
+  return (await catalog(auth.client)) ?? { ok: false, code: 'unavailable' };
 }
 
-export async function saveRelease(release: Release): Promise<ReleaseResult> {
-  const auth = await poClient();
-  if ('error' in auth) return { ok: false, code: auth.error ?? 'unavailable' };
-  if (!validReleasePayload(release)) return { ok: false, code: 'invalid' };
-  const catalog = await loadReleaseStudio();
-  if (!('releases' in catalog)) return catalog;
-  const issues = validateRelease(release, new Date(), catalog.tours);
-  if (release.status === 'published' || release.status === 'scheduled') {
-    if (release.status === 'scheduled' && !release.publishAt)
-      return { ok: false, code: 'invalid' };
-    if (
-      release.status === 'published' &&
-      release.publishAt &&
-      Date.parse(release.publishAt) > Date.now()
-    )
-      return { ok: false, code: 'invalid' };
-    if (issues.length)
-      return {
-        ok: false,
-        code: issues.includes('tour_missing') ? 'tour_missing' : 'invalid',
-      };
-    if (
-      catalog.tours
-        .filter((tour) => release.tourIds.includes(tour.id))
-        .some(
-          (tour) =>
-            !validTourPayload(tour, true) ||
-            !release.portals.includes(tour.portal),
-        )
-    )
-      return { ok: false, code: 'tour_invalid' };
-    if (hasInlineMedia(release))
-      return { ok: false, code: 'media_not_uploaded' };
-  }
-  const workspaceIds =
-    release.audience.scope === 'workspaces'
+/** Which window writes, how many times it has written, and the version it last saw. */
+export type Hand = { revision: number; writer: string; seq: number };
+type Answer = { status: string; [more: string]: unknown };
+
+const targetsOf = (release: Release) =>
+  release.portals.flatMap((portal) =>
+    (release.audience.scope === 'workspaces'
       ? release.audience.workspaceIds
-      : [null];
-  const targets = release.portals.flatMap((portal) =>
-    workspaceIds.map((workspaceId) => ({ portal, workspaceId })),
+      : [null]
+    ).map((workspaceId) => ({ portal, workspaceId })),
   );
-  const { data, error } = await auth.client.rpc('po_save_release', {
-    p_release: canonicalReleaseMedia(release),
-    p_targets: targets,
-  });
+const validHand = (h: Hand) =>
+  UUID.test(h.writer) &&
+  Number.isInteger(h.seq) &&
+  h.seq > 0 &&
+  Number.isInteger(h.revision) &&
+  h.revision >= 0;
+/** The tours its buttons start are read from the update itself, so the two can never disagree. */
+const toStore = (release: Release) => {
+  const clean = fromShown(release);
+  return { ...clean, tourIds: toursUsed(clean) };
+};
+
+async function ask(
+  fn: string,
+  args: Record<string, unknown>,
+  auth?: { client: Client },
+): Promise<Answer> {
+  const who = auth ?? (await poClient());
+  if (!who.client)
+    return { status: 'error' in who ? String(who.error) : 'unavailable' };
+  const { data, error } = await who.client.rpc(fn, args);
   if (error)
     return {
-      ok: false,
-      code: error.code === '42501' ? 'not_permitted' : 'unavailable',
+      status: error.code === '42501' ? 'not_permitted' : 'unavailable',
     };
-  const status = (data as { status?: string } | null)?.status;
-  return status === 'ok'
-    ? { ok: true }
-    : {
-        ok: false,
-        code: status === 'version_conflict' ? 'version' : 'invalid',
-      };
+  return data as Answer;
 }
 
-export async function getRelease(
+/** A draft while it is being written. The database refuses it for anything that is not a draft any more. */
+export async function saveDraft(release: Release, hand: Hand): Promise<Answer> {
+  if (!validReleasePayload(release) || !validHand(hand))
+    return { status: 'invalid' };
+  return ask('po_save_release_draft', {
+    p_release: toStore(release),
+    p_targets: targetsOf(release),
+    p_revision: hand.revision,
+    p_writer: hand.writer,
+    p_seq: hand.seq,
+  });
+}
+
+/** Sends it out now, or plans it. Everything the page checks is checked again here, against what is true now. */
+export async function publishRelease(
+  release: Release,
+  hand: Hand,
+  key: string,
+  at: string | null,
+): Promise<Answer> {
+  if (
+    !validReleasePayload(release) ||
+    !validHand(hand) ||
+    !UUID.test(key) ||
+    (at !== null && Number.isNaN(Date.parse(at)))
+  )
+    return { status: 'invalid' };
+  const auth = await poClient();
+  if (!auth.client) return { status: String(auth.error) };
+  const now = await catalog(auth.client);
+  if (!now) return { status: 'unavailable' };
+  // Whether its number is free is answered by the database, which also says who has it.
+  const stops = troubles(release, now.tours, {
+    sendAt: at ? new Date(at) : null,
+  });
+  if (stops.length) return { status: 'blocked', stops: stops.length };
+  const broken = now.tours.some(
+    (tour) =>
+      toursUsed(release).includes(tour.id) &&
+      (!validTourPayload(tour, true) || !release.portals.includes(tour.portal)),
+  );
+  if (broken) return { status: 'tour_missing' };
+  return ask(
+    'po_publish_release',
+    {
+      p_release: toStore(release),
+      p_targets: targetsOf(release),
+      p_revision: hand.revision,
+      p_writer: hand.writer,
+      p_seq: hand.seq,
+      p_key: key,
+      p_at: at,
+    },
+    { client: auth.client },
+  );
+}
+
+/** Reads what became of one press of Publish. After "draft", that press can never do anything any more. */
+export async function checkPublish(id: string, key: string): Promise<Answer> {
+  if (!UUID.test(id) || !UUID.test(key)) return { status: 'invalid' };
+  return ask('po_check_release_publish', { p_id: id, p_key: key });
+}
+
+export async function moveRelease(
   id: string,
-): Promise<{ ok: true; release: Release } | { ok: false; code: string }> {
-  if (!UUID.test(id)) return { ok: false as const, code: 'invalid' };
-  const catalog = await loadReleaseStudio();
-  if (!('releases' in catalog))
-    return {
-      ok: false,
-      code: 'code' in catalog ? catalog.code : 'unavailable',
-    };
-  const release = catalog.releases.find((item) => item.id === id);
-  return release
-    ? { ok: true as const, release }
-    : { ok: false as const, code: 'not_found' };
+  to: 'draft' | 'archived',
+  revision: number,
+): Promise<Answer> {
+  if (
+    !UUID.test(id) ||
+    !['draft', 'archived'].includes(to) ||
+    !Number.isInteger(revision)
+  )
+    return { status: 'invalid' };
+  return ask('po_move_release', { p_id: id, p_to: to, p_revision: revision });
 }
 
-export async function saveReleaseDraft(
-  release: Release,
-): Promise<ReleaseResult> {
-  return saveRelease({ ...release, status: 'draft', publishAt: null });
-}
-
-export async function publishRelease(release: Release): Promise<ReleaseResult> {
-  return saveRelease({
-    ...release,
-    status: 'published',
-    publishAt: new Date().toISOString(),
-  });
-}
-
-export async function scheduleRelease(
-  release: Release,
-  publishAt: string,
-): Promise<ReleaseResult> {
-  return saveRelease({ ...release, status: 'scheduled', publishAt });
-}
-
-export async function archiveRelease(id: string): Promise<ReleaseResult> {
-  const result = await getRelease(id);
-  return result.ok
-    ? saveRelease({ ...result.release, status: 'archived' })
-    : { ok: false, code: result.code };
-}
-
-export async function duplicateReleaseDraft(
-  release: Release,
-): Promise<ReleaseResult> {
-  return saveRelease({
-    ...release,
-    id: crypto.randomUUID(),
-    version: '',
-    status: 'draft',
-    publishAt: null,
-    updatedAt: new Date().toISOString(),
-  });
-}
-
-export async function removeRelease(id: string): Promise<ReleaseResult> {
+/** Deletes a draft or one that was taken down, and the pictures nothing else shows. */
+export async function removeRelease(id: string): Promise<Answer> {
+  if (!UUID.test(id)) return { status: 'invalid' };
   const auth = await poClient();
-  if ('error' in auth) return { ok: false, code: auth.error ?? 'unavailable' };
-  if (!UUID.test(id)) return { ok: false, code: 'invalid' };
-  const { data, error } = await auth.client.rpc('po_delete_release', {
-    p_id: id,
-  });
-  if (error)
-    return {
-      ok: false,
-      code: error.code === '42501' ? 'not_permitted' : 'unavailable',
-    };
-  const status = (data as { status?: string } | null)?.status;
-  return status === 'ok'
-    ? { ok: true }
-    : {
-        ok: false,
-        code:
-          status === 'must_archive'
-            ? 'must_archive'
-            : status === 'not_found'
-              ? 'not_found'
-              : 'unavailable',
-      };
+  if (!auth.client) return { status: String(auth.error) };
+  const before = await catalog(auth.client);
+  const answer = await ask(
+    'po_delete_release',
+    { p_id: id },
+    { client: auth.client },
+  );
+  const gone = before?.releases.find((r) => r.id === id);
+  if (answer.status === 'ok' && before && gone) {
+    const kept = new Set(
+      before.releases.filter((r) => r.id !== id).flatMap(filesOf),
+    );
+    const files = [...new Set(filesOf(gone))].filter((f) => !kept.has(f));
+    // A file left behind is private and harmless, so this never turns a delete that worked into a failure.
+    if (files.length)
+      await auth.client.storage
+        .from(MEDIA_BUCKET)
+        .remove(files)
+        .catch(() => undefined);
+  }
+  return answer;
+}
+function filesOf(release: Release): string[] {
+  const stored = JSON.stringify(fromShown(release));
+  return [...stored.matchAll(/storage:\/\/po-release-media\/([\w.-]+)/g)].map(
+    (m) => m[1]!,
+  );
 }
 
-export async function saveTour(tour: Tour): Promise<ReleaseResult> {
+/** How many workspaces are in the audience, and which of them switched updates off for their clients. */
+export async function releaseAudience(
+  workspaceIds: string[] | null,
+): Promise<Answer> {
+  if (
+    workspaceIds !== null &&
+    (!Array.isArray(workspaceIds) ||
+      workspaceIds.length > 2000 ||
+      workspaceIds.some((id) => !UUID.test(id)))
+  )
+    return { status: 'invalid' };
+  return ask('po_release_audience', { p_workspaces: workspaceIds });
+}
+
+/** Workspaces to choose an audience from, by name. Those that nobody can use now are left out, as they are in the counts. */
+export async function releaseWorkspaces(text: string): Promise<Answer> {
   const auth = await poClient();
-  if ('error' in auth) return { ok: false, code: auth.error ?? 'unavailable' };
-  if (!validTourPayload(tour)) return { ok: false, code: 'invalid' };
-  const { data, error } = await auth.client.rpc('po_save_tour', {
-    p_tour: tour,
-  });
-  if (error)
-    return {
-      ok: false,
-      code: error.code === '42501' ? 'not_permitted' : 'unavailable',
-    };
-  return (data as { status?: string } | null)?.status === 'ok'
-    ? { ok: true }
-    : { ok: false, code: 'invalid' };
+  if (!auth.client) return { status: String(auth.error) };
+  const term = text
+    .slice(0, 80)
+    .replace(/[,()"\\%_*]/g, '')
+    .trim();
+  let q = auth.client
+    .from('workspaces')
+    .select('id, name')
+    .is('archived_at', null)
+    .is('suspended_at', null)
+    .order('name')
+    .limit(8);
+  if (term) q = q.ilike('name', `%${term}%`);
+  const { data, error } = await q;
+  return error ? { status: 'unavailable' } : { status: 'ok', hits: data ?? [] };
+}
+
+export async function releaseHistory(id: string): Promise<Answer> {
+  if (!UUID.test(id)) return { status: 'invalid' };
+  return ask('po_release_history', { p_id: id });
+}
+
+const KINDS: Record<string, { ext: string; is: (b: Buffer) => boolean }> = {
+  'image/png': {
+    ext: 'png',
+    is: (b) =>
+      b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
+  },
+  'image/jpeg': {
+    ext: 'jpg',
+    is: (b) => b[0] === 255 && b[1] === 216 && b[2] === 255,
+  },
+  'image/gif': {
+    ext: 'gif',
+    is: (b) =>
+      ['GIF87a', 'GIF89a'].includes(b.subarray(0, 6).toString('ascii')),
+  },
+  'image/webp': {
+    ext: 'webp',
+    is: (b) =>
+      b.subarray(0, 4).toString('ascii') === 'RIFF' &&
+      b.subarray(8, 12).toString('ascii') === 'WEBP',
+  },
+};
+export const MAX_PICTURE = 2 * 1024 * 1024;
+
+/** Puts a picture in the private place. What it is, is read from the file itself, not from what it says it is. */
+export async function savePicture(bytes: Buffer): Promise<Answer> {
+  const auth = await poClient();
+  if (!auth.client) return { status: String(auth.error) };
+  const kind = Object.entries(KINDS).find(([, k]) => k.is(bytes));
+  if (!kind || bytes.length > MAX_PICTURE) return { status: 'invalid' };
+  const name = `${crypto.randomUUID()}.${kind[1].ext}`;
+  const { error } = await auth.client.storage
+    .from(MEDIA_BUCKET)
+    .upload(name, bytes, {
+      contentType: kind[0],
+      cacheControl: '31536000',
+      upsert: false,
+    });
+  return error
+    ? { status: 'unavailable' }
+    : { status: 'ok', src: `/api/release-media/${name}` };
 }
 
 export async function deleteTour(id: string): Promise<ReleaseResult> {
@@ -538,134 +523,4 @@ export async function deleteTour(id: string): Promise<ReleaseResult> {
   return status === 'ok'
     ? { ok: true }
     : { ok: false, code: status === 'in_use' ? 'tour_in_use' : 'unavailable' };
-}
-
-export async function eligibleReleases(
-  portal: string,
-  workspaceId: string | null,
-) {
-  const client = await createSessionClient();
-  if (
-    !client ||
-    !PORTALS.includes(portal as (typeof PORTALS)[number]) ||
-    (workspaceId && !UUID.test(workspaceId))
-  )
-    return { ok: false as const, code: 'invalid' };
-  const { data, error } = await client.rpc('po_read_eligible_releases', {
-    p_portal: portal,
-    p_workspace: workspaceId,
-  });
-  if (error)
-    return {
-      ok: false as const,
-      code: error.code === '42501' ? 'not_permitted' : 'unavailable',
-    };
-  const row = data as {
-    status?: string;
-    releases?: Release[];
-    tours?: Tour[];
-  } | null;
-  return row?.status === 'ok' &&
-    Array.isArray(row.releases) &&
-    Array.isArray(row.tours)
-    ? {
-        ok: true as const,
-        releases: await Promise.all(
-          row.releases.map((release) => signReleaseMedia(client, release)),
-        ),
-        tours: row.tours,
-      }
-    : { ok: false as const, code: 'unavailable' };
-}
-
-export async function recordReleaseState(
-  id: string,
-  event: 'seen' | 'dismissed' | 'finished' | 'tour_completed' | 'last_step',
-  step?: number,
-) {
-  const client = await createSessionClient();
-  if (
-    !client ||
-    !UUID.test(id) ||
-    (event === 'last_step' && (!Number.isInteger(step) || (step ?? -1) < 0))
-  )
-    return { ok: false as const, code: 'invalid' };
-  const { error } = await client.rpc('po_record_release_state', {
-    p_release: id,
-    p_event: event,
-    p_step: step ?? null,
-  });
-  return error
-    ? {
-        ok: false as const,
-        code: error.code === '42501' ? 'not_permitted' : 'unavailable',
-      }
-    : { ok: true as const };
-}
-
-export async function releaseReach(id: string) {
-  const auth = await poClient();
-  if ('error' in auth)
-    return { ok: false as const, code: auth.error ?? 'unavailable' };
-  if (!UUID.test(id)) return { ok: false as const, code: 'invalid' };
-  const { data, error } = await auth.client.rpc('po_release_reach', {
-    p_id: id,
-  });
-  return error || !data
-    ? { ok: false as const, code: 'unavailable' }
-    : {
-        ok: true as const,
-        reach: data as {
-          views: number;
-          dismissals: number;
-          completions: number;
-          tour_completions: number;
-          drop_off_step: number | null;
-        },
-      };
-}
-
-export async function uploadReleaseMedia(dataUrl: string) {
-  const auth = await poClient();
-  if ('error' in auth)
-    return { ok: false as const, code: auth.error ?? 'unavailable' };
-  const match =
-    /^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$/.exec(
-      dataUrl,
-    );
-  if (!match) return { ok: false as const, code: 'invalid' };
-  const bytes = Buffer.from(match[2]!, 'base64');
-  if (!bytes.length || bytes.length > 2 * 1024 * 1024)
-    return { ok: false as const, code: 'invalid' };
-  const signatureValid =
-    (match[1] === 'png' &&
-      bytes
-        .subarray(0, 8)
-        .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
-    (match[1] === 'jpeg' &&
-      bytes[0] === 255 &&
-      bytes[1] === 216 &&
-      bytes[2] === 255) ||
-    (match[1] === 'gif' &&
-      ['GIF87a', 'GIF89a'].includes(bytes.subarray(0, 6).toString('ascii'))) ||
-    (match[1] === 'webp' &&
-      bytes.subarray(0, 4).toString('ascii') === 'RIFF' &&
-      bytes.subarray(8, 12).toString('ascii') === 'WEBP');
-  if (!signatureValid) return { ok: false as const, code: 'invalid' };
-  const ext = match[1] === 'jpeg' ? 'jpg' : match[1]!;
-  const path = `${crypto.randomUUID()}.${ext}`;
-  const uploaded = await auth.client.storage
-    .from('po-release-media')
-    .upload(path, bytes, {
-      contentType: `image/${match[1]}`,
-      cacheControl: '31536000',
-      upsert: false,
-    });
-  if (uploaded.error) return { ok: false as const, code: 'unavailable' };
-  const signed = await auth.client.storage
-    .from('po-release-media')
-    .createSignedUrl(path, 3600);
-  if (signed.error || !signed.data?.signedUrl)
-    return { ok: false as const, code: 'unavailable' };
-  return { ok: true as const, url: signed.data.signedUrl };
 }

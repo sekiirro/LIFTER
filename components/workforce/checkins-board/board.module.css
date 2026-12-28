@@ -283,9 +283,10 @@
   align-content: flex-start;
   justify-content: center;
   gap: 4px;
+  /* Three across and four high. Where a column is too narrow for three, it gets taller instead of growing over the title. */
   inline-size: 68px;
   max-inline-size: 100%;
-  block-size: 92px;
+  min-block-size: 92px;
 }
 @keyframes rise {
   from {
@@ -294,8 +295,9 @@
   }
 }
 .cell {
-  inline-size: 24px;
-  block-size: 24px;
+  /* With the 4px between them every one has 24px to itself. */
+  inline-size: 20px;
+  block-size: 20px;
   padding: 0;
   border: 0;
   border-radius: 5px;

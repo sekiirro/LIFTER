@@ -1,0 +1,155 @@
+'use client';
+
+/**
+ * The approved notification panel (BellPanelView, RollingBadge and the platform's own row mapping) on the shell's
+ * shared decisions. Every action it offers keeps its meaning. Its look here is scoped in bell.css to this shell;
+ * other portals keep theirs.
+ */
+import { Bell } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { fill } from '../../../lib/platform-owner/copy';
+import {
+  mapPoPrioritiesToRows,
+  poPriorityCopy,
+} from '../../../lib/platform-owner/priority-rows';
+import { waitingSince } from '../../../lib/platform-owner/priority-order';
+import { BellPanelView } from '../../priorities/BellPanel';
+import {
+  reducedMotion,
+  RollingBadge,
+  badgeText,
+  ThemeStyle,
+} from '../../priorities/shared';
+import { useCompactViewport } from '../../shell/wo/hooks';
+import { ago } from './shared';
+import type { Deck } from './useDeck';
+import './bell.css';
+
+/** The latest; Priorities holds them all. */
+const SHOWN = 50;
+
+export function DeckBell({
+  shell,
+  phone = false,
+}: {
+  shell: Deck;
+  phone?: boolean;
+}) {
+  const { c, locale, decisions, unread, byId, inbox, setInbox, refresh } =
+    shell;
+  const mine = useCompactViewport() === phone;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [closing, setClosing] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const rows = useMemo(
+    () =>
+      mapPoPrioritiesToRows(
+        decisions.slice(0, SHOWN).map((d) => ({
+          ...d,
+          workspaceName:
+            (d.workspaceId && byId.get(d.workspaceId)?.label) ||
+            d.workspaceName,
+        })),
+        locale === 'ar',
+      )
+        .map((row) => {
+          /* "2 hr. ago" says more than a full date in a list of the latest, and leaves the name its room. */
+          const d = decisions.find((x) => x.eventKey === row.key);
+          const since = d && waitingSince(d);
+          return since ? { ...row, time: ago(since, locale) } : row;
+        })
+        .sort((a, b) => b.arrived - a.arrived),
+    [decisions, byId, locale],
+  );
+  /* The panel keeps the height it opened with, so a filter never moves the controls under the pointer. */
+  useLayoutEffect(() => {
+    const box = document.querySelector<HTMLElement>('.pr.bpanel');
+    if (inbox && mine && box)
+      box.style.setProperty('--bell-h', `${box.offsetHeight}px`);
+  }, [inbox, mine, locale]);
+  const copy = useMemo(() => poPriorityCopy(locale), [locale]);
+  const close = useCallback(
+    (restoreFocus: boolean) => {
+      setInbox(false);
+      setClosing(true);
+      window.clearTimeout(timer.current);
+      /* Matches the panel's own exit in priorities.css. */
+      timer.current = window.setTimeout(
+        () => setClosing(false),
+        reducedMotion() ? 0 : window.innerWidth <= 719 ? 220 : 140,
+      );
+      if (restoreFocus) trigger.current?.focus({ preventScroll: true });
+    },
+    [setInbox],
+  );
+  /* Opened, it shows what it has at once and asks for what is new. */
+  const showing = inbox && mine;
+  useEffect(() => {
+    if (showing) void refresh();
+  }, [showing, refresh]);
+  const open = (query = '') => {
+    close(false);
+    shell.visit({ key: 'priorities', href: `/priority${query}` });
+  };
+
+  return (
+    <>
+      <ThemeStyle />
+      <span className="pr pr-bell dk-bell">
+        <button
+          ref={trigger}
+          type="button"
+          className="dk-icon"
+          data-tour="po-notifications"
+          data-tip={inbox ? undefined : c.inbox}
+          aria-label={
+            unread ? fill(c.inboxN, { n: badgeText(unread) }) : c.inbox
+          }
+          aria-expanded={inbox && mine}
+          aria-haspopup="dialog"
+          onClick={() => {
+            if (inbox) return close(true);
+            window.clearTimeout(timer.current);
+            setClosing(false);
+            setInbox(true);
+          }}
+        >
+          <Bell size={20} aria-hidden />
+          <RollingBadge value={unread} />
+        </button>
+      </span>
+      {mine && (inbox || closing) ? (
+        <BellPanelView
+          rows={rows}
+          status={shell.status}
+          stale={shell.stale}
+          busy={shell.busy}
+          unreadCount={unread}
+          lang={locale}
+          copy={copy}
+          trigger={trigger}
+          closing={!inbox}
+          onClose={close}
+          onOpenRow={(row) => open(`?item=${encodeURIComponent(row.key)}`)}
+          onOpenGroup={(group) => open(`?group=${encodeURIComponent(group)}`)}
+          onOpenAll={() => open()}
+          onMarkRead={(key) => void shell.markRead([key])}
+          onMarkAllRead={() =>
+            void shell.markRead(decisions.map((d) => d.eventKey))
+          }
+          onRetry={() => void refresh()}
+          onRefresh={() => void refresh()}
+        />
+      ) : null}
+    </>
+  );
+}

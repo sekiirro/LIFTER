@@ -26,7 +26,6 @@ vi.mock('../../lib/supabase/server', () => ({ createSessionClient: m.create }));
 vi.mock('../../lib/auth/actor', () => ({ loadActorRows: m.actor }));
 
 import { GET } from '../../app/api/workouts/print/route';
-import { getMessages } from '../../lib/i18n';
 
 const ws = m.revision.workspace_id;
 const request = (locale: 'en' | 'ar' = 'en') =>
@@ -67,9 +66,8 @@ describe('T037 PDF Print Route Unit', () => {
       expect(res.headers.get('vary')).toBe('Cookie');
       const body = await res.json();
       expect(body.status).toBe('ok');
-      expect(body.payload.planTitle).toBe(
-        getMessages(locale)['workout.export.plan'],
-      );
+      /* No name is no name: the book has its own word for a plan. */
+      expect(body.payload).not.toHaveProperty('planTitle');
       expect(body.payload.planIdentity).toBe('4');
       expect(body.payload.documentNotes).toBe('Published unit note');
       expect(body.payload.days).toEqual([]);
@@ -107,14 +105,18 @@ describe('T037 PDF Print Route Unit', () => {
     expect(JSON.stringify(audit![1])).not.toContain('Published unit note');
   });
 
-  it('returns the payload as JSON', async () => {
+  it('returns the payload as JSON, under the name the plan was published with', async () => {
+    m.query.maybeSingle.mockResolvedValue({
+      data: { ...m.revision, title: ' Block A ' },
+      error: null,
+    });
     const res = await GET(request('en'));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toMatchObject({
       status: 'ok',
       payload: {
-        planTitle: expect.any(String),
+        planTitle: 'Block A',
         planIdentity: '4',
         documentNotes: 'Published unit note',
       },

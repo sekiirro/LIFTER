@@ -44,13 +44,13 @@ export const TP_GROUPS: readonly TpGroup[] = [
   { id: 'you', label: 'groupYou', items: ['myWork'] },
 ];
 
-const PATHS: Record<TpDestination, { path: string; query?: string }> = {
+const PATHS: Record<TpDestination, { path: string }> = {
   today: { path: '/' },
   priorities: { path: '/priority' },
   checkins: { path: '/trainer-check-ins' },
   requests: { path: '/requests' },
   clients: { path: '/clients' },
-  workoutTemplates: { path: '/exercise-library', query: 'tab=templates' },
+  workoutTemplates: { path: '/workout-templates' },
   nutritionTemplates: { path: '/nutrition-templates' },
   exerciseLibrary: { path: '/exercise-library' },
   foodLibrary: { path: '/food-library' },
@@ -65,7 +65,7 @@ export function tpHref(
   preview = false,
 ): string {
   const target = PATHS[key];
-  const params = new URLSearchParams(target.query ?? '');
+  const params = new URLSearchParams();
   if (workspaceId) params.set('workspace', workspaceId);
   const qs = params.toString();
   const base = preview
@@ -76,7 +76,6 @@ export function tpHref(
 
 export function activeTpDestination(
   pathname: string,
-  tab: string | null,
 ): TpDestination | undefined {
   const p = pathname.replace(/^\/showcase\/trainer/, '') || '/';
   if (p === '/' || p === '') return 'today';
@@ -86,9 +85,9 @@ export function activeTpDestination(
     return 'checkins';
   if (p.startsWith('/requests')) return 'requests';
   if (p.startsWith('/clients')) return 'clients';
-  if (p.startsWith('/exercise-library'))
-    return tab === 'templates' ? 'workoutTemplates' : 'exerciseLibrary';
-  if (p.startsWith('/workoutTemplates')) return 'workoutTemplates';
+  if (p.startsWith('/exercise-library')) return 'exerciseLibrary';
+  if (p.startsWith('/workout-templates') || p.startsWith('/workoutTemplates'))
+    return 'workoutTemplates';
   if (
     p.startsWith('/nutrition-templates') ||
     p.startsWith('/nutritionTemplates')

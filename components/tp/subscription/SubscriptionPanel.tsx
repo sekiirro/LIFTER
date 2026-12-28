@@ -56,6 +56,8 @@ export type RenewalOptionModel = {
   amount: string;
   currency: string;
   durationDays?: number;
+  /** Agreed with the platform owner for this renewal. */
+  planned?: boolean;
 };
 
 export type SubscriptionModel = {
@@ -156,6 +158,7 @@ const COPY = {
     renewalFrozen: 'Unfreeze first — renewals can’t be recorded while frozen.',
     renewalPackage: 'Renewal package',
     renewalNewEnd: 'New access until {d}',
+    renewalPlanned: 'Agreed for this renewal: a smaller package.',
     accessTitle: 'Account access',
     dangerZone: 'Danger zone',
     recoveryConfirmTitle: 'Create account recovery link?',
@@ -220,6 +223,7 @@ const COPY = {
     renewalFrozen: 'فك التجميد الأول — مينفعش تسجّل تجديد والاشتراك متجمّد.',
     renewalPackage: 'باقة التجديد',
     renewalNewEnd: 'متاح لحد {d}',
+    renewalPlanned: 'المتفق عليه للتجديد ده: باقة أصغر.',
     accessTitle: 'الدخول للحساب',
     dangerZone: 'منطقة خطرة',
     recoveryConfirmTitle: 'تعمل لينك استرجاع للحساب؟',
@@ -926,6 +930,11 @@ function RenewalSection({
                 </div>
               ) : null}
             </div>
+          ) : null}
+          {renewal?.planned &&
+          activeOption &&
+          optionKey(activeOption) === optionKey(renewal) ? (
+            <p className="tp-sub-note">{c.renewalPlanned}</p>
           ) : null}
           {frozen && availability.state !== 'unavailable' ? (
             <p className="tp-sub-note">{c.renewalFrozen}</p>

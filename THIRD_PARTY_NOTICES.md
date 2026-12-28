@@ -143,6 +143,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## CC0 (public domain dedication)
+
+### Open Peeps
+
+- Project: Open Peeps, hand-drawn illustration library
+- Author: Pablo Stanley
+- Upstream URL: https://www.openpeeps.com
+- Licence: CC0 1.0 Universal (stated on the project page). No attribution is required; it is recorded here for provenance.
+- Used in: `components/po/people/peeps.json` (the original vector parts, stored as path data) and drawn by `components/po/people/Peep.tsx`
+
 ## Attribution — licence pending verification (PO decision S97)
 
 No licence was found for any of the sources listed below: the retrieved upstream payloads and provenance records state no licence. No licence is asserted for these sources or for the adapted code derived from them. They are kept with attribution, and their licence status is **pending verification**. Do not redistribute these adaptations externally until a licence is confirmed for each source.

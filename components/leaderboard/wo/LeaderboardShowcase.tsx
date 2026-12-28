@@ -1,7 +1,7 @@
 'use client';
 
 /*
- * Shared Leaderboard Showcase components (Main Leaderboard & Monthly Review):
+ * Leaderboard Showcase components:
  * - Elevated Top 3 Podium (#2 left, #1 center elevated, #3 right; gold/silver/bronze)
  * - Compact distinguished #4 and #5 Runner-Up Pair beneath the podium
  * - Borderless searchable RankedEntriesTable with shared MorphingPageDots pagination
@@ -21,17 +21,13 @@ export function LeaderboardStatusPill({
   tone,
   children,
 }: {
-  tone: 'success' | 'warning' | 'info' | 'neutral';
+  tone: 'success' | 'info';
   children: React.ReactNode;
 }) {
   const toneClass =
     tone === 'success'
       ? 'bg-[var(--tinted-green)] text-[var(--sys-green-text)]'
-      : tone === 'warning'
-        ? 'bg-[var(--tinted-orange)] text-[var(--sys-orange-text)]'
-        : tone === 'info'
-          ? 'bg-[var(--tinted-blue)] text-[var(--tint-text)]'
-          : 'bg-[var(--fill-tertiary)] text-[var(--label-2)]';
+      : 'bg-[var(--tinted-blue)] text-[var(--tint-text)]';
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap ${toneClass}`}
@@ -58,14 +54,12 @@ export function LeaderboardPodium({
   messages: m,
   label,
   approvedCount = 0,
-  variant = 'live',
 }: {
   entries: readonly LeaderboardEntryView[];
   locale: Locale;
   messages: Messages;
   label: string;
   approvedCount?: number;
-  variant?: 'live' | 'review';
 }) {
   const reduced = useReducedMotion() === true;
   const ar = locale === 'ar';
@@ -176,17 +170,13 @@ export function LeaderboardPodium({
                 <p className="m-0 text-sm text-[var(--label-2)]">—</p>
               )}
               <p className="mt-1 m-0 text-xs text-[var(--label-2)]">
-                {variant === 'review'
+                {item.rank <= approvedCount
                   ? ar
-                    ? 'مرشح ضمن أفضل 5'
-                    : 'Candidate · Top 5'
-                  : item.rank <= approvedCount
-                    ? ar
-                      ? 'فائز معتمد ضمن أفضل 5'
-                      : 'Approved · Top 5'
-                    : ar
-                      ? 'الترتيب الحالي'
-                      : 'Current standing'}
+                    ? 'فائز معتمد ضمن أفضل 5'
+                    : 'Approved · Top 5'
+                  : ar
+                    ? 'الترتيب الحالي'
+                    : 'Current standing'}
               </p>
             </div>
           </motion.div>
@@ -200,12 +190,10 @@ export function RunnerUpPair({
   entries,
   locale,
   messages: m,
-  variant = 'live',
 }: {
   entries: readonly LeaderboardEntryView[];
   locale: Locale;
   messages: Messages;
-  variant?: 'live' | 'review';
 }) {
   const ar = locale === 'ar';
   const runners = [
@@ -248,13 +236,7 @@ export function RunnerUpPair({
           </div>
           <LeaderboardStatusPill tone="info">
             <Sparkles className="size-3" aria-hidden />
-            {variant === 'review'
-              ? ar
-                ? 'ضمن أفضل 5'
-                : 'Top 5 Tier'
-              : ar
-                ? 'أفضل 5'
-                : 'Top 5'}
+            {ar ? 'أفضل 5' : 'Top 5'}
           </LeaderboardStatusPill>
         </div>
       ))}
@@ -272,9 +254,6 @@ export function RankedEntriesTable({
   page,
   pageSize,
   onPageChange,
-  statusText,
-  statusTestId,
-  disabled = false,
 }: {
   entries: readonly LeaderboardEntryView[];
   locale: Locale;
@@ -285,9 +264,6 @@ export function RankedEntriesTable({
   page: number;
   pageSize: number;
   onPageChange: (nextPage: number) => void;
-  statusText?: string;
-  statusTestId?: string;
-  disabled?: boolean;
 }) {
   const ar = locale === 'ar';
   const dir = ar ? 'rtl' : 'ltr';
@@ -405,36 +381,31 @@ export function RankedEntriesTable({
         </ul>
       )}
 
-      {totalPages > 1 || statusText ? (
+      {totalPages > 1 ? (
         <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-2">
           <p
             className="m-0 text-xs text-[var(--label-2)] tabular-nums"
             role="status"
             aria-live="polite"
-            data-testid={statusTestId}
           >
-            {statusText ??
-              (ar
-                ? `صفحة ${formatNumber(safePage, locale)} من ${formatNumber(totalPages, locale)}`
-                : `Page ${safePage} of ${totalPages}`)}
+            {ar
+              ? `صفحة ${formatNumber(safePage, locale)} من ${formatNumber(totalPages, locale)}`
+              : `Page ${safePage} of ${totalPages}`}
           </p>
-          {totalPages > 1 ? (
-            <MorphingPageDots
-              total={totalPages}
-              page={safePage - 1}
-              onPageChange={(index) => onPageChange(index + 1)}
-              label={m['s93.lb.pages']}
-              previousLabel={m['staff.clientDirectory.previousPage']}
-              nextLabel={m['staff.clientDirectory.nextPage']}
-              pageLabel={(n, count) =>
-                ar
-                  ? `صفحة ${formatNumber(n, locale)} من ${formatNumber(count, locale)}`
-                  : `Page ${n} of ${count}`
-              }
-              dir={dir}
-              disabled={disabled}
-            />
-          ) : null}
+          <MorphingPageDots
+            total={totalPages}
+            page={safePage - 1}
+            onPageChange={(index) => onPageChange(index + 1)}
+            label={m['s93.lb.pages']}
+            previousLabel={m['staff.clientDirectory.previousPage']}
+            nextLabel={m['staff.clientDirectory.nextPage']}
+            pageLabel={(n, count) =>
+              ar
+                ? `صفحة ${formatNumber(n, locale)} من ${formatNumber(count, locale)}`
+                : `Page ${n} of ${count}`
+            }
+            dir={dir}
+          />
         </div>
       ) : null}
     </section>

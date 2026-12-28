@@ -1,16 +1,6 @@
-import { TourStudio } from '../../../../../components/po/releases/TourStudio';
-import {
-  showcaseReleases,
-  showcaseTours,
-} from '../../../../../lib/platform-owner/fixtures/releases';
+import { ToursShowcase } from '../../../../../components/po/tours-studio/Showcase';
 
-/** Tour builder preview: synthetic tours over synthetic sample pages. */
+/** Product tours on made-up tours, for the shells that show every page. Its own scenes are in /showcase/product-tours. */
 export default function ShowcasePlatformTours() {
-  return (
-    <TourStudio
-      mode="preview"
-      initialTours={showcaseTours()}
-      initialReleases={showcaseReleases()}
-    />
-  );
+  return <ToursShowcase scene="day" />;
 }

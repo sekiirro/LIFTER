@@ -57,8 +57,12 @@ beforeAll(async () => {
     { exercise: global },
   ]) as Record<string, unknown>;
   marked.staff_only_marker = MARKER;
-  markerPlan = await p.createDraft(owner.clientId, marked);
-  await p.publish(markerPlan, 1, 0);
+  // Publishing refuses such a key since 20270320000000: put it in afterwards.
+  markerPlan = await p.publishPoisoned(
+    owner.clientId,
+    workoutDocument('F17K marker safe', [{ exercise: global }]),
+    marked,
+  );
   // The F17 write guards refuse foreign private references: poison after publish.
   foreignPlan = await p.publishPoisoned(
     owner.clientId,

@@ -13,18 +13,6 @@ import { settleAnimations } from './registration-hero-evidence';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
 
-async function selectToday(page: Page, label: string) {
-  const trigger = page.getByLabel(label);
-  await trigger.click();
-  const calendar = page.locator('[data-c27-calendar]');
-  await expect(calendar).toBeVisible();
-  const today = calendar.locator('button[data-today="true"]');
-  await expect(today).toBeEnabled();
-  await today.click();
-  await expect(calendar).toHaveCount(0);
-  return trigger;
-}
-
 async function signIn(
   context: BrowserContext,
   identity: {
@@ -80,6 +68,17 @@ async function signIn(
   );
 }
 
+/** The Platform Owner decides by holding the button until it fills. */
+async function holdToDecide(page: Page) {
+  const button = page.locator('.rv-acts .hd');
+  await button.scrollIntoViewIfNeeded();
+  const box = (await button.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1800);
+  await page.mouse.up();
+}
+
 test('platform owner approves, observes the pre-activation collection guard, and corrects the recorded payment', async ({
   browser,
   page,
@@ -105,7 +104,7 @@ test('platform owner approves, observes the pre-activation collection guard, and
   const reviewUrl = `/registration-approvals/${fixture.target.id}?workspace=${encodeURIComponent(fixture.context.wsA.id)}`;
   await page.goto(reviewUrl);
   await settleAnimations(page);
-  await expect(page.getByTestId('approval-review')).toBeVisible();
+  await expect(page.locator('.rv-days button').first()).toBeEnabled();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await settleAnimations(page);
   const reviewViolations = (
@@ -122,22 +121,9 @@ test('platform owner approves, observes the pre-activation collection guard, and
     path: join(screenshots, 'registration-review-en-light-desktop1440.png'),
     fullPage: true,
   });
-  const paymentDate = await selectToday(
-    page,
-    messages['registrationApproval.paymentDate'],
-  );
-  await expect(paymentDate).toContainText(/\d/);
-  await page
-    .getByRole('checkbox', {
-      name: messages['registrationApproval.confirmPayment'],
-    })
-    .check();
-  await page
-    .getByRole('button', { name: messages['registrationApproval.submit'] })
-    .click();
-  await expect(
-    page.getByText(messages['registrationApproval.success']),
-  ).toBeVisible();
+  await page.locator('.rv-days button').first().click();
+  await holdToDecide(page);
+  await expect(page.locator('.rv-sheet[data-face="yes"]')).toBeVisible();
 
   const approvedClientContext = await browser.newContext();
   try {
@@ -288,13 +274,9 @@ test('client status updates after PO rejection and reconsideration without signi
     const staffPage = await staffContext.newPage();
     const reviewUrl = `/registration-approvals/${fixture.target.id}?workspace=${encodeURIComponent(fixture.context.wsA.id)}`;
     await staffPage.goto(reviewUrl);
-    await staffPage
-      .getByRole('button', { name: messages['registrationApproval.reject'] })
-      .click();
-    await staffPage.getByTestId('dialog-confirm').click();
-    await expect(
-      staffPage.getByText(messages['registrationApproval.rejectSuccess']),
-    ).toBeVisible();
+    await staffPage.locator('.rv-answer button').last().click();
+    await holdToDecide(staffPage);
+    await expect(staffPage.locator('.rv-sheet[data-face="no"]')).toBeVisible();
 
     await clientPage.reload();
     await expect(
@@ -307,28 +289,10 @@ test('client status updates after PO rejection and reconsideration without signi
     ).toHaveCount(0);
 
     await staffPage.goto(reviewUrl);
-    await expect(staffPage.getByTestId('approval-review')).toHaveAttribute(
-      'data-hydrated',
-      'true',
-    );
-    const reconsiderDate = await selectToday(
-      staffPage,
-      messages['registrationApproval.paymentDate'],
-    );
-    await expect(reconsiderDate).toContainText(/\d/);
-    await staffPage
-      .getByRole('checkbox', {
-        name: messages['registrationApproval.confirmPayment'],
-      })
-      .check();
-    await staffPage
-      .getByRole('button', {
-        name: messages['registrationApproval.reconsider'],
-      })
-      .click();
-    await expect(
-      staffPage.getByText(messages['registrationApproval.success']),
-    ).toBeVisible();
+    await staffPage.locator('.rv-then .ap-go').click();
+    await staffPage.locator('.rv-days button').first().click();
+    await holdToDecide(staffPage);
+    await expect(staffPage.locator('.rv-sheet[data-face="yes"]')).toBeVisible();
 
     await clientPage.reload();
     await expect(

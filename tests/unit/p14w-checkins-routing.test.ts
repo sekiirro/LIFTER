@@ -38,9 +38,7 @@ vi.mock('../../lib/workforce/checkins', () => ({
 
 vi.mock('../../app/(app)/workforce/check-ins/actions', () => ({
   confirmTrainerFollowupAction: vi.fn(),
-  listFollowupDisputesAction: vi.fn(),
   loadMoreTrainerCheckinsAction: vi.fn(),
-  resolveFollowupDisputeAction: vi.fn(),
 }));
 
 import LegacyCheckinsRedirect from '../../app/(app)/(gated)/check-ins/page';
@@ -130,33 +128,24 @@ describe('P14W check-ins redirect and WO boundary classification (SOL-02, SOL-11
     ).rejects.toThrow('NOT_FOUND');
   });
 
-  it('calls notFound when PO requests a foreign or unknown workspace on /workforce/check-ins', async () => {
+  it('sends the Platform Owner to Performance with the workspace, days and coach of the address', async () => {
     requireActorMock.mockResolvedValue({
       userId: 'po-1',
       role: 'platform_owner',
       activeWorkspaceIds: [],
     });
-    createSessionClientMock.mockResolvedValue(
-      makeWorkspaceClient({
-        data: [{ id: CAIRO, name: 'P9 Cairo Studio' }],
-        error: null,
+    await expect(
+      TrainerCheckinsPage({
+        searchParams: Promise.resolve({
+          workspace: CAIRO,
+          from: '2026-10-01',
+          to: '2026-11-30',
+        }),
       }),
+    ).rejects.toThrow(
+      `REDIRECT:/team?view=performance&workspace=${CAIRO}&month=2026-11&sheet=you`,
     );
-    await expect(
-      TrainerCheckinsPage({
-        searchParams: Promise.resolve({ workspace: FOREIGN }),
-      }),
-    ).rejects.toThrow('NOT_FOUND');
-    await expect(
-      TrainerCheckinsPage({
-        searchParams: Promise.resolve({ workspace: 'unknown-workspace' }),
-      }),
-    ).rejects.toThrow('NOT_FOUND');
-    await expect(
-      TrainerCheckinsPage({
-        searchParams: Promise.resolve({ workspace: '' }),
-      }),
-    ).rejects.toThrow('NOT_FOUND');
+    expect(createSessionClientMock).not.toHaveBeenCalled();
   });
 
   it('passes workspace-scoped links to PermissionDenied when queue RPC denies WO (SOL-02)', async () => {

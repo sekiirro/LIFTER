@@ -126,7 +126,9 @@ describe('source contracts', () => {
     );
   });
   it('F03-001: payment detail 404s on not_permitted and foreign workspaces', () => {
-    const page = read('app/(app)/(gated)/payments/[subscriptionId]/page.tsx');
+    const page = read(
+      'app/(app)/(gated)/(finance)/payments/[subscriptionId]/page.tsx',
+    );
     expect(page).toContain(
       "if (result.status === 'not_permitted') notFound();",
     );

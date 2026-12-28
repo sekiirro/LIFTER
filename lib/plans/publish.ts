@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { authorize, type Actor } from '../auth/authorize';
 import {
   mapPlanRpcError,
+  publishStop,
   type PlanOperationError,
   type ReadyAndPublishReceipt,
   type ReadyAndPublishRequest,
@@ -86,6 +87,9 @@ export async function publishWorkoutPlan(
         ) {
           return { status: 'not_permitted', reason: 'intake_required' };
         }
+        const stop = publishStop(response.data.reason);
+        if (status === 'invalid_document' && stop)
+          return { status, reason: stop };
         return { status };
       }
       return { status: 'unavailable' };

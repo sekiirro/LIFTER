@@ -7,6 +7,7 @@ import {
   canViewWorkspaceLeaderboard,
   isClientSession,
 } from './authorization';
+import type { LeftOut } from './candidate';
 import {
   generateCandidateWith,
   spec023SourceFor,
@@ -20,11 +21,9 @@ import {
   type DashboardNoticeStatus,
   toLeaderboardView,
   toMyRankView,
-  toPendingCandidateView,
   type ClientLeaderboardSelf,
   type MyRankView,
   type LeaderboardView,
-  type PendingCandidateView,
 } from './projection';
 import type { LeaderboardScoreInputSource } from './score-inputs';
 import {
@@ -103,15 +102,9 @@ export async function readStaffFullWorkspaceLeaderboard(
 ): Promise<{
   view: LeaderboardView;
   fullAccess: boolean;
-  pendingStatus: 'pending' | 'none';
 }> {
-  if (!canViewWorkspaceLeaderboard(actor, workspaceId)) {
-    return {
-      view: { status: 'not_permitted' },
-      fullAccess: false,
-      pendingStatus: 'none',
-    };
-  }
+  if (!canViewWorkspaceLeaderboard(actor, workspaceId))
+    return { view: { status: 'not_permitted' }, fullAccess: false };
 
   const fullAccess =
     actor?.role === 'platform_owner' || actor?.role === 'workspace_owner';
@@ -125,34 +118,7 @@ export async function readStaffFullWorkspaceLeaderboard(
       )
     : await readWorkspaceLeaderboard(actor, workspaceId);
 
-  let pendingStatus: 'pending' | 'none' = 'none';
-  if (canDecideLeaderboard(actor)) {
-    const pending = await readPendingCandidate(actor, workspaceId);
-    if (pending.status === 'pending') pendingStatus = 'pending';
-  }
-
-  return { view, fullAccess, pendingStatus };
-}
-
-/**
- * Legacy wrapper preserved for compatibility; now strictly returns consistent
- * approved monthly rankings via readStaffFullWorkspaceLeaderboard.
- */
-export async function readPoFullLeaderboard(
-  actor: Actor | null,
-  workspaceId: string,
-): Promise<{
-  approved: LeaderboardView;
-  fullEntries: Extract<LeaderboardView, { status: 'available' }>['entries'];
-  pendingStatus: 'pending' | 'none';
-}> {
-  const { view, fullAccess, pendingStatus } =
-    await readStaffFullWorkspaceLeaderboard(actor, workspaceId);
-  return {
-    approved: view,
-    fullEntries: fullAccess && view.status === 'available' ? view.entries : [],
-    pendingStatus,
-  };
+  return { view, fullAccess };
 }
 
 export async function readClientLeaderboardSelf(
@@ -221,19 +187,6 @@ export async function updateOwnUsername(
   );
 }
 
-export async function readPendingCandidate(
-  actor: Actor | null,
-  workspaceId: string,
-): Promise<PendingCandidateView> {
-  if (!canDecideLeaderboard(actor)) return { status: 'not_permitted' };
-  return call(
-    'leaderboard_pending_read',
-    { p_workspace_id: workspaceId },
-    toPendingCandidateView,
-    { status: 'unavailable' },
-  );
-}
-
 export type DecisionStatus =
   | 'approved'
   | 'rejected'
@@ -241,6 +194,8 @@ export type DecisionStatus =
   | 'conflict'
   | 'not_found'
   | 'invalid_input'
+  | 'feature_disabled'
+  | 'names_changed'
   | 'not_permitted'
   | 'unavailable';
 
@@ -256,22 +211,33 @@ function toDecisionStatus(value: unknown): DecisionStatus {
     'conflict',
     'not_found',
     'invalid_input',
+    'feature_disabled',
+    'names_changed',
     'not_permitted',
   ].includes(String(status))
     ? (status as DecisionStatus)
     : 'unavailable';
 }
 
-/** FR-026/FR-028: PO-only decision recorded after off-app WhatsApp verification. */
+/**
+ * FR-026/FR-028: PO-only decision recorded after off-app WhatsApp verification.
+ * An approval can carry the public usernames it was shown, in order: if they are
+ * no longer what clients would see, nothing is decided (`names_changed`).
+ */
 export async function decideLeaderboardCandidate(
   actor: Actor | null,
   publicationId: string,
   decision: 'approve' | 'reject',
+  shown?: readonly string[],
 ): Promise<DecisionStatus> {
   if (!canDecideLeaderboard(actor)) return 'not_permitted';
   return call(
     'decide_leaderboard_candidate',
-    { p_publication_id: publicationId, p_decision: decision },
+    {
+      p_publication_id: publicationId,
+      p_decision: decision,
+      ...(shown ? { p_public: shown } : {}),
+    },
     toDecisionStatus,
     'unavailable',
   );
@@ -288,11 +254,12 @@ export async function generateLeaderboardCandidate(
   actor: Actor | null,
   workspaceId: string,
   sourceFor: (pool: CandidatePool) => LeaderboardScoreInputSource,
+  onNobody?: (leftOut: LeftOut[]) => void,
 ): Promise<CandidateStatus> {
   if (!canDecideLeaderboard(actor)) return 'not_permitted';
   const rpc = await sessionRpc();
   if (!rpc) return 'unavailable';
-  return generateCandidateWith({ rpc, workspaceId, sourceFor });
+  return generateCandidateWith({ rpc, workspaceId, sourceFor, onNobody });
 }
 
 /**
@@ -303,6 +270,7 @@ export async function generateLeaderboardCandidate(
 export async function generateLeaderboardCandidateFromSpec023(
   actor: Actor | null,
   workspaceId: string,
+  onNobody?: (leftOut: LeftOut[]) => void,
 ): Promise<CandidateStatus> {
   if (!canDecideLeaderboard(actor)) return 'not_permitted';
   const client = await createSessionClient().catch(() => null);
@@ -311,6 +279,7 @@ export async function generateLeaderboardCandidateFromSpec023(
     actor,
     workspaceId,
     spec023SourceFor(client),
+    onNobody,
   );
 }
 

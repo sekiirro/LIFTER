@@ -35,8 +35,7 @@
   }
 }
 /* #wo-content is a view-transition stacking context; lift it while the detail overlays. */
-[data-owner-shell] #wo-content:has(.pr.prio .insp.open),
-[data-platform-shell] #po-content:has(.pr.prio .insp.open) {
+[data-owner-shell] #wo-content:has(.pr.prio .insp.open) {
   view-transition-name: none;
 }
 
@@ -488,19 +487,6 @@
   min-height: 420px;
   padding: 0 24px;
   background: var(--pr-bg);
-
-  &[data-po-priorities] {
-    height: calc(100dvh - var(--tp-topbar-h, 52px));
-    padding: 16px 24px 0;
-  }
-  &[data-po-priorities] > .pr-head {
-    padding-inline-start: 0;
-    margin-block-end: 16px;
-    flex: none;
-  }
-  &[data-po-priorities] > .bar {
-    padding: 0 0 12px;
-  }
 
   & .bar {
     display: flex;
@@ -1429,8 +1415,8 @@
     height: 17px;
     padding: 0 5px;
     border-radius: 9px;
-    background: var(--pr-accent-fill);
-    color: var(--pr-on-accent);
+    background: var(--tint-fill, var(--pr-accent-fill));
+    color: var(--on-tint, var(--pr-on-accent));
     font-size: 10.5px;
     font-weight: 700;
     display: grid;
@@ -1796,10 +1782,6 @@
   .pr.prio {
     padding: 0 16px;
 
-    &[data-po-priorities] {
-      padding: 16px 16px 0;
-    }
-
     & .bar {
       flex-wrap: wrap;
       row-gap: 10px;
@@ -1887,16 +1869,6 @@
   .pr.prio {
     --rowh: 64px;
     padding: 0 12px;
-
-    &[data-po-priorities] {
-      padding: 12px 12px 0;
-    }
-    &[data-po-priorities] > .pr-head {
-      margin-block-end: 12px;
-    }
-    &[data-po-priorities] > .bar {
-      padding: 0 0 8px;
-    }
 
     & .bar {
       gap: 8px;

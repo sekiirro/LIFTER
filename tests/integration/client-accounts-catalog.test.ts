@@ -241,6 +241,22 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
         });
         continue;
       }
+      // The header of the page they wait on: the name of the workspace they registered with, which that page showed already, and nothing else.
+      if (fn.proname === 'client_workspace_name_read') {
+        await tx.savepoint(async (inner) => {
+          await inner`set local role authenticated`;
+          const [row] =
+            await inner`select public.client_workspace_name_read() as result`;
+          expect(Object.keys(row!.result as object).sort()).toEqual([
+            'ar',
+            'en',
+            'name',
+            'status',
+          ]);
+          await inner`reset role`;
+        });
+        continue;
+      }
       if (fn.proname === 'actor_suspended_workspaces') {
         await tx.savepoint(async (inner) => {
           await inner`set local role authenticated`;
@@ -304,6 +320,9 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
           // S93 reads (20270109100000, 20270113100000): same status-envelope denial.
           'registration_approval_inbox',
           'registration_approval_detail',
+          'registration_approval_page', // 20270227000000
+          'registration_approval_story',
+          'registration_review_context', // 20270321000000
           'workspace_payments_ledger',
           'staff_subscription_state', // TP-PO-1 (20270119100200)
           'workspace_payment_queue',
@@ -393,6 +412,7 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
           'p7_list_open_refund_fault_reviews',
           'p7_resolve_refund_fault_review',
           // PB9 client-callable theme RPC denies pending clients with a status envelope.
+          'client_workspace_look_read',
           'workspace_theme_current_read',
         ].includes(fn.proname)
       ) {
@@ -480,11 +500,18 @@ it('pending synthetic JWT cannot gain client access through ANY catalog public R
                           'configure_form_draft_sending_rule',
                           'remove_form_sending_rule',
                           'read_forms_studio_versions', // 20270117100000
+                          'read_forms_studio', // 20270304002000
+                          'read_form_replies',
+                          'save_form_sending', // 20270304001000
+                          'use_form_for_new_clients',
+                          'replace_weekly_checkin_form', // 20270305000000
+                          'send_form_now',
                           'read_forms_sending_rules',
                           'set_priority_read_state', // 20270107100300
                           'mark_form_alert_read',
                           'mark_form_alert_unread',
                           'dismiss_form_alert',
+                          'complete_client_birth_date', // 20270319000000
                         ].includes(fn.proname) &&
                           value.status === 'not_found') ||
                         ([

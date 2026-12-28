@@ -54,7 +54,7 @@ it('audits refund, allocation, cancellations and deactivation with allow-listed 
       client_id: ids.client,
       purchase_id: ids.subscription,
       request_key: '00000000-0000-4000-8000-000000000099',
-      amount_minor: '600',
+      amount_minor: '800',
       external_confirmation: true,
     };
     const refund = await invokeRefund(tx, f.po.userId, input);
@@ -62,7 +62,7 @@ it('audits refund, allocation, cancellations and deactivation with allow-listed 
     expect(refund.receipt).toMatchObject({
       client_id: ids.client,
       purchase_id: ids.subscription,
-      amount_minor: '600',
+      amount_minor: '800',
       currency: 'USD',
     });
 
@@ -114,7 +114,7 @@ it('rolls back refund, audit, deactivation and lockout together when audit fails
       client_id: ids.client,
       purchase_id: ids.subscription,
       request_key: '00000000-0000-4000-8000-000000000098',
-      amount_minor: '600',
+      amount_minor: '1200',
       external_confirmation: true,
     });
     expect(result.status).toBe('unavailable');
@@ -155,7 +155,7 @@ it('R7 rolls back refund, financial, cancellation, audit and receipt facts when 
       client_id: ids.client,
       purchase_id: ids.subscription,
       request_key: requestKey,
-      amount_minor: '600',
+      amount_minor: '1200',
       external_confirmation: true,
     });
     expect(result.status).toBe('unavailable');

@@ -1,14 +1,21 @@
 import {
   compareCandidates,
   compareScores,
+  decidingKey,
   scoreCandidate,
+  type AheadBy,
   type ScoredCandidate,
 } from './scoring';
 import type { LeaderboardScoreInputs } from './score-inputs';
 
 export const LEADERBOARD_SIZE = 5;
 
-export type RankedCandidate = { rank: number; clientId: string };
+export type RankedCandidate = {
+  rank: number;
+  clientId: string;
+  /** The rule that put this place above the next one; null for the last place. */
+  aheadBy: AheadBy | null;
+};
 
 /**
  * Full monthly ranking (PO 2026-11-14: "Rank ALL eligible clients monthly";
@@ -24,7 +31,8 @@ export type RankedCandidate = { rank: number; clientId: string };
  * order. A displaced past winner therefore ranks just below the Top 5 in
  * score order, never out of the ranking.
  *
- * Only `{ rank, clientId }` leaves this function: scores stay server-side.
+ * Only the place, the client and the name of the deciding rule leave this
+ * function: scores stay server-side.
  */
 export function rankLeaderboard(
   inputs: readonly LeaderboardScoreInputs[],
@@ -66,8 +74,17 @@ export function rankLeaderboard(
   return [
     ...selected.sort(compareCandidates),
     ...ordered.filter((candidate) => !top.has(candidate.clientId)),
-  ].map((candidate, index) => ({
-    rank: index + 1,
-    clientId: candidate.clientId,
-  }));
+  ].map((candidate, index, all) => {
+    const next = all[index + 1];
+    return {
+      rank: index + 1,
+      clientId: candidate.clientId,
+      // Only FR-019 can hold a place above somebody the full order puts first.
+      aheadBy: !next
+        ? null
+        : compareCandidates(candidate, next) > 0
+          ? 'kept'
+          : decidingKey(candidate, next),
+    };
+  });
 }

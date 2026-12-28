@@ -2,7 +2,6 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { LanguageSwitcher } from '../../../../components/preferences/LanguageSwitcher';
 import { ThemeSwitcher } from '../../../../components/preferences/ThemeSwitcher';
-import { VolumePanel } from '../../../../components/workout-planner/VolumePanel';
 import { WorkoutPrintView } from '../../../../components/workout-planner/WorkoutPrintView';
 import {
   LOCALE_COOKIE,
@@ -13,15 +12,11 @@ import {
 import { isShowcaseEnabled } from '../../../../lib/design/showcase';
 import { getMessages } from '../../../../lib/i18n';
 import { F17Interactive } from './F17Interactive';
-import {
-  F17_PRINT_PAYLOAD,
-  F17_VOLUME_DAYS,
-  F17_VOLUME_MUSCLES,
-} from './fixtures';
+import { F17_PRINT_PAYLOAD } from './fixtures';
 import styles from './page.module.css';
 
-// F17 T052 design-gate evidence page (FR-024; SC-013): renders every F17 UI
-// piece merged on origin/main with fixture data. Copy comes only from
+// F17 T052 design-gate evidence page (FR-024; SC-013): the F17 pieces that are
+// still in use, with fixture data: global templates and the printed plan. Copy comes only from
 // PO-approved `lib/i18n/messages` keys (generic showcase keys for the page
 // frame; each component renders its own approved strings). No fetching,
 // no saving, no new copy.
@@ -59,14 +54,6 @@ export default async function F17PlannerShowcasePage() {
       <div className={styles.section}>
         <F17Interactive locale={locale} />
       </div>
-
-      <section data-section="volume" className={styles.section}>
-        <VolumePanel
-          locale={locale}
-          days={F17_VOLUME_DAYS}
-          muscles={F17_VOLUME_MUSCLES}
-        />
-      </section>
 
       <section data-section="print" className={styles.section}>
         <WorkoutPrintView locale={locale} payload={F17_PRINT_PAYLOAD} />

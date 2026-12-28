@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation';
 import { EmptyState } from '../../../../components/ui/States';
 import {
   RevenueOverview,
@@ -18,6 +19,7 @@ import { byCurrency } from '../../../../lib/revenue/overview';
 import type {
   RevCollection,
   RevInstallment,
+  RevRefund,
 } from '../../../../lib/revenue/overview';
 import { createSessionClient } from '../../../../lib/supabase/server';
 import { cairoDateAt } from '../../../../lib/time/cairo-calendar';
@@ -37,7 +39,7 @@ const safe = (value: string) => {
 
 type Search = OwnerSearch & { fixture?: string | string[] };
 
-/** WO Revenue: period-scoped collections canvas + whole-workspace open-balances rail (read-only). */
+/** Workspace owner's Revenue: period-scoped collections canvas + whole-workspace open-balances rail (read-only). */
 export default async function RevenuePage({
   searchParams,
 }: {
@@ -48,7 +50,16 @@ export default async function RevenuePage({
     workspace,
     messages: m,
     locale,
+    actor,
   } = await ownerContext(query.workspace);
+  /* The platform owner's money is on Money. Old links keep their workspace and month. */
+  if (actor.role === 'platform_owner') {
+    const kept = new URLSearchParams();
+    if (workspace) kept.set('workspace', workspace);
+    if (typeof query.month === 'string' && MONTH.test(query.month))
+      kept.set('month', query.month);
+    redirect(kept.size ? `/reports?${kept}` : '/reports');
+  }
   if (!workspace)
     return (
       <main className="mx-auto flex w-full max-w-[72rem] flex-col gap-4 px-4 py-6 md:px-6 md:py-8">
@@ -103,6 +114,22 @@ export default async function RevenuePage({
   };
   let collections = mapCollections(monthRep);
   const prevCollections = mapCollections(prevRep);
+  let monthRefunds: RevRefund[] = [];
+  if (collections && monthRep?.status === 'ok') {
+    try {
+      monthRefunds = monthRep.refunds.map((row) => ({
+        id: row.event_id,
+        day: row.effective_on,
+        amount: safe(row.amount_minor),
+        currency: row.currency,
+        pkg: row.package_id,
+        client: row.client_name,
+      }));
+    } catch {
+      /* A total that leaves refunds out would claim too much. */
+      collections = null;
+    }
+  }
 
   let installments: RevInstallment[] | null = null;
   if (instRep?.status === 'ok') {
@@ -197,12 +224,13 @@ export default async function RevenuePage({
   const currencySet = new Set<string>();
   for (const row of collections ?? []) currencySet.add(row.currency);
   for (const row of prevCollections ?? []) currencySet.add(row.currency);
+  for (const row of monthRefunds) currencySet.add(row.currency);
   for (const row of installments ?? []) currencySet.add(row.currency);
   if (currencySet.size === 0)
     for (const row of packages?.data ?? [])
       currencySet.add(row.market === 'International' ? 'USD' : 'EGP');
 
-  let refunds: RevenueOverviewData['refunds'] = [];
+  let refunds: RevenueOverviewData['refunds'] = monthRefunds;
   let fixture: string | null = null;
   if (
     process.env.NODE_ENV !== 'production' &&

@@ -1,4 +1,4 @@
-import { LinkIcon } from 'lucide-react';
+import { LinkIcon, UsersRound } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -136,6 +136,49 @@ export function RegisterExperience({
           </div>
         </div>
       </aside>
+    </div>
+  );
+}
+
+/** A good link to a workspace with no free seat: who it is, what to do, and that the link still counts. */
+export function RegisterFull({
+  locale,
+  gymName,
+  identity,
+}: {
+  locale: Locale;
+  gymName: string;
+  identity: ReactNode;
+}) {
+  const t = cpCopy(locale);
+  return (
+    <div className={styles.page} data-variant="full">
+      <main className={styles.mainCentered}>
+        <header className={styles.top}>
+          <div className={styles.identity}>{identity}</div>
+          <CpPreferences
+            locale={locale}
+            labels={{
+              language: t('prefs.language'),
+              switchTo: t('prefs.switchTo'),
+              dark: t('prefs.dark'),
+              light: t('prefs.light'),
+            }}
+          />
+        </header>
+        <div className={styles.unavailable} data-registration-full="">
+          <div className={styles.unavailableIcon} aria-hidden>
+            <UsersRound size={40} strokeWidth={1.6} />
+          </div>
+          <h1 className={`cp-display ${styles.unavailableTitle}`}>
+            {t('register.fullTitle')}
+          </h1>
+          <p className={styles.body}>
+            {t('register.fullBody', { gym: gymName })}
+          </p>
+          <p className={styles.body}>{t('register.fullKeep')}</p>
+        </div>
+      </main>
     </div>
   );
 }

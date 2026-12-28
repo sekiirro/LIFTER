@@ -4,7 +4,6 @@ import {
   loadPlatformClientCounts,
   loadPlatformPaymentQueue,
   loadPlatformWorkforceRollup,
-  searchPlatformClients,
 } from './platform-reads.server';
 
 export async function loadPlatformClientCountsAction(
@@ -23,10 +22,4 @@ export async function loadPlatformPaymentQueueAction(
   input: Parameters<typeof loadPlatformPaymentQueue>[0],
 ) {
   return loadPlatformPaymentQueue(input);
-}
-
-export async function searchPlatformClientsAction(
-  input: Parameters<typeof searchPlatformClients>[0],
-) {
-  return searchPlatformClients(input);
 }

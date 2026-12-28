@@ -89,6 +89,25 @@ describe('F22 US1 Ready & Publish adapter over F19 (T006; FR-001, SC-001)', () =
     });
   });
 
+  it('says which workout plans the database refuses, and nothing it does not know', () => {
+    const map = (reason?: string) =>
+      mapReadyAndPublishResult(
+        { status: 'invalid_document', ...(reason ? { reason } : {}) },
+        null,
+        request,
+      );
+    expect(map('empty_day')).toEqual({
+      status: 'invalid_document',
+      reason: 'empty_day',
+    });
+    expect(map('no_days')).toEqual({
+      status: 'invalid_document',
+      reason: 'no_days',
+    });
+    expect(map('other')).toEqual({ status: 'invalid_document' });
+    expect(map()).toEqual({ status: 'invalid_document' });
+  });
+
   it('sends the exact F19 arguments and replays with the same operation key', async () => {
     const receipt = {
       status: 'ok',

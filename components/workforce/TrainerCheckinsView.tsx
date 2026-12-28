@@ -8,7 +8,7 @@
  * - Mark as reviewed: C41 Loading Button -> C34 Alert Dialog -> C42 toast-save feedback (success / failure / stale)
  * - The review is recorded under the actual actor and gives no trainer points (FR-030); the RPC is idempotent, so a
  *   row someone else already reviewed resolves as "already recorded" and a lost-access row shows a stale notice.
- * - PO only: follow-up dispute list and resolve (function unchanged).
+ * - The Platform Owner answers follow-ups and settles disputes in Team, Performance, not here.
  */
 import { useId, useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -23,7 +23,6 @@ import { Alert } from '../ui/Alert';
 import { AlertDialog } from '../ui/AlertDialog';
 import { AnimatedNavTabs } from '../ui/AnimatedNavTabs';
 import { Bidi } from '../ui/Bidi';
-import { ConfirmDialog } from '../ui/ConfirmDialog';
 import {
   Item,
   ItemContent,
@@ -36,7 +35,6 @@ import { LoadingButton, type AsyncActionStatus } from '../ui/LoadingButton';
 import { Select } from '../ui/Select';
 import { EmptyState, NoResults, ErrorState } from '../ui/States';
 import { ToastSave } from '../ui/ToastSave';
-import { canonicalPointInput } from '../../lib/workforce/manual-points';
 import type {
   TrainerCheckinRow,
   FormStatus,
@@ -44,29 +42,7 @@ import type {
   FormStatusFilter,
 } from '../../lib/workforce/types';
 
-export type FollowupDispute = {
-  dispute_id: string;
-  assignment_id: string;
-  workspace_id: string;
-  responsible_trainer_id: string | null;
-  reason_code: string;
-  state: 'open' | 'resolved';
-  outcome: 'valid' | 'falseFollowUp' | 'additionalPenalty' | null;
-  additional_amount: string | null;
-  opened_at: string;
-  resolved_at: string | null;
-  opened_by_user_id: string;
-  resolved_by_user_id: string | null;
-};
-
-type DisputeOutcome = 'valid' | 'falseFollowUp' | 'additionalPenalty';
 type Tab = 'review' | 'reviewed' | 'late' | 'all';
-
-// S73-PO-8 approved labels; unknown codes show no raw identifier.
-function getDisputeReasonLabel(messages: Messages, code: string): string {
-  const key = `workforce.checkin.dispute.reason.${code}` as MessageKey;
-  return messages[key] ?? '—';
-}
 
 export function formatCairoDateTime(
   isoString: string | null | undefined,
@@ -140,23 +116,6 @@ export type TrainerCheckinsViewProps = {
   windowTo?: string;
   windowToday?: string;
   windowDays?: number;
-  disputes?: FollowupDispute[];
-  disputesHasMore?: boolean;
-  onLoadMoreDisputes?: (cursor: {
-    afterOpenedAt: string;
-    afterDisputeId: string;
-  }) => Promise<{
-    status: 'ok' | 'denied' | 'error';
-    disputes?: FollowupDispute[];
-    hasMore?: boolean;
-  }>;
-  resolveDispute?: (input: {
-    workspaceId: string;
-    disputeId: string;
-    outcome: DisputeOutcome;
-    additionalAmount: string | null;
-    idempotencyKey: string;
-  }) => Promise<{ status: string }>;
 };
 
 type Feedback = {
@@ -180,10 +139,6 @@ export function TrainerCheckinsView({
   windowTo,
   windowToday,
   windowDays,
-  disputes: initialDisputes,
-  disputesHasMore = false,
-  onLoadMoreDisputes,
-  resolveDispute,
   trainerId = null,
   clearTrainerHref,
 }: TrainerCheckinsViewProps) {
@@ -278,58 +233,6 @@ export function TrainerCheckinsView({
     });
   };
   const [isPending, startTransition] = useTransition();
-  const [disputesState, setDisputesState] = useState({
-    workspaceId,
-    locale,
-    source: initialDisputes,
-    items: initialDisputes ?? [],
-    hasMore: disputesHasMore,
-  });
-  const disputesMatchProps =
-    disputesState.workspaceId === workspaceId &&
-    disputesState.locale === locale &&
-    disputesState.source === initialDisputes;
-  const disputes = disputesMatchProps
-    ? disputesState.items
-    : (initialDisputes ?? []);
-  const disputesHaveMore = disputesMatchProps
-    ? disputesState.hasMore
-    : disputesHasMore;
-  const [isLoadingDisputes, setIsLoadingDisputes] = useState(false);
-  const [selectedDispute, setSelectedDispute] =
-    useState<FollowupDispute | null>(null);
-  const [disputeOutcome, setDisputeOutcome] = useState<DisputeOutcome>('valid');
-  const [additionalAmount, setAdditionalAmount] = useState('');
-  const [disputeResult, setDisputeResult] = useState<
-    'success' | 'duplicate' | 'error' | 'denied' | null
-  >(null);
-  const replaceDisputes = (
-    update: (rows: FollowupDispute[]) => FollowupDispute[],
-    hasMore?: boolean,
-  ) => {
-    setDisputesState((state) => {
-      const current =
-        state.workspaceId === workspaceId &&
-        state.locale === locale &&
-        state.source === initialDisputes
-          ? state.items
-          : (initialDisputes ?? []);
-      return {
-        workspaceId,
-        locale,
-        source: initialDisputes,
-        items: update(current),
-        hasMore:
-          hasMore ??
-          (disputesMatchProps ? disputesState.hasMore : disputesHasMore),
-      };
-    });
-  };
-  const canonicalAdditionalAmount = canonicalPointInput(
-    additionalAmount,
-    'deduct',
-  );
-
   // Paging offsets stay on `items` (unfiltered); only what is shown is scoped.
   const scoped = useMemo(
     () =>
@@ -342,7 +245,11 @@ export function TrainerCheckinsView({
   const tabRows = useMemo(
     () => ({
       review: scoped.filter(canReview),
-      reviewed: scoped.filter((row) => row.followup_status === 'Followed Up'),
+      reviewed: scoped.filter(
+        (row) =>
+          row.followup_status === 'Followed Up' &&
+          row.rejected_reason === undefined,
+      ),
       late: scoped.filter(hasLateHistory),
       all: scoped,
     }),
@@ -390,6 +297,11 @@ export function TrainerCheckinsView({
     );
   }
 
+  // A dialog follows its row, not the list: a list that was read again leaves it open, as long as the row can still be answered.
+  const inList = (row: TrainerCheckinRow | null) =>
+    items.find((item) => item.assignment_id === row?.assignment_id);
+  const confirming = inList(confirmRow);
+
   const markReviewedLocally = (assignmentId: string) =>
     replaceItems((prev) =>
       prev.map((row) =>
@@ -402,6 +314,16 @@ export function TrainerCheckinsView({
           : row,
       ),
     );
+
+  const showStale = (row: TrainerCheckinRow) => {
+    setActive(null);
+    markRowStale(row.assignment_id);
+    setFeedback({
+      state: 'error',
+      text: `${messages['s93.checkins.staleTitle']}. ${messages['s93.checkins.staleBody']}`,
+      stale: true,
+    });
+  };
 
   const runReview = (row: TrainerCheckinRow) => {
     setConfirmRow(null);
@@ -425,15 +347,9 @@ export function TrainerCheckinsView({
                 : messages['workforce.checkin.followUp.alreadyRecorded'],
           });
           router.refresh();
-        } else if (result.status === 'denied') {
-          // Access or assignment lost since this list loaded: stale, not a retryable failure.
-          setActive(null);
-          markRowStale(row.assignment_id);
-          setFeedback({
-            state: 'error',
-            text: `${messages['s93.checkins.staleTitle']}. ${messages['s93.checkins.staleBody']}`,
-            stale: true,
-          });
+        } else if (result.status === 'denied' || result.status === 'stale') {
+          // Access or assignment lost, or rejected elsewhere, since this list loaded: not a retryable failure.
+          showStale(row);
         } else {
           setActive({ id: row.assignment_id, status: 'error' });
           setFeedback({
@@ -481,69 +397,6 @@ export function TrainerCheckinsView({
     } finally {
       setIsLoadingMore(false);
     }
-  };
-
-  const handleLoadMoreDisputes = async () => {
-    const last = disputes.at(-1);
-    if (!last || !onLoadMoreDisputes || isLoadingDisputes) return;
-    setIsLoadingDisputes(true);
-    setDisputeResult(null);
-    try {
-      const result = await onLoadMoreDisputes({
-        afterOpenedAt: last.opened_at,
-        afterDisputeId: last.dispute_id,
-      });
-      if (result.status === 'ok') {
-        replaceDisputes((current) => {
-          const existing = new Set(current.map((item) => item.dispute_id));
-          return [
-            ...current,
-            ...(result.disputes ?? []).filter(
-              (item) => !existing.has(item.dispute_id),
-            ),
-          ];
-        }, result.hasMore === true);
-      } else {
-        setDisputeResult(result.status === 'denied' ? 'denied' : 'error');
-      }
-    } catch {
-      setDisputeResult('error');
-    } finally {
-      setIsLoadingDisputes(false);
-    }
-  };
-
-  const handleResolveDispute = () => {
-    if (!selectedDispute || !resolveDispute) return;
-    if (disputeOutcome === 'additionalPenalty' && !canonicalAdditionalAmount)
-      return;
-    startTransition(async () => {
-      try {
-        const result = await resolveDispute({
-          workspaceId,
-          disputeId: selectedDispute.dispute_id,
-          outcome: disputeOutcome,
-          additionalAmount:
-            disputeOutcome === 'additionalPenalty'
-              ? canonicalAdditionalAmount
-              : null,
-          idempotencyKey: crypto.randomUUID(),
-        });
-        if (result.status === 'ok') {
-          setDisputeResult('success');
-          setSelectedDispute(null);
-          router.refresh();
-        } else if (result.status === 'already_resolved') {
-          setDisputeResult('duplicate');
-        } else if (result.status === 'denied') {
-          setDisputeResult('denied');
-        } else {
-          setDisputeResult('error');
-        }
-      } catch {
-        setDisputeResult('error');
-      }
-    });
   };
 
   const formLabel = (status: FormStatus) =>
@@ -645,8 +498,14 @@ export function TrainerCheckinsView({
       >
         {filteredItems.map((item) => {
           const late = hasLateHistory(item);
+          const rejected = item.rejected_reason !== undefined;
           const reviewed = item.followup_status === 'Followed Up';
-          const Icon = reviewed ? CheckCircle2 : late ? AlertTriangle : Clock3;
+          const Icon =
+            reviewed && !rejected
+              ? CheckCircle2
+              : late || rejected
+                ? AlertTriangle
+                : Clock3;
           const mine =
             active?.id === item.assignment_id ? active.status : 'idle';
           const isStale = staleIds.includes(item.assignment_id);
@@ -670,9 +529,15 @@ export function TrainerCheckinsView({
                       {item.client_name}
                     </bdi>
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <StatusPill tone={followTone(item.followup_status)}>
-                        {followLabel(item.followup_status)}
-                      </StatusPill>
+                      {rejected ? (
+                        <StatusPill tone="red">
+                          {messages['s93.checkins.rejected']}
+                        </StatusPill>
+                      ) : (
+                        <StatusPill tone={followTone(item.followup_status)}>
+                          {followLabel(item.followup_status)}
+                        </StatusPill>
+                      )}
                       <StatusPill tone={formTone(item.form_status)}>
                         {formLabel(item.form_status)}
                       </StatusPill>
@@ -737,7 +602,16 @@ export function TrainerCheckinsView({
                       <Bidi>{item.username_normalized}</Bidi>
                     ) : null}
                   </p>
-                  {late ? (
+                  {rejected ? (
+                    <p
+                      className="m-0 text-footnote text-red-text [overflow-wrap:anywhere]"
+                      data-testid="rejected-reason"
+                    >
+                      {messages['s93.checkins.rejectedReason']}{' '}
+                      <bdi>{item.rejected_reason}</bdi>
+                    </p>
+                  ) : null}
+                  {late && !rejected ? (
                     <p
                       className="m-0 text-footnote text-red-text"
                       data-testid="late-warning"
@@ -749,7 +623,7 @@ export function TrainerCheckinsView({
               </div>
               {canReview(item) ? (
                 <div
-                  className="flex w-full shrink-0 items-center ps-12 @md:w-auto @md:ps-0"
+                  className="flex w-full shrink-0 flex-wrap items-center gap-2 ps-12 @md:w-auto @md:ps-0"
                   data-testid={`followup-btn-${item.assignment_id}`}
                 >
                   <LoadingButton
@@ -952,121 +826,8 @@ export function TrainerCheckinsView({
         </div>
       ) : null}
 
-      {initialDisputes !== undefined ? (
-        <section
-          className="grid min-w-0 gap-3"
-          aria-labelledby="followup-disputes-title"
-          data-testid="followup-disputes"
-        >
-          <h2
-            id="followup-disputes-title"
-            className="m-0 text-headline text-label"
-          >
-            {messages['workforce.checkin.dispute.resolveTitle']}
-          </h2>
-          {disputeResult ? (
-            <p
-              className="m-0 text-footnote text-label-secondary"
-              role={disputeResult === 'success' ? 'status' : 'alert'}
-              data-testid="dispute-feedback"
-            >
-              {
-                messages[
-                  disputeResult === 'success'
-                    ? 'workforce.checkin.dispute.resolve.success'
-                    : disputeResult === 'duplicate'
-                      ? 'workforce.checkin.dispute.resolve.duplicate'
-                      : disputeResult === 'denied'
-                        ? 'workforce.checkin.dispute.resolve.denied'
-                        : 'workforce.checkin.dispute.resolve.error'
-                ]
-              }
-            </p>
-          ) : null}
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
-            {disputes.map((dispute) => (
-              <li
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl px-2 py-3 hover:bg-fill-quaternary/60"
-                key={dispute.dispute_id}
-                data-testid={`followup-dispute-${dispute.dispute_id}`}
-                data-state={dispute.state}
-              >
-                <dl className="m-0 flex min-w-0 flex-wrap gap-x-6 gap-y-1 text-subheadline">
-                  <div>
-                    <dt className="text-footnote text-label-secondary">
-                      {messages['workforce.report.ledger.column.reason']}
-                    </dt>
-                    <dd className="m-0">
-                      {getDisputeReasonLabel(messages, dispute.reason_code)}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-footnote text-label-secondary">
-                      {messages['registration.opened']}
-                    </dt>
-                    <dd className="m-0">
-                      {formatCairoDateTime(dispute.opened_at, locale)}
-                    </dd>
-                  </div>
-                  {dispute.state === 'open' ? (
-                    <div>
-                      <dt className="text-footnote text-label-secondary">
-                        {messages['reports.column.status']}
-                      </dt>
-                      <dd className="m-0">
-                        {messages['workforce.checkin.followStatus.disputed']}
-                      </dd>
-                    </div>
-                  ) : null}
-                  {dispute.additional_amount ? (
-                    <div>
-                      <dt className="text-footnote text-label-secondary">
-                        {
-                          messages[
-                            'workforce.checkin.dispute.resolve.additionalPenalty'
-                          ]
-                        }
-                      </dt>
-                      <dd className="m-0">
-                        <Bidi>{dispute.additional_amount}</Bidi>
-                      </dd>
-                    </div>
-                  ) : null}
-                </dl>
-                {dispute.state === 'open' && resolveDispute ? (
-                  <Button
-                    variant="gray"
-                    data-testid={`resolve-dispute-${dispute.dispute_id}`}
-                    onClick={() => {
-                      setSelectedDispute(dispute);
-                      setDisputeOutcome('valid');
-                      setAdditionalAmount('');
-                      setDisputeResult(null);
-                    }}
-                  >
-                    {messages['workforce.checkin.dispute.resolveTitle']}
-                  </Button>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-          {disputesHaveMore && onLoadMoreDisputes ? (
-            <div>
-              <Button
-                variant="gray"
-                data-testid="followup-disputes-next-page"
-                disabled={isLoadingDisputes}
-                onClick={handleLoadMoreDisputes}
-              >
-                {messages['registrationApproval.nextPage']}
-              </Button>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
-
       <AlertDialog
-        open={rowsMatchProps && confirmRow !== null}
+        open={confirming !== undefined && canReview(confirming)}
         onOpenChange={(open) => {
           if (!open) setConfirmRow(null);
         }}
@@ -1081,75 +842,6 @@ export function TrainerCheckinsView({
           if (confirmRow) runReview(confirmRow);
         }}
       />
-      <ConfirmDialog
-        open={selectedDispute !== null}
-        title={messages['workforce.checkin.dispute.resolve.confirmTitle']}
-        description={messages['workforce.checkin.dispute.resolve.hint']}
-        confirmLabel={messages['dialog.confirm']}
-        cancelLabel={messages['dialog.cancel']}
-        loading={isPending}
-        confirmDisabled={
-          disputeOutcome === 'additionalPenalty' && !canonicalAdditionalAmount
-        }
-        onConfirm={handleResolveDispute}
-        onCancel={() => setSelectedDispute(null)}
-      >
-        <fieldset className="mb-4 grid min-w-0 gap-2 rounded-xl border border-separator p-3 continuous">
-          <legend className="px-1 text-footnote font-medium text-label-secondary">
-            {messages['workforce.checkin.dispute.resolveTitle']}
-          </legend>
-          {(
-            [
-              ['valid', 'workforce.checkin.dispute.resolve.valid'],
-              [
-                'falseFollowUp',
-                'workforce.checkin.dispute.resolve.falseFollowUp',
-              ],
-              [
-                'additionalPenalty',
-                'workforce.checkin.dispute.resolve.additionalPenalty',
-              ],
-            ] as const
-          ).map(([value, key]) => (
-            <label
-              className="flex min-h-[var(--hit-min)] cursor-pointer items-center gap-2 text-subheadline text-label"
-              key={value}
-            >
-              <input
-                type="radio"
-                name="dispute-outcome"
-                value={value}
-                checked={disputeOutcome === value}
-                onChange={() => setDisputeOutcome(value)}
-                className="size-[1.125rem] accent-[var(--tint-fill)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]"
-              />
-              <span>{messages[key]}</span>
-            </label>
-          ))}
-        </fieldset>
-        <div className="flex min-w-0 flex-col gap-1.5">
-          <label
-            className="text-subheadline font-medium text-label"
-            htmlFor="dispute-additional-amount"
-          >
-            {messages['workforce.checkin.dispute.resolve.additionalPenalty']}
-          </label>
-          <input
-            id="dispute-additional-amount"
-            className="min-h-[var(--hit-min)] w-full rounded-lg border border-separator bg-fill-quaternary px-3 text-body text-label tabular-nums continuous focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)] aria-[invalid=true]:border-[var(--sys-red)]"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            value={additionalAmount}
-            onChange={(event) => setAdditionalAmount(event.currentTarget.value)}
-            aria-invalid={
-              disputeOutcome === 'additionalPenalty' &&
-              !canonicalAdditionalAmount
-            }
-            data-testid="dispute-additional-amount"
-          />
-        </div>
-      </ConfirmDialog>
     </main>
   );
 }

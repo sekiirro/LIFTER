@@ -9,9 +9,14 @@ const m = vi.hoisted(() => ({
   cookies: vi.fn(),
   notFound: vi.fn(),
   open: vi.fn(),
+  first: vi.fn(),
+  there: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
-vi.mock('../../lib/auth/actor', () => ({ requireActor: m.actor }));
+vi.mock('../../lib/auth/actor', () => ({
+  requireActor: m.actor,
+  getCachedActor: m.actor,
+}));
 vi.mock('../../lib/registration-links/list', () => ({
   listRegistrationLinks: m.load,
   loadLinkOffers: m.offers,
@@ -40,6 +45,17 @@ vi.mock('../../components/registration-links/RegistrationLinksManager', () => ({
       { 'data-can-schedule': String(props.canSchedule) },
       'manager',
     ),
+}));
+vi.mock('../../components/po/links/LiveLinks', () => ({
+  OpeningLinks: () => createElement('div'),
+  LiveLinks: ({ ws }: { ws: string }) =>
+    createElement('div', { 'data-live': ws }),
+}));
+vi.mock('../../lib/platform-owner/registration-links.server', () => ({
+  readLinksFirst: m.first,
+}));
+vi.mock('../../lib/platform-owner/workspace-studio-page.server', () => ({
+  workspaceIsThere: m.there,
 }));
 import Page from '../../app/(app)/(gated)/registration-links/page';
 import Public, {
@@ -140,7 +156,6 @@ it('answers not-found for trainers before any read (TP-PO-1)', async () => {
 it.each([
   ['sales', true],
   ['workspace_owner', true],
-  ['platform_owner', true],
 ] as const)(
   'passes capability-only editor access for %s',
   async (role, can) => {
@@ -150,11 +165,56 @@ it.each([
       activeWorkspaceIds: [ws],
     });
     const html = renderToStaticMarkup(
-      await Page({ searchParams: Promise.resolve({}) }),
+      await Page({
+        searchParams: Promise.resolve({}),
+      }),
     );
     expect(html).toContain(`data-can-schedule="${can}"`);
   },
 );
+it('asks the platform owner for a workspace when none is named', async () => {
+  m.actor.mockResolvedValue({
+    userId: ws,
+    role: 'platform_owner',
+    activeWorkspaceIds: [],
+  });
+  const html = renderToStaticMarkup(
+    await Page({ searchParams: Promise.resolve({}) }),
+  );
+  expect(html).toContain('dk-pick');
+  expect(m.load).not.toHaveBeenCalled();
+});
+it('opens the Platform Owner’s own page, and only for a workspace that is there', async () => {
+  const known = '00000000-0000-4000-8000-000000000001';
+  m.actor.mockResolvedValue({
+    userId: ws,
+    role: 'platform_owner',
+    activeWorkspaceIds: [],
+  });
+  m.there.mockResolvedValue(true);
+  expect(
+    renderToStaticMarkup(
+      await Page({ searchParams: Promise.resolve({ workspace: known }) }),
+    ),
+  ).toContain(`data-live="${known}"`);
+  expect(m.first).toHaveBeenCalledWith(known);
+  // The address of the page before it opens this one too.
+  expect(
+    renderToStaticMarkup(
+      await Page({
+        searchParams: Promise.resolve({ workspace: known, view: 'legacy' } as {
+          workspace: string;
+        }),
+      }),
+    ),
+  ).toContain(`data-live="${known}"`);
+  expect(m.load).not.toHaveBeenCalled();
+  m.there.mockResolvedValue(false);
+  for (const workspace of [known, 'nonsense'])
+    await expect(
+      Page({ searchParams: Promise.resolve({ workspace }) }),
+    ).rejects.toThrow('404');
+});
 it('denies foreign selector before link reads', async () => {
   await expect(
     Page({

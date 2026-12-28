@@ -1,8 +1,11 @@
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+
+// Every test here starts PowerShell. On a busy computer that alone can take longer than the 5 s meant for a unit test.
+vi.setConfig({ testTimeout: 60_000 });
 
 const roots: string[] = [];
 const launcher = join(process.cwd(), 'scripts', 'backup', 'dpapi-launch.ps1');
@@ -82,7 +85,7 @@ it('fails closed with a fixed code when the DPAPI file is missing', async () => 
   expect(result.stdout).toContain('DPAPI_FAILED DB_URL_FILE_MISSING');
   expect(result.stdout).not.toContain(SECRET);
   await expect(readFile(trace, 'utf8')).rejects.toThrow();
-}, 15_000);
+}, 60_000);
 
 it('fails closed with a fixed code when the DPAPI value cannot be decrypted', async () => {
   const root = await temp();

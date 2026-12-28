@@ -101,7 +101,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
       'public.get_trainer_checkins(uuid,date,date,integer,integer)',
       'public.confirm_trainer_checkin_followup(uuid,uuid)',
       'public.p7_set_basic_salary(uuid,date,text,bigint,text,integer,uuid)',
-      'public.p7_post_monetary_payroll_input(uuid,date,text,bigint,text,uuid,uuid,uuid)',
+      'public.p7_post_monetary_payroll_input(uuid,date,text,bigint,text,uuid,uuid,uuid,text)',
       'public.p7_create_payroll_snapshot(uuid,date,uuid)',
       'public.p7_approve_external_payroll(uuid,date,uuid,integer,bigint,text,uuid)',
       'public.p7_post_point_adjustment(uuid,uuid,text,text,date,text,uuid,text,uuid)',
@@ -281,6 +281,7 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
           p_reason_ref: randomUUID(),
           p_supersedes_input_id: null,
           p_idempotency_key: randomUUID(),
+          p_reason: 'Synthetic reason',
         },
       },
       {
@@ -656,14 +657,24 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
           'p7_set_basic_salary', 'p7_post_monetary_payroll_input',
           'p7_create_payroll_snapshot', 'p7_approve_external_payroll',
           'p7_get_own_compensation', 'p7_get_payroll_month',
+          -- 20270306*: platform owner only; tests/integration/points-pay.test.ts checks who is refused.
+          'p7_set_point_value', 'po_points_pay', 'po_team_read', 'po_person_points', 'p7_finalize_month',
           'run_p7_checkin_delay_evaluator',
+          -- 20270307*: platform owner only; tests/integration/checkin-followup-decisions.test.ts checks who is refused.
+          'reject_checkin_followup',
+          -- 20270310100000: platform owner only; tests/integration/po-finance.test.ts checks who is refused.
+          'po_finance_year', 'po_finance_people', 'po_finance_pay',
+          -- 20270318002000: whoever is signed in, about themselves only; tests/integration/po-finance-completion.test.ts checks it.
+          'my_salary_adjustments',
           -- TP-PO-1 (20270119200100/200200): self-only and assigned-client-only
           'trainer_self_performance', 'trainer_self_payroll',
           'trainer_client_checkin_history',
           -- PO staff projections: target-bound fields and audit receipt are covered by test 14a below.
           'po_person_account', 'po_audit_staff_salary',
           -- PO directory uses only check-in transition existence for derived urgency, not P7 facts.
-          'po_client_directory_v2'
+          'po_client_directory_v2',
+          -- The Priorities page: refuses everybody but the platform owner before it reads anything.
+          'po_priority_details'
         )
         and pg_catalog.pg_get_functiondef(p.oid) ~* '(p7_salary_revisions|p7_monetary_payroll_inputs|p7_payroll_snapshots|p7_payroll_approvals|workforce_checkin_transitions)'
     `;

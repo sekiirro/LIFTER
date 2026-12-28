@@ -3,8 +3,11 @@
  * Adding a 4th or 5th template requires registering its definition and renderer
  * without rewriting data adapters, branding, auth, or export routes.
  */
+import { DEFAULT_BRAND } from '../design/color';
 import type {
   DocumentConfig,
+  DocumentDesignId,
+  DocumentEdition,
   DocumentKind,
   DocumentLocale,
   DocumentSlotConfig,
@@ -125,7 +128,8 @@ export const VIEWER_SWATCHES = [
   '#111827',
 ] as const;
 
-export function getTemplate(id: DocumentTemplateId): TemplateDefinition {
+/** An own design has no entry: what is asked here about it (a colour to begin with) is LIFTER's first. */
+export function getTemplate(id: DocumentDesignId): TemplateDefinition {
   return (
     TEMPLATE_REGISTRY.find((template) => template.id === id) ??
     TEMPLATE_REGISTRY[0]!
@@ -143,20 +147,24 @@ export function resolveTemplateForKind(
 ): {
   template: TemplateDefinition;
   slot: DocumentSlotConfig;
+  /** The artwork this workspace published. Nothing published, or a row from before editions, is the first. */
+  edition: DocumentEdition;
   fellBack: boolean;
 } {
   const slot = kind === 'nutrition' ? config.nutrition : config.workout;
+  const edition = slot.edition ?? 1;
   const requested = getTemplate(slot.templateId);
   if (
     requested.active &&
     requested.implemented &&
     requested.supportedKinds.includes(kind)
   ) {
-    return { template: requested, slot, fellBack: false };
+    return { template: requested, slot, edition, fellBack: false };
   }
   return {
     template: getTemplate(DEFAULT_TEMPLATE_ID),
     slot,
+    edition,
     fellBack: true,
   };
 }
@@ -169,5 +177,5 @@ export function resolveAccentHex(
 ): string {
   if (slot.colorMode === 'custom' && slot.accentColor) return slot.accentColor;
   if (slot.colorMode === 'template') return template.defaultAccent;
-  return workspaceBrandHex || template.defaultAccent;
+  return workspaceBrandHex || DEFAULT_BRAND;
 }

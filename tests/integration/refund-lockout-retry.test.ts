@@ -49,7 +49,7 @@ it('retains the committed refund outbox row and retries that same row after Auth
       client_id: ids.client,
       purchase_id: ids.subscription,
       request_key: '00000000-0000-4000-8000-000000000096',
-      amount_minor: '600',
+      amount_minor: '1200',
       external_confirmation: true,
     },
   });

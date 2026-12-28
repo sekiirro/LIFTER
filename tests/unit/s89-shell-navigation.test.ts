@@ -19,9 +19,7 @@ describe('T-SHELL-01 owner sidebar destinations', () => {
 
     expect(new Set(hrefs).size).toBe(hrefs.length);
     expect(hrefs).toContain(`/exercise-library?workspace=${workspaceId}`);
-    expect(hrefs).toContain(
-      `/exercise-library?tab=templates&workspace=${workspaceId}`,
-    );
+    expect(hrefs).toContain(`/workout-templates?workspace=${workspaceId}`);
     expect(hrefs).toContain(`/food-library?workspace=${workspaceId}`);
     expect(hrefs).toContain(`/nutrition-templates?workspace=${workspaceId}`);
     expect(hrefs).not.toContain(`/settings?workspace=${workspaceId}`);
@@ -66,15 +64,15 @@ describe('T-SHELL-01 owner sidebar destinations', () => {
     expect(
       activeOwnerSidebarLink(
         find('workout-templates'),
-        '/exercise-library',
-        'templates',
+        '/workout-templates',
+        null,
       ),
     ).toBe(true);
     expect(
       activeOwnerSidebarLink(
         find('exercise-library'),
-        '/exercise-library',
-        'templates',
+        '/workout-templates',
+        null,
       ),
     ).toBe(false);
     expect(

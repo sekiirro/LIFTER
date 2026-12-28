@@ -322,7 +322,6 @@ function Calendar({
 
 export type ApproveProps = {
   d: DetailData;
-  mode: 'approve' | 'reconsider';
   tr: Tr;
   today: number;
   workspaceId: string;
@@ -336,7 +335,6 @@ export type ApproveProps = {
 
 export function ApproveDialog({
   d,
-  mode,
   tr,
   today,
   workspaceId,
@@ -363,6 +361,8 @@ export function ApproveDialog({
   const amount = money(first, d.currency);
   const n = d.installments.length;
   const signup = cairoDay(Date.parse(d.signup_time));
+  /** Rejected before: the same review, date and confirmation, and only the last button changes anything. */
+  const again = d.approval_state === 'rejected';
   const stale = fail === 'stale';
   const busy = phase === 'busy';
   const locked = busy || stale || fail === 'denied';
@@ -421,15 +421,13 @@ export function ApproveDialog({
           return;
         }
       }
-      const run =
-        mode === 'reconsider'
-          ? reconsiderRegistrationAction
-          : approveRegistrationAction;
-      const res = await run({
+      const res = await (
+        again ? reconsiderRegistrationAction : approveRegistrationAction
+      )({
         workspaceId,
         clientId: d.client_id,
         requestKey: keys(
-          mode,
+          again ? 'reconsider' : 'approve',
           `${d.client_id}:${isoOfDay(day)}:${generation.current}`,
         ),
         expectedAmountMinor: first,
@@ -500,7 +498,7 @@ export function ApproveDialog({
   ];
   const [confBefore, confRest = ''] = t('d_conf').split('{a}');
   const [confMid, confAfter] = confRest.split('{n}');
-  const title = mode === 'reconsider' ? t('d_titleR') : t('d_title');
+  const title = t(again ? 'd_titleAgain' : 'd_title');
 
   return (
     <Shell cls={phase === 'done' ? '' : 'appr'} busy={busy} onClose={onClose}>
@@ -575,7 +573,7 @@ export function ApproveDialog({
                 </button>
               )}
             </div>
-            {!next && <p className="fine c">{t('s_last')}</p>}
+            {!next && !again && <p className="fine c">{t('s_last')}</p>}
           </div>
         ) : (
           <>
@@ -617,6 +615,12 @@ export function ApproveDialog({
                 today={today}
                 dialog
               />
+              {again && (
+                <p className="dwarn dstag">
+                  <Icon n="info" c="s14" />
+                  <span>{t('d_again')}</span>
+                </p>
+              )}
               <section className="dfield dstag" aria-labelledby="ra-dDate">
                 <h3 id="ra-dDate">{t('d_when')}</h3>
                 <div className="qd" role="group" aria-labelledby="ra-dDate">
@@ -814,7 +818,6 @@ export function ApproveDialog({
 export function RejectDialog({
   d,
   tr,
-  role,
   workspaceId,
   keys,
   onDecided,
@@ -823,7 +826,6 @@ export function RejectDialog({
 }: {
   d: DetailData;
   tr: Tr;
-  role: 'platform_owner' | 'workspace_owner';
   workspaceId: string;
   keys: Keys;
   onDecided: (clientId: string) => void;
@@ -873,7 +875,7 @@ export function RejectDialog({
           <ul className="rjl">
             <li>{t('r_l1')}</li>
             <li>{t('r_l2')}</li>
-            <li>{t(role === 'platform_owner' ? 'r_l3po' : 'r_l3')}</li>
+            <li>{t('r_l3')}</li>
           </ul>
           {fail && (
             <div className="fb bad" role="alert">

@@ -1,7 +1,5 @@
 /*
- * Changelog Studio + tours model (P10). Pure and serialisable: the same shapes are what
- * the release/tour backend will persist (PO-BG-14 / PO-BG-15 / PO-BG-16). Nothing here
- * reads or writes the database.
+ * Updates and tours: the shapes the database keeps, and what makes a new one. Pure: nothing here reads or writes it.
  */
 
 export const PORTALS = [
@@ -21,10 +19,19 @@ export type ButtonAction =
   | { kind: 'open'; path: string }
   | { kind: 'tour'; tourId: string };
 
+export type Lift = { x: number; y: number; w: number; h: number };
+
 export type Block =
   | { id: string; type: 'heading'; text: Bilingual }
   | { id: string; type: 'text'; text: Bilingual }
-  | { id: string; type: 'image'; src: string; alt: Bilingual }
+  | {
+      id: string;
+      type: 'image';
+      src: string;
+      alt: Bilingual;
+      /** The part that changed, in shares of the picture: it rises out of it, large enough to read. */
+      lift?: Lift;
+    }
   | {
       id: string;
       type: 'compare';
@@ -119,7 +126,27 @@ export type Release = {
     finishedAt: string | null;
     tourCompletedAt: string | null;
     lastStep: number | null;
+    /** It went out before this person joined: in the list, but never as something new. */
+    before?: boolean;
   } | null;
+};
+
+/** What people did with an update. Everybody counts once. */
+export type Reach = {
+  views: number;
+  dismissals: number;
+  completions: number;
+  tour_completions: number;
+  drop_off_step: number | null;
+};
+
+/** An update as the platform owner's catalog has it. */
+export type StoredRelease = Release & {
+  /** Goes up with every write; a write made from an older one is refused. */
+  revision: number;
+  /** The time it was planned for before it went back to being a draft. */
+  plannedAt: string | null;
+  reach: Reach | null;
 };
 
 export type Placement = 'auto' | 'top' | 'bottom' | 'start' | 'end';
@@ -146,6 +173,14 @@ export type Tour = {
   portal: Portal;
   steps: TourStep[];
   updatedAt: string;
+};
+
+/** A tour as the platform owner's catalog has it. People only ever get the tour itself. */
+export type StoredTour = Tour & {
+  /** Goes up with every write; a save made from an older one is refused. */
+  revision: number;
+  /** Changes to a tour people already have, not sent to them yet. */
+  draft: Tour | null;
 };
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -424,84 +459,9 @@ export function screensFor(release: Release, portal: Portal): Screen[] {
   return release.screensByPortal[portal] ?? release.screens;
 }
 
-/* Validation ----------------------------------------------------------------------------------- */
-
-export type ReleaseIssue =
-  | 'version'
-  | 'title_en'
-  | 'title_ar'
-  | 'portals'
-  | 'screens'
-  | 'workspaces'
-  | 'schedule_past'
-  | 'empty_block'
-  | 'tour_missing';
+/* What stops an update from going out is in lib/releases/model.ts, for the page and the server alike. */
 
 export const VERSION = /^\d{1,4}(\.\d{1,4}){0,3}([-+][0-9A-Za-z.]{1,20})?$/;
-
-function blockEmpty(block: Block): boolean {
-  switch (block.type) {
-    case 'heading':
-    case 'text':
-      return !block.text.en.trim() || !block.text.ar.trim();
-    case 'image':
-      return !block.src;
-    case 'compare':
-      return !block.before || !block.after;
-    case 'video':
-      return !block.src;
-    case 'highlights':
-      return (
-        block.items.length === 0 ||
-        block.items.some((i) => !i.title.en.trim() || !i.title.ar.trim())
-      );
-    case 'divider':
-      return false;
-    case 'buttons':
-      return (
-        !block.primary.label.en.trim() ||
-        !block.primary.label.ar.trim() ||
-        (block.primary.action.kind === 'tour' &&
-          !block.primary.action.tourId) ||
-        (block.primary.action.kind === 'open' &&
-          !block.primary.action.path.startsWith('/'))
-      );
-  }
-}
-
-/** Everything that blocks publishing or scheduling. Drafts may be saved with issues. */
-export function validateRelease(
-  release: Release,
-  now: Date,
-  tours: readonly Tour[],
-): ReleaseIssue[] {
-  const issues: ReleaseIssue[] = [];
-  if (!VERSION.test(release.version.trim())) issues.push('version');
-  if (!release.title.en.trim()) issues.push('title_en');
-  if (!release.title.ar.trim()) issues.push('title_ar');
-  if (release.portals.length === 0) issues.push('portals');
-  const lists =
-    release.contentMode === 'shared'
-      ? [release.screens]
-      : release.portals.map((p) => screensFor(release, p));
-  if (lists.some((list) => list.length === 0)) issues.push('screens');
-  if (
-    release.audience.scope === 'workspaces' &&
-    release.audience.workspaceIds.length === 0
-  )
-    issues.push('workspaces');
-  if (
-    release.status === 'scheduled' &&
-    release.publishAt &&
-    new Date(release.publishAt) <= now
-  )
-    issues.push('schedule_past');
-  if (lists.some((list) => list.some((s) => s.blocks.some(blockEmpty))))
-    issues.push('empty_block');
-  const known = new Set(tours.map((t) => t.id));
-  if (release.tourIds.some((id) => !known.has(id))) issues.push('tour_missing');
-  return issues;
-}
 
 /** What the library shows: a scheduled release past its time reads as published. */
 export function effectiveStatus(release: Release, now: Date): ReleaseStatus {
@@ -512,36 +472,6 @@ export function effectiveStatus(release: Release, now: Date): ReleaseStatus {
   )
     return 'published';
   return release.status;
-}
-
-/** Who sees it: portal × workspace targeting (runtime eligibility, PO-BG-14). */
-export function isEligible(
-  release: Release,
-  portal: Portal,
-  workspaceId: string | null,
-  now: Date,
-): boolean {
-  if (effectiveStatus(release, now) !== 'published') return false;
-  if (!release.portals.includes(portal)) return false;
-  if (release.audience.scope === 'all') return true;
-  return (
-    workspaceId !== null && release.audience.workspaceIds.includes(workspaceId)
-  );
-}
-
-/** Per-person state the runtime keeps (server-side in PO-BG-16). */
-export type ViewerState = {
-  seen: boolean;
-  dismissed: boolean;
-  finished: boolean;
-};
-
-/** Should the announcement open by itself for this person? */
-export function shouldAutoOpen(release: Release, state: ViewerState): boolean {
-  if (release.delivery === 'history') return false;
-  if (state.finished) return false;
-  if (release.dismissal === 'once') return !state.dismissed && !state.seen;
-  return true;
 }
 
 /* Tours ---------------------------------------------------------------------------------------- */

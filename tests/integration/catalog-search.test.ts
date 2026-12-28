@@ -69,7 +69,8 @@ describe('normalized, indexed and bounded catalog search', () => {
       id,
       actor: actorId,
       version: 1,
-      name_en: `Dumbbell press ${index + 1}`,
+      // A word no real exercise has: the Lab's own catalogue is not empty.
+      name_en: `Qqfixture press ${index + 1}`,
       name_ar: `ضغط دمبل ${index + 1}`,
       muscleGroup: index === 55 ? 'back' : 'chest',
       equipment: index === 55 ? 'barbell' : 'dumbbell',
@@ -102,13 +103,13 @@ describe('normalized, indexed and bounded catalog search', () => {
           await tx`select jsonb_typeof(${tx.json(pageFilters)}) as type`;
         expect(filterType[0]?.type).toBe('object');
         page = (await tx`select result_id from public.catalog_search(
-          'exercise','dumbbell',${tx.json(pageFilters)},null,null
+          'exercise','qqfixture',${tx.json(pageFilters)},null,null
         )`) as unknown as typeof page;
         next = (await tx`select result_id from public.catalog_search(
-          'exercise','dumbbell','{}'::jsonb,${ids[6]!},null
+          'exercise','qqfixture','{}'::jsonb,${ids[6]!},null
         )`) as unknown as typeof next;
         capped = (await tx`select result_id from public.catalog_search(
-          'exercise','dumbbell',${tx.json({ page_size: 500 })},null,null
+          'exercise','qqfixture',${tx.json({ page_size: 500 })},null,null
         )`) as unknown as typeof capped;
         expect(page).toHaveLength(7);
         expect(page.map((row) => row.result_id)).toEqual(ids.slice(0, 7));
@@ -135,8 +136,8 @@ describe('normalized, indexed and bounded catalog search', () => {
             food_id, version, payload, created_by, name_en, basis, product_identity_norm,
             preparation_identity_norm, weighing_state, kcal, protein_g, carbohydrate_g, fat_g
           ) values (
-            ${id}, 1, ${tx.json({ name_en: 'Milk' })}, ${actorId}, 'Milk', ${basis},
-            'milk', 'plain', 'not_applicable', 60, 3, 5, 2
+            ${id}, 1, ${tx.json({ name_en: 'Qqfixture milk' })}, ${actorId}, 'Qqfixture milk', ${basis},
+            'qqfixture milk', 'plain', 'not_applicable', 60, 3, 5, 2
           )`;
           await tx`insert into public.food_serving_units(
             food_id, food_version, basis, unit_key, label_en, basis_qty
@@ -145,7 +146,7 @@ describe('normalized, indexed and bounded catalog search', () => {
         await tx`select set_config('role', 'authenticated', true)`;
         await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: actorId, role: 'authenticated' })}, true)`;
         rows = (await tx`select result_id from public.catalog_search(
-          'food', 'milk', ${tx.json({ basis: 'ml', page_size: 10 })}, null, null
+          'food', 'qqfixture', ${tx.json({ basis: 'ml', page_size: 10 })}, null, null
         )`) as unknown as typeof rows;
         expect(rows.map((row) => row.result_id)).toEqual([ids[1]]);
         throw new Error(rollbackMarker);

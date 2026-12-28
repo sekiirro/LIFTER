@@ -1,5 +1,5 @@
-import { TpPageSkeleton } from '../../../../../components/tp/shell/TpPageSkeleton';
+import { OpeningStudio } from '../../../../../components/forms-studio/live/Opening';
 
 export default function Loading() {
-  return <TpPageSkeleton />;
+  return <OpeningStudio />;
 }

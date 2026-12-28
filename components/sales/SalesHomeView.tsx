@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { Actor } from '../../lib/auth/authorize';
 import { roleHasCapability } from '../../lib/auth/capabilities';
 import { getMessages } from '../../lib/i18n';
+import { NewsEntry } from '../releases/whats-new/Entry';
 import { SignOutForm } from '../auth/SignOutForm';
 import styles from '../../app/login/login.module.css';
 
@@ -41,6 +42,7 @@ export function SalesHomeView({
           {messages['registrationApproval.dashboardPayments']}
         </Link>
       )}
+      <NewsEntry icon={false} className="wn-plain" />
       {role === null && (
         <Link href="/account/status">
           {messages['registrationApproval.clientStatus']}

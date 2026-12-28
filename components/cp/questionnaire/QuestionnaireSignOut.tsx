@@ -8,7 +8,14 @@ import { clearPendingClientNotes } from '../../auth/SignOutForm';
 import { clearAllPaletteRecents } from '../../shell/wo/palette-recents';
 import styles from './QuestionnaireHeader.module.css';
 
-export function QuestionnaireSignOut({ label }: { label: string }) {
+export function QuestionnaireSignOut({
+  label,
+  inert = false,
+}: {
+  label: string;
+  /** In a preview the button is there to be seen; the staff session must stay. */
+  inert?: boolean;
+}) {
   const router = useContext(AppRouterContext);
   const [pending, startTransition] = useTransition();
 
@@ -18,7 +25,9 @@ export function QuestionnaireSignOut({ label }: { label: string }) {
       className={styles.signOutBtn}
       aria-label={label}
       disabled={pending}
+      aria-disabled={inert || undefined}
       onClick={() => {
+        if (inert) return;
         startTransition(async () => {
           clearPendingClientNotes();
           clearAllPaletteRecents();

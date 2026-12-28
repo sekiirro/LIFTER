@@ -52,6 +52,9 @@ vi.mock('../../lib/auth/actor', () => ({ loadActorRows: m.actor }));
 import { GET as copyPromptRoute } from '../../app/api/workouts/copy-prompt/route';
 import { GET as printRoute } from '../../app/api/workouts/print/route';
 
+/** One name in both languages: a plan is called what its coach called it. */
+const PLAN_NAME = 'Block A · علوي / سفلي';
+
 const uuid = (tail: string) =>
   `00000000-0000-4000-8000-${tail.padStart(12, '0')}`;
 const ref = (tail: string) => ({
@@ -171,6 +174,7 @@ function revisionRow(
     plan_id: PLAN_ID,
     revision_number: revisionNumber,
     plan_kind: 'workout',
+    title: PLAN_NAME,
     content,
   };
 }
@@ -299,9 +303,7 @@ describe('F17 route export goldens (T041 remaining)', () => {
       readGolden('workout-print-route-golden-en.json'),
     );
     expect(body.status).toBe('ok');
-    expect(body.payload.planTitle).toBe(
-      getMessages('en')['workout.export.plan'],
-    );
+    expect(body.payload.planTitle).toBe(PLAN_NAME);
     expect(body.payload.planIdentity).toBe('1');
     expect(body.payload.documentNotes).toBe(REVISION_N_DOCUMENT.notes);
     expect(m.rpc).toHaveBeenCalledWith(
@@ -316,9 +318,7 @@ describe('F17 route export goldens (T041 remaining)', () => {
       readGolden('workout-print-route-golden-ar.json'),
     );
     expect(body.status).toBe('ok');
-    expect(body.payload.planTitle).toBe(
-      getMessages('ar')['workout.export.plan'],
-    );
+    expect(body.payload.planTitle).toBe(PLAN_NAME);
     expect(body.payload.planIdentity).toBe('1');
     expect(body.payload.documentNotes).toBe(REVISION_N_DOCUMENT.notes);
   });

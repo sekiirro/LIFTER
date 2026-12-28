@@ -14,10 +14,10 @@ export const s93ApprwAr = {
   's93.apw.decision.pendingBody':
     'أكّد إنك استلمت أول دفعة وإمتى وصلت. الموافقة بتعمل الاشتراك من الشروط اللي اتصدرت.',
   's93.apw.decision.rejected': 'التسجيل ده اترفض',
-  's93.apw.decision.rejectedBody':
-    'العميل مش هيدخل. بصفتك مالك المنصة تقدر تعيد النظر فيه لما تأكّد أول دفعة.',
   's93.apw.decision.rejectedStaff':
-    'العميل مش هيدخل. مالك المنصة بس هو اللي يقدر يعيد النظر في تسجيل مرفوض.',
+    'العميل مش هيدخل. تقدر تراجع القرار، وهيفضل مرفوض لحد ما توافق عليه.',
+  's93.apw.decision.reconsider': 'راجع القرار',
+  's93.apw.decision.keepRejected': 'سيبه مرفوض',
   's93.apw.decision.approved': 'التسجيل ده اتوافق عليه',
   's93.apw.decision.approvedBody':
     'أول دفعة اتسجلت. الأقساط الجاية بتتسجل تحت بعد ما الخطط تتسلّم.',
@@ -45,6 +45,4 @@ export const s93ApprwAr = {
   's93.apw.step.next': 'الجاي',
   's93.apw.step.planned': 'مخطّط',
   's93.apw.errorTitle': 'معرفناش نحمّل التسجيل ده',
-  's93.apw.decision.reconsider': 'راجع القرار',
-  's93.apw.decision.keepRejected': 'سيبه مرفوض',
 } as const;

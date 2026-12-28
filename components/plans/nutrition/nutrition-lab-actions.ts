@@ -5,14 +5,11 @@ import { authorize } from '../../../lib/auth/authorize';
 import { isUuid } from '../../../lib/client-notes/validation';
 import { createSessionClient } from '../../../lib/supabase/server';
 import { readNutritionLabFoods } from './nutrition-lab-reader';
-import {
-  daySlots,
-  snapshotMapFromEntries,
-  unitContextFromEntries,
-} from './model';
-import { computeDocumentValues } from '../../../lib/plans/nutrition/macros';
+import { unitContextFromEntries } from './model';
 import type { NutritionDocumentV1 } from '../../../lib/plans/nutrition/types';
+import { copyForReuse } from '../../../lib/plan-discovery/reuse';
 import { validateNutritionDocument } from '../../../lib/plans/nutrition/schema';
+import { readClientNames } from '../../../lib/nutrition-lab/server';
 
 export async function writeNutritionLab(input: {
   mode: 'draft' | 'publish' | 'template';
@@ -23,6 +20,8 @@ export async function writeNutritionLab(input: {
   operationKey: string;
   title: string;
   document: unknown;
+  /** A template made from this client's plan: nothing about them may stay in it. */
+  fromClient?: string;
 }) {
   const [actor, session] = await Promise.all([
     getActor(),
@@ -75,6 +74,25 @@ export async function writeNutritionLab(input: {
         input.document,
         unitContextFromEntries(foods),
       );
+      if (mode === 'template' && input.fromClient !== undefined) {
+        /* The browser cleans it too. Here it is made sure of, whatever was sent. */
+        if (!isUuid(input.fromClient))
+          return { status: 'invalid_input' as const };
+        const names = await readClientNames(session, input.workspaceId, [
+          input.fromClient,
+        ]);
+        if (!names?.has(input.fromClient))
+          return { status: 'not_permitted' as const };
+        const title = input.title.trim();
+        document = {
+          ...copyForReuse(document, {
+            scope: { kind: 'plan' },
+            fromClient: true,
+            clientName: names.get(input.fromClient),
+          }),
+          title: { ar: title, en: title },
+        };
+      }
     }
   } catch {
     return { status: 'invalid_input' as const };
@@ -110,6 +128,9 @@ export async function writeNutritionLab(input: {
           );
   if (result.error?.code === '40001' || result.data?.status === 'stale_version')
     return { status: 'stale_version' as const };
+  /* Archived since it was opened, or no longer theirs: trying again would never help. */
+  if (mode === 'template' && result.error?.code === '42501')
+    return { status: 'not_permitted' as const };
   if (result.error) return { status: 'unavailable' as const };
   /* The delivery gate refuses clients without one eligible subscription. */
   if (mode === 'publish' && result.data?.status === 'not_permitted')
@@ -150,205 +171,4 @@ export async function searchNutritionFoods(workspaceId: string, query: string) {
   )
     return null;
   return readNutritionLabFoods(undefined, query.trim()).catch(() => null);
-}
-
-/** Read-only summary of one immutable published revision. */
-export async function previewNutritionRevision(
-  planId: string,
-  revisionId: string,
-) {
-  const [actor, client] = await Promise.all([
-    getActor(),
-    createSessionClient(),
-  ]);
-  if (!actor || !client || !isUuid(planId) || !isUuid(revisionId)) return null;
-  const root = await client
-    .from('plan_roots')
-    .select('workspace_id')
-    .eq('id', planId)
-    .eq('plan_kind', 'nutrition')
-    .maybeSingle();
-  const workspaceId = root.data?.workspace_id;
-  if (!isUuid(workspaceId) || !authorize(actor, 'coaching_work', workspaceId))
-    return null;
-  const revision = await client
-    .from('plan_revisions')
-    .select('content')
-    .eq('workspace_id', workspaceId)
-    .eq('plan_id', planId)
-    .eq('id', revisionId)
-    .maybeSingle();
-  if (!revision.data || revision.error) return null;
-  const document = revision.data.content as NutritionDocumentV1;
-  const foods = await readNutritionLabFoods(document).catch(() => null);
-  if (!foods) return null;
-  const values = computeDocumentValues(document, snapshotMapFromEntries(foods));
-  return daySlots(document).map((day) => ({
-    name: day.dayType?.name ?? { ar: '', en: '' },
-    kcal: values.days[String(day.dayIndex)]?.kcal ?? '0',
-    meals: day.meals.map((meal) => ({
-      name: meal.name,
-      kcal: values.meals[meal.id]?.kcal ?? '0',
-      items: meal.items.length,
-    })),
-  }));
-}
-
-export type NutritionTemplateSummary = {
-  kind: 'workspace' | 'global';
-  id: string;
-  version: number;
-  name: { ar?: string; en?: string };
-  structure: string;
-  cycles: number;
-  meals: number;
-  items: number;
-};
-
-function summarise(document: NutritionDocumentV1) {
-  const slots = daySlots(document);
-  const meals = slots.flatMap((slot) => slot.meals);
-  return {
-    structure: document.structure,
-    cycles: slots.length,
-    meals: meals.length,
-    items: meals.reduce((sum, meal) => sum + meal.items.length, 0),
-  };
-}
-
-/** Active templates the signed-in coach may load: this workspace's, plus global ones for platform owners (RLS). */
-export async function listNutritionTemplates(
-  workspaceId: string,
-): Promise<NutritionTemplateSummary[] | null> {
-  const [actor, client] = await Promise.all([
-    getActor(),
-    createSessionClient(),
-  ]);
-  if (
-    !actor ||
-    !client ||
-    !isUuid(workspaceId) ||
-    !authorize(actor, 'coaching_work', workspaceId)
-  )
-    return null;
-  const [workspace, global] = await Promise.all([
-    client
-      .from('nutrition_workspace_templates')
-      .select('id,display_name,current_version')
-      .eq('workspace_id', workspaceId)
-      .eq('status', 'active')
-      .order('display_name')
-      .limit(100),
-    client
-      .from('nutrition_global_templates')
-      .select('id,current_version')
-      .eq('status', 'active')
-      .limit(100),
-  ]);
-  if (workspace.error) return null;
-  const out: NutritionTemplateSummary[] = [];
-  const wsRows = workspace.data ?? [];
-  if (wsRows.length) {
-    const versions = await client
-      .from('nutrition_workspace_template_versions')
-      .select('template_id,version,document')
-      .eq('workspace_id', workspaceId)
-      .in(
-        'template_id',
-        wsRows.map((row) => row.id),
-      );
-    if (versions.error) return null;
-    for (const row of wsRows) {
-      const found = versions.data?.find(
-        (v) =>
-          v.template_id === row.id &&
-          Number(v.version) === Number(row.current_version),
-      );
-      if (!found) continue;
-      out.push({
-        kind: 'workspace',
-        id: row.id,
-        version: Number(row.current_version),
-        name: { ar: row.display_name, en: row.display_name },
-        ...summarise(found.document as NutritionDocumentV1),
-      });
-    }
-  }
-  const globalRows = global.error ? [] : (global.data ?? []);
-  if (globalRows.length) {
-    const versions = await client
-      .from('nutrition_global_template_versions')
-      .select('template_id,version,document')
-      .in(
-        'template_id',
-        globalRows.map((row) => row.id),
-      );
-    for (const row of globalRows) {
-      const found = versions.data?.find(
-        (v) =>
-          v.template_id === row.id &&
-          Number(v.version) === Number(row.current_version),
-      );
-      if (!found) continue;
-      const document = found.document as NutritionDocumentV1;
-      out.push({
-        kind: 'global',
-        id: row.id,
-        version: Number(row.current_version),
-        name: document.title ?? { ar: '', en: '' },
-        ...summarise(document),
-      });
-    }
-  }
-  return out;
-}
-
-/** Per-day nutrition of one template version, computed with the same engine as plans. */
-export async function previewNutritionTemplate(
-  workspaceId: string,
-  kind: 'workspace' | 'global',
-  id: string,
-  version: number,
-) {
-  const [actor, client] = await Promise.all([
-    getActor(),
-    createSessionClient(),
-  ]);
-  if (
-    !actor ||
-    !client ||
-    !isUuid(workspaceId) ||
-    !isUuid(id) ||
-    !Number.isSafeInteger(version) ||
-    !authorize(actor, 'coaching_work', workspaceId)
-  )
-    return null;
-  const row =
-    kind === 'workspace'
-      ? await client
-          .from('nutrition_workspace_template_versions')
-          .select('document')
-          .eq('workspace_id', workspaceId)
-          .eq('template_id', id)
-          .eq('version', version)
-          .maybeSingle()
-      : await client
-          .from('nutrition_global_template_versions')
-          .select('document')
-          .eq('template_id', id)
-          .eq('version', version)
-          .maybeSingle();
-  if (!row.data || row.error) return null;
-  const document = row.data.document as NutritionDocumentV1;
-  const foods = await readNutritionLabFoods(document).catch(() => null);
-  if (!foods) return null;
-  const values = computeDocumentValues(document, snapshotMapFromEntries(foods));
-  return daySlots(document).map((day) => ({
-    name: day.dayType?.name ?? { ar: '', en: '' },
-    kcal: values.days[String(day.dayIndex)]?.kcal ?? '0',
-    protein: values.days[String(day.dayIndex)]?.protein ?? '0',
-    carbs: values.days[String(day.dayIndex)]?.carbs ?? '0',
-    fat: values.days[String(day.dayIndex)]?.fat ?? '0',
-    meals: day.meals.length,
-  }));
 }

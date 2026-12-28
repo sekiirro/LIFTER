@@ -1,23 +1,19 @@
 import { notFound } from 'next/navigation';
 import { requireActor } from '../../../../../lib/auth/actor';
-import { TourStudio } from '../../../../../components/po/releases/TourStudio';
+import { LiveTours } from '../../../../../components/po/tours-studio/LiveTours';
 import { loadReleaseStudio } from '../../../../../lib/platform-owner/releases.server';
 
-/**
- * Product tour builder (prompt3 P10), Platform Owner only. Tours stay in this browser until
- * release storage exists (PO-BG-14); sample pages need the showcase (PO-BG-22).
- */
+/** Product tours, Platform Owner only: a page fades, and only the places a tour points at keep their colour. */
 export default async function ToursStudioPage() {
   const actor = await requireActor();
   if (actor.role !== 'platform_owner') notFound();
   const data = await loadReleaseStudio();
-  const initialError = 'ok' in data && !data.ok ? data.code : null;
+  const ready = 'tours' in data;
   return (
-    <TourStudio
-      mode="server"
-      initialError={initialError}
-      initialTours={'tours' in data ? data.tours : []}
-      initialReleases={'releases' in data ? data.releases : []}
+    <LiveTours
+      tours={ready ? data.tours : []}
+      releases={ready ? data.releases : []}
+      failed={!ready}
     />
   );
 }

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { clientContext, graph, sql } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
+import { trainingDay } from './support/training-day';
 
 // Spec 023 T009/T013 on the real F19 T021 path: the weekly check-in anchor is the
 // client's first activation, which ready_and_publish_plan now writes atomically when
@@ -16,7 +17,11 @@ beforeAll(async () => {
 afterAll(async () => db?.end());
 
 // F17 workout document (schema_version 1) with no days.
-const workoutContent = { schema_version: 1, days: [], notes: 'F23 workout' };
+const workoutContent = {
+  schema_version: 1,
+  days: [trainingDay],
+  notes: 'F23 workout',
+};
 // Minimal valid F18 document (no meals, so no catalog food is needed).
 const nutritionDocument = {
   schemaVersion: 1,

@@ -28,7 +28,7 @@ describe('projectClientWorkoutPlan', () => {
     expect(result.status).toBe('ok');
     if (result.status !== 'ok') return;
     expect(result.projection.plan.revisionNumber).toBe(2);
-    const payload = buildClientWorkoutPayload(result.projection, 'en');
+    const payload = buildClientWorkoutPayload(result.projection);
     expect(payload.planIdentity).toBe('2');
     const item = payload.days[0]!.items[0]!;
     expect(item.name).toBe('Bench Press');
@@ -38,6 +38,27 @@ describe('projectClientWorkoutPlan', () => {
       { name: 'Coach Private Press', videoUrl: PRIVATE_URL },
     ]);
     expect(payload.days[1]!.kind).toBe('rest');
+  });
+
+  it('carries the name the version was published with, and none when it had none', () => {
+    const titled = (title: unknown) =>
+      projectClientWorkoutPlan(
+        rawOk({ plan: { ...rawOk().plan, title } }),
+        request,
+      );
+    const named = titled('علوي / سفلي');
+    if (named.status !== 'ok') throw new Error('projection');
+    expect(buildClientWorkoutPayload(named.projection).planTitle).toBe(
+      'علوي / سفلي',
+    );
+    for (const none of [null, '', '  ']) {
+      const plain = titled(none);
+      if (plain.status !== 'ok') throw new Error('projection');
+      expect(buildClientWorkoutPayload(plain.projection)).not.toHaveProperty(
+        'planTitle',
+      );
+    }
+    expect(titled(7)).toEqual({ status: 'denied' });
   });
 
   it('returns not_found and restricted without plan content', () => {

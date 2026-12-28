@@ -5,8 +5,7 @@
  * - Vertical section rail on desktop (1 active section at a time), horizontal rail on mobile
  * - Compact grouped settings rows with meaningful icons + contextual InfoTooltip hints
  * - 21st.dev RadixDropdownMenu workspace selector (WorkspaceSelectNav)
- * - For Platform Owner: compact Workspace & Theme Studio hub (no duplicated read-only forms)
- * - For Workspace Owner: preserves full inline BrandingWorkbench
+ * - The full inline BrandingWorkbench of the workspace. The Platform Owner has a page of their own (components/po/settings).
  */
 import Link from 'next/link';
 import { useState } from 'react';
@@ -15,7 +14,6 @@ import {
   ChevronRight,
   KeyRound,
   Mail,
-  Palette,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
@@ -44,7 +42,6 @@ export type SettingsViewProps = {
   initialThumbnails: Record<BrandingAssetRole, string | null>;
   published: { revision: number; nameAr: string; nameEn: string } | null;
   userEmail: string | null;
-  platformOwner: boolean;
   actions: BrandingEditorActions;
 };
 
@@ -89,7 +86,6 @@ export function SettingsView({
   initialThumbnails,
   published,
   userEmail,
-  platformOwner,
   actions,
 }: SettingsViewProps) {
   const m = getMessages(locale);
@@ -105,11 +101,7 @@ export function SettingsView({
   }[] = [
     {
       key: 'workspace',
-      label: platformOwner
-        ? locale === 'ar'
-          ? 'مساحة العمل والهوية'
-          : 'Workspace & Branding'
-        : m['settings.group.branding'],
+      label: m['settings.group.branding'],
       icon: <Building2 className="size-4" aria-hidden="true" />,
     },
     {
@@ -200,84 +192,19 @@ export function SettingsView({
                       </span>
                     )}
                   </SettingsRow>
-
-                  {platformOwner ? (
-                    <>
-                      <Link
-                        href={`/studio/themes?workspace=${encodeURIComponent(workspaceId)}`}
-                        className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--fill-quaternary)]"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span
-                            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--tinted-blue)] text-[var(--tint-text)]"
-                            aria-hidden="true"
-                          >
-                            <Palette className="size-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="m-0 text-sm font-medium text-[var(--label)]">
-                              {locale === 'ar'
-                                ? 'استوديو الثيمات'
-                                : 'Theme Studio'}
-                            </p>
-                            <p className="m-0 truncate text-xs text-[var(--label-2)]">
-                              {locale === 'ar'
-                                ? 'تعديل ألوان وهوية مساحة العمل'
-                                : 'Edit brand colors, mascot assets, and login appearance'}
-                            </p>
-                          </div>
-                        </div>
-                        <ChevronRight
-                          className="size-4 shrink-0 text-[var(--label-2)] rtl:rotate-180"
-                          aria-hidden="true"
-                        />
-                      </Link>
-
-                      <Link
-                        href="/workspaces"
-                        className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--fill-quaternary)]"
-                      >
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span
-                            className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--fill-quaternary)] text-[var(--label-2)]"
-                            aria-hidden="true"
-                          >
-                            <Building2 className="size-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="m-0 text-sm font-medium text-[var(--label)]">
-                              {m['workspaces.title']}
-                            </p>
-                            <p className="m-0 truncate text-xs text-[var(--label-2)]">
-                              {locale === 'ar'
-                                ? 'إدارة السعة والميزات وحالة مساحات العمل'
-                                : 'Manage workspace capacity, features, and status'}
-                            </p>
-                          </div>
-                        </div>
-                        <ChevronRight
-                          className="size-4 shrink-0 text-[var(--label-2)] rtl:rotate-180"
-                          aria-hidden="true"
-                        />
-                      </Link>
-                    </>
-                  ) : null}
                 </div>
 
-                {!platformOwner ? (
-                  <BrandingWorkbench
-                    key={workspaceId}
-                    locale={locale}
-                    workspaceId={workspaceId}
-                    workspaceName={workspaceName}
-                    initial={initial}
-                    initialThumbnails={initialThumbnails}
-                    published={published}
-                    canEdit={true}
-                    actions={actions}
-                    layout="settings"
-                  />
-                ) : null}
+                <BrandingWorkbench
+                  key={workspaceId}
+                  locale={locale}
+                  workspaceId={workspaceId}
+                  workspaceName={workspaceName}
+                  initial={initial}
+                  initialThumbnails={initialThumbnails}
+                  published={published}
+                  canEdit
+                  actions={actions}
+                />
               </section>
             ) : null}
 
@@ -333,9 +260,7 @@ export function SettingsView({
                   label={m['settings.accountRole']}
                 >
                   <span className="rounded-full bg-[var(--fill-tertiary)] px-2.5 py-0.5 text-xs font-semibold text-[var(--label)]">
-                    {platformOwner
-                      ? m['s93.set.rolePo']
-                      : m['settings.accountRoleWo']}
+                    {m['settings.accountRoleWo']}
                   </span>
                 </SettingsRow>
 

@@ -16,13 +16,7 @@ if (typeof Element !== 'undefined') {
   Element.prototype.animate =
     undefined as unknown as typeof Element.prototype.animate;
 }
-import {
-  REVIEW_PAGE_SIZE,
-  fillTemplate,
-  rankTone,
-  reviewPageCount,
-  reviewPageSlice,
-} from '../../lib/leaderboard/wo-view';
+import { fillTemplate } from '../../lib/leaderboard/wo-view';
 
 const push = vi.fn();
 const refresh = vi.fn();
@@ -68,265 +62,12 @@ async function mount(element: ReturnType<typeof createElement>) {
   };
 }
 
-describe('P15W review paging (full ranking up to 5000 rows)', () => {
-  it('pages 25 at a time and clamps out-of-range pages', () => {
-    expect(REVIEW_PAGE_SIZE).toBe(25);
-    expect(reviewPageCount(0)).toBe(1);
-    expect(reviewPageCount(5000)).toBe(200);
-    const all = entries(60);
-    expect(reviewPageSlice(all, 1).rows).toHaveLength(25);
-    expect(reviewPageSlice(all, 3).rows.map((e) => e.rank)).toEqual(
-      Array.from({ length: 10 }, (_, i) => 51 + i),
-    );
-    expect(reviewPageSlice(all, 99).page).toBe(3);
-    expect(reviewPageSlice(all, -4).page).toBe(1);
-    expect(reviewPageSlice(all, Number.NaN).page).toBe(1);
-  });
-
-  it('podium tint only for ranks 1-3; templates keep unknown tokens', () => {
-    expect([1, 2, 3, 4].map(rankTone)).toEqual([
-      'yellow',
-      'gray',
-      'orange',
-      null,
-    ]);
+describe('P15W WO leaderboard view', () => {
+  it('leaves unknown tokens of a template alone', () => {
     expect(fillTemplate('{count} x {nope}', { count: '5' })).toBe('5 x {nope}');
   });
 
-  it('SOL-P15W-01: interactive review pager reaches actual final page on 60 and 5,000 rows via Next, Home, End, and RTL arrows', async () => {
-    const { WoReviewView } =
-      await import('../../components/leaderboard/wo/WoReviewView');
-    const view = await mount(
-      createElement(WoReviewView, {
-        locale: 'en',
-        workspaceId: 'w-cairo',
-        workspaceName: 'P9 Cairo Studio',
-        workspaces: [{ id: 'w-cairo', name: 'P9 Cairo Studio' }],
-        pending: {
-          publicationId: '11111111-1111-4111-8111-111111111111',
-          periodMonth: '2026-10-01',
-          entries: entries(60),
-        },
-        decide: vi.fn(),
-        generate: vi.fn(),
-      }),
-    );
-
-    const status = () =>
-      view.container.querySelector('[data-testid="review-page-status"]')
-        ?.textContent ?? '';
-    const en = getMessages('en');
-    const prevBtn = () =>
-      view.container.querySelector<HTMLButtonElement>(
-        `button[aria-label="${en['staff.clientDirectory.previousPage']}"]`,
-      );
-    const nextBtn = () =>
-      view.container.querySelector<HTMLButtonElement>(
-        `button[aria-label="${en['staff.clientDirectory.nextPage']}"]`,
-      );
-
-    // Page 1: ranks 1–25, Previous disabled, Page 1 of 3
-    expect(status()).toContain('Showing ranks 1–25 of 60');
-    expect(status()).toContain('Page 1 of 3');
-    expect(prevBtn()?.disabled).toBe(true);
-    expect(nextBtn()?.disabled).toBe(false);
-
-    // Click Next -> Page 2 (26–50)
-    await act(async () => {
-      nextBtn()?.click();
-    });
-    expect(status()).toContain('Showing ranks 26–50 of 60');
-    expect(status()).toContain('Page 2 of 3');
-
-    // Click Next -> Page 3 (51–60), Next disabled
-    await act(async () => {
-      nextBtn()?.click();
-    });
-    expect(status()).toContain('Showing ranks 51–60 of 60');
-    expect(status()).toContain('Page 3 of 3');
-    expect(nextBtn()?.disabled).toBe(true);
-    expect(view.container.textContent).toContain('user_60');
-
-    // Re-render with 5,000 rows in AR (RTL) and press End on active dot -> ranks 4976–5000
-    await view.rerender(
-      createElement(WoReviewView, {
-        locale: 'ar',
-        workspaceId: 'w-cairo',
-        workspaceName: 'P9 Cairo Studio',
-        workspaces: [{ id: 'w-cairo', name: 'P9 Cairo Studio' }],
-        pending: {
-          publicationId: '22222222-2222-4222-8222-222222222222',
-          periodMonth: '2026-10-01',
-          entries: entries(5000),
-        },
-        decide: vi.fn(),
-        generate: vi.fn(),
-      }),
-    );
-
-    const activeDot = () =>
-      view.container.querySelector<HTMLButtonElement>(
-        'button[aria-current="page"]',
-      );
-    expect(status()).toContain('1–25');
-    expect(status()).toContain('صفحة 1 من 200');
-
-    await act(async () => {
-      activeDot()?.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
-      );
-    });
-    expect(status()).toContain('4976–5000');
-    expect(status()).toContain('صفحة 200 من 200');
-    expect(view.container.textContent).toContain('user_5000');
-
-    // Home returns to 1–25
-    await act(async () => {
-      activeDot()?.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Home', bubbles: true }),
-      );
-    });
-    expect(status()).toContain('1–25');
-    expect(status()).toContain('صفحة 1 من 200');
-
-    await view.unmount();
-  });
-});
-
-describe('P15W review actions, contrast mapping, and workspace race guard', () => {
-  it('SOL-P15W-03: Prepare maps no_eligible_clients and pending_exists to idle/info without error face', async () => {
-    const { WoReviewView } =
-      await import('../../components/leaderboard/wo/WoReviewView');
-    const generate = vi
-      .fn()
-      .mockResolvedValueOnce({ status: 'no_eligible_clients' })
-      .mockResolvedValueOnce({ status: 'pending_exists' });
-
-    const view = await mount(
-      createElement(WoReviewView, {
-        locale: 'en',
-        workspaceId: 'w-cairo',
-        workspaceName: 'P9 Cairo Studio',
-        workspaces: [{ id: 'w-cairo', name: 'P9 Cairo Studio' }],
-        pending: null,
-        decide: vi.fn(),
-        generate,
-      }),
-    );
-
-    const btn = () =>
-      view.container.querySelector<HTMLButtonElement>('[data-loading-state]');
-    await act(async () => {
-      btn()?.click();
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-    expect(btn()?.getAttribute('data-loading-state')).toBe('idle');
-    expect(view.container.textContent).toContain(
-      getMessages('en')['leaderboard.publish.noEligible'],
-    );
-    expect(refresh).not.toHaveBeenCalled();
-
-    await act(async () => {
-      btn()?.click();
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-    expect(btn()?.getAttribute('data-loading-state')).toBe('idle');
-    expect(view.container.textContent).toContain(
-      getMessages('en')['leaderboard.publish.pendingExists'],
-    );
-    expect(refresh).toHaveBeenCalledTimes(1);
-
-    await view.unmount();
-  });
-
-  it('SOL-P15W-15 / AR-P15W-8: delayed decision response is ignored after switching to another workspace', async () => {
-    const { WoReviewView } =
-      await import('../../components/leaderboard/wo/WoReviewView');
-    let resolveDecision!: (v: {
-      status: 'approved';
-      decision: 'approve';
-    }) => void;
-    const decide = vi.fn(
-      () =>
-        new Promise<{ status: 'approved'; decision: 'approve' }>((resolve) => {
-          resolveDecision = resolve;
-        }),
-    );
-
-    const view = await mount(
-      createElement(WoReviewView, {
-        locale: 'en',
-        workspaceId: 'w-cairo',
-        workspaceName: 'P9 Cairo Studio',
-        workspaces: [
-          { id: 'w-cairo', name: 'P9 Cairo Studio' },
-          { id: 'w-other', name: 'Other Studio' },
-        ],
-        pending: {
-          publicationId: '11111111-1111-4111-8111-111111111111',
-          periodMonth: '2026-10-01',
-          entries: entries(3),
-        },
-        decide,
-        generate: vi.fn(),
-      }),
-    );
-
-    // Open confirm dialog via Approve C41 button and confirm
-    const approveBtn = view.container.querySelector<HTMLButtonElement>(
-      'button[data-loading-state]',
-    );
-    await act(async () => {
-      approveBtn?.click();
-    });
-    const confirmBtn = Array.from(
-      view.container.querySelectorAll<HTMLButtonElement>('dialog button'),
-    ).at(-1);
-    await act(async () => {
-      confirmBtn?.click();
-    });
-    expect(decide).toHaveBeenCalledTimes(1);
-
-    // Switch workspace before the delayed decision resolves
-    await view.rerender(
-      createElement(WoReviewView, {
-        locale: 'en',
-        workspaceId: 'w-other',
-        workspaceName: 'Other Studio',
-        workspaces: [
-          { id: 'w-cairo', name: 'P9 Cairo Studio' },
-          { id: 'w-other', name: 'Other Studio' },
-        ],
-        pending: null,
-        decide,
-        generate: vi.fn(),
-      }),
-    );
-
-    // Now resolve the stale Cairo approval
-    await act(async () => {
-      resolveDecision({ status: 'approved', decision: 'approve' });
-      await Promise.resolve();
-      await Promise.resolve();
-    });
-
-    // Other Studio must NEVER see Cairo's approval toast/notice
-    expect(
-      view.container.querySelector('[data-testid="review-decision-feedback"]'),
-    ).toBeNull();
-    expect(view.container.textContent).not.toContain(
-      getMessages('en')['leaderboard.publish.approved'],
-    );
-    expect(refresh).not.toHaveBeenCalled();
-
-    await view.unmount();
-  });
-});
-
-describe('P15W WO leaderboard view', () => {
-  it('renders rank + username only (EN), month label, review link for PO, note when fewer than 5', async () => {
+  it('renders rank + username only (EN), month label, no way to decide, note when fewer than 5', async () => {
     const { WoLeaderboardView } =
       await import('../../components/leaderboard/wo/WoLeaderboardView');
     const html = renderToStaticMarkup(
@@ -336,20 +77,20 @@ describe('P15W WO leaderboard view', () => {
         workspaceName: 'P9 Cairo Studio',
         picker: null,
         list: { periodMonth: '2026-10-01', entries: entries(3) },
-        reviewHref: '/workspace-leaderboard/review?workspace=w',
       }),
     );
     expect(html).toContain('Results for October 2026');
     expect(html).toContain('Rank 1: ');
     expect(html).toMatch(/<bdi dir="ltr"[^>]*>user_3<\/bdi>/);
     expect(html).toContain('3 clients qualify so far.');
-    expect(html).toContain('href="/workspace-leaderboard/review?workspace=w"');
+    expect(html).toContain('Approved ranking');
+    expect(html).not.toContain('/workspace-leaderboard/review');
     expect(html.match(/data-testid="leaderboard-row"/gu)).toHaveLength(3);
     expect(html).not.toMatch(/score|adherence|progress|avatar/iu);
     expect(html).not.toContain('border-b');
   });
 
-  it('hides the review link and empty controls wrapper for non-PO, uses h2 empty heading', async () => {
+  it('shows no status, no link and an h2 heading when nothing was approved yet', async () => {
     const { WoLeaderboardView } =
       await import('../../components/leaderboard/wo/WoLeaderboardView');
     const html = renderToStaticMarkup(
@@ -359,7 +100,6 @@ describe('P15W WO leaderboard view', () => {
         workspaceName: 'P9 Cairo Studio',
         picker: null,
         list: null,
-        reviewHref: null,
       }),
     );
     expect(html).toContain(getMessages('ar')['leaderboard.empty']);
@@ -379,7 +119,6 @@ describe('P15W WO leaderboard view', () => {
         workspaceName: 'P9 Cairo Studio',
         picker: null,
         list: { periodMonth: '2026-11-01', entries: entries(5) },
-        reviewHref: null,
       }),
     );
     expect(html).toContain('المركز 5');
@@ -389,11 +128,9 @@ describe('P15W WO leaderboard view', () => {
     expect(html).not.toMatch(/[\u0660-\u0669]/u);
   });
 
-  it('uses localized Leaderboard title and Egyptian AR pending-review labels', async () => {
+  it('uses the localized Leaderboard title', async () => {
     const { WoLeaderboardView } =
       await import('../../components/leaderboard/wo/WoLeaderboardView');
-    const { WoReviewView } =
-      await import('../../components/leaderboard/wo/WoReviewView');
     const enMessages = getMessages('en');
     const arMessages = getMessages('ar');
     expect(enMessages['leaderboard.title']).toBe('Leaderboard');
@@ -406,13 +143,9 @@ describe('P15W WO leaderboard view', () => {
         workspaceName: 'P9 Cairo Studio',
         picker: null,
         list: null,
-        pendingStatus: 'pending',
-        reviewHref: '/workspace-leaderboard/review?workspace=w',
       }),
     );
     expect(enBoard).toContain('Leaderboard');
-    expect(enBoard).toContain(enMessages['s93.lb.statusPendingApproval']);
-    expect(enBoard).toContain(enMessages['s93.lb.reviewPendingRanking']);
 
     const arBoard = renderToStaticMarkup(
       createElement(WoLeaderboardView, {
@@ -421,49 +154,9 @@ describe('P15W WO leaderboard view', () => {
         workspaceName: 'P9 Cairo Studio',
         picker: null,
         list: null,
-        pendingStatus: 'pending',
-        reviewHref: '/workspace-leaderboard/review?workspace=w',
       }),
     );
     expect(arBoard).toContain('لوحة الصدارة');
-    expect(arBoard).toContain(arMessages['s93.lb.statusPendingApproval']);
-    expect(arBoard).toContain(arMessages['s93.lb.reviewPendingRanking']);
-
-    const arReviewPending = renderToStaticMarkup(
-      createElement(WoReviewView, {
-        locale: 'ar',
-        workspaceId: 'w',
-        workspaceName: 'P9 Cairo Studio',
-        workspaces: [{ id: 'w', name: 'P9 Cairo Studio' }],
-        pending: {
-          publicationId: 'pub-1',
-          periodMonth: '2026-11-01',
-          entries: entries(3),
-        },
-        decide: async () => ({
-          status: 'idle' as const,
-          decision: 'approve' as const,
-        }),
-        generate: async () => ({ status: 'idle' as const }),
-      }),
-    );
-    expect(arReviewPending).toContain(arMessages['s93.lb.statusPendingReview']);
-
-    const enReviewEmpty = renderToStaticMarkup(
-      createElement(WoReviewView, {
-        locale: 'en',
-        workspaceId: 'w',
-        workspaceName: 'P9 Cairo Studio',
-        workspaces: [{ id: 'w', name: 'P9 Cairo Studio' }],
-        pending: null,
-        decide: async () => ({
-          status: 'idle' as const,
-          decision: 'approve' as const,
-        }),
-        generate: async () => ({ status: 'idle' as const }),
-      }),
-    );
-    expect(enReviewEmpty).toContain(enMessages['s93.lb.noPendingCandidate']);
   });
 });
 

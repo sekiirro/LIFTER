@@ -573,6 +573,11 @@ const kitchenCopy = {
     edit: 'Choose ingredient',
     open: 'Open meal',
     request: 'Request swap',
+    todayLabel: 'Today:',
+    todayTraining: 'Training',
+    todayRest: 'Rest',
+    trainingOnlyHeading: 'Training days only',
+    trainingOnlyBadge: 'Training days',
   },
   ar: {
     ingredients: 'المكونات',
@@ -581,8 +586,44 @@ const kitchenCopy = {
     edit: 'اختار مكوّن',
     open: 'فتح الوجبة',
     request: 'اطلب بديل',
+    todayLabel: 'النهارده:',
+    todayTraining: 'تمرين',
+    todayRest: 'راحة',
+    trainingOnlyHeading: 'لأيام التمرين بس',
+    trainingOnlyBadge: 'أيام التمرين',
   },
 };
+
+function todayIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function readStoredDayMode(planVersionId: string): 'training' | 'rest' {
+  if (typeof window === 'undefined') return 'training';
+  try {
+    const key = `lifter:nutrition-day-mode:${planVersionId}:${todayIsoDate()}`;
+    return window.localStorage.getItem(key) === 'rest' ? 'rest' : 'training';
+  } catch {
+    return 'training';
+  }
+}
+
+function writeStoredDayMode(
+  planVersionId: string,
+  mode: 'training' | 'rest',
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const key = `lifter:nutrition-day-mode:${planVersionId}:${todayIsoDate()}`;
+    window.localStorage.setItem(key, mode);
+  } catch {
+    // ignore storage quota/privacy failures
+  }
+}
 
 const foodArt = [
   /\beggs?\b|بيض/i,
@@ -777,19 +818,54 @@ function subscribeToLayout(notify: () => void) {
   return () => query.removeEventListener('change', notify);
 }
 const inlineLayout = () => window.matchMedia(inlineQuery).matches;
+const noNews = () => () => undefined;
 
 function NutritionDay({
   day,
   ctx,
   notes,
+  isSingleDay,
 }: {
   day: DayView;
   ctx: Ctx;
   notes: string | null;
+  isSingleDay: boolean;
 }) {
   const { locale } = ctx;
   const t = cpCopy(locale),
     copy = kitchenCopy[locale];
+  const hasTrainingOnly = isSingleDay && day.meals.some((m) => m.trainingOnly);
+  // Today's choice is kept on the phone, so it is read once the page is there; a press replaces it.
+  const kept = useSyncExternalStore(
+    noNews,
+    () => readStoredDayMode(ctx.planVersionId),
+    () => 'training' as const,
+  );
+  const [pressed, setPressed] = useState<{
+    plan: string;
+    mode: 'training' | 'rest';
+  } | null>(null);
+  const dayMode = pressed?.plan === ctx.planVersionId ? pressed.mode : kept;
+  const changeDayMode = (next: 'training' | 'rest') => {
+    setPressed({ plan: ctx.planVersionId, mode: next });
+    writeStoredDayMode(ctx.planVersionId, next);
+  };
+  const isRestMode = hasTrainingOnly && dayMode === 'rest';
+  const activeMeals = isRestMode
+    ? day.meals.filter((m) => !m.trainingOnly)
+    : day.meals;
+  const deferredTrainingMeals = isRestMode
+    ? day.meals.filter((m) => m.trainingOnly)
+    : [];
+  const activeMacros =
+    isRestMode && day.restMacros ? day.restMacros : day.macros;
+  const displayDay: DayView = isRestMode
+    ? {
+        ...day,
+        macros: activeMacros,
+        meals: activeMeals.length > 0 ? activeMeals : day.meals,
+      }
+    : day;
   const [selection, setSelection] = useState({ index: 0, sign: 1 });
   const [sheet, setSheet] = useState(false);
   const [full, setFull] = useState(false);
@@ -800,7 +876,11 @@ function NutritionDay({
   );
   if (inline && sheet) setSheet(false);
   const reduced = usePrefersReducedMotion();
-  const meal = day.meals[Math.min(selection.index, day.meals.length - 1)];
+  const safeIndex = Math.min(
+    selection.index,
+    Math.max(0, displayDay.meals.length - 1),
+  );
+  const meal = displayDay.meals[safeIndex];
   const top = useRef<HTMLDivElement>(null);
   const id = useId();
   const panel = meal ? (
@@ -823,12 +903,41 @@ function NutritionDay({
   };
   return (
     <div className={styles.dayView}>
+      {hasTrainingOnly && (
+        <div
+          className={styles.dayModeBar}
+          role="group"
+          aria-label={copy.todayLabel}
+        >
+          <span className={styles.dayModeLabel}>{copy.todayLabel}</span>
+          <div className={styles.dayModeButtons}>
+            <button
+              type="button"
+              className={styles.dayModeBtn}
+              aria-pressed={dayMode === 'training'}
+              onClick={() => changeDayMode('training')}
+            >
+              <Dumbbell size={14} aria-hidden />
+              {copy.todayTraining}
+            </button>
+            <button
+              type="button"
+              className={styles.dayModeBtn}
+              aria-pressed={dayMode === 'rest'}
+              onClick={() => changeDayMode('rest')}
+            >
+              <Moon size={14} aria-hidden />
+              {copy.todayRest}
+            </button>
+          </div>
+        </div>
+      )}
       <div ref={top} tabIndex={-1} className={styles.focusArea}>
         {meal ? (
           <MealOrbit
-            day={day}
+            day={displayDay}
             locale={locale}
-            selection={selection}
+            selection={{ ...selection, index: safeIndex }}
             onSelect={setSelection}
             panel={inline ? panel : null}
             onOpen={() => setSheet(true)}
@@ -853,22 +962,22 @@ function NutritionDay({
           <ChartPie aria-hidden size={22} />
           <div>
             <span>{t('nutrition.dayTotal')}</span>
-            {day.macros && (
+            {activeMacros && (
               <strong>
-                {localizeUiDigits(day.macros.kcal, locale)}{' '}
+                {localizeUiDigits(activeMacros.kcal, locale)}{' '}
                 {t('today.macro.kcal')}
               </strong>
             )}
           </div>
         </div>
-        {day.macros && (
+        {activeMacros && (
           <dl className={styles.dayMacros}>
             {(['protein', 'carbs', 'fat'] as const).map((key) => (
               <div key={key}>
                 <dt>{t(`today.macro.${key}`)}</dt>
                 <dd>
                   {localizeUiDigits(
-                    t('today.macro.gram', { n: day.macros![key] }),
+                    t('today.macro.gram', { n: activeMacros[key] }),
                     locale,
                   )}
                 </dd>
@@ -899,12 +1008,21 @@ function NutritionDay({
       <div id={id} hidden={!full}>
         {full && (
           <div className={styles.dayExpanded}>
-            <DaySummary day={day} locale={locale} />
+            <DaySummary
+              day={isRestMode ? { ...day, macros: activeMacros } : day}
+              locale={locale}
+              hideDayType={isSingleDay}
+            />
             <div className={styles.dayList}>
-              {day.meals.map((entry, i) => (
+              {activeMeals.map((entry, i) => (
                 <section key={entry.id}>
                   <button type="button" onClick={() => openMeal(i)}>
                     <bdi>{pick(entry.name, locale)}</bdi>
+                    {entry.trainingOnly && (
+                      <span className={styles.trainingOnlyTag}>
+                        {copy.trainingOnlyBadge}
+                      </span>
+                    )}
                     {entry.macros && (
                       <span>
                         {localizeUiDigits(entry.macros.kcal, locale)}{' '}
@@ -940,6 +1058,49 @@ function NutritionDay({
           </div>
         )}
       </div>
+      {isRestMode && deferredTrainingMeals.length > 0 && (
+        <section className={styles.trainingOnlySection}>
+          <h2 className={styles.trainingOnlyHeading}>
+            <Dumbbell size={16} aria-hidden />
+            {copy.trainingOnlyHeading}
+          </h2>
+          <div className={styles.dayList}>
+            {deferredTrainingMeals.map((entry) => (
+              <section key={entry.id} className={styles.trainingOnlyMeal}>
+                <div className={styles.trainingOnlyMealHead}>
+                  <bdi>{pick(entry.name, locale)}</bdi>
+                  {entry.macros && (
+                    <span>
+                      {localizeUiDigits(entry.macros.kcal, locale)}{' '}
+                      {t('today.macro.kcal')}
+                    </span>
+                  )}
+                </div>
+                <ul>
+                  {entry.items.map((it) => {
+                    const food = it.options[it.selected] ?? it.options[0]!;
+                    return (
+                      <li key={it.id}>
+                        <IngredientArt food={food} />
+                        <bdi>{pick(food.name, locale)}</bdi>
+                        <bdi>
+                          {localizeUiDigits(food.quantity, locale)}{' '}
+                          {pick(food.unit, locale)}
+                        </bdi>
+                      </li>
+                    );
+                  })}
+                </ul>
+                {entry.note && (
+                  <p>
+                    <bdi>{entry.note}</bdi>
+                  </p>
+                )}
+              </section>
+            ))}
+          </div>
+        </section>
+      )}
       {(notes?.trim() || day.note) && (
         <section className={styles.coach}>
           <MessageSquareText size={18} aria-hidden />
@@ -962,7 +1123,15 @@ function NutritionDay({
   );
 }
 
-function DaySummary({ day, locale }: { day: DayView; locale: Locale }) {
+function DaySummary({
+  day,
+  locale,
+  hideDayType = false,
+}: {
+  day: DayView;
+  locale: Locale;
+  hideDayType?: boolean;
+}) {
   const t = cpCopy(locale);
   const L = (s: string) => localizeUiDigits(s, locale);
   const m = day.macros;
@@ -977,7 +1146,7 @@ function DaySummary({ day, locale }: { day: DayView; locale: Locale }) {
             </InfoTip>
           </p>
         </div>
-        {day.dayType ? (
+        {!hideDayType && day.dayType ? (
           <span
             className={styles.typeChip}
             data-training={day.dayType.trainingDay ? '' : undefined}
@@ -1068,12 +1237,14 @@ export function NutritionReader({
     });
   };
 
+  const isSingleDay = view.structure === 'single_day' || view.days.length === 1;
   const body = (d: DayView) => (
     <NutritionDay
       key={view.planVersionId + '-' + d.key}
       day={d}
       ctx={ctx}
       notes={view.notes}
+      isSingleDay={isSingleDay}
     />
   );
 
@@ -1088,6 +1259,7 @@ export function NutritionReader({
         <div
           role="tablist"
           aria-label={t('nutrition.days')}
+          data-tour="nutrition-days"
           className={tabStyles.tabs}
           onKeyDown={onKey}
         >
@@ -1138,6 +1310,7 @@ export function NutritionReader({
         role="tabpanel"
         aria-labelledby={`${base}-tab-${active}`}
         className={tabStyles.day}
+        data-tour="nutrition-meals"
         tabIndex={0}
       >
         <AnimatePresence mode="wait" initial={false}>

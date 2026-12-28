@@ -1,6 +1,5 @@
 import 'server-only';
 import { getActor } from '../auth/actor';
-import { sendStaffInvitationEmail } from '../auth/recovery-link';
 import { createAdminClient } from '../supabase/admin';
 import { createSessionClient } from '../supabase/server';
 import { isUuid, type StaffProvisionError, type TeamRole } from './team';
@@ -25,6 +24,8 @@ export type StaffMutationResult =
   | {
       ok: false;
       code: StaffProvisionError;
+      /** The account was made; what failed came after it. Trying again with the same key goes on from there. */
+      userId?: string;
     };
 type StaffErrorCode = Exclude<StaffMutationResult, { ok: true }>['code'];
 type StaffActionResult = { ok: true } | { ok: false; code: StaffErrorCode };
@@ -33,6 +34,13 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function provisionStaff(
   input: StaffProvisionInput,
+  /** How the first email goes out. The Team page writes every send down. */
+  via: {
+    send: (
+      userId: string,
+      locale: 'ar' | 'en',
+    ) => Promise<'ok' | 'denied' | 'rate_limited' | 'unavailable'>;
+  },
 ): Promise<StaffMutationResult> {
   const actor = await getActor();
   if (!actor || actor.role !== 'platform_owner')
@@ -150,31 +158,32 @@ export async function provisionStaff(
       p_expected_revision: 0,
       p_idempotency_key: input.idempotencyKey,
     });
-    if (salaryResult.error) return { ok: false, code: 'unavailable' };
+    if (salaryResult.error) return { ok: false, code: 'unavailable', userId };
     const salaryAudit = await client.rpc('po_audit_staff_salary', {
       p_user_id: userId,
       p_idempotency_key: input.idempotencyKey,
     });
     if (salaryAudit.error || salaryAudit.data !== true)
-      return { ok: false, code: 'unavailable' };
+      return { ok: false, code: 'unavailable', userId };
   }
 
   if (!claimData.setup_email_sent) {
-    const invitation = await sendStaffInvitationEmail(
+    const invitation = await via.send(
       userId,
       input.locale === 'ar' ? 'ar' : 'en',
     );
-    if (invitation.status !== 'ok')
+    if (invitation !== 'ok')
       return {
         ok: false,
-        code: invitation.status === 'denied' ? 'not_permitted' : 'unavailable',
+        code: invitation === 'denied' ? 'not_permitted' : 'unavailable',
+        userId,
       };
     const marked = await client.rpc('po_mark_staff_setup_email_sent', {
       p_idempotency_key: input.idempotencyKey,
       p_user_id: userId,
     });
     if (marked.error || marked.data !== true)
-      return { ok: false, code: 'unavailable' };
+      return { ok: false, code: 'unavailable', userId };
   }
   return { ok: true, userId, setupLinkSent: true };
 }
@@ -219,21 +228,6 @@ export async function deactivateStaff(
   userId: string,
 ): Promise<StaffActionResult> {
   return runStaffAction('po_end_staff_access', { p_user_id: userId });
-}
-
-export async function resendStaffSetupEmail(
-  userId: string,
-): Promise<StaffActionResult> {
-  if (!isUuid(userId)) return { ok: false, code: 'invalid' };
-  const actor = await getActor();
-  if (!actor || actor.role !== 'platform_owner')
-    return { ok: false, code: 'not_permitted' };
-  const sent = await sendStaffInvitationEmail(userId);
-  if (sent.status === 'ok') return { ok: true };
-  return {
-    ok: false,
-    code: sent.status === 'denied' ? 'not_permitted' : 'unavailable',
-  };
 }
 
 async function runStaffAction(name: string, args: Record<string, unknown>) {

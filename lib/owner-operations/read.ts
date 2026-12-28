@@ -48,19 +48,20 @@ export async function ownerContext(
     }
     return { workspace: requested, actor: current, locale, messages };
   }
+  // The Platform Owner chooses a workspace; none is ever chosen for them.
+  if (current.role === 'platform_owner')
+    return { workspace: undefined, actor: current, locale, messages };
   const client = await createSessionClient();
   if (!client) throw new Error('workspace_unavailable');
   const workspaces = client.from('workspaces').select('id');
   const result =
-    current.role === 'platform_owner'
-      ? await workspaces.order('name').order('id').limit(1)
-      : current.activeWorkspaceIds.length > 0
-        ? await workspaces
-            .in('id', current.activeWorkspaceIds)
-            .order('name')
-            .order('id')
-            .limit(1)
-        : { data: [], error: null };
+    current.activeWorkspaceIds.length > 0
+      ? await workspaces
+          .in('id', current.activeWorkspaceIds)
+          .order('name')
+          .order('id')
+          .limit(1)
+      : { data: [], error: null };
   if (result.error) throw new Error('workspace_unavailable');
   const authorizedIds = (result.data ?? []).map(({ id }) => id);
   return {

@@ -103,10 +103,10 @@ export const FEATURES: readonly FeatureDefinition[] = [
           'Existing links stop accepting sign-ups. Clients who already joined keep their accounts.',
       },
       ar: {
-        name: 'لينكات التسجيل',
-        body: 'الفريق يبعت لينكات تسجيل مربوطة بباقة وسعر.',
+        name: 'روابط التسجيل',
+        body: 'الفريق يبعت روابط تسجيل مربوطة بباقة وسعر.',
         whenOff:
-          'اللينكات الموجودة هتبطّل تقبل تسجيل. العملاء اللي سجّلوا قبل كده حساباتهم زي ما هي.',
+          'الروابط الموجودة هتبطّل تقبل تسجيل. العملاء اللي سجّلوا قبل كده حساباتهم زي ما هي.',
       },
     },
   },
@@ -286,9 +286,9 @@ export const FEATURES: readonly FeatureDefinition[] = [
         whenOff: 'The leaderboard is hidden from clients and staff.',
       },
       ar: {
-        name: 'لوحة الترتيب',
+        name: 'لوحة الصدارة',
         body: 'ترتيب للعملاء جوه مساحة العمل لو حبّوا يشاركوا.',
-        whenOff: 'لوحة الترتيب بتختفي عن العملاء والفريق.',
+        whenOff: 'لوحة الصدارة بتختفي عن العملاء والفريق.',
       },
     },
   },

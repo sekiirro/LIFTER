@@ -14,6 +14,9 @@ import {
   TOUR_PAYMENT_ROWS,
   TOUR_REGISTRATION_LINKS,
   TOUR_REGISTRATION_OFFERS,
+  TOUR_PAYMENT_ITEMS,
+  TOUR_TEAM,
+  tourExpiring,
 } from './portal-tour-fixtures';
 import type { Locale } from '../../../lib/design/preferences';
 import styles from '../../registration-links/links.module.css';
@@ -76,10 +79,10 @@ export function PortalTourSample({
             },
           ],
         }}
-        team={null}
+        team={TOUR_TEAM}
         teamPeriod={{ start: '2026-12-01', end: '2026-12-31' }}
-        expiring={null}
-        paymentItems={null}
+        expiring={tourExpiring()}
+        paymentItems={TOUR_PAYMENT_ITEMS}
         canApproveRegistrations={false}
       />
     );

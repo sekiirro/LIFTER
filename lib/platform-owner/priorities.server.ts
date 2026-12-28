@@ -21,6 +21,7 @@ const kinds = new Set<PoPriorityKind>([
   'capacity',
   'payroll',
   'overdue',
+  'smaller',
   'release',
 ]);
 
@@ -45,6 +46,7 @@ function pageFrom(value: unknown): PoPriorityPage | null {
       (item.workspace_id !== null && typeof item.workspace_id !== 'string') ||
       typeof item.workspace_name !== 'string' ||
       typeof item.created_at !== 'string' ||
+      (item.waiting_since != null && typeof item.waiting_since !== 'string') ||
       !Number.isSafeInteger(item.quantity) ||
       typeof item.href !== 'string' ||
       typeof item.read !== 'boolean'
@@ -56,6 +58,9 @@ function pageFrom(value: unknown): PoPriorityPage | null {
       workspaceId: item.workspace_id as string | null,
       workspaceName: item.workspace_name,
       createdAt: item.created_at,
+      ...(item.waiting_since === undefined
+        ? {}
+        : { waitingSince: item.waiting_since as string | null }),
       quantity: item.quantity as number,
       href: item.href,
       read: item.read,
@@ -66,6 +71,9 @@ function pageFrom(value: unknown): PoPriorityPage | null {
     nextCursor: row.next_cursor as string | null,
     totalCount: row.total_count as number,
     unreadCount: row.unread_count as number,
+    ...(typeof row.as_of === 'string' && !Number.isNaN(Date.parse(row.as_of))
+      ? { asOf: row.as_of }
+      : {}),
   };
 }
 

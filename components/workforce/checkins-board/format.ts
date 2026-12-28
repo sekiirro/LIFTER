@@ -68,6 +68,7 @@ export function deadlineState(
   if (bucket === 'missing')
     return {
       bucket,
+      label: t('s95.ci.st.missing'),
       text:
         row.formStatus === 'Scheduled'
           ? t('s95.ci.scheduled', { date: day(row.scheduledAt, locale) })
@@ -81,13 +82,18 @@ export function deadlineState(
   const elapsed = Math.max(0, end - submitted);
   const over = overBy > 0 ? Math.min(0.75, overBy / elapsed) : 0;
   const used = over ? 1 - over : Math.min(1, elapsed / (24 * HOUR));
+  const label = t(
+    row.rejected === null ? `s95.ci.st.${bucket}` : 's95.ci.st.rejected',
+  );
   const text =
-    bucket === 'awaiting'
-      ? t('s95.ci.left', { d: duration(-overBy, t, locale) })
-      : bucket === 'overdue'
-        ? t('s95.ci.over', { d: duration(overBy, t, locale) })
-        : bucket === 'late'
-          ? t('s95.ci.afterTime', { d: duration(overBy, t, locale) })
-          : t('s95.ci.inTime');
-  return { bucket, text, used, over };
+    row.rejected !== null
+      ? label
+      : bucket === 'awaiting'
+        ? t('s95.ci.left', { d: duration(-overBy, t, locale) })
+        : bucket === 'overdue'
+          ? t('s95.ci.over', { d: duration(overBy, t, locale) })
+          : bucket === 'late'
+            ? t('s95.ci.afterTime', { d: duration(overBy, t, locale) })
+            : t('s95.ci.inTime');
+  return { bucket, label, text, used, over };
 }

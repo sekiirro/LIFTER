@@ -136,15 +136,13 @@ describe('F23 client check-in submission deadline notice', () => {
           ),
         ).rejects.toMatchObject({ code: '42501' });
       }
-      const [cron] = await tx`
-        select command from cron.job where jobname = 'lifter-f23-weekly-checkins'
-          and command like '%f23_checkin_deadline_notices_run%' limit 1`;
-      // Scheduler activation is intentionally gated in local environments. The
-      // activation function itself contains the new producer call.
-      const [activation] = await tx`
-        select pg_catalog.pg_get_functiondef(
-          'app_private.f23_weekly_checkin_schedule_activate()'::regprocedure) as body`;
-      expect((cron?.command ?? activation!.body) as string).toContain(
+      // The job runs one step (20270319001000), and that step runs this producer. Whether the job is on is up to each
+      // database, so both links are read from the functions themselves.
+      const [body] = await tx`
+        select pg_catalog.pg_get_functiondef('app_private.f23_weekly_checkin_schedule_activate()'::regprocedure) as job,
+          pg_catalog.pg_get_functiondef('app_private.f23_weekly_checkin_tick()'::regprocedure) as step`;
+      expect(body!.job as string).toContain('f23_weekly_checkin_tick');
+      expect(body!.step as string).toContain(
         'f23_checkin_deadline_notices_run',
       );
     });

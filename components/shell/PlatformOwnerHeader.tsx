@@ -63,7 +63,10 @@ export function PlatformOwnerHeader({
                 </Link>
               </li>
               <li>
-                <Link href="/workforce/quality" onClick={() => setOpen(false)}>
+                <Link
+                  href="/team?view=performance"
+                  onClick={() => setOpen(false)}
+                >
                   {messages['workforce.quality.title']}
                 </Link>
               </li>

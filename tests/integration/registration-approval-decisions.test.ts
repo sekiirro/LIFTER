@@ -9,6 +9,7 @@ import {
   sql,
   type Context,
   type Target,
+  approver,
 } from './registration-approval-operations-fixture';
 const db = sql();
 let f: Context;
@@ -152,4 +153,62 @@ it('Q2 F12 approval-screen collection denies an approver outside the target work
     await call(f.actors.woA.client, 'approve', request(foreign, target)),
   ).toEqual({ status: 'not_permitted' });
   expect(await state(db, target)).toEqual(before);
+});
+/* The Workspace Owner may think again about a rejection (owner's decision, 2026-12-27). Whoever presses, and however often, one client is approved
+   once and one first payment is written. */
+it('reconsidering: pressed twice or by two people at once, it is approved and paid once', async () => {
+  const t = await registered(f),
+    second = await approver(f);
+  expect(
+    (await call(f.woA.client, 'reject', request(f, t, 'reject'))).status,
+  ).toBe('ok');
+  const same = request(f, t, 'reconsider');
+  const answers = await Promise.all([
+    call(f.woA.client, 'reconsider', same),
+    call(f.woA.client, 'reconsider', same),
+    call(second.client, 'reconsider', request(f, t, 'reconsider')),
+    call(f.po.client, 'reconsider', request(f, t, 'reconsider')),
+  ]);
+  expect(
+    answers.every((a) => a.status === 'ok' || a.status === 'stale_state'),
+  ).toBe(true);
+  expect(answers.some((a) => a.status === 'ok')).toBe(true);
+  expect(await state(db, t)).toMatchObject({
+    approval_state: 'approved',
+    subscriptions: 1,
+    payments: 1,
+    facts: 1,
+    decisions: 2,
+  });
+  // The same press sent once more, because its answer got lost, is the same answer and nothing new.
+  const again = await call(f.woA.client, 'reconsider', same);
+  expect(['ok', 'stale_state']).toContain(again.status);
+  expect(await state(db, t)).toMatchObject({ subscriptions: 1, payments: 1 });
+});
+it('reconsidering needs the right at that moment: not after it was taken away, not from another workspace, not in a suspended one', async () => {
+  const t = await registered(f),
+    gone = await approver(f);
+  expect(
+    (await call(gone.client, 'reject', request(f, t, 'reject'))).status,
+  ).toBe('ok');
+  const before = await state(db, t);
+  await db`update public.workspace_memberships set revoked_at=clock_timestamp(), revoked_by=${f.po.userId} where user_id=${gone.userId} and workspace_id=${f.wsA.id}`;
+  for (const who of [gone, f.actors.woB, f.actors.trainerA, f.actors.salesA])
+    expect(
+      await call(who.client, 'reconsider', request(f, t, 'reconsider')),
+    ).toEqual({ status: 'not_permitted' });
+  await db`update public.workspaces set suspended_at=clock_timestamp() where id=${f.wsA.id}`;
+  try {
+    expect(
+      (await call(f.woA.client, 'reconsider', request(f, t, 'reconsider')))
+        .status,
+    ).not.toBe('ok');
+  } finally {
+    await db`update public.workspaces set suspended_at=null where id=${f.wsA.id}`;
+  }
+  expect(await state(db, t)).toEqual(before);
+  expect(
+    (await call(f.woA.client, 'reconsider', request(f, t, 'reconsider')))
+      .status,
+  ).toBe('ok');
 });

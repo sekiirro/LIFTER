@@ -19,7 +19,6 @@ vi.mock('../../lib/auth/actor', () => ({
 }));
 
 import { GET } from '../../app/api/workouts/print/route';
-import { getMessages } from '../../lib/i18n';
 
 let fixture: ClientNotesFixture;
 const db = () => fixture.db;
@@ -62,6 +61,19 @@ beforeAll(async () => {
   );
   expect(pubDraft.error).toBeNull();
   const pubPlanId = String(pubDraft.data);
+
+  const named = await fixture.context.trainerA.client.rpc(
+    'set_workout_plan_label',
+    {
+      p_workspace_id: fixture.workspaceId,
+      p_plan_id: pubPlanId,
+      p_title: 'Block A',
+      p_position: null,
+      p_archived: false,
+      p_removed: false,
+    },
+  );
+  expect(named.error).toBeNull();
 
   const [root] = await db()`
     select created_by from public.plan_roots
@@ -123,9 +135,7 @@ describe('F17 PDF print route integration (T037)', () => {
     expect(resEn.headers.get('vary')).toBe('Cookie');
     const bodyEn = await resEn.json();
     expect(bodyEn.status).toBe('ok');
-    expect(bodyEn.payload.planTitle).toBe(
-      getMessages('en')['workout.export.plan'],
-    );
+    expect(bodyEn.payload.planTitle).toBe('Block A');
     expect(bodyEn.payload.planIdentity).toBe('1');
     expect(bodyEn.payload.documentNotes).toBe('Published plan note for print');
     expect(bodyEn.payload.days).toHaveLength(2);
@@ -138,9 +148,7 @@ describe('F17 PDF print route integration (T037)', () => {
     expect(resAr.status).toBe(200);
     const bodyAr = await resAr.json();
     expect(bodyAr.status).toBe('ok');
-    expect(bodyAr.payload.planTitle).toBe(
-      getMessages('ar')['workout.export.plan'],
-    );
+    expect(bodyAr.payload.planTitle).toBe('Block A');
     expect(bodyAr.payload.documentNotes).toBe('Published plan note for print');
   });
 

@@ -105,6 +105,7 @@ export function PlanHeader({
         <EdgeAwareDetails
           className={styles.download}
           menuSelector="[data-menu]"
+          data-tour="plan-download"
         >
           <summary className={`${styles.downloadBtn} cp-press`}>
             <Download size={17} aria-hidden />
@@ -129,7 +130,11 @@ export function PlanHeader({
         </EdgeAwareDetails>
       </div>
       {notes.length ? (
-        <section className={styles.notes} aria-label={t('plan.coachNotes')}>
+        <section
+          className={styles.notes}
+          aria-label={t('plan.coachNotes')}
+          data-tour="plan-notes"
+        >
           <h2 className={styles.notesTitle}>{t('plan.coachNotes')}</h2>
           {notes.map((note, i) => (
             <p key={i} className={styles.notesText}>

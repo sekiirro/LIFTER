@@ -18,6 +18,8 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  flex: 0 1 auto;
+  min-inline-size: 0;
   min-block-size: 40px;
   font-weight: 700;
   font-size: 15px;
@@ -38,6 +40,7 @@
 
 .tools {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   flex-wrap: nowrap;

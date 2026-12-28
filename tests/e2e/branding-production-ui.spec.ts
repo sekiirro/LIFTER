@@ -31,11 +31,6 @@ async function axe(page: Page) {
   expect(result.violations).toEqual([]);
 }
 
-async function selectWorkspace(page: Page, workspaceName: string) {
-  await page.locator('#branding-workspace').click();
-  await page.getByRole('option', { name: workspaceName, exact: true }).click();
-}
-
 async function authenticate(
   page: Page,
   account: typeof fixtures.editor,
@@ -76,7 +71,7 @@ for (const locale of ['ar', 'en'] as const) {
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await authenticate(page, fixtures.editor, locale, theme);
         await page.goto(
-          `/branding?workspace=${fixtures.editor.workspaces[0]!.id}`,
+          `/settings?workspace=${fixtures.editor.workspaces[0]!.id}`,
         );
         await settleAnimations(page);
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
@@ -232,104 +227,12 @@ for (const locale of ['ar', 'en'] as const) {
   }
 }
 
-test('T034: a late first workspace read is discarded after a rapid switch', async ({
-  page,
-}) => {
-  const first = fixtures.editor.workspaces[0]!;
-  const second = fixtures.editor.workspaces[1]!;
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await page
-    .context()
-    .addCookies([{ name: LOCALE_COOKIE, value: 'en', url: origin }]);
-  await page.context().addCookies([
-    {
-      name: THEME_COOKIE,
-      value: 'light',
-      url: origin,
-    },
-  ]);
-  await page.context().addCookies([
-    {
-      name: 'sb-127-auth-token',
-      value: `base64-${Buffer.from(JSON.stringify(fixtures.editor.session)).toString('base64url')}`,
-      url: origin,
-      httpOnly: true,
-      sameSite: 'Lax',
-    },
-  ]);
-  await page.goto(`/branding?workspace=${first.id}`);
-
-  let releaseFirst!: () => void;
-  let resolveHeld!: () => void;
-  const release = new Promise<void>((resolve) => {
-    releaseFirst = resolve;
-  });
-  const held = new Promise<void>((resolve) => {
-    resolveHeld = resolve;
-  });
-  await page.route('**/api/branding/draft?workspace=*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.searchParams.get('workspace') !== second.id)
-      return route.continue();
-    const response = await route.fetch();
-    resolveHeld();
-    await release;
-    await route.fulfill({ response });
-  });
-  await selectWorkspace(page, second.name);
-  await held;
-  await selectWorkspace(page, first.name);
-  await expect(page).toHaveURL(new RegExp(`workspace=${first.id}`));
-  releaseFirst();
-  await expect(
-    page.getByLabel(getMessages('en')['branding.nameEnglish']),
-  ).toHaveValue('Draft 1');
-  await expect(page.locator('#branding-workspace-error')).toHaveCount(0);
-});
-
-test('workspace retry stays hidden until failure and retries the failed target', async ({
-  page,
-}) => {
-  const [current, target] = fixtures.editor.workspaces;
-  await authenticate(page, fixtures.editor, 'en', 'light');
-  await page.goto(`/branding?workspace=${current!.id}`);
-  const retry = page.getByRole('button', {
-    name: getMessages('en')['s93.set.retry'],
-  });
-  await expect(retry).toHaveCount(0);
-  let attempts = 0;
-  const requested: string[] = [];
-  await page.route('**/api/branding/draft?workspace=*', async (route) => {
-    requested.push(
-      new URL(route.request().url()).searchParams.get('workspace')!,
-    );
-    attempts += 1;
-    if (attempts === 1) {
-      await route.fulfill({ status: 503, body: '{}' });
-      return;
-    }
-    await route.continue();
-  });
-  await selectWorkspace(page, target!.name);
-  const workspaceError = page.locator('#branding-workspace-error');
-  await expect(workspaceError).toBeVisible();
-  await expect(workspaceError).toHaveText(
-    getMessages('en')['s93.set.unavailable'],
-  );
-  await expect(retry).toBeVisible();
-  await retry.click();
-  await expect(page).toHaveURL(
-    new RegExp(`/branding\\?workspace=${target!.id}`),
-  );
-  expect(requested).toEqual([target!.id, target!.id]);
-});
-
 test('branding editor accepts one locale name and explains when both are blank', async ({
   page,
 }) => {
   const workspace = fixtures.editor.workspaces[2]!;
   await authenticate(page, fixtures.editor, 'en', 'light');
-  await page.goto(`/branding?workspace=${workspace.id}`);
+  await page.goto(`/settings?workspace=${workspace.id}`);
   const arabic = page.getByLabel(getMessages('en')['branding.nameArabic']);
   const english = page.getByLabel(getMessages('en')['branding.nameEnglish']);
   await expect(arabic).toHaveJSProperty('required', false);
@@ -361,7 +264,7 @@ test('T033: caller-JWT editor saves by revision and publishes current draft only
   const workspace = fixtures.editor.workspaces[3]!;
   await page.setViewportSize({ width: 768, height: 1024 });
   await authenticate(page, fixtures.editor, 'en', 'light');
-  await page.goto(`/branding?workspace=${workspace.id}`);
+  await page.goto(`/settings?workspace=${workspace.id}`);
   const english = page.getByLabel(getMessages('en')['branding.nameEnglish']);
   await english.fill('Saved Draft');
   await page
@@ -388,7 +291,7 @@ test('T033: caller-JWT editor saves by revision and publishes current draft only
   );
 
   const concurrentEditor = await page.context().newPage();
-  await concurrentEditor.goto(`/branding?workspace=${workspace.id}`);
+  await concurrentEditor.goto(`/settings?workspace=${workspace.id}`);
   const concurrentName = concurrentEditor.getByLabel(
     getMessages('en')['branding.nameEnglish'],
   );
@@ -422,7 +325,7 @@ test('T-u1/T-u2/T-u4: owner uploads logo and banner, saves alt fallback, blocks 
   );
   await page.setViewportSize({ width: 1280, height: 900 });
   await authenticate(page, fixtures.editor, 'en', 'light');
-  await page.goto(`/branding?workspace=${workspace.id}`);
+  await page.goto(`/settings?workspace=${workspace.id}`);
 
   const logoCard = page.locator('[data-upload-card="logo"]');
   const logoChooser = page.waitForEvent('filechooser');

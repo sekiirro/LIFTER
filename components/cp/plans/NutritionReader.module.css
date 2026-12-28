@@ -563,13 +563,13 @@
   flex: none;
 }
 .swatch[data-macro='protein'] {
-  background: var(--sys-blue);
+  background: var(--macro-protein);
 }
 .swatch[data-macro='carbs'] {
-  background: var(--sys-orange);
+  background: var(--macro-carbs);
 }
 .swatch[data-macro='fat'] {
-  background: var(--sys-pink);
+  background: var(--macro-fat);
 }
 .summary {
   border: none;
@@ -822,14 +822,14 @@
   gap: clamp(14px, 5vw, 90px);
 }
 .dayMacros div {
-  border-inline-start: 3px solid var(--sys-blue);
+  border-inline-start: 3px solid var(--macro-protein);
   padding-inline-start: 12px;
 }
 .dayMacros div:nth-child(2) {
-  border-color: var(--sys-orange);
+  border-color: var(--macro-carbs);
 }
 .dayMacros div:nth-child(3) {
-  border-color: var(--sys-pink);
+  border-color: var(--macro-fat);
 }
 .dailyStrip button,
 .dayList button {
@@ -977,4 +977,85 @@
   .ingredients .ingredient {
     padding-block: 14px;
   }
+}
+
+/* ---------- training-day toggle & deferred meals ---------- */
+.dayModeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  border: 1px solid var(--cp-hairline);
+}
+.dayModeLabel {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.dayModeButtons {
+  display: inline-flex;
+  gap: 6px;
+}
+.dayModeBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  border: 1px solid var(--cp-hairline);
+  background: transparent;
+  color: var(--label-2);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dayModeBtn[aria-pressed='true'] {
+  background: var(--cp-accent-soft);
+  border-color: var(--cp-accent);
+  color: var(--cp-accent-text);
+}
+.trainingOnlyTag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cp-accent-soft);
+  color: var(--cp-accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.trainingOnlySection {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--cp-radius-card);
+  background: var(--cp-card);
+  border: 1px dashed var(--cp-hairline);
+  opacity: 0.85;
+}
+.trainingOnlyHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--label-2);
+}
+.trainingOnlyMeal {
+  display: grid;
+  gap: 8px;
+}
+.trainingOnlyMealHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--label-2);
 }

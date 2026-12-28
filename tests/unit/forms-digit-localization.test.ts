@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { QuestionFlow } from '../../components/forms/QuestionFlow';
-import { StaffSlaAlerts } from '../../components/forms/StaffSlaAlerts';
 import { formatUiNumber, localizeUiDigits } from '../../lib/i18n/format-digits';
 
 describe('F15 Arabic numeral rendering', () => {
@@ -51,32 +50,5 @@ describe('F15 Arabic numeral rendering', () => {
 
   it('keeps Latin digits in English UI', () => {
     expect(formatUiNumber(150, 'en')).toBe('150');
-  });
-
-  it('renders staff deadline and SLA figures with Western digits in Arabic (S83-PO-10)', () => {
-    const html = renderToStaticMarkup(
-      createElement(StaffSlaAlerts, {
-        locale: 'ar',
-        assignments: [
-          {
-            id: 'trainer-case',
-            formReference: 'form',
-            clientReference: 'client',
-            assignedAt: '2026-11-01T08:00:00.000Z',
-            deadlineAt: '2026-11-03T08:00:00.000Z',
-            kind: 'trainer-late',
-            trainerAssigned: true,
-            resolvedAt: null,
-          },
-        ],
-      }),
-    );
-    const visibleText = html
-      .replace(/<[^>]+>/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-    expect(visibleText).toContain('مهلة تسليم D-03');
-    expect(visibleText).toContain('24');
-    expect(visibleText).not.toMatch(/[٠-٩]/u);
   });
 });

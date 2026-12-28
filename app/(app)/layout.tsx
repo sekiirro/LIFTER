@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { requireCachedActor } from '../../lib/auth/actor';
 import { createSessionClient } from '../../lib/supabase/server';
 import { readStaffDisplayNames } from '../../lib/staff/display-names';
@@ -11,7 +11,14 @@ import {
 import { WoShell } from '../../components/shell/wo/WoShell';
 import { AppShell } from '../../components/shell/AppShell';
 import { TrainerShell } from '../../components/tp/shell/TrainerShell';
-import { PlatformShell } from '../../components/po/shell/PlatformShell';
+import { PlatformDeck } from '../../components/po/deck/PlatformDeck';
+import { parsePrefs, prefsCookie } from '../../components/po/deck/port';
+import {
+  loadDeckFacts,
+  loadDeckWorkspaces,
+} from '../../lib/platform-owner/deck.server';
+import '../../components/ds/ds.css';
+import '../../components/po/shell/po-shell.css';
 import { BrandScope } from '../../components/ui/BrandScope';
 import {
   LOCALE_COOKIE,
@@ -120,7 +127,45 @@ export default async function StaffLayout({
       </main>
     );
   }
-  if (actor.role === 'workspace_owner' || actor.role === 'platform_owner') {
+  if (actor.role === 'platform_owner') {
+    // Platform Owner Portal: The Deck. Its counts follow the page (`facts`), so no page ever waits for them.
+    const prefs = parsePrefs(preferences.get(prefsCookie(actor.userId))?.value);
+    const request = await headers();
+    const asked =
+      /^\/workspaces\/([^/]+)/.exec(
+        request.get('x-lifter-pathname') ?? '',
+      )?.[1] ??
+      new URLSearchParams(request.get('x-lifter-search') ?? '').get(
+        'workspace',
+      );
+    const client = await createSessionClient();
+    const [page, account, staffNames] = await Promise.all([
+      loadDeckWorkspaces(
+        [...prefs.slots, ...prefs.pins, ...(asked ? [asked] : [])],
+        messages['wo.ironGym'],
+      ),
+      client?.auth.getUser() ?? null,
+      client ? readStaffDisplayNames(client, [actor.userId]) : null,
+    ]);
+    return (
+      <PlatformDeck
+        boot={{
+          userId: actor.userId,
+          profile: {
+            name: staffNames?.[actor.userId]?.trim() || messages['wo.owner'],
+            email: account?.data.user?.email,
+          },
+          workspaces: page?.items ?? null,
+          total: page?.total ?? 0,
+          prefs,
+          facts: loadDeckFacts(),
+        }}
+      >
+        {children}
+      </PlatformDeck>
+    );
+  }
+  if (actor.role === 'workspace_owner') {
     const client = await createSessionClient();
     const [workspacePage, account, staffNames] = client
       ? await Promise.all([
@@ -136,26 +181,7 @@ export default async function StaffLayout({
       workspacePage?.status === 'ok' ? workspacePage.items : [];
     const workspacesHasMore =
       workspacePage?.status === 'ok' ? workspacePage.hasMore : false;
-    const workspacesSearchable =
-      actor.role === 'platform_owner' || workspacesHasMore;
-    if (actor.role === 'platform_owner') {
-      // Platform Owner Portal (prompt3 P3-2): own platform-first shell; WO keeps WoShell.
-      return (
-        <PlatformShell
-          theme={parseTheme(preferences.get(THEME_COOKIE)?.value)}
-          profile={{
-            userId: actor.userId,
-            name: staffNames?.[actor.userId]?.trim() || messages['wo.owner'],
-            role: messages['catalog.showcaseRolePo'],
-            email: account?.data.user?.email,
-          }}
-          workspaces={workspaces}
-          workspacesHasMore={workspacesHasMore}
-        >
-          {children}
-        </PlatformShell>
-      );
-    }
+    const workspacesSearchable = workspacesHasMore;
     // Spec 014 FR-008: the WO's first active workspace (name order, as the pages default) brands the shell.
     const brandWorkspaceId =
       workspaces.find((workspace) =>
@@ -166,6 +192,7 @@ export default async function StaffLayout({
     const brand = await loadWorkspaceBrand(brandWorkspaceId);
     return (
       <BrandScope
+        page
         className={styles.scope}
         color={brand.color}
         cornerStyle={brand.cornerStyle}
@@ -223,6 +250,7 @@ export default async function StaffLayout({
     const brand = await loadWorkspaceBrand(brandWorkspaceId);
     return (
       <BrandScope
+        page
         className={styles.scope}
         color={brand.color}
         cornerStyle={brand.cornerStyle}
@@ -254,6 +282,7 @@ export default async function StaffLayout({
     await loadWorkspaceBrand(workspaceId);
   return (
     <BrandScope
+      page
       className={styles.scope}
       color={color}
       cornerStyle={cornerStyle}

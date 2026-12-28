@@ -4,6 +4,7 @@ import { admin, createStaff, sql } from './harness';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import { clientContext, graph } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
+import { trainingDay } from './support/training-day';
 
 const db = sql();
 afterAll(() => db.end());
@@ -75,7 +76,11 @@ async function deliverPlanPair(
             ],
             meals: [],
           }
-        : { schema_version: 1, days: [], notes: 'T009 plan-delay fixture' };
+        : {
+            schema_version: 1,
+            days: [trainingDay],
+            notes: 'T009 plan-delay fixture',
+          };
     const created = await actor.rpc('create_plan_draft', {
       p_workspace_id: fixture.context.wsA.id,
       p_client_id: fixture.ids.client,

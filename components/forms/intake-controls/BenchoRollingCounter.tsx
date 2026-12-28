@@ -501,7 +501,7 @@ export function BenchoRollingCounter({
 
   const hintText =
     locale === 'ar'
-      ? 'اضغط على الرقم للكتابة مباشرة، أو اسحب لأعلى وأسفل'
+      ? 'دوس على الرقم واكتبه، أو اسحب لفوق ولتحت'
       : 'Tap number to type, or drag up and down';
 
   return (

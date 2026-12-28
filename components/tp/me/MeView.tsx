@@ -43,6 +43,7 @@ import {
 import { tpCopy } from '../../../lib/trainer-portal/copy';
 import { bucketOf } from '../../../lib/trainer-portal/model';
 import type { MeData, PayMonth } from '../../../lib/trainer-portal/me-load';
+import { adjustmentAmount } from '../../../lib/workforce/my-adjustments';
 import { tpHref } from '../../../lib/trainer-portal/navigation';
 import { InfoTooltip } from '../../ds/InfoTooltip';
 import { PageHeader } from '../../ds/PageHeader';
@@ -107,8 +108,12 @@ const COPY = {
       poAdjustment: 'Owner adjustments',
     },
     incentives: 'Incentives',
+    pointsPay: 'Points incentive',
     deductions: 'Deductions',
     none: 'None',
+    reasons: 'Why your salary changed',
+    reasonsError: 'The reasons didn’t load. Refresh the page to try again.',
+    noReason: 'No reason was written',
     pointsHow: 'How points work',
     rulePlus: '+1 for each eligible new client, once.',
     rulePlan: '−1 when initial plans are delivered after their deadline.',
@@ -177,8 +182,12 @@ const COPY = {
       poAdjustment: 'تعديلات صاحب الجيم',
     },
     incentives: 'الحوافز',
+    pointsPay: 'حافز النقط',
     deductions: 'الخصومات',
     none: 'مفيش',
+    reasons: 'مرتبك اتغيّر ليه',
+    reasonsError: 'الأسباب ماحمّلتش. حدّث الصفحة وجرّب تاني.',
+    noReason: 'مفيش سبب مكتوب',
     pointsHow: 'النقط بتتحسب إزاي',
     rulePlus: '+1 لكل عميل جديد مستحق، مرة واحدة.',
     rulePlan: '−1 لما الخطط الأولى تتسلّم بعد ميعادها.',
@@ -252,6 +261,11 @@ export function MeView({
       minimumFractionDigits: Number(v) % 1 === 0 ? 0 : 2,
     }).format(Number(v));
 
+  /** The sign belongs to the number: in Arabic both stay together, left to right, with the currency after them. */
+  const withSign = (sign: string, amount: string) =>
+    locale === 'ar'
+      ? amount.replace(/\d[\d,.]*/, (v) => `\u2066${sign}${v}\u2069`)
+      : sign + amount;
   const months = useMemo(
     () =>
       Array.from({ length: 12 }, (_, i) => {
@@ -590,6 +604,18 @@ export function MeView({
                     )}
                   </dd>
                 </div>
+                {data.extras.status === 'ok' &&
+                data.extras.points &&
+                Number(data.extras.points) > 0 ? (
+                  <div className="tp-mw-fin-cell">
+                    <dt>{c.pointsPay}</dt>
+                    <dd data-tone="good">
+                      <bdi dir="ltr">
+                        {money(data.extras.points, data.extras.currency)}
+                      </bdi>
+                    </dd>
+                  </div>
+                ) : null}
                 <div className="tp-mw-fin-cell">
                   <dt>{c.deductions}</dt>
                   <dd
@@ -613,6 +639,29 @@ export function MeView({
                   </dd>
                 </div>
               </dl>
+
+              {data.reasons === null ? (
+                <p className="tp-mw-card-sub m-0" role="status">
+                  {c.reasonsError}
+                </p>
+              ) : data.reasons.length ? (
+                <section className="tp-mw-why">
+                  <h3>{c.reasons}</h3>
+                  <ul>
+                    {data.reasons.map((r, i) => (
+                      <li key={`${r.on}${i}`}>
+                        <span dir="auto">{r.reason ?? c.noReason}</span>
+                        <bdi>
+                          {withSign(
+                            r.amountMinor.startsWith('-') ? '−' : '+',
+                            money(adjustmentAmount(r.amountMinor), r.currency),
+                          )}
+                        </bdi>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
 
               <PayHistoryChart
                 c={c}

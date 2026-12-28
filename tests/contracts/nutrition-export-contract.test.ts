@@ -412,6 +412,9 @@ const APPROVED_AR_LABELS: Record<string, string> = {
   carbs: 'الكربوهيدرات',
   fat: 'الدهون',
   sideNote: 'الأصلي من الكابتن',
+  // Nutrition Lab: meals for training days only, and what a rest day comes to without them.
+  trainingOnly: 'لأيام التمرين بس',
+  restDayTotals: 'إجمالي يوم الراحة',
 };
 
 function approvedStructuralLabels(): Record<string, string> {

@@ -437,7 +437,7 @@ it('T008 rejects Apply, Stop and Remove facts after a terminal refund', async ()
         client_id: ids.client,
         purchase_id: ids.subscription,
         request_key: randomUUID(),
-        amount_minor: '600',
+        amount_minor: '1200',
         external_confirmation: true,
       })}) as result`;
       expect(refund!.result).toMatchObject({ status: 'ok' });

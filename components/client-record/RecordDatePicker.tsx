@@ -12,7 +12,7 @@
  */
 import * as React from 'react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useActiveIndicator } from '../vendor/deepraj21__glass-date-picker/commit-a/upstream/src/components/ui/glass-date-picker-utils/use-active-indicator';
 import styles from './record-date-picker.module.css';
 
@@ -37,7 +37,9 @@ export type RecordDatePickerProps = {
   placeholder: string;
   prevMonthLabel: string;
   nextMonthLabel: string;
-  weekStartsOn?: 0 | 1;
+  weekStartsOn?: 0 | 1 | 6;
+  /** Lets the title jump straight to a month or a year, for dates that can be far away. */
+  jump?: { month: string; year: string };
   id?: string;
   'aria-describedby'?: string;
   'aria-invalid'?: boolean;
@@ -58,6 +60,7 @@ export function RecordDatePicker({
   prevMonthLabel,
   nextMonthLabel,
   weekStartsOn = 0,
+  jump,
   id,
   'aria-describedby': ariaDescribedBy,
   'aria-invalid': ariaInvalid,
@@ -172,6 +175,13 @@ export function RecordDatePicker({
 
   const PrevIcon = rtl ? ChevronRight : ChevronLeft;
   const NextIcon = rtl ? ChevronLeft : ChevronRight;
+  const jumpTo = (next: Date) => {
+    setSlide(next > month ? 1 : -1);
+    setMonth(next);
+  };
+  const firstYear = min?.getFullYear() ?? today.getFullYear() - 100;
+  const lastYear = max?.getFullYear() ?? today.getFullYear() + 10;
+  const monthFmt = new Intl.DateTimeFormat(intlLocale, { month: 'long' });
   const slidePx = `${slide * (rtl ? -24 : 24)}px`;
 
   return (
@@ -197,7 +207,7 @@ export function RecordDatePicker({
         <Calendar size={15} className={styles.triggerIcon} aria-hidden />
         <span className={value ? undefined : styles.triggerPlaceholder}>
           {value ? (
-            <bdi dir="ltr">{triggerFmt.format(value)}</bdi>
+            <bdi dir={rtl ? 'rtl' : 'ltr'}>{triggerFmt.format(value)}</bdi>
           ) : (
             placeholder
           )}
@@ -216,12 +226,70 @@ export function RecordDatePicker({
           <div className={styles.header}>
             <div className={styles.titleWrap}>
               <div
-                key={title}
+                key={jump ? 'jump' : title}
                 aria-live="polite"
                 className={styles.title}
                 style={{ '--slide-from': slidePx } as React.CSSProperties}
               >
-                {title}
+                {jump ? (
+                  <>
+                    <label className={styles.jump}>
+                      <span key={title} aria-hidden>
+                        {monthFmt.format(month)}
+                      </span>
+                      <ChevronDown size={13} aria-hidden />
+                      <select
+                        aria-label={jump.month}
+                        value={month.getMonth()}
+                        onChange={(e) =>
+                          jumpTo(
+                            new Date(
+                              month.getFullYear(),
+                              Number(e.currentTarget.value),
+                              1,
+                            ),
+                          )
+                        }
+                      >
+                        {Array.from({ length: 12 }, (_, i) => (
+                          <option key={i} value={i}>
+                            {monthFmt.format(new Date(2024, i, 1))}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className={styles.jump}>
+                      <span key={month.getFullYear()} aria-hidden>
+                        {month.getFullYear()}
+                      </span>
+                      <ChevronDown size={13} aria-hidden />
+                      <select
+                        aria-label={jump.year}
+                        value={month.getFullYear()}
+                        onChange={(e) =>
+                          jumpTo(
+                            new Date(
+                              Number(e.currentTarget.value),
+                              month.getMonth(),
+                              1,
+                            ),
+                          )
+                        }
+                      >
+                        {Array.from(
+                          { length: lastYear - firstYear + 1 },
+                          (_, i) => lastYear - i,
+                        ).map((y) => (
+                          <option key={y} value={y}>
+                            {y}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </>
+                ) : (
+                  title
+                )}
               </div>
             </div>
             <div className={styles.navGroup}>

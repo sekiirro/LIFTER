@@ -76,22 +76,15 @@ export async function createBrandingDashboardFixtures() {
   const staff = await createWorkspaceOwner('staff', 1);
   const platformOwner = await createStaff('platform_owner', 'f14-theme');
   const themeWorkspaceId = staff.workspaces[0]!.id;
-  const themeRevision = checked(
-    await platformOwner.client.rpc('po_theme_draft_save', {
-      workspace_id: themeWorkspaceId,
-      expected_revision: 0,
-      preset_id: 'lifter',
-      color: '#2563EB',
-      corner_style: 'standard',
-      background_tone: 'neutral',
+  const themed = checked(
+    await platformOwner.client.rpc('po_workspace_look_change', {
+      p_workspace_id: themeWorkspaceId,
+      p_changes: { colour: '#2563EB', corners: 'standard', tone: 'neutral' },
+      p_seen: {},
     }),
-  ) as number;
-  checked(
-    await platformOwner.client.rpc('po_theme_publish', {
-      workspace_id: themeWorkspaceId,
-      expected_revision: themeRevision,
-    }),
-  );
+  ) as { status?: string };
+  if (themed.status !== 'ok')
+    throw new Error('Dashboard theme fixture was not accepted');
   const staffClient = anonClient();
   const installed = await staffClient.auth.setSession(staff.session);
   if (installed.error)

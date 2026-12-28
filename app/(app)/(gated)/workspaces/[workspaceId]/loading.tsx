@@ -1,5 +1,5 @@
-import { RouteLoading } from '../../../../../components/shell/wo/RouteLoading';
+import { OpeningStudio } from '../../../../../components/po/studio/LiveStudio';
 
 export default function Loading() {
-  return <RouteLoading variant="dashboard" />;
+  return <OpeningStudio />;
 }

@@ -6,6 +6,8 @@
 export type DocumentKind = 'nutrition' | 'workout';
 export type DocumentLocale = 'en' | 'ar';
 export type DocumentTemplateId = 'pulse' | 'spectrum' | 'elite';
+/** LIFTER's three designs, or the workspace's own, made from a PDF the Platform Owner uploaded. */
+export type DocumentDesignId = DocumentTemplateId | 'own';
 export type DocumentColorMode = 'workspace' | 'template' | 'custom';
 export type DocumentLocaleMode = 'client' | 'en' | 'ar';
 
@@ -31,14 +33,33 @@ export type DocumentBrandInfo = {
   tokens: DocumentBrandTokens;
 };
 
+/** Which artwork a book was published with. Rows written before editions existed are the first one. */
+export type DocumentEdition = 1 | 2;
+
 export type DocumentSlotConfig = {
-  templateId: DocumentTemplateId;
+  /** Left out by configurations of version 1. */
+  edition?: DocumentEdition;
+  templateId: DocumentDesignId;
   colorMode: DocumentColorMode;
   accentColor: string | null;
+  /** Which of the workspace's own designs. Only and always with `templateId: 'own'`. */
+  artwork?: string;
 };
 
+export type ArtworkRole = 'cover' | 'opening' | 'inside' | 'last';
+/** One page of an own design: a picture, and the clear space on it, on a page of 120 by 200. */
+export type ArtworkPage = {
+  role: ArtworkRole;
+  src: string;
+  /** From the left, from the top, how wide, how high. */
+  area: readonly [number, number, number, number];
+  /** What words on it are written in. */
+  ink: 'dark' | 'light';
+};
+export type BookArtwork = { id: string; pages: readonly ArtworkPage[] };
+
 export type DocumentConfig = {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   nutrition: DocumentSlotConfig;
   workout: DocumentSlotConfig;
   useWorkspaceLogo: boolean;
@@ -70,6 +91,12 @@ export type NutritionFoodRow = {
   prepNote?: LocalizedText | null;
   /** Coach-original food note shown when client selected an alternative. */
   originalNote?: string | null;
+  /** The same, in parts, so each language can say it. */
+  original?: {
+    name: LocalizedText;
+    quantityValue: string;
+    unit: LocalizedText;
+  } | null;
   macros: MacroTargets;
   alternatives: NutritionAlternativeItem[];
 };
@@ -80,6 +107,7 @@ export type NutritionMealData = {
   timing?: LocalizedText | null;
   note?: string | null;
   recipeUrl?: string | null;
+  trainingOnly?: boolean;
   totals: MacroTargets;
   items: NutritionFoodRow[];
 };
@@ -91,6 +119,8 @@ export type NutritionDayTypeData = {
   /** 1-based day numbers using this day type (e.g. [1, 2, 4, 5]). */
   dayNumbers: number[];
   planned: MacroTargets;
+  /** The day without the meals that are only for training days. Left out where there are none. */
+  restPlanned?: MacroTargets;
   targets: MacroTargets | null;
   meals: NutritionMealData[];
   note?: string | null;

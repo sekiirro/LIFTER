@@ -79,7 +79,8 @@ describe('F19 T010 plan lifecycle schema', () => {
         and confrelid = 'public.staff_profiles'::regclass
       order by conname
     `;
-    expect(authors).toHaveLength(5);
+    // Two on roots (created by, discarded by), two on drafts, one on revisions, one on audit events.
+    expect(authors).toHaveLength(6);
     expect(authors.every((row) => row.confdeltype === 'r')).toBe(true);
     for (const role of ['authenticated', 'service_role']) {
       const [writes] = await db()`

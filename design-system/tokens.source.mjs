@@ -8,9 +8,9 @@
  *   app/design/legacy-aliases.css   TRANSITIONAL names for not-yet-rebuilt pages
  *   design-system/tokens.dtcg.json  DTCG (W3C design tokens) export
  *
- * Authority: Apple Human Interface Guidelines (color, typography, layout,
- * materials, accessibility, dark mode). apple.com marketing typography/layout
- * is NOT used for app chrome. No glass, no Lime, no shader.
+ * Values were derived from the Apple Human Interface Guidelines. Design
+ * authority in the Lab is docs/lifter-design-v5/. Glass and shaders are allowed
+ * on a named surface with a static fallback.
  */
 
 /* ---------------------------------------------------------------- colour */
@@ -297,6 +297,64 @@ export const tint = {
   },
 };
 
+/**
+ * How strong a light of the page's own hue is on a surface, in three steps. A strength and not a colour, so it always
+ * follows the workspace's `--tint-fill`: `color-mix(in oklab, var(--tint-fill) var(--light-lit), transparent)`.
+ * Starting points taken from the approved Platform Owner pages: docs/lifter-design-v5/guides/surface-and-colour.md.
+ */
+export const light = {
+  light: {
+    /** A place that is only a little warmer than the page. */
+    'light-faint': '8%',
+    /** A card or panel that is lit. */
+    'light-lit': '13%',
+    /** The one that leads, or is being looked at. */
+    'light-strong': '20%',
+  },
+  dark: {
+    'light-faint': '9%',
+    'light-lit': '15%',
+    'light-strong': '22%',
+  },
+};
+
+/**
+ * Protein, carbs and fat: one colour each, the same on every page (owner-approved 2026-12-25). Ink, wheat and ice.
+ * The plain name is the colour. `-soft` and `-deep` are the two ends of its gradient, only for bars and points that show
+ * an amount. `-ink` is for words and numbers. Never for actions, states or decoration; the name of the macro stands
+ * beside its colour. Reasons and measures: docs in the Food Library record, `labs-shared/MACROS.md`.
+ */
+export const macro = {
+  light: {
+    'macro-protein': '#3E469A',
+    'macro-protein-soft': '#838BD5',
+    'macro-protein-deep': '#202A6C',
+    'macro-protein-ink': '#3E469A',
+    'macro-carbs': '#DFAD3C',
+    'macro-carbs-soft': '#F1DA8D',
+    'macro-carbs-deep': '#C08319',
+    'macro-carbs-ink': '#8A5A10',
+    'macro-fat': '#1EA2BF',
+    'macro-fat-soft': '#7FD3E4',
+    'macro-fat-deep': '#116D8A',
+    'macro-fat-ink': '#0F6A86',
+  },
+  dark: {
+    'macro-protein': '#AAA9F6',
+    'macro-protein-soft': '#D8D6FE',
+    'macro-protein-deep': '#656BCB',
+    'macro-protein-ink': '#C4C3FB',
+    'macro-carbs': '#EFD186',
+    'macro-carbs-soft': '#F9EFC6',
+    'macro-carbs-deep': '#CB9740',
+    'macro-carbs-ink': '#F3DDA0',
+    'macro-fat': '#A8EBF9',
+    'macro-fat-soft': '#DCF8FC',
+    'macro-fat-deep': '#4CACCB',
+    'macro-fat-ink': '#A8EBF9',
+  },
+};
+
 /** Focus ring: 2px tint outline, 2px offset (HIG focus ring). */
 export const focus = { width: 2, offset: 2 };
 
@@ -476,7 +534,7 @@ export const control = {
   },
 };
 
-/** Elevation: minimal. Separators do most of the work; shadows only for floating layers. */
+/** Elevation values currently shipped. How to group and layer is a design decision, see docs/lifter-design-v5/. */
 export const shadow = {
   light: {
     none: 'none',

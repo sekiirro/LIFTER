@@ -32,6 +32,7 @@ export async function approveRegistrationAction(input: unknown) {
 export async function rejectRegistrationAction(input: unknown) {
   return mutation('reject', input);
 }
+/** Someone who was rejected is approved after all, with the same date and confirmation as a first approval. */
 export async function reconsiderRegistrationAction(input: unknown) {
   return mutation('reconsider', input);
 }

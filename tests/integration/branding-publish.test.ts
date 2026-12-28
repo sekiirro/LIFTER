@@ -212,6 +212,7 @@ it('keeps superseded versions with assets and removes orphaned assetless version
   ).toHaveLength(1);
 });
 
+// A picture set here by hand is marked as changed by its author, as `branding_asset_attach` does.
 it('removes a superseded version when its logo is still used by the current version', async () => {
   const logo = {
     bucket: 'branding-validated',
@@ -226,7 +227,8 @@ it('removes a superseded version when its logo is still used by the current vers
   });
   await db`
     update app_private.branding_drafts
-    set fields=jsonb_set(fields,'{logo}',${db.json(logo)},true)
+    set fields=jsonb_set(fields,'{logo}',${db.json(logo)},true),
+      touched=touched||'{"img:logo":0}'
     where workspace_id=${fixture.wsA.id}
   `;
   const first = await fixture.po.client.rpc('branding_publish', {
@@ -242,7 +244,8 @@ it('removes a superseded version when its logo is still used by the current vers
   });
   await db`
     update app_private.branding_drafts
-    set fields=jsonb_set(fields,'{logo}',${db.json(logo)},true)
+    set fields=jsonb_set(fields,'{logo}',${db.json(logo)},true),
+      touched=touched||'{"img:logo":0}'
     where workspace_id=${fixture.wsA.id}
   `;
   const current = await fixture.po.client.rpc('branding_publish', {
@@ -289,7 +292,7 @@ it('rejects a banner publication without usable alternate text', async () => {
     expected_revision: 0,
     fields: fields('Missing banner alt'),
   });
-  await db`update app_private.branding_drafts set fields=fields || jsonb_build_object('banner',
+  await db`update app_private.branding_drafts set touched=touched||'{"img:banner":0}',fields=fields || jsonb_build_object('banner',
     jsonb_build_object('bucket','branding-validated'::text,'object',${`${fixture.wsA.id}/validated/banner/${'b'.repeat(64)}.png`}::text,
       'content_type','image/png'::text,'byte_size',32)) where workspace_id=${fixture.wsA.id}`;
 
@@ -313,7 +316,7 @@ it('copies a single banner alt locale into the published fallback locale', async
       bannerAlt: { ar: '', en: 'Published banner' },
     },
   });
-  await db`update app_private.branding_drafts set fields=fields || jsonb_build_object('banner',
+  await db`update app_private.branding_drafts set touched=touched||'{"img:banner":0}',fields=fields || jsonb_build_object('banner',
     jsonb_build_object('bucket','branding-validated'::text,'object',${`${fixture.wsA.id}/validated/banner/${'c'.repeat(64)}.png`}::text,
       'content_type','image/png'::text,'byte_size',32)) where workspace_id=${fixture.wsA.id}`;
 

@@ -17,6 +17,11 @@ const nextConfig: NextConfig = {
       { key: 'Cache-Control', value: 'private, no-store' },
     ];
     return [
+      // The two local font URLs are stable, not content-hashed. Revalidate after a week.
+      ...['SF-Pro', 'SF-Arabic'].map((font) => ({
+        source: `/fonts/apple/${font}.woff2`,
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800' }],
+      })),
       { source: '/auth/recovery', headers },
       { source: '/auth/confirm', headers },
       { source: '/auth/callback', headers },

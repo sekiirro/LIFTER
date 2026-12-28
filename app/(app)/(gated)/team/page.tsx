@@ -16,10 +16,11 @@ import { loadTeamRoster } from '../../../../lib/team/roster';
 import { createSessionClient } from '../../../../lib/supabase/server';
 import { requireActor } from '../../../../lib/auth/actor';
 import { loadTrainerClientsAction } from './actions';
-import { TeamDirectory } from '../../../../components/po/team/TeamDirectory';
 import { getActor } from '../../../../lib/auth/actor';
-import { parseTeamQuery } from '../../../../lib/platform-owner/team';
-import { loadPlatformTeam } from '../../../../lib/platform-owner/team.server';
+import { LiveTeam } from '../../../../components/po/people/LiveTeam';
+import { spotFrom } from '../../../../lib/platform-owner/performance';
+import { readPerformance } from '../../../../lib/platform-owner/performance.server';
+import { readTeam } from '../../../../lib/platform-owner/people.server';
 
 function periodHref(workspace: string, period: TeamPeriod) {
   return `/team?${new URLSearchParams({
@@ -36,13 +37,21 @@ export default async function TeamPage({
   searchParams: Promise<OwnerSearch>;
 }) {
   const query = await searchParams;
-  // Platform Owner: cross-workspace people directory (P7); the WO roster below is unchanged.
+  // Platform Owner: The Portraits, everybody in every workspace. The WO roster is below.
   if ((await getActor())?.role === 'platform_owner') {
-    const result = await loadPlatformTeam(
-      parseTeamQuery(query as Record<string, unknown>),
+    const one = new Map(
+      Object.entries(query as Record<string, unknown>).filter(
+        (x): x is [string, string] => typeof x[1] === 'string',
+      ),
     );
-    if (result.status !== 'ok') throw new Error('team_unavailable');
-    return <TeamDirectory directory={result.directory} />;
+    const at = spotFrom({ get: (k) => one.get(k) ?? null });
+    return (
+      <LiveTeam
+        first={readTeam()}
+        at={at}
+        book={at?.ws ? readPerformance(at.ws, at.month) : null}
+      />
+    );
   }
   const rawStart = Array.isArray(query.periodStart)
     ? query.periodStart[0]

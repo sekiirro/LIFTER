@@ -6,8 +6,6 @@ vi.mock(
   '../../components/ui/Select',
   async () => import('./helpers/select-double'),
 );
-import { AlternativesEditor } from '../../components/workout-planner/AlternativesEditor';
-import { EntryPrescriptionFields } from '../../components/workout-planner/EntryPrescriptionFields';
 import {
   TemplateAssignWizard,
   type AssignReceiptItem,
@@ -16,18 +14,13 @@ import {
   TemplateManager,
   type TemplateSummary,
 } from '../../components/workout-planner/TemplateManager';
-import { VolumePanel } from '../../components/workout-planner/VolumePanel';
 import { WorkoutPrintView } from '../../components/workout-planner/WorkoutPrintView';
 import { ar } from '../../lib/i18n/messages/ar';
 import { en } from '../../lib/i18n/messages/en';
 import {
-  F17_ALTERNATIVES,
-  F17_PRESCRIPTION_FIXED,
   F17_PRINT_PAYLOAD,
   F17_RECEIPT,
   F17_TEMPLATES,
-  F17_VOLUME_DAYS,
-  F17_VOLUME_MUSCLES,
   F17_WIZARD_TEMPLATES,
   F17_WIZARD_WORKSPACES,
 } from '../../app/(dev)/showcase/f17-planner/fixtures';
@@ -138,56 +131,6 @@ describe('F17 T052 design-gate fixtures (FR-024; SC-013)', () => {
     );
     expect(html).toBe('');
   });
-
-  it.each(['ar', 'en'] as const)(
-    'prescription fields render ordinary editable inputs (%s)',
-    (locale) => {
-      const html = render(
-        createElement(EntryPrescriptionFields, {
-          locale,
-          value: F17_PRESCRIPTION_FIXED,
-          onChange: () => {},
-        }),
-      );
-      expect(html).toContain('data-testid="entry-prescription-fields"');
-      expect(html).toContain('input');
-    },
-  );
-
-  it.each(['ar', 'en'] as const)(
-    'alternatives editor shows the unavailable badge (%s)',
-    (locale) => {
-      const m = locale === 'ar' ? ar : en;
-      const html = render(
-        createElement(AlternativesEditor, {
-          locale,
-          alternatives: F17_ALTERNATIVES.alternatives,
-          availability: F17_ALTERNATIVES.availability,
-          names: F17_ALTERNATIVES.names,
-          candidates: F17_ALTERNATIVES.candidates,
-          onChange: () => {},
-        }),
-      );
-      expect(html).toContain('data-testid="workout-alternatives-editor"');
-      expect(html).toContain(m['builder.alternativeUnavailable']);
-    },
-  );
-
-  it.each(['ar', 'en'] as const)(
-    'volume panel renders working-set tables (%s)',
-    (locale) => {
-      const m = locale === 'ar' ? ar : en;
-      const html = render(
-        createElement(VolumePanel, {
-          locale,
-          days: F17_VOLUME_DAYS,
-          muscles: F17_VOLUME_MUSCLES,
-        }),
-      );
-      expect(html).toContain('data-testid="workout-volume-panel"');
-      expect(html).toContain(m['workout.volume.title']);
-    },
-  );
 
   it.each(['ar', 'en'] as const)(
     'print view renders the payload with %s direction',

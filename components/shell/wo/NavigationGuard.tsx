@@ -64,6 +64,12 @@ export function NavigationGuard() {
     phase: 'idle',
     from: '',
   });
+  // Arriving forgets it, or browser Back to that same address would find the old answer and cover the page for good.
+  const [arrived, setArrived] = useState(locationKey);
+  if (arrived !== locationKey) {
+    setArrived(locationKey);
+    if (state.phase !== 'idle') setState({ phase: 'idle', from: '' });
+  }
   const phase: Phase = state.from === locationKey ? state.phase : 'idle';
   const target = useRef<string | null>(null);
   const timers = useRef<number[]>([]);

@@ -397,6 +397,18 @@ export async function pendingHttpAccess(
     const functions =
       await db`select p.proname,p.proargnames,to_jsonb(array(select format_type(t,null) from unnest(p.proargtypes) t)) as types from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prokind='f'`;
     await inBatches(functions, async (fn) => {
+      // Only the name of the workspace they registered with, for the header of the page they wait on.
+      if (fn.proname === 'client_workspace_name_read') {
+        const result = await client.rpc('client_workspace_name_read');
+        assert.equal(result.error, null, fn.proname);
+        assert.deepEqual(Object.keys(result.data as object).sort(), [
+          'ar',
+          'en',
+          'name',
+          'status',
+        ]);
+        return;
+      }
       if (fn.proname === 'client_self_status') {
         const result = await client.rpc('client_self_status');
         assert.equal(result.error, null, fn.proname);
@@ -459,6 +471,9 @@ export async function pendingHttpAccess(
           // S93 inbox reads (20270109100000) deny with the same status envelope.
           'registration_approval_inbox',
           'registration_approval_detail',
+          'registration_approval_page', // 20270227000000
+          'registration_approval_story',
+          'registration_review_context', // 20270321000000
           'workspace_payments_ledger', // 20270113100000
           'staff_subscription_state', // TP-PO-1 (20270119100200)
           'workspace_payment_queue',
@@ -564,6 +579,7 @@ export async function pendingHttpAccess(
             'mark_all_priorities_read',
             'registration_approval_payment_context',
             // PB9 theme read is intentionally callable, with a not_permitted envelope for pending clients.
+            'client_workspace_look_read',
             'workspace_theme_current_read',
             // PB9: callable by workspace members, PO, and active clients; pending clients must be denied.
             'workspace_theme_current_read',
@@ -584,6 +600,12 @@ export async function pendingHttpAccess(
           ([
             'select_intake_form',
             'submit_form_assignment',
+            'read_forms_studio',
+            'read_form_replies',
+            'save_form_sending',
+            'use_form_for_new_clients',
+            'replace_weekly_checkin_form',
+            'send_form_now',
             'configure_intake_assignment_policy',
             'materialize_intake_assignment_occurrence',
           ].includes(fn.proname) &&

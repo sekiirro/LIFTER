@@ -24,6 +24,7 @@ export function SelectionBar({
   copy,
   tableCopy,
   canSelectAll,
+  plansLabel,
   selectingAll,
   onSelectAll,
   onClear,
@@ -36,6 +37,8 @@ export function SelectionBar({
   copy: ClientsActionsCopy;
   tableCopy: ClientsTableCopy;
   canSelectAll: boolean;
+  /** Says that this one exports plans, where a client file stands beside it. */
+  plansLabel?: string;
   selectingAll: boolean;
   onSelectAll: () => void;
   onClear: () => void;
@@ -95,8 +98,8 @@ export function SelectionBar({
                 dir={dir}
                 align="end"
                 dim={false}
-                rootTitle={copy.bar.export}
-                triggerLabel={copy.bar.export}
+                rootTitle={plansLabel ?? copy.bar.export}
+                triggerLabel={plansLabel ?? copy.bar.export}
                 triggerClassName="ct-bar-btn ct-bar-btn-primary"
                 hideChevron
                 triggerIcon={<Download size={14} aria-hidden="true" />}

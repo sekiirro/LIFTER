@@ -1,0 +1,910 @@
+{
+  "version": "2026-12-24.1",
+  "generatedAt": "2026-12-24T10:00:00.000Z",
+  "foods": [
+    {
+      "id": "chicken-breast-raw",
+      "names": {
+        "ar": "صدور فراخ (نيّة)",
+        "en": "Chicken breast (raw)"
+      },
+      "aliases": {
+        "ar": ["فراخ", "دجاج", "صدور دجاج"],
+        "en": ["chicken", "firakh", "poultry"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "poultry",
+      "family": "chicken-breast",
+      "state": "raw",
+      "basis": "g",
+      "per100": {
+        "kcal": 120.0,
+        "protein": 22.5,
+        "carbs": 0.0,
+        "fat": 2.62,
+        "fiber": 0.0
+      },
+      "servings": [],
+      "practical": {
+        "step": 25,
+        "min": 50,
+        "typical": 150,
+        "max": 400
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": false,
+        "vegan": false
+      },
+      "popularity": 3,
+      "source": {
+        "kind": "usda",
+        "name": "Owner data (USDA FDC)",
+        "ref": "owner-data/foods.json#chicken-breast-raw",
+        "url": "",
+        "market": null,
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 120.0,
+          "protein": 22.5,
+          "carbs": 0.0,
+          "fat": 2.62,
+          "fiber": 0.0
+        },
+        "carbs": "by-difference",
+        "licence": "CC0"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "chicken-breast-roasted",
+      "names": {
+        "ar": "صدور فراخ (مشوية)",
+        "en": "Roast chicken breast"
+      },
+      "aliases": {
+        "ar": ["فراخ مشوية", "صدور مشوية", "دجاج مشوي"],
+        "en": ["grilled chicken", "chicken breast cooked"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "poultry",
+      "family": "chicken-breast",
+      "state": "cooked",
+      "basis": "g",
+      "per100": {
+        "kcal": 165.0,
+        "protein": 31.02,
+        "carbs": 0.0,
+        "fat": 3.57,
+        "fiber": 0.0
+      },
+      "servings": [],
+      "practical": {
+        "step": 25,
+        "min": 50,
+        "typical": 150,
+        "max": 400
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": false,
+        "vegan": false
+      },
+      "popularity": 3,
+      "source": {
+        "kind": "usda",
+        "name": "Owner data (USDA FDC)",
+        "ref": "owner-data/foods.json#roast-chicken-breast",
+        "url": "",
+        "market": null,
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 165.0,
+          "protein": 31.02,
+          "carbs": 0.0,
+          "fat": 3.57,
+          "fiber": 0.0
+        },
+        "carbs": "by-difference",
+        "licence": "CC0"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "egg-whole-raw",
+      "names": {
+        "ar": "بيض كامل (نيّ)",
+        "en": "Whole eggs (raw)"
+      },
+      "aliases": {
+        "ar": ["بيض", "بيضة", "بيضات"],
+        "en": ["egg", "eggs", "beid"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "egg",
+      "family": "egg-whole",
+      "state": "raw",
+      "basis": "g",
+      "per100": {
+        "kcal": 143.0,
+        "protein": 12.56,
+        "carbs": 0.72,
+        "fat": 9.51,
+        "fiber": 0.0
+      },
+      "servings": [
+        {
+          "ar": "بيضة",
+          "en": "egg",
+          "quantity": 50,
+          "source": "standard large egg edible weight"
+        }
+      ],
+      "practical": {
+        "step": 50,
+        "min": 50,
+        "typical": 150,
+        "max": 400
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "yes",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": false
+      },
+      "popularity": 3,
+      "source": {
+        "kind": "usda",
+        "name": "Owner data (USDA FDC)",
+        "ref": "owner-data/foods.json#whole-eggs-raw",
+        "url": "",
+        "market": null,
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 143.0,
+          "protein": 12.56,
+          "carbs": 0.72,
+          "fat": 9.51,
+          "fiber": 0.0
+        },
+        "carbs": "by-difference",
+        "licence": "CC0"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "tilapia-raw",
+      "names": {
+        "ar": "بلطي (نيّ)",
+        "en": "Tilapia (raw)"
+      },
+      "aliases": {
+        "ar": ["سمك بلطي", "سمك", "بولتي"],
+        "en": ["fish", "bolti", "tilapia"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "fish",
+      "family": "tilapia",
+      "state": "raw",
+      "basis": "g",
+      "per100": {
+        "kcal": 96.0,
+        "protein": 20.08,
+        "carbs": 0.0,
+        "fat": 1.7,
+        "fiber": 0.0
+      },
+      "servings": [],
+      "practical": {
+        "step": 25,
+        "min": 75,
+        "typical": 200,
+        "max": 450
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "yes",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": false,
+        "vegan": false
+      },
+      "popularity": 2,
+      "source": {
+        "kind": "usda",
+        "name": "Owner data (USDA FDC)",
+        "ref": "owner-data/foods.json#tilapia-raw",
+        "url": "",
+        "market": null,
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 96.0,
+          "protein": 20.08,
+          "carbs": 0.0,
+          "fat": 1.7,
+          "fiber": 0.0
+        },
+        "carbs": "by-difference",
+        "licence": "CC0"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "mozzarella-whole-milk",
+      "names": {
+        "ar": "جبنة موتزاريلا كاملة الدسم",
+        "en": "Whole milk mozzarella"
+      },
+      "aliases": {
+        "ar": ["موتزاريلا", "جبن موتزاريلا"],
+        "en": ["mozzarella", "cheese"]
+      },
+      "brand": null,
+      "variant": "whole milk",
+      "group": "cheese",
+      "family": "mozzarella",
+      "state": "ready",
+      "basis": "g",
+      "per100": {
+        "kcal": 300.0,
+        "protein": 22.17,
+        "carbs": 2.19,
+        "fat": 22.35,
+        "fiber": 0.0
+      },
+      "servings": [],
+      "practical": {
+        "step": 10,
+        "min": 15,
+        "typical": 30,
+        "max": 100
+      },
+      "contains": {
+        "milk": "yes",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": false
+      },
+      "popularity": 2,
+      "source": {
+        "kind": "usda",
+        "name": "Owner data (USDA FDC)",
+        "ref": "owner-data/foods.json#whole-milk-mozzarella",
+        "url": "",
+        "market": null,
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 300.0,
+          "protein": 22.17,
+          "carbs": 2.19,
+          "fat": 22.35,
+          "fiber": 0.0
+        },
+        "carbs": "by-difference",
+        "licence": "CC0"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "yogurt-plain",
+      "names": {
+        "ar": "زبادي سادة",
+        "en": "Plain yogurt"
+      },
+      "aliases": {
+        "ar": ["زبادي", "لبن رايب", "ياغورت"],
+        "en": ["yogurt", "zabadi"]
+      },
+      "brand": null,
+      "variant": "plain",
+      "group": "yogurt",
+      "family": "yogurt-plain",
+      "state": "ready",
+      "basis": "g",
+      "per100": {
+        "kcal": 64.0,
+        "protein": 3.4,
+        "carbs": 5.5,
+        "fat": 3.2,
+        "fiber": 0.0
+      },
+      "servings": [
+        {
+          "ar": "علبة",
+          "en": "cup",
+          "quantity": 105,
+          "source": "standard Egyptian small yogurt cup"
+        }
+      ],
+      "practical": {
+        "step": 15,
+        "min": 50,
+        "typical": 105,
+        "max": 350
+      },
+      "contains": {
+        "milk": "yes",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": false
+      },
+      "popularity": 3,
+      "source": {
+        "kind": "egypt-nni",
+        "name": "Owner data (Egypt NNI)",
+        "ref": "owner-data/foods.json#plain-yogurt",
+        "url": "",
+        "market": "EG",
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 64.0,
+          "protein": 3.4,
+          "carbs": 5.5,
+          "fat": 3.2,
+          "fiber": 0.0
+        },
+        "carbs": "by-difference",
+        "licence": "reference"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "oats-rolled-dry",
+      "names": {
+        "ar": "شوفان (جاف)",
+        "en": "Rolled oats (dry)"
+      },
+      "aliases": {
+        "ar": ["شوفان", "شوفان كامل"],
+        "en": ["oats", "oatmeal", "shofan"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "cereal",
+      "family": "oats",
+      "state": "dry",
+      "basis": "g",
+      "per100": {
+        "kcal": 379.0,
+        "protein": 13.15,
+        "carbs": 67.7,
+        "fat": 6.52,
+        "fiber": 10.1
+      },
+      "servings": [],
+      "practical": {
+        "step": 10,
+        "min": 20,
+        "typical": 60,
+        "max": 150
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "no",
+        "gluten": "unknown",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": true
+      },
+      "popularity": 3,
+      "source": {
+        "kind": "usda",
+        "name": "Owner data (USDA FDC)",
+        "ref": "owner-data/foods.json#rolled-oats-dry",
+        "url": "",
+        "market": null,
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 379.0,
+          "protein": 13.15,
+          "carbs": 67.7,
+          "fat": 6.52,
+          "fiber": 10.1
+        },
+        "carbs": "by-difference",
+        "licence": "CC0"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "rice-white-raw",
+      "names": {
+        "ar": "رز (نيّ)",
+        "en": "Rice (uncooked)"
+      },
+      "aliases": {
+        "ar": ["رز", "أرز", "ارز ابيض"],
+        "en": ["rice", "roz", "white rice"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "rice-grain",
+      "family": "rice-white",
+      "state": "raw",
+      "basis": "g",
+      "per100": {
+        "kcal": 351.0,
+        "protein": 7.3,
+        "carbs": 78.8,
+        "fat": 0.7,
+        "fiber": 0.7
+      },
+      "servings": [],
+      "practical": {
+        "step": 10,
+        "min": 30,
+        "typical": 80,
+        "max": 200
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": true
+      },
+      "popularity": 3,
+      "source": {
+        "kind": "egypt-nni",
+        "name": "Owner data (Egypt NNI)",
+        "ref": "owner-data/foods.json#rice-uncooked",
+        "url": "",
+        "market": "EG",
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 351.0,
+          "protein": 7.3,
+          "carbs": 78.8,
+          "fat": 0.7,
+          "fiber": 0.7
+        },
+        "carbs": "by-difference",
+        "licence": "reference"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "banana-raw",
+      "names": {
+        "ar": "موز",
+        "en": "Banana"
+      },
+      "aliases": {
+        "ar": ["موزة", "موزات"],
+        "en": ["banana", "moz"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "fruit",
+      "family": "banana",
+      "state": "raw",
+      "basis": "g",
+      "per100": {
+        "kcal": 95.0,
+        "protein": 1.3,
+        "carbs": 21.7,
+        "fat": 0.3,
+        "fiber": 0.9
+      },
+      "servings": [
+        {
+          "ar": "موزة",
+          "en": "banana",
+          "quantity": 100,
+          "source": "medium banana edible weight"
+        }
+      ],
+      "practical": {
+        "step": 25,
+        "min": 50,
+        "typical": 100,
+        "max": 300
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": true
+      },
+      "popularity": 3,
+      "source": {
+        "kind": "egypt-nni",
+        "name": "Owner data (Egypt NNI)",
+        "ref": "owner-data/foods.json#banana",
+        "url": "",
+        "market": "EG",
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 95.0,
+          "protein": 1.3,
+          "carbs": 21.7,
+          "fat": 0.3,
+          "fiber": 0.9
+        },
+        "carbs": "by-difference",
+        "licence": "reference"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "olive-oil",
+      "names": {
+        "ar": "زيت زيتون",
+        "en": "Olive oil"
+      },
+      "aliases": {
+        "ar": ["زيت زيتون بكر", "زيت"],
+        "en": ["evoo", "olive oil"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "oil-fat",
+      "family": "olive-oil",
+      "state": "ready",
+      "basis": "g",
+      "per100": {
+        "kcal": 884.0,
+        "protein": 0.0,
+        "carbs": 0.0,
+        "fat": 100.0,
+        "fiber": 0.0
+      },
+      "servings": [
+        {
+          "ar": "معلقة كبيرة",
+          "en": "tbsp",
+          "quantity": 14,
+          "source": "standard tablespoon olive oil"
+        }
+      ],
+      "practical": {
+        "step": 5,
+        "min": 5,
+        "typical": 10,
+        "max": 30
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": true
+      },
+      "popularity": 3,
+      "source": {
+        "kind": "usda",
+        "name": "Owner data (USDA FDC)",
+        "ref": "owner-data/foods.json#olive-oil",
+        "url": "",
+        "market": null,
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 884.0,
+          "protein": 0.0,
+          "carbs": 0.0,
+          "fat": 100.0,
+          "fiber": 0.0
+        },
+        "carbs": "by-difference",
+        "licence": "CC0"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "almonds",
+      "names": {
+        "ar": "لوز",
+        "en": "Almonds"
+      },
+      "aliases": {
+        "ar": ["لوز ني", "مكسرات لوز"],
+        "en": ["almond", "loz"]
+      },
+      "brand": null,
+      "variant": null,
+      "group": "nut-seed",
+      "family": "almonds",
+      "state": "ready",
+      "basis": "g",
+      "per100": {
+        "kcal": 579.0,
+        "protein": 21.15,
+        "carbs": 21.55,
+        "fat": 49.93,
+        "fiber": 12.5
+      },
+      "servings": [],
+      "practical": {
+        "step": 5,
+        "min": 10,
+        "typical": 25,
+        "max": 60
+      },
+      "contains": {
+        "milk": "no",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "yes",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": true
+      },
+      "popularity": 2,
+      "source": {
+        "kind": "usda",
+        "name": "Owner data (USDA FDC)",
+        "ref": "owner-data/foods.json#almonds",
+        "url": "",
+        "market": null,
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 579.0,
+          "protein": 21.15,
+          "carbs": 21.55,
+          "fat": 49.93,
+          "fiber": 12.5
+        },
+        "carbs": "by-difference",
+        "licence": "CC0"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    },
+    {
+      "id": "white-cheese-full-fat",
+      "names": {
+        "ar": "جبنة بيضا كاملة الدسم",
+        "en": "Full-fat white cheese"
+      },
+      "aliases": {
+        "ar": ["جبنة بيضة", "جبنة فيتا", "جبنة بيضاء"],
+        "en": ["white cheese", "gibna beda", "feta"]
+      },
+      "brand": null,
+      "variant": "full fat",
+      "group": "cheese",
+      "family": "white-cheese",
+      "state": "ready",
+      "basis": "g",
+      "per100": {
+        "kcal": 256.0,
+        "protein": 16.3,
+        "carbs": 3.2,
+        "fat": 19.8,
+        "fiber": 0.0
+      },
+      "servings": [],
+      "practical": {
+        "step": 10,
+        "min": 20,
+        "typical": 50,
+        "max": 120
+      },
+      "contains": {
+        "milk": "yes",
+        "egg": "no",
+        "gluten": "no",
+        "fish": "no",
+        "shellfish": "no",
+        "peanut": "no",
+        "treeNut": "no",
+        "soy": "no",
+        "sesame": "no"
+      },
+      "diet": {
+        "pork": false,
+        "alcohol": false,
+        "vegetarian": true,
+        "vegan": false
+      },
+      "popularity": 2,
+      "source": {
+        "kind": "egypt-nni",
+        "name": "Owner data (Egypt NNI)",
+        "ref": "owner-data/foods.json#white-cheese-full-fat",
+        "url": "",
+        "market": "EG",
+        "original": {
+          "quantity": 100,
+          "unit": "g",
+          "kcal": 256.0,
+          "protein": 16.3,
+          "carbs": 3.2,
+          "fat": 19.8,
+          "fiber": 0.0
+        },
+        "carbs": "by-difference",
+        "licence": "reference"
+      },
+      "check": {
+        "status": "verified",
+        "confidence": "high",
+        "date": "2026-12-24",
+        "notes": "Fixture copied from owner-data/foods.json"
+      }
+    }
+  ]
+}

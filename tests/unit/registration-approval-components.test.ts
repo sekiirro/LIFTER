@@ -11,7 +11,6 @@ import { getMessages } from '../../lib/i18n';
 import {
   approveRegistrationAction,
   correctCollectionAction,
-  reconsiderRegistrationAction,
   recordInstallmentAction,
 } from '../../app/(app)/registration-approvals/actions';
 
@@ -20,7 +19,6 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 vi.mock('../../app/(app)/registration-approvals/actions', () => ({
   approveRegistrationAction: vi.fn(),
-  reconsiderRegistrationAction: vi.fn(),
   rejectRegistrationAction: vi.fn(),
   correctCollectionAction: vi.fn(),
   recordInstallmentAction: vi.fn(),
@@ -43,74 +41,71 @@ const item = {
     },
   ],
 };
-const role = 'platform_owner' as const;
+const role = 'workspace_owner' as const;
 
 describe('registration approval controls', () => {
-  it('keeps Approve and Reconsider enabled without a date and announces the hint without submitting', async () => {
+  it('keeps Approve enabled without a date and announces the hint without submitting', async () => {
     const messages = getMessages('en');
-    for (const [approvalState, label, action] of [
-      [
-        'pending-approval',
-        messages['registrationApproval.submit'],
-        approveRegistrationAction,
-      ],
-      [
-        'rejected',
-        messages['registrationApproval.reconsider'],
-        reconsiderRegistrationAction,
-      ],
-    ] as const) {
-      vi.mocked(action).mockClear();
-      const host = document.createElement('div');
-      document.body.append(host);
-      const root = createRoot(host);
-      await act(async () => {
-        root.render(
-          createElement(ApprovalReview, {
-            item: { ...item, approval_state: approvalState },
-            workspaceId: '00000000-0000-0000-0000-000000000001',
-            role,
-            messages,
-          }),
-        );
-      });
-
-      const checkbox = host.querySelector<HTMLButtonElement>(
-        'button[role="checkbox"]',
+    vi.mocked(approveRegistrationAction).mockClear();
+    const host = document.createElement('div');
+    document.body.append(host);
+    const root = createRoot(host);
+    await act(async () => {
+      root.render(
+        createElement(ApprovalReview, {
+          item: { ...item, approval_state: 'pending-approval' },
+          workspaceId: '00000000-0000-0000-0000-000000000001',
+          role,
+          messages,
+        }),
       );
-      const button = Array.from(host.querySelectorAll('button')).find(
-        (candidate) => candidate.textContent?.trim() === label,
-      );
-      expect(checkbox).not.toBeNull();
-      expect(button).toBeDefined();
-      await act(async () => checkbox!.click());
-      expect(button!.disabled).toBe(false);
-      await act(async () => button!.click());
+    });
 
-      expect(host.querySelector('[role="alert"]')?.textContent).toContain(
-        messages['registrationApproval.paymentDateHint'],
-      );
-      expect(action).not.toHaveBeenCalled();
-
-      await act(async () => root.unmount());
-      host.remove();
-    }
-  });
-  it('shows the full page review, exact read-only amount, date/code and PO actions', () => {
-    const html = renderToStaticMarkup(
-      createElement(ApprovalReview, {
-        item,
-        workspaceId: '00000000-0000-0000-0000-000000000001',
-        role,
-        messages: getMessages('en'),
-      }),
+    const checkbox = host.querySelector<HTMLButtonElement>(
+      'button[role="checkbox"]',
     );
-    expect(html).toContain('1,200.00 EGP');
-    expect(html).toContain('readOnly=""');
-    expect(html).toContain('data-c27-trigger');
-    expect(html).toContain('registration_rejected');
-    expect(html).toContain('Reconsider');
-    expect(html).toContain('<label');
+    const button = Array.from(host.querySelectorAll('button')).find(
+      (candidate) =>
+        candidate.textContent?.trim() ===
+        messages['registrationApproval.submit'],
+    );
+    expect(checkbox).not.toBeNull();
+    expect(button).toBeDefined();
+    await act(async () => checkbox!.click());
+    expect(button!.disabled).toBe(false);
+    await act(async () => button!.click());
+
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+      messages['registrationApproval.paymentDateHint'],
+    );
+    expect(approveRegistrationAction).not.toHaveBeenCalled();
+
+    await act(async () => root.unmount());
+    host.remove();
+  });
+  it('shows the exact read-only amount and its date, and only the record once refused', () => {
+    const review = (approval_state: string) =>
+      renderToStaticMarkup(
+        createElement(ApprovalReview, {
+          item: { ...item, approval_state },
+          workspaceId: '00000000-0000-0000-0000-000000000001',
+          role,
+          messages: getMessages('en'),
+        }),
+      );
+    const waiting = review('pending-approval');
+    expect(waiting).toContain('1,200.00 EGP');
+    expect(waiting).toContain('readOnly=""');
+    expect(waiting).toContain('data-c27-trigger');
+    expect(waiting).toContain('<label');
+    const refused = review('rejected');
+    expect(refused).toContain('registration_rejected');
+    // Reconsidering is the Platform Owner's, on their own page.
+    expect(refused).toContain(
+      getMessages('en')['s93.apw.decision.rejectedStaff'],
+    );
+    expect(refused).not.toContain('data-c27-trigger');
+    expect(refused).not.toContain('role="checkbox"');
   });
   it('confirms and records the first issued installment as due at approval', () => {
     const html = renderToStaticMarkup(
@@ -146,7 +141,7 @@ describe('registration approval controls', () => {
     // The package price is shown in the details list, never as the amount due.
     expect(outputMarkup).not.toContain('12.00 USD');
   });
-  it('hides correction and reconsideration controls from non-PO staff', () => {
+  it('never offers a correction', () => {
     const html = renderToStaticMarkup(
       createElement(ApprovalReview, {
         item,
@@ -156,8 +151,6 @@ describe('registration approval controls', () => {
       }),
     );
     const m = getMessages('en');
-    expect(html).not.toContain(m['registrationApproval.reconsider']);
-    expect(html).not.toContain(m['s93.ap.detail.reconsiderHeading']);
     expect(html).not.toContain(m['registrationApproval.correct']);
   });
   it('does not guess installment paid state or render editable payment controls on WO approved review', () => {
@@ -435,58 +428,6 @@ describe('registration approval controls', () => {
     await act(async () => root.unmount());
     host.remove();
   });
-  it('wires the PO correction projection into the review history with C34 confirm', async () => {
-    const host = document.createElement('div');
-    document.body.append(host);
-    const root = createRoot(host);
-    await act(async () => {
-      root.render(
-        createElement(ApprovalReview, {
-          item: { ...item, approval_state: 'approved' },
-          workspaceId: '00000000-0000-0000-0000-000000000001',
-          role,
-          messages: getMessages('en'),
-          correctionContext: {
-            subscriptionId: '00000000-0000-0000-0000-000000000003',
-            corrections: [
-              {
-                seq: 1,
-                obligationId: '00000000-0000-0000-0000-000000000005',
-                revision: 1,
-                tailEventId: '00000000-0000-0000-0000-000000000006',
-              },
-            ],
-          },
-        }),
-      );
-    });
-    const trigger = host.querySelector<HTMLButtonElement>(
-      '[data-testid="correction-action"]',
-    );
-    expect(trigger).not.toBeNull();
-    await act(async () => trigger!.click());
-    expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
-    vi.mocked(correctCollectionAction).mockReset();
-    vi.mocked(correctCollectionAction).mockResolvedValue({ status: 'ok' });
-    const confirm = document.querySelector<HTMLButtonElement>(
-      '[data-testid="dialog-confirm"]',
-    );
-    expect(confirm).not.toBeNull();
-    await act(async () => confirm!.click());
-    // SW-03: PO correction fallback dispatches with workspaceId and clientId even when paymentContext is absent.
-    expect(correctCollectionAction).toHaveBeenCalledTimes(1);
-    expect(correctCollectionAction).toHaveBeenCalledWith(
-      expect.objectContaining({
-        workspaceId: '00000000-0000-0000-0000-000000000001',
-        clientId: item.client_id,
-        subscriptionId: '00000000-0000-0000-0000-000000000003',
-        obligationId: '00000000-0000-0000-0000-000000000005',
-      }),
-    );
-    await act(async () => root.unmount());
-    host.remove();
-  });
-
   it('formats zero, negative reversal, positive and large commission minor units without crashing (SW-01)', () => {
     const html = renderToStaticMarkup(
       createElement(PaymentHistory, {

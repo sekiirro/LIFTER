@@ -12,7 +12,6 @@ export type PoDestination =
   | 'clients'
   | 'approvals'
   | 'registrationLinks'
-  | 'finance'
   | 'payments'
   | 'packages'
   | 'reports'
@@ -49,12 +48,12 @@ export const PO_GROUPS: readonly PoGroup[] = [
   {
     id: 'money',
     label: 'groupMoney',
-    items: ['finance', 'payments', 'packages', 'reports', 'payroll'],
+    items: ['reports', 'payments', 'packages', 'payroll'],
   },
   {
     id: 'experience',
     label: 'groupExperience',
-    items: ['themes', 'releases', 'tours'],
+    items: ['releases', 'tours'],
   },
   {
     id: 'library',
@@ -75,7 +74,7 @@ export const PO_TABS: readonly PoDestination[] = [
   'overview',
   'workspaces',
   'people',
-  'finance',
+  'reports',
 ];
 
 type Target = { path: string; query?: string; scoped: boolean };
@@ -88,11 +87,11 @@ const PATHS: Record<PoDestination, Target> = {
   clients: { path: '/clients', scoped: false },
   approvals: { path: '/registration-approvals', scoped: true },
   registrationLinks: { path: '/registration-links', scoped: true },
-  finance: { path: '/revenue', scoped: true },
   payments: { path: '/payments', scoped: true },
   packages: { path: '/packages', scoped: true },
   reports: { path: '/reports', scoped: false },
   payroll: { path: '/payroll', scoped: false },
+  /* Retired: its addresses lead to the workspace's own Appearance and Plan books. In no menu and no search. */
   themes: { path: '/studio/themes', scoped: true },
   releases: { path: '/studio/releases', scoped: false },
   tours: { path: '/studio/tours', scoped: false },
@@ -128,7 +127,6 @@ const ALIASES: { prefix: string; to: PoDestination }[] = [
   { prefix: '/trainer-check-ins', to: 'people' },
   { prefix: '/me', to: 'people' },
   { prefix: '/branding', to: 'themes' },
-  { prefix: '/catalog-variations', to: 'exerciseLibrary' },
 ];
 
 export function activePoDestination(

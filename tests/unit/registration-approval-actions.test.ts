@@ -20,9 +20,9 @@ import {
   approveRegistrationAction,
   correctCollectionAction,
   recordInstallmentAction,
-  reconsiderRegistrationAction,
   rejectRegistrationAction,
 } from '../../app/(app)/registration-approvals/actions';
+import { executeRegistrationApprovalAction } from '../../lib/registration-approval/service';
 
 const ws = '00000000-0000-0000-0000-000000000001';
 const foreignWs = '00000000-0000-0000-0000-000000000099';
@@ -58,7 +58,9 @@ const receipt = {
 const action = {
   approve: approveRegistrationAction,
   reject: rejectRegistrationAction,
-  reconsider: reconsiderRegistrationAction,
+  // The Platform Owner's page asks the service itself (po-registration-approvals.ts); the rules are the same ones.
+  reconsider: (input: unknown) =>
+    executeRegistrationApprovalAction('reconsider', input),
   collect: recordInstallmentAction,
   correct: correctCollectionAction,
 } as const;
@@ -132,7 +134,9 @@ describe('registration approval server action boundary', () => {
     // FR-031: Trainers have no payment-context read or recording permission.
     ['trainer', [ws], 'collect', false],
     ['sales', [ws], 'reconsider', false],
-    ['workspace_owner', [ws], 'reconsider', false],
+    ['workspace_owner', [ws], 'reconsider', true],
+    ['workspace_owner', [], 'reconsider', false],
+    ['trainer', [ws], 'reconsider', false],
     ['sales', [ws], 'correct', false],
     ['workspace_owner', [ws], 'correct', false],
   ] as const)(
@@ -212,12 +216,13 @@ describe('registration approval server action boundary', () => {
   });
 
   it.each([
-    ['reconsider', 'workspace_owner', true],
+    ['reconsider', 'workspace_owner', false],
+    ['reconsider', 'sales', true],
     ['reconsider', 'platform_owner', false],
     ['correct', 'workspace_owner', true],
     ['correct', 'platform_owner', false],
   ] as const)(
-    'restricts %s to PO (role %s)',
+    'decides who may %s (role %s)',
     async (operation, role, expectDenied) => {
       setActor(role);
       const rpc = setBackend();

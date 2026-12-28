@@ -44,6 +44,7 @@ export function PaymentsBoard({
   workspaces,
   workspaceId,
   initialTab,
+  overdueOnly = false,
   preview = false,
   locale: initialLocale,
 }: {
@@ -52,6 +53,8 @@ export function PaymentsBoard({
   workspaces: { id: string; name: string }[];
   workspaceId: string;
   initialTab: Tab;
+  /** Opens on late installments, as the "overdue" quick filter does. */
+  overdueOnly?: boolean;
   /** Synthetic tour sample. Keeps controls inert and prevents navigation or action dialogs. */
   preview?: boolean;
   locale: Locale;
@@ -87,6 +90,7 @@ export function PaymentsBoard({
   const [filters, setFilters] = useState<Filters>({
     ...noFilters,
     tab: initialTab,
+    ...(overdueOnly ? { quick: 'overdue' as const } : {}),
   });
   const view = useMemo(() => applyFilters(items, filters), [items, filters]);
   const page = paginate(view, filters.page);

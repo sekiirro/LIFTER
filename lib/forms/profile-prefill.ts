@@ -1,3 +1,4 @@
+import { accountField } from './account-link';
 import type { FormQuestion } from './validation';
 import { calculateAgeInCairo } from './validation';
 
@@ -15,18 +16,11 @@ export function buildProfilePrefill(
   if (!profile) return {};
   const values: Record<string, string> = {};
   for (const question of questions) {
-    if (
-      question.type === 'profileText' &&
-      question.profileField === 'fullName' &&
-      profile.fullName.trim()
-    ) {
+    const field = accountField(question);
+    if (field === 'fullName' && profile.fullName.trim()) {
       values[question.id] = profile.fullName;
     }
-    if (
-      question.type === 'computedAge' &&
-      question.dateOfBirthField === 'dateOfBirth' &&
-      profile.dateOfBirth
-    ) {
+    if (field === 'dateOfBirth' && profile.dateOfBirth) {
       const age = calculateAgeInCairo(profile.dateOfBirth, now);
       if (age !== null) values[question.id] = String(age);
     }

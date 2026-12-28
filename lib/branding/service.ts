@@ -13,6 +13,8 @@ export type BrandingDraft = {
   revision: number;
   fields: NormalizedBrandingDraft;
   assets?: Partial<Record<'logo' | 'banner', BrandingDraftAsset>>;
+  /** The parts this person changed and has not published. */
+  touched?: string[];
 };
 
 export type BrandingDraftAsset = {
@@ -32,7 +34,11 @@ export type BrandingVersion = {
 export type PublishRepositoryResult =
   | { status: 'published'; current: BrandingVersion }
   | { status: 'unchanged'; current: BrandingVersion }
+  /** Somebody else published these parts since this draft changed them. Nothing was written. */
+  | { status: 'clash'; parts: BrandingClashPart[] }
   | { status: 'stale' };
+
+export type BrandingClashPart = { part: string; by: string | null; at: string };
 
 /**
  * The persistence adapter owns atomic revision CAS, per-workspace unique
@@ -43,6 +49,14 @@ export type PublishRepositoryResult =
  */
 export interface BrandingRepository {
   getDraft(workspaceId: string): Promise<BrandingDraft | null>;
+  /** The actor's own draft for editing: whatever they did not change is what is published now. */
+  openDraft(workspaceId: string): Promise<BrandingDraft | null>;
+  /** Takes what is published for these parts and keeps the rest of the draft. */
+  takePublished(
+    workspaceId: string,
+    expectedRevision: number,
+    parts: readonly string[],
+  ): Promise<BrandingDraft | null>;
   compareAndSetDraft(
     workspaceId: string,
     expectedRevision: number,
@@ -53,6 +67,8 @@ export interface BrandingRepository {
     workspaceId: string,
     expectedRevision: number,
     fields: NormalizedBrandingDraft,
+    /** Parts the actor has seen somebody else publish and still wants to replace. */
+    over?: readonly string[],
   ): Promise<PublishRepositoryResult>;
 }
 
@@ -137,9 +153,11 @@ export function createBrandingService({
     actor: BrandingActor;
     workspaceId: string;
     expectedRevision: number;
+    over?: readonly string[];
   }): Promise<
     | { status: 'published'; version: BrandingVersion }
     | { status: 'unchanged'; version: BrandingVersion }
+    | { status: 'clash'; parts: BrandingClashPart[] }
   > {
     await assertAuthorized(input.actor, input.workspaceId);
     validateRevision(input.expectedRevision);
@@ -159,7 +177,9 @@ export function createBrandingService({
       input.workspaceId,
       input.expectedRevision,
       fields,
+      ...(input.over?.length ? [input.over] : []),
     );
+    if (result.status === 'clash') return result;
     if (result.status === 'stale') {
       throw new BrandingServiceError(
         'Draft revision is stale',
@@ -172,5 +192,23 @@ export function createBrandingService({
     return { status: 'published', version: result.current };
   }
 
-  return { saveDraft, publishDraft };
+  async function takePublished(input: {
+    actor: BrandingActor;
+    workspaceId: string;
+    expectedRevision: number;
+    parts: readonly string[];
+  }): Promise<BrandingDraft> {
+    await assertAuthorized(input.actor, input.workspaceId);
+    validateRevision(input.expectedRevision);
+    const draft = await repository.takePublished(
+      input.workspaceId,
+      input.expectedRevision,
+      input.parts,
+    );
+    if (!draft)
+      throw new BrandingServiceError('Branding draft not found', 'not_found');
+    return draft;
+  }
+
+  return { saveDraft, publishDraft, takePublished };
 }

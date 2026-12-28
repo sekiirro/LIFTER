@@ -9,6 +9,7 @@
  *   - No satisfaction copy, endpoints, or emojis
  *   - Glowing indicator dot mapped to LIFTER blue token
  */
+import type { CSSProperties } from 'react';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 import type { Locale } from '../../../lib/design/preferences';
 import { formatUiNumber } from '../../../lib/i18n/format-digits';
@@ -32,6 +33,11 @@ export function RatingScaleGroup({
   disabled?: boolean;
   onChange: (next: string) => void;
 }) {
+  // Narrow layout: four on one row and up to six in rows of three, as the intake has always had them; a
+  // week of seven stays on one row, and longer runs share two.
+  const count = choices.length;
+  const columns =
+    count === 4 || count === 7 ? count : count < 7 ? 3 : Math.ceil(count / 2);
   return (
     <RadioGroupPrimitive.Root
       aria-label={label}
@@ -43,6 +49,8 @@ export function RatingScaleGroup({
       }}
       className={styles.rsgRoot}
       data-count={choices.length}
+      data-tight={columns > 4 ? 'true' : undefined}
+      style={{ '--rsg-columns': columns } as CSSProperties}
       data-control="rating-scale-group"
       data-source="ruixen.ui/rating-scale-group"
     >

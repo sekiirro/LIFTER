@@ -137,12 +137,15 @@ export function ExportSection({
   locale,
   workspaces,
   initialScope = 'all',
+  workspaceId,
   messages: m,
 }: {
   canExport: boolean;
   locale: 'ar' | 'en';
   workspaces: { id: string; name: string }[];
   initialScope?: 'all' | 'workspace';
+  /** The workspace the page is about. Without one, and with several to choose from, none is preselected. */
+  workspaceId?: string;
   messages: Messages;
 }) {
   // PO-only surface. Non-PO callers render nothing: no section, no disclosure.
@@ -152,6 +155,10 @@ export function ExportSection({
       locale={locale}
       workspaces={workspaces}
       initialScope={initialScope}
+      initialWorkspaceId={
+        workspaces.find((w) => w.id === workspaceId)?.id ??
+        (workspaces.length === 1 ? workspaces[0]!.id : '')
+      }
       messages={m}
     />
   );
@@ -161,16 +168,18 @@ function ExportSectionBody({
   locale,
   workspaces,
   initialScope,
+  initialWorkspaceId,
   messages: m,
 }: {
   locale: 'ar' | 'en';
   workspaces: { id: string; name: string }[];
   initialScope: 'all' | 'workspace';
+  initialWorkspaceId: string;
   messages: Messages;
 }) {
   const scopeLegendId = useId();
   const [scopeKind, setScopeKind] = useState<'all' | 'workspace'>(initialScope);
-  const [workspaceId, setWorkspaceId] = useState(workspaces[0]?.id ?? '');
+  const [workspaceId, setWorkspaceId] = useState(initialWorkspaceId);
   const [status, setStatus] = useState<ExportViewState>('idle');
   const [jobId, setJobId] = useState<string | null>(null);
   const [pending, setPending] = useState(false);

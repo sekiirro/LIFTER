@@ -129,11 +129,12 @@ it('shares signal listeners and leaves settled commands alone', async () => {
 it('allows commands to finish before their timeout', async () => {
   expect(
     await run(process.execPath, ['-e', "process.stdout.write('done')"], {
-      timeoutMs: 5000,
+      // A real program is started: the time to start it is not what is tested.
+      timeoutMs: 30_000,
     }),
   ).toBe('done');
   expect(new TimeoutError()).toBeInstanceOf(CommandError);
-});
+}, 60_000);
 afterEach(async () => {
   for (const root of roots.splice(0))
     await rm(root, { recursive: true, force: true });

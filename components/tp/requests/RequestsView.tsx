@@ -850,6 +850,7 @@ export function RequestsView({
                   <aside
                     className="tp-fr-card tp-fr-side"
                     aria-label={c.actionsTitle}
+                    data-tour="tp-requests-answer"
                   >
                     <h3>{c.actionsTitle}</h3>
                     {current.status === 'open' ? (

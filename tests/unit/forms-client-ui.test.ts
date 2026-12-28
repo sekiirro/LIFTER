@@ -11,7 +11,6 @@ import {
   shouldAutoAdvanceAfterAnswer,
   type LabeledQuestion,
 } from '../../components/forms/QuestionFlow';
-import { TextAnswerField } from '../../components/forms/TextAnswerField';
 import { getMessages } from '../../lib/i18n';
 import {
   answersForBudgetSelection,
@@ -562,20 +561,4 @@ describe('QuestionFlow', () => {
     );
     expect(ordinaryHtml).not.toContain('About your health data');
   });
-});
-
-it('counts an emoji as one Unicode code point in the answer counter', () => {
-  const html = renderToStaticMarkup(
-    createElement(TextAnswerField, {
-      kind: 'shortText',
-      label: 'Answer',
-      value: '😀',
-      onChange: vi.fn(),
-      locale: 'en',
-    }),
-  );
-  expect(html).toContain('Characters:');
-  expect(html).toContain('of');
-  expect(html).toMatch(/149<\/bdi> remaining/);
-  expect(html).toContain('aria-live="polite"');
 });

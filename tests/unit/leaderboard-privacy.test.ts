@@ -10,7 +10,6 @@ import {
   LEADERBOARD_ENTRY_FIELDS,
   toClientLeaderboardSelf,
   toLeaderboardView,
-  toPendingCandidateView,
 } from '../../lib/leaderboard/projection';
 import { en } from '../../lib/i18n/messages/en';
 import { ar } from '../../lib/i18n/messages/ar';
@@ -83,6 +82,10 @@ describe('T027/T028 display allow-list (FR-022-FR-024, SC-004)', () => {
     ])
       expect(toLeaderboardView(payload)).toEqual({ status: 'unavailable' });
     expect(toLeaderboardView({ status: 'empty' })).toEqual({ status: 'empty' });
+    // Switched off is nothing to see, not a page that broke.
+    expect(toLeaderboardView({ status: 'not_available' })).toEqual({
+      status: 'empty',
+    });
   });
 
   it('treats an approved list whose every entry opted out as empty (FR-008)', () => {
@@ -95,19 +98,7 @@ describe('T027/T028 display allow-list (FR-022-FR-024, SC-004)', () => {
     ).toEqual({ status: 'empty' });
   });
 
-  it('applies the same allow-list to the PO pending review and client self state', () => {
-    const pending = toPendingCandidateView({
-      status: 'pending',
-      publication_id: '3f1c2a4e-1b2c-4d5e-8f90-123456789abc',
-      period_month: '2026-11-01',
-      entries: [{ rank: 1, username: 'a.user', score: 1 }],
-    });
-    expect(pending).toEqual({
-      status: 'pending',
-      publicationId: '3f1c2a4e-1b2c-4d5e-8f90-123456789abc',
-      periodMonth: '2026-11-01',
-      entries: [{ rank: 1, username: 'a.user' }],
-    });
+  it('applies the same allow-list to the client self state', () => {
     expect(
       toClientLeaderboardSelf({
         status: 'ok',

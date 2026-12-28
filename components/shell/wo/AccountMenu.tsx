@@ -8,12 +8,13 @@
 import { ChevronsUpDown, LogOut, Settings2 } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { signOut } from '../../../app/(app)/actions';
 import { clearPendingClientNotes } from '../../auth/SignOutForm';
 import { Popover, PopoverContent, PopoverTrigger } from '../../ds/Overlays';
 import { useSidebar } from '../../animate-ui/sidebar';
 import { ownerHref } from '../owner-navigation';
+import { NewsCount, NewsEntry } from '../../releases/whats-new/Entry';
 import { useShellCopy } from './hooks';
 import { clearAllPaletteRecents } from './palette-recents';
 import { initialsOf, type ShellProfile } from './types';
@@ -35,6 +36,7 @@ export function AccountMenu({
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   const signOutNow = () => {
     if (pending) return;
@@ -59,14 +61,18 @@ export function AccountMenu({
       <PopoverTrigger asChild>
         <button
           type="button"
+          ref={trigger}
           data-profile-trigger
           className="flex min-h-11 w-full min-w-0 items-center gap-2 rounded-lg px-2 text-start text-label transition-colors hover:bg-sidebar-accent focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-tint data-[state=open]:bg-sidebar-accent group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0 md:min-h-12"
         >
-          <span
-            aria-hidden
-            className="grid size-8 shrink-0 place-items-center rounded-full bg-fill-secondary text-footnote font-semibold text-label"
-          >
-            <bdi>{initialsOf(profile.name) || '•'}</bdi>
+          <span className="relative shrink-0">
+            <span
+              aria-hidden
+              className="grid size-8 place-items-center rounded-full bg-fill-secondary text-footnote font-semibold text-label"
+            >
+              <bdi>{initialsOf(profile.name) || '•'}</bdi>
+            </span>
+            <NewsCount className="wn-on-corner" />
           </span>
           <span
             data-profile-copy
@@ -117,6 +123,12 @@ export function AccountMenu({
           ) : null}
         </div>
         <div className="mt-1 pt-1">
+          <NewsEntry
+            size={16}
+            from={() => trigger.current}
+            onOpen={() => setOpen(false)}
+            className="flex min-h-[var(--control-xl)] w-full items-center gap-2 rounded-md px-2.5 text-start text-subheadline hover:bg-fill-tertiary"
+          />
           {settingsHref === null ? null : (
             <Link
               href={settingsHref ?? ownerHref('settings', workspaceId)}

@@ -190,7 +190,7 @@ beforeAll(async () => {
       values (${f.wsA.id}, ${wsATemplateId}, 1, ${f.woA.userId}),
              (${f.wsB.id}, ${wsBTemplateId}, 1, ${f.trainerB.userId})`;
     await tx`insert into public.workout_workspace_template_versions (workspace_id, template_id, version, title, schema_version, document, created_by)
-      values (${f.wsA.id}, ${wsATemplateId}, 1, 'WS-A Seed', 1, ${tx.json(validDoc('ws-a'))}, ${f.woA.userId}),
+      values (${f.wsA.id}, ${wsATemplateId}, 1, 'Upper Lower', 1, ${tx.json(validDoc('ws-a'))}, ${f.woA.userId}),
              (${f.wsB.id}, ${wsBTemplateId}, 1, 'WS-B Seed', 1, ${tx.json(validDoc('ws-b'))}, ${f.trainerB.userId})`;
 
     await tx`insert into public.workout_template_assignment_runs (

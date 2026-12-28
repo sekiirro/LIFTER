@@ -108,8 +108,10 @@ it('revision-checks audited detach and keeps the published asset authoritative',
 it('restores draft image metadata for the authenticated thumbnail endpoint', async () => {
   const [definition] = await db<{ def: string }[]>`
     select pg_get_functiondef('app_private.branding_draft_read(uuid)'::regprocedure) as def`;
-  expect(definition!.def).toContain("'logo',draft_row.fields->'logo'");
-  expect(definition!.def).toContain("'banner',draft_row.fields->'banner'");
+  expect(definition!.def).toContain("'logo',shown->'logo'");
+  expect(definition!.def).toContain("'banner',shown->'banner'");
+  // A draft belongs to one person.
+  expect(definition!.def).toContain('d.author=app_private.branding_actor_id()');
   const [policy] = await db<{ qual: string }[]>`
     select pg_get_expr(polqual,polrelid) as qual from pg_policy where polname='branding_owner_draft_asset_read'`;
   expect(policy!.qual).toContain('branding_draft_asset_read_allowed');
@@ -136,8 +138,8 @@ it('allows preview reads only for assets referenced by the caller workspace draf
         });
       expect(uploaded.error).toBeNull();
     }
-    await db`insert into app_private.branding_drafts(workspace_id,revision,fields)
-      values(${fixture.wsA.id},1,jsonb_build_object('logo',jsonb_build_object(
+    await db`insert into app_private.branding_drafts(workspace_id,author,revision,fields)
+      values(${fixture.wsA.id},${fixture.woA.userId},1,jsonb_build_object('logo',jsonb_build_object(
         'bucket','branding-validated','object',${attachedPath}::text,'content_type','image/png','byte_size',${previewBytes.byteLength}::int
       )))`;
 
@@ -145,6 +147,11 @@ it('allows preview reads only for assets referenced by the caller workspace draf
       .from('branding-validated')
       .download(attachedPath);
     expect(ownerRead.error).toBeNull();
+    // The platform owner may brand the workspace too, but not look into somebody else's draft.
+    const otherAuthor = await fixture.po.client.storage
+      .from('branding-validated')
+      .download(attachedPath);
+    expect(otherAuthor.error).not.toBeNull();
     const foreignRead = await fixture.trainerB.client.storage
       .from('branding-validated')
       .download(attachedPath);

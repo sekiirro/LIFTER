@@ -65,6 +65,28 @@ export function Panel({
   const cash = (value: bigint, currency = row.currency) => (
     <bdi dir="ltr">{money(value, currency)}</bdi>
   );
+  /* Installments, corrections and upgrades, newest first. */
+  const past = [
+    ...row.events.map((e) => ({
+      key: `${e.recorded_at}:${e.seq}:${e.kind}`,
+      at: e.recorded_at,
+      text: t(
+        e.kind === 'collection' ? 'event.collection' : 'event.correction',
+        { n: e.seq },
+      ),
+      note: when(e.effective_on),
+      minor: e.amount_minor,
+      currency: e.currency,
+    })),
+    ...(row.upgrades ?? []).map((u) => ({
+      key: u.upgrade_id,
+      at: u.recorded_at,
+      text: t('event.upgrade', { name: u.package_name ?? t('noPackage') }),
+      note: `${when(u.recorded_at)}${u.refunded_minor === '0' ? '' : ` · ${t('refunded', { amount: money(u.refunded_minor, u.currency) })}`}`,
+      minor: u.amount_minor,
+      currency: u.currency,
+    })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
   const state = (o: (typeof live)[number]) => {
     if (o.paid) return 'paid';
     if (!o.due_on) return 'noDue';
@@ -206,24 +228,17 @@ export function Panel({
             </section>
             <section>
               <h3>{t('history')}</h3>
-              {row.events.length === 0 ? (
+              {past.length === 0 ? (
                 <p className={styles.quiet}>{t('noHistory')}</p>
               ) : (
                 <ol className={styles.history}>
-                  {[...row.events].reverse().map((event) => (
-                    <li key={`${event.recorded_at}:${event.seq}:${event.kind}`}>
+                  {past.map((event) => (
+                    <li key={event.key}>
                       <span>
-                        {t(
-                          event.kind === 'collection'
-                            ? 'event.collection'
-                            : 'event.correction',
-                          {
-                            n: event.seq,
-                          },
-                        )}
-                        <small>{when(event.effective_on)}</small>
+                        {event.text}
+                        <small>{event.note}</small>
                       </span>
-                      {cash(BigInt(event.amount_minor), event.currency)}
+                      {cash(BigInt(event.minor), event.currency)}
                     </li>
                   ))}
                 </ol>

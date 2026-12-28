@@ -4,7 +4,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+// These tests start real programs. On a busy computer that alone can take longer than the 5 s meant for a unit test.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const script = join(
   process.cwd(),

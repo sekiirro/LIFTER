@@ -46,6 +46,7 @@
   align-items: center;
   gap: 10px;
   min-inline-size: 0;
+  max-inline-size: 100%; /* a long name ends in … before the buttons */
   color: var(--label);
   text-decoration: none;
   justify-self: start;

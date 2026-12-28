@@ -97,7 +97,7 @@ export async function readClientWorkoutView(
       status: 'ok',
       subscription: result.subscription,
       revisionNumber: result.projection.plan.revisionNumber,
-      payload: buildClientWorkoutPayload(result.projection, request.locale),
+      payload: buildClientWorkoutPayload(result.projection),
     };
   } catch {
     return { status: 'denied' };
@@ -152,7 +152,7 @@ export async function exportClientWorkoutPlan(
   }
   const { projection } = result;
   try {
-    const payload = buildClientWorkoutPayload(projection, request.locale);
+    const payload = buildClientWorkoutPayload(projection);
     let output: ClientWorkoutExportResult;
     if (request.format === 'pdf') {
       output = {

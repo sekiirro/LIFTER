@@ -16,6 +16,7 @@ import { fmtPad2 } from './localization';
 import { sanitizeDocumentUrl } from './validation';
 import type {
   CoachNoteEntry,
+  DocumentEdition,
   LocalizedText,
   MuscleCode,
   MuscleSetEntry,
@@ -42,6 +43,7 @@ export function adaptWorkoutPayload(
     coachName?: string | null;
     issuedDate?: string | null;
     revisionNumber?: number | null;
+    edition?: DocumentEdition;
     /** Optional live muscle taxonomy keyed by exercise name when caller provides it. */
     muscleHints?: Record<string, WorkoutExerciseMuscleHint>;
   },
@@ -155,9 +157,12 @@ export function adaptWorkoutPayload(
       ? Number(payload.planIdentity)
       : null);
 
+  /* A plan nobody named is called what it is. Books published before keep the word they had. */
+  const name = payload.planTitle?.trim();
+  const first = metadata?.edition === 1;
   const title: LocalizedText = {
-    en: payload.planTitle || 'Training Program',
-    ar: payload.planTitle || 'برنامج التدريب',
+    en: name || (first ? 'Plan' : 'Training plan'),
+    ar: name || (first ? 'البرنامج' : 'خطة التمرين'),
   };
 
   return {

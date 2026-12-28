@@ -5,7 +5,7 @@ import { s91ShellEn } from '../../../lib/i18n/messages/s91-shell.en';
 import { Skeleton } from '../../ds/Skeleton';
 
 /**
- * Compact rank-rail loading skeleton matching WoLeaderboardView and WoReviewView geometry
+ * Compact rank-rail loading skeleton matching WoLeaderboardView geometry
  * inside the canonical readable-width rail (SOL-P15W-11, NAV-03). Uses the approved reduced-motion
  * DS Skeleton primitive and never renders phantom toolbars or table actions.
  */

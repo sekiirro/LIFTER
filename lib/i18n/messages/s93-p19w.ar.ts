@@ -1,18 +1,9 @@
 /* S93 P19W WO Reports and Add client. Egyptian Arabic copy for the rebuilt pages. */
 export const s93P19wAr = {
-  's93.rep.subtitle':
-    'التحصيلات والعمولات والأقساط لشهر واحد، وإجماليات المنصة للمالك.',
-  's93.rep.showMore': 'اعرض أكتر',
-  's93.rep.allShown': 'كل الصفوف معروضة',
   's93.rep.noData': 'مفيش بيانات في الفترة دي',
-  's93.rep.cat.platform': 'المنصة',
-  's93.rep.cat.payments': 'المدفوعات',
   's93.rep.cat.data': 'البيانات',
-  's93.rep.back': 'رجوع لكل مساحات العمل',
   's93.rep.monthNav': 'الشهر',
-  's93.rep.rows': '{count} صف',
   's93.rep.pendingRates': '{count} سعر صرف معلّق',
-  's93.rep.filters': 'فلاتر التقارير',
   's93.rep.exportHint':
     'بتصدّر كل العملاء في النطاق اللي اخترته في ملف CSV واحد. الملفات الكبيرة بتاخد وقت صغير للتجهيز.',
   's93.rep.exportStatus': 'حالة التصدير',

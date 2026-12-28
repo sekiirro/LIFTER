@@ -45,7 +45,9 @@ function snapshotOf(row: EgpFact): FxSnapshot {
     rate: fx.rate,
     publicationDate: fx.publication_date ?? null,
     provider:
-      fx.provider === 'CBE' || fx.provider === 'SAMA' ? fx.provider : null,
+      fx.provider === 'CBE' || fx.provider === 'SAMA' || fx.provider === 'TYPED'
+        ? fx.provider
+        : null,
   };
 }
 

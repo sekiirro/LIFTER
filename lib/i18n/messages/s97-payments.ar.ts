@@ -107,6 +107,7 @@ export const s97PaymentsAr = {
   's97.pay.noHistory': 'لسه مفيش دفعات متسجّلة.',
   's97.pay.event.collection': 'استلام القسط {n}',
   's97.pay.event.correction': 'تصحيح القسط {n}',
+  's97.pay.event.upgrade': 'ترقية لـ {name}',
   's97.pay.nothingDue': 'مفيش حاجة متبقية.',
   's97.pay.notYetPayable': 'القسط الجاي لسه مينفعش يتسجّل.',
   's97.pay.previous': 'السجل اللي فات',
@@ -135,5 +136,4 @@ export const s97PaymentsAr = {
   's97.pay.errConflict':
     'الطلب ده اتستخدم قبل كده ببيانات مختلفة. اقفل وافتح تاني.',
   's97.pay.errUnavailable': 'مقدرناش نأكد الدفعة. إعادة المحاولة آمنة.',
-  's97.pay.event.upgrade': 'ترقية لـ {name}',
 };

@@ -276,4 +276,157 @@ describe('P7 T010/T011 check-in delay occurrence', () => {
       },
     ]);
   });
+
+  describe('the schedule', () => {
+    /** What pg_cron runs, on its own connection: the procedure commits after each workspace. */
+    const run = async () => {
+      const c = sql();
+      try {
+        await c`call app_private.p7_checkin_delay_run()`;
+      } finally {
+        await c.end();
+      }
+    };
+    const outcome = async (f: { workspaceId: string; assignmentId: string }) =>
+      (
+        await db`select outcome, entry_id, attempts from app_private.p7_checkin_evaluations
+          where workspace_id=${f.workspaceId} and assignment_id=${f.assignmentId}`
+      )[0];
+    /** As if it had been installed `hours` ago. */
+    const installed = (hours: number) =>
+      db`update app_private.p7_checkin_evaluator set starts_at = now() - (${hours} * interval '1 hour')`;
+
+    it('is installed once and charges an unanswered check-in once, however often it runs', async () => {
+      const [job] =
+        await db`select count(*)::int as n, min(schedule) as at, min(command) as does from cron.job where jobname='lifter-p7-overdue-checkins'`;
+      expect(job).toEqual({
+        n: 1,
+        at: '*/10 * * * *',
+        does: 'call app_private.p7_checkin_delay_run();',
+      });
+      await installed(4);
+      const f = await checkinFixture({ ageHours: 26 });
+      await run();
+      await Promise.all([run(), run(), run()]);
+      await run();
+      const rows = await penalty(f.workspaceId, f.assignmentId);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        points: '-0.50',
+        staff_user_id: f.f.trainerA.userId,
+      });
+      expect(await outcome(f)).toMatchObject({
+        outcome: 'deducted',
+        entry_id: rows[0]!.id,
+        attempts: 1,
+      });
+      const [state] =
+        await db`select last_run_at > now() - interval '1 minute' as fresh, last_result->>'failing' as failing from app_private.p7_checkin_evaluator`;
+      expect(state).toEqual({ fresh: true, failing: '0' });
+      const [locks] =
+        await db`select count(*)::int as n from pg_locks where locktype='advisory' and granted and pid <> pg_backend_pid()
+        and (classid::bigint << 32 | objid::bigint) = hashtextextended('p7-checkin-delay-run',0)`;
+      expect(locks!.n).toBe(0);
+    });
+
+    it('never charges what was already overdue when it was installed', async () => {
+      await installed(1);
+      const old = await checkinFixture({ ageHours: 26 });
+      const older = await checkinFixture({ ageDays: 40 });
+      await run();
+      for (const f of [old, older]) {
+        expect(await penalty(f.workspaceId, f.assignmentId)).toHaveLength(0);
+        expect(await outcome(f)).toBeUndefined();
+      }
+      // Closing that old month does not bring it back either.
+      const [m] =
+        await db`select (app_private.p7_month_for_trigger(now()) - interval '1 month')::date::text as month`;
+      const closed = await older.f.po.client.rpc('p7_finalize_month', {
+        p_workspace_id: older.workspaceId,
+        p_month: m!.month,
+      });
+      expect(closed.data).toMatchObject({ status: 'finalized' });
+      expect(closed.data).not.toHaveProperty('unsettled');
+      expect(await penalty(older.workspaceId, older.assignmentId)).toHaveLength(
+        0,
+      );
+    });
+
+    it('leaves alone what was answered in time and says so when nobody was responsible', async () => {
+      await installed(4);
+      const fine = await checkinFixture({ ageHours: 26, exactFollowup: true });
+      const nobody = await checkinFixture({ ageHours: 26 });
+      await db`update public.client_trainer_assignments set ended_at = assigned_at + interval '1 minute', ended_by=${nobody.f.po.userId}
+        where workspace_id=${nobody.workspaceId} and client_id=${nobody.clientId}`;
+      await run();
+      expect(await penalty(fine.workspaceId, fine.assignmentId)).toHaveLength(
+        0,
+      );
+      expect(await outcome(fine)).toBeUndefined();
+      expect(
+        await penalty(nobody.workspaceId, nobody.assignmentId),
+      ).toHaveLength(0);
+      expect(await outcome(nobody)).toMatchObject({
+        outcome: 'no_trainer',
+        entry_id: null,
+      });
+    });
+
+    it('writes down a failure, charges the others, and succeeds on a later try', async () => {
+      await installed(4);
+      const bad = await checkinFixture({ ageHours: 27 });
+      const good = await checkinFixture({ ageHours: 26 });
+      await db`create or replace function pg_temp.nothing() returns int language sql as 'select 1'`;
+      await db.unsafe(`create function public.zz_test_refuse() returns trigger language plpgsql as $$ begin
+        if new.source_key = '${bad.assignmentId}' then raise exception 'synthetic_failure'; end if; return new; end $$;
+        create trigger zz_test_refuse before insert on public.p7_adjustment_entries for each row execute function public.zz_test_refuse();`);
+      try {
+        await run();
+        expect(await penalty(bad.workspaceId, bad.assignmentId)).toHaveLength(
+          0,
+        );
+        expect(await outcome(bad)).toMatchObject({
+          outcome: 'failed',
+          attempts: 1,
+        });
+        expect(await penalty(good.workspaceId, good.assignmentId)).toHaveLength(
+          1,
+        );
+      } finally {
+        await db.unsafe(
+          'drop trigger zz_test_refuse on public.p7_adjustment_entries; drop function public.zz_test_refuse();',
+        );
+      }
+      await run();
+      expect(await outcome(bad)).toMatchObject({
+        outcome: 'failed',
+        attempts: 1,
+      }); // waits an hour before trying again
+      await db`update app_private.p7_checkin_evaluations set evaluated_at = now() - interval '61 minutes' where assignment_id=${bad.assignmentId}`;
+      await run();
+      expect(await outcome(bad)).toMatchObject({
+        outcome: 'deducted',
+        attempts: 2,
+      });
+      expect(await penalty(bad.workspaceId, bad.assignmentId)).toHaveLength(1);
+    });
+
+    it('and a coach answering late at the same moment make one deduction', async () => {
+      await installed(4);
+      const f = await checkinFixture({ ageHours: 26 });
+      const [confirmed] = await Promise.all([
+        f.f.trainerA.client.rpc('confirm_trainer_checkin_followup', {
+          p_workspace_id: f.workspaceId,
+          p_assignment_id: f.assignmentId,
+        }),
+        run(),
+      ]);
+      expect(confirmed.error).toBeNull();
+      await run();
+      expect(await penalty(f.workspaceId, f.assignmentId)).toHaveLength(1);
+      expect(await outcome(f)).toMatchObject({
+        entry_id: (await penalty(f.workspaceId, f.assignmentId))[0]!.id,
+      });
+    });
+  });
 });

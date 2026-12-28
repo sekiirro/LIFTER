@@ -20,6 +20,8 @@ function setup() {
   };
   const repository: BrandingRepository = {
     getDraft: vi.fn().mockResolvedValue(draft),
+    openDraft: vi.fn().mockResolvedValue(draft),
+    takePublished: vi.fn().mockResolvedValue(draft),
     compareAndSetDraft: vi.fn().mockResolvedValue({
       ...draft,
       revision: 4,
@@ -186,6 +188,29 @@ describe('branding service pure repository contract', () => {
     );
   });
 
+  it('hands a clash back as it is, and passes on what the person chose to replace', async () => {
+    const { service, repository } = setup();
+    const parts = [{ part: 'colour', by: 'po', at: '2026-12-27T10:00:00Z' }];
+    vi.mocked(repository.publishDraftCAS).mockResolvedValue({
+      status: 'clash',
+      parts,
+    });
+    await expect(
+      service.publishDraft({
+        actor,
+        workspaceId: 'workspace-a',
+        expectedRevision: 3,
+        over: ['nameEn'],
+      }),
+    ).resolves.toEqual({ status: 'clash', parts });
+    expect(repository.publishDraftCAS).toHaveBeenCalledWith(
+      'workspace-a',
+      3,
+      fields,
+      ['nameEn'],
+    );
+  });
+
   it('returns unchanged for the current snapshot and exposes no restore API', async () => {
     const { service, repository } = setup();
     const current: BrandingVersion = {
@@ -213,7 +238,11 @@ describe('branding service pure repository contract', () => {
     );
     expect(service).not.toHaveProperty('restore');
     expect(service).not.toHaveProperty('rollback');
-    expect(Object.keys(service).sort()).toEqual(['publishDraft', 'saveDraft']);
+    expect(Object.keys(service).sort()).toEqual([
+      'publishDraft',
+      'saveDraft',
+      'takePublished',
+    ]);
   });
 
   it('delegates unchanged detection to the atomic repository for asset-only changes', async () => {
@@ -336,6 +365,7 @@ describe('branding service pure repository contract', () => {
     expect(third).toMatchObject({ version: { sequence: 2 } });
     expect(Object.keys(third).sort()).toEqual(['status', 'version']);
     expect(currentByWorkspace.size).toBe(2);
+    if (third.status === 'clash') throw new Error('nobody else published');
     expect(currentByWorkspace.get('workspace-a')).toEqual(third.version);
     expect(repository).not.toHaveProperty('getPublicationHistory');
   });

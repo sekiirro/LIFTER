@@ -8,7 +8,15 @@
 import { ChevronLeft, ChevronRight, Info } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { CompactClientHeader } from './CompactClientHeader';
+import type { RecordTabItem } from './RecordTabs';
 import {
   MorphingPopover,
   MorphingPopoverContent,
@@ -42,7 +50,14 @@ export function ClientHeader({
   next,
   position,
   orderLabel,
+  compact,
 }: {
+  /** Labs fold the header into the top bar to give the work its height back. */
+  compact?: {
+    tabs: readonly RecordTabItem[];
+    active: string;
+    tabsLabel: string;
+  };
   rtl: boolean;
   back: { href: string; label: string };
   name: string;
@@ -62,7 +77,30 @@ export function ClientHeader({
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
+  const wrap = useRef<HTMLDivElement>(null);
+  const tall = useRef(0);
+  const folded = Boolean(compact);
+  useLayoutEffect(() => {
+    const node = wrap.current;
+    if (!node) return;
+    const before = tall.current;
+    const now = node.offsetHeight;
+    tall.current = now;
+    if (
+      !before ||
+      Math.abs(before - now) < 8 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    node.animate([{ blockSize: `${before}px` }, { blockSize: `${now}px` }], {
+      duration: 320,
+      easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+    });
+  }, [folded]);
+
   useEffect(() => {
+    // Inside a lab single letters belong to the lab, and [ ] must not leave an open plan.
+    if (folded) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isTyping(event.target)) return;
@@ -79,7 +117,7 @@ export function ClientHeader({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [prev, next, router]);
+  }, [folded, prev, next, router]);
 
   const Back = rtl ? ChevronRight : ChevronLeft;
   const Forward = rtl ? ChevronLeft : ChevronRight;
@@ -91,8 +129,27 @@ export function ClientHeader({
     .join('')
     .toLocaleUpperCase();
 
+  if (compact)
+    return (
+      <div className={styles.wrap} ref={wrap}>
+        <CompactClientHeader
+          rtl={rtl}
+          back={back}
+          name={name}
+          status={status}
+          tabs={compact.tabs}
+          active={compact.active}
+          tabsLabel={compact.tabsLabel}
+          prev={prev}
+          next={next}
+          position={position}
+          orderLabel={orderLabel}
+        />
+      </div>
+    );
+
   return (
-    <div className={styles.wrap}>
+    <div className={styles.wrap} ref={wrap}>
       <header className={styles.header}>
         <Link href={back.href} className={styles.back} aria-label={back.label}>
           <Back aria-hidden size={18} />

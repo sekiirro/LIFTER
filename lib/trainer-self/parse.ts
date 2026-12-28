@@ -26,6 +26,8 @@ export type TrainerPayroll = {
   basicSalaryMinor: string | null;
   incentiveTotalMinor: string | null;
   deductionTotalMinor: string | null;
+  /** What points added to a salary that is paid. Null before that. */
+  pointsIncentiveMinor: string | null;
   approved: boolean;
   approvedTotalMinor: string | null;
 };
@@ -108,6 +110,7 @@ export function parseTrainerPayroll(value: unknown): TrainerPayroll | null {
       'basic_salary_minor',
       'incentive_total_minor',
       'deduction_total_minor',
+      'points_incentive_minor',
       'approved',
       'approved_total_minor',
     ]) ||
@@ -121,6 +124,7 @@ export function parseTrainerPayroll(value: unknown): TrainerPayroll | null {
     !isMinorOrNull(value.basic_salary_minor) ||
     !isMinorOrNull(value.incentive_total_minor) ||
     !isMinorOrNull(value.deduction_total_minor) ||
+    !isMinorOrNull(value.points_incentive_minor) ||
     !isMinorOrNull(value.approved_total_minor)
   )
     return null;
@@ -130,6 +134,7 @@ export function parseTrainerPayroll(value: unknown): TrainerPayroll | null {
     basicSalaryMinor: value.basic_salary_minor,
     incentiveTotalMinor: value.incentive_total_minor,
     deductionTotalMinor: value.deduction_total_minor,
+    pointsIncentiveMinor: value.points_incentive_minor,
     approved: value.approved,
     approvedTotalMinor: value.approved_total_minor,
   };
