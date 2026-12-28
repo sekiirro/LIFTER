@@ -1588,7 +1588,7 @@ export const ar = {
   'staff.notifications.retry': 'إعادة المحاولة',
   'staff.notifications.markRead': 'اعتبره مقروء',
   'staff.notices.expiryT3':
-    'اشتراك {clientName} هينتهي كمان 3 أيام ({expiryDate})',
+    'اشتراك {clientName} هينتهي يوم {expiryDate}',
   'staff.notices.expiryT3ShortLead':
     'اشتراك {clientName} قرب ينتهي ({expiryDate})',
   'staff.notices.clientAssigned': '{clientName} بقى من عملائك',

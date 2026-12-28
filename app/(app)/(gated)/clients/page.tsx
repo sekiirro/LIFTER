@@ -118,7 +118,7 @@ export default async function ClientDirectoryPage({
       ? { role: 'trainer' as const, userId: actor.userId }
       : null;
   const sort = parseSortParams(params);
-  // Team Overview deep link: pre-apply the trainer filter (the RPC stays workspace-scoped; owners only).
+  // Team Overview & Home v4 deep links: pre-apply trainer or expiring-within filter (owners only).
   const trainerId = trainerView
     ? null
     : params.coach === 'none'
@@ -126,6 +126,16 @@ export default async function ClientDirectoryPage({
       : typeof params.trainer === 'string' && isUuid(params.trainer)
         ? params.trainer
         : null;
+  const rawWithin =
+    !trainerView && typeof params.within === 'string'
+      ? Number(params.within)
+      : NaN;
+  const expiringHours =
+    Number.isSafeInteger(rawWithin) && rawWithin >= 1 && rawWithin <= 8760
+      ? rawWithin
+      : undefined;
+  const initialStatusExpiring =
+    !trainerView && params.status === 'expiring';
   const load = (filters: DirectoryFilters) =>
     loadClientDirectoryV2(client, actor, {
       workspaceId,
@@ -136,14 +146,19 @@ export default async function ClientDirectoryPage({
     });
   // Trainers open on "My clients"; with nothing assigned (or ?scope=all) they open on the whole workspace.
   let initialMine = trainerView !== null && params.scope !== 'all';
+  const ownerInitialFilters: DirectoryFilters = {
+    ...(trainerId
+      ? toRequestFilters({ ...EMPTY_FILTERS, trainerIds: [trainerId] })
+      : {}),
+    ...(initialStatusExpiring ? { status: ['expiring'] } : {}),
+    ...(expiringHours !== undefined ? { expiringHours } : {}),
+  };
   let loaded = await load(
     trainerView
       ? initialMine
         ? { trainerIds: [trainerView.userId] }
         : {}
-      : trainerId
-        ? toRequestFilters({ ...EMPTY_FILTERS, trainerIds: [trainerId] })
-        : {},
+      : ownerInitialFilters,
   );
   if (
     trainerView &&
@@ -199,7 +214,10 @@ export default async function ClientDirectoryPage({
           )
         }
       />
-      {loaded.rows.length === 0 && !trainerId && !initialMine ? (
+      {loaded.rows.length === 0 &&
+      !trainerId &&
+      !initialMine &&
+      !initialStatusExpiring ? (
         // C10: an empty directory keeps the table shape and offers Add Client + CSV Import.
         <ClientsEmptyState
           locale={locale}
@@ -208,8 +226,10 @@ export default async function ClientDirectoryPage({
         />
       ) : (
         <ClientsTable
-          key={`${workspaceId}:${trainerId ?? ''}`}
+          key={`${workspaceId}:${trainerId ?? ''}:${initialStatusExpiring ? 'exp' : ''}:${expiringHours ?? ''}`}
           initialTrainerId={trainerId}
+          initialStatus={initialStatusExpiring ? ['expiring'] : undefined}
+          expiringHours={expiringHours}
           viewer={trainerView}
           initialMine={initialMine}
           rows={loaded.rows}

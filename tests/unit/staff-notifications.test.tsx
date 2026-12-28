@@ -93,8 +93,8 @@ describe('StaffNotifications exact stored kinds & copy (B8, B13, CB-P8-01)', () 
       kind: 'subscription_expiring_t3',
       clientName: 'Ahmed',
       expiryDate: sampleDate,
-      expectedEn: "Ahmed's subscription expires in 3 days",
-      expectedAr: 'اشتراك Ahmed هينتهي كمان 3 أيام',
+      expectedEn: "Ahmed's subscription ends on",
+      expectedAr: 'اشتراك Ahmed هينتهي يوم',
     },
     {
       kind: 'subscription_expiring_t3_short_lead',
@@ -976,8 +976,7 @@ describe('028-DG-01: isolate client name in staff notice text', () => {
     const kinds = [
       {
         kind: 'subscription_expiring_t3' as const,
-        expectedText:
-          "كريم حسام's subscription expires in 3 days (26 Nov 2026)",
+        expectedText: "كريم حسام's subscription ends on 26 Nov 2026",
       },
       {
         kind: 'subscription_expiring_t3_short_lead' as const,

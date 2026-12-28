@@ -3,7 +3,7 @@ import { probe, sql } from './client-accounts-fixture';
 
 const db = sql();
 const jobs = ['lifter-f23-expiry-0500utc', 'lifter-f23-expiry-0600utc'];
-const wrapper = 'select app_private.f23_subscription_expiry_schedule_run();';
+const wrapper = 'call app_private.f23_subscription_expiry_schedule_drain();';
 const rollback = new Error('rollback expiry schedule fixture');
 afterAll(() => db.end());
 

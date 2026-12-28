@@ -1,4 +1,4 @@
-export const EXPIRING_WINDOW_MS = 72 * 60 * 60 * 1000;
+export const EXPIRING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type ExpiryCandidate<T> = {
   effectiveExpiry: number;
@@ -6,7 +6,7 @@ export type ExpiryCandidate<T> = {
   value: T;
 };
 
-/** F28: expired follows current F13 status; upcoming is an instant window [now, now + 72h). */
+/** F28 + Home v4: expired follows current F13 status; upcoming is a 7-day window [now, now + 7d). */
 export function classifyExpiry<T>(
   rows: readonly ExpiryCandidate<T>[],
   now: number,

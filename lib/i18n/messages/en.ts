@@ -1637,7 +1637,7 @@ export const en: Record<keyof typeof ar, string> = {
   'staff.notifications.retry': 'Retry',
   'staff.notifications.markRead': 'Mark as read',
   'staff.notices.expiryT3':
-    "{clientName}'s subscription expires in 3 days ({expiryDate})",
+    "{clientName}'s subscription ends on {expiryDate}",
   'staff.notices.expiryT3ShortLead':
     "{clientName}'s subscription expires soon ({expiryDate})",
   'staff.notices.clientAssigned': '{clientName} is now your client',

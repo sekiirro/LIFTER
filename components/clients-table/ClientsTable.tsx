@@ -1325,13 +1325,13 @@ export function ClientsTable({
   const pageSeq = useRef(0);
   const request = useCallback(
     (cursorValue: string | null) => ({
-      /* A chosen "ending soon" window is read by the platform directory, held to this one workspace. */
-      workspaceId: expiringHours || look === 'po' ? null : workspaceId,
+      /* Platform Owner uses the cross-workspace directory held to one workspace; owners stay on staff_client_directory_v2 with optional expiringHours. */
+      workspaceId: look === 'po' ? null : workspaceId,
       searchTokens: tokens,
       filters: {
         ...toRequestFilters(filters, packageGroups),
         ...(expiringHours ? { expiringHours } : {}),
-        ...((expiringHours || look === 'po') && workspaceId
+        ...(look === 'po' && workspaceId
           ? { workspaceIds: [workspaceId] }
           : {}),
       },

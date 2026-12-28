@@ -110,7 +110,7 @@ describe('S91 staff directory projection', () => {
     // The package they are on today, also after an upgrade, a renewal or a smaller package. The rest is as
     // 20270224000000 left it, with the 1,000-row ceiling read_priorities needs.
     const migration = await readFile(
-      'supabase/migrations/20270328010400_smaller_package_in_a_term.sql',
+      'supabase/migrations/20270330001000_ending_soon_7_days.sql',
       'utf8',
     );
     const match = migration.match(
@@ -127,6 +127,7 @@ describe('S91 staff directory projection', () => {
         .replace(/\bas\s+\$[a-z_0-9]*\$/gi, 'as $$')
         .replace(/\$[a-z_0-9]*\$/gi, () => '$$')
         .replace(/set\s+search_path\s+to\s+''/gi, "set search_path = ''")
+        .replace(/set\s+jit\s+to\s+'off'/gi, 'set jit = off')
         .replace(/\s+/g, ' ')
         .replace(/;\s*$/, '')
         .trim()
@@ -230,7 +231,7 @@ describe('S91 staff directory projection', () => {
       await p.db.begin(async (tx) => {
         await installDirectoryMutation(
           tx,
-          "'urgencyKind',urgency_kind",
+          "'urgencyKind', urgency_kind",
           "'urgencyKind',case when urgency_due_at is null then 'review' else urgency_kind end",
         );
         const [result] = await asUser(
@@ -460,7 +461,7 @@ describe('S91 staff directory projection', () => {
         expect((baseline!.value as V2Payload).status).toBe('ok');
         await installDirectoryMutation(
           tx,
-          'where c.workspace_id=p_workspace_id',
+          'where c.workspace_id = p_workspace_id',
           'where true',
         );
         const [result] = await asUser(
@@ -544,8 +545,8 @@ describe('S91 staff directory projection', () => {
       await p.db.begin(async (tx) => {
         await installDirectoryMutation(
           tx,
-          "case when sort_direction='asc' then sort_key end asc",
-          "case when sort_direction='asc' then sort_key end desc",
+          "case when sort_direction = 'asc' then sort_key end asc",
+          "case when sort_direction = 'asc' then sort_key end desc",
         );
         const [result] = await asUser(
           tx,
@@ -577,16 +578,16 @@ describe('S91 staff directory projection', () => {
       await p.db.begin(async (tx) => {
         await installDirectoryMutation(
           tx,
-          `and (jsonb_array_length(search_tokens)=0 or not exists (
-        select 1 from jsonb_array_elements_text(search_tokens) token(value)
-        where position(lower(normalize(token.value,NFKC)) in lower(normalize(name,NFKC)))=0
-          and position(lower(normalize(token.value,NFKC)) in lower(normalize(coalesce(username_normalized,''),NFKC)))=0
-          and position(lower(normalize(token.value,NFKC)) in lower(normalize(coalesce(telegram_username,''),NFKC)))=0))`,
-          `and (jsonb_array_length(search_tokens)=0 or exists (
-        select 1 from jsonb_array_elements_text(search_tokens) token(value)
-        where position(lower(normalize(token.value,NFKC)) in lower(normalize(name,NFKC)))>0
-          or position(lower(normalize(token.value,NFKC)) in lower(normalize(coalesce(username_normalized,''),NFKC)))>0
-          or position(lower(normalize(token.value,NFKC)) in lower(normalize(coalesce(telegram_username,''),NFKC)))>0))`,
+          `and (cardinality(words) = 0 or not exists (
+        select 1 from unnest(words) word
+        where position(word in lower(normalize(c.name, NFKC))) = 0
+          and position(word in lower(normalize(coalesce(c.username_normalized, ''), NFKC))) = 0
+          and position(word in lower(normalize(coalesce(c.telegram_username, ''), NFKC))) = 0))`,
+          `and (cardinality(words) = 0 or exists (
+        select 1 from unnest(words) word
+        where position(word in lower(normalize(c.name, NFKC))) > 0
+          or position(word in lower(normalize(coalesce(c.username_normalized, ''), NFKC))) > 0
+          or position(word in lower(normalize(coalesce(c.telegram_username, ''), NFKC))) > 0))`,
         );
         const [result] = await asUser(
           tx,
