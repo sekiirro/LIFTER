@@ -1,6 +1,7 @@
 # Feature Specification: F16 Exercise & Food Catalogs
 
 > **Read with its addenda.** Where they differ, the addendum is the rule:
+>
 > - `addendum-exercise-videos-v5.md`: replaces every rule about "video variations".
 
 **Feature Branch**: `016-exercise-food-catalogs`

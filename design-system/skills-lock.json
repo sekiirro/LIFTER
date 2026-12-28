@@ -5,31 +5,17 @@
   "hashSpec": "sha256-lf-folder-manifest-v1: SHA-256 of sorted lines '<file-lf-sha256>  <relative-posix-path>' joined by '\\n' with trailing '\\n'. Binary files hashed raw.",
   "providers": {
     "claude": {
-      "globalDirs": [
-        "~/.claude/skills"
-      ],
-      "projectDirs": [
-        ".claude/skills"
-      ],
+      "globalDirs": ["~/.claude/skills"],
+      "projectDirs": [".claude/skills"],
       "linkStrategy": "junction-to-global-agents"
     },
     "codex": {
-      "globalDirs": [
-        "~/.agents/skills",
-        "~/.codex/skills"
-      ],
-      "projectDirs": [
-        ".agents/skills"
-      ]
+      "globalDirs": ["~/.agents/skills", "~/.codex/skills"],
+      "projectDirs": [".agents/skills"]
     },
     "pi": {
-      "globalDirs": [
-        "~/.agents/skills",
-        "~/.pi/agent/skills"
-      ],
-      "projectDirs": [
-        ".agents/skills"
-      ]
+      "globalDirs": ["~/.agents/skills", "~/.pi/agent/skills"],
+      "projectDirs": [".agents/skills"]
     }
   },
   "notInstalledByPolicy": [
@@ -394,11 +380,7 @@
       "fileCount": 44,
       "contentHash": "6aa7f71ce4d7a2e5f5df8430f2b0e562cdf055959b69fd464db300cfc87e7e84",
       "hashAlgorithm": "sha256-lf-folder-manifest-v1",
-      "include": [
-        "SKILL.md",
-        "references/**",
-        "LICENSE*"
-      ],
+      "include": ["SKILL.md", "references/**", "LICENSE*"],
       "transform": "strip-hooks-block",
       "upstreamSkillMdSha256": "eb02bf1f1b24813f44bcf548d7036327dd0860379e2fc8699a2b1bbfb8c71e78",
       "notes": "Hooks block stripped from SKILL.md frontmatter; include matches P9-SKILLS-LOCK policy (no unreviewed scripts/tools/assets).",

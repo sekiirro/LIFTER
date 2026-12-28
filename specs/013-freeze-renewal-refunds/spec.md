@@ -1,6 +1,7 @@
 > Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
 
 > **Read with its addenda.** Where they differ, the addendum is the rule:
+>
 > - `addendum-partial-refunds-2026-12-27.md`: replaces the part of FR-014, FR-019, PO-1 and SC-005 that makes the first refund end the plan.
 > - `addendum-upgrade-credit-and-downgrade-2026-12-27.md`: completes FR-038 and SC-034 (credit after a refund, a smaller package, the last day when going up again).
 
