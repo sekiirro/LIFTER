@@ -3,40 +3,11 @@
  * Colors are the --pr-* palette in lib/design/tokens.ts. Fonts are the app's.
  * Decorative row and section rules are omitted on purpose (PO: no dividers).
  */
-/* Prototype header: 48px row, 16px above, 24px inline (WO only; PO uses in-page PageHeader). */
-[data-owner-shell]:has(main.pr.prio) [data-shell-topbar] {
-  min-height: 64px;
-  padding: 16px 24px 0;
-}
-@media (max-width: 1023px) {
-  [data-owner-shell]:has(main.pr.prio) [data-shell-topbar] {
-    padding-inline: 16px;
-  }
-}
+/* The heading stands in the slot the frame keeps for it. */
 @media (max-width: 719px) {
-  [data-owner-shell]:has(main.pr.prio) [data-shell-topbar] {
-    min-height: 56px;
-    padding: 8px 12px 0;
-    gap: 4px;
-  }
   [data-owner-shell] .pr.pr-head {
     padding-inline-start: 0;
   }
-}
-/* Narrowest phones: the shell controls leave no room, so the title takes its own row. */
-@media (max-width: 359px) {
-  [data-owner-shell]:has(main.pr.prio) [data-shell-topbar] {
-    flex-wrap: wrap;
-
-    & #pr-head-slot {
-      order: 1;
-      flex-basis: 100%;
-    }
-  }
-}
-/* #wo-content is a view-transition stacking context; lift it while the detail overlays. */
-[data-owner-shell] #wo-content:has(.pr.prio .insp.open) {
-  view-transition-name: none;
 }
 
 .pr {

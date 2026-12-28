@@ -1,0 +1,39 @@
+/* What every staff shell promises the page inside it (the Decks, the trainer's). Tokens only. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+/* SOL-08: contain wide legacy page children so shell chrome and viewport never overflow at 320–769px */
+[data-shell-page-content] {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+:where([data-shell-page-content] > *) {
+  min-width: 0;
+  max-width: 100%;
+}
+[data-shell-page-content] table {
+  max-width: 100%;
+}
+@media (max-width: 1023px) {
+  [data-mobile-nav-mount] :is(a, button) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+@media (min-width: 1840px) {
+  :has(> [data-shell-page-content] [data-client-record]) {
+    position: relative;
+    --record-shell-offset: 0px;
+    --record-header-offset: 58px;
+  }
+}
+[data-owner-shell] [data-client-record-header] {
+  background: var(--owner-page-background);
+}

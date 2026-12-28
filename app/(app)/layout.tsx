@@ -20,6 +20,7 @@ import {
 } from '../../lib/platform-owner/deck.server';
 import '../../components/ds/ds.css';
 import '../../components/po/shell/po-shell.css';
+import '../../components/shell/page-content.css';
 import { BrandScope } from '../../components/ui/BrandScope';
 import {
   LOCALE_COOKIE,

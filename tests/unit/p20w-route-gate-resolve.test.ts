@@ -102,7 +102,7 @@ describe('P20W route gate async need resolution + nested (gated) layout', () => 
     ).resolves.toBe(false);
   });
 
-  it('S93-PO-20: enforceRouteGate runs in app/(app)/(gated)/layout.tsx outside loading.tsx and inside WoShell', () => {
+  it('S93-PO-20: enforceRouteGate runs in app/(app)/(gated)/layout.tsx outside loading.tsx and inside the frame', () => {
     const root = process.cwd();
     expect(existsSync(resolve(root, 'app/(app)/loading.tsx'))).toBe(false);
     expect(existsSync(resolve(root, 'app/(app)/(gated)/loading.tsx'))).toBe(

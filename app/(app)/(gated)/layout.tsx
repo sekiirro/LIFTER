@@ -5,7 +5,7 @@ import { enforceRouteGate, warmRouteGateReads } from '../../../lib/route-gate';
 /**
  * S93-PO-20: nested `(gated)` route group inside `app/(app)/layout.tsx` and outside
  * `app/(app)/(gated)/loading.tsx`, so an invalid route gate decision produces HTTP 404
- * while bubbling to `app/(app)/not-found.tsx` inside `WoShell`.
+ * while bubbling to `app/(app)/not-found.tsx` inside the frame.
  */
 export default async function GatedLayout({
   children,

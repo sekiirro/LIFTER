@@ -136,13 +136,8 @@ describe('the lab inside the three shells', () => {
       ['.dk-ph-bottom', 'components/po/deck/DeckView.tsx', 'dk-ph-bottom'],
       ['.dk-sel', 'components/po/deck/wallet.tsx', 'dk-sel'],
       [
-        '[data-shell-topbar]',
-        'components/shell/wo/TopBar.tsx',
-        'data-shell-topbar',
-      ],
-      [
         '[data-mobile-nav-mount]',
-        'components/shell/wo/WoShell.tsx',
+        'components/tp/shell/TrainerShell.tsx',
         'data-mobile-nav-mount',
       ],
       [

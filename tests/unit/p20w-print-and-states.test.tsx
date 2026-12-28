@@ -134,12 +134,4 @@ describe('P20W 404 / error pages', () => {
       /\.notesBlock\s*\{[^}]*border-radius:\s*0\s+var\(--radius-sm\)/s,
     );
   });
-  it('R-P19W-NAV: an already-open submenu is forced visible on first paint', () => {
-    expect(css('components/shell/wo/wo-shell.css')).toMatch(
-      /\[data-first-paint-open\][^{]*collapsible-content[^{]*\{[^}]*opacity:\s*1\s*!important/s,
-    );
-    expect(css('components/shell/wo/WoSidebar.tsx')).toContain(
-      'data-first-paint-open',
-    );
-  });
 });
