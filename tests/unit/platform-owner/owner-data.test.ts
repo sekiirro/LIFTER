@@ -15,7 +15,6 @@ import {
   loadOwnWorkspaces,
   resolveOwnWorkspace,
 } from '../../../lib/workspaces/own.server';
-import { readTallies } from '../../../lib/priorities/tally.server';
 import { ownerPlan } from '../../../components/po/deck/ownerPlan';
 import type { Actor } from '../../../lib/auth/authorize';
 
@@ -24,17 +23,6 @@ const owner = {
   role: 'workspace_owner',
   activeWorkspaceIds: ['a', 'b'],
 } as unknown as Actor;
-const page = (items: { kind: string }[], next: object | null, unread = 3) => ({
-  data: {
-    status: 'ok',
-    items,
-    unread_count: unread,
-    next_cursor: next
-      ? Buffer.from(JSON.stringify(next)).toString('base64url')
-      : null,
-  },
-  error: null,
-});
 beforeEach(() => vi.clearAllMocks());
 
 describe("an owner's workspaces", () => {
@@ -79,41 +67,54 @@ describe("an owner's workspaces", () => {
 });
 
 describe('what waits', () => {
-  it('is counted over every page, and only for own workspaces', async () => {
+  it('is counted by the database, and only for own workspaces', async () => {
     client.rpc.mockImplementation(
-      async (_: string, ask: { p_workspace_id: string; p_cursor: unknown }) =>
+      async (_: string, ask: { p_workspace_id: string }) =>
         ask.p_workspace_id === 'b'
           ? { data: null, error: new Error('down') }
-          : ask.p_cursor
-            ? page([{ kind: 'payment' }], null)
-            : page([{ kind: 'approval' }, { kind: 'review' }], { at: 1 }),
+          : {
+              data: {
+                status: 'ok',
+                unread_count: 3,
+                kind_counts: { approval: 70, odd: 'x' },
+              },
+              error: null,
+            },
     );
     const { tally } = await loadOwnFacts(
       owner,
       ['a', 'b', 'c'].map((id) => ({ id })),
     );
     /* One that could not be read is left out: it shows no number, not a zero. */
-    expect(tally).toEqual({
-      a: { unread: 3, kinds: { approval: 1, review: 1, payment: 1 } },
-    });
+    expect(tally).toEqual({ a: { unread: 3, kinds: { approval: 70 } } });
+    expect(client.rpc.mock.calls.map((c) => c[0])).toEqual([
+      'read_priorities_summary',
+      'read_priorities_summary',
+    ]);
     expect(client.rpc.mock.calls.map((c) => c[1].p_workspace_id)).not.toContain(
       'c',
     );
   });
 
-  it('gives no number rather than one that is too small', async () => {
-    client.rpc.mockResolvedValue(page([{ kind: 'approval' }], { at: 1 }));
-    expect(await readTallies(['a'])).toEqual({});
-  });
-
   it('shows the exact number even when not every item is here', () => {
     const tally = {
-      a: { unread: 9, kinds: { approval: 70, review: 40, payment: 2, odd: 5 } },
+      a: {
+        unread: 9,
+        kinds: {
+          approval: 70,
+          review: 40,
+          payment: 2,
+          /* The feed names an expiry twice: as a notice, and by how close it is. */
+          notice: 3,
+          exp_soon: 1,
+          expired: 2,
+        },
+      },
     };
-    expect(ownerPlan.count('priorities', [], 'a', tally)).toBe(72);
+    expect(ownerPlan.count('priorities', [], 'a', tally)).toBe(75);
     expect(ownerPlan.count('approvals', [], 'a', tally)).toBe(70);
     expect(ownerPlan.count('followups', [], 'a', tally)).toBe(0);
     expect(ownerPlan.count('priorities', [], 'b', tally)).toBe(0);
-    expect(ownerPlan.waits([], tally).get('a')).toEqual({ n: 72 });
+    expect(ownerPlan.waits([], tally).get('a')).toEqual({ n: 75 });
   });
 });

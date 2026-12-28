@@ -46,8 +46,10 @@ export function DeckBell({
     () => bell.of(shell.decisions, wsId),
     [bell, shell.decisions, wsId],
   );
-  const unread =
-    decisions.length === shell.decisions.length
+  const exact = wsId ? shell.tally?.[wsId] : undefined;
+  const unread = exact
+    ? exact.unread
+    : decisions.length === shell.decisions.length
       ? shell.unread
       : decisions.filter((d) => !d.read).length;
   const mine = useCompactViewport() === phone;
@@ -100,9 +102,11 @@ export function DeckBell({
   );
   /* Opened, it shows what it has at once and asks for what is new. */
   const showing = inbox && mine;
+  const counted = !!shell.tally;
   useEffect(() => {
-    if (showing) void refresh();
-  }, [showing, refresh]);
+    /* A portal that counts apart from its items fetches them by itself when the bell opens. */
+    if (showing && !counted) void refresh();
+  }, [showing, counted, refresh]);
   const open = (query = '') => {
     close(false);
     const to = hrefOf({ key: 'priorities', ws: wsId });

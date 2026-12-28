@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readOwnTalliesAction } from '../../../app/(app)/wo-deck-actions';
 import type { PriorityItem } from '../../../lib/priorities/contract';
+import { extractPriorityClientIds } from '../../../lib/priorities/model';
 import { itemHref } from '../../../lib/priorities/present';
 import {
   invalidatePriorities,
@@ -23,6 +24,7 @@ const FRESH_MS = 60_000;
 const CLIENT = /\/clients\/([0-9a-f-]{36})|[?&]client=([0-9a-f-]{36})/i;
 
 export function useOwnerNews({
+  open,
   boot,
   place,
   plan,
@@ -30,10 +32,15 @@ export function useOwnerNews({
 }: NewsAsk): DeckNews {
   /* An address may name a workspace that is not one's own; nothing is asked about it. */
   const ws = boot.workspaces?.some((w) => w.id === named) ? named : undefined;
-  const store = useWaiting(ws);
+  const store = useWaiting(ws, open);
+  const about = useMemo(
+    () => extractPriorityClientIds(store.items),
+    [store.items],
+  );
   const clients = useClientFacts(
     ws ?? '',
-    ws && store.status === 'ready' ? store.arrivals.seq + 1 : 0,
+    open && ws && store.status === 'ready' ? store.arrivals.seq + 1 : 0,
+    about,
   );
 
   /* ---- the others */
@@ -88,7 +95,8 @@ export function useOwnerNews({
   }, [ws, recount]);
 
   /* ---- one shape */
-  const source = ws && store.status === 'ready' ? store.items : NONE;
+  /* Kept after the bell closes: it leaves with what it showed, and has something to show at once next time. */
+  const source = ws ? store.items : NONE;
   const decisions = useMemo(
     () =>
       source.map((item): PoPriority => {

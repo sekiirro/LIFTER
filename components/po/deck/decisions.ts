@@ -16,6 +16,8 @@ export type NewsAsk = {
   plan: DeckPlan;
   /** The workspace the page on screen belongs to. */
   ws?: string;
+  /** Something that lists the items is open: the bell, or the search. */
+  open: boolean;
 };
 export type DeckNews = {
   decisions: readonly PoPriority[];

@@ -46,6 +46,8 @@ export type PrioritiesState = {
   kindCounts: Record<string, number>;
   /** Exact server unread counts per event kind across the whole feed. */
   unreadKindCounts: Record<string, number>;
+  /** The last question for the counts alone went unanswered; what is shown is older, or nothing. */
+  countsFailed: boolean;
   nextCursor: string | null;
   loadingMore: boolean;
   loadMoreFailed: boolean;
@@ -78,6 +80,7 @@ const INITIAL: PrioritiesState = {
   query: {},
   kindCounts: {},
   unreadKindCounts: {},
+  countsFailed: false,
   nextCursor: null,
   loadingMore: false,
   loadMoreFailed: false,
@@ -133,10 +136,11 @@ export async function loadPrioritiesSummary(
   try {
     const result = await readPrioritiesSummaryAction({ workspaceId });
     if (seq !== summarySeqs.get(workspaceId) || mutating(workspaceId)) return;
-    if (result.status !== 'ok') return;
+    if (result.status !== 'ok') throw new Error(result.status);
     set(workspaceId, (prev) => ({
       ...prev,
       workspaceId,
+      countsFailed: false,
       totalCount: result.summary.totalCount,
       unreadCount: result.summary.unreadCount,
       kindCounts: result.summary.kindCounts,
@@ -144,7 +148,9 @@ export async function loadPrioritiesSummary(
         result.summary.unreadKindCounts ?? prev.unreadKindCounts,
     }));
   } catch {
-    // Non-fatal for badge polling; next focus/open retries.
+    // Next focus/open retries. An owner acts on that number, so not knowing it is said.
+    if (seq === summarySeqs.get(workspaceId))
+      set(workspaceId, { countsFailed: true });
   }
 }
 
@@ -195,6 +201,7 @@ export async function loadPriorities(
     if (summaryRes && summaryRes.status === 'ok') {
       set(workspaceId, (prev) => ({
         ...prev,
+        countsFailed: false,
         kindCounts: summaryRes.summary.kindCounts,
         unreadKindCounts:
           summaryRes.summary.unreadKindCounts ?? prev.unreadKindCounts,

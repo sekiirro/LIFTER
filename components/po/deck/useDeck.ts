@@ -110,8 +110,17 @@ export function useDeck(
   const committed =
     named.ws || !boot.home ? named : { ...named, ws: boot.home };
   const place = `${pathname}?${params.toString()}`;
+  const [command, setCommand] = useState(false);
+  const [inbox, setInbox] = useState(false);
   const useNews = port.useNews ?? useDecisions;
-  const news = useNews({ boot, port, place, plan, ws: committed.ws });
+  const news = useNews({
+    boot,
+    port,
+    place,
+    plan,
+    ws: committed.ws,
+    open: command || inbox,
+  });
   const { clients } = news;
   const listed = boot.workspaces ?? NO_WORKSPACES;
   const workspaces = useMemo(() => {
@@ -406,9 +415,7 @@ export function useDeck(
 
   /* -------------------------------------------------- panels, account */
 
-  const [command, setCommand] = useState(false);
   const [help, setHelp] = useState(false);
-  const [inbox, setInbox] = useState(false);
   const [account, setAccount] = useState(false);
   const [hinting, setHinting] = useState(false);
 

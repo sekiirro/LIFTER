@@ -2,45 +2,31 @@ import 'server-only';
 import { createSessionClient } from '../supabase/server';
 import type { WaitingTally } from './waiting';
 
-/**
- * How much waits in several own workspaces, by kind. `read_priorities` checks the owner again for each one. The whole
- * feed is counted here on the server; only the numbers travel. When the database can count by itself
- * (`read_priorities_summary`, W03), this function is the only thing that changes.
- */
-const PAGE = 100;
-const PAGES = 20;
-
+/** How much waits in several own workspaces, by kind. The database counts, and checks the owner again for each one. */
 async function tallyOf(
   client: NonNullable<Awaited<ReturnType<typeof createSessionClient>>>,
   id: string,
 ): Promise<WaitingTally | null> {
+  const { data, error } = await client.rpc('read_priorities_summary', {
+    p_workspace_id: id,
+  });
+  const answer = data as {
+    status?: string;
+    unread_count?: unknown;
+    kind_counts?: unknown;
+  } | null;
+  if (
+    error ||
+    answer?.status !== 'ok' ||
+    !Number.isSafeInteger(answer.unread_count) ||
+    !answer.kind_counts ||
+    typeof answer.kind_counts !== 'object'
+  )
+    return null;
   const kinds: Record<string, number> = {};
-  let unread = 0;
-  let cursor: unknown = null;
-  for (let page = 0; page < PAGES; page++) {
-    const { data, error } = await client.rpc('read_priorities', {
-      p_workspace_id: id,
-      p_cursor: cursor,
-      p_page_size: PAGE,
-    });
-    const answer = data as {
-      status?: string;
-      items?: { kind?: unknown }[];
-      next_cursor?: string | null;
-      unread_count?: number;
-    } | null;
-    if (error || answer?.status !== 'ok' || !Array.isArray(answer.items))
-      return null;
-    for (const { kind } of answer.items)
-      if (typeof kind === 'string') kinds[kind] = (kinds[kind] ?? 0) + 1;
-    unread = Number(answer.unread_count ?? 0);
-    if (!answer.next_cursor) return { unread, kinds };
-    cursor = JSON.parse(
-      Buffer.from(answer.next_cursor, 'base64url').toString('utf8'),
-    );
-  }
-  /* More than two thousand: a number that is too small would be a lie. */
-  return null;
+  for (const [kind, n] of Object.entries(answer.kind_counts))
+    if (Number.isSafeInteger(n) && n >= 0) kinds[kind] = n;
+  return { unread: answer.unread_count as number, kinds };
 }
 
 /** A workspace that could not be read is left out; it shows no number. */

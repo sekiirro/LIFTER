@@ -2,11 +2,17 @@
 
 /**
  * What waits in the workspace in use, for its frame: the bell, the menu and the cards. It is the same store the
- * Priorities page reads, so marking something read in one place is read in the other. The frame knows only this shape;
- * how the store fetches (everything, or numbers first and items when the bell opens) is decided here alone.
+ * Priorities page reads, so marking something read in one place is read in the other. At rest only the numbers are
+ * asked for (W03, DATA-LOADING-STANDARD); the items come when somebody opens the bell or the search.
  */
-import { useMemo } from 'react';
-import { usePriorities, type PrioritiesState } from './store';
+import { useEffect, useMemo, useState } from 'react';
+import { readPrioritiesAction } from './actions';
+import type { PriorityItem } from './contract';
+import {
+  usePriorities,
+  type PrioritiesState,
+  type PrioritiesStatus,
+} from './store';
 
 export type WaitingTally = {
   unread: number;
@@ -16,14 +22,57 @@ export type WaitingTally = {
 
 export function useWaiting(
   workspaceId: string | undefined,
+  open: boolean,
 ): PrioritiesState & { tally: WaitingTally | null } {
-  const store = usePriorities(workspaceId);
-  const { status, items, unreadCount } = store;
-  const tally = useMemo((): WaitingTally | null => {
-    if (!workspaceId || status !== 'ready') return null;
-    const kinds: Record<string, number> = {};
-    for (const { kind } of items) kinds[kind] = (kinds[kind] ?? 0) + 1;
-    return { unread: unreadCount, kinds };
-  }, [workspaceId, status, items, unreadCount]);
-  return { ...store, tally };
+  const store = usePriorities(workspaceId, { mode: 'count' });
+  /* Beside the count, not instead of it: the numbers stay while the items come and go. */
+  usePriorities(open ? workspaceId : undefined, { mode: 'full' });
+  const { kindCounts, unreadCount, countsFailed, query } = store;
+  const known = Object.keys(kindCounts).length > 0;
+  const tally = useMemo(
+    () => (known ? { unread: unreadCount, kinds: kindCounts } : null),
+    [known, unreadCount, kindCounts],
+  );
+  /* The page may have narrowed the shared list; the bell always shows the latest of everything. */
+  const narrowed = !!(query.unreadOnly || query.kind || query.search);
+  const latest = useLatest(open && narrowed ? workspaceId : undefined);
+  const atRest: PrioritiesStatus = known
+    ? 'ready'
+    : countsFailed
+      ? 'error'
+      : 'loading';
+  return {
+    ...store,
+    ...(open && narrowed ? latest : { status: open ? store.status : atRest }),
+    stale: store.stale || (known && countsFailed),
+    tally,
+  };
+}
+
+function useLatest(workspaceId: string | undefined): {
+  status: PrioritiesStatus;
+  items: PriorityItem[];
+} {
+  const [got, setGot] = useState<{
+    ws: string;
+    items: PriorityItem[] | null;
+  } | null>(null);
+  useEffect(() => {
+    if (!workspaceId) return;
+    let live = true;
+    const take = (items: PriorityItem[] | null) =>
+      live && setGot({ ws: workspaceId, items });
+    readPrioritiesAction({ workspaceId, cursor: null, pageSize: 50 }).then(
+      (r) => take(r.status === 'ok' ? r.page.items : null),
+      () => take(null),
+    );
+    return () => {
+      live = false;
+    };
+  }, [workspaceId]);
+  const mine = got?.ws === workspaceId ? got : null;
+  return {
+    status: !mine ? 'loading' : mine.items ? 'ready' : 'error',
+    items: mine?.items ?? [],
+  };
 }
