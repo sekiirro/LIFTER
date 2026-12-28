@@ -97,6 +97,12 @@
     box-shadow: 0 0 0 14px color-mix(in srgb, var(--full) 0%, transparent);
   }
 }
+/* The seal comes down larger than the button and lands on it. The arrival's rule that shortens long words would cut it
+   off, so the answer itself is never shortened. The fill keeps its own round edge. */
+.hd[data-won] > .hd-text {
+  overflow: visible;
+  text-overflow: clip;
+}
 .hd-seal {
   flex: none;
   inline-size: 23px;

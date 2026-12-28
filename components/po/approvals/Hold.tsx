@@ -420,18 +420,23 @@ const Stamp = ({ no }: { no: boolean }) => (
 export function HoldSays({
   note,
   no,
+  words,
   onSwitch,
 }: {
   note: HoldNote;
   no: boolean;
+  /** For anything that is held here and is not a registration. */
+  words?: { armed: string; twice: string; hold: string };
   /** Before the way changes, so a first press never counts in the other way. */
   onSwitch: () => void;
 }) {
   const { t } = useWords();
   const [twice, setTwice] = useTwice();
-  const all = no
-    ? { armed: t.armedNo, twice: t.restTwiceNo, hold: t.earlyNo }
-    : { armed: t.armedYes, twice: t.restTwiceYes, hold: t.earlyYes };
+  const all =
+    words ??
+    (no
+      ? { armed: t.armedNo, twice: t.restTwiceNo, hold: t.earlyNo }
+      : { armed: t.armedYes, twice: t.restTwiceYes, hold: t.earlyYes });
   const text = note === 'armed' ? all.armed : twice ? all.twice : all.hold;
   const way = twice ? t.useHold : t.useTwice;
   return (
