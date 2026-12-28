@@ -316,7 +316,7 @@ test('collapsed sidebar keeps the rail and gives the canvas the width', async ({
   await page.waitForTimeout(1500);
   const settled = await big.innerText();
   expect(settled).toContain('8.00');
-  await page.getByRole('button', { name: 'Toggle sidebar' }).click();
+  await page.locator('.dk-bar button[aria-expanded]').first().click();
   await expect.poll(() => width('.rvx .canvas')).toBeGreaterThan(before + 100);
   expect(await width('.rvx .rail')).toBe(420);
   await expect

@@ -64,6 +64,11 @@ export const workspaceOwner: PortalTours = {
       name: n('The whole Reports page', 'صفحة التقارير كلها'),
     },
 
+    'wo-workspace': {
+      name: n('The workspace card', 'كارت المساحة'),
+    },
+    'wo-search': { name: n('Search', 'البحث') },
+    'wo-notifications': { name: n('Notifications', 'الإشعارات') },
     'wo-nav-home': {
       name: n('Home in the menu', 'الرئيسية في القايمة'),
       press: { to: '/' },
@@ -76,7 +81,7 @@ export const workspaceOwner: PortalTours = {
       press: { to: '/clients' },
     },
     'wo-nav-needs-approval': {
-      name: n('Needs approval in the menu', 'محتاج موافقة في القايمة'),
+      name: n('Approvals in the menu', 'الموافقات في القايمة'),
     },
     'wo-nav-registration-links': {
       name: n('Registration links in the menu', 'روابط التسجيل في القايمة'),
@@ -86,14 +91,35 @@ export const workspaceOwner: PortalTours = {
       name: n('Packages in the menu', 'الباقات في القايمة'),
     },
     'wo-nav-payments': {
-      name: n('Payments in the menu', 'الدفعات في القايمة'),
+      name: n('Payments in the menu', 'المدفوعات في القايمة'),
       press: { to: '/payments' },
     },
     'wo-nav-reports': {
       name: n('Money in the menu', 'الفلوس في القايمة'),
     },
+    'wo-nav-check-ins': {
+      name: n('Follow-ups in the menu', 'المتابعات في القايمة'),
+    },
+    'wo-nav-team': {
+      name: n('Team in the menu', 'الفريق في القايمة'),
+    },
+    'wo-nav-exercise-library': {
+      name: n('Exercise library in the menu', 'مكتبة التمارين في القايمة'),
+    },
+    'wo-nav-workout-templates': {
+      name: n('Workout templates in the menu', 'قوالب التمارين في القايمة'),
+    },
+    'wo-nav-food-library': {
+      name: n('Food library in the menu', 'مكتبة الأكل في القايمة'),
+    },
+    'wo-nav-nutrition-templates': {
+      name: n('Nutrition templates in the menu', 'قوالب التغذية في القايمة'),
+    },
+    'wo-nav-settings': {
+      name: n('Settings in the menu', 'الإعدادات في القايمة'),
+    },
     'wo-nav-leaderboard': {
-      name: n('Leaderboard in the menu', 'الترتيب في القايمة'),
+      name: n('Leaderboard in the menu', 'لوحة الصدارة في القايمة'),
     },
   },
   renamed: { 'wo-nav-revenue': 'wo-nav-reports' },

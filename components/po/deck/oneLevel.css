@@ -196,7 +196,7 @@
   white-space: normal;
 }
 .dk-shell:dir(rtl) .dk-card-name[data-long='two'] {
-  text-align: right;
+  text-align: match-parent;
 }
 .dk-card[data-off] .dk-card-mono {
   filter: grayscale(1);
@@ -400,7 +400,7 @@
     }
   }
   .dk-shell:dir(rtl) .dk-plate-name bdi {
-    text-align: right;
+    text-align: match-parent;
   }
   /* What the tab bar does not show, two by two: the whole list stands in the thumb's half, without scrolling. */
   .dk-ph-menu[data-more='rest'] .dk-nav-group ul {

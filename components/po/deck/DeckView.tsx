@@ -990,6 +990,7 @@ export function DeckShell({
   return own.wears ? (
     <BrandScope
       page
+      data-staff-brand-workspace={colour ? ws?.id : undefined}
       color={ws?.look?.color}
       cornerStyle={ws?.look?.cornerStyle}
       backgroundTone={ws?.look?.backgroundTone}

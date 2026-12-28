@@ -75,7 +75,13 @@ test.beforeEach(async ({ context }) => {
 
 const main = (page: Page) => page.locator('main.pr.prio');
 const rows = (page: Page) => main(page).locator('.list .row');
-const badge = (page: Page) => page.getByTestId('staff-notifications-badge');
+/** Desktop and phone header are both in the page; one is seen. A dot says there is news, the name says how much. */
+const bell = (page: Page) =>
+  page.locator('.dk-bell button').filter({ visible: true });
+const unread = async (page: Page) =>
+  Number(
+    /\d+/.exec((await bell(page).getAttribute('aria-label')) ?? '')?.[0] ?? 0,
+  );
 
 async function open(page: Page, workspace: string, extra = '') {
   const id = workspace === populatedName ? fixture.wsA.id : fixture.wsB.id;
@@ -98,8 +104,8 @@ test('switching workspace never shows the previous one', async ({ page }) => {
   await expect(main(page).locator('.lstate h2')).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
   await expect(page.getByText(name, { exact: true })).toHaveCount(0);
-  await expect(badge(page)).toHaveCount(0);
-  await page.getByTestId('staff-notifications-bell').click();
+  await expect(bell(page).locator('.dk-dot')).toHaveCount(0);
+  await bell(page).click();
   await expect(page.locator('.bpanel .brow')).toHaveCount(0);
 });
 
@@ -107,7 +113,8 @@ test('read state persists and stays in step with the bell', async ({
   page,
 }) => {
   await open(page, populatedName);
-  const before = Number(await badge(page).innerText());
+  await expect.poll(() => unread(page)).toBeGreaterThan(0);
+  const before = await unread(page);
   expect(before).toBeGreaterThan(0);
   const key = await main(page)
     .locator('.list .it:has(.row:not(.read)) .hit')
@@ -118,13 +125,13 @@ test('read state persists and stays in step with the bell', async ({
     await row.hover();
     await row.locator('button.mr').click();
     await expect(row).toHaveClass(/\bread\b/);
-    await expect(badge(page)).toHaveText(String(before - 1));
+    await expect.poll(() => unread(page)).toBe(before - 1);
     // The row flips optimistically; reload only after the write has landed.
     await page.waitForLoadState('networkidle');
     await page.waitForTimeout(1500);
     await page.reload();
     await expect(row).toHaveClass(/\bread\b/, { timeout: 60_000 });
-    await expect(badge(page)).toHaveText(String(before - 1));
+    await expect.poll(() => unread(page)).toBe(before - 1);
   } finally {
     // Restore only what this test actually changed.
     if (await row.evaluate((e) => e.classList.contains('read'))) {
@@ -134,7 +141,7 @@ test('read state persists and stays in step with the bell', async ({
         .getByRole('button', { name: 'Mark as unread' })
         .click();
       await expect(row).not.toHaveClass(/\bread\b/);
-      await expect(badge(page)).toHaveText(String(before));
+      await expect.poll(() => unread(page)).toBe(before);
       // Optimistic again: prove the restore reached the server.
       await page.waitForLoadState('networkidle');
       await page.waitForTimeout(1500);
@@ -194,11 +201,11 @@ for (const theme of ['light', 'dark'] as const)
         .analyze();
       expect(list.passes.length).toBeGreaterThan(0);
       expect(list.violations).toEqual([]);
-      await page.getByTestId('staff-notifications-bell').click();
+      await bell(page).click();
       await expect(page.locator('.bpanel .brow').first()).toBeVisible();
-      const bell = await new AxeBuilder({ page })
+      const panel = await new AxeBuilder({ page })
         .include('.bpanel')
         .withTags(tags)
         .analyze();
-      expect(bell.violations).toEqual([]);
+      expect(panel.violations).toEqual([]);
     });

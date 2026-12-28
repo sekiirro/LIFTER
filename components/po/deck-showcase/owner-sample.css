@@ -196,7 +196,7 @@
 .osp-now {
   position: absolute;
   inset-block-start: 26px;
-  right: 0;
+  inset-inline-end: 0;
   display: grid;
   place-items: center;
   inline-size: 84px;
@@ -204,4 +204,8 @@
   background: var(--gym-halo);
   color: var(--gym-text);
   font: var(--t-card);
+}
+/* Time runs from left to right in both languages. */
+.osp-now:dir(rtl) {
+  inset-inline: 0 auto;
 }

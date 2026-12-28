@@ -114,8 +114,10 @@ describe("a workspace owner's Deck", () => {
     const lost = Object.keys(workspaceOwner.places)
       .filter((name) => name.startsWith('wo-nav-'))
       .filter((name) => !drawn.includes(name));
-    /* Revenue became Money: `renamed` in lib/tours/portals/workspace-owner.ts when it is built. */
-    expect(lost).toEqual(['wo-nav-revenue']);
+    expect(lost).toEqual([]);
+    expect(workspaceOwner.renamed).toEqual({
+      'wo-nav-revenue': 'wo-nav-reports',
+    });
   });
 });
 

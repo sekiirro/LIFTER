@@ -330,7 +330,7 @@ test('Design Gate: all locale, theme, and viewport cells render without overflow
         return {
           focused: document.activeElement?.className,
           skipLink: rect('.po-skip'),
-          sidebarTrigger: rect('[data-slot="sidebar-trigger"]'),
+          header: rect('.dk-ph-top'),
         };
       });
       console.log(

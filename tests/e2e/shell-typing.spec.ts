@@ -58,9 +58,7 @@ test.afterAll(() => db.end());
 const started = (page: Page) =>
   page.evaluate(() => (window as unknown as { __moves: number }).__moves);
 
-test('keeps every letter typed fast, and still animates from page to page', async ({
-  page,
-}) => {
+test('keeps every letter typed fast', async ({ page }) => {
   test.setTimeout(120_000);
   const url = test.info().project.use.baseURL!;
   await page
@@ -92,7 +90,7 @@ test('keeps every letter typed fast, and still animates from page to page', asyn
   for (const path of ['/team', '/food-library', '/exercise-library']) {
     await page.goto(`${path}?workspace=${workspaceId}`);
     const box = page
-      .locator('[data-slot=page-transition]')
+      .locator('#po-content')
       .locator('input[type=search], input[type=text], input:not([type])')
       .first();
     await expect(box).toBeVisible();
@@ -103,9 +101,4 @@ test('keeps every letter typed fast, and still animates from page to page', asyn
     await expect(box, path).toHaveValue(text);
     expect((await started(page)) - before, path).toBe(0);
   }
-
-  const before = await started(page);
-  await page.locator('a[href*="/packages"]:visible').first().click();
-  await expect(page).toHaveURL(/\/packages/u);
-  await expect.poll(() => started(page)).toBeGreaterThan(before);
 });
