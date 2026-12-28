@@ -611,6 +611,9 @@
   .rv .rv-after {
     order: 1;
   }
+  .rv .hd-unheard :is(b, span) {
+    display: inline;
+  }
 }
 /* On a phone the day, the sentence and the button stand together, and the rest comes after them. */
 @container table (max-width: 540px) {

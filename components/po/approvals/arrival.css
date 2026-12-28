@@ -379,8 +379,17 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 60px;
   padding-inline-end: calc(var(--side) + 360px);
 }
-/* The seal that came down on the button, now on the record. */
+/* The seal that came down on the button, now on the record. It has been pressed already, so it only comes over. */
+.ar-seal .hd-seal,
+.ar-seal .hd-seal > :last-child {
+  animation: none;
+}
+.ar-body[data-folding] .hd-seal {
+  visibility: hidden;
+}
 .ar-seal {
+  position: relative;
+  z-index: 3;
   display: grid;
   place-items: center;
   flex: none;
@@ -567,7 +576,9 @@ button.ar-row[aria-expanded='false']:active::before {
     inset 0 0 0 1px color-mix(in srgb, var(--ws-accent) 18%, transparent),
     0 3px 0 -1px var(--card),
     0 3px 0 0 color-mix(in srgb, var(--ws-accent) 20%, transparent);
-  transition: translate 180ms var(--in);
+  transition:
+    translate 180ms var(--in),
+    opacity 240ms ease-out;
 }
 .ar-day {
   --leaf: var(--card);
@@ -587,7 +598,8 @@ button.ar-row[aria-expanded='false']:active::before {
     0 5px 9px -5px color-mix(in srgb, var(--cast) 16%, transparent);
   transition:
     translate 200ms var(--in),
-    box-shadow 200ms ease-out;
+    box-shadow 200ms ease-out,
+    opacity 240ms ease-out;
 }
 /* One face for a day, on its leaf and inside the payment, so the two lie exactly over each other. */
 :is(.ar-day, .ar-ink) > span {

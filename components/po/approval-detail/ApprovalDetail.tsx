@@ -1224,8 +1224,11 @@ function Sheet({
               )}
             </Line>
             {/* What may change the answer stands before it. What follows by itself comes after. */}
+            <Line mark="will" label={c.sub} i={1}>
+              {c.subYes}
+            </Line>
             {full ? (
-              <Line mark="warn" label={c.seat} i={1}>
+              <Line mark="warn" label={c.seat} i={2}>
                 {seat}
               </Line>
             ) : null}
@@ -1318,8 +1321,10 @@ function Sheet({
               day={day}
               twin={twin}
               unknown={about === null}
+              last={unsure && !won ? <Unheard review={review} /> : null}
             />
           )}
+          {asking && unsure && !won ? <Unheard review={review} /> : null}
           <div className="rv-acts">
             {unsure ? (
               <Recheck review={review} />
@@ -1388,11 +1393,7 @@ function Sheet({
               </button>
             ) : null}
           </div>
-          {unsure ? (
-            won ? null : (
-              <Unheard review={review} />
-            )
-          ) : (
+          {unsure ? null : (
             <HoldSays
               note={note}
               no={asking}
@@ -1403,9 +1404,6 @@ function Sheet({
       )}
       {decided || leaving || asking ? null : (
         <dl className="rv-lines rv-after">
-          <Line mark="will" label={c.sub} i={2}>
-            {c.subYes}
-          </Line>
           <Line mark="will" label={c.coach} i={3}>
             {c.coachYes}
           </Line>
@@ -1440,9 +1438,12 @@ function Statement({
   day,
   twin,
   unknown,
+  last,
 }: {
   item: Item;
   day: string;
+  /** Said right above the button instead of what to know beforehand. */
+  last: ReactNode;
   /** Nobody could check the names. Silence would look like there is no one else. */
   unknown: boolean;
   /** Someone else has this name, so say which one this is. */
@@ -1451,7 +1452,7 @@ function Statement({
   const { c, locale } = useCopy();
   const { ways } = useApprovals().port;
   return (
-    <p className="rv-state" role="status">
+    <div className="rv-state" role="status">
       <span key={day}>
         <Say
           text={c.state}
@@ -1483,8 +1484,8 @@ function Statement({
           <span>{c.twinLost}</span>
         </span>
       ) : null}
-      <small>{ways.correct ? c.history : c.final}</small>
-    </p>
+      {last ?? <small>{ways.correct ? c.history : c.final}</small>}
+    </div>
   );
 }
 

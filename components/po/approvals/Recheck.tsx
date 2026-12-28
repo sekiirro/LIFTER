@@ -5,7 +5,7 @@
  * the server says what is on record and never records it twice. One press is enough, because nothing new can happen.
  */
 import { AlertTriangle, RotateCw } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { inkOf, Stamp } from './Hold';
 import { useWords } from './parts';
 import type { Review } from './store';
@@ -23,12 +23,12 @@ export function Recheck({
   const { unsure, checking, won, check } = review;
   const button = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
-    button.current!.dataset.ink = inkOf(button.current!);
-  }, []);
-  useEffect(() => {
+    const el = button.current!;
+    el.dataset.ink = inkOf(el);
     /* Whoever held the button that stood here stands on this one now. Nobody else is called away. */
-    if (document.activeElement === document.body)
-      button.current?.focus({ preventScroll: true });
+    if (document.activeElement !== document.body) return;
+    el.dataset.fell = '';
+    el.focus({ preventScroll: true });
   }, []);
   const no = unsure === 'reject';
   const text = won

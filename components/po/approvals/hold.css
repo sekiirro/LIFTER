@@ -140,6 +140,24 @@
 .hd-again {
   touch-action: manipulation;
 }
+/* What was held empties again: it isn't known to be done. */
+.hd-again[data-fell]:not([data-won])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--full);
+  animation: hd-fall 320ms var(--in) forwards;
+}
+.hd-again:dir(rtl) {
+  --out: 101%;
+}
+@keyframes hd-fall {
+  to {
+    transform: translateX(var(--out, -101%));
+  }
+}
 .ap-go.hd-again[aria-disabled='true'] {
   background: var(--tint-fill);
   color: var(--on-tint);
@@ -253,6 +271,7 @@
   .hd-same > span,
   .hd-seal,
   .hd-seal > :last-child,
+  .hd-again::before,
   .hd-unheard,
   .hd-says > * {
     animation: none;
