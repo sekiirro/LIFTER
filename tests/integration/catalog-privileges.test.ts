@@ -50,6 +50,26 @@ describe('catalog privilege boundary', () => {
     }
   });
 
+  it('keeps the catalog read views read only for signed-in people', async () => {
+    const views = await db`
+      select c.relname as view, x.privilege
+      from pg_class c
+      join pg_namespace n on n.oid = c.relnamespace
+      cross join (values ('anon'), ('authenticated')) r(role)
+      cross join (values ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE')) x(privilege)
+      where n.nspname = 'public' and c.relkind = 'v'
+        and c.relname like 'catalog\\_%\\_safe'
+        and has_table_privilege(r.role, c.oid, x.privilege)
+    `;
+    expect(views).toEqual([]);
+    for (const view of ['catalog_exercises_safe', 'catalog_foods_safe']) {
+      const [read] = await db`
+        select has_table_privilege('authenticated', ${`public.${view}`}, 'SELECT') as may
+      `;
+      expect(read, view).toEqual({ may: true });
+    }
+  });
+
   it('grants only authenticated access to the catalog read RPC and keeps helpers private', async () => {
     const [read] = await db`
       select p.prosecdef as security_definer,

@@ -22,6 +22,10 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # The type check and the production build need more than Node's default heap.
+  NODE_OPTIONS: --max-old-space-size=4096
+
 jobs:
   docs-only:
     if: github.event_name == 'pull_request'
