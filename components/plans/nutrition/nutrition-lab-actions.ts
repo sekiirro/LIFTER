@@ -10,6 +10,7 @@ import type { NutritionDocumentV1 } from '../../../lib/plans/nutrition/types';
 import { copyForReuse } from '../../../lib/plan-discovery/reuse';
 import { validateNutritionDocument } from '../../../lib/plans/nutrition/schema';
 import { readClientNames } from '../../../lib/nutrition-lab/server';
+import { checkBeforePublish } from './nx/publish-check.server';
 
 export async function writeNutritionLab(input: {
   mode: 'draft' | 'publish' | 'template';
@@ -22,6 +23,8 @@ export async function writeNutritionLab(input: {
   document: unknown;
   /** A template made from this client's plan: nothing about them may stay in it. */
   fromClient?: string;
+  /** Needed to publish: what the coach acknowledged, and what they typed about the client. Checked again here. */
+  review?: { facts: unknown; agreed: unknown };
 }) {
   const [actor, session] = await Promise.all([
     getActor(),
@@ -50,12 +53,22 @@ export async function writeNutritionLab(input: {
     if (!id || version < 1) return { status: 'invalid_input' as const };
     const root = await session
       .from('plan_roots')
-      .select('id')
+      .select('id,client_id')
       .eq('id', id)
       .eq('workspace_id', input.workspaceId)
       .eq('plan_kind', 'nutrition')
       .maybeSingle();
     if (!root.data || root.error) return { status: 'not_permitted' as const };
+    if (mode === 'publish') {
+      const answer = await checkBeforePublish(session, {
+        workspaceId: input.workspaceId,
+        clientId: String(root.data.client_id),
+        planId: id,
+        version,
+        review: input.review,
+      }).catch(() => 'unavailable' as const);
+      if (answer !== 'ok') return { status: answer };
+    }
   } else if (
     typeof input.title !== 'string' ||
     !input.title.trim() ||

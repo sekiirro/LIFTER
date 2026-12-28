@@ -109,16 +109,6 @@ describe('the form fills the calculator', () => {
   });
 });
 
-describe('pregnancy', () => {
-  it('an old answer never reaches a man', () => {
-    const calc = { ...startCalc(), pregnancy: 'yes' as const };
-    const codes = (p: ClientNutritionProfile) =>
-      solve(calc, p).result!.guards.map((guard) => guard.code);
-    expect(codes(profile())).toContain('pregnancy');
-    expect(codes(profile({ sex: fact('male') }))).not.toContain('pregnancy');
-  });
-});
-
 describe('goals', () => {
   it('a change for one client stays with that goal', () => {
     const setting = { mode: 'kcal' as const, value: -300 };

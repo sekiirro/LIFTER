@@ -178,7 +178,6 @@ describe('notes for the coach', () => {
     body: A,
     resting: 1790,
     need: 2792,
-    pregnancy: 'no' as const,
     medical: false,
   };
   const codes = (target: number, more = {}) =>
@@ -191,11 +190,10 @@ describe('notes for the coach', () => {
       'care:below-resting',
       'care:faster-than-studied',
     ]));
-  it('stops under 18, in pregnancy, when underweight and losing, and below 800', () => {
-    expect(codes(2792, { body: { ...A, age: 17 } })).toContain('stop:under-18');
-    expect(codes(2792, { pregnancy: 'yes' })).toContain('stop:pregnancy');
+  it('stops below 800, and warns under 18 and when underweight and losing', () => {
+    expect(codes(2792, { body: { ...A, age: 17 } })).toContain('care:under-18');
     expect(codes(1600, { body: { ...A, kg: 55 } })).toContain(
-      'stop:underweight-loss',
+      'care:underweight-loss',
     );
     expect(codes(790)).toContain('stop:below-800');
   });

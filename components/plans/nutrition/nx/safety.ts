@@ -1,7 +1,8 @@
 /*
  * What the calculator's own safety rules say about the plan that is about to be sent, however it was written: with the
  * calculator, by hand, or from a template. The limits live in `lib/nutrition-lab/energy.ts` and only there. This file decides
- * which calories they are asked about. It never stops a plan, and its silence is not a doctor's yes.
+ * which calories they are asked about, and what has to happen before the plan may be sent (owner, 2026-12-28): a `stop`
+ * blocks it, everything else that was found or could not be checked has to be acknowledged. Its silence is not a doctor's yes.
  */
 import {
   deficitShare,
@@ -12,11 +13,13 @@ import {
 } from '../../../../lib/nutrition-lab/energy';
 import type { DayView } from '../../../../lib/nutrition-lab/ops';
 import type { Totals } from '../../../../lib/nutrition-lab/totals';
-import type { Calc, Solved } from './calc';
+import type { ClientNutritionProfile } from '../../../../lib/nutrition-lab/types';
+import type { Solved } from './calc';
+import { no } from './client-words';
 
 export type SafetyNote = {
   level: 'stop' | 'care';
-  code: Guard['code'] | 'large-deficit' | 'pregnancy-unasked';
+  code: Guard['code'] | 'large-deficit';
   /** The days it is about, counted from 1. null: the whole plan. */
   days: number[] | null;
 };
@@ -37,7 +40,6 @@ export function planSafety(
   list: readonly DayView[],
   totals: Totals,
   solved: Solved,
-  pregnancy: Calc['pregnancy'],
 ): Safety {
   const { known, result } = solved;
   const { kg, cm, age, sex } = known;
@@ -75,7 +77,6 @@ export function planSafety(
       resting,
       need,
       target,
-      pregnancy: sex.value === 'female' ? pregnancy : 'unasked',
       medical: solved.medical,
       leanKg: result?.lean,
       trainingKcal: result?.training,
@@ -101,8 +102,6 @@ export function planSafety(
       add(level, code);
     }
     if (deficitShare(need, kcal) >= LARGE_DEFICIT) add('care', 'large-deficit');
-    if (less && sex.value === 'female' && pregnancy === 'unasked')
-      add('care', 'pregnancy-unasked');
   }
   /* The same thing is said once, by the one that says more about it. */
   if (found.has('underweight-loss')) found.delete('underweight');
@@ -139,3 +138,24 @@ export function planSafety(
     ],
   };
 }
+
+export type PublishGate = {
+  /** Nobody can send the plan while one of these is there. */
+  stops: SafetyNote['code'][];
+  /** Each has to be acknowledged. Names, so something new is never covered by an older yes. */
+  asks: string[];
+};
+export const publishGate = (
+  { notes, unchecked }: Safety,
+  profile: ClientNutritionProfile | null,
+  /** Foods that could not be counted make every number above unsure. */
+  uncounted: boolean,
+): PublishGate => ({
+  stops: notes.filter(({ level }) => level === 'stop').map(({ code }) => code),
+  asks: [
+    ...notes.filter(({ level }) => level === 'care').map(({ code }) => code),
+    ...unchecked.map((gap) => `unknown-${gap}`),
+    ...(no(profile?.allergies?.value) ? [] : ['allergy']),
+    ...(uncounted ? ['uncounted'] : []),
+  ],
+});

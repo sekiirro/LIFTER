@@ -1793,3 +1793,19 @@ PO words (verbatim):
 > Q2: "If a refund or payment dispute is still open when a record reaches day 30, what happens?" A: "Hold until resolved (Recommended)" = Deletion pauses for records tied to an open refund/dispute; the 30 days restart when it is resolved.
 
 Architect mapping (not PO words, recorded as such in the PO source): S70-R3-MCQ-1 = A, refined so that the clock starts at account closure/deletion for client, payment, refund and invoice data and at creation for audit events; S70-R3-MCQ-2 = A, so deletion pauses for records tied to an open refund/dispute and the 30 days restart when it is resolved. The legal basis stays recorded only as "PO states Egyptian legal advice was obtained" (S70-PO-3/4). Applied as text only in `docs/13-production-readiness.md` (DP-01/DP-02/DP-06 and new gate DP-08) and in the 011/013/015 `spec.md` and `plan.md` retention text. No task is ticked; the backup gates BR-01/BR-02/BR-04 and FN-03 stay Open.
+
+## Owner decisions, 2026-12-28 (after the Platform Owner redesign PRs #566 to #570)
+
+> 1. Apple Blue is approved as the default across all environments, including Production. Preserve custom workspace branding.
+> 2. Nutrition safety warnings: critical warnings should block publishing. Non-critical warnings require explicit acknowledgement. Finalize the classification during clinical review.
+> 3. Remove the pregnancy question from the Master Intake Form. I never requested it. Preserve existing historical submissions and remove any unintended dependencies.
+> 4. Downgrade rules are approved as implemented. Previous refunds and manually adjusted dates block mid-term downgrades only within the current term. Sales keeps its point.
+
+| Decision | Recorded in                                                                            | Change                                                                                      |
+| -------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1        | `specs/014-workspace-branding/spec.md` (FR-013), `AGENTS.md`                           | None: the code already does it                                                              |
+| 2        | `specs/018-nutrition-planner/addendum-safety-before-publishing-2026-12-28.md`          | Publishing blocks or asks, on the page and on the server. Classification: gate `DP-10`      |
+| 3        | The same addendum, `specs/015-forms-intake/spec.md`                                    | The form never had the question. Removed from the nutrition calculator, where it really was |
+| 4        | `specs/013-freeze-renewal-refunds/addendum-upgrade-credit-and-downgrade-2026-12-27.md` | None: approved as built                                                                     |
+
+Final classification for decision 2, the same day: a day under 800 kcal is the only hard block. Under 18, underweight with a calorie deficit and every other warning can be published after an acknowledgement. The clinical review stays pending (`DP-10`).

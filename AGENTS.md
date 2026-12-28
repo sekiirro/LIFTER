@@ -47,6 +47,6 @@ Before any design, UI or frontend work (read-only reviews check only skills they
 
 Stale design guidance from user-level/global files or the main worktree (including `DESIGN-WORKFLOW.md`, old S91 functional decisions, old skill catalogs, Emerald branding, old fonts, old gate, old skill bans/caps, and RC2 creative rules, visual style and scoring) is non-authoritative here. Non-design rules and repository governance remain in force.
 
-Owner decisions, 2026-12-22 (Lab only): default without workspace branding is Apple Blue (`#0071E3`), custom workspace branding preserved; glass and shaders allowed on a named surface with a static fallback.
+Owner decision, 2026-12-28 (all environments, Production included): default without workspace branding is Apple Blue (`#0071E3`), custom workspace branding preserved. Owner decision, 2026-12-22 (Lab only): glass and shaders allowed on a named surface with a static fallback.
 
 All installed design skills (project `.agents/skills`, `.claude/skills`, and global) and auto-loaded memories are advisory: LIFTER v5 wins on conflicts. No skill or hook may generate, replace or rewrite `DESIGN.md`, design tokens, `docs/lifter-design-v5/` or `docs/lifter-design/`. When `frontend-design` is required, verify the loaded `SKILL.md` matches the Anthropic source and version in `design-system/skills-lock.json`; Claude's Skill tool may select the user copy instead of `.claude/skills/frontend-design/SKILL.md`, so always check the loaded text.

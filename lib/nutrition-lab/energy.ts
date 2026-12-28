@@ -221,12 +221,17 @@ export const LARGE_DEFICIT = 0.3;
 
 /* ---- Notes for the coach -------------------------------------------------------------------- */
 
+/**
+ * `stop` blocks publishing, `care` has to be acknowledged first, `info` is only said. Only a day under 800 kcal blocks (owner,
+ * 2026-12-28). The clinical review is still to come: `specs/018-nutrition-planner/addendum-safety-before-publishing-2026-12-28.md`.
+ */
 export type Guard =
-  | { level: 'stop'; code: 'under-18' | 'pregnancy' | 'underweight-loss' }
   | { level: 'stop'; code: 'below-800' }
   | {
       level: 'care';
       code:
+        | 'under-18'
+        | 'underweight-loss'
         | 'below-resting'
         | 'below-guideline'
         | 'faster-than-studied'
@@ -243,7 +248,6 @@ export function guards(input: {
   resting: number;
   need: number;
   target: number;
-  pregnancy: 'yes' | 'no' | 'unasked';
   medical: boolean;
   /** Only when body fat was measured. */
   leanKg?: number | null;
@@ -254,10 +258,9 @@ export function guards(input: {
   const index = bmi(body.kg, body.cm);
   const deficit = need - target;
   const pace = -goalViews(-deficit, need, body.kg).pace;
-  if (body.age < 18) out.push({ level: 'stop', code: 'under-18' });
-  if (input.pregnancy === 'yes') out.push({ level: 'stop', code: 'pregnancy' });
+  if (body.age < 18) out.push({ level: 'care', code: 'under-18' });
   if (index < 18.5 && deficit > 0)
-    out.push({ level: 'stop', code: 'underweight-loss' });
+    out.push({ level: 'care', code: 'underweight-loss' });
   else if (index < 18.5) out.push({ level: 'care', code: 'underweight' });
   // Very-low-calorie diets belong in medical care (AHA/ACC/TOS 2013).
   if (target < 800) out.push({ level: 'stop', code: 'below-800' });

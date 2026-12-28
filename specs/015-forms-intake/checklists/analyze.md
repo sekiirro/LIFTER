@@ -430,3 +430,8 @@ Re-read the final amended `spec.md`, `plan.md`, and `tasks.md` for FR-042/SC-032
 ### Final role-parity refresh — 2027-01-08
 
 Re-read the final FR-042 wording and linked plan/tasks: `assign_intake_form` is currently granted to Platform Owner, Workspace Owner, and Trainer, so the read seam uses that exact existing capability and workspace predicate. This preserves existing Forms policy-write authorization rather than creating a role exception; Sales and non-staff clients remain denied. SC-032 and T159 now include Trainer among authorized readers. The persisted fields, generic authenticated denial, anonymous ACL denial, no-write behavior and no scheduler activation are unchanged. No additional ambiguity or PO decision is introduced. **CRITICAL: 0 open. HIGH: 0 open. Entry PASS.****
+
+## 2026-12-28 Analyze: owner decisions after the redesign PRs
+
+- **Changed:** The spec records that the Master Intake Form has no pregnancy question and that none may be added without the owner.
+- **Result:** Checked the 35 questions of `lib/forms/master-intake-definition.json`, the migrations and the other forms: none asks it, so submissions and FRs are untouched. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

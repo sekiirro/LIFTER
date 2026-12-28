@@ -516,3 +516,8 @@ Compared this change with its base commit, line by line, for `spec.md`, `plan.md
 
 - **Changed:** The design note, and FR-013 with its acceptance scenario: the default without a published look is Apple Blue instead of the emerald-derived tokens.
 - **Result:** Found: the text limits that default to the Lab (owner, 2026-12-22), and this stack brings it to `main`. The requirement is consistent with the code of the stack. Whether Production takes the new default is the owner's decision at release and is listed in the pull request that switches the pages. Open: CRITICAL 0, HIGH 0, MEDIUM 1 (that decision), LOW 0.
+
+## 2026-12-28 Analyze: owner decisions after the redesign PRs
+
+- **Changed:** FR-013 and its acceptance scenario: Apple Blue is the default in all environments, Production included. Custom workspace branding is preserved.
+- **Result:** This closes the release question of the entry above. The code already does it, so no task is added. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.
