@@ -236,6 +236,8 @@
   inline-size: 660px;
   block-size: 660px;
   background: var(--gym-halo);
+  /* A layer of its own from the start, or the first press waits for it. */
+  will-change: transform;
   transition: transform 700ms var(--gym-settle);
 }
 .mn-draw > svg {
@@ -779,13 +781,22 @@ li[data-dim] .mn-row {
   background: var(--quiet);
 }
 .mn-wait {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   block-size: 58px;
-  background:
-    linear-gradient(var(--fill-3) 0 0) no-repeat 100% 14px / 38% 14px,
-    linear-gradient(var(--fill-3) 0 0) no-repeat 0 22px / 14% 14px;
+  padding-inline: 10px;
 }
-:root[dir='ltr'] .mn-wait {
-  scale: -1 1;
+.mn-wait::before,
+.mn-wait::after {
+  inline-size: 40%;
+  block-size: 14px;
+  border-radius: var(--radius-xs);
+  background: var(--fill-3);
+  content: '';
+}
+.mn-wait::after {
+  inline-size: 72px;
 }
 .mn-split {
   display: grid;
@@ -795,16 +806,21 @@ li[data-dim] .mn-row {
 .mn-split b {
   font: var(--t-name);
 }
+/* Two plain pieces: a gradient with hard stops cost the graphics card a quarter of a second the first time. */
 .mn-split i {
+  display: grid;
+  grid-template-columns: calc(var(--fee) * 100%) 1fr;
+  gap: 2px;
   inline-size: 72px;
   block-size: 6px;
-  border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--label) 46%, var(--card)) calc(var(--fee) * 100%),
-    transparent 0 calc(var(--fee) * 100% + 2px),
-    var(--gym-data) 0
-  );
+}
+.mn-split i::before,
+.mn-split i::after {
+  background: color-mix(in srgb, var(--label) 46%, var(--card));
+  content: '';
+}
+.mn-split i::after {
+  background: var(--gym-data);
 }
 :root[dir='ltr'] .mn-split i {
   scale: -1 1;

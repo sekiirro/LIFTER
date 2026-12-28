@@ -17,7 +17,6 @@ import { Outside } from './Outside';
 import { useIso, useWidth } from './bits';
 import {
   Bodies,
-  piecesOf,
   planOf,
   seamAt,
   seams,
@@ -149,19 +148,17 @@ function Drawing({
     }),
     [W, panel, rtl, m, slab],
   );
-  const pieces = useMemo(() => piecesOf(month), [month]);
-  const plans = useMemo(() => {
-    const make = (c: Cut | 'lid' | 'one', lying: 'packs' | 'days') =>
-      planOf(month, pieces, c, lying, place);
-    return {
-      packs: make('packs', 'packs'),
-      days: make('days', 'days'),
-      lid: make('lid', 'days'),
-      one: make('one', 'packs'),
-      wholepacks: make('whole', 'packs'),
-      wholedays: make('whole', 'days'),
-    };
-  }, [month, pieces, place]);
+  const plans = useMemo(
+    () => ({
+      packs: planOf(month, 'packs', 'packs', place),
+      days: planOf(month, 'days', 'days', place),
+      lid: planOf(month, 'lid', 'days', place),
+      one: planOf(month, 'one', 'packs', place),
+      wholepacks: planOf(month, 'whole', 'packs', place),
+      wholedays: planOf(month, 'whole', 'days', place),
+    }),
+    [month, place],
+  );
   const plan = cut === 'whole' ? plans.wholepacks : plans[cut];
   const seam = seamAt(month, place);
   const tallest = Math.max(1, ...plans.days.groups.map((g) => g.up));
@@ -182,23 +179,13 @@ function Drawing({
   const paint = useCallback(() => {
     const b = bodies.current;
     if (!b) return;
-    const key = lit.current;
-    const mine = (x: { day: number; pack: string }) =>
-      key !== null && (x.pack === key || String(x.day) === key);
-    for (const kind of ['gym', 'fee', 'back'] as const) {
-      refs.current[kind]?.setAttribute(
-        'd',
-        b.draw(ground, (x) => x.kind === kind && !mine(x)),
-      );
-      refs.current[`${kind}-on`]?.setAttribute(
-        'd',
-        b.draw(ground, (x) => x.kind === kind && mine(x)),
-      );
-    }
+    const d = b.draw(ground, lit.current);
+    for (const kind in d)
+      refs.current[kind]?.setAttribute('d', d[kind as keyof typeof d]);
     if (was.current === 'whole')
       refs.current.sheen?.setAttribute(
         'd',
-        b.draw(ground, (x) => x.kind === 'gym' || uncut.current),
+        d.gym + d['gym-on'] + (uncut.current ? d.fee + d.back : ''),
       );
     const k = tilt.current;
     const g = light.current;
@@ -219,10 +206,15 @@ function Drawing({
       const b = bodies.current!;
       /* The lying body is divided anew. It looks the same. */
       if (leg.first) b.set(leg.first);
-      b.send(leg.plan, (x, i) => {
-        const row = leg.plan.groups.findIndex((g) => g.key === x.pack);
-        if (row >= 0) return row * leg.wave * 0.2;
-        const at = (leg.plan.boxes[i]!.x - place.left) / place.width;
+      const rows = leg.plan.groups[0]?.tall !== undefined;
+      b.send(leg.plan, (piece, to) => {
+        if (rows)
+          return (
+            leg.plan.groups.findIndex((g) => g.key === piece.key) *
+            leg.wave *
+            0.2
+          );
+        const at = (to.x - place.left) / place.width;
         return (rtl ? at : 1 - at) * leg.wave;
       });
     },
@@ -236,10 +228,11 @@ function Drawing({
       last = now;
       const b = bodies.current!;
       const leg = legs.current[0];
-      const more = legs.current.length > 1;
-      if (more && b.near(leg!.near)) {
+      const next = legs.current[1];
+      /* Where it is divided anew it must really lie there first, or somebody would see it. */
+      if (next && b.near(next.first ? 1.5 : leg!.near)) {
         legs.current.shift();
-        send(legs.current[0]!);
+        send(next);
       }
       const goal = was.current === 'days' && legs.current.length < 2 ? 1 : 0;
       tilt.current += (goal - tilt.current) * (1 - Math.exp(-dt * 7));
@@ -260,11 +253,10 @@ function Drawing({
   );
   const last = useRef<{ month: string; paid: number } | null>(null);
   useIso(() => {
-    const b = new Bodies(pieces);
+    const b = new Bodies();
     bodies.current = b;
     legs.current = [];
     uncut.current = whole1;
-    b.edge = rtl ? place.left + place.width : place.left;
     b.set(
       was.current === 'whole'
         ? whole1
@@ -283,12 +275,15 @@ function Drawing({
       all.paid &&
       !still
     ) {
-      b.stretch.p = before.paid / all.paid;
+      b.grow(
+        before.paid / all.paid,
+        rtl ? place.left + place.width : place.left,
+      );
       paint();
       run();
     }
     return () => cancelAnimationFrame(frame.current);
-  }, [plans, pieces, paint]);
+  }, [plans, paint]);
   useEffect(() => {
     opened = true;
     if (!whole1) return;
@@ -332,27 +327,27 @@ function Drawing({
       wave: WAVE,
       near: 0,
     });
-    const lie: Record<Cut, Leg[]> = {
-      whole: [],
-      packs: [pass(p.wholepacks)],
-      days: [pass(p.lid), pass(p.wholedays)],
-    };
-    const rest = legs.current.length < 2 && bodies.current!.near(1);
+    const b = bodies.current!;
+    /* Divided into days or into packages; only the lying body can change that. */
+    const lying = b.by === 'days' ? p.wholedays : p.wholepacks;
+    const down: Leg[] =
+      from === 'whole' && legs.current.length < 2 && b.near(1)
+        ? []
+        : from !== 'whole' && b.by === 'days'
+          ? [pass(p.lid), pass(lying)]
+          : [pass(lying)];
     legs.current =
       cut === 'packs'
-        ? [
-            ...lie[from],
-            end(p.packs, from === 'whole' && !rest ? undefined : p.wholepacks),
-          ]
+        ? b.by === 'packs'
+          ? [end(p.packs)]
+          : [...down, end(p.packs, p.wholepacks)]
         : cut === 'days'
-          ? [
-              ...lie[from],
-              pass(p.lid, from === 'whole' && !rest ? undefined : p.wholedays),
-              end(p.days),
-            ]
-          : from === 'days'
-            ? [pass(p.lid), end(p.wholedays)]
-            : [end(p.wholepacks)];
+          ? b.by === 'days'
+            ? [pass(p.lid), end(p.days)]
+            : [...down, pass(p.lid, p.wholedays), end(p.days)]
+          : from === 'days' && b.by === 'days'
+            ? [pass(p.lid), end(lying)]
+            : [end(lying)];
     send(legs.current[0]!);
     run();
   }, [cut]);
@@ -673,7 +668,6 @@ function Drawing({
           </p>
         ) : null}
 
-
         {says.map((s, i) => {
           const [x, y] =
             cut === 'whole' && !(phone && i)
@@ -810,12 +804,43 @@ type Under = Pick<
   rtl: boolean;
   phone: boolean;
 };
+/** One stop for Tab; the arrows run along the days or down the packages. */
+function walk(
+  e: React.KeyboardEvent<HTMLOListElement>,
+  pick: (k: string) => void,
+  picked: string | null,
+) {
+  const all = [...e.currentTarget.querySelectorAll('button')];
+  const at = all.indexOf(e.target as HTMLButtonElement);
+  if (at < 0) return;
+  if (e.key === 'Escape' && picked) {
+    e.preventDefault();
+    e.stopPropagation();
+    pick(picked);
+    return;
+  }
+  const to =
+    e.key === 'ArrowRight' || e.key === 'ArrowDown'
+      ? at + 1
+      : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
+        ? at - 1
+        : e.key === 'Home'
+          ? 0
+          : e.key === 'End'
+            ? all.length - 1
+            : null;
+  if (to === null) return;
+  e.preventDefault();
+  all[Math.max(0, Math.min(all.length - 1, to))]!.focus();
+}
 const touch = (
   key: string,
+  first: string,
   { setOver, pick, picked }: Pick<Props, 'setOver' | 'pick' | 'picked'>,
 ) => ({
   type: 'button' as const,
   'aria-pressed': picked === key,
+  tabIndex: (picked ?? first) === key ? 0 : -1,
   onPointerEnter: (e: React.PointerEvent) =>
     e.pointerType === 'mouse' && setOver(key),
   onPointerLeave: () => setOver(null),
@@ -842,7 +867,12 @@ function Days({
   const { t } = w;
   const { month } = money;
   return (
-    <ol className="mn-groups" data-cut="days" aria-label={t.days}>
+    <ol
+      className="mn-groups"
+      data-cut="days"
+      aria-label={t.days}
+      onKeyDown={(e) => walk(e, pick, picked)}
+    >
       {plan.groups.map((g) => {
         const day = Number(g.key);
         if (day > month.upTo) return null;
@@ -857,7 +887,7 @@ function Days({
             }}
           >
             <button
-              {...touch(g.key, { setOver, pick, picked })}
+              {...touch(g.key, plan.groups[0]!.key, { setOver, pick, picked })}
               aria-label={`${w.weekday(`${month.month}-${g.key.padStart(2, '0')}`)}. ${t.netHead} ${amount(s.net)}. ${t.gymHead} ${amount(s.gym)}. ${t.fee} ${amount(s.fee)}`}
               style={{
                 insetBlockStart: phone ? 130 : 96,
@@ -914,7 +944,12 @@ function Packs({
   const cutAt = rtl ? W - seam : seam;
   const past = Math.max(...plan.groups.map((g) => g.rest!));
   return (
-    <ol className="mn-groups" data-cut="packs" aria-label={t.packs}>
+    <ol
+      className="mn-groups"
+      data-cut="packs"
+      aria-label={t.packs}
+      onKeyDown={(e) => walk(e, pick, picked)}
+    >
       {plan.groups.map((g) => {
         const pack = month.packs.find((x) => x.id === g.key)!;
         const s = sumsOf(month, { pack: g.key });
@@ -932,7 +967,7 @@ function Packs({
             }}
           >
             <button
-              {...touch(g.key, { setOver, pick, picked })}
+              {...touch(g.key, plan.groups[0]!.key, { setOver, pick, picked })}
               aria-label={`${pack.name}. ${t.netHead} ${amount(s.net)}. ${t.gymHead} ${amount(s.gym)}. ${t.fee} ${amount(s.fee)}`}
             />
             <span
