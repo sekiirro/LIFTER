@@ -44,11 +44,13 @@ import {
   Wait,
   whenText,
 } from './parts';
+import { Stamp } from './Hold';
 import { Review } from './Review';
 import {
   putAddress,
   useApprovals,
   useQueue,
+  type Flight,
   type Queue,
   type Row,
 } from './store';
@@ -284,6 +286,7 @@ export function Arrival({ find }: { find: string | null }) {
                       twin={twin(r.item)}
                       open={on}
                       draft={drafts[id] ?? null}
+                      unheard={stories.flights.get(id)}
                       onPress={() => show(on ? null : id)}
                       onNear={() => {
                         if (!stories.get(id)) void stories.read(id);
@@ -423,6 +426,7 @@ function Line({
   twin,
   open,
   draft,
+  unheard,
   onPress,
   onNear,
   children,
@@ -431,12 +435,24 @@ function Line({
   twin: boolean;
   open: boolean;
   draft: string | null;
+  /** Something was sent for them. Without an answer nobody may call it unsaved. */
+  unheard: Flight | undefined;
   onPress: () => void;
   onNear: () => void;
   children: ReactNode;
 }) {
   const { t, locale } = useWords();
   const pending = item.tab === 'pending';
+  const lost = unheard?.unheard && unheard.from === item.tab;
+  const note = open
+    ? null
+    : lost
+      ? unheard.what === 'approve'
+        ? t.unheardYes
+        : t.unheardNo
+      : draft
+        ? say(t.notSaved, { day: shortDay(draft, locale, t) })
+        : null;
   const sub =
     open || twin
       ? say(t.signedTip, { when: twinText(item.signup, locale) })
@@ -446,7 +462,7 @@ function Line({
       <button
         type="button"
         className="ar-row"
-        data-note={(draft && !open) || undefined}
+        data-note={!!note || undefined}
         aria-expanded={open}
         aria-controls={open ? `r-${item.id}` : undefined}
         onClick={onPress}
@@ -485,9 +501,9 @@ function Line({
           )}
         </span>
         <ChevronDown size={16} aria-hidden />
-        {draft && !open ? (
-          <small className="ar-note">
-            {say(t.notSaved, { day: shortDay(draft, locale, t) })}
+        {note ? (
+          <small className="ar-note" data-lost={lost || undefined}>
+            {note}
           </small>
         ) : null}
         <span className="sr-only">
@@ -607,17 +623,17 @@ function Done({
   return (
     <div className="ar-line ar-done" ref={main} tabIndex={-1}>
       <div className="ar-row">
-        <Face
-          id={row.item.id}
-          name={name}
-          badge={
-            o.kind === 'approved'
-              ? 'yes'
-              : o.kind === 'rejected'
-                ? 'no'
-                : 'other'
-          }
-        />
+        {o.kind === 'taken' ? (
+          <Face id={row.item.id} name={name} badge="other" />
+        ) : (
+          <span
+            className="ar-seal"
+            data-no={o.kind === 'rejected' || undefined}
+            aria-hidden
+          >
+            <Stamp no={o.kind === 'rejected'} />
+          </span>
+        )}
         <p role="status" className="ar-who">
           <b>
             <Say

@@ -44,10 +44,17 @@ import {
   useWords,
   waitText,
   whenText,
+  About,
 } from './parts';
 import { Hold, HoldSays, type HoldHandle, type HoldNote } from './Hold';
 import { Journey } from './Journey';
-import { useReview, type Queue, type Review as State } from './store';
+import { Recheck, Unheard } from './Recheck';
+import {
+  useApprovals,
+  useReview,
+  type Queue,
+  type Review as State,
+} from './store';
 
 type Fold = { b: number; o: number };
 /** The rounded lower edge travels on its own piece, so the shadow and the corners are right all the way. */
@@ -85,6 +92,8 @@ export function Review({
   const still = !!useReducedMotion();
   const review = useReview(item, settle, draft, onDraft, still ? 200 : LINGER);
   const { detail, day, busy, asking, trouble, approve, won } = review;
+  const { unsure, checking } = review;
+  const { ways } = useApprovals().port;
   const go = usePlaces(item.id);
   const box = useRef<HTMLDivElement>(null);
   const cap = useRef<HTMLSpanElement>(null);
@@ -109,7 +118,7 @@ export function Review({
   useEffect(() => {
     calls.current = { onLeft, onGrow };
   });
-  const shape = `${folding}${review.open}${day}${asking}${trouble}${review.lost}${!!detail}${note}`;
+  const shape = `${folding}${review.open}${day}${asking}${trouble}${unsure}${review.lost}${!!detail}${note}`;
   useLayoutEffect(() => {
     const el = box.current!;
     const li = el.parentElement!;
@@ -278,7 +287,9 @@ export function Review({
       if (folding) return false;
       /* A Mac never says that Enter came up while Command is down, so there it only leads to the button. */
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-        if (ready)
+        if (unsure) {
+          if (!checking) void review.check();
+        } else if (ready)
           if (e.metaKey) hold.current?.focus();
           else hold.current?.hold('Enter');
         return true;
@@ -391,19 +402,31 @@ export function Review({
           </div>
         )}
 
-        {review.lost ? null : trouble ? (
+        {review.lost ? null : trouble && !unsure ? (
           <footer className="ar-foot" data-late data-fold data-whole>
             <TroubleNote review={review} item={item} />
           </footer>
         ) : !review.open ? null : (
           <footer className="ar-foot" data-late data-fold>
             <div className="ar-says" role="status">
-              {asking ? null : day && pay && detail ? (
+              {(unsure && !won) || asking ? null : day && pay && detail ? (
                 <p key={day} className="ar-said">
                   <Say
                     text={t.paidYou}
                     with={{
-                      name: <b>{item.name}</b>,
+                      amount: (
+                        <b>
+                          <Amount
+                            minor={pay.minor}
+                            currency={detail.currency}
+                          />
+                        </b>
+                      ),
+                      name: (
+                        <b>
+                          <bdi>{item.name}</bdi>
+                        </b>
+                      ),
                       when: <b>{whenText(day, locale, true)}</b>,
                     }}
                   />
@@ -438,14 +461,26 @@ export function Review({
                   </p>
                 </>
               )}
-              {asking ? null : doubt ? (
+              {unsure || asking ? null : doubt ? (
                 <p className="ar-doubt">
                   <AlertTriangle size={14} aria-hidden />
                   <span>{doubt}</span>
                 </p>
+              ) : day && !ways.correct ? (
+                <p className="ar-final">{t.final}</p>
               ) : null}
+              {unsure && !won ? <Unheard review={review} /> : null}
             </div>
-            {asking ? (
+            {unsure ? (
+              <div key="checking" className="ar-acts">
+                <Recheck review={review} className="ar-go" />
+                {unsure === 'approve' && item.tab === 'pending' ? (
+                  <button type="button" className="ap-quiet ar-no" disabled>
+                    {t.reject}
+                  </button>
+                ) : null}
+              </div>
+            ) : asking ? (
               /* The safe answer lands where the hand already is, so pressing twice changes nothing. */
               <div key="turning" className="ar-acts">
                 <Hold
@@ -808,6 +843,7 @@ function Money({
       inert={asking}
       data-off={asking || undefined}
       data-placed={!!placed || undefined}
+      data-frozen={!!review.unsure || undefined}
     >
       <h2 ref={ask} className="ar-ask" data-late>
         <span>{t.ask}</span>
@@ -827,9 +863,9 @@ function Money({
           open={calendar}
           onOpenChange={setCalendar}
           label={t.calendar}
-          side="top"
+          side="bottom"
           align="start"
-          className="ap-pop"
+          className="ap-pop ap-cal"
           trigger={
             <button
               type="button"
@@ -845,6 +881,7 @@ function Money({
             </button>
           }
         >
+          <About item={item} />
           <Month
             value={day}
             signup={signup}

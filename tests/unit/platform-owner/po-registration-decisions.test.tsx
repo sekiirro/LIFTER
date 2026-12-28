@@ -56,6 +56,7 @@ function world() {
   const answers: ((x: unknown) => void)[] = [];
   const detail = vi.fn(async (): Promise<Detail | null> => story());
   const port = {
+    ways: { resume: true, seats: true, correct: true },
     list: async () => null,
     detail,
     approve: (a: Approval) => {
@@ -143,6 +144,34 @@ describe('a decision on its way', () => {
     expect(w.stories.flights.size).toBe(0);
   });
 
+  it('says "checking" only while it asks again, and stays unsure however often no answer comes', async () => {
+    w = world();
+    const { seen } = await w.open();
+    await act(async () => void seen.now.approve());
+    expect(seen.now).toMatchObject({ unsure: null, checking: false });
+    for (const i of [0, 1, 2]) {
+      await act(async () => w.answers[i]!(new Error('no_answer')));
+      expect(seen.now).toMatchObject({
+        unsure: 'approve',
+        checking: false,
+        locked: true,
+        day: DAY,
+      });
+      await act(async () => void seen.now.check());
+      expect(seen.now).toMatchObject({ unsure: 'approve', checking: true });
+    }
+    expect(w.outcomes).toEqual([]);
+    expect(
+      new Set(w.sent.map((a) => `${a.key} ${a.day} ${a.minor}`)).size,
+    ).toBe(1);
+    await act(async () =>
+      w.answers[3]!({
+        status: 'ok',
+        value: { id: 'p1', minor: '1', currency: 'EGP', day: DAY, at: 1 },
+      }),
+    );
+    expect(w.outcomes).toHaveLength(1);
+  });
   it('is heard once, by whoever has the person open when the answer comes', async () => {
     w = world();
     const first = await w.open();

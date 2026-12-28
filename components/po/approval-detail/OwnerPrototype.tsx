@@ -34,7 +34,9 @@ function stage(kind: OwnerCase, scene: Scene) {
     finish: w.finish ?? finishOf(w.id),
     ...(scene === 'suspended' && !i ? { status: 'suspended' as const } : {}),
   }));
-  const servers = new Map(gyms.map((w, i) => [w.id, sampleServer(scene, !!i, NONE)]));
+  const servers = new Map(
+    gyms.map((w, i) => [w.id, sampleServer(scene, !!i, NONE)]),
+  );
   const known = new Map([...servers].map(([id, s]) => [id, visitTo(s)]));
   const decisions = () => {
     const items = gyms.flatMap((w) =>
@@ -111,11 +113,8 @@ export function OwnerPrototype({
     for (const [id, visit] of known) visits.set(id, visit);
   }
   useEffect(() => {
-    (
-      window as unknown as { __reviews: Record<string, Log> }
-    ).__reviews = Object.fromEntries(
-      [...servers].map(([id, s]) => [id, s.log]),
-    );
+    (window as unknown as { __reviews: Record<string, Log> }).__reviews =
+      Object.fromEntries([...servers].map(([id, s]) => [id, s.log]));
   }, [servers]);
   /* Links are written as the product writes them; here they live under the preview's own address. */
   const inside = (e: MouseEvent) => {

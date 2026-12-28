@@ -55,7 +55,8 @@ const virtual = (e: PointerEvent) =>
     !e.detail &&
     e.pointerType === 'mouse');
 
-const inkOf = (el: Element) => {
+/** Dark words or light ones: the fill moves away from them. */
+export const inkOf = (el: Element) => {
   const [r = 255, g = 255, b = 255] = (
     getComputedStyle(el).color.match(/[\d.]+/g) ?? []
   ).map(Number);
@@ -416,7 +417,7 @@ export function Hold({
 }
 
 /** The seal from the journey, coming down on the answer. */
-const Stamp = ({ no }: { no: boolean }) => (
+export const Stamp = ({ no }: { no: boolean }) => (
   <svg className="hd-seal" viewBox="-19 -19 38 38" aria-hidden>
     <path d={SEAL} />
     <path

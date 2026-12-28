@@ -45,6 +45,7 @@ import {
   type HoldNote,
 } from '../approvals/Hold';
 import {
+  About as Whose,
   Amount,
   amountText,
   dayBits,
@@ -68,6 +69,7 @@ import {
   waitText,
   whenText,
 } from '../approvals/parts';
+import { Recheck, Unheard } from '../approvals/Recheck';
 import { useApprovals, useReview, type Outcome } from '../approvals/store';
 import { Panel } from '../deck/shared';
 import { reviewCopy, splitText } from './copy';
@@ -781,6 +783,7 @@ function Sheet({
     still ? 200 : 620,
   );
   const { day, asking, busy, trouble, won, locked, reconsider } = review;
+  const { unsure, checking } = review;
   const sheet = useRef<HTMLElement>(null);
   const light = useRef<HTMLSpanElement>(null);
   const hold = useRef<HoldHandle>(null);
@@ -945,7 +948,9 @@ function Sheet({
     },
     (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-        if (ready) {
+        if (unsure) {
+          if (!checking) void review.check();
+        } else if (ready) {
           if (e.metaKey) hold.current?.focus();
           else hold.current?.hold('Enter');
         }
@@ -1047,9 +1052,7 @@ function Sheet({
         <Notice
           title={c.suspended}
           body={
-            ways.resume
-              ? c.suspendedSub
-              : `${c.suspendedSub} ${c.suspendedAsk}`
+            ways.resume ? c.suspendedSub : `${c.suspendedSub} ${c.suspendedAsk}`
           }
         >
           {ways.resume ? (
@@ -1202,6 +1205,7 @@ function Sheet({
               {suspended ? null : (
                 <Days
                   ref={days}
+                  item={item}
                   signup={signupIso(item.signup)}
                   value={day}
                   open={calendar}
@@ -1219,15 +1223,12 @@ function Sheet({
                 <p className="rv-proof">{c.proof}</p>
               )}
             </Line>
-            <Line mark="will" label={c.sub} i={1}>
-              {c.subYes}
-            </Line>
-            <Line mark="will" label={c.coach} i={2}>
-              {c.coachYes}
-            </Line>
-            <Line mark={full ? 'warn' : 'will'} label={c.seat} i={3}>
-              {seat}
-            </Line>
+            {/* What may change the answer stands before it. What follows by itself comes after. */}
+            {full ? (
+              <Line mark="warn" label={c.seat} i={1}>
+                {seat}
+              </Line>
+            ) : null}
           </>
         )}
       </dl>
@@ -1305,16 +1306,8 @@ function Sheet({
             </button>
           </footer>
         ) : null
-      ) : trouble ? (
+      ) : trouble && !unsure ? (
         <footer ref={foot} className="rv-foot">
-          {day && trouble === 'unavailable' ? (
-            <Statement
-              item={item}
-              day={day}
-              twin={twin}
-              unknown={about === null}
-            />
-          ) : null}
           <TroubleNote review={review} item={item} />
         </footer>
       ) : (
@@ -1328,7 +1321,9 @@ function Sheet({
             />
           )}
           <div className="rv-acts">
-            {asking ? (
+            {unsure ? (
+              <Recheck review={review} />
+            ) : asking ? (
               <Hold
                 key="no"
                 ref={hold}
@@ -1393,12 +1388,33 @@ function Sheet({
               </button>
             ) : null}
           </div>
-          <HoldSays
-            note={note}
-            no={asking}
-            onSwitch={() => hold.current?.rest()}
-          />
+          {unsure ? (
+            won ? null : (
+              <Unheard review={review} />
+            )
+          ) : (
+            <HoldSays
+              note={note}
+              no={asking}
+              onSwitch={() => hold.current?.rest()}
+            />
+          )}
         </footer>
+      )}
+      {decided || leaving || asking ? null : (
+        <dl className="rv-lines rv-after">
+          <Line mark="will" label={c.sub} i={2}>
+            {c.subYes}
+          </Line>
+          <Line mark="will" label={c.coach} i={3}>
+            {c.coachYes}
+          </Line>
+          {full ? null : (
+            <Line mark="will" label={c.seat} i={4}>
+              {seat}
+            </Line>
+          )}
+        </dl>
       )}
       <KeySheet
         open={help}
@@ -1561,6 +1577,7 @@ function useToday() {
 /** The likely days one press away, every other day two. None is chosen for you. */
 function Days({
   ref,
+  item,
   signup,
   value,
   open,
@@ -1569,6 +1586,7 @@ function Days({
   onPick,
 }: {
   ref: React.Ref<HTMLDivElement>;
+  item: Item;
   signup: string;
   value: string | null;
   open: boolean;
@@ -1633,7 +1651,7 @@ function Days({
           onOpenChange={setOpen}
           label={t.calendar}
           align="end"
-          className="ap-pop rv-cal"
+          className="ap-pop ap-cal rv-cal"
           trigger={
             <button type="button" aria-pressed={!!other} disabled={off}>
               <b>{c.another}</b>
@@ -1644,6 +1662,7 @@ function Days({
           }
         >
           <div className="rv-month">
+            <Whose item={item} />
             <Month
               value={value}
               signup={signup}

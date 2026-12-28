@@ -275,6 +275,9 @@ button.ar-row[aria-expanded='false']:active::before {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.ar-note[data-lost] {
+  color: var(--sys-orange-text);
+}
 .ar-note:dir(ltr) {
   grid-column: 2 / 4;
   justify-self: end;
@@ -376,12 +379,33 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 60px;
   padding-inline-end: calc(var(--side) + 360px);
 }
+/* The seal that came down on the button, now on the record. */
+.ar-seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 38px;
+  block-size: 38px;
+  color: var(--tint-fill);
+  --full: var(--on-tint);
+}
+.ar-seal[data-no] {
+  color: var(--soft);
+  --full: var(--card);
+}
+.ar-seal > .hd-seal {
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+}
 .ar-done .ar-who > b {
   font: var(--t-nav);
   font-weight: 650;
   overflow-wrap: anywhere;
 }
 .ar-done .ar-who > small {
+  color: var(--strong);
+  font: var(--t-small);
   text-wrap: pretty;
 }
 .ar-done .ar-who > small .ap-amount {
@@ -516,7 +540,6 @@ button.ar-row[aria-expanded='false']:active::before {
   opacity: 0;
 }
 
-/* The days are one strip. Nothing in it is louder than the money that lands on it. */
 /* Leaves of a calendar. Each kind of day looks like what it is before you read it. */
 .ar-tray {
   display: flex;
@@ -1030,6 +1053,18 @@ button.ar-row[aria-expanded='false']:active::before {
 .ar-said b,
 .ar-said .ap-amount {
   font-weight: 650;
+}
+.ar-final {
+  color: var(--strong);
+  font: var(--t-meta);
+  animation: ar-said 160ms 300ms ease-out backwards;
+}
+/* What was sent can't be changed until it is known what became of it. */
+.ar-money[data-frozen] :is(.ar-day:not([aria-pressed='true']), .ar-before) {
+  opacity: 0.38;
+}
+.ar-money[data-frozen] .ar-day {
+  cursor: default;
 }
 .ar-doubt {
   display: flex;

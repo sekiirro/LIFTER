@@ -419,6 +419,8 @@ export function useReview(
         : 'rejectUnavailable'
       : null,
   );
+  /** The same request is out again, to hear what became of it. */
+  const [checking, setChecking] = useState(false);
   const live = useRef(true);
   const sending = useRef(false);
   useEffect(() => {
@@ -462,6 +464,7 @@ export function useReview(
       return settle(item, { kind: 'taken', detail: now });
     if (!live.current) return;
     setBusy(null);
+    setChecking(false);
     setDetail(now);
     setTrouble(now.leaving ? 'leaving' : 'invalid_input');
   }, [stories, item, settle]);
@@ -509,6 +512,7 @@ export function useReview(
       if (answer.status === 'stale_state') return void taken();
       if (!live.current) return;
       setBusy(null);
+      setChecking(false);
       setTrouble(
         KNOWN[answer.status] ??
           (f.what === 'approve' ? 'unavailable' : 'rejectUnavailable'),
@@ -534,6 +538,7 @@ export function useReview(
       ask: (key: string) => Promise<Answer<Receipt | { id: string }>>,
     ) => {
       sending.current = true;
+      setChecking(!!stories.flights.get(item.id)?.unheard);
       setBusy(what);
       setTrouble(null);
       const f: Flight = {
@@ -585,9 +590,19 @@ export function useReview(
     await send('reject', 'reject', null, (key) => port.reject(item.id, key));
   }, [port, item, send]);
 
+  const unsure =
+    trouble === 'unavailable' || (checking && busy === 'approve')
+      ? 'approve'
+      : trouble === 'rejectUnavailable' || (checking && busy === 'reject')
+        ? 'reject'
+        : null;
   return {
     detail,
     lost,
+    /** What was sent and never answered. It stays so until an answer comes, however often it is asked for. */
+    unsure,
+    checking,
+    check: unsure === 'reject' ? reject : approve,
     reload: () => {
       setLost(false);
       setTrouble(null);

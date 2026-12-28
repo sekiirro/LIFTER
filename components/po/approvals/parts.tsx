@@ -869,6 +869,19 @@ export function Pager({ queue, size }: { queue: Queue; size: number }) {
 
 /* ----------------------------------------------------------- calendar */
 
+/** Whose money the day is for. A calendar lies over the page, so it says it itself. */
+export function About({ item }: { item: Item }) {
+  return (
+    <p className="ap-about">
+      <Face id={item.id} name={item.name} />
+      <span>
+        <bdi>{item.name}</bdi>
+      </span>
+      <Amount minor={item.minor} currency={item.currency} />
+    </p>
+  );
+}
+
 /** One month. Later than today cannot be chosen; the day they signed up is marked. */
 export function Month({
   value,
@@ -902,8 +915,11 @@ export function Month({
       grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
     moved.current = false;
   }, [at]);
+  /* Where the next month comes from. Under the keyboard it is simply there. */
+  const [way, setWay] = useState<'on' | 'back' | null>(null);
   const go = (to: string) => {
     moved.current = true;
+    setWay(null);
     setAt(to > today ? today : to);
   };
   const keys = (e: KeyEvent) => {
@@ -927,6 +943,7 @@ export function Month({
   const last = at.slice(0, 7) >= today.slice(0, 7);
   const step = (by: 1 | -1) => {
     const to = shiftMonth(at, by);
+    setWay(by > 0 ? 'on' : 'back');
     setAt(to > today ? today : to);
   };
   return (
@@ -964,8 +981,10 @@ export function Month({
         ))}
       </div>
       <div
+        key={first}
         ref={grid}
         className="ap-days"
+        data-way={way ?? undefined}
         role="group"
         aria-label={t.calendar}
         onKeyDown={keys}
@@ -1035,19 +1054,7 @@ export function TroubleNote({ review, item }: { review: Review; item: Item }) {
         <b>{title}</b>
         <span>{body}</span>
       </p>
-      {trouble === 'unavailable' || trouble === 'rejectUnavailable' ? (
-        <button
-          type="button"
-          className="ap-go"
-          onClick={() =>
-            void (trouble === 'unavailable'
-              ? review.approve()
-              : review.reject())
-          }
-        >
-          {t.retry}
-        </button>
-      ) : fix ? (
+      {fix ? (
         <Link href={fix} className="ap-quiet">
           {t.fix[trouble]}
         </Link>

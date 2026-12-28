@@ -127,6 +127,43 @@
   animation: jr-draw 260ms 170ms ease-out backwards;
 }
 
+/* No answer came. The same button in the same place asks what became of it. */
+.hd-again {
+  touch-action: manipulation;
+}
+.ap-go.hd-again[aria-disabled='true'] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  cursor: progress;
+}
+.ap-go.hd-again[data-won] {
+  background: var(--full);
+}
+.hd-again [data-turning] {
+  animation: ap-turn 900ms linear infinite;
+}
+.hd-unheard {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  color: var(--strong);
+  font: var(--t-small);
+  animation: ar-said 180ms ease-out backwards;
+}
+.hd-unheard > svg {
+  flex: none;
+  margin-block-start: 0.12em;
+  color: var(--sys-orange-text);
+}
+.hd-unheard :is(b, span) {
+  display: block;
+  text-wrap: pretty;
+}
+.hd-unheard b {
+  color: var(--label);
+  font: var(--t-card);
+}
+
 /* Under the button, so the button never moves away from the finger. */
 .hd-says {
   display: flex;
@@ -207,6 +244,7 @@
   .hd-same > span,
   .hd-seal,
   .hd-seal > :last-child,
+  .hd-unheard,
   .hd-says > * {
     animation: none;
   }

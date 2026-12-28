@@ -150,6 +150,10 @@ describe('deciding', () => {
     approve: vi.fn<ApprovalsPort['approve']>(),
     reject: vi.fn<ApprovalsPort['reject']>(),
   };
+  const whole: ApprovalsPort = {
+    ...port,
+    ways: { resume: true, seats: true, correct: true },
+  };
   const tell = vi.fn();
   let stories: Stories;
   let queue: Queue;
@@ -177,7 +181,7 @@ describe('deciding', () => {
     act(async () => {
       const value = {
         ws: 'w',
-        port,
+        port: whole,
         stories,
         query,
         first: Promise.resolve(first),
@@ -205,7 +209,7 @@ describe('deciding', () => {
     for (const f of Object.values(port)) f.mockReset();
     tell.mockReset();
     port.list.mockImplementation(async () => reading(['b']));
-    stories = new Stories(port);
+    stories = new Stories(whole);
     root = createRoot(document.createElement('div'));
   });
   afterEach(() => act(async () => root.unmount()));

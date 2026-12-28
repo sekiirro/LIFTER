@@ -95,6 +95,11 @@ const en = {
   againYes: 'Press again to approve',
   againNo: 'Press again to reject',
   turned: 'Rejected',
+  checkYes: 'Check if it was recorded',
+  checkNo: 'Check if it was rejected',
+  checking: 'Checking…',
+  unheardYes: 'No answer yet. Check if it was recorded',
+  unheardNo: 'No answer yet. Check if it was rejected',
   earlyYes: 'Nothing was recorded. Hold until it fills.',
   earlyNo: 'Nothing changed. Hold until it fills.',
   armedYes: 'Nothing is recorded until you press again.',
@@ -127,12 +132,12 @@ const en = {
   reloadPage: 'Load again',
   problems: {
     unavailable: [
-      'We couldn’t confirm it went through',
-      'Try again. It’s sent as the same request, so it can’t be recorded twice.',
+      'No answer came back. It may already be recorded.',
+      'Check first. It can’t be recorded twice.',
     ],
     rejectUnavailable: [
-      'We couldn’t confirm the rejection',
-      'Try again. It’s sent as the same request.',
+      'No answer came back. The rejection may have gone through.',
+      'Check first. Nothing else can happen.',
     ],
     switched: [
       'You’re signed in with another account now',
@@ -228,7 +233,8 @@ const en = {
     close: 'Close or go back',
     help: 'This list',
   },
-  paidYou: 'The money from {name} reached you {when}, outside LIFTER.',
+  paidYou: '{amount} from {name} reached you {when}.',
+  final: 'Once it’s recorded, only LIFTER can correct it.',
   firstPay: 'First payment',
   onlyPay: 'The full price, nothing more to pay',
   inAll: (n: number) => `In all, ${n} payments`,
@@ -351,6 +357,11 @@ const ar: Copy = {
   againYes: 'اضغط تاني للموافقة',
   againNo: 'اضغط تاني للرفض',
   turned: 'اترفض',
+  checkYes: 'اتأكد اتسجّلت ولا لأ',
+  checkNo: 'اتأكد اترفض ولا لأ',
+  checking: 'بنتأكد…',
+  unheardYes: 'الرد لسه ماوصلش. اتأكد اتسجّلت ولا لأ',
+  unheardNo: 'الرد لسه ماوصلش. اتأكد اترفض ولا لأ',
   earlyYes: 'ماتسجّلش حاجة. خليك ضاغط لحد ما الزرار يتملي.',
   earlyNo: 'مافيش حاجة اتغيّرت. خليك ضاغط لحد ما الزرار يتملي.',
   armedYes: 'مافيش حاجة هتتسجّل غير لما تضغط تاني.',
@@ -383,12 +394,12 @@ const ar: Copy = {
   reloadPage: 'حمّل من جديد',
   problems: {
     unavailable: [
-      'ماقدرناش نتأكد إنها اتسجلت',
-      'جرّب تاني. هتتبعت كنفس الطلب، فمش هتتسجل مرتين.',
+      'الرد ماوصلش. ممكن تكون اتسجّلت.',
+      'اتأكد الأول. مش هتتسجّل مرتين.',
     ],
     rejectUnavailable: [
-      'ماقدرناش نتأكد إنه اترفض',
-      'جرّب تاني. هيتبعت كنفس الطلب.',
+      'الرد ماوصلش. ممكن يكون الرفض اتسجّل.',
+      'اتأكد الأول. مش هيحصل حاجة تانية.',
     ],
     switched: [
       'إنت داخل بحساب تاني دلوقتي',
@@ -477,7 +488,8 @@ const ar: Copy = {
     close: 'اقفل أو ارجع',
     help: 'القايمة دي',
   },
-  paidYou: 'فلوس {name} وصلتك {when}، برّه LIFTER.',
+  paidYou: '{amount} من {name} وصلوا {when}.',
+  final: 'بعد ما تتسجّل، LIFTER بس اللي تقدر تصححها.',
   firstPay: 'أول دفعة',
   onlyPay: 'السعر كله، ومافيش دفعات تانية',
   inAll: (n) =>

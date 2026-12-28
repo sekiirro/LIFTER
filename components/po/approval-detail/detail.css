@@ -600,6 +600,31 @@
 }
 
 /* ---------------------------------------------------------------- foot */
+.rv .rv-foot {
+  order: 1;
+}
+/* Everything is in sight at once here, so what follows by itself stays with what is decided. */
+@container table (min-width: 541px) {
+  .rv .rv-foot {
+    order: 2;
+  }
+  .rv .rv-after {
+    order: 1;
+  }
+}
+/* On a phone the day, the sentence and the button stand together, and the rest comes after them. */
+@container table (max-width: 540px) {
+  /* Whoever is about to hold it already has the room in which an answer that got lost is explained. */
+  .rv .rv-foot.rv-act:not(:has(.hd-again)) {
+    scroll-margin-block-end: calc(210px + env(safe-area-inset-bottom));
+  }
+  .rv .rv-after {
+    order: 2;
+    margin-block-start: 6px;
+    padding-block-start: 18px;
+    border-block-start: 1px solid var(--hair) !important;
+  }
+}
 /* What the last try meant is over once the next one begins. Its room stays. */
 .rv .rv-acts:has([data-phase='holding']) + .hd-says {
   visibility: hidden;
