@@ -3,7 +3,7 @@
   "pages": {
     "/": {
       "desktop": {
-        "v": "ab5cc779",
+        "v": "ac6a75d8",
         "h": { "en": 1666, "ar": 1692 },
         "en": {
           "wo-workspace": [0, 0, 1280, 1000],
@@ -54,34 +54,10 @@
           "wo-home-title": [0, 56, 992, 1636],
           "wo-home-insights": [20, 156, 952, 776],
           "wo-home-payments": [20, 1374, 952, 262]
-        },
-        "said": {
-          "wo-workspace": { "en": "Workspaces", "ar": "المساحات" },
-          "wo-nav-check-ins": { "en": "Follow-ups", "ar": "المتابعات" },
-          "wo-nav-team": { "en": "Team", "ar": "الفريق" },
-          "wo-nav-exercise-library": {
-            "en": "Exercise library",
-            "ar": "مكتبة التمارين"
-          },
-          "wo-nav-workout-templates": {
-            "en": "Workout templates",
-            "ar": "قوالب التمارين"
-          },
-          "wo-nav-food-library": { "en": "Food library", "ar": "مكتبة الأكل" },
-          "wo-nav-nutrition-templates": {
-            "en": "Nutrition templates",
-            "ar": "قوالب التغذية"
-          },
-          "wo-nav-settings": { "en": "Settings", "ar": "الإعدادات" },
-          "wo-search": {
-            "en": "Page or client Ctrl K, Search",
-            "ar": "صفحة أو عميل Ctrl K، دوّر"
-          },
-          "wo-notifications": { "en": "Priorities", "ar": "الأولويات" }
         }
       },
       "phone": {
-        "v": "1423172c",
+        "v": "1fb73773",
         "bare": 1,
         "h": { "en": 1900, "ar": 1900 },
         "en": {
@@ -133,20 +109,12 @@
           "wo-home-title": [0, 56, 390, 3078],
           "wo-home-insights": [16, 148, 358, 1690],
           "wo-home-payments": [16, 2614, 358, 408]
-        },
-        "said": {
-          "wo-search": { "en": "Search", "ar": "دوّر" },
-          "wo-notifications": { "en": "Priorities", "ar": "الأولويات" },
-          "wo-workspace": {
-            "en": "DS Demo Studio, Home",
-            "ar": "ات استوديو تجريبي، الرئيسية"
-          }
         }
       }
     },
     "/clients": {
       "desktop": {
-        "v": "e2c88ef6",
+        "v": "cd636fef",
         "h": { "en": 1000, "ar": 1000 },
         "en": {
           "wo-workspace": [0, 0, 1280, 1000],
@@ -197,34 +165,10 @@
           "wo-clients-title": [0, 56, 992, 431],
           "wo-clients-search": [32, 136, 928, 50],
           "wo-clients-table": [-33, 187, 992, 214]
-        },
-        "said": {
-          "wo-workspace": { "en": "Workspaces", "ar": "المساحات" },
-          "wo-nav-check-ins": { "en": "Follow-ups", "ar": "المتابعات" },
-          "wo-nav-team": { "en": "Team", "ar": "الفريق" },
-          "wo-nav-exercise-library": {
-            "en": "Exercise library",
-            "ar": "مكتبة التمارين"
-          },
-          "wo-nav-workout-templates": {
-            "en": "Workout templates",
-            "ar": "قوالب التمارين"
-          },
-          "wo-nav-food-library": { "en": "Food library", "ar": "مكتبة الأكل" },
-          "wo-nav-nutrition-templates": {
-            "en": "Nutrition templates",
-            "ar": "قوالب التغذية"
-          },
-          "wo-nav-settings": { "en": "Settings", "ar": "الإعدادات" },
-          "wo-search": {
-            "en": "Page or client Ctrl K, Search",
-            "ar": "صفحة أو عميل Ctrl K، دوّر"
-          },
-          "wo-notifications": { "en": "Priorities", "ar": "الأولويات" }
         }
       },
       "phone": {
-        "v": "85c8dc19",
+        "v": "4aabaf98",
         "bare": 1,
         "h": { "en": 843, "ar": 847 },
         "en": {
@@ -276,20 +220,12 @@
           "wo-clients-title": [0, 56, 390, 715],
           "wo-clients-search": [16, 136, 358, 122],
           "wo-clients-table": [-619, 259, 992, 365]
-        },
-        "said": {
-          "wo-search": { "en": "Search", "ar": "دوّر" },
-          "wo-notifications": { "en": "Priorities", "ar": "الأولويات" },
-          "wo-workspace": {
-            "en": "DS Demo Studio, Home",
-            "ar": "ات استوديو تجريبي، الرئيسية"
-          }
         }
       }
     },
     "/payments": {
       "desktop": {
-        "v": "2ea11f4b",
+        "v": "0580b179",
         "h": { "en": 1077, "ar": 1059 },
         "en": {
           "wo-workspace": [0, 0, 1280, 1000],
@@ -340,34 +276,10 @@
           "wo-payments-ledger": [0, 56, 992, 1003],
           "wo-payments-title": [24, 70, 944, 48],
           "wo-payments-filter": [24, 73, 296, 42]
-        },
-        "said": {
-          "wo-workspace": { "en": "Workspaces", "ar": "المساحات" },
-          "wo-nav-check-ins": { "en": "Follow-ups", "ar": "المتابعات" },
-          "wo-nav-team": { "en": "Team", "ar": "الفريق" },
-          "wo-nav-exercise-library": {
-            "en": "Exercise library",
-            "ar": "مكتبة التمارين"
-          },
-          "wo-nav-workout-templates": {
-            "en": "Workout templates",
-            "ar": "قوالب التمارين"
-          },
-          "wo-nav-food-library": { "en": "Food library", "ar": "مكتبة الأكل" },
-          "wo-nav-nutrition-templates": {
-            "en": "Nutrition templates",
-            "ar": "قوالب التغذية"
-          },
-          "wo-nav-settings": { "en": "Settings", "ar": "الإعدادات" },
-          "wo-search": {
-            "en": "Page or client Ctrl K, Search",
-            "ar": "صفحة أو عميل Ctrl K، دوّر"
-          },
-          "wo-notifications": { "en": "Priorities", "ar": "الأولويات" }
         }
       },
       "phone": {
-        "v": "117816a2",
+        "v": "0c0b1a3a",
         "bare": 1,
         "h": { "en": 1900, "ar": 1900 },
         "en": {
@@ -419,20 +331,12 @@
           "wo-payments-ledger": [0, 56, 390, 2207],
           "wo-payments-title": [24, 70, 342, 148],
           "wo-payments-filter": [24, 168, 342, 50]
-        },
-        "said": {
-          "wo-search": { "en": "Search", "ar": "دوّر" },
-          "wo-notifications": { "en": "Priorities", "ar": "الأولويات" },
-          "wo-workspace": {
-            "en": "DS Demo Studio, Home",
-            "ar": "ات استوديو تجريبي، الرئيسية"
-          }
         }
       }
     },
     "/reports": {
       "desktop": {
-        "v": "f33976c3",
+        "v": "6a0d18f3",
         "h": { "en": 1000, "ar": 1000 },
         "en": {
           "wo-workspace": [0, 0, 1280, 1000],
@@ -483,34 +387,10 @@
           "wo-reports-table": [0, 56, 992, 631],
           "wo-reports-title": [24, 68, 944, 66],
           "wo-reports-tabs": [434, 148, 534, 44]
-        },
-        "said": {
-          "wo-workspace": { "en": "Workspaces", "ar": "المساحات" },
-          "wo-nav-check-ins": { "en": "Follow-ups", "ar": "المتابعات" },
-          "wo-nav-team": { "en": "Team", "ar": "الفريق" },
-          "wo-nav-exercise-library": {
-            "en": "Exercise library",
-            "ar": "مكتبة التمارين"
-          },
-          "wo-nav-workout-templates": {
-            "en": "Workout templates",
-            "ar": "قوالب التمارين"
-          },
-          "wo-nav-food-library": { "en": "Food library", "ar": "مكتبة الأكل" },
-          "wo-nav-nutrition-templates": {
-            "en": "Nutrition templates",
-            "ar": "قوالب التغذية"
-          },
-          "wo-nav-settings": { "en": "Settings", "ar": "الإعدادات" },
-          "wo-search": {
-            "en": "Page or client Ctrl K, Search",
-            "ar": "صفحة أو عميل Ctrl K، دوّر"
-          },
-          "wo-notifications": { "en": "Priorities", "ar": "الأولويات" }
         }
       },
       "phone": {
-        "v": "67a89d5a",
+        "v": "23603075",
         "bare": 1,
         "h": { "en": 1193, "ar": 1193 },
         "en": {
@@ -562,14 +442,6 @@
           "wo-reports-table": [0, 56, 390, 1061],
           "wo-reports-title": [24, 68, 342, 166],
           "wo-reports-tabs": [24, 248, 342, 50]
-        },
-        "said": {
-          "wo-search": { "en": "Search", "ar": "دوّر" },
-          "wo-notifications": { "en": "Priorities", "ar": "الأولويات" },
-          "wo-workspace": {
-            "en": "DS Demo Studio, Home",
-            "ar": "ات استوديو تجريبي، الرئيسية"
-          }
         }
       }
     }
