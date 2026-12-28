@@ -2697,7 +2697,7 @@ begin
     from (
       select i.id as installment_id, s.id as subscription_id, s.client_id,
         coalesce(nullif(btrim(c.name), ''), c.client_code) as client_name,
-        i.created_at, i.amount_minor, coalesce(lp.paid_minor, 0) as paid_minor,
+        s.created_at, i.amount_minor, coalesce(lp.paid_minor, 0) as paid_minor,
         case when i.source_kind = 'renewal_schedule' then i.due_on
           when i.seq = 1 or a.activated_at is null then null
           else ((a.activated_at at time zone 'Africa/Cairo')::date + i.issued_day_offset) end as due_on
@@ -2816,7 +2816,9 @@ begin
     'unread_count', (select count(*) filter (where read_at is null)::integer from all_events),
     'matched_count', (select count(*)::integer from filtered),
     'next_cursor', case when (select more from has_more) then (
-      select jsonb_build_object('created_at', r.created_at, 'event_key', r.event_key)
+      select rtrim(translate(encode(convert_to(
+        jsonb_build_object('created_at', r.created_at, 'event_key', r.event_key)::text,
+        'UTF8'), 'base64'), E'+/\n', '-_'), '=')
       from page_rows r order by r.created_at asc, r.event_key asc limit 1
     ) else null end,
     'items', coalesce((
