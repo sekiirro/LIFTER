@@ -1,0 +1,127 @@
+'use client';
+
+/** What the drawings of the Money page share: the head of the page, groups, how wide the room is. */
+import { ChevronLeft, ChevronRight, Share, type LucideIcon } from 'lucide-react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import type { Money } from '../model';
+import type { Words } from '../words';
+import '../money.css';
+
+export const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+/** Width of an element, before the first paint and whenever it changes. */
+export function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(0);
+  useIso(() => {
+    const el = ref.current;
+    if (!el) return;
+    const read = () => setW(Math.round(el.clientWidth));
+    read();
+    const watch = new ResizeObserver(read);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+/** True once, when a third of it has been on the screen. */
+export function useSeen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (!ref.current) return;
+    const watch = new IntersectionObserver(
+      ([e]) => {
+        if (!e?.isIntersecting) return;
+        setSeen(true);
+        watch.disconnect();
+      },
+      { threshold: 0.3 },
+    );
+    watch.observe(ref.current);
+    return () => watch.disconnect();
+  }, []);
+  return [ref, seen] as const;
+}
+/** A value the latest callback reads without being made again. */
+export function useLatest<A extends unknown[], R>(run: (...a: A) => R) {
+  const ref = useRef(run);
+  useIso(() => {
+    ref.current = run;
+  });
+  return useCallback((...a: A) => ref.current(...a), []);
+}
+
+/** One length with two cuts in it. */
+export function Mark() {
+  return (
+    <span className="mn-mark" aria-hidden>
+      <svg viewBox="0 0 52 52">
+        <rect x="11" y="20" width="19" height="12" rx="2.5" />
+        <rect x="33" y="20" width="4.500" height="12" rx="1.200" />
+        <rect x="40" y="20" width="2" height="12" rx="1" />
+      </svg>
+    </span>
+  );
+}
+export function Head({
+  w,
+  money,
+  children,
+}: {
+  w: Words;
+  money: Money;
+  children?: ReactNode;
+}) {
+  const { t, monthName } = w;
+  const { month } = money;
+  const name = monthName(month.month);
+  return (
+    <header className="mn-head" data-tour="wo-reports-title">
+      <Mark />
+      <div className="mn-name">
+        <h1 tabIndex={-1}>{t.money}</h1>
+        <div className="mn-month">
+          <button type="button" className="mn-icon" aria-label="‹">
+            <ChevronRight size={18} className="mn-back" aria-hidden />
+          </button>
+          <span>{t.upTo(month.upTo, name)}</span>
+          <button type="button" className="mn-icon" aria-disabled aria-label="›">
+            <ChevronLeft size={18} className="mn-back" aria-hidden />
+          </button>
+        </div>
+      </div>
+      {children}
+      <button type="button" className="mn-chip mn-send">
+        <Share size={16} strokeWidth={2.2} aria-hidden />
+        <span>{t.send}</span>
+      </button>
+    </header>
+  );
+}
+export function Sign({
+  icon: Icon,
+  n,
+  children,
+}: {
+  icon: LucideIcon;
+  n?: number;
+  children: ReactNode;
+}) {
+  return (
+    <h2 className="mn-sign">
+      <i aria-hidden>
+        <Icon size={18} strokeWidth={2.2} />
+      </i>
+      <span>{children}</span>
+      {n === undefined ? null : <b>{n.toLocaleString('en-US')}</b>}
+    </h2>
+  );
+}

@@ -48,11 +48,8 @@ const MENU: readonly Group[] = [
   },
   { items: ['settings'] },
 ];
-/**
- * Money opens on Revenue, which leads on to Payments and Reports, until the merged Money page exists (owner decision 2,
- * stream D). Then this becomes '/reports' and '/revenue' leads there.
- */
-const MONEY = '/revenue';
+/** Money is one page (owner decision 2). `/revenue` leads there and keeps gym and month. */
+const MONEY = '/reports';
 const PATHS: Partial<Record<DeckKey, string>> = {
   home: '/',
   priorities: '/priority',
@@ -74,7 +71,7 @@ const PATHS: Partial<Record<DeckKey, string>> = {
 };
 /** Addresses that lead to one of these places. */
 const ALSO: readonly (readonly [string, DeckKey])[] = [
-  ['/reports', 'reports'],
+  ['/revenue', 'reports'],
   ['/workforce/check-ins', 'followups'],
   ['/workforce', 'people'],
   ['/branding', 'settings'],
