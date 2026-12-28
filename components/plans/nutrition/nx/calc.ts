@@ -85,7 +85,6 @@ export type Calc = {
   goal: Goal | null;
   /** This client only, kept apart for each goal, so trying another goal and coming back loses nothing. */
   tweaks: Partial<Record<Goal, Partial<Rules>>>;
-  pregnancy: 'yes' | 'no' | 'unasked';
   swap: { from: string | null; amount: string; to: string | null };
 };
 
@@ -109,7 +108,6 @@ export function startCalc(): Calc {
     met: TRAINING_MET.usual,
     goal: null,
     tweaks: {},
-    pregnancy: 'unasked',
     swap: { from: null, amount: '150', to: null },
   };
 }
@@ -404,8 +402,6 @@ export function solve(
         resting,
         need,
         target,
-        // The question belongs to women only, so an old answer can never reach a man's numbers.
-        pregnancy: body.sex === 'female' ? calc.pregnancy : 'unasked',
         medical: common.medical,
         leanKg: lean,
         trainingKcal: training,
@@ -424,4 +420,85 @@ export function settingFor(
   kg: number,
 ): GoalSetting {
   return { mode, value: goalViews(delta, need, kg)[mode] };
+}
+
+/* ---- What the safety check needs from the calculator ---------------------------------------- */
+
+/** What the coach typed about the person, and how the need is worked out. Nothing about the goal: the check looks at the plan. */
+export type CheckedFacts = Pick<
+  Calc,
+  | 'kg'
+  | 'cm'
+  | 'age'
+  | 'sex'
+  | 'fat'
+  | 'fatKind'
+  | 'life'
+  | 'sessions'
+  | 'minutes'
+  | 'met'
+  | 'factor'
+> & { equation: RmrEquation; method: 'split' | 'multiplier' };
+
+/** The coach's own defaults are already in `solved`, so the server does not have to read them again. */
+export const checkedFacts = (calc: Calc, solved: Solved): CheckedFacts => ({
+  kg: calc.kg,
+  cm: calc.cm,
+  age: calc.age,
+  sex: calc.sex,
+  fat: calc.fat,
+  fatKind: calc.fatKind,
+  life: calc.life,
+  sessions: calc.sessions,
+  minutes: calc.minutes,
+  met: calc.met,
+  factor: calc.factor,
+  equation: solved.equation,
+  method: solved.method,
+});
+
+const EQUATION_IDS: readonly RmrEquation[] = [
+  'mifflin',
+  'ten-haaf',
+  'cunningham-1991',
+  'cunningham-1980',
+  'harris',
+];
+
+/** The same facts as they arrive on the server. null: something in them is not what the calculator sends. */
+export function readCheckedFacts(input: unknown): Calc | null {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  const from = input as Record<string, unknown>;
+  const amount = (key: string) => {
+    const value = from[key];
+    return typeof value === 'number' &&
+      Number.isFinite(value) &&
+      value >= 0 &&
+      value <= 10000
+      ? value
+      : undefined;
+  };
+  const maybe = (key: string) => (from[key] === null ? null : amount(key));
+  const one = <T extends string>(key: string, of: readonly T[]) =>
+    of.find((id) => id === from[key]);
+  const pick = <T extends string>(key: string, of: readonly T[]) =>
+    from[key] === null ? null : one(key, of);
+  const read = {
+    kg: maybe('kg'),
+    cm: maybe('cm'),
+    age: maybe('age'),
+    sex: pick('sex', ['male', 'female'] as const),
+    fat: maybe('fat'),
+    fatKind: pick('fatKind', ['measured', 'estimate'] as const),
+    life: pick('life', ['sedentary', 'light', 'moderate', 'high'] as const),
+    sessions: maybe('sessions'),
+    minutes: maybe('minutes'),
+    met: amount('met'),
+    factor: amount('factor'),
+    equation: one('equation', EQUATION_IDS),
+    method: one('method', ['split', 'multiplier'] as const),
+  };
+  return Object.values(read).includes(undefined)
+    ? null
+    : ({ ...startCalc(), ...read } as Calc);
 }

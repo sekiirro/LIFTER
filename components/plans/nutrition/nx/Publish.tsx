@@ -25,10 +25,16 @@ import type { PublishBlocker } from '../../../../lib/nutrition-lab/types';
 import { loadPublishReadiness, loadRevision } from './actions';
 import { Changes } from './Changes';
 import { guardText, useSolved } from './Calculator';
+import { checkedFacts } from './calc';
 import { ago, no } from './client-words';
 import { count, toArabic } from './commands';
 import { Inside, insideOf } from './Inside';
-import { planSafety, type Safety, type SafetyNote } from './safety';
+import {
+  planSafety,
+  publishGate,
+  type Safety,
+  type SafetyNote,
+} from './safety';
 import { nameOf, newId, useLab, useLabStore, useT } from './store';
 import { alternativeGap, STALE } from './Swap';
 import { useArrival, Window } from './ui';
@@ -155,12 +161,7 @@ function safetyText({ code, days: at }: SafetyNote, t: Words): string {
           'العجز كبير بالنسبة لاحتياج العميل. راجع الهدف.',
           'A large deficit for this client’s daily need. Check the target.',
         )
-      : code === 'pregnancy-unasked'
-        ? t(
-            'سؤال الحمل والرضاعة لسه من غير إجابة. اسألها قبل ما تقلل السعرات.',
-            'Pregnancy or breastfeeding was not answered. Ask first, before a deficit.',
-          )
-        : guardText({ code } as Guard, t);
+      : guardText({ code } as Guard, t);
   return at
     ? t(
         `${at.length === 1 ? 'يوم' : 'أيام'} ${at.join('، ')}: ${said}`,
@@ -203,7 +204,7 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
   const disliked = useLab((s) => s.context.disliked);
   const revisions = useLab((s) => s.revisions);
   const save = useLab((s) => s.save);
-  const pregnancy = useLab((s) => s.calc.pregnancy);
+  const calc = useLab((s) => s.calc);
   const solved = useSolved();
   const { clientName } = lab.get().init;
   const close = () => lab.set({ dialog: null });
@@ -355,10 +356,16 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
     return { look, foods };
   }, [doc, totals, index, profile, disliked, locale, t]);
 
-  const { notes, unchecked } = useMemo(
-    () => planSafety(days(doc), totals, solved, pregnancy),
-    [doc, totals, solved, pregnancy],
+  const safety = useMemo(
+    () => planSafety(days(doc), totals, solved),
+    [doc, totals, solved],
   );
+  const { notes, unchecked } = safety;
+  const gate = publishGate(safety, profile ?? null, totals.missing.size > 0);
+  /* The yes is for exactly what was read. Something new asks again. */
+  const asks = gate.asks.join();
+  const [agreedTo, setAgreedTo] = useState('');
+  const agreed = agreedTo === asks;
   /* Before the answers are here nothing is known to be missing. Without a form there is nothing to compare with, and that
      is said as what stands in the way. */
   const gaps =
@@ -368,14 +375,22 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
   const safe = !notes.length && !gaps.length;
 
   const published = before !== undefined && lab.isPublished();
-  const blocked = Boolean(blockers?.length) || !foods.length;
+  const barred = Boolean(blockers?.length) || !foods.length;
+  const stopped = gate.stops.length > 0;
+  const blocked = barred || stopped;
+  /* The answers decide what there is to agree to, so nothing is asked before they are here. */
+  const asking =
+    blockers !== undefined && !blocked && !published && gate.asks.length > 0;
   const live = revisions[0];
   const alone = !live && !look.length && safe;
   const publish = async () => {
     if (state === 'busy' || state === 'done') return;
     if (!key.current) key.current = newId();
     setState('busy');
-    const result = await lab.publish(key.current);
+    const result = await lab.publish(key.current, {
+      facts: checkedFacts(calc, solved),
+      agreed: gate.asks,
+    });
     if (result === 'ok') {
       setState('done');
       return;
@@ -397,10 +412,16 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                 'الخطة اتعدلت من مكان تاني. اقفل وافتح المراجعة تاني.',
                 'The plan changed elsewhere. Close and review again.',
               )
-            : t(
-                'النشر ما كملش، والعميل لسه عنده النسخة القديمة. جرّب تاني.',
-                'Publishing did not finish. The client still has the old version. Try again.',
-              ),
+            : result === 'safety_blocked' ||
+                result === 'safety_not_acknowledged'
+              ? t(
+                  'تنبيهات السلامة اتغيرت. اقفل وافتح المراجعة تاني.',
+                  'The safety warnings changed. Close and review again.',
+                )
+              : t(
+                  'النشر ما كملش، والعميل لسه عنده النسخة القديمة. جرّب تاني.',
+                  'Publishing did not finish. The client still has the old version. Try again.',
+                ),
     );
     setState('failed');
   };
@@ -441,12 +462,22 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                       'العميل عنده نفس النسخة دي بالظبط.',
                       'The client already has exactly this version.',
                     )
-                  : blocked
-                    ? ''
-                    : t(
-                        'اضغط مطوّل لحد ما يكمل.',
-                        'Press and hold until it fills.',
-                      )}
+                  : stopped && !barred
+                    ? t(
+                        'فيه تنبيه خطير موقف النشر.',
+                        'A critical warning stops publishing.',
+                      )
+                    : blocked
+                      ? ''
+                      : asking && !agreed
+                        ? t(
+                            'علّم إنك راجعت التنبيهات الأول.',
+                            'First confirm that you reviewed the warnings.',
+                          )
+                        : t(
+                            'اضغط مطوّل لحد ما يكمل.',
+                            'Press and hold until it fills.',
+                          )}
             </span>
             <HoldButton
               asking={t('اضغط تاني لتأكيد النشر', 'Press again to confirm')}
@@ -454,6 +485,7 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
               busy={state === 'busy'}
               disabled={
                 blocked ||
+                (asking && !agreed) ||
                 published ||
                 blockers === undefined ||
                 save === 'conflict'
@@ -543,7 +575,7 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                         <span>
                           {note.level === 'stop' && (
                             <span className="sr-only">
-                              {t('مهم: ', 'Important: ')}
+                              {t('بيوقف النشر: ', 'Stops publishing: ')}
                             </span>
                           )}
                           {safetyText(note, t)}
@@ -576,6 +608,34 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                     ))}
                   </ul>
                 </section>
+              )}
+              {stopped && (
+                <p className="nx-guard" data-level="stop">
+                  <TriangleAlert size={16} aria-hidden />
+                  <span>
+                    {t(
+                      'الخطة مش هتتبعت طول ما فيه تنبيه خطير. عدّل الخطة، أو صحّح بيانات العميل في الحاسبة لو غلط.',
+                      'The plan cannot be sent while a critical warning is there. Change the plan, or correct the client’s details in the calculator if they are wrong.',
+                    )}
+                  </span>
+                </p>
+              )}
+              {asking && (
+                <label className="nx-agree">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(event) =>
+                      setAgreedTo(event.target.checked ? asks : '')
+                    }
+                  />
+                  <span>
+                    {t(
+                      'راجعت التنبيهات اللي فوق، وعايز أنشر الخطة.',
+                      'I reviewed the warnings above and want to publish.',
+                    )}
+                  </span>
+                </label>
               )}
               {live && (
                 <section>

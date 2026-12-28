@@ -165,6 +165,26 @@
   font-weight: 660;
   margin: 0 0 6px;
 }
+/* One yes for everything above it: the whole line is the target. */
+.nx-agree {
+  display: flex;
+  min-block-size: 44px;
+  align-items: center;
+  border-radius: 12px;
+  background: var(--well);
+  cursor: pointer;
+  font-size: var(--t-meta);
+  gap: 9px;
+  line-height: 1.5;
+  padding: 8px 11px;
+}
+.nx-agree > input {
+  flex: none;
+  accent-color: var(--tint-fill);
+  block-size: 18px;
+  inline-size: 18px;
+  margin: 0;
+}
 #nx-safety > .nx-quiet {
   margin: 0 0 6px;
 }

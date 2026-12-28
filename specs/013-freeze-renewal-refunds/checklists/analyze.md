@@ -536,3 +536,8 @@ Compared this change with its base commit, line by line, for `spec.md`, `plan.md
 
 - **Changed:** The design note, and pointers to the two refund addenda of 2026-12-27.
 - **Result:** Found: (1) FR-014, FR-019, PO-1 and SC-005 make the first refund terminal, the addendum only a full one: resolved by the pointer. (2) The partial-refund addendum still said that an upgrade after a refund and a downgrade were undecided, while the second addendum decides both: corrected here. (3) FR-038 credits the original payment alone after a renewal; the addendum lowers that only when money went back in the renewed term, so SC-034 holds as written. (4) FR-038/039 add a new term to a renewed one; the addendum keeps the last day only for the way back up from a smaller package of the same term and length. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.
+
+## 2026-12-28 Analyze: owner decisions after the redesign PRs
+
+- **Changed:** The downgrade addendum quotes the owner's approval of the rules as implemented.
+- **Result:** Compared with the addendum and `20270328010500_review_corrections`: refunds and hand-set dates count for the current term only, and Sales keeps its point. No conflict. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

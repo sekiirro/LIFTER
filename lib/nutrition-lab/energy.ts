@@ -221,8 +221,12 @@ export const LARGE_DEFICIT = 0.3;
 
 /* ---- Notes for the coach -------------------------------------------------------------------- */
 
+/**
+ * `stop` blocks publishing, `care` has to be acknowledged first, `info` is only said (owner, 2026-12-28). Which warning is
+ * which is provisional until the clinical review: `specs/018-nutrition-planner/addendum-safety-before-publishing-2026-12-28.md`.
+ */
 export type Guard =
-  | { level: 'stop'; code: 'under-18' | 'pregnancy' | 'underweight-loss' }
+  | { level: 'stop'; code: 'under-18' | 'underweight-loss' }
   | { level: 'stop'; code: 'below-800' }
   | {
       level: 'care';
@@ -243,7 +247,6 @@ export function guards(input: {
   resting: number;
   need: number;
   target: number;
-  pregnancy: 'yes' | 'no' | 'unasked';
   medical: boolean;
   /** Only when body fat was measured. */
   leanKg?: number | null;
@@ -255,7 +258,6 @@ export function guards(input: {
   const deficit = need - target;
   const pace = -goalViews(-deficit, need, body.kg).pace;
   if (body.age < 18) out.push({ level: 'stop', code: 'under-18' });
-  if (input.pregnancy === 'yes') out.push({ level: 'stop', code: 'pregnancy' });
   if (index < 18.5 && deficit > 0)
     out.push({ level: 'stop', code: 'underweight-loss' });
   else if (index < 18.5) out.push({ level: 'care', code: 'underweight' });

@@ -56,7 +56,7 @@ const review = (
     ),
   } as unknown as Totals;
   const calc = { ...startCalc(), ...patch };
-  const out = planSafety(list, totals, solve(calc, person), calc.pregnancy);
+  const out = planSafety(list, totals, solve(calc, person));
   return {
     ...out,
     stop: out.notes.filter((n) => n.level === 'stop').map((n) => n.code),
@@ -96,22 +96,6 @@ describe('what the review says before a plan is sent', () => {
       dateOfBirth: fact(`${year - 16}-01-01`),
     });
     expect(review([{ target: 2600 }], person).stop).toContain('under-18');
-  });
-
-  it('pregnancy is said for a woman, never for a man', () => {
-    const woman = profile({ sex: fact('female') });
-    const yes = { pregnancy: 'yes' as const };
-    expect(review([{ target: 2100 }], woman, yes).stop).toContain('pregnancy');
-    expect(review([{ target: 2100 }], profile(), yes).stop).toEqual([]);
-  });
-
-  it('an unanswered pregnancy question is a reminder, and only with a deficit', () => {
-    const woman = profile({ sex: fact('female') });
-    const hers = solve(startCalc(), woman).result!.need;
-    const cut = [{ target: Math.round(hers - 400) }];
-    expect(review(cut, woman).care).toContain('pregnancy-unasked');
-    expect(review(cut, woman, { pregnancy: 'no' }).care).toEqual([]);
-    expect(review([{ target: Math.round(hers) }], woman).care).toEqual([]);
   });
 
   it('under 800 is said for a target, for food written by hand and for a rest day', () => {

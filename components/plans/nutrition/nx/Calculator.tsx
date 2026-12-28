@@ -260,11 +260,6 @@ export function guardText(guard: Guard, t: T): string {
         'أقل من 18 سنة: المعادلات دي للكبار بس. لازم متخصص يتابعه.',
         'Under 18: these equations are for adults. A specialist is needed.',
       );
-    case 'pregnancy':
-      return t(
-        'حمل أو رضاعة: مينفعش نقلل سعرات من غير دكتور.',
-        'Pregnancy or breastfeeding: no deficit without a doctor.',
-      );
     case 'underweight-loss':
       return t(
         'الوزن أقل من الطبيعي، والسعرات دي بتنزله أكتر.',
@@ -527,21 +522,6 @@ function BodyLine({ solved }: { solved: Solved }) {
           ]}
         />
       </div>
-      {sex === 'female' && (
-        <div className="nx-pair">
-          <span>{t('حامل أو بترضع؟', 'Pregnant or breastfeeding?')}</span>
-          <Segmented
-            size="sm"
-            label={t('حمل أو رضاعة', 'Pregnancy or breastfeeding')}
-            value={calc.pregnancy}
-            onChange={(pregnancy) => set({ pregnancy })}
-            options={[
-              { value: 'no', label: t('لأ', 'No') },
-              { value: 'yes', label: t('أيوه', 'Yes') },
-            ]}
-          />
-        </div>
-      )}
       <div className="nx-fat">
         <header>
           <span>{t('نسبة الدهون', 'Body fat')}</span>

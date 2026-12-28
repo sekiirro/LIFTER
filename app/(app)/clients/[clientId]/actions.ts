@@ -80,6 +80,8 @@ export async function readyAndPublishPlanAction(
     return { status: 'not_permitted' };
   if (root.data.plan_kind !== 'workout' && root.data.plan_kind !== 'nutrition')
     return { status: 'unavailable' };
+  /* A nutrition plan is sent from its own review, where the safety check is. */
+  if (root.data.plan_kind === 'nutrition') return { status: 'unavailable' };
   const result = await readyAndPublishPlan(
     client,
     request,

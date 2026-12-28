@@ -82,6 +82,7 @@ import {
   LINES,
   startCalc,
   type Calc,
+  type CheckedFacts,
   type Goal,
   type GoalPresets,
   type Rules,
@@ -1323,7 +1324,10 @@ export function createLab(given: LabInit) {
     });
   }
 
-  async function publish(operationKey: string) {
+  async function publish(
+    operationKey: string,
+    review: { facts: CheckedFacts; agreed: string[] },
+  ) {
     if (!(await flush()) || !state.planId) return 'unsaved' as const;
     const result = await writeNutritionLab({
       mode: 'publish',
@@ -1334,6 +1338,7 @@ export function createLab(given: LabInit) {
       operationKey,
       title: '',
       document: null,
+      review,
     }).catch(() => ({ status: 'unavailable' as const }));
     if (result.status === 'ok') {
       const planId = state.planId;

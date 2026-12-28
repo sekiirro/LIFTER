@@ -428,3 +428,9 @@ No publication blockers related to training/rest-day meals. Keep unrelated nutri
 - A plan's name is `title`. Food items can be replaced in place and reordered within their meal.
 - Publishing is unchanged: the existing delivery gate applies; a refusal keeps the draft and says why.
 - Not in scope for lack of data: food category filters (the catalog stores no category).
+
+## Owner decision, 2026-12-28: safety before publishing
+
+- A critical safety warning blocks publishing a nutrition plan. Every other warning, and every fact that could not be checked, has to be acknowledged first. The classification is provisional until the clinical review (`DP-10` in `docs/13-production-readiness.md`).
+- This adds to the existing delivery gate, which stays as it is, and supersedes "Publishing is unchanged" in the S93 section above for this one point.
+- Rules, limits and the removal of the calculator's pregnancy question: [safety addendum](addendum-safety-before-publishing-2026-12-28.md).
