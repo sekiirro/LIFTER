@@ -36,11 +36,7 @@ vi.mock('../../lib/priorities/actions', () => ({
 }));
 
 import { PaymentsBoard } from '../../components/payments-wo/PaymentsBoard';
-import { getMessages } from '../../lib/i18n';
-import type {
-  WorkspacePaymentQueueItem,
-  WorkspacePaymentsLedgerPageResult,
-} from '../../lib/registration-approval/read';
+import type { WorkspacePaymentsLedgerPageResult } from '../../lib/registration-approval/read';
 import type { LedgerRow } from '../../lib/registration-approval/ledger';
 import { loadPriorities, usePriorities } from '../../lib/priorities/store';
 
@@ -74,20 +70,6 @@ function makeRow(i: number): LedgerRow {
     ],
     upgrades: [],
     events: [],
-  };
-}
-
-function makeQueueItem(i: number): WorkspacePaymentQueueItem {
-  return {
-    client_id: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
-    subscription_id: `10000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
-    name: `Client ${i}`,
-    approval_state: 'approved',
-    payment_status: 'installment',
-    package_name: 'Standard 90d',
-    price_minor: '100000',
-    currency: 'EGP',
-    unpaid_by_currency: [{ currency: 'EGP', unpaid_minor: '50000' }],
   };
 }
 
