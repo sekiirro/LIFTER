@@ -138,20 +138,29 @@ export default async function ClientDirectoryPage({
     Number.isSafeInteger(rawWithin) && rawWithin >= 1 && rawWithin <= 8760
       ? rawWithin
       : undefined;
-  const initialStatusExpiring =
-    !trainerView && params.status === 'expiring';
-  /* Home counts the active clients of a package, whatever its versions are called; the list opens on exactly those. */
-  const packs =
-    !trainerView && typeof params.package === 'string' && isUuid(params.package)
-      ? ((await packageOptions(client, workspaceId, params.package)) ?? [])
-      : [];
+  const initialStatusExpiring = !trainerView && params.status === 'expiring';
+  // ERR-02: a failed load is its own state (not empty, not 404) and its Retry re-runs the server load.
+  const failed = () => (
+    <main className="w-full min-w-0 space-y-4 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-14">
+      <PageHeader icon={<Users />} title={clientsTableCopy(locale).title} />
+      <ClientsLoadError locale={locale} />
+    </main>
+  );
+  /* Home counts the active clients of a package, whatever its versions are called; the list opens on exactly those. Never
+     on everybody: a package that can't be read says so, and one this gym doesn't have is a wrong link. */
+  const wanted = trainerView ? undefined : params.package;
+  if (wanted !== undefined && (typeof wanted !== 'string' || !isUuid(wanted)))
+    notFound();
+  const packs = wanted ? await packageOptions(client, workspaceId, wanted) : [];
+  if (!packs) return failed();
+  if (wanted && !packs.length) notFound();
   const asked: FilterState = {
     ...EMPTY_FILTERS,
     trainerIds: trainerId ? [trainerId] : [],
     packageIds: packs.map((p) => p.key),
     status: initialStatusExpiring
       ? ['expiring']
-      : packs.length
+      : wanted
         ? ['active', 'expiring']
         : [],
   };
@@ -192,14 +201,7 @@ export default async function ClientDirectoryPage({
   if (loaded.status === 'not_permitted' || loaded.status === 'invalid_input')
     notFound();
   const canAdd = authorize(actor, 'approve_registration', workspaceId);
-  if (loaded.status !== 'ok')
-    // ERR-02: a failed load is its own state (not empty, not 404) and its Retry re-runs the server load.
-    return (
-      <main className="w-full min-w-0 space-y-4 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-14">
-        <PageHeader icon={<Users />} title={clientsTableCopy(locale).title} />
-        <ClientsLoadError locale={locale} />
-      </main>
-    );
+  if (loaded.status !== 'ok') return failed();
   // P04b + S92 BE-07: per-user column layout, Package facets and Trainer facets are loaded with the page so the first paint is final.
   const [prefs, facets, trainerFacets] = await Promise.all([
     getClientTablePreferences({ workspaceId, tableKey: 'clients' }),

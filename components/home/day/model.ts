@@ -23,10 +23,16 @@ export type Item = {
   amountMinor?: string;
   currency?: string;
   pack: string;
-  /** Second of three payments, and so on. */
+  /** Second of three payments, and so on. For the words only: a renewal starts again at one, and a cancelled one is left out. */
   part?: readonly [number, number];
   /** What recording an instalment has to name, so a changed one is refused. */
-  pay?: { subscription: string; revision: number; event: string | null };
+  pay?: {
+    subscription: string;
+    /** Its own running number in the subscription, which goes on after a renewal. Never `part`. */
+    seq: number;
+    revision: number;
+    event: string | null;
+  };
 };
 export type Work = {
   client: string;

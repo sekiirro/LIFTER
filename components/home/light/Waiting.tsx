@@ -13,7 +13,7 @@ const Bar = ({ w, h = 14 }: { w: number | string; h?: number }) => (
 export function Waiting({ locale }: { locale: Locale }) {
   const t = lightWords(locale);
   return (
-    <main className="hm" data-home-dashboard lang={locale} aria-busy="true">
+    <main className="hm" lang={locale} aria-busy="true">
       <header className="hm-head">
         <Mark />
         <div className="hm-name">

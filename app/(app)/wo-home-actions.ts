@@ -103,7 +103,7 @@ export async function recordFromHomeAction(
     subscriptionId: item.pay.subscription,
     obligationId: item.id,
     requestKey: key,
-    expectedInstallmentSeq: item.part?.[0],
+    expectedInstallmentSeq: item.pay.seq,
     expectedRevision: item.pay.revision,
     expectedPreviousEventId: item.pay.event,
     expectedAmountMinor: item.amountMinor,

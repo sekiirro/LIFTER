@@ -41,7 +41,6 @@ function Whole() {
     <main
       ref={root}
       className="hm"
-      data-home-dashboard
       data-tour="wo-home-title"
       data-quiet={quiet(day) || undefined}
       lang={locale}

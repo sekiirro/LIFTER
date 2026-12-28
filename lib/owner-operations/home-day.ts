@@ -93,6 +93,7 @@ const instalment = (x: Raw): Item => {
     part: [count(part[0]), count(part[1])],
     pay: {
       subscription: text(x.subscription_id),
+      seq: count(x.seq),
       revision: count(x.revision),
       event: maybe(x.tail_event_id),
     },

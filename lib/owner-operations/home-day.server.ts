@@ -112,7 +112,8 @@ export async function readHomeItem(
   if (
     typeof now.amount_minor !== 'string' ||
     typeof now.currency !== 'string' ||
-    !Number.isSafeInteger(now.revision)
+    !Number.isSafeInteger(now.revision) ||
+    !Number.isSafeInteger(now.seq)
   )
     return undefined;
   return {
@@ -121,6 +122,7 @@ export async function readHomeItem(
     currency: now.currency,
     pay: {
       ...item.pay,
+      seq: now.seq as number,
       revision: now.revision as number,
       event: typeof now.tail_event_id === 'string' ? now.tail_event_id : null,
     },

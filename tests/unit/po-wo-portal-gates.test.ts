@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   loadPlatformClientDirectoryV2: vi.fn(),
   getClientTablePreferences: vi.fn(),
   loadClientFilterOptions: vi.fn(),
+  packageOptions: vi.fn(),
   loadClientTrainerFacets: vi.fn(),
 }));
 
@@ -51,6 +52,7 @@ vi.mock('../../lib/client-directory/preferences', () => ({
 }));
 vi.mock('../../lib/client-directory/filter-options', () => ({
   loadClientFilterOptions: mocks.loadClientFilterOptions,
+  packageOptions: mocks.packageOptions,
   groupPackageVersions: () => [],
 }));
 vi.mock('../../lib/client-directory/trainer-facets', () => ({
@@ -222,6 +224,50 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     await expect(
       ClientsPage({ searchParams: Promise.resolve({ workspace: CAIRO_ID }) }),
     ).rejects.toThrow('404');
+  });
+
+  it('never opens everybody when a package is asked for and cannot be listed', async () => {
+    const VERSION = '22222222-2222-4222-8222-222222222222';
+    mocks.session.mockResolvedValue({
+      from: () => ({
+        select: () => ({
+          order: async () => ({
+            data: [{ id: CAIRO_ID, name: 'P9 Cairo Studio' }],
+            error: null,
+          }),
+        }),
+      }),
+    });
+    mocks.actor.mockResolvedValue({
+      ...foreignWo,
+      activeWorkspaceIds: [CAIRO_ID],
+    });
+    const open = (pack: string) =>
+      ClientsPage({
+        searchParams: Promise.resolve({ workspace: CAIRO_ID, package: pack }),
+      });
+    mocks.loadClientDirectoryV2.mockClear();
+    /* Could not be read: said, with a way to try again. */
+    mocks.packageOptions.mockResolvedValueOnce(null);
+    expect(renderToStaticMarkup(await open(OTHER_ID))).toContain(
+      'data-testid="clients-load-error"',
+    );
+    /* Another gym's, or none at all. */
+    mocks.packageOptions.mockResolvedValueOnce([]);
+    await expect(open(OTHER_ID)).rejects.toThrow('404');
+    await expect(open('abc')).rejects.toThrow('404');
+    expect(mocks.loadClientDirectoryV2).not.toHaveBeenCalled();
+    /* Its own: only that package’s versions, and nobody whose term is over or frozen. */
+    mocks.packageOptions.mockResolvedValueOnce([
+      { key: 'standard', versionIds: [VERSION] },
+    ]);
+    await open(OTHER_ID);
+    expect(mocks.loadClientDirectoryV2.mock.calls[0]![2]).toMatchObject({
+      filters: {
+        packageVersionIds: [VERSION],
+        status: ['active', 'future', 'expiring'],
+      },
+    });
   });
 
   it('opens every workspace with exactly the clients an overview link counted', async () => {

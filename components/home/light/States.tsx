@@ -109,7 +109,7 @@ export function Dead() {
   const { asking, again } = useDay();
   const { t, locale } = useLight();
   return (
-    <main className="hm" data-home-dashboard lang={locale}>
+    <main className="hm" lang={locale}>
       <section className="hm-hello" role="alert" data-bad>
         <i aria-hidden>
           <CircleAlert size={30} strokeWidth={2} />

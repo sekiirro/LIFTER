@@ -169,7 +169,14 @@ function build(
     client: `p${i + 1}`,
     since: dayAt(-f.days),
     ...(f.kind === 'payment'
-      ? { pay: { subscription: `s${i + 1}`, revision: 0, event: null } }
+      ? {
+          pay: {
+            subscription: `s${i + 1}`,
+            seq: i + 1,
+            revision: 0,
+            event: null,
+          },
+        }
       : {}),
   }));
   const n = (k: Kind) => items.filter((i) => i.kind === k).length;

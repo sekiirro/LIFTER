@@ -43,9 +43,11 @@ const turns = () => ({
         amount_minor: '84000',
         currency: 'EGP',
         package_name: 'Egypt · Level 2',
+        /* The second of a renewal: the subscription's fifth. */
         part: [2, 3],
         due_on: '2026-12-16',
         subscription_id: ID,
+        seq: 5,
         revision: 0,
         tail_event_id: null,
       },
@@ -145,9 +147,11 @@ describe('what the server answers', () => {
     expect(d.you!.items[0]!.username).toBe('@mariam_adel');
     expect(d.you!.items[1]!.pay).toEqual({
       subscription: ID,
+      seq: 5,
       revision: 0,
       event: null,
     });
+    expect(d.you!.items[1]!.part).toEqual([2, 3]);
     expect(d.team).toMatchObject({ waiting: 9, rest: 1, unled: 3 });
     expect(d.team!.list[0]!.figure.head).toBeTruthy();
     expect(d.money).toMatchObject({ paid: '140000', previous: '50000' });
@@ -168,6 +172,9 @@ describe('what the server answers', () => {
     const t = turns();
     (t.you as { approvals: unknown }).approvals = '7';
     expect(parseTurns(t)).toBeNull();
+    const u = turns();
+    delete (u.you.installments[0] as { seq?: number }).seq;
+    expect(parseTurns(u)).toBeNull();
     const m = month();
     m.month.stays_minor = '1';
     expect(parseMonth(m)).toBeNull();
