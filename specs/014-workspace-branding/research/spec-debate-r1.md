@@ -11,14 +11,17 @@
 The source texts below are preserved for review traceability. The critique is reproduced verbatim.
 
 ## Architect v0 draft
+
 # F14 — Workspace branding: draft, preview, publish (Claude initial draft v0)
 
 Status: architect draft for Sol critique. Not PO-approved. Numbering: F14 so the F11 spec's forward reference "F13 freeze, renewal and refunds" stays valid (architect choice; PO may renumber). Sources: BRD-02 "Workspace branding", BRD-04.2, PRD-01 WO console, PRD-02 (branded registration form only), DR-01, D-18, DESIGN.md §2/§11/§12, specs/002-design-system (BrandScope, contrast guard), F10 ND-F10-4, traceability AT-BRD-01/02, constitution IV/V/VIII.
 
 ## 1. Problem and scope
+
 Workspace Owners must edit their workspace's visual identity, preview it, and publish it without PO approval (BRD-02). The only public surface in LIFTER is the token-gated registration page (BRD-04.2, PRD-02), which today shows the workspace name only (ND-F10-4).
 
 **In scope**
+
 - B1 Branding draft per workspace: brand color (single hex; D-18 contrast guard in light AND dark), display name AR/EN, logo image, optional short bilingual welcome line on the registration page (length-capped; not marketing).
 - B2 Preview: staff-only render of the registration page and app-shell brand surfaces with the draft, in AR/EN × light/dark × mobile/desktop, using the real components with sample (non-token) data.
 - B3 Publish: creates an immutable published branding version; the registration page and in-app brand surfaces use only the latest published version (AT-BRD-01: draft never visible on live registration). Revert = publish a copy of an older version (no mutation of history).
@@ -28,6 +31,7 @@ Workspace Owners must edit their workspace's visual identity, preview it, and pu
 **Out of scope**: public marketing/landing/FAQ/price/contact pages (BRD-04.2 forbids); client portal theming beyond shared brand tokens (P4); custom fonts; per-mode separate brand colors (DESIGN.md §11.1 open); hero imagery beyond the logo unless PO approves (see O4); PO approval workflow (BRD: none).
 
 ## 2. Requirements (draft)
+
 - FR-01 Capability: NEW `manage_branding` for workspace_owner and platform_owner (PO platform-wide). This IS a capability-matrix change → requires PO approval (O1). Sales/Trainer: none.
 - FR-02 Two walls: app `authorize()` + DB SECURITY DEFINER RPCs (`search_path=''`, postgres-owned, EXECUTE to `authenticated`), forced RLS, zero direct grants.
 - FR-03 Color: server-side validation of `#RRGGBB`; reuse the existing contrast guard (lib/design + BrandScope) so text-on-brand and brand-on-surface meet WCAG 2.2 AA in both modes; failing colors are rejected with the guard's explanation, or auto-adjusted on-text color only if DESIGN.md already specifies that (else design gap).
@@ -39,9 +43,11 @@ Workspace Owners must edit their workspace's visual identity, preview it, and pu
 - FR-09 Frontend design gate applies to editor, preview and registration page.
 
 ## 3. Entities
+
 `workspace_branding_drafts` (workspace_id PK, fields, updated_by/at) · `workspace_branding_versions` (id, workspace_id, version_no, fields snapshot, logo_sha256, published_by/at; immutable) · `branding_assets` (sha256 PK, workspace_id, mime, bytes|storage path, size) · workspace current pointer `published_branding_version_id`.
 
 ## 4. Open decisions for PO (do not assume)
+
 - O1 Approve new capability `manage_branding` for WO + PO only?
 - O2 Exact editable fields: color, AR/EN display name, logo, welcome line — anything else ("theme", "hero/branding elements" in BRD-02)?
 - O3 Welcome line: allowed at all on the registration page (BRD-04.2 "only identity + form")? Max length; forbid URLs/phones?
@@ -80,6 +86,7 @@ Prefer **A**, private Storage with a bounded token-validating logo proxy: aligns
 **Open-decision corrections**
 
 O1 should confirm matrix alignment, not reopen WO branding authority (BRD-02). Consolidate O2–O4 into permitted identity content; marketing remains excluded. O5 needs explicit rollout scope. Correct O6’s §11 attribution: layout/logo dimensions are unspecified design work; contrast derivation already exists. Add PO decisions on bilingual field obligations, live-form publication behavior and user-visible conflict/revert semantics. Storage, grants, decoding limits, cache mechanics and locking belong to the architect; genuine unresolved DESIGN.md choices remain explicitly open.
+
 ## Architect response r1
 
 # F14 Workspace branding — Spec debate round 1: architect response (Claude) → v1 decisions
@@ -99,11 +106,13 @@ Sol Medium critique (thread 01a183d7-86a0-7ca1-a226-d098a5bbf4e5) verified at a1
 11. ACCEPT. Welcome text out of assumed scope pending PO; identity-only registration surface; no navigation invention.
 
 ## Logo storage (architect recommendation; PO confirms because option A changes the approved dev/CI stack)
+
 - **Recommended B′:** stripped ≤ 64 KiB PNG/WebP bytea in Postgres, embedded as a data URI in the token-validated registration response (no separate public asset endpoint → no hash-URL bypass, no caching surface). Capacity: 64 KiB × (versions kept) per workspace; at 50 workspaces × 10 versions ≈ 32 MiB worst case. Free-tier DB 500 MB.
 - A: private Supabase Storage + token-validating proxy — better long-term capacity, but requires enabling `storage-api` in the default local/CI stack (today excluded by PO-approved flags; Storage tests are isolated-local only) and hosted Storage verification.
 - C: defer logo (needs PO sequencing approval; BRD-02 lists logo).
 
 ## Final PO decision list (F14)
+
 - P1 Approve capability `manage_branding` for WO (own workspace) + PO (platform-wide); none for Sales/Trainer. (Aligns the matrix with BRD-02; not a re-ask of WO authority.)
 - P2 Permitted identity content on the registration page: color + AR/EN display name + logo only (recommended), or also a short welcome line (length? no URLs/phones), or a hero image/banner?
 - P3 Bilingual obligations: must both AR and EN display names be filled, or is fallback to one allowed?

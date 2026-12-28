@@ -13,14 +13,14 @@ Motion here has four jobs: show where something came from, confirm that a touch 
 - **Numbers can roll** when they change in front of the person, not on every page load. Verify installed dependencies.
 - **Charts may draw once** in under 600 ms. Data is readable from the first frame.
 
-| Moment | In | Out |
-|---|---|---|
-| Tooltip | 120 | 80 |
-| Menu, popover | 180 to 200 | 120 to 140 |
-| Dialog, toast | 220 to 260 | 160 to 180 |
-| Panel, sheet | 300 to 360, or a spring | 220 to 260 |
+| Moment                           | In                                    | Out                          |
+| -------------------------------- | ------------------------------------- | ---------------------------- |
+| Tooltip                          | 120                                   | 80                           |
+| Menu, popover                    | 180 to 200                            | 120 to 140                   |
+| Dialog, toast                    | 220 to 260                            | 160 to 180                   |
+| Panel, sheet                     | 300 to 360, or a spring               | 220 to 260                   |
 | A whole place opens from its row | 450 to 750 on a spring without bounce | The same way back, no slower |
-| A celebration | up to 800, rare | |
+| A celebration                    | up to 800, rare                       |                              |
 
 Milliseconds. Candidate values, confirm with `npm run design:value`. Enter with `cubic-bezier(0.23, 1, 0.32, 1)`. Animate `transform`, `opacity` and, sparingly, `filter`. Use the `motion` package. The repo also carries `framer-motion`: do not add new imports of it.
 

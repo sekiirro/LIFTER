@@ -16,11 +16,11 @@ A screen normally needs five or six of them. More than that usually means hierar
 
 Figures of 44 to 72 px are experimental. Use them only in a visibly marked Lab prototype, as local values in that prototype. They need a reviewed and owner-approved semantic token before any shipping screen uses them. Until then a shipping screen leads with the largest suitable one of the 55 roles plus space, surface and position. The names below are proposals and no such token exists. The two smaller rows are proposals too: outside a prototype use one of the 55 roles.
 
-| Token | Phone to wide | Use |
-|---|---|---|
-| `--lx-figure-hero` | 44 to 72 px | The one figure or phrase that leads |
-| `--lx-figure-1` | 32 to 44 px | Main value of an important card |
-| `--lx-figure-2` | 24 to 30 px | Supporting values |
+| Token              | Phone to wide | Use                                 |
+| ------------------ | ------------- | ----------------------------------- |
+| `--lx-figure-hero` | 44 to 72 px   | The one figure or phrase that leads |
+| `--lx-figure-1`    | 32 to 44 px   | Main value of an important card     |
+| `--lx-figure-2`    | 24 to 30 px   | Supporting values                   |
 
 Figures: bold, slightly tight tracking in Latin, tabular digits where values line up or tick. Make units and decimals smaller and quieter than the number. SF Pro Rounded suits rings, reps and playful client moments, not finance.
 

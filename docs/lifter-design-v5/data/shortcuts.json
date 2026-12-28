@@ -3,11 +3,7 @@
   "mod": "Meta on macOS, Ctrl on Windows",
   "hintMs": 300,
   "timeoutMs": 1200,
-  "exclusive": [
-    "workout",
-    "nutrition",
-    "forms"
-  ],
+  "exclusive": ["workout", "nutrition", "forms"],
   "commands": [
     {
       "id": "global.commands",
@@ -18,18 +14,9 @@
       "when": "allowed actions exist",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp",
-        "public"
-      ],
+      "portals": ["po", "wo", "tp", "cp", "public"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Commands",
-        "الأوامر"
-      ],
+      "keywords": ["Commands", "الأوامر"],
       "description": "allowed actions exist",
       "focus": "eligible layer",
       "selection": "context",
@@ -49,18 +36,9 @@
       "when": "outside typing",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp",
-        "public"
-      ],
+      "portals": ["po", "wo", "tp", "cp", "public"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Shortcuts",
-        "الاختصارات"
-      ],
+      "keywords": ["Shortcuts", "الاختصارات"],
       "description": "outside typing",
       "focus": "eligible layer",
       "selection": "context",
@@ -69,9 +47,7 @@
       "undo": "only when supported",
       "visibleAlternative": "Shortcuts",
       "match": "key",
-      "aliases": [
-        "؟"
-      ]
+      "aliases": ["؟"]
     },
     {
       "id": "global.search",
@@ -82,18 +58,9 @@
       "when": "search present",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp",
-        "public"
-      ],
+      "portals": ["po", "wo", "tp", "cp", "public"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Search",
-        "بحث"
-      ],
+      "keywords": ["Search", "بحث"],
       "description": "search present",
       "focus": "eligible layer",
       "selection": "context",
@@ -113,18 +80,9 @@
       "when": "topmost eligible layer or sequence",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp",
-        "public"
-      ],
+      "portals": ["po", "wo", "tp", "cp", "public"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Dismiss",
-        "إغلاق"
-      ],
+      "keywords": ["Dismiss", "إغلاق"],
       "description": "topmost eligible layer or sequence",
       "focus": "eligible layer",
       "selection": "context",
@@ -144,14 +102,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Home",
-        "الرئيسية"
-      ],
+      "keywords": ["Home", "الرئيسية"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -171,14 +124,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Clients",
-        "العملاء"
-      ],
+      "keywords": ["Clients", "العملاء"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -198,14 +146,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Priorities",
-        "الأولويات"
-      ],
+      "keywords": ["Priorities", "الأولويات"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -225,14 +168,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Check-ins",
-        "المتابعات"
-      ],
+      "keywords": ["Check-ins", "المتابعات"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -252,14 +190,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Workout",
-        "التمرين"
-      ],
+      "keywords": ["Workout", "التمرين"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -279,14 +212,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Nutrition",
-        "التغذية"
-      ],
+      "keywords": ["Nutrition", "التغذية"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -306,14 +234,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Forms",
-        "الاستمارات"
-      ],
+      "keywords": ["Forms", "الاستمارات"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -333,14 +256,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Requests",
-        "الطلبات"
-      ],
+      "keywords": ["Requests", "الطلبات"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -360,14 +278,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Settings",
-        "الإعدادات"
-      ],
+      "keywords": ["Settings", "الإعدادات"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -387,14 +300,9 @@
       "when": "trainer navigation available",
       "character": true,
       "repeat": false,
-      "portals": [
-        "tp"
-      ],
+      "portals": ["tp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "My-work",
-        "شغلي"
-      ],
+      "keywords": ["My-work", "شغلي"],
       "description": "trainer navigation available",
       "focus": "active tp",
       "selection": "context",
@@ -414,17 +322,9 @@
       "when": "active editable draft, explicit save supported",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Save",
-        "حفظ"
-      ],
+      "keywords": ["Save", "حفظ"],
       "description": "active editable draft, explicit save supported",
       "focus": "active editor",
       "selection": "context",
@@ -444,17 +344,9 @@
       "when": "local history available",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Undo",
-        "تراجع"
-      ],
+      "keywords": ["Undo", "تراجع"],
       "description": "local history available",
       "focus": "active editor",
       "selection": "context",
@@ -474,17 +366,9 @@
       "when": "local redo available",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Redo",
-        "إعادة"
-      ],
+      "keywords": ["Redo", "إعادة"],
       "description": "local redo available",
       "focus": "active editor",
       "selection": "context",
@@ -493,9 +377,7 @@
       "undo": "only when supported",
       "visibleAlternative": "Redo",
       "match": "key-or-code",
-      "aliases": [
-        "Ctrl+Y"
-      ]
+      "aliases": ["Ctrl+Y"]
     },
     {
       "id": "editor.copy",
@@ -506,17 +388,9 @@
       "when": "valid selection and supported operation",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Copy",
-        "نسخ"
-      ],
+      "keywords": ["Copy", "نسخ"],
       "description": "valid selection and supported operation",
       "focus": "active editor",
       "selection": "required",
@@ -536,17 +410,9 @@
       "when": "permitted compatible content and target",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Paste",
-        "لصق"
-      ],
+      "keywords": ["Paste", "لصق"],
       "description": "permitted compatible content and target",
       "focus": "active editor",
       "selection": "context",
@@ -566,17 +432,9 @@
       "when": "valid selection and supported operation",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Cut",
-        "قص"
-      ],
+      "keywords": ["Cut", "قص"],
       "description": "valid selection and supported operation",
       "focus": "active editor",
       "selection": "required",
@@ -596,17 +454,9 @@
       "when": "valid selection and supported operation",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Duplicate",
-        "تكرار"
-      ],
+      "keywords": ["Duplicate", "تكرار"],
       "description": "valid selection and supported operation",
       "focus": "active editor",
       "selection": "required",
@@ -626,17 +476,9 @@
       "when": "selected, reversible remove or open confirmation",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Remove",
-        "إزالة"
-      ],
+      "keywords": ["Remove", "إزالة"],
       "description": "selected, reversible remove or open confirmation",
       "focus": "active editor",
       "selection": "required",
@@ -656,17 +498,9 @@
       "when": "valid selection and supported operation",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Up",
-        "لأعلى"
-      ],
+      "keywords": ["Up", "لأعلى"],
       "description": "valid selection and supported operation",
       "focus": "active editor",
       "selection": "required",
@@ -686,17 +520,9 @@
       "when": "valid selection and supported operation",
       "character": false,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Down",
-        "لأسفل"
-      ],
+      "keywords": ["Down", "لأسفل"],
       "description": "valid selection and supported operation",
       "focus": "active editor",
       "selection": "required",
@@ -716,17 +542,9 @@
       "when": "editable workout canvas active",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Exercise",
-        "إضافة تمرين"
-      ],
+      "keywords": ["Exercise", "إضافة تمرين"],
       "description": "editable workout canvas active",
       "focus": "active workout",
       "selection": "context",
@@ -746,17 +564,9 @@
       "when": "editable workout canvas active",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Day",
-        "إضافة يوم"
-      ],
+      "keywords": ["Day", "إضافة يوم"],
       "description": "editable workout canvas active",
       "focus": "active workout",
       "selection": "context",
@@ -776,17 +586,9 @@
       "when": "exercise selected",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Set",
-        "إضافة مجموعة"
-      ],
+      "keywords": ["Set", "إضافة مجموعة"],
       "description": "exercise selected",
       "focus": "active workout",
       "selection": "required",
@@ -806,17 +608,9 @@
       "when": "editable nutrition canvas active",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Ingredient",
-        "إضافة مكون"
-      ],
+      "keywords": ["Ingredient", "إضافة مكون"],
       "description": "editable nutrition canvas active",
       "focus": "active nutrition",
       "selection": "context",
@@ -836,17 +630,9 @@
       "when": "editable nutrition canvas active",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Meal",
-        "إضافة وجبة"
-      ],
+      "keywords": ["Meal", "إضافة وجبة"],
       "description": "editable nutrition canvas active",
       "focus": "active nutrition",
       "selection": "context",
@@ -866,17 +652,9 @@
       "when": "editable forms canvas active",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Question",
-        "إضافة سؤال"
-      ],
+      "keywords": ["Question", "إضافة سؤال"],
       "description": "editable forms canvas active",
       "focus": "active forms",
       "selection": "context",
@@ -896,17 +674,9 @@
       "when": "editable forms canvas active",
       "character": true,
       "repeat": false,
-      "portals": [
-        "po",
-        "wo",
-        "tp",
-        "cp"
-      ],
+      "portals": ["po", "wo", "tp", "cp"],
       "rolePolicy": "authorized current role only",
-      "keywords": [
-        "Section",
-        "إضافة قسم"
-      ],
+      "keywords": ["Section", "إضافة قسم"],
       "description": "editable forms canvas active",
       "focus": "active forms",
       "selection": "context",

@@ -4,13 +4,13 @@ Since 2026-12-27 the Platform Owner reads and answers everything about the team'
 
 ## Where things went
 
-| Before | Now |
-| --- | --- |
-| `/workforce`, `/workforce/report` | Performance of that workspace and month |
-| `/workforce/quality?trainer=` | That coach, Results |
-| `/workforce/strikes?trainer=` | That coach, Late first plans |
-| `/workforce/finalize` | Review of that month |
-| `/workforce/check-ins` (Platform Owner) | Waiting for you |
+| Before                                  | Now                                     |
+| --------------------------------------- | --------------------------------------- |
+| `/workforce`, `/workforce/report`       | Performance of that workspace and month |
+| `/workforce/quality?trainer=`           | That coach, Results                     |
+| `/workforce/strikes?trainer=`           | That coach, Late first plans            |
+| `/workforce/finalize`                   | Review of that month                    |
+| `/workforce/check-ins` (Platform Owner) | Waiting for you                         |
 
 Old addresses redirect with their workspace, month and person. Workspace owners and trainers keep `/workforce/check-ins`, sales keep `/workforce/sales-projection`. Points added or moved by hand stay on the person's page in Team.
 

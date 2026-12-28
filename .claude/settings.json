@@ -1,7 +1,5 @@
 {
-  "claudeMdExcludes": [
-    "**/docs/lifter-design/CLAUDE.md"
-  ],
+  "claudeMdExcludes": ["**/docs/lifter-design/CLAUDE.md"],
   "hooks": {
     "PreToolUse": [
       {

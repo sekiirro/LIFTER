@@ -19,12 +19,12 @@ Tenant boundaries and role membership reuse the Constitution §I, `specs/003-ten
 
 ## Technical alternatives, not product choices
 
-| Concern | Alternative A | Alternative B | Constraint |
-| --- | --- | --- | --- |
-| Note storage | Workspace-scoped row linked to client | Embedded JSON/text field on client | Independent entries and workspace/client composite integrity favor a row entity; PO has not selected a physical representation. |
-| Read boundary | RLS on the note relation | UI/server-only check | PO expressly requires backend/RLS; UI-only authorization is invalid. |
-| Edit history | Append-only versions | Update current entry | PO expressly says no version history; current-row edit is consistent with that statement. |
-| Delete | Soft delete / recycle bin | Hard delete | PO expressly requires permanent hard-delete by PO only. |
+| Concern       | Alternative A                         | Alternative B                      | Constraint                                                                                                                      |
+| ------------- | ------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Note storage  | Workspace-scoped row linked to client | Embedded JSON/text field on client | Independent entries and workspace/client composite integrity favor a row entity; PO has not selected a physical representation. |
+| Read boundary | RLS on the note relation              | UI/server-only check               | PO expressly requires backend/RLS; UI-only authorization is invalid.                                                            |
+| Edit history  | Append-only versions                  | Update current entry               | PO expressly says no version history; current-row edit is consistent with that statement.                                       |
+| Delete        | Soft delete / recycle bin             | Hard delete                        | PO expressly requires permanent hard-delete by PO only.                                                                         |
 
 ## Open research / decisions
 

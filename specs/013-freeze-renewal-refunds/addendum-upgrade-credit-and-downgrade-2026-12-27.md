@@ -10,7 +10,7 @@
 ## A smaller package (money rules approved by the owner, 2026-12-27)
 
 - From the client's subscription, platform owner only: now, on a date, or at the next renewal. Opening it and trying choices changes nothing.
-- **Smaller is a lower level of service** (`tier_rank`). The same level for fewer days is a *shorter package*: said so, and only possible at a renewal. Costing less is neither, and isn't offered.
+- **Smaller is a lower level of service** (`tier_rank`). The same level for fewer days is a _shorter package_: said so, and only possible at a renewal. Costing less is neither, and isn't offered.
 - **What goes back:** `(price of the term − new price) × usable days left ÷ days of the package`, rounded to the piaster. 1,400 to 750 after 40 of 90 days: 361.11. Frozen days are neither used nor left.
 - The owner may write another amount, zero included, with a reason that stays in the record. Never everything: that is a refund, and ends the plan.
 - The last day stays. The app and the plans stay open. A renewal afterwards starts from the smaller package. An upgrade credits what the next section says.

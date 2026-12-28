@@ -42,9 +42,9 @@ select * from app_private.forms_sending_status();
 
 This turns on both jobs. They can still be switched one by one (`f15_intake_delivery_schedule_activate`, `f23_weekly_checkin_schedule_activate`).
 
-| Job | When | What |
-| --- | --- | --- |
-| `lifter-f15-intake-delivery` | every 5 minutes | forms sent on joining, on renewal, on repeat and on a chosen day |
+| Job                          | When              | What                                                              |
+| ---------------------------- | ----------------- | ----------------------------------------------------------------- |
+| `lifter-f15-intake-delivery` | every 5 minutes   | forms sent on joining, on renewal, on repeat and on a chosen day  |
 | `lifter-f23-weekly-checkins` | 5 past every hour | weekly check-ins, their reminders, and the notice at the deadline |
 
 Production: only with the owner's approval, see OP-04 in `docs/13-production-readiness.md`.

@@ -6,7 +6,7 @@ Use when you are deciding structure, weight and space.
 
 Decide what a person should notice, do and feel. Do this mentally if the task is clear.
 
-Then ask what kind of thing the screen *is*. A morning paper, a cockpit, a coach's notebook, a training log, a menu, a scoreboard, a letter. The answer suggests structure better than a grid does. A few organising ideas to widen your range: one big picture with annotations, a timeline you scroll through, a list where the selected row opens in place, a story in three beats, a canvas with tools around it, a person at the centre, a single question with the evidence beneath it.
+Then ask what kind of thing the screen _is_. A morning paper, a cockpit, a coach's notebook, a training log, a menu, a scoreboard, a letter. The answer suggests structure better than a grid does. A few organising ideas to widen your range: one big picture with annotations, a timeline you scroll through, a list where the selected row opens in place, a story in three beats, a canvas with tools around it, a person at the centre, a single question with the evidence beneath it.
 
 ## Weight
 
@@ -39,11 +39,11 @@ Ways to group without a line are drawn on `boards/surfaces.png`: distance, tone,
 
 Overviews breathe and can be generous. Builders and big tables are tools: tight, calm, fast, with the canvas winning over chrome. The client's app is one thing at a time, large and friendly. Do not bring overview drama into an editor or editor density into the client's home.
 
-| Width | Margin | Gap | 
-|---|---|---|
-| Phone | 16 | 12 to 16 |
-| Tablet | 20 to 24 | 16 |
+| Width  | Margin   | Gap      |
+| ------ | -------- | -------- |
+| Phone  | 16       | 12 to 16 |
+| Tablet | 20 to 24 | 16       |
 | Laptop | 24 to 32 | 20 to 24 |
-| Wide | 32 to 48 | 24 to 32 |
+| Wide   | 32 to 48 | 24 to 32 |
 
 These are starting points, not limits.

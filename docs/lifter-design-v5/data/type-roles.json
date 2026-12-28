@@ -1,10 +1,7 @@
 {
   "status": "Lab candidate",
   "unit": "reference px, base 16",
-  "profiles": [
-    "desktop",
-    "mobile"
-  ],
+  "profiles": ["desktop", "mobile"],
   "roles": {
     "display": {
       "label": "Display title",
