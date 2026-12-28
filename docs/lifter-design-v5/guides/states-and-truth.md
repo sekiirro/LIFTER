@@ -4,19 +4,19 @@ Use for anything that loads, saves, fails, counts or handles money. This page pr
 
 ## States worth designing
 
-| State | What good looks like |
-|---|---|
-| First time | Shows what this place will become and offers the first step |
-| Loading | Under about 150 ms show nothing. Then a layout-shaped placeholder that does not jump |
-| Refreshing | Keep old content of the same context, update quietly |
-| Sparse | A design of its own: [data](data.md) |
-| All done | Calm, maybe proud. No fake task |
-| No results | Keep the query, offer to clear one filter |
-| Part failed | The rest stays useful. Retry only the broken part |
-| Save failed | Nothing typed is lost. Say what happened and what to do. "التعديلات لسه ما اتحفظتش. جرّب تاني." |
-| Unknown outcome | If the connection dropped after sending, check first, then offer to retry |
-| No permission | Say who can help. Reveal nothing |
-| Stale | Say how old it is when age matters |
+| State           | What good looks like                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| First time      | Shows what this place will become and offers the first step                                     |
+| Loading         | Under about 150 ms show nothing. Then a layout-shaped placeholder that does not jump            |
+| Refreshing      | Keep old content of the same context, update quietly                                            |
+| Sparse          | A design of its own: [data](data.md)                                                            |
+| All done        | Calm, maybe proud. No fake task                                                                 |
+| No results      | Keep the query, offer to clear one filter                                                       |
+| Part failed     | The rest stays useful. Retry only the broken part                                               |
+| Save failed     | Nothing typed is lost. Say what happened and what to do. "التعديلات لسه ما اتحفظتش. جرّب تاني." |
+| Unknown outcome | If the connection dropped after sending, check first, then offer to retry                       |
+| No permission   | Say who can help. Reveal nothing                                                                |
+| Stale           | Say how old it is when age matters                                                              |
 
 Toasts confirm small things and disappear. Anything a person must act on stays on the page. Do not announce every autosave.
 

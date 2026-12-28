@@ -1,6 +1,7 @@
 # Feature Specification: Registration Links (P1-F10)
 
 > **Read with its addenda.** Where they differ, the addendum is the rule:
+>
 > - `addendum-f12-flexible-installments.md`: instalments.
 > - `addendum-po-registration-links-v5.md`: the Platform Owner's page, staff notes and client messages.
 

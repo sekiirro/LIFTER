@@ -55,18 +55,18 @@ A screen does not ship under this floor, however beautiful it is. Being above it
 
 Read this file and [WORKFLOW](WORKFLOW.md), then only what the job needs.
 
-| You are working on | Open |
-|---|---|
-| Structure, cards, hierarchy, density | [composition](guides/composition.md), board `surfaces.png` |
-| Numbers, charts, overviews, sparse data | [data](guides/data.md), boards `one-fact.png`, `little-data.png` |
+| You are working on                               | Open                                                                                       |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| Structure, cards, hierarchy, density             | [composition](guides/composition.md), board `surfaces.png`                                 |
+| Numbers, charts, overviews, sparse data          | [data](guides/data.md), boards `one-fact.png`, `little-data.png`                           |
 | Colour, light, gradients, depth, glass, branding | [surface and colour](guides/surface-and-colour.md), boards `surfaces.png` and `colour.png` |
-| Type, Arabic, mixed text | [type and language](guides/type-and-language.md), board `two-scripts.png` |
-| Motion, press, drag, sheets | [motion and touch](guides/motion-and-touch.md) |
-| Finding, adapting or changing components | [components](guides/components.md) |
-| Navigation, shell, shortcuts, command palette | [shell](guides/shell.md) |
-| Who uses each portal and what for | [portals](guides/portals.md) |
-| Skills and MCP servers | [tools](tools/TOOLS.md) |
-| What the owner likes and has said | [TASTE](TASTE.md) and only explicitly assigned references |
+| Type, Arabic, mixed text                         | [type and language](guides/type-and-language.md), board `two-scripts.png`                  |
+| Motion, press, drag, sheets                      | [motion and touch](guides/motion-and-touch.md)                                             |
+| Finding, adapting or changing components         | [components](guides/components.md)                                                         |
+| Navigation, shell, shortcuts, command palette    | [shell](guides/shell.md)                                                                   |
+| Who uses each portal and what for                | [portals](guides/portals.md)                                                               |
+| Skills and MCP servers                           | [tools](tools/TOOLS.md)                                                                    |
+| What the owner likes and has said                | [TASTE](TASTE.md) and only explicitly assigned references                                  |
 
 Treat all boards as optional illustrations, never targets for fonts, style or grid. All --lx-* names are proposals. Look at relevant boards as pictures. They show range, not a menu: copying a tile from a board is as weak as copying a template.
 

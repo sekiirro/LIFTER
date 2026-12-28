@@ -2,10 +2,10 @@
 
 Replaces, for refunds recorded from migration `20270328000000` on, the sentences in FR-014, FR-019, PO-1, `ledger-architecture.md` and SC-005 that make the **first** refund terminal whatever its amount.
 
-| Outcome | What goes back | Plan, app, seat | Unpaid instalments |
-|---|---|---|---|
-| Partial refund | the stated amount, less than what can still go back | stay | stay due |
-| Full refund | everything that can still go back, in one or several steps | end, as before | cancelled, as before |
+| Outcome        | What goes back                                             | Plan, app, seat | Unpaid instalments   |
+| -------------- | ---------------------------------------------------------- | --------------- | -------------------- |
+| Partial refund | the stated amount, less than what can still go back        | stay            | stay due             |
+| Full refund    | everything that can still go back, in one or several steps | end, as before  | cancelled, as before |
 
 - Partial refunds add up under the same cap. The one that reaches it is the full refund.
 - Refunds recorded before this keep their effect: a client closed by one stays closed. `app_private.refunds_plan_kept` lists the refunds after which the plan went on; a refund that is not in it ended the plan.

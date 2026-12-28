@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   isVendorCommitAPath,
+  parsePackageSums,
   parseVendoredManifest,
+  shouldSkipLockedPackageFile,
   shouldSkipPinnedUpstreamPayload,
   shouldSkipVendoredFile,
 } from '../../scripts/format-check-changed.mjs';
@@ -98,6 +100,28 @@ describe('pinned upstream metadata format exemption', () => {
         sha,
       ),
     ).toBe(false);
+  });
+});
+
+describe('locked design package exemption', () => {
+  const sums = parsePackageSums(`${sha}  foundations/motion.json\n`);
+
+  it('skips a listed file with the listed bytes only', () => {
+    const at = 'docs/lifter-design/foundations/motion.json';
+    expect(shouldSkipLockedPackageFile(at, sha, sums)).toBe(true);
+    expect(shouldSkipLockedPackageFile(at, 'b'.repeat(64), sums)).toBe(false);
+    expect(
+      shouldSkipLockedPackageFile('docs/lifter-design/NEW.md', sha, sums),
+    ).toBe(false);
+    expect(
+      shouldSkipLockedPackageFile('docs/foundations/motion.json', sha, sums),
+    ).toBe(false);
+    expect(shouldSkipLockedPackageFile(at, sha, null)).toBe(false);
+  });
+
+  it('refuses a list it cannot read', () => {
+    expect(parsePackageSums('not a list')).toBeNull();
+    expect(parsePackageSums(`${sha}  ../secret.md`)).toBeNull();
   });
 });
 
