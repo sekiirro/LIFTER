@@ -8,7 +8,7 @@ import { createSessionClient } from '../../../../../lib/supabase/server';
 import { ensureRequestedWorkspace } from '../../../../../lib/workspaces/switcher';
 import {
   readWorkspacePaymentQueue,
-  readWorkspacePaymentsLedger,
+  readWorkspacePaymentsLedgerPage,
 } from '../../../../../lib/registration-approval/read';
 import { PaymentsBoard } from '../../../../../components/payments-wo/PaymentsBoard';
 import {
@@ -118,19 +118,27 @@ export default async function PaymentsPage({
     VALID_FILTERS.has(query.status as PaymentQueueFilter)
       ? (query.status as PaymentQueueFilter)
       : 'all';
-  // Workspace Owner: the redesigned ledger over the complete workspace dataset.
+  // Workspace Owner: server-paginated ledger (<30 KiB initial RSC payload; F16 optimization).
   if (actor.role === 'workspace_owner') {
-    const ledger = await readWorkspacePaymentsLedger(workspaceId);
-    if (!ledger) throw new Error('payment_queue_unavailable');
+    const overdueOnly = query.status === 'overdue';
+    const initialPage = await readWorkspacePaymentsLedgerPage({
+      workspaceId,
+      tab: initialFilter,
+      quick: overdueOnly ? 'overdue' : null,
+      page: 1,
+      pageSize: 20,
+    });
+    if (!initialPage) throw new Error('payment_queue_unavailable');
     return (
       <PaymentsBoard
-        key={`${workspaceId}:${query.status === 'overdue'}`}
-        today={ledger.today}
-        rows={ledger.rows}
+        key={`${workspaceId}:${overdueOnly}`}
+        today={initialPage.today}
+        rows={initialPage.rows}
+        initialPage={initialPage}
         workspaces={workspaces}
         workspaceId={workspaceId}
         initialTab={initialFilter}
-        overdueOnly={query.status === 'overdue'}
+        overdueOnly={overdueOnly}
         locale={locale}
       />
     );

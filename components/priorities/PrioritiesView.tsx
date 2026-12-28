@@ -21,6 +21,7 @@ import {
 import { createPortal } from 'react-dom';
 import {
   copyFor,
+  extractPriorityClientIds,
   FAMILY,
   fill,
   fTime,
@@ -41,6 +42,7 @@ import {
 } from '../../lib/priorities/model';
 import { formatPriorityAnnouncement } from '../../lib/priorities/present';
 import {
+  loadMorePriorities,
   loadPriorities,
   markAllPrioritiesRead,
   peekPriorities,
@@ -264,9 +266,14 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
   const { locale, m } = useShellCopy();
   const store = usePriorities(workspaceId);
   const now = useNow();
+  const clientIds = useMemo(
+    () => extractPriorityClientIds(store.items),
+    [store.items],
+  );
   const facts = useClientFacts(
     workspaceId,
     store.status === 'ready' ? (store.arrivals?.seq ?? 0) + 1 : 0,
+    clientIds,
   );
   const rows = useMemo(
     () =>
@@ -287,6 +294,10 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
       onMarkAll={() => markAllPrioritiesRead(workspaceId)}
       onRetry={() => loadPriorities(workspaceId)}
       onRefresh={() => loadPriorities(workspaceId, { silent: true })}
+      onLoadMore={() => loadMorePriorities(workspaceId)}
+      onQueryChange={(nextQuery) =>
+        loadPriorities(workspaceId, { silent: true, query: nextQuery })
+      }
       getUnread={() => peekPriorities(workspaceId).unreadCount}
       announcement={formatPriorityAnnouncement(
         store.announcement,
@@ -306,6 +317,8 @@ function PrioritiesDirectory({
   onMarkAll,
   onRetry,
   onRefresh,
+  onLoadMore,
+  onQueryChange,
   getUnread,
   announcement: storeAnnouncement,
 }: {
@@ -314,13 +327,31 @@ function PrioritiesDirectory({
     PrioritiesState,
     'status' | 'totalCount' | 'unreadCount' | 'updatedAt' | 'stale' | 'busy'
   > &
-    Partial<Pick<PrioritiesState, 'arrivals' | 'announcement'>>;
+    Partial<
+      Pick<
+        PrioritiesState,
+        | 'arrivals'
+        | 'announcement'
+        | 'nextCursor'
+        | 'loadingMore'
+        | 'loadMoreFailed'
+        | 'kindCounts'
+        | 'unreadKindCounts'
+        | 'matchedCount'
+      >
+    >;
   now: number;
   workspaceId: string;
   onRead: (key: string, read: boolean) => Promise<boolean | void>;
   onMarkAll: () => Promise<boolean | void>;
   onRetry: () => unknown;
   onRefresh: () => unknown;
+  onLoadMore?: () => unknown;
+  onQueryChange?: (query: {
+    unreadOnly?: boolean;
+    kind?: string | null;
+    search?: string | null;
+  }) => unknown;
   getUnread: () => number;
   announcement?: string;
 }) {
@@ -415,7 +446,39 @@ function PrioritiesDirectory({
   }, [visible, kind, kindLimit, limits]);
   const shown = useMemo(() => sections.flatMap((s) => s.items), [sections]);
 
-  const summary = useMemo(() => summarize(rows), [rows]);
+  const lastServerQueryKey = useRef<string>('all||');
+  useEffect(() => {
+    if (!onQueryChange) return;
+    const trimmed = query.trim();
+    const key = `${scope}|${kind ?? ''}|${trimmed}`;
+    if (key === lastServerQueryKey.current) return;
+    lastServerQueryKey.current = key;
+    void onQueryChange({
+      unreadOnly: scope === 'unread',
+      kind,
+      search: trimmed || null,
+    });
+  }, [onQueryChange, scope, kind, query]);
+
+  const summary = useMemo(() => {
+    const local = summarize(rows);
+    const serverAll = store.kindCounts;
+    const serverUnread = store.unreadKindCounts;
+    if (!serverAll || Object.keys(serverAll).length === 0) return local;
+    const mergedKind = { ...local.kind };
+    for (const k of KINDS) {
+      if (typeof serverAll[k] === 'number') {
+        mergedKind[k] = {
+          all: serverAll[k]!,
+          unread:
+            typeof serverUnread?.[k] === 'number'
+              ? serverUnread[k]!
+              : mergedKind[k].unread,
+        };
+      }
+    }
+    return { ...local, kind: mergedKind };
+  }, [rows, store.kindCounts, store.unreadKindCounts]);
   const unread = store.unreadCount;
   const clientCounts = useMemo(() => {
     const counts = new Map<string, number>();
@@ -776,7 +839,7 @@ function PrioritiesDirectory({
   const segRef = useSegPill(`${scope}${lang}${rows.length}${unread}`);
   const loading = store.status === 'loading';
   const failed = store.status === 'error';
-  const empty = ready && rows.length === 0;
+  const empty = ready && store.totalCount === 0 && rows.length === 0;
   const unreadHere = kind ? summary.kind[kind].unread : unread;
   const tabKey = shown.some((r) => r.key === selected)
     ? selected
@@ -1199,6 +1262,30 @@ function PrioritiesDirectory({
             <div className="plate" ref={plate} aria-hidden="true" />
             <div className="lc" ref={content}>
               {body}
+              {ready && store.nextCursor && onLoadMore ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'center',
+                    padding: '0.75rem 0 1.25rem',
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="btn sm"
+                    disabled={store.loadingMore}
+                    onClick={() => void onLoadMore()}
+                  >
+                    {store.loadingMore
+                      ? lang === 'ar'
+                        ? 'جاري التحميل…'
+                        : 'Loading…'
+                      : lang === 'ar'
+                        ? 'عرض المزيد'
+                        : 'Load more'}
+                  </button>
+                </div>
+              ) : null}
             </div>
           </div>
         </section>

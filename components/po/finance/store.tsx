@@ -125,6 +125,19 @@ export type Fin = {
     refund: (row: RefundRow, about: About) => Promise<boolean | 'changed'>;
     upgrade: (row: UpgradeRow, about: About) => Promise<boolean | 'changed'>;
     find: (term: string) => Promise<Found[] | null>;
+    /** On-demand bounded line loader for large months (>2,000 lines). Merges returned page into `book`. */
+    loadLines: (input: {
+      month: string;
+      workspaceId?: string | null;
+      kind?: 'in' | 'back' | 'undo' | null;
+      search?: string | null;
+      page?: number;
+      pageSize?: number;
+    }) => Promise<{
+      page: number;
+      totalPages: number;
+      totalMatched: number;
+    } | null>;
   };
   /** Why the last change was not kept, in words. */ whyNot: string;
   note: Note | null;
@@ -323,17 +336,15 @@ export function FinanceStore({
   }, []);
   const reading = useRef(0),
     later = useRef(0);
-  /** Everything that is open, read again. Whatever was changed here meanwhile is already in it. */
+  /** Refreshes the active month (and open dues) without re-downloading up to 6 historical months. */
   const refresh = useCallback(async (): Promise<Book | null> => {
     const at = ++reading.current,
       { book: b, port: p } = here.current,
       now = monthOf(b.today);
-    const s = await p
-      .read(
-        [...new Set([...(b.months ?? []).slice(-4), shiftMonth(now, -1), now])],
-        true,
-      )
-      .catch(() => null);
+    const active = new URLSearchParams(window.location.search).get('month');
+    const target =
+      active && /^20\d\d-(0[1-9]|1[0-2])$/.test(active) ? active : now;
+    const s = await p.read([target], true).catch(() => null);
     if (!s) return null;
     if (at === reading.current) put(s);
     return lay(b, s);
@@ -415,21 +426,15 @@ export function FinanceStore({
   useEffect(() => {
     if (status !== 'ready') return;
     if (!ready) {
-      fetchMonths([want, shiftMonth(want, -1)].filter((m) => m >= FIRST_MONTH));
+      fetchMonths([want].filter((m) => m >= FIRST_MONTH));
       return;
     }
-    /* The one before it is needed to compare with, and is the likeliest next. */
-    const t = window.setTimeout(
-      () =>
-        fetchMonths(
-          [shiftMonth(want, -1), shiftMonth(want, -2)].filter(
-            (m) => m >= FIRST_MONTH,
-          ),
-        ),
-      500,
-    );
+    /* Load only the immediate previous month lazily for MoM comparison; never prefetch -2 eagerly. */
+    const prev = shiftMonth(want, -1);
+    if (prev < FIRST_MONTH || isHere(book, prev)) return;
+    const t = window.setTimeout(() => fetchMonths([prev]), 800);
     return () => window.clearTimeout(t);
-  }, [status, ready, want, FIRST_MONTH, fetchMonths]);
+  }, [status, ready, want, FIRST_MONTH, fetchMonths, book]);
 
   /* Salaries belong to the platform, never to one workspace. */
   const deckWs = place === 'salaries' ? null : (deck?.ws?.id ?? null),
@@ -981,6 +986,33 @@ export function FinanceStore({
       ).then((ok) =>
         ok ? true : lastWhy.current === 'changed' ? 'changed' : false,
       ),
+    loadLines: async (input) => {
+      if (!here.current.port.readLines) return null;
+      const res = await here.current.port.readLines(input).catch(() => null);
+      if (!res) return null;
+      setBook((b) => {
+        const payIds = new Set(b.payments.map((p) => p.id));
+        const refIds = new Set(b.refunds.map((r) => r.id));
+        return {
+          ...b,
+          clients: { ...b.clients, ...res.clients },
+          plans: { ...b.plans, ...res.plans },
+          payments: [
+            ...b.payments,
+            ...res.payments.filter((p) => !payIds.has(p.id)),
+          ],
+          refunds: [
+            ...b.refunds,
+            ...res.refunds.filter((r) => !refIds.has(r.id)),
+          ],
+        };
+      });
+      return {
+        page: res.page,
+        totalPages: res.totalPages,
+        totalMatched: res.totalMatched,
+      };
+    },
   };
 
   const href = (p: PlaceId, more: Record<string, string> = {}) => {

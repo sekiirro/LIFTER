@@ -778,3 +778,128 @@ export async function readWorkspacePaymentsLedger(
     return null;
   return { today: data.today, rows: data.rows as LedgerRow[] };
 }
+
+export type PaymentsLedgerSummaryWire = {
+  currencies: {
+    currency: string;
+    outstanding: string;
+    overdue: string;
+    collected: string;
+    clients: number;
+    overdueClients: number;
+    percent: number | null;
+  }[];
+  approved: number;
+  fullyPaid: number;
+  installments: number;
+  paidShare: number | null;
+  overdueCount: number;
+  soonCount: number;
+  timeline: number[];
+  tabs: {
+    all: number;
+    installment: number;
+    paid: number;
+    refunded: number;
+    notApproved: number;
+  };
+  quick: {
+    overdue: number;
+    soon: number;
+    noDue: number;
+    pending: number;
+    rejected: number;
+  };
+};
+
+export type WorkspacePaymentsLedgerPageResult = {
+  today: string;
+  page: number;
+  pageSize: number;
+  totalMatched: number;
+  totalPages: number;
+  filteredOutstanding: { currency: string; amount_minor: string }[];
+  packages: string[];
+  currencies: string[];
+  summary: PaymentsLedgerSummaryWire;
+  rows: LedgerRow[];
+};
+
+export type WorkspacePaymentsLedgerPageInput = {
+  workspaceId: string;
+  tab?: PaymentQueueStatus;
+  quick?: 'overdue' | 'soon' | 'noDue' | 'pending' | 'rejected' | null;
+  search?: string | null;
+  packageName?: string | null;
+  currency?: string | null;
+  balance?: 'with' | 'without' | null;
+  day?: string | null;
+  sort?: 'newest' | 'nextDue' | 'outstanding' | 'recent' | 'name';
+  page?: number;
+  pageSize?: number;
+};
+
+/** Server-paginated, filterable Workspace Owner payments ledger (<30 KiB per page). */
+export async function readWorkspacePaymentsLedgerPage(
+  input: WorkspacePaymentsLedgerPageInput,
+): Promise<WorkspacePaymentsLedgerPageResult | null> {
+  const page = input.page ?? 1;
+  const pageSize = input.pageSize ?? 20;
+  if (
+    !uuid(input.workspaceId) ||
+    !Number.isSafeInteger(page) ||
+    page < 1 ||
+    !Number.isSafeInteger(pageSize) ||
+    pageSize < 1 ||
+    pageSize > 100
+  ) {
+    return null;
+  }
+  const data = await callReader(
+    'workspace_payments_ledger_page',
+    {
+      p_workspace_id: input.workspaceId,
+      p_tab: input.tab ?? 'all',
+      p_quick: input.quick ?? null,
+      p_search: input.search?.trim() ? input.search.trim() : null,
+      p_package: input.packageName || null,
+      p_currency: input.currency || null,
+      p_balance: input.balance || null,
+      p_day: input.day || null,
+      p_sort: input.sort ?? 'newest',
+      p_page: page,
+      p_page_size: pageSize,
+    },
+    input.workspaceId,
+    'record_payment',
+    false,
+  );
+  if (
+    !object(data) ||
+    data.status !== 'ok' ||
+    typeof data.today !== 'string' ||
+    !Array.isArray(data.rows) ||
+    !object(data.summary)
+  ) {
+    return null;
+  }
+  return {
+    today: data.today,
+    page: Number(data.page ?? page),
+    pageSize: Number(data.page_size ?? pageSize),
+    totalMatched: Number(data.total_matched ?? 0),
+    totalPages: Number(data.total_pages ?? 1),
+    filteredOutstanding: Array.isArray(data.filtered_outstanding)
+      ? (data.filtered_outstanding as {
+          currency: string;
+          amount_minor: string;
+        }[])
+      : [],
+    packages: Array.isArray(data.packages) ? (data.packages as string[]) : [],
+    currencies: Array.isArray(data.currencies)
+      ? (data.currencies as string[])
+      : [],
+    summary: data.summary as PaymentsLedgerSummaryWire,
+    rows: data.rows as LedgerRow[],
+  };
+}

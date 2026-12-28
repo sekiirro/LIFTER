@@ -1,50 +1,21 @@
 import type { Actor } from '../../lib/auth/authorize';
 import { roleHasCapability } from '../../lib/auth/capabilities';
 import {
-  loadPriority,
   ownerContext,
   type OwnerSearch,
 } from '../../lib/owner-operations/read';
-import { readWorkspacePaymentQueue } from '../../lib/registration-approval/read';
 import { readStaffDisplayNames } from '../../lib/staff/display-names';
-import {
-  DIRECTORY_MAX_PAGE,
-  isHomeExpiryRow,
-} from '../../lib/client-directory/query';
-import {
-  loadClientDirectory,
-  loadHomeExpiryRows,
-} from '../../lib/client-directory/service';
 import { createSessionClient } from '../../lib/supabase/server';
 import { cairoDateAt } from '../../lib/time/cairo-calendar';
-import { loadRevenueFacts } from '../../lib/owner-operations/revenue-facts';
 import {
-  activeClientsByPackage,
-  revenueYears,
-  windowTotal,
-} from '../../lib/owner-operations/dashboard-data';
+  loadWoHomeSummary,
+  revenueYearsFromMonthly,
+} from '../../lib/owner-operations/home-summary';
 import { loadTeamRoster } from '../../lib/team/roster';
 import { defaultTeamPeriod } from '../../lib/team/period';
 import { packageLabels } from '../owner-operations/RevenueDetails';
 import { OwnerHomeEmpty } from './OwnerHomeEmpty';
 import { HomeView } from './HomeView';
-
-async function loadHomePaymentQueue(workspaceId: string) {
-  const items = [];
-  let cursorId: string | null = null;
-  for (let page = 0; page < 100; page += 1) {
-    const result = await readWorkspacePaymentQueue({
-      workspaceId,
-      cursorId,
-      pageSize: 100,
-    });
-    if (result.status !== 'ok') return result;
-    items.push(...result.items);
-    cursorId = result.next_cursor;
-    if (!cursorId) return { ...result, items };
-  }
-  return { status: 'unavailable' as const };
-}
 
 export async function OwnerHome({
   actor,
@@ -62,70 +33,33 @@ export async function OwnerHome({
   const now = new Date();
   const today = cairoDateAt(now);
   const teamPeriod = defaultTeamPeriod(now);
-  const [
-    names,
-    attention,
-    packages,
-    activeClientIds,
-    expiryRows,
-    paymentQueue,
-    roster,
-  ] = await Promise.all([
+  // Zero full-dataset loops: 4 bounded parallel calls (F16 optimization).
+  const [names, homeSummary, packages, roster] = await Promise.all([
     client ? readStaffDisplayNames(client, [actor.userId]) : null,
-    loadPriority(actor, workspace),
+    client ? loadWoHomeSummary(client, actor, workspace) : null,
     client
       ?.from('packages')
       .select('id,market,type,created_at')
       .eq('workspace_id', workspace),
-    client
-      ? (async () => {
-          const ids = new Set<string>();
-          for (let page = 1; page <= DIRECTORY_MAX_PAGE; page += 1) {
-            const result = await loadClientDirectory(client, actor, workspace, {
-              search: null,
-              approvalState: 'approved',
-              subscriptionStatus: 'active',
-              assignment: null,
-              page,
-            });
-            if (result.status !== 'ok') return null;
-            for (const row of result.rows) ids.add(row.clientId);
-            if (!result.hasMore) return ids;
-          }
-          return null;
-        })()
-      : null,
-    client
-      ? (async () => {
-          const result = await loadHomeExpiryRows(client, actor, workspace);
-          if (result.status !== 'ok') return null;
-          const rows = result.rows.filter(isHomeExpiryRow);
-          return rows.length === result.rows.length ? rows : null;
-        })()
-      : null,
-    actor.role && roleHasCapability(actor.role, 'record_payment')
-      ? loadHomePaymentQueue(workspace)
-      : { status: 'not_permitted' as const },
     loadTeamRoster(workspace, teamPeriod),
   ]);
-  const firstName = names?.[actor.userId]?.trim().split(/\s+/u)[0];
-  const activeClients = activeClientIds ? activeClientIds.size : null;
-  const packageRows = packages?.data ?? [];
-  const earliest =
-    packageRows
-      .map((row) => row.created_at as string | null)
-      .filter((value): value is string => typeof value === 'string')
-      .sort()[0] ?? null;
-  // One authorized read of every recorded collection; all EGP figures derive from it.
-  const facts = await loadRevenueFacts(workspace, earliest, now);
 
-  const monthStart = `${today.slice(0, 7)}-01`;
-  const month = facts ? windowTotal(facts, monthStart, today) : null;
-  const monthly = month
+  const firstName = names?.[actor.userId]?.trim().split(/\s+/u)[0];
+  const activeClients = homeSummary ? homeSummary.activeClientsCount : null;
+  const packageRows = packages?.data ?? [];
+
+  // Direct count contract (no synthetic event arrays).
+  const attention = {
+    approvalCount: homeSummary ? homeSummary.pendingApprovalsCount : null,
+    events: [],
+    partial: homeSummary === null,
+  };
+
+  const monthly = homeSummary
     ? {
-        amountMinor: month.amountMinor.toString(),
-        pendingCount: month.pendingCount,
-        hasCollections: month.count > 0,
+        amountMinor: homeSummary.monthlyRevenue.amountMinor,
+        pendingCount: homeSummary.monthlyRevenue.pendingCount,
+        hasCollections: homeSummary.monthlyRevenue.hasCollections,
       }
     : null;
   const periodRows = new Map(
@@ -149,33 +83,30 @@ export async function OwnerHome({
           };
         })
     : null;
-  const years = facts ? revenueYears(facts) : null;
+  const years = homeSummary
+    ? revenueYearsFromMonthly(homeSummary.revenueByMonth)
+    : null;
 
-  const allTimeTotal = facts ? windowTotal(facts, '0000-01-01', today) : null;
-  const perPackage =
-    facts && activeClientIds
-      ? activeClientsByPackage(facts, activeClientIds)
-      : null;
   const labelsEn = packageLabels(packageRows, 'en');
   const labelsAr = packageLabels(packageRows, 'ar');
   const donut = {
-    available: perPackage !== null && activeClients !== null,
-    totalMinor: allTimeTotal ? allTimeTotal.amountMinor.toString() : null,
-    pendingCount: allTimeTotal?.pendingCount ?? 0,
-    segments: perPackage
-      ? [...perPackage]
-          .map(([id, value]) => ({
-            id,
-            value,
-            label: labelsEn.get(id) ?? null,
-            labelAr: labelsAr.get(id) ?? null,
+    available: homeSummary !== null && activeClients !== null,
+    totalMinor: homeSummary ? homeSummary.allTimeRevenue.amountMinor : null,
+    pendingCount: homeSummary?.allTimeRevenue.pendingCount ?? 0,
+    segments: homeSummary
+      ? homeSummary.activeByPackage
+          .map(({ packageId, count }) => ({
+            id: packageId,
+            value: count,
+            label: labelsEn.get(packageId) ?? null,
+            labelAr: labelsAr.get(packageId) ?? null,
           }))
           .sort((a, b) => b.value - a.value || a.id.localeCompare(b.id))
       : [],
   };
 
-  const expiryItems = expiryRows
-    ? expiryRows
+  const expiryItems = homeSummary
+    ? homeSummary.expiring
         .map((row) => ({
           subscriptionId: row.subscriptionId,
           clientId: row.clientId,
@@ -199,6 +130,7 @@ export async function OwnerHome({
       firstName={firstName}
       today={today}
       attention={attention}
+      followUpsCount={homeSummary ? homeSummary.pendingFollowupsCount : null}
       locale={locale}
       workspace={workspace}
       activeClients={activeClients}
@@ -208,7 +140,16 @@ export async function OwnerHome({
       team={team}
       teamPeriod={teamPeriod}
       expiring={expiryItems}
-      paymentItems={paymentQueue.status === 'ok' ? paymentQueue.items : null}
+      paymentItems={
+        actor.role && roleHasCapability(actor.role, 'record_payment')
+          ? (homeSummary?.paymentItems ?? null)
+          : null
+      }
+      paymentTotalCount={
+        actor.role && roleHasCapability(actor.role, 'record_payment')
+          ? homeSummary?.paymentSummary?.totalCount
+          : undefined
+      }
       canApproveRegistrations={
         actor.role !== null &&
         roleHasCapability(actor.role, 'approve_registration')

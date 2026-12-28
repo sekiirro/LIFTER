@@ -4,10 +4,22 @@ import { PageHeader } from '../ds/PageHeader';
 import { Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useMemo, useRef, useState, useTransition } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import type { Locale } from '../../lib/design/preferences';
 import { useLocaleMessages } from '../../lib/i18n/LocaleProvider';
 import type { LedgerRow } from '../../lib/registration-approval/ledger';
+import type {
+  PaymentsLedgerSummaryWire,
+  WorkspacePaymentsLedgerPageResult,
+} from '../../lib/registration-approval/read';
+import { readPaymentsPageAction } from '../../app/(app)/(gated)/(finance)/payments/actions';
 import { RegistrationModal } from '../approvals/inbox/RegistrationModal';
 import { createApprovalRequestKeyStore } from '../registration-approval/approval-request-keys';
 import { createPaymentRequestKeyStore } from '../registration-approval/payment-request-keys';
@@ -28,6 +40,7 @@ import {
   toItem,
   type Filters,
   type Item,
+  type Summary,
   type Tab,
 } from './model';
 import { Panel } from './Panel';
@@ -38,9 +51,22 @@ import styles from './board.module.css';
 
 const SIDE_BY_SIDE = 1180;
 
+function hydrateSummary(wire: PaymentsLedgerSummaryWire): Summary {
+  return {
+    ...wire,
+    currencies: wire.currencies.map((c) => ({
+      ...c,
+      outstanding: BigInt(c.outstanding),
+      overdue: BigInt(c.overdue),
+      collected: BigInt(c.collected),
+    })),
+  };
+}
+
 export function PaymentsBoard({
   today,
   rows,
+  initialPage,
   workspaces,
   workspaceId,
   initialTab,
@@ -50,6 +76,8 @@ export function PaymentsBoard({
 }: {
   today: string;
   rows: LedgerRow[];
+  /** Server-paginated initial slice (<30 KiB). When omitted (tests/previews), filters run client-side on `rows`. */
+  initialPage?: WorkspacePaymentsLedgerPageResult;
   workspaces: { id: string; name: string }[];
   workspaceId: string;
   initialTab: Tab;
@@ -67,40 +95,185 @@ export function PaymentsBoard({
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
+  const [serverPage, setServerPage] =
+    useState<WorkspacePaymentsLedgerPageResult | null>(initialPage ?? null);
+  const [loadError, setLoadError] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const reqSeq = useRef(0);
+  const pendingSelectionRef = useRef<'first' | 'last' | null>(null);
+  const serverBacked = serverPage !== null && !preview;
 
-  const items = useMemo(
-    () => rows.map((row) => toItem(row, today)),
-    [rows, today],
-  );
-  const summary = useMemo(() => summarize(items, today), [items, today]);
-  const packages = useMemo(
-    () =>
-      [
-        ...new Set(
-          rows.flatMap((r) => (r.package_name ? [r.package_name] : [])),
-        ),
-      ].sort(),
-    [rows],
-  );
-  const currencies = useMemo(
-    () => [...new Set(rows.map((r) => r.currency))].sort(),
-    [rows],
-  );
-
-  const [filters, setFilters] = useState<Filters>({
+  const initialFilters: Filters = {
     ...noFilters,
     tab: initialTab,
     ...(overdueOnly ? { quick: 'overdue' as const } : {}),
+  };
+  const [filters, setFilters] = useState<Filters>(initialFilters);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialFilters.query);
+  const initialRequestKey = JSON.stringify({
+    workspaceId,
+    filters: initialFilters,
   });
-  const view = useMemo(() => applyFilters(items, filters), [items, filters]);
-  const page = paginate(view, filters.page);
-  const onFilter = useCallback(
-    (change: Partial<Filters>) =>
-      setFilters((f) => ({ ...f, page: 1, ...change })),
-    [],
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [loadedKey, setLoadedKey] = useState<string>(initialRequestKey);
+  const [prevInitial, setPrevInitial] = useState<{
+    page: WorkspacePaymentsLedgerPageResult | undefined;
+    ws: string;
+  }>({ page: initialPage, ws: workspaceId });
+  if (prevInitial.page !== initialPage || prevInitial.ws !== workspaceId) {
+    setPrevInitial({ page: initialPage, ws: workspaceId });
+    if (initialPage) {
+      const nextFilters: Filters = {
+        ...noFilters,
+        tab: initialTab,
+        ...(overdueOnly ? { quick: 'overdue' as const } : {}),
+      };
+      setServerPage(initialPage);
+      setFilters(nextFilters);
+      setDebouncedQuery(nextFilters.query);
+      setLoadedKey(JSON.stringify({ workspaceId, filters: nextFilters }));
+      setLoadError(false);
+      setSelectedKey(null);
+    }
+  }
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(filters.query), 250);
+    return () => clearTimeout(timer);
+  }, [filters.query]);
+
+  const effectiveFilters = useMemo<Filters>(
+    () => ({ ...filters, query: debouncedQuery }),
+    [filters, debouncedQuery],
+  );
+  const requestKey = useMemo(
+    () => JSON.stringify({ workspaceId, filters: effectiveFilters }),
+    [workspaceId, effectiveFilters],
+  );
+  const isStale = serverBacked && loadedKey !== requestKey;
+
+  const activeRows = useMemo(
+    () => (serverBacked ? (loadError && isStale ? [] : serverPage.rows) : rows),
+    [serverBacked, loadError, isStale, serverPage, rows],
+  );
+  const items = useMemo(
+    () => activeRows.map((row) => toItem(row, today)),
+    [activeRows, today],
+  );
+  const summary = useMemo(
+    () =>
+      serverBacked
+        ? hydrateSummary(serverPage.summary)
+        : summarize(items, today),
+    [serverBacked, serverPage, items, today],
+  );
+  const packages = useMemo(
+    () =>
+      serverBacked
+        ? serverPage.packages
+        : [
+            ...new Set(
+              rows.flatMap((r) => (r.package_name ? [r.package_name] : [])),
+            ),
+          ].sort(),
+    [serverBacked, serverPage, rows],
+  );
+  const currencies = useMemo(
+    () =>
+      serverBacked
+        ? serverPage.currencies
+        : [...new Set(rows.map((r) => r.currency))].sort(),
+    [serverBacked, serverPage, rows],
   );
 
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const view = useMemo(
+    () => (serverBacked ? items : applyFilters(items, filters)),
+    [serverBacked, items, filters],
+  );
+  const page = useMemo(
+    () =>
+      serverBacked
+        ? loadError && isStale
+          ? { index: filters.page, pages: 1, rows: [] }
+          : {
+              index: serverPage.page,
+              pages: serverPage.totalPages,
+              rows: items,
+            }
+        : paginate(view, filters.page),
+    [serverBacked, serverPage, loadError, isStale, items, view, filters.page],
+  );
+  const filteredOutstanding = useMemo<[string, bigint][] | undefined>(
+    () =>
+      serverBacked
+        ? loadError && isStale
+          ? []
+          : serverPage.filteredOutstanding.map((entry) => [
+              entry.currency,
+              BigInt(entry.amount_minor),
+            ])
+        : undefined,
+    [serverBacked, serverPage, loadError, isStale],
+  );
+  // Pure effect-driven server fetch (never called inside React state updaters).
+  useEffect(() => {
+    if (!serverBacked) return;
+    if (requestKey === loadedKey && retryNonce === 0) return;
+    const id = ++reqSeq.current;
+    startTransition(() => {
+      void readPaymentsPageAction({
+        workspaceId,
+        tab: effectiveFilters.tab,
+        quick: effectiveFilters.quick,
+        search: effectiveFilters.query || null,
+        packageName: effectiveFilters.pack || null,
+        currency: effectiveFilters.currency || null,
+        balance: effectiveFilters.balance || null,
+        day: effectiveFilters.day,
+        sort: effectiveFilters.sort,
+        page: effectiveFilters.page,
+        pageSize: PAGE_SIZE,
+      })
+        .then((result) => {
+          if (reqSeq.current !== id) return;
+          if (!result) {
+            setLoadError(true);
+            pendingSelectionRef.current = null;
+            return;
+          }
+          setLoadError(false);
+          setServerPage(result);
+          setLoadedKey(requestKey);
+          const target = pendingSelectionRef.current;
+          if (target) {
+            pendingSelectionRef.current = null;
+            const nextRows = result.rows.map((r) => toItem(r, today));
+            const picked =
+              target === 'first' ? nextRows[0] : nextRows[nextRows.length - 1];
+            setSelectedKey(picked ? picked.key : null);
+          }
+        })
+        .catch(() => {
+          if (reqSeq.current === id) {
+            setLoadError(true);
+            pendingSelectionRef.current = null;
+          }
+        });
+    });
+  }, [
+    serverBacked,
+    workspaceId,
+    today,
+    requestKey,
+    loadedKey,
+    retryNonce,
+    effectiveFilters,
+  ]);
+
+  const onFilter = useCallback((change: Partial<Filters>) => {
+    setFilters((prev) => ({ ...prev, page: 1, ...change }));
+  }, []);
+
   const [recording, setRecording] = useState<Item | null>(null);
   const [reviewing, setReviewing] = useState<Item | null>(null);
   const [wide, setWide] = useState(false);
@@ -116,9 +289,18 @@ export function PaymentsBoard({
     [preview],
   );
   const selected = items.find((i) => i.key === selectedKey) ?? null;
-  const position = selected
-    ? view.findIndex((i) => i.key === selected.key) + 1
-    : 0;
+  const localIndex = selected
+    ? view.findIndex((i) => i.key === selected.key)
+    : -1;
+  const totalCount = serverBacked
+    ? loadError && isStale
+      ? 0
+      : serverPage.totalMatched
+    : view.length;
+  const position =
+    localIndex >= 0
+      ? (serverBacked ? (serverPage.page - 1) * PAGE_SIZE : 0) + localIndex + 1
+      : 0;
 
   const measure = useCallback((node: HTMLElement | null) => {
     if (!node || typeof ResizeObserver === 'undefined') return;
@@ -129,15 +311,34 @@ export function PaymentsBoard({
     return () => observer.disconnect();
   }, []);
 
-  const refresh = () => startTransition(() => router.refresh());
+  const refresh = () => {
+    if (serverBacked) setRetryNonce((n) => n + 1);
+    startTransition(() => router.refresh());
+  };
   const step = (delta: number) => {
-    const next = view[position - 1 + delta];
-    if (!next) return;
-    setSelectedKey(next.key);
-    setFilters((f) => ({
-      ...f,
-      page: Math.floor((position - 1 + delta) / PAGE_SIZE) + 1,
-    }));
+    if (localIndex < 0) return;
+    if (!serverBacked) {
+      const next = view[localIndex + delta];
+      if (!next) return;
+      setSelectedKey(next.key);
+      setFilters((f) => ({
+        ...f,
+        page: Math.floor((localIndex + delta) / PAGE_SIZE) + 1,
+      }));
+      return;
+    }
+    const nextLocal = localIndex + delta;
+    if (nextLocal >= 0 && nextLocal < view.length) {
+      setSelectedKey(view[nextLocal]!.key);
+      return;
+    }
+    if (delta > 0 && serverPage.page < serverPage.totalPages) {
+      pendingSelectionRef.current = 'first';
+      setFilters((f) => ({ ...f, page: serverPage.page + 1 }));
+    } else if (delta < 0 && serverPage.page > 1) {
+      pendingSelectionRef.current = 'last';
+      setFilters((f) => ({ ...f, page: serverPage.page - 1 }));
+    }
   };
 
   const panel = (onClose?: () => void) =>
@@ -148,7 +349,7 @@ export function PaymentsBoard({
         locale={locale}
         t={t}
         position={position}
-        total={view.length}
+        total={totalCount}
         onStep={step}
         onRecord={preview ? () => undefined : () => setRecording(selected)}
         onReview={() => openReview(selected)}
@@ -414,6 +615,40 @@ export function PaymentsBoard({
         </section>
       </div>
 
+      {loadError ? (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+            padding: '0.625rem 1rem',
+            marginBottom: '0.75rem',
+            borderRadius: 'var(--radius-sm)',
+            background: 'var(--bg-fill-tertiary, rgba(255,59,48,0.1))',
+          }}
+        >
+          <span>
+            {locale === 'ar'
+              ? 'تعذر تحميل النتائج المطابقة. حاول مرة أخرى.'
+              : 'Could not load matching payments. Please try again.'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setRetryNonce((n) => n + 1)}
+            style={{
+              cursor: 'pointer',
+              fontWeight: 600,
+              padding: '0.25rem 0.75rem',
+              borderRadius: '999px',
+            }}
+          >
+            {locale === 'ar' ? 'إعادة المحاولة' : 'Retry'}
+          </button>
+        </div>
+      ) : null}
+
       <div
         className={styles.workArea}
         data-wide={(wide && selected !== null) || undefined}
@@ -422,6 +657,11 @@ export function PaymentsBoard({
           items={items}
           view={view}
           page={page}
+          totalMatched={serverBacked ? totalCount : undefined}
+          totalWorkspaceCount={
+            serverBacked ? serverPage.summary.tabs.all : undefined
+          }
+          filteredOutstanding={filteredOutstanding}
           filters={filters}
           summary={summary}
           packages={packages}

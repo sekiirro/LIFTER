@@ -36,7 +36,9 @@ export function NotificationsControl({
   const prevPathRef = useRef(pathname);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [panel, setPanel] = useState<'closed' | 'open' | 'closing'>('closed');
-  const store = usePriorities(workspaceId);
+  const store = usePriorities(workspaceId, {
+    mode: panel === 'closed' ? 'count' : 'full',
+  });
   const unread = store.unreadCount;
 
   // Refresh on route transitions so resolved items disappear without reload (P08W-05).

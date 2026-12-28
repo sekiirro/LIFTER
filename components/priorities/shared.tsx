@@ -21,27 +21,37 @@ export function ThemeStyle() {
 
 const cache = new Map<string, Record<string, ClientFact>>();
 
-/** Trainer and package names; rows render without them until they arrive. */
-export function useClientFacts(workspaceId: string, version: number) {
+/** Trainer and package names for ONLY the currently visible priority clients; cached per workspace. */
+export function useClientFacts(
+  workspaceId: string,
+  version: number,
+  clientIds?: readonly string[],
+) {
   const [state, setState] = useState<{
     ws: string;
     facts: Record<string, ClientFact>;
   }>({ ws: workspaceId, facts: cache.get(workspaceId) ?? {} });
+  const idsKey = clientIds
+    ? [...new Set(clientIds.filter(Boolean))].sort().join(',')
+    : '';
   useEffect(() => {
-    if (!version) return;
+    if (!version || !idsKey) return;
+    const existing = cache.get(workspaceId) ?? {};
+    const missing = idsKey.split(',').filter((id) => !(id in existing));
+    if (missing.length === 0) return;
     let cancelled = false;
-    void Promise.resolve(readPriorityClientFactsAction(workspaceId))
+    void Promise.resolve(readPriorityClientFactsAction(workspaceId, missing))
       .then((facts) => {
         if (cancelled || !facts) return;
-        cache.set(workspaceId, facts);
-        setState({ ws: workspaceId, facts });
+        const merged = { ...(cache.get(workspaceId) ?? {}), ...facts };
+        cache.set(workspaceId, merged);
+        setState({ ws: workspaceId, facts: merged });
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-    // Re-read when new items arrive, not on every poll.
-  }, [workspaceId, version]);
+  }, [workspaceId, version, idsKey]);
   return state.ws === workspaceId
     ? state.facts
     : (cache.get(workspaceId) ?? {});

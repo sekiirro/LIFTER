@@ -7,6 +7,7 @@
 import type {
   Answer,
   BaseRow,
+  MonthLinesPage,
   PayRow,
   Found,
   PriceRow,
@@ -23,12 +24,17 @@ import type {
 } from '../../components/po/finance/model';
 import {
   cairoDay,
+  clientsFrom,
   foundFrom,
+  linesFrom,
+  plansFrom,
   purchaseFrom,
 } from '../../lib/platform-owner/finance';
 import {
   financeOwner,
   readFinance,
+  readFinanceMonthLines,
+  readFinanceMonthSummary,
 } from '../../lib/platform-owner/finance.server';
 import { executeRegistrationApprovalAction } from '../../lib/registration-approval/service';
 import { isUuid } from '../../lib/registration-links/validation';
@@ -49,6 +55,46 @@ export async function readFinanceAction(
   const client = await financeOwner();
   if (!client || !Array.isArray(months)) return null;
   return readFinance(client, months, all === true);
+}
+
+/** Bounded PO Finance month summary (<15 KiB even at 10,000 clients). */
+export async function readFinanceMonthSummaryAction(
+  month: string,
+  workspaceId?: string | null,
+): Promise<Record<string, unknown> | null> {
+  const client = await financeOwner();
+  if (!client || !MONTH.test(month)) return null;
+  if (workspaceId && !isUuid(workspaceId)) return null;
+  return readFinanceMonthSummary(client, month, workspaceId ?? null);
+}
+
+/** Bounded PO Finance on-demand line page (<45 KiB even at 10,000 clients), hydrated to client model types. */
+export async function readFinanceMonthLinesAction(input: {
+  month: string;
+  workspaceId?: string | null;
+  kind?: 'in' | 'back' | 'undo' | null;
+  search?: string | null;
+  page?: number;
+  pageSize?: number;
+}): Promise<MonthLinesPage | null> {
+  const client = await financeOwner();
+  if (!client || !MONTH.test(input.month)) return null;
+  if (input.workspaceId && !isUuid(input.workspaceId)) return null;
+  const pageSize = Math.min(100, Math.max(1, Number(input.pageSize ?? 100)));
+  const raw = await readFinanceMonthLines(client, { ...input, pageSize });
+  if (!raw || raw.status !== 'ok') return null;
+  const { payments, refunds } = linesFrom(raw.lines);
+  return {
+    month: String(raw.month ?? input.month),
+    page: Number(raw.page ?? input.page ?? 1),
+    pageSize: Number(raw.page_size ?? pageSize),
+    totalMatched: Number(raw.total_matched ?? 0),
+    totalPages: Number(raw.total_pages ?? 1),
+    payments,
+    refunds,
+    clients: clientsFrom(raw.clients),
+    plans: plansFrom(raw.plans),
+  };
 }
 
 /* --------------------------------------------------------- payments */

@@ -1,7 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -11,6 +18,7 @@ import {
   ChevronRight,
   Search,
 } from 'lucide-react';
+import { readHomePaymentsPageAction } from '../../app/(app)/home-actions';
 import { formatMinorUnits } from '../../lib/packages/money';
 import type { WorkspacePaymentQueueItem } from '../../lib/registration-approval/read';
 import {
@@ -37,16 +45,20 @@ const statusTone: Record<PaymentStatus, Tone> = {
 
 export function PaymentsList({
   items,
+  totalCount,
   workspaceId,
   locale,
   copy,
 }: {
   items: WorkspacePaymentQueueItem[] | null;
+  /** Full-workspace payment row count; enables server-backed search/sort/pagination when > items.length. */
+  totalCount?: number;
   workspaceId: string;
   locale: Locale;
   copy: HomeCopy;
 }) {
   const [query, setQuery] = useState('');
+  const [debouncedQuery, setDebouncedQuery] = useState('');
   const [sort, setSort] = useState<{
     key: PaymentSortKey;
     dir: 'asc' | 'desc';
@@ -55,6 +67,91 @@ export function PaymentsList({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [expanded, setExpanded] = useState<string | null>(null);
   const selectAllRef = useRef<HTMLInputElement>(null);
+
+  const serverBacked =
+    items !== null &&
+    typeof totalCount === 'number' &&
+    totalCount > items.length;
+  const initialRequestKey = JSON.stringify({
+    workspaceId,
+    q: '',
+    sort: null,
+    page: 0,
+  });
+  const [serverState, setServerState] = useState<{
+    items: WorkspacePaymentQueueItem[];
+    totalMatched: number;
+    page: number;
+    key: string;
+  } | null>(() =>
+    serverBacked && items
+      ? {
+          items,
+          totalMatched: totalCount,
+          page: 0,
+          key: initialRequestKey,
+        }
+      : null,
+  );
+  const [loadError, setLoadError] = useState(false);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [pending, startTransition] = useTransition();
+  const reqSeq = useRef(0);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 250);
+    return () => clearTimeout(timer);
+  }, [query]);
+
+  const requestKey = JSON.stringify({
+    workspaceId,
+    q: debouncedQuery.trim(),
+    sort,
+    page,
+  });
+
+  useEffect(() => {
+    if (!serverBacked) return;
+    // Initial default state is already hydrated from SSR; skip redundant mount fetch unless retrying.
+    if (serverState?.key === requestKey && retryNonce === 0) return;
+    const id = ++reqSeq.current;
+    startTransition(() => {
+      void readHomePaymentsPageAction({
+        workspaceId,
+        search: debouncedQuery.trim() || null,
+        sortKey: sort?.key ?? null,
+        sortDir: sort?.dir ?? 'asc',
+        page: page + 1,
+        pageSize: PAGE_SIZE,
+      })
+        .then((res) => {
+          if (reqSeq.current !== id) return;
+          if (!res) {
+            setLoadError(true);
+            return;
+          }
+          setLoadError(false);
+          setServerState({
+            items: res.items,
+            totalMatched: res.totalMatched,
+            page: Math.max(0, res.page - 1),
+            key: requestKey,
+          });
+        })
+        .catch(() => {
+          if (reqSeq.current === id) setLoadError(true);
+        });
+    });
+  }, [
+    serverBacked,
+    workspaceId,
+    debouncedQuery,
+    sort,
+    page,
+    requestKey,
+    retryNonce,
+    serverState?.key,
+  ]);
 
   const statusLabel: Record<PaymentStatus, string> = useMemo(
     () => ({
@@ -66,9 +163,20 @@ export function PaymentsList({
     [copy],
   );
 
+  const isStale = serverBacked && serverState?.key !== requestKey;
+  const sourceItems = useMemo(
+    () =>
+      serverBacked
+        ? loadError && isStale
+          ? []
+          : (serverState?.items ?? items ?? [])
+        : (items ?? []),
+    [serverBacked, loadError, isStale, serverState?.items, items],
+  );
+
   const rows = useMemo(
     () =>
-      (items ?? []).map((item, originalIndex) => {
+      sourceItems.map((item, originalIndex) => {
         const status = mapPaymentStatus(item);
         return {
           id: item.subscription_id ?? `client:${item.client_id}`,
@@ -96,10 +204,11 @@ export function PaymentsList({
             : null,
         };
       }),
-    [items, locale, workspaceId, copy],
+    [sourceItems, locale, workspaceId, copy],
   );
 
   const visible = useMemo(() => {
+    if (serverBacked) return rows;
     const needle = query.trim().toLowerCase();
     const filtered = needle
       ? rows.filter((r) => r.client.toLowerCase().includes(needle))
@@ -108,14 +217,18 @@ export function PaymentsList({
     return [...filtered].sort((a, b) =>
       comparePaymentRows(a, b, sort, locale, statusLabel),
     );
-  }, [rows, query, sort, locale, statusLabel]);
+  }, [serverBacked, rows, query, sort, locale, statusLabel]);
 
-  const pages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const totalMatched = serverBacked
+    ? loadError && isStale
+      ? 0
+      : (serverState?.totalMatched ?? totalCount ?? visible.length)
+    : visible.length;
+  const pages = Math.max(1, Math.ceil(totalMatched / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
-  const pageRows = visible.slice(
-    current * PAGE_SIZE,
-    (current + 1) * PAGE_SIZE,
-  );
+  const pageRows = serverBacked
+    ? visible
+    : visible.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
   const selectedOnPage = pageRows.filter((r) => selected.has(r.id)).length;
   const allOnPage = pageRows.length > 0 && selectedOnPage === pageRows.length;
   const someOnPage = selectedOnPage > 0 && !allOnPage;
@@ -200,6 +313,7 @@ export function PaymentsList({
     <Card
       as="section"
       aria-labelledby="home-payments"
+      aria-busy={pending}
       data-tour="wo-home-payments"
       className="home-dashboard-card min-w-0"
     >
@@ -259,6 +373,24 @@ export function PaymentsList({
           </label>
         ) : null}
       </header>
+
+      {loadError ? (
+        <div
+          role="alert"
+          className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-sm)] bg-fill-tertiary px-3 py-2 text-label"
+        >
+          <span className="home-body text-label-secondary">
+            {copy.t['s90.dash.payments.unavailable']}
+          </span>
+          <button
+            type="button"
+            onClick={() => setRetryNonce((n) => n + 1)}
+            className="home-press inline-flex min-h-[var(--control-sm)] cursor-pointer items-center rounded-full bg-fill-secondary px-3 font-medium text-tint-text hover:bg-fill-primary pointer-coarse:min-h-[var(--hit-min)]"
+          >
+            {locale === 'ar' ? 'إعادة المحاولة' : 'Retry'}
+          </button>
+        </div>
+      ) : null}
 
       {items === null ? (
         <p className="home-body m-0 mt-3 text-label-secondary">
@@ -484,7 +616,7 @@ export function PaymentsList({
               </tbody>
             </table>
           </div>
-          {visible.length > PAGE_SIZE ? (
+          {totalMatched > PAGE_SIZE ? (
             <nav
               aria-label={copy.t['s90.dash.payments.pagination']}
               className="home-payments-pagination home-body mt-3 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-2 text-label-secondary"
@@ -493,10 +625,10 @@ export function PaymentsList({
                 {fill(copy.s.showingRange, {
                   from: formatCount(current * PAGE_SIZE + 1, locale),
                   to: formatCount(
-                    Math.min((current + 1) * PAGE_SIZE, visible.length),
+                    Math.min((current + 1) * PAGE_SIZE, totalMatched),
                     locale,
                   ),
-                  total: formatCount(visible.length, locale),
+                  total: formatCount(totalMatched, locale),
                 })}
               </span>
               <span className="home-payments-page-controls flex min-w-0 flex-wrap items-center justify-end gap-1">

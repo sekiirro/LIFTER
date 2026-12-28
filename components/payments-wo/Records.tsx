@@ -24,6 +24,9 @@ export function Records({
   items,
   view,
   page,
+  totalMatched,
+  totalWorkspaceCount,
+  filteredOutstanding,
   filters,
   summary,
   packages,
@@ -42,6 +45,12 @@ export function Records({
   /** The complete filtered result, before paging. */
   view: Item[];
   page: { index: number; pages: number; rows: Item[] };
+  /** Server-side total matched count (when server-paginated). */
+  totalMatched?: number;
+  /** Server-side total workspace count (when server-paginated). */
+  totalWorkspaceCount?: number;
+  /** Server-side filtered outstanding balances by currency (when server-paginated). */
+  filteredOutstanding?: [string, bigint][];
   filters: Filters;
   summary: Summary;
   packages: string[];
@@ -86,7 +95,9 @@ export function Records({
       />
     </div>
   );
-  const balances = outstandingByCurrency(view);
+  const balances = filteredOutstanding ?? outstandingByCurrency(view);
+  const matchedCount = totalMatched ?? view.length;
+  const totalCount = totalWorkspaceCount ?? items.length;
 
   return (
     <section className={styles.records} aria-label={t('records')}>
@@ -206,7 +217,7 @@ export function Records({
       </div>
 
       <p className={styles.count} aria-live="polite">
-        {t('inView', { n: view.length, total: items.length })}
+        {t('inView', { n: matchedCount, total: totalCount })}
         {balances.length > 0 && (
           <>
             {' · '}
@@ -223,9 +234,9 @@ export function Records({
 
       {page.rows.length === 0 ? (
         <div className={styles.empty}>
-          <h2>{t(items.length === 0 ? 'empty.title' : 'noMatch.title')}</h2>
-          <p>{t(items.length === 0 ? 'empty.body' : 'noMatch.body')}</p>
-          {items.length > 0 && (
+          <h2>{t(totalCount === 0 ? 'empty.title' : 'noMatch.title')}</h2>
+          <p>{t(totalCount === 0 ? 'empty.body' : 'noMatch.body')}</p>
+          {totalCount > 0 && (
             <button
               type="button"
               className={styles.secondary}

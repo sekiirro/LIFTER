@@ -1,6 +1,9 @@
 import 'server-only';
 import type { Month, Slice } from '../../components/po/finance/port';
-import { pointsMonthOf } from '../../components/po/finance/model';
+import {
+  pointsMonthOf,
+  type BoundedMonthSummary,
+} from '../../components/po/finance/model';
 import { getActor } from '../auth/actor';
 import { createSessionClient } from '../supabase/server';
 import {
@@ -30,6 +33,11 @@ export async function financeOwner(): Promise<Client | null> {
   return createSessionClient();
 }
 
+/** Above this line count per month, use bounded `po_finance_month_summary` + paged `po_finance_month_lines` instead of downloading >2 MiB. */
+const BOUNDED_LINE_THRESHOLD = 2000;
+/** Must stay within `po_finance_month_lines` SQL constraint (`p_page_size between 1 and 100`). */
+const BOUNDED_INITIAL_PAGE_SIZE = 100;
+
 /** Some months, and with `all` everything that is open and the year. All of it, or null. */
 export async function readFinance(
   client: Client,
@@ -47,6 +55,32 @@ export async function readFinance(
       throw new Error(`${name}: ${error?.code ?? 'no answer'}`);
     return data as Raw;
   };
+  const readMonthMoney = async (m: string): Promise<Raw> => {
+    const summary = await ask('po_finance_month_summary', {
+      p_month: `${m}-01`,
+      p_workspace_id: null,
+    });
+    const totals = (summary.totals ?? {}) as { line_count?: unknown };
+    const lineCount = Number(totals.line_count ?? 0);
+    if (lineCount > BOUNDED_LINE_THRESHOLD) {
+      const page = await ask('po_finance_month_lines', {
+        p_month: `${m}-01`,
+        p_workspace_id: null,
+        p_kind: null,
+        p_search: null,
+        p_page: 1,
+        p_page_size: BOUNDED_INITIAL_PAGE_SIZE,
+      });
+      return {
+        ...page,
+        rates: summary.rates ?? {},
+        clients: page.clients ?? {},
+        plans: page.plans ?? {},
+        bounded_summary: summary,
+      };
+    }
+    return ask('po_finance_month', { p_month: `${m}-01` });
+  };
   try {
     const [open, year, ...read] = await Promise.all([
       all ? ask('po_finance_open') : null,
@@ -55,7 +89,7 @@ export async function readFinance(
         : null,
       ...wanted.map((m) =>
         Promise.all([
-          ask('po_finance_month', { p_month: `${m}-01` }),
+          readMonthMoney(m),
           ask('po_payroll_month', { p_month: `${m}-01`, p_employee_ids: null }),
           ask('po_points_pay', {
             p_points_month: `${pointsMonthOf(m)}-01`,
@@ -66,12 +100,106 @@ export async function readFinance(
         ]),
       ),
     ]);
+    const reqNum = (obj: Record<string, unknown>, field: string): number => {
+      const v = obj[field];
+      if (v === undefined || v === null || v === '')
+        throw new Error(`bounded_summary_missing:${field}`);
+      const n = Number(v);
+      if (!Number.isFinite(n))
+        throw new Error(`bounded_summary_invalid:${field}`);
+      return n;
+    };
+    const parseBoundedSummary = (
+      raw: unknown,
+    ): BoundedMonthSummary | undefined => {
+      if (raw === undefined) return undefined;
+      if (!raw || typeof raw !== 'object')
+        throw new Error('bounded_summary_invalid_root');
+      const s = raw as {
+        totals?: Record<string, unknown>;
+        by_workspace?: unknown;
+        by_day?: unknown;
+        waiting_fx?: unknown;
+      };
+      if (!s.totals || typeof s.totals !== 'object')
+        throw new Error('bounded_summary_missing:totals');
+      if (!Array.isArray(s.by_workspace) || !Array.isArray(s.by_day))
+        throw new Error('bounded_summary_missing:breakdowns');
+      const t = s.totals;
+      const totals = {
+        gross: Math.round(reqNum(t, 'received_egp')),
+        back: Math.round(
+          Math.abs(reqNum(t, 'refunded_egp')) +
+            Math.abs(reqNum(t, 'reversed_egp')),
+        ),
+        net: Math.round(reqNum(t, 'net_egp')),
+        share: Math.round(reqNum(t, 'commission_egp')),
+        count: Math.round(reqNum(t, 'in_count')),
+      };
+      const byWorkspace: BoundedMonthSummary['byWorkspace'] = {};
+      for (const row of s.by_workspace as Record<string, unknown>[]) {
+        const id = typeof row.ws === 'string' ? row.ws : '';
+        if (!id) throw new Error('bounded_summary_missing:by_workspace.ws');
+        byWorkspace[id] = {
+          gross: Math.round(reqNum(row, 'received_egp')),
+          back: Math.round(
+            Math.abs(reqNum(row, 'refunded_egp')) +
+              Math.abs(reqNum(row, 'reversed_egp')),
+          ),
+          net: Math.round(reqNum(row, 'net_egp')),
+          share: Math.round(reqNum(row, 'commission_egp')),
+          count: Math.round(reqNum(row, 'in_count')),
+        };
+      }
+      const byDay: BoundedMonthSummary['byDay'] = (
+        s.by_day as Record<string, unknown>[]
+      ).map((row) => {
+        const ws = typeof row.ws === 'string' ? row.ws : '';
+        const day = typeof row.day === 'string' ? row.day : '';
+        if (!ws || !day)
+          throw new Error('bounded_summary_missing:by_day.ws_or_day');
+        return {
+          ws,
+          day,
+          gross: Math.round(reqNum(row, 'received_egp')),
+          back: Math.round(
+            Math.abs(reqNum(row, 'refunded_egp')) +
+              Math.abs(reqNum(row, 'reversed_egp')),
+          ),
+          net: Math.round(reqNum(row, 'net_egp')),
+          share: Math.round(reqNum(row, 'commission_egp')),
+          count: Math.round(reqNum(row, 'in_count')),
+        };
+      });
+      const waitingFx: BoundedMonthSummary['waitingFx'] = Array.isArray(
+        s.waiting_fx,
+      )
+        ? (s.waiting_fx as Record<string, unknown>[]).map((row) => ({
+            ws: String(row.ws ?? ''),
+            cur: row.cur === 'SAR' ? 'SAR' : 'USD',
+            day: String(row.day ?? ''),
+            minor: Math.round(reqNum(row, 'minor')),
+            share: Math.round(reqNum(row, 'share')),
+            bankMay: Boolean(row.bank_may),
+            count: Math.round(reqNum(row, 'count')),
+          }))
+        : [];
+      return {
+        totalLines: Math.round(reqNum(t, 'line_count')),
+        totals,
+        byWorkspace,
+        byDay,
+        waitingFx,
+      };
+    };
     const parts: Record<string, Month> = {};
     wanted.forEach((m, i) => {
       const [money, payroll, points, people] = read[i]!;
+      const summary = parseBoundedSummary(money.bounded_summary);
       parts[m] = {
         ...linesFrom(money.lines),
         ...salariesFrom(m, payroll, points, people),
+        ...(summary ? { summary } : {}),
       };
     });
     const people = read[read.length - 1]![3];
@@ -98,4 +226,44 @@ export async function readFinance(
     console.error('finance_read_failed', e instanceof Error ? e.message : e);
     return null;
   }
+}
+
+/** Bounded PO Finance month summary (<15 KiB even at 10,000 clients, exact monetary parity). */
+export async function readFinanceMonthSummary(
+  client: Client,
+  month: string,
+  workspaceId?: string | null,
+): Promise<Raw | null> {
+  if (!MONTH.test(month)) return null;
+  const { data, error } = await client.rpc('po_finance_month_summary', {
+    p_month: `${month}-01`,
+    p_workspace_id: workspaceId ?? null,
+  });
+  if (error || (data as Raw | null)?.status !== 'ok') return null;
+  return data as Raw;
+}
+
+/** Bounded PO Finance on-demand line page (<45 KiB even at 10,000 clients). */
+export async function readFinanceMonthLines(
+  client: Client,
+  input: {
+    month: string;
+    workspaceId?: string | null;
+    kind?: 'in' | 'back' | 'undo' | null;
+    search?: string | null;
+    page?: number;
+    pageSize?: number;
+  },
+): Promise<Raw | null> {
+  if (!MONTH.test(input.month)) return null;
+  const { data, error } = await client.rpc('po_finance_month_lines', {
+    p_month: `${input.month}-01`,
+    p_workspace_id: input.workspaceId ?? null,
+    p_kind: input.kind ?? null,
+    p_search: input.search ?? null,
+    p_page: input.page ?? 1,
+    p_page_size: input.pageSize ?? 50,
+  });
+  if (error || (data as Raw | null)?.status !== 'ok') return null;
+  return data as Raw;
 }

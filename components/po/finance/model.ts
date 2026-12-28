@@ -191,6 +191,34 @@ export type PastPay = {
   paid: string | null;
 };
 
+export type BoundedDayRow = {
+  ws: string;
+  day: string;
+  gross: number;
+  back: number;
+  net: number;
+  share: number;
+  count: number;
+};
+
+export type BoundedWaitingFxRow = {
+  ws: string;
+  cur: 'USD' | 'SAR';
+  day: string;
+  minor: number;
+  share: number;
+  bankMay: boolean;
+  count: number;
+};
+
+export type BoundedMonthSummary = {
+  totalLines: number;
+  totals: Sum;
+  byWorkspace: Record<string, Sum>;
+  byDay: BoundedDayRow[];
+  waitingFx: BoundedWaitingFxRow[];
+};
+
 export type Book = {
   today: string;
   /** Nothing happened before this month. */
@@ -209,6 +237,8 @@ export type Book = {
   reviews: Record<string, number>;
   /** The months whose lines are here. Without a list, all of them. */
   months?: string[];
+  /** Exact server-aggregated totals for bounded large months (>2,000 lines). */
+  monthSummaries?: Record<string, BoundedMonthSummary>;
   /** Totals of the months whose lines are not here. */
   pastMoney?: PastMoney[];
   pastPay?: PastPay[];
@@ -380,6 +410,8 @@ export type View = Sum & {
   refunds: Refund[];
   byWs: (Sum & { ws: Workspace; waiting: Waiting[] })[];
   waiting: Waiting[];
+  /** Exact server-aggregated daily totals when the month is in bounded mode (>2,000 lines). */
+  boundedDays?: BoundedDayRow[];
   dues: Due[];
   salaries: {
     rows: SalaryRow[];
@@ -616,8 +648,65 @@ export function read(
       .reduce((n, x) => n + (x.net ?? 0), 0);
     return m ? [{ cur, minor: m }] : [];
   });
-  const s = sumOf(pays, refunds),
-    of = new Map<string, { ps: Payment[]; rs: Refund[] }>();
+  const bounded = book.monthSummaries?.[month];
+  const zeroSum = (): Sum => ({
+    net: 0,
+    gross: 0,
+    back: 0,
+    share: 0,
+    count: 0,
+  });
+  const sumBoundedDays = (
+    rows: readonly BoundedDayRow[],
+    wsFilter: string | null,
+  ): Sum => {
+    const out = zeroSum();
+    for (const d of rows) {
+      if (d.day > last) continue;
+      if (wsFilter && d.ws !== wsFilter) continue;
+      out.gross += d.gross;
+      out.back += d.back;
+      out.net += d.net;
+      out.share += d.share;
+      out.count += d.count;
+    }
+    return out;
+  };
+  const waitingFromBounded = (wsFilter: string | null): Waiting[] => {
+    if (!bounded) return [];
+    const by = new Map<string, Waiting>();
+    for (const row of bounded.waitingFx) {
+      if (row.day > last) continue;
+      if (wsFilter && row.ws !== wsFilter) continue;
+      const id = `${row.cur}-${row.day}`;
+      let w = by.get(id);
+      if (!w) {
+        w = {
+          id,
+          cur: row.cur,
+          day: row.day,
+          minor: 0,
+          share: 0,
+          pays: [],
+          undone: [],
+          bankMay: false,
+        };
+        by.set(id, w);
+      }
+      w.minor += row.minor;
+      w.share += row.share;
+      if (row.bankMay) w.bankMay = true;
+    }
+    return [...by.values()].sort((x, y) => x.id.localeCompare(y.id));
+  };
+  const s = bounded
+    ? until
+      ? sumBoundedDays(bounded.byDay, ws)
+      : ws
+        ? (bounded.byWorkspace[ws] ?? zeroSum())
+        : bounded.totals
+    : sumOf(pays, refunds);
+  const of = new Map<string, { ps: Payment[]; rs: Refund[] }>();
   const at = (id: string) => {
     let q = of.get(id);
     if (!q) of.set(id, (q = { ps: [], rs: [] }));
@@ -632,12 +721,24 @@ export function read(
     ws,
     pays,
     refunds,
-    waiting: wait(pays, refunds),
+    waiting: bounded ? waitingFromBounded(ws) : wait(pays, refunds),
+    boundedDays: bounded
+      ? bounded.byDay.filter((d) => d.day <= last && (!ws || d.ws === ws))
+      : undefined,
     byWs: book.workspaces
       .filter((w) => !ws || w.id === ws)
       .map((w) => {
         const q = of.get(w.id) ?? { ps: [], rs: [] };
-        return { ws: w, waiting: wait(q.ps, q.rs), ...sumOf(q.ps, q.rs) };
+        const wsSum = bounded
+          ? until
+            ? sumBoundedDays(bounded.byDay, w.id)
+            : (bounded.byWorkspace[w.id] ?? zeroSum())
+          : sumOf(q.ps, q.rs);
+        return {
+          ws: w,
+          waiting: bounded ? waitingFromBounded(w.id) : wait(q.ps, q.rs),
+          ...wsSum,
+        };
       })
       .sort((a, b) => b.net - a.net),
     dues: book.dues
@@ -667,7 +768,7 @@ export function before(book: Book, month: string, ws: string | null) {
     ws,
     month === monthOf(book.today) ? `${m}-${book.today.slice(8)}` : undefined,
   );
-  return v.pays.length ? v : null;
+  return v.count > 0 || v.pays.length > 0 ? v : null;
 }
 /** One salary in one month, whether its lines are here or only what it came to. */
 export function salaryIn(
@@ -744,9 +845,13 @@ export function daysOf(v: View): Day[] {
   for (const p of v.pays) {
     const q = at(p.on);
     q.pays.push(p);
-    q.share += mineOf(p) ?? 0;
+    if (!v.boundedDays) q.share += mineOf(p) ?? 0;
   }
-  for (const x of v.refunds) at(x.on).share -= mineOf(x) ?? 0;
+  if (!v.boundedDays) {
+    for (const x of v.refunds) at(x.on).share -= mineOf(x) ?? 0;
+  } else {
+    for (const d of v.boundedDays) at(d.day).share += d.share;
+  }
   for (const d of v.dues) if (d.on) at(d.on).dues.push(d);
   let sum = 0;
   return Array.from({ length: lengthOf(v.month) }, (_, i) => {

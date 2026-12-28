@@ -3,7 +3,6 @@ import {
   FinanceFrame,
   LiveFinance,
 } from '../../../../components/po/finance/LiveFinance';
-import { shiftMonth } from '../../../../components/po/finance/model';
 import { requireCachedActor } from '../../../../lib/auth/actor';
 import { cairoDay } from '../../../../lib/platform-owner/finance';
 import {
@@ -43,8 +42,7 @@ export default async function FinanceLayout({
 async function Read({ today, user }: { today: string; user: string }) {
   const client = await financeOwner();
   const month = today.slice(0, 7);
-  const start = client
-    ? await readFinance(client, [month, shiftMonth(month, -1)], true)
-    : null;
+  // Load only the active month on initial SSR; previous month loads lazily after first paint.
+  const start = client ? await readFinance(client, [month], true) : null;
   return <LiveFinance start={start} today={today} user={user} />;
 }

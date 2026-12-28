@@ -36,6 +36,8 @@ export type HomeViewProps = {
     events: PriorityEvent[];
     partial: boolean;
   };
+  /** Direct server-computed follow-ups count; falls back to `attention.events` when omitted. */
+  followUpsCount?: number | null;
   locale: Locale;
   workspace: string;
   /** Kept for callers that still carry the former Dashboard selector URL state. */
@@ -52,6 +54,8 @@ export type HomeViewProps = {
   teamPeriod?: { start: string; end: string };
   expiring: ExpiringItem[] | null;
   paymentItems: WorkspacePaymentQueueItem[] | null;
+  /** Full-workspace payment row count for server-backed discovery in PaymentsList. */
+  paymentTotalCount?: number;
   canApproveRegistrations?: boolean;
 };
 
@@ -96,6 +100,7 @@ export function HomeView(props: HomeViewProps) {
         allTimeTotalMinor={donut.totalMinor}
         allTimePending={donut.pendingCount}
         followUps={
+          props.followUpsCount ??
           attention.events.filter((event) => event.kind === 'followup').length
         }
         followUpsUnavailable={attention.partial}
@@ -121,7 +126,9 @@ export function HomeView(props: HomeViewProps) {
         </div>
       </div>
       <PaymentsList
+        key={workspace}
         items={props.paymentItems}
+        totalCount={props.paymentTotalCount}
         workspaceId={workspace}
         locale={locale}
         copy={copy}

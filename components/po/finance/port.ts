@@ -1,6 +1,7 @@
 /** What the pages ask of whoever keeps the money: the Lab's server, or the sample behind the showcase. */
 import type {
   Book,
+  BoundedMonthSummary,
   Cur,
   Due,
   PastMoney,
@@ -25,6 +26,8 @@ export type Month = {
   points: Record<string, Points>;
   /** Late check-ins still under review, by workspace. */
   reviews: Record<string, number>;
+  /** Present when the month exceeded the bounded threshold (>2,000 lines) and uses exact server totals. */
+  summary?: BoundedMonthSummary;
 };
 /** Whatever was read together. It replaces what the book had about the same things. */
 export type Slice = {
@@ -91,10 +94,30 @@ export type Found = {
   on: string;
   open: string;
 };
+export type MonthLinesPage = {
+  month: string;
+  page: number;
+  pageSize: number;
+  totalMatched: number;
+  totalPages: number;
+  payments: Payment[];
+  refunds: Refund[];
+  clients: Record<string, Client>;
+  plans: Record<string, Step[]>;
+};
+
 export type Port = {
   /** Somebody else can change it too, so it is read again after every change and when the window comes back. */
   live: boolean;
   read: (months: string[], all: boolean) => Promise<Slice | null>;
+  readLines?: (input: {
+    month: string;
+    workspaceId?: string | null;
+    kind?: 'in' | 'back' | 'undo' | null;
+    search?: string | null;
+    page?: number;
+    pageSize?: number;
+  }) => Promise<MonthLinesPage | null>;
   record: (
     due: Due,
     on: string,
@@ -166,6 +189,13 @@ export function lay(book: Book, s: Slice): Book {
     for (const [id, p] of Object.entries(s.months[m]!.points))
       points[`${id}|${m}`] = p;
   const now = s.today.slice(0, 7);
+  const monthSummaries: Record<string, BoundedMonthSummary> = {
+    ...(book.monthSummaries ?? {}),
+  };
+  for (const m of read) {
+    if (s.months[m]!.summary) monthSummaries[m] = s.months[m]!.summary!;
+    else delete monthSummaries[m];
+  }
   return {
     ...book,
     today: s.today,
@@ -198,6 +228,9 @@ export function lay(book: Book, s: Slice): Book {
     prices: s.prices,
     reviews: s.months[now]?.reviews ?? book.reviews,
     months: [...new Set([...(book.months ?? []), ...read])].sort(),
+    monthSummaries: Object.keys(monthSummaries).length
+      ? monthSummaries
+      : undefined,
     pastMoney: s.year?.money ?? book.pastMoney,
     pastPay: s.year?.pay ?? book.pastPay,
     rates: s.rates ?? book.rates,

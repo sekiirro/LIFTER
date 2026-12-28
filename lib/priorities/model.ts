@@ -210,6 +210,18 @@ export type PriorityRow = {
 const CLIENT_ID =
   /(?:\/clients\/|\/registration-approvals\/|[?&]client=)([0-9a-f]{8}-[0-9a-f-]{27})/i;
 
+/** Extracts unique client UUIDs referenced by the currently loaded priority items. */
+export function extractPriorityClientIds(
+  items: readonly PriorityItem[],
+): string[] {
+  const ids = new Set<string>();
+  for (const item of items) {
+    const id = item.display?.href?.match(CLIENT_ID)?.[1];
+    if (id) ids.add(id);
+  }
+  return [...ids];
+}
+
 /** Subscription rows name the package and registrations add it, when known. */
 function contextFor(c: PriorityCopy, kind: VKind, pkg: string): string {
   if (!pkg) return c[`rc_${kind}`];

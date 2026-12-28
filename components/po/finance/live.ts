@@ -4,6 +4,7 @@ import {
   findPaymentAction,
   paySalariesAction,
   readFinanceAction,
+  readFinanceMonthLinesAction,
   readPurchaseAction,
   recordPaymentAction,
   recordRefundAction,
@@ -19,6 +20,7 @@ import type { Port } from './port';
 export const LIVE: Port = {
   live: true,
   read: readFinanceAction,
+  readLines: readFinanceMonthLinesAction,
   record: recordPaymentAction,
   undo: takeBackAction,
   rate: setRateAction,

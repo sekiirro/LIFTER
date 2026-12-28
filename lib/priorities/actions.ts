@@ -9,12 +9,77 @@ const UUID =
 const EVENT_KEY =
   /^(approval|payment|plan|review|replacement|notice):[a-z0-9:_-]{1,220}$/i;
 
+export type PrioritiesSummary = {
+  totalCount: number;
+  unreadCount: number;
+  kindCounts: Record<string, number>;
+  unreadKindCounts?: Record<string, number>;
+};
+
+export async function readPrioritiesSummaryAction(input: {
+  workspaceId: string;
+}): Promise<
+  | { status: 'ok'; summary: PrioritiesSummary }
+  | { status: 'invalid_input' | 'not_permitted' | 'unavailable' }
+> {
+  if (!UUID.test(input.workspaceId)) return { status: 'invalid_input' };
+  try {
+    const actor = await requireActor();
+    if (
+      actor.role !== 'workspace_owner' ||
+      !actor.activeWorkspaceIds.includes(input.workspaceId)
+    )
+      return { status: 'not_permitted' };
+    const client = await createSessionClient();
+    if (!client) return { status: 'unavailable' };
+    const { data, error } = await client.rpc('read_priorities_summary', {
+      p_workspace_id: input.workspaceId,
+    });
+    if (error || !data || typeof data !== 'object')
+      return { status: 'unavailable' };
+    const payload = data as {
+      status?: unknown;
+      total_count?: unknown;
+      unread_count?: unknown;
+      kind_counts?: unknown;
+      unread_kind_counts?: unknown;
+    };
+    if (payload.status === 'not_permitted') return { status: 'not_permitted' };
+    if (payload.status === 'invalid_input') return { status: 'invalid_input' };
+    if (payload.status !== 'ok') return { status: 'unavailable' };
+    const parseMap = (raw: unknown): Record<string, number> => {
+      const out: Record<string, number> = {};
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+          const n = Number(v);
+          if (Number.isFinite(n) && n >= 0) out[k] = n;
+        }
+      }
+      return out;
+    };
+    return {
+      status: 'ok',
+      summary: {
+        totalCount: Number(payload.total_count ?? 0),
+        unreadCount: Number(payload.unread_count ?? 0),
+        kindCounts: parseMap(payload.kind_counts),
+        unreadKindCounts: parseMap(payload.unread_kind_counts),
+      },
+    };
+  } catch {
+    return { status: 'unavailable' };
+  }
+}
+
 export async function readPrioritiesAction(input: {
   workspaceId: string;
   cursor?: string | null;
   pageSize?: number;
+  unreadOnly?: boolean;
+  kind?: string | null;
+  search?: string | null;
 }): Promise<
-  | { status: 'ok'; page: PriorityPage }
+  | { status: 'ok'; page: PriorityPage & { matchedCount?: number } }
   | { status: 'invalid_input' | 'not_permitted' | 'unavailable' }
 > {
   if (
@@ -57,11 +122,25 @@ export async function readPrioritiesAction(input: {
         return { status: 'invalid_input' };
       }
     }
-    const { data, error } = await client.rpc('read_priorities', {
-      p_workspace_id: input.workspaceId,
-      p_cursor: cursor,
-      p_page_size: input.pageSize ?? 50,
-    });
+    const hasFilter = Boolean(
+      input.unreadOnly ||
+      (input.kind && input.kind.trim()) ||
+      (input.search && input.search.trim()),
+    );
+    const { data, error } = hasFilter
+      ? await client.rpc('read_priorities_filtered', {
+          p_workspace_id: input.workspaceId,
+          p_cursor: cursor,
+          p_page_size: input.pageSize ?? 50,
+          p_unread_only: Boolean(input.unreadOnly),
+          p_kind: input.kind?.trim() || null,
+          p_search: input.search?.trim() || null,
+        })
+      : await client.rpc('read_priorities', {
+          p_workspace_id: input.workspaceId,
+          p_cursor: cursor,
+          p_page_size: input.pageSize ?? 50,
+        });
     if (error || !data || typeof data !== 'object')
       return { status: 'unavailable' };
     const rpcStatus = (data as { status?: string }).status;
@@ -73,15 +152,22 @@ export async function readPrioritiesAction(input: {
       next_cursor?: unknown;
       total_count?: unknown;
       unread_count?: unknown;
+      matched_count?: unknown;
     };
+    const projected = projectPriorityPage({
+      rows: payload.items,
+      nextCursor: payload.next_cursor,
+      totalCount: payload.total_count,
+      unreadCount: payload.unread_count,
+    });
     return {
       status: 'ok',
-      page: projectPriorityPage({
-        rows: payload.items,
-        nextCursor: payload.next_cursor,
-        totalCount: payload.total_count,
-        unreadCount: payload.unread_count,
-      }),
+      page: {
+        ...projected,
+        ...(typeof payload.matched_count === 'number'
+          ? { matchedCount: payload.matched_count }
+          : {}),
+      },
     };
   } catch {
     return { status: 'unavailable' };
