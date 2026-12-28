@@ -17,6 +17,7 @@ import { Icon } from '../../priorities/icons';
 import {
   reducedMotion,
   RollingBadge,
+  badgeText,
   ThemeStyle,
 } from '../../priorities/shared';
 import { useShellCopy } from './hooks';
@@ -55,7 +56,7 @@ export function NotificationsControl({
     if (restoreFocus) trigger.current?.focus({ preventScroll: true });
   };
 
-  const label = unread > 0 ? fill(c.bellL, { n: unread }) : c.bell0;
+  const label = unread > 0 ? fill(c.bellL, { n: badgeText(unread) }) : c.bell0;
   return (
     <>
       <ThemeStyle />

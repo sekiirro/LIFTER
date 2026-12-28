@@ -21,10 +21,9 @@ vi.mock('next/link', () => ({
 vi.mock('../../../components/shell/wo/hooks', () => ({
   useCompactViewport: () => false,
 }));
-vi.mock('../../../components/priorities/shared', () => ({
+vi.mock('../../../components/priorities/shared', async (original) => ({
+  ...(await original<typeof import('../../../components/priorities/shared')>()),
   ThemeStyle: () => null,
-  RollingBadge: ({ value }: { value: number }) =>
-    createElement('span', null, value),
   reducedMotion: () => true,
   useSegPill: () => ({}),
 }));
@@ -33,7 +32,7 @@ let host: HTMLDivElement;
 let root: Root;
 const refresh = vi.fn(async () => {});
 const setInbox = vi.fn();
-const draw = (locale: 'en' | 'ar', inbox: boolean) =>
+const draw = (locale: 'en' | 'ar', inbox: boolean, unread = 4) =>
   act(async () =>
     root.render(
       <DeckBell
@@ -42,7 +41,7 @@ const draw = (locale: 'en' | 'ar', inbox: boolean) =>
             c: deckCopies[locale],
             locale,
             decisions: [],
-            unread: 4,
+            unread,
             byId: new Map(),
             inbox,
             setInbox,
@@ -104,4 +103,15 @@ it('says how many decisions wait, in both languages, and opens a named panel tha
       ?.click(),
   );
   expect(setInbox).toHaveBeenLastCalledWith(false);
+});
+
+it('is called what its badge shows, also past 99', async () => {
+  for (const locale of ['en', 'ar'] as const) {
+    await draw(locale, false, 184);
+    const button = host.querySelector('button')!;
+    expect(button.textContent).toBe('99+');
+    expect(button.getAttribute('aria-label')).toBe(
+      fill(deckCopies[locale].inboxN, { n: '99+' }),
+    );
+  }
 });
