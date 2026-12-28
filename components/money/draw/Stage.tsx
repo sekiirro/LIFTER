@@ -10,6 +10,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
 } from 'react';
 import { sumsOf, type Money } from '../model';
 import { amount, whole, type Words } from '../words';
@@ -44,20 +45,23 @@ type Props = {
 };
 export function Stage(p: Props) {
   const [host, W] = useWidth<HTMLElement>();
-  const phone = W < 760;
+  /* On a laptop the month takes the whole width and what isn't in lies under it; below that, the drawing of the phone. */
+  const size: Size = W < 940 ? 'small' : W < 1300 ? 'mid' : 'wide';
   return (
     <section className="mn-stage" ref={host}>
-      {W ? (
-        <Drawing {...p} W={W} phone={phone} key={phone ? 'phone' : 'desk'} />
-      ) : null}
+      {W ? <Drawing {...p} W={W} size={size} key={size} /> : null}
     </section>
   );
 }
 
+type Size = 'small' | 'mid' | 'wide';
 /** Where everything stands. The same drawing on both; only the measures differ. */
-const measures = (W: number, phone: boolean) => {
-  if (phone)
+const measures = (W: number, size: Size) => {
+  if (size === 'small') {
+    /* Narrower than most phones: the words shrink with the drawing. */
+    const fit = Math.min(1, (W - 36) / 322);
     return {
+      fit,
       panel: W,
       open: 0,
       openW: W,
@@ -72,14 +76,17 @@ const measures = (W: number, phone: boolean) => {
       drop: 10,
       names: 0,
       thin: 0.44,
-      row: [0, 146, 254],
+      row: [0, 146 * fit - 30 * (1 - fit), 254 * fit],
       rowY: 66,
       hero: 66,
       strip: 34,
     };
-  const openW = Math.min(372, W * 0.25);
+  }
+  const wide = size === 'wide';
+  const openW = wide ? Math.min(372, W * 0.25) : 0;
   return {
-    panel: W - openW - 28,
+    fit: 1,
+    panel: wide ? W - openW - 28 : W,
     open: W - openW,
     openW,
     start: 36,
@@ -93,10 +100,10 @@ const measures = (W: number, phone: boolean) => {
     drop: 36,
     names: 350,
     thin: 0.38,
-    row: [0, 330, 520],
+    row: wide ? [0, 330, 520] : [0, 300, 450],
     rowY: 20,
     hero: 158,
-    strip: 64,
+    strip: wide ? 64 : 46,
   };
 };
 /** The opening is shown once in a visit, not on every return. */
@@ -120,15 +127,16 @@ function Drawing({
   setOver,
   pick,
   W,
-  phone,
-}: Props & { W: number; phone: boolean }) {
+  size,
+}: Props & { W: number; size: Size }) {
+  const phone = size === 'small';
   const { t, rtl, monthName } = w;
   const { month, open } = money;
   const id = useId().replace(/:/g, '');
   const still = !!useReducedMotion();
   const [near, setNear] = useState<Cut | null>(null);
   const all = useMemo(() => sumsOf(month), [month]);
-  const m = useMemo(() => measures(W, phone), [W, phone]);
+  const m = useMemo(() => measures(W, size), [W, size]);
   const { ground, slab, panel } = m;
   /* The lying month: its lower and its upper edge. */
   const foot = ground - m.rise;
@@ -384,22 +392,32 @@ function Drawing({
   const says = [
     {
       k: 'gym',
-      label: chosen
-        ? cut === 'days'
-          ? t.gymOn(w.date(iso(on!)))
-          : t.gymPack
-        : phone && cut !== 'whole'
+      label:
+        phone && cut !== 'whole'
           ? t.gymHead
-          : t.gym,
+          : !chosen
+            ? t.gym
+            : cut === 'days'
+              ? t.gymOn(w.date(iso(on!)))
+              : t.gymPack,
       n: said.gym,
       lie: [from(gym), phone ? m.hero : top - m.hero],
     },
-    { k: 'fee', label: t.fee, n: said.fee, lie: [from(fee), top - 66] },
+    {
+      k: 'fee',
+      label: t.fee,
+      n: said.fee,
+      /* Words wider than their piece make room for the line that leads to the next one. */
+      lie: [from(fee) - Math.max(0, 108 - (fee?.w ?? 108)), top - 66],
+    },
     ...(all.back
       ? [
           {
             k: 'back',
-            label: phone ? t.backShort : t.back,
+            label:
+              phone || (size === 'mid' && cut !== 'whole')
+                ? t.backShort
+                : t.back,
             n: said.back,
             lie: [from(back) - 64, top - 140],
           },
@@ -424,7 +442,20 @@ function Drawing({
     });
 
   return (
-    <div className="mn-both" data-small={phone || undefined}>
+    <div
+      className="mn-both"
+      data-small={phone || undefined}
+      data-mid={size === 'mid' || undefined}
+      style={
+        phone
+          ? ({
+              '--fit': m.fit,
+              /* The whole amount fits, however long it is. */
+              '--hero': `${Math.min(58, (W - 84) / (whole(all.gym).length * 0.48))}px`,
+            } as CSSProperties)
+          : undefined
+      }
+    >
       <div className="mn-draw" style={{ blockSize: m.H, inlineSize: panel }}>
         <div className="mn-panel">
           <i
@@ -751,7 +782,7 @@ function Drawing({
         strip={m.strip}
         parts={hollow.map((x) => ({ ...x, start: x.start - openAt }))}
         foot={foot}
-        phone={phone}
+        size={size}
       />
     </div>
   );

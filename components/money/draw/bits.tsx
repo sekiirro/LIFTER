@@ -119,7 +119,7 @@ export function Head({
           {arrow(next, t.monthNext, ChevronLeft)}
         </div>
       </div>
-      <button type="button" className="mn-chip mn-send">
+      <button type="button" className="mn-chip mn-send" aria-label={t.send}>
         <Share size={16} strokeWidth={2.2} aria-hidden />
         <span>{t.send}</span>
       </button>

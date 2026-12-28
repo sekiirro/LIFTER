@@ -23,23 +23,24 @@ export function Outside({
   parts,
   strip,
   foot,
-  phone,
+  size,
 }: {
   w: Words;
   money: Money;
   parts: Part[];
   strip: number;
   foot: number;
-  phone: boolean;
+  size: 'small' | 'mid' | 'wide';
 }) {
+  const wide = size === 'wide';
   const { t, to } = w;
   const { open } = money;
   const { late } = open;
-  const shown = late.list.slice(0, phone ? 2 : 4);
+  const shown = late.list.slice(0, size === 'small' ? 2 : 4);
   return (
     <section
       className="mn-out"
-      style={phone ? undefined : { paddingBlockStart: 14 }}
+      style={wide ? { paddingBlockStart: 14 } : undefined}
     >
       <header>
         <h2>{t.out}</h2>
@@ -91,13 +92,13 @@ export function Outside({
       <div
         className="mn-strip"
         style={
-          phone
-            ? { blockSize: strip }
-            : {
+          wide
+            ? {
                 position: 'absolute',
                 insetBlockStart: foot - strip,
                 blockSize: strip,
               }
+            : { blockSize: strip }
         }
         aria-hidden
       >
@@ -112,9 +113,7 @@ export function Outside({
       <dl
         className="mn-pots"
         style={
-          phone
-            ? undefined
-            : { position: 'absolute', insetBlockStart: foot + 8 }
+          wide ? { position: 'absolute', insetBlockStart: foot + 8 } : undefined
         }
       >
         {parts

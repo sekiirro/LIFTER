@@ -4,7 +4,13 @@
 import { CircleAlert, HandCoins, TrendingUp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { GYM_SETTLE } from '../../../lib/design/gym-light';
 import { byPack, sumsOf, type Money, type Pay } from '../model';
 import { amount, whole, type Words } from '../words';
@@ -154,6 +160,7 @@ export function Records({
   const { t, weekday, date } = w;
   const { month } = money;
   const { list, again } = useRecords(read, money.gym, month.month, cut, at);
+  const self = useRef<HTMLElement>(null);
   const day = cut === 'days' ? Number(at) : null;
   const iso = (d: number) => `${month.month}-${String(d).padStart(2, '0')}`;
   const name = useMemo(
@@ -176,7 +183,12 @@ export function Records({
       : first;
   }, [list, day, backs.length, open]);
   return (
-    <section className="mn-in" data-tour="wo-reports-table">
+    <section
+      className="mn-in"
+      ref={self}
+      tabIndex={-1}
+      data-tour="wo-reports-table"
+    >
       <header className="mn-in-h">
         <Sign icon={HandCoins} n={list?.length}>
           {best ? <em>{day ? t.best : t.most}</em> : null}
@@ -193,7 +205,15 @@ export function Records({
             <b>{t.noList}</b>
             <span>{t.noListSay}</span>
           </p>
-          <button type="button" className="mn-do" onClick={again}>
+          <button
+            type="button"
+            className="mn-do"
+            onClick={() => {
+              /* The button goes away; somebody on the keyboard stays with the list. */
+              self.current?.focus({ preventScroll: true });
+              again();
+            }}
+          >
             {t.retry}
           </button>
         </div>
