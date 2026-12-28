@@ -3,11 +3,8 @@
   "pages": {
     "/": {
       "desktop": {
-        "v": "a47e6156",
-        "h": {
-          "en": 1659,
-          "ar": 1685
-        },
+        "v": "a7bb13be",
+        "h": { "en": 1659, "ar": 1685 },
         "en": {
           "wo-nav-home": [12, 148, 232, 40],
           "wo-nav-priority": [12, 188, 232, 40],
@@ -38,12 +35,9 @@
         }
       },
       "phone": {
-        "v": "354051c8",
+        "v": "1c273929",
         "bare": 1,
-        "h": {
-          "en": 1900,
-          "ar": 1900
-        },
+        "h": { "en": 1900, "ar": 1900 },
         "en": {
           "wo-home-title": [0, 61, 390, 3004],
           "wo-home-insights": [16, 153, 358, 1642],
@@ -64,11 +58,8 @@
     },
     "/clients": {
       "desktop": {
-        "v": "1410898b",
-        "h": {
-          "en": 1000,
-          "ar": 1000
-        },
+        "v": "07aee4b0",
+        "h": { "en": 1000, "ar": 1000 },
         "en": {
           "wo-nav-home": [12, 148, 232, 40],
           "wo-nav-priority": [12, 188, 232, 40],
@@ -78,9 +69,9 @@
           "wo-nav-forms": [12, 392, 232, 40],
           "wo-nav-packages": [12, 600, 232, 40],
           "wo-nav-leaderboard": [12, 764, 232, 40],
-          "wo-clients-title": [256, 49, 1024, 473],
+          "wo-clients-title": [256, 49, 1024, 425],
           "wo-clients-search": [288, 129, 960, 50],
-          "wo-clients-table": [289, 196, 992, 212],
+          "wo-clients-table": [289, 180, 992, 212],
           "wo-nav-revenue": null
         },
         "ar": {
@@ -92,31 +83,28 @@
           "wo-nav-forms": [1036, 392, 232, 40],
           "wo-nav-packages": [1036, 600, 232, 40],
           "wo-nav-leaderboard": [1036, 764, 232, 40],
-          "wo-clients-title": [0, 49, 1024, 477],
+          "wo-clients-title": [0, 49, 1024, 431],
           "wo-clients-search": [32, 129, 960, 50],
-          "wo-clients-table": [-1, 196, 992, 212],
+          "wo-clients-table": [-1, 180, 992, 214],
           "wo-nav-revenue": null
         }
       },
       "phone": {
-        "v": "c78fb391",
+        "v": "bffe3bff",
         "bare": 1,
-        "h": {
-          "en": 908,
-          "ar": 912
-        },
+        "h": { "en": 860, "ar": 864 },
         "en": {
-          "wo-clients-title": [0, 61, 390, 759],
+          "wo-clients-title": [0, 61, 390, 711],
           "wo-clients-search": [16, 141, 358, 122],
-          "wo-clients-table": [17, 280, 992, 365],
+          "wo-clients-table": [17, 264, 992, 365],
           "wo-nav-home": [24, 715, 67, 50],
           "wo-nav-clients": [162, 715, 67, 50],
           "wo-nav-revenue": [230, 715, 67, 50]
         },
         "ar": {
-          "wo-clients-title": [0, 61, 390, 763],
+          "wo-clients-title": [0, 61, 390, 715],
           "wo-clients-search": [16, 141, 358, 122],
-          "wo-clients-table": [-619, 280, 992, 365],
+          "wo-clients-table": [-619, 264, 992, 365],
           "wo-nav-home": [299, 715, 67, 50],
           "wo-nav-clients": [162, 715, 67, 50],
           "wo-nav-revenue": [93, 715, 67, 50]
@@ -126,10 +114,7 @@
     "/payments": {
       "desktop": {
         "v": "b8aaa308",
-        "h": {
-          "en": 1070,
-          "ar": 1052
-        },
+        "h": { "en": 1070, "ar": 1052 },
         "en": {
           "wo-nav-home": [12, 148, 232, 40],
           "wo-nav-priority": [12, 188, 232, 40],
@@ -164,12 +149,9 @@
         }
       },
       "phone": {
-        "v": "6dbba983",
+        "v": "35200b87",
         "bare": 1,
-        "h": {
-          "en": 1900,
-          "ar": 1900
-        },
+        "h": { "en": 1900, "ar": 1900 },
         "en": {
           "wo-payments-ledger": [0, 61, 390, 2230],
           "wo-payments-title": [24, 75, 342, 148],
@@ -191,10 +173,7 @@
     "/reports": {
       "desktop": {
         "v": "879af133",
-        "h": {
-          "en": 1000,
-          "ar": 1000
-        },
+        "h": { "en": 1000, "ar": 1000 },
         "en": {
           "wo-nav-home": [12, 148, 232, 40],
           "wo-nav-priority": [12, 188, 232, 40],
@@ -229,12 +208,9 @@
         }
       },
       "phone": {
-        "v": "7aaa0ce0",
+        "v": "ced4ec6e",
         "bare": 1,
-        "h": {
-          "en": 1210,
-          "ar": 1210
-        },
+        "h": { "en": 1210, "ar": 1210 },
         "en": {
           "wo-reports-table": [0, 61, 390, 1061],
           "wo-reports-title": [24, 73, 342, 166],
