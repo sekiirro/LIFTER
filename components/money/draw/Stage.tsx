@@ -173,7 +173,8 @@ function Drawing({
 
   /* ---- the moving part */
   const bodies = useRef<Bodies>(null);
-  const was = useRef<Cut>('whole');
+  const was = useRef<Cut>(cut);
+  const both = useRef<HTMLDivElement>(null);
   /** The way there. By day it always leads through the lying body, so nothing ever flies across from one cut to another. */
   const legs = useRef<Leg[]>([]);
   const frame = useRef(0);
@@ -313,6 +314,7 @@ function Drawing({
     const from = was.current;
     if (from === cut) return;
     was.current = cut;
+    both.current!.dataset.moved = '';
     const p = plans;
     if (still) {
       legs.current = [];
@@ -443,6 +445,7 @@ function Drawing({
 
   return (
     <div
+      ref={both}
       className="mn-both"
       data-small={phone || undefined}
       data-mid={size === 'mid' || undefined}
@@ -691,11 +694,10 @@ function Drawing({
             data-hide={cut !== 'whole' || undefined}
             style={{ insetInlineStart: m.start }}
           >
-            {t.unrated(
-              month.unrated
-                .map((x) => amount(x.minor, x.currency))
-                .join(rtl ? '، ' : ', '),
-            )}
+            <b dir="ltr">
+              {month.unrated.map((x) => amount(x.minor, x.currency)).join(', ')}
+            </b>{' '}
+            {t.unrated}
           </p>
         ) : null}
 

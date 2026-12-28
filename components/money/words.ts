@@ -39,7 +39,7 @@ const ar = {
   whole: 'الشهر كله',
   packs: 'بالباقات',
   days: 'بالأيام',
-  unrated: (x: string) => `${x} وصلت ومستنية سعر التحويل، ومش داخلة في الأرقام`,
+  unrated: 'وصلت ومستنية سعر الصرف، ومش داخلة في الأرقام',
   more: (p: number, m: string, now: boolean) =>
     `${now ? 'لحد النهارده أعلى' : 'أعلى'} بـ${p}% من ${m} كله`,
   less: (p: number, m: string, now: boolean) =>
@@ -66,7 +66,7 @@ const ar = {
   daysLate: (n: number) =>
     n === 0 ? 'النهارده' : count(n, 'يوم', 'يومين', 'أيام', 'يوم'),
   backShort: 'رجع',
-  noRate: 'برّه الأرقام، مستنية سعر',
+  noRate: 'برّه الأرقام، مستنية سعر الصرف',
   more1: (n: number) => `وكمان ${n}`,
   soFar: (d: number, m: string) => `${m} لحد يوم ${d}`,
   diff: 'الفرق',
@@ -80,8 +80,8 @@ const ar = {
   sameDay: 'نفس اليوم',
   counts: (m: string) => `محسوبة في ${m} لأنها اتسجّلت فيه`,
   paidIt: 'العميل دفع',
-  noList: 'الدفعات ماوصلتش',
-  noListSay: 'أرقام الشهر فوق سليمة. جرّب تاني.',
+  noList: 'ما قدرناش نفتح قايمة الدفعات',
+  noListSay: 'الفلوس نفسها وأرقام الشهر سليمة. جرّب تاني.',
   retry: 'جرّب تاني',
   firstMonth: 'أول شهر فيه تحصيلات',
   sampleOnly: 'صفحة تجريبية، هتتعمل في جولة تانية',
@@ -101,7 +101,7 @@ const ar = {
   today: 'النهارده',
   close: 'اقفل',
   received: (d: string) => `وصلت ${d}`,
-  send: 'ابعت الشهر',
+  send: 'ابعت تقرير الشهر',
   toLifter: `لـ ${L}`,
   toGym: 'للجيم',
 };
@@ -124,8 +124,7 @@ const en: typeof ar = {
   whole: 'Whole month',
   packs: 'By package',
   days: 'By day',
-  unrated: (x) =>
-    `${x} received, waiting for an exchange rate, not in these numbers`,
+  unrated: 'received, waiting for an exchange rate, not in these numbers',
   more: (p, m, now) => `${p}% above all of ${m}${now ? ' so far' : ''}`,
   less: (p, m, now) => `${p}% below all of ${m}${now ? ' so far' : ''}`,
   people: (n) => (n === 1 ? '1 client' : `${n} clients`),
@@ -144,7 +143,7 @@ const en: typeof ar = {
   dueToday: (n) => (n === 1 ? '1 due today' : `${n} due today`),
   daysLate: (n) => (n === 0 ? 'Today' : n === 1 ? '1 day' : `${n} days`),
   backShort: 'Returned',
-  noRate: 'Not counted, no rate yet',
+  noRate: 'Not counted, waiting for an exchange rate',
   more1: (n) => `and ${n} more`,
   soFar: (d, m) =>
     `${m} up to the ${d}${d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th'}`,
@@ -159,8 +158,8 @@ const en: typeof ar = {
   sameDay: 'same day',
   counts: (m) => `Counts in ${m}, the month it was recorded`,
   paidIt: 'Client paid',
-  noList: 'The payments didn’t load',
-  noListSay: 'The month’s figures above are correct. Try again.',
+  noList: 'The list of payments didn’t open',
+  noListSay: 'The money and the month’s figures are fine. Try again.',
   retry: 'Try again',
   firstMonth: 'The first month with collections',
   sampleOnly: 'Sample page, drawn in another round',
@@ -180,7 +179,7 @@ const en: typeof ar = {
   today: 'Today',
   close: 'Close',
   received: (d) => `Received ${d}`,
-  send: 'Send this month',
+  send: 'Send month report',
   toLifter: 'to LIFTER',
   toGym: 'to the gym',
 };

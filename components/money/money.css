@@ -363,8 +363,12 @@
   position: absolute;
   inset-block-end: 12px;
   color: var(--soft);
-  font: var(--t-meta);
+  font: var(--t-small);
   transition: opacity 200ms var(--gym-ease);
+}
+.mn-unrated b {
+  color: var(--label);
+  font-weight: 650;
 }
 .mn-measures {
   transition: opacity 200ms var(--gym-ease);
@@ -409,6 +413,9 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+/* The names wait for the pieces, but not when somebody comes back and the pieces are already there. */
+[data-moved] .mn-groups {
   animation: mn-in 260ms 260ms var(--gym-ease) backwards;
 }
 @keyframes mn-in {
@@ -759,7 +766,10 @@ li[data-dim] .mn-row {
   gap: 2px 28px;
   margin: 6px -10px 0;
 }
+/* An amount stays nearer to its own client than to the next one. */
 .mn-pays > li {
+  inline-size: 100%;
+  max-inline-size: 350px;
   border-radius: var(--radius-xl);
 }
 .mn-pays > li[data-open] {
@@ -801,6 +811,7 @@ li[data-dim] .mn-row {
 .mn-split {
   display: grid;
   justify-items: end;
+  min-inline-size: 72px;
   gap: 4px;
 }
 .mn-split b {
@@ -1037,6 +1048,9 @@ li[data-dim] .mn-row {
   .mn-sign {
     white-space: normal;
   }
+  .mn-pays > li {
+    max-inline-size: none;
+  }
   .mn-diff li {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 2px 12px;
@@ -1091,6 +1105,12 @@ li[data-dim] .mn-row {
 [data-small] .mn-row {
   inset-block: 0 auto;
 }
+/* The large figure shrinks out of their way first. */
+[data-small] .mn-say:not([data-k='gym'], [data-hide]) {
+  transition:
+    transform 620ms var(--gym-settle),
+    opacity 220ms var(--gym-ease) 280ms;
+}
 [data-small] .mn-row b {
   font: 600 14px/20px var(--font-sans);
 }
@@ -1131,8 +1151,7 @@ li[data-dim] .mn-row {
   font: 650 17px/24px var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
-.mn-sum-list [data-k='unrated'] :is(dt, dd) {
-  color: var(--soft);
+.mn-sum-list [data-k='unrated'] dt {
   font: var(--t-meta);
 }
 .mn-sum-list [data-k='net'] {
@@ -1187,7 +1206,7 @@ li[data-dim] .mn-row {
   .mn-glow {
     transition: none;
   }
-  .mn-groups {
+  [data-moved] .mn-groups {
     animation: none;
   }
 }
