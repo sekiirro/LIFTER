@@ -9,7 +9,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNumberedOptions } from '../../po/deck/pageKeys';
 import { byDay, byPack, type Money } from '../model';
 import { useWords } from '../words';
-import { Changed, Late, Records, type ReadRecords } from './Below';
+import { Changed, Records, type ReadRecords } from './Below';
 import { Head, useAddress } from './bits';
 import type { Cut } from './pieces';
 import { Stage } from './Stage';
@@ -35,7 +35,10 @@ export function Length({ money, read }: { money: Money; read: ReadRecords }) {
   const choose = useCallback(
     (next: Cut) => {
       setOver(null);
-      put({ cut: next === 'whole' ? null : next, at: null, pay: null }, 'replace');
+      put(
+        { cut: next === 'whole' ? null : next, at: null, pay: null },
+        'replace',
+      );
     },
     [put],
   );
@@ -46,8 +49,14 @@ export function Length({ money, read }: { money: Money; read: ReadRecords }) {
   useNumberedOptions(t.money, CUTS, labels, choose);
   /* Something is always open under the drawing: the best day, the largest package. */
   const first = useMemo(() => {
-    const day = byDay(month).reduce((a, b) => (b.sums.net > a.sums.net ? b : a));
-    return { packs: byPack(month)[0]?.id ?? '', days: String(day.day), whole: '' };
+    const day = byDay(month).reduce((a, b) =>
+      b.sums.net > a.sums.net ? b : a,
+    );
+    return {
+      packs: byPack(month)[0]?.id ?? '',
+      days: String(day.day),
+      whole: '',
+    };
   }, [month]);
   return (
     <main className="mn" data-look="a" data-cut={cut}>
@@ -82,10 +91,11 @@ export function Length({ money, read }: { money: Money; read: ReadRecords }) {
             at={picked ?? first[cut]}
             best={picked === null}
             open={params.get('pay')}
-            setOpen={(id) => put({ pay: id, at: picked ?? first[cut] }, 'replace')}
+            setOpen={(id) =>
+              put({ pay: id, at: picked ?? first[cut] }, 'replace')
+            }
           />
         )}
-        <Late w={w} money={money} />
       </div>
     </main>
   );

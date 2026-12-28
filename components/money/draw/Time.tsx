@@ -18,7 +18,7 @@ const addDays = (iso: string, n: number) =>
 export function Time({ money }: { money: Money; read?: unknown }) {
   const w = useWords();
   const { t, rtl, date, weekday, monthName, to } = w;
-  const { month, open, today } = money;
+  const { month, open } = money;
   const [host, W] = useWidth<HTMLElement>();
   const [ref, seen] = useSeen<HTMLElement>();
   const [at, setAt] = useState<number | null>(null);
@@ -33,7 +33,10 @@ export function Time({ money }: { money: Money; read?: unknown }) {
   const step = W / n;
   const H = phone ? 380 : 470;
   const ground = phone ? 236 : 300;
-  const top = Math.max(...days.map((d) => d.sums.net), ...ahead.map((d) => d[1]));
+  const top = Math.max(
+    ...days.map((d) => d.sums.net),
+    ...ahead.map((d) => d[1]),
+  );
   const room = ground - (phone ? 150 : 128);
   const high = (minor: number) => (minor / top) * room;
   const xOf = (i: number) => i * step + step / 2;
@@ -47,7 +50,12 @@ export function Time({ money }: { money: Money; read?: unknown }) {
         : ahead.slice(0, i - past.length + 1).reduce((a, d) => a + d[1], 0),
     [past.length, days, ahead, skipped],
   );
-  const iso = at === null ? null : at < past.length ? addDays(first, skipped + at) : ahead[at - past.length]![0];
+  const iso =
+    at === null
+      ? null
+      : at < past.length
+        ? addDays(first, skipped + at)
+        : ahead[at - past.length]![0];
   const late = open.late.list;
   return (
     <main className="mn" data-look="b">
@@ -57,16 +65,24 @@ export function Time({ money }: { money: Money; read?: unknown }) {
         <div className="mb-said">
           <p>
             <span>{t.gym}</span>
-            <b dir="ltr">{whole(all.gym)}<small> EGP</small></b>
+            <b dir="ltr">
+              {whole(all.gym)}
+              <small> EGP</small>
+            </b>
             <em>
-              {t.net(monthName(month.month))} <bdi>{whole(all.net)}</bdi>، {t.fee} <bdi>{whole(all.fee)}</bdi>
+              {t.net(monthName(month.month))} <bdi>{whole(all.net)}</bdi>،{' '}
+              {t.fee} <bdi>{whole(all.fee)}</bdi>
             </em>
           </p>
           <p data-out>
             <span>{t.out}</span>
-            <b dir="ltr">{whole(openTotal(open))}<small> EGP</small></b>
+            <b dir="ltr">
+              {whole(openTotal(open))}
+              <small> EGP</small>
+            </b>
             <em>
-              {t.coming} <bdi>{whole(open.coming.minor)}</bdi>، {t.undated} <bdi>{whole(open.undated.minor)}</bdi>
+              {t.coming} <bdi>{whole(open.coming.minor)}</bdi>، {t.undated}{' '}
+              <bdi>{whole(open.undated.minor)}</bdi>
             </em>
           </p>
         </div>
@@ -79,14 +95,22 @@ export function Time({ money }: { money: Money; read?: unknown }) {
             onPointerMove={(e) => {
               const box = e.currentTarget.getBoundingClientRect();
               const i = Math.floor((e.clientX - box.left) / step);
-              if (e.clientY - box.top < ground + 34) setAt(Math.max(0, Math.min(n - 1, i)));
+              if (e.clientY - box.top < ground + 34)
+                setAt(Math.max(0, Math.min(n - 1, i)));
               else setAt(null);
             }}
             onPointerLeave={() => setAt(null)}
           >
             <svg width={W} height={H} aria-hidden>
               <defs>
-                <linearGradient id="mb-l" x1="0" x2="0" y1={ground - room} y2={ground} gradientUnits="userSpaceOnUse">
+                <linearGradient
+                  id="mb-l"
+                  x1="0"
+                  x2="0"
+                  y1={ground - room}
+                  y2={ground}
+                  gradientUnits="userSpaceOnUse"
+                >
                   <stop offset="0" className="mn-s1" />
                   <stop offset="0.4" className="mn-s2" />
                   <stop offset="1" className="mn-s3" />
@@ -95,8 +119,22 @@ export function Time({ money }: { money: Money; read?: unknown }) {
               {past.map((d, i) => {
                 const h = high(d.sums.net);
                 return (
-                  <g key={d.day} className="mb-col" opacity={at !== null && i > at && at < past.length ? 0.3 : 1} style={{ transitionDelay: `${i * 9}ms` }}>
-                    <rect x={xOf(i) - step * 0.36} width={step * 0.72} y={ground - h} height={h} rx={3} fill="url(#mb-l)" />
+                  <g
+                    key={d.day}
+                    className="mb-col"
+                    opacity={
+                      at !== null && i > at && at < past.length ? 0.3 : 1
+                    }
+                    style={{ transitionDelay: `${i * 9}ms` }}
+                  >
+                    <rect
+                      x={xOf(i) - step * 0.36}
+                      width={step * 0.72}
+                      y={ground - h}
+                      height={h}
+                      rx={3}
+                      fill="url(#mb-l)"
+                    />
                   </g>
                 );
               })}
@@ -104,27 +142,95 @@ export function Time({ money }: { money: Money; read?: unknown }) {
                 const i = past.length + k;
                 const h = high(m);
                 return m ? (
-                  <rect key={day} className="mn-hollow" data-on={(at !== null && at >= past.length && i <= at) || undefined} x={xOf(i) - step * 0.36} width={step * 0.72} y={ground - h} height={h} rx={3} />
+                  <rect
+                    key={day}
+                    className="mn-hollow"
+                    data-on={
+                      (at !== null && at >= past.length && i <= at) || undefined
+                    }
+                    x={xOf(i) - step * 0.36}
+                    width={step * 0.72}
+                    y={ground - h}
+                    height={h}
+                    rx={3}
+                  />
                 ) : null;
               })}
-              <line className="mn-ground" x1={0} x2={W} y1={ground + 0.5} y2={ground + 0.5} />
-              <line className="mb-now" x1={nowX} x2={nowX} y1={ground - room - 34} y2={ground + 26} />
+              <line
+                className="mn-ground"
+                x1={0}
+                x2={W}
+                y1={ground + 0.5}
+                y2={ground + 0.5}
+              />
+              <line
+                className="mb-now"
+                x1={nowX}
+                x2={nowX}
+                y1={ground - room - 34}
+                y2={ground + 26}
+              />
               {late.map((o, k) => {
                 const x = xOf(past.length - 1 - o.late);
-                return x > 0 ? <path key={o.id} className="mb-hang" d={`M${x} ${ground + 30}C${x} ${ground + 46} ${nowX - (late.length - k) * 188 + 90} ${ground + 44} ${nowX - (late.length - k) * 188 + 90} ${ground + 62}M${x - step * 0.36} ${ground + 2}h${step * 0.72}`} /> : null;
+                return x > 0 ? (
+                  <path
+                    key={o.id}
+                    className="mb-hang"
+                    d={`M${x} ${ground + 30}C${x} ${ground + 46} ${nowX - (late.length - k) * 188 + 90} ${ground + 44} ${nowX - (late.length - k) * 188 + 90} ${ground + 62}M${x - step * 0.36} ${ground + 2}h${step * 0.72}`}
+                  />
+                ) : null;
               })}
             </svg>
-            <span className="mb-today" style={{ left: nowX, top: ground - room - 62 }}>{t.today}</span>
-            {past.map((d, i) => (d.day === 1 || d.day % 5 === 0 ? <span key={d.day} className="mb-tick" style={{ left: xOf(i), top: ground + 8 }}>{d.day}</span> : null))}
+            <span
+              className="mb-today"
+              style={{ left: nowX, top: ground - room - 62 }}
+            >
+              {t.today}
+            </span>
+            {past.map((d, i) =>
+              d.day === 1 || d.day % 5 === 0 ? (
+                <span
+                  key={d.day}
+                  className="mb-tick"
+                  style={{ left: xOf(i), top: ground + 8 }}
+                >
+                  {d.day}
+                </span>
+              ) : null,
+            )}
             {ahead.map(([day], k) => {
               const dd = Number(day.slice(8));
-              return dd === 1 || dd % 5 === 0 ? <span key={day} className="mb-tick" style={{ left: xOf(past.length + k), top: ground + 8 }}>{dd === 1 ? date(day) : dd}</span> : null;
+              return dd === 1 || dd % 5 === 0 ? (
+                <span
+                  key={day}
+                  className="mb-tick"
+                  style={{ left: xOf(past.length + k), top: ground + 8 }}
+                >
+                  {dd === 1 ? date(day) : dd}
+                </span>
+              ) : null;
             })}
             {iso && at !== null ? (
-              <p className="mb-read" dir={rtl ? 'rtl' : 'ltr'} style={{ left: Math.max(110, Math.min(W - 110, xOf(at))), top: ground - room - 34 }}>
+              <p
+                className="mb-read"
+                dir={rtl ? 'rtl' : 'ltr'}
+                style={{
+                  left: Math.max(110, Math.min(W - 110, xOf(at))),
+                  top: ground - room - 34,
+                }}
+              >
                 <span>{weekday(iso)}</span>
-                <b>{amount(at < past.length ? past[at]!.sums.net : ahead[at - past.length]![1])}</b>
-                <small>{at < past.length ? t.net(monthName(month.month)) : t.coming}: {amount(until(at))}</small>
+                <b>
+                  {amount(
+                    at < past.length
+                      ? past[at]!.sums.net
+                      : ahead[at - past.length]![1],
+                  )}
+                </b>
+                <small>
+                  {at < past.length ? t.net(monthName(month.month)) : t.coming}:{' '}
+                  {amount(until(at))}
+                </small>
               </p>
             ) : null}
             <ol className="mb-late" dir={rtl ? 'rtl' : 'ltr'}>
@@ -133,9 +239,23 @@ export function Time({ money }: { money: Money; read?: unknown }) {
                 const wide = 180;
                 const left = nowX - (late.length - k) * (wide + 8);
                 return (
-                  <li key={o.id} data-open={who === o.id || undefined} style={phone ? { position: 'static' } : { left, top: ground + 62, inlineSize: wide }}>
-                    <button type="button" aria-expanded={who === o.id} onClick={() => setWho(who === o.id ? null : o.id)}>
-                      <b><bdi>{o.client}</bdi></b>
+                  <li
+                    key={o.id}
+                    data-open={who === o.id || undefined}
+                    style={
+                      phone
+                        ? { position: 'static' }
+                        : { left, top: ground + 62, inlineSize: wide }
+                    }
+                  >
+                    <button
+                      type="button"
+                      aria-expanded={who === o.id}
+                      onClick={() => setWho(who === o.id ? null : o.id)}
+                    >
+                      <b>
+                        <bdi>{o.client}</bdi>
+                      </b>
                       <span dir="ltr">{whole(o.minor)}</span>
                       <em>
                         <Clock3 size={13} strokeWidth={2.4} aria-hidden />
@@ -143,7 +263,12 @@ export function Time({ money }: { money: Money; read?: unknown }) {
                       </em>
                     </button>
                     {who === o.id ? (
-                      <Link href={to(`/payments?open=${o.id}`)} prefetch={false}>{t.record}</Link>
+                      <Link
+                        href={to(`/payments?open=${o.id}`)}
+                        prefetch={false}
+                      >
+                        {t.record}
+                      </Link>
                     ) : null}
                   </li>
                 );

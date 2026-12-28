@@ -87,7 +87,8 @@ function shell(kind: SampleCase): { boot: DeckBoot; port: DeckPort } {
       markRead: async () => true,
       findWorkspaces: async (t) =>
         list.filter((w) => w.label.toLowerCase().includes(t.toLowerCase())),
-      resolveWorkspace: async (id) => list.find((w) => w.id === id) ?? 'missing',
+      resolveWorkspace: async (id) =>
+        list.find((w) => w.id === id) ?? 'missing',
       findClients: async () => [],
       signOut: async () => false,
     },
@@ -105,14 +106,26 @@ export function SampleMoney({
 }) {
   const { boot, port } = useMemo(() => shell(kind), [kind]);
   return (
-    <OwnerDeck boot={boot} port={port} base={`/showcase/wo-money/${look}/${kind}`}>
+    <OwnerDeck
+      boot={boot}
+      port={port}
+      base={`/showcase/wo-money/${look}/${kind}`}
+    >
       <Place look={look} kind={kind}>
         {children}
       </Place>
     </OwnerDeck>
   );
 }
-function Place({ look, kind, children }: { look: Look; kind: SampleCase; children: ReactNode }) {
+function Place({
+  look,
+  kind,
+  children,
+}: {
+  look: Look;
+  kind: SampleCase;
+  children: ReactNode;
+}) {
   const { ws } = useDeckContext()!;
   const path = usePathname();
   const month = useSearchParams().get('month') ?? undefined;

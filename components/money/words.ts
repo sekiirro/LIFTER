@@ -5,8 +5,20 @@ import type { Locale } from '../../lib/design/preferences';
 
 const L = '\u2066LIFTER\u2069';
 /** One, two, a few and many are different words in Arabic. */
-const count = (n: number, one: string, two: string, few: string, many: string) =>
-  n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`;
+const count = (
+  n: number,
+  one: string,
+  two: string,
+  few: string,
+  many: string,
+) =>
+  n === 1
+    ? one
+    : n === 2
+      ? two
+      : n % 100 >= 3 && n % 100 <= 10
+        ? `${n} ${few}`
+        : `${n} ${many}`;
 
 const ar = {
   money: 'الفلوس',
@@ -28,16 +40,35 @@ const ar = {
   packs: 'بالباقات',
   days: 'بالأيام',
   unrated: (x: string) => `${x} وصلت ومستنية سعر التحويل، ومش داخلة في الأرقام`,
-  more: (x: string, m: string) => `التحصيلات أكتر من ${m} كله بـ ${x}`,
-  less: (x: string, m: string) => `التحصيلات أقل من ${m} كله بـ ${x}`,
+  more: (p: number, m: string, now: boolean) =>
+    `${now ? 'لحد النهارده أعلى' : 'أعلى'} بـ${p}% من ${m} كله`,
+  less: (p: number, m: string, now: boolean) =>
+    `${now ? 'لحد النهارده أقل' : 'أقل'} بـ${p}% من ${m} كله`,
   people: (n: number) => count(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل'),
   pays: (n: number) => count(n, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة'),
   lateBy: (n: number) =>
-    n === 0 ? 'ميعادها النهارده' : `متأخرة ${count(n, 'يوم', 'يومين', 'أيام', 'يوم')}`,
+    n === 0
+      ? 'ميعادها النهارده'
+      : `متأخرة ${count(n, 'يوم', 'يومين', 'أيام', 'يوم')}`,
   dueIn: (n: number) =>
     n === 1 ? 'بكره' : `كمان ${count(n, 'يوم', 'يومين', 'أيام', 'يوم')}`,
   part: (a: number, b: number) => `الدفعة ${a} من ${b}`,
   record: 'سجّل',
+  gymOn: (d: string) => `نصيب الجيم يوم ${d}`,
+  gymPack: 'نصيب الجيم من الباقة',
+  ofMonth: (n: string, m: string) => `من \u2066${n}\u2069 في ${m}`,
+  netShort: 'التحصيلات بعد الاستردادات',
+  lateN: (n: number) =>
+    count(n, 'متأخر واحد', 'اتنين متأخرين', 'متأخرين', 'متأخر'),
+  nobody: 'مفيش حد متأخر',
+  dueToday: (n: number) =>
+    n === 1 ? 'واحد ميعاده النهارده' : `${n} ميعادهم النهارده`,
+  daysLate: (n: number) =>
+    n === 0 ? 'النهارده' : count(n, 'يوم', 'يومين', 'أيام', 'يوم'),
+  backShort: 'رجع',
+  more1: (n: number) => `وكمان ${n}`,
+  soFar: (d: number, m: string) => `${m} لحد يوم ${d}`,
+  diff: 'الفرق',
   monthBack: 'الشهر اللي قبله',
   monthNext: 'الشهر اللي بعده',
   whole30: (m: string) => `${m} كله`,
@@ -54,7 +85,7 @@ const ar = {
   firstMonth: 'أول شهر فيه تحصيلات',
   sampleOnly: 'صفحة تجريبية، هتتعمل في جولة تانية',
   backTo: 'ارجع للفلوس',
-  why: (m: string) => `إيه اللي اتغيّر عن ${m}`,
+  why: (more: boolean, m: string) => `ليه ${more ? 'أكتر' : 'أقل'} من ${m}؟`,
   most: 'أكبر باقة',
   lateHead: 'اطلب منهم النهارده',
   openAll: 'كل اللي لسه ماوصلش',
@@ -92,15 +123,30 @@ const en: typeof ar = {
   whole: 'Whole month',
   packs: 'By package',
   days: 'By day',
-  unrated: (x) => `${x} received, waiting for an exchange rate, not in these numbers`,
-  more: (x, m) => `Collected ${x} more than in all of ${m}`,
-  less: (x, m) => `Collected ${x} less than in all of ${m}`,
+  unrated: (x) =>
+    `${x} received, waiting for an exchange rate, not in these numbers`,
+  more: (p, m, now) => `${p}% above all of ${m}${now ? ' so far' : ''}`,
+  less: (p, m, now) => `${p}% below all of ${m}${now ? ' so far' : ''}`,
   people: (n) => (n === 1 ? '1 client' : `${n} clients`),
   pays: (n) => (n === 1 ? '1 payment' : `${n} payments`),
-  lateBy: (n) => (n === 0 ? 'Due today' : n === 1 ? '1 day late' : `${n} days late`),
+  lateBy: (n) =>
+    n === 0 ? 'Due today' : n === 1 ? '1 day late' : `${n} days late`,
   dueIn: (n) => (n === 1 ? 'Tomorrow' : `In ${n} days`),
   part: (a, b) => `Payment ${a} of ${b}`,
   record: 'Record',
+  gymOn: (d) => `The gym’s share on ${d}`,
+  gymPack: 'The gym’s share of this package',
+  ofMonth: (n, m) => `of ${n} in ${m}`,
+  netShort: 'Collected after refunds',
+  lateN: (n) => `${n} late`,
+  nobody: 'Nobody is late',
+  dueToday: (n) => (n === 1 ? '1 due today' : `${n} due today`),
+  daysLate: (n) => (n === 0 ? 'Today' : n === 1 ? '1 day' : `${n} days`),
+  backShort: 'Returned',
+  more1: (n) => `and ${n} more`,
+  soFar: (d, m) =>
+    `${m} up to the ${d}${d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th'}`,
+  diff: 'Difference',
   monthBack: 'Month before',
   monthNext: 'Month after',
   whole30: (m) => `All of ${m}`,
@@ -117,7 +163,7 @@ const en: typeof ar = {
   firstMonth: 'The first month with collections',
   sampleOnly: 'Sample page, drawn in another round',
   backTo: 'Back to Money',
-  why: (m) => `What changed since ${m}`,
+  why: (more, m) => `Why ${more ? 'more' : 'less'} than ${m}?`,
   most: 'Largest package',
   lateHead: 'Ask them today',
   openAll: 'Everything not received yet',
@@ -154,7 +200,8 @@ export function useWords() {
     rtl: locale === 'ar',
     t: locale === 'ar' ? ar : en,
     monthName: (m: string) => dayText(`${m}-01`, locale, { month: 'long' }),
-    date: (iso: string) => dayText(iso, locale, { day: 'numeric', month: 'long' }),
+    date: (iso: string) =>
+      dayText(iso, locale, { day: 'numeric', month: 'long' }),
     weekday: (iso: string) =>
       dayText(iso, locale, { weekday: 'long', day: 'numeric', month: 'long' }),
     to: (path: string) => shell.href({ key: 'home', href: path }),

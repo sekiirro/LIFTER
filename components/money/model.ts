@@ -42,8 +42,14 @@ export type Owed = {
 };
 /** Everything still open in this gym, whatever month it belongs to. Counts and sums are the server's; lists are short. */
 export type Open = {
-  late: { count: number; minor: Minor; list: Owed[] };
-  coming: { count: number; minor: Minor; list: Owed[]; days: [string, Minor][] };
+  /** Everybody whose day has come; `today` of them are due today and not late yet. */
+  late: { count: number; today: number; minor: Minor; list: Owed[] };
+  coming: {
+    count: number;
+    minor: Minor;
+    list: Owed[];
+    days: [string, Minor][];
+  };
   undated: { count: number; minor: Minor };
 };
 export type Month = {

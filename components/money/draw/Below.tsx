@@ -1,7 +1,7 @@
 'use client';
 
-/** Under the drawing: what changed since last month, the payments behind a piece, and who is late. */
-import { CircleAlert, Clock3, HandCoins, TrendingUp } from 'lucide-react';
+/** Under the drawing: why the month differs from the last one, or the payments behind a piece. */
+import { CircleAlert, HandCoins, TrendingUp } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
@@ -12,39 +12,79 @@ import { Sign } from './bits';
 
 type Props = { w: Words; money: Money };
 
-/** Why this month is more or less than the last one: each package's difference, on one scale. */
+/** Why this month is more or less than the last one: both months, their difference, and what each package did to it. */
 export function Changed({ w, money }: Props) {
   const { t, monthName } = w;
   const { month } = money;
-  const list = useMemo(() => {
+  const { list, net } = useMemo(() => {
     const was = month.before?.packs ?? {};
-    return byPack(month)
-      .map((p) => ({ ...p, by: p.sums.net - (was[p.id] ?? 0), was: was[p.id] ?? 0 }))
-      .sort((a, b) => b.by - a.by);
+    return {
+      net: sumsOf(month).net,
+      list: byPack(month)
+        .map((p) => ({ ...p, by: p.sums.net - (was[p.id] ?? 0) }))
+        .sort((a, b) => b.by - a.by),
+    };
   }, [month]);
-  if (!month.before)
+  const { before } = month;
+  if (!before)
     return (
       <section className="mn-in">
         <Sign icon={TrendingUp}>{t.firstMonth}</Sign>
       </section>
     );
-  const most = Math.max(...list.map((p) => Math.abs(p.by)), 1);
+  /* Both sides on one scale; zero stands where the longest of each side just fits. */
+  const up = Math.max(0, ...list.map((p) => p.by));
+  const down = Math.max(0, ...list.map((p) => -p.by));
+  const span = up + down || 1;
+  const by = net - before.total;
+  const now = monthName(month.month);
+  const was = monthName(before.month);
+  const signed = (n: number) =>
+    `${n > 0 ? '+' : n < 0 ? '−' : ''}${whole(Math.abs(n))}`;
   return (
-    <section className="mn-in">
-      <Sign icon={TrendingUp}>{t.why(monthName(month.before.month))}</Sign>
-      <ul className="mn-diff">
+    <section className="mn-in mn-why">
+      <div>
+        <Sign icon={TrendingUp}>{t.why(by >= 0, was)}</Sign>
+        <dl>
+          <div>
+            <dt>
+              {month.upTo < month.length
+                ? t.soFar(month.upTo, now)
+                : t.whole30(now)}
+            </dt>
+            <dd dir="ltr">{whole(net)}</dd>
+          </div>
+          <div>
+            <dt>{t.whole30(was)}</dt>
+            <dd dir="ltr">{whole(before.total)}</dd>
+          </div>
+          <div data-diff>
+            <dt>{t.diff}</dt>
+            <dd dir="ltr">{signed(by)}</dd>
+          </div>
+        </dl>
+      </div>
+      <ul
+        className="mn-diff"
+        style={
+          {
+            '--zero': Math.max(0.04, Math.min(0.96, down / span)),
+          } as CSSProperties
+        }
+      >
         {list.map((p) => (
-          <li key={p.id} data-less={p.by < 0 || undefined} style={{ '--v': Math.abs(p.by) / most } as CSSProperties}>
+          <li
+            key={p.id}
+            data-less={p.by < 0 || undefined}
+            style={{ '--v': Math.abs(p.by) / span } as CSSProperties}
+          >
             <span>
               <bdi>{p.name}</bdi>
             </span>
             <span className="mn-track" aria-hidden>
               <i />
             </span>
-            <b dir="ltr">
-              {p.by > 0 ? '+' : p.by < 0 ? '−' : ''}
-              {whole(Math.abs(p.by))}
-            </b>
+            <b dir="ltr">{signed(p.by)}</b>
           </li>
         ))}
       </ul>
@@ -59,13 +99,25 @@ export type ReadRecords = (
 ) => Promise<Pay[] | null>;
 
 /** The payments behind a piece. An answer for a piece somebody has already left is dropped. */
-function useRecords(read: ReadRecords, gym: string, month: string, cut: 'packs' | 'days', at: string) {
+function useRecords(
+  read: ReadRecords,
+  gym: string,
+  month: string,
+  cut: 'packs' | 'days',
+  at: string,
+) {
   const key = `${gym}|${month}|${cut}|${at}`;
-  const [got, setGot] = useState<{ key: string; list: Pay[] | null } | null>(null);
+  const [got, setGot] = useState<{ key: string; list: Pay[] | null } | null>(
+    null,
+  );
   const [turn, setTurn] = useState(0);
   useEffect(() => {
     let here = true;
-    void read(gym, month, cut === 'days' ? { day: Number(at) } : { pack: at }).then((list) => {
+    void read(
+      gym,
+      month,
+      cut === 'days' ? { day: Number(at) } : { pack: at },
+    ).then((list) => {
       if (here) setGot({ key, list });
     });
     return () => {
@@ -104,8 +156,13 @@ export function Records({
   const { list, again } = useRecords(read, money.gym, month.month, cut, at);
   const day = cut === 'days' ? Number(at) : null;
   const iso = (d: number) => `${month.month}-${String(d).padStart(2, '0')}`;
-  const name = useMemo(() => new Map(month.packs.map((p) => [p.id, p.name])), [month]);
-  const backs = month.backs.filter((b) => (day ? b.day === day : b.pack === at));
+  const name = useMemo(
+    () => new Map(month.packs.map((p) => [p.id, p.name])),
+    [month],
+  );
+  const backs = month.backs.filter((b) =>
+    day ? b.day === day : b.pack === at,
+  );
   const s = sumsOf(month, day ? { day } : { pack: at });
   const title = day ? weekday(iso(day)) : name.get(at);
   /* The newest first for a package; a day keeps the order things came in. */
@@ -114,7 +171,9 @@ export function Records({
     const first = all.slice(0, SHOWN - backs.length);
     /* Somebody came back to a payment that isn't among the first ones: it is still there. */
     const asked = open ? all.find((p) => p.id === open) : undefined;
-    return asked && !first.includes(asked) ? [asked, ...first.slice(0, -1)] : first;
+    return asked && !first.includes(asked)
+      ? [asked, ...first.slice(0, -1)]
+      : first;
   }, [list, day, backs.length, open]);
   return (
     <section className="mn-in" data-tour="wo-reports-table">
@@ -141,7 +200,9 @@ export function Records({
       ) : (
         <ul className="mn-pays" aria-busy={list === undefined}>
           {list === undefined
-            ? Array.from({ length: SHOWN }, (_, i) => <li key={i} className="mn-wait" aria-hidden />)
+            ? Array.from({ length: SHOWN }, (_, i) => (
+                <li key={i} className="mn-wait" aria-hidden />
+              ))
             : null}
           {list
             ? backs.map((b) => (
@@ -181,11 +242,28 @@ export function Records({
 }
 
 /** One payment. Opened, it shows the same cut the month has. */
-function Row({ w, p, sub, month, open, toggle }: { w: Words; p: Pay; sub: string; month: string; open: boolean; toggle: () => void }) {
+function Row({
+  w,
+  p,
+  sub,
+  month,
+  open,
+  toggle,
+}: {
+  w: Words;
+  p: Pay;
+  sub: string;
+  month: string;
+  open: boolean;
+  toggle: () => void;
+}) {
   const { t, date, monthName, to } = w;
   const on = date(`${month}-${String(p.day).padStart(2, '0')}`);
   return (
-    <li data-open={open || undefined} style={{ '--fee': p.fee / p.minor } as CSSProperties}>
+    <li
+      data-open={open || undefined}
+      style={{ '--fee': p.fee / p.minor } as CSSProperties}
+    >
       <button type="button" aria-expanded={open} onClick={toggle}>
         <span className="mn-who">
           <b>
@@ -211,14 +289,16 @@ function Row({ w, p, sub, month, open, toggle }: { w: Words; p: Pay; sub: string
             transition={GYM_SETTLE}
           >
             <div>
+              <div className="mn-slip-bar" aria-hidden>
+                <i data-k="gym" />
+                <i data-k="fee" />
+              </div>
               <div className="mn-slip-cut">
-                <p data-k="gym">
-                  <i aria-hidden />
+                <p>
                   <span>{t.gymHead}</span>
                   <b>{amount(p.minor - p.fee)}</b>
                 </p>
-                <p data-k="fee">
-                  <i aria-hidden />
+                <p>
                   <span>{t.fee}</span>
                   <b>{amount(p.fee)}</b>
                 </p>
@@ -239,12 +319,22 @@ function Row({ w, p, sub, month, open, toggle }: { w: Words; p: Pay; sub: string
                   </div>
                 ) : null}
               </dl>
-              {p.received ? <p className="mn-slip-say">{t.counts(monthName(month))}</p> : null}
+              {p.received ? (
+                <p className="mn-slip-say">{t.counts(monthName(month))}</p>
+              ) : null}
               <nav>
-                <Link className="mn-link" href={to(`/payments/${p.id}`)} prefetch={false}>
+                <Link
+                  className="mn-link"
+                  href={to(`/payments/${p.id}`)}
+                  prefetch={false}
+                >
                   {t.openPay}
                 </Link>
-                <Link className="mn-link" href={to(`/clients/${p.id}`)} prefetch={false}>
+                <Link
+                  className="mn-link"
+                  href={to(`/clients/${p.id}`)}
+                  prefetch={false}
+                >
                   {t.openClient}
                 </Link>
               </nav>
@@ -253,46 +343,5 @@ function Row({ w, p, sub, month, open, toggle }: { w: Words; p: Pay; sub: string
         ) : null}
       </AnimatePresence>
     </li>
-  );
-}
-
-export function Late({ w, money }: Props) {
-  const { t, to } = w;
-  const { late } = money.open;
-  return (
-    <section className="mn-out">
-      <h2 className="mn-late-h">
-        <CircleAlert size={19} strokeWidth={2.2} aria-hidden />
-        <span>
-          {t.lateHead} <b>{late.count}</b>
-        </span>
-      </h2>
-      <ul className="mn-owed">
-        {late.list.slice(0, 3).map((o) => (
-          <li key={o.id}>
-            <span className="mn-who">
-              <b>
-                <bdi>{o.client}</bdi>
-              </b>
-              <small>
-                <em>
-                  <Clock3 size={13} strokeWidth={2.4} aria-hidden />
-                  {t.lateBy(o.late)}
-                </em>
-              </small>
-            </span>
-            <span className="mn-sum" dir="ltr">
-              <b>{whole(o.minor)}</b> <small>EGP</small>
-            </span>
-            <Link href={to(`/payments?open=${o.id}`)} prefetch={false}>
-              {t.record}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <Link className="mn-link" href={to('/payments')} prefetch={false}>
-        {t.openAll}
-      </Link>
-    </section>
   );
 }

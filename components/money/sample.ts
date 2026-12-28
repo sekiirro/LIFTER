@@ -92,7 +92,13 @@ function dice(seed: number) {
   };
 }
 /** The first page's own invented month (components/home/day/samples.ts), so both pages tell the same days. */
-function invent(total: number, n: number, first: number, seed: number, part = 1) {
+function invent(
+  total: number,
+  n: number,
+  first: number,
+  seed: number,
+  part = 1,
+) {
   const r = dice(seed);
   const w = Array.from({ length: n }, (_, i) => {
     const day = (first + i) % 7;
@@ -197,7 +203,15 @@ const owed = (
   pack: string,
   part: [number, number],
   late: number,
-): Owed => ({ id, client, minor: pounds * 100, pack, part, late, due: at(-late) });
+): Owed => ({
+  id,
+  client,
+  minor: pounds * 100,
+  pack,
+  part,
+  late,
+  due: at(-late),
+});
 
 /** Late is the same four people as on the first page. */
 const LATE = [
@@ -223,22 +237,45 @@ function coming(total: number, count: number, seed: number): Open['coming'] {
   };
 }
 
-const back = (id: string, day: number, pack: string, pounds: number, client: string) => ({
-  id, day, pack, minor: pounds * 100, client,
+const back = (
+  id: string,
+  day: number,
+  pack: string,
+  pounds: number,
+  client: string,
+) => ({
+  id,
+  day,
+  pack,
+  minor: pounds * 100,
+  client,
 });
 const byPackOf = (m: Month) =>
   Object.fromEntries(m.packs.map((p) => [p.id, sumsOf(m, { pack: p.id }).net]));
 /** Three months of a gym, each made of its payments. The one before is always what the next one is compared with. */
 function year(
-  raw: [name: string, length: number, days: number[], backs: Omit<Back, 'fee'>[], unrated: Month['unrated']][],
+  raw: [
+    name: string,
+    length: number,
+    days: number[],
+    backs: Omit<Back, 'fee'>[],
+    unrated: Month['unrated'],
+  ][],
   seed: number,
 ) {
-  const paid = raw.map(([, , d, b]) => d.reduce((a, x) => a + x, 0) + b.reduce((a, x) => a + x.minor, 0));
+  const paid = raw.map(
+    ([, , d, b]) =>
+      d.reduce((a, x) => a + x, 0) + b.reduce((a, x) => a + x.minor, 0),
+  );
   const scale = Math.max(...paid);
   const out = new Map<string, Made>();
   let before: Month['before'] = null;
   raw.forEach(([name, length, days, backs, unrated], i) => {
-    const one = make(name, length, days, backs, seed + i * 31, { unrated, scale, before });
+    const one = make(name, length, days, backs, seed + i * 31, {
+      unrated,
+      scale,
+      before,
+    });
     out.set(name, one);
     before = {
       month: name,
@@ -254,16 +291,32 @@ const all = () =>
   (made ??= {
     busy: year(
       [
-        ['2026-10', 31, invent(107250000, 31, 4, 8), [back('a1', 14, 'k0', 2520, 'Farida Nassar')], []],
         [
-          '2026-11', 30,
-          [...invent(103600000, 27, 0, 3), ...invent(16200000, 3, 6, 4)],
-          [back('n1', 9, 'k2', 1500, 'Tarek Mansour'), back('n2', 21, 'k1', 3360, 'نور أحمد عبد الله')],
+          '2026-10',
+          31,
+          invent(107250000, 31, 4, 8),
+          [back('a1', 14, 'k0', 2520, 'Farida Nassar')],
           [],
         ],
         [
-          '2026-12', 31, invent(128450000, 28, 2, 21, 0.3),
-          [back('b1', 11, 'k1', 6720, 'Karim Adel'), back('b2', 19, 'k4', 3360, 'ندى شريف'), back('b3', 22, 'k3', 2320, 'Ali Sherif')],
+          '2026-11',
+          30,
+          [...invent(103600000, 27, 0, 3), ...invent(16200000, 3, 6, 4)],
+          [
+            back('n1', 9, 'k2', 1500, 'Tarek Mansour'),
+            back('n2', 21, 'k1', 3360, 'نور أحمد عبد الله'),
+          ],
+          [],
+        ],
+        [
+          '2026-12',
+          31,
+          invent(128450000, 28, 2, 21, 0.3),
+          [
+            back('b1', 11, 'k1', 6720, 'Karim Adel'),
+            back('b2', 19, 'k4', 3360, 'ندى شريف'),
+            back('b3', 22, 'k3', 2320, 'Ali Sherif'),
+          ],
           [{ currency: 'USD', minor: 12000, count: 1 }],
         ],
       ],
@@ -272,7 +325,13 @@ const all = () =>
     normal: year(
       [
         ['2026-10', 31, invent(4465000, 31, 4, 18), [], []],
-        ['2026-11', 30, [...invent(4390000, 27, 0, 9), ...invent(820000, 3, 6, 4)], [], []],
+        [
+          '2026-11',
+          30,
+          [...invent(4390000, 27, 0, 9), ...invent(820000, 3, 6, 4)],
+          [],
+          [],
+        ],
         ['2026-12', 31, invent(4860000, 28, 2, 5, 0.3), [], []],
       ],
       5,
@@ -291,13 +350,14 @@ export function sample(ws: string, month = '2026-12'): Money {
     months: [...book.keys()].reverse(),
     open: busy
       ? {
-          late: { count: 4, minor: 336000, list: LATE },
+          late: { count: 4, today: 0, minor: 336000, list: LATE },
           coming: coming(21460000, 186, 12),
           undated: { count: 38, minor: 6174000 },
         }
       : {
           late: {
             count: 2,
+            today: 1,
             minor: 210000,
             list: [
               owed('n2', 'Omar Khaled', 840, 'k5', [2, 3], 3),

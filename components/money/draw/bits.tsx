@@ -1,7 +1,12 @@
 'use client';
 
 /** What the drawings of the Money page share: the head of the page, groups, how wide the room is. */
-import { ChevronLeft, ChevronRight, Share, type LucideIcon } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Share,
+  type LucideIcon,
+} from 'lucide-react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import {
   useCallback,
@@ -15,7 +20,8 @@ import type { Money } from '../model';
 import type { Words } from '../words';
 import '../money.css';
 
-export const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+export const useIso =
+  typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 /** Width of an element, before the first paint and whenever it changes. */
 export function useWidth<T extends HTMLElement>() {
@@ -106,7 +112,9 @@ export function Head({
         <div className="mn-month">
           {arrow(before, t.monthBack, ChevronRight)}
           <span aria-live="polite">
-            {month.upTo < month.length ? t.upTo(month.upTo, name) : t.whole30(name)}
+            {month.upTo < month.length
+              ? t.upTo(month.upTo, name)
+              : t.whole30(name)}
           </span>
           {arrow(next, t.monthNext, ChevronLeft)}
         </div>
@@ -149,7 +157,11 @@ export function useAddress() {
         if (v === null) q.delete(k);
         else q.set(k, v);
       }
-      window.history[how === 'push' ? 'pushState' : 'replaceState'](null, '', `${path}?${q}`);
+      window.history[how === 'push' ? 'pushState' : 'replaceState'](
+        null,
+        '',
+        `${path}?${q}`,
+      );
     },
     [path],
   );

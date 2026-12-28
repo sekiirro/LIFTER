@@ -50,6 +50,12 @@ export type Place = {
   line: number;
   /** How far rows may go down below the ground. */
   drop: number;
+  /** How high above the ground the month lies. */
+  rise: number;
+  /** The part of a day's place that stays empty. */
+  thin: number;
+  /** Room for names and amounts beside the rows, on the side the page starts. */
+  names: number;
   rtl: boolean;
 };
 /** Between the gym's part and LIFTER's, and between that and what went back. */
@@ -95,24 +101,32 @@ export function piecesOf(m: Month): Piece[] {
   return [
     ...spread(m, 'gym', packs),
     ...spread(m, 'fee', packs),
-    ...m.backs.map(
-      (b): Piece => ({ kind: 'back', day: b.day, pack: b.pack, a: b.minor }),
-    ),
+    ...m.backs.map((b): Piece => ({
+      kind: 'back',
+      day: b.day,
+      pack: b.pack,
+      a: b.minor,
+    })),
   ];
 }
 
-/** `lying` says into which pieces the lying month is already divided; nobody sees that until it opens. */
+/**
+ * `lying` says into which pieces the lying month is already divided; nobody sees that until it opens. In `lid` LIFTER's part
+ * lies as a thin layer over the whole body, so that every day is cut together with the share that belongs to it. `one` is the
+ * month before the cut.
+ */
 export function planOf(
   m: Month,
   pieces: Piece[],
-  cut: Cut,
+  cut: Cut | 'lid' | 'one',
   lying: 'packs' | 'days',
   at: Place,
 ): Plan {
   const k = perMinor(m, at);
   const area = k * at.slab;
   const packs = byPack(m).map((p) => p.id);
-  const by = cut === 'whole' ? lying : cut;
+  const by =
+    cut === 'whole' || cut === 'one' ? lying : cut === 'lid' ? 'days' : cut;
   const keys =
     by === 'packs'
       ? packs
@@ -125,7 +139,8 @@ export function planOf(
   const boxes: Box[] = new Array(pieces.length);
   const groups: Group[] = [];
 
-  if (cut === 'whole') {
+  if (cut === 'whole' || cut === 'lid' || cut === 'one') {
+    const gaps = cut === 'one' ? 0 : 1;
     /* Along the page: the gym's part, LIFTER's, what went back. Physical left edges. */
     const put = (from: number, w: number) =>
       at.rtl ? at.left + at.width - from - w : at.left + from;
@@ -155,7 +170,7 @@ export function planOf(
           boxes[i] = {
             x,
             w,
-            y: 0,
+            y: at.rise,
             under: below * area,
             r: [
               j === own.length - 1 ? l : 0,
@@ -168,8 +183,36 @@ export function planOf(
         });
         x += w;
       });
-      groups.push({ key: kind, x: start, w: all, up: at.slab, down: 0 });
-      from += all + (kind === 'gym' ? CUT : NICK);
+      if (all)
+        groups.push({ key: kind, x: start, w: all, up: at.slab, down: 0 });
+      from += all + (kind === 'gym' ? CUT : NICK) * gaps;
+    }
+    if (cut === 'lid') {
+      const slice = new Map<string, { x: number; w: number; a: number }>();
+      pieces.forEach((p, i) => {
+        if (p.kind !== 'gym') return;
+        const g = slice.get(keyOf(p)) ?? {
+          x: boxes[i]!.x,
+          w: boxes[i]!.w,
+          a: 0,
+        };
+        g.a += p.a;
+        slice.set(keyOf(p), g);
+      });
+      const done = new Map<string, number>();
+      pieces.forEach((p, i) => {
+        const g = slice.get(keyOf(p));
+        if (p.kind !== 'fee' || !g) return;
+        const below = done.get(keyOf(p)) ?? 0;
+        boxes[i] = {
+          x: g.x,
+          w: g.w,
+          y: at.rise + SEAL,
+          under: (g.a + below) * area,
+          r: [0, 0, 0, 0],
+        };
+        done.set(keyOf(p), below + p.a);
+      });
     }
     return { boxes, groups, area, zoom: 1 };
   }
@@ -188,7 +231,10 @@ export function planOf(
     const tall = pitch - air;
     /* Everything keeps its area, unless one package is nearly the whole month and would run out of the panel. */
     const long = Math.max(...parts.map((r) => (gymOf(r.own) * area) / tall));
-    const reach = at.rtl ? at.left + at.width - cutAt : cutAt - at.left;
+    const reach =
+      (at.rtl ? at.left + at.width - cutAt : cutAt - at.left) -
+      at.names -
+      CUT / 2;
     const fit = Math.min(1, reach / long);
     parts.forEach(({ g, own }, n) => {
       const y = (keys.length - 1 - n) * pitch - at.drop;
@@ -233,7 +279,7 @@ export function planOf(
   }
 
   const step = at.width / keys.length;
-  const gap = Math.max(2, step * 0.2);
+  const gap = Math.max(2, step * at.thin);
   const w = step - gap;
   keys.forEach((g, n) => {
     const x = at.left + n * step + gap / 2;
@@ -246,15 +292,22 @@ export function planOf(
       if (!own.length) continue;
       if (kind === 'fee') up += SEAL;
       if (kind === 'back') down += SEAL;
-      const foot = up;
-      let below = 0;
+      /* On top of the gym's part and measured from it, so the two never come apart while the column changes its width. */
+      const foot = kind === 'fee' ? SEAL : 0;
+      let below = kind === 'fee' ? (up - SEAL) * w : 0;
       own.forEach(({ p, i }, j) => {
         const h = (p.a * area) / w;
         const top = j === own.length - 1;
         const round = kind === 'gym' ? 2 : 4;
         if (kind === 'back') {
           down += h;
-          boxes[i] = { x, w, y: -down, under: 0, r: [0, 0, top ? 4 : 0, top ? 4 : 0] };
+          boxes[i] = {
+            x,
+            w,
+            y: -down,
+            under: 0,
+            r: [0, 0, top ? 4 : 0, top ? 4 : 0],
+          };
         } else {
           boxes[i] = {
             x,
@@ -330,6 +383,9 @@ export class Bodies {
   list: Body[] = [];
   zoom = still(1);
   zoomTo = 1;
+  /** Along the page, from the side it starts on: another month was this much longer or shorter. */
+  stretch = still(1);
+  edge = 0;
   area = 0;
   constructor(private pieces: Piece[]) {}
   /** At once, without a movement. */
@@ -360,6 +416,9 @@ export class Bodies {
   step(dt: number, pull: number) {
     let busy = false;
     settle(this.zoom, this.zoomTo, pull, dt);
+    settle(this.stretch, 1, pull, dt);
+    if (Math.abs(this.stretch.p - 1) > 0.0005) busy = true;
+    else this.stretch = still(1);
     for (const b of this.list) {
       if (b.next) {
         b.wait -= dt;
@@ -408,10 +467,11 @@ export class Bodies {
     this.list.forEach((b, i) => {
       const p = this.pieces[i]!;
       if (!keep(p)) return;
-      const w = Math.max(0.01, b.w.p);
-      const h = ((p.a * this.area) / w) * z;
-      const x = b.x.p;
-      const y = ground - (b.y.p + b.under.p / w) * z - h;
+      const own = Math.max(0.01, b.w.p);
+      const h = ((p.a * this.area) / own) * z;
+      const w = own * this.stretch.p;
+      const x = this.edge + (b.x.p - this.edge) * this.stretch.p;
+      const y = ground - (b.y.p + b.under.p / own) * z - h;
       const most = Math.min(w, h) / 2;
       const [a, q, c, e] = b.r.map((v) => Math.min(v, most)) as Box['r'];
       d +=

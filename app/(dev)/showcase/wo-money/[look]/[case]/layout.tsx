@@ -28,7 +28,11 @@ export default async function WoMoneyShowcase({
     notFound();
   return (
     <Suspense fallback={null}>
-      <SampleMoney key={`${look}-${kind}`} look={look as Look} kind={kind as SampleCase}>
+      <SampleMoney
+        key={`${look}-${kind}`}
+        look={look as Look}
+        kind={kind as SampleCase}
+      >
         {children}
       </SampleMoney>
     </Suspense>
