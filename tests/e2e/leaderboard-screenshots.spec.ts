@@ -387,7 +387,7 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
         await page.goto(`/workspace-leaderboard${query}`);
 
         // The redesigned route uses the shared accessible FetchError boundary.
-        const main = page.locator('main');
+        const main = page.locator('main').filter({ visible: true });
         const alert = main.getByRole('alert');
         await expect(alert).toBeVisible();
         await expect(

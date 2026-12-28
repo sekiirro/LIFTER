@@ -214,7 +214,8 @@ test('PO and own workspace owner see scoped monthly reporting values and can swi
   await expect(
     page.getByRole('heading', { level: 1, name: 'Money', exact: true }),
   ).toBeVisible();
-  const main = page.locator('main');
+  // While a page streams in, its hidden copy is in the document too.
+  const main = page.locator('main').filter({ visible: true });
   await expect(main).toContainText(`${fixture.wsA.name} earned you in`);
   await expect(main).toContainText('The USD part has no rate yet.');
   const currentMonth = currentCairoMonth();
