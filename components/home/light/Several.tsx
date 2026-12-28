@@ -215,7 +215,13 @@ export function Several({
                     about={i.name}
                     off={busy || !!s}
                     onPick={(x) => setDays((all) => ({ ...all, [i.id]: x }))}
-                    onClear={() => setDays(({ [i.id]: _, ...rest }) => rest)}
+                    onClear={() =>
+                      setDays((all) =>
+                        Object.fromEntries(
+                          Object.entries(all).filter(([id]) => id !== i.id),
+                        ),
+                      )
+                    }
                   />
                 )}
                 {bad ? (

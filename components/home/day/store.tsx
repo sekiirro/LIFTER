@@ -163,7 +163,9 @@ function useMake(first: Day, port: DayPort, kept: Kept) {
     [port],
   );
   useEffect(() => {
-    if (port.old?.(first)) void again(true);
+    if (!port.old?.(first)) return;
+    const x = setTimeout(() => void again(true));
+    return () => clearTimeout(x);
     // Once, for the page as it was opened.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
