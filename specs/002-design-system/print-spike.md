@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Print Spike Findings: Arabic browser print-to-PDF (P0-F2, US5)
 
 **Method**: `/print-sample` (dev-only, AR locale, dark theme) printed with Chromium's print engine (`page.pdf`, A4, `printBackground`) in `tests/e2e/print.spec.ts`. The output `test-results/print-sample.pdf` (2 pages) was inspected visually by the reviewer on 2026-10-27.

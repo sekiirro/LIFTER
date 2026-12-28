@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Quickstart / Validation: P1-F9
 
 Future implementation/reviewer runbook: this artifact-only run does not claim application tests passed. Use disposable local Docker and synthetic fixtures only. No deployment/cloud migration/YBS access. Existing [production gates](../../docs/07-production-readiness.md) stay open. Fields and results: [data-model.md](data-model.md), [contract](contracts/packages-surface.md).

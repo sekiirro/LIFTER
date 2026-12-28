@@ -48,6 +48,8 @@ A staff member may use one login across multiple authorized workspaces, but thei
 ### Workspace branding
 Workspace Owner can edit logo, color theme, visual identity, hero/branding elements and relevant text, preview changes and publish without Platform Owner approval. This never changes financial rules or security boundaries. Product visual direction is dark/monochrome with lime-green accents where appropriate, Arabic-first usability, clear loading states and responsive layouts.
 
+> Lab adoption note (2026-12-22): the visual direction above (dark/monochrome with lime-green accents) is superseded in this Lab by `docs/lifter-design-v5/`. Workspace branding, Arabic-first usability and all business requirements stay in force.
+
 ## BRD-03. Commercial and revenue policies
 
 - Package identity is canonical and must not depend on display labels. The Platform Owner decides which packages a workspace may sell and sets their prices/commissions; settings changes affect future purchases, not historical snapshots.

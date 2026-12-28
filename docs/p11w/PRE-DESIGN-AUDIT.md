@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # PRE-DESIGN AUDIT: P11W WO Forms (`/forms`), W9, G-AUD
 
 Governance v3.0.0 @ fe7306f. Written from spec `specs/015-forms-intake` (FR-001..041, F15-1), route and lib code (behaviour only: `app/(app)/forms/{page,actions}.tsx`, `lib/forms/{staff-contracts,staff-policy,persisted-staff-adapter,validation,types}.ts`), INVENTORY.md row `/forms`, FUNCTIONAL-DECISIONS.md and PO records (S91-PO-1 directive, S91-PO-5). The existing design (layout, visuals, styling, current component markup) was not audited or carried over. Branch `s93-p11w`, base s91-ui `a7dc3de0`. This file is the first commit of the branch.

@@ -88,6 +88,11 @@ supabase-stack-c/supabase/.temp/
 /supabase-stack-d/supabase/.temp/
 /supabase-stack-d/supabase/migrations/
 
+# The Lab's own database
+/supabase-stack-lab/supabase/.branches/
+/supabase-stack-lab/supabase/.temp/
+/supabase-stack-lab/supabase/migrations/
+
 # Editor and operating system files
 .vscode/
 .idea/

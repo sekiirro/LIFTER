@@ -1,0 +1,3 @@
+# Designer prompt • after local adoption only
+
+Own [portal + role] in [assigned Lab worktree]. Task [goal, route and explicit locks]. Read the entry documents, resolve the context and expand by behavior. In Full Redesign lead with Anthropic, derive the functional contract, compare two independently conceived approaches before judging the prior visuals, then inspect the actual shell, data and consumers. Use the selected references and specialist skills in sequence. Keep the approved identity, accessibility, RTL and verified capabilities. Prototype clearly labeled integration gaps only in Lab. Follow the tool-failure MCQ rule. Exercise the page and connected paths, record gaps and prepare a neutral blind-review brief. No remote changes.

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "ready",
+    "applies": "all",
+    "expected": "Primary task obvious",
+    "probe": "Complete with keyboard and pointer"
+  },
+  {
+    "id": "first-use",
+    "applies": "setup",
+    "expected": "Explain value and give a starting action",
+    "probe": "Fresh account"
+  },
+  {
+    "id": "initial-load",
+    "applies": "read",
+    "expected": "Keep authorized headings and reserve row dimensions",
+    "probe": "Slow first request"
+  },
+  {
+    "id": "refresh",
+    "applies": "read",
+    "expected": "Retain same-context content, announce freshness quietly",
+    "probe": "Return responses out of order"
+  },
+  {
+    "id": "partial",
+    "applies": "read",
+    "expected": "Keep successful regions and retry just the failed one",
+    "probe": "Fail one panel"
+  },
+  {
+    "id": "empty",
+    "applies": "read",
+    "expected": "State what belongs here or that work is complete",
+    "probe": "Valid empty response"
+  },
+  {
+    "id": "no-match",
+    "applies": "search",
+    "expected": "Keep query and offer clear filters",
+    "probe": "Query with no result"
+  },
+  {
+    "id": "missing",
+    "applies": "read",
+    "expected": "Explicit unknown, usable no-image fallback",
+    "probe": "Null vs zero, missing thumbnail"
+  },
+  {
+    "id": "success",
+    "applies": "write",
+    "expected": "Acknowledge once after confirmed mutation",
+    "probe": "Duplicate response"
+  },
+  {
+    "id": "warning",
+    "applies": "risk",
+    "expected": "Say what will be affected",
+    "probe": "Near capacity"
+  },
+  {
+    "id": "invalid",
+    "applies": "input",
+    "expected": "Associate cause and correction, preserve value",
+    "probe": "Invalid value then submit"
+  },
+  {
+    "id": "server-error",
+    "applies": "remote",
+    "expected": "Keep work and route to recovery",
+    "probe": "5xx"
+  },
+  {
+    "id": "network-error",
+    "applies": "remote",
+    "expected": "Explain uncertain outcome and reconcile before retry",
+    "probe": "Lose response after commit"
+  },
+  {
+    "id": "offline",
+    "applies": "remote",
+    "expected": "Expose connectivity and exact persistence state",
+    "probe": "Disconnect and return"
+  },
+  {
+    "id": "slow",
+    "applies": "remote",
+    "expected": "Provide honest progress or cancel where safe",
+    "probe": "Delay with no percentage"
+  },
+  {
+    "id": "forbidden",
+    "applies": "restricted",
+    "expected": "Hide protected content and reject unauthorized action",
+    "probe": "Change workspace or revoke access"
+  },
+  {
+    "id": "unavailable",
+    "applies": "conditional",
+    "expected": "Give a reason and next step if safe",
+    "probe": "Service or dependency absent"
+  },
+  {
+    "id": "disabled",
+    "applies": "conditional",
+    "expected": "Expose reason outside hover",
+    "probe": "Keyboard and touch"
+  },
+  {
+    "id": "dirty",
+    "applies": "editor",
+    "expected": "Guard unsaved work on exit",
+    "probe": "Navigate back"
+  },
+  {
+    "id": "saving",
+    "applies": "editor",
+    "expected": "Keep focus and announce saving",
+    "probe": "Edit during request"
+  },
+  {
+    "id": "saved",
+    "applies": "editor",
+    "expected": "Only acknowledge confirmed latest revision",
+    "probe": "Stale response after newer edits"
+  },
+  {
+    "id": "save-failed",
+    "applies": "editor",
+    "expected": "Retain input and offer retry",
+    "probe": "Manual and automatic retry separately"
+  },
+  {
+    "id": "conflict",
+    "applies": "editor",
+    "expected": "Preserve both changes and offer resolution",
+    "probe": "Two tabs"
+  },
+  {
+    "id": "stale",
+    "applies": "read",
+    "expected": "Identify stale values and prevent unsafe action",
+    "probe": "Old totals on refresh failure"
+  },
+  {
+    "id": "expired",
+    "applies": "restricted",
+    "expected": "Safe reauthentication without leaking prior user data",
+    "probe": "Session timeout during edit"
+  },
+  {
+    "id": "long-text",
+    "applies": "all",
+    "expected": "Wrap or disclose complete value",
+    "probe": "Bidi name and unbroken email"
+  },
+  {
+    "id": "large-data",
+    "applies": "list",
+    "expected": "Maintain selection and navigation",
+    "probe": "Large synthetic list and last row"
+  },
+  {
+    "id": "destructive",
+    "applies": "risk",
+    "expected": "Confirm target and consequence or real undo",
+    "probe": "Cancel and double activation"
+  },
+  {
+    "id": "bulk",
+    "applies": "list",
+    "expected": "Expose count, scope and per-item outcome",
+    "probe": "Partial success across pages"
+  },
+  {
+    "id": "reduced-motion",
+    "applies": "motion",
+    "expected": "Immediate state and equivalent meaning",
+    "probe": "Switch preference mid-transition"
+  }
+]

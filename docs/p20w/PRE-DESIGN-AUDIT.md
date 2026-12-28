@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # PRE-DESIGN AUDIT — P20W (W9, S93-PO-11/12) — functionality only
 
 Routes: `/workouts/print`, `/nutrition/print` (root segment, no WO shell), `app/not-found.tsx`, `app/error.tsx`, `(app)/not-found.tsx`, `(app)/error.tsx`, portal-wide not-found HTTP status (R-NOTFOUND-200), shell submenu child contrast (R-P19W-NAV).

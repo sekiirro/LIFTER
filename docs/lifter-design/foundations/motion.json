@@ -1,0 +1,109 @@
+{
+  "status": "Lab candidate",
+  "unit": "ms",
+  "scale": [
+    0,
+    80,
+    120,
+    160,
+    220,
+    280,
+    360,
+    480,
+    650
+  ],
+  "timing": {
+    "tooltip": {
+      "enter": 120,
+      "exit": 80
+    },
+    "menu": {
+      "enter": 180,
+      "exit": 120
+    },
+    "popover": {
+      "enter": 200,
+      "exit": 140
+    },
+    "modal": {
+      "enter": 260,
+      "exit": 180
+    },
+    "toast": {
+      "enter": 220,
+      "exit": 160
+    },
+    "panel": {
+      "enter": 300,
+      "exit": 220
+    },
+    "sheet": {
+      "enter": 360,
+      "exit": 260
+    }
+  },
+  "curves": {
+    "standard": [
+      0.4,
+      0,
+      0.2,
+      1
+    ],
+    "enter": [
+      0.23,
+      1,
+      0.32,
+      1
+    ],
+    "exit": [
+      0.4,
+      0,
+      1,
+      1
+    ],
+    "smooth": [
+      0.22,
+      1,
+      0.36,
+      1
+    ],
+    "spatial": [
+      0.32,
+      0.72,
+      0,
+      1
+    ],
+    "inOut": [
+      0.65,
+      0,
+      0.35,
+      1
+    ]
+  },
+  "springs": {
+    "precise": {
+      "duration": 220,
+      "bounce": 0
+    },
+    "snappy": {
+      "duration": 300,
+      "bounce": 0.05
+    },
+    "smooth": {
+      "duration": 400,
+      "bounce": 0
+    },
+    "responsive": {
+      "duration": 420,
+      "bounce": 0.1
+    },
+    "playful": {
+      "duration": 500,
+      "bounce": 0.18
+    },
+    "character": {
+      "duration": 650,
+      "bounce": 0.25
+    }
+  }
+}

@@ -1,3 +1,5 @@
+HISTORICAL — superseded for design by docs/lifter-design-v5/. Do not use as design guidance.
+
 # Research: P0-F2 Design System
 
 | Topic | Decision | Rationale | Alternatives |

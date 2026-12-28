@@ -1,3 +1,5 @@
+HISTORICAL — superseded for design by docs/lifter-design-v5/. Do not use as design guidance.
+
 # Data Model: P0-F2 (client/config only; no database)
 
 | Entity | Shape | Rules |

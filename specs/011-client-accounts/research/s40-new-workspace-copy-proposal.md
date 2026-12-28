@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # New workspace copy proposal (S40-F11-MCQ-12) — APPROVED (S41-PO-3)
 
 Status: rows 1-9 APPROVED byte-exact by S41-PO-3 (S40-F11-MCQ-12 = A), recorded in `specs/011-client-accounts/spec.md` Round 4 (row 1 role = Workspaces page action label, S41-PO-2 MCQ-17 = C). Not encoded in `lib/i18n/messages/en.ts` or `ar.ts` by this file (encoding is T056). Strings outside rows 1-9 (navigation label and page title, slug label, slug hint, workspace-create error, category labels, acknowledgement) are APPROVED as P1-P9 by S41-PO-4/S41-PO-5 and encoded in spec.md Round 5 (P5b dropped).

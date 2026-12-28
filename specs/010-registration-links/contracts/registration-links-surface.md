@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Contract: Registration Links surface (P1-F10)
 
 Normative sources: [spec](../spec.md), [data model](../data-model.md). Existing auth, locale, theme and Design System contracts remain. All paths below are future implementation, not files changed in this artifact run.

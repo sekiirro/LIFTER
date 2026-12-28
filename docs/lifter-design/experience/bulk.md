@@ -1,0 +1,5 @@
+# Bulk and workspace boundaries • MUST
+
+Bind selection, draft, previews, confirmation, write, retry and outcome to the authenticated account, workspace, operation and item set where each began. Recheck rights, identifiers and versions on the server. Cancel or ignore stale reads on switch, close stale actions, clear selection and isolate unfinished work. Retain outcomes only in their origin. An in-flight write is not canceled just because its view closed.
+
+Show selected count, page vs all filtered, exclusions and destination before commit. Freeze the authorized intent. Never repeat successful rows. For 31 of 40 confirmed in A, switching to B displays no A data or retry. Return to A, reconcile unknown outcomes, then retry only confirmed failures under the original operation with stable item identities and the server's deduplication contract. If the server cannot safely retry, expose the gap and disable replay. Test delayed reads, cross-tenant accounts, revoked access, slow commits and partial success.

@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # S88-PO-10 — component adoption decision
 
 **PO source (byte-exact):** [`s88-po-10.verbatim.txt`](s88-po-10.verbatim.txt). **Architect decision:** `C:/Users/NEW LAP/.lifter/p9/s88/po7/COMPONENT-ADOPTION.md`, 2026-12-03. This record applies Sections A–D as follows.

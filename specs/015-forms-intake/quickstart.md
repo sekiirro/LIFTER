@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Quickstart / Validation: F15 Forms/Intake
 
 **Status**: Future verification instructions, 2026-10-29. This planning lane ran no application tests, database probes, Docker/Supabase commands, migrations, or mutation experiments. All implementation evidence below remains pending. [Tasks](tasks.md) assigns proof to units; [plan](plan.md) owns dependencies and blockers.

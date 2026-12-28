@@ -1,0 +1,24 @@
+{
+  "Page": {
+    "Task": 20,
+    "Hierarchy": 15,
+    "Typography": 10,
+    "Spacing": 10,
+    "Components": 10,
+    "Mobile": 10,
+    "Access": 10,
+    "States": 5,
+    "Motion": 5,
+    "Craft": 5
+  },
+  "Journey": {
+    "Completion": 25,
+    "Efficiency": 20,
+    "Navigation": 15,
+    "Context": 10,
+    "Recovery": 10,
+    "Consistency": 10,
+    "Access": 5,
+    "Mobile": 5
+  }
+}

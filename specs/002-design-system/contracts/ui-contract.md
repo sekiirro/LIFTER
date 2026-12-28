@@ -1,3 +1,5 @@
+HISTORICAL — superseded for design by docs/lifter-design-v5/. Do not use as design guidance.
+
 # UI Contract: P0-F2
 
 Public API that later features build on. Names are binding; internals are not.

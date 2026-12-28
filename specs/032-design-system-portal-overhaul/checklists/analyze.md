@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 ## S96 final-tree consistency revalidation (2026-12-16)
 
 Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
@@ -160,3 +162,10 @@ Requirement/task mapping:
 Metrics for this amendment: new FRs 1; new SCs 1; new tasks 3; FR/SC task coverage 100%; untagged tasks 0; CRITICAL 0; HIGH 0. The later-lane Section B list creates no task. Section C library-only and Section D rejected rationales are recorded.
 
 OPEN CRITICAL: 0 | OPEN HIGH: 0
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** Only the design note. No FR, SC or task changed.
+- **Result:** Its design direction is historical, `docs/lifter-design-v5/` is in force. CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

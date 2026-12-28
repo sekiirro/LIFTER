@@ -519,3 +519,10 @@ Re-analyzed after FR-033 / SC-016, BE-16 plan notes and T066-T068. FR-031 remain
 - **Money/security finding:** HIGH, resolved by preserving the existing role matrix and collection operation: no Trainer capability, no collection mutation added, and Sales remains without commission context. Integration must prove Trainer/foreign denial and exact totals; unit tests cover parsing/context. No assertion was weakened.
 - **Data finding:** Queue filtering occurs before cursor pagination and totals are independent workspace-wide counts; details carry client and Latin package names, and each obligation carries refund amount/state and cancellation state. Arabic display must not transliterate package names.
 - **Open CRITICAL: 0; open HIGH: 0.** No product decision is needed for this contract. Analyze follows the final requirement/plan/task edits; traceability ticks wait for passing tests.
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** The design note, and a pointer to the addendum on reconsidering a rejection.
+- **Result:** Found: FR-026 and ND-F12-5 say that only the PO may reconsider, the addendum (owner, 2026-12-27) gives it to the Workspace Owner in their own workspace. Resolved by the pointer in `spec.md`; the old text stays as history. Correcting a recorded payment stays with the PO in both. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

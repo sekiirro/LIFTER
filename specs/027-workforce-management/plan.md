@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Implementation Plan: P7 Workforce Management
 
 **Branch**: `s70-027-workforce` | **Date**: 2026-11-25 | **Spec**: [spec.md](spec.md)

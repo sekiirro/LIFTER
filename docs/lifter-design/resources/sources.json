@@ -1,0 +1,278 @@
+[
+  {
+    "name": "Bencho",
+    "priority": "متخصص",
+    "note": "44 بلوك مجاني في الوثائق. Skill عبر MCP يتطلب Pro. اقتبس سلوك تفاعل صغير عند الحاجة.",
+    "url": "https://bencho.dev/skill"
+  },
+  {
+    "name": "BoardUI",
+    "priority": "تجربة",
+    "note": "MCP مباشر ومكونات مفتوحة. اختبر بحثًا فعليًا قبل الاعتماد. امنع الإعداد والكتابة التلقائية.",
+    "url": "https://www.boardui.com/getting-started"
+  },
+  {
+    "name": "Obsidian UI",
+    "priority": "غير محسوم",
+    "note": "الاسم مشترك بين مصادر. لا نثبت شيئًا حتى يُحدد المستودع.",
+    "url": "https://temp.obsidianui.dev"
+  },
+  {
+    "name": "Aceternity",
+    "priority": "متخصص",
+    "note": "@aceternity • الخطة المجانية تشمل MCP وأكثر من 100 مكوّن. مؤثر واحد عند الحاجة، خارج الجداول.",
+    "url": "https://ui.aceternity.com/pricing"
+  },
+  {
+    "name": "Arc UI · UIArc",
+    "priority": "تجربة",
+    "note": "@uiarc وMCP مباشر. 125 مكوّنًا و22 شاشة وبلوك مجانًا في الوثيقة. لو المقصود منتج آخر فلا ينطبق الحكم.",
+    "url": "https://uiarc.dev/docs/introduction"
+  },
+  {
+    "name": "EvilCharts",
+    "priority": "اختيار",
+    "note": "@evilcharts • ادرس أمثلة Recharts للمقارنات والاتجاهات وطبّقها على الرسم الحالي. تحقّق من إتاحة المثال.",
+    "url": "https://evilcharts.com/docs/recharts/installation"
+  },
+  {
+    "name": "Kibo UI",
+    "priority": "اختيار",
+    "note": "@kibo-ui • دعم MCP موثّق. انتقِ مثالًا مفتوحًا لمحرّر أو رفع ملفات أو ترتيب. راجع التبعيات.",
+    "url": "https://www.kibo-ui.com/docs/mcp"
+  },
+  {
+    "name": "React Flow",
+    "priority": "متخصص",
+    "note": "النواة مفتوحة وأمثلة Pro منفصلة. للعُقد والروابط الحقيقية فقط. ترتيب أيام التمرين يكفيه dnd-kit.",
+    "url": "https://reactflow.dev"
+  },
+  {
+    "name": "Tremor",
+    "priority": "مرجع",
+    "note": "أمثلة لوحات ورسوم مفتوحة. قارن وضوح المقاييس بالمثال على Recharts قبل نقل أي كود.",
+    "url": "https://www.tremor.so"
+  },
+  {
+    "name": "Motion Primitives",
+    "priority": "اختيار",
+    "note": "@motion-primitives • أمثلة حركة قابلة للتكييف. أعد استخدام Motion الموجود دون إدخال محرك ثانٍ.",
+    "url": "https://motion-primitives.com"
+  },
+  {
+    "name": "Smooth UI",
+    "priority": "تجربة",
+    "note": "@smoothui عبر shadcn MCP. اختر مثالًا متاحًا وافحص أثر الحركة على التمرير.",
+    "url": "https://smoothui.dev/docs/guides/mcp"
+  },
+  {
+    "name": "Tailark",
+    "priority": "متخصص",
+    "note": "@tailark • أقسام مواقع عامة. المجاني فقط، خارج لوحة العمل.",
+    "url": "https://tailark.com/docs"
+  },
+  {
+    "name": "Origin UI",
+    "priority": "مرجع",
+    "note": "الأصل المفتوح لـ coss. ارجع إليه فقط عند غياب المثال الأحدث.",
+    "url": "https://coss.com/ui/docs/roadmap"
+  },
+  {
+    "name": "coss ui",
+    "priority": "اختيار",
+    "note": "@coss • مفتوح ومبني على Base UI الموجود عندنا. أول مرجع للـ Select وCombobox وMenu وDialog عند وجود فجوة.",
+    "url": "https://coss.com/ui/docs/get-started"
+  },
+  {
+    "name": "Animate UI",
+    "priority": "اختيار",
+    "note": "@animate-ui عبر shadcn MCP. عندنا حزمة بالفعل. قارن API للمثال قبل النقل خصوصًا حركة القوائم والأيقونات.",
+    "url": "https://animate-ui.com/docs/mcp"
+  },
+  {
+    "name": "Magic UI",
+    "priority": "متخصص",
+    "note": "@magicui وMCP مخصص. المكونات المجانية كافية لصفحة تقديمية. تجاهل القوالب المقفلة.",
+    "url": "https://magicui.design/docs/mcp"
+  },
+  {
+    "name": "Cult UI",
+    "priority": "متخصص",
+    "note": "@cult-ui • مكونات عرض استكشافية. افحص توفر العنصر وسلوكه بالكيبورد.",
+    "url": "https://www.cult-ui.com"
+  },
+  {
+    "name": "Fancy Components",
+    "priority": "متخصص",
+    "note": "@fancy • تفاعلات تجريبية. لا تجعل الفأرة شرطًا للوصول.",
+    "url": "https://www.fancycomponents.dev/docs/installation"
+  },
+  {
+    "name": "Sileo",
+    "priority": "تجربة",
+    "note": "مكوّن Toast مفتوح بتأثير تمدد. قارنه في Lab من حيث المساحة والحركة والنص العربي، دون تركيب نظام إشعارات آخر.",
+    "url": "https://sileo.aaryan.design"
+  },
+  {
+    "name": "Spell UI",
+    "priority": "متخصص",
+    "note": "@spell ودليل MCP. راجع مجانية المكوّن نفسه. للعرض عند الحاجة.",
+    "url": "https://spell.sh/docs/mcp"
+  },
+  {
+    "name": "Craftwork",
+    "priority": "مرجع",
+    "note": "الاتصال مجاني. عناصر Pro منفصلة. مفيد للأصول التوضيحية المتاحة.",
+    "url": "https://craftwork.design/mcp"
+  },
+  {
+    "name": "Planes",
+    "priority": "متخصص",
+    "note": "Registry عام للعناصر المجانية بلا حساب. عناصر Pro منفصلة. بديل لحركة بعينها.",
+    "url": "https://useplanes.com/about"
+  },
+  {
+    "name": "UIverse",
+    "priority": "مرجع",
+    "note": "أمثلة CSS مجتمعية. افصل الفكرة عن الكود وراجع الدلالات وRTL.",
+    "url": "https://uiverse.io/buttons"
+  },
+  {
+    "name": "Spline",
+    "priority": "متخصص",
+    "note": "20 استدعاء MCP يوميًا في المجاني وتصدير ويب بعلامة. مشاهد مستقلة فقط.",
+    "url": "https://spline.design/pricing"
+  },
+  {
+    "name": "Amicro",
+    "priority": "مرجع",
+    "note": "@amicro • micro-interactions. سعر العنصر يحتاج تحققًا. التزم بتوقيت LIFTER.",
+    "url": "https://amicro.vercel.app"
+  },
+  {
+    "name": "Inspora",
+    "priority": "مرجع",
+    "note": "بحث بصري ومواقع وشعارات. لا تستنتج منه سهولة إنجاز مهمة.",
+    "url": "https://www.inspora.design"
+  },
+  {
+    "name": "Best Designs on X",
+    "priority": "مرجع",
+    "note": "مدخل إلهام ثانوي. ارجع إلى المنتج الأصلي، ولا تعتمد على عدد الإعجابات.",
+    "url": "https://tastebase.design/inspiration/bestdesignsonx"
+  },
+  {
+    "name": "Skecher UI",
+    "priority": "تجربة",
+    "note": "أمثلة React Motion. افحص العنصر المجاني واتجاه الحركة ونسخة Motion.",
+    "url": "https://skecher-ui.com/docs"
+  },
+  {
+    "name": "Vengeance UI",
+    "priority": "مرجع",
+    "note": "أمثلة React متحركة. لا أعتمد على إتاحة كاملة أو MCP غير مؤكّد.",
+    "url": "https://www.vengenceui.com/components"
+  },
+  {
+    "name": "Footer Design",
+    "priority": "مرجع",
+    "note": "تذييل الموقع العام فقط.",
+    "url": "https://www.footer.design"
+  },
+  {
+    "name": "CTA Gallery",
+    "priority": "مرجع",
+    "note": "قارن وضوح الإجراء الرئيسي. تجنب استعارة إلحاح التسويق لمهمة يومية.",
+    "url": "https://www.cta.gallery"
+  },
+  {
+    "name": "getdesign.md",
+    "priority": "مرجع",
+    "note": "وصول جزئي مجاني وPro. قارن معالجة تفصيلة محددة واحتفظ بملف LIFTER.",
+    "url": "https://getdesign.md/pricing"
+  },
+  {
+    "name": "Awesome DESIGN.md",
+    "priority": "مرجع",
+    "note": "كتالوج عام، قارنه بمصدر المنتج الفعلي. اسم Awesome Design وحده لا يحدد مهارة واحدة.",
+    "url": "https://github.com/VoltAgent/awesome-design-md"
+  },
+  {
+    "name": "Httpster",
+    "priority": "مرجع",
+    "note": "مواقع عامة واتجاهات بصرية، قيمة محدودة لتدفق SaaS.",
+    "url": "https://httpster.net"
+  },
+  {
+    "name": "Land-book",
+    "priority": "مرجع",
+    "note": "استخدم المعاينة المتاحة فقط لدراسة صفحات التعريف.",
+    "url": "https://land-book.com"
+  },
+  {
+    "name": "Component Gallery",
+    "priority": "اختيار",
+    "note": "مرجع ويب عام للمقارنة بين أسماء المكوّنات وحالاتها في أنظمة مختلفة قبل بناء مكوّن جديد.",
+    "url": "https://component.gallery"
+  },
+  {
+    "name": "Open Peeps",
+    "priority": "متخصص",
+    "note": "رسوم أشخاص متاحة. اختر عائلة رسم واحدة للحالات الفارغة عند وجود فائدة.",
+    "url": "https://www.openpeeps.com"
+  },
+  {
+    "name": "unDraw",
+    "priority": "متخصص",
+    "note": "رسوم متاحة للحالات الفارغة. لا تجمع بينها وبين Open Peeps في نفس التجربة.",
+    "url": "https://undraw.co"
+  },
+  {
+    "name": "Three.js",
+    "priority": "متخصص",
+    "note": "مكتبة مفتوحة لمشهد ثلاثي تفاعلي. لا تستعملها لتحريك واجهات عادية.",
+    "url": "https://threejs.org"
+  },
+  {
+    "name": "ReUI",
+    "priority": "اختيار",
+    "note": "MCP متصل بنقطتي وصول في التدقيق. المجاني متاح وPro مغلق. مثال Grid الحالي v9، المشروع v8. اقتبس التفاعل فقط.",
+    "url": "https://reui.io/components/data-grid"
+  },
+  {
+    "name": "shadcn/ui",
+    "priority": "اختيار",
+    "note": "MCP محلي متصل. راجع components.json وregistries وaliases قبل البحث المتخصص. لا تنفذ init تلقائيًا.",
+    "url": "https://ui.shadcn.com/docs/registry/mcp"
+  },
+  {
+    "name": "21st.dev",
+    "priority": "اختيار",
+    "note": "st متصل. اختبار البحث نجح والتوليد معطل. استخدم البحث والمعاينة ثم راجع الكود المتاح فقط.",
+    "url": "https://21st.dev"
+  },
+  {
+    "name": "Transitions.dev",
+    "priority": "مرجع",
+    "note": "Free Skill متاحة. Builder MCP ضمن Pro. لا تفعّل إصلاح الحركة الآلي على PR.",
+    "url": "https://transitions.dev/pro.html"
+  },
+  {
+    "name": "Sonner",
+    "priority": "تجربة",
+    "note": "مرشح مفتوح خلف واجهة Toast موحدة عند الحاجة للطابور وUndo. اختبره مقابل المكوّن الموجود أولًا.",
+    "url": "https://github.com/emilkowalski/sonner"
+  },
+  {
+    "name": "React Aria",
+    "priority": "مرجع",
+    "note": "مصدر سلوك للسحب بالكيبورد وقارئ الشاشة. أبقِ محركنا إذا حقق نفس الوظائف.",
+    "url": "https://react-aria.adobe.com/useDrop"
+  },
+  {
+    "name": "60fps",
+    "priority": "مرجع",
+    "note": "راقب بداية الحركة ونهايتها وما يحدث عند مقاطعتها. لا تستنتج معدل الإطارات من فيديو مصغّر.",
+    "url": "https://60fps.design"
+  }
+]

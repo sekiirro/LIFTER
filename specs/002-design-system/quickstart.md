@@ -1,3 +1,5 @@
+HISTORICAL — superseded for design by docs/lifter-design-v5/. Do not use as design guidance.
+
 # Quickstart / Validation: P0-F2
 
 Prereqs: same as F1, plus `npx playwright install chromium`.

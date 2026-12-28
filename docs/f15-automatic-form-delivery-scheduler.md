@@ -31,31 +31,49 @@ The F15 Automatic Form Delivery Scheduler materializes `public.form_assignments`
 - Runs natively inside PostgreSQL via `pg_cron` (`'*/5 * * * *'`), reusing existing DB scheduling infrastructure (`f15-alerts`, `f23-weekly-checkins`) with **zero Cloudflare Worker invocations or HTTP roundtrips**.
 - Idle cron ticks perform a single partial-index scan and one singleton row upsert in `form_delivery_scheduler_state` (`form_delivery_scheduler_runs` inserts only when `assignments_created > 0` or `error_count > 0`).
 
-## Production Activation Requirements
+## Turning it on
 
-Migration `20270216000000` intentionally leaves `pg_cron` unscheduled so migrations stay deterministic across CI/test stacks. To activate in an approved environment as database owner (`postgres`):
+No migration turns automatic sending on, so a database that was just built sends nothing by itself. That includes a Lab database that was built or restored without its `cron` rows: this is why sending was off in the Lab from 2026-12-22 to 2026-12-26. The studio says so on every sending rule. As the database owner (`postgres`), once per database:
 
 ```sql
-select app_private.f15_intake_delivery_schedule_activate();
+select app_private.forms_sending_activate();
+select * from app_private.forms_sending_status();
 ```
 
-In UI Lab (`127.0.0.1:26441`), `'lifter-f15-intake-delivery'` is active on schedule `'*/5 * * * *'`.
+This turns on both jobs. They can still be switched one by one (`f15_intake_delivery_schedule_activate`, `f23_weekly_checkin_schedule_activate`).
+
+| Job | When | What |
+| --- | --- | --- |
+| `lifter-f15-intake-delivery` | every 5 minutes | forms sent on joining, on renewal, on repeat and on a chosen day |
+| `lifter-f23-weekly-checkins` | 5 past every hour | weekly check-ins, their reminders, and the notice at the deadline |
+
+Production: only with the owner's approval, see OP-04 in `docs/13-production-readiness.md`.
+
+**What leaves the database:** nothing. Both jobs write rows: forms waiting in the client portal, and notices in its inbox. There is no email, push or Telegram in them, and the database has no extension that can call out (`pg_net`, `http`, `dblink`).
+
+## Who gets nothing (`20270319001000_forms_automatic_sending.sql`)
+
+- Clients of a suspended workspace. When it opens again, that day's forms still go out. Earlier days are not caught up.
+- Clients whose account is deleted or being deleted. The row stays approved for good, so every kind of sending asks for `deletion_state = 'active'`.
+- As before: clients who are deactivated, not approved, frozen, expired or refunded.
+
+## When a run fails
+
+- One workspace that fails never stops the others. Its day is not written down, so the next run tries again until the day is over.
+- The weekly job runs one step, `app_private.f23_weekly_checkin_tick()`. Check-ins, reminders and deadline notices each succeed or fail alone.
+- A whole day without the database running: a form for a chosen day still goes out on one of the next three days, and forms on joining and renewal go out later. A weekly check-in or a repeating form of that day is not sent.
 
 ## Monitoring
 
-- Live scheduler state & UI surface: `public.read_forms_sending_rules(workspace_id)` returns live `schedulerActive`, `alertsSchedulerActive`, `lastDeliveryRunAt`, and `lastDeliveryRunStatus`.
-- DB operational inspection (postgres owner):
-  - `select jobid, jobname, schedule, active from cron.job where jobname = 'lifter-f15-intake-delivery';`
-  - `select * from app_private.form_delivery_scheduler_state;`
-  - `select * from app_private.form_delivery_scheduler_runs order by ran_at desc limit 50;`
-  - `select * from cron.job_run_details where jobid = (select jobid from cron.job where jobname = 'lifter-f15-intake-delivery') order by start_time desc limit 20;`
+- In the page: `public.read_forms_studio(workspace_id)` returns `automatic` and `automaticWeekly`.
+- `select * from app_private.forms_sending_status();` shows both jobs, their last run, how many forms it sent and its last error.
+- `select * from app_private.form_delivery_scheduler_runs order by ran_at desc limit 50;`
+- `select * from cron.job_run_details where jobid in (select jobid from cron.job where jobname like 'lifter-f%') order by start_time desc limit 20;`
 
-## Rollback / Deactivation Procedure
-
-To pause or stop automatic intake delivery cleanly without dropping assignments, audit logs, or policies:
+## Turning it off
 
 ```sql
-select app_private.f15_intake_delivery_schedule_deactivate();
+select app_private.forms_sending_deactivate();
 ```
 
-Event triggers (`f15_approval_auto_delivery`, `f15_renewal_auto_delivery`) and `read_forms_sending_rules` immediately observe the inactive cron entry and stop automatic delivery.
+Forms that were sent, rules and history stay. The immediate deliveries on approval and renewal (`f15_approval_auto_delivery`, `f15_renewal_auto_delivery`) look at the job and stop with it. A client's first form does not depend on it: approval itself hands that over.

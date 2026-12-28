@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # S40 pending PO questions (F11/F12 account lifecycle, round 3)
 
 Status: MCQ-12 to -20 DECIDED by S41-PO-1..3 (each entry carries its DECIDED line; encoded in spec.md Round 4, plan.md, tasks.md and traceability.md). The copy strings that those decisions needed are APPROVED by S41-PO-4 (P1-P9) and S41-PO-5 (workspace-create error) and are encoded in spec.md Round 5; the drafts in `research/s41-new-copy-proposal.md` are history only and P5b is dropped. S41-GAP-MCQ-1 and -2 (below) are DECIDED by S41-PO-4 and encoded; S41-GAP-MCQ-3 (end of file) is DECIDED by S41-PO-11 and encoded in spec.md Round 6. No copy or gap question remains open. MCQ-1 to -11 keep their earlier status. The S40 implementation gate (tasks.md, S40 section) stays closed only for the architect design gates and task dependencies named per task.

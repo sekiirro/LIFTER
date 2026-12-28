@@ -64,7 +64,7 @@ owns.
 | Topic                            | Where                                                                                                                                        |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Architecture                     | [02-architecture.md](02-architecture.md)                                                                                                     |
-| Design system (Apple/S91 tokens) | [DESIGN.md](../DESIGN.md), `scripts/check-design-tokens.mjs`                                                                                 |
+| Design system (v5, Lab) | [DESIGN.md](lifter-design-v5/DESIGN.md), [WORKFLOW.md](lifter-design-v5/WORKFLOW.md), [LAB-ADOPTION.md](lifter-design-v5/LAB-ADOPTION.md), [gate](09-frontend-design-gate.md), `npm run design:context`, `npm run check:design-tokens` |
 | Feature specs                    | `specs/<NNN-feature>/` (spec, plan, tasks)                                                                                                   |
 | Database schema                  | `supabase/migrations/` (timestamped, append-only; versions must be valid clock times)                                                        |
 | Requirements traceability        | [01-traceability.md](01-traceability.md), [10-feature-tracker.md](10-feature-tracker.md)                                                     |
@@ -78,6 +78,10 @@ Reviewed project skills are versioned in the repository: `.claude/skills/`
 and `.agents/skills/` (pinned in `.agents/skills/P9-SKILLS-LOCK.json`). Add a
 skill only after review, with its source and version recorded in the lock file.
 Personal or global skill caches stay outside the repository.
+
+Design skills and MCP tools follow `docs/lifter-design-v5/tools/TOOLS.md`, with the
+approved versions in `design-system/skills-lock.json`. Never fabricate a tool result
+or a skill verification.
 
 ## Release
 

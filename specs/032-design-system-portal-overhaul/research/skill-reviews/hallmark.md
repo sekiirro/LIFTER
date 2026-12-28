@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Skill review: hallmark (Nutlope/hallmark @ 04977e15f3dfd6ee4b74c887dac3eb52665d6c92, MIT, v2.0.0)
 
 Read by architect 2026-11-30: SKILL.md (154 l) in full; references/flow.md § App screens + § Harnesses; references/redesign.md in full; script network grep.

@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Design System traceability
 
 **Dated scope supersession (2026-12-03):** For the Base44 redesign, FR-003 (brand direction), FR-007 (radii/shadows), FR-012 (font mapping) and FR-021 (shell/mobile contract) are superseded by spec 032 FR-080–FR-084 and S88-PO-7/8/9. Existing test evidence below remains historical evidence for the shipped F2 implementation; it is not evidence that the superseding Base44 requirements have been implemented. WCAG 2.2 AA contrast requirements remain unchanged. New Base44 work is tracked only by the 032 Base44 phase-one tasks.

@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Design guidance and design workflow in this historical document are superseded by `docs/lifter-design-v5/` for the Lab. Functional, backend, security and business requirements remain in force.
+
 # Feature Specification: P9 — Design System & Portal Experience Overhaul (DSPEO)
 
 **Feature Branch**: `s79-032-dspeo`

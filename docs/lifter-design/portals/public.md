@@ -1,0 +1,5 @@
+# Entry, onboarding and delivery
+
+- Preserve the scoped [login](https://github.com/sekiirro/LIFTER/blob/445797c6/components/auth/SmokeLogin.tsx), [registration](https://github.com/sekiirro/LIFTER/blob/445797c6/components/cp/register/RegisterExperience.tsx) and [intake](https://github.com/sekiirro/LIFTER/blob/445797c6/components/cp/questionnaire/IntakeSmokeBackdrop.tsx) treatments in repairs. Support a static fallback. Keep focus, labels and validation above effects. Keep error banners clear of the header while scrolling.
+- Protect the [first submission handoff](https://github.com/sekiirro/LIFTER/blob/445797c6/components/cp/questionnaire/CpClientForm.tsx) to the [intro](https://github.com/sekiirro/LIFTER/blob/445797c6/components/cp/kitchen/IntakeIntro.tsx). Preserve legitimate correction history on revisits. Test the zero-plan state independently from meal preparation.
+- Email uses its own templates, system fallbacks and secure links. Print uses its own document palette and page breaks. Check the actual renderer and preserve token variables, links and locale behavior.

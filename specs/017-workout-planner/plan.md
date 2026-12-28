@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Implementation Plan: F17 Workout Templates & Workout Planner
 
 **Spec**: `spec.md` (same folder) | **Status**: Updated spec-only draft (S43, 2026-11-10); implementation not authorized.

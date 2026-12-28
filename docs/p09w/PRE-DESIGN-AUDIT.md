@@ -1,3 +1,5 @@
+HISTORICAL — superseded for design by docs/lifter-design-v5/. Do not use as design guidance.
+
 # PRE-DESIGN AUDIT — P09W Needs approval + approval review (W9, G-AUD)
 
 Governance v3.0.0 @ fe7306f. Written from code + specs + INVENTORY/FUNCTIONAL-DECISIONS only (existing design not audited or carried over). Branch s93-p09w, base s91-ui bf602cec. This file is the first commit of the branch.

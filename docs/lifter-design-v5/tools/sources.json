@@ -1,0 +1,85 @@
+{
+  "note": "Historical T3 identifiers. Verify current access, license and cost per selected tool. No account switching.",
+  "servers": [
+    {
+      "id": "st",
+      "what": "21st.dev components",
+      "use": "First stop for finished components"
+    },
+    {
+      "id": "shadcn",
+      "what": "shadcn registries",
+      "use": "Primitives and blocks"
+    },
+    {
+      "id": "reui",
+      "what": "ReUI",
+      "use": "Data grids, filters, enterprise controls"
+    },
+    {
+      "id": "screenrove",
+      "what": "Real app screens",
+      "use": "How real products solve a page or a flow"
+    },
+    {
+      "id": "inspo",
+      "what": "Real app screens",
+      "use": "Alternative to screenrove"
+    },
+    {
+      "id": "pixlpin",
+      "what": "App flows",
+      "use": "Mobile flows step by step"
+    },
+    {
+      "id": "saasframe",
+      "what": "SaaS screens",
+      "use": "Dashboards, settings, billing"
+    },
+    {
+      "id": "flownato",
+      "what": "Mobile and web flows",
+      "use": "When the others came back thin"
+    },
+    {
+      "id": "mgd-design",
+      "what": "Visual studies",
+      "use": "Colour and art direction"
+    },
+    {
+      "id": "awwwards",
+      "what": "Award sites",
+      "use": "Public pages, motion, art direction"
+    },
+    {
+      "id": "emblematic",
+      "what": "Site design systems",
+      "use": "Public pages"
+    },
+    {
+      "id": "arche",
+      "what": "Site flows",
+      "use": "Public pages"
+    },
+    {
+      "id": "iconsax",
+      "what": "Icons",
+      "use": "An icon the current set lacks. Keep one family per page"
+    },
+    {
+      "id": "designlang",
+      "what": "Extracts a site's visual language",
+      "use": "Understanding one reference deeply"
+    },
+    {
+      "id": "open-design",
+      "what": "Reference kits",
+      "use": "Rarely"
+    },
+    {
+      "id": "reui-2",
+      "what": "Second connection to ReUI",
+      "use": "Do not use beside reui, it is the same catalogue"
+    }
+  ]
+}

@@ -1,12 +1,11 @@
 <!--
 Sync Impact Report:
-- Version change: 1.19.0 -> 1.20.0 (MINOR)
+- Version change: 1.21.0 -> 1.22.0 (MINOR)
 - Modified principles:
-  - Principle IV: Approved Scope Only (NON-NEGOTIABLE) — P7 Workforce Management approved by S70-PO-16, superseding earlier v1 P7 deferral; automatic KPI entries exception added to PRD-12 exclusions.
-  - Principle VI: Human-Governed People Decisions — revised to authorize specific PO-approved P7 automatic KPI entries (plan-delay penalty, check-in follow-up delay penalty, sales reversal on refund, post-launch Telegram timeliness penalty); no other people decision is automatic.
+  - Principle VIII: Bilingual, Accessible, Design-System UI — Lab-only adoption of LIFTER Design System v5 at docs/lifter-design-v5/ by explicit repository-owner authorization; RC2 keeps no design authority; the mandatory numerical aesthetic score is removed; technical, accessibility, functional and visual verification stay mandatory.
 - Added sections: None
 - Removed sections: None
-- Dependent templates/docs: None
+- Dependent templates/docs: docs/09-frontend-design-gate.md, docs/08-agent-workflow.md, docs/00-START-HERE.md, DESIGN.md, AGENTS.md, README.md, docs/lifter-design-v5/LAB-ADOPTION.md
 -->
 
 # LIFTER Constitution
@@ -119,18 +118,25 @@ Rationale: BRD invariants 3–4; historical truth must survive any later change.
 
 ### VIII. Bilingual, Accessible, Design-System UI
 
-- All UI MUST be built on the P0 Design System ([DESIGN.md](../../DESIGN.md)): neutral dark and light
-  modes, LIFTER emerald `#059669` as the default brand with workspace-customizable brand colors
-  that MUST pass WCAG 2.2 AA contrast (D-18), Arabic-first RTL plus English LTR, with
+- All UI MUST follow the adopted LIFTER Design System v5
+  ([DESIGN.md](../../docs/lifter-design-v5/DESIGN.md) and
+  [WORKFLOW.md](../../docs/lifter-design-v5/WORKFLOW.md)): neutral dark
+  and light modes, Apple Blue as the approved Lab default brand with workspace-customizable tenant
+  brand colors that MUST pass WCAG 2.2 AA contrast (D-18), Arabic-first RTL plus English LTR, with
   loading/empty/error states.
-- The Design System — [DESIGN.md](../../DESIGN.md), `specs/002-design-system/`, and implemented
-  tokens/components — is the single source of truth. Installed design skills are advisory only.
+- v5 and the implemented tokens/components are the single source of truth for design. RC2 files
+  under `docs/lifter-design/` remain only as data and tooling dependencies. Installed design skills
+  and MCP tools are advisory only. Tool results, skill verification, evidence and working
+  functionality MUST NOT be fabricated. This does not limit creative freedom: designers are free to
+  invent original components, layouts, interactions, visualizations and UX improvements within
+  authorized product boundaries.
 - Every UI feature MUST pass the [Frontend Design Gate](../../docs/09-frontend-design-gate.md):
   real rendered screenshots for AR-RTL/EN-LTR × light/dark × mobile/desktop, all required states,
-  and accessibility verification.
-- Any UI decision missing from the Design System MUST be escalated to the Product Owner (PO) with
-  A/B/C options and the architect's recommendation. It MUST NOT be invented or silently change the
-  Design System. Approved decisions MUST be recorded and reused.
+  and functional and accessibility verification. No numerical aesthetic score is required.
+- Designers MAY make UI decisions within the adopted Design System and approved product constraints,
+  including choices not prescribed by the system. Escalate decisions that require a new product rule,
+  conflict with an owner lock or binding governance, or change the Design System to the Product Owner
+  (PO), with options and a recommendation. Record and reuse approved decisions.
 - UI MUST be responsive and accessible (keyboard access, labeled inputs, clear errors).
 - Trainer-authored content MUST be displayed as authored, never machine-translated.
 
@@ -206,7 +212,7 @@ Rationale: BRD invariants 3–4; historical truth must survive any later change.
 - Every spec, plan and review MUST include a constitution check. Deviations MUST be justified in
   the plan's complexity tracking and approved before implementation.
 
-**Version**: 1.20.0 | **Ratified**: 2026-10-27 | **Last Amended**: 2026-11-25 (S70-PO-16; S70-R95)
+**Version**: 1.22.0 | **Ratified**: 2026-10-27 | **Last Amended**: 2026-12-23 (Lab-only LIFTER v5 design adoption; owner-authorized)
 
 ### Sync impact report and amendment note - 2026-10-29 (D-27)
 
@@ -411,3 +417,19 @@ Changed: (1) Principle IV: adds P7 Workforce Management approval superseding v1 
 Unchanged: strict workspace isolation (Principle I); immutable financial truth (Principle II); PO governance and least privilege (Principle III); versioned content (Principle V); historical attribution/payroll preservation (Principle VI last bullet); privacy and health-data protection (Principle VII); design system UI (Principle VIII); idempotent operations (Principle IX); all platform/delivery constraints; development workflow and quality gates (Spec Kit, mandatory independent critique, agent limits, one green CI attempt per exact head, standing merge approval); and no automated compensation changes, payouts, or disciplinary termination.
 
 Sync checklist: Dependent templates/docs: None. No `.specify/templates/*`, `.claude/skills/*`, or application documents require updates for this amendment; P7 implementation is tracked in its own feature branch and PRs.
+
+### Sync impact report and amendment note - 2026-12-22 (Lab-only RC2 design adoption; owner-authorized)
+
+MINOR (version 1.20.0 to 1.21.0): Lab-only adoption of LIFTER Design System RC2 under `docs/lifter-design/`. Authority: explicit repository-owner authorization for the Lab worktree, granted to satisfy the governance amendment required by RC2 `review/ADOPTION.md`.
+
+Changed (Principle VIII only): creative decisions within RC2 and approved constraints do not require PO escalation; product-rule changes, owner-lock conflicts, governance conflicts and design-system changes do. Design authority is the adopted RC2 entry at `docs/lifter-design/DESIGN.md` with the installed package, replacing the prior WO-scoped `DESIGN.md`; the approved Lab default brand is Apple Blue (workspace tenant brand customization and WCAG 2.2 AA contrast are preserved), replacing the stale LIFTER emerald `#059669` default; the Frontend Design Gate redirects to the RC2 gate and review rubric; design skills and MCP tools are advisory and follow the RC2 availability policy, with no invented substitutes. Non-design principles, security rules, merge gates, agent and workflow rules, and all prior amendment history remain unchanged.
+
+Sync checklist: `docs/09-frontend-design-gate.md` redirects to the RC2 gate and rubric; `docs/08-agent-workflow.md`, `docs/00-START-HERE.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, root `DESIGN.md`, `README.md` and `docs/lifter-design/LAB-ADOPTION.md` mirror the Lab-only adoption. No runtime UI, tokens, generator, tests, migrations, CI workflows or production files changed. The main worktree and production remain untouched; production adoption still requires the normal governance amendment process.
+
+### Sync impact report and amendment note - 2026-12-23 (Lab-only LIFTER v5 design adoption; owner-authorized)
+
+MINOR (version 1.21.0 to 1.22.0): Lab-only adoption of LIFTER Design System v5 under `docs/lifter-design-v5/`. Authority: explicit written approval by the repository owner on 2026-12-23, including the clarification that the ban covers fabricated tool results, skill verification, evidence and functionality, never original design work.
+
+Changed (Principle VIII only): design authority moves from RC2 to v5; RC2 files remain as data and tooling dependencies; the mandatory numerical aesthetic score is removed. Technical, accessibility, functional and visual verification requirements, the escalation rule and all other principles, gates and amendment history are unchanged.
+
+Sync checklist: `docs/09-frontend-design-gate.md`, `docs/08-agent-workflow.md`, `docs/02-architecture.md`, `docs/00-START-HERE.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, root `DESIGN.md`, `README.md` and `docs/lifter-design-v5/LAB-ADOPTION.md` mirror the adoption. No runtime UI, token values, migrations, CI workflows or production files changed. Production adoption still requires the normal governance amendment process.

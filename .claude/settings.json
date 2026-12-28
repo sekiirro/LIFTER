@@ -1,0 +1,19 @@
+{
+  "claudeMdExcludes": [
+    "**/docs/lifter-design/CLAUDE.md"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/design-preflight.mjs\" --provider claude",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

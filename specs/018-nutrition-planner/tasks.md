@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Tasks: F18 — Nutrition Templates & Nutrition Planner
 
 **Input**: [spec.md](spec.md) (requirements), [plan.md](plan.md) and [data-model.md](data-model.md) (design is binding), [contracts/](contracts/), the pending F19 Plan Core contract at `C:/Users/NEW LAP/Desktop/LFTR-s42-f19/specs/019-plan-core/`, F16 catalog contracts on `main`.

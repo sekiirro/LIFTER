@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Skill responsibility matrix — P9 (spec 032)
 
 **Version**: v1 (Phase 0–1 scope), 2026-11-30. Authored by the architect (S79-PO-12; FR-004).

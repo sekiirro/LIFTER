@@ -1,3 +1,9 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
+> **Read with its addenda.** Where they differ, the addendum is the rule:
+> - `addendum-copy-privacy-and-publishing.md`: what a plan carries to another client, and what may be published.
+> - `addendum-shared-workout-templates-2026-12-27.md`: replaces F17-MCQ-5 where the two differ.
+
 # Feature Specification: F17 Workout Templates & Workout Planner
 
 **Feature Branch**: `speckit-017-workout-planner-s42`

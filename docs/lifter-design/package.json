@@ -1,0 +1,12 @@
+{
+  "name": "lifter-design-review",
+  "version": "1.0.0-rc.2",
+  "private": true,
+  "scripts": {
+    "design:context": "node scripts/context.mjs",
+    "design:validate": "node scripts/validate.mjs",
+    "design:type": "node scripts/type.mjs",
+    "test": "node scripts/test.mjs",
+    "design:contrast": "node scripts/contrast.mjs"
+  }
+}

@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-27T01:55:02.007Z",
+  "authority": "RC2 design skills registry (docs/lifter-design/resources/skills-registry.json) — owner-approved global install 2026-12-22",
+  "hashSpec": "sha256-lf-folder-manifest-v1: SHA-256 of sorted lines '<file-lf-sha256>  <relative-posix-path>' joined by '\\n' with trailing '\\n'. Binary files hashed raw.",
+  "providers": {
+    "claude": {
+      "globalDirs": [
+        "~/.claude/skills"
+      ],
+      "projectDirs": [
+        ".claude/skills"
+      ],
+      "linkStrategy": "junction-to-global-agents"
+    },
+    "codex": {
+      "globalDirs": [
+        "~/.agents/skills",
+        "~/.codex/skills"
+      ],
+      "projectDirs": [
+        ".agents/skills"
+      ]
+    },
+    "pi": {
+      "globalDirs": [
+        "~/.agents/skills",
+        "~/.pi/agent/skills"
+      ],
+      "projectDirs": [
+        ".agents/skills"
+      ]
+    }
+  },
+  "notInstalledByPolicy": [
+    "Open Design · UI Skills (pointer to ibelick/skills baseline-ui)",
+    "Anti UI Slop · UIZZE (web reference page)",
+    "Vercel Guidelines, Motion for React, Playwright + axe, W3C APG, WCAG 2.2, Apple HIG, W3C Bidi (documentation/tool reference entries)",
+    "Ilm-Alan/frontend-design (excluded by policy; separate from Anthropic frontend-design)",
+    "Whole-repository catalog entries: remotion-dev/skills, greensock/gsap-skills, iart-ai/motion-skills, motiondivision/motion, dickwu/apple-design-skill, ChromeDevTools/chrome-devtools-mcp, DavidHDev/react-bits, ConardLi/garden-skills, MengTo/Skills, Owl-Listener/designer-skills, vercel-labs/skills, heygen-com/hyperframes, diffusionstudio/lottie, heydamir/unslop, benjitaylor/skills, Leonxlnx/cook, zanwei/design-dna, lottiefiles/motion-design-skill, AThevon/genjutsu, neonwatty/css-animation-skill, cloudai-x/threejs-skills, nextlevelbuilder/ui-ux-pro-max-skill, emilkowalski/skills (catalog), motiondivision/ai-kit, vercel-labs/agent-skills (catalog), Dammyjay93/interface-design"
+  ],
+  "skills": [
+    {
+      "name": "frontend-design",
+      "repository": "anthropics/skills",
+      "repoUrl": "https://github.com/anthropics/skills",
+      "path": "skills/frontend-design",
+      "commit": "41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f",
+      "commitDate": "2026-09-03T09:37:13-07:00",
+      "repoHeadCommit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "fileCount": 2,
+      "contentHash": "bfaf399ef64709e44984c746e0ba0d6d8f24b2de4d5579dd9daae98c84965293",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "SEE LICENSE",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/frontend-design",
+        "globalClaude": "~/.claude/skills/frontend-design",
+        "labAgents": ".agents/skills/frontend-design",
+        "labClaude": ".claude/skills/frontend-design",
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "emil-design-eng",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/emil-design-eng",
+      "commit": "eb6314c1d9843e030db9bf23ce69b6185baaa3e4",
+      "commitDate": "2026-12-26T23:19:08+01:00",
+      "repoHeadCommit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "fileCount": 3,
+      "contentHash": "d22766e72ba99f029e05b162681d56de7dc3b7469383ce1ea474c2aa4ff3ec28",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/emil-design-eng",
+        "globalClaude": "~/.claude/skills/emil-design-eng",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "break-ui",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/break-ui",
+      "commit": "d7c60cc8e0dc39d0ac3109cb31cbb6dacd177a5d",
+      "commitDate": "2026-12-16T19:12:58+01:00",
+      "repoHeadCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "fileCount": 2,
+      "contentHash": "14561234c87f87f5b580c917f57e192df599ba3f8322722750b586fa3b089f9f",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/break-ui",
+        "globalClaude": "~/.claude/skills/break-ui",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "animate",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/animate",
+      "commit": "afa942f602af8fdd8f3bb4cd7fc984847f3975d3",
+      "commitDate": "2026-12-13T13:33:15+01:00",
+      "repoHeadCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "fileCount": 2,
+      "contentHash": "f41d34efb40faec2413fe70b9053945826520acb5ed7ec23b3067a3dd52751b3",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/animate",
+        "globalClaude": "~/.claude/skills/animate",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "apple-design",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/apple-design",
+      "commit": "cb5618835c0eb929e635d496ce483f100d65d859",
+      "commitDate": "2026-12-26T22:46:10+01:00",
+      "repoHeadCommit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "fileCount": 1,
+      "contentHash": "ba73c2ef06565cc635fab6ecf176f83300a994ec9b1819c175e9654b1a1c8b97",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/apple-design",
+        "globalClaude": "~/.claude/skills/apple-design",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "review-animations",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/review-animations",
+      "commit": "afa942f602af8fdd8f3bb4cd7fc984847f3975d3",
+      "commitDate": "2026-12-13T13:33:15+01:00",
+      "repoHeadCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "fileCount": 2,
+      "contentHash": "0f05ddf55e47d0c35978ef019319a0895bfae38e9d46fe53a93ae715d2d0408b",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/review-animations",
+        "globalClaude": "~/.claude/skills/review-animations",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "improve-animations",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/improve-animations",
+      "commit": "d7c60cc8e0dc39d0ac3109cb31cbb6dacd177a5d",
+      "commitDate": "2026-12-16T19:12:58+01:00",
+      "repoHeadCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "fileCount": 3,
+      "contentHash": "73e61419b669d9d0160c6b1e940470378ad2e880820226c8a6716478cf4a913f",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/improve-animations",
+        "globalClaude": "~/.claude/skills/improve-animations",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "find-animation-opportunities",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/find-animation-opportunities",
+      "commit": "afa942f602af8fdd8f3bb4cd7fc984847f3975d3",
+      "commitDate": "2026-12-13T13:33:15+01:00",
+      "repoHeadCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "fileCount": 1,
+      "contentHash": "bc929f7df0bdadc0519c40ec4f1279c01910bea6f14a8e82853ccf42a783b273",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/find-animation-opportunities",
+        "globalClaude": "~/.claude/skills/find-animation-opportunities",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "animation-performance",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/animation-performance",
+      "commit": "afa942f602af8fdd8f3bb4cd7fc984847f3975d3",
+      "commitDate": "2026-12-13T13:33:15+01:00",
+      "repoHeadCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "fileCount": 1,
+      "contentHash": "a593cdf22c7d649ac11af85fc09aba791b8e580f19093d41880899af6c71b541",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/animation-performance",
+        "globalClaude": "~/.claude/skills/animation-performance",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "animation-vocabulary",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/animation-vocabulary",
+      "commit": "afa942f602af8fdd8f3bb4cd7fc984847f3975d3",
+      "commitDate": "2026-12-13T13:33:15+01:00",
+      "repoHeadCommit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "fileCount": 1,
+      "contentHash": "a63e7a701e53e5e5785595319596185a3a93fd779efc2c485754fd80183f126f",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/animation-vocabulary",
+        "globalClaude": "~/.claude/skills/animation-vocabulary",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "choreograph",
+      "repository": "emilkowalski/skills",
+      "repoUrl": "https://github.com/emilkowalski/skills",
+      "path": "skills/choreograph",
+      "commit": "4d18fa4f080c007f8cee0c3f09ada306857c364a",
+      "commitDate": "2026-12-25T23:36:33+01:00",
+      "repoHeadCommit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "fileCount": 2,
+      "contentHash": "8f18b8400dcdf392a71148dc4aa5285e1e0cb6b521705f61a08ae7ffdec6ff5f",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/choreograph",
+        "globalClaude": "~/.claude/skills/choreograph",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "registryAlias": "composition-patterns",
+      "repository": "vercel-labs/agent-skills",
+      "repoUrl": "https://github.com/vercel-labs/agent-skills",
+      "path": "skills/composition-patterns",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "commitDate": "2026-12-11T13:33:57+01:00",
+      "repoHeadCommit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "releaseTag": "agent-skills-18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "fileCount": 14,
+      "contentHash": "d4e8cbf8f75413664b2091fc08b7d1949d0cb8716e3b03d7cde092bc34fb4ede",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/vercel-composition-patterns",
+        "globalClaude": "~/.claude/skills/vercel-composition-patterns",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "web-design-guidelines",
+      "repository": "vercel-labs/agent-skills",
+      "repoUrl": "https://github.com/vercel-labs/agent-skills",
+      "path": "skills/web-design-guidelines",
+      "commit": "53b6e3ddf96b3fa83af97b1783ed805b582ad3a7",
+      "commitDate": "2026-11-09T21:28:21+05:30",
+      "repoHeadCommit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "releaseTag": "agent-skills-18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "fileCount": 2,
+      "contentHash": "f29d2e44cd6472ce40460713d2ae8b80136f0c5deb6a10309e26690eb241f5b4",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/web-design-guidelines",
+        "globalClaude": "~/.claude/skills/web-design-guidelines",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "registryAlias": "react-best-practices",
+      "repository": "vercel-labs/agent-skills",
+      "repoUrl": "https://github.com/vercel-labs/agent-skills",
+      "path": "skills/react-best-practices",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "commitDate": "2026-12-11T13:33:57+01:00",
+      "repoHeadCommit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "releaseTag": "agent-skills-18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "fileCount": 76,
+      "contentHash": "a8318249b8d085bbcd0602eeb7a0c1763a0a949f9c5b8ad0a009cdca80eb769f",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/vercel-react-best-practices",
+        "globalClaude": "~/.claude/skills/vercel-react-best-practices",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "core-web-vitals",
+      "repository": "addyosmani/web-quality-skills",
+      "repoUrl": "https://github.com/addyosmani/web-quality-skills",
+      "path": "skills/core-web-vitals",
+      "commit": "c6b06ad1285cd6b129b58455b2eec96ab6b67fa7",
+      "commitDate": "2026-08-24T13:50:49-07:00",
+      "repoHeadCommit": "afa8da942115f2961fdbfa80807ea0b232ff6c00",
+      "fileCount": 4,
+      "contentHash": "9d427e119c6dea91c9dc48746b11bee82ec5c01f98a4a3814049401944ee1f16",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/core-web-vitals",
+        "globalClaude": "~/.claude/skills/core-web-vitals",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "impeccable",
+      "repository": "pbakaus/impeccable",
+      "repoUrl": "https://github.com/pbakaus/impeccable",
+      "path": ".agents/skills/impeccable",
+      "commit": "d2467a4db581015a38ace64c73ed188ce4e1fd00",
+      "commitDate": "2026-12-21T11:14:05Z",
+      "repoHeadCommit": "e5dff61ece40654c2c8e7eb0b8149eab3c3b25f7",
+      "releaseTag": "cli-v4.13.20",
+      "fileCount": 68,
+      "contentHash": "2733170114ddb48d398006d07e82b033124ae28f4cd490f9b7fe957c4404e149",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "notes": "Engine binaries verified by scripts/engine-checksums.txt (v0.1.55)",
+      "license": "Apache-2.0",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/impeccable",
+        "globalClaude": "~/.claude/skills/impeccable",
+        "labAgents": ".agents/skills/impeccable",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "hallmark",
+      "repository": "Nutlope/hallmark",
+      "repoUrl": "https://github.com/Nutlope/hallmark",
+      "path": "skills/hallmark",
+      "commit": "ffed480cc06a3fabef4254b8879c7a35e20837fb",
+      "commitDate": "2026-11-10T18:01:10Z",
+      "repoHeadCommit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "fileCount": 133,
+      "contentHash": "76b512f992651ba2b475a589dbc3e0e955df32ef49c060190b1fd553ff464e38",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "exclude": [
+        "scripts/imagegen.mjs",
+        "scripts/install.mjs",
+        "scripts/install-hook.mjs",
+        "scripts/lint-hook.mjs",
+        "references/themes/**/*.jpg",
+        "references/themes/**/*.png",
+        "references/themes/**/*.webp"
+      ],
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/hallmark",
+        "globalClaude": "~/.claude/skills/hallmark",
+        "labAgents": ".agents/skills/hallmark",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "design-taste-frontend",
+      "repository": "Leonxlnx/taste-skill",
+      "repoUrl": "https://github.com/Leonxlnx/taste-skill",
+      "path": "skills/taste-skill",
+      "commit": "8c8be5a24a8a75e803079bdc9424bafc6dd89e0b",
+      "commitDate": "2026-12-17T23:26:07+01:00",
+      "repoHeadCommit": "bada7b70eb0c0f0d59ebfeac5c3022d54646b0eb",
+      "releaseTag": "v2.6.0",
+      "fileCount": 44,
+      "contentHash": "6aa7f71ce4d7a2e5f5df8430f2b0e562cdf055959b69fd464db300cfc87e7e84",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "include": [
+        "SKILL.md",
+        "references/**",
+        "LICENSE*"
+      ],
+      "transform": "strip-hooks-block",
+      "upstreamSkillMdSha256": "eb02bf1f1b24813f44bcf548d7036327dd0860379e2fc8699a2b1bbfb8c71e78",
+      "notes": "Hooks block stripped from SKILL.md frontmatter; include matches P9-SKILLS-LOCK policy (no unreviewed scripts/tools/assets).",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/design-taste-frontend",
+        "globalClaude": "~/.claude/skills/design-taste-frontend",
+        "labAgents": ".agents/skills/design-taste-frontend",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "baseline-ui",
+      "repository": "ibelick/skills",
+      "repoUrl": "https://github.com/ibelick/skills",
+      "path": "skills/baseline-ui",
+      "commit": "1018bb9fe75e137c110331b1839bac86e767180b",
+      "commitDate": "2026-11-30T09:28:41+01:00",
+      "repoHeadCommit": "301548b627b2415413756e85203f1cd1d47b77b4",
+      "fileCount": 1,
+      "contentHash": "59e65e3f57d189b9027efee6c194bb5daa37cc08630c1c9f3e599a73c95e379d",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "movedFrom": {
+        "repo": "ibelick/ui-skills",
+        "path": "skills/baseline-ui",
+        "commit": "96aadb4e17f94b69a9ed4481df2990093f694ca1",
+        "commitDate": "2026-11-30T09:50:31+01:00",
+        "message": "Move Ibelick skills to the dedicated repository",
+        "evidence": "ibelick/ui-skills src/data/registry.ts points baseline-ui rawUrl to https://raw.githubusercontent.com/ibelick/skills/main/skills/baseline-ui/SKILL.md"
+      },
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/baseline-ui",
+        "globalClaude": "~/.claude/skills/baseline-ui",
+        "labAgents": ".agents/skills/baseline-ui",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "agent-browser",
+      "repository": "vercel-labs/agent-browser",
+      "repoUrl": "https://github.com/vercel-labs/agent-browser",
+      "path": "skills/agent-browser",
+      "commit": "04a1760c08d130cb8d2da1073d1f9cb5a7b6503d",
+      "commitDate": "2026-12-21T11:25:45+09:00",
+      "repoHeadCommit": "4afc37cda839e2b6c6811c8967cfea98e8193492",
+      "releaseTag": "v0.45.1",
+      "fileCount": 1,
+      "contentHash": "01b5dd1f9f17028dafa327700313628751d400c5d7afcaa177cda61834c9ca8a",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "Apache-2.0",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/agent-browser",
+        "globalClaude": "~/.claude/skills/agent-browser",
+        "labAgents": ".agents/skills/agent-browser",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "better-accessibility",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/better-accessibility",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
+      "commitDate": "2026-12-26T21:13:21+01:00",
+      "repoHeadCommit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
+      "fileCount": 9,
+      "contentHash": "4ddbd521933c09181fa55d004fa0407b15cd67a60dd33eca2416748fa324dcb2",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/better-accessibility",
+        "globalClaude": "~/.claude/skills/better-accessibility",
+        "labAgents": ".agents/skills/better-accessibility",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "better-layout",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/better-layout",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
+      "commitDate": "2026-12-26T21:13:21+01:00",
+      "repoHeadCommit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
+      "fileCount": 5,
+      "contentHash": "b36b708fec64bae7827c9fc374a61d849a910f432b01c88d23647a965ce495bd",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/better-layout",
+        "globalClaude": "~/.claude/skills/better-layout",
+        "labAgents": ".agents/skills/better-layout",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "better-typography",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/better-typography",
+      "commit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
+      "commitDate": "2026-12-26T21:13:21+01:00",
+      "repoHeadCommit": "0c1a63218beb7600046ab5e8b5bd6b6518468a36",
+      "fileCount": 9,
+      "contentHash": "1b60690099488af371730afcebaa03e24f1846b34a5fda360a0d65d36ecc01ea",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/better-typography",
+        "globalClaude": "~/.claude/skills/better-typography",
+        "labAgents": ".agents/skills/better-typography",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "better-colors",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/better-colors",
+      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commitDate": "2026-12-12T17:30:22+01:00",
+      "repoHeadCommit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "fileCount": 9,
+      "contentHash": "375cb8ed09bf6d4beb111a126615fead7203c8b900ebee1dc3afd755f68c7427",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/better-colors",
+        "globalClaude": "~/.claude/skills/better-colors",
+        "labAgents": ".agents/skills/better-colors",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "better-motion",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/better-motion",
+      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commitDate": "2026-12-12T17:30:22+01:00",
+      "repoHeadCommit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "fileCount": 10,
+      "contentHash": "409928af8163814e7d8c689f993adb91821919279cf1c6a9f57999f5788fa501",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/better-motion",
+        "globalClaude": "~/.claude/skills/better-motion",
+        "labAgents": ".agents/skills/better-motion",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "better-interface",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/better-interface",
+      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commitDate": "2026-12-12T17:30:22+01:00",
+      "repoHeadCommit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "fileCount": 3,
+      "contentHash": "586a6847ef250340925a80f4938c1b0aacdd65e14dbdc025e6a90fcc4ce64b28",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/better-interface",
+        "globalClaude": "~/.claude/skills/better-interface",
+        "labAgents": ".agents/skills/better-interface",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "better-writing",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/better-writing",
+      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commitDate": "2026-12-12T17:30:22+01:00",
+      "repoHeadCommit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "fileCount": 4,
+      "contentHash": "c97208fff828b9cf11599955616f5b69662500dbce819714a7fca7c4e2feb832",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/better-writing",
+        "globalClaude": "~/.claude/skills/better-writing",
+        "labAgents": ".agents/skills/better-writing",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "interface-review",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/interface-review",
+      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commitDate": "2026-12-12T17:30:22+01:00",
+      "repoHeadCommit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "fileCount": 4,
+      "contentHash": "a9c549d7346ed4d19c7bb7059b7f5856d923b1dc0af5cbcb6317fbd7ab5e533f",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/interface-review",
+        "globalClaude": "~/.claude/skills/interface-review",
+        "labAgents": ".agents/skills/interface-review",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "better-ui",
+      "repository": "jakubkrehel/skills",
+      "repoUrl": "https://github.com/jakubkrehel/skills",
+      "path": "skills/better-ui",
+      "commit": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "commitDate": "2026-12-12T17:30:22+01:00",
+      "repoHeadCommit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+      "fileCount": 5,
+      "contentHash": "c4903f4a0ad8c8d1be21fc66cc3aa4f6003592096674c28234a1f21cece2ff19",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/better-ui",
+        "globalClaude": "~/.claude/skills/better-ui",
+        "labAgents": ".agents/skills/better-ui",
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    },
+    {
+      "name": "shadcn",
+      "repository": "shadcn-ui/ui",
+      "repoUrl": "https://github.com/shadcn-ui/ui",
+      "path": "skills/shadcn",
+      "commit": "1ce6afd323885eb1844bf4812f1555ca9dba01fc",
+      "commitDate": "2026-12-07T23:03:56+04:00",
+      "repoHeadCommit": "b37b8de86abf8da35698ac8a0249118959330ed6",
+      "releaseTag": "shadcn@4.24.1",
+      "fileCount": 22,
+      "contentHash": "00a8387fe1ffed72b4d27ced7abfe28a04ec6fc99b7bef4becffcfe5b3b61a51",
+      "hashAlgorithm": "sha256-lf-folder-manifest-v1",
+      "license": "MIT",
+      "expectedLocations": {
+        "globalAgents": "~/.agents/skills/shadcn",
+        "globalClaude": "~/.claude/skills/shadcn",
+        "labAgents": null,
+        "labClaude": null,
+        "piDeduplicatedFromPiAgentSkills": true
+      }
+    }
+  ]
+}

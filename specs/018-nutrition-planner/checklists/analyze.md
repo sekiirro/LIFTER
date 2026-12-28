@@ -203,3 +203,10 @@ S60-PO-3's approved “UUIDs only (Recommended)” choice applies to item and al
 - PASS: F18-FR-024/F18-SC-013, plan, and task T030 agree on per-client bulk nutrition outcomes and current-published revision behavior.
 - ASSUMPTION (reversible): bulk export uses each client's current published revision. Single-client explicit/historical revision behavior remains unchanged.
 - Reanalysis follows the S91 spec, plan, and task edits. CRITICAL 0; HIGH 0.
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** The design note, pointers to two addenda, and one traceability row for T025, whose editor was replaced.
+- **Result:** The row names the FR and SC it covers and the tests that hold them now. No conflict with an FR or SC. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

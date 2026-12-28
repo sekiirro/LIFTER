@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Tasks: F20 Client Notes
 
 **Status**: Implementation authorized for the S49-PO-7 Client Details route and Notes tab. T002-T005 and T016-T020 are complete; T007/PR gates remain. CN-MCQ-01..30 are resolved or architect-ruled as recorded in spec.md. No open ambiguities remain for T017-T020; future staff display-name modeling is assigned to separate feature 021-staff-display-names, and F20 retains the approved unavailable-author fallback until 021 ships.

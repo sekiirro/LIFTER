@@ -1,0 +1,158 @@
+{
+  "baseline": "445797c6",
+  "scope": "Seed inventory. Null consumers means unknown, never zero.",
+  "entries": [
+    {
+      "id": "select",
+      "source": "components/ui/Select.tsx",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/components/ui/Select.tsx",
+      "portalHint": "all",
+      "variant": "select trigger, popover or sheet",
+      "inspect": "check actual callers, close affordance",
+      "tests": "focus return, direction, reduced entry, long options",
+      "consumers": null,
+      "verification": "source only, build import graph on target",
+      "requiredReview": [
+        "states",
+        "RTL",
+        "focus",
+        "reduced motion",
+        "overrides",
+        "unaffected sibling"
+      ]
+    },
+    {
+      "id": "toast",
+      "source": "components/ui/Toast.tsx",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/components/ui/Toast.tsx",
+      "portalHint": "all",
+      "variant": "success",
+      "inspect": "inspect provider and competing local surfaces",
+      "tests": "hover, focus, live announcement, safe area",
+      "consumers": null,
+      "verification": "source only, build import graph on target",
+      "requiredReview": [
+        "states",
+        "RTL",
+        "focus",
+        "reduced motion",
+        "overrides",
+        "unaffected sibling"
+      ]
+    },
+    {
+      "id": "po-palette",
+      "source": "components/po/shell/PlatformPalette.tsx",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/components/po/shell/PlatformPalette.tsx",
+      "portalHint": "po",
+      "variant": "platform",
+      "inspect": "cross-workspace identity",
+      "tests": "permissions, search, Escape",
+      "consumers": null,
+      "verification": "source only, build import graph on target",
+      "requiredReview": [
+        "states",
+        "RTL",
+        "focus",
+        "reduced motion",
+        "overrides",
+        "unaffected sibling"
+      ]
+    },
+    {
+      "id": "wo-palette",
+      "source": "components/shell/wo/CommandPalette.tsx",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/components/shell/wo/CommandPalette.tsx",
+      "portalHint": "wo",
+      "variant": "workspace",
+      "inspect": "current workspace",
+      "tests": "reject stale results, restore focus",
+      "consumers": null,
+      "verification": "source only, build import graph on target",
+      "requiredReview": [
+        "states",
+        "RTL",
+        "focus",
+        "reduced motion",
+        "overrides",
+        "unaffected sibling"
+      ]
+    },
+    {
+      "id": "tp-palette",
+      "source": "components/tp/shell/TrainerPalette.tsx",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/components/tp/shell/TrainerPalette.tsx",
+      "portalHint": "tp",
+      "variant": "trainer",
+      "inspect": "assigned clients",
+      "tests": "keyboard, duplicate names",
+      "consumers": null,
+      "verification": "source only, build import graph on target",
+      "requiredReview": [
+        "states",
+        "RTL",
+        "focus",
+        "reduced motion",
+        "overrides",
+        "unaffected sibling"
+      ]
+    },
+    {
+      "id": "tp-keys",
+      "source": "lib/trainer-portal/shortcuts.ts",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/lib/trainer-portal/shortcuts.ts",
+      "portalHint": "tp",
+      "variant": "trainer key bindings",
+      "inspect": "text and overlay guards",
+      "tests": "IME, G sequence",
+      "consumers": null,
+      "verification": "source only, build import graph on target",
+      "requiredReview": [
+        "states",
+        "RTL",
+        "focus",
+        "reduced motion",
+        "overrides",
+        "unaffected sibling"
+      ]
+    },
+    {
+      "id": "cp-keys",
+      "source": "lib/client-portal/shortcuts.ts",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/lib/client-portal/shortcuts.ts",
+      "portalHint": "cp",
+      "variant": "client key bindings",
+      "inspect": "character toggle",
+      "tests": "Arabic keyboard and disabled shortcuts",
+      "consumers": null,
+      "verification": "source only, build import graph on target",
+      "requiredReview": [
+        "states",
+        "RTL",
+        "focus",
+        "reduced motion",
+        "overrides",
+        "unaffected sibling"
+      ]
+    },
+    {
+      "id": "outline",
+      "source": "components/tp/forms-studio/forms-studio-tp.css",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/components/tp/forms-studio/forms-studio-tp.css",
+      "portalHint": "tp",
+      "variant": "question outline styling",
+      "inspect": "inspect actual component too",
+      "tests": "long Arabic, dependencies, full label",
+      "consumers": null,
+      "verification": "source only, build import graph on target",
+      "requiredReview": [
+        "states",
+        "RTL",
+        "focus",
+        "reduced motion",
+        "overrides",
+        "unaffected sibling"
+      ]
+    }
+  ]
+}

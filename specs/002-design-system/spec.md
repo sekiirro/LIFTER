@@ -1,3 +1,5 @@
+HISTORICAL — superseded for design by docs/lifter-design-v5/. Do not use as design guidance.
+
 # Feature Specification: Design System Foundation (P0-F2)
 
 **Feature Branch**: `002-design-system`

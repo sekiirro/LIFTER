@@ -1,0 +1,184 @@
+{
+  "skills": [
+    {
+      "name": "Break UI · web",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "واجهة تعريف لنفس الوظيفة. نعتمد تعليمات المصدر عند اختلاف وصف الإصلاح التلقائي.",
+      "url": "https://aiforui.dev/skills/break-ui"
+    },
+    {
+      "name": "travisvaleri/fontpool",
+      "kind": "upstream catalog",
+      "rank": "مؤجل",
+      "purpose": "Fontpool محرك بحث خطوط عبر MCP. مفيد لهوية جديدة، وعندنا SF عربي ولاتيني محددان.",
+      "url": "https://github.com/travisvaleri/fontpool"
+    },
+    {
+      "name": "Leonxlnx/taste-skill",
+      "kind": "upstream catalog",
+      "rank": "موجود",
+      "purpose": "Taste للاستكشاف البصري في إعادة التصميم. الإصدار الأحدث يدمج مسار redesign-existing-projects. افحص نسختنا قبل إضافة نسخة ثانية. عطّل اقتراحات تغيير الخط والهوية.",
+      "url": "https://github.com/Leonxlnx/taste-skill"
+    },
+    {
+      "name": "FeedHive/ai-slop-detector",
+      "kind": "upstream catalog",
+      "rank": "استبعاد",
+      "purpose": "FeedHive يحلل أنماط الكتابة المولّدة بالإنجليزية. نتائجه لا تقيس جودة الشاشة أو العربية.",
+      "url": "https://github.com/FeedHive/ai-slop-detector"
+    },
+    {
+      "name": "juliobsz/skills",
+      "kind": "upstream catalog",
+      "rank": "مؤجل",
+      "purpose": "توفر اتجاهات لمواقع استعراضية. تفيد في حملة أكثر من جدول رواتب أو محرر خطة.",
+      "url": "https://github.com/juliobsz/skills"
+    },
+    {
+      "name": "cth9191/site-clone",
+      "kind": "upstream catalog",
+      "rank": "استبعاد",
+      "purpose": "Site clone يربط الهيكل بموقع آخر. استخلص سلوكًا واحدًا من المرجع ثم صمّمه لرحلة LIFTER.",
+      "url": "https://github.com/cth9191/site-clone"
+    },
+    {
+      "name": "oil-oil/oil-motion",
+      "kind": "upstream catalog",
+      "rank": "مؤجل",
+      "purpose": "تتابع إطارات مرتبط بالتمرير. تكلفة تحميل وذاكرة بلا عائد واضح داخل البورتالات.",
+      "url": "https://github.com/oil-oil/oil-motion"
+    },
+    {
+      "name": "cth9191/animate",
+      "kind": "upstream catalog",
+      "rank": "مؤجل",
+      "purpose": "Animate هنا لإنتاج مرئي قائم على Canvas. افصل اسمه عن مهارة Emil لتفاعلات المنتج.",
+      "url": "https://github.com/cth9191/animate"
+    },
+    {
+      "name": "codeswithroh/tastemaker",
+      "kind": "upstream catalog",
+      "rank": "استبعاد",
+      "purpose": "Tastemaker يضيف توجيهًا جماليًا وأدوات جديدة تتداخل مع Taste وImpeccable.",
+      "url": "https://github.com/codeswithroh/tastemaker"
+    },
+    {
+      "name": "boraoztunc/skills",
+      "kind": "upstream catalog",
+      "rank": "استبعاد",
+      "purpose": "مجموعة فيها تداخل مباشر مع Emil. اختر المصدر الأصلي حتى لا تعمل نسختان من نفس التعليمات.",
+      "url": "https://github.com/boraoztunc/skills"
+    },
+    {
+      "name": "haidrrrry/claude-remotion-skill",
+      "kind": "upstream catalog",
+      "rank": "استبعاد",
+      "purpose": "تغطية Remotion متكررة. ابدأ بالمصدر الرسمي.",
+      "url": "https://github.com/haidrrrry/claude-remotion-skill"
+    },
+    {
+      "name": "pbakaus/impeccable",
+      "kind": "upstream catalog",
+      "rank": "موجود",
+      "purpose": "Impeccable أقوى اختيار لتحسين الموجود. استخدم critique ثم harden ثم polish وفق الحاجة. لا تعِد إنشاء هوية أو DESIGN.md آليًا.",
+      "url": "https://github.com/pbakaus/impeccable"
+    },
+    {
+      "name": "ibelick/ui-skills",
+      "kind": "upstream catalog",
+      "rank": "موجود",
+      "purpose": "UI Skills مصدر baseline-ui وقواعد الإصلاح المتخصصة. راجع الوحدة المطلوبة فقط. منع الحركة التلقائي يتعارض مع حركاتنا المعتمدة.",
+      "url": "https://github.com/ibelick/ui-skills"
+    },
+    {
+      "name": "anthropics/skills",
+      "kind": "upstream catalog",
+      "rank": "اعتماد",
+      "purpose": "Read frontend-design for all Full Redesign tasks. Creative direction within LIFTER. Keep separate from Ilm-Alan.",
+      "url": "https://github.com/anthropics/skills"
+    },
+    {
+      "name": "expo/skills",
+      "kind": "upstream catalog",
+      "rank": "استبعاد",
+      "purpose": "Expo لتطبيقات React Native. الهدف الحالي Next.js على الويب.",
+      "url": "https://github.com/expo/skills"
+    },
+    {
+      "name": "Hallmark upstream",
+      "kind": "workflow",
+      "rank": "اعتماد",
+      "purpose": "Audit only when authorized",
+      "url": "https://github.com/Nutlope/hallmark/blob/main/skills/hallmark/references/redesign.md"
+    }
+  ],
+  "sources": [
+    {
+      "name": "HorizonX",
+      "priority": "مؤجل",
+      "note": "أصول وخطط مختلفة. المجاني المؤكد لشعارات تجريبية، لا تعتمد عليه لمكونات المنتج.",
+      "url": "https://horizonx.so/faqs"
+    },
+    {
+      "name": "Design Minis",
+      "priority": "مؤجل",
+      "note": "وصول تجريبي محدود. تجنّب الاعتماد على مصدر يتوقف بعد انتهاء التجربة.",
+      "url": "https://www.designminis.com/category/components"
+    },
+    {
+      "name": "Meltkit",
+      "priority": "مؤجل",
+      "note": "مولّد تدرجات وحلقات مرئية. فائدة محدودة لواجهة العمل.",
+      "url": "https://meltkit.com"
+    },
+    {
+      "name": "8bitcn",
+      "priority": "استبعاد",
+      "note": "@8bitcn • لغة ألعاب بكسلية بعيدة عن تجربة LIFTER.",
+      "url": "https://www.8bitcn.com/docs"
+    },
+    {
+      "name": "Park UI",
+      "priority": "استبعاد",
+      "note": "Ark UI مع Panda CSS. تكلفة إدخال أساس آخر مرتفعة مقابل Base UI وTailwind.",
+      "url": "https://park-ui.com/docs/about"
+    },
+    {
+      "name": "Skiper UI",
+      "priority": "مؤجل",
+      "note": "مجموعة Premium مدفوعة. عبارة تحديثات مجانية لا تعني مجانية الحزمة. اسم Skipper قد يشير لمصدر آخر.",
+      "url": "https://skiper-ui.com/pricing"
+    },
+    {
+      "name": "Animmaster Lib",
+      "priority": "مؤجل",
+      "note": "أقرب تطابق للاسم. مكتبة تنزيل. لم يتأكد وصول مجاني للملفات المطلوبة.",
+      "url": "https://animmasterlib.dev"
+    },
+    {
+      "name": "Refero Styles",
+      "priority": "استبعاد",
+      "note": "خارج ميزانية المصادر المعتمدة. استخدم Screenrove.",
+      "url": "https://refero.design"
+    },
+    {
+      "name": "3D Icons",
+      "priority": "مؤجل",
+      "note": "أصول ثلاثية متاحة. استبعد مزجها بأيقونات التنقل.",
+      "url": "https://3dicons.co"
+    },
+    {
+      "name": "Iconly",
+      "priority": "مؤجل",
+      "note": "MCP معلن. لم أتأكد من عدد الطلبات المجانية. ابدأ بمكتبة المشروع ثم Iconsax.",
+      "url": "https://iconly.pro/developers"
+    },
+    {
+      "name": "Lenis",
+      "priority": "استبعاد",
+      "note": "لا تفرض تمريرًا مخصصًا على المنصة. تمسّك بالتمرير الأصلي خصوصًا داخل الجداول واللوحات.",
+      "url": "https://lenis.dev"
+    }
+  ]
+}

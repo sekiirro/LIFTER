@@ -509,3 +509,10 @@ The core F14 analysis and S31 refresh are restored here as historical evidence; 
 - Scope: `T058 [FR-028]` is ticked and closed for v1 per `S69-PO-6 A4` (recommended option: close the v1 task; move the DB check constraint and real-account audit to the pre-launch gate). Recorded basis: no production accounts exist, all usernames are synthetic fixtures, and the 3-30 `[A-Za-z0-9_.]` case-insensitive format rule is already enforced in the client schema, `validateSignupFields` and `client_signup`. No audit ran, no username data changed and no migration was added; `S32-PO-9 Q9` and `S34-PO-1 H2=A` remain on record and migrations `20261104001000` / `20261108230000` are preserved.
 - Follow-up: the deferred constraint plus real-account audit are tracked as SB-05 in `docs/13-production-readiness.md` (Pre-Production, Open). No requirement, FR/SC, acceptance, or plan design text changed. **No open ambiguities** remain.
 - Findings: 0 open CRITICAL, 0 open HIGH. Verdict: PASS for this status-only closeout.
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** The design note, and FR-013 with its acceptance scenario: the default without a published look is Apple Blue instead of the emerald-derived tokens.
+- **Result:** Found: the text limits that default to the Lab (owner, 2026-12-22), and this stack brings it to `main`. The requirement is consistent with the code of the stack. Whether Production takes the new default is the owner's decision at release and is listed in the pull request that switches the pages. Open: CRITICAL 0, HIGH 0, MEDIUM 1 (that decision), LOW 0.

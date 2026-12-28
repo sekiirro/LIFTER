@@ -266,10 +266,24 @@ has table SELECT for operations visibility and no direct job mutation grants.
 
 ## Design system
 
-`lib/design/tokens.ts` defines the typed light/dark surfaces, semantic colors,
-spacing, radii, typography, shadows, motion, and print colors. The root layout
-injects `tokensToCss()` from `lib/design/tokens-css.ts`. Consume CSS variables in
-component CSS Modules, such as `color: var(--color-text)` and
+Lab design authority is LIFTER Design System v5: start at
+[DESIGN.md](docs/lifter-design-v5/DESIGN.md) and
+[WORKFLOW.md](docs/lifter-design-v5/WORKFLOW.md), and pass the
+[frontend design gate](docs/09-frontend-design-gate.md). Conflicts and rollback
+are recorded in [LAB-ADOPTION.md](docs/lifter-design-v5/LAB-ADOPTION.md). Global
+runtime tokens and typography remain on the shipped implementation below until
+migrated through the token generator. The 55 type roles are approved for assigned
+redesign work, applied
+[locally within its scope](docs/lifter-design-v5/guides/type-and-language.md);
+other candidate values in `docs/lifter-design/` (RC2, data only) are proposals
+(compare with `npm run design:tokens-diff`).
+
+`design-system/tokens.source.mjs` is the canonical runtime token source.
+`scripts/generate-design-tokens.mjs` generates the CSS variables and exports
+(`app/design/tokens.css`, `app/design/tailwind-theme.css`,
+`app/design/shadcn-theme.css`, `app/design/legacy-aliases.css` for transitional
+names, and `design-system/tokens.dtcg.json`). Consume CSS variables in component
+CSS Modules, such as `color: var(--color-text)` and
 `padding-inline: var(--space-4)`. Use `--motion-*` for transitions and
 `--touch-min` for controls. Keep raw colors in the token definitions or the brand
 derivation library.
@@ -278,7 +292,7 @@ Use logical CSS properties: `padding-inline-start`, `margin-inline`,
 `inset-inline-start`, and `text-align: start`. The logical-CSS unit test scans
 all application and component styles. The root reads locale/theme cookies for
 the first paint; absent cookies mean Arabic/RTL and the device color scheme.
-Geist and IBM Plex Sans Arabic are self-hosted.
+SF Pro and SF Arabic are self-hosted with metric-matched fallback faces.
 
 Add every message key to `lib/i18n/messages/ar.ts` first and its translation to
 `en.ts`. English is typed against the Arabic keys; the parity test rejects missing
@@ -294,22 +308,16 @@ the exact flag. Playwright supplies it automatically. The shell renders both
 navigation variants on the server and CSS chooses the visible one; its role
 configuration defines navigation only and performs no authorization.
 
-Use `<BrandScope color="#059669">…</BrandScope>` from
+Use `<BrandScope color="#007AFF">…</BrandScope>` from
 `components/ui/BrandScope.tsx` to apply a workspace color. It derives accessible
 light/dark brand variables for primary fills, labels, links, and focus rings,
 including nested scopes. Success, warning, error, and info tokens remain fixed.
 
-Open **NEEDS DECISION** items are recorded in the
-[design-system plan](specs/002-design-system/plan.md#needs-decision-po-open-items-designmd-11-provisional-values-only-not-presented-as-approved):
-
-- ND-1: secondary and interactive token values remain proposals for PO review.
-- ND-2: the final icon library is undecided; the current outline icons are replaceable.
-- ND-3: the shell breakpoint is provisionally `48rem`, declared once in the shell CSS.
-- ND-4: the touch target is provisionally 44 × 44 CSS pixels.
-- ND-5: platform-owner, workspace-owner, and sales navigation awaits a decision;
-  the shell renders their content without navigation.
-- ND-6: digits are shown as authored; no Arabic-Indic conversion is applied.
-- ND-7: display fonts remain excluded pending licensing decisions.
+Lab design open decisions, known conflicts (including stale user-level design
+guidance) and pending token/type migration are recorded in
+[docs/lifter-design-v5/LAB-ADOPTION.md](docs/lifter-design-v5/LAB-ADOPTION.md).
+The legacy P0 design-system plan under `specs/002-design-system/` is historical
+and is not design authority.
 
 The A4 print spike uses provisional 15 mm margins. The print e2e writes a PDF to
 its Playwright output directory and copies it to `test-results/print-sample.pdf`

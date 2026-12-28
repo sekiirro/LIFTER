@@ -1,7 +1,8 @@
 # LIFTER - Agent Workflow (PO-approved 2026-10-28; adaptive routing amended 2026-10-29, D-27; model routing amended 2026-11-08, S36-PO-4, S36-PO-5)
 
 These rules govern agent dispatch, design/spec work, parallel development, and merge preparation.
-The Constitution remains authoritative. The [Frontend Design Gate](09-frontend-design-gate.md)
+The Constitution remains authoritative. The [Frontend Design Gate](09-frontend-design-gate.md), part of
+the adopted LIFTER Design System v5 (`docs/lifter-design-v5/`),
 applies to every unit that changes rendered UI.
 
 ## Roles
@@ -48,7 +49,7 @@ Route according to task complexity, security risk, model capability, and quota (
   > Record this distinction in the constitution. No implementation changes yet.
 - **Secrets and sensitive tasks:** Free models receive no secrets or sensitive tasks (S13 PO Kilo guardrail); third-party/free models receive no secrets or `.env` values (S22-PO-9; S29-PO-3 Q3). This guardrail is unchanged: the high-risk routing rule above names Luna and Haiku only, so it approves no free model for sensitive or high-risk tasks.
 - **High-risk work:** Security, Auth, RLS, SECURITY DEFINER, migrations, admission, Storage policies, and financial logic require independent architect review and executed mutation tests. Never expand sensitive permissions without PO approval (S29-PO-3 Q3).
-- **Hero assignment:** MiniMax's assignment to remaining Hero Glisse work supersedes S28-PO-5's Big Pickle assignment for that remaining work only (S29-PO-1).
+- **Hero assignment (historical routing; Lab UI work follows v5):** MiniMax's assignment to remaining Hero Glisse work supersedes S28-PO-5's Big Pickle assignment for that remaining work only (S29-PO-1).
 
 ## Mandatory Spec Debate
 
@@ -74,10 +75,14 @@ Route according to task complexity, security risk, model capability, and quota (
 
 ## Frontend Design Gate
 
-Every unit that changes rendered UI follows [docs/09-frontend-design-gate.md](09-frontend-design-gate.md).
-The environment-local design-skills catalog is not in the repo and is advisory. The Design System
-and its implemented tokens/components remain the single source of truth. Missing decisions stop
-that part of the work and go to the PO with A/B/C options and the architect's recommendation.
+Every unit that changes rendered UI follows [docs/09-frontend-design-gate.md](09-frontend-design-gate.md),
+with design direction from `docs/lifter-design-v5/DESIGN.md` and
+`docs/lifter-design-v5/WORKFLOW.md`, the single design authority in this Lab. Route work with
+`npm run design:context`. Skills and MCP tools follow `docs/lifter-design-v5/tools/TOOLS.md`.
+`docs/lifter-design/` (RC2) is only a data dependency of the design tools; runtime tokens remain on
+`design-system/tokens.source.mjs` until migrated through the token generator. Designers decide
+visual details themselves. Missing product decisions stop that part of the work and go to the PO
+with A/B/C options and the architect's recommendation.
 
 ## Intermediate sub-branch merges
 

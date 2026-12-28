@@ -62,7 +62,7 @@ Journeys = PRD-14 (A–G). `AT-*` = proposed acceptance test ids; each becomes a
 | Plan Core PC-FR-001 through PC-FR-007 | Plan Core/P4 override                            | spec on branch 019-plan-core (feature PR pending); PO S20 Message B section 4                |
 | F17 FR-001 through FR-016             | D17-1 through D17-9 and Plan Core                | spec on branch 017-workout-planner (feature PR pending); PO S20 Message B sections 2 and 4   |
 | F18 FR-001 through FR-013             | D18-1/2/4/6/9 and Plan Core                      | spec on branch 018-nutrition-planner (feature PR pending); PO S20 Message B sections 3 and 4 |
-| F14b / Hero                           | Seven F14b decisions; approved prototype 97debaf | docs/04-changes-and-questions.md S20-22/23; DESIGN.md                                        |
+| F14b / Hero                           | Seven F14b decisions; approved prototype 97debaf | docs/04-changes-and-questions.md S20-22/23; DESIGN.md (Lab v5 entry; historical Hero design superseded by docs/lifter-design-v5/) |
 
 ## S30 Spec Kit traceability artifacts
 

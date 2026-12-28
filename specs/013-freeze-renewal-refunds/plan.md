@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Implementation Plan: F13 — Freeze, renewal, refunds and expiry
 
 **Branch**: `013-freeze-renewal-refunds` | **Date**: 2026-10-29 | **Spec**: [spec.md](spec.md)

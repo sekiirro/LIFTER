@@ -1,0 +1,468 @@
+{
+  "policy": "skills.md governs. Entries are discovery metadata. Never activate a whole repository by default.",
+  "entries": [
+    {
+      "name": "emil-design-eng",
+      "kind": "module or reference",
+      "rank": "اعتماد",
+      "purpose": "Interaction craft. Refine the chosen direction and preserve tokens.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/emil-design-eng/SKILL.md"
+    },
+    {
+      "name": "break-ui",
+      "kind": "module or reference",
+      "rank": "اختيار",
+      "purpose": "break-ui يضع بيانات متطرفة في واجهة اختبار. اعرض اسمًا عربيًا طويلًا وإيميلًا غير قابل للكسر وغياب بيانات وحسابًا صفريًا. بدّل الحالة في Lab وسجّل الكسر، لا تشحن مفتاح التجربة.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/break-ui/SKILL.md"
+    },
+    {
+      "name": "animate",
+      "kind": "module or reference",
+      "rank": "متخصص",
+      "purpose": "animate لتصميم حركة جديدة تتطلب قرارًا حقيقيًا. ابدأ بهدفها والحالة النهائية. لا تعالج الحركة الموجودة بهذا المسار.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/animate/SKILL.md"
+    },
+    {
+      "name": "apple-design",
+      "kind": "module or reference",
+      "rank": "اختيار",
+      "purpose": "apple-design لترجمة الإيماءات والقصور الذاتي والزجاج والمقاطعة إلى الويب. لا يستبدل SF وتوكناتنا بقواعد iOS الجاهزة.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/apple-design/SKILL.md"
+    },
+    {
+      "name": "review-animations",
+      "kind": "module or reference",
+      "rank": "اختيار",
+      "purpose": "review-animations للمراجع المستقل بعد تعديل الحركة. استدعاء صريح فالملف يعلن disable-model-invocation. لا تعتمد على التشغيل التلقائي.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/review-animations/SKILL.md"
+    },
+    {
+      "name": "improve-animations",
+      "kind": "module or reference",
+      "rank": "متخصص",
+      "purpose": "improve-animations لمراجعة منظومة حركات موجودة على نطاق صفحة أو منتج. لا تشغله مع review على تعديل صغير.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/improve-animations/SKILL.md"
+    },
+    {
+      "name": "find-animation-opportunities",
+      "kind": "module or reference",
+      "rank": "متخصص",
+      "purpose": "find-animation-opportunities للقراءة واقتراح مواضع تستفيد من الحركة. لا تنفذ كل اقتراح.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/find-animation-opportunities/SKILL.md"
+    },
+    {
+      "name": "animation-performance",
+      "kind": "module or reference",
+      "rank": "اختيار",
+      "purpose": "animation-performance عند بطء التفاعل أو فتح Sheet أو تحريك قائمة. اطلب trace قبل التعديل وبعده وافصل بطء React عن الرسم.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/animation-performance/SKILL.md"
+    },
+    {
+      "name": "animation-vocabulary",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "animation-vocabulary يترجم الوصف البصري لمصطلح. استخدمه عند غموض وصف الحركة فقط.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/animation-vocabulary/SKILL.md"
+    },
+    {
+      "name": "choreograph",
+      "kind": "module or reference",
+      "rank": "متخصص",
+      "purpose": "choreograph لتنسيق عناصر تتحرك معًا. لا تؤخر ظهور صفوف البيانات أو إدخال المستخدم.",
+      "url": "https://github.com/emilkowalski/skills/blob/main/skills/choreograph/SKILL.md"
+    },
+    {
+      "name": "composition-patterns",
+      "kind": "module or reference",
+      "rank": "اختيار",
+      "purpose": "vercel-composition-patterns لتصميم API مشترك لعائلة مكوّنات وفروع واضحة، وتفادي عشرات Boolean props.",
+      "url": "https://github.com/vercel-labs/agent-skills/blob/main/skills/composition-patterns/SKILL.md"
+    },
+    {
+      "name": "web-design-guidelines",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "web-design-guidelines لمراجعة تفصيلة ويب. وثيقة Vercel المتغيرة تظل مرجعًا مساعدًا مع تثبيت نسخة المراجعة إن كانت بوابة جودة.",
+      "url": "https://github.com/vercel-labs/agent-skills/blob/main/skills/web-design-guidelines/SKILL.md"
+    },
+    {
+      "name": "react-best-practices",
+      "kind": "module or reference",
+      "rank": "اختيار",
+      "purpose": "vercel-react-best-practices لمعالجة طلبات متتابعة بلا داعٍ، حجم العميل، حدود RSC وإعادة التصيير. راجع ملاءمة القاعدة لـ Next الموجود.",
+      "url": "https://github.com/vercel-labs/agent-skills/blob/main/skills/react-best-practices/SKILL.md"
+    },
+    {
+      "name": "core-web-vitals",
+      "kind": "module or reference",
+      "rank": "اختيار",
+      "purpose": "من بحث مستقل. للتشخيص عند CLS مثل تبديل SF وINP عند الكتابة وLCP أول تحميل. سجّل نتيجة Lab منفصلة عن بيانات المستخدمين الحقيقية.",
+      "url": "https://github.com/addyosmani/web-quality-skills/blob/main/skills/core-web-vitals/SKILL.md"
+    },
+    {
+      "name": "Open Design · UI Skills",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "بطاقة توجيه إلى ibelick. اتبع upstream واقرأ الملف الحقيقي. لا تحمّل 163 مهارة محلية دفعة واحدة.",
+      "url": "https://github.com/nexu-io/open-design/blob/main/skills/ui-skills/SKILL.md"
+    },
+    {
+      "name": "Anti UI Slop · UIZZE",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "راجع الأسئلة النقدية فقط. لا نحتاج إلى MCP مدفوع أو حكم عام بأن كل زجاج أو Gradient سيئ.",
+      "url": "https://buildwithclaude.com/skill/anti-ui-slop"
+    },
+    {
+      "name": "shadcn skill",
+      "kind": "module or reference",
+      "rank": "متخصص",
+      "purpose": "فقط عند استعمال registry فعليًا. تأكد من بنية المشروع قبل الأوامر. لا تفرض إعدادات shadcn على مكوّنات المشروع.",
+      "url": "https://ui.shadcn.com/docs/skills"
+    },
+    {
+      "name": "Vercel Guidelines",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "قواعد عملية للويب والكيبورد والنماذج وتجربة الانتظار. مرجع للمراجع لا سلطة على هوية المنتج.",
+      "url": "https://vercel.com/design/guidelines"
+    },
+    {
+      "name": "Motion for React",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "الوثائق للتنفيذ بعد قرار الحركة. راجع reducedMotion وAnimatePresence والتركيز بعد الإغلاق.",
+      "url": "https://motion.dev/docs/react"
+    },
+    {
+      "name": "Playwright + axe",
+      "kind": "module or reference",
+      "rank": "أداة",
+      "purpose": "أتمتة اكتشاف مخالفات قابلة للفحص. أكمل بتجربة لوحة المفاتيح وقارئ الشاشة والتكبير.",
+      "url": "https://playwright.dev/docs/accessibility-testing"
+    },
+    {
+      "name": "W3C APG",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "مرجع النمط والتفاعل. افصل Menu عن Select وDialog وCombobox. اختبر سلوك الأسهم وEscape واستعادة التركيز.",
+      "url": "https://www.w3.org/WAI/ARIA/apg/patterns/"
+    },
+    {
+      "name": "WCAG 2.2",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "معيار الوصول AA. حدّ حجم النص الداخلي قرار منتج لا ينسب إلى WCAG.",
+      "url": "https://www.w3.org/TR/WCAG22/"
+    },
+    {
+      "name": "Apple HIG",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "مرجع الهوية والإيماءات. واجهة ويب بالكيبورد وRTL تحتاج اختبارًا فعليًا.",
+      "url": "https://developer.apple.com/design/human-interface-guidelines/"
+    },
+    {
+      "name": "W3C Bidi",
+      "kind": "module or reference",
+      "rank": "مرجع",
+      "purpose": "اعزل الأسماء والأرقام المختلطة الاتجاه. جرّب بريدًا إنجليزيًا داخل جملة عربية مع الأقواس وعلامات الترقيم.",
+      "url": "https://www.w3.org/International/articles/inline-bidi-markup/"
+    },
+    {
+      "name": "impeccable",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "Refine the chosen direction with critique, harden, adapt and polish.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/impeccable/SKILL.md"
+    },
+    {
+      "name": "agent-browser",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "شغّل المهمة الفعلية وصوّر الحالات. لا تقبل استنتاج نجاح الواجهة من الكود فقط.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/agent-browser/SKILL.md"
+    },
+    {
+      "name": "better-accessibility",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "مصدر محلي للإصلاح. الأولوية للمعيار والفحص الفعلي.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/better-accessibility/SKILL.md"
+    },
+    {
+      "name": "better-layout",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "افحص القالب وmax-width والعمود الجانبي وoverflow قبل تغيير مقياس النص.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/better-layout/SKILL.md"
+    },
+    {
+      "name": "better-typography",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "استخدم التسلسل البصري. امنع negative tracking للعربي وتصغير المدخلات بصريًا بالمقياس.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/better-typography/SKILL.md"
+    },
+    {
+      "name": "better-colors",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "راجع الدلالة والتباين. طبّق semantic tokens والحالات النصية. لا تستبدل ألوان المنتج.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/better-colors/SKILL.md"
+    },
+    {
+      "name": "better-motion",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "استفد من كشف عيوب الحركة. لا تفرض scale .96 على كل ضغطة أو stagger على صفوف العمل.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/better-motion/SKILL.md"
+    },
+    {
+      "name": "better-interface",
+      "kind": "repo snapshot",
+      "rank": "مرجع",
+      "purpose": "قائمة فحص جزئية. لا تحول حد عدد الملاحظات أو نطاق diff إلى سقف لمراجعة رحلة كاملة.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/better-interface/SKILL.md"
+    },
+    {
+      "name": "better-writing",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "تحسين الرسالة. راجع العربية المصرية في سياقها مع إجراء تصحيح محدد.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/better-writing/SKILL.md"
+    },
+    {
+      "name": "interface-review",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "راجع فرق التعديل مستقلاً ثم راجع المسار الكامل على الشاشة. لا يكفي فحص diff.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/interface-review/SKILL.md"
+    },
+    {
+      "name": "baseline-ui",
+      "kind": "repo snapshot",
+      "rank": "مرجع",
+      "purpose": "قواعد انتقائية. حظر الحركة افتراضيًا لا يلغي إيماءة أو انتقالًا وظيفيًا متفقًا عليه.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/baseline-ui/SKILL.md"
+    },
+    {
+      "name": "design-taste-frontend",
+      "kind": "repo snapshot",
+      "rank": "موجود",
+      "purpose": "مسار بديل لاستكشاف فكرة. اختره بدل توجيه بصري ثانٍ في نفس الجولة.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/design-taste-frontend/SKILL.md"
+    },
+    {
+      "name": "better-ui",
+      "kind": "repo snapshot",
+      "rank": "مرجع",
+      "purpose": "استفد من الفحص المناسب إذا غاب عن الجولة الرئيسية. لا تشغّل الحزمة ومكوناتها بالتوازي.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/better-ui/SKILL.md"
+    },
+    {
+      "name": "hallmark",
+      "kind": "repo snapshot",
+      "rank": "اعتماد",
+      "purpose": "Core audit only. Explicit read-only review. Report rule conflicts separately. No scaffolding.",
+      "url": "https://github.com/sekiirro/LIFTER/blob/445797c6/.agents/skills/hallmark/SKILL.md",
+      "auditReference": "https://github.com/Nutlope/hallmark/blob/main/skills/hallmark/references/redesign.md"
+    },
+    {
+      "name": "remotion-dev/skills",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "Remotion الرسمي لإخراج فيديو React. اختياري لفيديو تعليمي خارج حزمة الموقع.",
+      "url": "https://github.com/remotion-dev/skills"
+    },
+    {
+      "name": "greensock/gsap-skills",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "GSAP لتسلسل معقّد أو ScrollTrigger في صفحة حملة. لا تضفه لحركة يمكن تنفيذها بـ CSS أو Motion الحالي.",
+      "url": "https://github.com/greensock/gsap-skills"
+    },
+    {
+      "name": "iart-ai/motion-skills",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "حركة ورسوم سردية. استخدمها لفيديو أو افتتاحية لها هدف، خارج تدفقات المدرب اليومية.",
+      "url": "https://github.com/iart-ai/motion-skills"
+    },
+    {
+      "name": "motiondivision/motion",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "مكتبة Motion نفسها. طابق import والإصدار الحالي قبل نقل المثال.",
+      "url": "https://github.com/motiondivision/motion"
+    },
+    {
+      "name": "dickwu/apple-design-skill",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "دليل Apple واسع عبر المنصات. راجع HIG للجهاز المحدد. لا تشغّله مع apple-design من Emil بنفس الاسم.",
+      "url": "https://github.com/dickwu/apple-design-skill"
+    },
+    {
+      "name": "ChromeDevTools/chrome-devtools-mcp",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "Chrome DevTools MCP لتسجيل trace وفحص الأداء والشبكة محليًا بحساب تجريبي وملف متصفح معزول. تجنّب تكرار أدوات المتصفح.",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp"
+    },
+    {
+      "name": "DavidHDev/react-bits",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "React Bits مكتبة @react-bits. جرّب تأثيرًا محدودًا في صفحة تعريفية وراجع استهلاك GPU وتقليل الحركة.",
+      "url": "https://github.com/DavidHDev/react-bits"
+    },
+    {
+      "name": "ConardLi/garden-skills",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "Garden مجموعة واسعة من العرض البصري وهندسة التصميم. انتقِ ملفًا له وظيفة مستقلة فقط.",
+      "url": "https://github.com/ConardLi/garden-skills"
+    },
+    {
+      "name": "MengTo/Skills",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "MengTo مفيد لدراسة العمق وتكوين مشاهد غامرة. لا تنقل افتراضات المنصة أو المؤثرات للمحررات.",
+      "url": "https://github.com/MengTo/Skills"
+    },
+    {
+      "name": "Owl-Listener/designer-skills",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "استفد من أسئلة التقييم في prototyping-testing. آراء الشخصيات الافتراضية فرضيات تحتاج اختبارًا.",
+      "url": "https://github.com/Owl-Listener/designer-skills"
+    },
+    {
+      "name": "vercel-labs/skills",
+      "kind": "upstream catalog",
+      "rank": "أداة",
+      "purpose": "Vercel Skills CLI لاكتشاف وفحص وتثبيت المهارة المختارة وحدها. ثبّت مرجع الإصدار وراجع الملفات المساعدة أولًا.",
+      "url": "https://github.com/vercel-labs/skills"
+    },
+    {
+      "name": "heygen-com/hyperframes",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "HyperFrames لإنتاج فيديو من HTML. اختره أو Remotion حسب مادة الإنتاج، ولا تضف أيهما لحركة زر.",
+      "url": "https://github.com/heygen-com/hyperframes"
+    },
+    {
+      "name": "diffusionstudio/lottie",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "توليد أصل Lottie منفصل. تحقّق من وزن الملف ومن وجود بديل ساكن قبل عرضه.",
+      "url": "https://github.com/diffusionstudio/lottie"
+    },
+    {
+      "name": "Ilm-Alan/frontend-design",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "نسخة Ilm-Alan لها ثمانية اتجاهات بصرية. جرّبها وحدها في Lab لاستكشاف جديد باسم مستقل عن Anthropic.",
+      "url": "https://github.com/Ilm-Alan/frontend-design"
+    },
+    {
+      "name": "heydamir/unslop",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "Unslop رأي نقدي عند تكرار نمط مولّد. اطلب عيبًا محددًا وأثرًا على المهمة قبل قبول أي حذف.",
+      "url": "https://github.com/heydamir/unslop"
+    },
+    {
+      "name": "benjitaylor/skills",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "Stageshow لرسوم تسويقية توضح المنتج. لا تدخل واجهاته التوضيحية في المنتج نفسه.",
+      "url": "https://github.com/benjitaylor/skills"
+    },
+    {
+      "name": "Leonxlnx/cook",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "Cook لدورات مطابقة نموذج معتمد فقط. حدّد حالة النجاح وتوقف عند ثبات الفروقات بدل مطاردة اختلافات الرندر.",
+      "url": "https://github.com/Leonxlnx/cook"
+    },
+    {
+      "name": "zanwei/design-dna",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "Design DNA استخراج لغة مرئية. ابدأ بـ Designlang المتصل إن كانت لديه عملية استخراج مناسبة.",
+      "url": "https://github.com/zanwei/design-dna"
+    },
+    {
+      "name": "lottiefiles/motion-design-skill",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "LottieFiles لتحديد شخصية الحركة وتسلسلها في تجربة مميزة. خذ أسئلة القرار واحترم مدد LIFTER.",
+      "url": "https://github.com/lottiefiles/motion-design-skill"
+    },
+    {
+      "name": "AThevon/genjutsu",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "Genjutsu • cast لاستكشاف بدائل في Lab. اعرض البدائل وقرار الاختيار قبل التنفيذ، بلا خلط بين أكثر من مولد.",
+      "url": "https://github.com/AThevon/genjutsu"
+    },
+    {
+      "name": "neonwatty/css-animation-skill",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "شرح واجهة عبر CSS في عرض أو دليل. لا تحتاجه حركة التحكم الروتينية.",
+      "url": "https://github.com/neonwatty/css-animation-skill"
+    },
+    {
+      "name": "cloudai-x/threejs-skills",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "Three.js عند احتياج تفاعل ثلاثي حقيقي. تحميل مؤجل وبديل ثابت واختبار جهاز ضعيف.",
+      "url": "https://github.com/cloudai-x/threejs-skills"
+    },
+    {
+      "name": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "UI/UX Pro Max كتالوج لأنماط الجداول وUX والرسوم. تجنّب تشغيل مسار توليد design-system لكل شاشة.",
+      "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    {
+      "name": "emilkowalski/skills",
+      "kind": "upstream catalog",
+      "rank": "اختيار",
+      "purpose": "Emil Kowalski مصدر الحركة والاختبارات البصرية. التوزيع بالتفصيل في قسم المهارات، لا تثبّت الحزمة بأكملها.",
+      "url": "https://github.com/emilkowalski/skills"
+    },
+    {
+      "name": "motiondivision/ai-kit",
+      "kind": "upstream catalog",
+      "rank": "متخصص",
+      "purpose": "Motion AI Kit مهارة توجيه إلى MCP. استخدم الوثائق والممارسات المجانية. أدوات Motion+ خارج الخطة.",
+      "url": "https://github.com/motiondivision/ai-kit"
+    },
+    {
+      "name": "vercel-labs/agent-skills",
+      "kind": "upstream catalog",
+      "rank": "اختيار",
+      "purpose": "Vercel Agent Skills للتركيب والأداء. استخدم Web Interface Guidelines في المراجعة وتجنب تشغيل مدققين عامين لنفس الغرض.",
+      "url": "https://github.com/vercel-labs/agent-skills"
+    },
+    {
+      "name": "Dammyjay93/interface-design",
+      "kind": "upstream catalog",
+      "rank": "مرجع",
+      "purpose": "Interface Design متخصص في SaaS ومن أفضل البدائل في التفكير بالكثافة والهيكل. تجاهل أمثلة الخطوط الصغيرة وتكوين نظام موازٍ.",
+      "url": "https://github.com/Dammyjay93/interface-design"
+    },
+    {
+      "name": "Anthropic frontend-design",
+      "kind": "workflow",
+      "rank": "اعتماد",
+      "purpose": "Full Redesign lead",
+      "url": "https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md"
+    }
+  ]
+}

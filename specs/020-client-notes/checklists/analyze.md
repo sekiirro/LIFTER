@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 ## S96 final-tree consistency revalidation (2026-12-16)
 
 Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
@@ -535,3 +537,10 @@ After the final spec numbering edit, rechecked GWT scenario numbering (1–4), F
 **Scope:** Task-status/traceability evidence refresh only. No FR, SC, acceptance, plan-design, copy, permission, retention, schema, or product-decision text changed; this lane made no code, migration, test, or hosted change.
 **Findings:** 0 open CRITICAL; 0 open HIGH.
 **Ambiguity status:** No open ambiguity; no PO decision is required. (The 004 README-gate sentence wording was decided by S64-PO-4: evidence recorded in `specs/004-auth/tasks.md:194` and `specs/004-auth/checklists/analyze.md:14`; it is not a 020 ambiguity and no longer pending.)
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** Only the design note. No FR, SC or task changed.
+- **Result:** Consistent. CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

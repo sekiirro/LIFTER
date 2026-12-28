@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Implementation Plan: F11 — Client accounts + signup
 
 **AD-F11-1: Decided (PO, 2026-10-28): option (i); C1–C4 binding.** PO selected direct Auth writes inside one database transaction. C1–C4 are binding conditions; options (ii) and 3b remain rejected alternatives with evidence retained in research.md. No implementation or hosted proof is claimed. ND-F11-1..10 are Decided (PO, 2026-10-28); verbatim decisions and explicit open sub-decisions are in [spec.md](spec.md#po-decision-register-and-open-sub-decisions).

@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # PRE-DESIGN AUDIT — P10W Registration links (W9, G-AUD)
 
 Governance v3.0.0 @ fe7306f. Written from spec 010, route/lib code (behaviour only), INVENTORY.md, FUNCTIONAL-DECISIONS.md and architect rulings AR-P10-1..5 only; the existing design (layout, visuals, components' styling) was not audited or carried over. Branch s93-p10w, base s91-ui bf602cec. This file is the first commit of the branch.

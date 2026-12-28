@@ -1,22 +1,21 @@
-﻿{
-  "version": 1,
-  "date": "2026-11-30",
-  "authority": "S79-PO-12; spec 032 FR-002/FR-003; architect reviews in research/skill-reviews/",
+{
+  "version": 2,
+  "date": "2026-12-23",
+  "supersededBy": "design-system/skills-lock.json",
+  "authority": "Superseded by design-system/skills-lock.json (RC2 global+Lab sync 2026-12-23). Kept in v1-compatible installed_files schema for scripts/format-check-changed.mjs.",
   "skills": [
     {
       "name": "impeccable",
       "repo": "pbakaus/impeccable",
-      "sha": "89dd7ea1627fa5a68fc528212293fa9e46ee8972",
+      "sha": "d2467a4db581015a38ace64c73ed188ce4e1fd00",
       "license": "Apache-2.0",
       "source_path": ".agents/skills/impeccable",
       "install_path": ".agents/skills/impeccable",
-      "review": "research/skill-reviews/impeccable.md",
-      "notes": "launcher downloads checksum-verified engine; hooks off; no account sign-in",
       "installed_files": [
         {
           "path": ".agents/skills/impeccable/SKILL.md",
-          "sha256": "4bf547314410b2ab33dc9be194a25228ef245e4ed6b637866f89a689667302bd",
-          "upstream_sha256": "4bf547314410b2ab33dc9be194a25228ef245e4ed6b637866f89a689667302bd"
+          "sha256": "5e3e47276b90cbe20a1a385c5405f74805028dfb3d0735248792c346df8837bb",
+          "upstream_sha256": "5e3e47276b90cbe20a1a385c5405f74805028dfb3d0735248792c346df8837bb"
         },
         {
           "path": ".agents/skills/impeccable/agents/impeccable_asset_producer.toml",
@@ -35,8 +34,8 @@
         },
         {
           "path": ".agents/skills/impeccable/agents/impeccable_manual_edit_applier.toml",
-          "sha256": "2028e6893e00ac50f194a313ad31eebb9cca155e375d2f1e4e61cf18b604db38",
-          "upstream_sha256": "2028e6893e00ac50f194a313ad31eebb9cca155e375d2f1e4e61cf18b604db38"
+          "sha256": "121b6509b248f411446f8b101023d847bf0717f9bc94449c6f097665544b6da0",
+          "upstream_sha256": "121b6509b248f411446f8b101023d847bf0717f9bc94449c6f097665544b6da0"
         },
         {
           "path": ".agents/skills/impeccable/agents/impeccable_motion_reviewer.toml",
@@ -65,23 +64,23 @@
         },
         {
           "path": ".agents/skills/impeccable/reference/animate.md",
-          "sha256": "57943d98c34cf62164e43e5d841c09dd42eaced8c37146b8ac68f16991844a8a",
-          "upstream_sha256": "57943d98c34cf62164e43e5d841c09dd42eaced8c37146b8ac68f16991844a8a"
+          "sha256": "b4b4431879d3f02cd9f684629a328464185b3e865a7b99e647dd072df54927f0",
+          "upstream_sha256": "b4b4431879d3f02cd9f684629a328464185b3e865a7b99e647dd072df54927f0"
         },
         {
           "path": ".agents/skills/impeccable/reference/audit.md",
-          "sha256": "19987b193a00beb814c4f3f281b7864e9b87790cb8a743a0879cf254601ba8b5",
-          "upstream_sha256": "19987b193a00beb814c4f3f281b7864e9b87790cb8a743a0879cf254601ba8b5"
+          "sha256": "7b55604fa6f54145182cfa26e373b71dd2eaa4a7f4df6354cb3fb58e7077156c",
+          "upstream_sha256": "7b55604fa6f54145182cfa26e373b71dd2eaa4a7f4df6354cb3fb58e7077156c"
         },
         {
           "path": ".agents/skills/impeccable/reference/audit.native.md",
-          "sha256": "40a3cf9ea800610eea25c5dfe2df5879c2ccf2722aa5ac3fe23379e8fb08338e",
-          "upstream_sha256": "40a3cf9ea800610eea25c5dfe2df5879c2ccf2722aa5ac3fe23379e8fb08338e"
+          "sha256": "5ba8164e09eb0b9f1141628bdbaa9e8bed330fb2f5b68945ee9bedd15c37dd7e",
+          "upstream_sha256": "5ba8164e09eb0b9f1141628bdbaa9e8bed330fb2f5b68945ee9bedd15c37dd7e"
         },
         {
           "path": ".agents/skills/impeccable/reference/bolder.md",
-          "sha256": "b0f36c1f1bd01eca327d755e935bae11f5c02fb8006635bb613d6c0f82388ec4",
-          "upstream_sha256": "b0f36c1f1bd01eca327d755e935bae11f5c02fb8006635bb613d6c0f82388ec4"
+          "sha256": "52a76de4717288f7e38b211187fa3d11820ed523aec0f6c1145fe5e4dfd5f8df",
+          "upstream_sha256": "52a76de4717288f7e38b211187fa3d11820ed523aec0f6c1145fe5e4dfd5f8df"
         },
         {
           "path": ".agents/skills/impeccable/reference/clarify.md",
@@ -100,8 +99,8 @@
         },
         {
           "path": ".agents/skills/impeccable/reference/craft-floor.md",
-          "sha256": "cda4749980600fadaf56e084fe48975b5d30a04b1d1f486dd737fcb3c50f7931",
-          "upstream_sha256": "cda4749980600fadaf56e084fe48975b5d30a04b1d1f486dd737fcb3c50f7931"
+          "sha256": "09de470b547e2e54f7a640ed4fda2dd41de87baa7e900533ce6bed486d299a3b",
+          "upstream_sha256": "09de470b547e2e54f7a640ed4fda2dd41de87baa7e900533ce6bed486d299a3b"
         },
         {
           "path": ".agents/skills/impeccable/reference/craft.md",
@@ -115,163 +114,8 @@
         },
         {
           "path": ".agents/skills/impeccable/reference/critique.md",
-          "sha256": "316b0bcac25f6c095302997cc18651d2eb678bc6c408c4250458c41b11fbd4be",
-          "upstream_sha256": "316b0bcac25f6c095302997cc18651d2eb678bc6c408c4250458c41b11fbd4be"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/delight.md",
-          "sha256": "14a5700220c44c9addf2bca02036969b4cede7ea51fd98fe290892942bb89d2c",
-          "upstream_sha256": "14a5700220c44c9addf2bca02036969b4cede7ea51fd98fe290892942bb89d2c"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/distill.md",
-          "sha256": "300a45c7502381001739935450f80d075be42a84a49bba0fccb662dbcb47986c",
-          "upstream_sha256": "300a45c7502381001739935450f80d075be42a84a49bba0fccb662dbcb47986c"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/doctor.md",
-          "sha256": "a2bd7a99bb08002069627f11462c8271a55e532476462d53b76ba0ba0462e97c",
-          "upstream_sha256": "a2bd7a99bb08002069627f11462c8271a55e532476462d53b76ba0ba0462e97c"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/document.md",
-          "sha256": "6505ddbf03eb5e563067d096f3b84cbff8d1de1e0595b92d15162c5ee4092c6b",
-          "upstream_sha256": "6505ddbf03eb5e563067d096f3b84cbff8d1de1e0595b92d15162c5ee4092c6b"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/extract.md",
-          "sha256": "9f62e80b14a210b1c5dd036865c9d3a83614451e060cbd4b2220d1b597b2c973",
-          "upstream_sha256": "9f62e80b14a210b1c5dd036865c9d3a83614451e060cbd4b2220d1b597b2c973"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/foundations.md",
-          "sha256": "f412542ca061c172fc83909c18f50f89c74efa7a7aee6a468df1065f046bbe0f",
-          "upstream_sha256": "f412542ca061c172fc83909c18f50f89c74efa7a7aee6a468df1065f046bbe0f"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/generate.md",
-          "sha256": "18044ab2ccec09250dc2378aefb3dde6887983b0b4aa44541379b90bbef632ac",
-          "upstream_sha256": "18044ab2ccec09250dc2378aefb3dde6887983b0b4aa44541379b90bbef632ac"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/harden.md",
-          "sha256": "592a24802724356b029fdf8cf27c3927341a27dc254e8819a15670127d8f0394",
-          "upstream_sha256": "592a24802724356b029fdf8cf27c3927341a27dc254e8819a15670127d8f0394"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/hooks.md",
-          "sha256": "9880e009212daf35e34896a87a8ca802075dc9f7902ffde83324862bfa029207",
-          "upstream_sha256": "9880e009212daf35e34896a87a8ca802075dc9f7902ffde83324862bfa029207"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/init.md",
-          "sha256": "b90a016ab54eeee7e81fa062aa2baacc0318fc4c9091796412bb730e35dba55e",
-          "upstream_sha256": "b90a016ab54eeee7e81fa062aa2baacc0318fc4c9091796412bb730e35dba55e"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/ios.md",
-          "sha256": "60ada207bfb419ad0a570b8319c29403713ca2ad3fb9a2f5bdffa62ab25611bb",
-          "upstream_sha256": "60ada207bfb419ad0a570b8319c29403713ca2ad3fb9a2f5bdffa62ab25611bb"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/layout.md",
-          "sha256": "875ceae18559e953dc9949e50374c2daadaebdb58520406b909f552a06c3e081",
-          "upstream_sha256": "875ceae18559e953dc9949e50374c2daadaebdb58520406b909f552a06c3e081"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/live-setup.md",
-          "sha256": "c9d6e1c35ed6963ffed82813b1e65fb54c28331c415360f7477b0295333df02c",
-          "upstream_sha256": "c9d6e1c35ed6963ffed82813b1e65fb54c28331c415360f7477b0295333df02c"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/live.md",
-          "sha256": "5953bc0ed91f02d2f1f6f87fd6ca9c80ddff0937ba8b4b5f2f36a09e070be127",
-          "upstream_sha256": "5953bc0ed91f02d2f1f6f87fd6ca9c80ddff0937ba8b4b5f2f36a09e070be127"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/mode-operate.md",
-          "sha256": "7cc131b41dae694a4b554c940445117318f0c6fb19f905cf1f8cbafc08a3f430",
-          "upstream_sha256": "7cc131b41dae694a4b554c940445117318f0c6fb19f905cf1f8cbafc08a3f430"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/mode-persuade.md",
-          "sha256": "81cf3d22f747b9768abe48bd6cb881b8807809b8995f20096cfb442dadf550bc",
-          "upstream_sha256": "81cf3d22f747b9768abe48bd6cb881b8807809b8995f20096cfb442dadf550bc"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/mode-read.md",
-          "sha256": "20da46dd620da4433736173b130de306ceeb124dac83fccf664a12e236ee0b8d",
-          "upstream_sha256": "20da46dd620da4433736173b130de306ceeb124dac83fccf664a12e236ee0b8d"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/new-work-comp.md",
-          "sha256": "87291f708e585816344847cb796890cc7a9e3b98f404906a75fac9c5fffba744",
-          "upstream_sha256": "87291f708e585816344847cb796890cc7a9e3b98f404906a75fac9c5fffba744"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/new-work-world.md",
-          "sha256": "352e5818afce0d43e587ea4cda8a71edf62daf3f952e14448fac1b96c46a3fa2",
-          "upstream_sha256": "352e5818afce0d43e587ea4cda8a71edf62daf3f952e14448fac1b96c46a3fa2"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/new-work.md",
-          "sha256": "544c463491d530977d3543d2ecf7079995de0a010a827ad0f0b0bdaf222193b9",
-          "upstream_sha256": "544c463491d530977d3543d2ecf7079995de0a010a827ad0f0b0bdaf222193b9"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/onboard.md",
-          "sha256": "4fce915439ca9a4250fa8b074b286491cbeff4cf7797682f95d39d7d7145b77e",
-          "upstream_sha256": "4fce915439ca9a4250fa8b074b286491cbeff4cf7797682f95d39d7d7145b77e"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/operate.md",
-          "sha256": "c4b169ab7932329c833750971c53bc129d0385e16d0219b31f002792fce939e8",
-          "upstream_sha256": "c4b169ab7932329c833750971c53bc129d0385e16d0219b31f002792fce939e8"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/optimize.md",
-          "sha256": "4fd6244de42ee793f0d4484ed2d44a1c1fc644367cb4347e76b5692271afae81",
-          "upstream_sha256": "4fd6244de42ee793f0d4484ed2d44a1c1fc644367cb4347e76b5692271afae81"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/overdrive.md",
-          "sha256": "a012553b97a809316a43bad4b90800baa0b45d18df6b9f665054d876a7fd028b",
-          "upstream_sha256": "a012553b97a809316a43bad4b90800baa0b45d18df6b9f665054d876a7fd028b"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/polish.md",
-          "sha256": "dbc500eba2be3444a9dcad1feb5decd29394fc5ef69de360b3e0e893f34f6d07",
-          "upstream_sha256": "dbc500eba2be3444a9dcad1feb5decd29394fc5ef69de360b3e0e893f34f6d07"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/quieter.md",
-          "sha256": "1c9199938fd1da3364c78c5a285eb94cd5d4a9c0118305bf078617ac4c46a57c",
-          "upstream_sha256": "1c9199938fd1da3364c78c5a285eb94cd5d4a9c0118305bf078617ac4c46a57c"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/region-map.md",
-          "sha256": "af58ff0b02c6507be860624f122f6d2f4f36bddf18f143b2d5036962bea932c6",
-          "upstream_sha256": "af58ff0b02c6507be860624f122f6d2f4f36bddf18f143b2d5036962bea932c6"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/routing.md",
-          "sha256": "3347cc1bf41d7b34e32617a468a7064fc1740eb7c1abe4ff479be07cfebec5b5",
-          "upstream_sha256": "3347cc1bf41d7b34e32617a468a7064fc1740eb7c1abe4ff479be07cfebec5b5"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/shape.md",
-          "sha256": "51960b514f8437baf12484dd5be824e0c2d0ee8802e29e7f511e431493a6c417",
-          "upstream_sha256": "51960b514f8437baf12484dd5be824e0c2d0ee8802e29e7f511e431493a6c417"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/typeset.md",
-          "sha256": "0ef98ef25410e09e8f50847d67c010296bee32bdfea14be33c256fa5bb00aa76",
-          "upstream_sha256": "0ef98ef25410e09e8f50847d67c010296bee32bdfea14be33c256fa5bb00aa76"
-        },
-        {
-          "path": ".agents/skills/impeccable/reference/visualize.md",
-          "sha256": "89dd72aca888f6268ae12fdb2c4bdd77548dd306fd16cf560f8413ae478aea68",
-          "upstream_sha256": "89dd72aca888f6268ae12fdb2c4bdd77548dd306fd16cf560f8413ae478aea68"
+          "sha256": "505a06ae338a7284ebef1bd3127654f5506fdab96e9be0ce5300992d7975db03",
+          "upstream_sha256": "505a06ae338a7284ebef1bd3127654f5506fdab96e9be0ce5300992d7975db03"
         },
         {
           "path": ".agents/skills/impeccable/reference/degraded/asset-producer.md",
@@ -290,8 +134,8 @@
         },
         {
           "path": ".agents/skills/impeccable/reference/degraded/manual-edit-applier.md",
-          "sha256": "61783bf0dffb0a4d0e73fc750bb6d903988ff696ff840d0bd9487bb2012fb0bb",
-          "upstream_sha256": "61783bf0dffb0a4d0e73fc750bb6d903988ff696ff840d0bd9487bb2012fb0bb"
+          "sha256": "6d1dee8380670cd4dfa832979a5d2c99992c328a0b17a3edee1f475111648aed",
+          "upstream_sha256": "6d1dee8380670cd4dfa832979a5d2c99992c328a0b17a3edee1f475111648aed"
         },
         {
           "path": ".agents/skills/impeccable/reference/degraded/motion-reviewer.md",
@@ -299,24 +143,189 @@
           "upstream_sha256": "d0ca2232ee31a375ca53ab92297147938b311915413ad0303ab7d2cf9fe0b222"
         },
         {
+          "path": ".agents/skills/impeccable/reference/delight.md",
+          "sha256": "14a5700220c44c9addf2bca02036969b4cede7ea51fd98fe290892942bb89d2c",
+          "upstream_sha256": "14a5700220c44c9addf2bca02036969b4cede7ea51fd98fe290892942bb89d2c"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/distill.md",
+          "sha256": "300a45c7502381001739935450f80d075be42a84a49bba0fccb662dbcb47986c",
+          "upstream_sha256": "300a45c7502381001739935450f80d075be42a84a49bba0fccb662dbcb47986c"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/doctor.md",
+          "sha256": "797a6cf8ba9a9f12be9832c75b837618104c247217b5d780f8645bac6541faad",
+          "upstream_sha256": "797a6cf8ba9a9f12be9832c75b837618104c247217b5d780f8645bac6541faad"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/document.md",
+          "sha256": "bc2d996df598ea645c52b093f9a2c08862175ba32cbfa6a183d6c925bb08c28e",
+          "upstream_sha256": "bc2d996df598ea645c52b093f9a2c08862175ba32cbfa6a183d6c925bb08c28e"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/extract.md",
+          "sha256": "9f62e80b14a210b1c5dd036865c9d3a83614451e060cbd4b2220d1b597b2c973",
+          "upstream_sha256": "9f62e80b14a210b1c5dd036865c9d3a83614451e060cbd4b2220d1b597b2c973"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/generate.md",
+          "sha256": "ba4dadb1e03811ca789104cf187bccb8c571686d2ea06c35e7683ceac00482fb",
+          "upstream_sha256": "ba4dadb1e03811ca789104cf187bccb8c571686d2ea06c35e7683ceac00482fb"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/harden.md",
+          "sha256": "f77a0cd19796fbb34736386a2cb035e244eb2f1bd28cac064501444a3cd485bc",
+          "upstream_sha256": "f77a0cd19796fbb34736386a2cb035e244eb2f1bd28cac064501444a3cd485bc"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/hooks.md",
+          "sha256": "d0ae495442438e94b65b81c93c2b87c547b6d47aaddb5cc923d99dcd0796568b",
+          "upstream_sha256": "d0ae495442438e94b65b81c93c2b87c547b6d47aaddb5cc923d99dcd0796568b"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/init.md",
+          "sha256": "10dce853a9df65fad3c214de72f3b2f125506fcf548cece55431a35d06444e2d",
+          "upstream_sha256": "10dce853a9df65fad3c214de72f3b2f125506fcf548cece55431a35d06444e2d"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/ios.md",
+          "sha256": "60ada207bfb419ad0a570b8319c29403713ca2ad3fb9a2f5bdffa62ab25611bb",
+          "upstream_sha256": "60ada207bfb419ad0a570b8319c29403713ca2ad3fb9a2f5bdffa62ab25611bb"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/layout.md",
+          "sha256": "f3f76eeab494380abece95b47a1f1de7527b0922c5e0577d48481c66f00db656",
+          "upstream_sha256": "f3f76eeab494380abece95b47a1f1de7527b0922c5e0577d48481c66f00db656"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/live-setup.md",
+          "sha256": "64e39997a15f0face30584e5c7d67681f8762bcde1dd9bb5c4527b7a04e46994",
+          "upstream_sha256": "64e39997a15f0face30584e5c7d67681f8762bcde1dd9bb5c4527b7a04e46994"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/live.md",
+          "sha256": "1137f56ca3e43a3b9e997d9626828516d5e718ba9dd44a67115b4f16fb0e96b6",
+          "upstream_sha256": "1137f56ca3e43a3b9e997d9626828516d5e718ba9dd44a67115b4f16fb0e96b6"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/mode-operate.md",
+          "sha256": "7cc131b41dae694a4b554c940445117318f0c6fb19f905cf1f8cbafc08a3f430",
+          "upstream_sha256": "7cc131b41dae694a4b554c940445117318f0c6fb19f905cf1f8cbafc08a3f430"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/mode-persuade.md",
+          "sha256": "81cf3d22f747b9768abe48bd6cb881b8807809b8995f20096cfb442dadf550bc",
+          "upstream_sha256": "81cf3d22f747b9768abe48bd6cb881b8807809b8995f20096cfb442dadf550bc"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/mode-read.md",
+          "sha256": "20da46dd620da4433736173b130de306ceeb124dac83fccf664a12e236ee0b8d",
+          "upstream_sha256": "20da46dd620da4433736173b130de306ceeb124dac83fccf664a12e236ee0b8d"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/new-work-comp.md",
+          "sha256": "d01aff80487299227cc52591573aff939d3497a5ec1d39c46eb44e3ba3ad062d",
+          "upstream_sha256": "d01aff80487299227cc52591573aff939d3497a5ec1d39c46eb44e3ba3ad062d"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/new-work-world.md",
+          "sha256": "1e6e63a8ae0061267b75561614d3be6bb7b0fb61b459f18ea6708b11df76a0ab",
+          "upstream_sha256": "1e6e63a8ae0061267b75561614d3be6bb7b0fb61b459f18ea6708b11df76a0ab"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/new-work.md",
+          "sha256": "5604d62a63cf56ade2e76279788c3985830a9c45080966b18accc713c3d2156f",
+          "upstream_sha256": "5604d62a63cf56ade2e76279788c3985830a9c45080966b18accc713c3d2156f"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/onboard.md",
+          "sha256": "4fce915439ca9a4250fa8b074b286491cbeff4cf7797682f95d39d7d7145b77e",
+          "upstream_sha256": "4fce915439ca9a4250fa8b074b286491cbeff4cf7797682f95d39d7d7145b77e"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/operate.md",
+          "sha256": "1c40656a0c03852ff356e5b5f8e3d74ba3f4b432b9075aba8f62583be1ecb513",
+          "upstream_sha256": "1c40656a0c03852ff356e5b5f8e3d74ba3f4b432b9075aba8f62583be1ecb513"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/optimize.md",
+          "sha256": "4fd6244de42ee793f0d4484ed2d44a1c1fc644367cb4347e76b5692271afae81",
+          "upstream_sha256": "4fd6244de42ee793f0d4484ed2d44a1c1fc644367cb4347e76b5692271afae81"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/overdrive.md",
+          "sha256": "a012553b97a809316a43bad4b90800baa0b45d18df6b9f665054d876a7fd028b",
+          "upstream_sha256": "a012553b97a809316a43bad4b90800baa0b45d18df6b9f665054d876a7fd028b"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/polish.md",
+          "sha256": "dda0362b5d18ac0340875e97396264762df551c75accc66d95939985430cb4c3",
+          "upstream_sha256": "dda0362b5d18ac0340875e97396264762df551c75accc66d95939985430cb4c3"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/quieter.md",
+          "sha256": "1c9199938fd1da3364c78c5a285eb94cd5d4a9c0118305bf078617ac4c46a57c",
+          "upstream_sha256": "1c9199938fd1da3364c78c5a285eb94cd5d4a9c0118305bf078617ac4c46a57c"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/region-map.md",
+          "sha256": "af58ff0b02c6507be860624f122f6d2f4f36bddf18f143b2d5036962bea932c6",
+          "upstream_sha256": "af58ff0b02c6507be860624f122f6d2f4f36bddf18f143b2d5036962bea932c6"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/routing.md",
+          "sha256": "e824d346768cafb7765b1e8f1f215aa211d6c32022d4a783d8b2d83ac50c0fd6",
+          "upstream_sha256": "e824d346768cafb7765b1e8f1f215aa211d6c32022d4a783d8b2d83ac50c0fd6"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/shape.md",
+          "sha256": "a5f83d08812fcc07badeee224cd53dc0679e70b41a2332925e108454a939501b",
+          "upstream_sha256": "a5f83d08812fcc07badeee224cd53dc0679e70b41a2332925e108454a939501b"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/typeset.md",
+          "sha256": "e0bf52dc76f289b76411c61ba80fd92e4ca8481214fe3ef9aa87b65e51b01aec",
+          "upstream_sha256": "e0bf52dc76f289b76411c61ba80fd92e4ca8481214fe3ef9aa87b65e51b01aec"
+        },
+        {
+          "path": ".agents/skills/impeccable/reference/visualize.md",
+          "sha256": "87672578e89a4d7b54cf86cc8fa74bc04ff26938a075368cb4a797219d0d5f94",
+          "upstream_sha256": "87672578e89a4d7b54cf86cc8fa74bc04ff26938a075368cb4a797219d0d5f94"
+        },
+        {
+          "path": ".agents/skills/impeccable/scripts/VERSION",
+          "sha256": "ad27f0df97b46234f2905285b9783966cd56fc98b4688dd7ce4d2bd201f8279a",
+          "upstream_sha256": "ad27f0df97b46234f2905285b9783966cd56fc98b4688dd7ce4d2bd201f8279a"
+        },
+        {
           "path": ".agents/skills/impeccable/scripts/command-metadata.json",
           "sha256": "7b91b379cc594cb9e45945f7c29838324c531b04e27ab52713eb0a35f02c6479",
           "upstream_sha256": "7b91b379cc594cb9e45945f7c29838324c531b04e27ab52713eb0a35f02c6479"
         },
         {
+          "path": ".agents/skills/impeccable/scripts/data/font-index-failures.json",
+          "sha256": "7461de9923357d70b1365647b0a85d181eac1702f622cbf24465767f4ba99d06",
+          "upstream_sha256": "7461de9923357d70b1365647b0a85d181eac1702f622cbf24465767f4ba99d06"
+        },
+        {
+          "path": ".agents/skills/impeccable/scripts/data/font-index.json",
+          "sha256": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da",
+          "upstream_sha256": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da"
+        },
+        {
           "path": ".agents/skills/impeccable/scripts/engine-checksums.txt",
-          "sha256": "b6af5153c2066ce265bae17bc155e6ad508cc43cbbe4ef5581dfac771f47be37",
-          "upstream_sha256": "b6af5153c2066ce265bae17bc155e6ad508cc43cbbe4ef5581dfac771f47be37"
+          "sha256": "74cc3087dfdb8706d2956ec7dbdc455260bd68032b313d8f063cdca8ab608372",
+          "upstream_sha256": "74cc3087dfdb8706d2956ec7dbdc455260bd68032b313d8f063cdca8ab608372"
         },
         {
           "path": ".agents/skills/impeccable/scripts/impeccable",
-          "sha256": "4d405a06b9f13f0f92d08d4aa82cd66106a131b7d3dd5855531d09a6430db910",
-          "upstream_sha256": "4d405a06b9f13f0f92d08d4aa82cd66106a131b7d3dd5855531d09a6430db910"
+          "sha256": "daa210c706c4768caf643e2ddcdc72bfca665f1303cb2996a3bc1144a89fedf5",
+          "upstream_sha256": "daa210c706c4768caf643e2ddcdc72bfca665f1303cb2996a3bc1144a89fedf5"
         },
         {
           "path": ".agents/skills/impeccable/scripts/impeccable.cmd",
-          "sha256": "67a39557950acc624113e4db011033f278dc98da1fbbabd5a82ec2153fc135ce",
-          "upstream_sha256": "67a39557950acc624113e4db011033f278dc98da1fbbabd5a82ec2153fc135ce"
+          "sha256": "e9cc4c04fd81d5358d981eab1a09bd1393fa63d4d53aef0436c7a93f497f4e6f",
+          "upstream_sha256": "e9cc4c04fd81d5358d981eab1a09bd1393fa63d4d53aef0436c7a93f497f4e6f"
         },
         {
           "path": ".agents/skills/impeccable/scripts/live-browser-dom.js",
@@ -335,35 +344,20 @@
         },
         {
           "path": ".agents/skills/impeccable/scripts/live-browser.js",
-          "sha256": "cca7183b841250288ea671f33bd0b4f4883efefca9dc26f75555c68388febabe",
-          "upstream_sha256": "cca7183b841250288ea671f33bd0b4f4883efefca9dc26f75555c68388febabe"
+          "sha256": "c0ac86f0f8b2f8d66eb94d72cf883aa6a91920b1e46bd646283dde3316473bea",
+          "upstream_sha256": "c0ac86f0f8b2f8d66eb94d72cf883aa6a91920b1e46bd646283dde3316473bea"
         },
         {
           "path": ".agents/skills/impeccable/scripts/modern-screenshot.umd.js",
           "sha256": "9b0dc34415466edac6e6802574006608b5e5c0da9fdcb7b2651dbd1ea06713a6",
           "upstream_sha256": "9b0dc34415466edac6e6802574006608b5e5c0da9fdcb7b2651dbd1ea06713a6"
-        },
-        {
-          "path": ".agents/skills/impeccable/scripts/VERSION",
-          "sha256": "41971f649405915750a0182d9ecd35510e71321b23bc9194f3c965ccf57b6b5e",
-          "upstream_sha256": "41971f649405915750a0182d9ecd35510e71321b23bc9194f3c965ccf57b6b5e"
-        },
-        {
-          "path": ".agents/skills/impeccable/scripts/data/font-index-failures.json",
-          "sha256": "7461de9923357d70b1365647b0a85d181eac1702f622cbf24465767f4ba99d06",
-          "upstream_sha256": "7461de9923357d70b1365647b0a85d181eac1702f622cbf24465767f4ba99d06"
-        },
-        {
-          "path": ".agents/skills/impeccable/scripts/data/font-index.json",
-          "sha256": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da",
-          "upstream_sha256": "47edbdfaf27073c47033d1ac7dfee881be49e2dcbda7671d1157300481dde6da"
         }
       ]
     },
     {
       "name": "hallmark",
       "repo": "Nutlope/hallmark",
-      "sha": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "sha": "ffed480cc06a3fabef4254b8879c7a35e20837fb",
       "license": "MIT",
       "source_path": "skills/hallmark",
       "install_path": ".agents/skills/hallmark",
@@ -376,7 +370,6 @@
         "references/themes/**/*.png",
         "references/themes/**/*.webp"
       ],
-      "review": "research/skill-reviews/hallmark.md",
       "installed_files": [
         {
           "path": ".agents/skills/hallmark/LICENSE",
@@ -454,66 +447,6 @@
           "upstream_sha256": "63ad234a1acab5e081dfe8ecf2331518a43cbf42760dc5c6ababfb24d7b3e50c"
         },
         {
-          "path": ".agents/skills/hallmark/references/imagery.md",
-          "sha256": "b5a4abaa3fd949ac2e2890c9aa37b2953587ed419fdd1b4ff343a4fc04838e7e",
-          "upstream_sha256": "b5a4abaa3fd949ac2e2890c9aa37b2953587ed419fdd1b4ff343a4fc04838e7e"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/interaction-and-states.md",
-          "sha256": "08e232008734fce86b1ec6085db72342e90d2f855351eb84f20ea3799fe0808a",
-          "upstream_sha256": "08e232008734fce86b1ec6085db72342e90d2f855351eb84f20ea3799fe0808a"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/layout.md",
-          "sha256": "fa904b5b46f19ca08ee325c99deb1cf30c67acb00106e7b74945c30e428c7eab",
-          "upstream_sha256": "fa904b5b46f19ca08ee325c99deb1cf30c67acb00106e7b74945c30e428c7eab"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/macrostructures.md",
-          "sha256": "3389dbc0434bd9a6161896a19b4ec6664859d49f1b0329cd0e8fae6f045e1c43",
-          "upstream_sha256": "3389dbc0434bd9a6161896a19b4ec6664859d49f1b0329cd0e8fae6f045e1c43"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/microinteractions.md",
-          "sha256": "e7ec31f08e58edcdb8986fc57d276466c1f7b08445756f3a7cf6f46e8b5a8c8e",
-          "upstream_sha256": "e7ec31f08e58edcdb8986fc57d276466c1f7b08445756f3a7cf6f46e8b5a8c8e"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/patterns.md",
-          "sha256": "bb15954cb04083c9a3b796dda5df5c33c9c05dddf2341d7befe2571e715f613b",
-          "upstream_sha256": "bb15954cb04083c9a3b796dda5df5c33c9c05dddf2341d7befe2571e715f613b"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/redesign.md",
-          "sha256": "cd3fc1dd10af22bb0374b41340fbab8f2b3be997ea5b63716da3d44ba0bb0552",
-          "upstream_sha256": "cd3fc1dd10af22bb0374b41340fbab8f2b3be997ea5b63716da3d44ba0bb0552"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/responsive.md",
-          "sha256": "7ed0cd54fda3351be9e7b5514ebf4a5306a837cf3d893b31e96c7fd490b348ea",
-          "upstream_sha256": "7ed0cd54fda3351be9e7b5514ebf4a5306a837cf3d893b31e96c7fd490b348ea"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/review-finish.md",
-          "sha256": "9d00de59e71ee2516212140b0512d6d2e90a120d4a328eeba9cb12396ff38d64",
-          "upstream_sha256": "9d00de59e71ee2516212140b0512d6d2e90a120d4a328eeba9cb12396ff38d64"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/review-hero.md",
-          "sha256": "e84702982bcad34fc8ef4aaf032a5482356912992ce72d84b12e05cd4a519fb2",
-          "upstream_sha256": "e84702982bcad34fc8ef4aaf032a5482356912992ce72d84b12e05cd4a519fb2"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/scroll-choreography.md",
-          "sha256": "809c0fc84011412766db10e3e14def2b3ce02f0452d7fb2e60adecfa85991393",
-          "upstream_sha256": "809c0fc84011412766db10e3e14def2b3ce02f0452d7fb2e60adecfa85991393"
-        },
-        {
-          "path": ".agents/skills/hallmark/references/texture.md",
-          "sha256": "b5749c008fef0511188d491aec0c5556b19f6731b13539934ecc1cb584a2e756",
-          "upstream_sha256": "b5749c008fef0511188d491aec0c5556b19f6731b13539934ecc1cb584a2e756"
-        },
-        {
           "path": ".agents/skills/hallmark/references/genres/atmospheric.md",
           "sha256": "39c2ba5b282fcc934742aeb410d1bb4d6c65f1da1514b0f18a9600aa8f13f289",
           "upstream_sha256": "39c2ba5b282fcc934742aeb410d1bb4d6c65f1da1514b0f18a9600aa8f13f289"
@@ -532,6 +465,26 @@
           "path": ".agents/skills/hallmark/references/genres/playful.md",
           "sha256": "974e13a9ada8b49e2cfcc05efb8235be60103acef02e390d8f819cd8e2abd3a9",
           "upstream_sha256": "974e13a9ada8b49e2cfcc05efb8235be60103acef02e390d8f819cd8e2abd3a9"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/imagery.md",
+          "sha256": "b5a4abaa3fd949ac2e2890c9aa37b2953587ed419fdd1b4ff343a4fc04838e7e",
+          "upstream_sha256": "b5a4abaa3fd949ac2e2890c9aa37b2953587ed419fdd1b4ff343a4fc04838e7e"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/interaction-and-states.md",
+          "sha256": "08e232008734fce86b1ec6085db72342e90d2f855351eb84f20ea3799fe0808a",
+          "upstream_sha256": "08e232008734fce86b1ec6085db72342e90d2f855351eb84f20ea3799fe0808a"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/layout.md",
+          "sha256": "fa904b5b46f19ca08ee325c99deb1cf30c67acb00106e7b74945c30e428c7eab",
+          "upstream_sha256": "fa904b5b46f19ca08ee325c99deb1cf30c67acb00106e7b74945c30e428c7eab"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/macrostructures.md",
+          "sha256": "3389dbc0434bd9a6161896a19b4ec6664859d49f1b0329cd0e8fae6f045e1c43",
+          "upstream_sha256": "3389dbc0434bd9a6161896a19b4ec6664859d49f1b0329cd0e8fae6f045e1c43"
         },
         {
           "path": ".agents/skills/hallmark/references/macrostructures/01-bento-grid.md",
@@ -637,6 +590,51 @@
           "path": ".agents/skills/hallmark/references/macrostructures/21-component-playground.md",
           "sha256": "830b52f62bdb722f3bd954f4f9ce60fc8c6e521ba2cc1f173e6c0fc3b5611413",
           "upstream_sha256": "830b52f62bdb722f3bd954f4f9ce60fc8c6e521ba2cc1f173e6c0fc3b5611413"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/microinteractions.md",
+          "sha256": "e7ec31f08e58edcdb8986fc57d276466c1f7b08445756f3a7cf6f46e8b5a8c8e",
+          "upstream_sha256": "e7ec31f08e58edcdb8986fc57d276466c1f7b08445756f3a7cf6f46e8b5a8c8e"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/patterns.md",
+          "sha256": "bb15954cb04083c9a3b796dda5df5c33c9c05dddf2341d7befe2571e715f613b",
+          "upstream_sha256": "bb15954cb04083c9a3b796dda5df5c33c9c05dddf2341d7befe2571e715f613b"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/redesign.md",
+          "sha256": "cd3fc1dd10af22bb0374b41340fbab8f2b3be997ea5b63716da3d44ba0bb0552",
+          "upstream_sha256": "cd3fc1dd10af22bb0374b41340fbab8f2b3be997ea5b63716da3d44ba0bb0552"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/responsive.md",
+          "sha256": "7ed0cd54fda3351be9e7b5514ebf4a5306a837cf3d893b31e96c7fd490b348ea",
+          "upstream_sha256": "7ed0cd54fda3351be9e7b5514ebf4a5306a837cf3d893b31e96c7fd490b348ea"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/review-finish.md",
+          "sha256": "9d00de59e71ee2516212140b0512d6d2e90a120d4a328eeba9cb12396ff38d64",
+          "upstream_sha256": "9d00de59e71ee2516212140b0512d6d2e90a120d4a328eeba9cb12396ff38d64"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/review-hero.md",
+          "sha256": "e84702982bcad34fc8ef4aaf032a5482356912992ce72d84b12e05cd4a519fb2",
+          "upstream_sha256": "e84702982bcad34fc8ef4aaf032a5482356912992ce72d84b12e05cd4a519fb2"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/scroll-choreography.md",
+          "sha256": "809c0fc84011412766db10e3e14def2b3ce02f0452d7fb2e60adecfa85991393",
+          "upstream_sha256": "809c0fc84011412766db10e3e14def2b3ce02f0452d7fb2e60adecfa85991393"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/texture.md",
+          "sha256": "b5749c008fef0511188d491aec0c5556b19f6731b13539934ecc1cb584a2e756",
+          "upstream_sha256": "b5749c008fef0511188d491aec0c5556b19f6731b13539934ecc1cb584a2e756"
+        },
+        {
+          "path": ".agents/skills/hallmark/references/themes/README.md",
+          "sha256": "aece9d5f273ef6a4eb3e59833bc428c17232ad4ade1247637355636087d5264d",
+          "upstream_sha256": "aece9d5f273ef6a4eb3e59833bc428c17232ad4ade1247637355636087d5264d"
         },
         {
           "path": ".agents/skills/hallmark/references/themes/almanac.md",
@@ -804,11 +802,6 @@
           "upstream_sha256": "79c1b4b7297467d9a0d057ad790d475f4b88a41af1867172dfd77b951cda803a"
         },
         {
-          "path": ".agents/skills/hallmark/references/themes/README.md",
-          "sha256": "aece9d5f273ef6a4eb3e59833bc428c17232ad4ade1247637355636087d5264d",
-          "upstream_sha256": "aece9d5f273ef6a4eb3e59833bc428c17232ad4ade1247637355636087d5264d"
-        },
-        {
           "path": ".agents/skills/hallmark/references/themes/refract.md",
           "sha256": "74970c11c5759685610608fc569e18eb409f12ac479c3409c9156a8a352c5fdc",
           "upstream_sha256": "74970c11c5759685610608fc569e18eb409f12ac479c3409c9156a8a352c5fdc"
@@ -909,56 +902,6 @@
           "upstream_sha256": "f2e5e44e78ef3fb71a10c2a54706cbd7adafe904f907f6f7b845254d6a924ca0"
         },
         {
-          "path": ".agents/skills/hallmark/scripts/photos.json",
-          "sha256": "1ee6836583e8048400876351c0605bc3f08515fecfe68aca3712b9e75498bc65",
-          "upstream_sha256": "1ee6836583e8048400876351c0605bc3f08515fecfe68aca3712b9e75498bc65"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/picture.mjs",
-          "sha256": "21db01db66d393d58d2dd799e7614a6033d1a56891d9d9d8cae0c42ed42592c1",
-          "upstream_sha256": "21db01db66d393d58d2dd799e7614a6033d1a56891d9d9d8cae0c42ed42592c1"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/refcheck.mjs",
-          "sha256": "1cc43275139c4d2856ed43b04269b3f94252c298b5deb103aa862ed0d98e6017",
-          "upstream_sha256": "1cc43275139c4d2856ed43b04269b3f94252c298b5deb103aa862ed0d98e6017"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/reroll-exhaustion.test.mjs",
-          "sha256": "21072d8044e13e6eec47ceb711db05e4df34e847db3aab3e749864cbced48413",
-          "upstream_sha256": "21072d8044e13e6eec47ceb711db05e4df34e847db3aab3e749864cbced48413"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/sloplint-render.mjs",
-          "sha256": "228f14808cbf872ab6dcc5f4f9e8d58a5a9060028f1530bec80e24dbd12737f3",
-          "upstream_sha256": "228f14808cbf872ab6dcc5f4f9e8d58a5a9060028f1530bec80e24dbd12737f3"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/sloplint-render.test.mjs",
-          "sha256": "5acd02402b8ef867fee730191f96fec9018d9baeafa0afc2f54cf7519ea7e843",
-          "upstream_sha256": "5acd02402b8ef867fee730191f96fec9018d9baeafa0afc2f54cf7519ea7e843"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/sloplint.mjs",
-          "sha256": "23fb94903ae0e3b709019380443163bdc50390a246911e3423b83695e4bc8037",
-          "upstream_sha256": "23fb94903ae0e3b709019380443163bdc50390a246911e3423b83695e4bc8037"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/theme.mjs",
-          "sha256": "7c5cd6ea080e47b663967f2cce5c806e38acbc33eb77b6dce7585a9f2ea1a1a6",
-          "upstream_sha256": "7c5cd6ea080e47b663967f2cce5c806e38acbc33eb77b6dce7585a9f2ea1a1a6"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/theme.test.mjs",
-          "sha256": "0a164c3f671b2cf2df40184e4b3515d7d7cef45447f71d0c8a5eac762b3ab4ac",
-          "upstream_sha256": "0a164c3f671b2cf2df40184e4b3515d7d7cef45447f71d0c8a5eac762b3ab4ac"
-        },
-        {
-          "path": ".agents/skills/hallmark/scripts/fixtures/slopped.html",
-          "sha256": "f324387e624f20e10bea32fd4c29d53865c3b4c261e723dc7965ef48ea39466e",
-          "upstream_sha256": "f324387e624f20e10bea32fd4c29d53865c3b4c261e723dc7965ef48ea39466e"
-        },
-        {
           "path": ".agents/skills/hallmark/scripts/fixtures/exemplars/atmospheric.html",
           "sha256": "10a6bc8f44a8ad3e3874dddaf2444888d95efb4b3e72c6d403cd258259202f8d",
           "upstream_sha256": "10a6bc8f44a8ad3e3874dddaf2444888d95efb4b3e72c6d403cd258259202f8d"
@@ -1004,6 +947,11 @@
           "upstream_sha256": "6e9ad44ebca1d553b0f6a0096f613e3bd9800dbb222b42c4996a247dee08b72f"
         },
         {
+          "path": ".agents/skills/hallmark/scripts/fixtures/slopped.html",
+          "sha256": "f324387e624f20e10bea32fd4c29d53865c3b4c261e723dc7965ef48ea39466e",
+          "upstream_sha256": "f324387e624f20e10bea32fd4c29d53865c3b4c261e723dc7965ef48ea39466e"
+        },
+        {
           "path": ".agents/skills/hallmark/scripts/fixtures/tailwind-fail/Feature.vue",
           "sha256": "a0b1f3810f0b3621459d52921795a6c99f0dba53a9b0445cbf53e8529b801cf2",
           "upstream_sha256": "a0b1f3810f0b3621459d52921795a6c99f0dba53a9b0445cbf53e8529b801cf2"
@@ -1042,147 +990,297 @@
           "path": ".agents/skills/hallmark/scripts/fixtures/waiver/index.html",
           "sha256": "9ac592d4ea4fef4f33551b678ed9ce03570d8c3c8afaa23717446d41dbc106bc",
           "upstream_sha256": "9ac592d4ea4fef4f33551b678ed9ce03570d8c3c8afaa23717446d41dbc106bc"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/photos.json",
+          "sha256": "1ee6836583e8048400876351c0605bc3f08515fecfe68aca3712b9e75498bc65",
+          "upstream_sha256": "1ee6836583e8048400876351c0605bc3f08515fecfe68aca3712b9e75498bc65"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/picture.mjs",
+          "sha256": "21db01db66d393d58d2dd799e7614a6033d1a56891d9d9d8cae0c42ed42592c1",
+          "upstream_sha256": "21db01db66d393d58d2dd799e7614a6033d1a56891d9d9d8cae0c42ed42592c1"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/refcheck.mjs",
+          "sha256": "1cc43275139c4d2856ed43b04269b3f94252c298b5deb103aa862ed0d98e6017",
+          "upstream_sha256": "1cc43275139c4d2856ed43b04269b3f94252c298b5deb103aa862ed0d98e6017"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/reroll-exhaustion.test.mjs",
+          "sha256": "21072d8044e13e6eec47ceb711db05e4df34e847db3aab3e749864cbced48413",
+          "upstream_sha256": "21072d8044e13e6eec47ceb711db05e4df34e847db3aab3e749864cbced48413"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/sloplint-render.mjs",
+          "sha256": "228f14808cbf872ab6dcc5f4f9e8d58a5a9060028f1530bec80e24dbd12737f3",
+          "upstream_sha256": "228f14808cbf872ab6dcc5f4f9e8d58a5a9060028f1530bec80e24dbd12737f3"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/sloplint-render.test.mjs",
+          "sha256": "5acd02402b8ef867fee730191f96fec9018d9baeafa0afc2f54cf7519ea7e843",
+          "upstream_sha256": "5acd02402b8ef867fee730191f96fec9018d9baeafa0afc2f54cf7519ea7e843"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/sloplint.mjs",
+          "sha256": "23fb94903ae0e3b709019380443163bdc50390a246911e3423b83695e4bc8037",
+          "upstream_sha256": "23fb94903ae0e3b709019380443163bdc50390a246911e3423b83695e4bc8037"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/theme.mjs",
+          "sha256": "7c5cd6ea080e47b663967f2cce5c806e38acbc33eb77b6dce7585a9f2ea1a1a6",
+          "upstream_sha256": "7c5cd6ea080e47b663967f2cce5c806e38acbc33eb77b6dce7585a9f2ea1a1a6"
+        },
+        {
+          "path": ".agents/skills/hallmark/scripts/theme.test.mjs",
+          "sha256": "0a164c3f671b2cf2df40184e4b3515d7d7cef45447f71d0c8a5eac762b3ab4ac",
+          "upstream_sha256": "0a164c3f671b2cf2df40184e4b3515d7d7cef45447f71d0c8a5eac762b3ab4ac"
         }
       ]
     },
     {
       "name": "design-taste-frontend",
       "repo": "Leonxlnx/taste-skill",
-      "sha": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "sha": "8c8be5a24a8a75e803079bdc9424bafc6dd89e0b",
       "license": "MIT",
       "source_path": "skills/taste-skill",
       "install_path": ".agents/skills/design-taste-frontend",
-      "include": ["SKILL.md", "references/**", "LICENSE*"],
-      "transform": "hooks block removed (S78-R132) + prettier",
-      "review": "research/skill-reviews/taste-skill.md",
+      "include": [
+        "SKILL.md",
+        "references/**",
+        "LICENSE*"
+      ],
+      "transform": "strip-hooks-block",
       "installed_files": [
         {
           "path": ".agents/skills/design-taste-frontend/SKILL.md",
-          "sha256": "69fdc96123d6b32abdd0e219bfdfdf204dd5bb4420ffc58c7538a4472f49b9e2",
-          "upstream_sha256": "dfd1190acb78995c35294bc8bdd36aa14ce54aee9b0707ce9d6d12524209721f",
-          "installed_sha256": "69fdc96123d6b32abdd0e219bfdfdf204dd5bb4420ffc58c7538a4472f49b9e2",
-          "transform": "hooks block removed (S78-R132) + prettier"
+          "sha256": "2cb456935a57f7a0aed72e473be4c3965dbc5e9ca31910803d541b9dc47a4823",
+          "upstream_sha256": "eb02bf1f1b24813f44bcf548d7036327dd0860379e2fc8699a2b1bbfb8c71e78"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/architecture.md",
+          "sha256": "1e88ef0f0c227c8729533321d22d718e5dc2bc16776fc2ae8b2a45e5995b9c06",
+          "upstream_sha256": "1e88ef0f0c227c8729533321d22d718e5dc2bc16776fc2ae8b2a45e5995b9c06"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/backgrounds.md",
-          "sha256": "ab1a82714df108547f043b50e2ea143709ee57864e607796a49c28bcb473446f",
-          "upstream_sha256": "ab1a82714df108547f043b50e2ea143709ee57864e607796a49c28bcb473446f"
+          "sha256": "53c7bec356ef4ae0de2050ebd1e1624dc40913c3280af29cc5606dd7d2c0fcef",
+          "upstream_sha256": "53c7bec356ef4ae0de2050ebd1e1624dc40913c3280af29cc5606dd7d2c0fcef"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/cards.md",
-          "sha256": "7c04442a2be55dbdeb08cd997ce998e5891756eb2dcf7d79a83e81932d4127c4",
-          "upstream_sha256": "7c04442a2be55dbdeb08cd997ce998e5891756eb2dcf7d79a83e81932d4127c4"
+          "sha256": "2cc98457a75dc56699b94ad8557e6bb27bc84413615ef5241ee129f2f55f4a99",
+          "upstream_sha256": "2cc98457a75dc56699b94ad8557e6bb27bc84413615ef5241ee129f2f55f4a99"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/compose.md",
+          "sha256": "c318b2bcdc00ac7ec3af9f463a3783ba0567a6b19563d8a2e970919e89608583",
+          "upstream_sha256": "c318b2bcdc00ac7ec3af9f463a3783ba0567a6b19563d8a2e970919e89608583"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/copy-moves.md",
-          "sha256": "914a96b5c87c350c88d495966c656138611aaddf83be46f338f89d0c40efe651",
-          "upstream_sha256": "914a96b5c87c350c88d495966c656138611aaddf83be46f338f89d0c40efe651"
+          "sha256": "1d65eccdab5630c8b386374acd91da619cebe751caf672dd846414a9ceead6c2",
+          "upstream_sha256": "1d65eccdab5630c8b386374acd91da619cebe751caf672dd846414a9ceead6c2"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/copy-registers.md",
-          "sha256": "a28ad8e4cacde8a716cf8998afbf28a17404f56024c11a2d5a86803309638426",
-          "upstream_sha256": "a28ad8e4cacde8a716cf8998afbf28a17404f56024c11a2d5a86803309638426"
+          "sha256": "e40c3c65b2c70e4d569cd8812176bd27693e72001ed027bfe85f4b615597ca7a",
+          "upstream_sha256": "e40c3c65b2c70e4d569cd8812176bd27693e72001ed027bfe85f4b615597ca7a"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/copy-tells.md",
-          "sha256": "291f7a3cee34c4361bfc8947839ae194c29483c4da443f90d557d5c94f8d1576",
-          "upstream_sha256": "291f7a3cee34c4361bfc8947839ae194c29483c4da443f90d557d5c94f8d1576"
+          "sha256": "653b995b3385940c0daac3ce841207d6d035829c7176a535a972033ab73892a6",
+          "upstream_sha256": "653b995b3385940c0daac3ce841207d6d035829c7176a535a972033ab73892a6"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/copy-voice.md",
-          "sha256": "95a7c24fa6d7d65e46e2e4bd1fb37335770dd83f3560e8b5d47ece454df74020",
-          "upstream_sha256": "95a7c24fa6d7d65e46e2e4bd1fb37335770dd83f3560e8b5d47ece454df74020"
+          "sha256": "91cf956ef270ae985e45d8c7d01289fa331fcd170b574210a41733c0474e7d22",
+          "upstream_sha256": "91cf956ef270ae985e45d8c7d01289fa331fcd170b574210a41733c0474e7d22"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/copy.md",
-          "sha256": "467f1fce14dfbc5c8cb482187f7c96a9ba6f1377284d8db284aeb40c122fd0f3",
-          "upstream_sha256": "467f1fce14dfbc5c8cb482187f7c96a9ba6f1377284d8db284aeb40c122fd0f3"
+          "sha256": "36e7263b4adb69a94776ec759d03024ac3b75466b0100894fc45c7cd2b3ca0de",
+          "upstream_sha256": "36e7263b4adb69a94776ec759d03024ac3b75466b0100894fc45c7cd2b3ca0de"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/craft-checklist.json",
+          "sha256": "52a67c1c5ba567efa1a917b0487b4aecfa2b2dc01e06a02679feb9c06e9252fc",
+          "upstream_sha256": "52a67c1c5ba567efa1a917b0487b4aecfa2b2dc01e06a02679feb9c06e9252fc"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/craft.md",
+          "sha256": "b27117a9192d8c7aab1fdec836b0178c8ba1621177c97f53bbc48b2e34303384",
+          "upstream_sha256": "b27117a9192d8c7aab1fdec836b0178c8ba1621177c97f53bbc48b2e34303384"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/diagrams.md",
-          "sha256": "c72fc95f2330999b2ac3e96a54bbf6368554e316d505267d2f5afefe7d8981a1",
-          "upstream_sha256": "c72fc95f2330999b2ac3e96a54bbf6368554e316d505267d2f5afefe7d8981a1"
+          "sha256": "1390b5a5a50ff5cc63c574124a056f69ce4e08f7ffa381d4414868d86f50c778",
+          "upstream_sha256": "1390b5a5a50ff5cc63c574124a056f69ce4e08f7ffa381d4414868d86f50c778"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/drawing.md",
+          "sha256": "36aad270185ad820853a6eead4d2b136348ea68fb77b5e7b2da7cf143c978a6a",
+          "upstream_sha256": "36aad270185ad820853a6eead4d2b136348ea68fb77b5e7b2da7cf143c978a6a"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/effects-creative.md",
-          "sha256": "f25b1da01116cc7aaf66aa0113c762b5c9f44e350cbe917b903de8f970594236",
-          "upstream_sha256": "f25b1da01116cc7aaf66aa0113c762b5c9f44e350cbe917b903de8f970594236"
+          "sha256": "34a45ec1a8336d66bb5d27b7f3f79e6ca1f1afb9b059f5262728855d27053d09",
+          "upstream_sha256": "34a45ec1a8336d66bb5d27b7f3f79e6ca1f1afb9b059f5262728855d27053d09"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/effects-objects.md",
-          "sha256": "eb6fe745ae9ac405e68a7ac74cd0367fa62b8cc2363f1816ce78aa4259734aa7",
-          "upstream_sha256": "eb6fe745ae9ac405e68a7ac74cd0367fa62b8cc2363f1816ce78aa4259734aa7"
+          "sha256": "27855246366c2090ab52c2a00889fbf823d0ebb26b0479e8fb28df848ee37769",
+          "upstream_sha256": "27855246366c2090ab52c2a00889fbf823d0ebb26b0479e8fb28df848ee37769"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/effects-usage.md",
-          "sha256": "f0075f3999f75004c2e22644ae45a3c32547422389a8ecb381cd0f887902068f",
-          "upstream_sha256": "f0075f3999f75004c2e22644ae45a3c32547422389a8ecb381cd0f887902068f"
+          "sha256": "1761076f31ef2b36d8ca7c0bc11aa235346c9ddf821665f0cba0b98e716c8193",
+          "upstream_sha256": "1761076f31ef2b36d8ca7c0bc11aa235346c9ddf821665f0cba0b98e716c8193"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/expressive.md",
+          "sha256": "ae82a20c12ecd2c822e2116294d0b48b48578822753d2df76833bd2ce425bba4",
+          "upstream_sha256": "ae82a20c12ecd2c822e2116294d0b48b48578822753d2df76833bd2ce425bba4"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/frameworks.md",
+          "sha256": "3bda2f1ddc1e99b3d5c1a9166352804a8d6eb7f9ec36f51f38b79b4d5c121b8c",
+          "upstream_sha256": "3bda2f1ddc1e99b3d5c1a9166352804a8d6eb7f9ec36f51f38b79b4d5c121b8c"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/gate.md",
-          "sha256": "73472effb1cd71eda01be27872935a2acd274c57792fd085ab4773418dca7686",
-          "upstream_sha256": "73472effb1cd71eda01be27872935a2acd274c57792fd085ab4773418dca7686"
+          "sha256": "4ee3973f841b7b67c91d4c73957ddd8c9ac5461eb226d21bf3c41ba61d1e713e",
+          "upstream_sha256": "4ee3973f841b7b67c91d4c73957ddd8c9ac5461eb226d21bf3c41ba61d1e713e"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/grounds.md",
+          "sha256": "a28a05c2a3c1df29fb893cb666ba1bb4788377f6df1df011380f98ca956a2ada",
+          "upstream_sha256": "a28a05c2a3c1df29fb893cb666ba1bb4788377f6df1df011380f98ca956a2ada"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/icons.md",
-          "sha256": "e037260c32216b0e3ffa7deb7d03cd9d195772c66d3436783a09337d41eefb0b",
-          "upstream_sha256": "e037260c32216b0e3ffa7deb7d03cd9d195772c66d3436783a09337d41eefb0b"
+          "sha256": "25df91a38efdcff5da32658c40b31be27685fff43405129e1546c24cf43806d3",
+          "upstream_sha256": "25df91a38efdcff5da32658c40b31be27685fff43405129e1546c24cf43806d3"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/interactions.md",
+          "sha256": "1fafae22314ffb869bbbdc84f14a44d59f0f818bf57c8311bcc0f23642bd9adf",
+          "upstream_sha256": "1fafae22314ffb869bbbdc84f14a44d59f0f818bf57c8311bcc0f23642bd9adf"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/kit.md",
+          "sha256": "13c1524f2075b829a297a3d80f03591717eadd13b470487f18c7677636627b3b",
+          "upstream_sha256": "13c1524f2075b829a297a3d80f03591717eadd13b470487f18c7677636627b3b"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/layout-v4.md",
-          "sha256": "811e0e44d74e38fb4f2691889acd6896916ef3c17cc43fc967a7d77f7884d647",
-          "upstream_sha256": "811e0e44d74e38fb4f2691889acd6896916ef3c17cc43fc967a7d77f7884d647"
+          "sha256": "055e5b3fd19ccc053c84f0ff32147f241d64f8f027dd6562df6483bfd93a7c91",
+          "upstream_sha256": "055e5b3fd19ccc053c84f0ff32147f241d64f8f027dd6562df6483bfd93a7c91"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/layouts.md",
+          "sha256": "6c0c3f2e5ffcb4d10c7b634dce2467c4932d62eac87b055760e41c30846fdbf8",
+          "upstream_sha256": "6c0c3f2e5ffcb4d10c7b634dce2467c4932d62eac87b055760e41c30846fdbf8"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/library.md",
+          "sha256": "e613f960af22f7de315b5b033fcf2c27a97d75a7d675351586d544870f7570c6",
+          "upstream_sha256": "e613f960af22f7de315b5b033fcf2c27a97d75a7d675351586d544870f7570c6"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/mockups.md",
+          "sha256": "3917668a943531fb4968740ee8e05ac82ec5dcb08a0b9fe209a786f7f10b4dd1",
+          "upstream_sha256": "3917668a943531fb4968740ee8e05ac82ec5dcb08a0b9fe209a786f7f10b4dd1"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/moments.md",
-          "sha256": "2e831763b7a57d202c69cecef8aca60c5e32d5190adb31b9918b0ce81ccf313f",
-          "upstream_sha256": "2e831763b7a57d202c69cecef8aca60c5e32d5190adb31b9918b0ce81ccf313f"
+          "sha256": "9da517d43f1225981b1bc66b85dc3157ee97967fd5c78f7845ae77f1bebf5b0b",
+          "upstream_sha256": "9da517d43f1225981b1bc66b85dc3157ee97967fd5c78f7845ae77f1bebf5b0b"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/motion.md",
-          "sha256": "650a82494c1acaad70a50e232bd4820d5b4c48facc999703203a27af6f5a42ef",
-          "upstream_sha256": "650a82494c1acaad70a50e232bd4820d5b4c48facc999703203a27af6f5a42ef"
+          "sha256": "6f2c14fdcb5a0ea19e114a9a978d7ecaf3c62ebeb27b299058c1d38cc95f7bb8",
+          "upstream_sha256": "6f2c14fdcb5a0ea19e114a9a978d7ecaf3c62ebeb27b299058c1d38cc95f7bb8"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/perf.md",
-          "sha256": "c42fd193fc5d6458db12d6703500a7b97c7ae49533c1d67784b4099033911854",
-          "upstream_sha256": "c42fd193fc5d6458db12d6703500a7b97c7ae49533c1d67784b4099033911854"
+          "sha256": "ba385eb2f451946a361e92ca328475c4f9b4e381b15c701ba44cce407015a2de",
+          "upstream_sha256": "ba385eb2f451946a361e92ca328475c4f9b4e381b15c701ba44cce407015a2de"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/photos.md",
-          "sha256": "1a7756edbed7cb8abc10f813c312fc431b29b9c90e1d041e36dc3ab5c51c0af5",
-          "upstream_sha256": "1a7756edbed7cb8abc10f813c312fc431b29b9c90e1d041e36dc3ab5c51c0af5"
+          "sha256": "809662987cfab750903f070415a565371eb8cb01076a5d8ee3b5585e26e2130d",
+          "upstream_sha256": "809662987cfab750903f070415a565371eb8cb01076a5d8ee3b5585e26e2130d"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/picture-idea.md",
+          "sha256": "2b408125086fed9a12324fa3a4220f5ed9864b9f19d0e30633fbbfa9739eae96",
+          "upstream_sha256": "2b408125086fed9a12324fa3a4220f5ed9864b9f19d0e30633fbbfa9739eae96"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/scene.md",
+          "sha256": "ef7f227b52fd14c75e72c5efb6d9a8a240241cdb284532bedf489eb560862853",
+          "upstream_sha256": "ef7f227b52fd14c75e72c5efb6d9a8a240241cdb284532bedf489eb560862853"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/scenes.md",
-          "sha256": "0e6a03aef359b1d5f913b2b27e28493cdad1a1053dbdc3a546ec6946545d6fea",
-          "upstream_sha256": "0e6a03aef359b1d5f913b2b27e28493cdad1a1053dbdc3a546ec6946545d6fea"
+          "sha256": "4f5b5725e6fda9b5129b34059a76dc4249ee224d14045b48d359bf4e9d71fff4",
+          "upstream_sha256": "4f5b5725e6fda9b5129b34059a76dc4249ee224d14045b48d359bf4e9d71fff4"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/sections-library.md",
-          "sha256": "0f74dc7084c26a0b3502bbe56996fcff949f024ba4d9063deeb7432e9642e1a4",
-          "upstream_sha256": "0f74dc7084c26a0b3502bbe56996fcff949f024ba4d9063deeb7432e9642e1a4"
+          "sha256": "32a06a04a50dec5d750de8ce64967ca1aa070f375ca5d244108f3ab416a34325",
+          "upstream_sha256": "32a06a04a50dec5d750de8ce64967ca1aa070f375ca5d244108f3ab416a34325"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/sections.md",
-          "sha256": "9ab936ecf9335877e852ae191c9a16d2742dd65ca77d72d1c9c4c7ddc240ab00",
-          "upstream_sha256": "9ab936ecf9335877e852ae191c9a16d2742dd65ca77d72d1c9c4c7ddc240ab00"
+          "sha256": "2064c2a84b5372180cd1aaa1ad93e9cab21cf71ab839d3fd3d325e4a1b61ac8d",
+          "upstream_sha256": "2064c2a84b5372180cd1aaa1ad93e9cab21cf71ab839d3fd3d325e4a1b61ac8d"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/story.md",
+          "sha256": "3fd9b804b6e98648e68636dab6dd730fef6223d2fbdd446cc16c12702910810d",
+          "upstream_sha256": "3fd9b804b6e98648e68636dab6dd730fef6223d2fbdd446cc16c12702910810d"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/studio.md",
+          "sha256": "01ba455f44f7e71264b7ffa0d177cb8a53bd30498ca9043fbb6ee37c04927986",
+          "upstream_sha256": "01ba455f44f7e71264b7ffa0d177cb8a53bd30498ca9043fbb6ee37c04927986"
         },
         {
           "path": ".agents/skills/design-taste-frontend/references/system.md",
-          "sha256": "fe8416963528e087a783055606cbfeda7da68e2d46c84c8d8b00d28e89036646",
-          "upstream_sha256": "fe8416963528e087a783055606cbfeda7da68e2d46c84c8d8b00d28e89036646"
+          "sha256": "e590dcaf21b6d65cd3197e8c3d3c8f77c6e120bd2c16ff915c9d17a436b237b1",
+          "upstream_sha256": "e590dcaf21b6d65cd3197e8c3d3c8f77c6e120bd2c16ff915c9d17a436b237b1"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/three.md",
+          "sha256": "b8a284e7127aab39e675bbfee36da44b5793accb0dc02406482866546382ea50",
+          "upstream_sha256": "b8a284e7127aab39e675bbfee36da44b5793accb0dc02406482866546382ea50"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/tools.md",
+          "sha256": "3eb88e721cc66c3ef0b978b502f78e5ea43527b0330dd86e49e8b19ff6c53c0e",
+          "upstream_sha256": "3eb88e721cc66c3ef0b978b502f78e5ea43527b0330dd86e49e8b19ff6c53c0e"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/type-elements.md",
+          "sha256": "9c58964e6bae722e62ef11fa1ea54a19ac27b3f835724a64a99d1e069ce7fbd0",
+          "upstream_sha256": "9c58964e6bae722e62ef11fa1ea54a19ac27b3f835724a64a99d1e069ce7fbd0"
+        },
+        {
+          "path": ".agents/skills/design-taste-frontend/references/writing.md",
+          "sha256": "def894c477143fc7d9f838b5e0e8de596bbc5324eb55cef98a2951a5ea21a70d",
+          "upstream_sha256": "def894c477143fc7d9f838b5e0e8de596bbc5324eb55cef98a2951a5ea21a70d"
         }
       ]
     },
     {
       "name": "baseline-ui",
-      "repo": "ibelick/ui-skills",
-      "sha": "8185e64690b8f5e4e7a18df600ea2e67cf3a7128",
+      "repo": "ibelick/skills",
+      "sha": "1018bb9fe75e137c110331b1839bac86e767180b",
       "license": "MIT",
       "source_path": "skills/baseline-ui",
       "install_path": ".agents/skills/baseline-ui",
-      "review": "research/skill-reviews/baseline-ui.md",
       "installed_files": [
         {
           "path": ".agents/skills/baseline-ui/SKILL.md",
@@ -1192,43 +1290,42 @@
       ]
     },
     {
-      "name": "better-suite",
-      "repo": "jakubkrehel/skills",
-      "sha": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578",
-      "license": "MIT",
-      "source_paths": [
-        "skills/better-interface",
-        "skills/better-accessibility",
-        "skills/better-layout",
-        "skills/better-writing",
-        "skills/better-typography",
-        "skills/better-colors",
-        "skills/better-ui",
-        "skills/better-motion",
-        "skills/interface-review"
-      ],
-      "install_path": ".agents/skills/<same name>",
-      "review": "research/skill-reviews/better-interface-suite.md",
+      "name": "agent-browser",
+      "repo": "vercel-labs/agent-browser",
+      "sha": "04a1760c08d130cb8d2da1073d1f9cb5a7b6503d",
+      "license": "Apache-2.0",
+      "source_path": "skills/agent-browser",
+      "install_path": ".agents/skills/agent-browser",
       "installed_files": [
         {
-          "path": ".agents/skills/better-interface/review-format.md",
-          "sha256": "ff821037f220f3c7826a0a79b46b08744f050ce7574b3082d0ae2aadd7929486",
-          "upstream_sha256": "ff821037f220f3c7826a0a79b46b08744f050ce7574b3082d0ae2aadd7929486"
+          "path": ".agents/skills/agent-browser/SKILL.md",
+          "sha256": "f580ea8fa68b37f090f99aafac2c0e870a8fe3fe2dae66506138e91eb8f0ec7f",
+          "upstream_sha256": "f580ea8fa68b37f090f99aafac2c0e870a8fe3fe2dae66506138e91eb8f0ec7f"
+        }
+      ]
+    },
+    {
+      "name": "better-accessibility",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/better-accessibility",
+      "install_path": ".agents/skills/better-accessibility",
+      "installed_files": [
+        {
+          "path": ".agents/skills/better-accessibility/SKILL.md",
+          "sha256": "b877045bfa3f76883c509c7d7db0daf01dd3fbe819b20bf91329bd4714fcb145",
+          "upstream_sha256": "b877045bfa3f76883c509c7d7db0daf01dd3fbe819b20bf91329bd4714fcb145"
         },
         {
-          "path": ".agents/skills/better-interface/SKILL.md",
-          "sha256": "4288c45f3de8c3bb72492fe53a32aba601e30d62f195d990dcc204ec9e566acd",
-          "upstream_sha256": "4288c45f3de8c3bb72492fe53a32aba601e30d62f195d990dcc204ec9e566acd"
-        },
-        {
-          "path": ".agents/skills/better-interface/agents/openai.yaml",
-          "sha256": "f221dd2e66944a362aececb78fc5ca752b36a2735189a4a7b56133bb3beac127",
-          "upstream_sha256": "f221dd2e66944a362aececb78fc5ca752b36a2735189a4a7b56133bb3beac127"
+          "path": ".agents/skills/better-accessibility/agents/openai.yaml",
+          "sha256": "f339cf4a6c29224f312c3cc563d4879d99c949f5f725fee1d38bf5bf9abae63d",
+          "upstream_sha256": "f339cf4a6c29224f312c3cc563d4879d99c949f5f725fee1d38bf5bf9abae63d"
         },
         {
           "path": ".agents/skills/better-accessibility/focus-and-keyboard.md",
-          "sha256": "a6ea12cb17c45be91e7eba6ae49a7e48ecedd8a57987550ce40d6d47409e0d61",
-          "upstream_sha256": "a6ea12cb17c45be91e7eba6ae49a7e48ecedd8a57987550ce40d6d47409e0d61"
+          "sha256": "fb45c007fb47ba389a24d3ff6cbb741fc72cfb12341f95b28228a1f70d249f33",
+          "upstream_sha256": "fb45c007fb47ba389a24d3ff6cbb741fc72cfb12341f95b28228a1f70d249f33"
         },
         {
           "path": ".agents/skills/better-accessibility/forms.md",
@@ -1242,8 +1339,8 @@
         },
         {
           "path": ".agents/skills/better-accessibility/motion-and-zoom.md",
-          "sha256": "a20bd92135fb3df438996f61cd5ba1a1ccd986692d12d316431022055a71c975",
-          "upstream_sha256": "a20bd92135fb3df438996f61cd5ba1a1ccd986692d12d316431022055a71c975"
+          "sha256": "cea65d5b2329d868176eab3db242ce31986878532cd447e7669a3c41d797818f",
+          "upstream_sha256": "cea65d5b2329d868176eab3db242ce31986878532cd447e7669a3c41d797818f"
         },
         {
           "path": ".agents/skills/better-accessibility/reporting.md",
@@ -1252,43 +1349,28 @@
         },
         {
           "path": ".agents/skills/better-accessibility/screen-readers.md",
-          "sha256": "b43f2ce79a1e756713b448558e9f4a11b196b5173ba93fde84d3119f4575323b",
-          "upstream_sha256": "b43f2ce79a1e756713b448558e9f4a11b196b5173ba93fde84d3119f4575323b"
+          "sha256": "30d671bebda83a2d1db1ecce74213a5d209b5a1b936c2225f364dc42af1d1644",
+          "upstream_sha256": "30d671bebda83a2d1db1ecce74213a5d209b5a1b936c2225f364dc42af1d1644"
         },
         {
           "path": ".agents/skills/better-accessibility/semantics-and-aria.md",
-          "sha256": "edc6db0f08296af3e3e282932a89c83b397a89e03f43c48ecc579bc8ce3ece88",
-          "upstream_sha256": "edc6db0f08296af3e3e282932a89c83b397a89e03f43c48ecc579bc8ce3ece88"
-        },
-        {
-          "path": ".agents/skills/better-accessibility/SKILL.md",
-          "sha256": "3f102a4e809543f701ba0e9209e92f8b8b9e3bf7b05d0a65f6a0d448e8fff6cb",
-          "upstream_sha256": "3f102a4e809543f701ba0e9209e92f8b8b9e3bf7b05d0a65f6a0d448e8fff6cb"
-        },
-        {
-          "path": ".agents/skills/better-accessibility/agents/openai.yaml",
-          "sha256": "f339cf4a6c29224f312c3cc563d4879d99c949f5f725fee1d38bf5bf9abae63d",
-          "upstream_sha256": "f339cf4a6c29224f312c3cc563d4879d99c949f5f725fee1d38bf5bf9abae63d"
-        },
-        {
-          "path": ".agents/skills/better-layout/grouping-and-alignment.md",
-          "sha256": "26e19a50b9534a3558f79a3055baf560a890a62e4b52f310f4ca937936925298",
-          "upstream_sha256": "26e19a50b9534a3558f79a3055baf560a890a62e4b52f310f4ca937936925298"
-        },
-        {
-          "path": ".agents/skills/better-layout/reporting.md",
-          "sha256": "20676c6a95a9b3dac237de24d13b3400d9cb61b428174da3f599baaca6ea32b3",
-          "upstream_sha256": "20676c6a95a9b3dac237de24d13b3400d9cb61b428174da3f599baaca6ea32b3"
-        },
+          "sha256": "69708df3158a90dbeafbed8f11c54c8fb5fc1297078460def3a29edf0354f5c3",
+          "upstream_sha256": "69708df3158a90dbeafbed8f11c54c8fb5fc1297078460def3a29edf0354f5c3"
+        }
+      ]
+    },
+    {
+      "name": "better-layout",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/better-layout",
+      "install_path": ".agents/skills/better-layout",
+      "installed_files": [
         {
           "path": ".agents/skills/better-layout/SKILL.md",
-          "sha256": "cf71bcd8fe55aa4cd090ac5deebf550a91c00540d5b95cf66931ffff68248369",
-          "upstream_sha256": "cf71bcd8fe55aa4cd090ac5deebf550a91c00540d5b95cf66931ffff68248369"
-        },
-        {
-          "path": ".agents/skills/better-layout/spacing-and-adaptivity.md",
-          "sha256": "42240feb74a1b6d79e41d126d3ac46bd336e2ca3a43c2d13d3f33f56b4adcbc7",
-          "upstream_sha256": "42240feb74a1b6d79e41d126d3ac46bd336e2ca3a43c2d13d3f33f56b4adcbc7"
+          "sha256": "9aa6aa449d27762b0a16300237a3f63fbb4b86c8e894803ff302fd81e8f4a1a1",
+          "upstream_sha256": "9aa6aa449d27762b0a16300237a3f63fbb4b86c8e894803ff302fd81e8f4a1a1"
         },
         {
           "path": ".agents/skills/better-layout/agents/openai.yaml",
@@ -1296,29 +1378,44 @@
           "upstream_sha256": "d68a82db5a435b58f6ff9b42abbfdbae56920dbe5790073e894554a97290291e"
         },
         {
-          "path": ".agents/skills/better-writing/patterns.md",
-          "sha256": "d2202832ff6754f8d244566051e198565e1a466aee87596fe48783e86743063b",
-          "upstream_sha256": "d2202832ff6754f8d244566051e198565e1a466aee87596fe48783e86743063b"
+          "path": ".agents/skills/better-layout/grouping-and-alignment.md",
+          "sha256": "f53cb1589d11fec70f15d17b1d9921f4f6eb05434a1eb38ecc5e56a816880783",
+          "upstream_sha256": "f53cb1589d11fec70f15d17b1d9921f4f6eb05434a1eb38ecc5e56a816880783"
         },
         {
-          "path": ".agents/skills/better-writing/reporting.md",
-          "sha256": "29e39a6277a2c59beb230253d45fa18516773e567a6ba8b0ecce6e483acf6418",
-          "upstream_sha256": "29e39a6277a2c59beb230253d45fa18516773e567a6ba8b0ecce6e483acf6418"
+          "path": ".agents/skills/better-layout/reporting.md",
+          "sha256": "20676c6a95a9b3dac237de24d13b3400d9cb61b428174da3f599baaca6ea32b3",
+          "upstream_sha256": "20676c6a95a9b3dac237de24d13b3400d9cb61b428174da3f599baaca6ea32b3"
         },
         {
-          "path": ".agents/skills/better-writing/SKILL.md",
-          "sha256": "8f5ff4db8f8c6efa50573251db6dcd9dbaa3eac3d56e7ce6a2b92227bdea811d",
-          "upstream_sha256": "8f5ff4db8f8c6efa50573251db6dcd9dbaa3eac3d56e7ce6a2b92227bdea811d"
+          "path": ".agents/skills/better-layout/spacing-and-adaptivity.md",
+          "sha256": "bc9889e99e89d032c88a394f2d80be47a20b3eee37c66d903c57b3aa968a5fe6",
+          "upstream_sha256": "bc9889e99e89d032c88a394f2d80be47a20b3eee37c66d903c57b3aa968a5fe6"
+        }
+      ]
+    },
+    {
+      "name": "better-typography",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/better-typography",
+      "install_path": ".agents/skills/better-typography",
+      "installed_files": [
+        {
+          "path": ".agents/skills/better-typography/SKILL.md",
+          "sha256": "a2f7662c872ebdb709270be886ab571e049a97eaf83e492b8e2a4cf33743221d",
+          "upstream_sha256": "a2f7662c872ebdb709270be886ab571e049a97eaf83e492b8e2a4cf33743221d"
         },
         {
-          "path": ".agents/skills/better-writing/agents/openai.yaml",
-          "sha256": "2066a1f9677d1779858fee3c523d9a36fc12202bcd39b43f2003ec42c60d5d9c",
-          "upstream_sha256": "2066a1f9677d1779858fee3c523d9a36fc12202bcd39b43f2003ec42c60d5d9c"
+          "path": ".agents/skills/better-typography/agents/openai.yaml",
+          "sha256": "ae21fab2026dbef03b11dc9ecb1d86e205c02be28cedb00d6384d641c326acb6",
+          "upstream_sha256": "ae21fab2026dbef03b11dc9ecb1d86e205c02be28cedb00d6384d641c326acb6"
         },
         {
           "path": ".agents/skills/better-typography/choosing-fonts.md",
-          "sha256": "22dc5a65cd667fea63c6947a16e7d4cc0f87250bace5887e52d5c27f5db144ab",
-          "upstream_sha256": "22dc5a65cd667fea63c6947a16e7d4cc0f87250bace5887e52d5c27f5db144ab"
+          "sha256": "e572918f840bae6d86f1d4eaf78e1f44aaf999506b1b70aca358e8fde2f829c5",
+          "upstream_sha256": "e572918f840bae6d86f1d4eaf78e1f44aaf999506b1b70aca358e8fde2f829c5"
         },
         {
           "path": ".agents/skills/better-typography/css-cheat-sheet.md",
@@ -1327,8 +1424,8 @@
         },
         {
           "path": ".agents/skills/better-typography/details-and-accessibility.md",
-          "sha256": "045a5005c6268f19db6e8af923719d2ffaf46f191fb8185df66221d7fae30950",
-          "upstream_sha256": "045a5005c6268f19db6e8af923719d2ffaf46f191fb8185df66221d7fae30950"
+          "sha256": "28df728e414cdebda7257e88eb4f7713104cc2eb6dae070227cb43883976d819",
+          "upstream_sha256": "28df728e414cdebda7257e88eb4f7713104cc2eb6dae070227cb43883976d819"
         },
         {
           "path": ".agents/skills/better-typography/reporting.md",
@@ -1336,14 +1433,9 @@
           "upstream_sha256": "faa8697c8be806a7ea06af05e4b68d027e7d7693543b2e721c31f33969c08e11"
         },
         {
-          "path": ".agents/skills/better-typography/SKILL.md",
-          "sha256": "a2f7662c872ebdb709270be886ab571e049a97eaf83e492b8e2a4cf33743221d",
-          "upstream_sha256": "a2f7662c872ebdb709270be886ab571e049a97eaf83e492b8e2a4cf33743221d"
-        },
-        {
           "path": ".agents/skills/better-typography/spacing-and-sizing.md",
-          "sha256": "0e9c0ca44f3abf76a0fd67ca31bc711673bb0f4a22866aacb29606cfff045477",
-          "upstream_sha256": "0e9c0ca44f3abf76a0fd67ca31bc711673bb0f4a22866aacb29606cfff045477"
+          "sha256": "ffc3457cf1b7bf0cb052ab9fb94ec31f1a692d5412800c8f881caa94532ba8ad",
+          "upstream_sha256": "ffc3457cf1b7bf0cb052ab9fb94ec31f1a692d5412800c8f881caa94532ba8ad"
         },
         {
           "path": ".agents/skills/better-typography/variable-fonts-and-opentype.md",
@@ -1354,21 +1446,36 @@
           "path": ".agents/skills/better-typography/wrapping-and-punctuation.md",
           "sha256": "02255ccfbeef7a37a2181a56e9795f00b04378105600eed88dbe8173b98a7c55",
           "upstream_sha256": "02255ccfbeef7a37a2181a56e9795f00b04378105600eed88dbe8173b98a7c55"
+        }
+      ]
+    },
+    {
+      "name": "better-colors",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/better-colors",
+      "install_path": ".agents/skills/better-colors",
+      "installed_files": [
+        {
+          "path": ".agents/skills/better-colors/SKILL.md",
+          "sha256": "f5cd79f498a8b2c8436d3cf44fe07891b0246dd7defabd738b6540d387fc3e97",
+          "upstream_sha256": "f5cd79f498a8b2c8436d3cf44fe07891b0246dd7defabd738b6540d387fc3e97"
         },
         {
-          "path": ".agents/skills/better-typography/agents/openai.yaml",
-          "sha256": "ae21fab2026dbef03b11dc9ecb1d86e205c02be28cedb00d6384d641c326acb6",
-          "upstream_sha256": "ae21fab2026dbef03b11dc9ecb1d86e205c02be28cedb00d6384d641c326acb6"
+          "path": ".agents/skills/better-colors/agents/openai.yaml",
+          "sha256": "0be49031eea924c445c6c8fe5b067239b384e0a30e613e21a8efbffaaf7cec56",
+          "upstream_sha256": "0be49031eea924c445c6c8fe5b067239b384e0a30e613e21a8efbffaaf7cec56"
         },
         {
           "path": ".agents/skills/better-colors/color-formats.md",
-          "sha256": "2cdb8bda683d3742bb511adc272f0481e0aa808f3289e6f7fb1ae0abec529ae3",
-          "upstream_sha256": "2cdb8bda683d3742bb511adc272f0481e0aa808f3289e6f7fb1ae0abec529ae3"
+          "sha256": "4aa6f32634288e9a5188f800266d5a5f5cda40a71cfb7c0f7c013b1de657ba63",
+          "upstream_sha256": "4aa6f32634288e9a5188f800266d5a5f5cda40a71cfb7c0f7c013b1de657ba63"
         },
         {
           "path": ".agents/skills/better-colors/color-usage.md",
-          "sha256": "1edd771bdb4cf07396f4213ca19565f987775f28cd2c83f3f0a34cc89d159257",
-          "upstream_sha256": "1edd771bdb4cf07396f4213ca19565f987775f28cd2c83f3f0a34cc89d159257"
+          "sha256": "bb4b2268542ad61442f98ce253ab87a0ba82d6c838a1d45667ddb1ad89545931",
+          "upstream_sha256": "bb4b2268542ad61442f98ce253ab87a0ba82d6c838a1d45667ddb1ad89545931"
         },
         {
           "path": ".agents/skills/better-colors/contrast.md",
@@ -1377,13 +1484,13 @@
         },
         {
           "path": ".agents/skills/better-colors/palette-generation.md",
-          "sha256": "cebc6415e7952271a14442d96ca73b5646fe7e67502b186cc5e9a9652d58d2ec",
-          "upstream_sha256": "cebc6415e7952271a14442d96ca73b5646fe7e67502b186cc5e9a9652d58d2ec"
+          "sha256": "6ce33ebb67e5676efccd29f9f8e69a654a718c78ac925867d73a632b66ad55fc",
+          "upstream_sha256": "6ce33ebb67e5676efccd29f9f8e69a654a718c78ac925867d73a632b66ad55fc"
         },
         {
           "path": ".agents/skills/better-colors/palette-structure.md",
-          "sha256": "6645c41d1052fc04f1d3126f9d628fd2e3ad4954115c797087591d48cf919b02",
-          "upstream_sha256": "6645c41d1052fc04f1d3126f9d628fd2e3ad4954115c797087591d48cf919b02"
+          "sha256": "f7054507643bcb417977ffd1934ea783aca2ea8650829c00b832f58abbfa45d2",
+          "upstream_sha256": "f7054507643bcb417977ffd1934ea783aca2ea8650829c00b832f58abbfa45d2"
         },
         {
           "path": ".agents/skills/better-colors/reporting.md",
@@ -1391,79 +1498,59 @@
           "upstream_sha256": "6e11dcb270eb98904af2e02ca8fca75a7bd5fdd07cc07732b3a5fbac3df228cb"
         },
         {
-          "path": ".agents/skills/better-colors/SKILL.md",
-          "sha256": "57ee0c408648370416dc431881df402e09daafd15a36978885da931bdc7de4e4",
-          "upstream_sha256": "57ee0c408648370416dc431881df402e09daafd15a36978885da931bdc7de4e4"
-        },
-        {
           "path": ".agents/skills/better-colors/token-naming.md",
-          "sha256": "d5ebbd5dc75e451da996544d19e6c8b5a44185beef523c3b0d85c5b3346a5cd6",
-          "upstream_sha256": "d5ebbd5dc75e451da996544d19e6c8b5a44185beef523c3b0d85c5b3346a5cd6"
+          "sha256": "7df135e6dbe036aa48c2bf30d6205ab86eb2ad6863dbed0a47b230cf81558d90",
+          "upstream_sha256": "7df135e6dbe036aa48c2bf30d6205ab86eb2ad6863dbed0a47b230cf81558d90"
+        }
+      ]
+    },
+    {
+      "name": "better-motion",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/better-motion",
+      "install_path": ".agents/skills/better-motion",
+      "installed_files": [
+        {
+          "path": ".agents/skills/better-motion/SKILL.md",
+          "sha256": "8a9cd2111aef0b1371dc7cd53342cdc62ade6e143507c21eab0f37100731459b",
+          "upstream_sha256": "8a9cd2111aef0b1371dc7cd53342cdc62ade6e143507c21eab0f37100731459b"
         },
         {
-          "path": ".agents/skills/better-colors/agents/openai.yaml",
-          "sha256": "0be49031eea924c445c6c8fe5b067239b384e0a30e613e21a8efbffaaf7cec56",
-          "upstream_sha256": "0be49031eea924c445c6c8fe5b067239b384e0a30e613e21a8efbffaaf7cec56"
-        },
-        {
-          "path": ".agents/skills/better-ui/icons.md",
-          "sha256": "db6ae27fff2387eaddba72c6c1f10ef599d9044656ecdcb3f2e45a2b3f8e5bf6",
-          "upstream_sha256": "db6ae27fff2387eaddba72c6c1f10ef599d9044656ecdcb3f2e45a2b3f8e5bf6"
-        },
-        {
-          "path": ".agents/skills/better-ui/reporting.md",
-          "sha256": "3e8a461d0ac28502a5fdd83767e1830ec4bbdb810728c768ea3714c67a33ae79",
-          "upstream_sha256": "3e8a461d0ac28502a5fdd83767e1830ec4bbdb810728c768ea3714c67a33ae79"
-        },
-        {
-          "path": ".agents/skills/better-ui/SKILL.md",
-          "sha256": "326ba37d07bb0a79dff37a00f89a5936983db91d31a4d4d13b5e5d1ab2a0fe2f",
-          "upstream_sha256": "326ba37d07bb0a79dff37a00f89a5936983db91d31a4d4d13b5e5d1ab2a0fe2f"
-        },
-        {
-          "path": ".agents/skills/better-ui/surfaces.md",
-          "sha256": "07217a73165f41b5339247a390f2935690195623057fa9902b2e786ee5fcc26e",
-          "upstream_sha256": "07217a73165f41b5339247a390f2935690195623057fa9902b2e786ee5fcc26e"
-        },
-        {
-          "path": ".agents/skills/better-ui/agents/openai.yaml",
-          "sha256": "f5f540f98c5e40313da784242b600819faea305a676ed8706f5116eda72b98b5",
-          "upstream_sha256": "f5f540f98c5e40313da784242b600819faea305a676ed8706f5116eda72b98b5"
+          "path": ".agents/skills/better-motion/agents/openai.yaml",
+          "sha256": "5f93bf2be0e24410c0d32db8c1c3cedc576022cc9cf3787c9da3ac1d77f85214",
+          "upstream_sha256": "5f93bf2be0e24410c0d32db8c1c3cedc576022cc9cf3787c9da3ac1d77f85214"
         },
         {
           "path": ".agents/skills/better-motion/drag.md",
-          "sha256": "dbb655329568423858ef01be0bd4d4bd2b6592e83e17d56669384b7c4306a9eb",
-          "upstream_sha256": "dbb655329568423858ef01be0bd4d4bd2b6592e83e17d56669384b7c4306a9eb"
+          "sha256": "ba4137c35e6a69b5454e624a88cea94c6e1803d41734b2845cfa15149098d69b",
+          "upstream_sha256": "ba4137c35e6a69b5454e624a88cea94c6e1803d41734b2845cfa15149098d69b"
         },
         {
           "path": ".agents/skills/better-motion/enter-exit.md",
-          "sha256": "9aca4b9240dc66a1ed5490a6161f9e8ed8cf1f4c7c915211b5ca10c427d90fb1",
-          "upstream_sha256": "9aca4b9240dc66a1ed5490a6161f9e8ed8cf1f4c7c915211b5ca10c427d90fb1"
+          "sha256": "fcd19ad0e095f8f45cbcef1e78cb56f18250735b008e7ad6dbd547be624206c6",
+          "upstream_sha256": "fcd19ad0e095f8f45cbcef1e78cb56f18250735b008e7ad6dbd547be624206c6"
         },
         {
           "path": ".agents/skills/better-motion/icon-transitions.md",
-          "sha256": "07852a35e41dfb8da94812dc12a61a1780d6652185b8f06306b97dd244985c4b",
-          "upstream_sha256": "07852a35e41dfb8da94812dc12a61a1780d6652185b8f06306b97dd244985c4b"
+          "sha256": "f7d3159ba3d0d85a7fcfbcd817c88f67e6263ddbde6b6d06a42a2ce6fbeca482",
+          "upstream_sha256": "f7d3159ba3d0d85a7fcfbcd817c88f67e6263ddbde6b6d06a42a2ce6fbeca482"
         },
         {
           "path": ".agents/skills/better-motion/layout-animation.md",
-          "sha256": "c288c91de75086413faca0a2a21c7218e05cade6a6b0dffaa733ad9d9eda4ab5",
-          "upstream_sha256": "c288c91de75086413faca0a2a21c7218e05cade6a6b0dffaa733ad9d9eda4ab5"
+          "sha256": "f2b2acc0327baa66cd43b04402aa7c3c737ddeaf8af52bdd28ec0c0e2f9199d6",
+          "upstream_sha256": "f2b2acc0327baa66cd43b04402aa7c3c737ddeaf8af52bdd28ec0c0e2f9199d6"
         },
         {
           "path": ".agents/skills/better-motion/performance.md",
-          "sha256": "238a6d578dabdc14253690df1a193ea42d8578597bd5d091587d69f247e15979",
-          "upstream_sha256": "238a6d578dabdc14253690df1a193ea42d8578597bd5d091587d69f247e15979"
+          "sha256": "6ef23951184ff62b3e9812e316e934ad685232c2116e08e77bfdeb049cc59d36",
+          "upstream_sha256": "6ef23951184ff62b3e9812e316e934ad685232c2116e08e77bfdeb049cc59d36"
         },
         {
           "path": ".agents/skills/better-motion/reporting.md",
           "sha256": "a588c4819063ed57ac1fe1492a11d1bacc951dd98fcbe3bda6c76b94a216ddef",
           "upstream_sha256": "a588c4819063ed57ac1fe1492a11d1bacc951dd98fcbe3bda6c76b94a216ddef"
-        },
-        {
-          "path": ".agents/skills/better-motion/SKILL.md",
-          "sha256": "0985c6b85da26f02b81afc4facdacc761561632878ce52016dcac56fe8b566da",
-          "upstream_sha256": "0985c6b85da26f02b81afc4facdacc761561632878ce52016dcac56fe8b566da"
         },
         {
           "path": ".agents/skills/better-motion/slow-motion.md",
@@ -1472,13 +1559,83 @@
         },
         {
           "path": ".agents/skills/better-motion/transitions.md",
-          "sha256": "0fedc4f8b3aeaac371fde554037278cbb30a12738db04938ea8f086af611098a",
-          "upstream_sha256": "0fedc4f8b3aeaac371fde554037278cbb30a12738db04938ea8f086af611098a"
+          "sha256": "b9775b24ba1fe3dea27fb2b7b6eabb2ff80bdc25a26e168b99302ba79858870e",
+          "upstream_sha256": "b9775b24ba1fe3dea27fb2b7b6eabb2ff80bdc25a26e168b99302ba79858870e"
+        }
+      ]
+    },
+    {
+      "name": "better-interface",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/better-interface",
+      "install_path": ".agents/skills/better-interface",
+      "installed_files": [
+        {
+          "path": ".agents/skills/better-interface/SKILL.md",
+          "sha256": "74f9163133a22a37193152594aa6db313f4f71d6e24b203410caf1dc830fc290",
+          "upstream_sha256": "74f9163133a22a37193152594aa6db313f4f71d6e24b203410caf1dc830fc290"
         },
         {
-          "path": ".agents/skills/better-motion/agents/openai.yaml",
-          "sha256": "5f93bf2be0e24410c0d32db8c1c3cedc576022cc9cf3787c9da3ac1d77f85214",
-          "upstream_sha256": "5f93bf2be0e24410c0d32db8c1c3cedc576022cc9cf3787c9da3ac1d77f85214"
+          "path": ".agents/skills/better-interface/agents/openai.yaml",
+          "sha256": "f221dd2e66944a362aececb78fc5ca752b36a2735189a4a7b56133bb3beac127",
+          "upstream_sha256": "f221dd2e66944a362aececb78fc5ca752b36a2735189a4a7b56133bb3beac127"
+        },
+        {
+          "path": ".agents/skills/better-interface/review-format.md",
+          "sha256": "ff821037f220f3c7826a0a79b46b08744f050ce7574b3082d0ae2aadd7929486",
+          "upstream_sha256": "ff821037f220f3c7826a0a79b46b08744f050ce7574b3082d0ae2aadd7929486"
+        }
+      ]
+    },
+    {
+      "name": "better-writing",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/better-writing",
+      "install_path": ".agents/skills/better-writing",
+      "installed_files": [
+        {
+          "path": ".agents/skills/better-writing/SKILL.md",
+          "sha256": "1b51eb785a01718a11ec27e61307daeccc2576ac8bfa74b20de259a9d5faecd7",
+          "upstream_sha256": "1b51eb785a01718a11ec27e61307daeccc2576ac8bfa74b20de259a9d5faecd7"
+        },
+        {
+          "path": ".agents/skills/better-writing/agents/openai.yaml",
+          "sha256": "2066a1f9677d1779858fee3c523d9a36fc12202bcd39b43f2003ec42c60d5d9c",
+          "upstream_sha256": "2066a1f9677d1779858fee3c523d9a36fc12202bcd39b43f2003ec42c60d5d9c"
+        },
+        {
+          "path": ".agents/skills/better-writing/patterns.md",
+          "sha256": "d2202832ff6754f8d244566051e198565e1a466aee87596fe48783e86743063b",
+          "upstream_sha256": "d2202832ff6754f8d244566051e198565e1a466aee87596fe48783e86743063b"
+        },
+        {
+          "path": ".agents/skills/better-writing/reporting.md",
+          "sha256": "29e39a6277a2c59beb230253d45fa18516773e567a6ba8b0ecce6e483acf6418",
+          "upstream_sha256": "29e39a6277a2c59beb230253d45fa18516773e567a6ba8b0ecce6e483acf6418"
+        }
+      ]
+    },
+    {
+      "name": "interface-review",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/interface-review",
+      "install_path": ".agents/skills/interface-review",
+      "installed_files": [
+        {
+          "path": ".agents/skills/interface-review/SKILL.md",
+          "sha256": "65c6c7b41a3215e22aaf5beacd57b3a8640f8007a3981bc50d5c845c939635db",
+          "upstream_sha256": "65c6c7b41a3215e22aaf5beacd57b3a8640f8007a3981bc50d5c845c939635db"
+        },
+        {
+          "path": ".agents/skills/interface-review/agents/openai.yaml",
+          "sha256": "bfdb16eade0fadee17e2a54a55015bf3332eb4904c32186587ca01a4cebfbdd5",
+          "upstream_sha256": "bfdb16eade0fadee17e2a54a55015bf3332eb4904c32186587ca01a4cebfbdd5"
         },
         {
           "path": ".agents/skills/interface-review/removed-signals.md",
@@ -1487,36 +1644,43 @@
         },
         {
           "path": ".agents/skills/interface-review/scope-resolution.md",
-          "sha256": "549d7bbe2d7497f8e8385759a79c40dc84c73a6920c7009bcf4552176ceaa25a",
-          "upstream_sha256": "549d7bbe2d7497f8e8385759a79c40dc84c73a6920c7009bcf4552176ceaa25a"
-        },
-        {
-          "path": ".agents/skills/interface-review/SKILL.md",
-          "sha256": "2451f87df8a03ecc8ce5751f48dcb7b7909c47280c8a2d9badc0a2aa0f1f3410",
-          "upstream_sha256": "2451f87df8a03ecc8ce5751f48dcb7b7909c47280c8a2d9badc0a2aa0f1f3410"
-        },
-        {
-          "path": ".agents/skills/interface-review/agents/openai.yaml",
-          "sha256": "bfdb16eade0fadee17e2a54a55015bf3332eb4904c32186587ca01a4cebfbdd5",
-          "upstream_sha256": "bfdb16eade0fadee17e2a54a55015bf3332eb4904c32186587ca01a4cebfbdd5"
+          "sha256": "923b7f7bb9bd88051d3cbf8508178b8b47bebf384bc9576efdcee20ccf22f7d4",
+          "upstream_sha256": "923b7f7bb9bd88051d3cbf8508178b8b47bebf384bc9576efdcee20ccf22f7d4"
         }
       ]
     },
     {
-      "name": "agent-browser",
-      "repo": "vercel-labs/agent-browser",
-      "sha": "3f43a2affd9944298104b7bb39d5f241aef85e91",
-      "license": "Apache-2.0",
-      "npm": "agent-browser@0.45.0",
-      "source_path": "skills/agent-browser",
-      "install_path": ".agents/skills/agent-browser",
-      "notes": "global CLI pinned to 0.45.0; `agent-browser install` downloads Chrome for Testing; guides served by `agent-browser skills get core`",
-      "review": "research/skill-reviews/agent-browser.md",
+      "name": "better-ui",
+      "repo": "jakubkrehel/skills",
+      "sha": "f8457b0f6c786ae1342d20ecd85ef8e332d652a2",
+      "license": "MIT",
+      "source_path": "skills/better-ui",
+      "install_path": ".agents/skills/better-ui",
       "installed_files": [
         {
-          "path": ".agents/skills/agent-browser/SKILL.md",
-          "sha256": "aa75101fcdf3da4d7cf1761850e200e7a19ebdbab89c59950d211e2f97d7498b",
-          "upstream_sha256": "aa75101fcdf3da4d7cf1761850e200e7a19ebdbab89c59950d211e2f97d7498b"
+          "path": ".agents/skills/better-ui/SKILL.md",
+          "sha256": "326ba37d07bb0a79dff37a00f89a5936983db91d31a4d4d13b5e5d1ab2a0fe2f",
+          "upstream_sha256": "326ba37d07bb0a79dff37a00f89a5936983db91d31a4d4d13b5e5d1ab2a0fe2f"
+        },
+        {
+          "path": ".agents/skills/better-ui/agents/openai.yaml",
+          "sha256": "f5f540f98c5e40313da784242b600819faea305a676ed8706f5116eda72b98b5",
+          "upstream_sha256": "f5f540f98c5e40313da784242b600819faea305a676ed8706f5116eda72b98b5"
+        },
+        {
+          "path": ".agents/skills/better-ui/icons.md",
+          "sha256": "b1e5b519cba53738c467e73fbe4b9c5615ea9a7b581127ab63a24f44cea8c5d8",
+          "upstream_sha256": "b1e5b519cba53738c467e73fbe4b9c5615ea9a7b581127ab63a24f44cea8c5d8"
+        },
+        {
+          "path": ".agents/skills/better-ui/reporting.md",
+          "sha256": "3e8a461d0ac28502a5fdd83767e1830ec4bbdb810728c768ea3714c67a33ae79",
+          "upstream_sha256": "3e8a461d0ac28502a5fdd83767e1830ec4bbdb810728c768ea3714c67a33ae79"
+        },
+        {
+          "path": ".agents/skills/better-ui/surfaces.md",
+          "sha256": "1164700a6943ccb0f83a3ce2bb01a7b3c0dd364152cf0818c937a2bcdbe488e7",
+          "upstream_sha256": "1164700a6943ccb0f83a3ce2bb01a7b3c0dd364152cf0818c937a2bcdbe488e7"
         }
       ]
     }

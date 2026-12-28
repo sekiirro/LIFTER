@@ -529,3 +529,10 @@ Prettier formatted the touched Markdown after CI's changed-file gate flagged the
 This entry supersedes the preceding T020 analysis statement that there is no open product ambiguity. FR-019 blocks a **deactivated client** and passes staff/active-client claims unchanged; the current lane instruction asks for a deactivated synthetic staff user and expects denial. That expectation conflicts with the specified hook behavior. S70-PO-7 authorizes the hook setting and hosted synthetic smoke scope, but does not resolve staff deactivation semantics. Record S70-HOSTEDSMOKE-MCQ-1 in the lane report. **HIGH: 1 open for the negative token-issuance fixture; no token test or T020 checkmark until resolved.**
 
 The authorized hook setting was enabled, and the independent hosted RLS smoke ran using transaction-local authenticated/anon role contexts with synthetic workspace/staff/client rows. Its assertions passed; the transaction rolled back and all touched table counts returned to zero. This RLS evidence does not close T020 or prove GoTrue token issuance.
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** The design note, and pointers to the two refund addenda of 2026-12-27.
+- **Result:** Found: (1) FR-014, FR-019, PO-1 and SC-005 make the first refund terminal, the addendum only a full one: resolved by the pointer. (2) The partial-refund addendum still said that an upgrade after a refund and a downgrade were undecided, while the second addendum decides both: corrected here. (3) FR-038 credits the original payment alone after a renewal; the addendum lowers that only when money went back in the renewed term, so SC-034 holds as written. (4) FR-038/039 add a new term to a renewed one; the addendum keeps the last day only for the way back up from a smaller package of the same term and length. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.
