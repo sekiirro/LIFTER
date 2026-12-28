@@ -6,6 +6,7 @@ import type { Context } from './registration-approval-fixture';
 import { checked, issue } from './registration-links-fixture';
 import { admin, createStaff } from './harness';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
+import { trainingDay } from './support/training-day';
 
 let db: ReturnType<typeof sql>;
 const intakeSeeded = new Set<string>();
@@ -129,7 +130,7 @@ async function deliver(
           ],
           meals: [],
         }
-      : { schema_version: 1, days: [], notes: `T022 ${kind}` };
+      : { schema_version: 1, days: [trainingDay], notes: `T022 ${kind}` };
   const created = await context.trainerA.client.rpc('create_plan_draft', {
     p_workspace_id: context.wsA.id,
     p_client_id: clientId,

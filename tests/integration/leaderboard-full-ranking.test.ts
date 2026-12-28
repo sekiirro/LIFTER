@@ -67,6 +67,29 @@ describe('full ranking stored, public Top 5 derived', () => {
     ).toEqual(expected);
   });
 
+  it('is hidden from everybody in a workspace that switched it off, its owner too', async () => {
+    const full = () =>
+      f.woA.client.rpc('staff_workspace_leaderboard_read', {
+        p_workspace_id: f.wsA.id,
+      });
+    expect((await full()).data.entries).toHaveLength(7);
+    await db`insert into public.workspace_features(workspace_id,feature_id,enabled,updated_by) values(${f.wsA.id},'leaderboard',false,${f.po.userId})
+      on conflict (workspace_id,feature_id) do update set enabled=false`;
+    try {
+      expect((await full()).data).toEqual({ status: 'not_available' });
+      expect(
+        (
+          await f.trainerA.client.rpc('workspace_leaderboard_read', {
+            p_workspace_id: f.wsA.id,
+          })
+        ).data,
+      ).toEqual({ status: 'not_available' });
+    } finally {
+      await db`delete from public.workspace_features where workspace_id=${f.wsA.id} and feature_id='leaderboard'`;
+    }
+    expect((await full()).data.entries).toHaveLength(7);
+  });
+
   it('gives each ranked client only their own rank and the total', async () => {
     for (const [index, client] of ranked.entries()) {
       const { data, error } = await myRank(client);

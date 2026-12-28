@@ -11,16 +11,22 @@ it('returns the same public projection shape for a published entry and unknown t
   const entryToken = (draft.data as { entryToken: string }).entryToken;
   expect(entryToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
 
-  const saved = await f.po.client.rpc('po_login_draft_save', {
-    workspace_id: f.wsA.id,
-    expected_revision: 0,
-    style: 'smoke',
+  // The name and the colour follow the workspace before its sign-in page was ever changed.
+  const early = await anonClient().rpc('po_login_entry_read', {
+    token: entryToken,
   });
-  expect(saved.error).toBeNull();
-  const published = await f.po.client.rpc('po_login_publish', {
-    workspace_id: f.wsA.id,
+  expect(early.data).toEqual({
+    workspaceName: f.wsA.name,
+    color: '#0071E3',
+    art: null,
   });
-  expect(published.error).toBeNull();
+  const change = (signin: string) =>
+    f.po.client.rpc('po_workspace_look_change', {
+      p_workspace_id: f.wsA.id,
+      p_changes: { signin },
+      p_seen: {},
+    });
+  expect((await change('smoke')).data).toMatchObject({ status: 'ok' });
 
   const anon = anonClient();
   const valid = await anon.rpc('po_login_entry_read', { token: entryToken });
@@ -51,24 +57,16 @@ it('returns the same public projection shape for a published entry and unknown t
     clientIdentity,
     { client: anon },
   ]) {
-    const denied = await actor.client.rpc('po_login_publish', {
-      workspace_id: f.wsA.id,
+    const denied = await actor.client.rpc('po_workspace_look_change', {
+      p_workspace_id: f.wsA.id,
+      p_changes: { signin: 'smoke' },
+      p_seen: {},
     });
     expect(denied.error?.code).toBe('42501');
   }
 
-  const coachSave = await f.po.client.rpc('po_login_draft_save', {
-    workspace_id: f.wsA.id,
-    expected_revision: 1,
-    style: 'coach',
+  // Their own coach needs a picture first. Nothing is written without it.
+  expect((await change('coach')).data).toMatchObject({
+    status: 'login_coach_asset_required',
   });
-  expect(coachSave.error).toBeNull();
-  const missingCoach = await f.po.client.rpc('po_login_publish', {
-    workspace_id: f.wsA.id,
-  });
-  expect(missingCoach.error?.code).toBe('22023');
-  const reset = await f.po.client.rpc('po_login_reset', {
-    workspace_id: f.wsA.id,
-  });
-  expect(reset.error).toBeNull();
 });

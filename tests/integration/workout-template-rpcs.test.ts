@@ -36,118 +36,123 @@ const document = (suffix: string) => ({
 });
 
 describe('F17 T023/T024 workout template RPCs', () => {
-  it('promotes as a separate PO-only global copy and marks unresolved private refs RED', async () => {
-    const privateId = randomUUID();
-    const sourceDocument = {
-      schema_version: 1,
-      days: [
-        {
-          id: randomUUID(),
-          kind: 'session',
-          items: [
-            {
-              id: randomUUID(),
-              exercise: {
-                source: 'workspace_private',
-                identity_id: privateId,
-                version: 1,
-                workspace_id: f.wsA.id,
-              },
-              name: 'Promoted private ref',
-              alternatives: [],
-              sets: [],
-            },
-          ],
-        },
-      ],
-    };
-
+  it('promotes the training as a separate PO-only global copy, without what was written in the workspace', async () => {
     await db.begin(async (tx) => {
-      const sourceRows = await asActor(
-        tx,
-        f.trainerA.userId,
-        () =>
-          tx`select public.create_workout_workspace_template(${f.wsA.id}, 'Promote me', ${tx.json(sourceDocument)}, ${randomUUID()}) as result`,
-      );
-      const source = sourceRows[0]?.result as {
-        template_id: string;
-        version: number;
-      };
-
-      await expectRejected(
-        tx,
-        (sp) =>
-          asActor(
-            sp,
-            f.trainerA.userId,
-            () =>
-              sp`select public.promote_workout_workspace_template(${f.wsA.id}, ${source.template_id}, 1, ${randomUUID()})`,
-          ),
-        { code: '42501' },
-      );
-
-      const operationKey = randomUUID();
-      const promotedRows = await asActor(
+      const made = await asActor(
         tx,
         f.po.userId,
         () =>
-          tx`select public.promote_workout_workspace_template(${f.wsA.id}, ${source.template_id}, 1, ${operationKey}) as result`,
+          tx`select public.catalog_create_exercise(${randomUUID()}, ${tx.json({
+            name_en: 'Promotion bench',
+            name_ar: 'تمرين',
+            primary_muscle_code: 'chest',
+            equipment_codes: ['barbell'],
+          } as JSONValue)}) as result`,
       );
-      const promoted = promotedRows[0]?.result as {
-        template_id: string;
-        version: number;
-        unresolved_references: { path: string; status: string }[];
+      const exercise = {
+        source: 'global',
+        identity_id: (made[0]?.result as { exercise_id: string }).exercise_id,
+        version: 1,
       };
-
-      expect(promoted.template_id).not.toBe(source.template_id);
-      expect(promoted.version).toBe(1);
-      expect(promoted.unresolved_references).toEqual([
-        {
-          path: '$.days[0].items[0].exercise',
-          status: 'RED',
-        },
-      ]);
-      const replayRows = await asActor(
-        tx,
-        f.po.userId,
-        () =>
-          tx`select public.promote_workout_workspace_template(${f.wsA.id}, ${source.template_id}, 1, ${operationKey}) as result`,
+      const item = {
+        id: randomUUID(),
+        exercise,
+        name: 'Promotion bench',
+        reps: { min: 8, max: 12 },
+        restSec: 90,
+        rir: 2,
+        alternatives: [],
+        sets: [
+          {
+            id: randomUUID(),
+            type: 'working',
+            load: { mode: 'added_weight', value: '40', unit: 'kg' },
+          },
+        ],
+      };
+      const day = { id: randomUUID(), kind: 'session', title: 'Push' };
+      const sourceDocument = {
+        schema_version: 1,
+        notes: 'For the evening group',
+        days: [
+          {
+            ...day,
+            notes: 'Ask about the shoulder',
+            items: [{ ...item, notes: 'Slow, he had surgery' }],
+          },
+        ],
+      };
+      const write = async (title: string) =>
+        (
+          (
+            await asActor(
+              tx,
+              f.trainerA.userId,
+              () =>
+                tx`select public.create_workout_workspace_template(${f.wsA.id}, ${title}, ${tx.json(sourceDocument)}, ${randomUUID()}) as result`,
+            )
+          )[0]!.result as { template_id: string }
+        ).template_id;
+      const promote = (sp: Tx, who: string, id: string, key = randomUUID()) =>
+        asActor(
+          sp,
+          who,
+          () =>
+            sp`select public.promote_workout_workspace_template(${f.wsA.id}, ${id}, 1, ${key}) as result`,
+        );
+      const source = await write('Push Pull Legs'),
+        named = await write('For Mona only');
+      await expectRejected(tx, (sp) => promote(sp, f.trainerA.userId, source), {
+        code: '42501',
+      });
+      await expectRejected(tx, (sp) => promote(sp, f.po.userId, named), {
+        message: 'unsafe_workout_template_title',
+      });
+      const key = randomUUID(),
+        promoted = (await promote(tx, f.po.userId, source, key))[0]!.result as {
+          template_id: string;
+          version: number;
+        };
+      expect(promoted).toMatchObject({ version: 1, unresolved_references: [] });
+      expect(promoted.template_id).not.toBe(source);
+      expect((await promote(tx, f.po.userId, source, key))[0]!.result).toEqual(
+        promoted,
       );
-      expect(replayRows[0]?.result).toEqual(promoted);
 
       await tx`select set_config('role', 'postgres', true)`;
-      const sourceAfter = await tx`
-        select t.lifecycle_state, t.current_version, v.document, v.title
-        from public.workout_workspace_templates t
-        join public.workout_workspace_template_versions v
-          on v.workspace_id = t.workspace_id and v.template_id = t.id and v.version = t.current_version
-        where t.workspace_id = ${f.wsA.id} and t.id = ${source.template_id}
-      `;
-      const globalCopy = await tx`
-        select g.origin_workspace_id, g.origin_workspace_template_id, g.origin_workspace_template_version,
-          v.document, v.title
-        from public.workout_global_templates g
-        join public.workout_global_template_versions v
-          on v.template_id = g.id and v.version = g.current_version
-        where g.id = ${promoted.template_id}
-      `;
-      expect(sourceAfter[0]).toMatchObject({
-        lifecycle_state: 'active',
+      const [after] = await tx`
+        select t.current_version, v.document, v.title from public.workout_workspace_templates t
+        join public.workout_workspace_template_versions v on v.workspace_id = t.workspace_id and v.template_id = t.id
+        where t.workspace_id = ${f.wsA.id} and t.id = ${source}`;
+      expect(after).toMatchObject({
         current_version: 1,
-        title: 'Promote me',
+        title: 'Push Pull Legs',
         document: sourceDocument,
       });
-      expect(globalCopy[0]).toMatchObject({
+      const [copy] = await tx`
+        select g.origin_workspace_id, g.origin_workspace_template_id, v.document, v.title from public.workout_global_templates g
+        join public.workout_global_template_versions v on v.template_id = g.id and v.version = g.current_version
+        where g.id = ${promoted.template_id}`;
+      expect(copy).toMatchObject({
         origin_workspace_id: f.wsA.id,
-        origin_workspace_template_id: source.template_id,
-        origin_workspace_template_version: 1,
-        title: 'Promote me',
-        document: sourceDocument,
+        origin_workspace_template_id: source,
+        title: 'Push Pull Legs',
       });
+      // The same training, set for set, and not one word or id of the original.
+      const bare = (v: unknown) =>
+        JSON.parse(
+          JSON.stringify(v, (k, x) =>
+            k === 'id' ? undefined : (x as unknown),
+          ),
+        ) as unknown;
+      expect(bare(copy!.document)).toEqual(
+        bare({ schema_version: 1, days: [{ ...day, items: [item] }] }),
+      );
+      expect(JSON.stringify(copy!.document)).not.toContain(day.id);
     });
   });
 
-  it('reports resolved and unresolved promotion references and keeps source errors generic', async () => {
+  it('promotes only references everybody has, and keeps source errors generic', async () => {
     const makeDocument = (refs: Record<string, unknown>[]) => ({
       schema_version: 1,
       days: [
@@ -186,7 +191,7 @@ describe('F17 T023/T024 workout template RPCs', () => {
       `;
       await tx`
         insert into public.workout_workspace_template_versions(workspace_id, template_id, version, title, document, created_by)
-        values (${f.wsA.id}, ${templateId}, 1, 'Promotion refs', ${tx.json(sourceDocument as JSONValue)}, ${f.trainerA.userId})
+        values (${f.wsA.id}, ${templateId}, 1, 'Upper Lower', ${tx.json(sourceDocument as JSONValue)}, ${f.trainerA.userId})
       `;
       return templateId;
     };
@@ -251,30 +256,33 @@ describe('F17 T023/T024 workout template RPCs', () => {
 
       const resolvedSource = await seedSource(
         tx,
-        makeDocument([
-          { source: 'global', identity_id: globalId, version: 1 },
-          makePrivateRef(privateId, 1, f.wsA.id),
-        ]),
+        makeDocument([{ source: 'global', identity_id: globalId, version: 1 }]),
       );
       expect((await promote(tx, resolvedSource)).unresolved_references).toEqual(
         [],
       );
 
-      const unresolvedSource = await seedSource(
-        tx,
-        makeDocument([
+      for (const [ref, detail] of [
+        [
           { source: 'global', identity_id: randomUUID(), version: 1 },
+          { gone: ['Reference 1'] },
+        ],
+        [
           { source: 'global', identity_id: globalId, version: 99 },
-          makePrivateRef(foreignId, 1, f.wsB.id),
-        ]),
-      );
-      expect(
-        (await promote(tx, unresolvedSource)).unresolved_references,
-      ).toEqual([
-        { path: '$.days[0].items[0].exercise', status: 'RED' },
-        { path: '$.days[0].items[1].exercise', status: 'RED' },
-        { path: '$.days[0].items[2].exercise', status: 'RED' },
-      ]);
+          { gone: ['Promotion reference global'] },
+        ],
+        [
+          makePrivateRef(privateId, 1, f.wsA.id),
+          { own: ['Promotion reference private'] },
+        ],
+        [makePrivateRef(foreignId, 1, f.wsB.id), { own: ['Reference 1'] }],
+      ] as const) {
+        const id = await seedSource(tx, makeDocument([ref]));
+        await expectRejected(tx, (sp) => promote(sp as Tx, id), {
+          message: 'unsafe_workout_template',
+          detail: JSON.stringify(detail).replace(':', ': '),
+        });
+      }
 
       const staleSource = await seedSource(tx, makeDocument([]));
       await expectRejected(

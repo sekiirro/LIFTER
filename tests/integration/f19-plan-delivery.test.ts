@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { clientContext, sql, graph } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
+import { trainingDay } from './support/training-day';
 
 let fixture: Context;
 let db: ReturnType<typeof sql>;
@@ -10,7 +11,7 @@ let seeded: Awaited<ReturnType<typeof graph>>;
 let planId: string;
 const workoutDocument = (notes: string) => ({
   schema_version: 1,
-  days: [],
+  days: [trainingDay],
   notes,
 });
 

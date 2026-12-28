@@ -27,6 +27,8 @@
 - **Something went back in it:** the credit is the smaller of that number and what is left of this term's money, which is the renewal and the upgrades since it began, less their refunds. Never below zero. Both 1,400 renewed at 1,400 and 750 renewed at 1,400, then down to 750 with 650 back: credit 750, and 650 to go up again.
 - A refund in a term that is over doesn't count, unless it came out of the original payment.
 - **An upgrade starts from the package they are on today**, whether a renewal, an upgrade or a smaller package brought them there. So the package they have is never offered again. A renewal paid ahead counts from the day it begins.
+- **The last day stays** (owner, 2026-12-28; `20270328010600_same_term_keeps_its_end`) when the package they are on came from a smaller-package change in the term they are in and the new one has as many days. Freeze days and a renewal paid ahead stay in it too. 1,400 renewed until 28 March, down to 750, up to 1,400 or to a third package of 90 days: still 28 March.
+- Every other upgrade counts its dates as FR-038 and FR-039 say: another number of days, a renewed term without a smaller package, or a smaller package in a term that is over.
 - An upgrade that adds nothing is allowed. LIFTER's share of it is zero.
 - Payments shows as gone back from the first purchase only what came out of it. What came out of a renewal is said beside the upgrade, where it counts.
 - **All of a first purchase went back and it was nobody's fault** (`other`): the staff-fault question (027 FR-011) is answered with "no" in the same transaction, without deductions. Points that an earlier part cost a coach stay.

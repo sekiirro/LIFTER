@@ -4,6 +4,7 @@ import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import { admin, checked, createStaff, sql } from './harness';
 import { clientContext, graph } from './registration-approval-fixture';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
+import { trainingDay } from './support/training-day';
 
 const db = sql();
 afterAll(async () => db.end());
@@ -823,7 +824,7 @@ async function appendOnlyAuditSnapshot(workspaceId: string, trainerId: string) {
 
 const workoutContent = (notes: string) => ({
   schema_version: 1,
-  days: [],
+  days: [trainingDay],
   notes,
 });
 const nutritionContent = (title: string) => ({

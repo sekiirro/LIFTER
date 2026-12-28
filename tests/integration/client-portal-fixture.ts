@@ -9,6 +9,7 @@ import {
 import { checked, issue } from './registration-links-fixture';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import { PUBLISH_RPC } from '../../lib/plans/ready-and-publish';
+import { trainingDay } from './support/training-day';
 
 type PlanKind = 'workout' | 'nutrition';
 
@@ -26,7 +27,7 @@ export function portalPlanContent(kind: PlanKind, title: string) {
         meals: [],
         title: { ar: title, en: title },
       }
-    : { schema_version: 1, days: [], notes: title };
+    : { schema_version: 1, days: [trainingDay], notes: title };
 }
 
 // F22 synthetic fixtures. Every client, plan and name is generated test data.

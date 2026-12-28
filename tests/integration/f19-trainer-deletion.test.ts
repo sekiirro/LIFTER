@@ -3,12 +3,13 @@ import { seedSubmittedIntake } from './f17-plan-publish-fixture';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { admin, anonClient, checked, createStaff } from './harness';
 import { clientContext, graph, sql } from './registration-approval-fixture';
+import { trainingDay } from './support/training-day';
 
 let db: ReturnType<typeof sql>;
 
 const workoutContent = (notes: string) => ({
   schema_version: 1,
-  days: [],
+  days: [trainingDay],
   notes,
 });
 
@@ -97,7 +98,8 @@ describe('F19 T031 trainer deletion retention integration', () => {
         and rc.relname = 'staff_profiles'
       order by tbl, con.conname
     `;
-    expect(f19StaffFks).toHaveLength(12);
+    // The thirteenth is plan_roots.discarded_by: whoever discards a draft stays on record.
+    expect(f19StaffFks).toHaveLength(13);
     expect(f19StaffFks.every((fk) => fk.confdeltype === 'r')).toBe(true);
 
     const [staffAuthFk] = await db`

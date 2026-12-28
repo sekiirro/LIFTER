@@ -124,6 +124,7 @@ it('reads an empty draft as revision zero without creating a draft row', async (
       logo: null,
       banner: null,
     },
+    touched: [],
     current_publication: null,
   });
   const after = await db<{ count: number }[]>`

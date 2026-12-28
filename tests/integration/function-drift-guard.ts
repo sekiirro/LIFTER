@@ -25,28 +25,27 @@ export const guardedFunctions = [
   {
     identity:
       'public.po_provision_staff(uuid,text,text,public.staff_role,uuid[],jsonb,uuid)',
-    migration: '20270126050000_po_staff_provisioning.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_provision_staff',
   },
   {
     identity: 'public.po_grant_membership(uuid,uuid,uuid)',
-    migration: '20270126050000_po_staff_provisioning.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_grant_membership',
   },
   {
     identity: 'public.po_revoke_membership(uuid,uuid)',
-    migration: '20270126050000_po_staff_provisioning.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_revoke_membership',
   },
   {
     identity: 'public.po_end_staff_access(uuid)',
-    migration:
-      '20270126080003_po_registration_contract_and_staff_end_access.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_end_staff_access',
   },
   {
     identity: 'public.po_delete_staff(uuid)',
-    migration: '20270126050000_po_staff_provisioning.sql',
+    migration: '20270306002000_po_team_page.sql',
     name: 'public.po_delete_staff',
   },
   {
@@ -56,7 +55,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_person_account(uuid)',
-    migration: '20270126050000_po_staff_provisioning.sql',
+    migration: '20270128110100_po_staff_salary_projection_narrowing.sql',
     name: 'public.po_person_account',
   },
   {
@@ -66,7 +65,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_staff_recovery_record(uuid)',
-    migration: '20270126050000_po_staff_provisioning.sql',
+    migration: '20270306002000_po_team_page.sql',
     name: 'public.po_staff_recovery_record',
   },
   {
@@ -76,8 +75,18 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_read_priorities(integer,text)',
-    migration: '20270126070000_po_package_descriptions_priorities.sql',
+    migration: '20270225000000_po_priorities_page.sql',
     name: 'public.po_read_priorities',
+  },
+  {
+    identity: 'public.po_priority_details()',
+    migration: '20270328010400_smaller_package_in_a_term.sql',
+    name: 'public.po_priority_details',
+  },
+  {
+    identity: 'public.po_change_workspace_limit(uuid,text,integer,integer)',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
+    name: 'public.po_change_workspace_limit',
   },
   {
     identity: 'public.registration_link_package_description(text)',
@@ -91,7 +100,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'app_private.po_priority_source()',
-    migration: '20270126070000_po_package_descriptions_priorities.sql',
+    migration: '20270328010400_smaller_package_in_a_term.sql',
     name: 'app_private.po_priority_source',
   },
   {
@@ -101,9 +110,50 @@ export const guardedFunctions = [
     name: 'public.publish_package_version_with_description',
   },
   {
-    identity: 'public.po_save_release(jsonb,jsonb)',
-    migration: '20270126030000_po_releases_tours_state.sql',
-    name: 'public.po_save_release',
+    identity: 'public.po_save_release_draft(jsonb,jsonb,integer,uuid,integer)',
+    migration: '20270326000000_releases_whats_new.sql',
+    name: 'public.po_save_release_draft',
+  },
+  {
+    identity:
+      'public.po_publish_release(jsonb,jsonb,integer,uuid,integer,uuid,timestamp with time zone)',
+    migration: '20270326000000_releases_whats_new.sql',
+    name: 'public.po_publish_release',
+  },
+  {
+    identity: 'public.po_check_release_publish(uuid,uuid)',
+    migration: '20270326000000_releases_whats_new.sql',
+    name: 'public.po_check_release_publish',
+  },
+  {
+    identity: 'public.po_move_release(uuid,text,integer)',
+    migration: '20270326000000_releases_whats_new.sql',
+    name: 'public.po_move_release',
+  },
+  {
+    identity: 'public.po_release_audience(uuid[])',
+    migration: '20270326000000_releases_whats_new.sql',
+    name: 'public.po_release_audience',
+  },
+  {
+    identity: 'public.po_release_history(uuid)',
+    migration: '20270326000000_releases_whats_new.sql',
+    name: 'public.po_release_history',
+  },
+  {
+    identity: 'app_private.my_release_places(text)',
+    migration: '20270328010000_whats_new_active_and_frozen.sql',
+    name: 'app_private.my_release_places',
+  },
+  {
+    identity: 'app_private.my_releases(text,uuid)',
+    migration: '20270326000000_releases_whats_new.sql',
+    name: 'app_private.my_releases',
+  },
+  {
+    identity: 'app_private.can_read_release_media(text)',
+    migration: '20270326000000_releases_whats_new.sql',
+    name: 'app_private.can_read_release_media',
   },
   {
     identity: 'public.po_delete_release(uuid)',
@@ -112,13 +162,38 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_release_catalog()',
-    migration: '20270126030000_po_releases_tours_state.sql',
+    migration: '20270326000000_releases_whats_new.sql',
     name: 'public.po_release_catalog',
   },
   {
-    identity: 'public.po_save_tour(jsonb)',
-    migration: '20270126030000_po_releases_tours_state.sql',
+    identity: 'public.po_save_tour(jsonb,integer,boolean)',
+    migration: '20270313000000_po_tour_drafts.sql',
     name: 'public.po_save_tour',
+  },
+  {
+    identity: 'public.po_save_tour_draft(jsonb,integer)',
+    migration: '20270313000000_po_tour_drafts.sql',
+    name: 'public.po_save_tour_draft',
+  },
+  {
+    identity: 'public.po_discard_tour_draft(uuid,integer)',
+    migration: '20270313000000_po_tour_drafts.sql',
+    name: 'public.po_discard_tour_draft',
+  },
+  {
+    identity: 'public.po_read_tour(uuid)',
+    migration: '20270313000000_po_tour_drafts.sql',
+    name: 'public.po_read_tour',
+  },
+  {
+    identity: 'app_private.po_tour_is_live(uuid)',
+    migration: '20270313000000_po_tour_drafts.sql',
+    name: 'app_private.po_tour_is_live',
+  },
+  {
+    identity: 'app_private.po_tour_json(public.po_tours)',
+    migration: '20270313000000_po_tour_drafts.sql',
+    name: 'app_private.po_tour_json',
   },
   {
     identity: 'public.po_delete_tour(uuid)',
@@ -127,43 +202,24 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_read_eligible_releases(text,uuid)',
-    migration: '20270126031000_po_release_viewer_state.sql',
+    migration: '20270328010000_whats_new_active_and_frozen.sql',
     name: 'public.po_read_eligible_releases',
   },
   {
     identity: 'public.po_record_release_state(uuid,text,integer)',
-    migration: '20270126030000_po_releases_tours_state.sql',
+    migration: '20270326000000_releases_whats_new.sql',
     name: 'public.po_record_release_state',
   },
   {
-    identity: 'public.po_release_reach(uuid)',
-    migration: '20270126030000_po_releases_tours_state.sql',
-    name: 'public.po_release_reach',
-  },
-  {
-    identity: 'public.po_set_workspace_limits(uuid,integer,integer,integer)',
-    migration: '20270126042000_po_workspace_lifecycle_overage.sql',
+    identity:
+      'public.po_set_workspace_limits(uuid,integer,integer,integer,jsonb)',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_set_workspace_limits',
   },
   {
     identity: 'public.po_theme_draft_read(uuid)',
     migration: '20270126060001_po_theme_sql_qualification.sql',
     name: 'public.po_theme_draft_read',
-  },
-  {
-    identity: 'public.po_theme_draft_save(uuid,bigint,text,text,text,text)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
-    name: 'public.po_theme_draft_save',
-  },
-  {
-    identity: 'public.po_theme_publish(uuid,bigint)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
-    name: 'public.po_theme_publish',
-  },
-  {
-    identity: 'public.po_theme_reset(uuid)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
-    name: 'public.po_theme_reset',
   },
   {
     identity: 'public.workspace_theme_current_read(uuid)',
@@ -178,28 +234,18 @@ export const guardedFunctions = [
   {
     identity:
       'public.po_theme_asset_validation_mark(uuid,text,integer,integer)',
-    migration: '20270126060000_po_workspace_themes_assets_login.sql',
+    migration: '20270226030000_workspace_appearance.sql',
     name: 'public.po_theme_asset_validation_mark',
   },
   {
     identity:
       'public.po_theme_asset_attach(uuid,uuid,text,text,text,text,bigint,integer,integer)',
-    migration: '20270126060000_po_workspace_themes_assets_login.sql',
+    migration: '20270226030000_workspace_appearance.sql',
     name: 'public.po_theme_asset_attach',
   },
   {
-    identity: 'public.po_theme_assets_publish(uuid)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
-    name: 'public.po_theme_assets_publish',
-  },
-  {
-    identity: 'public.po_theme_assets_reset(uuid)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
-    name: 'public.po_theme_assets_reset',
-  },
-  {
     identity: 'public.workspace_theme_assets_read(uuid)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
+    migration: '20270226030000_workspace_appearance.sql',
     name: 'public.workspace_theme_assets_read',
   },
   {
@@ -208,33 +254,18 @@ export const guardedFunctions = [
     name: 'public.po_login_draft_read',
   },
   {
-    identity: 'public.po_login_draft_save(uuid,bigint,text)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
-    name: 'public.po_login_draft_save',
-  },
-  {
-    identity: 'public.po_login_publish(uuid)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
-    name: 'public.po_login_publish',
-  },
-  {
-    identity: 'public.po_login_reset(uuid)',
-    migration: '20270126060001_po_theme_sql_qualification.sql',
-    name: 'public.po_login_reset',
-  },
-  {
     identity: 'public.po_login_entry_read(text)',
-    migration: '20270126060000_po_workspace_themes_assets_login.sql',
+    migration: '20270322000000_workspace_look_one_state.sql',
     name: 'public.po_login_entry_read',
   },
   {
     identity: 'app_private.po_theme_preset_valid(text)',
-    migration: '20270126060000_po_workspace_themes_assets_login.sql',
+    migration: '20270226030000_workspace_appearance.sql',
     name: 'app_private.po_theme_preset_valid',
   },
   {
     identity: 'app_private.po_theme_asset_storage_read_allowed(text,text)',
-    migration: '20270126060000_po_workspace_themes_assets_login.sql',
+    migration: '20270226030000_workspace_appearance.sql',
     name: 'app_private.po_theme_asset_storage_read_allowed',
   },
   {
@@ -254,7 +285,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_set_workspace_feature(uuid,text,boolean)',
-    migration: '20270126041000_po_limits_features_audit.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_set_workspace_feature',
   },
   {
@@ -275,12 +306,12 @@ export const guardedFunctions = [
   },
   {
     identity: 'app_private.enforce_workspace_seat_limit()',
-    migration: '20270126042000_po_workspace_lifecycle_overage.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'app_private.enforce_workspace_seat_limit',
   },
   {
     identity: 'app_private.guard_staff_role_capacity()',
-    migration: '20270126041000_po_limits_features_audit.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'app_private.guard_staff_role_capacity',
   },
   {
@@ -327,7 +358,7 @@ export const guardedFunctions = [
     identity: 'public.client_portal_overview()',
     // W11 (S96-PO-5) extends the frozen restricted projection; keep drift
     // restoration anchored to the forward definition that now owns this body.
-    migration: '20270128121000_w11_frozen_restricted_freeze_until.sql',
+    migration: '20270328010400_smaller_package_in_a_term.sql',
     name: 'public.client_portal_overview',
   },
   {
@@ -337,23 +368,23 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_preview_client_overage(uuid,integer)',
-    migration: '20270126045910_po_overage_preview_schema_fix.sql',
+    migration: '20270328000000_refund_part_keeps_plan.sql',
     name: 'public.po_preview_client_overage',
   },
   {
     identity: 'public.po_confirm_client_limit(uuid,integer,uuid[])',
-    migration: '20270126042000_po_workspace_lifecycle_overage.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_confirm_client_limit',
   },
   {
     identity: 'public.po_set_workspace_lifecycle(uuid,text)',
-    migration: '20270126042000_po_workspace_lifecycle_overage.sql',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_set_workspace_lifecycle',
   },
   {
     identity:
-      'public.po_confirm_workspace_limits(uuid,integer,integer,integer,uuid[])',
-    migration: '20270126043000_po_confirm_workspace_limits.sql',
+      'public.po_confirm_workspace_limits(uuid,integer,integer,integer,uuid[],jsonb)',
+    migration: '20270226000000_workspace_seat_lock_order.sql',
     name: 'public.po_confirm_workspace_limits',
   },
   {
@@ -368,7 +399,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'app_private.po_client_seat_count(uuid)',
-    migration: '20270126044000_po_suspend_job_guards.sql',
+    migration: '20270226010000_seats_taken_at_start.sql',
     name: 'app_private.po_client_seat_count',
   },
   {
@@ -388,8 +419,73 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.po_platform_client_counts(date,integer,uuid,integer)',
-    migration: '20270126045930_po_archive_platform_rankings.sql',
+    migration: '20270222000000_po_command_center_reads.sql',
     name: 'public.po_platform_client_counts',
+  },
+  {
+    identity: 'app_private.workspace_full_seats(uuid)',
+    migration: '20270225000000_po_priorities_page.sql',
+    name: 'app_private.workspace_full_seats',
+  },
+  {
+    identity: 'app_private.workspace_full_kinds(uuid)',
+    migration: '20270225000000_po_priorities_page.sql',
+    name: 'app_private.workspace_full_kinds',
+  },
+  {
+    identity: 'app_private.record_workspace_full(uuid,boolean)',
+    migration: '20270223000000_workspace_full_episodes.sql',
+    name: 'app_private.record_workspace_full',
+  },
+  {
+    identity: 'app_private.track_workspace_full()',
+    migration: '20270223000000_workspace_full_episodes.sql',
+    name: 'app_private.track_workspace_full',
+  },
+  {
+    identity: 'app_private.settle_workspace_full()',
+    migration: '20270223000000_workspace_full_episodes.sql',
+    name: 'app_private.settle_workspace_full',
+  },
+  {
+    identity: 'app_private.check_workspace_full()',
+    migration: '20270223000000_workspace_full_episodes.sql',
+    name: 'app_private.check_workspace_full',
+  },
+  {
+    identity: 'public.po_client_directory_v2(jsonb)',
+    migration: '20270327000000_po_client_pages.sql',
+    name: 'public.po_client_directory_v2',
+  },
+  {
+    identity: 'app_private.po_fx_waiting_lines(uuid,date)',
+    migration: '20270318000000_upgrade_income.sql',
+    name: 'app_private.po_fx_waiting_lines',
+  },
+  {
+    identity: 'public.po_platform_fx_waiting(uuid,date)',
+    migration: '20270222000000_po_command_center_reads.sql',
+    name: 'public.po_platform_fx_waiting',
+  },
+  {
+    identity: 'app_private.po_open_installments(uuid)',
+    migration: '20270222000000_po_command_center_reads.sql',
+    name: 'app_private.po_open_installments',
+  },
+  {
+    identity: 'public.po_platform_due_calendar(uuid,integer)',
+    migration: '20270222000000_po_command_center_reads.sql',
+    name: 'public.po_platform_due_calendar',
+  },
+  {
+    identity: 'public.po_platform_capacity()',
+    migration: '20270222000000_po_command_center_reads.sql',
+    name: 'public.po_platform_capacity',
+  },
+  {
+    identity: 'public.po_platform_month_compare(date)',
+    migration: '20270318000000_upgrade_income.sql',
+    name: 'public.po_platform_month_compare',
   },
   {
     identity: 'public.po_platform_workforce_rollup(uuid)',
@@ -405,12 +501,12 @@ export const guardedFunctions = [
   {
     identity:
       'public.po_platform_client_directory(text,uuid,uuid,boolean,integer,text,uuid)',
-    migration: '20270125200000_po_platform_reads.sql',
+    migration: '20270224000000_unassigned_clients_one_definition.sql',
     name: 'public.po_platform_client_directory',
   },
   {
     identity: 'public.staff_client_directory_v2(uuid,jsonb)',
-    migration: '20270128101001_wo_priorities_single_directory_projection.sql',
+    migration: '20270328010400_smaller_package_in_a_term.sql',
     name: 'public.staff_client_directory_v2',
   },
   {
@@ -420,8 +516,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.registration_link_open(text)',
-    migration:
-      '20270126080003_po_registration_contract_and_staff_end_access.sql',
+    migration: '20270226040000_full_workspace_links.sql',
     name: 'public.registration_link_open',
     owner: 'branding_definer',
   },
@@ -433,21 +528,18 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.staff_client_trainer_facets(uuid)',
-    migration: '20270119200000_tp_directory_self_projection.sql',
+    migration: '20270224000000_unassigned_clients_one_definition.sql',
     name: 'public.staff_client_trainer_facets',
   },
   {
     identity:
       'public.assign_workout_templates(text,uuid[],uuid[],text,uuid[],uuid)',
-    migration: [
-      '20261122000000_f17_workout_assignment_idempotency.sql',
-      '20261120170000_f17_workout_template_assign_run.sql',
-    ],
+    migration: '20270328010200_shared_workout_templates.sql',
     name: 'public.assign_workout_templates',
   },
   {
     identity: 'app_private.copy_workspace_form(uuid,uuid,uuid,uuid)',
-    migration: '20261122120000_f15_copy_remap_question_references.sql',
+    migration: '20270304000000_forms_studio_repairs.sql',
     name: 'app_private.copy_workspace_form',
   },
   {
@@ -528,7 +620,7 @@ export const guardedFunctions = [
   {
     identity:
       'public.configure_intake_assignment_policy(uuid,uuid,integer,text,uuid[],text,jsonb,jsonb)',
-    migration: '20261112031300_f15_review16_forward_fixes.sql',
+    migration: '20270304001000_forms_studio_sending.sql',
     name: 'public.configure_intake_assignment_policy',
   },
   {
@@ -537,6 +629,8 @@ export const guardedFunctions = [
     // ARCH-003 forward definition adds awaiting_activation for onboarding only;
     // retaining the older anchor would restore the defect after migration.
     migration: '20270128100100_arch003_awaiting_activation_intake.sql',
+    // This one changes a phrase of it and doesn't write the function out again.
+    patchedBy: '20270319001000_forms_automatic_sending.sql',
     name: 'app_private.materialize_intake_assignment_occurrence_core',
   },
   {
@@ -633,13 +727,13 @@ export const guardedFunctions = [
   },
   {
     identity: 'app_private.branding_publish(uuid,bigint)',
-    migration: '20261102152000_branding_shared_asset_retention.sql',
+    migration: '20270322000000_workspace_look_one_state.sql',
     name: 'app_private.branding_publish',
     owner: 'branding_definer',
   },
   {
     identity: 'app_private.branding_asset_attach(uuid,bigint)',
-    migration: '20261107032002_branding_function_convergence.sql',
+    migration: '20270322000000_workspace_look_one_state.sql',
     name: 'app_private.branding_asset_attach',
     owner: 'branding_definer',
   },
@@ -653,7 +747,7 @@ export const guardedFunctions = [
   {
     identity:
       'public.load_workout_template_version(uuid,text,uuid,integer,uuid)',
-    migration: '20261121010000_f17_load_workout_template_version.sql',
+    migration: '20270328010200_shared_workout_templates.sql',
     name: 'public.load_workout_template_version',
   },
   {
@@ -664,7 +758,7 @@ export const guardedFunctions = [
   {
     identity:
       'public.promote_workout_workspace_template(uuid,uuid,integer,uuid)',
-    migration: '20261120190001_f17_promote_workspace_template.sql',
+    migration: '20270328010200_shared_workout_templates.sql',
     name: 'public.promote_workout_workspace_template',
   },
   {
@@ -770,8 +864,35 @@ async function migrationDefinition(
       /^create\s+function\s+/i,
       'create or replace function ',
     ),
+    body,
     bodyHash: hash(body),
   };
+}
+
+/** The definition as a later migration left it that replaces phrases, read from its `(step, 'identity', times, $a$was$a$, $b$becomes$b$)` rows. */
+async function patchDefinition(
+  source: Awaited<ReturnType<typeof migrationDefinition>>,
+  migration: string,
+  identity: string,
+) {
+  const sql = await readFile(`supabase/migrations/${migration}`, 'utf8');
+  const changes = [
+    ...sql.matchAll(
+      /\(\d+, '([^']+)', (\d+),\s*\$a\$([\s\S]*?)\$a\$,\s*\$b\$([\s\S]*?)\$b\$\)/g,
+    ),
+  ].filter((change) => change[1] === identity);
+  if (!changes.length)
+    throw new Error(`missing change of ${identity} in ${migration}`);
+  let { definition, body } = source;
+  for (const [, , times, was, becomes] of changes) {
+    if (body.split(was!).length - 1 !== Number(times))
+      throw new Error(
+        `${identity} does not have the words ${migration} changes`,
+      );
+    definition = definition.replaceAll(was!, () => becomes!);
+    body = body.replaceAll(was!, () => becomes!);
+  }
+  return { definition, body, bodyHash: hash(body) };
 }
 
 export async function applyFunctionDefinition(
@@ -814,7 +935,11 @@ export async function checkAndRestoreFunctionDrift() {
   const drift: string[] = [];
   try {
     for (const item of guardedFunctions) {
-      const expected = await migrationDefinition(item.migration, item.name);
+      const source = await migrationDefinition(item.migration, item.name);
+      const expected =
+        'patchedBy' in item
+          ? await patchDefinition(source, item.patchedBy, item.identity)
+          : source;
       const [actual] = await db<{ body_hash: string; definition: string }[]>`
         select md5(p.prosrc) as body_hash,
           pg_get_functiondef(p.oid) as definition

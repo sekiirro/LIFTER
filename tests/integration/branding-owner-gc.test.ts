@@ -236,9 +236,10 @@ it('T049 stages, attaches, and publishes only within current manage_branding sco
   expect(opened.error).toBeNull();
   const oldHandle = (opened.data as { render_handle?: string }).render_handle;
   expect(oldHandle).toBeTruthy();
+  // Another person starts a draft of their own, from what is published.
   const updated = await f.po.client.rpc('branding_draft_save', {
     workspace_id: fixture.wsA.id,
-    expected_revision: 2,
+    expected_revision: 0,
     fields: {
       name: { ar: 'هوية جديدة', en: 'Identity updated' },
       color: '#123456',
@@ -249,7 +250,7 @@ it('T049 stages, attaches, and publishes only within current manage_branding sco
   expect(updated.error).toBeNull();
   const replacement = await f.po.client.rpc('branding_publish', {
     workspace_id: fixture.wsA.id,
-    expected_revision: 3,
+    expected_revision: 1,
   });
   expect(replacement.error).toBeNull();
   const proxy = await credential(db, 'branding_proxy');
@@ -326,7 +327,7 @@ it('T049 stages, attaches, and publishes only within current manage_branding sco
   const revokedUpload = await f.woA.client.rpc('branding_upload_begin', {
     workspace_id: fixture.wsA.id,
     role: 'banner',
-    expected_revision: 3,
+    expected_revision: 2,
   });
   expect(revokedUpload.error).toBeNull();
   const revokedId = revokedUpload.data as string;

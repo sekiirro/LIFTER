@@ -144,7 +144,12 @@ beforeAll(async () => {
   const marked = content('F17C marker') as Record<string, unknown>;
   marked.staff_only_marker = STAFF_ONLY;
   (marked.days as Record<string, unknown>[])[0]!.internal_day = STAFF_ONLY;
-  markerPlan = await publishedPlan(active, marked);
+  // Publishing refuses such a key since 20270320000000: put it in afterwards.
+  markerPlan = await p.publishPoisoned(
+    active.clientId,
+    content('F17C marker safe'),
+    marked,
+  );
 
   // F16 parity: a removed exercise stays displayable; a merged one resolves
   // to its survivor.
@@ -184,6 +189,7 @@ describe('client workout projection read', () => {
       revision_id: rev2Id,
       revision_number: 2,
       published_at: expect.any(String),
+      title: null,
     });
     const document = result.document as {
       notes: string;

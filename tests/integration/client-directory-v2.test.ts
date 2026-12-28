@@ -11,6 +11,7 @@ import {
   type PortalClient,
   type PortalFixture,
 } from './client-portal-fixture';
+import { seedTrainingExercise } from './support/training-day';
 
 vi.mock('server-only', () => ({}));
 
@@ -106,10 +107,10 @@ afterAll(async () => p?.close());
 
 describe('S91 staff directory projection', () => {
   it('matches the live pg_get_functiondef to the superseding migration', async () => {
-    // W5 supersedes the older PO boundary migration with the internal
-    // 1,000-row directory ceiling used by read_priorities.
+    // The package they are on today, also after an upgrade, a renewal or a smaller package. The rest is as
+    // 20270224000000 left it, with the 1,000-row ceiling read_priorities needs.
     const migration = await readFile(
-      'supabase/migrations/20270128101001_wo_priorities_single_directory_projection.sql',
+      'supabase/migrations/20270328010400_smaller_package_in_a_term.sql',
       'utf8',
     );
     const match = migration.match(
@@ -778,6 +779,7 @@ describe('S91 staff directory projection', () => {
   });
 
   it('exports the current published revision and reports a selected client with no revision', async () => {
+    await seedTrainingExercise(p.db, p.fixture.po.userId);
     const planId = await p.createDraft(
       active.clientId,
       'workout',

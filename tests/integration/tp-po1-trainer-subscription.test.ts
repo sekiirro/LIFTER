@@ -88,6 +88,7 @@ describe('TP-PO-1 trainer subscription tab', () => {
         'base_end_exclusive',
         'effective_end_exclusive',
         'freezes',
+        'planned', // the smaller package agreed for the next renewal, or nothing
         'renewal',
         'renewal_options',
       ].sort(),
@@ -99,6 +100,7 @@ describe('TP-PO-1 trainer subscription tab', () => {
       activated: true,
       status: 'active',
       freezes: [],
+      planned: null,
       renewal: { amount_minor: '1200', installments_allowed: false },
     });
   });

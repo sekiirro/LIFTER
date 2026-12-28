@@ -240,7 +240,8 @@ it('R4 exact replay is byte-identical, changed intent conflicts, and revoked act
         (select count(*)::int from public.refund_operations where subscription_id=${ids.subscription}) as refunds,
         (select count(*)::int from public.refund_allocation_events where subscription_id=${ids.subscription}) as allocations,
         (select count(*)::int from app_private.refund_auth_lockouts where client_id=${ids.client}) as lockouts`;
-    expect(counts).toEqual({ refunds: 1, allocations: 1, lockouts: 1 });
+    // A part of the money went back, so nobody is locked out (owner's decision, 2026-12-27).
+    expect(counts).toEqual({ refunds: 1, allocations: 1, lockouts: 0 });
   } finally {
     await db.begin(async (tx) => {
       await tx`update public.staff_profiles set role='platform_owner'
@@ -249,9 +250,12 @@ it('R4 exact replay is byte-identical, changed intent conflicts, and revoked act
   }
 });
 
-it('allows a second capped partial refund after deactivation without re-enqueueing lockout', async () => {
+it('closes the client once, when the parts add up to everything that was paid', async () => {
   const { f, ids } = await seed();
   expect((await refund(f, ids, '500')).status).toBe('ok');
+  const [open] =
+    await db`select deactivated_at from public.clients where id=${ids.client}`;
+  expect(open?.deactivated_at).toBeNull();
   expect((await refund(f, ids, '700')).status).toBe('ok');
   expect((await refund(f, ids, '1')).status).toBe('invalid_input');
   const [counts] = await db`

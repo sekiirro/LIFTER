@@ -4,6 +4,7 @@ import { admin, createStaff } from './harness';
 import { clientContext, graph, sql } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
+import { trainingDay } from './support/training-day';
 
 let fixture: Context;
 let db: ReturnType<typeof sql>;
@@ -30,7 +31,7 @@ afterAll(async () => db?.end());
 
 const workout = (notes: string) => ({
   schema_version: 1,
-  days: [],
+  days: [trainingDay],
   notes,
 });
 

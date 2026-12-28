@@ -316,7 +316,7 @@ it('records an atomic capped refund and replays its exact authorized receipt', a
   });
 });
 
-it('keeps partial refunds out of refunded and cancels their unpaid obligations', async () => {
+it('keeps partial refunds out of refunded and leaves their unpaid obligations to be paid', async () => {
   const f = await clientContext();
   await probe(async (tx) => {
     const packageFixture = await createSynthetic(f, f.wsA.id);
@@ -386,7 +386,8 @@ it('keeps partial refunds out of refunded and cancels their unpaid obligations',
           items: { client_id: string }[];
         }
       ).items;
-      expect(legacyItems).not.toContainEqual(
+      // Still to be paid, so still in the queue of people who owe something.
+      expect(legacyItems).toContainEqual(
         expect.objectContaining({ client_id: partiallyRefunded.client }),
       );
 
@@ -398,7 +399,7 @@ it('keeps partial refunds out of refunded and cancels their unpaid obligations',
             items: { client_id: string; payment_status: string }[];
           }
         ).items,
-      ).not.toContainEqual(
+      ).toContainEqual(
         expect.objectContaining({ client_id: partiallyRefunded.client }),
       );
       const [paidStatus] = await tx`
@@ -409,11 +410,8 @@ it('keeps partial refunds out of refunded and cancels their unpaid obligations',
             items: { client_id: string; payment_status: string }[];
           }
         ).items,
-      ).toContainEqual(
-        expect.objectContaining({
-          client_id: partiallyRefunded.client,
-          payment_status: 'paid',
-        }),
+      ).not.toContainEqual(
+        expect.objectContaining({ client_id: partiallyRefunded.client }),
       );
     } finally {
       await tx`reset role`;

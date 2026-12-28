@@ -205,6 +205,67 @@ describe('F18 T017 / S60-R43 Contributor Attribution', () => {
     expect(contributorsRev2[0]!.workspace_id).toBe(fixture.wsA.id);
   });
 
+  it('publishes a draft that one person made and another finished, and names what each of them did', async () => {
+    const actions = async (revision: string) =>
+      Object.fromEntries(
+        (
+          await db`
+            select user_id, action_codes from public.plan_revision_contributors
+            where revision_id = ${revision}
+          `
+        ).map((row) => [row.user_id, row.action_codes]),
+      );
+    const make = async (staff: typeof trainer2) => {
+      const made = await staff.client.rpc('create_plan_draft', {
+        p_workspace_id: fixture.wsA.id,
+        p_client_id: seeded.client,
+        p_plan_kind: 'nutrition',
+        p_content: makeDoc(foodId, 1, 'Made and never saved again'),
+        p_operation_key: randomUUID(),
+      });
+      expect(made.error).toBeNull();
+      return made.data as string;
+    };
+    const publish = async (staff: typeof trainer2, planId: string, at = 0) => {
+      const [draft] = await db`
+        select draft_version from public.plan_drafts where plan_id = ${planId}
+      `;
+      const done = await staff.client.rpc('publish_nutrition_revision', {
+        p_plan_id: planId,
+        p_expected_draft_version: Number(draft!.draft_version),
+        p_expected_published_version: at,
+        p_operation_key: randomUUID(),
+      });
+      expect(done.error).toBeNull();
+      expect(done.data).toMatchObject({ status: 'ok' });
+      return (done.data as { revision_id: string }).revision_id;
+    };
+
+    // One made it, the other only publishes it.
+    const planId = await make(trainer2);
+    expect(await actions(await publish(fixture.trainerA, planId))).toEqual({
+      [trainer2.userId]: ['save'],
+      [fixture.trainerA.userId]: ['publish'],
+    });
+
+    // The one who made it publishes it alone.
+    expect(
+      await actions(await publish(trainer2, await make(trainer2))),
+    ).toEqual({ [trainer2.userId]: ['save', 'publish'] });
+
+    // A change written by the server in somebody's name, as an approved request is, has no key of its own.
+    await db`
+      update public.plan_drafts
+      set updated_by = ${trainer2.userId}, draft_version = draft_version + 1,
+        updated_at = greatest(clock_timestamp(), updated_at + interval '1 microsecond')
+      where plan_id = ${planId}
+    `;
+    expect(await actions(await publish(fixture.trainerA, planId, 1))).toEqual({
+      [trainer2.userId]: ['save'],
+      [fixture.trainerA.userId]: ['publish'],
+    });
+  });
+
   it('rejects mutable contributor rows (UPDATE, DELETE, TRUNCATE and client DML)', async () => {
     // Fetch an existing contributor row
     const [row] = await db`

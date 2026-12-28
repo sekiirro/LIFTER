@@ -148,7 +148,11 @@ describe('F14 definer function privileges', () => {
           'app_private.branding_asset_detach(uuid,text,bigint)' ||
         fn.signature ===
           'app_private.branding_draft_asset_read_allowed(text,text)' ||
-        fn.signature === 'app_private.branding_publish(uuid,bigint)'
+        fn.signature === 'app_private.branding_publish(uuid,bigint)' ||
+        fn.signature === 'app_private.branding_draft_open(uuid)' ||
+        fn.signature ===
+          'app_private.branding_publish_mine(uuid,bigint,text[])' ||
+        fn.signature === 'app_private.branding_draft_take(uuid,bigint,text[])'
       ) {
         expect(publicRoles, fn.signature).toEqual([false, false, true, false]);
       } else if (

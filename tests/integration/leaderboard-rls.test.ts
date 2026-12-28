@@ -26,12 +26,14 @@ const rpcs = [
   'public.workspace_leaderboard_read(uuid)',
   'public.client_leaderboard_self()',
   'public.leaderboard_candidate_pool(uuid)',
-  'public.create_leaderboard_candidate(uuid,uuid[],uuid)',
+  'public.create_leaderboard_candidate(uuid,uuid[],uuid,text[],jsonb)',
   'public.leaderboard_pending_read(uuid)',
-  'public.decide_leaderboard_candidate(uuid,text)',
+  'public.decide_leaderboard_candidate(uuid,text,text[])',
   'public.set_client_goal_type(uuid,uuid,text)',
   'public.client_goal_read(uuid,uuid)',
   'public.client_leaderboard_my_rank()',
+  'public.po_leaderboard_ledger(uuid)',
+  'public.po_leaderboard_overview()',
 ] as const;
 const helpers = [
   'app_private.f24_username_issue(text,uuid)',
@@ -43,6 +45,7 @@ const helpers = [
   'app_private.f24_publication_entries(uuid,uuid)',
   'app_private.f24_current_view(uuid)',
   'app_private.f24_public_entries(uuid,uuid)',
+  'app_private.f24_first_five(uuid,uuid)',
 ] as const;
 
 let f: LeaderboardContext;

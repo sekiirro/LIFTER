@@ -256,7 +256,7 @@ function makeValidNutritionTemplateDoc(notes: string) {
 }
 
 describe('F19 T012 template and plan copy', () => {
-  it('loads one explicit workout template version with remapped ids and blocks promoted RED references', async () => {
+  it('loads one explicit workout template version with remapped ids and keeps private references in their workspace', async () => {
     const targetClientId = await fixture.createSiblingClient();
     const exerciseResult = await fixture.context.po.client.rpc(
       'catalog_create_exercise',
@@ -439,13 +439,13 @@ describe('F19 T012 template and plan copy', () => {
         p_operation_key: randomUUID(),
       },
     );
-    expect(promoted.error).toBeNull();
-    expect(promoted.data).toMatchObject({
-      unresolved_references: [
-        { path: '$.days[0].items[0].exercise', status: 'RED' },
-      ],
+    // Owner, 2026-12-27: an exercise only one workspace has never becomes global.
+    expect(promoted.error).toMatchObject({
+      code: '22023',
+      message: 'unsafe_workout_template',
     });
-    const promotedId = (promoted.data as { template_id: string }).template_id;
+    // One that was saved as global before that still can't be loaded into a plan.
+    const promotedId = await seedGlobalTemplate(unresolvedDoc, 'active');
     const staffGlobalLoad = await fixture.context.trainerA.client.rpc(
       'load_workout_template_version',
       {
@@ -476,6 +476,8 @@ describe('F19 T012 template and plan copy', () => {
       content: { schema_version: 1, days: [] },
       draft_version: '1',
     });
+    // "All templates" of other tests would meet it otherwise, and refuse.
+    await db()`update public.workout_global_templates set lifecycle_state='retired', retired_at=now(), retired_by=created_by where id=${promotedId}`;
     const [sourceAfter] = await db()`
       select document from public.workout_workspace_template_versions
       where workspace_id=${fixture.workspaceId} and template_id=${templateId} and version=1
@@ -606,13 +608,12 @@ describe('F19 T012 template and plan copy', () => {
     expect(destDraft?.updated_by).toBe(fixture.context.woA.userId);
 
     const copiedContent = destDraft?.content as Record<string, unknown>;
+    // Another client: what the coach wrote to the first one stays with them.
     expect(copiedContent).toEqual({
       schema_version: 1,
-      notes: 'Latest published custom notes',
       days: [
         {
           id: dayId,
-          name: 'Lower A',
           items: [
             {
               id: itemId,
@@ -620,7 +621,6 @@ describe('F19 T012 template and plan copy', () => {
               reps: { min: 5, max: 7 },
               restSec: 180,
               rir: 2,
-              notes: 'Custom tempo 3010',
               sets: [
                 {
                   id: setId,
@@ -673,59 +673,195 @@ describe('F19 T012 template and plan copy', () => {
     );
   });
 
-  it('copies latest published nutrition revision preserving nutrition content independently', async () => {
-    const targetClientId = await fixture.createSiblingClient();
-    const rev1 = {
-      kind: 'nutrition',
-      schemaVersion: 1,
-      document: { schemaVersion: 1, structure: 'single_day', notes: 'old' },
-    };
-    const rev2 = {
-      kind: 'nutrition',
-      schemaVersion: 1,
-      document: {
-        schemaVersion: 1,
-        structure: 'single_day',
-        notes: 'Published nutrition notes',
-        meals: [{ id: 'm1', name: { ar: 'غداء', en: 'Lunch' }, note: 'Grill' }],
+  /** Everything a plan can say about a person, in every place it can be said. */
+  const personalNutrition = (secret: string) => ({
+    schemaVersion: 1,
+    structure: 'cycle',
+    title: { ar: `${secret} خطة`, en: `${secret} plan` },
+    notes: `${secret} plan note`,
+    dayTypes: [
+      {
+        id: 'd1',
+        name: { ar: 'تمرين', en: 'Training' },
+        trainingDay: true,
+        targets: { kcal: '1850', protein: '145', carbs: '200', fat: '52' },
       },
-    };
-    const draft3 = {
-      kind: 'nutrition',
-      schemaVersion: 1,
-      document: { schemaVersion: 1, structure: 'single_day', notes: 'draft3' },
-    };
-
-    const sourcePlanId = await seedPublishedPlan(
+      {
+        id: 'd2',
+        name: { ar: 'راحة منى', en: "Mona's rest" },
+        trainingDay: false,
+        targets: null,
+      },
+    ],
+    days: [
+      {
+        dayIndex: 0,
+        dayTypeId: 'd1',
+        note: `${secret} day note`,
+        meals: [
+          {
+            id: 'm1',
+            name: { ar: 'غداء', en: 'Lunch' },
+            note: `${secret} meal note`,
+            recipeUrl: 'https://example.com/grill',
+            trainingOnly: true,
+            items: [
+              {
+                id: 'i1',
+                foodId: 'food-1',
+                foodVersion: 3,
+                quantity: {
+                  value: '150.5',
+                  unit: { kind: 'basis', value: 'g' },
+                },
+                note: `${secret} food note`,
+                alternatives: [
+                  {
+                    id: 'a1',
+                    foodId: 'food-2',
+                    foodVersion: 1,
+                    quantity: {
+                      value: '2',
+                      unit: { kind: 'serving', unitKey: 'piece' },
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            id: 'm2',
+            name: { ar: 'وجبة لمنى', en: 'Snack for Mona' },
+            note: null,
+            recipeUrl: null,
+            items: [],
+          },
+        ],
+      },
+      { dayIndex: 1, dayTypeId: 'd2', meals: [] },
+    ],
+    selection: { by: secret },
+    somethingAddedLater: secret,
+  });
+  type CopiedNutrition = ReturnType<typeof personalNutrition>;
+  async function copyNutrition(targetClientId: string) {
+    await db().begin(async (tx) => {
+      await tx`set local session_replication_role = replica`;
+      await tx`update public.clients set name = 'منى Mona' where id = ${fixture.clientId}`;
+    });
+    const source = await seedPublishedPlan(
       fixture.clientId,
       'nutrition',
-      rev1,
-      rev2,
-      draft3,
+      personalNutrition('OLD'),
+      personalNutrition('SECRET'),
+      personalNutrition('DRAFT'),
     );
-
-    const copyRes = await fixture.context.trainerA.client.rpc(
+    const { data, error } = await fixture.context.trainerA.client.rpc(
       'copy_plan_to_draft',
       {
         p_workspace_id: fixture.workspaceId,
         p_target_client_id: targetClientId,
         p_create_mode: 'existing_plan',
-        p_source_id: sourcePlanId,
+        p_source_id: source,
         p_operation_key: randomUUID(),
       },
     );
-    expect(copyRes.error).toBeNull();
-    const destPlanId = copyRes.data as string;
-
-    const [destRoot] = await db()`
-      select plan_kind from public.plan_roots where id = ${destPlanId}
+    expect(error).toBeNull();
+    const [draft] = await db()`
+      select r.plan_kind, d.content from public.plan_drafts d
+      join public.plan_roots r on r.id = d.plan_id where d.plan_id = ${data as string}
     `;
-    expect(destRoot?.plan_kind).toBe('nutrition');
+    expect(draft?.plan_kind).toBe('nutrition');
+    return draft?.content as CopiedNutrition;
+  }
 
-    const [destDraft] = await db()`
-      select content from public.plan_drafts where plan_id = ${destPlanId}
-    `;
-    expect(destDraft?.content).toEqual(rev2);
+  it('copies a nutrition plan to another client without anything written about the first one', async () => {
+    const copy = await copyNutrition(await fixture.createSiblingClient());
+    const said = JSON.stringify(copy);
+    for (const word of ['SECRET', 'OLD', 'DRAFT', 'Mona', 'منى', '1850'])
+      expect(said).not.toContain(word);
+
+    const [training, rest] = copy.dayTypes;
+    const [first, second] = copy.days;
+    const [lunch, snack] = first!.meals;
+    const item = lunch!.items[0]!;
+    expect(copy).toEqual({
+      schemaVersion: 1,
+      structure: 'cycle',
+      title: null,
+      notes: null,
+      dayTypes: [
+        {
+          id: training!.id,
+          name: { ar: 'تمرين', en: 'Training' },
+          trainingDay: true,
+          targets: null,
+        },
+        {
+          id: rest!.id,
+          name: { ar: 'يوم 2', en: 'Day 2' },
+          trainingDay: false,
+          targets: null,
+        },
+      ],
+      days: [
+        {
+          dayIndex: 0,
+          dayTypeId: training!.id,
+          note: null,
+          meals: [
+            {
+              id: lunch!.id,
+              name: { ar: 'غداء', en: 'Lunch' },
+              note: null,
+              recipeUrl: 'https://example.com/grill',
+              trainingOnly: true,
+              items: [
+                {
+                  id: item.id,
+                  foodId: 'food-1',
+                  foodVersion: 3,
+                  quantity: {
+                    value: '150.5',
+                    unit: { kind: 'basis', value: 'g' },
+                  },
+                  note: null,
+                  alternatives: [
+                    {
+                      id: item.alternatives[0]!.id,
+                      foodId: 'food-2',
+                      foodVersion: 1,
+                      quantity: {
+                        value: '2',
+                        unit: { kind: 'serving', unitKey: 'piece' },
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: snack!.id,
+              name: { ar: 'وجبة 2', en: 'Meal 2' },
+              note: null,
+              recipeUrl: null,
+              items: [],
+            },
+          ],
+        },
+        { dayIndex: 1, dayTypeId: rest!.id, meals: [] },
+      ],
+    });
+    expect(second!.dayTypeId).toBe(rest!.id);
+    for (const id of [training!.id, lunch!.id, snack!.id, item.id])
+      expect(id).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('keeps a client’s own notes and targets in a copy for the same client', async () => {
+    const own: Record<string, unknown> = { ...personalNutrition('SECRET') };
+    // The existing rule: nothing a client selected travels with a copy.
+    delete own.selection;
+    expect(await copyNutrition(fixture.clientId)).toEqual(own);
   });
 
   it('copies an immutable workout template version (pinned or current_version) without video', async () => {
@@ -897,7 +1033,8 @@ describe('F19 T012 template and plan copy', () => {
     const [activeDraft] = await db()`
       select content from public.plan_drafts where plan_id = ${activeGlobalRes.data as string}
     `;
-    expect(activeDraft?.content).toEqual(doc);
+    // What was written in the template stays in it; the training goes along.
+    expect(activeDraft?.content).toEqual({ schema_version: 1, days: [] });
   });
 
   it('denies draft-only source plans, Sales, and cross-workspace actors/sources', async () => {

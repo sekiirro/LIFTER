@@ -634,7 +634,7 @@ describe('T006/T009 persisted Builder writes', () => {
     ).rejects.toBe(rollback);
   });
 
-  it('requires the slider middle label in SQL', async () => {
+  it('lets a draft wait for its slider middle label, and refuses to publish without it', async () => {
     await db.begin(async (tx) => {
       const invalid = structuredClone(
         definition(),
@@ -648,9 +648,17 @@ describe('T006/T009 persisted Builder writes', () => {
       invalid.questions[0]!.feedbackBands = [
         { min: 0, max: 10, text: 'Hunger' },
       ];
+      const complete = structuredClone(invalid);
+      complete.questions[0]!.labels = {
+        minimum: 'Low',
+        middle: 'Moderate',
+        maximum: 'High',
+      };
       const [row] = await tx`
-        select app_private.f15_valid_builder_definition(${tx.json(invalid)},false) as valid`;
-      expect(row?.valid).toBe(false);
+        select app_private.f15_valid_builder_definition(${tx.json(invalid)},false) as draft,
+          app_private.f15_valid_builder_definition(${tx.json(invalid)},true) as published,
+          app_private.f15_valid_builder_definition(${tx.json(complete)},true) as complete`;
+      expect(row).toEqual({ draft: true, published: false, complete: true });
     });
   });
 
@@ -660,11 +668,11 @@ describe('T006/T009 persisted Builder writes', () => {
       (body) =>
         body
           .replace(
-            "or not app_private.f15_valid_slider_label(question->'labels'->'middle')",
+            "or p_publishing and not app_private.f15_valid_slider_label(question->'labels'->'middle')",
             'or false',
           )
           .replace(
-            "or btrim(coalesce(question->'labels'->'middle'->>'en',question->'labels'->'middle'->>'ar',question->'labels'->>'middle',''))=''",
+            "or p_publishing and btrim(coalesce(question->'labels'->'middle'->>'en',question->'labels'->'middle'->>'ar',question->'labels'->>'middle',''))=''",
             'or false',
           ),
       async () =>
@@ -679,7 +687,7 @@ describe('T006/T009 persisted Builder writes', () => {
             { min: 0, max: 10, text: 'Hunger' },
           ];
           const [row] = await db`
-          select app_private.f15_valid_builder_definition(${db.json(invalid)},false) as valid`;
+          select app_private.f15_valid_builder_definition(${db.json(invalid)},true) as valid`;
           expect(row?.valid).toBe(false);
         }),
     );
@@ -1039,9 +1047,9 @@ describe('T006/T009 persisted Builder writes', () => {
           copiedDefinition.questions[derivedIndex]!.derivedOptions!
             .sourceQuestionId,
         ).toBe(copiedDefinition.questions[derivedTargetIndex]!.id);
-        expect(copiedDefinition.questions[derivedTargetIndex]!.id).not.toBe(
-          original.questions[derivedTargetIndex]!.id,
-        );
+        // An id is the meaning of a question (B04 is the weight), so a copy
+        // keeps every one of them.
+        expect(copiedDefinition).toEqual(original);
         expect(
           original.questions[conditionalIndex]!.when!.conditions[0]!.questionId,
         ).toBe(conditionalTargetId);
@@ -1068,13 +1076,16 @@ describe('T006/T009 persisted Builder writes', () => {
     ).rejects.toBe(rollback);
   });
 
-  it('kills the T094 derived-option source remap mutant', async () => {
+  it('kills a copy that renames the questions its other questions point to', async () => {
     await withCrashSafeFunctionMutant(
       'app_private.copy_workspace_form(uuid,uuid,uuid,uuid)',
       (body) =>
         body.replace(
-          "new_derived_options:=jsonb_set(new_derived_options,'{sourceQuestionId}',to_jsonb(question_map->>old_id),true);",
-          'new_derived_options:=new_derived_options;',
+          'new_definition:=source_version.definition;',
+          `select jsonb_set(source_version.definition,'{questions}',jsonb_agg(
+            q.value||jsonb_build_object('id',gen_random_uuid()::text) order by q.ordinality))
+            into new_definition
+            from jsonb_array_elements(source_version.definition->'questions') with ordinality q;`,
         ),
       async () => {
         let namedAssertionFailed = false;

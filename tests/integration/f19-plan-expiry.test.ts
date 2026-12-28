@@ -4,6 +4,7 @@ import { readClientPlanProjection } from '../../lib/plans/client-projection';
 import { clientContext, graph, sql } from './registration-approval-fixture';
 import type { Context } from './registration-approval-fixture';
 import { seedSubmittedIntake } from './f17-plan-publish-fixture';
+import { trainingDay } from './support/training-day';
 
 let fixture: Context;
 let db: ReturnType<typeof sql>;
@@ -13,7 +14,7 @@ let clientAuthUserId: string;
 
 const workoutDocument = (notes: string) => ({
   schema_version: 1,
-  days: [],
+  days: [trainingDay],
   notes,
 });
 

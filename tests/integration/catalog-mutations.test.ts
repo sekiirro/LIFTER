@@ -227,7 +227,7 @@ describe('F16 mutation probes', () => {
           await tx`insert into public.exercises(id, created_by, current_version)
             values (${id}, ${po.userId}, 1)`;
           await tx`insert into public.exercise_versions(exercise_id, version, payload, created_by)
-            values (${id}, 1, ${tx.json({ name_en: 'Dumbbell mutation probe' })}, ${po.userId})`;
+            values (${id}, 1, ${tx.json({ name_en: 'Qqfixture mutation probe' })}, ${po.userId})`;
         }
         stage = 'read-definition';
         const [functionDef] = await tx`
@@ -247,7 +247,7 @@ describe('F16 mutation probes', () => {
         await tx`select set_config('role', 'authenticated', true)`;
         await tx`select set_config('request.jwt.claims', ${JSON.stringify({ sub: po.userId, role: 'authenticated' })}, true)`;
         const rows = await tx`select result_id from public.catalog_search(
-          'exercise', 'dumbbell', ${tx.json({ page_size: 500 })}, null, null
+          'exercise', 'qqfixture', ${tx.json({ page_size: 500 })}, null, null
         )`;
         await expectMutationToBreak(async () => {
           expect(rows).toHaveLength(50);
@@ -267,7 +267,7 @@ describe('F16 mutation probes', () => {
         await tx`select set_config('role', 'authenticated', true)`;
         stage = 'query-mutated-order';
         const reversed = await tx`select result_id from public.catalog_search(
-          'exercise', 'dumbbell', ${tx.json({ page_size: 7 })}, null, null
+          'exercise', 'qqfixture', ${tx.json({ page_size: 7 })}, null, null
         )`;
         await expectMutationToBreak(async () => {
           expect(reversed.map((row) => row.result_id)).toEqual(ids.slice(0, 7));

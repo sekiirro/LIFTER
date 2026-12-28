@@ -17,11 +17,15 @@ it('publishes attached draft slots to members only and guards asset writes', asy
     await db.end();
   }
 
-  const published = await f.po.client.rpc('po_theme_assets_publish', {
-    workspace_id: f.wsA.id,
-  });
+  const change = (to: 'put' | null) =>
+    f.po.client.rpc('po_workspace_look_change', {
+      p_workspace_id: f.wsA.id,
+      p_changes: { 'img:mascot': to },
+      p_seen: {},
+    });
+  const published = await change('put');
   expect(published.error).toBeNull();
-  expect(published.data).toBe(1);
+  expect(published.data).toMatchObject({ status: 'ok' });
 
   const memberRead = await f.woA.client.rpc('workspace_theme_assets_read', {
     workspace_id: f.wsA.id,
@@ -50,8 +54,10 @@ it('publishes attached draft slots to members only and guards asset writes', asy
     clientIdentity,
     { client: anonClient() },
   ]) {
-    const denied = await actor.client.rpc('po_theme_assets_reset', {
-      workspace_id: f.wsA.id,
+    const denied = await actor.client.rpc('po_workspace_look_change', {
+      p_workspace_id: f.wsA.id,
+      p_changes: { 'img:mascot': null },
+      p_seen: {},
     });
     expect(denied.error?.code).toBe('42501');
   }
@@ -72,10 +78,8 @@ it('publishes attached draft slots to members only and guards asset writes', asy
   );
   expect(unauthenticatedAttach.error?.code).toBe('42501');
 
-  const reset = await f.po.client.rpc('po_theme_assets_reset', {
-    workspace_id: f.wsA.id,
-  });
-  expect(reset.error).toBeNull();
+  const reset = await change(null);
+  expect(reset.data).toMatchObject({ status: 'ok' });
   const defaultRead = await f.woA.client.rpc('workspace_theme_assets_read', {
     workspace_id: f.wsA.id,
   });

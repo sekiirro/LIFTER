@@ -68,11 +68,11 @@ it('marks a partial refund partial and a full refund full, with no scope before 
     expect(await summary(tx, f, ids.client)).not.toHaveProperty('refund_scope');
 
     await refund(tx, f, ids, '600');
+    // The plan goes on after a part went back (owner's decision, 2026-12-27).
     expect(await summary(tx, f, ids.client)).toEqual({
-      status: 'refunded',
+      status: 'awaiting_activation',
       effective_end_exclusive: null,
       overdue: false,
-      refund_scope: 'partial',
     });
     expect(await refundedFilter(tx, f)).not.toContain(ids.client);
 
@@ -120,6 +120,15 @@ it('K5 mutation: dropping the partial-principal check labels a partial refund fu
   await probe(async (tx) => {
     const ids = await graph(tx, f);
     await refund(tx, f, ids, '600');
+    // A refund from before 2026-12-27: a part of the money, and the plan ended with it.
+    await tx`set local session_replication_role = replica`;
+    await tx`delete from app_private.refunds_plan_kept k using public.refund_operations o
+      where o.id=k.refund_operation_id and o.subscription_id=${ids.subscription}`;
+    await tx`set local session_replication_role = origin`;
+    expect(await summary(tx, f, ids.client)).toMatchObject({
+      status: 'refunded',
+      refund_scope: 'partial',
+    });
     const [row] =
       await tx`select pg_get_functiondef(${signature}::regprocedure) as definition`;
     const definition = row!.definition as string;
