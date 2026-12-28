@@ -133,9 +133,8 @@ export const Sign = memo(function Sign({
       </i>
       <span>{children}</span>
       {n === undefined || n === null ? null : (
-        <b>
-          <Roll n={n} />
-        </b>
+        /* A small count changes at once; only sums of money roll. */
+        <b key={n}>{n.toLocaleString('en-US')}</b>
       )}
     </h2>
   );

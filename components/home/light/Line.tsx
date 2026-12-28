@@ -35,12 +35,7 @@ function Whole() {
   const head = useMemo(() => ({ day, asking, again }), [day, asking, again]);
   const team = !!day.team?.list.length;
   const empty = nobody(day);
-  const leave = useCallback(
-    (id: string) => {
-      kept.last = id;
-    },
-    [kept],
-  );
+  const leave = useCallback((id: string) => kept.leave(id), [kept]);
   const calm = !d.items.length && !d.slot && !d.many && sure(day);
   return (
     <main

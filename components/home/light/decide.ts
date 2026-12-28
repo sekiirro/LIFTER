@@ -121,8 +121,7 @@ export function useDecide(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!back.current) {
       back.current = true;
-      if (kept.last) wanted.current = kept.last;
-      kept.last = null;
+      wanted.current = kept.back() ?? undefined;
     }
     if (wanted.current === undefined) return;
     const id = wanted.current;

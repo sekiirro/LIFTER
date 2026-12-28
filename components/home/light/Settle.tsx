@@ -21,6 +21,8 @@ import { Days } from './Days';
 import { useLight, type Decide } from './decide';
 
 type Trouble = Exclude<Answer, 'done' | 'already'>;
+/** How long the controls take to go. */
+const CLEAR = 120;
 
 export function Settle({ i, d }: { i: Item; d: Decide }) {
   const { t, to } = useLight();
@@ -34,6 +36,8 @@ export function Settle({ i, d }: { i: Item; d: Decide }) {
   const [unheard] = useState(() => d.kept.unheard.get(i.id) ?? null);
   const [note, setNote] = useState<HoldNote>(null);
   const [won, setWon] = useState(false);
+  /** Read and done with: the controls go first, then their place closes under the receipt. */
+  const [gone, setGone] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(
     unheard ? 'lost' : null,
   );
@@ -68,10 +72,9 @@ export function Settle({ i, d }: { i: Item; d: Decide }) {
     if (answer === 'done' || answer === 'already') {
       setTrouble(null);
       setWon(true);
-      setTimeout(
-        () => d.finish({ ...what, answer }),
-        answer === 'done' ? 760 : 0,
-      );
+      const rest = answer === 'done' ? 760 : CLEAR;
+      setTimeout(() => setGone(true), rest - CLEAR);
+      setTimeout(() => d.finish({ ...what, answer }), rest);
       /* The button has to know it is done before its own promise ends, or it empties again. */
       await new Promise((r) => setTimeout(r, 80));
       return;
@@ -97,7 +100,7 @@ export function Settle({ i, d }: { i: Item; d: Decide }) {
   };
   const day = on ? say.date(on) : '';
   return (
-    <div className="hm-set ap">
+    <div className="hm-set ap" data-gone={gone || undefined}>
       <dl>
         <div>
           <dt>{pay ? t.due : t.asked}</dt>
@@ -207,9 +210,7 @@ export function Settle({ i, d }: { i: Item; d: Decide }) {
         className="hm-link"
         href={to(hrefOf(i, d.day.gym.id))}
         prefetch={false}
-        onClick={() => {
-          d.kept.last = i.id;
-        }}
+        onClick={() => d.kept.leave(i.id)}
       >
         {pay ? t.wholePay : t.wholeReg}
       </Link>

@@ -138,6 +138,7 @@ const AR = {
   nonePicked: 'لسه مااخترتش حد',
   sending: (n: number) =>
     `بنوافق على ${ar(n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل')}`,
+  sumIn: 'إجمالي الدفعات اللي اتسجّلت',
   unheard: (n: number) =>
     n === 1 ? 'واحد لسه ماجاش رد عليه' : `${f(n)} لسه ماجاش رد عليهم`,
   ended: (n: number, of: number) => `${f(n)} من ${f(of)} اتوافق عليهم`,
@@ -353,6 +354,7 @@ const EN: LightWords = {
   picked: (n, of) => `${f(n)} of ${f(of)} will be approved`,
   nonePicked: 'Nobody chosen yet',
   sending: (n) => `Approving ${en(n, 'registration', 'registrations')}`,
+  sumIn: 'Total recorded',
   unheard: (n) =>
     n === 1 ? 'One has no answer yet' : `${f(n)} have no answer yet`,
   ended: (n, of) => `${f(n)} of ${f(of)} approved`,

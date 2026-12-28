@@ -133,7 +133,7 @@ export function Several({
           </i>
           <div>
             <h2>{t.manyTitle}</h2>
-            <p>{t.manyBody}</p>
+            <p>{over ? t.ended(got.length, list.length) : t.manyBody}</p>
           </div>
           <button
             type="button"
@@ -145,7 +145,8 @@ export function Several({
             <X size={18} aria-hidden />
           </button>
         </header>
-        <div className="hm-same">
+        {/* With nobody left to choose for, the question goes. */}
+        <div className="hm-same" data-over={over || undefined}>
           <b>{t.sameDay}</b>
           <Days
             value={one}
@@ -234,11 +235,13 @@ export function Several({
                 ? t.sending(going.length)
                 : ready.length
                   ? t.picked(ready.length, free.length)
-                  : got.length
-                    ? t.ended(got.length, list.length)
-                    : lost.length
-                      ? t.unheard(lost.length)
-                      : t.nonePicked}
+                  : over
+                    ? t.sumIn
+                    : got.length
+                      ? t.ended(got.length, list.length)
+                      : lost.length
+                        ? t.unheard(lost.length)
+                        : t.nonePicked}
             </small>
             <span dir="ltr">
               {total.length ? (

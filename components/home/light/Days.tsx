@@ -57,6 +57,7 @@ function Near({
 function Card({
   title,
   about,
+  said,
   children,
   value,
   onPick,
@@ -66,11 +67,13 @@ function Card({
 }: Omit<Which, 'label' | 'off'> & {
   title: string;
   about?: ReactNode;
+  /** The question stands right above the calendar already. */
+  said?: boolean;
   children?: ReactNode;
 }) {
   return (
     <div className="hm hm-cal ap">
-      <header>
+      <header data-said={said || undefined}>
         <h3>{title}</h3>
         {about ? <p>{about}</p> : null}
       </header>
@@ -127,6 +130,7 @@ export function Days({
       >
         <Card
           {...w}
+          said
           title={label}
           about={about}
           onPick={(iso) => {

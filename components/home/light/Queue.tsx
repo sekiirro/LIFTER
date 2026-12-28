@@ -282,9 +282,7 @@ const Row = memo(function Row({
           data-stand={i.id}
           href={to(hrefOf(i, ws))}
           prefetch={false}
-          onClick={() => {
-            kept.last = i.id;
-          }}
+          onClick={() => kept.leave(i.id)}
         >
           {head}
           <span className="hm-act" data-go>

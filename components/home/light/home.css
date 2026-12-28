@@ -665,6 +665,10 @@
   padding: 6px 14px 14px;
   background: none;
 }
+.hm-set[data-gone] {
+  opacity: 0;
+  transition: opacity 110ms linear;
+}
 .hm-set dl {
   display: flex;
   flex-wrap: wrap;
@@ -839,12 +843,30 @@
 .hm-cal > header h3 {
   font: var(--t-name);
 }
+/* Beside its question only whose day it is needs saying; as a sheet it covers the question. */
+@media (min-width: 768px) {
+  .hm-cal > header[data-said] h3 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
 .hm-cal > header p {
   display: flex;
   flex-wrap: wrap;
   gap: 0 12px;
   color: var(--soft);
   font: var(--t-small);
+}
+@media (min-width: 768px) {
+  .hm-cal > header[data-said] p {
+    justify-content: space-between;
+    padding-inline: 6px;
+    color: var(--label);
+    font: var(--t-go);
+  }
 }
 .hm-cal .hm-days {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1891,6 +1913,10 @@ p.hm-got {
   border-radius: inherit;
   background: color-mix(in srgb, var(--label) 30%, var(--bg-grouped));
 }
+/* On the tinted track the same grey would sink in. */
+.hm-hot[data-some] ~ [data-hot] i:first-child {
+  background: color-mix(in srgb, var(--label) 48%, var(--bg-grouped));
+}
 .hm-cols [data-none] i {
   display: none;
 }
@@ -2195,6 +2221,22 @@ p.hm-got {
 }
 .hm-same > b {
   font: var(--t-go);
+}
+/* Nobody is left to choose for: the question fades, then its place closes. */
+.hm-same {
+  max-block-size: var(--tall, 56px);
+}
+.hm-same[data-over] {
+  max-block-size: 0;
+  margin-block-end: -14px;
+  opacity: 0;
+  visibility: hidden;
+  overflow: clip;
+  transition:
+    opacity 120ms linear,
+    visibility 0s 120ms,
+    max-block-size 260ms 100ms var(--gym-ease),
+    margin-block-end 260ms 100ms var(--gym-ease);
 }
 .hm-many .hm-same .hm-days > button {
   min-block-size: 52px;
@@ -2554,8 +2596,12 @@ p.hm-got {
     display: none;
   }
   .hm-same {
+    --tall: 96px;
     grid-template-columns: minmax(0, 1fr);
     margin: 0;
+  }
+  .hm-same[data-over] {
+    margin-block-end: -12px;
   }
   .hm-many > ul {
     max-block-size: none;
@@ -2577,8 +2623,14 @@ p.hm-got {
     justify-items: start;
     justify-self: start;
   }
-  .hm-many li .hm-key[data-set] > button > svg {
+  .hm-many li .hm-key[data-set] > button:first-child > svg {
     display: none;
+  }
+  .hm-many li .hm-key[data-set] > .hm-icon {
+    inline-size: 40px;
+    min-block-size: 40px;
+    margin-inline-end: 0;
+    background: none;
   }
   .hm-many li > .hm-sum {
     grid-row: 2;
@@ -2597,7 +2649,15 @@ p.hm-got {
     margin: 0 -16px calc(-1 * var(--edge));
     padding: 12px 16px var(--edge);
     background: var(--card);
-    box-shadow: 0 -0.5px 0 var(--hair);
+  }
+  /* The list goes under the foot, it isn't cut by it. */
+  .hm-many > footer::before {
+    position: absolute;
+    inset: -20px 0 auto;
+    block-size: 20px;
+    background: linear-gradient(transparent, var(--card));
+    content: '';
+    pointer-events: none;
   }
   .hm-many .hd {
     inline-size: 100%;

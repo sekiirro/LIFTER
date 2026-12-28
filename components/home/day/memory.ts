@@ -13,8 +13,9 @@ export type Kept = {
   unheard: Map<string, Sent>;
   /** Settled from here. A page that comes back from the browser's memory may still list them. */
   settled: Set<string>;
-  /** Whom to stand on when the page opens again. */
-  last: string | null;
+  /** Whom to stand on when the page opens again; taking it forgets it. */
+  leave(id: string): void;
+  back(): string | null;
   keyFor(item: Item, on: string): string;
 };
 
@@ -56,11 +57,19 @@ export function recall(
     }
     return keys;
   };
+  let last: string | null = null;
   const kept: Kept = {
     notes: new Map(),
     unheard: new Map(),
     settled: new Set(),
-    last: null,
+    leave(id) {
+      last = id;
+    },
+    back() {
+      const id = last;
+      last = null;
+      return id;
+    },
     keyFor(item, on) {
       const id = wish(item, on);
       const known = read();
