@@ -306,6 +306,8 @@ test.describe('local-stack workspace creation acceptance', () => {
         page,
         context,
       }) => {
+        // Four full pages, each settled and scanned: more than the usual 30 seconds on CI.
+        test.setTimeout(90_000);
         await signIn(context, fixture.po);
         await page.setViewportSize({ width, height: width > 700 ? 900 : 844 });
         const backgrounds = new Map<string, string>();
