@@ -64,7 +64,7 @@ const measures = (W: number, phone: boolean) => {
       openW: W,
       start: 18,
       end: 18,
-      H: 420,
+      H: 432,
       ground: 392,
       slab: 54,
       rise: 142,
@@ -85,7 +85,7 @@ const measures = (W: number, phone: boolean) => {
     openW,
     start: 36,
     end: 72,
-    H: 470,
+    H: 486,
     ground: 420,
     slab: 64,
     rise: 64,
@@ -621,6 +621,12 @@ function Drawing({
                 </dd>
               </div>
             ))}
+            {month.unrated.map((x) => (
+              <div key={x.currency} data-k="unrated">
+                <dt>{t.noRate}</dt>
+                <dd dir="ltr">{amount(x.minor, x.currency)}</dd>
+              </div>
+            ))}
           </dl>
         ) : (
           <div className="mn-measures" aria-hidden={cut !== 'whole'}>
@@ -652,6 +658,21 @@ function Drawing({
             ) : null}
           </div>
         )}
+        {/* Received, but in no total in pounds: it has no rate yet. */}
+        {month.unrated.length && !phone ? (
+          <p
+            className="mn-unrated"
+            data-hide={cut !== 'whole' || undefined}
+            style={{ insetInlineStart: m.start }}
+          >
+            {t.unrated(
+              month.unrated
+                .map((x) => amount(x.minor, x.currency))
+                .join(rtl ? '، ' : ', '),
+            )}
+          </p>
+        ) : null}
+
 
         {says.map((s, i) => {
           const [x, y] =

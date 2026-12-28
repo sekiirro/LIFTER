@@ -357,6 +357,13 @@
 [data-hide] {
   opacity: 0;
 }
+.mn-unrated {
+  position: absolute;
+  inset-block-end: 12px;
+  color: var(--soft);
+  font: var(--t-meta);
+  transition: opacity 200ms var(--gym-ease);
+}
 .mn-measures {
   transition: opacity 200ms var(--gym-ease);
 }
@@ -1024,6 +1031,10 @@ li[data-dim] .mn-row {
   margin: 0;
   font: 650 17px/24px var(--font-sans);
   font-variant-numeric: tabular-nums;
+}
+.mn-sum-list [data-k='unrated'] :is(dt, dd) {
+  color: var(--soft);
+  font: var(--t-meta);
 }
 .mn-sum-list [data-k='net'] {
   border-block-start: 1px solid var(--hair);

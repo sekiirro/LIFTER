@@ -66,6 +66,7 @@ const ar = {
   daysLate: (n: number) =>
     n === 0 ? 'النهارده' : count(n, 'يوم', 'يومين', 'أيام', 'يوم'),
   backShort: 'رجع',
+  noRate: 'برّه الأرقام، مستنية سعر',
   more1: (n: number) => `وكمان ${n}`,
   soFar: (d: number, m: string) => `${m} لحد يوم ${d}`,
   diff: 'الفرق',
@@ -143,6 +144,7 @@ const en: typeof ar = {
   dueToday: (n) => (n === 1 ? '1 due today' : `${n} due today`),
   daysLate: (n) => (n === 0 ? 'Today' : n === 1 ? '1 day' : `${n} days`),
   backShort: 'Returned',
+  noRate: 'Not counted, no rate yet',
   more1: (n) => `and ${n} more`,
   soFar: (d, m) =>
     `${m} up to the ${d}${d % 10 === 1 && d !== 11 ? 'st' : d % 10 === 2 && d !== 12 ? 'nd' : d % 10 === 3 && d !== 13 ? 'rd' : 'th'}`,
