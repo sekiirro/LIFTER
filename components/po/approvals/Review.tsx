@@ -480,7 +480,7 @@ export function Review({
                   <AlertTriangle size={14} aria-hidden />
                   <span>{doubt}</span>
                 </p>
-              ) : day && !ways.correct ? (
+              ) : !ways.correct ? (
                 <p className="ar-final">{t.final}</p>
               ) : null}
               {unsure && !won ? <Unheard review={review} /> : null}
