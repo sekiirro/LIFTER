@@ -88,6 +88,9 @@ export function useSegPill(dep: unknown) {
   return ref;
 }
 
+/** The number as the badge shows it. The name of its button has to say the same (WCAG 2.5.3). */
+export const badgeText = (n: number) => (n > 99 ? '99+' : String(n));
+
 /** Accent unread badge with a rolling number; steps down after a bulk read. */
 export function RollingBadge({ value }: { value: number }) {
   const [step, setStep] = useState<number | null>(null);
@@ -120,7 +123,7 @@ export function RollingBadge({ value }: { value: number }) {
       data-testid="staff-notifications-badge"
     >
       <span className="roll" key={shown}>
-        <bdi dir="ltr">{shown > 99 ? '99+' : shown}</bdi>
+        <bdi dir="ltr">{badgeText(shown)}</bdi>
       </span>
     </span>
   );

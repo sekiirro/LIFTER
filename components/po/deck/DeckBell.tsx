@@ -24,6 +24,7 @@ import { BellPanelView } from '../../priorities/BellPanel';
 import {
   reducedMotion,
   RollingBadge,
+  badgeText,
   ThemeStyle,
 } from '../../priorities/shared';
 import { useCompactViewport } from '../../shell/wo/hooks';
@@ -110,7 +111,9 @@ export function DeckBell({
           className="dk-icon"
           data-tour="po-notifications"
           data-tip={inbox ? undefined : c.inbox}
-          aria-label={unread ? fill(c.inboxN, { n: unread }) : c.inbox}
+          aria-label={
+            unread ? fill(c.inboxN, { n: badgeText(unread) }) : c.inbox
+          }
           aria-expanded={inbox && mine}
           aria-haspopup="dialog"
           onClick={() => {
