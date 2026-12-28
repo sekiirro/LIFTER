@@ -14,6 +14,24 @@
 .dk-shell[data-one-level='1'] .dk-nav-sheet {
   inset-block-end: 84px;
 }
+/* What the owner's pages measure themselves against: the screen without the bars around it. */
+.dk-shell[data-one-level] {
+  --owner-page-background: var(--workspace-canvas);
+  --owner-page-height: calc(100dvh - 56px);
+}
+@media (max-width: 1023px) {
+  .dk-shell[data-one-level] {
+    --owner-page-height: calc(100dvh - 116px - env(safe-area-inset-bottom));
+  }
+}
+.dk-head-slot:not(:empty) {
+  padding: 8px 24px 0;
+}
+@media (max-width: 1023px) {
+  .dk-head-slot:not(:empty) {
+    padding-inline: 16px;
+  }
+}
 /* Settings stands apart without a heading of its own. */
 .dk-shell[data-one-level] .dk-nav-group + .dk-nav-group:not(:has(h2)) {
   margin-block-start: 18px;

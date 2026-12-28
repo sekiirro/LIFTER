@@ -31,6 +31,7 @@ import {
   type Place,
   type Waiting,
 } from './core';
+import type { DeckTally } from './port';
 
 export type Group = { label?: keyof DeckCopy; items: readonly DeckKey[] };
 export type DeckPlan = {
@@ -63,9 +64,17 @@ export type DeckPlan = {
 
   itemPlace: (d: PoPriority) => Place;
   itemText: (d: PoPriority, locale: Locale) => string;
-  waits: (items: readonly PoPriority[]) => Map<string, Waiting>;
+  waits: (
+    items: readonly PoPriority[],
+    tally?: DeckTally,
+  ) => Map<string, Waiting>;
   /** What still needs doing on one page. Reading an item clears the bell, not the work. */
-  count: (key: DeckKey, items: readonly PoPriority[], ws?: string) => number;
+  count: (
+    key: DeckKey,
+    items: readonly PoPriority[],
+    ws?: string,
+    tally?: DeckTally,
+  ) => number;
   /** The line under a workspace's name: what waits there, else what is wrong with it, else how many it serves. */
   line: (
     w: DeckWorkspace,
@@ -170,7 +179,7 @@ export const platformPlan: DeckPlan = {
   tours: { scope: 'po-scope', search: 'po-search', bell: 'po-notifications' },
   itemPlace: decisionPlace,
   itemText: (d, locale) => decisionText(d.kind, d.quantity, locale),
-  waits: waitingByWorkspace,
+  waits: (items) => waitingByWorkspace(items),
   count: (key, items, ws) => {
     if (key === 'priorities')
       return items.filter((d) => isOpenDecision(d.kind)).length;

@@ -160,7 +160,9 @@ export function DeckBell({
           onOpenAll={() => open()}
           onMarkRead={(key) => void shell.markRead([key])}
           onMarkAllRead={() =>
-            void shell.markRead(decisions.map((d) => d.eventKey))
+            void (shell.markAllRead
+              ? shell.markAllRead()
+              : shell.markRead(decisions.map((d) => d.eventKey)))
           }
           onRetry={() => void refresh()}
           onRefresh={() => void refresh()}

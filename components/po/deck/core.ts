@@ -255,7 +255,8 @@ export function decisionPlace(d: PoPriority): Place {
   }[d.kind] as DeckKey;
   return { key, ws };
 }
-export type Waiting = { n: number; why: PoPriority };
+/** `why` is missing where only the number is known. */
+export type Waiting = { n: number; why?: PoPriority };
 /** Everything waiting, per workspace, with the latest reason. Read once, looked up by every card and row. */
 export function waitingByWorkspace(decisions: readonly PoPriority[]) {
   const all = new Map<string, Waiting>();

@@ -51,6 +51,8 @@ export function OwnerDeck({
         />
       )}
     >
+      {/* Priorities puts its heading here. */}
+      <div id="pr-head-slot" className="dk-head-slot" />
       {children}
       <News />
     </DeckShell>

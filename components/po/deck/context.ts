@@ -51,7 +51,7 @@ export function useDeckPage(): DeckPage {
         ...deck,
         waitingOn: (key) =>
           deck.status === 'ready'
-            ? deck.plan.count(key, deck.decisions, deck.ws?.id)
+            ? deck.plan.count(key, deck.decisions, deck.ws?.id, deck.tally)
             : null,
       };
     const href: DeckPage['href'] = (to) => platformPlan.hrefOf(to);

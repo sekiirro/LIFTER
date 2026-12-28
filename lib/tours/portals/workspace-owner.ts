@@ -85,21 +85,18 @@ export const workspaceOwner: PortalTours = {
     'wo-nav-packages': {
       name: n('Packages in the menu', 'الباقات في القايمة'),
     },
-    'wo-nav-revenue': {
-      name: n('Revenue in the menu', 'الإيرادات في القايمة'),
-    },
     'wo-nav-payments': {
       name: n('Payments in the menu', 'الدفعات في القايمة'),
       press: { to: '/payments' },
     },
     'wo-nav-reports': {
-      name: n('Reports in the menu', 'التقارير في القايمة'),
-      press: { to: '/reports' },
+      name: n('Money in the menu', 'الفلوس في القايمة'),
+      press: { to: '/revenue' },
     },
     'wo-nav-leaderboard': {
       name: n('Leaderboard in the menu', 'الترتيب في القايمة'),
     },
   },
-  renamed: {},
+  renamed: { 'wo-nav-revenue': 'wo-nav-reports' },
   replaced: {},
 };

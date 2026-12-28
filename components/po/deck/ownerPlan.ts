@@ -48,11 +48,16 @@ const MENU: readonly Group[] = [
   },
   { items: ['settings'] },
 ];
+/**
+ * Money opens on Revenue, which leads on to Payments and Reports, until the merged Money page exists (owner decision 2,
+ * stream D). Then this becomes '/reports' and '/revenue' leads there.
+ */
+const MONEY = '/revenue';
 const PATHS: Partial<Record<DeckKey, string>> = {
   home: '/',
   priorities: '/priority',
   clients: '/clients',
-  reports: '/reports',
+  reports: MONEY,
   payments: '/payments',
   approvals: '/registration-approvals',
   registrationLinks: '/registration-links',
@@ -69,7 +74,7 @@ const PATHS: Partial<Record<DeckKey, string>> = {
 };
 /** Addresses that lead to one of these places. */
 const ALSO: readonly (readonly [string, DeckKey])[] = [
-  ['/revenue', 'reports'],
+  ['/reports', 'reports'],
   ['/workforce/check-ins', 'followups'],
   ['/workforce', 'people'],
   ['/branding', 'settings'],
@@ -122,6 +127,19 @@ const KIND_PLACE: Record<OwnerItem['kind'], DeckKey> = {
   replacement: 'clients',
   notice: 'clients',
 };
+/** Whose turn it is, by kind, until the server says it for each item (CONTRACT, section 3). */
+export const withCoach = (kind: string) => kind === 'review' || kind === 'plan';
+const sum = (
+  kinds: Readonly<Record<string, number>>,
+  here: (kind: OwnerItem['kind']) => boolean,
+) =>
+  Object.entries(kinds).reduce(
+    (n, [kind, some]) =>
+      kind in KIND_PLACE && !withCoach(kind) && here(kind as OwnerItem['kind'])
+        ? n + some
+        : n,
+    0,
+  );
 const ofWs = (items: readonly PoPriority[], ws?: string) =>
   items.filter((d) => d.workspaceId === ws);
 
@@ -220,10 +238,14 @@ export const ownerPlan: DeckPlan = {
     const row = rowOf(d, locale);
     return `${row.name}, ${row.status.label}`;
   },
-  waits: (items) => {
+  waits: (items, tally) => {
     const all = new Map<string, Waiting>();
+    for (const [id, { kinds }] of Object.entries(tally ?? {})) {
+      const n = sum(kinds, () => true);
+      if (n) all.set(id, { n });
+    }
     for (const d of items) {
-      if (!d.workspaceId || !yours(d)) continue;
+      if (!d.workspaceId || !yours(d) || tally?.[d.workspaceId]) continue;
       const had = all.get(d.workspaceId);
       if (had) had.n += d.quantity;
       else all.set(d.workspaceId, { n: d.quantity, why: d });
@@ -231,13 +253,14 @@ export const ownerPlan: DeckPlan = {
     return all;
   },
   /** Only the reader's own turn. What is with a coach is said in Priorities, with the coach's name. */
-  count: (key, items, ws) =>
-    ofWs(items, ws).filter(
-      (d) =>
-        yours(d) &&
-        (key === 'priorities' ||
-          (key !== 'clients' && KIND_PLACE[mine(d).kind] === key)),
-    ).length,
+  count: (key, items, ws, tally) => {
+    const here = (kind: OwnerItem['kind']) =>
+      key === 'priorities' || (key !== 'clients' && KIND_PLACE[kind] === key);
+    const exact = ws ? tally?.[ws] : undefined;
+    return exact
+      ? sum(exact.kinds, here)
+      : ofWs(items, ws).filter((d) => yours(d) && here(mine(d).kind)).length;
+  },
   line: (w, waiting, c, locale) =>
     w.status
       ? c[w.status]

@@ -130,7 +130,7 @@ const HEAD = 136;
 
 /** Unread counts say nothing: a number is only drawn when it was read and is not zero. */
 const waitingOn = (key: DeckKey, shell: Deck) =>
-  shell.plan.count(key, shell.decisions, shell.ws?.id);
+  shell.plan.count(key, shell.decisions, shell.ws?.id, shell.tally);
 
 /** An owner acts on that one number, so not knowing it is said. The platform says it in its own overview. */
 const cantTell = (shell: Deck) => !shell.plan.whole && shell.status === 'error';
@@ -867,6 +867,7 @@ export function DeckShell({
           lang={shell.locale}
           dir={dir}
           data-platform-shell=""
+          data-owner-shell={own.whole ? undefined : ''}
           data-single-keys={shell.single ? 'on' : 'off'}
           data-rail={rail || undefined}
           data-hinting={shell.hinting || undefined}

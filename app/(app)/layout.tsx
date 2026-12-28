@@ -3,14 +3,15 @@ import { cookies, headers } from 'next/headers';
 import { requireCachedActor } from '../../lib/auth/actor';
 import { createSessionClient } from '../../lib/supabase/server';
 import { readStaffDisplayNames } from '../../lib/staff/display-names';
+import { loadWorkspaceBrand } from '../../lib/workspaces/look.server';
 import {
-  WORKSPACE_SWITCHER_PAGE_SIZE,
-  formatWorkspaceLabel,
-  loadSwitchableWorkspaces,
-} from '../../lib/workspaces/switcher';
-import { WoShell } from '../../components/shell/wo/WoShell';
+  loadOwnFacts,
+  loadOwnWorkspaces,
+} from '../../lib/workspaces/own.server';
+import { formatWorkspaceLabel } from '../../lib/workspaces/switcher';
 import { AppShell } from '../../components/shell/AppShell';
 import { TrainerShell } from '../../components/tp/shell/TrainerShell';
+import { OwnerPortal } from '../../components/po/deck/OwnerPortal';
 import { PlatformDeck } from '../../components/po/deck/PlatformDeck';
 import { parsePrefs, prefsCookie } from '../../components/po/deck/port';
 import {
@@ -30,67 +31,7 @@ import { getMessages } from '../../lib/i18n';
 import '../design/legacy-aliases.css';
 import styles from './staff-brand-scope.module.css';
 import { ReleaseHost } from '../../components/releases/ReleaseHost';
-import { parsePublishedTheme } from '../../lib/platform-owner/themes';
 import { SignOutForm } from '../../components/auth/SignOutForm';
-
-type WorkspaceBrand = {
-  color: string | undefined;
-  cornerStyle: 'compact' | 'standard' | 'rounded';
-  backgroundTone: 'neutral' | 'warm' | 'cool';
-};
-
-/** Published workspace branding + theme (spec 014 FR-008) for one workspace; defaults when unpublished. */
-async function loadWorkspaceBrand(
-  workspaceId: string | null,
-): Promise<WorkspaceBrand> {
-  let color: string | undefined;
-  let cornerStyle: WorkspaceBrand['cornerStyle'] = 'standard';
-  let backgroundTone: WorkspaceBrand['backgroundTone'] = 'neutral';
-  if (workspaceId) {
-    const client = await createSessionClient();
-    if (client) {
-      const [{ data, error }, { data: themeData, error: themeError }] =
-        await Promise.all([
-          client.rpc('branding_current_read', { workspace_id: workspaceId }),
-          client.rpc('workspace_theme_current_read', {
-            workspace_id: workspaceId,
-          }),
-        ]);
-      if (
-        !error &&
-        data &&
-        typeof data === 'object' &&
-        'color' in data &&
-        typeof data.color === 'string'
-      ) {
-        color = data.color;
-      }
-      if (
-        !themeError &&
-        themeData &&
-        typeof themeData === 'object' &&
-        'published' in themeData &&
-        themeData.published === true
-      ) {
-        const theme = parsePublishedTheme({
-          presetId: themeData.presetId,
-          color: themeData.color,
-          cornerStyle: themeData.cornerStyle,
-          backgroundTone: themeData.backgroundTone,
-        });
-        color = theme.color;
-        cornerStyle =
-          theme.cornerStyle === 'tight'
-            ? 'compact'
-            : theme.cornerStyle === 'soft'
-              ? 'rounded'
-              : 'standard';
-        backgroundTone = theme.backgroundTone;
-      }
-    }
-  }
-  return { color, cornerStyle, backgroundTone };
-}
 
 export default async function StaffLayout({
   children,
@@ -166,55 +107,38 @@ export default async function StaffLayout({
     );
   }
   if (actor.role === 'workspace_owner') {
+    // The same Deck without a level above the workspaces. Its looks come with the first page, its counts follow.
+    const prefs = parsePrefs(preferences.get(prefsCookie(actor.userId))?.value);
+    const asked = new URLSearchParams(
+      (await headers()).get('x-lifter-search') ?? '',
+    ).get('workspace');
     const client = await createSessionClient();
-    const [workspacePage, account, staffNames] = client
-      ? await Promise.all([
-          loadSwitchableWorkspaces(client, actor, {
-            limit: WORKSPACE_SWITCHER_PAGE_SIZE,
-            ironGymLabel: messages['wo.ironGym'],
-          }),
-          client.auth.getUser(),
-          readStaffDisplayNames(client, [actor.userId]),
-        ])
-      : [null, null, null];
-    const workspaces =
-      workspacePage?.status === 'ok' ? workspacePage.items : [];
-    const workspacesHasMore =
-      workspacePage?.status === 'ok' ? workspacePage.hasMore : false;
-    const workspacesSearchable = workspacesHasMore;
-    // Spec 014 FR-008: the WO's first active workspace (name order, as the pages default) brands the shell.
-    const brandWorkspaceId =
-      workspaces.find((workspace) =>
-        actor.activeWorkspaceIds.includes(workspace.id),
-      )?.id ??
-      actor.activeWorkspaceIds[0] ??
-      null;
-    const brand = await loadWorkspaceBrand(brandWorkspaceId);
+    const [page, account, staffNames] = await Promise.all([
+      loadOwnWorkspaces(
+        actor,
+        [...(asked ? [asked] : []), ...prefs.slots],
+        messages['wo.ironGym'],
+      ),
+      client?.auth.getUser() ?? null,
+      client ? readStaffDisplayNames(client, [actor.userId]) : null,
+    ]);
     return (
-      <BrandScope
-        page
-        className={styles.scope}
-        color={brand.color}
-        cornerStyle={brand.cornerStyle}
-        backgroundTone={brand.backgroundTone}
-        data-staff-brand-workspace={brand.color ? brandWorkspaceId : undefined}
-      >
-        <WoShell
-          theme={parseTheme(preferences.get(THEME_COOKIE)?.value)}
-          actorRole={actor.role}
-          profile={{
-            userId: actor.userId,
+      <OwnerPortal
+        boot={{
+          userId: actor.userId,
+          profile: {
             name: staffNames?.[actor.userId]?.trim() || messages['wo.owner'],
-            role: messages['wo.owner'],
             email: account?.data.user?.email,
-          }}
-          workspaces={workspaces}
-          workspacesHasMore={workspacesHasMore}
-          workspacesSearchable={workspacesSearchable}
-        >
-          {children}
-        </WoShell>
-      </BrandScope>
+          },
+          workspaces: page?.items ?? null,
+          total: page?.total ?? 0,
+          home: page?.home,
+          prefs,
+          facts: loadOwnFacts(actor, page?.items ?? []),
+        }}
+      >
+        {children}
+      </OwnerPortal>
     );
   }
   if (actor.role === 'trainer') {

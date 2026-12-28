@@ -3,18 +3,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
 import type { DeckPlan } from './plan';
-import type { DeckBoot, DeckDecisions, DeckPort } from './port';
+import type { DeckBoot, DeckDecisions, DeckPort, DeckTally } from './port';
+import type { Waiting } from './core';
 
 const NONE: readonly PoPriority[] = [];
 const FRESH_MS = 15_000;
 
+export type NewsAsk = {
+  boot: DeckBoot;
+  port: DeckPort;
+  place: string;
+  plan: DeckPlan;
+  /** The workspace the page on screen belongs to. */
+  ws?: string;
+};
+export type DeckNews = {
+  decisions: readonly PoPriority[];
+  waits: Map<string, Waiting>;
+  /** Exact numbers per workspace, where not every item is here. */
+  tally?: DeckTally;
+  clients: Record<string, number> | null;
+  unread: number;
+  /** When this copy was read, or null before the first one. */
+  asOf: number | null;
+  status: 'ready' | 'error' | 'loading';
+  stale: boolean;
+  busy: boolean;
+  refresh: (onlyIfOld?: boolean) => Promise<void>;
+  markRead: (keys: readonly string[]) => Promise<void>;
+  /** Where the server can do it in one step. */
+  markAllRead?: () => Promise<void>;
+};
+
 /** One copy of what is waiting, shared by the bell, the cards, the navigation and search. */
-export function useDecisions(
-  boot: DeckBoot,
-  port: DeckPort,
-  place: string,
-  plan: DeckPlan,
-) {
+export function useDecisions({ boot, port, place, plan }: NewsAsk): DeckNews {
   const [data, setData] = useState<
     (Omit<DeckDecisions, 'asOf'> & { asOf: number }) | null
   >(null);
@@ -132,12 +154,11 @@ export function useDecisions(
     waits,
     clients,
     unread: data?.unread ?? 0,
-    /** When this copy was read, or null before the first one. */
     asOf: data?.asOf ?? null,
     status: data ? 'ready' : failed ? 'error' : 'loading',
     stale: failed && !!data,
     busy,
     refresh,
     markRead,
-  } as const;
+  };
 }
