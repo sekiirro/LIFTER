@@ -130,6 +130,8 @@ function syncUrlPage(page: number, mode: 'push' | 'replace') {
   const url = new URL(window.location.href);
   if (page <= 0) url.searchParams.delete('page');
   else url.searchParams.set('page', String(page + 1));
+  // Every letter of a search comes through here, and Safari ends a page that keeps rewriting its address.
+  if (url.href === window.location.href) return;
   window.history[mode === 'push' ? 'pushState' : 'replaceState'](
     null,
     '',
