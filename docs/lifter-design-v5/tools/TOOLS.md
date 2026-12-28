@@ -4,14 +4,14 @@ The designer owns art direction. Choose one verified creative lead for Full unle
 
 Use as many specialists as real decisions justify. Consult them at the point of use. No minimum, maximum or automatic bundle.
 
-| Decision | Useful specialist and boundary |
-|---|---|
-| Hierarchy and type | better-layout, better-typography, better-colors or better-writing as needed. Taste may challenge a composition after the first draft, never impose fonts or invoke generators. |
-| Materials and behavior | apple-design for platform cues, emil-design-eng for interaction craft. Adapt to the web and Arabic. |
-| Motion | animate for new movement, improve-animations for existing problems, review-animations for critique. Diagnose jank with animation-performance. |
-| Components | shadcn when using its registry. Use composition-patterns for shared APIs and react-best-practices for rendering. Resolve real provider aliases first. |
-| Verification | agent-browser or existing browser tooling, break-ui for stress, better-accessibility, core-web-vitals for performance. |
-| Independent review | Hallmark in read-only audit mode or Impeccable critique when useful. Never scaffold, init, rewrite or activate a theme. Technical review cannot confer aesthetic acceptance. |
+| Decision               | Useful specialist and boundary                                                                                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hierarchy and type     | better-layout, better-typography, better-colors or better-writing as needed. Taste may challenge a composition after the first draft, never impose fonts or invoke generators. |
+| Materials and behavior | apple-design for platform cues, emil-design-eng for interaction craft. Adapt to the web and Arabic.                                                                            |
+| Motion                 | animate for new movement, improve-animations for existing problems, review-animations for critique. Diagnose jank with animation-performance.                                  |
+| Components             | shadcn when using its registry. Use composition-patterns for shared APIs and react-best-practices for rendering. Resolve real provider aliases first.                          |
+| Verification           | agent-browser or existing browser tooling, break-ui for stress, better-accessibility, core-web-vitals for performance.                                                         |
+| Independent review     | Hallmark in read-only audit mode or Impeccable critique when useful. Never scaffold, init, rewrite or activate a theme. Technical review cannot confer aesthetic acceptance.   |
 
 ## Existing T3 controls
 

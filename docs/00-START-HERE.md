@@ -61,16 +61,16 @@ owns.
 
 ## Map of the project
 
-| Topic                            | Where                                                                                                                                        |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Architecture                     | [02-architecture.md](02-architecture.md)                                                                                                     |
-| Design system (v5, Lab) | [DESIGN.md](lifter-design-v5/DESIGN.md), [WORKFLOW.md](lifter-design-v5/WORKFLOW.md), [LAB-ADOPTION.md](lifter-design-v5/LAB-ADOPTION.md), [gate](09-frontend-design-gate.md), `npm run design:context`, `npm run check:design-tokens` |
-| Feature specs                    | `specs/<NNN-feature>/` (spec, plan, tasks)                                                                                                   |
-| Database schema                  | `supabase/migrations/` (timestamped, append-only; versions must be valid clock times)                                                        |
-| Requirements traceability        | [01-traceability.md](01-traceability.md), [10-feature-tracker.md](10-feature-tracker.md)                                                     |
-| Agent workflow                   | [08-agent-workflow.md](08-agent-workflow.md), [AGENTS.md](../AGENTS.md)                                                                      |
-| Production readiness             | [13-production-readiness.md](13-production-readiness.md), [15-pre-production-evidence-checklist.md](15-pre-production-evidence-checklist.md) |
-| Security exceptions              | [SECURITY_EXCEPTIONS.md](SECURITY_EXCEPTIONS.md)                                                                                             |
+| Topic                     | Where                                                                                                                                                                                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Architecture              | [02-architecture.md](02-architecture.md)                                                                                                                                                                                               |
+| Design system (v5, Lab)   | [DESIGN.md](lifter-design-v5/DESIGN.md), [WORKFLOW.md](lifter-design-v5/WORKFLOW.md), [LAB-ADOPTION.md](lifter-design-v5/LAB-ADOPTION.md), [gate](09-frontend-design-gate.md), `npm run design:context`, `npm run check:design-tokens` |
+| Feature specs             | `specs/<NNN-feature>/` (spec, plan, tasks)                                                                                                                                                                                             |
+| Database schema           | `supabase/migrations/` (timestamped, append-only; versions must be valid clock times)                                                                                                                                                  |
+| Requirements traceability | [01-traceability.md](01-traceability.md), [10-feature-tracker.md](10-feature-tracker.md)                                                                                                                                               |
+| Agent workflow            | [08-agent-workflow.md](08-agent-workflow.md), [AGENTS.md](../AGENTS.md)                                                                                                                                                                |
+| Production readiness      | [13-production-readiness.md](13-production-readiness.md), [15-pre-production-evidence-checklist.md](15-pre-production-evidence-checklist.md)                                                                                           |
+| Security exceptions       | [SECURITY_EXCEPTIONS.md](SECURITY_EXCEPTIONS.md)                                                                                                                                                                                       |
 
 ## Project skills
 
