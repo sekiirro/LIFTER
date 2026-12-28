@@ -15,7 +15,7 @@ const AHEAD = 30;
 const addDays = (iso: string, n: number) =>
   new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
 
-export function Time({ money }: { money: Money }) {
+export function Time({ money }: { money: Money; read?: unknown }) {
   const w = useWords();
   const { t, rtl, date, weekday, monthName, to } = w;
   const { month, open, today } = money;

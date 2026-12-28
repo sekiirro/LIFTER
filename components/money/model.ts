@@ -57,6 +57,8 @@ export type Month = {
   backs: Back[];
   /** Currencies without a rate: outside every total in pounds. */
   unrated: { currency: string; minor: Minor; count: number }[];
+  /** What clients paid in the largest month so far. Every month is drawn on this one scale, so a smaller month is shorter. */
+  scale: Minor;
   /** The whole month before, or null when there was none. */
   before: {
     month: string;
@@ -65,7 +67,14 @@ export type Month = {
     days: Minor[];
   } | null;
 };
-export type Money = { gym: string; today: string; month: Month; open: Open };
+export type Money = {
+  gym: string;
+  today: string;
+  month: Month;
+  /** Months somebody can go to, the newest first. */
+  months: string[];
+  open: Open;
+};
 
 export type Sums = {
   /** Clients paid. */

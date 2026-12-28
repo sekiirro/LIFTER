@@ -57,6 +57,11 @@ const CUT = 10;
 const NICK = 6;
 const SEAL = 3;
 
+/** Pixels of length for one piastre: the largest month so far fills the panel, and every other month is as long as it was. */
+function perMinor(m: Month, at: Place) {
+  const most = Math.max(m.scale, sumsOf(m).paid);
+  return most ? (at.width - CUT - NICK) / most : 0;
+}
 /** Pieces of day and package whose sums are exactly the month's, also where money went back. */
 function spread(m: Month, of: 'gym' | 'fee', packs: string[]) {
   const days = Array.from({ length: m.upTo }, (_, i) =>
@@ -104,9 +109,7 @@ export function planOf(
   lying: 'packs' | 'days',
   at: Place,
 ): Plan {
-  const s = sumsOf(m);
-  const free = at.width - CUT - (s.back ? NICK : 0);
-  const k = s.paid ? free / s.paid : 0;
+  const k = perMinor(m, at);
   const area = k * at.slab;
   const packs = byPack(m).map((p) => p.id);
   const by = cut === 'whole' ? lying : cut;
@@ -278,15 +281,13 @@ export function planOf(
 
 /** The middle of the cut between the gym's part and LIFTER's. */
 export function seamAt(m: Month, at: Place) {
-  const s = sumsOf(m);
-  const k = s.paid ? (at.width - CUT - (s.back ? NICK : 0)) / s.paid : 0;
-  const reach = s.gym * k + CUT / 2;
+  const reach = sumsOf(m).gym * perMinor(m, at) + CUT / 2;
   return at.rtl ? at.left + at.width - reach : at.left + reach;
 }
 /** Where the lying part of the gym would be cut: the lines somebody sees before they decide. */
 export function seams(m: Month, by: 'packs' | 'days', at: Place) {
   const s = sumsOf(m);
-  const k = s.paid ? (at.width - CUT - (s.back ? NICK : 0)) / s.paid : 0;
+  const k = perMinor(m, at);
   const list =
     by === 'packs'
       ? byPack(m).map((p) => p.sums.gym)

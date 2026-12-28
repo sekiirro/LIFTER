@@ -2,7 +2,17 @@
  * Invented money for the sample pages only. It starts from single payments, so every total is the sum of things that can be
  * opened. The days of the busy gym add up exactly as on the sample of the first page.
  */
-import type { Back, Cell, Money, Month, Open, Owed, Pack, Pay } from './model';
+import {
+  sumsOf,
+  type Back,
+  type Cell,
+  type Money,
+  type Month,
+  type Open,
+  type Owed,
+  type Pack,
+  type Pay,
+} from './model';
 
 export const CASES = ['busy', 'normal'] as const;
 export type Case = (typeof CASES)[number];
@@ -43,6 +53,7 @@ const PRICES: [string, number, number, (readonly [number, number])?][] = [
   ['k5', 420, 7, [2, 3]],
   ['k3', 840, 10],
   ['k3', 210, 1, [4, 4]],
+  ['k2', 350, 1, [4, 4]],
   ['k5', 50, 0, [3, 3]],
   ['k2', 500, 1, [3, 3]],
 ];
@@ -128,10 +139,12 @@ function fill(pounds: number, r: () => number) {
 }
 type Made = { month: Month; pays: Pay[] };
 function make(
+  name: string,
+  length: number,
   days: number[],
   backs: Omit<Back, 'fee'>[],
   seed: number,
-  rest: Pick<Month, 'before' | 'unrated'>,
+  rest: Pick<Month, 'before' | 'unrated' | 'scale'>,
 ): Made {
   const r = dice(seed);
   const pays: Pay[] = [];
@@ -163,13 +176,13 @@ function make(
   }
   /* Recorded late: it came in November and counts on the day it was written down. */
   const late = pays.find((p) => p.day === 2 && p.minor === 168000);
-  if (late) late.received = '2026-11-28';
+  if (late && name === '2026-12') late.received = '2026-11-28';
   return {
     pays,
     month: {
-      month: '2026-12',
-      upTo: 28,
-      length: 31,
+      month: name,
+      upTo: days.length,
+      length,
       packs: PACKS,
       cells: [...cells.values()],
       backs: backs.map((b) => ({ ...b, fee: b.minor / 10 })),
@@ -210,52 +223,72 @@ function coming(total: number, count: number, seed: number): Open['coming'] {
   };
 }
 
-let made: Record<Case, Made> | null = null;
+const back = (id: string, day: number, pack: string, pounds: number, client: string) => ({
+  id, day, pack, minor: pounds * 100, client,
+});
+const byPackOf = (m: Month) =>
+  Object.fromEntries(m.packs.map((p) => [p.id, sumsOf(m, { pack: p.id }).net]));
+/** Three months of a gym, each made of its payments. The one before is always what the next one is compared with. */
+function year(
+  raw: [name: string, length: number, days: number[], backs: Omit<Back, 'fee'>[], unrated: Month['unrated']][],
+  seed: number,
+) {
+  const paid = raw.map(([, , d, b]) => d.reduce((a, x) => a + x, 0) + b.reduce((a, x) => a + x.minor, 0));
+  const scale = Math.max(...paid);
+  const out = new Map<string, Made>();
+  let before: Month['before'] = null;
+  raw.forEach(([name, length, days, backs, unrated], i) => {
+    const one = make(name, length, days, backs, seed + i * 31, { unrated, scale, before });
+    out.set(name, one);
+    before = {
+      month: name,
+      total: days.reduce((a, x) => a + x, 0),
+      packs: byPackOf(one.month),
+      days,
+    };
+  });
+  return out;
+}
+let made: Record<Case, Map<string, Made>> | null = null;
 const all = () =>
   (made ??= {
-    busy: make(
-      invent(128450000, 28, 2, 21, 0.3),
+    busy: year(
       [
-        { id: 'b1', day: 11, pack: 'k1', minor: 672000, client: 'Karim Adel' },
-        { id: 'b2', day: 19, pack: 'k4', minor: 336000, client: 'ندى شريف' },
-        { id: 'b3', day: 22, pack: 'k3', minor: 232000, client: 'Ali Sherif' },
+        ['2026-10', 31, invent(107250000, 31, 4, 8), [back('a1', 14, 'k0', 2520, 'Farida Nassar')], []],
+        [
+          '2026-11', 30,
+          [...invent(103600000, 27, 0, 3), ...invent(16200000, 3, 6, 4)],
+          [back('n1', 9, 'k2', 1500, 'Tarek Mansour'), back('n2', 21, 'k1', 3360, 'نور أحمد عبد الله')],
+          [],
+        ],
+        [
+          '2026-12', 31, invent(128450000, 28, 2, 21, 0.3),
+          [back('b1', 11, 'k1', 6720, 'Karim Adel'), back('b2', 19, 'k4', 3360, 'ندى شريف'), back('b3', 22, 'k3', 2320, 'Ali Sherif')],
+          [{ currency: 'USD', minor: 12000, count: 1 }],
+        ],
       ],
-      77,
-      {
-        unrated: [{ currency: 'USD', minor: 12000, count: 1 }],
-        before: {
-          month: '2026-11',
-          total: 119800000,
-          packs: {
-            k1: 34120000,
-            k0: 33650000,
-            k2: 20310000,
-            k4: 13480000,
-            k5: 11260000,
-            k3: 6980000,
-          },
-          days: [...invent(103600000, 27, 0, 3), ...invent(16200000, 3, 6, 4)],
-        },
-      },
+      15,
     ),
-    normal: make(invent(4860000, 28, 2, 5, 0.3), [], 5, {
-      unrated: [],
-      before: {
-        month: '2026-11',
-        total: 5210000,
-        packs: { k1: 1512000, k0: 1386000, k2: 900000, k4: 672000, k5: 480000, k3: 260000 },
-        days: [...invent(4390000, 27, 0, 9), ...invent(820000, 3, 6, 4)],
-      },
-    }),
+    normal: year(
+      [
+        ['2026-10', 31, invent(4465000, 31, 4, 18), [], []],
+        ['2026-11', 30, [...invent(4390000, 27, 0, 9), ...invent(820000, 3, 6, 4)], [], []],
+        ['2026-12', 31, invent(4860000, 28, 2, 5, 0.3), [], []],
+      ],
+      5,
+    ),
   });
+const caseOf = (ws: string): Case => (ws === GYMS.helio.id ? 'busy' : 'normal');
 
-export function sample(ws: string): Money {
-  const kind: Case = ws === GYMS.helio.id ? 'busy' : 'normal';
+export function sample(ws: string, month = '2026-12'): Money {
+  const kind = caseOf(ws);
+  const book = all()[kind];
   const busy = kind === 'busy';
   return {
     gym: ws,
     today: TODAY,
-    month: all()[kind].month,
+    month: (book.get(month) ?? book.get('2026-12')!).month,
+    months: [...book.keys()].reverse(),
     open: busy
       ? {
           late: { count: 4, minor: 336000, list: LATE },
@@ -279,9 +312,10 @@ export function sample(ws: string): Money {
 /** The records behind a piece. The real page asks the server for a page of them. */
 export const records = (
   ws: string,
+  month: string,
   keep: { day?: number; pack?: string } = {},
 ) =>
-  all()[ws === GYMS.helio.id ? 'busy' : 'normal'].pays.filter(
+  (all()[caseOf(ws)].get(month)?.pays ?? []).filter(
     (p) =>
       (keep.day === undefined || p.day === keep.day) &&
       (keep.pack === undefined || p.pack === keep.pack),

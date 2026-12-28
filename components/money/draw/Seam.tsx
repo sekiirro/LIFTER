@@ -13,7 +13,7 @@ import { records } from '../sample';
 import { amount, percent, useWords, whole } from '../words';
 import { Head } from './bits';
 
-export function Seam({ money }: { money: Money }) {
+export function Seam({ money }: { money: Money; read?: unknown }) {
   const w = useWords();
   const { t, monthName, date } = w;
   const { month, open } = money;
@@ -22,7 +22,7 @@ export function Seam({ money }: { money: Money }) {
   const [pack, setPack] = useState<string | null>(null);
   const most = packs[0]!.sums;
   const list = useMemo(
-    () => (pack ? records(money.gym, { pack }).slice(-6).reverse() : []),
+    () => (pack ? records(money.gym, month.month, { pack }).slice(-6).reverse() : []),
     [pack, money.gym],
   );
   const row = (gym: number, fee: number, of = most) =>

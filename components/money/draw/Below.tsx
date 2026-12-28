@@ -2,10 +2,11 @@
 
 /** Under the drawing: what changed since last month, the payments behind a piece, and who is late. */
 import { CircleAlert, Clock3, HandCoins, TrendingUp } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
-import { useMemo, type CSSProperties } from 'react';
-import { byPack, sumsOf, type Money } from '../model';
-import { records } from '../sample';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { GYM_SETTLE } from '../../../lib/design/gym-light';
+import { byPack, sumsOf, type Money, type Pay } from '../model';
 import { amount, whole, type Words } from '../words';
 import { Sign } from './bits';
 
@@ -21,7 +22,12 @@ export function Changed({ w, money }: Props) {
       .map((p) => ({ ...p, by: p.sums.net - (was[p.id] ?? 0), was: was[p.id] ?? 0 }))
       .sort((a, b) => b.by - a.by);
   }, [month]);
-  if (!month.before) return null;
+  if (!month.before)
+    return (
+      <section className="mn-in">
+        <Sign icon={TrendingUp}>{t.firstMonth}</Sign>
+      </section>
+    );
   const most = Math.max(...list.map((p) => Math.abs(p.by)), 1);
   return (
     <section className="mn-in">
@@ -46,66 +52,207 @@ export function Changed({ w, money }: Props) {
   );
 }
 
-export function Records({ w, money, cut, at, best }: Props & { cut: 'packs' | 'days'; at: string; best: boolean }) {
+export type ReadRecords = (
+  gym: string,
+  month: string,
+  keep: { day?: number; pack?: string },
+) => Promise<Pay[] | null>;
+
+/** The payments behind a piece. An answer for a piece somebody has already left is dropped. */
+function useRecords(read: ReadRecords, gym: string, month: string, cut: 'packs' | 'days', at: string) {
+  const key = `${gym}|${month}|${cut}|${at}`;
+  const [got, setGot] = useState<{ key: string; list: Pay[] | null } | null>(null);
+  const [turn, setTurn] = useState(0);
+  useEffect(() => {
+    let here = true;
+    void read(gym, month, cut === 'days' ? { day: Number(at) } : { pack: at }).then((list) => {
+      if (here) setGot({ key, list });
+    });
+    return () => {
+      here = false;
+    };
+  }, [read, gym, month, cut, at, key, turn]);
+  return {
+    list: got?.key === key ? got.list : undefined,
+    again: () => {
+      setGot(null);
+      setTurn((n) => n + 1);
+    },
+  };
+}
+
+const SHOWN = 6;
+export function Records({
+  w,
+  money,
+  read,
+  cut,
+  at,
+  best,
+  open,
+  setOpen,
+}: Props & {
+  read: ReadRecords;
+  cut: 'packs' | 'days';
+  at: string;
+  best: boolean;
+  open: string | null;
+  setOpen: (id: string | null) => void;
+}) {
   const { t, weekday, date } = w;
   const { month } = money;
-  const keep = useMemo(() => (cut === 'days' ? { day: Number(at) } : { pack: at }), [cut, at]);
-  const list = useMemo(() => {
-    const all = records(money.gym, keep);
-    return cut === 'days' ? all : all.slice().reverse();
-  }, [money.gym, keep, cut]);
+  const { list, again } = useRecords(read, money.gym, month.month, cut, at);
+  const day = cut === 'days' ? Number(at) : null;
   const iso = (d: number) => `${month.month}-${String(d).padStart(2, '0')}`;
   const name = useMemo(() => new Map(month.packs.map((p) => [p.id, p.name])), [month]);
-  const backs = month.backs.filter((b) => (keep.day ? b.day === keep.day : b.pack === keep.pack));
-  const s = sumsOf(month, keep);
-  const title = cut === 'days' ? weekday(iso(Number(at))) : name.get(at);
+  const backs = month.backs.filter((b) => (day ? b.day === day : b.pack === at));
+  const s = sumsOf(month, day ? { day } : { pack: at });
+  const title = day ? weekday(iso(day)) : name.get(at);
+  /* The newest first for a package; a day keeps the order things came in. */
+  const shown = useMemo(() => {
+    const all = list ? (day ? list : list.slice().reverse()) : [];
+    const first = all.slice(0, SHOWN - backs.length);
+    /* Somebody came back to a payment that isn't among the first ones: it is still there. */
+    const asked = open ? all.find((p) => p.id === open) : undefined;
+    return asked && !first.includes(asked) ? [asked, ...first.slice(0, -1)] : first;
+  }, [list, day, backs.length, open]);
   return (
     <section className="mn-in" data-tour="wo-reports-table">
       <header className="mn-in-h">
-        <Sign icon={HandCoins} n={list.length}>
-          {best ? <em>{cut === 'days' ? t.best : t.most}</em> : null}
+        <Sign icon={HandCoins} n={list?.length}>
+          {best ? <em>{day ? t.best : t.most}</em> : null}
           <bdi>{title}</bdi>
         </Sign>
         <p>
           {t.netHead} <b>{amount(s.net)}</b>
         </p>
       </header>
-      <ul className="mn-pays" key={at}>
-        {backs.map((b) => (
-          <li key={b.id} data-back>
-            <span className="mn-who">
-              <b>
-                <bdi>{b.client}</bdi>
-              </b>
-              <small>{t.back}</small>
-            </span>
-            <span className="mn-split" dir="ltr">
-              <b>−{whole(b.minor)}</b>
-            </span>
-          </li>
-        ))}
-        {list.slice(0, 6 - backs.length).map((p) => (
-          <li key={p.id}>
-            <span className="mn-who">
-              <b>
-                <bdi>{p.client}</bdi>
-              </b>
-              <small>
-                <bdi>{cut === 'days' ? name.get(p.pack) : date(iso(p.day))}</bdi>
-                {p.received ? <span>{t.received(date(p.received))}</span> : null}
-              </small>
-            </span>
-            <span className="mn-split" dir="ltr" title={`${t.toGym} ${whole(p.minor - p.fee)}, ${t.toLifter} ${whole(p.fee)}`}>
-              <b>{whole(p.minor)}</b>
-              <i style={{ '--fee': `${(p.fee / p.minor) * 100}%` } as CSSProperties} aria-hidden />
-            </span>
-          </li>
-        ))}
-      </ul>
-      <button type="button" className="mn-link">
-        {t.all(whole(list.length * 100))}
-      </button>
+      {list === null ? (
+        <div className="mn-fail" role="alert">
+          <CircleAlert size={20} aria-hidden />
+          <p>
+            <b>{t.noList}</b>
+            <span>{t.noListSay}</span>
+          </p>
+          <button type="button" className="mn-do" onClick={again}>
+            {t.retry}
+          </button>
+        </div>
+      ) : (
+        <ul className="mn-pays" aria-busy={list === undefined}>
+          {list === undefined
+            ? Array.from({ length: SHOWN }, (_, i) => <li key={i} className="mn-wait" aria-hidden />)
+            : null}
+          {list
+            ? backs.map((b) => (
+                <li key={b.id} data-back>
+                  <span className="mn-who">
+                    <b>
+                      <bdi>{b.client}</bdi>
+                    </b>
+                    <small>{t.back}</small>
+                  </span>
+                  <span className="mn-split" dir="ltr">
+                    <b>−{whole(b.minor)}</b>
+                  </span>
+                </li>
+              ))
+            : null}
+          {shown.map((p) => (
+            <Row
+              key={p.id}
+              w={w}
+              p={p}
+              sub={day ? name.get(p.pack)! : date(iso(p.day))}
+              month={month.month}
+              open={open === p.id}
+              toggle={() => setOpen(open === p.id ? null : p.id)}
+            />
+          ))}
+        </ul>
+      )}
+      {list && list.length > SHOWN ? (
+        <button type="button" className="mn-link">
+          {t.all(whole(list.length * 100))}
+        </button>
+      ) : null}
     </section>
+  );
+}
+
+/** One payment. Opened, it shows the same cut the month has. */
+function Row({ w, p, sub, month, open, toggle }: { w: Words; p: Pay; sub: string; month: string; open: boolean; toggle: () => void }) {
+  const { t, date, monthName, to } = w;
+  const on = date(`${month}-${String(p.day).padStart(2, '0')}`);
+  return (
+    <li data-open={open || undefined} style={{ '--fee': p.fee / p.minor } as CSSProperties}>
+      <button type="button" aria-expanded={open} onClick={toggle}>
+        <span className="mn-who">
+          <b>
+            <bdi>{p.client}</bdi>
+          </b>
+          <small>
+            <bdi>{sub}</bdi>
+            {p.received ? <span>{t.received(date(p.received))}</span> : null}
+          </small>
+        </span>
+        <span className="mn-split" dir="ltr">
+          <b>{whole(p.minor)}</b>
+          <i aria-hidden />
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open ? (
+          <motion.div
+            className="mn-slip"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={GYM_SETTLE}
+          >
+            <div>
+              <div className="mn-slip-cut">
+                <p data-k="gym">
+                  <i aria-hidden />
+                  <span>{t.gymHead}</span>
+                  <b>{amount(p.minor - p.fee)}</b>
+                </p>
+                <p data-k="fee">
+                  <i aria-hidden />
+                  <span>{t.fee}</span>
+                  <b>{amount(p.fee)}</b>
+                </p>
+              </div>
+              <dl>
+                <div>
+                  <dt>{t.recorded}</dt>
+                  <dd>{on}</dd>
+                </div>
+                <div>
+                  <dt>{t.arrived}</dt>
+                  <dd>{p.received ? date(p.received) : t.sameDay}</dd>
+                </div>
+                {p.part ? (
+                  <div>
+                    <dt aria-hidden />
+                    <dd>{t.part(...p.part)}</dd>
+                  </div>
+                ) : null}
+              </dl>
+              {p.received ? <p className="mn-slip-say">{t.counts(monthName(month))}</p> : null}
+              <nav>
+                <Link className="mn-link" href={to(`/payments/${p.id}`)} prefetch={false}>
+                  {t.openPay}
+                </Link>
+                <Link className="mn-link" href={to(`/clients/${p.id}`)} prefetch={false}>
+                  {t.openClient}
+                </Link>
+              </nav>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </li>
   );
 }
 

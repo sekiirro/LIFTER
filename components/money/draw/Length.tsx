@@ -9,26 +9,36 @@ import { useCallback, useMemo, useState } from 'react';
 import { useNumberedOptions } from '../../po/deck/pageKeys';
 import { byDay, byPack, type Money } from '../model';
 import { useWords } from '../words';
-import { Changed, Late, Records } from './Below';
-import { Head } from './bits';
+import { Changed, Late, Records, type ReadRecords } from './Below';
+import { Head, useAddress } from './bits';
 import type { Cut } from './pieces';
 import { Stage } from './Stage';
 
 export const CUTS = ['whole', 'packs', 'days'] as const;
 
-export function Length({ money }: { money: Money }) {
+export function Length({ money, read }: { money: Money; read: ReadRecords }) {
   const w = useWords();
   const { t } = w;
   const { month } = money;
-  const [cut, setCut] = useState<Cut>('whole');
-  /** What a pointer or the focus is on, and what was chosen. */
+  const [params, put] = useAddress();
+  const asked = params.get('cut');
+  const cut: Cut = CUTS.find((c) => c === asked) ?? 'whole';
+  const at = params.get('at');
+  const picked =
+    cut === 'packs'
+      ? (month.packs.find((p) => p.id === at)?.id ?? null)
+      : cut === 'days' && Number(at) >= 1 && Number(at) <= month.upTo
+        ? String(Number(at))
+        : null;
+  /** What a pointer or the focus is on. */
   const [over, setOver] = useState<string | null>(null);
-  const [picked, setPicked] = useState<string | null>(null);
-  const choose = useCallback((next: Cut) => {
-    setCut(next);
-    setOver(null);
-    setPicked(null);
-  }, []);
+  const choose = useCallback(
+    (next: Cut) => {
+      setOver(null);
+      put({ cut: next === 'whole' ? null : next, at: null, pay: null }, 'replace');
+    },
+    [put],
+  );
   const labels = useMemo(
     () => ({ whole: t.whole, packs: t.packs, days: t.days }),
     [t],
@@ -41,7 +51,14 @@ export function Length({ money }: { money: Money }) {
   }, [month]);
   return (
     <main className="mn" data-look="a" data-cut={cut}>
-      <Head w={w} money={money} />
+      <Head
+        w={w}
+        money={money}
+        go={(m) => {
+          setOver(null);
+          put({ month: m === money.months[0] ? null : m, at: null, pay: null });
+        }}
+      />
       <Stage
         w={w}
         money={money}
@@ -51,13 +68,22 @@ export function Length({ money }: { money: Money }) {
         on={over ?? picked}
         picked={picked}
         setOver={setOver}
-        pick={(k) => setPicked((p) => (p === k ? null : k))}
+        pick={(k) => put({ at: picked === k ? null : k, pay: null }, 'replace')}
       />
       <div className="mn-low">
         {cut === 'whole' ? (
           <Changed w={w} money={money} />
         ) : (
-          <Records w={w} money={money} cut={cut} at={picked ?? first[cut]} best={picked === null} />
+          <Records
+            w={w}
+            money={money}
+            read={read}
+            cut={cut}
+            at={picked ?? first[cut]}
+            best={picked === null}
+            open={params.get('pay')}
+            setOpen={(id) => put({ pay: id, at: picked ?? first[cut] }, 'replace')}
+          />
         )}
         <Late w={w} money={money} />
       </div>

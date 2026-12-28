@@ -57,7 +57,7 @@
   list-style: none;
   font: inherit;
 }
-.mn :where(a, button) {
+.mn :where(a, button:not(.mn-do)) {
   color: inherit;
   text-decoration: none;
 }
@@ -669,17 +669,40 @@ li[data-dim] .mn-row {
 }
 .mn-pays {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 36px;
-  margin-block-start: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 2px 28px;
+  margin: 6px -10px 0;
 }
-.mn-pays li {
+.mn-pays > li {
+  border-radius: var(--radius-xl);
+}
+.mn-pays > li[data-open] {
+  background: var(--quiet);
+}
+.mn-pays > li > button,
+.mn-pays > li[data-back] {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding-block: 6px;
-  border-block-end: 1px solid var(--hair);
+  inline-size: 100%;
+  min-block-size: 58px;
+  padding: 4px 10px;
+  border-radius: var(--radius-xl);
+  text-align: start;
+}
+.mn-pays > li > button:hover {
+  background: var(--quiet);
+}
+.mn-wait {
+  block-size: 58px;
+  background:
+    linear-gradient(var(--fill-3) 0 0) no-repeat 100% 14px / 38% 14px,
+    linear-gradient(var(--fill-3) 0 0) no-repeat 0 22px / 14% 14px;
+}
+:root[dir='ltr'] .mn-wait {
+  scale: -1 1;
 }
 .mn-split {
   display: grid;
@@ -695,10 +718,114 @@ li[data-dim] .mn-row {
   border-radius: 2px;
   background: linear-gradient(
     90deg,
-    var(--gym-data) calc(100% - var(--fee) - 2px),
-    transparent 0 calc(100% - var(--fee)),
-    color-mix(in srgb, var(--label) 46%, var(--card)) 0
+    color-mix(in srgb, var(--label) 46%, var(--card)) calc(var(--fee) * 100%),
+    transparent 0 calc(var(--fee) * 100% + 2px),
+    var(--gym-data) 0
   );
+}
+:root[dir='ltr'] .mn-split i {
+  scale: -1 1;
+}
+.mn-slip {
+  overflow: hidden;
+}
+.mn-slip > div {
+  display: grid;
+  gap: 10px;
+  padding: 4px 14px 10px;
+}
+.mn-slip-cut {
+  display: grid;
+  grid-template-columns: calc((1 - var(--fee)) * 100% - 90px) auto;
+  gap: 6px;
+}
+.mn-slip-cut p {
+  display: grid;
+  align-content: start;
+  white-space: nowrap;
+}
+.mn-slip-cut i {
+  block-size: 14px;
+  margin-block-end: 6px;
+  border-radius: 2px;
+}
+.mn-slip-cut [data-k='gym'] i {
+  border-start-start-radius: 5px;
+  border-end-start-radius: 5px;
+  background: var(--gym-surface);
+}
+.mn-slip-cut [data-k='fee'] i {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--label) 46%, var(--card)) 0 2px,
+    color-mix(in srgb, var(--label) 24%, var(--card)) 2px 5px
+  );
+}
+.mn-slip-cut span,
+.mn-slip dt,
+.mn-slip-say {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.mn-slip-cut b {
+  font: var(--t-name);
+}
+.mn-slip dl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 4px 28px;
+  margin: 0;
+}
+.mn-slip dd {
+  margin: 0;
+  font: var(--t-small);
+}
+.mn-slip nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.mn-fail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-block: 12px 8px;
+  padding: 16px 18px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--sys-red-text) 9%, var(--card));
+}
+.mn-fail > svg {
+  color: var(--sys-red-text);
+}
+.mn-fail p {
+  display: grid;
+  flex: 1 1 240px;
+}
+.mn-fail p span {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.mn-do {
+  min-block-size: 44px;
+  padding-inline: 22px;
+  border-radius: var(--radius-capsule);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--t-link);
+}
+.mn-do:hover {
+  background: var(--tint-fill-hover);
+}
+.mn-else {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 60px 0;
+}
+.mn-else h1 {
+  font: var(--t-page);
 }
 .mn-foot {
   padding-block-start: 8px;

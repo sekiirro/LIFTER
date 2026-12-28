@@ -1,7 +1,7 @@
 'use client';
 
 /** The gym's Money page on invented payments, inside the approved shell. Nothing reaches a server. */
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, type ReactNode } from 'react';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
 import { useDeckContext } from '../../po/deck/context';
@@ -9,16 +9,18 @@ import { finishOf, type DeckWorkspace } from '../../po/deck/core';
 import { OwnerDeck } from '../../po/deck/OwnerDeck';
 import type { OwnerItem } from '../../po/deck/ownerPlan';
 import { parsePrefs, type DeckBoot, type DeckPort } from '../../po/deck/port';
+import type { ReadRecords } from '../draw/Below';
 import { Length } from '../draw/Length';
 import { Seam } from '../draw/Seam';
 import { Time } from '../draw/Time';
-import { GYMS, sample } from '../sample';
+import { GYMS, records, sample } from '../sample';
+import { useWords } from '../words';
 import type { Look, SampleCase } from './cases';
 
 /** Fixed, or the server and the browser would write different times. */
 const NOW = Date.parse('2026-12-28T09:10:00+02:00');
 const gymsOf = (kind: SampleCase) =>
-  kind === 'twin' ? [GYMS.nile, GYMS.helio, GYMS.nour] : [GYMS.helio];
+  kind === 'twin' ? [GYMS.helio, GYMS.nile] : [GYMS.helio];
 
 /** The same work as on the sample of the first page, or the menu would count differently. */
 const LOAD: Record<string, [approvals: number, payments: number]> = {
@@ -104,15 +106,52 @@ export function SampleMoney({
   const { boot, port } = useMemo(() => shell(kind), [kind]);
   return (
     <OwnerDeck boot={boot} port={port} base={`/showcase/wo-money/${look}/${kind}`}>
-      <Place look={look}>{children}</Place>
+      <Place look={look} kind={kind}>
+        {children}
+      </Place>
     </OwnerDeck>
   );
 }
-function Place({ look, children }: { look: Look; children: ReactNode }) {
+function Place({ look, kind, children }: { look: Look; kind: SampleCase; children: ReactNode }) {
   const { ws } = useDeckContext()!;
   const path = usePathname();
-  const money = useMemo(() => (ws ? sample(ws.id) : null), [ws]);
-  if (!money || !/\/(reports|revenue)$/.test(path)) return children;
+  const month = useSearchParams().get('month') ?? undefined;
+  const money = useMemo(() => (ws ? sample(ws.id, month) : null), [ws, month]);
+  const read = useMemo(() => reader(kind), [kind]);
+  if (!money) return children;
+  if (!/\/(reports|revenue)$/.test(path)) return <Elsewhere path={path} />;
   const Draw = look === 'a' ? Length : look === 'b' ? Time : Seam;
-  return <Draw key={money.gym} money={money} />;
+  return <Draw key={money.gym} money={money} read={read} />;
+}
+
+/** Answers after a moment, as a server would. In `part` the first question for each piece gets no answer. */
+function reader(kind: SampleCase): ReadRecords {
+  const asked = new Set<string>();
+  return async (gym, month, keep) => {
+    const key = JSON.stringify([gym, month, keep]);
+    await new Promise((r) => setTimeout(r, 180));
+    if (kind === 'part' && !asked.has(key)) {
+      asked.add(key);
+      return null;
+    }
+    return records(gym, month, keep);
+  };
+}
+/** Another round draws the page behind a link. This one only has to be come back from. */
+function Elsewhere({ path }: { path: string }) {
+  const { t } = useWords();
+  const router = useRouter();
+  return (
+    <main className="mn">
+      <div className="mn-else">
+        <h1 tabIndex={-1} dir="ltr">
+          {path.split('/').slice(5).join(' / ')}
+        </h1>
+        <p>{t.sampleOnly}</p>
+        <button type="button" className="mn-chip" onClick={() => router.back()}>
+          {t.backTo}
+        </button>
+      </div>
+    </main>
+  );
 }

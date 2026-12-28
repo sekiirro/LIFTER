@@ -2,6 +2,7 @@
 
 /** What the drawings of the Money page share: the head of the page, groups, how wide the room is. */
 import { ChevronLeft, ChevronRight, Share, type LucideIcon } from 'lucide-react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import {
   useCallback,
   useEffect,
@@ -74,31 +75,42 @@ export function Mark() {
 export function Head({
   w,
   money,
-  children,
+  go,
 }: {
   w: Words;
   money: Money;
-  children?: ReactNode;
+  /** Another month. Without it the arrows rest. */
+  go?: (month: string) => void;
 }) {
   const { t, monthName } = w;
-  const { month } = money;
+  const { month, months } = money;
+  const at = months.indexOf(month.month);
+  const [next, before] = [months[at - 1], months[at + 1]];
   const name = monthName(month.month);
+  const arrow = (to: string | undefined, label: string, Icon: LucideIcon) => (
+    <button
+      type="button"
+      className="mn-icon"
+      aria-label={to ? `${label}, ${monthName(to)}` : label}
+      aria-disabled={!to || !go || undefined}
+      onClick={() => to && go?.(to)}
+    >
+      <Icon size={18} className="mn-back" aria-hidden />
+    </button>
+  );
   return (
     <header className="mn-head" data-tour="wo-reports-title">
       <Mark />
       <div className="mn-name">
         <h1 tabIndex={-1}>{t.money}</h1>
         <div className="mn-month">
-          <button type="button" className="mn-icon" aria-label="‹">
-            <ChevronRight size={18} className="mn-back" aria-hidden />
-          </button>
-          <span>{t.upTo(month.upTo, name)}</span>
-          <button type="button" className="mn-icon" aria-disabled aria-label="›">
-            <ChevronLeft size={18} className="mn-back" aria-hidden />
-          </button>
+          {arrow(before, t.monthBack, ChevronRight)}
+          <span aria-live="polite">
+            {month.upTo < month.length ? t.upTo(month.upTo, name) : t.whole30(name)}
+          </span>
+          {arrow(next, t.monthNext, ChevronLeft)}
         </div>
       </div>
-      {children}
       <button type="button" className="mn-chip mn-send">
         <Share size={16} strokeWidth={2.2} aria-hidden />
         <span>{t.send}</span>
@@ -124,4 +136,22 @@ export function Sign({
       {n === undefined ? null : <b>{n.toLocaleString('en-US')}</b>}
     </h2>
   );
+}
+
+/** What is open lives in the address, so Back, a copied link and a return from a client's file all find the same place. */
+export function useAddress() {
+  const params = useSearchParams();
+  const path = usePathname();
+  const put = useCallback(
+    (next: Record<string, string | null>, how: 'push' | 'replace' = 'push') => {
+      const q = new URLSearchParams(window.location.search);
+      for (const [k, v] of Object.entries(next)) {
+        if (v === null) q.delete(k);
+        else q.set(k, v);
+      }
+      window.history[how === 'push' ? 'pushState' : 'replaceState'](null, '', `${path}?${q}`);
+    },
+    [path],
+  );
+  return [params, put] as const;
 }
