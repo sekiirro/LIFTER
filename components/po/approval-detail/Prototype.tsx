@@ -4,6 +4,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   Suspense,
+  useContext,
   useEffect,
   useMemo,
   useState,
@@ -30,9 +31,10 @@ import {
 import { visitTo, type Visit } from './visit';
 import './prototype.css';
 
-let visit: Visit | null = null;
+/** By workspace: what one knows, another never sees. */
+export const visits = new Map<string, Visit>();
 
-const NAMES: Record<Scene, string> = {
+export const NAMES: Record<Scene, string> = {
   day: 'Usual day',
   full: 'Workspace full',
   taken: 'Decided elsewhere first',
@@ -81,7 +83,8 @@ export function Prototype({
   const { boot, port } = useMemo(() => shell(scene), [scene]);
   const [{ log, here }] = useState(() => {
     const server = sampleServer(scene);
-    visit = visitTo(server);
+    const visit = visitTo(server);
+    visits.set(WS, visit);
     return { log: server.log, here: visit };
   });
   /* For the checks: what was asked, and what was recorded. */
@@ -143,7 +146,8 @@ export function Prototype({
 
 export function PrototypePage() {
   /* One person may follow another without the page being loaded again, so the address says who. */
-  const rest = (usePathname() ?? '').split('/').slice(4);
+  const base = useContext(Base);
+  const rest = (usePathname() ?? '').slice(base.length + 1).split('/');
   const params = useSearchParams();
   const value = useList();
   const [area, id] = rest;
@@ -171,7 +175,7 @@ function useList() {
   const all = useApprovals();
   const [query] = useState(() => queryFrom((k) => params.get(k)));
   /* The list this browser has already shown is there at once, and a fresh one follows. */
-  const [shown] = useState(() => visit?.list(query) ?? null);
+  const [shown] = useState(() => visits.get(all.ws)?.list(query) ?? null);
   const [first] = useState(() => (shown ? Promise.resolve(shown) : null));
   return { ...all, query, first, shown, old: !!first };
 }
@@ -179,6 +183,7 @@ function useList() {
 /** Stands in for the pages around this one. */
 function Elsewhere({ area, id }: { area: string; id?: string }) {
   const ar = useDeckContext()?.locale === 'ar';
+  const { ws } = useApprovals();
   return (
     <main className="ap rv">
       <p className="rv-proof">
@@ -190,7 +195,7 @@ function Elsewhere({ area, id }: { area: string; id?: string }) {
         <p>
           <a
             className="ap-go"
-            href={`/registration-approvals/${id}?workspace=${WS}&from=client`}
+            href={`/registration-approvals/${id}?workspace=${ws}&from=client`}
           >
             {ar ? 'راجع التسجيل' : 'Review registration'}
           </a>
@@ -199,7 +204,7 @@ function Elsewhere({ area, id }: { area: string; id?: string }) {
       <p>
         <a
           className="ap-quiet"
-          href={`/registration-approvals?workspace=${WS}`}
+          href={`/registration-approvals?workspace=${ws}`}
         >
           {ar ? 'موافقات التسجيل' : 'Registration approvals'}
         </a>

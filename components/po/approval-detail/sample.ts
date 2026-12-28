@@ -219,6 +219,17 @@ function people(scene: Scene): Detail[] {
   ];
 }
 
+/** The people of a second gym, so nobody from the first can be mistaken for one of them. */
+const others = () =>
+  people('day')
+    .filter((p) => p.tab === 'pending' && !p.leaving)
+    .slice(0, 3)
+    .map((p, i) => ({
+      ...p,
+      id: p.id.replace('20000000', '30000000'),
+      name: ['Dina Ashraf', 'شريف نبيل', 'Omar Khaled'][i]!,
+    }));
+
 const plain = (s: string) =>
   s
     .toLowerCase()
@@ -240,8 +251,12 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** What the prototype did, for the checks: every request that went out and what was recorded. */
 export type Log = { op: string; id: string; key: string; recorded: boolean }[];
 
-export function sampleServer(scene: Scene): ReviewPort & { log: Log } {
-  const all = people(scene);
+export function sampleServer(
+  scene: Scene,
+  /** Another gym of the same owner has other people. */
+  branch = false,
+): ReviewPort & { log: Log; waiting: () => Detail[] } {
+  const all = branch ? others() : people(scene);
   const sent = new Map<string, Receipt>();
   const log: Log = [];
   const asked = new Map<string, number>();
@@ -267,6 +282,7 @@ export function sampleServer(scene: Scene): ReviewPort & { log: Log } {
   };
   return {
     log,
+    waiting: () => all.filter((p) => p.tab === 'pending'),
     async about(who) {
       await wait(160);
       const me = find(who);
