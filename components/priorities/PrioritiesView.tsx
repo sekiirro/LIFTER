@@ -1320,6 +1320,7 @@ function PrioritiesDirectory({
       </div>
       <div
         className={`backdrop${overlayOpen ? ' show' : ''}`}
+        data-over-frame={overlayOpen || undefined}
         onClick={closeDetail}
       />
       {confirm ? (

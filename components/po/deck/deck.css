@@ -1162,8 +1162,12 @@ html:has(.dk-shell) {
     transition: z-index 0s 260ms;
   }
   .dk-sel[data-open] {
-    z-index: 40;
+    z-index: 51;
     transition: none;
+  }
+  /* A page's own panel that fills the screen without being a dialog says so, and stands above the tab bar. */
+  .dk-stage:has(#po-content [data-over-frame]) {
+    z-index: 50;
   }
   .dk-sel-veil {
     display: none;

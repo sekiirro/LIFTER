@@ -1071,6 +1071,7 @@ export function RegistrationInbox({
             </section>
             <div
               className={`backdrop${drawer ? ' show' : ''}`}
+              data-over-frame={drawer || undefined}
               onClick={closeDrawer}
             />
             <aside
