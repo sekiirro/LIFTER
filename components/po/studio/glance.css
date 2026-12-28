@@ -1,0 +1,186 @@
+/* One bubble and one kind of bar for every group of people in the studio. */
+.st-crowd {
+  position: relative;
+  display: flex;
+  gap: 3px;
+  block-size: 100%;
+}
+/* Room above and below, so the bar is easy to reach and answers a finger. */
+.st-crowd::before {
+  content: '';
+  position: absolute;
+  inset-block: -7px;
+  inset-inline: 0;
+}
+.st-crowd > button {
+  position: relative;
+  flex: var(--n) 1 0;
+  min-inline-size: 5px;
+  min-block-size: 0;
+  padding: 0;
+  border-radius: 4px;
+  background: var(--s);
+  transition: background-color 140ms var(--in);
+  -webkit-tap-highlight-color: transparent;
+}
+.st-crowd > button:first-of-type {
+  border-start-start-radius: var(--end, 14px);
+  border-end-start-radius: var(--end, 14px);
+}
+.st-crowd > button:last-of-type {
+  border-start-end-radius: var(--end, 14px);
+  border-end-end-radius: var(--end, 14px);
+}
+/* Only the part itself is named by the light. The rest of its own bar steps back; nothing else on the page moves. */
+.st-crowd[data-lit] > button:not([data-on]) {
+  background: color-mix(in oklab, var(--s) 32%, var(--card));
+}
+.st-crowd > button:focus-visible {
+  z-index: 1;
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 3px;
+}
+
+.st-bubble {
+  position: fixed;
+  /* Placed by measured points, so its corner is the screen's own in both directions. */
+  inset: 0 auto auto 0;
+  z-index: 40;
+  inline-size: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+/* The stem grows from the part it speaks for, in its colour. */
+.st-bubble > i {
+  position: absolute;
+  inset: auto auto 0 -1.5px;
+  inline-size: 3px;
+  block-size: 9px;
+  border-radius: 2px;
+  background: var(--s, var(--label));
+  opacity: 0;
+  scale: 1 0;
+  transform-origin: bottom;
+  transition:
+    opacity 110ms var(--in),
+    scale 150ms var(--in);
+}
+.st-bubble > div {
+  position: absolute;
+  inset: auto auto 12px -124px;
+  opacity: 0;
+  transition: opacity 110ms var(--in);
+}
+.st-bubble > div::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--label) 93%, var(--tint-fill));
+  box-shadow: var(--shadow-sheet);
+}
+.st-bubble > div {
+  isolation: isolate;
+  padding: 11px 16px 12px;
+  color: var(--bg);
+  font: var(--t-compact);
+}
+[data-theme='dark'] .st-bubble > div::before {
+  background: color-mix(in srgb, var(--label) 19%, var(--card));
+}
+[data-theme='dark'] .st-bubble > div {
+  color: var(--label);
+}
+.st-bubble[data-open] > div,
+.st-bubble[data-open] > i {
+  opacity: 1;
+  scale: 1;
+}
+.st-bubble[data-below] > i {
+  inset-block: 0 auto;
+  transform-origin: top;
+}
+.st-bubble[data-below] > div {
+  inset-block: 12px auto;
+}
+.st-bubble > div > p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.st-bubble > div > p b {
+  font: 700 22px/28px var(--font-sans);
+  letter-spacing: -0.3px;
+}
+.st-bubble > div > p span {
+  font-weight: 600;
+}
+.st-bubble > div > p .st-roll span {
+  font-weight: 700;
+}
+.st-bubble small {
+  display: block;
+  color: color-mix(in srgb, currentColor 76%, transparent);
+  font: var(--t-meta);
+  text-wrap: pretty;
+}
+/* Kept open, it has more to say and somewhere to go. It grows away from the bar, so the bar never moves. */
+.st-bubble-more {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 240ms var(--in),
+    opacity 160ms var(--in);
+}
+.st-bubble-more > div {
+  min-block-size: 0;
+  overflow: hidden;
+}
+.st-bubble[data-pin] {
+  pointer-events: auto;
+}
+.st-bubble[data-pin] .st-bubble-more {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.st-bubble-more p {
+  padding-block-start: 8px;
+  font: var(--t-compact);
+  text-wrap: pretty;
+}
+.st-bubble-more a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 40px;
+  margin: 10px -8px -4px;
+  padding-inline: 12px 8px;
+  border-radius: 11px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font: var(--t-go);
+  transition: background-color 140ms var(--in);
+}
+.st-bubble-more a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-bubble-more a:hover {
+    background: color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .st-bubble-more a:hover .st-chev {
+    translate: 3px 0;
+  }
+  .st-bubble-more a:hover .st-chev:dir(rtl) {
+    translate: -3px 0;
+  }
+}
+
+/* A finger gets a full hit area even where the bar is slim. */
+@media (pointer: coarse) {
+  .st-crowd::before {
+    inset-block: min(-7px, calc((100% - 44px) / 2));
+  }
+}

@@ -45,4 +45,6 @@ export const s93ApprwAr = {
   's93.apw.step.next': 'الجاي',
   's93.apw.step.planned': 'مخطّط',
   's93.apw.errorTitle': 'معرفناش نحمّل التسجيل ده',
+  's93.apw.decision.reconsider': 'راجع القرار',
+  's93.apw.decision.keepRejected': 'سيبه مرفوض',
 } as const;

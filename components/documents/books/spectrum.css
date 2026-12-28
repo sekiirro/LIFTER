@@ -1,0 +1,696 @@
+/* Every rule is said from the book itself, because it also stands inside other pages with rules of their own. */
+.bx[data-book='spectrum'] {
+  font-family: 'BxReadex', sans-serif;
+  font-size: 15.5px;
+  line-height: 1.5;
+  --side: 26px;
+  /* The index, and where words stop short of it. */
+  --edge: 10px;
+  --far: 38px;
+  --top: 62px;
+  --foot: 50px;
+  --field: var(--strong);
+  --on: #fff;
+  /* Amounts end here, names begin after it. */
+  --axis: 74px;
+}
+.bx[data-book='spectrum']:lang(ar) {
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.bx .sp-sheet {
+  position: absolute;
+  inset: 0;
+}
+.bx .sp-sheet[data-full] {
+  inset: 0 -1px -1px 0;
+  background: var(--field);
+  color: var(--on);
+  --soft: var(--on);
+  --ink: var(--on);
+}
+.bx .sp-index {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  inline-size: var(--edge);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.bx .sp-index > span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.bx .sp-index > span > * {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  min-block-size: 0;
+}
+.bx .sp-index i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  background: var(--field);
+  color: var(--on);
+  font-style: normal;
+}
+.bx .sp-index i .bx-num {
+  display: none;
+}
+.bx .sp-index i[data-at] {
+  inline-size: 26px;
+}
+.bx .sp-index i[data-at] .bx-num {
+  display: inline;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* On a full page of one colour the index stands on a line of paper. */
+.bx .sp-sheet[data-full] .sp-index {
+  box-sizing: content-box;
+  border-inline-start: 2px solid var(--paper);
+}
+.bx .sp-sheet[data-full] .sp-index i[data-at] {
+  inline-size: 100%;
+}
+.bx .sp-sheet[data-full] .sp-index i .bx-num {
+  display: none;
+}
+
+.bx .sp-cover {
+  position: relative;
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.bx .sp-fan {
+  flex: 1;
+  display: flex;
+}
+.bx .sp-fan i {
+  flex: 1;
+  margin-inline-end: -0.5px;
+}
+.bx .sp-cover-say {
+  padding: 26px 30px 30px;
+}
+.bx .sp-cover-say header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.bx .sp-cover .bx-mono {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.bx .sp-cover .bx-logo img {
+  max-inline-size: 120px;
+  max-block-size: 38px;
+}
+.bx .sp-cover h1 {
+  margin-block-start: 22px;
+  font-size: 37px;
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.bx:lang(ar) .sp-cover h1 {
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.bx .sp-cover-say > p {
+  margin-block-start: 10px;
+  font-size: 20px;
+  color: var(--soft);
+}
+.bx .sp-cover footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-block-start: 24px;
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.bx .sp-top {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 18px;
+  inset-inline: var(--side) var(--far);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.bx .sp-top > * {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-block: 4px;
+}
+.bx .sp-top bdi {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bx .sp-top i {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+  background: var(--field);
+}
+.bx .sp-foot {
+  position: absolute;
+  inset-block-end: 14px;
+  inset-inline: var(--side) var(--far);
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--soft);
+}
+.bx .sp-foot b {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.bx .sp-title {
+  padding-block-end: 20px;
+  padding-inline: var(--side) var(--far);
+  font-size: 35px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.bx:lang(ar) .sp-title {
+  padding-block-end: 14px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.bx .sp-row {
+  padding-block-end: 7px;
+}
+.bx .sp-row[data-many] {
+  padding-block-end: 3px;
+}
+.bx .sp-line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-inline: var(--side) var(--far);
+}
+.bx .sp-line > b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  background: var(--field);
+  color: var(--on);
+  font-size: 21px;
+  font-weight: 600;
+}
+.bx .sp-line > b[data-rest] {
+  background: var(--tint);
+  color: var(--soft);
+  font-weight: 400;
+}
+.bx .sp-row[data-many] .sp-line > b {
+  inline-size: 32px;
+  block-size: 32px;
+  font-size: 15px;
+}
+.bx .sp-row[data-many] .sp-line > span {
+  font-size: 16px;
+}
+.bx .sp-line > span {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 18px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.bx .sp-line small {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.bx .sp-line em {
+  font-style: normal;
+  font-size: 16px;
+  color: var(--soft);
+}
+.bx .sp-extras {
+  padding-block-start: 16px;
+}
+.bx .sp-extras .sp-line {
+  padding-block: 6px;
+}
+.bx .sp-extras .sp-line > span {
+  font-size: 16px;
+}
+
+.bx .sp-open {
+  padding-block: 40px 14px;
+  padding-inline: var(--side) var(--far);
+}
+.bx .sp-open p {
+  font-size: 16px;
+}
+.bx .sp-open h1 {
+  font-size: 50px;
+  line-height: 1.06;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.bx:lang(ar) .sp-open h1 {
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+.bx :is(.sp-open, .sp-cover) h1[data-size='mid'] {
+  font-size: 38px;
+}
+.bx .sp-cover h1[data-size='mid'] {
+  font-size: 33px;
+}
+.bx :is(.sp-open, .sp-cover) h1[data-size='long'] {
+  font-size: 28px;
+  line-height: 1.2;
+}
+.bx:lang(ar) :is(.sp-open, .sp-cover) h1[data-size='long'] {
+  line-height: 1.45;
+}
+.bx .sp-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-block-start: 8px;
+}
+.bx .sp-share {
+  display: flex;
+  gap: 3px;
+  block-size: 34px;
+  margin-block-start: 20px;
+}
+/* A light page is shaded with its own deep tone: black on it would only make mud. */
+.bx .sp-share i,
+.bx .sp-plan b i {
+  background: color-mix(
+    in oklab,
+    var(--shade) calc(26% + 74% * var(--i)),
+    var(--field)
+  );
+}
+.bx .sp-share i {
+  flex-basis: 0;
+}
+/* The meals' own colours, on a line of paper, as the index stands on it. */
+.bx .sp-share[data-tones] {
+  gap: 2px;
+  padding: 2px;
+  background: var(--paper);
+}
+.bx .sp-plan b[data-tones] i {
+  outline: 2px solid var(--paper);
+}
+.bx .sp-plan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 5px;
+  padding-inline: var(--side) var(--far);
+  font-size: 16px;
+  line-height: 1.35;
+}
+.bx .sp-plan.sp-few {
+  padding-block: 11px;
+  font-size: 17px;
+}
+.bx .sp-plan[data-many] {
+  padding-block: 3px;
+}
+.bx .sp-call {
+  flex: 1;
+  min-inline-size: 0;
+}
+.bx .sp-plan b {
+  flex: none;
+  inline-size: 16px;
+  font-weight: 600;
+}
+.bx .sp-plan b i {
+  display: block;
+  inline-size: 12px;
+  block-size: 12px;
+}
+.bx .sp-plan > span:last-child {
+  display: flex;
+  gap: 3px;
+  flex: none;
+  white-space: nowrap;
+}
+.bx .sp-plan > span:last-child i {
+  inline-size: 10px;
+  block-size: 10px;
+  background: currentColor;
+}
+.bx .sp-plan > span:last-child .bx-num {
+  margin-inline-end: 4px;
+  font-weight: 600;
+}
+
+.bx .sp-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  font-size: 14.5px;
+  color: var(--soft);
+}
+.bx .sp-macros b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.bx .sp-note {
+  padding-block-start: 8px;
+  padding-inline: var(--side) var(--far);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+.bx:lang(ar) .sp-note {
+  line-height: 1.7;
+}
+.bx .sp-note h2 {
+  margin-block: 12px 2px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.bx .sp-again {
+  padding-inline: var(--side) var(--far);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* The colour runs on under the next line of the same meal, so no hair of paper shows between them. */
+.bx .sp-band {
+  display: flow-root;
+  position: relative;
+  background: var(--band);
+}
+.bx .sp-band:not([data-last])::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: 100% -1px;
+  background: var(--band);
+}
+/* The first step of a page reaches up to its top. One that goes on over the page runs down to the foot; one that has ended
+   ends there, and the rest of the page is paper. */
+.bx-page .bx-piece:first-child > .sp-band::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(-1 * var(--top)) calc(100% - 1px);
+  background: var(--band);
+}
+.bx-page .bx-piece:last-child > .sp-band:not([data-last])::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc(100% - 1px) auto;
+  block-size: var(--ph);
+  background: var(--band);
+}
+.bx .sp-band[data-first] {
+  padding-block-start: 18px;
+}
+.bx .sp-band[data-last] {
+  padding-block-end: 24px;
+}
+.bx .sp-band .sp-note {
+  padding-block: 2px 4px;
+}
+
+.bx .sp-meal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  padding-block-end: 4px;
+  padding-inline: var(--side) var(--far);
+}
+.bx .sp-meal h2 {
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.bx:lang(ar) .sp-meal h2 {
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.bx .sp-meal p {
+  font-size: 15px;
+  color: var(--soft);
+}
+.bx .sp-meal p b {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.bx .sp-meal small {
+  flex-basis: 100%;
+  font-size: 14px;
+  color: var(--soft);
+}
+.bx .sp-food {
+  padding-block-start: 6px;
+}
+.bx .sp-food > div {
+  display: grid;
+  grid-template-columns: minmax(var(--axis), min-content) minmax(0, 1fr);
+  column-gap: 14px;
+  align-items: baseline;
+  padding-inline: var(--side) var(--far);
+}
+.bx .sp-amount {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.bx .sp-amount .bx-unit {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.bx .sp-name {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.bx .sp-name small {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.bx .sp-food [data-or] {
+  margin-block-start: 5px;
+  padding-block: 4px;
+  background: var(--lift);
+}
+.bx .sp-food [data-or] + [data-or] {
+  margin-block-start: 1px;
+}
+.bx .sp-food [data-or] .sp-amount {
+  font-size: 16px;
+}
+.bx .sp-food [data-or] .sp-name {
+  font-size: 16px;
+  font-weight: 400;
+}
+.bx :is(.sp-food [data-or], .sp-or) i {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--strong);
+  margin-inline-end: 7px;
+}
+.bx .sp-end {
+  padding-block-start: 11px;
+  padding-inline: calc(var(--side) + var(--axis) + 14px) var(--far);
+}
+.bx .sp-link {
+  font-weight: 500;
+}
+.bx .sp-end .sp-link,
+.bx .sp-watch .sp-link {
+  font-size: 14.5px;
+  color: var(--strong);
+}
+.bx .sp-link svg {
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-start: 6px;
+  fill: var(--strong);
+}
+.bx:lang(ar) .sp-link svg {
+  transform: scaleX(-1);
+}
+
+.bx .sp-move > :is(h2, div) {
+  padding-inline: var(--side) var(--far);
+}
+.bx .sp-move h2 {
+  display: flex;
+  gap: 10px;
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.bx .sp-move h2 b {
+  font-weight: 600;
+  min-inline-size: 16px;
+  color: var(--strong);
+}
+.bx .sp-move h2 bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.bx .sp-do {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-block-start: 2px;
+  color: var(--soft);
+}
+.bx .sp-do strong {
+  font-size: 28px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+.bx .sp-do b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.bx .sp-do .bx-side {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.bx .sp-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-block-start: 8px;
+}
+.bx .sp-cells li {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  min-inline-size: 58px;
+  block-size: 38px;
+  padding-inline: 8px;
+  background: var(--lift);
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.bx .sp-cells li[data-warm] {
+  background: none;
+  font-weight: 500;
+}
+.bx .sp-cells small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.bx .sp-say {
+  margin-block-start: 5px;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.bx:lang(ar) .sp-say {
+  line-height: 1.65;
+}
+.bx .sp-or {
+  display: flex;
+  margin-block-start: 1px;
+  padding-block: 5px;
+  padding-inline: var(--side) var(--far);
+  background: var(--lift);
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+.bx div + .sp-or,
+.bx .sp-band > .sp-or:first-child {
+  margin-block-start: 10px;
+}
+.bx .sp-or small {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+}
+.bx .sp-watch {
+  padding-block-start: 6px;
+  padding-inline: var(--side) var(--far);
+}
+
+.bx .sp-numbers-title {
+  padding-block-end: 4px;
+  padding-inline: var(--side) var(--far);
+}
+.bx .sp-numbers-title h1 {
+  font-size: 30px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.bx .sp-numbers-title p {
+  margin-block-start: 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.bx .sp-numbers {
+  --num: 13.5px;
+  --small: 12.5px;
+  --sum: 14.5px;
+  --name: 19px;
+  --quiet: var(--soft);
+  --day: var(--strong);
+}
+.bx:lang(ar) .sp-numbers-title h1 {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+/* A plan's name may be long, and in the other language. */
+.bx .sp-cover h1[data-size='full'] {
+  font-size: 23px;
+  line-height: 1.24;
+}
+.bx:lang(ar) .sp-cover h1[data-size='full'] {
+  line-height: 1.45;
+}
+.bx :is(.sp-open, .sp-cover) h1[data-script='ar'] {
+  line-height: 1.42;
+  letter-spacing: 0;
+}

@@ -7,7 +7,9 @@ export type SignupStatus =
   | 'complete'
   | 'unavailable'
   | 'invalid_input'
-  | 'sign_out_required';
+  | 'sign_out_required'
+  /** No free seat. Nothing was saved and the link is still unused. */
+  | 'workspace_full';
 export type SignupLocale = 'en' | 'ar';
 export type SignupPublicResult = {
   status: SignupStatus;
@@ -44,6 +46,7 @@ export function signupResult(
     unavailable: 'clientSignup.unavailable',
     invalid_input: 'clientSignup.invalidInput',
     sign_out_required: 'clientSignup.signOutRequired',
+    workspace_full: 'clientSignup.workspaceFull',
   } satisfies Record<SignupStatus, keyof typeof messages>;
   return {
     status,

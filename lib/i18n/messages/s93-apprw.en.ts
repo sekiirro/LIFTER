@@ -48,4 +48,6 @@ export const s93ApprwEn = {
   's93.apw.step.next': 'Next',
   's93.apw.step.planned': 'Planned',
   's93.apw.errorTitle': 'Could not load this registration',
+  's93.apw.decision.reconsider': 'Reconsider',
+  's93.apw.decision.keepRejected': 'Keep it rejected',
 } as const;

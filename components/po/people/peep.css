@@ -1,0 +1,389 @@
+/* One drawn person. Ground, paint and states are made for this page and are not tokens. */
+@property --pp-t {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pp-s {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pp-a {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pp-c {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --pp-off {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.ptr-pk,
+.ptr-pk-vars {
+  --ground: oklch(0.9 0.042 var(--h));
+  --pale: oklch(0.958 0.017 var(--h));
+  --line: oklch(0.55 0.085 var(--h));
+  --ink: #0e0e11;
+  --skin: #fff;
+  --hair: #fff;
+  --wear: #fff;
+  --item: #fff;
+  --tongue: #fff;
+  --gx: 0;
+  --gy: 0;
+}
+.ptr-pk {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 757 / 932;
+  container-type: inline-size;
+  direction: ltr;
+}
+:root [data-paint='colour'][data-paint] :is(.ptr-pk, .ptr-pk-vars) {
+  --ink: #211815;
+  --skin: var(--c-skin);
+  --hair: var(--c-hair);
+  --wear: var(--c-wear);
+  --item: #f6efe4;
+  --tongue: #d9776b;
+}
+:root[data-theme='dark'] :is(.ptr-pk, .ptr-pk-vars) {
+  --ground: oklch(0.56 0.05 var(--h));
+  --pale: oklch(0.27 0.025 var(--h));
+  --line: oklch(0.72 0.07 var(--h));
+  --skin: #f1f1f4;
+  --hair: #f1f1f4;
+  --wear: #f1f1f4;
+  --item: #f1f1f4;
+  --ink: #09090b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.ptr-pk, .ptr-pk-vars) {
+    --ground: oklch(0.56 0.05 var(--h));
+    --pale: oklch(0.27 0.025 var(--h));
+    --line: oklch(0.72 0.07 var(--h));
+    --skin: #f1f1f4;
+    --hair: #f1f1f4;
+    --wear: #f1f1f4;
+    --item: #f1f1f4;
+    --ink: #09090b;
+  }
+}
+.ptr-pk[data-tone='flat'] {
+  --ground: color-mix(in srgb, var(--label) 6%, transparent);
+}
+
+.ptr-pk-ground {
+  position: absolute;
+  inset: 18.777% 0 0;
+  border-radius: 21cqi;
+  background: var(--ground);
+  transition: background-color 420ms ease-out;
+}
+.ptr-pk[data-tone='line'] .ptr-pk-ground {
+  background: var(--pale);
+}
+/* Open at the top, so a head can rise out of its frame. Closed at the foot, so a person can sink behind it. */
+.ptr-pk-cut {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-60% 0 0 0 round 0 0 21cqi 21cqi);
+}
+.ptr-pk-duck {
+  position: absolute;
+  inset: 0;
+}
+.ptr-pk-art {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  transform-origin: 47% 18.8%;
+  transition: translate 380ms var(--out);
+}
+[dir='rtl'] .ptr-pk-art {
+  transform: translateX(-6%) scaleX(-1);
+  transform-origin: 53% 18.8%;
+}
+
+.ptr-pk-art path {
+  transition: fill 320ms ease-out;
+}
+.ptr-pk-ink {
+  fill: var(--ink);
+}
+.ptr-pk-skin {
+  fill: var(--skin);
+}
+.ptr-pk-hair {
+  fill: var(--hair);
+}
+.ptr-pk-wear {
+  fill: var(--wear);
+}
+.ptr-pk-item {
+  fill: var(--item);
+}
+.ptr-pk-white {
+  fill: #fff;
+}
+.ptr-pk-tongue {
+  fill: var(--tongue);
+}
+.ptr-pk-art[data-tone='line'] path {
+  fill: var(--pale);
+  stroke: var(--line);
+  stroke-width: 9;
+  transition: none;
+}
+.ptr-pk-art[data-tone='flat'] path {
+  fill: color-mix(
+    in srgb,
+    var(--label) 20%,
+    var(--page-ground, var(--bg-grouped))
+  );
+}
+.ptr-pk .ptr-pk-lids {
+  fill: none !important;
+  stroke: var(--ink);
+  stroke-width: 10;
+  stroke-linecap: round;
+  opacity: 0;
+}
+.ptr-pk-art[data-tone='line'] .ptr-pk-lids {
+  stroke: var(--line);
+  stroke-width: 9;
+}
+
+/* In the dark, black hair over a dark page needs an edge: the frame's own colour follows the head up. */
+.ptr-pk-halo {
+  display: none;
+  stroke: var(--halo, var(--ground));
+  stroke-width: 26;
+  stroke-linejoin: round;
+}
+:root[data-theme='dark'] .ptr-pk-halo {
+  display: inline;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ptr-pk-halo {
+    display: inline;
+  }
+}
+
+/* The next person: no face yet, a plus where it will be. */
+.ptr-pk .ptr-pk-plus {
+  fill: none !important;
+  stroke: var(--tint-fill) !important;
+  stroke-width: 24 !important;
+  stroke-linecap: round;
+  transform-origin: 690px 505px;
+  transition: transform 460ms var(--out);
+}
+
+/* Alive: the eyes go first, the face follows, the head comes last. */
+.ptr-pk-eyes {
+  transform: translate(calc(var(--gx) * 8px), calc(var(--gy) * 6px));
+  transition: transform 200ms var(--out);
+}
+.ptr-pk-face {
+  transform: translate(calc(var(--gx) * 12px), calc(var(--gy) * 9px));
+  transition: transform 420ms var(--out);
+}
+.ptr-pk-near {
+  transform: translate(calc(var(--gx) * 7px), calc(var(--gy) * 5px));
+  transition: transform 420ms var(--out);
+}
+.ptr-pk-top {
+  transform: rotate(calc(var(--gx) * 1.6deg)) translateY(calc(var(--gy) * 5px));
+  transform-origin: 600px 680px;
+  transition: transform 620ms var(--out);
+}
+.ptr-pk-eyes > * {
+  transform-box: fill-box;
+  transform-origin: 50% 58%;
+}
+.ptr-pk[data-blink] .ptr-pk-eyes > * {
+  animation: ptr-pk-blink 190ms ease-in-out;
+}
+@keyframes ptr-pk-blink {
+  45%,
+  60% {
+    transform: scaleY(0.08);
+  }
+}
+/* Their link has ended: the eyes are shut until a new one is sent. */
+.ptr-pk-eyes > * {
+  transition: transform 260ms var(--out);
+}
+.ptr-pk[data-asleep] .ptr-pk-eyes > * {
+  transform: scaleY(0);
+}
+.ptr-pk-lids {
+  transition: opacity 120ms ease-out;
+}
+.ptr-pk[data-asleep] .ptr-pk-lids {
+  opacity: 1;
+}
+.ptr-pk[data-asleep] .ptr-pk-top {
+  transform: rotate(3deg) translateY(9px);
+}
+
+/* What is left of the hour. */
+.ptr-pk-ring {
+  position: absolute;
+  inset: 18.777% 0 0;
+  inline-size: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.ptr-pk-ring path {
+  fill: none;
+  stroke: color-mix(in oklab, var(--line) 26%, var(--pale));
+  stroke-width: 2.6;
+}
+.ptr-pk-ring path:last-child {
+  stroke: var(--tint-fill);
+  stroke-linecap: round;
+  stroke-dasharray: var(--p) 1;
+  transition:
+    stroke-dasharray 1100ms var(--drawer),
+    stroke-width 420ms var(--out),
+    opacity 200ms ease-out;
+}
+.ptr-pk-ring:is([data-out], [data-wait]) path:last-child {
+  opacity: 0;
+}
+.ptr-pk-ring[data-out] path:first-child {
+  stroke-dasharray: 3.4 3.6;
+  stroke-linecap: round;
+  stroke: color-mix(in oklab, var(--line) 60%, var(--pale));
+}
+
+/* The ink rises when somebody arrives and runs out when their account is only just made. */
+.ptr-pk-art[data-level='up'] {
+  animation: ptr-pk-fill 1050ms cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+.ptr-pk-art[data-level='down'] {
+  animation: ptr-pk-drain 900ms cubic-bezier(0.5, 0, 0.25, 1) both;
+}
+@keyframes ptr-pk-fill {
+  from {
+    clip-path: inset(100% -40% -40%);
+  }
+  to {
+    clip-path: inset(-20% -40% -40%);
+  }
+}
+@keyframes ptr-pk-drain {
+  from {
+    clip-path: inset(-20% -40% -40%);
+  }
+  to {
+    clip-path: inset(100% -40% -40%);
+  }
+}
+
+/* A changed part arrives the way that part would: new hair makes the head bob, clothes are pulled up,
+   glasses slide on, a face changes within a blink. Nobody is ever without a head or a face on the way. */
+.ptr-pk[data-live] .ptr-pk-in-body {
+  animation: ptr-pk-pull 380ms var(--out);
+}
+.ptr-pk[data-live] .ptr-pk-in-face {
+  animation: ptr-pk-turn 220ms var(--out);
+  transform-origin: 690px 520px;
+}
+.ptr-pk[data-live] .ptr-pk-in-beard {
+  animation: ptr-pk-grow 300ms var(--out);
+  transform-origin: 690px 560px;
+}
+.ptr-pk[data-live] .ptr-pk-in-glasses {
+  animation: ptr-pk-slide 340ms var(--out);
+}
+@keyframes ptr-pk-pull {
+  from {
+    transform: translateY(64px);
+  }
+}
+@keyframes ptr-pk-turn {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes ptr-pk-grow {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes ptr-pk-slide {
+  from {
+    transform: translate(150px, -40px) rotate(7deg);
+    opacity: 0;
+  }
+}
+
+/* An email lands in front of them and they take it. */
+.ptr-pk-post {
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 50%;
+  inset-block-end: 7%;
+  inline-size: 34cqi;
+  margin-inline-start: -17cqi;
+  animation: ptr-pk-post 1350ms both;
+  pointer-events: none;
+}
+.ptr-pk-post svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+  filter: drop-shadow(0 1.5cqi 3cqi rgb(0 0 0 / 0.22));
+}
+.ptr-pk-post path:first-child {
+  fill: #fff;
+  stroke: var(--tint-fill);
+  stroke-width: 2.4;
+}
+.ptr-pk-post path:last-child {
+  fill: none;
+  stroke: var(--tint-fill);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@keyframes ptr-pk-post {
+  0% {
+    opacity: 0;
+    transform: translate(95cqi, -34cqi) rotate(16deg) scale(0.7);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  12% {
+    opacity: 1;
+  }
+  44%,
+  66% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(48cqi) rotate(-5deg);
+  }
+}
+.ptr-pk-hold {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(-60% -120% 0 -20% round 0 0 21cqi 21cqi);
+  pointer-events: none;
+}

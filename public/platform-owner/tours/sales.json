@@ -1,0 +1,77 @@
+{
+  "portal": "sales",
+  "pages": {
+    "/": {
+      "desktop": {
+        "v": "766a191f",
+        "h": {
+          "en": 1000,
+          "ar": 1000
+        },
+        "en": {
+          "sales-home-title": [400, 0, 480, 244],
+          "sales-home-links": [416, 80, 448, 16],
+          "sales-home-payments": [416, 120, 448, 16]
+        },
+        "ar": {
+          "sales-home-title": [400, 0, 480, 262],
+          "sales-home-links": [416, 86, 448, 22],
+          "sales-home-payments": [416, 132, 448, 22]
+        }
+      },
+      "phone": {
+        "v": "95a2d7ae",
+        "h": {
+          "en": 780,
+          "ar": 780
+        },
+        "en": {
+          "sales-home-title": [0, 0, 390, 262],
+          "sales-home-links": [16, 86, 358, 22],
+          "sales-home-payments": [16, 132, 358, 22]
+        },
+        "ar": {
+          "sales-home-title": [0, 0, 390, 280],
+          "sales-home-links": [16, 92, 358, 28],
+          "sales-home-payments": [16, 144, 358, 28]
+        }
+      }
+    },
+    "/registration-links": {
+      "desktop": {
+        "v": "57e76534",
+        "h": {
+          "en": 1000,
+          "ar": 1000
+        },
+        "en": {
+          "sales-links-list": [0, 0, 1280, 553],
+          "sales-links-title": [30, 46, 1220, 48],
+          "sales-links-filter": [30, 128, 390, 43]
+        },
+        "ar": {
+          "sales-links-list": [0, 0, 1280, 553],
+          "sales-links-title": [30, 46, 1220, 48],
+          "sales-links-filter": [883, 128, 367, 43]
+        }
+      },
+      "phone": {
+        "v": "4045c572",
+        "h": {
+          "en": 780,
+          "ar": 780
+        },
+        "en": {
+          "sales-links-list": [0, 0, 390, 622],
+          "sales-links-title": [15, 15, 360, 63],
+          "sales-links-filter": [15, 97, 360, 50]
+        },
+        "ar": {
+          "sales-links-list": [0, 0, 390, 622],
+          "sales-links-title": [15, 15, 360, 63],
+          "sales-links-filter": [15, 97, 360, 50]
+        }
+      }
+    }
+  }
+}

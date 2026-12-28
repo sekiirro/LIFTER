@@ -1,0 +1,1681 @@
+/* The calculator. The target and the day's energy stay on top; the sum is read downwards and opens line by line. */
+.nx-calc {
+  display: flex;
+  overflow: clip;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  flex-direction: column;
+}
+.nx-calc-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 8px 0 12px;
+  padding-inline: 12px 8px;
+}
+.nx-calc-tabs > .nx-pills {
+  flex: 1;
+}
+.nx-calc-head {
+  display: grid;
+  flex: none;
+  gap: 4px;
+  padding: 6px 16px 10px;
+}
+.nx-calc-head > .nx-energy {
+  margin-block-start: 9px;
+}
+.nx-calc-n {
+  display: flex;
+  min-block-size: 48px;
+  align-items: center;
+  gap: 8px;
+}
+.nx-calc-n > .nx-scrub {
+  margin-inline-end: auto;
+}
+.nx-notes {
+  display: inline-flex;
+}
+.nx .nx-notes > .nx-info {
+  min-block-size: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--sys-orange) 17%, transparent);
+  color: var(--sys-orange-text);
+  font-size: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 660;
+  padding-inline: 8px;
+  text-decoration: none;
+}
+.nx .nx-notes[data-level='info'] > .nx-info {
+  background: var(--well);
+  color: var(--nx-ink-2);
+}
+.nx-notes-list {
+  display: grid;
+  gap: 6px;
+}
+.nx-calc-delta {
+  border-radius: 9px;
+  background: var(--well);
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+  line-height: 30px;
+  padding-inline: 10px;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.nx-calc-delta[data-way='less'] {
+  background: color-mix(in srgb, var(--blue) 13%, transparent);
+  color: var(--blue-ink);
+}
+.nx-calc-delta[data-way='more'] {
+  background: color-mix(in srgb, var(--sys-green) 16%, transparent);
+  color: var(--sys-green-text);
+}
+.nx-calc-whose {
+  position: relative;
+  display: grid;
+  min-block-size: 30px;
+  align-items: center;
+  color: var(--nx-ink-2);
+  column-gap: 8px;
+  font-size: var(--t-meta);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.nx-calc-whose > span:not(.nx-notes) {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 8px;
+  grid-area: 1 / 1;
+  transition:
+    opacity 220ms ease,
+    transform 420ms var(--settle);
+}
+.nx-calc-whose > .nx-notes {
+  grid-area: 1 / 2;
+}
+.nx-calc-whose[data-manual] > span:first-child,
+.nx-calc-whose:not([data-manual]) > span:nth-child(2) {
+  opacity: 0;
+  pointer-events: none;
+}
+.nx-calc-whose[data-manual] > span:first-child {
+  transform: translateY(-5px);
+}
+.nx-calc-whose:not([data-manual]) > span:nth-child(2) {
+  transform: translateY(5px);
+}
+/* The way back, always the same mark: an arrow turning round and the number it returns to. */
+.nx .nx-back {
+  display: inline-flex;
+  min-block-size: 30px;
+  align-items: center;
+  border-radius: 9px;
+  background: var(--well);
+  color: var(--nx-ink);
+  font-size: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  gap: 5px;
+  padding-inline: 9px;
+  transition:
+    background-color 160ms ease,
+    scale 160ms var(--in);
+  white-space: nowrap;
+}
+.nx-back > svg {
+  color: var(--blue-ink);
+  transition: rotate 460ms var(--settle);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-back:hover {
+    background: var(--well-2);
+  }
+  .nx-back:hover > svg {
+    rotate: -60deg;
+  }
+}
+.nx .nx-back:active {
+  scale: 0.97;
+}
+.nx-back:active > svg {
+  rotate: -180deg;
+}
+.nx-calc-wait {
+  display: grid;
+  gap: 12px;
+}
+.nx .nx-calc-wait > i {
+  block-size: 44px;
+  border-radius: 12px;
+  animation: nx-wait 1.3s ease-in-out infinite;
+  background: var(--well);
+}
+.nx .nx-calc-wait > i:first-child {
+  inline-size: 52%;
+}
+.nx .nx-next {
+  display: flex;
+  min-block-size: 60px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sys-orange) 13%, transparent);
+  padding-inline: 14px;
+  text-align: start;
+}
+.nx-next > span {
+  display: grid;
+}
+.nx-next small {
+  color: var(--nx-ink-2);
+}
+
+/* ---- The energy of a day ---- */
+.nx-energy {
+  display: grid;
+  gap: 9px;
+}
+.nx-energy-bar {
+  position: relative;
+  block-size: 44px;
+  border-radius: 12px;
+  background: var(--well);
+  cursor: ew-resize;
+  outline-offset: 3px;
+  touch-action: pan-y;
+}
+.nx-energy-parts {
+  position: absolute;
+  display: flex;
+  overflow: hidden;
+  border-end-start-radius: 12px;
+  border-start-start-radius: 12px;
+  border-end-end-radius: 5px;
+  border-start-end-radius: 5px;
+  gap: 2px;
+  inset-block: 0;
+  inset-inline-start: 0;
+}
+.nx .nx-energy-parts > i {
+  min-inline-size: 0;
+  flex-basis: 0;
+  background: linear-gradient(to right, var(--e), var(--e-to));
+  transition: opacity 200ms ease;
+}
+.nx .nx-energy-parts:dir(rtl) > i {
+  background: linear-gradient(to left, var(--e), var(--e-to));
+}
+/* One blue that gets lighter with every step of the day: at rest, moving, training. */
+.nx [data-part='body'] {
+  --e: var(--blue);
+  --e-to: color-mix(in oklab, var(--blue) 76%, var(--sky));
+}
+.nx [data-part='life'] {
+  --e: color-mix(in oklab, var(--sky) 94%, var(--blue));
+  --e-to: color-mix(in oklab, var(--sky) 80%, #fff);
+}
+.nx [data-part='training'] {
+  --e: color-mix(in oklab, var(--sky) 58%, #fff);
+  --e-to: color-mix(in oklab, var(--sky) 38%, #fff);
+}
+.nx .nx-energy-parts > i[data-off] {
+  opacity: 0.32;
+}
+.nx-energy-parts,
+.nx-energy-parts > i,
+.nx-energy-gap,
+.nx-energy-grip {
+  transition:
+    inline-size 560ms var(--settle),
+    flex-grow 560ms var(--settle),
+    inset-inline-start 560ms var(--settle),
+    opacity 200ms ease;
+}
+.nx-energy[data-held] :is(.nx-energy-gap, .nx-energy-grip) {
+  transition: none;
+}
+.nx-energy-gap {
+  position: absolute;
+  inset-block: 0;
+}
+/* What is left out: the bar is still there, seen through. */
+.nx-energy-gap[data-way='less'] {
+  background:
+    repeating-linear-gradient(
+      -55deg,
+      transparent 0 4px,
+      color-mix(in srgb, var(--card) 88%, transparent) 4px 9px
+    ),
+    color-mix(in srgb, var(--card) 42%, transparent);
+}
+.nx-energy-gap[data-way='more'] {
+  border-end-end-radius: 10px;
+  border-start-end-radius: 10px;
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--sys-green) 0 4px,
+    transparent 4px 8px
+  );
+}
+/* Where the goal by itself would stand. It is only there while the handle was moved by hand, and it is the way back. */
+.nx-energy-plan {
+  position: absolute;
+  inline-size: 0;
+  inset-block: -4px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 200ms ease,
+    inset-inline-start 560ms var(--settle);
+}
+.nx-energy-plan::before {
+  position: absolute;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--nx-ink);
+  content: '';
+  inset-block: 0;
+  inset-inline-start: -1px;
+  opacity: 0.55;
+}
+.nx-energy-plan[data-on] {
+  opacity: 1;
+}
+.nx-energy[data-held] .nx-energy-plan {
+  transition: opacity 200ms ease;
+}
+.nx-energy-grip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  inline-size: 36px;
+  inset-block: -7px;
+  margin-inline-start: -18px;
+  place-items: center;
+  cursor: grab;
+}
+.nx-energy[data-held] .nx-energy-grip {
+  cursor: grabbing;
+}
+.nx .nx-energy-grip > i {
+  inline-size: 12px;
+  block-size: 100%;
+  border-radius: 7px;
+  background: var(--nx-ink);
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 6px 14px -4px rgb(0 0 0 / 0.4);
+  transition: scale 200ms var(--in);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-energy-bar:hover .nx-energy-grip > i {
+    scale: 1.12 1.04;
+  }
+}
+.nx .nx-energy[data-held] .nx-energy-grip > i {
+  scale: 1.2 1.08;
+}
+.nx-energy > p {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: -5px;
+}
+.nx .nx-energy > p > button {
+  display: inline-flex;
+  min-block-size: 26px;
+  align-items: center;
+  gap: 5px;
+  border-radius: 8px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  padding-inline: 5px;
+  white-space: nowrap;
+}
+.nx .nx-energy > p > button:is(:hover, [aria-pressed='true']) {
+  background: var(--nx-hover);
+  color: var(--nx-ink);
+}
+.nx .nx-energy > p i {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 3px;
+  background: var(--e);
+}
+
+/* ---- Lines of the sum ---- */
+.nx-calc > .nx-scrollbox {
+  flex: 1;
+}
+.nx-sum-lines {
+  padding: 2px 8px 16px;
+}
+.nx-calc[data-room='0'] .nx-sum-lines > div {
+  display: contents;
+}
+/* With room, the whole sum is open at once: who they are, what they burn, and what they get. */
+.nx-calc:not([data-room='0']) {
+  block-size: auto;
+  max-block-size: 100%;
+}
+.nx-tool > .nx-calc:not([data-room='0']) {
+  align-self: start;
+}
+.nx-calc:not([data-room='0']) .nx-calc-tabs > .nx-pills {
+  flex: 0 1 300px;
+}
+.nx-calc:not([data-room='0']) .nx-calc-tabs > .nx-icon {
+  margin-inline-start: auto;
+}
+.nx-calc:not([data-room='0']) .nx-calc-head {
+  align-items: center;
+  column-gap: 34px;
+  grid-template-columns: 264px minmax(0, 1fr);
+  padding: 10px 22px 14px;
+}
+.nx-calc:not([data-room='0']) .nx-calc-head > .nx-energy {
+  grid-area: 1 / 2 / span 2;
+  margin-block-start: 6px;
+}
+.nx-calc:not([data-room='0']) .nx-sum-lines {
+  display: grid;
+  align-items: start;
+  column-gap: 14px;
+  padding-inline: 12px;
+}
+.nx-calc:not([data-room='0']) .nx-sum-lines > div {
+  display: grid;
+  gap: 4px;
+}
+.nx-calc[data-room='1'] .nx-sum-lines {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.nx-calc[data-room='1'] .nx-sum-lines > [data-stack='c'] {
+  grid-area: 1 / 2 / span 2;
+}
+.nx-calc[data-room='2'] .nx-sum-lines {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nx-calc:not([data-room='0']) .nx-need-sum {
+  position: static;
+  margin-inline: 8px;
+}
+.nx-calc:not([data-room='0']) .nx-sumline-mark {
+  background: var(--well);
+  color: var(--blue-ink);
+}
+.nx-calc:not([data-room='0']) .nx-calc-foot > div:last-child {
+  justify-content: end;
+}
+.nx .nx-calc:not([data-room='0']) .nx-calc-foot .nx-apply {
+  flex: 0 1 300px;
+}
+.nx-sumline {
+  position: relative;
+}
+/* While one line is open the others step back to a single row each, so the whole sum is still read around it. */
+.nx-sum-lines[data-some] .nx-sumline:not([data-open]) {
+  --row: 34px;
+  --mark: 26px;
+}
+.nx-sumline > h4 {
+  font: inherit;
+}
+.nx .nx-sumline > h4 > :is(button, div) {
+  display: grid;
+  inline-size: 100%;
+  min-block-size: var(--row, 56px);
+  align-items: center;
+  border-radius: 13px;
+  column-gap: 11px;
+  grid-template-columns: 38px minmax(0, 1fr) auto 16px;
+  padding-inline: 8px 10px;
+  text-align: start;
+  transition:
+    background-color 140ms ease,
+    min-block-size 280ms var(--go);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-sumline:not([data-open]) > h4 > button:hover {
+    background: var(--nx-hover);
+  }
+}
+.nx-sumline-mark {
+  display: grid;
+  inline-size: var(--mark, 38px);
+  block-size: var(--mark, 38px);
+  place-items: center;
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--blue-ink);
+  justify-self: center;
+  transition:
+    inline-size 280ms var(--go),
+    block-size 280ms var(--go),
+    background-color 220ms ease,
+    color 220ms ease;
+}
+.nx-sumline[data-open] .nx-sumline-mark {
+  background: var(--blue);
+  color: #fff;
+}
+.nx-sumline-mark > svg {
+  max-inline-size: 72%;
+}
+.nx-sumline-mark > svg[viewBox='0 0 32 24'] {
+  inline-size: 26px;
+}
+.nx-sum-lines[data-some]
+  .nx-sumline:not([data-open])
+  .nx-sumline-words
+  > small {
+  display: none;
+}
+.nx-sum-lines[data-some] .nx-sumline:not([data-open]) .nx-sumline-n {
+  font-size: 15px;
+}
+.nx-sumline-words {
+  display: grid;
+  min-inline-size: 0;
+}
+.nx-sumline-words > b {
+  font-weight: 640;
+  line-height: 1.45;
+}
+.nx .nx-sumline-words > small {
+  overflow: hidden;
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx .nx-sumline-words .nx-macroline {
+  gap: 9px;
+  font-size: inherit;
+}
+.nx-sumline-n {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+  white-space: nowrap;
+}
+.nx-sumline > h4 > button > svg:last-child {
+  color: var(--nx-ink-2);
+  transition: rotate 260ms var(--in);
+}
+.nx-sumline[data-open] > h4 > button > svg:last-child {
+  rotate: 180deg;
+}
+.nx-sumline-in {
+  display: grid;
+  gap: 10px;
+  padding: 4px 8px 12px;
+}
+.nx-sumline-in:empty {
+  padding: 0;
+}
+.nx-need-sum {
+  display: flex;
+  min-block-size: 36px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 11px;
+  margin: 3px 0;
+  background: color-mix(in srgb, var(--blue) 9%, var(--card));
+  padding-inline: 12px 37px;
+}
+.nx-need-sum > span {
+  font-weight: 600;
+}
+.nx-need-sum > b {
+  font-size: 19px;
+  font-weight: 720;
+}
+.nx-shareglyph {
+  display: flex;
+  overflow: hidden;
+  inline-size: 62px;
+  block-size: 14px;
+  border-radius: 5px;
+  gap: 2px;
+}
+.nx .nx-shareglyph > i {
+  min-inline-size: 0;
+  flex-basis: 0;
+  background: var(--m);
+  transition: flex-grow 340ms var(--go);
+}
+
+/* ---- Measures: three alike, on one line ---- */
+.nx-measures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nx-measures[data-two] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.nx-measure {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 24px 40px;
+  text-align: center;
+}
+.nx-measure + .nx-measure::before {
+  position: absolute;
+  inline-size: 1px;
+  background: var(--hair);
+  content: '';
+  inset-block: 6px 10px;
+  inset-inline-start: 0;
+}
+.nx-measure > .nx-scrub {
+  align-self: start;
+}
+/* The ruler is there before the hand is, so the number is known to be one that can be pulled. */
+.nx-measure
+  > .nx-scrub:not([data-editing], [data-pulling], :hover)
+  .nx-scrub-rule {
+  opacity: 0.28;
+  scale: 1;
+}
+.nx-measure > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-weight: 560;
+  line-height: 1.5;
+}
+.nx-measure[data-missing] > span:first-child {
+  color: var(--sys-orange-text);
+}
+.nx-measure[data-missing] > .nx-scrub {
+  min-inline-size: 72px;
+  justify-content: center;
+  background: color-mix(in srgb, var(--sys-orange) 15%, transparent);
+}
+.nx .nx-origin {
+  position: relative;
+  display: inline-grid;
+  inline-size: 18px;
+  block-size: 18px;
+  place-items: center;
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--nx-ink-2) 70%, transparent);
+  text-decoration: none;
+  transition:
+    color 140ms ease,
+    background-color 140ms ease;
+}
+.nx .nx-origin::after {
+  position: absolute;
+  content: '';
+  inset: -5px -4px;
+}
+.nx .nx-origin:hover {
+  color: var(--nx-ink);
+}
+.nx .nx-origin[data-source='typed'] {
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--blue-ink);
+}
+.nx-origin[data-source='typed'] > svg {
+  animation: nx-origin 260ms var(--in);
+}
+@keyframes nx-origin {
+  from {
+    opacity: 0;
+    rotate: 90deg;
+  }
+}
+.nx-pair {
+  display: flex;
+  min-block-size: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 540;
+}
+.nx .nx-pair .nx-seg {
+  min-inline-size: 124px;
+  background: var(--well);
+}
+.nx-pair[data-missing] .nx-seg {
+  box-shadow: inset 0 0 0 1.5px var(--sys-orange);
+}
+.nx .nx-sumline :is(.nx-seg-thumb) {
+  background: var(--tint-fill);
+}
+.nx .nx-sumline .nx-seg button[aria-checked='true'] {
+  color: #fff;
+}
+
+/* ---- Body fat ---- */
+.nx-fat {
+  display: grid;
+  gap: 8px;
+  border-block: 1px solid var(--hair);
+  padding-block: 10px;
+}
+.nx-fat > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nx-fat > header > span:first-child {
+  font-weight: 580;
+}
+.nx-fat > header > .nx-scrub {
+  margin-inline-start: auto;
+}
+.nx-fat > footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nx .nx-fat > footer > .nx-seg {
+  background: var(--well);
+}
+.nx-fat > footer > .nx-link {
+  margin-inline-start: auto;
+}
+.nx-fatscale {
+  position: relative;
+  block-size: 44px;
+  cursor: ew-resize;
+  outline-offset: 2px;
+  touch-action: pan-y;
+}
+.nx-fatscale::before {
+  position: absolute;
+  block-size: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--sky) 34%, var(--well)),
+    var(--sky) 55%,
+    color-mix(in oklab, var(--sky) 45%, var(--deep))
+  );
+  content: '';
+  inset-block-start: 9px;
+  inset-inline: 0;
+}
+.nx-fatscale:dir(rtl)::before {
+  background: linear-gradient(
+    270deg,
+    color-mix(in oklab, var(--sky) 34%, var(--well)),
+    var(--sky) 55%,
+    color-mix(in oklab, var(--sky) 45%, var(--deep))
+  );
+}
+.nx-fatscale-n {
+  position: absolute;
+  color: var(--nx-ink-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  inset-block-end: -1px;
+  translate: -50% 0;
+}
+.nx-fatscale-n:dir(rtl) {
+  translate: 50% 0;
+}
+.nx-fatscale-band {
+  position: absolute;
+  block-size: 24px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--nx-ink) 16%, transparent);
+  inset-block-start: 3px;
+  opacity: 0;
+  scale: 0.4 1;
+  transition:
+    opacity 200ms ease,
+    scale 320ms var(--in),
+    inset-inline 220ms var(--in);
+}
+.nx-fatscale-band[data-on] {
+  opacity: 1;
+  scale: 1;
+}
+.nx-fatscale-mark {
+  position: absolute;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 8px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 4px var(--nx-ink),
+    0 0 0 2px var(--card);
+  inset-block-start: 7px;
+  margin-inline-start: -8px;
+  transition:
+    inline-size 240ms var(--in),
+    block-size 240ms var(--in),
+    inset-block-start 240ms var(--in),
+    margin 240ms var(--in),
+    box-shadow 240ms ease,
+    inset-inline-start 220ms var(--in);
+}
+/* Measured: no doubt around it, so one solid line. */
+.nx-fatscale[data-kind='measured'] .nx-fatscale-mark {
+  inline-size: 8px;
+  block-size: 30px;
+  box-shadow:
+    inset 0 0 0 8px var(--nx-ink),
+    0 0 0 2px var(--card);
+  inset-block-start: 0;
+  margin-inline-start: -4px;
+}
+.nx-fatscale[data-held] :is(.nx-fatscale-mark, .nx-fatscale-band) {
+  transition-duration: 0s;
+}
+.nx-tape {
+  padding-block-start: 4px;
+}
+.nx-tape-says {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-block-start: 8px;
+}
+.nx-tape-says strong {
+  font-size: 20px;
+  font-weight: 700;
+}
+.nx-tape-says small {
+  flex: 1;
+  color: var(--nx-ink-2);
+}
+.nx-tape-says[data-bad] {
+  color: var(--sys-orange-text);
+}
+.nx-reads {
+  display: grid;
+  grid-template-columns: 0.8fr 1.45fr 0.9fr 0.85fr;
+}
+.nx-reads > div {
+  display: grid;
+  justify-items: center;
+}
+.nx-reads > div + div {
+  border-inline-start: 1px solid var(--hair);
+}
+.nx-reads dt {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.nx-reads dd {
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+}
+
+/* ---- The day without training ---- */
+.nx-lives {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.nx .nx-lives > button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  position: relative;
+  border-radius: 13px;
+  background: var(--well);
+  color: var(--nx-ink-2);
+  gap: 3px;
+  padding: 12px 2px 8px;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    scale 160ms var(--in);
+}
+.nx-lives > button > svg:first-child {
+  transition: transform 280ms var(--in);
+}
+/* The client's own answer keeps its mark, whatever is chosen. */
+.nx-lives > button > .nx-said {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  opacity: 0.75;
+}
+.nx .nx-lives > button > span {
+  color: var(--nx-ink);
+  font-size: var(--t-meta);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.nx .nx-lives > button > small {
+  min-block-size: 18px;
+  color: inherit;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-lives > button:hover > svg:first-child {
+    transform: translateY(-2px);
+  }
+}
+.nx .nx-lives > button:active,
+.nx .nx-efforts > button:active,
+.nx .nx-goalcards > button:active {
+  scale: 0.965;
+}
+.nx .nx-lives > button[aria-checked='true'] {
+  background: var(--tint-fill);
+  color: #fff;
+}
+.nx .nx-lives > button[aria-checked='true'] > :is(span, svg) {
+  color: #fff;
+}
+.nx-lives[data-missing] > button {
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--sys-orange) 60%, transparent);
+}
+.nx-factors {
+  display: grid;
+  block-size: 128px;
+  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.nx .nx-factors > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  border-radius: 12px;
+  color: var(--nx-ink-2);
+  font-variant-numeric: tabular-nums;
+  font-weight: 620;
+}
+.nx .nx-factors > button > i {
+  inline-size: 100%;
+  border-radius: 10px;
+  background: var(--well-2);
+  transition: background-color 180ms ease;
+}
+.nx .nx-factors > button[aria-checked='true'] {
+  color: var(--nx-ink);
+}
+.nx .nx-factors > button[aria-checked='true'] > i {
+  background: var(--tint-fill);
+}
+.nx-line-foot {
+  display: flex;
+  min-block-size: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+}
+.nx .nx-line-foot > .nx-info[data-bare] {
+  display: inline;
+  text-align: start;
+}
+.nx-line-foot b {
+  color: var(--nx-ink);
+  font-weight: 640;
+}
+.nx-line-foot > .nx-info:not([data-bare]) {
+  margin-inline-start: auto;
+}
+
+/* ---- The week ---- */
+.nx-week {
+  display: grid;
+  block-size: 78px;
+  gap: 6px;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  outline-offset: 4px;
+}
+.nx-week:not([data-still]) {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+/* Seven days are always there. A day of training is filled from its floor; an empty one stays an empty day. */
+.nx-week > span {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--well);
+  transition: box-shadow 160ms ease;
+}
+.nx .nx-week i {
+  position: absolute;
+  border-radius: 9px;
+  background: linear-gradient(
+    color-mix(in oklab, var(--sky) 60%, var(--blue)),
+    var(--blue)
+  );
+  inset: 0;
+  opacity: 0;
+  transform: translateY(102%);
+  transition:
+    transform 520ms var(--settle) var(--d, 0ms),
+    opacity 160ms ease calc(var(--d, 0ms) + 160ms);
+}
+.nx .nx-week > span[data-on] i {
+  opacity: 1;
+  transform: translateY(calc(100% - var(--tall)));
+  transition:
+    transform 520ms var(--settle) var(--d, 0ms),
+    opacity 90ms ease var(--d, 0ms);
+}
+/* How hard it is only deepens the same colour. */
+.nx-week i::after {
+  position: absolute;
+  background: #001f52;
+  content: '';
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.nx-week[data-effort='1'] i::after {
+  opacity: 0.22;
+}
+.nx-week[data-effort='2'] i::after {
+  opacity: 0.44;
+}
+/* The second session of a day stands on the first. */
+.nx-week i::before {
+  position: absolute;
+  z-index: 1;
+  block-size: 6px;
+  background: var(--card);
+  content: '';
+  inset-block-start: calc(var(--tall) / 2 - 3px);
+  inset-inline: 0;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.nx-week > span[data-twice] i::before {
+  opacity: 1;
+}
+.nx-week[data-held] i {
+  transition-delay: 0ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx-week:not([data-still], [data-held]) > span:not([data-on]):hover {
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in srgb, var(--nx-ink) 24%, transparent);
+  }
+  /* The last full day gives a little: pressing it takes it away. */
+  .nx
+    .nx-week:not([data-still], [data-held])
+    > span[data-on][data-last]:hover
+    i {
+    transform: translateY(calc(108% - var(--tall)));
+    transition: transform 240ms var(--in);
+  }
+}
+
+/* The week with its measures: up is how long, across is how often. */
+.nx-train {
+  display: grid;
+  column-gap: 13px;
+  grid-template-columns: 70px minmax(0, 1fr);
+  row-gap: 7px;
+}
+.nx-train > .nx-week {
+  grid-area: 1 / 2;
+}
+.nx-train-long {
+  position: relative;
+  display: grid;
+  align-items: end;
+  grid-area: 1 / 1;
+}
+.nx-train-long > i,
+.nx-train-often > i {
+  position: absolute;
+  border: 1.5px solid color-mix(in srgb, var(--nx-ink) 34%, transparent);
+  pointer-events: none;
+}
+.nx-train-long > i {
+  inline-size: 5px;
+  block-size: var(--tall);
+  border-inline-end: 0;
+  inset-block-end: 0;
+  inset-inline-end: -7px;
+  transition: block-size 520ms var(--settle);
+}
+.nx-train-often > i {
+  inline-size: calc(var(--n) * (100% + 6px) / 7 - 6px);
+  block-size: 5px;
+  border-block-start: 0;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transition:
+    inline-size 520ms var(--settle),
+    opacity 200ms ease;
+}
+.nx-train[style*='--n:0'] .nx-train-often > i,
+.nx-train[style*='--n: 0'] .nx-train-often > i {
+  opacity: 0;
+}
+.nx-train-long > span {
+  display: grid;
+  justify-items: center;
+}
+.nx-train-often {
+  position: relative;
+  grid-area: 2 / 2;
+  padding-block-start: 9px;
+}
+.nx-train-often > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nx .nx-train small {
+  display: inline-flex;
+  align-items: center;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  gap: 3px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.nx .nx-train .nx-origin {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.nx-train .nx-scrub:not([data-editing], [data-pulling], :hover) .nx-scrub-rule {
+  opacity: 0.28;
+  scale: 1;
+}
+
+/* How the sets go: how tall is how heavy, how close is how little rest. */
+.nx-efforts {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nx .nx-efforts > button {
+  display: grid;
+  justify-items: center;
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  gap: 4px;
+  padding-block: 9px 6px;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease,
+    scale 160ms var(--in);
+}
+.nx-efforts > button > b {
+  font-weight: 600;
+}
+.nx .nx-efforts > button[aria-checked='true'] {
+  background: var(--tint-fill);
+  color: #fff;
+}
+.nx-efforts > p {
+  display: grid;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  grid-column: 1 / -1;
+  line-height: 1.5;
+  padding-inline: 2px;
+  text-wrap: pretty;
+}
+.nx-efforts > p > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.nx-efforts > p > span[data-on] {
+  opacity: 1;
+  transition: opacity 260ms ease 90ms;
+}
+/* The same energy, on the days it is spent and then on every day. */
+.nx-spread {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 13px;
+  background: var(--well);
+  padding: 8px 10px 8px 6px;
+  padding-inline: 12px 6px;
+}
+.nx-spread > span:not(.nx-levelled) {
+  display: grid;
+  font-variant-numeric: tabular-nums;
+}
+.nx-spread > span > b {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.nx .nx-spread small {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  white-space: nowrap;
+}
+.nx-levelled {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 0;
+  color: var(--nx-ink-2);
+  gap: 7px;
+}
+.nx-levelled > span {
+  display: flex;
+  block-size: 28px;
+  align-items: flex-end;
+  gap: 2px;
+}
+.nx .nx-levelled span > i {
+  position: relative;
+  overflow: hidden;
+  inline-size: 5px;
+  block-size: 100%;
+  border-radius: 2.5px;
+  background: color-mix(in srgb, var(--nx-ink) 9%, transparent);
+}
+.nx .nx-levelled i > i {
+  position: absolute;
+  background: var(--blue);
+  inset: 0;
+  transform-origin: bottom;
+  transition: transform 520ms var(--settle);
+}
+
+.nx-aside {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--nx-ink);
+  font-size: var(--t-meta);
+}
+.nx-aside > :is(svg, small) {
+  color: var(--nx-ink-2);
+}
+
+/* ---- Goals ---- */
+.nx-goalcards {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 3px;
+  border-radius: 15px;
+  background: var(--well);
+}
+.nx-goalthumb {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  border-radius: 12px;
+  /* Words stand on it: this blue holds 4.5:1 under white in both themes. */
+  background: var(--tint-fill);
+  transition:
+    transform 380ms var(--go),
+    width 380ms var(--go),
+    height 380ms var(--go);
+}
+.nx-goalthumb:where(:dir(rtl)) {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.nx .nx-goalcards > button {
+  position: relative;
+  display: grid;
+  min-block-size: 72px;
+  align-content: center;
+  justify-items: center;
+  border-radius: 12px;
+  color: var(--nx-ink-2);
+  gap: 1px;
+  padding: 4px 1px;
+  transition:
+    color 180ms ease,
+    scale 160ms var(--in);
+}
+.nx .nx-goalcards > button > span {
+  color: var(--nx-ink);
+  font-size: 13px;
+  font-weight: 620;
+  line-height: 1.35;
+  transition: color 180ms ease;
+  white-space: nowrap;
+}
+.nx .nx-goalcards > button > small {
+  color: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+.nx .nx-goalcards > button[data-on] > span {
+  color: #fff;
+}
+.nx .nx-goalcards > button[data-on] {
+  color: #fff;
+}
+.nx-goalcards > button[data-on] path {
+  stroke: #fff;
+  animation: nx-stroke 420ms var(--in);
+  stroke-dasharray: 1;
+}
+@keyframes nx-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.nx .nx-goalcards > button > i {
+  position: absolute;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--sys-green);
+  inset-block-start: 7px;
+  inset-inline-end: 7px;
+}
+.nx-readings {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nx-readings > div {
+  display: grid;
+  justify-items: center;
+  border-radius: 14px;
+  padding: 7px 2px 4px;
+  transition: background-color 220ms ease;
+}
+/* The one that holds is the one that is filled. */
+.nx-readings > div[data-holds] {
+  background: color-mix(in srgb, var(--blue) 13%, transparent);
+}
+.nx-readings > div:not([data-holds]) .nx-scrub {
+  color: var(--nx-ink-2);
+}
+.nx-readings .nx-scrub[data-size='tile'] {
+  font-size: 20px;
+}
+.nx .nx-readings button {
+  display: inline-flex;
+  min-block-size: 26px;
+  align-items: center;
+  gap: 3px;
+  border-radius: 8px;
+  color: var(--nx-ink-2);
+  font-size: 12.5px;
+  padding-inline: 5px;
+  white-space: nowrap;
+}
+.nx .nx-readings button > svg {
+  opacity: 0.45;
+  rotate: 35deg;
+  transition:
+    rotate 260ms var(--in),
+    opacity 160ms ease;
+}
+.nx .nx-readings button:hover > svg {
+  opacity: 1;
+}
+.nx .nx-readings button[aria-pressed='true'] {
+  color: var(--blue-ink);
+  cursor: default;
+  font-weight: 600;
+}
+.nx .nx-readings button[aria-pressed='true'] > svg {
+  opacity: 1;
+  rotate: 0deg;
+}
+.nx-preset {
+  display: flex;
+  min-block-size: 30px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  gap: 10px;
+}
+.nx .nx-preset .nx-btn {
+  min-block-size: 30px;
+  background: color-mix(in srgb, var(--blue) 13%, transparent);
+  color: var(--blue-ink);
+}
+
+/* ---- Sharing the calories ---- */
+.nx-share {
+  position: relative;
+  display: flex;
+  /* As tall as the energy bar above it, so neither is louder. */
+  block-size: 44px;
+  gap: 3px;
+}
+.nx-share-part {
+  display: grid;
+  overflow: hidden;
+  min-inline-size: 0;
+  flex-basis: 0;
+  place-items: center;
+  border-radius: 5px;
+  background: linear-gradient(
+    color-mix(in oklab, var(--m) 92%, #fff),
+    var(--m)
+  );
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  transition: flex-grow 260ms var(--go);
+}
+.nx-share[data-held] .nx-share-part {
+  transition: none;
+}
+.nx-share-part:first-child {
+  border-end-start-radius: 14px;
+  border-start-start-radius: 14px;
+}
+.nx-share-part:nth-child(3) {
+  border-end-end-radius: 14px;
+  border-start-end-radius: 14px;
+}
+.nx-share-part > b {
+  font-size: 16px;
+  font-weight: 720;
+}
+.nx .nx-share-part:is([data-macro='carbs'], [data-macro='fat']),
+[data-theme='dark'] .nx .nx-share-part {
+  color: #1d1d1f;
+}
+.nx-share-edge {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  inline-size: 34px;
+  cursor: ew-resize;
+  inset-block: -5px;
+  margin-inline-start: -17px;
+  outline: none;
+  place-items: center;
+  touch-action: none;
+  transition: inset-inline-start 260ms var(--go);
+}
+.nx-share[data-held] .nx-share-edge {
+  transition: none;
+}
+.nx .nx-share-edge > i {
+  inline-size: 9px;
+  block-size: 32px;
+  border-radius: 5px;
+  background: var(--nx-ink);
+  box-shadow: 0 0 0 3px var(--card);
+  transition:
+    block-size 220ms var(--in),
+    inline-size 220ms var(--in);
+}
+.nx .nx-share-edge:is(:hover, [data-held]) > i {
+  inline-size: 11px;
+  block-size: 58px;
+}
+.nx .nx-share-edge:focus-visible > i {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.nx-share[data-over] .nx-share-part {
+  filter: saturate(0.5);
+}
+/* Every column has its own width, so a new number never moves its neighbour. */
+.nx-macrotable {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;
+  table-layout: fixed;
+}
+.nx-macrotable th:first-child {
+  inline-size: 27%;
+}
+.nx-macrotable thead th {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+}
+.nx-macrotable tbody th {
+  color: var(--mi);
+  font-weight: 660;
+  text-align: start;
+}
+.nx .nx-macrotable tbody th small {
+  display: block;
+  color: var(--nx-ink-2);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.nx-macrotable td {
+  position: relative;
+  block-size: 36px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  padding: 0 2px;
+  text-align: center;
+}
+.nx .nx-macrotable .nx-scrub {
+  inline-size: 100%;
+  min-block-size: 34px;
+  background: none;
+  color: var(--nx-ink-2);
+}
+.nx .nx-macrotable .nx-scrub:is(:hover, :focus-within, [data-pulling]) {
+  background: var(--well-2);
+}
+.nx .nx-macrotable td[data-main] :is(.nx-scrub, .nx-roll) {
+  color: var(--nx-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+.nx .nx-macrotable td[data-holds]:has(.nx-scrub) .nx-scrub {
+  background: color-mix(in srgb, var(--blue) 13%, transparent);
+  color: var(--nx-ink);
+}
+.nx-macrotable td > svg {
+  position: absolute;
+  z-index: 1;
+  color: var(--blue-ink);
+  inset-block-start: 5px;
+  inset-inline-start: 7px;
+}
+.nx-macrotable td > bdi {
+  display: inline-flex;
+  justify-content: center;
+  color: var(--nx-ink-2);
+}
+
+/* ---- What it says, and the one button ---- */
+.nx-calc-foot {
+  flex: none;
+  padding: 4px 12px 12px;
+}
+.nx-calc-foot > div:last-child {
+  display: flex;
+  gap: 6px;
+}
+.nx .nx-apply > small {
+  color: inherit;
+  font-weight: 450;
+}
+.nx-calc-foot .nx-guard {
+  margin-block-end: 8px;
+}
+.nx .nx-calc-foot > div > .nx-btn {
+  min-block-size: 42px;
+  border-radius: 12px;
+}
+.nx .nx-calc-foot .nx-apply {
+  flex: 1;
+}
+.nx .nx-apply[data-kind='done'] {
+  background: color-mix(in srgb, var(--sys-green) 16%, transparent);
+  color: var(--sys-green-text);
+  cursor: default;
+}
+.nx-apply path {
+  animation: nx-stroke 340ms var(--in) 80ms backwards;
+  fill: none;
+  stroke: currentcolor;
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.8;
+}
+.nx-guard {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sys-orange) 14%, var(--card));
+  font-size: var(--t-meta);
+  line-height: 1.5;
+  padding: 8px 11px;
+}
+.nx-guard > svg {
+  flex: none;
+  color: var(--sys-orange-text);
+  margin-block-start: 3px;
+}
+.nx-guard[data-level='stop'] {
+  background: color-mix(in srgb, var(--sys-red) 13%, var(--card));
+}
+.nx-guard[data-level='stop'] > svg {
+  color: var(--sys-red-text);
+}
+
+/* ---- A food that is asked for in a window ---- */
+.nx .nx-foodpick {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-radius: 12px;
+  font-weight: 620;
+  padding-inline: 10px;
+  text-align: start;
+}
+.nx .nx-foodpick:hover {
+  background: var(--nx-hover);
+}
+.nx-foodpick > bdi {
+  overflow: hidden;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+}
+.nx-foodpick > svg {
+  flex: none;
+  color: var(--nx-ink-2);
+  transition: rotate 240ms var(--in);
+}
+.nx-findfood {
+  display: grid;
+  gap: 4px;
+  padding: 4px 2px 6px;
+}
+.nx .nx-findfood li button {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 36px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9px;
+  padding-inline: 10px;
+  text-align: start;
+}
+.nx .nx-findfood li button:hover {
+  background: var(--nx-hover);
+}
+
+/* In a sheet a tool fills it, and only what is inside moves. */
+.nx-window[data-sheet]:has(> .nx-window-body > [data-room]) {
+  block-size: calc(100dvh - 56px);
+}
+.nx-window[data-sheet] > .nx-window-body:has(> [data-room]) {
+  display: grid;
+  overflow: hidden;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 0;
+}
+.nx-window[data-sheet] > .nx-window-body > :is(.nx-client, .nx-plans) {
+  padding: 0 12px;
+}
+.nx.nx-window[data-sheet] .nx-energy > p > button {
+  min-block-size: 38px;
+}
+.nx-window[data-sheet] .nx-calc-foot {
+  padding: 4px 16px max(16px, env(safe-area-inset-bottom));
+}
+.nx-window[data-sheet] :is(.nx-reader, .nx-lookpage) {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+/* The sheet is already called by the client's name. */
+.nx-window[data-sheet] .nx-client-head > .nx-face,
+.nx-window[data-sheet] .nx-client-head h3 {
+  display: none;
+}
+/* In the hand it needs no ring around it. */
+.nx [data-held] [role='slider'],
+.nx [role='slider'][data-held] {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-energy *,
+  .nx-week *,
+  .nx-train i,
+  .nx-levelled i,
+  .nx-calc-whose > span,
+  .nx-back > svg,
+  .nx-goalthumb,
+  .nx-share-part,
+  .nx-share-edge,
+  .nx-shareglyph > i,
+  .nx-fatscale-mark,
+  .nx-fatscale-band,
+  .nx-goalthumb {
+    transition-duration: 0s !important;
+  }
+  .nx-goalcards path,
+  .nx-apply path {
+    animation: none !important;
+  }
+}
+.nx-sum-lines[data-some] .nx-sumline[data-open] {
+  --row: 50px;
+}
+.nx-sumline-n {
+  transition: opacity 200ms ease;
+}
+.nx-sumline-n[data-said] {
+  opacity: 0;
+}

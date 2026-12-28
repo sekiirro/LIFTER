@@ -20,6 +20,7 @@ export type RegistrationApprovalFailure =
         | 'capacity_reached'
         | 'missing_intake'
         | 'invalid_translation'
+        | 'workspace_suspended'
         | 'unavailable';
     }
   | { status: 'invalid_input'; fields: RegistrationApprovalField[] };

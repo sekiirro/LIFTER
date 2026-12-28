@@ -1,0 +1,1639 @@
+/*
+ * The meal editor: one lit sheet in the middle of the desk. A meal is a part of it with its own head, told from the next by a
+ * line; a food is one line that is read from the amount to the calories, and only the macro a food is really for has a colour.
+ */
+.nx-sheet {
+  --c-q: 122px;
+  --c-m: 48px;
+  --c-k: 62px;
+  --in-row: 10px;
+  position: relative;
+  display: flex;
+  overflow: clip;
+  min-inline-size: 0;
+  min-block-size: 0;
+  flex-direction: column;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  container: sheet / inline-size;
+  isolation: isolate;
+}
+/* The light on the sheet: one blue, strong from its far top corner and pale from the near one, gone before it meets an edge. One
+   surface has it, and nothing that is read or pressed. It lies over the sheet, so what stays in place while the foods pass under it is lit like the rest. The numbers are
+   shared with the Exercise Lab (labs-shared/LOOK.md); any stronger and the grey words on it are too faint. */
+.nx-sheet::after {
+  position: absolute;
+  z-index: 5;
+  border-radius: inherit;
+  background: var(--wash);
+  content: '';
+  inset: 0;
+  pointer-events: none;
+}
+[data-theme='dark'] .nx-sheet {
+  box-shadow: none;
+}
+[data-theme='dark'] .nx-sheet::after {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--nx-ink) 6%, transparent);
+}
+
+/* ---- The head of the sheet ---- */
+.nx-bar {
+  display: flex;
+  min-block-size: 68px;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px 0 22px;
+  padding-inline: 22px 14px;
+}
+.nx-title {
+  display: grid;
+  min-inline-size: 90px;
+  flex: 1;
+}
+.nx .nx-title input {
+  inline-size: 100%;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  font-size: var(--t-page);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+}
+.nx .nx-title input:focus {
+  box-shadow: 0 0 0 4px var(--nx-press);
+  outline: none;
+  background: var(--nx-press);
+}
+.nx-title > p {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 6px 14px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+.nx-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+.nx-save i {
+  inline-size: 6px;
+  block-size: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--sys-green);
+  transition: background-color 200ms ease;
+}
+.nx-save:is([data-state='dirty'], [data-state='saving']) i {
+  animation: nx-wait 900ms ease-in-out infinite;
+  background: var(--sys-orange);
+}
+.nx-save:is(
+    [data-state='offline'],
+    [data-state='failed'],
+    [data-state='conflict']
+  )
+  i {
+  background: var(--sys-red);
+}
+.nx-save:is(
+  [data-state='failed'],
+  [data-state='conflict'],
+  [data-state='offline']
+) {
+  color: var(--sys-red-text);
+}
+.nx-bar-tools {
+  display: inline-flex;
+  gap: 1px;
+}
+/* The one thing that leaves the desk has the shape it has in the Exercise Lab. */
+.nx .nx-bar > .nx-btn[data-kind='primary'] {
+  min-inline-size: 76px;
+  min-block-size: 36px;
+  border-radius: 18px;
+}
+
+/* While new amounts wait for an answer that cannot be seen beside the donut, they are asked about here. */
+.nx-bar {
+  position: relative;
+}
+.nx-bar > :is(.nx-seg, .nx-bar-tools, .nx-btn) {
+  transition:
+    opacity 200ms ease,
+    background-color 120ms ease,
+    transform 120ms var(--ease);
+}
+.nx-bar[data-asking] > :is(.nx-seg, .nx-bar-tools, .nx-btn, .nx-foldbtn) {
+  opacity: 0;
+  pointer-events: none;
+}
+.nx-bar-ask {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  inset-block-start: 20px;
+  inset-inline-end: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-6px);
+  transition:
+    opacity 140ms ease,
+    transform 360ms var(--settle);
+}
+.nx-bar-ask[data-on] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity 240ms ease 80ms,
+    transform 420ms var(--settle) 40ms;
+}
+.nx .nx-bar-ask > .nx-btn {
+  min-block-size: 36px;
+  border-radius: 11px;
+  padding-inline: 14px 10px;
+}
+.nx-bar-ask kbd {
+  background: rgb(127 127 137 / 0.28);
+}
+
+/* ---- One set of columns for the labels, the heads and the foods ---- */
+:is(.nx-cols, .nx-row, .nx-meal-head, .nx-sum) {
+  display: grid;
+  align-items: center;
+  column-gap: 6px;
+  grid-template-columns:
+    [h] 20px [q] var(--c-q) [n] minmax(0, 1fr)
+    [p] var(--c-m) [c] var(--c-m) [f] var(--c-m)
+    [k] var(--c-k) [x] 26px [end];
+  padding-inline: var(--in-row);
+}
+:is(.nx-meal-head, .nx-sum) {
+  grid-template-columns:
+    [h] 40px [n] minmax(0, 1fr)
+    [p] var(--c-m) [c] var(--c-m) [f] var(--c-m)
+    [k] var(--c-k) [x] 26px [end];
+}
+:is(.nx-cols, .nx-row, .nx-meal-head, .nx-sum) > * {
+  grid-row: 1;
+}
+:is(.nx-cols, .nx-row, .nx-meal-head, .nx-sum) > [data-macro='protein'] {
+  grid-column: p;
+}
+:is(.nx-cols, .nx-row, .nx-meal-head, .nx-sum) > [data-macro='carbs'] {
+  grid-column: c;
+}
+:is(.nx-cols, .nx-row, .nx-meal-head, .nx-sum) > [data-macro='fat'] {
+  grid-column: f;
+}
+.nx-cols {
+  min-block-size: 30px;
+  flex: none;
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  margin-inline: 12px;
+}
+.nx-col-qty {
+  grid-column: q;
+  padding-inline-start: 10px;
+}
+.nx-col-name {
+  grid-column: n;
+  padding-inline-start: 5px;
+}
+.nx-col-kcal {
+  grid-column: k;
+  text-align: end;
+}
+.nx-col-kcal:where(:dir(rtl)) {
+  text-align: start;
+}
+.nx-col-meta {
+  display: none;
+}
+/* A macro's label is also its lens: pressed, it lights where that macro comes from. */
+.nx .nx-cols button {
+  position: relative;
+  min-block-size: 24px;
+  color: var(--mi);
+  font-weight: 620;
+  text-align: end;
+  white-space: nowrap;
+}
+.nx .nx-cols button:where(:dir(rtl)) {
+  text-align: start;
+}
+.nx .nx-cols button::before {
+  position: absolute;
+  z-index: -1;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--m) 16%, transparent);
+  content: '';
+  inset: 0 -6px;
+  opacity: 0;
+  scale: 0.9;
+  transition:
+    opacity 140ms ease,
+    scale 200ms var(--in);
+}
+.nx .nx-cols button:is(:hover, [aria-pressed='true'])::before {
+  opacity: 1;
+  scale: 1;
+}
+.nx .nx-cols button:hover:not([aria-pressed='true'])::before {
+  opacity: 0.55;
+}
+.nx-cols {
+  isolation: isolate;
+}
+.nx-cols:lang(en) {
+  font-size: 12px;
+}
+.nx-scroll {
+  display: grid;
+  overflow: hidden auto;
+  min-block-size: 0;
+  flex: 1;
+  align-content: start;
+  padding: 0 12px 88px;
+  scroll-padding-block: 64px 96px;
+}
+.nx-sheet > .nx-scrollbox {
+  flex: 1;
+}
+/* Nothing in the day yet: the way to start stands in the optical middle of the room there is. */
+.nx-scroll[data-none] {
+  align-content: center;
+  padding-block-end: 13%;
+}
+
+/* ---- A meal ---- */
+.nx-meal {
+  position: relative;
+  min-inline-size: 0;
+  border-radius: 16px;
+  scroll-margin-block-start: 0;
+  transition:
+    opacity 180ms ease,
+    background-color 320ms ease,
+    outline-color 320ms ease;
+}
+.nx-meal-head {
+  position: sticky;
+  z-index: 3;
+  min-block-size: 58px;
+  inset-block-start: -1px;
+}
+/* The head stays while its foods pass under it, on the sheet's own paper, from edge to edge. */
+.nx-meal-head::before {
+  position: absolute;
+  z-index: -1;
+  background: var(--card);
+  content: '';
+  inset: 0 -12px;
+}
+/* One line between a meal and the next. */
+.nx-meal + .nx-meal {
+  margin-block-start: 6px;
+}
+.nx-meal + .nx-meal > .nx-meal-head::after {
+  position: absolute;
+  background: var(--hair);
+  block-size: 1px;
+  content: '';
+  inset: 0 var(--in-row) auto;
+}
+.nx-meal-head > * {
+  position: relative;
+}
+.nx .nx-meal-mark {
+  display: grid;
+  inline-size: 40px;
+  block-size: 40px;
+  place-items: center;
+  border-radius: 12px;
+  cursor: grab;
+  grid-column: h;
+  touch-action: none;
+}
+.nx-meal-mark .nx-sky {
+  transition:
+    transform 180ms var(--in),
+    opacity 180ms ease;
+}
+.nx-meal-mark:hover .nx-sky {
+  transform: scale(1.07);
+}
+.nx-meal-mark:active .nx-sky {
+  transform: scale(0.95);
+}
+.nx-meal-mark[aria-expanded='false'] .nx-sky {
+  opacity: 0.5;
+}
+.nx-meal-title {
+  display: grid;
+  min-inline-size: 0;
+  grid-column: n;
+  row-gap: 4px;
+}
+.nx-meal-line {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 8px;
+}
+.nx-meal-title > .nx-map-bar {
+  max-inline-size: 260px;
+}
+.nx-meal-title > .nx-map-bar > span {
+  block-size: 6px;
+}
+.nx .nx-meal-name {
+  max-inline-size: 100%;
+  min-inline-size: 48px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 6px;
+  margin-inline-start: -4px;
+  background: none;
+  field-sizing: content;
+  font-size: var(--t-meal);
+  font-weight: 680;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+}
+.nx .nx-meal-name:hover {
+  background: var(--nx-hover);
+}
+.nx .nx-meal-name:focus {
+  background: var(--nx-paper);
+  box-shadow: 0 0 0 2px var(--tint-fill);
+  outline: none;
+}
+.nx .nx-meal-cell {
+  color: var(--mi);
+  font-weight: 660;
+}
+.nx-meal-kcal {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  grid-column: k;
+  letter-spacing: -0.01em;
+  text-align: end;
+  white-space: nowrap;
+}
+.nx-meal-kcal:where(:dir(rtl)) {
+  text-align: start;
+}
+.nx-meal-kcal > .nx-roll {
+  justify-content: flex-end;
+}
+.nx .nx-meal-more {
+  grid-column: x;
+}
+.nx-meal-steps {
+  display: none;
+}
+.nx .nx-ofday {
+  color: var(--nx-ink-2);
+}
+.nx .nx-chip {
+  display: inline-flex;
+  min-block-size: 24px;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 8px;
+  border-radius: 12px;
+  background: var(--well);
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  font-weight: 560;
+  white-space: nowrap;
+}
+/* The mark turns into the way to take it off. */
+.nx .nx-chip > i {
+  display: grid;
+}
+.nx-chip > i > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 140ms ease,
+    scale 220ms var(--in);
+}
+.nx-chip:not(:hover, :focus-visible) > i > svg:last-child,
+.nx-chip:is(:hover, :focus-visible) > i > svg:first-child {
+  opacity: 0;
+  scale: 0.5;
+}
+/* Folded, nothing passes under the head, so it needs no paper of its own over the words below. */
+.nx-meal[data-folded] .nx-meal-head {
+  position: relative;
+}
+.nx-meal[data-folded] .nx-meal-head::before {
+  display: none;
+}
+.nx-folded {
+  overflow: hidden;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  line-height: 1.6;
+  margin-block-start: -5px;
+  padding-block: 0 11px;
+  padding-inline: 56px 44px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx-meal-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms var(--go),
+    opacity 160ms ease;
+}
+.nx-meal-body[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.nx-meal-body > div {
+  overflow: hidden;
+  min-block-size: 0;
+}
+.nx-meal-body[data-open] > div {
+  overflow: visible;
+}
+.nx-meal-note {
+  display: flex;
+  gap: 7px;
+  color: var(--nx-ink-2);
+  margin-block-start: -3px;
+  padding: 0 44px 6px;
+  padding-inline: 56px 44px;
+}
+.nx-meal-note > svg {
+  flex: none;
+  margin-block-start: 6px;
+}
+.nx-items {
+  position: relative;
+}
+/* A very long day: what is far from the screen is laid out when it comes near. Choosing a day of 150 foods took most of a
+   second without this, nearly all of it for rows nobody saw. The room around the list is for a row that makes way. */
+.nx-scroll[data-heavy] .nx-items,
+.nxp-scroll[data-heavy] .nxp-meal > ul {
+  contain-intrinsic-block-size: auto calc(var(--rows) * var(--row, 50px));
+  content-visibility: auto;
+  overflow-clip-margin: 80px;
+}
+/* Its foods are on their way: the list has its length already. */
+.nx-items[data-waiting] {
+  min-block-size: calc(var(--rows) * var(--row, 50px));
+}
+.nx-sheet[data-density='compact'] .nx-scroll[data-heavy] {
+  --row: 31px;
+}
+.nxp-scroll[data-heavy] {
+  --row: 54px;
+}
+.nx-items[data-over] {
+  background: var(--nx-pick);
+}
+
+/* ---- A food ---- */
+.nx-item {
+  position: relative;
+}
+.nx-row {
+  position: relative;
+  min-block-size: 50px;
+  border-radius: 13px;
+  margin-inline: 4px;
+  outline-offset: -2px !important;
+  padding-inline: calc(var(--in-row) - 4px);
+  transition: background-color 120ms ease;
+}
+.nx-row > * {
+  position: relative;
+}
+.nx-row > .nx-qty {
+  grid-column: q;
+}
+.nx-row > .nx-name {
+  grid-column: n;
+}
+.nx-row > [data-kcal] {
+  grid-column: k;
+}
+.nx-row > .nx-more {
+  grid-column: x;
+}
+html[data-nx-dragging] :is(.nx-item, .nx-add, .nx-meal, .nx-newmeal, .nx-sum) {
+  transition: transform 180ms var(--go);
+}
+/* The lens: how much of the day's protein, carbs or fat comes from this food. */
+.nx-row::before {
+  position: absolute;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--m, transparent);
+  content: '';
+  inline-size: 0;
+  inset-block-end: 1px;
+  inset-inline-start: 32px;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    inline-size 340ms var(--in),
+    opacity 160ms ease;
+}
+.nx-row[data-lens='protein'] {
+  --m: var(--protein);
+}
+.nx-row[data-lens='carbs'] {
+  --m: var(--carbs);
+}
+.nx-row[data-lens='fat'] {
+  --m: var(--fat);
+}
+.nx-row[data-lens]::before {
+  inline-size: calc(var(--share) * 0.9);
+  opacity: 1;
+}
+.nx-row[data-selected] {
+  background: var(--nx-pick);
+}
+.nx-row[data-lifted],
+.nx-meal[data-lifted] {
+  opacity: 0.3;
+}
+/* The handle: dots to pull, a tick when it is chosen. */
+.nx .nx-pick {
+  display: grid;
+  inline-size: 20px;
+  block-size: 32px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--nx-ink-2);
+  cursor: grab;
+  grid-column: h;
+  opacity: 0;
+  touch-action: none;
+  transition: opacity 120ms ease;
+}
+.nx .nx-pick::after {
+  position: absolute;
+  content: '';
+  inset: -7px -6px;
+}
+.nx-pick > * {
+  grid-area: 1 / 1;
+}
+.nx .nx-pick > i {
+  display: grid;
+  inline-size: 19px;
+  block-size: 19px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 120ms ease,
+    scale 220ms var(--in);
+}
+.nx .nx-pick[aria-checked='true'] {
+  opacity: 1;
+}
+.nx .nx-pick[aria-checked='true'] > i {
+  background: var(--blue);
+  opacity: 1;
+  scale: 1;
+}
+.nx .nx-pick[aria-checked='true'] > svg {
+  opacity: 0;
+}
+/* While some are chosen, the others show where to press. */
+.nx-sheet[data-picking] .nx-pick[aria-checked='false'] {
+  opacity: 1;
+}
+.nx-sheet[data-picking] .nx-pick[aria-checked='false'] > svg {
+  opacity: 0;
+}
+.nx .nx-sheet[data-picking] .nx-pick[aria-checked='false'] > i {
+  box-shadow: inset 0 0 0 1.5px var(--fill);
+  color: transparent;
+  opacity: 1;
+  scale: 1;
+}
+
+/* The amount and its unit are one thing: pull it, type in it, or change the unit. */
+.nx-qty {
+  display: flex;
+  align-items: stretch;
+}
+.nx-row .nx-qty {
+  block-size: 34px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--nx-ink) 6%, transparent);
+  transition: background-color 140ms ease;
+}
+.nx-row .nx-qty:is(:hover, :has([data-pulling])) {
+  background: color-mix(in srgb, var(--nx-ink) 11%, transparent);
+}
+.nx-row .nx-qty:has([data-pulling]) {
+  background: color-mix(in srgb, var(--blue) 15%, var(--card));
+}
+.nx-row .nx-qty:has(.nx-num:focus) {
+  background: var(--card);
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.nx-row .nx-qty > .nx-scrub {
+  min-inline-size: 30px;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  border-radius: 11px;
+  font-size: var(--t-num);
+  font-weight: 700;
+  padding-inline: 8px 3px;
+}
+.nx-row .nx-qty > .nx-scrub:focus-within {
+  box-shadow: none;
+}
+.nx-row .nx-qty .nx-scrub-rule {
+  inset-block-end: -5px;
+  inset-inline: -6px;
+}
+.nx .nx-unit {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 1px;
+  border-radius: 9px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  line-height: 1.2;
+  padding-inline: 4px 18px;
+}
+.nx .nx-qty > .nx-unit {
+  flex: 0 1 auto;
+  max-inline-size: 84px;
+}
+.nx-unit > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx-unit > svg {
+  flex: none;
+  opacity: 0.55;
+}
+.nx .nx-qty > button.nx-unit {
+  margin: 3px;
+  margin-inline-start: 0;
+  padding-inline: 4px 3px;
+}
+.nx .nx-qty > button.nx-unit:is(:hover, [data-state='open']) {
+  background: var(--nx-press);
+  color: var(--nx-ink);
+}
+
+.nx-name {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  align-items: center;
+  column-gap: 4px;
+  /* The rest of the cell is the second column's, so a long line below never takes room from the name. */
+  grid-template-columns: minmax(0, max-content) 1fr;
+  padding-block: 5px;
+  padding-inline-start: 5px;
+}
+.nx-name > * {
+  justify-self: start;
+}
+.nx-name > small {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+}
+.nx-name > span:first-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  font-size: var(--t-name);
+  font-weight: 560;
+  -webkit-line-clamp: 2;
+  line-height: 1.4;
+}
+.nx-name [data-missing] {
+  color: var(--sys-red-text);
+}
+.nx-name > small {
+  display: flex;
+  overflow: hidden;
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  gap: 0 10px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.nx-name > small > * {
+  flex: none;
+}
+.nx-name > small .nx-link {
+  font-size: inherit;
+}
+/* A warning is read whole: it takes a second line before it loses a word. */
+.nx-name > small:has(em, [data-stale]) {
+  flex-wrap: wrap;
+}
+.nx-name > small > :is(em, [data-stale]) {
+  max-inline-size: 100%;
+  text-align: start;
+  white-space: normal;
+}
+.nx .nx-name > small .nx-row-note {
+  overflow: hidden;
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  color: var(--nx-ink-2);
+  text-overflow: ellipsis;
+}
+.nx em {
+  color: var(--sys-orange-text);
+  font-style: normal;
+}
+.nx-dots {
+  position: absolute;
+  display: flex;
+  gap: 3px;
+  inset-block-start: 50%;
+  inset-inline-start: -6px;
+}
+.nx-dots i {
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: var(--tint);
+}
+.nx-dots i[data-kind='note'] {
+  background: var(--nx-ink-2);
+}
+.nx-dots i[data-kind='warn'] {
+  background: var(--sys-orange);
+}
+
+.nx-cell {
+  color: var(--nx-ink-2);
+  font-size: var(--t-num);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  transition:
+    color 200ms ease,
+    opacity 200ms ease;
+}
+/* What a food is for is the number that is read; the rest stay quiet, and nothing says nothing. */
+.nx .nx-cell[data-main],
+.nx .nx-cell[data-lit] {
+  color: var(--mi);
+  font-weight: 660;
+}
+.nx-row .nx-cell[data-none] {
+  opacity: 0.4;
+}
+.nx-row[data-lens] .nx-cell:not([data-lit], [data-kcal]) {
+  opacity: 0.45;
+}
+.nx-cell[data-kcal] {
+  color: var(--nx-ink);
+  font-weight: 660;
+}
+/* An amount that is changing says so where it is read. */
+.nx-row:has(.nx-scrub[data-pulling]) .nx-cell[data-kcal] {
+  color: var(--blue-ink);
+}
+
+/* Quick actions take the empty end of the name's own cell. No name and no number is ever covered. They lie over the
+   line and never belong to its height: a line that grows by them would move every line under the pointer. */
+.nx-row > .nx-quick {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  background: var(--nx-under, var(--card));
+  box-shadow:
+    -10px 0 8px -4px var(--nx-under, var(--card)),
+    10px 0 8px -4px var(--nx-under, var(--card));
+  grid-column: n;
+  inset-block: 2px;
+  inset-inline-end: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.nx .nx-more {
+  opacity: 0;
+}
+.nx-row:is([data-cursor], :focus-within) .nx-pick,
+.nx-row:is([data-cursor], :focus-within) .nx-more,
+.nx-row:focus-visible .nx-quick,
+.nx-row .nx-more[data-state='open'] {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-row:hover :is(.nx-pick, .nx-more),
+  .nx-row:hover .nx-quick {
+    opacity: 1;
+  }
+  .nx-row:hover .nx-quick {
+    pointer-events: auto;
+    transition-delay: 110ms;
+  }
+  .nx-row:hover:not([data-selected]) {
+    --nx-under: var(--nx-tint);
+    background: var(--nx-tint);
+  }
+  /* While foods are being chosen a press is for choosing. */
+  .nx-sheet[data-picking] .nx-row:hover .nx-quick {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.nx-row:focus-visible .nx-quick {
+  pointer-events: auto;
+}
+.nx-quick[data-crowded] {
+  visibility: hidden;
+}
+.nx-row:has(.nx-num:focus, [data-pulling]) .nx-quick,
+html[data-nx-dragging] .nx-quick {
+  display: none;
+}
+
+/* ---- What a suggestion would change ----
+   The amount stays the field it was. It fills with colour and with its new number, and the old one steps aside. */
+.nx-row .nx-qty {
+  position: relative;
+}
+.nx-row .nx-qty[data-changed] {
+  background: color-mix(in srgb, var(--blue) 17%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--blue) 52%, transparent);
+}
+.nx .nx-row .nx-qty[data-changed] :is(.nx-scrub, .nx-unit, .nx-num) {
+  color: var(--blue-ink);
+}
+/* The words turn with what is behind them, or for a moment they could not be read. */
+.nx .nx-row .nx-qty:has(> .nx-before) :is(.nx-scrub, .nx-unit, .nx-num) {
+  transition: color 420ms ease calc(var(--o, 0) * 22ms);
+}
+.nx-row .nx-qty:has(> .nx-before) {
+  transition:
+    background-color 420ms ease calc(var(--o, 0) * 22ms),
+    box-shadow 420ms ease calc(var(--o, 0) * 22ms);
+}
+.nx-before {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  color: var(--nx-ink-2);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  gap: 0;
+  inset-block: 0;
+  inset-inline-start: 6px;
+  letter-spacing: -0.02em;
+  opacity: 0;
+  pointer-events: none;
+  text-decoration: none;
+  transform: translateX(-10px);
+  transition:
+    opacity 160ms ease,
+    transform 420ms var(--settle);
+}
+.nx-before:dir(ltr) {
+  transform: translateX(10px);
+}
+.nx-before[data-on] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 300ms ease calc(80ms + var(--o, 0) * 22ms),
+    transform 460ms var(--settle) calc(40ms + var(--o, 0) * 22ms);
+}
+@starting-style {
+  .nx-before[data-on] {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  .nx-before[data-on]:dir(ltr) {
+    transform: translateX(10px);
+  }
+}
+.nx-before > .nx-to {
+  inline-size: 10px;
+  margin-inline: 2px 0;
+}
+/* A unit with a long name leaves no room before the number, so the old amount takes the unit's place. */
+.nx-qty[data-tight][data-changed] > .nx-unit {
+  opacity: 0;
+}
+.nx-qty[data-tight] > .nx-before {
+  inset-inline: auto 9px;
+}
+.nx-qty[data-tight] > .nx-before > .nx-to {
+  order: -1;
+  rotate: 180deg;
+}
+.nx-qty > .nx-unit {
+  transition:
+    opacity 160ms ease,
+    background-color 140ms ease;
+}
+.nx-to {
+  display: inline-block;
+  flex: none;
+  margin-inline: 4px;
+  opacity: 0.6;
+  vertical-align: middle;
+}
+.nx-under {
+  padding: 0 44px 8px;
+  padding-inline: 36px 14px;
+}
+.nx-under .nx-note {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--well);
+}
+
+/* ---- The foot of every meal: a button that is also the line to write on ----
+   It has the same height in every meal at every moment, so waking up never moves a food. */
+.nx-add {
+  position: relative;
+  display: flex;
+  block-size: 46px;
+  align-items: center;
+  border-radius: 0 0 16px 16px;
+  cursor: pointer;
+  isolation: isolate;
+  padding-inline: 8px;
+}
+.nx-add:focus-within {
+  cursor: text;
+}
+/* The field. It opens out of the button and closes back into it. */
+.nx-add::before {
+  position: absolute;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+  clip-path: inset(3px calc(100% - 128px) 3px 0 round 12px);
+  content: '';
+  inset: 3px 8px 6px;
+  opacity: 0;
+  transition:
+    clip-path 420ms var(--settle),
+    opacity 220ms ease 120ms;
+}
+.nx-add:dir(rtl)::before {
+  clip-path: inset(3px 0 3px calc(100% - 128px) round 12px);
+}
+.nx-add:is(:focus-within, [data-busy])::before {
+  clip-path: inset(0 round 12px);
+  opacity: 1;
+  transition:
+    clip-path 420ms var(--settle),
+    opacity 120ms ease;
+}
+.nx-add-call {
+  position: absolute;
+  display: inline-flex;
+  block-size: 32px;
+  align-items: center;
+  border-radius: 11px;
+  color: var(--nx-ink-2);
+  gap: 8px;
+  inset-block-start: 5px;
+  inset-inline-start: 8px;
+  padding-inline: 6px 11px;
+  pointer-events: none;
+  transition:
+    background-color 320ms ease,
+    color 320ms ease;
+}
+.nx .nx-add-call > i {
+  display: grid;
+  inline-size: 21px;
+  block-size: 21px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--blue) 15%, transparent);
+  color: var(--blue-ink);
+  transition:
+    background-color 320ms ease,
+    color 320ms ease;
+}
+.nx-add-call > b {
+  font-size: var(--t-name);
+  font-weight: 600;
+  transition:
+    opacity 220ms ease 80ms,
+    transform 380ms var(--settle);
+}
+.nx-add-call > .nx-keys {
+  opacity: 0;
+  transform: translateX(6px);
+  transition:
+    opacity 240ms ease,
+    transform 380ms var(--settle);
+}
+.nx-add-call:dir(ltr) > .nx-keys {
+  transform: translateX(-6px);
+}
+.nx-add-call > .nx-keys kbd {
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+}
+/* Awake: the meal the coach is on, or the one under the pointer. */
+.nx-add[data-current] > .nx-add-call {
+  background: color-mix(in srgb, var(--blue) 11%, transparent);
+  color: var(--blue-ink);
+}
+.nx .nx-add[data-current] > .nx-add-call > i {
+  background: var(--blue);
+  color: #fff;
+}
+.nx-add[data-current] > .nx-add-call > .nx-keys {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx-meal:hover .nx-add > .nx-add-call {
+    color: var(--nx-ink);
+  }
+  .nx .nx-add:hover > .nx-add-call {
+    background: color-mix(in srgb, var(--blue) 17%, transparent);
+    color: var(--blue-ink);
+  }
+  .nx .nx-add:hover > .nx-add-call > i {
+    background: var(--blue);
+    color: #fff;
+  }
+}
+/* Pressed: the words make room for the writing, the plus stays where it was. */
+.nx .nx-add:is(:focus-within, [data-busy], [data-empty]) > .nx-add-call {
+  background: none;
+}
+.nx-add:is(:focus-within, [data-busy], [data-empty]) > .nx-add-call > b {
+  opacity: 0;
+  transform: translateY(-5px);
+  transition:
+    opacity 120ms ease,
+    transform 380ms var(--settle);
+}
+.nx-add:is(:focus-within, [data-busy], [data-empty]) > .nx-add-call > .nx-keys {
+  opacity: 0;
+  transition-duration: 100ms;
+}
+.nx .nx-add input,
+.nx .nx-add input:focus-visible {
+  min-inline-size: 0;
+  block-size: 34px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--nx-ink);
+  cursor: inherit;
+  font-size: var(--t-name);
+  margin-block-end: 3px;
+  outline: none;
+  padding-inline: 36px 8px;
+  scroll-margin-block: 64px;
+}
+.nx .nx-add input::placeholder {
+  color: var(--nx-ink-2);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.nx .nx-add:is(:focus-within, [data-empty]) input::placeholder {
+  opacity: 1;
+  transition: opacity 260ms ease 140ms;
+}
+/* An empty meal: write, drop, or press one of these. */
+.nx-meal[data-empty] .nx-add {
+  margin-block-end: 8px;
+}
+.nx-meal[data-empty] .nx-add::before {
+  box-shadow: none;
+  clip-path: inset(0 round 12px);
+  opacity: 1;
+}
+.nx-meal[data-empty] .nx-add:focus-within::before {
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+.nx-meal[data-empty] :is(.nx-meal-cell, .nx-meal-kcal) {
+  visibility: hidden;
+}
+.nx-quickfoods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 12px 14px;
+}
+.nx .nx-quickfoods button {
+  display: inline-flex;
+  min-block-size: 32px;
+  align-items: center;
+  gap: 5px;
+  border-radius: 10px;
+  background: var(--well);
+  font-size: var(--t-meta);
+  font-weight: 560;
+  padding-inline: 10px;
+  transition:
+    background-color 140ms ease,
+    scale 140ms var(--in);
+}
+.nx .nx-quickfoods button:hover {
+  background: var(--well-2);
+}
+.nx .nx-quickfoods button:active {
+  scale: 0.97;
+}
+.nx-quickfoods svg {
+  color: var(--sys-green);
+}
+
+.nx-newmeal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 0 0;
+  border-block-start: 1px solid var(--hair);
+  margin: 8px var(--in-row) 0;
+}
+.nx .nx-newmeal button {
+  display: inline-flex;
+  min-block-size: 36px;
+  align-items: center;
+  gap: 7px;
+  border-radius: 12px;
+  color: var(--nx-ink-2);
+  font-weight: 580;
+  padding: 2px 12px;
+  transition: background-color 140ms ease;
+}
+/* A meal is written above, or brought from somewhere on the line below. Always in the same place. */
+.nx-newmeal > i {
+  block-size: 0;
+  flex-basis: 100%;
+}
+.nx .nx-newmeal button:hover {
+  background: var(--nx-hover);
+  color: var(--nx-ink);
+}
+.nx .nx-newmeal button:first-child {
+  background: color-mix(in srgb, var(--blue) 11%, transparent);
+  color: var(--blue-ink);
+}
+.nx .nx-newmeal button:first-child:hover {
+  background: color-mix(in srgb, var(--blue) 18%, transparent);
+}
+.nx-sum {
+  min-block-size: 48px;
+  border-radius: 14px;
+  background: var(--well);
+  font-weight: 640;
+  margin-block-start: 14px;
+}
+.nx-sum > .nx-meal-title {
+  grid-column: h / p;
+  padding-inline-start: 6px;
+}
+
+/* ---- Compact: the same foods, one line each ---- */
+.nx-sheet[data-density='compact'] .nx-row {
+  min-block-size: 31px;
+  border-radius: 9px;
+}
+.nx-sheet[data-density='compact'] .nx-meal:not([data-single]) .nx-meal-head {
+  min-block-size: 40px;
+}
+.nx-sheet[data-density='compact'] .nx-meal:not([data-single]) .nx-map-bar {
+  display: none;
+}
+.nx-sheet[data-density='compact'] .nx-meal-mark {
+  block-size: 32px;
+}
+.nx-sheet[data-density='compact'] .nx-meal-mark .nx-sky {
+  scale: 0.74;
+}
+.nx-sheet[data-density='compact'] .nx-row .nx-qty {
+  block-size: 25px;
+  border-radius: 8px;
+}
+.nx-sheet[data-density='compact']
+  .nx-row:not(:hover)
+  .nx-qty:not(:focus-within, :has([data-pulling])) {
+  background: none;
+}
+.nx-sheet[data-density='compact'] .nx-qty > button.nx-unit {
+  margin-block: 0;
+}
+.nx-sheet[data-density='compact'] .nx-name {
+  padding-block: 0;
+}
+.nx-sheet[data-density='compact'] .nx-name > span:first-child {
+  -webkit-line-clamp: 1;
+}
+.nx-sheet[data-density='compact'] .nx-meal-note {
+  padding-block-end: 2px;
+}
+/* The same button, a little lower. */
+.nx-sheet[data-density='compact']
+  .nx-meal:not([data-empty], [data-single])
+  .nx-add {
+  block-size: 36px;
+}
+.nx-sheet[data-density='compact']
+  .nx-meal:not([data-empty], [data-single])
+  .nx-add::before {
+  inset: 1px 8px 4px;
+}
+.nx-sheet[data-density='compact']
+  .nx-meal:not([data-empty], [data-single])
+  .nx-add-call {
+  block-size: 27px;
+  border-radius: 9px;
+  inset-block-start: 3px;
+}
+.nx-sheet[data-density='compact']
+  .nx-meal:not([data-empty], [data-single])
+  .nx-add-call
+  > i {
+  inline-size: 18px;
+  block-size: 18px;
+}
+.nx-sheet[data-density='compact']
+  .nx-meal:not([data-empty], [data-single])
+  .nx-add
+  input {
+  block-size: 28px;
+}
+
+/* ---- One meal at a time: the same line with more air, and the client's alternatives in full ---- */
+/* One meal steps forward; the day comes back around it. */
+.nx-meal[data-single] {
+  animation: nx-closer 280ms var(--in);
+}
+.nx-sheet[data-view='day'] .nx-meal {
+  animation: nx-wider 240ms var(--in);
+}
+@keyframes nx-closer {
+  from {
+    opacity: 0.3;
+    transform: scale(0.975);
+  }
+}
+@keyframes nx-wider {
+  from {
+    opacity: 0.4;
+    transform: scale(1.012);
+  }
+}
+.nx-meal[data-single] .nx-meal-head {
+  min-block-size: 92px;
+  grid-template-columns:
+    [h] 84px [n] minmax(0, 1fr)
+    [p] var(--c-m) [c] var(--c-m) [f] var(--c-m)
+    [k] var(--c-k) [x] 26px [end];
+}
+.nx-meal[data-single] .nx-meal-title {
+  align-content: center;
+  row-gap: 0;
+}
+.nx-meal[data-single] .nx-ring {
+  grid-column: h;
+  margin-inline-start: 8px;
+}
+.nx-meal[data-single] .nx-meal-name {
+  font-size: 22px;
+}
+.nx-meal[data-single] .nx-meal-kcal {
+  font-size: 20px;
+}
+.nx-sheet[data-density='detailed'] .nx-meal[data-single] .nx-row {
+  min-block-size: 56px;
+}
+
+/* Under a food, in the meal view: what could stand in for it, and a note. One line of small choices. */
+.nx-more-of {
+  margin-block-start: -4px;
+  padding: 0 14px 10px;
+  padding-inline: calc(43px + var(--c-q)) 14px;
+}
+.nx-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--t-meta);
+  gap: 5px;
+}
+.nx .nx-ideas > button {
+  display: inline-flex;
+  min-block-size: 28px;
+  align-items: center;
+  gap: 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--nx-ink) 5%, transparent);
+  padding-inline: 7px 10px;
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+.nx .nx-ideas > button:hover {
+  background: color-mix(in srgb, var(--nx-ink) 10%, transparent);
+}
+.nx .nx-ideas > button[data-plain] {
+  background: none;
+  color: var(--nx-ink-2);
+}
+.nx .nx-ideas > button[data-plain]:hover {
+  background: var(--nx-hover);
+  color: var(--nx-ink);
+}
+.nx-ideas > button:not([data-plain]) > svg {
+  color: var(--blue-ink);
+}
+
+.nx-swap-by > span {
+  white-space: nowrap;
+}
+
+/* ---- Room ---- */
+@container sheet (max-width: 600px) {
+  .nx-sheet .nx-strip {
+    padding: 6px;
+    gap: 5px;
+  }
+  .nx-sheet .nx-strip > p {
+    padding-inline: 6px 4px;
+  }
+  .nx .nx-sheet .nx-strip .nx-btn {
+    padding-inline: 9px;
+  }
+  .nx .nx-sheet .nx-scale button {
+    min-inline-size: 0;
+    padding-inline: 6px;
+  }
+}
+@container sheet (max-width: 640px) {
+  .nx-row .nx-quick {
+    display: none;
+  }
+}
+/* No room for the name beside the tools: it has the first line, and the tools the second. */
+@container sheet (max-width: 680px) {
+  .nx-bar {
+    flex-wrap: wrap;
+    padding-block: 12px 4px;
+    row-gap: 4px;
+  }
+  .nx-title {
+    display: flex;
+    flex: 1 0 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+  }
+  /* A long name keeps the whole line, and what is said of it takes the next one. */
+  .nx .nx-title input {
+    inline-size: auto;
+    min-inline-size: 90px;
+    max-inline-size: 100%;
+    flex: 0 1 auto;
+    field-sizing: content;
+    margin-inline-end: auto;
+  }
+  .nx-title > p {
+    flex: none;
+  }
+  .nx-title > p > span + span {
+    display: none;
+  }
+  .nx-bar > .nx-seg {
+    margin-inline-start: -8px;
+  }
+  .nx-bar-tools {
+    margin-inline-end: auto;
+  }
+}
+@container sheet (max-width: 600px) {
+  .nx-sheet > * {
+    --c-q: 104px;
+    --c-m: 42px;
+    --c-k: 57px;
+  }
+  :is(.nx-cols, .nx-row, .nx-meal-head, .nx-sum) {
+    column-gap: 4px;
+  }
+  /* The name says which food it is, so it gets a third line before it loses a word. */
+  .nx-name > span:first-child {
+    -webkit-line-clamp: 3;
+  }
+  .nx-chip > span {
+    display: none;
+  }
+  /* Four digits in the size of a meal's three would touch the fat beside them. */
+  :is(.nx-sum, .nx-meal-head) > .nx-meal-kcal,
+  .nx-meal[data-single] .nx-meal-head > .nx-meal-kcal {
+    font-size: 16px;
+  }
+}
+@container sheet (max-width: 470px) {
+  .nx-sheet > * {
+    --c-q: 106px;
+    --c-m: 34px;
+    --c-k: 42px;
+  }
+  :is(.nx-sum, .nx-meal-head) > .nx-meal-kcal,
+  .nx-meal[data-single] .nx-meal-head > .nx-meal-kcal {
+    font-size: 14px;
+  }
+  .nx .nx-cols {
+    font-size: 12px;
+  }
+}
+/* The way and the two answers take more of the line than the tools they stand on: a long name ends before them. */
+@container sheet (min-width: 680.02px) {
+  .nx-bar[data-asking]:has(> .nx-bar-ask[data-on] > .nx-seg) > .nx-title {
+    margin-inline-end: 108px;
+  }
+}
+/* No room for the way, the two answers and the name in one line: the way stands where the labels of the columns were. */
+.nx-cols {
+  transition: opacity 200ms ease;
+}
+@container sheet (max-width: 680px) {
+  /* 46 + 36 + 4 + 28: it ends where the plan begins. */
+  .nx-bar-ask {
+    inset-block-start: 46px;
+    inline-size: min(100% - 28px, 340px);
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    row-gap: 4px;
+  }
+  .nx-bar-ask > .nx-seg {
+    block-size: 28px;
+    flex: 1 0 100%;
+    order: 1;
+    padding-block: 2px;
+  }
+  .nx .nx-bar .nx-bar-ask > .nx-seg button {
+    min-block-size: 24px;
+    padding-block: 0;
+    line-height: 1.4;
+  }
+  .nx-bar[data-asking]:has(> .nx-bar-ask[data-on] > .nx-seg) ~ .nx-cols {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+/* Too narrow for seven columns: the names stay whole, and the three macros wait for more room. */
+@container sheet (max-width: 430px) {
+  .nx .nx-sheet :is(.nx-cols, .nx-row, .nx-meal-head, .nx-sum) > [data-macro] {
+    display: none;
+  }
+  .nx-sheet > * {
+    --c-m: 0px;
+  }
+  .nx .nx-bar {
+    gap: 4px;
+  }
+  .nx .nx-bar > .nx-seg > button {
+    padding-inline: 9px;
+  }
+  .nx .nx-bar > .nx-btn {
+    padding-inline: 12px;
+  }
+  /* Their keys and the menu beside them still do both. */
+  .nx .nx-bar-tools > :is(:nth-child(3), :nth-child(4)) {
+    display: none;
+  }
+}
+/* A wide plan keeps numbers beside the names; the room left over goes to notes and alternatives. And it is never wider than
+   an eye goes from a name to its number: past that the sheet has margins. */
+@container sheet (min-width: 820px) {
+  .nx-sheet > * {
+    --c-q: 122px;
+    --c-m: clamp(52px, 5.4cqi, 62px);
+    --c-k: 64px;
+    --n: clamp(166px, (min(100cqi, 1120px) - 520px) * 0.52, 300px);
+    --side: max(0px, (100cqi - 1120px) / 2);
+  }
+  .nx-bar {
+    padding-inline: calc(var(--side) + 22px) calc(var(--side) + 14px);
+  }
+  .nx-bar-ask {
+    inset-inline-end: calc(var(--side) + 14px);
+  }
+  .nx-cols {
+    margin-inline: calc(var(--side) + 12px);
+  }
+  .nx-scrollbox > .nx-scroll {
+    padding-inline: calc(var(--side) + 12px);
+  }
+  :is(.nx-cols, .nx-row) {
+    column-gap: 8px;
+    grid-template-columns:
+      [h] 20px [q] var(--c-q) [n] var(--n)
+      [p] var(--c-m) [c] var(--c-m) [f] var(--c-m)
+      [k] var(--c-k) [o] minmax(0, 1fr) [x] 26px [end];
+  }
+  :is(.nx-meal-head, .nx-sum) {
+    column-gap: 8px;
+    grid-template-columns:
+      [h] 40px [n] calc(var(--n) + var(--c-q) - 12px)
+      [p] var(--c-m) [c] var(--c-m) [f] var(--c-m)
+      [k] var(--c-k) [o] minmax(0, 1fr) [x] 26px [end];
+  }
+  .nx-col-meta {
+    display: block;
+    overflow: hidden;
+    grid-column: o;
+    padding-inline-start: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nx-row > .nx-name {
+    display: contents;
+  }
+  .nx-name > span:first-child {
+    grid-column: n;
+    grid-row: 1;
+    padding-inline-start: 5px;
+  }
+  .nx-name > small,
+  .nx-name > .nx-dots {
+    position: static;
+    grid-column: o;
+    grid-row: 1;
+    padding-inline-start: 22px;
+  }
+  .nx-row > .nx-quick {
+    grid-column: o;
+    padding-inline-start: 8px;
+  }
+  .nx-meal[data-single] .nx-meal-steps {
+    display: flex;
+    grid-column: o;
+    justify-self: end;
+  }
+  .nx-sheet[data-density='detailed'] .nx-row {
+    min-block-size: 44px;
+  }
+  .nx-swap {
+    max-inline-size: 760px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-sheet .nx-meal {
+    animation: none;
+  }
+}
+
+/* Another plan is on its way: this one steps back until it is here. */
+:is(.nx-sheet, .nx-day-scroll) {
+  transition: opacity 320ms ease;
+}
+.nx-root[data-leaving] :is(.nx-sheet, .nx-day-scroll, .nxp-scroll) {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* ---- Meals on their way in ---- */
+/* Theirs until the question is answered: the same calm blue the new amounts have. */
+:is(.nx-meal, .nxp-meal)[data-fresh] {
+  --card: color-mix(in srgb, var(--blue) 7%, var(--nx-paper));
+
+  background: var(--card);
+  outline: 1.5px solid color-mix(in srgb, var(--blue) 42%, transparent);
+  outline-offset: -1.5px;
+}

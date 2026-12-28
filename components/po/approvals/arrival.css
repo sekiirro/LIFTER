@@ -1,0 +1,1530 @@
+/* The Arrival, refined. One grid runs through everything: the list, the open person and the result share its columns. */
+.ar {
+  --cols: minmax(0, 1.6fr) minmax(0, 1fr) 140px minmax(190px, 0.9fr) 16px;
+  --gap: 20px;
+  --side: 20px;
+  --round: var(--radius-3xl);
+}
+.ar-mark {
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  inline-size: 34px;
+  block-size: 30px;
+}
+.ar-mark i {
+  flex: 1;
+  block-size: 11px;
+  border-radius: 3.5px;
+  background: currentcolor;
+  opacity: 0.5;
+}
+.ar-mark i:last-child {
+  opacity: 1;
+}
+.ar-mark b {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  inline-size: 24px;
+  block-size: 14px;
+  border-radius: 7px;
+  background: currentcolor;
+}
+
+/* --------------------------------------------------------------- list */
+.ar-table {
+  container: table / inline-size;
+  display: grid;
+  gap: 8px;
+}
+.ar-cols {
+  display: grid;
+  grid-template-columns: var(--cols);
+  gap: var(--gap);
+  padding-inline: var(--side);
+  color: var(--soft);
+  font: var(--t-head);
+}
+.ar-cols > span:nth-child(3):dir(ltr) {
+  text-align: end;
+}
+.ar-list {
+  position: relative;
+}
+.ar-list > li {
+  position: relative;
+  isolation: isolate;
+  --tl: 0px;
+  --bl: 0px;
+}
+.ar-list > li:first-child {
+  --tl: var(--round);
+}
+.ar-list > li:last-child {
+  --bl: var(--round);
+}
+.ar-list > li:has(+ :is([data-open], [data-done])) {
+  --bl: var(--round);
+}
+.ar-list > :is([data-open], [data-done]) + li {
+  --tl: var(--round);
+}
+.ar-list > li:is([data-open], [data-done], [data-leaving]) {
+  --tl: var(--round);
+  --bl: var(--round);
+}
+.ar-list > li[data-open] {
+  z-index: 2;
+}
+.ar-list > li[data-leaving] {
+  z-index: 1;
+}
+.ar-list > li:is([data-open], [data-done]):not(:last-child) {
+  margin-block-end: 8px;
+}
+.ar-list > li:is([data-open], [data-done]):not(:first-child) {
+  margin-block-start: 8px;
+}
+.ar-plate {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  block-size: calc(100% + var(--more, 0px));
+  border: 0 solid transparent;
+  border-radius: var(--tl) var(--tl) var(--bl) var(--bl);
+  background: var(--card);
+  box-shadow: var(--lift);
+  transition:
+    border-radius 220ms ease-out,
+    box-shadow 220ms ease-out;
+}
+.ar-cap {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: -1;
+  block-size: 28px;
+  border-radius: 0 0 var(--round) var(--round);
+  background: var(--card);
+  box-shadow: var(--lift-up);
+  clip-path: inset(0 -60px -60px -60px);
+  visibility: hidden;
+}
+.ar-list > li:is([data-open], [data-leaving]) > .ar-plate {
+  box-shadow: var(--lift-up);
+}
+.ar-gone {
+  position: absolute !important;
+  inset-inline: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- row */
+.ar-line {
+  position: relative;
+  z-index: 1;
+}
+.ar-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  column-gap: var(--gap);
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding: 6px var(--side);
+  border-radius: var(--tl) var(--tl) var(--bl) var(--bl);
+  text-align: start;
+}
+.ar-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+button.ar-row {
+  cursor: pointer;
+}
+.ar-row::before {
+  content: '';
+  position: absolute;
+  inset: 3px 6px;
+  z-index: -1;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--tint-fill) 6%, transparent);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+button.ar-row[aria-expanded='false']:active::before {
+  opacity: 1;
+  background: color-mix(in srgb, var(--tint-fill) 11%, transparent);
+}
+.ar button.ar-row:focus-visible {
+  outline-offset: -4px;
+  border-radius: var(--round);
+}
+.ar-who {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+.ar-who > [data-name] {
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  font: var(--t-nav);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-who > small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ar-who[data-twin] > small {
+  color: var(--sys-orange-text);
+}
+.ar-who > .ar-when {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-who > .ar-with {
+  display: none;
+}
+/* Open, everything you need to be sure it is them is on the line, whole. */
+[data-open] .ar-who > [data-name] {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+[data-open] .ar-pkg,
+[data-open] .ar-with > bdi {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+[data-open] .ar-when {
+  animation: ar-in 200ms 60ms var(--in) backwards;
+}
+@keyframes ar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.ar-pkg {
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-item);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-pay {
+  position: relative;
+  display: grid;
+  justify-items: start;
+}
+/* Digits line up by their units, in both directions. */
+.ar-num {
+  display: flex;
+  justify-content: flex-end;
+  inline-size: 100%;
+  font: var(--t-money);
+  font-variant-numeric: tabular-nums;
+}
+.ar-num:dir(rtl) {
+  justify-content: flex-start;
+}
+/* A day chosen but not recorded yet has a line of its own under the amount. The wait moves up beside the amount, so the
+   two never share a line and neither has to know how long the other is. */
+.ar-row[data-note] {
+  grid-template-rows: auto auto;
+  align-content: center;
+}
+.ar-row[data-note] > .ar-person {
+  grid-area: 1 / 1 / 3 / 2;
+}
+.ar-row[data-note] > .ar-pkg {
+  grid-area: 1 / 2 / 3 / 3;
+}
+.ar-row[data-note] > .ar-pay {
+  grid-area: 1 / 3;
+}
+.ar-row[data-note] > .ar-since {
+  grid-area: 1 / 4;
+}
+.ar-row[data-note] > svg {
+  grid-area: 1 / 5 / 3 / 6;
+}
+.ar-note {
+  /* It starts or ends with the digits, whichever side they line up on, and runs into the free room beside them. */
+  grid-area: 2 / 3 / 3 / 5;
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ar-note:dir(ltr) {
+  grid-column: 2 / 4;
+  justify-self: end;
+}
+.ar-row[data-note]:dir(ltr) > .ar-pkg {
+  max-inline-size: calc(100% - 48px);
+}
+.ar-pay > .ar-num {
+  transition: opacity 140ms ease-out;
+}
+/* The amount has gone down to be placed. */
+[data-open] .ar-pay > .ar-num {
+  opacity: 0;
+  transition-duration: 1ms;
+}
+.ar-since {
+  display: flex;
+  align-items: center;
+  color: var(--soft);
+  font: var(--t-item);
+  white-space: nowrap;
+  transition: opacity 140ms ease-out;
+}
+[data-open] .ar-since,
+[data-open] .ar-row > svg {
+  opacity: 0;
+  transition-duration: 70ms;
+}
+.ar-row > svg {
+  color: var(--soft);
+  transition:
+    translate 160ms var(--in),
+    opacity 120ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.ar-row[aria-expanded='false']:hover::before {
+    opacity: 1;
+  }
+  button.ar-row:hover > svg {
+    translate: 0 2px;
+    color: var(--label);
+  }
+}
+.ar-steps,
+.ar-then {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--side) - 8px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+:is(.ar-steps, .ar-then) :is(a, button) {
+  pointer-events: auto;
+}
+.ar-steps {
+  animation: ar-fade 160ms 90ms ease-out backwards;
+}
+@keyframes ar-fade {
+  from {
+    opacity: 0;
+  }
+}
+.ar-walk {
+  display: inline-flex;
+  align-items: center;
+}
+.ar-walk > span {
+  margin-inline-end: 4px;
+  color: var(--soft);
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+}
+.ar-client {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 28px;
+  margin-inline-end: 14px;
+  border-radius: var(--radius-sm);
+  color: var(--tint-text);
+  font: var(--t-button);
+  white-space: nowrap;
+}
+.ar-client::after {
+  content: '';
+  position: absolute;
+  inset: -10px -6px;
+}
+
+/* ------------------------------------------------------------- result */
+.ar-done {
+  outline: none;
+}
+.ar-done > .ar-row {
+  display: flex;
+  gap: 10px;
+  min-block-size: 60px;
+  padding-inline-end: calc(var(--side) + 360px);
+}
+.ar-done .ar-who > b {
+  font: var(--t-nav);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.ar-done .ar-who > small {
+  text-wrap: pretty;
+}
+.ar-done .ar-who > small .ap-amount {
+  color: var(--label);
+  font-weight: 600;
+}
+.ar-then {
+  inset-inline-end: 12px;
+  gap: 8px;
+}
+.ar-then .ap-go {
+  max-inline-size: 260px;
+}
+.ap-go > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- open */
+.ar-body {
+  display: grid;
+  grid-template-columns: var(--cols);
+  column-gap: var(--gap);
+  row-gap: 14px;
+  position: relative;
+  isolation: isolate;
+  padding: 0 var(--side) 16px;
+}
+/* One card, one light. It has the workspace's own colour and the money carries it, so where it glows is where to look. */
+.ar-amb {
+  position: absolute;
+  inset-block: calc(-1 * var(--line, 52px)) 0;
+  inset-inline: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: var(--round);
+  background: linear-gradient(
+    100deg in oklab,
+    color-mix(in oklab, var(--ws-glow) 2%, var(--card)),
+    color-mix(in oklab, var(--ws-glow) 6%, var(--card))
+  );
+  pointer-events: none;
+  transition:
+    opacity 180ms ease-out,
+    filter 180ms ease-out;
+  animation: ar-fade 240ms ease-out;
+}
+.ar-amb:dir(rtl) {
+  background: linear-gradient(
+    -100deg in oklab,
+    color-mix(in oklab, var(--ws-glow) 2%, var(--card)),
+    color-mix(in oklab, var(--ws-glow) 6%, var(--card))
+  );
+}
+/* What the script places is measured from the physical left edge, in both languages. */
+.ar-glow {
+  position: absolute;
+  inset: var(--line, 52px) auto auto var(--side);
+}
+.ar-glow::before {
+  content: '';
+  position: absolute;
+  inset: -230px -430px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--ws-glow) 21%, transparent),
+    color-mix(in oklab, var(--ws-glow) 10%, transparent) 44%,
+    transparent
+  );
+}
+.ar-body[data-folding] .ar-amb,
+.ar-body[data-asking] .ar-amb {
+  opacity: 0;
+}
+.ar-body[data-folding] {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: 0;
+}
+/* What you decide and what it opens are told apart by room and one fading line, not by a second surface. */
+.ar-money::after {
+  content: '';
+  position: absolute;
+  grid-column: 3 / auto;
+  inset-block: 2px -58px;
+  inset-inline-start: -10px;
+  inline-size: 1px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--label) 11%, transparent) 22%,
+    color-mix(in srgb, var(--label) 11%, transparent) 70%,
+    transparent
+  );
+  pointer-events: none;
+}
+.ar-money {
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: 36px 58px auto;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding-block-start: 6px;
+  transition: opacity 140ms 60ms ease-out;
+}
+/* One question leaves before the next one speaks. */
+.ar-money[data-off] {
+  opacity: 0;
+  transition: opacity 80ms ease-out;
+}
+.ar-ask {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  grid-area: 1 / 1 / 2 / 3;
+  min-inline-size: 0;
+  font: var(--t-card);
+  white-space: nowrap;
+  transition:
+    color 160ms ease-out,
+    visibility 0s;
+}
+[data-placed] > .ar-ask > span {
+  color: var(--soft);
+  font-weight: 500;
+}
+.ar-ask > * {
+  transition: opacity 120ms ease-out;
+}
+.ar-ask[data-under] > span {
+  opacity: 0;
+}
+
+/* The days are one strip. Nothing in it is louder than the money that lands on it. */
+/* Leaves of a calendar. Each kind of day looks like what it is before you read it. */
+.ar-tray {
+  display: flex;
+  gap: 6px;
+  grid-area: 2 / 1 / 3 / 3;
+  margin-inline-end: 12px;
+}
+.ar-tray button {
+  position: relative;
+  z-index: 2;
+  cursor: pointer;
+}
+.ar-before {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  flex: none;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--ws-accent) 9%, var(--card));
+  font: var(--t-head);
+  color: color-mix(in oklab, var(--ws-accent) 58%, var(--label));
+  /* A pad: there are more leaves underneath. */
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ws-accent) 18%, transparent),
+    0 3px 0 -1px var(--card),
+    0 3px 0 0 color-mix(in srgb, var(--ws-accent) 20%, transparent);
+  transition: translate 180ms var(--in);
+}
+.ar-day {
+  --leaf: var(--card);
+  --head: color-mix(in srgb, var(--label) 6%, var(--card));
+  --on-head: color-mix(in srgb, var(--label) 78%, var(--card));
+  display: grid;
+  grid-template-rows: 22px 1fr;
+  flex: 1 1 0;
+  min-inline-size: 0;
+  overflow: clip;
+  border-radius: 12px;
+  background: linear-gradient(var(--head) 22px, var(--leaf) 22px) 0 0 / 100%
+    100% no-repeat;
+  box-shadow:
+    0 0 0 0.75px color-mix(in srgb, var(--cast) 11%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 5px 9px -5px color-mix(in srgb, var(--cast) 16%, transparent);
+  transition:
+    translate 200ms var(--in),
+    box-shadow 200ms ease-out;
+}
+/* One face for a day, on its leaf and inside the payment, so the two lie exactly over each other. */
+:is(.ar-day, .ar-ink) > span {
+  align-self: center;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--on-head);
+  font: var(--t-meta);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+  white-space: nowrap;
+}
+:is(.ar-day, .ar-ink):lang(ar) > span {
+  letter-spacing: 0;
+}
+:is(.ar-day, .ar-ink)[data-today] > span {
+  font-weight: 650;
+}
+:is(.ar-day, .ar-ink) > b {
+  display: inline-flex;
+  align-items: baseline;
+  place-self: center;
+  gap: 3px;
+  color: var(--on-leaf, inherit);
+  font: var(--t-panel);
+  font-variant-numeric: tabular-nums;
+}
+:is(.ar-day, .ar-ink):lang(ar) > b {
+  line-height: 26px;
+}
+:is(.ar-day, .ar-ink) > b small {
+  font: var(--t-meta);
+  font-weight: 500;
+}
+/* Before they signed up. Possible, just not likely, so those leaves lie flat. */
+.ar-day[data-early] {
+  --leaf: transparent;
+  --head: transparent;
+  --on-leaf: color-mix(in srgb, var(--label) 82%, var(--card));
+  box-shadow: 0 0 0 0.75px color-mix(in srgb, var(--label) 15%, transparent);
+}
+/* The day they signed up, in the workspace's colour. */
+.ar-day[data-signup] {
+  --head: color-mix(in oklab, var(--ws-accent) 17%, var(--card));
+  --on-head: color-mix(in oklab, var(--ws-accent) 58%, var(--label));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ws-accent) 34%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 5px 9px -5px color-mix(in srgb, var(--ws-accent) 40%, transparent);
+}
+/* Today, in ink. */
+.ar-day[data-today] {
+  --head: var(--label);
+  --on-head: var(--card);
+}
+.ar-ink path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: ap-draw 240ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+.ar-day[data-aim],
+.ar-day:focus-visible {
+  translate: 0 -3px;
+}
+.ar-day:active {
+  translate: 0 1px;
+}
+/* The payment lies over this leaf now. Once it covers it, the leaf's own edge goes, so nothing shows around it. */
+.ar-day[aria-pressed='true'] {
+  translate: none;
+}
+.ar-money:not(:has(> .ar-token[data-held])) .ar-day[aria-pressed='true'] {
+  background-position: 1px 0;
+  background-size: calc(100% - 2px) calc(100% - 1px);
+  box-shadow: none;
+  transition: 0s calc(var(--land) + 150ms);
+  transition-property: box-shadow, background-position, background-size;
+}
+.ar .ar-tray button:focus-visible {
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ar-day:not([aria-pressed='true'], [aria-disabled='true']):hover {
+    translate: 0 -3px;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--tint-fill) 46%, transparent),
+      0 9px 14px -7px color-mix(in srgb, var(--tint-fill) 46%, transparent);
+  }
+  .ar-before:not(:disabled):hover {
+    translate: 0 -2px;
+  }
+}
+
+.ar-band {
+  position: relative;
+  grid-area: 3 / 1 / 4 / 3;
+  min-block-size: 22px;
+  margin-inline-end: 12px;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+/* Under the day it is about, and never past the ends of the strip. */
+.ar-signed {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-start: clamp(0px, calc(var(--at) - 72px), calc(100% - 150px));
+  inline-size: 144px;
+  text-align: center;
+  white-space: nowrap;
+}
+.ar-signed[data-out] {
+  inline-size: auto;
+  text-align: start;
+}
+.ar-slim-says,
+.ar-slim-go,
+[data-slim] {
+  display: none;
+}
+
+/* The plan, in the same columns as the list. */
+.ar-slot,
+.ar-rest {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 3 / -1;
+  align-items: center;
+}
+.ar-slot {
+  grid-row: 1;
+  padding-block-start: 4px;
+}
+/* The payment is not written down until it has a day. */
+.ar-slot:not(.ar-void) .ar-num {
+  opacity: 0;
+}
+[data-placed] > .ar-slot .ar-num,
+.ar-slot:has([data-set]) .ar-num {
+  opacity: 1;
+  transition: opacity 140ms 90ms ease-out;
+}
+.ar-date {
+  grid-column: 2 / -1;
+  color: var(--soft);
+  font: var(--t-item);
+  white-space: nowrap;
+}
+.ar-date[data-set] {
+  color: var(--label);
+  font: var(--t-button);
+}
+.ar-date > span {
+  display: inline-block;
+  animation: ar-in 160ms calc(var(--land) + 60ms) var(--in) backwards;
+}
+.ar-rest {
+  grid-row: 2 / 4;
+  align-content: start;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ar-rest > li {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-block-size: 25px;
+}
+.ar-rest > li > :last-child {
+  grid-column: 2 / -1;
+}
+.ar-rest > li:not(.ar-total) > .ar-node {
+  line-height: 25px;
+}
+.ar-total > :last-child {
+  padding-inline-start: 20px;
+}
+.ar-rest > li > .ar-more {
+  justify-self: start;
+  margin-inline-start: 20px;
+}
+.ar-rest .ar-num {
+  color: var(--soft);
+  font: var(--t-num);
+}
+.ar-total {
+  position: relative;
+  margin-block-start: 5px;
+  padding-block-start: 3px;
+}
+.ar-total::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--hair);
+}
+.ar-total .ar-num {
+  color: var(--label);
+  font-weight: 600;
+}
+/* The payment above it floats, so what comes under it needs air. */
+.ar-money > .ar-rest {
+  padding-block-start: 8px;
+}
+/* One payment: what it covers is said under its name, in the same column, clear of the amount. */
+.ar-money > .ar-only {
+  grid-column: 4 / -1;
+  padding-block-start: 3px;
+  padding-inline-start: 20px;
+  color: var(--strong);
+  text-wrap: pretty;
+}
+.ar-only,
+.ar-rest > .ap-bone {
+  grid-column: 3 / -1;
+}
+.ar-only {
+  display: block;
+  padding-inline-start: 0;
+  font: var(--t-item);
+  font-weight: 400;
+}
+.ar-more {
+  min-block-size: 0;
+}
+
+/* The order of payments, as stations: hollow until it happened. */
+.ar-node {
+  position: relative;
+  padding-inline-start: 20px;
+}
+.ar-node::before,
+.ar-node::after {
+  content: '';
+  position: absolute;
+}
+.ar-node::before {
+  inset-block-start: calc(50% - 4.5px);
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: 9px;
+  block-size: 9px;
+  border: 2px solid color-mix(in srgb, var(--soft) 70%, var(--card));
+  border-radius: 50%;
+  background: var(--card);
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.ar-node::after {
+  inset-block: 50% -50%;
+  inset-inline-start: 3.75px;
+  inline-size: 1.5px;
+  background: color-mix(in srgb, var(--label) 13%, transparent);
+}
+.ar-date.ar-node::after {
+  inset-block-end: -17px;
+}
+.ar-rest > li:nth-last-child(2) > .ar-node::after,
+.ar-rest > li:last-child > .ar-node::after,
+.ar-slot:has(+ .ar-only) .ar-node::after {
+  content: none;
+}
+.ar-node[data-tone='now']::before {
+  border-color: var(--tint-fill);
+}
+.ar-node[data-tone='set']::before {
+  border-color: var(--tint-fill);
+  background: var(--tint-fill);
+}
+.ar-node[data-tone='in']::before {
+  border-color: var(--sys-green-text);
+  background: var(--sys-green-text);
+}
+.ar-node[data-tone='late']::before {
+  border-color: var(--sys-orange-text);
+}
+
+/* The payment itself. Loose, it is something to pick up; on its day the two become one piece. */
+.ar-token {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  block-size: 32px;
+  padding-inline: 12px;
+  border-radius: 11px;
+  color: var(--tint-text);
+  font: var(--t-money);
+  white-space: nowrap;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: color 60ms ease-out;
+}
+.ar-token::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tint-text) 30%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 8%, transparent),
+    0 5px 10px -4px color-mix(in srgb, var(--tint-text) 34%, transparent);
+  transition:
+    background-color 60ms ease-out,
+    box-shadow 160ms ease-out;
+  animation: ar-fade 220ms ease-out;
+}
+.ar-token > span {
+  position: relative;
+}
+.ar-token > i {
+  position: absolute;
+  /* A hair wider than the leaf, so none of the leaf shows at its edge. */
+  inset: 14px auto auto calc(50% + var(--off, 0px) - var(--cell) / 2 - 0.5px);
+  inline-size: calc(var(--cell) + 1px);
+  block-size: calc(18px + 58.5px);
+  border-radius: 0 0 12px 12px;
+  background: var(--tint-fill);
+  pointer-events: none;
+  /* Poured down over the day. What it covers is blue with white words, what it hasn't reached is still the leaf. */
+  clip-path: inset(0 -8px 100%);
+  transition: clip-path 130ms ease-out;
+}
+.ar-ink {
+  --on-head: var(--on-tint);
+  position: absolute;
+  inset: auto 0 0.5px;
+  display: grid;
+  grid-template-rows: 22px 1fr;
+  block-size: 58px;
+  color: var(--on-tint);
+}
+.ar-ink > svg {
+  grid-row: 1 / 3;
+  place-self: center;
+}
+/* The inside corners, so the join looks poured rather than stacked. */
+.ar-token > i::before,
+.ar-token > i::after {
+  content: '';
+  position: absolute;
+  inline-size: 8px;
+  block-size: 8px;
+  background: radial-gradient(
+    circle at 0 100%,
+    transparent 7.5px,
+    var(--tint-fill) 8px
+  );
+}
+.ar-token > i::before {
+  inset: 18px calc(100% - 0.5px) auto auto;
+}
+.ar-token > i::after {
+  inset: 18px auto auto calc(100% - 0.5px);
+  background: radial-gradient(
+    circle at 100% 100%,
+    transparent 7.5px,
+    var(--tint-fill) 8px
+  );
+}
+.ar-token[data-flush-left] > i::before,
+.ar-token[data-flush-right] > i::after {
+  content: none;
+}
+.ar-token[data-flush-left] > i {
+  inset: 14px auto auto calc(50% + var(--off, 0px) - var(--cell) / 2);
+  inline-size: calc(var(--cell) + 0.5px);
+}
+.ar-token[data-flush-right] > i {
+  inline-size: calc(var(--cell) + 0.5px);
+}
+.ar-token[data-down] {
+  color: var(--on-tint);
+}
+.ar-token[data-down]::before {
+  background: var(--tint-fill);
+  box-shadow: none;
+}
+.ar-token[data-down]:not([data-held]) > i {
+  clip-path: inset(0 -8px 0);
+  transition: clip-path 130ms var(--land) ease-out;
+}
+.ar-token:active {
+  cursor: grabbing;
+}
+.ar-token[data-held]::before {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tint-text) 30%, transparent),
+    0 10px 18px -8px color-mix(in srgb, var(--cast) 46%, transparent);
+}
+.ar-token[data-locked] {
+  cursor: default;
+}
+
+/* what will be recorded, and the action */
+.ar-foot {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  min-block-size: 44px;
+}
+/* Trouble speaks where the answer was, and its way out is where the action was. */
+.ar-foot[data-whole] > .ap-trouble {
+  position: relative;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+}
+.ar-foot[data-whole] > .ap-trouble > svg {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 0;
+}
+.ar-foot[data-whole] > .ap-trouble > p {
+  grid-column: 1 / 3;
+  margin-inline: 30px 12px;
+}
+.ar-foot[data-whole] > .ap-trouble > :is(a, button) {
+  grid-column: 3 / -1;
+  justify-self: start;
+}
+.ar-body > .ap-trouble {
+  grid-column: 1 / -1;
+  padding-block: 10px 4px;
+}
+.ar-says {
+  display: grid;
+  gap: 1px;
+  grid-column: 1 / 3;
+  max-inline-size: 68ch;
+  min-inline-size: 0;
+  margin-inline-end: 12px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.ar-hint {
+  color: var(--strong);
+  text-wrap: pretty;
+}
+.ar-said {
+  color: var(--label);
+  text-wrap: pretty;
+  animation: ar-said 160ms 260ms ease-out backwards;
+}
+@keyframes ar-said {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.ar-said b,
+.ar-said .ap-amount {
+  font-weight: 650;
+}
+.ar-doubt {
+  display: flex;
+  align-items: start;
+  gap: 6px;
+  color: var(--sys-orange-text);
+  font: var(--t-item);
+}
+.ar-doubt svg {
+  flex: none;
+  margin-block-start: 0.2em;
+}
+.ar-acts {
+  display: flex;
+  grid-column: 3 / -1;
+  gap: 8px;
+}
+/* Both answers keep their places, whichever question is being asked. */
+.ar-go,
+.ar-acts > .ap-stop {
+  flex: 0 1 268px;
+}
+/* Waiting for a day, it is a place on the card rather than a grey slab. */
+.ar-go[aria-disabled='true']:not([data-busy], [data-won]) {
+  background: color-mix(in srgb, var(--card) 76%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 13%, transparent);
+}
+/* Free to press at once; it lights up when the money has landed. */
+.ar-go {
+  --after: 230ms;
+}
+.ar-go:is([aria-disabled='true'], [data-busy], [data-won]) {
+  --after: 0ms;
+}
+.ar-no {
+  background: none;
+  color: var(--soft);
+}
+
+/* turning someone down, in the room the days had */
+.ar-refuse {
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  grid-area: 1 / 1 / 2 / 3;
+  margin-inline-end: 12px;
+  animation: ar-said 160ms 70ms ease-out backwards;
+}
+.ar-refuse h2 {
+  font: var(--t-section);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ar-refuse p {
+  max-inline-size: 68ch;
+  color: var(--soft);
+  font: var(--t-body);
+}
+
+/* The same line the payment had, now saying it will not count. */
+.ar-void {
+  align-self: start;
+  grid-row: 1;
+  padding-block-start: 10px;
+  color: var(--soft);
+  font: var(--t-meta);
+  animation: ar-fade 160ms 70ms ease-out backwards;
+}
+.ar-void .ar-num {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+.ar-void > .ar-node {
+  line-height: 32px;
+}
+.ar-void > .ar-node::after {
+  content: none;
+}
+
+/* someone already decided: their own amount stays on their line, the story is under it */
+[data-tab]:not([data-tab='pending']) [data-open] .ar-pay > .ar-num {
+  opacity: 1;
+}
+.jr-wait {
+  grid-column: 1 / -1;
+  min-block-size: 150px;
+}
+[data-tone='in'] .ar-num {
+  color: var(--label);
+  font-weight: 600;
+}
+.ar-rest [data-tone='late'] > span {
+  color: var(--sys-orange-text);
+}
+
+/* -------------------------------------------------------------- alone
+   One person waiting is a moment, not a short table. */
+[data-alone] .ar-cols {
+  display: none;
+}
+[data-alone] .ar-row {
+  min-block-size: 76px;
+  padding-block: 12px 8px;
+}
+[data-alone] .ar-person {
+  gap: 14px;
+}
+[data-alone] .ar-line .ap-face {
+  inline-size: 44px;
+  block-size: 44px;
+  font: var(--t-card);
+}
+[data-alone] .ar-who > [data-name],
+[data-alone] .ar-who > b {
+  font: var(--t-section);
+}
+[data-alone] .ar-body {
+  row-gap: 20px;
+  padding-block: 6px 20px;
+}
+.ar-floor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  min-block-size: 40px;
+  margin-block-start: 6px;
+  padding-inline: var(--side);
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ar-floor > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  padding-inline: 8px 10px;
+  border-radius: var(--radius-capsule);
+  color: var(--tint-text);
+  font: var(--t-button);
+  cursor: pointer;
+  transition: background-color 140ms ease-out;
+}
+.ar-floor > button:active {
+  scale: 0.97;
+}
+.ar-faces {
+  display: inline-flex;
+}
+.ar-faces > .ap-face {
+  inline-size: 24px;
+  block-size: 24px;
+  font-size: 9.5px;
+  box-shadow: 0 0 0 1.5px var(--bg-grouped);
+}
+.ar-faces > .ap-face + .ap-face {
+  margin-inline-start: -2px;
+}
+.ar-faces > .ap-face:first-child {
+  animation: ap-pop 260ms var(--in);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ar-floor > button:hover {
+    background: color-mix(in srgb, var(--tint-fill) 9%, transparent);
+  }
+  .ar-client:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .ar-no:not(:disabled):hover {
+    background: color-mix(in srgb, var(--label) 7%, transparent);
+    color: var(--label);
+  }
+}
+
+.ar-bones {
+  margin-block-start: 26px;
+  border-radius: var(--round);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.ar-bones > div {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  gap: var(--gap);
+  min-block-size: 52px;
+  padding-inline: var(--side);
+}
+.ar-bones > div > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ar-bones [data-face] {
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+}
+
+/* --------------------------------------------------------------- slim
+   No room for the plan beside the days: the money keeps its line, the plan becomes a sentence. */
+@container table (max-width: 859px) {
+  .ar-cols {
+    display: none;
+  }
+  .ar-row,
+  [data-alone] .ar-row {
+    grid-template-columns: minmax(0, 1fr) auto 14px;
+    column-gap: 8px;
+    min-block-size: 60px;
+    padding: 8px 14px;
+  }
+  .ar-line .ap-face,
+  [data-alone] .ar-line .ap-face {
+    inline-size: 36px;
+    block-size: 36px;
+    font: var(--t-badge);
+  }
+  .ar-row > :is(.ar-pkg, .ar-since) {
+    display: none;
+  }
+  .ar-who > .ar-with {
+    display: flex;
+    gap: 8px;
+    min-inline-size: 0;
+  }
+  .ar-with > bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ar-with > .ap-wait {
+    flex: none;
+  }
+  .ar-who[data-twin] > .ar-with {
+    color: var(--soft);
+  }
+  [data-open] .ar-with > .ap-wait,
+  [data-open] .ar-who > .ar-when {
+    display: none;
+  }
+  .ar-pay {
+    justify-items: end;
+  }
+  .ar-row[data-note] > .ar-pay {
+    grid-area: 1 / 2;
+  }
+  .ar-row[data-note] > svg {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+  .ar-row > .ar-note.ar-note {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+  .ar-num {
+    inline-size: auto;
+  }
+  /* The amount has left the line, so its room goes to the name. */
+  [data-open] .ar-row {
+    padding-inline-end: 56px;
+  }
+  [data-open] .ar-row > :is(.ar-pay, svg) {
+    position: absolute;
+    inset-inline-end: 42px;
+  }
+  .ar-walk {
+    display: none;
+  }
+  .ar-steps {
+    inset-inline-end: 6px;
+  }
+  .ar-client {
+    margin-inline-end: 6px;
+  }
+  .ar-done > .ar-row {
+    padding-inline-end: 14px;
+  }
+  .ar-then {
+    position: static;
+    padding: 2px 14px 12px;
+  }
+  .ar-then .ap-go {
+    flex: 1;
+    max-inline-size: none;
+  }
+  .ar-then .ar-client {
+    order: 2;
+    padding-inline: 10px;
+  }
+  .ar-body,
+  [data-alone] .ar-body {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+    padding: 0 14px 14px;
+  }
+  .ar-money {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 36px 58px auto;
+    padding-block-start: 0;
+  }
+  .ar-ask {
+    grid-area: 1 / 1 / 2 / 2;
+    font: var(--t-button);
+  }
+  .ar-slot {
+    display: block;
+    grid-area: 1 / 2 / 2 / 3;
+    padding: 5px 12px 0;
+  }
+  [data-placed] > .ar-slot,
+  .ar-slot > .ar-date,
+  .ar-signed,
+  .ar-money > .ar-rest,
+  [data-wide] {
+    display: none !important;
+  }
+  /* Kept in place, unseen: the payment goes back there when it is let go. */
+  [data-placed] > .ar-slot {
+    display: block !important;
+    visibility: hidden;
+  }
+  .ar-tray {
+    gap: 5px;
+    grid-area: 2 / 1 / 3 / 3;
+    margin-inline-end: 0;
+  }
+  .ar-money::after {
+    content: none;
+  }
+  .ar-glow::before {
+    inset: -190px -280px;
+  }
+  .ar-amb {
+    inset-block-start: calc(-1 * var(--line, 60px));
+  }
+  .ar-band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    grid-area: 3 / 1 / 4 / 3;
+    min-block-size: 28px;
+    padding-block-start: 6px;
+  }
+  .ar-slim-says,
+  .ar-slim-go,
+  [data-slim] {
+    display: inline-flex;
+  }
+  .ar-slim-go {
+    gap: 18px;
+    margin-inline-start: auto;
+  }
+  .ar-slim-go > .ar-client {
+    margin: 0;
+  }
+  .ar-steps > .ar-client {
+    display: none;
+  }
+  p[data-slim] {
+    display: block;
+  }
+  .ar-foot,
+  .ar-foot[data-whole] > .ap-trouble {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .ar-foot[data-whole] > .ap-trouble > :is(p, a, button) {
+    grid-column: 1;
+  }
+  .ar-says {
+    grid-column: 1;
+    align-content: center;
+    min-block-size: 44px;
+    margin: 0;
+    font: var(--t-small);
+  }
+  .ar-doubt {
+    font: var(--t-meta);
+  }
+  .ar-acts {
+    grid-column: 1;
+  }
+  .ar-acts > * {
+    white-space: nowrap;
+  }
+  .ar-acts > :first-child {
+    flex: 1 1 66%;
+    max-inline-size: 320px;
+  }
+  .ar-acts > :last-child:not(:first-child) {
+    flex: 1 1 auto;
+    max-inline-size: 160px;
+  }
+  .ar-void {
+    display: none;
+  }
+  .ar-refuse p {
+    font: var(--t-small);
+  }
+  .ar-refuse {
+    grid-area: 1 / 1 / 2 / 2;
+    margin: 0;
+    min-block-size: 128px;
+  }
+  .ar-floor {
+    padding-inline: 14px;
+  }
+  .ar-bones {
+    margin-block-start: 0;
+  }
+  .ar-bones > div {
+    display: flex;
+    justify-content: space-between;
+    min-block-size: 60px;
+    padding-inline: 14px;
+  }
+  .ar-bones [data-wide] {
+    display: none !important;
+  }
+}
+/* A phone has no room for it beside the name, so it goes under the name and the name keeps its own. */
+@container table (max-width: 479px) {
+  .ar-row[data-note] > .ar-person {
+    grid-area: 1 / 1;
+  }
+  .ar-row[data-note] > svg {
+    grid-area: 1 / 3;
+  }
+  .ar-row > .ar-note.ar-note {
+    grid-area: 2 / 1 / 3 / 4;
+    justify-self: start;
+    padding-inline-start: 46px;
+  }
+}
+@container table (max-width: 339px) {
+  .ar-slim-says {
+    display: none;
+  }
+  .ar-acts > button {
+    padding-inline: 10px;
+    font: var(--t-button);
+  }
+}
+@media (max-width: 719px), (max-height: 480px) and (pointer: coarse) {
+  .ar-client,
+  .ar-more {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 8px;
+  }
+  .ar-slim-go {
+    gap: 4px;
+    margin-block: -10px;
+    margin-inline-end: -8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ar-plate,
+  .ar-token,
+  .ar-token::before,
+  .ar-token[data-down]:not([data-held]) > i,
+  .ar-token > i {
+    transition-duration: 0ms;
+    transition-delay: 0ms;
+  }
+  [data-open] .ar-when,
+  .ar-date > span,
+  .ar-said,
+  .ar-refuse {
+    animation-name: ar-fade;
+  }
+  .ar-ink path,
+  .ar-faces > .ap-face:first-child {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .ar-token,
+  .ar-tray,
+  .ar-plate {
+    border: 1px solid CanvasText;
+  }
+  .ar-day[aria-pressed='true'],
+  [data-open] > .ar-plate {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .ar-token > i {
+    display: none;
+  }
+}
+
+/* The shell's bars lie over the page. Whatever gets the focus stops short of them. */
+@media (max-width: 1023px) {
+  .ar :is(a, button, input, select, [tabindex]) {
+    scroll-margin-block: 72px calc(146px + env(safe-area-inset-bottom));
+  }
+}

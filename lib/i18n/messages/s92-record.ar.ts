@@ -132,4 +132,9 @@ export const s92RecordAr = {
   's92.rec.notes.backToList': 'كل الملاحظات',
   's92.rec.notes.selectPrompt': 'اختار ملاحظة عشان تقراها أو تعدلها.',
   's92.rec.checkins.answers': 'الإجابات اللي اتبعتت',
+  's92.rec.progress.between': 'اكتب رقم من {min} لـ {max}.',
+  's92.rec.progress.added': 'ضافه {who}، {date}',
+  's92.rec.progress.changed': 'كان {n}. عدّله {who}، {date}',
+  's92.rec.progress.byClient': 'العميل',
+  's92.rec.progress.bySomeone': 'حد من الفريق',
 } as const;

@@ -1,0 +1,659 @@
+/* Every rule is said from the book itself, because it also stands inside other pages with rules of their own. */
+.bx[data-book='pulse'] {
+  font-family: 'BxBeiruti', sans-serif;
+  font-size: 19px;
+  line-height: 1.36;
+  --foot: 62px;
+  /* Figures end here, words begin after it. */
+  --axis: 140px;
+}
+/* The face sets its words very close; at arm's length in a gym they need air. Said on the page itself, because a page may stand
+   in a button, and a button gives its words a spacing of its own. */
+.bx[data-book='pulse'] :is(.bx-page, .bx-piece) {
+  word-spacing: 1.9px;
+}
+.bx[data-book='pulse']:lang(ar) {
+  line-height: 1.48;
+}
+
+.bx .pu-light {
+  position: absolute;
+  inset: 0;
+  --at: 100% 0%;
+  background: radial-gradient(
+    120% 78% at var(--at),
+    color-mix(in oklab, var(--glow) 62%, var(--paper)) 0%,
+    color-mix(in oklab, var(--glow) 26%, var(--paper)) 34%,
+    var(--paper) 72%
+  );
+}
+.bx:lang(ar) .pu-light {
+  --at: 0% 0%;
+}
+.bx .pu-wave {
+  display: block;
+  max-inline-size: none;
+}
+.bx .pu-wave rect {
+  fill: var(--faint);
+}
+.bx .pu-wave rect[data-on] {
+  fill: var(--beat);
+}
+.bx .pu-wave rect[data-warm] {
+  fill-opacity: 0.45;
+}
+.bx:lang(ar) .pu-wave {
+  transform: scaleX(-1);
+}
+
+.bx .pu-cover {
+  position: relative;
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.bx .pu-cover > header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 34px var(--side) 0;
+  font-weight: 600;
+  font-size: 18px;
+}
+.bx .pu-cover .bx-mono {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 11px;
+  font-size: 19px;
+}
+.bx .pu-cover .bx-logo img {
+  max-inline-size: 130px;
+  max-block-size: 46px;
+}
+.bx .pu-score {
+  position: relative;
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  padding-inline-start: var(--side);
+  overflow: hidden;
+  mask-image: linear-gradient(to left, transparent 0, #000 34%);
+}
+.bx:lang(ar) .pu-score {
+  mask-image: linear-gradient(to right, transparent 0, #000 34%);
+}
+.bx .pu-score i {
+  inline-size: 420px;
+  background: linear-gradient(var(--faint), var(--faint)) center / 100% 2px
+    no-repeat;
+}
+.bx .pu-cover-say {
+  position: relative;
+  padding: 0 var(--side);
+}
+.bx .pu-cover-say h1 {
+  font-size: 56px;
+  line-height: 0.98;
+  font-weight: 800;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.bx:lang(ar) .pu-cover-say h1 {
+  line-height: 1.16;
+  letter-spacing: 0;
+}
+.bx .pu-cover-say p {
+  margin-block-start: 14px;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--beat);
+}
+.bx .pu-cover > footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  padding: 26px var(--side) 34px;
+  color: var(--soft);
+  font-size: 16px;
+}
+
+.bx .pu-top {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 0;
+  inset-inline: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px var(--side) 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.bx .pu-top > * {
+  padding-block: 6px;
+  white-space: nowrap;
+}
+.bx .pu-top > :first-child {
+  min-inline-size: 0;
+}
+/* Cut at its own end, whichever way it is written. */
+.bx .pu-top > :first-child > bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-inline-size: 0;
+}
+.bx .pu-foot {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  block-size: 50px;
+  padding: 0 var(--side) 8px;
+  color: var(--soft);
+  font-size: 16px;
+}
+.bx .pu-foot > :first-child {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bx .pu-foot b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.bx .pu-title {
+  padding: 0 var(--side) 18px;
+  font-size: 46px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.bx:lang(ar) .pu-title {
+  line-height: 1.3;
+  letter-spacing: 0;
+  padding-block-end: 12px;
+}
+.bx .pu-line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px var(--side);
+}
+.bx .pu-line > b {
+  flex: none;
+  inline-size: 34px;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--beat);
+}
+.bx .pu-line > span {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: 23px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.bx .pu-line small {
+  display: block;
+  font-size: 16px;
+  line-height: 1.35;
+  font-weight: 400;
+  color: var(--soft);
+}
+.bx .pu-line em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--soft);
+  min-inline-size: 26px;
+  text-align: end;
+}
+.bx .pu-row[data-rest] .pu-line,
+.bx .pu-row[data-rest] .pu-line > :is(b, span) {
+  color: var(--soft);
+  font-weight: 500;
+}
+.bx .pu-row[data-many] .pu-line {
+  padding-block: 4px;
+}
+.bx .pu-row[data-many] .pu-line > b {
+  font-size: 24px;
+}
+.bx .pu-row[data-many] .pu-line > span {
+  font-size: 20px;
+}
+.bx .pu-extras {
+  padding-block-start: 18px;
+}
+.bx .pu-extras .pu-line {
+  padding-block: 7px;
+}
+.bx .pu-extras .pu-line > span {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.bx .pu-open {
+  position: relative;
+  padding: 46px var(--side) 18px;
+}
+.bx .pu-open > :not(.pu-light) {
+  position: relative;
+}
+.bx .pu-open .pu-light {
+  inset-block-end: auto;
+  block-size: 520px;
+  z-index: -1;
+}
+.bx .pu-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin-block-start: 14px !important;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--soft);
+}
+.bx .pu-key span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.bx .pu-key i {
+  display: block;
+  block-size: 14px;
+  background: linear-gradient(var(--soft), var(--soft)) 0 0 / 3px 100% no-repeat;
+  inline-size: 3px;
+}
+.bx .pu-key i[data-k='tall'] {
+  inline-size: 9px;
+  background:
+    linear-gradient(var(--soft), var(--soft)) 0 50% / 3px 7px no-repeat,
+    linear-gradient(var(--soft), var(--soft)) 100% 0 / 3px 100% no-repeat;
+}
+.bx .pu-key i[data-k='gap'] {
+  inline-size: 16px;
+  background:
+    linear-gradient(var(--soft), var(--soft)) 0 0 / 3px 100% no-repeat,
+    linear-gradient(var(--soft), var(--soft)) 100% 0 / 3px 100% no-repeat,
+    linear-gradient(var(--soft), var(--soft)) 50% 50% / 6px 1px no-repeat;
+}
+.bx .pu-open h1 {
+  margin-block-start: 26px;
+  font-size: 62px;
+  line-height: 0.98;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.bx:lang(ar) .pu-open h1 {
+  margin-block-start: 18px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.bx :is(.pu-open, .pu-cover-say) h1[data-size='mid'] {
+  font-size: 46px;
+}
+.bx :is(.pu-open, .pu-cover-say) h1[data-size='long'] {
+  font-size: 38px;
+}
+.bx .pu-when {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  margin-block-start: 8px !important;
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.bx .pu-when > :first-child {
+  color: var(--beat);
+}
+.bx .pu-goal {
+  margin-block-start: 18px;
+}
+.bx .pu-goal > p:first-child {
+  font-size: 20px;
+  color: var(--soft);
+}
+.bx .pu-goal > p:first-child b {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 800;
+  color: var(--ink);
+}
+.bx .pu-goal > p:first-child span {
+  margin-inline-start: 14px;
+}
+.bx .pu-macros {
+  display: flex;
+  gap: 0 18px;
+  flex-wrap: wrap;
+  font-size: 17px;
+  color: var(--soft);
+}
+.bx .pu-macros b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.bx .pu-goal .pu-macros {
+  margin-block-start: 6px;
+}
+.bx .pu-end .pu-macros {
+  gap: 0 12px;
+  font-size: 16px;
+}
+
+/* One axis for everything a reader measures. */
+.bx .pu-hang,
+.bx .pu-in {
+  display: grid;
+  grid-template-columns: minmax(var(--axis), max-content) minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: baseline;
+  padding-inline: var(--side);
+}
+.bx .pu-in {
+  padding-block: 5px;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+.bx .pu-in.pu-few {
+  padding-block: 9px;
+}
+.bx .pu-in[data-many] {
+  padding-block: 2px;
+}
+.bx .pu-in b {
+  white-space: nowrap;
+  font-size: 22px;
+  font-weight: 700;
+}
+.bx .pu-in b .bx-side {
+  font-size: 15px;
+  font-weight: 500;
+}
+.bx .pu-food .pu-hang {
+  grid-template-columns: minmax(var(--axis), min-content) minmax(0, 1fr);
+}
+/* A day of eating hangs its amounts against the axis: the figure ends where its food begins. */
+.bx :is(.pu-food .pu-hang, .pu-meal, .pu-end, .pu-ate) {
+  column-gap: 16px;
+}
+.bx :is(.pu-amount, .pu-meal > p, .pu-ate > b) {
+  text-align: end;
+}
+.bx .pu-ate {
+  padding-block: 9px;
+}
+.bx .pu-ate b {
+  font-size: 26px;
+  font-weight: 800;
+}
+.bx .pu-ate bdi {
+  font-size: 21px;
+}
+
+.bx .pu-move {
+  padding-block-start: 30px;
+  align-items: start;
+}
+.bx .pu-figures p {
+  font-size: 25px;
+  line-height: 1.2;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.bx .pu-figures small {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.bx .pu-figures .bx-unit {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.bx .pu-figures .pu-big {
+  font-size: 42px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-block-end: 7px;
+}
+.bx .pu-big i {
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.6em;
+  color: var(--beat);
+  margin-inline: 0.22em;
+  vertical-align: 0.12em;
+}
+.bx .pu-big .bx-side {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 18px;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--soft);
+}
+.bx .pu-move h2 {
+  padding-block-start: 5px;
+  font-size: 24px;
+  line-height: 1.14;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.bx .pu-move h2 i {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--beat);
+  margin-inline-end: 9px;
+}
+.bx .pu-load {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin-block-start: 5px !important;
+  font-size: 18px;
+  color: var(--soft);
+}
+.bx .pu-load b {
+  font-weight: 600;
+}
+.bx .pu-load[data-work] b {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+}
+.bx .pu-say {
+  margin-block-start: 6px !important;
+  color: var(--soft);
+  font-size: 18px;
+  line-height: 1.36;
+}
+.bx .pu-note {
+  padding: 8px var(--side) 0 0;
+  padding-inline: calc(var(--side) + var(--axis) + 18px) var(--side);
+  color: var(--soft);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.bx .pu-front {
+  padding-inline: var(--side);
+}
+.bx .pu-note h2 {
+  margin-block: 12px 2px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.bx .pu-note + .pu-ors {
+  padding-inline-start: 0;
+}
+.bx-piece > .pu-ors {
+  padding: 6px var(--side) 0;
+  padding-inline: calc(var(--side) + var(--axis) + 18px) var(--side);
+}
+.bx .pu-or {
+  margin-block-start: 6px !important;
+  font-size: 19px;
+  line-height: 1.28;
+}
+.bx .pu-or i,
+.bx .pu-food [data-or] i {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--beat);
+}
+.bx .pu-or i {
+  margin-inline-end: 6px;
+}
+.bx .pu-or small {
+  display: block;
+  font-size: 16px;
+  color: var(--soft);
+}
+.bx .pu-watch {
+  margin-block-start: 6px !important;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--beat);
+}
+.bx[data-book='pulse'] a svg:not(.pu-wave) {
+  inline-size: 10px;
+  block-size: 10px;
+  margin-inline-start: 7px;
+  fill: var(--beat);
+}
+.bx[data-book='pulse']:lang(ar) a svg:not(.pu-wave) {
+  transform: scaleX(-1);
+}
+
+.bx .pu-meal {
+  padding-block: 30px 2px;
+}
+.bx .pu-meal h2 {
+  font-size: 34px;
+  line-height: 1.08;
+  font-weight: 800;
+}
+.bx:lang(ar) .pu-meal h2 {
+  line-height: 1.3;
+}
+.bx .pu-meal p {
+  font-size: 17px;
+  color: var(--soft);
+}
+.bx .pu-meal p b {
+  font-size: 25px;
+  color: var(--beat);
+  font-weight: 700;
+}
+.bx .pu-meal small {
+  font-size: 17px;
+  color: var(--soft);
+}
+.bx .pu-food {
+  padding-block-start: 9px;
+}
+.bx .pu-amount {
+  font-size: 30px;
+  line-height: 1.12;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.bx .pu-amount .bx-unit {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--soft);
+}
+.bx .pu-name {
+  font-size: 21px;
+  line-height: 1.22;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.bx .pu-name small,
+.bx .pu-prep {
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--soft);
+}
+.bx .pu-food [data-or] {
+  padding-block-start: 2px;
+}
+.bx .pu-food [data-or] .pu-amount {
+  font-size: 21px;
+  font-weight: 600;
+}
+.bx .pu-food [data-or] .pu-amount {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.bx .pu-food [data-or] .pu-amount i {
+  font-size: 18px;
+}
+.bx .pu-food [data-or] .pu-name {
+  font-size: 19px;
+  font-weight: 400;
+}
+.bx .pu-end {
+  padding-block-start: 12px;
+}
+.bx .pu-again {
+  padding: 0 var(--side) 4px;
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--soft);
+}
+
+.bx .pu-numbers-title {
+  padding: 0 var(--side) 8px;
+}
+.bx .pu-numbers-title h1 {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 800;
+}
+.bx .pu-numbers-title p {
+  margin-block-start: 4px;
+  font-size: 16px;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.bx .pu-numbers {
+  --num: 15.5px;
+  --small: 14px;
+  --sum: 17px;
+  --name: 24px;
+  --quiet: var(--soft);
+  --day: var(--beat);
+  font-weight: 500;
+}
+/* A plan's name may be long, and in the other language. */
+.bx .pu-cover-say h1[data-size='full'] {
+  font-size: 30px;
+  line-height: 1.06;
+}
+.bx:lang(ar) .pu-cover-say h1[data-size='full'] {
+  line-height: 1.24;
+}
+.bx :is(.pu-open, .pu-cover-say) h1[data-script='ar'] {
+  line-height: 1.2;
+  letter-spacing: 0;
+}

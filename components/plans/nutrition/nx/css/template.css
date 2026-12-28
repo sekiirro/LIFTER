@@ -1,0 +1,319 @@
+/* What only a template has: its own tile, its words, what its food contains, and its size. Everything else is the lab's. */
+
+/* ---- Not saved yet. Waiting for the coach, not for the network, so the dot stands still. ---- */
+.nx-save[data-state='unsaved'] i {
+  background: var(--sys-orange);
+}
+.nx-save[data-state='new'] i {
+  background: var(--nx-ink-3, var(--nx-ink-2));
+}
+.nx .nx-bar > .nx-btn[data-testid='save-template'] {
+  min-inline-size: 76px;
+  min-block-size: 36px;
+  border-radius: 18px;
+}
+.nx .nx-btn[data-testid='save-template'][aria-disabled] {
+  background: var(--well);
+  color: var(--nx-ink-2);
+  cursor: default;
+}
+
+/* ---- What it is ---- */
+.nx-client[data-of='template'] {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.nx .nx-calc-foot > div > .nx-fav {
+  flex: none;
+  inline-size: 42px;
+  padding: 0;
+}
+.nx .nx-fav[aria-pressed='true'] {
+  color: var(--blue-ink);
+}
+.nx .nx-fav[aria-pressed='true'] svg {
+  animation: nx-fav 320ms var(--settle);
+  fill: currentcolor;
+}
+@keyframes nx-fav {
+  from {
+    scale: 0.7;
+  }
+}
+.nx-goalcards[data-of='template'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.nx .nx-goalcards[data-of='template'] > button {
+  min-block-size: 60px;
+}
+.nx-client[data-of='template'] .nx-bodytiles {
+  grid-template-columns: 1.4fr 1fr 1fr;
+}
+
+/* ---- Tags: chips and the next one being written, in one line ---- */
+.nx-tagbox {
+  display: grid;
+  gap: 8px;
+}
+.nx .nx-tags[data-kind='own'] > li > button > svg {
+  color: var(--nx-ink-2);
+}
+.nx .nx-tags[data-kind='own'] > li > button:hover {
+  background: var(--nx-press);
+}
+.nx .nx-tags > li > input {
+  inline-size: 104px;
+  min-block-size: 30px;
+  border: 1px dashed color-mix(in srgb, var(--nx-ink) 26%, transparent);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--nx-ink);
+  font-size: var(--t-meta);
+  padding-inline: 10px;
+}
+.nx .nx-tags > li > input::placeholder {
+  color: var(--nx-ink-2);
+}
+.nx .nx-tags > li > input:focus {
+  border-color: var(--blue);
+  border-style: solid;
+  outline: none;
+}
+.nx .nx-tags[data-kind='offer'] > li > button {
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+  color: var(--blue-ink);
+  padding-inline: 8px 10px;
+}
+.nx .nx-tags[data-kind='offer'] > li > button > svg {
+  color: inherit;
+}
+.nx .nx-tags[data-kind='offer'] > li > button:hover {
+  background: color-mix(in srgb, var(--blue) 17%, transparent);
+}
+
+/* ---- What is in it ---- */
+.nx-has {
+  display: grid;
+}
+.nx-has > li {
+  display: grid;
+  align-items: baseline;
+  column-gap: 12px;
+  grid-template-columns: 82px minmax(0, 1fr);
+  padding-block: 5px;
+}
+.nx-has > li + li {
+  border-block-start: 1px solid var(--hair);
+}
+.nx-has b {
+  font-size: var(--t-meta);
+  font-weight: 640;
+}
+.nx .nx-has small {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  line-height: 1.5;
+}
+.nx-versions-say {
+  padding: 4px 14px;
+}
+
+/* ---- Size ---- */
+.nx .nx-resize {
+  transition:
+    opacity 160ms ease,
+    visibility 160ms;
+}
+.nx .nx-resize[data-there] {
+  opacity: 0;
+  visibility: hidden;
+}
+.nx-tools .nx-size:not([data-alone]) .nx-size-out > dl {
+  display: none;
+}
+.nx-size {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-block-size: 0;
+  flex: 1;
+  overflow: hidden auto;
+  padding: 4px 14px 20px;
+}
+.nx-size-empty {
+  padding: 18px 16px;
+}
+.nx-size-top > p:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.nx .nx-size-top .nx-scrub[data-size='hero'] .nx-num {
+  inline-size: auto;
+  min-inline-size: 0;
+  field-sizing: content;
+}
+.nx-size-top > p:first-child > .nx-calc-delta {
+  margin-inline-start: auto;
+}
+.nx-size-top > p:first-child > span:not(.nx-scrub) {
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+}
+.nx-sizebar {
+  position: relative;
+  block-size: 44px;
+  border-radius: 12px;
+  background: var(--well);
+  cursor: ew-resize;
+  margin-block-start: 12px;
+  touch-action: pan-y;
+}
+.nx .nx-sizebar > i {
+  display: block;
+  block-size: 100%;
+  border-radius: 12px 4px 4px 12px;
+  background: linear-gradient(
+    90deg,
+    var(--blue),
+    color-mix(in oklab, var(--sky) 58%, var(--blue))
+  );
+  transition: inline-size 320ms var(--go);
+}
+.nx .nx-sizebar:dir(rtl) > i {
+  border-radius: 4px 12px 12px 4px;
+  background: linear-gradient(
+    270deg,
+    var(--blue),
+    color-mix(in oklab, var(--sky) 58%, var(--blue))
+  );
+}
+.nx-sizebar > b {
+  position: absolute;
+  inline-size: 12px;
+  border: 2px solid var(--desk, var(--nx-paper));
+  border-radius: 6px;
+  background: var(--nx-ink);
+  inset-block: -7px;
+  margin-inline-start: -6px;
+  transition: inset-inline-start 320ms var(--go);
+}
+/* Where the last save stands. */
+.nx-sizebar > s {
+  position: absolute;
+  inline-size: 2px;
+  background: var(--nx-ink);
+  inset-block: 9px;
+  opacity: 0.42;
+}
+.nx-sizebar[data-held] > :is(i, b) {
+  transition: none;
+}
+.nx-size-ticks {
+  position: relative;
+  block-size: 24px;
+  color: var(--nx-ink-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.nx-size-top > .nx-quiet {
+  margin-block-start: 8px;
+}
+.nx-size-ticks > li {
+  position: absolute;
+  inset-block-start: 8px;
+  translate: -50% 0;
+}
+.nx-size-ticks:dir(rtl) > li {
+  translate: 50% 0;
+}
+.nx-size h5 {
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-weight: 560;
+  margin-block-end: 8px;
+}
+.nx-sizes {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nx .nx-sizes button {
+  display: grid;
+  inline-size: 100%;
+  min-block-size: 58px;
+  align-content: center;
+  justify-items: center;
+  border-radius: 12px;
+  background: var(--well);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    scale 160ms var(--in);
+}
+.nx .nx-sizes button:active {
+  scale: 0.97;
+}
+.nx .nx-sizes b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+}
+.nx .nx-sizes small {
+  color: var(--nx-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.nx .nx-sizes button[data-on] {
+  background: var(--tint-fill);
+}
+.nx .nx-sizes button[data-on] :is(b, small) {
+  color: #fff;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-sizes button:not([data-on]):hover {
+    background: var(--nx-press);
+  }
+}
+.nx-size-out {
+  display: grid;
+  gap: 14px;
+}
+.nx-size-out > dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.nx .nx-size-out dt {
+  color: var(--mi);
+  font-size: var(--t-meta);
+  font-weight: 620;
+}
+.nx-size-out strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.nx .nx-size-out small {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+}
+.nx-size[data-wide] {
+  max-inline-size: 760px;
+}
+.nx-size[data-wide] .nx-sizes {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.nx-tplname {
+  margin: 0 16px 10px;
+}
+.nx-window[data-sheet] > .nx-window-body:has(> .nx-tplname):has(> [data-room]) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx .nx-sizebar > :is(i, b),
+  .nx .nx-sizes button {
+    transition: none;
+  }
+  .nx .nx-fav[aria-pressed='true'] svg {
+    animation: none;
+  }
+}

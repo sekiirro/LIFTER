@@ -1,0 +1,2353 @@
+/* The Line, refined. Scoped to .ln and what it opens.
+   Colours, radii and shadows are shipped tokens; type comes from the shell's --t-* roles (RC2 candidates). */
+.ln,
+.ln-dialog,
+.ln-sheet {
+  --t-body: 400 15px/22px var(--font-sans); /* body */
+  --t-go: 600 15px/20px var(--font-sans); /* buttonPrimary */
+  --t-figure: 700 30px/34px var(--font-sans); /* kpiValue */
+  --t-ask: 650 17px/22px var(--font-sans); /* panelTitle */
+  --track-figure: -0.4px;
+  --soft: var(--label-2-solid);
+  --card: var(--bg-grouped-secondary);
+  --ink: var(--label);
+  --thumb: var(--bg-grouped-secondary);
+  --hair: color-mix(in srgb, var(--overlay) 14%, transparent);
+  --wash: 15%;
+  color: var(--label);
+}
+:is(.ln, .ln-dialog, .ln-sheet):lang(ar) {
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-figure: 700 31px/40px var(--font-sans);
+  --t-ask: 650 19px/29px var(--font-sans);
+  --track-figure: 0;
+}
+.ln {
+  --name: 268px;
+  --future: 148px;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  max-inline-size: 1560px;
+  margin-inline: auto;
+  padding: 28px 32px 96px;
+}
+:is(.ln, .ln-dialog, .ln-sheet) :is(h1, h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------------------------------------------------------- the cloth
+   One piece of colour, as wide as the past: night at its far edge, LIFTER blue where it meets now. Every bar,
+   the chosen filter and the open panel are windows onto it, so they can only ever agree. */
+.ln-skin,
+.ln-seg-top,
+.ln-mark {
+  --night: color-mix(in oklab, var(--sys-blue-text) 24%, var(--label));
+  --far: color-mix(in oklab, var(--sys-blue-text) 30%, var(--night));
+  --mid: color-mix(in oklab, var(--tint-fill) 22%, var(--sys-blue-text));
+  --near: color-mix(in oklab, var(--tint-fill) 92%, var(--sys-blue-text));
+  --cloth: linear-gradient(
+    90deg in oklab,
+    var(--far),
+    var(--mid) 68%,
+    var(--near)
+  );
+  color: var(--on-tint);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.ln, .ln-dialog, .ln-sheet) {
+    --wash: 30%;
+    --thumb: color-mix(in srgb, var(--label) 22%, var(--bg-grouped-secondary));
+  }
+  :root:not([data-theme='light']) :is(.ln-skin, .ln-seg-top, .ln-mark) {
+    --far: color-mix(in oklab, var(--sys-blue-text) 72%, var(--night));
+  }
+}
+[data-theme='dark'] :is(.ln, .ln-dialog, .ln-sheet) {
+  --wash: 30%;
+  --thumb: color-mix(in srgb, var(--label) 22%, var(--bg-grouped-secondary));
+}
+[data-theme='dark'] :is(.ln-skin, .ln-seg-top, .ln-mark) {
+  --far: color-mix(in oklab, var(--sys-blue-text) 72%, var(--night));
+}
+.ln-cloth {
+  direction: ltr;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--past);
+  background: var(--cloth);
+}
+/* And past now, on a card that had to move over, its newest. */
+.ln-cloth::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 100%;
+  width: 100vw;
+  background: var(--near);
+}
+/* Worth knowing, not waiting for you: the same blue as a light wash, with the words in the usual ink. */
+.ln-skin[data-kind='fx_pending'] {
+  background: color-mix(in oklab, var(--tint-fill) var(--wash), var(--card));
+  color: var(--label);
+}
+.ln-skin[data-kind='release'] {
+  background: color-mix(in srgb, var(--label) 12%, var(--card));
+  color: var(--label);
+}
+.ln-skin[data-kind='capacity'] {
+  background: var(--label);
+  color: var(--card);
+}
+.ln-skin:is(
+    [data-kind='fx_pending'],
+    [data-kind='release'],
+    [data-kind='capacity']
+  )
+  .ln-cloth {
+  display: none;
+}
+
+/* ------------------------------------------------------------- header */
+.ln-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ln-head h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+}
+.ln-head-says {
+  min-inline-size: 0;
+}
+.ln-facts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-block-size: 32px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+/* Text that answers, and a button that goes somewhere, each look like what they are. */
+.ln-fact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 30px;
+  border-radius: var(--radius-capsule);
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  transition:
+    scale 150ms var(--in),
+    color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+.ln-fact::after {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+.ln-fact svg {
+  flex: none;
+}
+.ln-fact-go {
+  padding-inline: 10px 8px;
+  background: color-mix(in srgb, var(--tint-fill) 10%, transparent);
+  color: var(--tint-text);
+  font: var(--t-item);
+}
+.ln-fact-go b {
+  font-weight: 650;
+}
+.ln-fact:active {
+  scale: 0.97;
+}
+.ln-fact .dk-flip:last-child {
+  transition: translate 180ms var(--in);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-fact:hover {
+    color: var(--label);
+  }
+  .ln-fact-go:hover {
+    background: color-mix(in srgb, var(--tint-fill) 17%, transparent);
+    color: var(--tint-text);
+  }
+  .ln-fact-go:hover .dk-flip {
+    translate: 2px 0;
+  }
+  .ln-fact-go:dir(rtl):hover .dk-flip {
+    translate: -2px 0;
+  }
+}
+/* how recent it all is */
+.ln-fresh {
+  flex: none;
+  margin-inline-start: auto;
+}
+.ln-fresh-in,
+.ln-fresh-good {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: var(--t-item);
+}
+.ln-fresh svg {
+  flex: none;
+}
+.ln-fresh-in > svg {
+  color: var(--sys-orange-text);
+}
+.ln-fresh-good {
+  justify-content: flex-end;
+  min-block-size: 44px;
+}
+.ln-fresh-good svg {
+  color: var(--sys-green-text);
+}
+.ln-fresh p {
+  display: grid;
+}
+.ln-fresh .ln-fresh-good {
+  display: flex;
+}
+.ln-fresh b {
+  font: var(--t-button);
+}
+.ln-fresh p span {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-fresh .ln-second {
+  padding-inline: 14px;
+  font: var(--t-button);
+}
+.ln-fresh .ln-second > span {
+  display: grid;
+}
+.ln-fresh .ln-second > span > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.ln-fresh .ln-second [data-on] {
+  opacity: 1;
+}
+.ln-second[data-turning] svg {
+  animation: ln-spin 800ms linear infinite;
+}
+.ln-mark {
+  position: relative;
+  display: grid;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(
+    135deg in oklab,
+    var(--far),
+    var(--mid) 55%,
+    var(--near)
+  );
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--mid) 60%, transparent);
+}
+.ln-mark-bars {
+  position: absolute;
+  inset: 14px 16px 14px 11px;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  gap: 5px;
+}
+.ln-mark-bars i {
+  border-radius: 3px 1px 1px 3px;
+  background: var(--on-tint);
+  transform-origin: 100% 50%;
+}
+.ln-mark-bars i:nth-child(2) {
+  opacity: 0.8;
+}
+.ln-mark-bars i:nth-child(3) {
+  opacity: 0.6;
+}
+.ln-mark b {
+  position: absolute;
+  inset-inline-end: 11px;
+  top: 11px;
+  bottom: 11px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--on-tint);
+}
+.ln-mark b:where(:dir(rtl)) {
+  inset-inline-end: auto;
+  inset-inline-start: 11px;
+}
+.ln-mark-check {
+  display: grid;
+  place-items: center;
+}
+.ln-mark-check + b {
+  display: none;
+}
+
+/* --------------------------------------------------- segmented control */
+.ln-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-inline-size: 0;
+}
+.ln-seg {
+  --seg-r: 11px;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ln-seg-in {
+  position: relative;
+  inline-size: max-content;
+  padding: 3px;
+}
+.ln-seg-row {
+  position: relative;
+  display: flex;
+}
+.ln-seg-row > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 38px;
+  padding-inline: 15px;
+  border-radius: var(--seg-r);
+  color: var(--soft);
+  font: var(--t-button);
+  white-space: nowrap;
+}
+.ln-seg-row b {
+  min-inline-size: 22px;
+  padding-inline: 6px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ln-seg-cast {
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  filter: drop-shadow(
+    0 2px 4px color-mix(in srgb, var(--sys-blue-text) 34%, transparent)
+  );
+}
+.ln-seg-top {
+  background: linear-gradient(180deg in oklab, var(--near), var(--mid) 190%);
+}
+.ln-seg-top > * {
+  color: var(--on-tint);
+}
+.ln-seg-top b {
+  background: color-mix(in srgb, var(--on-tint) 20%, transparent);
+  color: var(--on-tint);
+}
+.ln-seg[data-quiet] {
+  flex: none;
+}
+.ln-seg[data-quiet] .ln-seg-row > * {
+  padding-inline: 13px;
+}
+/* A small choice inside a card stays neutral: the blue there belongs to the action. */
+:is(.ln-seg[data-small], .ln-seg[data-quiet]) .ln-seg-top {
+  background: var(--thumb);
+}
+:is(.ln-seg[data-small], .ln-seg[data-quiet]) .ln-seg-cast {
+  filter: drop-shadow(
+    0 0.5px 1.5px color-mix(in srgb, var(--overlay) 40%, transparent)
+  );
+}
+:is(.ln-seg[data-small], .ln-seg[data-quiet]) .ln-seg-top > * {
+  color: var(--ink);
+}
+.ln-seg[data-small] {
+  --seg-r: 8px;
+  border-radius: 11px;
+}
+.ln-seg[data-small] .ln-seg-row > * {
+  min-block-size: 32px;
+  padding-inline: 12px;
+}
+.ln-seg button {
+  transition: color 150ms ease-out;
+}
+.ln-seg button:focus-visible {
+  outline: var(--focus-width) solid var(--ring) !important;
+  outline-offset: -2px !important;
+  z-index: 1;
+}
+.ln-seg:has(button:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-seg button:hover {
+    color: var(--label);
+  }
+}
+
+/* -------------------------------------------------------------- board */
+.ln-board {
+  position: relative;
+  padding: 0 24px 18px;
+}
+/* The board's own surface, apart from what lies on it, so its lower edge can travel without laying anything out. */
+.ln-ground {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: 0 0 0 0.5px var(--hair);
+  transform-origin: 50% 0;
+}
+.ln-axis,
+.ln-row {
+  display: grid;
+  grid-template-columns: var(--name) minmax(0, 1fr) var(--future);
+}
+/* Time runs left to right in Arabic too, so what is coming stays on the right of now, beside the names. */
+:is(.ln-axis, .ln-row):dir(rtl) {
+  grid-template-columns: var(--name) var(--future) minmax(0, 1fr);
+}
+:is(.ln-axis, .ln-row):dir(rtl) > :nth-child(2) {
+  grid-area: 1 / 3;
+}
+:is(.ln-axis, .ln-row):dir(rtl) > :nth-child(3) {
+  grid-area: 1 / 2;
+}
+.ln-axis {
+  position: sticky;
+  inset-block-start: var(--bar);
+  z-index: 3;
+  margin-inline: -24px;
+  padding-inline: 24px;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--card);
+}
+.ln-axis > div {
+  position: relative;
+  block-size: 48px;
+}
+.ln-axis div span,
+.ln-axis b {
+  position: absolute;
+  top: 16px;
+  color: var(--soft);
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+.ln-axis div > span {
+  translate: -50% 0;
+  transition: opacity 160ms ease-out;
+}
+.ln-axis [data-far] {
+  translate: 0 0;
+}
+.ln-axis [data-dim='low'] {
+  opacity: 0.45;
+}
+.ln-axis [data-dim='out'] {
+  opacity: 0;
+}
+.ln-axis div > b {
+  inset-inline-end: 0;
+  translate: 50% 0;
+  z-index: 1;
+  top: 13px;
+  padding: 3px 11px;
+  border-radius: var(--radius-capsule);
+  background: var(--label);
+  color: var(--card);
+  font: var(--t-badge);
+}
+.ln-axis > div:last-child > span {
+  translate: none;
+  inset-inline-end: 0;
+}
+.ln-axis div > b[data-old] {
+  background: color-mix(in srgb, var(--sys-orange-text) 16%, var(--card));
+  color: var(--sys-orange-text);
+}
+.ln-axis div > .ln-when {
+  z-index: 1;
+  inset-inline-start: 0;
+  top: 13px;
+  translate: none;
+}
+.ln-axis div > .ln-when:where(:dir(rtl)) {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.ln-axis .ln-when > span {
+  position: static;
+  display: block;
+  padding: 3px 10px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--tint-fill) 12%, var(--card));
+  color: var(--tint-text);
+  font: var(--t-badge);
+  translate: -50% 0;
+}
+.ln-lines {
+  position: absolute;
+  inset-block: 48px 18px;
+  inset-inline-start: calc(24px + var(--name));
+  inset-inline-end: calc(24px + var(--future));
+  pointer-events: none;
+}
+.ln:dir(rtl) .ln-lines {
+  inset-inline-start: 24px;
+  inset-inline-end: calc(24px + var(--name) + var(--future));
+}
+.ln-lines i {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+}
+.ln-lines .ln-when-line {
+  inset-block: 0 auto;
+  inset-inline-start: 0;
+  height: 1px;
+  background: var(--tint-fill);
+}
+.ln-lines b {
+  position: absolute;
+  inset-block: -2px 0;
+  inset-inline-end: -1px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--label);
+}
+.ln-group {
+  position: relative;
+  padding-block-end: 10px;
+}
+.ln-group-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: calc(var(--name) - 16px);
+  min-block-size: 32px;
+  color: var(--soft);
+  font: var(--t-group);
+}
+.ln-group-name svg {
+  flex: none;
+}
+.ln-group-name[data-place] {
+  color: var(--label);
+}
+.ln-row {
+  position: relative;
+  align-items: center;
+  cursor: pointer;
+}
+/* The whole row opens it, so the whole row answers. */
+.ln-row::before {
+  content: '';
+  position: absolute;
+  inset: 0 -12px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.ln-row > * {
+  position: relative;
+}
+/* One fixed place for the tile, one line for the name: the eye runs straight down both. */
+.ln-name {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  block-size: 48px;
+  padding-inline-end: 18px;
+  font: var(--t-nav);
+}
+.ln-name > span:last-child {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A name is cut at its own end, whichever way it is written, never at the page's. */
+.ln-place {
+  display: flex;
+  gap: 0.32em;
+  min-inline-size: 0;
+}
+.ln-place > bdi {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ln-place-word {
+  flex: none;
+  opacity: 0.68;
+}
+.ln-tile {
+  background: color-mix(in srgb, currentcolor 15%, transparent);
+  color: inherit;
+  box-shadow: none;
+}
+.ln-kind-tile {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 28%;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--soft);
+}
+.ln-past {
+  display: flex;
+  justify-content: flex-end;
+  min-inline-size: 0;
+}
+/* The button is exactly the bar and its words. Nothing empty lights up. */
+.ln-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  block-size: 48px;
+  max-inline-size: 100%;
+  transition: scale 160ms var(--in);
+  transform-origin: 100% 50%;
+}
+.ln-bar:focus-visible {
+  outline: none !important;
+}
+.ln-bar:active {
+  scale: 0.985;
+}
+.ln-fill {
+  position: relative;
+  display: block;
+  flex: none;
+  block-size: 40px;
+  border-radius: 12px 3px 3px 12px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* Lit by a layer over it: only its opacity changes. */
+.ln-fill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--on-tint);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.ln-fill > .ln-say {
+  z-index: 2;
+}
+.ln-fill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0.5px 0
+    color-mix(in srgb, var(--on-tint) 44%, transparent);
+}
+.ln-fill[data-kind='fx_pending']::after {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--tint-fill) 34%, transparent);
+}
+.ln-fill[data-kind='fx_pending']::before {
+  background: var(--tint-fill);
+}
+/* Older than the scale: it comes in from beyond the edge instead of pretending to start there. */
+.ln-fill[data-over] {
+  border-start-start-radius: 0;
+  mask-image: linear-gradient(90deg, transparent, var(--label) 56px);
+}
+.ln-layer {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  border-radius: 12px 0 0 12px;
+  box-shadow:
+    inset 1px 0 0 color-mix(in srgb, var(--on-tint) 26%, transparent),
+    -10px 0 16px -6px color-mix(in srgb, var(--night) 46%, transparent);
+}
+.ln-say {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  font: var(--t-button);
+  white-space: nowrap;
+}
+.ln-wait {
+  flex: none;
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+}
+.ln-bar > .ln-say .ln-wait,
+.ln-phone > .ln-wait {
+  color: var(--soft);
+}
+.ln-fill .ln-say > [data-label] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ln-fill .ln-say {
+  block-size: 100%;
+  padding-inline: 14px;
+}
+.ln-fill .ln-wait {
+  margin-inline-start: auto;
+}
+.ln-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px 2px 7px;
+  border-radius: var(--radius-capsule);
+  background: var(--label);
+  color: var(--card);
+  font: var(--t-badge);
+}
+.ln-fill .ln-chip {
+  background: color-mix(in srgb, var(--on-tint) 20%, transparent);
+  color: var(--on-tint);
+}
+/* A full workspace is not a wait. It is how things are now, so it sits on now. */
+.ln-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  block-size: 34px;
+  inline-size: var(--w);
+  margin-inline-end: calc(var(--w) / -2);
+  white-space: nowrap;
+  border-radius: var(--radius-capsule);
+  background: var(--label);
+  color: var(--card);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 4px var(--card);
+}
+.ln-bar[data-kind='capacity'] {
+  max-inline-size: none;
+}
+.ln-due-at {
+  inline-size: 1px;
+  block-size: 40px;
+}
+.ln-future i {
+  position: relative;
+  display: block;
+  inline-size: calc(100% * var(--to));
+  block-size: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--label-3) 0 3px,
+    transparent 3px 8px
+  );
+}
+.ln-future i::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: -6px;
+  top: -5px;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2.5px var(--soft);
+}
+/* Hover lifts the bar itself; focus draws round the bar itself. */
+.ln-bar:focus-visible [data-from]:not(.ln-due-at),
+.ln-bar[data-kind='release']:focus-visible .ln-say {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 3px;
+}
+.ln-bar[data-kind='release'] .ln-say {
+  border-radius: var(--radius-sm);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-board:not([data-still]) .ln-row:hover::before {
+    opacity: 1;
+  }
+  .ln-board:not([data-still]) .ln-row:hover .ln-fill::before {
+    opacity: 0.12;
+  }
+  .ln-board:not([data-still]) .ln-row:hover .ln-pin {
+    background: color-mix(in srgb, var(--label) 84%, var(--card));
+  }
+}
+/* While the card holds the bar, the bar is not here. It leaves and returns within one frame. */
+.ln-bar[data-lifted] > :not(.ln-say) {
+  opacity: 0;
+}
+/* Once, on arrival: every bar grows out of now, as far back as it goes. */
+.ln-board[data-enter] .ln-fill {
+  animation: ln-grow 520ms var(--in) backwards;
+  animation-delay: calc(var(--n) * 28ms);
+}
+.ln-board[data-enter] :is(.ln-pin, .ln-bar > .ln-say, .ln-future i) {
+  animation: ln-fade 260ms ease-out backwards;
+  animation-delay: calc(140ms + var(--n) * 28ms);
+}
+@keyframes ln-grow {
+  from {
+    clip-path: inset(0 0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes ln-fade {
+  from {
+    opacity: 0;
+  }
+}
+.ln-rest {
+  margin-inline-start: 32px;
+}
+
+/* Nothing waiting: the same line, with what was checked. */
+.ln-calm {
+  position: relative;
+  display: grid;
+  justify-content: start;
+  padding-block: 8px;
+}
+.ln-calm li {
+  display: grid;
+  grid-template-columns: 30px auto;
+  align-items: center;
+  justify-items: start;
+  gap: 12px;
+  min-block-size: 44px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.ln-board[data-enter] .ln-calm li {
+  animation: ln-rise 420ms var(--in) backwards;
+  animation-delay: calc(var(--n) * 45ms);
+}
+.ln-calm svg {
+  justify-self: center;
+  color: var(--sys-green-text);
+}
+@keyframes ln-rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* ------------------------------------------------------------ buttons */
+.ln-go,
+.ln-second {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-block-size: 44px;
+  padding-inline: 20px;
+  border-radius: var(--radius-xl);
+  font: var(--t-go);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    scale 150ms var(--in),
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.ln-go {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.ln-go:is([data-quiet], :disabled) {
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+}
+.ln-go:disabled {
+  color: var(--soft);
+}
+.ln-second {
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+}
+:is(.ln-go, .ln-second, .ln-add):not(:disabled):active {
+  scale: 0.97;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-go:not([data-quiet], :disabled):hover {
+    background: var(--tint-fill-hover);
+  }
+  .ln-second:hover {
+    background: color-mix(in srgb, var(--label) 12%, transparent);
+  }
+  .ln-text:hover {
+    background: color-mix(in srgb, var(--tint-fill) 9%, transparent);
+  }
+}
+:is(.ln-go, .ln-second)[data-busy] {
+  pointer-events: none;
+}
+:is(.ln-go, .ln-second)[data-busy] > * {
+  opacity: 0;
+}
+:is(.ln-go, .ln-second)[data-busy]::after {
+  content: '';
+  position: absolute;
+  inline-size: 18px;
+  block-size: 18px;
+  border: 2px solid currentcolor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: ln-spin 700ms linear infinite;
+}
+@keyframes ln-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+.ln-text {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding-inline: 10px;
+  border-radius: var(--radius-lg);
+  color: var(--tint-text);
+  font: var(--t-button);
+  white-space: nowrap;
+}
+.ln-text:disabled {
+  opacity: 0.4;
+}
+
+/* -------------------------------------------------- the bar, unrolled */
+.ln-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+}
+.ln-dialog::backdrop {
+  background: none;
+}
+.ln-veil {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--workspace-canvas) 66%, transparent);
+  opacity: 0;
+}
+.ln-shade {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  border-radius: 20px;
+  transform-origin: 0 0;
+  opacity: 0;
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--overlay) 22%, transparent),
+    0 2px 6px color-mix(in srgb, var(--overlay) 14%, transparent),
+    0 28px 64px -16px color-mix(in srgb, var(--overlay) 52%, transparent);
+}
+.ln-shade:where(:dir(rtl)) {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+/* The card at its final size. A window over it opens; the card itself is never resized on the way. */
+.ln-surface {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  overflow: hidden;
+  background: var(--card);
+  will-change: transform, clip-path;
+}
+/* Where the card is wider than the past, the cloth's oldest colour goes on to the edge. */
+.ln-strip-skin {
+  position: absolute;
+  inset: 0 0 auto;
+  background: var(--far);
+  min-height: 68px;
+  overflow: hidden;
+}
+.ln-ghosts,
+.ln-was {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ln-was {
+  inset: 0 auto auto 0;
+  z-index: 3;
+  background: var(--card);
+  border-radius: 20px;
+}
+.ln-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+[data-theme='dark']
+  :is(.ln-strip-skin, .ln-strip, .ln-sheet-head)[data-kind='capacity'] {
+  background: color-mix(in srgb, var(--label) 20%, var(--card));
+  color: var(--label);
+}
+[data-theme='dark'] :is(.ln-surface, .ln-sheet-box) {
+  --card: var(--bg-grouped-tertiary);
+}
+.ln-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  min-block-size: 68px;
+  padding: 10px 14px;
+}
+.ln-panel > .ln-strip.ln-skin {
+  background: none;
+}
+.ln-strip :is(h2, .ln-strip-sub) {
+  text-wrap: pretty;
+}
+/* In its own heading a name is told in full, however long. */
+:is(.ln-strip, .ln-sheet-head) .ln-place > bdi {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ln-strip[data-kind='release'] h2 {
+  white-space: normal;
+}
+.ln-lead-tile {
+  flex: none;
+  overflow: hidden;
+}
+.ln-skin .dk-tile-ws {
+  background: color-mix(in srgb, currentcolor 18%, transparent);
+  color: inherit;
+}
+.ln-done-tile {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentcolor 20%, transparent);
+}
+.ln-strip-say {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+.ln-strip-say h2 {
+  overflow: hidden;
+  outline: none;
+  font: var(--t-card);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: visible;
+  transform-origin: 0 50%;
+}
+.ln-strip-say h2:dir(rtl) {
+  transform-origin: 100% 50%;
+}
+.ln-strip-sub {
+  overflow: hidden;
+  font: var(--t-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ln-strip-wait {
+  flex: none;
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+}
+.ln-tools {
+  display: flex;
+  flex: none;
+  margin-inline-end: -6px;
+}
+.ln-tools button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 44px;
+  border-radius: var(--radius-lg);
+  color: inherit;
+}
+.ln-tools button:disabled {
+  opacity: 0.35;
+}
+.ln-tools button:focus-visible {
+  outline: 2px solid currentcolor !important;
+  outline-offset: -3px !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-tools button:not(:disabled):hover {
+    background: color-mix(in srgb, currentcolor 16%, transparent);
+  }
+}
+.ln-roll,
+.ln-roll-in {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.ln-roll {
+  container-type: inline-size;
+}
+/* The only thing in a card that scrolls. What it holds is as wide as the card less its margins whether or not a scrollbar
+   is there: the bar takes its room from the margin, so nothing is ever pushed sideways. */
+.ln-scroll {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ln-scroll-in {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  inline-size: calc(100cqi - 40px);
+  margin-inline-start: 20px;
+  padding-block: 18px 12px;
+  /* A row still gliding to its place is not more to scroll to. Without this a scrollbar flashed whenever a card shrank. */
+  overflow-y: clip;
+  transition: opacity 200ms ease-out;
+}
+:is(.ln-panel[data-done], .ln-roll-in[inert]) .ln-scroll-in {
+  opacity: 0.35;
+}
+.ln-hint {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 60;
+}
+.ln-hint > span {
+  display: grid;
+  gap: 2px;
+  inline-size: max-content;
+  max-inline-size: min(280px, calc(100vw - 24px));
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--label);
+  color: var(--bg);
+  font: var(--t-item);
+  text-wrap: pretty;
+}
+.ln-hint > span > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ln-hint small {
+  font: var(--t-meta);
+  opacity: 0.76;
+}
+.ln-hint .dk-kbd {
+  margin-inline-end: -4px;
+  background: color-mix(in srgb, var(--bg) 18%, transparent);
+  color: inherit;
+}
+
+/* ------------------------------------------------- what a card is made of */
+.ln-ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 40px;
+}
+.ln-ask h3 {
+  font: var(--t-ask);
+  text-wrap: balance;
+}
+.ln-ask .ln-text {
+  margin-inline-end: -10px;
+}
+.ln-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ln-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 62px;
+  padding: 8px 10px;
+  margin-inline: -10px;
+  border-radius: var(--radius-2xl);
+  cursor: pointer;
+  transition:
+    background-color 140ms ease-out,
+    opacity 200ms ease-out;
+}
+.ln-pick[data-off] {
+  cursor: default;
+}
+.ln-pick[data-off] > * {
+  opacity: 0.6;
+}
+.ln-pick:has(input:checked) {
+  background: color-mix(in srgb, var(--tint-fill) 8%, transparent);
+}
+/* Neighbours that are both chosen read as one block. */
+.ln-rows li:has(input:checked) + li .ln-pick:has(input:checked) {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+.ln-rows li:has(input:checked):has(+ li input:checked) .ln-pick {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.ln-pick:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-pick:not([data-off]):not(:has(input:checked)):hover {
+    background: color-mix(in srgb, var(--label) 4%, transparent);
+  }
+}
+.ln-face {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  flex: none;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) 8%, var(--card));
+  color: var(--label);
+  font: var(--t-badge);
+}
+.ln-face[data-square] {
+  border-radius: var(--radius-xl);
+}
+.ln-face b {
+  font: 700 16px/17px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.ln-face i {
+  font: 500 11px/13px var(--font-sans);
+  font-style: normal;
+}
+.ln-tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1.5px var(--label-2-solid);
+  color: transparent;
+  transition:
+    background-color 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+.ln-tick svg {
+  scale: 0.6;
+  transition: scale 200ms var(--in);
+}
+.ln-pick input:is(:checked, :indeterminate) ~ .ln-tick {
+  background: var(--tint-fill);
+  box-shadow: none;
+  color: var(--on-tint);
+}
+.ln-pick input:is(:checked, :indeterminate) ~ .ln-tick svg {
+  scale: 1;
+}
+.ln-people {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ln-people a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 56px;
+  padding-block: 10px;
+  border-block-end: 1px solid var(--separator);
+  color: inherit;
+  text-decoration: none;
+}
+.ln-people li:last-child a {
+  border: 0;
+}
+.ln-people a:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.ln-who,
+.ln-end {
+  display: grid;
+  min-inline-size: 0;
+  font: var(--t-nav);
+}
+.ln-who {
+  flex: 1;
+}
+.ln-who > bdi {
+  justify-self: start;
+  overflow-wrap: anywhere;
+}
+.ln-who > span,
+.ln-end > span {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-end {
+  flex: none;
+  justify-items: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ln-end [data-old] {
+  color: var(--sys-red-text);
+}
+.ln-more {
+  justify-self: center;
+}
+.ln-sums {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  font-variant-numeric: tabular-nums;
+}
+/* The whole amount, and how much of it is chosen. */
+.ln-ledger {
+  display: grid;
+  gap: 10px;
+  padding-block-end: 12px;
+}
+.ln-ledger h3 {
+  margin-block-end: -8px;
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ln-ledger p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  font: var(--t-figure);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-figure);
+}
+.ln-ledger p span {
+  color: var(--tint-text);
+  font: var(--t-item);
+  letter-spacing: 0;
+  opacity: 0;
+  transition: opacity 140ms ease-out;
+}
+.ln-ledger p [data-on] {
+  opacity: 1;
+}
+.ln-ledger div > i {
+  display: block;
+  block-size: 5px;
+  margin-block-start: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+  overflow: hidden;
+}
+.ln-ledger i i {
+  display: block;
+  block-size: 100%;
+  border-radius: 3px;
+  background: var(--tint-fill);
+  transform-origin: 0 50%;
+  transition: transform 320ms var(--in);
+}
+.ln-ledger i i:dir(rtl) {
+  transform-origin: 100% 50%;
+}
+.ln-commit {
+  position: relative;
+  flex: none;
+  padding-inline: 20px;
+  background: var(--card);
+  box-shadow: 0 -0.5px 0 var(--hair);
+}
+.ln-commit [hidden] {
+  display: none;
+}
+.ln-commit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 76px;
+  padding-block: 12px 14px;
+}
+.ln-sure {
+  animation: ln-fade 180ms ease-out;
+}
+.ln-commit-row > .ln-second:only-child {
+  margin-inline-start: auto;
+}
+.ln-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-block-start: 14px;
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ln-day input {
+  min-block-size: 38px;
+  padding-inline: 10px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--label);
+  font: var(--t-item);
+}
+.ln-tally {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-tally > :is(b, .ln-sums) {
+  color: var(--label);
+  font: var(--t-card);
+}
+.ln-nudge {
+  color: var(--sys-orange-text);
+  font: var(--t-item);
+}
+.ln-nudge:empty {
+  display: none;
+}
+.ln-commit .ln-open {
+  margin-inline-start: -10px;
+}
+.ln-soft {
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ln-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-xl);
+  background: var(--tinted-orange);
+  font: var(--t-item);
+}
+.ln-note svg {
+  flex: none;
+  color: var(--sys-orange-text);
+}
+
+/* registrations: the way out of a full workspace */
+.ln-room {
+  display: grid;
+  gap: 4px;
+  margin: -4px -6px 12px;
+  padding: 16px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--label) 5%, transparent);
+}
+.ln-room h3 {
+  font: var(--t-ask);
+}
+.ln-room p {
+  color: var(--soft);
+  font: var(--t-body);
+}
+.ln-room > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block-start: 10px;
+}
+
+/* capacity: the room itself */
+.ln-seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15px, 1fr));
+  gap: 7px;
+  padding-block: 8px 10px;
+}
+.ln-seats i {
+  aspect-ratio: 1;
+  max-inline-size: 18px;
+  border-radius: 34%;
+  background: var(--label);
+}
+.ln-seats [data-is='held'],
+.ln-key [data-is='held']::before {
+  background: var(--tint-fill);
+}
+.ln-seats [data-is='open'],
+.ln-key [data-is='open']::before {
+  background: color-mix(in srgb, var(--tint-fill) 10%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--tint-fill);
+}
+.ln-seats :not([data-is='taken']) {
+  animation: ln-seat 260ms var(--in) backwards;
+  animation-delay: calc(var(--n) * 14ms);
+}
+.ln-seats [data-is='none'] {
+  animation: none;
+  visibility: hidden;
+}
+@keyframes ln-seat {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.ln-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--soft);
+  font: var(--t-item);
+  font-variant-numeric: tabular-nums;
+}
+.ln-key li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.ln-key [data-is]::before {
+  content: '';
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 34%;
+}
+.ln-key [data-is='taken']::before {
+  background: var(--label);
+}
+.ln-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-block: 4px 10px;
+}
+.ln-stepper {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+}
+.ln-stepper button {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 48px;
+  border-radius: var(--radius-xl);
+}
+.ln-stepper button:disabled {
+  opacity: 0.3;
+}
+.ln-stepper input {
+  inline-size: 72px;
+  block-size: 48px;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: 650 20px/26px var(--font-sans); /* sectionTitle */
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ln-stepper:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+}
+.ln-stepper input:focus-visible {
+  outline: none;
+}
+.ln-stepper input[aria-invalid] {
+  color: var(--sys-orange-text);
+}
+.ln-adds {
+  display: flex;
+  gap: 6px;
+}
+.ln-add {
+  min-block-size: 40px;
+  padding-inline: 14px;
+  border-radius: var(--radius-xl);
+  color: var(--soft);
+  font: var(--t-button);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 16%, transparent);
+  transition:
+    scale 150ms var(--in),
+    color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+.ln-add[aria-pressed='true'] {
+  color: var(--tint-text);
+  box-shadow: inset 0 0 0 2px var(--tint-fill);
+}
+
+/* payroll: a payslip per person, in columns that add up */
+.ln-part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block-start: 6px;
+}
+.ln-part + .ln-part {
+  margin-block-start: 6px;
+  border-block-start: 0.5px solid var(--hair);
+}
+.ln-pick-all {
+  min-block-size: 48px;
+}
+.ln-pick-all .ln-who,
+.ln-pick-all .ln-sums {
+  font: var(--t-button);
+}
+.ln-pay,
+.ln-slip-base,
+.ln-slip-by,
+.ln-cols > * {
+  flex: none;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ln-pay:where(:dir(rtl)),
+.ln-slip-base:where(:dir(rtl)),
+.ln-slip-by:where(:dir(rtl)),
+.ln-cols > *:where(:dir(rtl)) {
+  text-align: start;
+}
+.ln-slip-base,
+.ln-cols > :first-child {
+  inline-size: 104px;
+}
+.ln-slip-by,
+.ln-cols > :nth-child(2) {
+  inline-size: 132px;
+}
+.ln-pay,
+.ln-cols > :last-child {
+  min-inline-size: 124px;
+}
+/* Figures line up on their own decimals, in both directions of the page. */
+.ln-pick-all .ln-sums {
+  direction: ltr;
+  justify-content: flex-end;
+  min-inline-size: 124px;
+}
+.ln-slip-base,
+.ln-slip-by {
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ln-pay {
+  font: var(--t-nav);
+}
+.ln-cols {
+  display: flex;
+  justify-content: flex-end;
+  gap: 14px;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+
+/* rates: the sum with its missing number left open */
+.ln-rate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-block: 8px 10px;
+  padding-block: 20px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--tint-fill) 7%, transparent);
+  font: var(--t-section);
+}
+.ln-rate i {
+  inline-size: 92px;
+  block-size: 44px;
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--tint-fill) 50%, transparent);
+}
+.ln-says {
+  color: var(--soft);
+  font: var(--t-body);
+  text-wrap: pretty;
+}
+.ln-facts {
+  display: grid;
+  margin: 8px 0 0;
+}
+.ln-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 40px;
+  border-block-start: 0.5px solid var(--hair);
+  font: var(--t-item);
+}
+.ln-facts dt {
+  color: var(--soft);
+}
+.ln-facts dd {
+  margin: 0;
+  font: var(--t-button);
+  font-variant-numeric: tabular-nums;
+}
+.ln-due {
+  display: grid;
+  gap: 2px;
+  padding-block-end: 8px;
+}
+.ln-due :is(h3, span) {
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ln-due p {
+  font: var(--t-figure);
+  letter-spacing: var(--track-figure);
+}
+.ln-due p::first-letter {
+  text-transform: uppercase;
+}
+.ln-rate-says {
+  display: grid;
+  gap: 6px;
+  padding-block-end: 8px;
+}
+.ln-rate-says h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  font: var(--t-ask);
+}
+.ln-rate-says h3 span {
+  color: var(--soft);
+  font: var(--t-item);
+}
+/* names that did not load: their places, kept */
+.ln-missing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 40px;
+  font: var(--t-body);
+}
+.ln-missing svg {
+  flex: none;
+  color: var(--sys-orange-text);
+}
+.ln-pick[data-bone] {
+  cursor: default;
+}
+.ln-pick[data-bone] .ln-who {
+  gap: 9px;
+}
+.ln-hole {
+  flex: none;
+  block-size: 11px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+}
+.ln-hole[data-tick] {
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 8px;
+}
+.ln-hole[data-tile] {
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: var(--radius-xl);
+}
+.ln-rows[data-busy] .ln-hole {
+  animation: ln-breathe 700ms ease-in-out infinite alternate;
+}
+
+/* ----------------------------------------------------------- the snack */
+.ln-snack-slot {
+  position: fixed;
+  z-index: 20;
+  inset-block-end: 24px;
+  inset-inline: var(--ln-side, 0) 0;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.ln-snack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: calc(100vw - 32px);
+  min-block-size: 52px;
+  padding: 4px 8px 4px 16px;
+  border-radius: var(--radius-2xl);
+  background: var(--label);
+  color: var(--card);
+  font: var(--t-item);
+  box-shadow: 0 12px 32px -8px
+    color-mix(in srgb, var(--overlay) 60%, transparent);
+  pointer-events: auto;
+}
+.ln-snack:dir(rtl) {
+  padding: 4px 16px 4px 8px;
+}
+.ln-snack > svg {
+  flex: none;
+}
+.ln-snack p {
+  padding-inline-end: 8px;
+}
+.ln-snack b {
+  font-weight: 650;
+}
+.ln-snack p span {
+  opacity: 0.72;
+}
+.ln-snack button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 40px;
+  padding-inline: 12px;
+  border-radius: var(--radius-lg);
+  color: inherit;
+  font: var(--t-button);
+  white-space: nowrap;
+}
+.ln-snack button:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-snack button:hover {
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+  }
+}
+
+/* ------------------------------------------------- loading and failed */
+.ln-bone {
+  display: inline-block;
+  max-inline-size: 100%;
+  block-size: 14px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+  animation: ln-breathe 1.4s ease-in-out infinite alternate;
+}
+@keyframes ln-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+.ln-bone-seg {
+  block-size: 44px;
+  inline-size: 620px;
+  border-radius: 14px;
+}
+.ln-bone-tile {
+  inline-size: 30px;
+  block-size: 30px;
+}
+.ln-bone-bar {
+  block-size: 40px;
+  border-radius: 12px 3px 3px 12px;
+}
+.ln-board[data-bone] {
+  padding-block-start: 48px;
+}
+.ln-board:is([data-bone], .ln-lost-board) {
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+}
+.ln-lost-board {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding-block: 0 72px;
+  text-align: center;
+}
+.ln-lost-board h2 {
+  font: var(--t-section);
+}
+.ln-lost-board p {
+  max-inline-size: 46ch;
+  margin-block-end: 12px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.ln-cutline {
+  display: grid;
+  gap: 18px;
+  block-size: 132px;
+  margin-block-end: 20px;
+}
+.ln-cutline i {
+  inline-size: 2px;
+  background: linear-gradient(transparent, var(--label));
+}
+.ln-cutline i + i {
+  translate: 9px 0;
+  background: linear-gradient(var(--label), transparent);
+}
+
+/* ------------------------------------------------------ narrow desktop */
+@media (max-width: 1500px) {
+  .ln {
+    --name: 244px;
+    --future: 124px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .ln {
+    --name: 196px;
+    --future: 104px;
+    padding-inline: 20px;
+  }
+  .ln-axis [data-thin] {
+    display: none;
+  }
+  .ln-seg:not([data-small], [data-quiet]) .ln-seg-row > * {
+    padding-inline: 11px;
+  }
+}
+
+/* -------------------------------------------------------------- phones
+   Each row keeps its words on top and lays its stretch of time underneath, edge to edge, on one shared scale. */
+@media (max-width: 1023px) {
+  .ln,
+  .ln-dialog,
+  .ln-sheet {
+    --t-body: 400 16px/24px var(--font-sans);
+    --t-go: 600 16px/22px var(--font-sans);
+    --t-figure: 700 26px/29px var(--font-sans);
+    --t-ask: 650 16px/21px var(--font-sans);
+  }
+  :is(.ln, .ln-dialog, .ln-sheet):lang(ar) {
+    --t-body: 400 18px/28px var(--font-sans);
+    --t-go: 600 18px/28px var(--font-sans);
+    --t-figure: 700 27px/35px var(--font-sans);
+    --t-ask: 650 18px/27px var(--font-sans);
+  }
+  .ln {
+    gap: 16px;
+    padding: 12px 16px 28px;
+  }
+  .ln-head {
+    gap: 14px;
+  }
+  .ln-mark {
+    inline-size: 52px;
+    block-size: 52px;
+  }
+  .ln-mark-bars {
+    inset: 13px 15px 13px 10px;
+  }
+  .ln-head {
+    flex-wrap: wrap;
+  }
+  .ln-head-says {
+    flex: 1;
+  }
+  .ln-fresh {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .ln-fresh p {
+    flex: 1;
+  }
+  .ln-fresh .ln-fresh-good {
+    justify-content: flex-start;
+  }
+  .ln-controls {
+    gap: 8px;
+  }
+  .ln-controls > .ln-seg:first-child {
+    flex: 1;
+  }
+  .ln-controls > .ln-seg:last-child {
+    flex: none;
+  }
+  .ln-seg-row > * {
+    min-block-size: 44px;
+  }
+  .ln-seg[data-small] .ln-seg-row > * {
+    min-block-size: 44px;
+  }
+  .ln-seg[data-quiet] .ln-seg-row > * {
+    padding-inline: 11px;
+  }
+  .ln-board {
+    padding: 0 16px 8px;
+  }
+  .ln-ground {
+    border-radius: var(--radius-3xl);
+  }
+  .ln-axis {
+    display: block;
+    position: static;
+    margin: 0;
+    padding: 0;
+  }
+  .ln-axis > :not(div:nth-child(2)) {
+    display: none;
+  }
+  .ln-axis > div {
+    block-size: 40px;
+    background: none;
+  }
+  .ln-axis div > span {
+    top: 12px;
+  }
+  .ln-axis div > b {
+    top: 9px;
+    translate: 0 0;
+  }
+  .ln-axis [data-thin] {
+    display: none;
+  }
+  .ln-lines {
+    display: none;
+  }
+  .ln-axis + .ln-lines + .ln-group {
+    padding-block-start: 6px;
+  }
+  .ln-group {
+    padding-block-end: 12px;
+  }
+  .ln-group-name {
+    inline-size: 100%;
+  }
+  .ln-row {
+    display: block;
+  }
+  .ln-row::before {
+    display: none;
+  }
+  .ln-phone {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    inline-size: 100%;
+    padding-block: 8px 12px;
+    text-align: start;
+    transition: scale 160ms var(--in);
+  }
+  .ln-phone:active {
+    scale: 0.985;
+  }
+  .ln-phone:focus-visible {
+    outline-offset: 3px;
+    border-radius: var(--radius-lg);
+  }
+  .ln-phone .ln-name {
+    display: contents;
+  }
+  .ln-phone .ln-name > :first-child {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .ln-phone .ln-kind-tile {
+    inline-size: 36px;
+    block-size: 36px;
+  }
+  .ln-phone .ln-name > span:last-child {
+    grid-area: 1 / 2;
+    font: var(--t-card);
+  }
+  .ln-phone-say {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+    grid-area: 2 / 2 / 3 / 4;
+    color: var(--soft);
+    font: var(--t-item);
+  }
+  .ln-phone > .ln-wait {
+    grid-area: 1 / 3;
+    font: var(--t-item);
+    color: var(--label);
+  }
+  .ln-pin {
+    grid-area: 1 / 3 / 3 / 4;
+    margin: 0;
+    inline-size: auto;
+    padding-inline: 12px;
+  }
+  .ln-phone-track {
+    position: relative;
+    grid-area: 3 / 1 / 4 / 4;
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: 10px;
+    border-radius: 5px 2px 2px 5px;
+    background: color-mix(in srgb, var(--label) 6%, transparent);
+  }
+  .ln-phone-track .ln-fill {
+    block-size: 10px;
+    border-radius: 5px 2px 2px 5px;
+  }
+  .ln-text {
+    min-block-size: 44px;
+  }
+  .ln-rest {
+    margin-inline-start: 38px;
+  }
+  .ln-calm li {
+    grid-template-columns: 36px auto;
+  }
+  .ln-snack-slot {
+    inset-block-end: calc(130px + env(safe-area-inset-bottom));
+  }
+  .ln-snack button {
+    min-block-size: 44px;
+  }
+  .ln-bone-bar {
+    display: none;
+  }
+  .ln-board[data-bone] {
+    padding-block-start: 16px;
+  }
+
+  /* the sheet */
+  .ln-sheet {
+    position: fixed;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    overflow: hidden;
+  }
+  .ln-sheet::backdrop {
+    background: none;
+  }
+  .ln-sheet .ln-veil {
+    background: color-mix(in srgb, var(--overlay) 44%, transparent);
+  }
+  .ln-sheet-box {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    max-block-size: 92dvh;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    background: var(--card);
+    will-change: transform;
+  }
+  /* Pulled up past its end it gives a little, and what shows below is still the sheet. */
+  .ln-sheet-box::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    block-size: 50dvh;
+    background: var(--card);
+  }
+  .ln-sheet .ln-commit {
+    padding-block-end: env(safe-area-inset-bottom);
+  }
+  .ln-sheet-grip {
+    flex: none;
+    touch-action: none;
+    user-select: none;
+  }
+  .ln-grab {
+    position: absolute;
+    top: 8px;
+    inset-inline-start: calc(50% - 18px);
+    inline-size: 36px;
+    block-size: 5px;
+    border-radius: 3px;
+    background: color-mix(in srgb, currentcolor 45%, transparent);
+  }
+  .ln-grab:where(:dir(rtl)) {
+    inset-inline-start: auto;
+    inset-inline-end: calc(50% - 18px);
+  }
+  .ln-sheet-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    isolation: isolate;
+    padding: 28px 16px 16px;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    overflow: hidden;
+  }
+  .ln-sheet-head .ln-cloth {
+    z-index: -1;
+    width: 100%;
+  }
+  .ln-sheet-x {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 44px;
+    block-size: 44px;
+    margin-inline: -4px -10px;
+    border-radius: var(--radius-xl);
+    color: inherit;
+  }
+  .ln-sheet-x:focus-visible {
+    outline: 2px solid currentcolor !important;
+    outline-offset: -4px !important;
+  }
+  .ln-sheet-head h2 {
+    white-space: normal;
+  }
+  .ln-sheet-head .ln-strip-sub {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+  }
+  .ln-scroll-in {
+    inline-size: calc(100cqi - 32px);
+    margin-inline-start: 16px;
+    padding-block-start: 14px;
+  }
+  .ln-commit {
+    padding-inline: 16px;
+  }
+  /* A payslip folds: what is paid stands on the right, how it came about underneath the name. */
+  .ln-cols {
+    display: none;
+  }
+  .ln-part[data-slip] .ln-rows .ln-pick {
+    display: grid;
+    grid-template-columns: 24px auto minmax(0, 1fr) auto;
+    column-gap: 14px;
+  }
+  .ln-part[data-slip] .ln-rows .ln-tick {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .ln-part[data-slip] .ln-rows .ln-who {
+    grid-area: 1 / 2 / 2 / 4;
+  }
+  .ln-part[data-slip] .ln-rows .ln-pay {
+    grid-area: 1 / 4;
+  }
+  .ln-slip-base {
+    grid-area: 2 / 2;
+    inline-size: auto;
+  }
+  .ln-slip-by {
+    grid-area: 2 / 3 / 3 / 5;
+    justify-self: start;
+    inline-size: auto;
+    margin-inline-start: -6px;
+  }
+  .ln-commit-row {
+    flex-wrap: wrap;
+  }
+  .ln-commit-row .ln-go,
+  .ln-commit-row > .ln-second {
+    flex: 1 1 auto;
+    min-block-size: 50px;
+  }
+  .ln-commit-row:has(.ln-tally) .ln-tally {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+  }
+  .ln-room .ln-go {
+    flex: 1 1 100%;
+    min-block-size: 50px;
+  }
+  .ln-room .ln-seg {
+    inline-size: 100%;
+  }
+  .ln-room .ln-seg :is(.ln-seg-in) {
+    inline-size: 100%;
+  }
+  .ln-room .ln-seg-row > * {
+    flex: 1;
+  }
+  .ln-day input,
+  .ln-add {
+    min-block-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.ln, .ln-dialog, .ln-sheet) :is(*, *::after) {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+  .ln-dialog[open] {
+    animation: ln-fade 160ms ease-out;
+  }
+}
+@media (forced-colors: active) {
+  .ln-fill,
+  .ln-pin,
+  .ln-seg button[aria-checked='true'],
+  .ln-surface {
+    border: 1px solid CanvasText;
+  }
+}

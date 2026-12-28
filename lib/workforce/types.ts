@@ -21,6 +21,8 @@ export type TrainerCheckinRow = {
   /** Display name of the reviewer (FR-030 records the actual actor); null when unreadable. */
   followup_actor_name?: string | null;
   followup_at: string | null;
+  /** The platform owner did not accept this follow-up, in their own words. */
+  rejected_reason?: string;
   answer_history: Array<{ answers: Record<string, unknown> }>;
   followup_history: Array<{
     status: FollowupStatus;

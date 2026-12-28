@@ -1,0 +1,195 @@
+.lt {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.lt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--lt-still) center / 100% 100% no-repeat;
+}
+.lt[data-live]::after {
+  content: none;
+}
+.lt canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.lt:dir(rtl) {
+  scale: -1 1;
+}
+.lt[data-form='wide'][data-scene='shot'] {
+  --lt-still: url('/platform-owner/releases/light/shot.wide.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='wide'][data-scene='shot'] {
+  --lt-still: url('/platform-owner/releases/light/shot.wide.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='wide'][data-scene='shot'] {
+  --lt-still: url('/platform-owner/releases/light/shot.wide.light.webp');
+}
+.lt[data-form='wide'][data-scene='tall'] {
+  --lt-still: url('/platform-owner/releases/light/tall.wide.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='wide'][data-scene='tall'] {
+  --lt-still: url('/platform-owner/releases/light/tall.wide.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='wide'][data-scene='tall'] {
+  --lt-still: url('/platform-owner/releases/light/tall.wide.light.webp');
+}
+.lt[data-form='wide'][data-scene='film'] {
+  --lt-still: url('/platform-owner/releases/light/film.wide.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='wide'][data-scene='film'] {
+  --lt-still: url('/platform-owner/releases/light/film.wide.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='wide'][data-scene='film'] {
+  --lt-still: url('/platform-owner/releases/light/film.wide.light.webp');
+}
+.lt[data-form='wide'][data-scene='words'] {
+  --lt-still: url('/platform-owner/releases/light/words.wide.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='wide'][data-scene='words'] {
+  --lt-still: url('/platform-owner/releases/light/words.wide.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='wide'][data-scene='words'] {
+  --lt-still: url('/platform-owner/releases/light/words.wide.light.webp');
+}
+.lt[data-form='wide'][data-scene='points'] {
+  --lt-still: url('/platform-owner/releases/light/points.wide.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='wide'][data-scene='points'] {
+  --lt-still: url('/platform-owner/releases/light/points.wide.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='wide'][data-scene='points'] {
+  --lt-still: url('/platform-owner/releases/light/points.wide.light.webp');
+}
+.lt[data-form='wide'][data-scene='notice'] {
+  --lt-still: url('/platform-owner/releases/light/notice.wide.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='wide'][data-scene='notice'] {
+  --lt-still: url('/platform-owner/releases/light/notice.wide.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='wide'][data-scene='notice'] {
+  --lt-still: url('/platform-owner/releases/light/notice.wide.light.webp');
+}
+.lt[data-form='wide'][data-scene='tour'] {
+  --lt-still: url('/platform-owner/releases/light/tour.wide.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='wide'][data-scene='tour'] {
+  --lt-still: url('/platform-owner/releases/light/tour.wide.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='wide'][data-scene='tour'] {
+  --lt-still: url('/platform-owner/releases/light/tour.wide.light.webp');
+}
+.lt[data-form='tall'][data-scene='shot'] {
+  --lt-still: url('/platform-owner/releases/light/shot.tall.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='tall'][data-scene='shot'] {
+  --lt-still: url('/platform-owner/releases/light/shot.tall.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='tall'][data-scene='shot'] {
+  --lt-still: url('/platform-owner/releases/light/shot.tall.light.webp');
+}
+.lt[data-form='tall'][data-scene='tall'] {
+  --lt-still: url('/platform-owner/releases/light/tall.tall.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='tall'][data-scene='tall'] {
+  --lt-still: url('/platform-owner/releases/light/tall.tall.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='tall'][data-scene='tall'] {
+  --lt-still: url('/platform-owner/releases/light/tall.tall.light.webp');
+}
+.lt[data-form='tall'][data-scene='film'] {
+  --lt-still: url('/platform-owner/releases/light/film.tall.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='tall'][data-scene='film'] {
+  --lt-still: url('/platform-owner/releases/light/film.tall.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='tall'][data-scene='film'] {
+  --lt-still: url('/platform-owner/releases/light/film.tall.light.webp');
+}
+.lt[data-form='tall'][data-scene='words'] {
+  --lt-still: url('/platform-owner/releases/light/words.tall.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='tall'][data-scene='words'] {
+  --lt-still: url('/platform-owner/releases/light/words.tall.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='tall'][data-scene='words'] {
+  --lt-still: url('/platform-owner/releases/light/words.tall.light.webp');
+}
+.lt[data-form='tall'][data-scene='points'] {
+  --lt-still: url('/platform-owner/releases/light/points.tall.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='tall'][data-scene='points'] {
+  --lt-still: url('/platform-owner/releases/light/points.tall.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='tall'][data-scene='points'] {
+  --lt-still: url('/platform-owner/releases/light/points.tall.light.webp');
+}
+.lt[data-form='tall'][data-scene='notice'] {
+  --lt-still: url('/platform-owner/releases/light/notice.tall.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='tall'][data-scene='notice'] {
+  --lt-still: url('/platform-owner/releases/light/notice.tall.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='tall'][data-scene='notice'] {
+  --lt-still: url('/platform-owner/releases/light/notice.tall.light.webp');
+}
+.lt[data-form='tall'][data-scene='tour'] {
+  --lt-still: url('/platform-owner/releases/light/tour.tall.light.webp');
+}
+:is([data-theme='dark'], [data-scope-theme='dark'])
+  .lt[data-form='tall'][data-scene='tour'] {
+  --lt-still: url('/platform-owner/releases/light/tour.tall.dark.webp');
+}
+[data-scope-theme='light'] .lt[data-form='tall'][data-scene='tour'] {
+  --lt-still: url('/platform-owner/releases/light/tour.tall.light.webp');
+}
+.lt[data-form='cover'][data-scene='shot'] {
+  --lt-still: url('/platform-owner/releases/light/shot.cover.dark.webp');
+}
+.lt[data-form='cover'][data-scene='tall'] {
+  --lt-still: url('/platform-owner/releases/light/tall.cover.dark.webp');
+}
+.lt[data-form='cover'][data-scene='film'] {
+  --lt-still: url('/platform-owner/releases/light/film.cover.dark.webp');
+}
+.lt[data-form='cover'][data-scene='words'] {
+  --lt-still: url('/platform-owner/releases/light/words.cover.dark.webp');
+}
+.lt[data-form='cover'][data-scene='points'] {
+  --lt-still: url('/platform-owner/releases/light/points.cover.dark.webp');
+}
+.lt[data-form='cover'][data-scene='notice'] {
+  --lt-still: url('/platform-owner/releases/light/notice.cover.dark.webp');
+}
+.lt[data-form='cover'][data-scene='tour'] {
+  --lt-still: url('/platform-owner/releases/light/tour.cover.dark.webp');
+}
+.lt[data-scene='stage'] {
+  --lt-still: none;
+}
+/* Where the stage cannot draw its light, each app that gets the update has its own. */
+.sg:has(.lt[data-scene='stage'][data-none]) .sg-fall[data-gets] {
+  box-shadow:
+    0 0 70px 14px rgb(62 163 225 / 0.72),
+    0 0 160px 30px rgb(62 163 225 / 0.4);
+}

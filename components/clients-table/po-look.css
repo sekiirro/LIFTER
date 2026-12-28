@@ -1,0 +1,407 @@
+/* The Platform Owner's reading of the clients table, and the export dialog. Only under .ct-po and .cd: every other portal keeps its own.
+   Type: LIFTER v5 roles through the shell's --t-*. Colour, radius: shipped tokens. */
+.ct-po {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.ct-po .ct-scroll {
+  --ct-row-bg: var(--bg-grouped-secondary);
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--bg-grouped-secondary);
+  box-shadow:
+    0 0 0 0.5px var(--separator),
+    0 14px 28px -20px color-mix(in srgb, var(--label) 22%, transparent);
+}
+.ct-po .ct-head {
+  min-block-size: 44px;
+  background: transparent;
+  border-block-end: 0;
+  color: var(--label-2-solid);
+  font: var(--t-meta);
+  font-weight: 550;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.ct-po .ct-head .ct-cell-client {
+  background: var(--bg-grouped-secondary);
+}
+.ct-po .ct-hcell {
+  position: relative;
+}
+.ct-po .ct-head .ct-cell-client {
+  position: sticky;
+}
+.ct-po .ct-grip {
+  position: absolute;
+  inset-inline-start: -20px;
+  opacity: 0;
+}
+.ct-po .ct-sort {
+  padding-inline-start: 0;
+  margin-inline-start: 0;
+}
+.ct-po .ct-scroll[data-none] .ct-table {
+  display: none;
+}
+.ct-po .ct-state-title {
+  font: var(--t-section);
+}
+.ct-po .ct-state-body {
+  font: var(--t-item);
+}
+.ct-po .ct-footer {
+  min-block-size: 44px;
+}
+.ct-po .ct-footer-meta {
+  font: var(--t-meta);
+}
+.ct-po .ct-hcell:hover .ct-grip,
+.ct-po .ct-grip:focus-visible,
+.ct-po .ct-hcell[data-dragging] .ct-grip {
+  opacity: 1;
+}
+.ct-po .ct-body .ct-row {
+  min-block-size: 60px;
+  font: var(--t-item);
+  cursor: pointer;
+}
+.ct-po .ct-body > .ct-rowwrap + .ct-rowwrap > .ct-row {
+  border-block-start-color: color-mix(
+    in srgb,
+    var(--separator) 60%,
+    transparent
+  );
+}
+.ct-po .ct-body .ct-row:is(:hover, :focus-within, [data-back]) {
+  --ct-row-bg: color-mix(in srgb, var(--label) 4%, var(--bg-grouped-secondary));
+}
+.ct-po .ct-name {
+  order: -1;
+  font: var(--t-item);
+  font-weight: 650;
+  min-block-size: 0;
+  line-height: 20px;
+}
+.ct-po:lang(ar) .ct-name,
+:lang(ar) .ct-po .ct-name {
+  line-height: 26px;
+}
+.ct-po .ct-action {
+  background: var(--fill-3);
+  color: var(--label);
+}
+.ct-po .ct-head .ct-hcell:not(.ct-cell-client) .ct-sort,
+.ct-po .ct-hlabel {
+  padding: 0;
+  margin: 0;
+}
+.ct-po .ct-username {
+  font: var(--t-meta);
+}
+.ct-po .ct-client {
+  gap: 0;
+}
+.ct-po .ct-client[data-twin] .ct-username {
+  color: var(--label);
+  font-weight: 600;
+}
+.ct-po .ct-ws-pill {
+  min-block-size: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--t-item);
+  color: var(--label-2-solid);
+}
+.ct-po a.ct-ws-pill:hover {
+  background: none;
+  color: var(--tint-text);
+}
+.ct-po [data-col='package'] .ct-pill {
+  justify-content: flex-start;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: var(--label);
+  font: var(--t-item);
+}
+.ct-po [data-col='package'] .ct-pill [data-slot^='flip-'] {
+  justify-content: flex-start;
+}
+.ct-po .ct-trainer,
+.ct-po .ct-joined {
+  font: var(--t-item);
+  color: var(--label-2-solid);
+}
+.cp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.cp-status i {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-gray);
+}
+.cp-status[data-tone='green'] i {
+  background: var(--sys-green);
+}
+.cp-status[data-tone='red'] i {
+  background: var(--sys-red);
+}
+.cp-status[data-tone='yellow'] i {
+  background: var(--sys-orange);
+}
+.cp-status[data-tone='blue'] i {
+  background: var(--tint-fill);
+}
+.cp-status[data-tone='cyan'] i {
+  background: var(--sys-cyan);
+}
+.cp-status[data-tone='purple'] i {
+  background: var(--sys-purple);
+}
+.cp-two {
+  display: grid;
+  line-height: 19px;
+  font-variant-numeric: tabular-nums;
+}
+.cp-two small {
+  color: var(--label-2-solid);
+  font: var(--t-meta);
+}
+.cp-two small[data-tone='red'] {
+  color: var(--sys-red-text);
+  font-weight: 600;
+}
+.cp-two small[data-tone='orange'] {
+  color: var(--sys-orange-text);
+  font-weight: 600;
+}
+/* The week in small. No light here: that belongs to the client's own page. */
+.cp-need {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.cp-pair {
+  --blue: #2475c4;
+  --deep: #1a5cac;
+  display: grid;
+  flex: none;
+  grid-template-rows: 15px 11px;
+  inline-size: 18px;
+}
+.cp-pair i {
+  background: color-mix(in oklab, var(--blue) 34%, var(--bg-grouped-secondary));
+  border-radius: 5px 5px 0 0;
+}
+.cp-pair i:last-child {
+  background: color-mix(in oklab, var(--deep) 50%, var(--bg-grouped-secondary));
+  border-radius: 0 0 5px 5px;
+}
+.cp-pair:is([data-is='open'], [data-is='late']) {
+  gap: 2px;
+}
+.cp-pair:is([data-is='open'], [data-is='late']) i {
+  background: var(--blue);
+  border-radius: 5px;
+}
+.cp-pair:is([data-is='open'], [data-is='late']) i:last-child {
+  background: none;
+  box-shadow: inset 0 0 0 1.75px var(--blue);
+}
+[data-theme='dark']
+  .cp-pair:is([data-is='open'], [data-is='late'])
+  i:last-child {
+  box-shadow: inset 0 0 0 1.75px #3ea3e1;
+}
+.cp-pair[data-is='empty'] {
+  gap: 2px;
+}
+.cp-pair[data-is='empty'] i {
+  border-radius: 5px;
+  background: var(--fill-3);
+}
+.cp-pair[data-is='ice'] i {
+  border-radius: 5px 5px 0 0;
+  background: repeating-linear-gradient(
+    115deg,
+    var(--fill-2) 0 3px,
+    transparent 3px 6px
+  );
+}
+.cp-pair[data-is='ice'] i:last-child {
+  border-radius: 0 0 5px 5px;
+}
+.cp-quiet {
+  color: var(--label-2-solid);
+}
+.ct-po .ct-tokens {
+  --color-background-body: var(--bg-grouped-secondary);
+  --color-background-surface: var(--bg-grouped-secondary);
+}
+.ct-po .ct-tool,
+.ct-po .ct-toolbar-actions [aria-haspopup='menu']:not([role^='menuitem']) {
+  border: 0;
+  background: var(--fill-3);
+  box-shadow: none;
+  font: var(--t-button);
+  border-radius: var(--radius-lg);
+}
+.ct-po .ct-tool svg {
+  flex: none;
+}
+.ct-po .ct-head .ct-cell-client {
+  gap: 0;
+}
+.ct-po .ct-trainer-btn {
+  margin-inline-start: -8px;
+  max-inline-size: calc(100% + 16px);
+}
+.ct-po .ct-trainer-btn .ct-trainer {
+  flex: 0 1 auto;
+  max-inline-size: none;
+}
+.ct-po .ct-chip {
+  font: var(--t-meta);
+}
+
+@media (max-width: 767px) {
+  .ct-po .ct-table {
+    min-inline-size: 0;
+  }
+  .ct-po .ct-toolbar-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    inline-size: 100%;
+  }
+  .ct-po .ct-toolbar-actions > *,
+  .ct-po .ct-toolbar-actions [aria-haspopup='menu']:not([role^='menuitem']) {
+    inline-size: 100%;
+    justify-content: center;
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .ct-po .ct-name {
+    white-space: normal;
+  }
+  .ct-po .ct-name > bdi {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .ct-po .ct-head {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: 12px;
+  }
+  .ct-po .ct-head > * {
+    flex: none;
+  }
+  .ct-po .ct-head .ct-cell-client {
+    position: static;
+    margin: 0;
+    padding: 0;
+  }
+  .ct-po
+    .ct-head
+    :is(
+      .ct-grip,
+      .ct-resize,
+      [data-col='trainer'],
+      [data-col='joined'],
+      [data-col='workspace'],
+      [data-col='actions'],
+      .ct-cell-client .ct-hlabel
+    ) {
+    display: none;
+  }
+  .ct-po
+    .ct-head
+    :is(
+      [data-col='trainer'],
+      [data-col='joined'],
+      [data-col='workspace'],
+      [data-col='actions']
+    ):is(.ct-hcell) {
+    display: none;
+  }
+  .ct-po .ct-head .ct-sort {
+    min-block-size: 44px;
+    padding-inline: 8px;
+  }
+  .ct-po .ct-body .ct-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    padding: 12px;
+    align-items: start;
+  }
+  .ct-po .ct-body .ct-cell {
+    display: block;
+  }
+  .ct-po .ct-body .ct-cell-client {
+    display: contents;
+  }
+  .ct-po .ct-body .ct-cell-client .ct-select {
+    grid-area: 1 / 1 / span 3;
+  }
+  .ct-po .ct-body .ct-client {
+    grid-area: 1 / 2;
+  }
+  .ct-po .ct-body .ct-client-ws {
+    font: var(--t-meta);
+    color: var(--label-2-solid);
+  }
+  .ct-po .ct-body [data-col='status'] {
+    grid-area: 1 / 3;
+  }
+  .ct-po .ct-body [data-col='package'] {
+    grid-area: 2 / 2;
+  }
+  .ct-po .ct-body [data-col='package'] .ct-pill {
+    color: var(--label-2-solid);
+  }
+  .ct-po .ct-body [data-col='expiry'] {
+    grid-area: 2 / 3;
+    text-align: end;
+  }
+  .ct-po .ct-body [data-col='urgency'] {
+    grid-area: 3 / 2;
+  }
+  .ct-po .ct-body [data-col='urgency']:has(.cp-quiet) {
+    display: none;
+  }
+  .ct-po .ct-body :is([data-col='joined'], [data-col='actions']) {
+    grid-area: 3 / 3;
+    justify-self: end;
+  }
+  .ct-po .ct-body .ct-action {
+    min-block-size: 36px;
+    padding-inline: 12px;
+    background: var(--fill-3);
+    color: var(--label);
+  }
+  .ct-po .ct-body .ct-username {
+    min-block-size: 0;
+  }
+  .ct-po .ct-body .ct-client > * {
+    min-block-size: 24px;
+  }
+  .ct-po .ct-body [data-col='urgency'] .cp-two {
+    display: grid;
+  }
+  .ct-po .ct-head .ct-cell-client {
+    display: none;
+  }
+  .ct-po .ct-body [data-col='trainer'] {
+    display: none;
+  }
+}

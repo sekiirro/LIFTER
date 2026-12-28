@@ -1,0 +1,4053 @@
+/* Money, Payments and Salaries. Everything is scoped to .fn, .sx, .pay, .dl and .cal.
+   Type: LIFTER v5 roles, inherited from the shell's --t-*. Colour, radius, spacing: shipped tokens. */
+.fn {
+  --t-body: 400 15px/22px var(--font-sans); /* body */
+  --soft: var(--label-2-solid);
+  --card: var(--bg-grouped-secondary);
+  --cast: color-mix(in oklab, var(--label) 88%, var(--tint-fill));
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 7%, transparent),
+    0 1px 1px color-mix(in srgb, var(--cast) 3%, transparent),
+    0 3px 6px -2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--cast) 12%, transparent);
+  --float:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 9%, transparent),
+    0 2px 4px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 18px 40px -14px color-mix(in srgb, var(--cast) 24%, transparent);
+  color: var(--label);
+  font: var(--t-body);
+}
+[data-theme='dark'] .fn {
+  --soft: var(--label-2);
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 7%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 9%, transparent),
+    0 16px 32px -20px var(--bg);
+  --float:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 16%, transparent),
+    0 18px 44px -10px var(--bg);
+}
+.fn:lang(ar) {
+  --t-body: 400 17px/28px var(--font-sans);
+}
+.fn:not(:lang(ar)) bdi {
+  font-family:
+    'SF Pro',
+    'SF Arabic',
+    'SF Pro Fallback',
+    'SF Arabic Fallback Win',
+    'SF Arabic Fallback Linux',
+    -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    'Segoe UI',
+    sans-serif;
+}
+html:has(main.fn) {
+  scrollbar-gutter: stable;
+  background: var(--workspace-canvas);
+}
+[data-shell-page-content]:has(> .fn, > * > .fn) {
+  overflow: visible;
+}
+.fn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  inline-size: 100%;
+  max-inline-size: 1440px;
+  margin-inline: auto;
+  padding: 16px 32px 96px;
+}
+.fn :where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fn :where(h1) {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+}
+.fn :where(h2) {
+  font: var(--t-panel);
+}
+.fn :where(h3) {
+  font: var(--t-panel);
+}
+.fn :where(button, input) {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.fn :where(button) {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  text-align: start;
+}
+.fn :is(button, a, input, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--tint);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---- figures */
+.fn-roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+.fn-digit {
+  display: inline-block;
+  block-size: 1lh;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, black 14%, black 86%, transparent);
+}
+.fn-digit > span {
+  display: grid;
+  transition: transform 380ms var(--in);
+}
+.fn-digit i {
+  font-style: normal;
+  block-size: 1lh;
+}
+
+@media (max-width: 1023px) {
+  .fn {
+    padding: 12px 16px calc(136px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fn-digit > span {
+    transition: none;
+  }
+}
+
+/* The Steps, fifth round: calm. The page's own grey carries everything. Blue is where a hand can act or where you are, once in a view. Amber is a small mark for late or stuck. No light, no glow. */
+.sx {
+  --in: cubic-bezier(0.23, 1, 0.32, 1);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --move: cubic-bezier(0.32, 0.72, 0, 1);
+  --deep: var(--tint-fill-hover);
+  --mid: var(--tint-fill);
+  --pale: color-mix(in oklab, var(--tint-fill) 46%, var(--on-tint));
+  --ink: var(--label);
+  --soft: var(--label-2-solid);
+  --stuck: var(--sys-orange);
+  --stuck-ink: var(--sys-orange-text);
+  --line: color-mix(in oklab, var(--label) 34%, transparent);
+  --veil: color-mix(in oklab, var(--label) 5%, transparent);
+  --raise: color-mix(in oklab, var(--label) 7%, transparent);
+  --paper: var(--workspace-canvas, var(--bg-grouped));
+  --t-cap: 600 15px/20px var(--font-sans);
+  --t-num: 700 64px/68px var(--font-sans);
+  --t-say: 400 17px/26px var(--font-sans);
+  --t-tag: 600 13px/17px var(--font-sans);
+  --t-small: 500 12px/16px var(--font-sans);
+  position: relative;
+  gap: 10px;
+  max-inline-size: 1624px;
+  padding: 20px 32px 0;
+}
+[data-theme='dark'] .sx {
+  --soft: var(--label-2);
+  --pale: color-mix(in oklab, var(--tint-fill) 60%, var(--on-tint));
+  --line: color-mix(in oklab, var(--label) 38%, transparent);
+  --veil: color-mix(in oklab, var(--label) 7%, transparent);
+  --raise: color-mix(in oklab, var(--label) 11%, transparent);
+}
+.sx:lang(ar) {
+  --t-cap: 600 17px/26px var(--font-sans);
+  --t-num: 700 60px/72px var(--font-sans);
+  --t-say: 400 18px/30px var(--font-sans);
+  --t-tag: 600 14px/20px var(--font-sans);
+  --t-small: 500 13px/20px var(--font-sans);
+}
+:root .sx .ptr-pk {
+  --h: 256 !important;
+}
+.sx .ptr-pk-ground,
+.sx .ptr-pk-ring {
+  display: none;
+}
+/* Drawn people are drawn in the page's own grey. */
+:root .sx .ptr-pk {
+  --line: color-mix(in oklab, var(--label) 46%, var(--paper));
+  --pale: color-mix(in oklab, var(--label) 3%, var(--paper));
+  --halo: color-mix(in oklab, var(--label) 34%, var(--paper));
+}
+.sx .ptr-pk-cut {
+  clip-path: inset(-60% -30% 0 -30%);
+}
+
+/* ---- head */
+.sx-head {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-block-size: 60px;
+}
+.sx-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 16px;
+  background: linear-gradient(
+    165deg,
+    color-mix(in oklab, var(--tint-fill) 88%, var(--on-tint)),
+    var(--deep)
+  );
+}
+.sx-icon > svg {
+  inline-size: 31px;
+  fill: var(--on-tint);
+  animation: sx-in 420ms var(--in);
+}
+[dir='rtl'] .sx-icon > svg {
+  transform: scaleX(-1);
+}
+@keyframes sx-in {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+.sx-head h1 {
+  font: 700 34px/38px var(--font-sans);
+  letter-spacing: -0.6px;
+}
+.sx:lang(ar) .sx-head h1 {
+  font: 700 32px/44px var(--font-sans);
+  letter-spacing: 0;
+}
+.sx-when {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block-start: 1px;
+  font: 400 15px/22px var(--font-sans);
+  color: var(--soft);
+}
+.sx-month {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: -7px;
+}
+.sx-month b {
+  display: inline-grid;
+  justify-items: center;
+  min-inline-size: 78px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sx-month button {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 9px;
+  color: var(--soft);
+  transition:
+    background-color 140ms,
+    color 140ms,
+    opacity 140ms;
+}
+.sx-month button:disabled {
+  opacity: 0.28;
+  cursor: default;
+}
+.sx-month[data-year] b {
+  color: var(--soft);
+  font-weight: 400;
+}
+.sx-year-door {
+  white-space: nowrap;
+  position: relative;
+  padding: 2px 9px;
+  margin-inline: -9px 0;
+  border-radius: 9px;
+  transition:
+    background-color 140ms,
+    color 140ms;
+}
+.sx-year-door[aria-pressed='true'] {
+  background: var(--raise);
+  color: var(--ink);
+  font-weight: 600;
+}
+.sx-head > div:not(.sx-head-end) {
+  flex: none;
+}
+.sx-head-end {
+  min-inline-size: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+.sx-tool,
+.sx-find,
+.sx-find > svg {
+  flex: none;
+}
+.sx-tool {
+  display: grid;
+  place-items: center;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 14px;
+  background: var(--veil);
+  color: var(--soft);
+  transition:
+    color 140ms,
+    background-color 140ms,
+    scale 140ms var(--in);
+}
+.sx-tool:active {
+  scale: 0.97;
+}
+
+.sx-brief {
+  display: none;
+}
+
+/* ---- the place */
+.sx {
+  --room: clamp(560px, calc(100dvh - 178px), 880px);
+}
+.sx-stage {
+  container: sx-stage / inline-size;
+  position: relative;
+  block-size: var(--room);
+  min-inline-size: 0;
+}
+.sx-room {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: var(--room);
+  visibility: hidden;
+  pointer-events: none;
+}
+.sx-air {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  max-inline-size: none;
+}
+html:has(main.sx) {
+  overflow-x: clip;
+}
+.sx-people {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  direction: ltr;
+}
+.sx-one {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  aspect-ratio: 757 / 932;
+  transform-origin: 50% 100%;
+  pointer-events: auto;
+  outline-offset: 2px;
+  border-radius: 18px;
+}
+.sx-body {
+  position: absolute;
+  inset: 0;
+  transition:
+    translate 360ms var(--in),
+    opacity 260ms;
+}
+/* Somebody in the background keeps a body: paler ink on paper, never see-through. */
+.sx-one[data-dim] .ptr-pk {
+  --ink: color-mix(
+    in oklab,
+    var(--label) 24%,
+    var(--workspace-canvas, var(--bg-grouped))
+  );
+  --skin: color-mix(
+    in oklab,
+    white 40%,
+    var(--workspace-canvas, var(--bg-grouped))
+  );
+  --hair: var(--skin);
+  --wear: var(--skin);
+  --item: var(--skin);
+  --line: color-mix(in oklab, var(--label) 26%, var(--workspace-canvas));
+}
+[data-theme='dark'] .sx-one[data-dim] .ptr-pk {
+  --dim: color-mix(in oklab, var(--label) 34%, var(--workspace-canvas));
+  --skin: var(--dim);
+  --hair: var(--dim);
+  --wear: var(--dim);
+  --item: var(--dim);
+  --ink: var(--workspace-canvas);
+  --pale: var(--workspace-canvas);
+  --line: var(--dim);
+}
+.sx-one[data-hot] {
+  z-index: 2;
+}
+.sx-tag > .sx-tread,
+.sx-tag > .sx-apart {
+  max-inline-size: 100%;
+}
+.sx-tag bdi {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sx-tag {
+  max-inline-size: calc(100% + 12px);
+  position: absolute;
+  inset: calc(100% + 11px) 50% auto auto;
+  translate: 50% 0;
+  inline-size: max-content;
+  text-align: center;
+  pointer-events: none;
+}
+.sx-tread {
+  display: grid;
+  justify-items: center;
+  font: var(--t-small);
+  color: color-mix(in oklab, var(--ink) 62%, var(--soft));
+}
+.sx-tread bdi {
+  font-weight: 500;
+}
+.sx[data-place='money'] .sx-tag .sx-tread b {
+  font: 600 13px/18px var(--font-sans);
+}
+.sx-tread b {
+  font: var(--t-tag);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.sx-tread > small {
+  font: 400 12px/16px var(--font-sans);
+  color: var(--soft);
+}
+.sx-one[data-tone='line'] .sx-tread b {
+  color: color-mix(in oklab, var(--ink) 72%, var(--soft));
+}
+.sx-tread-n {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.sx-apart {
+  display: grid;
+  font: var(--t-small);
+  color: var(--soft);
+}
+.sx-apart b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.sx-one:has(.sx-apart) .sx-tag {
+  inset-block-start: calc(100% + 7px);
+}
+
+/* On Money they stand shoulder to shoulder. */
+.sx[data-place='money'] .sx-tag {
+  max-inline-size: calc(100% + 7px);
+}
+.sx[data-place='money'] .sx-one:has(.sx-apart) .sx-tag {
+  max-inline-size: 78px;
+}
+.sx-tag b {
+  white-space: nowrap;
+}
+/* While they walk from one page to another they carry no labels. */
+.sx-stage[data-walk] .sx-tag {
+  opacity: 0;
+  transition-duration: 60ms;
+}
+.sx-tag {
+  transition: opacity 180ms;
+}
+
+/* ---- caption */
+.sx-cap {
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 22px;
+  inset-inline-start: 0;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  max-inline-size: min(500px, 100%);
+  pointer-events: none;
+}
+.sx-cap > * {
+  pointer-events: auto;
+}
+.sx-cap-name {
+  position: relative;
+  font: var(--t-cap);
+  color: var(--soft);
+}
+.sx-cap-name [data-tip] {
+  cursor: help;
+}
+.sx-cap-num {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-block-size: 70px;
+}
+.sx-cap-num > strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 11px;
+  font: var(--t-num);
+  letter-spacing: -2px;
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: -3px;
+  transition: color 260ms;
+}
+.sx:lang(ar) .sx-cap-num > strong {
+  letter-spacing: 0;
+}
+.sx-cap-num > strong > small {
+  font: 600 20px/1 var(--font-sans);
+  letter-spacing: 0;
+  color: var(--soft);
+}
+.sx-cap-num > strong[data-word] {
+  font-size: 44px;
+  letter-spacing: -1px;
+}
+.sx-cap-num[data-still] .fn-digit > span {
+  transition: none !important;
+}
+.sx-cap-num[data-drawn] > strong {
+  color: color-mix(
+    in oklab,
+    var(--ink) 58%,
+    var(--workspace-canvas, var(--bg-grouped))
+  );
+}
+.sx-cap-say {
+  position: relative;
+  font: var(--t-say);
+  color: color-mix(in oklab, var(--ink) 66%, var(--soft));
+  text-wrap: pretty;
+  max-inline-size: 460px;
+}
+.sx-news {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--ink);
+}
+.sx-news svg {
+  color: var(--tint-text);
+}
+.sx-news[data-bad] {
+  color: var(--stuck-ink);
+}
+.sx-cap-say > div > .sx-news:not(:first-child) {
+  display: block;
+  font-size: 15px;
+}
+
+/* A step that is not there yet: only its edge is drawn. */
+.sx-door {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 40px;
+  margin-block-start: 12px;
+  padding: 0 15px;
+  border-radius: 13px;
+  background: var(--raise);
+  color: var(--tint-text);
+  font: 600 15px/20px var(--font-sans);
+  transition:
+    background-color 140ms,
+    gap 200ms var(--in);
+}
+.sx-parts {
+  display: grid;
+  gap: 7px;
+  margin-block-start: 12px !important;
+}
+.sx-parts li {
+  display: grid;
+  grid-template-columns: 116px 66px auto;
+  align-items: center;
+  gap: 12px;
+  font: 400 14px/18px var(--font-sans);
+  color: var(--soft);
+}
+.sx-parts i {
+  block-size: 9px;
+  inline-size: calc(max(3px, var(--w) * 100%));
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--ink) 26%, transparent);
+}
+.sx-parts span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+:is(.sx-parts, .sx-bit) small {
+  display: block;
+  font: 400 13px/17px var(--font-sans);
+  color: var(--soft);
+}
+.sx-bit bdi {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.sx-parts [data-back] i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.sx-parts b {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.sx-cap[data-wide] {
+  max-inline-size: 460px;
+}
+.sx-cap[data-id='worth'] {
+  max-inline-size: min(540px, 100%);
+}
+
+/* ---- money */
+.sx-lines {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+.sx-lines path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.sx-dash {
+  stroke-dasharray: 4 5;
+  opacity: 0.85;
+}
+.sx-level {
+  display: none;
+}
+.sx-wsline {
+  stroke: var(--tint-fill) !important;
+  stroke-width: 2 !important;
+}
+.sx-pillar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 auto auto 0;
+}
+[dir='rtl'] .sx-pillar {
+  inset: 0 0 auto auto;
+}
+.sx-pillar > :is(button, span[data-pour]) {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--at);
+}
+.sx-pillar > span[data-pour] {
+  inline-size: var(--p);
+  block-size: var(--h);
+}
+.sx-pillar > span[data-pour] > i {
+  display: block;
+  block-size: 100%;
+  border-block-start: 1.5px solid var(--workspace-canvas, var(--bg-grouped));
+}
+.sx-pillar > span[data-pour]:last-child > i {
+  border-color: transparent;
+}
+.sx-pillar > span[data-on] > i {
+  background: var(--tint-fill);
+}
+.sx-pillar > button {
+  display: grid;
+  grid-template-columns: var(--p) var(--l);
+  align-items: center;
+  gap: 12px;
+  block-size: var(--h);
+  text-align: start;
+  border-radius: 8px;
+  outline-offset: 2px;
+}
+.sx-pillar > button > i {
+  align-self: stretch;
+  margin-block-start: -1px;
+  border-block-start: 2px solid var(--paper);
+  transition: background-color 180ms;
+}
+.sx-pillar > button:last-of-type > i {
+  border-color: transparent;
+}
+.sx-pillar > button[data-on] > i {
+  background: var(--tint-fill);
+}
+.sx-money[data-lone] .sx-pillar > button:not([data-on]) > i {
+  background: color-mix(
+    in oklab,
+    var(--workspace-canvas, var(--bg-grouped)) 62%,
+    transparent
+  );
+}
+.sx-pillar > button > span {
+  display: grid;
+  font: var(--t-small);
+  color: color-mix(in oklab, var(--ink) 66%, var(--soft));
+  transition: opacity 240ms;
+  line-height: 16px;
+}
+.sx-pillar > button > span bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sx-pillar > button > span b {
+  font: var(--t-tag);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sx-pillar > button:last-of-type > span {
+  translate: 0 var(--up, 0);
+}
+.sx-pillar > button[data-low] > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 14px;
+}
+.sx-pillar > button[data-low] > span b {
+  line-height: 14px;
+  font-size: 12.5px;
+}
+.sx-money[data-lone] .sx-pillar > button:not([data-on]) > span {
+  opacity: 0.4;
+}
+.sx-money[data-lone] .sx-level {
+  opacity: 0.25;
+}
+.sx-pillar > button {
+  transition: opacity 260ms;
+}
+.sx-more {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: var(--at);
+  inline-size: var(--p);
+  block-size: var(--h);
+}
+.sx-more i {
+  position: absolute;
+  inset: 0 0 2px;
+  border-radius: 5px;
+  border: 1.5px dashed var(--tint-fill);
+  opacity: 0;
+  transition: opacity 180ms;
+}
+.sx-more[data-on] i {
+  opacity: 1;
+}
+.sx-left {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  padding: 14px 18px;
+  text-align: start;
+  border-radius: 14px;
+  transition: inset-block-start 420ms var(--in);
+}
+.sx-left strong {
+  font: 700 34px/41px var(--font-sans);
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+.sx-left span {
+  font: 400 14px/19px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 66%, var(--soft));
+  max-inline-size: 150px;
+}
+/* What the late ones would add: an outline on top of what is there, and the way to them. */
+.sx-late {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: -34px;
+  inset-inline-start: var(--at);
+  display: flex;
+  align-items: flex-start;
+  inline-size: max-content;
+  block-size: calc(34px + max(8px, var(--h)));
+  padding: 6px 8px 0 0;
+  text-align: start;
+  border-radius: 6px;
+}
+.sx .sx-late > i {
+  position: absolute;
+  background: none;
+  inset: auto auto 0 0;
+  inline-size: var(--p);
+  block-size: max(8px, var(--h));
+  border: 1px dashed var(--line);
+  border-block-end: 0;
+  border-radius: 6px 6px 0 0;
+}
+[dir='rtl'] .sx-late > i {
+  inset: auto 0 0 auto;
+}
+.sx-late {
+  animation: sx-soft 240ms ease-out 380ms backwards;
+}
+.sx-late span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font: 400 14px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 66%, var(--soft));
+}
+:is(.sx-late u, .sx-owe > i, .sx-stop > i) {
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--stuck);
+}
+.sx-late svg {
+  color: var(--soft);
+  transition: translate 200ms var(--in);
+}
+[dir='rtl'] :is(.sx-late, .sx-owe) svg {
+  transform: scaleX(-1);
+}
+.sx-short {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  align-content: center;
+  gap: 1px;
+  padding-inline-start: 14px;
+  font: 400 14px/19px var(--font-sans);
+  color: var(--soft);
+  border-inline-start: 1.5px dashed var(--line);
+}
+.sx-short b {
+  font: 700 20px/26px var(--font-sans);
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .sx-one:hover .sx-body {
+    translate: 0 -4px;
+  }
+  .sx-month button:not(:disabled):hover,
+  .sx-year-door:hover {
+    background: var(--veil);
+    color: var(--ink);
+  }
+  .sx-tool:hover {
+    color: var(--ink);
+    background: color-mix(in oklab, var(--label) 10%, transparent);
+  }
+  .sx-door:hover {
+    gap: 11px;
+  }
+  .sx-pillar > button:not(:disabled, [data-on]):hover > i {
+    background: color-mix(in oklab, var(--ink) 22%, transparent);
+  }
+  .sx-pillar > button:not(:disabled):hover > span bdi {
+    color: var(--ink);
+  }
+}
+
+.sx-short button {
+  margin-block-start: 4px;
+  pointer-events: auto;
+  font: 500 13px/17px var(--font-sans);
+  color: var(--stuck-ink);
+  text-align: start;
+}
+
+.sx-bit {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  padding: 9px 0 0 10px;
+  font: 400 13px/17px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 70%, var(--soft));
+  animation: sx-in 420ms var(--in) 160ms backwards;
+}
+[dir='rtl'] .sx-bit {
+  padding: 9px 10px 0 0;
+}
+.sx-bit b {
+  font: 650 16px/20px var(--font-sans);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+[dir='rtl'] .sx-bit b {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+/* The words come with the people, never after them. */
+.sx-stage[data-rising]
+  :is(
+    .sx-tiers,
+    .sx-left,
+    .sx-late,
+    .sx-short,
+    .sx-solo,
+    .sx-tread-n,
+    .sx-lines,
+    .sx-climb,
+    .sx-aside-note,
+    .sx-pillar > button > span
+  ) {
+  animation: sx-soft 340ms ease-out 140ms backwards;
+}
+.sx-solo {
+  position: absolute;
+  z-index: 3;
+  inset-inline-start: 560px;
+  inline-size: calc(100cqi - 560px);
+  max-inline-size: 640px;
+  display: grid;
+  align-content: safe center;
+  overflow: auto;
+  padding: var(--space-2);
+  gap: var(--space-1);
+}
+.sx-solo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+.sx-solo-head h2 {
+  min-inline-size: 0;
+  font: var(--t-cap);
+  color: var(--ink);
+}
+.sx-solo-head .sx-quiet {
+  flex: none;
+  margin-inline: 0;
+  color: var(--tint-text);
+  background: var(--fill-3);
+}
+.sx-solo .sx-parts {
+  grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  column-gap: var(--space-4);
+}
+.sx-solo .sx-parts li {
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  column-gap: inherit;
+  font: var(--t-body);
+}
+.sx-solo .sx-parts li:not([data-back]) i {
+  background: linear-gradient(var(--tint), var(--tint-fill));
+}
+@container sx-stage (max-width: 959px) {
+  .sx-solo {
+    display: none;
+  }
+}
+
+:is(.sx-left, .sx-late, .sx-short, .sx-tread-n) {
+  transition:
+    opacity 240ms,
+    inset-block-start 420ms var(--in);
+}
+
+/* ---- the rate */
+.sx-rates {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 6px;
+}
+.sx-rates > div {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: start;
+  align-items: center;
+  gap: 6px 12px;
+}
+.sx-rates label {
+  font: var(--t-say);
+}
+.sx-rates p {
+  grid-column: 1 / -1;
+  font: 400 15px/20px var(--font-sans);
+  color: var(--soft);
+}
+.sx-rates p[data-bad] {
+  color: var(--stuck-ink);
+}
+.sx-field {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 5px 13px 6px;
+  border-radius: 12px;
+  background: var(--veil);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  transition: box-shadow 140ms;
+}
+.sx-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--tint-fill);
+}
+.sx-field[data-bad] {
+  box-shadow: inset 0 0 0 2px var(--stuck);
+}
+.sx-field input {
+  inline-size: 74px;
+  border: 0;
+  background: none;
+  font: 600 20px/28px var(--font-sans);
+  outline: none !important;
+}
+.sx-field small {
+  font: 500 14px/20px var(--font-sans);
+  color: var(--soft);
+}
+.sx-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding: 0 17px;
+  border-radius: 13px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: 600 15px/20px var(--font-sans);
+  transition:
+    opacity 140ms,
+    scale 140ms var(--in);
+}
+.sx-go:disabled {
+  opacity: 0.4;
+}
+.sx-go:active {
+  scale: 0.97;
+}
+
+/* ---- before there is money */
+.sx-bare-line .sx-dash {
+  opacity: 0.7;
+}
+.sx-stage[data-bare='wait'] .sx-bare-line {
+  opacity: 0.55;
+}
+.sx-stage[data-bare] .sx-cap {
+  max-inline-size: min(560px, 100%);
+}
+.sx-again {
+  margin-block-start: 14px;
+}
+.sx-stage[data-bare='wait'] .sx-air {
+  animation: sx-pack 1.1s ease-in-out infinite alternate;
+}
+.sx-firsts {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.sx-firsts li {
+  position: absolute;
+  transition: inset-block-start 520ms var(--in);
+  animation: sx-in 460ms var(--in) backwards;
+}
+.sx-firsts li:nth-child(2) {
+  animation-delay: 70ms;
+}
+.sx-firsts li:nth-child(3) {
+  animation-delay: 140ms;
+}
+.sx-firsts li > * {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 2px;
+  min-block-size: 118px;
+  padding: 16px 14px 14px 20px;
+  border-radius: 14px;
+  pointer-events: auto;
+  font: 500 17px/23px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+  outline-offset: -4px;
+}
+[dir='rtl'] .sx-firsts li > * {
+  padding: 16px 20px 14px 14px;
+}
+.sx-firsts b {
+  font: 700 28px/34px var(--font-sans);
+  letter-spacing: -0.5px;
+  color: var(--soft);
+}
+.sx-firsts span {
+  max-inline-size: 230px;
+  text-wrap: pretty;
+}
+.sx-firsts [data-now] :is(b, span) {
+  color: var(--ink);
+}
+.sx-firsts em {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: 8px;
+  font: 600 15px/20px var(--font-sans);
+  color: var(--tint-text);
+}
+.sx-firsts em svg {
+  transition: translate 200ms var(--in);
+}
+[dir='rtl'] .sx-firsts em svg {
+  transform: scaleX(-1);
+}
+@media (hover: hover) {
+  .sx-firsts a:hover em svg {
+    translate: 4px 0;
+  }
+  [dir='rtl'] .sx-firsts a:hover em svg {
+    translate: -4px 0;
+  }
+}
+.sx-pack {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 190px;
+  max-inline-size: 640px;
+}
+.sx-pack i {
+  block-size: 30px;
+  border-radius: 10px;
+  background: var(--veil);
+  inline-size: calc(100% - (sibling-index() % 3) * 9%);
+}
+.sx-pack:not([data-lost]) i {
+  animation: sx-pack 1.4s ease-in-out infinite alternate;
+  animation-delay: calc(sibling-index() * 90ms);
+}
+.sx-pack[data-lost] {
+  opacity: 0.5;
+}
+@keyframes sx-pack {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-pack i {
+    animation: none !important;
+  }
+}
+
+/* ---- the line of days, on Money and on Payments */
+.dl {
+  inline-size: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dl-read {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  block-size: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  font: 400 14px/24px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 62%, var(--soft));
+  font-variant-numeric: tabular-nums;
+}
+.dl-read b {
+  font-weight: 600;
+  color: var(--ink);
+}
+.dl-read > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dl-read button {
+  flex: none;
+  margin-inline-start: auto;
+  min-block-size: 24px;
+  font: 500 14px/24px var(--font-sans);
+  color: var(--tint-text);
+}
+.sx:lang(ar) .dl-read {
+  font: 400 15px/24px var(--font-sans);
+}
+.dl-days {
+  display: flex;
+  align-items: flex-end;
+  block-size: 56px;
+  cursor: pointer;
+  touch-action: pan-y;
+  border-radius: 10px;
+  outline-offset: 5px;
+  border-block-end: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+}
+.dl-days i {
+  flex: 1 1 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  block-size: 100%;
+}
+.dl-days i::before {
+  content: '';
+  inline-size: min(58%, 10px);
+  block-size: calc(var(--h) * 46px);
+  min-block-size: 2px;
+  border-radius: 3px 3px 0 0;
+  background: color-mix(in oklab, var(--ink) 25%, transparent);
+  transition: background-color 120ms;
+}
+.dl-days i[data-k='due']::before,
+.dl-days i[data-k='back']::before {
+  background: none;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 34%, transparent);
+  clip-path: inset(0 0 1px);
+}
+.dl-days i[data-k='none']::before {
+  min-block-size: 0;
+}
+.dl-days i[data-now]::before {
+  background: var(--tint-fill);
+  box-shadow: none;
+}
+.dl-days i:is([data-over], [data-at])::before {
+  background: var(--ink);
+  box-shadow: none;
+}
+.dl-days u {
+  position: absolute;
+  inset-block-end: -6px;
+  inset-inline-start: 50%;
+  inline-size: 4px;
+  block-size: 4px;
+  margin-inline-start: -2px;
+  border-radius: 50%;
+  background: var(--stuck);
+}
+.dl-marks {
+  position: relative;
+  block-size: 27px;
+  font: var(--t-small);
+  line-height: 16px;
+  color: var(--soft);
+}
+.dl-marks span {
+  position: absolute;
+  inset-block-start: 11px;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.dl-marks [data-start] {
+  inset-inline-start: 0 !important;
+  translate: 0 0;
+}
+.dl-marks [data-end] {
+  inset-inline-start: auto !important;
+  inset-inline-end: 0;
+  translate: 0 0;
+}
+.dl-marks [data-now] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ---- what waits elsewhere */
+.sx-waits {
+  position: relative;
+}
+.sx-waits > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 42px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font: 500 15px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 76%, var(--soft));
+  white-space: nowrap;
+  transition:
+    background-color 140ms,
+    color 140ms;
+}
+.sx-waits > button > svg {
+  color: var(--soft);
+  transition: rotate 200ms var(--in);
+}
+.sx-waits > [aria-expanded='true'] {
+  background: var(--veil);
+  color: var(--ink);
+}
+.sx-waits > [aria-expanded='true'] > svg {
+  rotate: 180deg;
+}
+.sx-waits > ul {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  inline-size: max-content;
+  max-inline-size: 340px;
+  padding: 6px !important;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--float);
+  transform-origin: 100% 0;
+}
+[dir='rtl'] .sx-waits > ul {
+  transform-origin: 0 0;
+}
+.sx-waits li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  text-align: start;
+  font: 500 15px/20px var(--font-sans);
+  color: var(--ink);
+  transition: background-color 120ms;
+}
+.sx-waits li svg {
+  flex: none;
+  color: var(--soft);
+}
+[dir='rtl'] .sx-waits li svg {
+  transform: scaleX(-1);
+}
+
+/* A plain line for what is missing: a small mark, the words, the way to put it right. */
+.sx-owe {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 9px;
+  min-block-size: 30px;
+  font: 400 15px/22px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+}
+.sx:lang(ar) .sx-owe {
+  font: 400 16px/24px var(--font-sans);
+}
+.sx-owe button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 30px;
+  font-weight: 600;
+  color: var(--tint-text);
+}
+.sx-cap:has(.sx-sky) {
+  inline-size: min(460px, 100%);
+  max-inline-size: 460px;
+}
+.sx-cap:has(.sx-sky) .sx-cap-say {
+  min-block-size: 2lh;
+}
+/* The days stand in the open corner, where the stair never comes. Their width is the page's, never the sentence's. */
+.sx-sky {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 560px;
+  inline-size: calc(100cqi - 560px);
+  max-inline-size: 640px;
+}
+.sx-plus {
+  transition: opacity 160ms;
+}
+.sx-plus[data-off] {
+  opacity: 0;
+}
+.sx-aside-note {
+  position: absolute;
+  z-index: 3;
+  inline-size: 186px;
+  font: var(--t-small);
+  color: var(--soft);
+  text-align: end;
+  text-wrap: balance;
+}
+@media (hover: hover) {
+  .sx-waits > button:hover,
+  .sx-waits li button:hover {
+    background: var(--veil);
+    color: var(--ink);
+  }
+  .sx-late:hover svg,
+  .sx-owe button:hover svg {
+    translate: 3px 0;
+  }
+  [dir='rtl'] :is(.sx-late:hover, .sx-owe button:hover) svg {
+    translate: -3px 0;
+  }
+  .dl-read button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+/* ---- salaries */
+.sx-cap-at {
+  position: absolute;
+  z-index: 4;
+  inset: 0 auto auto 0;
+  inline-size: 0;
+  block-size: 0;
+}
+[dir='rtl'] .sx-cap-at {
+  inset: 0 0 auto auto;
+}
+.sx-cap-at > .sx-cap {
+  inset-inline-start: var(--x);
+  inline-size: max-content;
+  max-inline-size: 560px;
+}
+.sx-plus {
+  font: 600 20px/26px var(--font-sans);
+  color: var(--soft);
+  white-space: nowrap;
+}
+.sx-tiers {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  transition: opacity 220ms;
+}
+.sx-tiers[data-quiet] {
+  opacity: 0;
+  transition-duration: 110ms;
+}
+.sx-tiers > section {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 58px;
+  transition: inset-block-start 520ms var(--in);
+}
+/* Three columns that never share a place: the words, the people, and what can be done. */
+.sx-tiers h2 {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: 0;
+  inline-size: var(--words);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  font: 600 16px/21px var(--font-sans);
+}
+.sx-tiers h2 small {
+  font: 400 14px/20px var(--font-sans);
+  color: var(--soft);
+}
+.sx:lang(ar) .sx-tiers h2 {
+  font: 600 17px/24px var(--font-sans);
+}
+.sx:lang(ar) .sx-tiers h2 small {
+  font: 400 15px/22px var(--font-sans);
+}
+.sx-tiers section > p {
+  position: absolute;
+  inset-block-start: 28px;
+  inset-inline-start: 0;
+  inline-size: var(--words);
+  font: 400 14px/19px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--ink) 62%, var(--soft));
+  text-wrap: balance;
+}
+.sx:lang(ar) .sx-tiers section > p {
+  inset-block-start: 31px;
+  font: 400 15px/22px var(--font-sans);
+}
+.sx-tier-do {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 9px;
+  max-inline-size: var(--way);
+  display: grid;
+  justify-items: end;
+  gap: 0;
+  pointer-events: auto;
+}
+[data-t='wait'] .sx-tier-do {
+  inset-block-start: 5px;
+}
+/* Amber is stuck, and always a way out. */
+.sx-stop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 7px;
+  min-block-size: 34px;
+  padding: 4px 10px;
+  margin-inline-end: -10px;
+  border-radius: 10px;
+  font: 500 14px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 82%, var(--soft));
+  text-align: start;
+  transition: background-color 140ms;
+}
+.sx-stop span {
+  max-inline-size: 290px;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.sx-stop b {
+  display: block;
+  font-weight: 600;
+}
+.sx-stop svg {
+  flex: none;
+  transition: translate 200ms var(--in);
+}
+[dir='rtl'] .sx-stop svg {
+  transform: scaleX(-1);
+}
+.sx-do {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--raise);
+  color: var(--tint-text);
+  font: 600 14px/19px var(--font-sans);
+  white-space: nowrap;
+  transition:
+    background-color 140ms,
+    scale 140ms var(--in);
+}
+.sx-do:active {
+  scale: 0.97;
+}
+.sx-held-box {
+  display: inline-grid;
+  justify-items: start;
+  gap: 6px;
+}
+.sx-tier-do .sx-held-box {
+  justify-items: end;
+}
+.sx-held {
+  position: relative;
+  overflow: hidden;
+  min-block-size: 40px;
+  padding: 0 17px;
+  border-radius: 12px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: 600 15px/20px var(--font-sans);
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+  transition:
+    scale 200ms var(--in),
+    opacity 140ms;
+}
+.sx-held[data-phase='holding'] {
+  scale: 0.985;
+}
+.sx-held[aria-disabled]:not([data-phase='sent']) {
+  opacity: 0.45;
+}
+.sx-held-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--deep);
+  transform: translateX(-101%);
+  opacity: 0;
+}
+.sx-held-text {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.sx-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 32px;
+  padding: 0 10px;
+  margin-inline-start: -10px;
+  border-radius: 10px;
+  color: var(--soft);
+  font: 500 14px/20px var(--font-sans);
+  transition:
+    background-color 140ms,
+    color 140ms;
+}
+.sx-row .sx-quiet,
+.sx-under .sx-quiet {
+  margin-inline-start: 0;
+}
+.sx-quiet[aria-pressed='true'] {
+  background: var(--raise);
+  color: var(--ink);
+}
+.sx-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sx-cap > .sx-row,
+.sx-cap > .sx-held-box {
+  margin-block-start: 14px;
+}
+.sx-bad {
+  font: 500 14px/19px var(--font-sans);
+  color: var(--stuck-ink);
+}
+.sx-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 700 22px/28px var(--font-sans);
+  color: var(--ink);
+  letter-spacing: -0.2px;
+}
+.sx-who small {
+  font: 400 15px/20px var(--font-sans);
+  letter-spacing: 0;
+  color: var(--soft);
+}
+.sx-who > * {
+  flex: none;
+}
+.sx-who > bdi {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: clamp(170px, 16vw, 330px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sx-who > small {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: clamp(180px, 15vw, 300px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sx-back,
+.sx-pair button {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 10px;
+  background: var(--veil);
+  color: var(--soft);
+  transition:
+    color 140ms,
+    background-color 140ms;
+}
+[dir='rtl'] .sx-back svg {
+  transform: scaleX(-1);
+}
+.sx-pair {
+  display: inline-flex;
+  gap: 3px;
+  margin-inline-start: 4px;
+}
+.sx-under {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  margin-block-start: 8px;
+}
+.sx-checks {
+  display: grid;
+  gap: 5px;
+  margin-block-start: 10px !important;
+}
+.sx-checks li {
+  display: flex;
+  gap: 8px;
+  font: 400 15px/21px var(--font-sans);
+  color: var(--stuck-ink);
+}
+.sx-checks li svg {
+  flex: none;
+  margin-block-start: 3px;
+}
+.sx-checks li[data-ok] {
+  color: var(--soft);
+}
+.sx-checks li[data-ok] svg {
+  color: var(--tint-text);
+}
+.sx-big {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  border-block-end: 2px solid
+    color-mix(in oklab, var(--tint-fill) 40%, transparent);
+  transition: border-color 140ms;
+}
+.sx-big:focus-within {
+  border-color: var(--tint-fill);
+}
+.sx-big input {
+  field-sizing: content;
+  min-inline-size: 1.1ch;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: var(--t-num);
+  letter-spacing: -2px;
+  outline: none !important;
+}
+.sx-big small {
+  font: 600 20px/1 var(--font-sans);
+  color: var(--soft);
+}
+.sx-tread [data-more] {
+  color: var(--ink);
+}
+.sx-tread {
+  transition: translate 460ms var(--in);
+}
+.sx-own {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.sx-part {
+  position: absolute;
+  inset-block-start: 0;
+  padding: 14px 6px 0 14px;
+  transition:
+    transform 520ms var(--in),
+    inline-size 520ms var(--in),
+    inset-inline-start 520ms var(--in);
+  animation: sx-in 460ms var(--in) 120ms backwards;
+}
+[dir='rtl'] .sx-part {
+  padding: 14px 14px 0 6px;
+}
+.sx-part > * {
+  pointer-events: auto;
+}
+.sx-part-in {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  text-align: start;
+  gap: 1px;
+  font: 400 14px/19px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 70%, var(--soft));
+  border-radius: 10px;
+  max-inline-size: 100%;
+}
+.sx-part-in > b {
+  font: 700 20px/25px var(--font-sans);
+  letter-spacing: -0.2px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.sx-part-in > small {
+  font: var(--t-small);
+  color: var(--soft);
+}
+.sx-part-in > em {
+  font: var(--t-small);
+  color: var(--soft);
+}
+.sx-part[data-stuck] .sx-part-in > b {
+  color: color-mix(in oklab, var(--ink) 62%, var(--soft));
+}
+button.sx-part-in:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: -8px -10px;
+  border-radius: 13px;
+  background: var(--veil);
+  opacity: 0;
+  transition: opacity 140ms;
+  z-index: -1;
+}
+.sx-why {
+  font: 400 14px/18px var(--font-sans);
+  color: var(--soft);
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.sx-part[data-kind='base'] .sx-part-in {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  column-gap: 6px;
+}
+.sx-part[data-kind='base'] .sx-part-in > span {
+  grid-column: 1;
+}
+.sx-pen {
+  grid-area: 1 / 2;
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 9px;
+  color: var(--soft);
+  transition:
+    background-color 140ms,
+    color 140ms;
+}
+/* An extra or a deduction, on the part of the stair where it would come. */
+.sx-may {
+  stroke-dasharray: 4 5;
+  opacity: 0.6;
+}
+.sx-adds {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin: -5px 0 0 -8px;
+}
+[dir='rtl'] .sx-adds {
+  margin: -5px -8px 0 0;
+}
+.sx-adds button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 34px;
+  padding: 0 10px 0 8px;
+  border-radius: 10px;
+  font: 500 14px/19px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 76%, var(--soft));
+  transition:
+    background-color 160ms,
+    color 160ms;
+}
+.sx-adds svg {
+  color: var(--tint-text);
+}
+.sx-form {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+  font: 400 14px/19px var(--font-sans);
+  color: var(--soft);
+}
+.sx-form > .sx-field {
+  inline-size: 100%;
+  max-inline-size: 250px;
+  box-sizing: border-box;
+  background: color-mix(in oklab, var(--card) 80%, transparent);
+}
+.sx-form .sx-field input {
+  min-inline-size: 0;
+  flex: 1;
+  inline-size: 60px;
+}
+.sx-form p[data-bad] {
+  color: var(--stuck-ink);
+}
+.sx-form .sx-go {
+  min-block-size: 36px;
+}
+.sx-stuck {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+}
+.sx-stuck em {
+  position: relative;
+  padding-inline-start: 15px;
+  font: 400 14px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 80%, var(--soft));
+  max-inline-size: 280px;
+}
+.sx-stuck em > i {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: 0;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--stuck);
+}
+.sx-stuck .sx-do {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.sx-rule {
+  display: block;
+  margin-block-start: 6px;
+  font: var(--t-small);
+  color: var(--soft);
+}
+.sx-sealed {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  justify-items: start;
+  align-items: center;
+  column-gap: 9px;
+}
+.sx-sealed svg {
+  color: var(--tint-text);
+}
+.sx-sealed .sx-do {
+  grid-column: 1 / -1;
+  margin-block-start: 8px;
+}
+.sx kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 20px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--veil);
+  font: 600 12px/17px var(--font-sans);
+  color: var(--soft);
+}
+.sx-past-row {
+  position: absolute;
+  pointer-events: auto;
+}
+.sx-past-row [aria-current] {
+  color: var(--tint-text);
+  font-weight: 650;
+}
+.sx-steps12 {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, 46px);
+  block-size: 72px;
+}
+.sx-steps12 > svg {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+.sx-s12-edge {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.sx-steps12 button {
+  position: relative;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  font: 500 12px/16px var(--font-sans);
+  color: var(--soft);
+  border-radius: 8px;
+}
+.sx-steps12 button i {
+  position: absolute;
+  inset: var(--y) 0 26px;
+  background: color-mix(in oklab, var(--ink) 26%, transparent);
+  opacity: 0;
+  transition: opacity 160ms;
+  mask-image: linear-gradient(black, transparent);
+}
+.sx-steps12 [aria-current] {
+  color: var(--ink);
+  font-weight: 650;
+}
+.sx-steps12 [aria-current] i {
+  opacity: 1;
+  box-shadow: inset 0 1.5px 0 var(--ink);
+}
+/* They have just been paid. */
+.sx-one[data-hop] .sx-body {
+  animation: sx-hop 620ms var(--in) 80ms;
+}
+@keyframes sx-hop {
+  28% {
+    translate: 0 -14px;
+  }
+  58% {
+    translate: 0 0;
+  }
+  74% {
+    translate: 0 -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sx-one[data-hop] .sx-body {
+    animation: none;
+  }
+}
+.sx-team {
+  position: absolute;
+  pointer-events: auto;
+  color: var(--tint-text);
+}
+.sx-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 190px;
+  block-size: 42px;
+  padding: 0 9px 0 13px;
+  border-radius: 14px;
+  background: var(--veil);
+  color: var(--soft);
+  transition:
+    inline-size 300ms var(--in),
+    box-shadow 140ms;
+}
+[dir='rtl'] .sx-find {
+  padding: 0 13px 0 9px;
+}
+.sx-find:focus-within {
+  box-shadow: inset 0 0 0 2px var(--tint-fill);
+}
+.sx-find input {
+  min-inline-size: 0;
+  flex: 1;
+  border: 0;
+  background: none;
+  font: 400 15px/20px var(--font-sans);
+  outline: none !important;
+  color: var(--ink);
+}
+.sx-find input::placeholder {
+  color: var(--soft);
+}
+@media (hover: hover) {
+  .sx-do:hover {
+    background: color-mix(in oklab, var(--ink) 14%, transparent);
+  }
+  .sx-stuck .sx-do:hover {
+    background: var(--tint-fill-hover, var(--tint-fill));
+  }
+  .sx-quiet:hover,
+  .sx-pen:hover {
+    background: var(--veil);
+    color: var(--ink);
+  }
+  .sx-back:hover,
+  .sx-pair button:hover {
+    color: var(--ink);
+    background: color-mix(in oklab, var(--label) 11%, transparent);
+  }
+  .sx-adds button:hover {
+    background: var(--veil);
+    color: var(--ink);
+  }
+  .sx-stop:hover {
+    background: var(--veil);
+  }
+  .sx-stop:hover svg {
+    translate: 3px 0;
+  }
+  button.sx-part-in:not(:disabled):hover::after {
+    opacity: 1;
+  }
+  .sx-steps12 button:not(:disabled, [aria-current]):hover i {
+    opacity: 0.5;
+  }
+  .sx-steps12 button:not(:disabled):hover {
+    color: var(--ink);
+  }
+}
+
+/* ---- the year */
+.sx-year {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  animation: sx-soft 360ms ease-out 180ms backwards;
+}
+.sx-mon {
+  position: absolute;
+  inset-block-start: 0;
+  pointer-events: auto;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-block-start: 10px;
+  border-radius: 12px;
+  outline-offset: -4px;
+  transition: opacity 200ms;
+}
+.sx-mon::before {
+  content: '';
+  position: absolute;
+  inset: -56px 0 0;
+}
+.sx-mon strong {
+  position: absolute;
+  inset-block-end: calc(100% + 12px);
+  font: 500 15px/20px var(--font-sans);
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  transition: translate 240ms var(--in);
+}
+.sx-mon span {
+  display: grid;
+  justify-items: center;
+  font: 600 15px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 80%, var(--soft));
+}
+.sx-mon small {
+  font: 400 13px/17px var(--font-sans);
+  color: var(--soft);
+}
+.sx-mon[data-loud] strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+.sx-mon[data-from] span {
+  color: var(--tint-text);
+}
+.sx-mon[data-off] {
+  opacity: 0.44;
+}
+@media (hover: hover) {
+  .sx-mon:hover strong {
+    translate: 0 -4px;
+  }
+}
+
+/* ---- written on a step: no boxes, only a caret and a line */
+.sx-ink {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font: 700 28px/34px var(--font-sans);
+  letter-spacing: -0.5px;
+  color: var(--ink);
+  cursor: text;
+}
+.sx-ink input {
+  field-sizing: content;
+  min-inline-size: 1.2ch;
+  max-inline-size: 9ch;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--tint-fill);
+  outline: none !important;
+}
+.sx-ink small {
+  font: 600 14px/18px var(--font-sans);
+  letter-spacing: 0;
+  color: var(--soft);
+  padding-inline-start: 4px;
+}
+.sx-ink[data-bad] {
+  color: var(--stuck-ink);
+}
+.sx-reason {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  inline-size: 100%;
+  max-inline-size: 270px;
+  border-block-end: 1.5px solid color-mix(in oklab, var(--ink) 26%, transparent);
+  transition: border-color 140ms;
+}
+.sx-reason:focus-within {
+  border-color: var(--tint-fill);
+}
+.sx-reason[data-bad] {
+  border-color: var(--stuck);
+}
+.sx-reason input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  padding: 5px 0;
+  background: none;
+  font: 500 15px/22px var(--font-sans);
+  color: var(--ink);
+  caret-color: var(--tint-fill);
+  outline: none !important;
+}
+.sx-reason button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  margin-block-end: 3px;
+  border-radius: 50%;
+  background: var(--veil);
+  color: var(--soft);
+  transition:
+    background-color 160ms,
+    color 160ms,
+    scale 140ms var(--in);
+}
+.sx-reason button[data-ready] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.sx-reason button:active {
+  scale: 0.92;
+}
+.sx-words {
+  margin-block-start: 6px !important;
+  font: var(--t-say);
+  color: color-mix(in oklab, var(--ink) 66%, var(--soft));
+  line-height: 38px;
+}
+.sx-choice {
+  position: relative;
+  display: inline-block;
+}
+.sx-choice > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px 4px 11px;
+  border-radius: 10px;
+  background: var(--raise);
+  color: var(--ink);
+  font: 600 16px/23px var(--font-sans);
+  transition: background-color 140ms;
+}
+.sx-choice > button svg {
+  color: var(--tint-text);
+}
+.sx-choice > ul {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 0;
+  min-inline-size: 100%;
+  inline-size: max-content;
+  max-block-size: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px !important;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--float);
+  transform-origin: 20% 0;
+}
+.sx-choice li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-block-size: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font: 500 15px/20px var(--font-sans);
+  color: var(--ink);
+  cursor: pointer;
+}
+.sx-choice li[data-at] {
+  background: var(--veil);
+}
+.sx-choice li svg {
+  color: var(--tint-text);
+}
+
+/* ---- payments */
+@keyframes sx-soft {
+  from {
+    opacity: 0;
+  }
+}
+.sx-go kbd {
+  background: color-mix(in srgb, var(--on-tint) 20%, transparent);
+  color: inherit;
+}
+
+/* Payments is as long as its list. */
+.sx[data-place='payments'] .sx-stage:not([data-bare]) {
+  block-size: auto;
+  min-block-size: var(--room);
+  padding-block-end: 48px;
+}
+.pay-top {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  padding-block-start: 22px;
+}
+.pay-top > .sx-cap {
+  position: relative;
+  inset: auto;
+  max-inline-size: 760px;
+}
+.pay-top .sx-cap-say {
+  max-inline-size: 640px;
+  min-block-size: 1lh;
+}
+.pay-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 28px;
+  margin-inline-start: 10px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--veil);
+  font: 500 14px/20px var(--font-sans);
+  color: var(--tint-text);
+}
+.pay {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  margin-block-start: 26px;
+}
+@container sx-stage (min-width: 900px) {
+  .pay {
+    grid-template-columns: minmax(0, 1fr) 352px;
+    gap: 0 48px;
+    align-items: start;
+  }
+}
+.pay-list {
+  min-inline-size: 0;
+  margin-inline-start: -12px;
+}
+.pay-past {
+  padding: 26px 12px 8px 12px;
+  font: 600 17px/24px var(--font-sans);
+}
+.pay-past[data-first] {
+  padding-block-start: 0;
+}
+.pay-day {
+  scroll-margin-block-start: calc(var(--bar, 88px) + 14px);
+}
+.pay-day + .pay-day,
+.pay-list > div + div .pay-day {
+  margin-block-start: 2px;
+}
+.pay-day > h3 {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pay-day > h3 > button:first-child {
+  flex: 1;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  text-align: start;
+  font: 600 15px/20px var(--font-sans);
+  transition: background-color 140ms;
+}
+.sx:lang(ar) .pay-day > h3 > button:first-child {
+  font: 600 16px/24px var(--font-sans);
+}
+.pay-day h3 span {
+  min-inline-size: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.pay-day h3 :is(small, em) {
+  font: 400 14px/20px var(--font-sans);
+  font-style: normal;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pay-day h3 svg {
+  align-self: center;
+  color: var(--soft);
+  opacity: 0.55;
+  transition:
+    rotate 220ms var(--in),
+    opacity 140ms;
+}
+.pay-day[data-open] h3 svg {
+  rotate: 180deg;
+  opacity: 0;
+}
+.pay-day h3 button:is(:hover, :focus-visible) svg {
+  opacity: 1;
+}
+.pay-day:not([data-open]) h3 > button:first-child {
+  font-weight: 500;
+}
+.pay-day[data-open] {
+  padding-block-end: 12px;
+}
+.pay-day[data-open] + .pay-day,
+.pay-list > div:has([data-open]) + div .pay-day[data-open] {
+  margin-block-start: 6px;
+}
+.pay-day[data-at] h3 bdi {
+  color: var(--tint-text);
+}
+.pay-every {
+  flex: none;
+  min-block-size: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font: 500 14px/20px var(--font-sans);
+  color: var(--tint-text);
+}
+.pay-day > ul,
+.pay-row {
+  overflow: clip;
+  overflow-clip-margin: 3px;
+}
+.pay-row {
+  scroll-margin-block: calc(var(--bar, 88px) + 14px) 24px;
+}
+@media (max-width: 1023px) {
+  .pay-row {
+    scroll-margin-block-end: calc(150px + env(safe-area-inset-bottom));
+  }
+}
+.pay-row > div:first-child {
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  border-radius: 12px;
+  padding-inline-start: 6px;
+  transition: background-color 140ms;
+}
+.pay-go {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.1fr) 86px 118px;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 44px;
+  padding-inline-end: 12px;
+  text-align: start;
+  font: 400 15px/20px var(--font-sans);
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+.sx:lang(ar) .pay-go {
+  font: 400 16px/24px var(--font-sans);
+}
+.pay-go > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+} /* A Latin name in an Arabic line keeps its beginning, and stands on the same side as the others. */
+.pay-go > :is(.pay-who, .pay-ws) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.pay-who {
+  font-weight: 550;
+}
+.pay-ws,
+.pay-note {
+  color: var(--soft);
+  font-size: 14px;
+}
+.pay-note {
+  font-variant-numeric: tabular-nums;
+}
+.pay-note[data-mark]:not(:empty)::before {
+  content: '';
+  display: inline-block;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--stuck);
+  vertical-align: 1px;
+}
+.pay-go > b {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 6px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pay-go > b small {
+  inline-size: 38px;
+  font: 400 13px/18px var(--font-sans);
+  color: var(--soft);
+  text-align: start;
+}
+.pay-row:is([data-kind='in'], [data-kind='back']) .pay-who {
+  font-weight: 450;
+}
+.pay-row:is([data-kind='in'], [data-kind='back']) :is(.pay-who, .pay-go > b) {
+  color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+}
+.pay-got {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  color: var(--soft);
+}
+.pay-pick {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 40px;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+.pay-pick i {
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 15%, transparent);
+  color: transparent;
+  transition:
+    background-color 120ms,
+    box-shadow 120ms,
+    scale 160ms var(--in);
+}
+.pay-pick[aria-checked='true'] i {
+  background: var(--tint-fill);
+  box-shadow: none;
+  color: var(--on-tint);
+}
+.pay-pick:active i {
+  scale: 0.9;
+}
+.pay-row:is([data-on], [data-picked]) > div:first-child,
+.pay-hand {
+  background: var(--veil);
+}
+/* Grey words on a tinted ground are a little darker, so they stay as readable as on the page. */
+.pay-row:is([data-on], [data-picked]) > div:first-child,
+.pay-hand {
+  --soft: color-mix(in oklab, var(--label) 24%, var(--label-2-solid));
+}
+[data-theme='dark']
+  :is(.pay-row:is([data-on], [data-picked]) > div:first-child, .pay-hand) {
+  --soft: color-mix(in oklab, var(--label) 14%, var(--label-2));
+}
+@media (hover: hover) {
+  .pay-day h3 > button:hover {
+    background: var(--veil);
+  }
+  .pay-row:not([data-on]) > div:first-child:hover {
+    background: color-mix(in oklab, var(--ink) 3.5%, transparent);
+  }
+  .pay-row:hover .pay-pick:not([aria-checked='true']) i {
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in oklab, var(--ink) 34%, transparent);
+  }
+  .pay-row .pay-pick:not([aria-checked='true']):hover i {
+    box-shadow: inset 0 0 0 1.5px var(--tint-fill);
+  }
+  .pay-all:hover,
+  .pay-said button:hover,
+  .pay-yours button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.pay-pulse {
+  margin-block-start: 10px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--soft);
+}
+.sx:lang(ar) .pay-pulse {
+  font: 400 15px/24px var(--font-sans);
+}
+/* What else can be done with a payment: quiet words, after everything that is done every day. */
+.pay-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-block-start: 8px;
+}
+.pay-acts .sx-quiet {
+  min-block-size: 36px;
+}
+.pay-undo + .pay-acts {
+  margin-block-start: 0;
+}
+/* Money back and upgrades open in the same hand. Lines, no boxes: the hand is the box. */
+.pay-deal {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-block-start: 16px;
+  animation: sx-soft 160ms var(--in);
+}
+.pay-deal h3 {
+  font: 600 17px/24px var(--font-sans);
+  color: var(--ink);
+  outline: none;
+}
+.sx :is(.pay-deal h3, .pay-news):focus-visible {
+  outline: none;
+}
+.sx:lang(ar) .pay-deal h3 {
+  font: 600 18px/28px var(--font-sans);
+}
+.pay-deal h4 {
+  margin-block-start: 8px;
+  font: 600 14px/20px var(--font-sans);
+  color: var(--ink);
+}
+.pay-deal :is(.pay-tell, .sx-bad),
+.pay-then li {
+  font: 400 14px/20px var(--font-sans);
+}
+.sx:lang(ar) .pay-deal :is(.pay-tell, .sx-bad, h4),
+.sx:lang(ar) .pay-then li {
+  font-size: 15px;
+  line-height: 24px;
+}
+.pay-tell {
+  color: var(--soft);
+}
+.pay-deal > .sx-ink {
+  border-block-end: 1.5px solid color-mix(in oklab, var(--ink) 26%, transparent);
+  transition: border-color 140ms;
+}
+.pay-deal > .sx-ink:focus-within,
+.pay-reason:focus-within input {
+  border-color: var(--tint-fill);
+}
+.pay-deal > .sx-ink[data-bad] {
+  border-color: var(--stuck);
+}
+.pay-deal > .sx-ink input {
+  max-inline-size: 12ch;
+}
+.pay-reason {
+  display: grid;
+  inline-size: 100%;
+  margin-block-start: 6px;
+  font: 500 14px/20px var(--font-sans);
+  color: var(--ink);
+}
+.pay-reason input {
+  inline-size: 100%;
+  padding: 6px 0;
+  border: 0;
+  border-block-end: 1.5px solid color-mix(in oklab, var(--ink) 26%, transparent);
+  border-radius: 0;
+  background: none;
+  font: 500 16px/24px var(--font-sans);
+  color: var(--ink);
+  caret-color: var(--tint-fill);
+  outline: none !important;
+  transition: border-color 140ms;
+}
+.pay-then {
+  display: grid;
+  gap: 4px;
+  color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+}
+.pay-then li {
+  display: flex;
+  gap: 8px;
+}
+.pay-then svg {
+  flex: none;
+  margin-block-start: 3px;
+  color: var(--soft);
+}
+.pay-deal > .sx-held-box {
+  inline-size: 100%;
+  justify-items: stretch;
+  margin-block-start: 8px;
+}
+.pay-deal .sx-held {
+  min-block-size: 46px;
+  border-radius: 13px;
+  white-space: normal;
+}
+.pay-deal .sx-held-text {
+  justify-content: center;
+  inline-size: 100%;
+  padding-block: 6px;
+  text-align: center;
+}
+.sx:lang(ar) .pay-deal .sx-held {
+  font: 600 16px/24px var(--font-sans);
+}
+/* What it costs the client is said before anything is typed. */
+.pay-ends {
+  font: 500 14px/20px var(--font-sans);
+  color: var(--ink);
+}
+.sx:lang(ar) .pay-ends {
+  font: 500 15px/24px var(--font-sans);
+}
+.sx-cap > .sx-row > .sx-door {
+  margin-block-start: 0;
+}
+.pay-deal > .pay-acts {
+  margin-block-start: 0;
+}
+/* The form is taller than a small window: it scrolls by itself, so its button can always be reached. */
+.pay[data-side] .pay-hand:has(.pay-deal) {
+  max-block-size: calc(100dvh - var(--bar, 88px) - 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+/* In its own line of the list, the workspace bar floats over the bottom: the form stops above it. */
+.pay:not([data-side]) .pay-hand {
+  scroll-margin-block: calc(var(--bar, 88px) + 14px)
+    calc(150px + env(safe-area-inset-bottom));
+}
+/* Bigger packages, one line each. */
+.pay-offers {
+  display: grid;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-block-size: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pay-offers label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 52px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 140ms;
+}
+.pay-offers label[data-on] {
+  background: color-mix(in oklab, var(--ink) 6%, transparent);
+}
+/* Money back: how much, why, and which coach. */
+.pay-choice label {
+  grid-template-columns: 20px minmax(0, 1fr);
+  min-block-size: 44px;
+}
+.pay-choice > legend {
+  padding: 0 0 4px;
+  font: 600 14px/20px var(--font-sans);
+  color: var(--ink);
+}
+.sx:lang(ar) .pay-choice > legend {
+  font-size: 15px;
+  line-height: 24px;
+}
+/* Only one to choose is not a choice: a plain line. */
+.pay-offers[data-one] label {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-inline: 0;
+  background: none;
+  cursor: default;
+}
+.pay-offers[data-one] i {
+  display: none;
+}
+.pay-offers label:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--tint-text);
+  outline-offset: -2px;
+}
+.pay-offers label > i {
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 50%, transparent);
+  color: transparent;
+}
+.pay-offers label[data-on] > i {
+  background: var(--tint-fill);
+  box-shadow: none;
+  color: var(--on-tint);
+}
+.pay-offers span {
+  display: grid;
+  font: 500 15px/20px var(--font-sans);
+}
+.pay-offers bdi {
+  justify-self: start;
+  overflow-wrap: anywhere;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.pay-offers small {
+  font: 400 14px/20px var(--font-sans);
+  color: var(--soft);
+}
+.pay-offers b {
+  font: 600 15px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+@media (hover: hover) {
+  .pay-offers label:not([data-on]):hover {
+    background: color-mix(in oklab, var(--ink) 3.5%, transparent);
+  }
+}
+.pay-wait {
+  display: grid;
+  gap: 10px;
+  inline-size: 100%;
+}
+.pay-wait i {
+  block-size: 14px;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.pay-wait i:last-child {
+  inline-size: 62%;
+}
+.pay-news {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-start: 14px;
+  font: 500 14px/20px var(--font-sans);
+  color: var(--ink);
+}
+.pay-news svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--tint-text);
+}
+.pay-else {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.pay-else small {
+  font: inherit;
+  font-weight: 400;
+  color: var(--soft);
+}
+/* Where a suggested salary comes from. */
+.sx-from {
+  max-inline-size: 250px;
+}
+
+/* The one in hand has the colour of its own line in the list: they are one thing. */
+.pay-hand {
+  border-radius: 20px;
+}
+.pay[data-side] .pay-hand {
+  position: sticky;
+  inset-block-start: calc(var(--bar, 88px) + 14px);
+}
+.pay-one {
+  display: grid;
+  padding: 20px 22px 22px;
+}
+.pay-one h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 700 21px/28px var(--font-sans);
+  letter-spacing: -0.2px;
+}
+.sx:lang(ar) .pay-one h2 {
+  font: 700 21px/32px var(--font-sans);
+  letter-spacing: 0;
+}
+.pay-one h2 > bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.pay-late {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 14px/20px var(--font-sans);
+  letter-spacing: 0;
+  color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+}
+:is(.pay-late, .pay-older) i {
+  flex: none;
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: var(--stuck);
+}
+.pay-where {
+  font: 400 14px/20px var(--font-sans);
+  color: var(--soft);
+}
+.pay-sum {
+  font: 700 24px/32px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.sx:lang(ar) .pay-where {
+  font: 400 15px/24px var(--font-sans);
+}
+/* Their instalments, one step each. Paid is solid, the rest is drawn. */
+.pay-steps {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  align-items: end;
+  margin-block: 18px 14px !important;
+}
+.pay-steps li {
+  position: relative;
+  display: grid;
+  align-content: start;
+  block-size: calc(48px + var(--i) * 18px);
+  padding: 7px 8px 0 11px;
+  font: 400 13px/18px var(--font-sans);
+  color: var(--soft);
+}
+.pay-steps li::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-block-start: 1px dashed var(--line);
+  border-inline-start: 1px dashed var(--line);
+  transition: opacity 200ms;
+}
+.pay-steps li:first-child::before {
+  border-inline-start: 0;
+}
+.pay-steps li > i {
+  position: absolute;
+  inset: 0;
+  border-block-start: 1.5px solid
+    color-mix(in oklab, var(--ink) 52%, transparent);
+  background: linear-gradient(
+    color-mix(in oklab, var(--ink) 10%, transparent),
+    transparent
+  );
+  clip-path: inset(-2px 100% 0 0);
+  transition: clip-path 320ms var(--in);
+}
+.pay-steps li[data-paid] > i {
+  clip-path: inset(-2px 0 0 0) !important;
+}
+.pay-steps li[data-paid]::before {
+  opacity: 0;
+}
+.pay-steps li > :is(b, span) {
+  position: relative;
+}
+.pay-steps li {
+  justify-items: start;
+}
+.pay-steps b {
+  justify-self: start;
+  font: 600 16px/21px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--ink) 66%, var(--soft));
+}
+.pay-steps [data-me] b {
+  font-weight: 700;
+  color: var(--ink);
+}
+.pay-steps span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pay-steps[data-many] li {
+  block-size: calc(42px + var(--i) * 9px);
+}
+.pay-steps[data-many] li:not([data-me]) :is(b, span) {
+  display: none;
+}
+.pay-steps[data-many] li[data-me] {
+  z-index: 1;
+}
+.pay-steps[data-many] li[data-me] :is(b, span) {
+  overflow: visible;
+}
+.pay-yours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 10px;
+  font: 400 15px/22px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+}
+.sx:lang(ar) .pay-yours {
+  font: 400 16px/24px var(--font-sans);
+}
+.sx-coming {
+  max-inline-size: 430px;
+  margin-block-start: 6px;
+  font: 400 14px/20px var(--font-sans);
+  color: var(--soft);
+}
+.pay-typed {
+  flex-basis: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: var(--soft);
+}
+.pay-yours button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: var(--tint-text);
+}
+[dir='rtl'] .pay-yours svg {
+  transform: scaleX(-1);
+}
+.pay-older {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-block-start: 4px;
+  font: 400 14px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+}
+.pay-older i {
+  translate: 0 -2px;
+}
+.pay-when {
+  margin-block-start: 16px;
+}
+.pay-when > p {
+  font: 500 14px/20px var(--font-sans);
+  color: var(--soft);
+}
+.pay-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin-block-start: 7px;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--veil);
+}
+.pay-seg button {
+  display: grid;
+  place-items: center;
+  min-block-size: 36px;
+  padding: 0 6px;
+  border-radius: 10px;
+  font: 500 14px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 70%, var(--soft));
+  white-space: nowrap;
+  transition:
+    background-color 140ms,
+    color 140ms;
+}
+.pay-seg [aria-pressed='true'] {
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--segment-thumb-shadow);
+}
+[data-theme='dark'] .pay-seg [aria-pressed='true'] {
+  background: color-mix(in oklab, var(--ink) 18%, var(--card));
+}
+.pay-do {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 46px;
+  margin-block-start: 12px;
+  padding: 4px 14px;
+  border-radius: 13px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: 600 15px/20px var(--font-sans);
+  text-align: center;
+  transition:
+    scale 140ms var(--in),
+    background-color 200ms;
+}
+.sx:lang(ar) .pay-do {
+  font: 600 16px/24px var(--font-sans);
+}
+.pay-do small {
+  font: inherit;
+  font-weight: 450;
+}
+.pay-do:active {
+  scale: 0.98;
+}
+.pay-do[data-sent] {
+  background: color-mix(in oklab, var(--ink) 12%, transparent);
+  color: var(--ink);
+}
+.pay-undo {
+  justify-self: start;
+  margin-block-start: 8px;
+  min-block-size: 36px;
+}
+.pay-said {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  overflow: clip;
+  font: 400 14px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+}
+.pay-said > * {
+  margin-block-start: 14px;
+}
+.pay-said button {
+  flex: none;
+  font-weight: 600;
+  color: var(--tint-text);
+}
+.pay-cal {
+  overflow: clip;
+  overflow-clip-margin: 3px;
+}
+.cal {
+  padding-block-start: 14px;
+}
+.cal header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline-start: 8px;
+}
+.cal header b {
+  font: 600 15px/20px var(--font-sans);
+}
+.cal header button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 10px;
+  color: var(--soft);
+}
+.cal header button:disabled {
+  opacity: 0.3;
+}
+[dir='rtl'] .cal header svg {
+  transform: scaleX(-1);
+}
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  margin-block-start: 6px;
+}
+.cal-days small {
+  font: 500 12px/24px var(--font-sans);
+  color: var(--soft);
+}
+.cal-days button {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  min-inline-size: 0;
+  min-block-size: 0;
+  border-radius: 50%;
+  font: 500 14px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  transition: background-color 120ms;
+}
+.cal-days button:disabled {
+  color: color-mix(in oklab, var(--ink) 30%, transparent);
+}
+.cal-days [data-today] {
+  box-shadow: inset 0 0 0 1.25px
+    color-mix(in oklab, var(--ink) 34%, transparent);
+}
+.cal-days [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 650;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .cal header button:not(:disabled):hover,
+  .cal-days button:not(:disabled, [aria-pressed='true']):hover {
+    background: var(--veil);
+    color: var(--ink);
+  }
+  .pay-seg button:not([aria-pressed='true']):hover {
+    color: var(--ink);
+  }
+}
+
+/* What a square means, once, under the sheet. */
+
+/* ---- Money climbs the page: on a phone, and wherever the stair has no room to lie down */
+[data-climb] .sx-left {
+  padding: 8px 0 0 4px;
+  min-block-size: 70px;
+  align-content: end;
+}
+[data-climb] .sx-left strong {
+  font: 700 24px/28px var(--font-sans);
+}
+[data-climb] .sx-left span {
+  font: 400 14px/18px var(--font-sans);
+  max-inline-size: none;
+}
+[data-climb] .sx-left strong {
+  justify-self: start;
+}
+[data-climb] .sx-short {
+  display: grid;
+  border: 0;
+  padding: 0;
+}
+[data-climb] .sx-short span {
+  display: none;
+}
+/* The stair climbs the page. Everybody's name stands beside them, on the wall of the next step. */
+.sx-climb {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.sx-climb li {
+  position: absolute;
+  inset-inline-end: 0;
+}
+.sx-climb li::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 1.5px;
+  background: linear-gradient(90deg, var(--on-tint), transparent);
+  opacity: 0.9;
+}
+[dir='rtl'] .sx-climb li::before {
+  background: linear-gradient(-90deg, var(--on-tint), transparent);
+}
+[data-theme='dark'] .sx-climb li::before {
+  opacity: 0.26;
+}
+.sx-climb li:not([data-on='solid'])::before {
+  background: none;
+  border-block-start: 1.5px dashed var(--line);
+  block-size: 0;
+}
+.sx-climb button {
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline: var(--w) 0;
+  display: grid;
+  text-align: start;
+  min-block-size: 48px;
+  align-content: center;
+  pointer-events: auto;
+  font: 500 15px/20px var(--font-sans);
+  color: color-mix(in oklab, var(--ink) 78%, var(--soft));
+}
+.sx-climb bdi {
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sx-climb b {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 650 16px/21px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.sx-climb svg {
+  color: var(--tint-text);
+}
+.sx-pillar > span {
+  pointer-events: none;
+}
+.sx-list {
+  display: grid;
+  gap: 8px;
+  padding-block-start: 6px;
+}
+.sx-list h2 {
+  font: 600 17px/24px var(--font-sans);
+}
+.sx-list > ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  margin-inline: -6px;
+}
+.sx-list > ul > li > :is(button, div) {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  inline-size: 100%;
+  min-block-size: 52px;
+  align-content: center;
+  padding: 6px;
+  border-radius: 12px;
+  text-align: start;
+}
+.sx-list li button > i {
+  position: absolute;
+  inset-inline-start: 6px;
+  inset-block-end: 4px;
+  block-size: 4px;
+  max-inline-size: calc(100% - 12px);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--ink) 24%, transparent);
+}
+.sx-list li[data-on] button > i {
+  background: var(--tint-fill);
+}
+.sx-list li button > span,
+.sx-list li > div > span {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font: 500 16px/24px var(--font-sans);
+}
+.sx-list li button > span b,
+.sx-list li > div > span b {
+  font: 650 17px/24px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.sx-list small {
+  font: 400 14px/19px var(--font-sans);
+  color: var(--soft);
+}
+.sx-list li button > span b,
+.sx-list li > div > span b {
+  flex: none;
+}
+.sx-list bdi {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.sx-list bdi {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.sx-list bdi svg {
+  color: var(--soft);
+}
+.sx-open > div {
+  display: grid;
+  justify-items: start;
+  padding: 4px 6px 14px;
+}
+.sx-open p {
+  font: var(--t-say);
+  color: color-mix(in oklab, var(--ink) 66%, var(--soft));
+}
+.sx-open {
+  overflow: hidden;
+}
+.sx-late-row {
+  justify-self: start;
+  min-block-size: 44px;
+  font: 500 15px/20px var(--font-sans);
+  color: var(--stuck-ink);
+  text-align: start;
+}
+[data-climb] + .sx-list {
+  margin-block-start: 10px;
+  padding-block-end: 40px;
+}
+.sx-list li button:has(small) {
+  padding-block-end: 14px !important;
+}
+
+/* ---- narrow, but not a phone: the words of a step stand under the names */
+.sx-tiers[data-slim] > section {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  block-size: auto;
+  padding-block-start: 60px;
+}
+.sx-tiers[data-slim] :is(h2, section > p, .sx-tier-do) {
+  position: static;
+}
+.sx-tiers[data-slim] :is(h2, section > p) {
+  white-space: nowrap;
+}
+.sx-tiers[data-slim] section > p {
+  padding-block-start: 2px;
+}
+.sx-tiers[data-slim] .sx-tier-do {
+  margin-inline-start: auto;
+  margin-block-start: -5px;
+}
+.sx-tiers[data-slim] [data-t='ready'] .sx-tier-do {
+  margin-block-start: -13px;
+}
+.sx-head {
+  container: sx-head / inline-size;
+}
+@container sx-head (max-width: 1000px) {
+  .sx-long {
+    display: none;
+  }
+  .sx-brief {
+    display: inline;
+  }
+}
+@container sx-head (min-width: 600px) and (max-width: 900px) {
+  .sx-find:not(:focus-within, [data-on]) {
+    inline-size: 42px;
+    padding: 0 12px;
+  }
+  .sx-find:not(:focus-within, [data-on]) :is(input, kbd) {
+    opacity: 0;
+  }
+}
+
+@container sx-stage (max-width: 639px) {
+  .dl-marks [data-tight] {
+    display: none;
+  }
+}
+@container sx-stage (max-width: 899px) {
+  .pay > aside {
+    display: none;
+  }
+  .sx-cap:has(.sx-sky) {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+  .sx-sky {
+    position: static;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin-block-start: 10px;
+  }
+}
+
+/* Payments without room for two: the one in hand opens in its own line. */
+.pay-in > .pay-hand {
+  margin: 0 0 8px 0;
+  border-radius: 0 0 16px 16px;
+}
+.pay:not([data-side]) .pay-row[data-on] > div:first-child {
+  border-radius: 16px 16px 0 0;
+}
+.pay-in .pay-one {
+  padding: 2px 14px 16px;
+}
+.pay-in .pay-steps {
+  margin-block: 10px 12px !important;
+}
+.pay-float {
+  position: sticky;
+  inset-block-end: calc(16px + env(safe-area-inset-bottom));
+  z-index: 6;
+  background: var(--card) !important;
+  box-shadow: var(--float);
+}
+
+/* ---- the phone, designed on its own */
+@media (max-width: 719px) {
+  .sx {
+    --t-num: 700 48px/54px var(--font-sans);
+    --t-say: 400 16px/24px var(--font-sans);
+    padding: 14px 16px 28px;
+    gap: 6px;
+  }
+  .sx:lang(ar) {
+    --t-num: 700 46px/58px var(--font-sans);
+    --t-say: 400 17px/28px var(--font-sans);
+  }
+  .sx-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+  }
+  .sx-icon {
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 14px;
+  }
+  .sx-icon > svg {
+    inline-size: 27px;
+  }
+  .sx-head h1 {
+    font: 700 28px/32px var(--font-sans);
+  }
+  .sx-when {
+    gap: 10px;
+  }
+  .sx-year-door {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 34px;
+    padding-block: 0;
+  }
+  .sx-year-door::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
+  .sx-head-end {
+    grid-column: 1 / -1;
+    margin: 2px 0 0;
+    gap: 8px;
+  }
+  .sx-head-end:not(:has(.sx-waits, .sx-find)) {
+    display: contents;
+  }
+  .sx-tool {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-end: 0;
+  }
+  .sx-waits {
+    flex: none;
+    margin-inline-start: -12px;
+  }
+  .sx-waits > button {
+    min-block-size: 46px;
+  }
+  .sx-waits > ul {
+    inset-inline: 12px auto;
+    max-inline-size: calc(100vw - 40px);
+    transform-origin: 0 0;
+  }
+  .sx-waits li button {
+    min-block-size: 48px;
+  }
+  .sx-tool {
+    inline-size: 46px;
+    block-size: 46px;
+  }
+  .sx-find {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    block-size: 46px;
+  }
+  .sx-find kbd {
+    display: none;
+  }
+  .sx-find input {
+    font-size: 16px;
+  }
+  .sx-month button {
+    inline-size: 36px;
+    block-size: 36px;
+    margin-block: -7px;
+  }
+  .sx-month {
+    margin-inline-start: -10px;
+  }
+  .sx-month b {
+    min-inline-size: 72px;
+  }
+  .sx {
+    --room: clamp(470px, calc(100dvh - 336px), 566px);
+  }
+  .sx-cap {
+    inset-block-start: 14px;
+    inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sx-cap-num {
+    min-block-size: 56px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .sx-cap-num > strong {
+    letter-spacing: -1.4px;
+    gap: 7px;
+  }
+  .sx-cap-num > strong > small {
+    font-size: 16px;
+  }
+  .sx-plus {
+    font-size: 16px;
+  }
+  .sx-cap-at {
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+  }
+  .sx-cap-at > .sx-cap {
+    inline-size: 100%;
+  }
+  .sx-cap-at .sx-cap-say {
+    max-inline-size: 190px;
+  }
+  .sx-who {
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 20px;
+    inline-size: 100%;
+  }
+  .sx-cap-at :is(.sx-cap-name, .sx-cap-name > div) {
+    inline-size: 100%;
+  }
+  .sx-who > bdi {
+    max-inline-size: calc(100% - 148px);
+  }
+  .sx-who > small {
+    order: 4;
+    flex: 0 1 auto;
+    max-inline-size: calc(100% - 130px);
+    font-size: 14px;
+  }
+  .sx-pair {
+    margin-inline-start: auto;
+  }
+  .sx-back,
+  .sx-pair button {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+  .sx-quiet {
+    min-block-size: 42px;
+  }
+  .sx-under {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .sx-long {
+    display: none;
+  }
+  .sx-brief {
+    display: inline;
+  }
+  .sx-head[data-inner] .sx-head-end {
+    display: none;
+  }
+  .sx[data-place='payments'] .sx-stage:not([data-bare]) {
+    padding-block-end: 24px;
+  }
+  .pay-top {
+    padding-block-start: 14px;
+  }
+  .pay-top > .sx-cap {
+    padding-block: 0 !important;
+  }
+  .pay {
+    margin-block-start: 18px;
+  }
+  .dl-days {
+    block-size: 62px;
+    touch-action: none;
+  }
+  .dl-days i::before {
+    inline-size: 62%;
+    border-radius: 2px 2px 0 0;
+  }
+  .dl-read {
+    font-size: 14px;
+  }
+  .pay-list {
+    margin-inline: -8px;
+  }
+  .pay-day > h3 > button:first-child {
+    min-block-size: 48px;
+    padding: 0 8px;
+  }
+  .pay-past {
+    padding-inline: 8px;
+  }
+  .pay-day h3 em {
+    font-size: 14px;
+  }
+  .pay-row > div:first-child {
+    grid-template-columns: 40px minmax(0, 1fr);
+    padding-inline-start: 0;
+  }
+  .pay-pick,
+  .pay-got {
+    inline-size: 40px;
+    block-size: 48px;
+  }
+  .pay-pick i {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+  .pay-go {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'who sum' 'ws note';
+    gap: 1px 12px;
+    min-block-size: 60px;
+    padding: 8px 8px 8px 0;
+  }
+  [dir='rtl'] .pay-go {
+    padding: 8px 0 8px 8px;
+  }
+  .pay-who {
+    grid-area: who;
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .pay-ws {
+    grid-area: ws;
+  }
+  .pay-note {
+    grid-area: note;
+    text-align: end;
+  }
+  .pay-go > b {
+    grid-area: sum;
+    font-size: 16px;
+  }
+  .pay-go > b small {
+    inline-size: auto;
+  }
+  .pay-in .pay-one {
+    padding: 0 12px 16px;
+  }
+  .pay-seg button {
+    min-block-size: 44px;
+  }
+  .pay-do {
+    min-block-size: 50px;
+  }
+  .cal-days button {
+    inline-size: 42px;
+    block-size: 42px;
+  }
+  .cal header button {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .pay-undo {
+    min-block-size: 44px;
+  }
+  .pay-every {
+    min-block-size: 44px;
+  }
+  .sx-tread-n {
+    display: none;
+  }
+  .sx-one {
+    border-radius: 12px;
+  }
+  .sx-mon strong {
+    font: 600 11px/14px var(--font-sans);
+    letter-spacing: 0;
+    inset-block-end: calc(100% + 12px);
+  }
+  .sx-mon span {
+    font: 500 11px/14px var(--font-sans);
+  }
+
+  .sx-why-list {
+    display: grid;
+    gap: 6px;
+    inline-size: 100%;
+  }
+  .sx-why-list li {
+    display: flex;
+    justify-content: space-between;
+    font: 400 15px/21px var(--font-sans);
+    color: color-mix(in oklab, var(--ink) 70%, var(--soft));
+  }
+  .sx-why-list b {
+    font-weight: 600;
+  }
+  .sx-adds-row button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    flex: 1;
+    min-block-size: 46px;
+    border-radius: 14px;
+    background: var(--veil);
+    font: 600 15px/20px var(--font-sans);
+  }
+  .sx-made .sx-form {
+    padding: 6px;
+  }
+  .sx-made .sx-form > .sx-field {
+    max-inline-size: none;
+  }
+  .sx-field input {
+    font-size: 20px;
+  }
+  .sx-thumb {
+    position: sticky;
+    inset-block-end: calc(132px + env(safe-area-inset-bottom));
+    z-index: 6;
+    display: grid;
+    gap: 4px;
+    margin-block-start: 14px;
+    padding: 8px;
+    border-radius: 20px;
+    background: var(--card);
+    box-shadow: var(--float);
+  }
+  .sx-thumb :is(.sx-held-box, .sx-held, .sx-go, .sx-do) {
+    inline-size: 100%;
+    justify-content: center;
+  }
+  .sx-thumb .sx-held-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  .sx-thumb .sx-held {
+    min-block-size: 52px;
+    border-radius: 14px;
+  }
+  .sx-thumb .sx-held-text {
+    justify-content: center;
+    inline-size: 100%;
+  }
+  .sx-thumb .sx-rule {
+    margin: 0;
+    text-align: center;
+  }
+  .sx-thumb em {
+    font: 500 15px/20px var(--font-sans);
+    color: var(--stuck-ink);
+    padding: 4px 6px;
+  }
+  .sx-thumb p {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    font: 600 16px/22px var(--font-sans);
+  }
+  .sx-stop span {
+    white-space: normal;
+    max-inline-size: none;
+  }
+  .sx.sx .sx-tiers h2 {
+    inset-block-start: 0;
+    inline-size: auto;
+  }
+  .sx.sx .sx-tiers section > p {
+    inset-block-start: 1px;
+    inset-inline: auto 0;
+    inline-size: auto;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sx-tier-do {
+    max-inline-size: none;
+    inset-inline: 0;
+    inset-block-start: auto;
+    inset-block-end: 0;
+    justify-items: stretch;
+  }
+  .sx-tier-do .sx-held-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+  .sx-tier-do .sx-held {
+    min-block-size: 50px;
+    inline-size: 100%;
+  }
+  .sx-tier-do .sx-held-text {
+    inline-size: 100%;
+  }
+  .sx-tier-do .sx-held-text {
+    justify-content: center;
+  }
+  [data-t='wait'] .sx-tier-do {
+    inset-block: auto 0;
+    gap: 6px;
+  }
+  .sx-stop {
+    min-block-size: 48px;
+    justify-content: space-between;
+    margin: 0;
+    padding: 6px 12px;
+    text-align: start;
+    font-size: 15px;
+    background: var(--veil);
+    border-radius: 13px;
+  }
+  .sx-do {
+    min-block-size: 44px;
+  }
+  .sx-big input {
+    font-size: 48px;
+  }
+  /* Their stair, with its amounts on it. */
+  .sx-ptread {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    align-content: start;
+    gap: 1px;
+    min-block-size: 78px;
+    padding: 9px 4px 0 10px;
+    text-align: start;
+    font: 500 13px/16px var(--font-sans);
+    color: color-mix(in oklab, var(--ink) 74%, var(--soft));
+  }
+  [dir='rtl'] .sx-ptread {
+    padding: 9px 10px 0 4px;
+  }
+  .sx-ptread b {
+    font: 700 18px/23px var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    justify-self: start;
+  }
+  .sx-ptread span {
+    text-wrap: pretty;
+  }
+  .sx-ptread:not(:disabled) span {
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--tint-fill) 45%,
+      transparent
+    );
+    text-underline-offset: 3px;
+  }
+  .sx-made li:empty {
+    display: none;
+  }
+  /* Before there is money. */
+  .sx-firsts li > * {
+    min-block-size: 120px;
+    padding: 10px 6px 10px 9px;
+    gap: 1px;
+    font: 500 14px/19px var(--font-sans);
+  }
+  [dir='rtl'] .sx-firsts li > * {
+    padding: 10px 9px 10px 6px;
+  }
+  .sx-firsts b {
+    font-size: 22px;
+    line-height: 28px;
+  }
+  .sx-firsts em {
+    font-size: 14px;
+    margin-block-start: 5px;
+  }
+  .sx-firsts em svg {
+    display: none;
+  }
+  .sx-pack {
+    position: relative;
+    inset: auto;
+    margin-block-start: 12px;
+  }
+  /* The sheet, upright. */
+  /* Folded paper: one face to the light, the next one turned away. */
+  @media (max-width: 374px) {
+    .sx-year-door {
+      font-size: 14px;
+    }
+    .sx-month b {
+      min-inline-size: 64px;
+    }
+    .sx-when {
+      gap: 8px;
+    }
+  }
+  .sx .sx-lab {
+    inset-block-start: auto;
+    inset-block-end: 4px;
+    inset-inline: 50% auto;
+    translate: -50% 0;
+    opacity: 0.5;
+  }
+  [dir='rtl'] .sx .sx-lab {
+    translate: 50% 0;
+  }
+}
+
+/* ---- not part of the design */
+@media (min-width: 720px) and (max-width: 1279px) {
+  .sx .sx-lab {
+    inset-block: auto 8px;
+    inset-inline-end: 12px;
+  }
+}
+.sx-lab {
+  position: fixed;
+  z-index: 60;
+  inset-block-start: 17px;
+  inset-inline-end: 580px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 6px 5px 14px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--card) 86%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--lift);
+  font: 500 12px/18px var(--font-sans);
+  color: var(--soft);
+  opacity: 0.72;
+}
+.sx-lab select {
+  border: 0;
+  background: var(--veil);
+  border-radius: 999px;
+  padding: 4px 8px;
+  font: inherit;
+  color: var(--ink);
+}
+.sx-lab a {
+  padding-inline-end: 10px;
+  color: inherit;
+}

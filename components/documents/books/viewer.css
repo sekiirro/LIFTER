@@ -1,0 +1,161 @@
+.bv {
+  --bar: 56px;
+  min-block-size: 100dvh;
+  background: var(--workspace-canvas, var(--bg-grouped));
+  color: var(--label);
+  font: 500 15px/22px var(--font-sans);
+}
+.bv-bar {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  block-size: calc(var(--bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 12px 0;
+  background: inherit;
+}
+.bv-bar p {
+  min-inline-size: 0;
+  margin: 0;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bv-bar small {
+  margin-inline-start: 8px;
+  font: 400 13px/19px var(--font-sans);
+  color: var(--label-2-solid);
+}
+.bv-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-block-size: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    opacity 150ms,
+    transform 150ms;
+}
+.bv-bar button:active {
+  transform: scale(0.97);
+}
+.bv-bar > div {
+  display: flex;
+  justify-self: end;
+}
+.bv-bar button[data-main] {
+  padding: 0 18px;
+  background: var(--label);
+  color: var(--bg);
+  font-weight: 600;
+}
+.bv-bar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.bv-bar button:focus-visible {
+  outline: 3px solid var(--tint);
+  outline-offset: 2px;
+}
+.bv-bar svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bv:dir(rtl) .bv-bar svg {
+  transform: scaleX(-1);
+}
+.bv-stage {
+  inline-size: 100%;
+  max-inline-size: 620px;
+  margin-inline: auto;
+  padding-block-end: calc(40px + env(safe-area-inset-bottom));
+}
+.bv-stage .bx-page {
+  margin-block-end: 12px;
+}
+@media (min-width: 640px) {
+  .bv-stage {
+    padding-block-start: 16px;
+  }
+  .bv-stage .bx-page {
+    border-radius: 3px;
+  }
+}
+@media (max-width: 420px) {
+  .bv-bar small {
+    display: none;
+  }
+}
+.bv-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+}
+.bv-failed[data-alone] {
+  min-block-size: 100dvh;
+}
+.bv-failed p {
+  margin: 0;
+}
+.bv-failed button {
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-3);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media print {
+  /* The browser's own print command does not wait. A book without its design never goes to paper. */
+  .bv-stage[data-unready] {
+    display: none;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+  }
+  .bv {
+    min-block-size: 0;
+    background: none;
+  }
+  .bv-bar {
+    display: none;
+  }
+  .bv-stage {
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+  }
+  .bv-stage > div {
+    zoom: 1 !important;
+  }
+  .bv-stage .bx-page {
+    margin: 0;
+    border-radius: 0;
+  }
+}

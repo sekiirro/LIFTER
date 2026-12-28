@@ -1,0 +1,1403 @@
+/* The Deck. A quiet, neutral shell; the only colour is the card you are holding. */
+/* The scrollbar keeps its room whether or not a page is long enough to need it. Without this a page gets wider the moment
+   it becomes short, the menu moves with it, and the cards, which stand where they were measured, do not. */
+html:has(.dk-shell) {
+  scrollbar-gutter: stable;
+}
+.dk-shell {
+  --side: 288px;
+  --rail: 72px;
+  --bar: 56px;
+  --card-r: 16px;
+  --accent: var(--tint-fill);
+  min-block-size: 100dvh;
+  overflow-x: clip;
+}
+/* What pages lay themselves out against. */
+.dk.dk-shell {
+  --tp-topbar-h: var(--bar);
+  --tp-page-bg: var(--workspace-canvas);
+}
+.dk-shell button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ------------------------------------------------------------ sidebar
+   Always laid out at full width. The page slides over it, and rows and cards fold to their first 48px,
+   so no icon ever moves. */
+.dk-side {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 0;
+  inline-size: var(--side);
+  padding-inline: 12px;
+  overflow: clip;
+}
+.dk-side-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  block-size: var(--bar);
+  padding-inline-start: 8px;
+  border-radius: var(--radius-xl);
+  font: 750 17px/22px var(--font-latin);
+  letter-spacing: 0.4px;
+}
+.dk-side-logo:focus-visible {
+  outline-offset: -4px;
+}
+.dk-side-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  block-size: 32px;
+  padding-inline: 15px 12px;
+  border-radius: var(--radius-xl);
+  color: var(--label-2);
+  font: var(--t-item);
+  white-space: nowrap;
+  animation: dk-row-in 220ms var(--in);
+}
+.dk-side-back svg {
+  flex: none;
+  transition: translate 200ms var(--in);
+}
+/* On the platform the list lies on the canvas. Inside a workspace it is the sheet its card is clipped to. */
+.dk-nav-sheet {
+  position: absolute;
+  inset: var(--bar) 12px 108px;
+  display: flex;
+  border-radius: var(--card-r);
+}
+.dk-side[data-inside] .dk-nav-sheet {
+  inset-block-start: 172px;
+  padding-block-start: 24px;
+  background: var(--bg-grouped-secondary);
+}
+.dk-nav {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block: 0 var(--space-8);
+  scroll-padding-block-end: var(--space-8);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(var(--label) calc(100% - 28px), transparent);
+}
+.dk-side[data-inside] .dk-nav {
+  padding-inline: 0;
+}
+.dk-nav-group + .dk-nav-group {
+  margin-block-start: 10px;
+}
+.dk-nav-group h2 {
+  padding: 6px 14px 4px;
+  color: var(--label-2);
+  font: var(--t-group);
+}
+.dk-nav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 34px;
+  padding: 0 12px 0 14px;
+  border-radius: var(--radius-xl);
+  color: var(--label);
+  font: var(--t-item);
+  text-align: start;
+}
+.dk-nav-row:dir(rtl) {
+  padding: 0 14px 0 12px;
+}
+.dk-nav-group {
+  animation: dk-row-in 220ms var(--in);
+}
+@keyframes dk-row-in {
+  from {
+    opacity: 0;
+  }
+}
+.dk-nav-row:focus-visible {
+  outline-offset: -2px;
+}
+.dk-nav-icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  inline-size: 20px;
+  color: var(--label-2);
+}
+.dk-nav-icon i {
+  display: none;
+}
+.dk-nav-label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-nav-n,
+.dk-nav-asks {
+  color: var(--label-2);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+}
+.dk-nav-asks {
+  opacity: 0.8;
+}
+.dk-nav-row[aria-current] {
+  background: var(--accent);
+  color: var(--on-tint);
+  font-weight: 650;
+  box-shadow: inset 0 0 0 0.5px
+    color-mix(in srgb, var(--on-tint) 22%, transparent);
+}
+.dk-nav-row[aria-current] :is(.dk-nav-icon, .dk-nav-n, .dk-nav-asks) {
+  color: inherit;
+}
+.dk-nav-row[aria-current] .dk-kbd {
+  background: color-mix(in srgb, var(--on-tint) 20%, transparent);
+  color: inherit;
+}
+.dk-nav-row,
+.dk-side-logo,
+.dk-side-back {
+  clip-path: inset(0 0 0 0 round var(--radius-xl));
+  transition:
+    clip-path 280ms var(--in),
+    background-color 440ms var(--in);
+}
+
+/* --------------------------------------------------------------- card
+   One object, 264 × 160. Whoever holds it decides how much of it shows; the print inside never reflows. */
+.dk-card {
+  position: fixed;
+  inset: 0 auto auto 0; /* placed by measured, physical x */
+  overflow: clip;
+  border-radius: var(--card-r);
+  background: var(--ws-deep);
+  color: var(--on-tint);
+  box-shadow:
+    0 -1px 0 color-mix(in srgb, var(--overlay) 30%, transparent),
+    0 -3px 10px color-mix(in srgb, var(--overlay) 44%, transparent);
+  visibility: visible;
+  will-change: transform;
+}
+.dk-card[data-active] {
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--ws-deep) 34%, transparent);
+}
+.dk-card-in {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 264px;
+  block-size: 160px;
+  background:
+    radial-gradient(
+      90% 70% at 88% 112%,
+      color-mix(in oklab, var(--ws-glow) 62%, transparent),
+      transparent
+    ),
+    linear-gradient(118deg, var(--ws-deep) 4%, var(--ws) 52%, var(--ws-lit));
+}
+.dk-card-in:dir(rtl) {
+  background:
+    radial-gradient(
+      90% 70% at 12% 112%,
+      color-mix(in oklab, var(--ws-glow) 62%, transparent),
+      transparent
+    ),
+    linear-gradient(242deg, var(--ws-deep) 4%, var(--ws) 52%, var(--ws-lit));
+}
+/* A cut edge catching the light. Painted over the print, under the finger. */
+.dk-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-tint) 34%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--on-tint) 20%, transparent);
+  pointer-events: none;
+}
+.dk-card-sheen {
+  position: absolute;
+  inset: -40% auto -40% 34%;
+  inline-size: 120px;
+  rotate: 18deg;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--on-tint) 9%, transparent) 40%,
+    color-mix(in srgb, var(--on-tint) 3%, transparent) 62%,
+    transparent
+  );
+}
+.dk-card-mono {
+  position: absolute;
+  inset-block-start: -13px;
+  inset-inline-end: -5px;
+  color: color-mix(in srgb, var(--on-tint) 15%, transparent);
+  font: 800 112px/1 var(--font-sans);
+  letter-spacing: -6px;
+  white-space: nowrap;
+  mask-image: linear-gradient(var(--label) 20%, transparent 96%);
+}
+.dk-card-hit {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+  color: inherit;
+  text-align: start;
+}
+.dk-card .dk-card-hit:focus-visible {
+  outline: 2.5px solid var(--on-tint);
+  outline-offset: -5px;
+}
+.dk-card-txt {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 14px;
+  display: grid;
+}
+.dk-card-name {
+  overflow: hidden;
+  /* A name reads its own way but starts where the card starts. */
+  justify-self: start;
+  max-inline-size: 100%;
+  font: var(--t-card);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Only where something shares the name's line. */
+.dk-sel[data-fan] .dk-card:not([data-active]) .dk-card-name {
+  max-inline-size: calc(100% - 34px);
+}
+.dk-card-line,
+.dk-card-foot {
+  overflow: hidden;
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-card-foot {
+  position: absolute;
+  inset-block-end: 14px;
+  inset-inline: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+.dk-card-foot span:empty {
+  display: none;
+}
+.dk-card-tag {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 14px;
+  display: grid;
+  place-items: center;
+  block-size: 50px;
+}
+.dk-card-tag b {
+  min-inline-size: 22px;
+  padding-inline: 6px;
+  border-radius: var(--radius-capsule);
+  background: var(--on-tint);
+  color: var(--ws-deep);
+  font: var(--t-badge);
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dk-card-mark {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  font: var(--t-card);
+}
+.dk-card-mark i {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 7px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--on-tint);
+}
+.dk-pin {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 12px;
+  color: inherit;
+}
+.dk-card .dk-pin:focus-visible {
+  outline: 2px solid var(--on-tint);
+  outline-offset: -2px;
+}
+
+/* ------------------------------------------------------------- pocket
+   The one glass surface: what the stack is tucked behind. Solid where transparency is unwanted. */
+.dk-pocket {
+  position: fixed;
+  inset: 0 auto auto 0; /* placed by measured, physical x */
+  z-index: 20;
+  overflow: clip;
+  border-radius: var(--card-r);
+  background: color-mix(in srgb, var(--bg-grouped-secondary) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    inset 0 0 0 0.5px var(--separator),
+    0 -4px 14px color-mix(in srgb, var(--overlay) 30%, transparent);
+  color: var(--label);
+  text-align: start;
+  touch-action: none;
+  visibility: visible;
+}
+[data-theme='dark'] .dk-pocket {
+  box-shadow:
+    inset 0 0 0 0.5px var(--separator),
+    0 -4px 14px color-mix(in srgb, var(--overlay) 60%, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .dk-pocket,
+  .dk-ph-tabs {
+    background: var(--bg-grouped-secondary);
+    backdrop-filter: none;
+  }
+}
+.dk-pocket-in {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 264px;
+  padding-inline: 6px 16px;
+}
+.dk-pocket-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--label);
+  color: var(--bg);
+}
+.dk-pocket-name {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  font: var(--t-nav);
+  font-weight: 650;
+}
+.dk-pocket-name span {
+  color: var(--label-2);
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+}
+.dk-pocket-up {
+  flex: none;
+  color: var(--label-2);
+  transition: translate 200ms var(--in);
+}
+
+/* --------------------------------------------------------------- rail */
+.dk-side[data-rail] :is(.dk-nav-row, .dk-side-logo, .dk-side-back) {
+  clip-path: inset(0 calc(100% - 48px) 0 0 round var(--radius-xl));
+}
+.dk-side[data-rail] :is(.dk-nav-row, .dk-side-logo, .dk-side-back):dir(rtl) {
+  clip-path: inset(0 0 0 calc(100% - 48px) round var(--radius-xl));
+}
+/* Folded rows are really 48px wide once the fold has finished, so focus rings close around them. */
+.dk-side[data-rail] :is(.dk-nav-row, .dk-side-logo, .dk-side-back) {
+  inline-size: 48px;
+  overflow: hidden;
+  transition:
+    clip-path 280ms var(--in),
+    background-color 440ms var(--in),
+    inline-size 0s 280ms;
+}
+.dk-side-back > span {
+  transition: opacity 140ms var(--in);
+}
+.dk-side[data-rail] .dk-side-back > span {
+  opacity: 0;
+}
+/* A heading folds to a short rule: the groups stay countable, and nothing below them moves. */
+.dk-nav-group h2 {
+  position: relative;
+}
+.dk-nav-group h2 span {
+  transition: opacity 140ms var(--in);
+}
+.dk-nav-group h2::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 16px;
+  inline-size: 16px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--label-3);
+  opacity: 0;
+  transition: opacity 200ms var(--in);
+}
+.dk-side[data-rail] .dk-nav-group h2 span {
+  opacity: 0;
+}
+.dk-side[data-rail] .dk-nav-group h2::after {
+  opacity: 1;
+}
+.dk-side[data-rail] .dk-nav-icon i {
+  display: block;
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-end: -4px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--workspace-canvas);
+}
+.dk-side[data-rail] .dk-nav-row[aria-current] .dk-nav-icon i {
+  background: var(--on-tint);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* ------------------------------------------------------------ the page */
+.dk-stage {
+  position: relative;
+  z-index: 1;
+  min-block-size: 100dvh;
+  margin-inline-start: var(--side);
+  background: var(--workspace-canvas);
+}
+.dk-shell[data-rail] .dk-stage {
+  margin-inline-start: var(--rail);
+}
+.dk-stage::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  z-index: 21;
+  inline-size: 0.5px;
+  background: var(--separator);
+}
+
+/* A dialog the page opens over itself covers the shell too. */
+.dk-stage:has(#po-content [aria-modal='true']) {
+  z-index: 50;
+}
+/* Another workspace's page is on its way: this one is gone at once, and its place is held only if that takes a while. */
+.dk-main[data-switching] {
+  block-size: 0;
+  overflow: clip;
+}
+.dk-main[data-switching] > * {
+  visibility: hidden;
+}
+.dk-ghost {
+  display: grid;
+  gap: 20px;
+  max-inline-size: 760px;
+  padding: 40px 32px;
+  animation: dk-row-in 200ms 140ms var(--in) backwards;
+}
+.dk-ghost span {
+  inline-size: 62%;
+  block-size: 12px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-4);
+}
+.dk-ghost span:first-child {
+  inline-size: 40%;
+  block-size: 30px;
+  margin-block-end: 12px;
+}
+.dk-ghost span:nth-child(3) {
+  inline-size: 48%;
+}
+.dk-notice {
+  position: fixed;
+  inset-block-start: calc(var(--bar) + 8px);
+  inset-inline: 0;
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  padding-inline: 16px;
+  pointer-events: none;
+}
+.dk-notice p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 560px;
+  padding: 4px 4px 4px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--label);
+  color: var(--bg);
+  font: var(--t-item);
+  box-shadow: var(--shadow-popover);
+  pointer-events: auto;
+  animation: dk-row-in 200ms var(--in);
+}
+.dk-notice p:dir(rtl) {
+  padding: 4px 16px 4px 4px;
+}
+.dk-notice p > span {
+  padding-block: 8px;
+  margin-inline-end: 8px;
+}
+.dk-notice button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border-radius: 10px;
+  color: inherit;
+  font-weight: 650;
+}
+.dk-notice button:focus-visible {
+  outline-color: currentcolor;
+  outline-offset: -4px;
+}
+
+/* ------------------------------------------------------------- toolbar */
+.dk-bar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  display: grid;
+  /* Let the two labels truncate before the workspace arrows or account move out of reach. */
+  grid-template-columns:
+    auto minmax(0, auto) minmax(0, 1fr) minmax(0, 340px)
+    max-content;
+  align-items: center;
+  gap: 8px;
+  block-size: var(--bar);
+  padding-inline: 12px 16px;
+  background: var(--workspace-canvas);
+}
+.dk-bar::after,
+.dk-ph-top::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 0.5px;
+  background: var(--separator);
+  opacity: 0;
+  transition: opacity 150ms var(--in);
+}
+:is(.dk-bar, .dk-ph-top)[data-gone]::after {
+  opacity: 1;
+}
+.dk-bar-scope,
+.dk-bar-step,
+.dk-bar-end {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+.dk-bar-scope-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  max-inline-size: 280px;
+  block-size: 40px;
+  padding-inline: 8px 10px;
+  border-radius: var(--radius-xl);
+  font: var(--t-nav);
+  font-weight: 650;
+  transition: scale 150ms var(--in);
+}
+.dk-bar-scope-btn:active {
+  scale: 0.98;
+}
+.dk-bar-scope-btn > bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-bar-scope-btn > svg {
+  flex: none;
+  color: var(--label-2);
+}
+.dk-bar-step {
+  flex: none;
+}
+.dk-bar-step .dk-icon {
+  inline-size: 32px;
+}
+/* The page's own title leaves the page and arrives here; it is never shown twice. */
+.dk-bar-title {
+  overflow: hidden;
+  color: var(--label-2);
+  font: var(--t-nav);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 150ms var(--in),
+    translate 220ms var(--in);
+}
+.dk-bar[data-gone] .dk-bar-title {
+  opacity: 1;
+  translate: 0 0;
+}
+.dk-bar-theme {
+  display: inline-flex;
+  margin-inline: 6px;
+}
+.dk-bar-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  block-size: 40px;
+  padding-inline: 12px 8px;
+  border-radius: var(--radius-xl);
+  background: var(--fill-4);
+  color: var(--label-2);
+  font: var(--t-item);
+  text-align: start;
+}
+.dk-bar-search > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-bar-search svg {
+  flex: none;
+}
+
+/* ------------------------------------------------------------- tooltip */
+.dk-tip {
+  position: fixed;
+  inset: 0 auto auto 0; /* placed by measured, physical x */
+  z-index: 60;
+  inline-size: 0;
+  block-size: 0;
+}
+.dk-tip > span {
+  position: absolute;
+  inset: 0 auto auto 0; /* placed by measured, physical x */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: max-content;
+  min-block-size: 32px;
+  padding: 4px 8px 4px 12px;
+  border-radius: 10px;
+  background: var(--label);
+  color: var(--bg);
+  font: var(--t-item);
+  translate: -50% 0;
+}
+.dk-tip > span:dir(rtl) {
+  padding: 4px 12px 4px 8px;
+}
+.dk-tip[data-rail] > span {
+  translate: 0 -50%;
+}
+.dk-tip[data-rail] > span:dir(rtl) {
+  translate: -100% -50%;
+}
+.dk-tip b {
+  font: var(--t-badge);
+}
+.dk-tip .dk-kbd {
+  background: color-mix(in srgb, var(--bg) 18%, transparent);
+  color: inherit;
+}
+
+/* ------------------------------------------------------------ selector
+   The wallet is always here. Closed, only its cards can be seen or touched; open, it has the whole window. */
+.dk-sel {
+  /* Keep the wallet's backdrop sampling local as the page animates below it. */
+  will-change: opacity;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--label);
+  pointer-events: none;
+}
+.dk-sel:focus {
+  outline: none;
+}
+.dk-sel :is(.dk-card, .dk-pocket),
+.dk-sel[data-open] {
+  pointer-events: auto;
+}
+.dk-sel-ground {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--workspace-canvas);
+}
+/* The list softens behind a fanned stack instead of competing with it. */
+.dk-sel-veil {
+  position: fixed;
+  inset-block: auto 0;
+  inset-inline-start: 0;
+  z-index: 0;
+  inline-size: var(--side);
+  block-size: 440px;
+  background: linear-gradient(
+    transparent,
+    var(--workspace-canvas) 34%,
+    var(--workspace-canvas)
+  );
+  opacity: 0;
+  transition: opacity 220ms var(--in);
+}
+.dk-sel[data-rail] .dk-sel-veil {
+  mask-image: linear-gradient(to right, var(--label) 80%, transparent);
+}
+.dk-sel[data-rail] .dk-sel-veil:dir(rtl) {
+  mask-image: linear-gradient(to left, var(--label) 80%, transparent);
+}
+.dk-sel[data-fan] .dk-sel-veil {
+  opacity: 1;
+}
+/* Closed, both leave the tab order once they have faded; open, they are there from the first frame, so focus can enter. */
+.dk-sel:not([data-open]) :is(.dk-sel-ground, .dk-sel-head, .dk-sel-dir) {
+  visibility: hidden;
+  transition: visibility 0s 420ms;
+}
+.dk-sel-head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  flex: none;
+  inline-size: 100%;
+  padding: clamp(28px, 8dvh, 96px) 24px 28px;
+}
+.dk-sel:not([data-count='many']) .dk-sel-head {
+  padding-block-start: 17dvh;
+}
+.dk-sel-head h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+  text-align: center;
+  text-wrap: balance;
+}
+.dk-sel .dk-sel-x {
+  position: fixed;
+  inset-block-start: 16px;
+  inset-inline-end: 16px;
+}
+.dk-sel-grab {
+  display: none;
+}
+.dk-sel-none {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  color: var(--label-2);
+  font: var(--t-menu);
+}
+.dk-sel-none .dk-main-btn {
+  justify-self: center;
+  margin: 0;
+}
+.dk-sel-find[hidden] {
+  display: none;
+}
+.dk-sel-find {
+  display: flex;
+  gap: 8px;
+  inline-size: min(560px, 100%);
+}
+.dk-sel-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 48px;
+  padding-inline: 16px;
+  border-radius: 14px;
+  background: var(--bg-grouped-secondary);
+  color: var(--label-2);
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+}
+.dk-sel-field:focus-within {
+  outline: var(--focus-width) solid var(--ring);
+}
+.dk-sel-field input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  border: 0;
+  background: none;
+  outline: none;
+  color: var(--label);
+  font: var(--t-input);
+}
+.dk-sel-field input::placeholder {
+  text-overflow: ellipsis;
+  color: var(--label-2);
+  opacity: 1;
+}
+.dk-sel-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding-inline: 16px;
+  border-radius: 14px;
+  background: var(--fill-4);
+  font: var(--t-button);
+}
+.dk-sel button:not(.dk-card-hit, .dk-card .dk-pin):focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
+}
+.dk-sel-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  flex: none;
+  max-inline-size: 1384px;
+  visibility: hidden;
+}
+.dk-sel-slots[hidden] {
+  display: none;
+}
+.dk-sel:is([data-count='5'], [data-count='6']) .dk-sel-slots {
+  max-inline-size: 824px;
+}
+.dk-sel-slots > span {
+  inline-size: 264px;
+  block-size: 160px;
+}
+
+/* everyone else */
+.dk-sel-dir {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+  margin-block-start: 20px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--label-3) transparent;
+  mask-image: linear-gradient(transparent, var(--label) 12px);
+}
+.dk-sel[data-listing] .dk-sel-dir {
+  margin-block-start: 0;
+}
+.dk-sel-dir-in {
+  max-inline-size: 1168px;
+  margin-inline: auto;
+  padding: 8px 24px 40px;
+}
+.dk-sel-dir-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 44px;
+  margin-block-end: 8px;
+  padding-inline: 12px;
+}
+.dk-sel-dir-head h2 {
+  font: var(--t-section);
+  letter-spacing: var(--track-section);
+}
+.dk-sel-dir-head h2 span {
+  color: var(--label-2);
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+}
+.dk-sel-group {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 132px;
+}
+.dk-sel-group[data-letter] {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  padding-block: 8px;
+  border-block-start: 0.5px solid var(--separator);
+}
+.dk-sel-group h3 {
+  padding: 18px 12px;
+  color: var(--label-2);
+  font: var(--t-badge);
+}
+.dk-sel-group ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 0 8px;
+}
+.dk-sel-group li {
+  position: relative;
+}
+.dk-sel-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: 8px 48px 8px 10px;
+  border-radius: 14px;
+  text-align: start;
+}
+.dk-sel-row:dir(rtl) {
+  padding: 8px 10px 8px 48px;
+}
+.dk-sel-row > span:last-child {
+  display: grid;
+  min-inline-size: 0;
+}
+.dk-sel-row bdi {
+  overflow: hidden;
+  font: var(--t-nav);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-sel-row bdi + span {
+  overflow: hidden;
+  color: var(--label-2);
+  font: var(--t-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-sel-row bdi + [data-why] {
+  color: var(--tint-text);
+}
+.dk-sel-row:is([data-first], [aria-current]) {
+  background: var(--fill-3);
+}
+.dk-sel-group .dk-pin {
+  inset-block-start: 10px;
+  color: var(--label-2);
+}
+.dk-sel-group .dk-pin[aria-pressed='true'] {
+  color: var(--tint-text);
+}
+
+/* ------------------------------------------------------------- pointer */
+@media (hover: hover) and (pointer: fine) {
+  .dk-nav-row:not([aria-current]):hover,
+  .dk-bar-scope-btn:hover,
+  .dk-sel-row:not([data-first], [aria-current]):hover {
+    background: var(--fill-4);
+  }
+  .dk-bar-search:hover,
+  .dk-sel-all:hover {
+    background: var(--fill-3);
+  }
+  .dk-pocket:hover .dk-pocket-up {
+    translate: 0 -2px;
+  }
+  .dk-side-back:hover {
+    color: var(--label);
+  }
+  .dk-side-back:hover svg {
+    translate: -2px 0;
+  }
+  .dk-side-back:hover svg:dir(rtl) {
+    translate: 2px 0;
+  }
+  .dk-card .dk-pin:hover {
+    background: color-mix(in srgb, var(--on-tint) 18%, transparent);
+    opacity: 1;
+  }
+  .dk-card:not([data-active]) .dk-card-in,
+  .dk-sel[data-open] .dk-card .dk-card-in {
+    transition: filter 200ms var(--in);
+  }
+  .dk-card:not([data-active]):hover .dk-card-in,
+  .dk-sel[data-open] .dk-card:hover .dk-card-in {
+    filter: brightness(1.12);
+  }
+  .dk-sel[data-open] .dk-card {
+    transition: translate 240ms var(--in);
+  }
+  .dk-sel[data-open] .dk-card:hover {
+    translate: 0 -5px;
+  }
+  .dk-sel-group .dk-pin[aria-pressed='false'] {
+    opacity: 0;
+  }
+  .dk-sel-group li:is(:hover, :focus-within) .dk-pin {
+    opacity: 1;
+  }
+  .dk-sel-group .dk-pin:hover {
+    background: var(--fill-3);
+  }
+}
+.dk-card .dk-card-in,
+.dk-pocket-in {
+  transform-origin: center;
+}
+.dk-card-hit:active .dk-card-in {
+  scale: 0.985;
+}
+
+/* --------------------------------------------------------------- phone */
+.dk-ph-top,
+.dk-ph-bottom {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .dk-shell .dk-side,
+  .dk-bar {
+    display: none;
+  }
+  .dk-shell .dk-stage.dk-stage {
+    margin-inline-start: 0;
+  }
+  .dk-stage::before {
+    display: none;
+  }
+  .dk-ph-top {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    min-block-size: 56px;
+    padding: 6px 8px;
+    background: var(--workspace-canvas);
+  }
+  .dk-ph-id {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    padding-inline: 8px;
+    border-radius: var(--radius-xl);
+    font: var(--t-panel);
+  }
+  .dk-ph-id > span {
+    display: grid;
+    min-inline-size: 0;
+  }
+  .dk-ph-id > span > span {
+    grid-area: 1 / 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+      opacity 150ms var(--in),
+      translate 220ms var(--in);
+  }
+  .dk-ph-id > span > span:first-child {
+    font-family: var(--font-latin);
+  }
+  .dk-ph-top:not([data-gone]) .dk-ph-id > span > span:last-child,
+  .dk-ph-top[data-gone] .dk-ph-id > span > span:first-child {
+    opacity: 0;
+  }
+  .dk-ph-top:not([data-gone]) .dk-ph-id > span > span:last-child {
+    translate: 0 8px;
+  }
+  .dk-shell .dk-main {
+    padding-block-end: calc(136px + env(safe-area-inset-bottom));
+  }
+  .dk-ph-bottom {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    display: block;
+  }
+  .dk-card-in,
+  .dk-pocket-in {
+    inline-size: calc(100vw - 16px);
+  }
+  .dk-card-mono {
+    font-size: 124px;
+  }
+  .dk-card-tag {
+    block-size: 48px;
+  }
+  .dk-card[data-lift] {
+    touch-action: none;
+  }
+  .dk-card,
+  .dk-pocket {
+    border-end-start-radius: 14px;
+    border-end-end-radius: 14px;
+  }
+  /* Closing, it stays above the tab bar until the ground has faded, so the bar returns with the page. */
+  .dk-sel {
+    z-index: 29;
+    transition: z-index 0s 260ms;
+  }
+  .dk-sel[data-open] {
+    z-index: 40;
+    transition: none;
+  }
+  .dk-sel-veil {
+    display: none;
+  }
+  .dk-pocket-icon {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+  .dk-ph-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, auto));
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+    background: color-mix(
+      in srgb,
+      var(--bg-grouped-secondary) 92%,
+      transparent
+    );
+    backdrop-filter: blur(20px) saturate(1.5);
+    box-shadow: 0 -0.5px 0 var(--separator);
+  }
+  .dk-ph-tabs > * {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    min-inline-size: 0;
+    min-block-size: 52px;
+    border-radius: var(--radius-xl);
+    color: var(--label-2);
+    font: var(--t-meta);
+    font-weight: 500;
+  }
+  .dk-ph-tabs > * > span:last-child {
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dk-ph-tabs [aria-current] {
+    color: var(--label);
+    font-weight: 650;
+  }
+  .dk-ph-tab-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 52px;
+    block-size: 28px;
+    border-radius: var(--radius-capsule);
+    transition: background-color 440ms var(--in);
+  }
+  .dk-ph-tabs [aria-current] .dk-ph-tab-icon {
+    background: var(--accent);
+    color: var(--on-tint);
+  }
+  .dk-ph-tab-icon .dk-badge {
+    inset-block-start: -5px;
+    inset-inline-end: -2px;
+  }
+  .dk-ph-menu .dk-nav {
+    margin: 0;
+    padding: 0;
+    mask-image: none;
+    overflow: visible;
+  }
+  .dk-ph-menu .dk-nav-row {
+    min-block-size: 44px;
+    font: var(--t-menu);
+  }
+
+  .dk-ph-menu .dk-nav-group h2 {
+    padding: 14px 14px 6px;
+  }
+
+  /* selector: the same cards, stacked the way a wallet holds them */
+  .dk-sel .dk-sel-head.dk-sel-head {
+    gap: 14px;
+    padding: 0 16px 16px;
+    touch-action: none;
+  }
+  .dk-sel-head h1 {
+    inline-size: 100%;
+    padding-inline-end: 52px;
+    text-align: start;
+  }
+  .dk-sel-grab {
+    display: grid;
+    place-items: center;
+    block-size: 24px;
+    margin-block-end: -8px;
+  }
+  .dk-sel-grab::before {
+    content: '';
+    inline-size: 36px;
+    block-size: 5px;
+    border-radius: var(--radius-capsule);
+    background: var(--label-3);
+  }
+  .dk-sel .dk-sel-x {
+    position: absolute;
+    inset-block-start: 22px;
+    inset-inline-end: 8px;
+  }
+  .dk-sel-find {
+    inline-size: 100%;
+  }
+  .dk-sel-field {
+    gap: 8px;
+    padding-inline: 12px;
+    flex: 1 1 0;
+  }
+  .dk-sel-all {
+    padding-inline: 12px;
+    min-block-size: 48px;
+  }
+  .dk-sel .dk-sel-slots.dk-sel-slots {
+    display: block;
+    inline-size: calc(100% - 16px);
+    max-inline-size: none;
+  }
+  .dk-sel .dk-sel-slots[hidden] {
+    display: none;
+  }
+  .dk-sel .dk-sel-slots > span {
+    display: block;
+    inline-size: 100%;
+  }
+  .dk-sel-slots > span + span {
+    margin-block-start: -108px;
+  }
+  .dk-sel:not([data-count='many']) .dk-sel-slots > span + span {
+    margin-block-start: calc(clamp(44px, (100dvh - 330px) / 7, 64px) - 160px);
+  }
+  /* Stacked cards show their names on the pin's line. */
+  .dk-sel[data-open][data-count='many'] .dk-card-name {
+    max-inline-size: calc(100% - 38px);
+  }
+  .dk-sel .dk-pin {
+    inline-size: 44px;
+    block-size: 44px;
+    inset-block-start: 3px;
+    inset-inline-end: 4px;
+  }
+  .dk-sel-dir-in {
+    padding: 4px 8px calc(24px + env(safe-area-inset-bottom));
+  }
+  .dk-sel-group .dk-pin {
+    inset-block-start: 6px;
+    opacity: 1;
+  }
+  .dk-sel-group[data-letter] {
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .dk-sel-group h3 {
+    padding-inline: 8px 0;
+  }
+}
+/* ------------------------------------------------------ day and night
+   The page is a picture on both sides of the edge; nothing underneath may still be fading. */
+@property --dawn {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+:root[data-dawn='light']::view-transition-new(root),
+:root[data-dawn='dark']::view-transition-old(root) {
+  mask-image: radial-gradient(
+    circle at var(--dawn-x) var(--dawn-y),
+    var(--label) calc(var(--dawn) * 0.8),
+    transparent var(--dawn)
+  );
+}
+:root[data-dawn] body *,
+:root[data-dawn] body *::before,
+:root[data-dawn] body *::after {
+  view-transition-name: none !important;
+}
+:root[data-dawn] .dk *:not(.dk-bar-theme *, .dk-bar-theme),
+:root[data-dawn] .dk-sel * {
+  transition: none !important;
+}
+:root[data-dawn]::view-transition-group(root) {
+  animation: none;
+}
+:root[data-dawn]::view-transition-old(root),
+:root[data-dawn]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-dawn='dark']::view-transition-old(root) {
+  z-index: 2;
+}
+:root[data-dawn='dark']::view-transition-new(root) {
+  z-index: 1;
+}
+/* ---- the other language. Both layouts are pictures, so nothing crosses the page to reach its new side. */
+:root[data-turn] body *,
+:root[data-turn] body *::before,
+:root[data-turn] body *::after {
+  view-transition-name: none !important;
+}
+:root[data-turn] .dk *,
+:root[data-turn] .dk-sel * {
+  transition: none !important;
+}
+:root[data-turn]::view-transition-group(root) {
+  animation: none;
+}
+:root[data-turn]::view-transition-old(root),
+:root[data-turn]::view-transition-new(root) {
+  animation-duration: var(--duration-base);
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-turn]::view-transition-old(root),
+  :root[data-turn]::view-transition-new(root) {
+    animation: none;
+  }
+  :root[data-turn]::view-transition-old(root) {
+    display: none;
+  }
+  .dk-shell *,
+  .dk-sel * {
+    animation: none;
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+}
+@media (max-height: 859px) and (min-width: 1024px) {
+  .dk-nav-row {
+    min-block-size: 32px;
+  }
+  .dk-nav-group + .dk-nav-group {
+    margin-block-start: 6px;
+  }
+}

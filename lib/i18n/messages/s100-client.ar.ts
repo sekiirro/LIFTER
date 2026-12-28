@@ -134,4 +134,5 @@ export const s100ClientAr = {
   's100.cl.pr.history': 'السجل',
   's100.cl.pr.perMonth': 'القياسات كل شهر',
   's100.cl.notesAllAuthors': 'كل الكتّاب',
+  's100.cl.fromPlan': 'من خطة',
 } as const;

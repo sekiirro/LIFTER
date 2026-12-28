@@ -135,4 +135,5 @@ export const s100ClientEn = {
   's100.cl.pr.history': 'History',
   's100.cl.pr.perMonth': 'Measurements per month',
   's100.cl.notesAllAuthors': 'All authors',
+  's100.cl.fromPlan': 'From a plan',
 } as const;

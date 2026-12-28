@@ -116,4 +116,8 @@ export const s99TemplatesEn = {
     'The draft couldn’t be created. Nothing changed on the client.',
   's99.tpl.loadFailed': 'Couldn’t load this. Try again.',
   's99.tpl.loading': 'Loading templates',
+  's99.tpl.sendImpact':
+    'A draft named “{name}” is added for {client}. Nothing reaches them until you publish it, and later changes to the template don’t change it.',
+  's99.tpl.sendOpen': 'Open it',
+  's99.tpl.sendDone': 'Draft created',
 } as const;

@@ -1,0 +1,374 @@
+/* The approved notification panel, dressed for this shell. Scoped to pages that show it. */
+.dk-bell .dk-icon[aria-expanded='true'] {
+  background: var(--fill-3);
+  color: var(--label);
+}
+.pr.pr-bell.dk-bell .badge {
+  inset-block-start: 1px;
+  inset-inline-end: 0;
+  min-inline-size: 18px;
+  block-size: 18px;
+  background: var(--destructive-fill);
+  color: var(--on-tint);
+  font: var(--t-badge);
+  line-height: 18px;
+  box-shadow: 0 0 0 2px var(--workspace-canvas);
+}
+.pr.pr-bell.dk-bell .roll {
+  block-size: 18px;
+}
+:root:has(.dk-shell) .pr.bpanel {
+  inline-size: 440px;
+  border-radius: 22px;
+  box-shadow:
+    var(--shadow-sheet),
+    inset 0 0 0 0.5px var(--separator);
+
+  &.opening {
+    animation: dk-bell-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  & .bp-h {
+    padding: 18px 16px 12px 20px;
+  }
+  &[dir='rtl'] .bp-h {
+    padding: 18px 20px 12px 16px;
+  }
+  & .bp-h h2 {
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 650;
+  }
+  & .bp-h :is(.u, .btn),
+  & .bp-sec,
+  & .bt,
+  & .bp-f .mini,
+  & .bp-sum button,
+  & .bl2,
+  & .brow .st {
+    font-size: 13px;
+    line-height: 18px;
+  }
+  & :is(.bp-sec, .bt, .bp-f .mini) {
+    color: var(--label-2);
+  }
+  /* Never shorter than it opened, so switching filters leaves every control where it was. */
+  min-block-size: min(var(--bell-h, 0px), calc(100dvh - 72px));
+  background: var(--bg-grouped-secondary);
+  /* The filter already carries the count; saying it twice in one glance is noise. It is still read out. */
+  & .bp-h .u:has(~ .btn) {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  & .bp-h .btn {
+    min-block-size: 32px;
+    border-radius: var(--radius-capsule);
+    color: var(--tint-text);
+    font-weight: 600;
+    transition: scale 150ms var(--ease-out);
+  }
+  & .bp-h .ib {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 50%;
+    background: var(--fill-4);
+  }
+  & .bp-tabs {
+    padding: 0 16px 12px;
+  }
+  /* A recessed track and one raised key: which side is chosen is said by depth, weight and ink together. */
+  & .bp-tabs .seg {
+    padding: 3px;
+    border-radius: 13px;
+    background: var(--seg-track);
+  }
+  & .bp-tabs .seg-pill {
+    inset-block: 3px;
+    height: auto;
+    border-radius: 10px;
+    background: var(--seg-key);
+    box-shadow: var(--seg-lift);
+    transition:
+      left 280ms cubic-bezier(0.32, 0.72, 0, 1),
+      width 280ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  & .bp-tabs .seg-pill.no-anim {
+    transition: none;
+  }
+  & .bp-tabs .seg > button {
+    height: auto;
+    min-block-size: 34px;
+    border-radius: 10px;
+    color: var(--label-2);
+    font-size: 14px;
+    font-weight: 500;
+    transition:
+      color 180ms ease-out,
+      scale 150ms var(--ease-out);
+  }
+  & .bp-tabs .seg > button[aria-checked='true'] {
+    color: var(--label);
+    font-weight: 650;
+  }
+  & .bp-tabs .seg > button:active {
+    scale: 0.97;
+  }
+  & .bp-tabs .seg .n {
+    min-inline-size: 20px;
+    padding-inline: 6px;
+    border-radius: var(--radius-capsule);
+    background: var(--fill-3);
+    color: inherit;
+    font-size: 13px;
+    line-height: 20px;
+    transition:
+      background-color 180ms ease-out,
+      color 180ms ease-out;
+  }
+  & .bp-tabs .seg > button[aria-checked='true'] .n {
+    background: var(--tint-fill);
+    color: var(--on-tint);
+  }
+  &:not(:has(.bp-h .btn)) .bp-tabs .seg .n {
+    display: none;
+  }
+  & .bp-sum {
+    flex-wrap: wrap;
+    padding: 0 16px 8px;
+  }
+  & .bp-sum button {
+    block-size: 32px;
+    padding-inline: 10px;
+    border-radius: var(--radius-capsule);
+    background: none;
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--separator) 60%, transparent);
+    font-weight: 500;
+    transition:
+      background-color 140ms ease-out,
+      scale 150ms var(--ease-out);
+  }
+  & .bp-sum .k {
+    color: var(--label-2);
+  }
+  /* Blue is for unread and red for late, nothing else. */
+  & .bp-sum button[style*='accent'] .sw {
+    background: var(--label-2);
+  }
+  & :is(.bp-sum button, .bp-f .btn, .bp-h .btn, .bp-h .ib):active {
+    scale: 0.97;
+  }
+  & .bp-sum .sw {
+    border-radius: 50%;
+  }
+  & .bp-list {
+    padding: 0 8px 8px;
+  }
+  & .bp-sec {
+    padding: 8px 12px 4px;
+  }
+  & .brow {
+    grid-template-columns: 8px 40px minmax(0, 1fr) 36px;
+    column-gap: 10px;
+    min-block-size: 68px;
+    padding-inline: 4px;
+    border-radius: 14px;
+  }
+  & .brow .hit {
+    border-radius: 14px;
+  }
+  & .brow .tile {
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 12px;
+    background: var(--fill-3);
+    color: var(--label);
+    transition:
+      background-color 200ms ease-out,
+      color 200ms ease-out;
+  }
+  & .brow:has(.st.late):not(.read) .tile {
+    background: var(--pr-bad-soft);
+    color: var(--pr-bad-ink);
+  }
+  & .brow.read .tile {
+    background: var(--fill-4);
+    color: var(--label-2);
+  }
+  & .brow .udot {
+    inline-size: 8px;
+    block-size: 8px;
+    background: var(--tint-fill);
+  }
+  & .brow .st.wait {
+    block-size: auto;
+    padding: 0;
+    background: none;
+    color: var(--label-2);
+  }
+  & .brow .st.wait::after {
+    content: '·';
+  }
+  & .brow .st.late {
+    border-radius: var(--radius-capsule);
+    padding-inline: 8px;
+  }
+  & .brow:active {
+    background: var(--fill-3);
+  }
+  & .brow .tile .i {
+    inline-size: 20px;
+    block-size: 20px;
+  }
+  & .bm {
+    gap: 3px;
+  }
+  & .brow .nm {
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 650;
+    color: var(--label);
+    transition: color 200ms ease-out;
+  }
+  & .brow.read .nm {
+    font-weight: 500;
+    color: var(--label-2);
+  }
+  & .brow .mr {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 50%;
+    color: var(--label-2);
+    transition:
+      opacity 140ms ease-out,
+      background-color 140ms ease-out,
+      scale 150ms var(--ease-out);
+  }
+  & .brow .mr:active {
+    scale: 0.92;
+  }
+  /* What is new arrives a beat after the panel, from the top down, once. */
+  &.opening .bit {
+    animation: dk-bell-row 280ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  }
+  &.opening .bit:nth-child(2) {
+    animation-delay: 24ms;
+  }
+  &.opening .bit:nth-child(3) {
+    animation-delay: 48ms;
+  }
+  &.opening .bit:nth-child(n + 4) {
+    animation-delay: 72ms;
+  }
+  & .bp-state {
+    flex: 1;
+    justify-content: center;
+  }
+  & .bp-f {
+    padding: 12px 16px 16px;
+    box-shadow: 0 -1px 0 color-mix(in srgb, var(--separator) 60%, transparent);
+  }
+  & .bp-f .btn {
+    block-size: 44px;
+    border-radius: 14px;
+    background: var(--fill-3);
+    color: var(--label);
+    font-size: 14px;
+    transition:
+      background-color 140ms ease-out,
+      scale 150ms var(--ease-out);
+  }
+}
+:root:has(.dk-shell):lang(ar) .pr.bpanel,
+:root:has(.dk-shell) .pr.bpanel[dir='rtl'] {
+  & .bp-h h2 {
+    font-size: 22px;
+    line-height: 32px;
+  }
+  & .bp-h :is(.u, .btn),
+  & .bp-sec,
+  & .bt,
+  & .bp-f .mini,
+  & .bp-sum button,
+  & .bl2,
+  & .brow .st {
+    font-size: 14px;
+    line-height: 22px;
+  }
+  & :is(.bp-f .btn, .bp-tabs .seg > button) {
+    font-size: 16px;
+  }
+  & .brow .nm {
+    font-size: 17px;
+    line-height: 26px;
+  }
+}
+:root:has(.dk-shell) .pr.bpanel {
+  --seg-track: var(--fill-2);
+  --seg-key: var(--bg-grouped-secondary);
+  --seg-lift: var(--segment-thumb-shadow);
+}
+:root[data-theme='dark']:has(.dk-shell) .pr.bpanel {
+  --seg-track: var(--workspace-canvas);
+  --seg-key: color-mix(in srgb, var(--bg-grouped-secondary) 78%, var(--label));
+  --seg-lift: var(--segment-thumb-shadow);
+}
+@media (hover: hover) {
+  :root:has(.dk-shell) .pr.bpanel {
+    & .brow:hover {
+      background: var(--fill-4);
+    }
+    /* Offered under the pointer or the keyboard, not on whichever row happens to hold focus. */
+    & .brow:not(:hover):not(:has(:focus-visible)) .mr {
+      opacity: 0;
+    }
+    & :is(.brow .mr, .bp-sum button, .bp-h .btn):hover {
+      background: var(--fill-3);
+    }
+    & :is(.bp-f .btn, .bp-h .ib):hover {
+      background: var(--fill);
+    }
+    & .bp-tabs .seg > button:hover {
+      color: var(--label);
+    }
+  }
+}
+@keyframes dk-bell-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-8px);
+  }
+}
+@keyframes dk-bell-row {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@media (max-width: 719px) {
+  :root:has(.dk-shell) .pr.bpanel {
+    inline-size: 100%;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+
+    &.opening {
+      animation: dk-rise 360ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    & :is(.bp-h .ib, .bp-h .btn, .bp-sum button, .brow .mr) {
+      min-block-size: 44px;
+    }
+    & :is(.bp-h .ib, .brow .mr) {
+      inline-size: 44px;
+    }
+    & .bp-tabs .seg > button {
+      min-block-size: 44px;
+    }
+    & .brow {
+      grid-template-columns: 8px 40px minmax(0, 1fr) 44px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.dk-shell) .pr.bpanel,
+  :root:has(.dk-shell) .pr.bpanel .bit {
+    animation: none !important;
+  }
+}

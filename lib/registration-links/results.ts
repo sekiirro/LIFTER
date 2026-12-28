@@ -4,6 +4,7 @@ export type RegistrationFailure = {
     | 'invalid_input'
     | 'stale_terms'
     | 'duplicate'
+    | 'workspace_full'
     | 'unavailable';
 };
 export type IssueResult =
@@ -14,6 +15,9 @@ export function mapRegistrationError(error: {
   message?: string;
 }): RegistrationFailure {
   if (error.code === '42501') return { status: 'not_permitted' };
+  /* Refused on purpose, so it must never read as "we are not sure it was created". */
+  if (error.code === 'P0001' && error.message === 'workspace_full')
+    return { status: 'workspace_full' };
   if (error.code === '22023' && error.message === 'stale_terms')
     return { status: 'stale_terms' };
   if (error.code === '22023' && error.message === 'duplicate_request')

@@ -1,0 +1,254 @@
+/* Giving a template to a client: the day on top, the person under it. Same window, type and light as the editor. */
+.d3-assign .d3-window-in > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 26px;
+}
+.d3-assign header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding-inline-end: 44px;
+}
+.d3-assign h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--t-section);
+}
+.d3-assign header p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.d3-assign header p b {
+  color: var(--label);
+}
+.d3-assign .d3-plates {
+  --len: 1 !important;
+  grid-area: auto;
+  inline-size: 100%;
+}
+.d3-assign form {
+  display: grid;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.d3-who {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 11px;
+  min-block-size: 50px;
+  padding-inline: 16px;
+  border-radius: 15px;
+  background: var(--well);
+  color: var(--soft);
+  transition: box-shadow 160ms ease;
+}
+.d3-who:focus-within {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+.d3-who input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 48px;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: var(--t-body) !important;
+  outline: none !important;
+}
+.d3-who input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.d3-people {
+  position: relative;
+  block-size: min(312px, 40dvh);
+  margin-inline: -10px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  transition: opacity 160ms ease;
+}
+.d3-people[data-late] {
+  opacity: 0.55;
+}
+.d3-people li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 54px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+  scroll-margin-block: 6px;
+}
+.d3-people li[data-at] {
+  background: var(--well);
+}
+.d3-people li[aria-selected='true'] {
+  background: var(--wash);
+}
+.d3-people li span {
+  display: grid;
+  min-inline-size: 0;
+}
+.d3-people li b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: var(--t-item);
+  font-weight: 600;
+}
+.d3-people li small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-people li .nt-face {
+  display: grid;
+}
+.d3-people li > i {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    scale var(--snap),
+    opacity 120ms ease;
+}
+.d3-people li[aria-selected='true'] > i {
+  opacity: 1;
+  scale: 1;
+}
+.d3-people .d3-more {
+  margin: 6px auto 8px;
+}
+.d3-people-none {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 10px;
+  block-size: 100%;
+  color: var(--soft);
+  font: var(--t-body);
+  text-align: center;
+}
+.d3-people-none + ul:empty {
+  display: none;
+}
+.d3-people-none button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 40px;
+  padding-inline: 14px;
+  border-radius: var(--radius-capsule);
+  color: var(--tint-text);
+  font: var(--t-soft);
+}
+.d3-people-wait p {
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 54px;
+  padding: 6px 10px;
+}
+.d3-people-wait u {
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--tray);
+  animation: d3-breathe 1400ms calc(var(--i) * 90ms) ease-in-out infinite
+    alternate;
+}
+.d3-people-wait u + u {
+  block-size: 12px;
+  inline-size: var(--w);
+  border-radius: 6px;
+}
+.d3-assign footer {
+  display: grid;
+  gap: 12px;
+}
+.d3-assign footer p {
+  min-block-size: 40px;
+  color: var(--soft);
+  font: var(--t-meta);
+  text-wrap: pretty;
+}
+.d3-assign footer p strong {
+  color: var(--sys-red-text);
+  font-weight: 600;
+}
+.d3-assign footer .nt-go {
+  min-block-size: 48px;
+  justify-content: center;
+  inline-size: 100%;
+}
+.d3-assign [data-done] footer {
+  grid-template-columns: 1fr auto;
+}
+.d3-assign [data-done] footer .nt-plain {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.d3-assign [data-done] footer .nt-soft {
+  min-block-size: 48px;
+}
+.d3-assign footer svg:dir(rtl) {
+  scale: -1 1;
+}
+.d3-given {
+  position: relative;
+  display: grid;
+  animation: d3-settle-in 420ms cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+.d3-given > i {
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-end: -3px;
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  box-shadow: 0 0 0 3px var(--card);
+  animation: d3-settle-in 360ms 180ms cubic-bezier(0.34, 1.5, 0.5, 1) backwards;
+}
+@keyframes d3-settle-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@media (max-width: 719px) {
+  .d3-assign .d3-window-in > div {
+    padding: 20px 18px max(20px, env(safe-area-inset-bottom));
+  }
+  .d3-people {
+    block-size: min(300px, 38dvh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .d3-given,
+  .d3-given > i {
+    animation: none;
+  }
+  .d3-people li > i {
+    transition: none;
+  }
+}

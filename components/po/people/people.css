@@ -1,0 +1,1610 @@
+/* The Portraits. Everything lives under .ptr-pp, and people only ever move with transform. */
+.ptr-pp-flip:dir(rtl) {
+  transform: scaleX(-1);
+}
+.ptr-pp {
+  --bust-ground: var(--card);
+  --page-ground: var(--workspace-canvas, var(--bg-grouped));
+}
+:root[data-theme='dark'] .ptr-pp {
+  --bust-ground: oklch(0.43 0.012 262);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ptr-pp {
+    --bust-ground: oklch(0.43 0.012 262);
+  }
+}
+.ptr-pp-bar {
+  transition: opacity 260ms ease-out 330ms;
+}
+.ptr-pp[data-open] .ptr-pp-bar {
+  opacity: 0;
+  transition: opacity 110ms ease-out;
+}
+.ptr-pp-stack {
+  display: inline-flex;
+}
+.ptr-pp-stack > * + * {
+  margin-inline-start: -5px;
+  box-shadow:
+    inset 0 0.5px 0 rgb(255 255 255 / 0.35),
+    0 0 0 1.5px var(--card);
+}
+.ptr-pp-cut {
+  max-inline-size: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ptr-pp-sign {
+  overflow: hidden;
+}
+.ptr-pp-sign g {
+  fill: color-mix(in oklab, var(--on-tint) 48%, var(--tint-fill));
+  animation: ptr-pp-up 620ms var(--out) 160ms backwards;
+}
+.ptr-pp-sign g:nth-child(2) {
+  animation-delay: 220ms;
+}
+.ptr-pp-sign g:last-child {
+  fill: var(--on-tint);
+  stroke: var(--tint-fill);
+  stroke-width: 2.5;
+  animation-delay: 60ms;
+}
+@keyframes ptr-pp-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ------------------------------------------------------------- the wall */
+.ptr-pp-stage {
+  position: relative;
+  min-inline-size: 0;
+}
+.ptr-pp-wall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ptr-pp-one {
+  --pp-t: 0;
+  --pp-s: clamp(0, calc((var(--pp-t) - 0.5) * 9999), 1);
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: auto;
+  transform-origin: 0 0;
+  transform: translate3d(
+      calc((var(--wx) + (var(--sx) - var(--wx)) * var(--pp-s)) * 1px),
+      calc((var(--wy) + (var(--sy) - var(--wy)) * var(--pp-s)) * 1px),
+      0
+    )
+    scale(calc(1 + (var(--sk) - 1) * var(--pp-s)));
+  transition: transform var(--glide);
+}
+.ptr-pp-one .ptr-pk-duck,
+.ptr-pp-one .ptr-pk-ground,
+.ptr-pp-one .ptr-pk-ring {
+  --pp-t: 0;
+  --pp-a: clamp(0, var(--pp-t) / 0.46, 1);
+  --pp-c: calc(1 - clamp(0, (var(--pp-t) - 0.54) / 0.46, 1));
+  --pp-s: clamp(0, calc((var(--pp-t) - 0.5) * 9999), 1);
+}
+/* One number takes each of them from the wall (0) to the bar (1): down behind the frame, across while nobody can see, and up
+   again. Turn around halfway and they simply come back the way they went. */
+.ptr-pp-one .ptr-pk-duck {
+  transform: translateY(
+    calc(
+      max(
+          var(--pp-a) * (0.35 + 0.65 * var(--pp-a)) * (1 - var(--pp-s)) +
+            var(--pp-c) * var(--pp-c) * var(--pp-c) * var(--pp-s),
+          var(--pp-off)
+        ) *
+        110%
+    )
+  );
+}
+.ptr-pp-one :is(.ptr-pk-ground, .ptr-pk-ring) {
+  opacity: calc(
+    (1 - var(--pp-a) * var(--pp-a) * var(--pp-a)) * (1 - var(--pp-s)) *
+      (1 - var(--pp-off))
+  );
+  transition:
+    opacity 260ms ease-out,
+    background-color 420ms ease-out;
+}
+.ptr-pp-wall[data-open] .ptr-pp-one:not([data-hero]),
+.ptr-pp-wall[data-open]
+  .ptr-pp-one:not([data-hero])
+  :is(.ptr-pk-duck, .ptr-pk-ground, .ptr-pk-ring) {
+  --pp-t: 1;
+}
+/* They make way first, and only then does the chosen one come forward. */
+.ptr-pp-wall[data-open][data-jump] .ptr-pp-one[data-hero] {
+  transition: transform var(--glide) 70ms;
+}
+.ptr-pp-wall[data-jump] .ptr-pp-one:not([data-mover]),
+.ptr-pp-wall[data-jump]
+  .ptr-pp-one:not([data-mover])
+  :is(.ptr-pk-duck, .ptr-pk-ground, .ptr-pk-ring) {
+  transition: --pp-t 580ms linear var(--late);
+}
+/* Only while they move, so nobody is left a little soft afterwards. */
+:is(.ptr-pp-wall[data-jump], .ptr-pp-wall[data-enter])
+  .ptr-pp-one:not([data-mover])
+  .ptr-pk-duck {
+  will-change: transform;
+}
+:is(.ptr-pp-wall[data-jump], .ptr-pp-wall[data-enter])
+  .ptr-pp-one:not([data-mover])
+  .ptr-pk-ground {
+  will-change: opacity;
+}
+.ptr-pp-one[data-hero] {
+  transform: translate3d(calc(var(--hx) * 1px), calc(var(--hy) * 1px), 0)
+    scale(var(--hk));
+}
+.ptr-pp-one[data-hero] .ptr-pk-ring path {
+  stroke-width: 1.5;
+}
+.ptr-pp-stage[data-calm]
+  :is(.ptr-pp-one, .ptr-pk-duck, .ptr-pk-ground, .ptr-pk-ring, .ptr-pk-cut) {
+  transition: none !important;
+}
+/* One person takes the place of another. The frame stays and changes colour; the people change places where nobody sees it. */
+.ptr-pp-stand {
+  position: absolute;
+  inset-block-start: calc(var(--hero-top) + var(--hero) * 0.2312);
+  inline-size: var(--hero);
+  aspect-ratio: 1;
+  border-radius: 21%;
+  background: var(--ground);
+  transition: background-color 420ms ease-in-out;
+}
+.ptr-pp-stand[data-pale] {
+  background: var(--pale);
+}
+.ptr-pp-wall[data-open] .ptr-pp-one[data-swap],
+.ptr-pp-wall[data-open] .ptr-pp-one[data-swap] .ptr-pk-cut {
+  transition: none;
+}
+.ptr-pp-wall[data-open] .ptr-pp-one[data-swap] .ptr-pk-art {
+  transition: translate 380ms var(--out);
+}
+.ptr-pp-one[data-swap] .ptr-pk-duck {
+  transition: --pp-off 520ms var(--out) 20ms;
+}
+.ptr-pp-one[data-down] .ptr-pk-duck {
+  --pp-off: 1;
+  transition: --pp-off 205ms cubic-bezier(0.5, 0, 0.85, 0.5);
+}
+.ptr-pp-one[data-swap]:not([data-hero]) :is(.ptr-pk-ground, .ptr-pk-ring) {
+  transition: none;
+}
+.ptr-pp-one[data-swap][data-hero] :is(.ptr-pk-ground, .ptr-pk-ring) {
+  transition: opacity 240ms ease-out;
+}
+.ptr-pp-one[data-hero][data-down] :is(.ptr-pk-ground, .ptr-pk-ring) {
+  --pp-off: 1;
+  transition: opacity 160ms ease-out;
+}
+
+/* In front there is room for more of them: hands, and what they hold. */
+.ptr-pp-one .ptr-pk-art {
+  transition:
+    translate 380ms var(--out),
+    scale var(--glide);
+}
+.ptr-pp-one[data-hero] .ptr-pk-art {
+  scale: 0.86;
+}
+/* On the bar they stand shoulder to shoulder: only the foot of the bar cuts them. */
+.ptr-pp-one .ptr-pk-cut {
+  transition: clip-path 300ms ease-out;
+}
+.ptr-pp-wall[data-open] .ptr-pp-one:not([data-hero]) .ptr-pk-cut {
+  clip-path: inset(-60% -17% 0 -17% round 0);
+}
+.ptr-pp-wall[data-open] .ptr-pp-one:not([data-hero]) .ptr-pk {
+  --halo: var(--bust-ground);
+}
+.ptr-pp-wall[data-jump] .ptr-pp-one:not([data-mover]) .ptr-pk-cut {
+  transition: clip-path 0s calc(290ms + var(--late));
+}
+.ptr-pp-one[data-far] {
+  pointer-events: none;
+}
+.ptr-pp-one[data-far] .ptr-pk-duck {
+  --pp-off: 1;
+}
+.ptr-pp-one[data-far] :is(.ptr-pk-ground, .ptr-pk-ring) {
+  --pp-off: 1;
+}
+
+.ptr-pp-hit {
+  display: block;
+  inline-size: 100%;
+  text-align: center;
+}
+.ptr-pp .ptr-pp-hit:focus-visible {
+  outline: none;
+}
+.ptr-pp-hit:focus-visible .ptr-pk-ground {
+  outline: calc(var(--focus-width) * 1.2) solid var(--ring);
+  outline-offset: 3px;
+}
+.ptr-pp-wall[data-open] .ptr-pp-hit:focus-visible .ptr-pk-art {
+  translate: 0 -14%;
+}
+.ptr-pp-one[data-hero] .ptr-pp-hit {
+  cursor: default;
+}
+.ptr-pp-one[data-dress] [data-part] {
+  cursor: pointer;
+}
+.ptr-pp-hit:active .ptr-pk-ground {
+  scale: 0.975;
+}
+.ptr-pk-ground {
+  transition:
+    scale 180ms var(--out),
+    background-color 420ms ease-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ptr-pp-one:not([data-hero]) .ptr-pp-hit:hover .ptr-pk-art {
+    translate: 0 -4.5%;
+  }
+  .ptr-pp-wall[data-open]
+    .ptr-pp-one:not([data-hero])
+    .ptr-pp-hit:hover
+    .ptr-pk-art {
+    translate: 0 -20%;
+  }
+  .ptr-pp-wall[data-open] .ptr-pp-one:not([data-hero]):hover {
+    z-index: 40 !important;
+  }
+}
+.ptr-pp-one:not([data-hero]) .ptr-pp-hit:active .ptr-pk-art {
+  translate: 0 1.5%;
+  transition-duration: 120ms;
+}
+
+.ptr-pp-says {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  inline-size: calc(100% + 16px);
+  margin-inline: -8px;
+  padding-block-start: 9px;
+  transition: opacity 260ms ease-out 330ms;
+}
+.ptr-pp-says:lang(ar) {
+  inline-size: calc(100% + 22px);
+  margin-inline: -11px;
+}
+.ptr-pp-says > * {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptr-pp-says b {
+  font: var(--t-row);
+  font-family: var(--font-arabic);
+  font-weight: 600;
+}
+.ptr-pp-says > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.ptr-pp-says > span > i {
+  inline-size: 3px;
+  block-size: 3px;
+  border-radius: 50%;
+  background: currentcolor;
+  opacity: 0.55;
+}
+.ptr-pp-says bdi {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ptr-pp-says > span[data-late] {
+  color: var(--sys-orange-text);
+  font: var(--t-err);
+}
+.ptr-pp-says > span[data-soon] {
+  color: var(--tint-text);
+  font: var(--t-err);
+}
+.ptr-pp-wall[data-open] .ptr-pp-says {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms ease-out;
+}
+
+/* A filter: whoever does not belong sinks where they stand; the others close up; whoever comes back rises where they belong. */
+.ptr-pp-one .ptr-pk-duck {
+  transition: --pp-off 480ms var(--out) 40ms;
+}
+.ptr-pp-one[data-away] {
+  pointer-events: none;
+  transition: none;
+}
+.ptr-pp-one[data-away] .ptr-pk-duck {
+  --pp-off: 1;
+  transition: --pp-off 200ms cubic-bezier(0.5, 0, 0.85, 0.5);
+}
+.ptr-pp-one[data-away] :is(.ptr-pk-ground, .ptr-pk-ring) {
+  --pp-off: 1;
+  scale: 0.92;
+  transition:
+    opacity 120ms ease-out 140ms,
+    scale 200ms ease-out 60ms;
+}
+.ptr-pp-one[data-away] .ptr-pp-says {
+  opacity: 0;
+  transition: opacity 110ms ease-out;
+}
+/* Sink, then the others move, and only then come up: nobody rises into anybody. */
+.ptr-pp-one[data-back] {
+  transition: transform 0s;
+}
+.ptr-pp-one[data-back] .ptr-pk-duck {
+  transition: --pp-off 480ms var(--out) 210ms;
+}
+.ptr-pp-one[data-back] :is(.ptr-pk-ground, .ptr-pk-ring) {
+  transition:
+    opacity 220ms ease-out 170ms,
+    scale 320ms var(--out) 170ms,
+    background-color 420ms ease-out;
+}
+.ptr-pp-one[data-back] .ptr-pp-says {
+  transition: opacity 240ms ease-out 330ms;
+}
+.ptr-pp-wall:not([data-open], [data-jump])
+  .ptr-pp-one:not([data-away], [data-back], [data-hero]) {
+  transition: transform var(--glide);
+}
+
+/* The first time: frames, then heads, once. */
+.ptr-pp-wall[data-enter] .ptr-pk-duck {
+  animation: ptr-pp-enter 760ms var(--out) calc(140ms + var(--n) * 24ms)
+    backwards;
+}
+.ptr-pp-wall[data-enter] .ptr-pk-ground {
+  animation: ptr-pp-frame 380ms var(--out) calc(var(--n) * 16ms) backwards;
+}
+.ptr-pp-wall[data-enter] .ptr-pk-ring {
+  animation: ptr-pp-fade 300ms ease-out calc(300ms + var(--n) * 24ms) backwards;
+}
+.ptr-pp-wall[data-enter] .ptr-pp-says {
+  animation: ptr-pp-fade 320ms ease-out calc(260ms + var(--n) * 24ms) backwards;
+}
+@keyframes ptr-pp-enter {
+  from {
+    transform: translateY(110%);
+  }
+}
+@keyframes ptr-pp-frame {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes ptr-pp-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The next person waits low in the frame and stands up when pointed at. */
+.ptr-pp-new .ptr-pp-says b {
+  color: var(--tint-text);
+}
+.ptr-pp-new:not([data-hero]) .ptr-pk {
+  --pale: color-mix(in srgb, var(--label) 5%, var(--page-ground));
+  --line: color-mix(in srgb, var(--label) 34%, var(--page-ground));
+}
+.ptr-pp-wall:not([data-open]) .ptr-pp-new:not([data-away]) .ptr-pk-duck {
+  --pp-off: 0.17;
+  transition: --pp-off 460ms var(--out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ptr-pp-wall:not([data-open])
+    .ptr-pp-new:not([data-away])
+    .ptr-pp-hit:hover
+    .ptr-pk-duck {
+    --pp-off: 0;
+  }
+  .ptr-pp-new .ptr-pp-hit:hover .ptr-pk-plus {
+    transform: rotate(90deg);
+  }
+}
+.ptr-pp-wall:not([data-open])
+  .ptr-pp-new
+  .ptr-pp-hit:focus-visible
+  .ptr-pk-duck {
+  --pp-off: 0;
+}
+
+.ptr-pp-one .ptr-pk-duck[data-held] {
+  transition: none;
+}
+/* The frame leaves with whoever is in it; removed, nothing of it comes home. */
+.ptr-pp .ptr-pp-wall .ptr-pp-one[data-sinks] :is(.ptr-pk-ground, .ptr-pk-ring),
+.ptr-pp .ptr-pp-mini[data-sinks] :is(.ptr-pk-ground, .ptr-pk-ring) {
+  opacity: calc(1 - var(--out, 0));
+  scale: calc(1 - 0.14 * var(--out, 0));
+  transform-origin: 50% 100%;
+  transition: none;
+}
+.ptr-pp .ptr-pp-wall .ptr-pp-one[data-gone] :is(.ptr-pk-ground, .ptr-pk-ring) {
+  opacity: 0;
+  transition: none;
+}
+.ptr-pp-one[data-gone] .ptr-pk-duck {
+  --pp-off: 1;
+  transition: none;
+}
+.ptr-pp-one[data-gone] .ptr-pp-says {
+  opacity: 0;
+}
+
+.ptr-pp-one .ptr-pp-quick {
+  transition:
+    scale 150ms var(--out),
+    opacity 200ms ease-out 420ms;
+}
+.ptr-pp-quick {
+  position: absolute;
+  inset-block-start: calc(var(--size) * 1.2312 - 42px);
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--sys-orange-text);
+  box-shadow:
+    0 0 0 0.5px var(--hair),
+    0 4px 10px -3px rgb(0 0 0 / 0.26);
+  transition:
+    scale 150ms var(--out),
+    opacity 140ms ease-out;
+  animation: ptr-pp-pop 260ms var(--out) 620ms backwards;
+}
+.ptr-pp-quick::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.ptr-pp-quick:active {
+  scale: 0.9;
+}
+:is(.ptr-pp-wall[data-open], .ptr-pp-one[data-away]) .ptr-pp-quick {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 80ms ease-out;
+}
+.ptr-pp-quick[data-busy] svg {
+  animation: ptr-tm-away 620ms cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+@keyframes ptr-pp-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.ptr-pp-more {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(var(--size) * 0.2312 - 11px);
+  inset-inline-end: -8px;
+  padding: 3px 9px;
+  border-radius: 13px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: 700 15px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 3px var(--page-ground);
+  animation: ptr-pp-got 4600ms 380ms both;
+}
+@keyframes ptr-pp-got {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.7);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  8%,
+  93% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+/* -------------------------------------------------------------- the bar */
+.ptr-pp-strip {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: var(--strip-top);
+  inline-size: var(--strip);
+  block-size: var(--bar);
+  border-radius: 16px;
+  background: var(--bust-ground);
+  box-shadow: var(--lift);
+  opacity: 0;
+  transform: scaleX(0.96);
+  transform-origin: 50% 100%;
+  visibility: hidden;
+  transition:
+    opacity 200ms ease-out,
+    transform 260ms ease-out,
+    visibility 0s 220ms;
+}
+.ptr-pp[data-open] .ptr-pp-strip {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 240ms ease-out 190ms,
+    transform 460ms var(--out) 190ms;
+}
+/* The others stay in the background: a thin veil over the bar, and whoever is pointed at comes out from behind it. */
+.ptr-pp-veil {
+  position: absolute;
+  z-index: 38;
+  inset-inline-start: -14px;
+  inset-block-start: calc(var(--strip-top) - 32px);
+  inline-size: calc(var(--strip) + 28px);
+  block-size: calc(var(--bar) + 32px);
+  background: linear-gradient(
+    color-mix(in srgb, var(--page-ground) 32%, transparent) 32px,
+    transparent 32px
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.ptr-pp[data-open] .ptr-pp-veil {
+  opacity: 1;
+  transition: opacity 280ms ease-out 240ms;
+}
+.ptr-pp-veil::after {
+  content: '';
+  position: absolute;
+  inset: 32px 14px 0;
+  border-radius: 0 0 16px 16px;
+  background: color-mix(in srgb, var(--bust-ground) 32%, transparent);
+}
+.ptr-pp-wall[data-many]:not([data-open]) .ptr-pp-one {
+  content-visibility: auto;
+  contain-intrinsic-size: 131px 190px;
+  /* Heads and long lines reach over the edge of their place. */
+  overflow-clip-margin: 24px;
+}
+.ptr-pp-tip {
+  position: absolute;
+  z-index: 45;
+  inset: calc(var(--strip-top) + var(--bar) + 7px) auto auto 0;
+  inline-size: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 260ms var(--out);
+  animation: ptr-pp-fade 140ms ease-out;
+}
+.ptr-pp-tip > span {
+  flex: none;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: var(--label);
+  color: var(--bg);
+  font: var(--t-head);
+  white-space: nowrap;
+}
+.ptr-pp-tools {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(var(--strip-top) + 5px);
+  inset-inline-end: 0;
+  display: flex;
+  gap: 2px;
+  animation: ptr-pp-fade 240ms 380ms ease-out backwards;
+}
+.ptr-pp-change {
+  position: absolute;
+  z-index: 61;
+  inset-block-start: calc(var(--hero-top) + var(--hero) * 1.2312 + 14px);
+  inset-inline-start: 0;
+  inline-size: var(--hero);
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  animation: ptr-pp-come 380ms 420ms var(--out) backwards;
+}
+
+.ptr-pp-change:has(> :nth-child(2)) > .ptr-tm-btn {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+}
+.ptr-pp-stage:has(.ptr-pa-leave) .ptr-pp-look {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease-out;
+}
+
+/* ------------------------------------------------------ beside the person */
+.ptr-pp-beside {
+  position: relative;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: 100%;
+  padding-block-start: calc(var(--hero-top) + var(--hero) * 0.2312 - 30px);
+  padding-inline-start: calc(var(--hero) + 44px);
+}
+.ptr-pa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  max-inline-size: 820px;
+}
+.ptr-pa > *,
+.ptr-pn > *,
+.ptr-pw > * {
+  animation: ptr-pp-come 460ms var(--out) backwards;
+}
+/* Coming from the wall, what is said about them waits until the others have made room. Between two people it follows at once. */
+.ptr-pp-beside {
+  --wait: 40ms;
+}
+.ptr-pp-beside[data-step] {
+  --wait: 150ms;
+}
+.ptr-pp-beside[data-first] {
+  --wait: 330ms;
+}
+:is(.ptr-pa, .ptr-pn, .ptr-pw) > * {
+  animation-delay: var(--wait);
+}
+:is(.ptr-pa, .ptr-pn, .ptr-pw) > :nth-child(2) {
+  animation-delay: calc(var(--wait) + 40ms);
+}
+:is(.ptr-pa, .ptr-pn, .ptr-pw) > :nth-child(3) {
+  animation-delay: calc(var(--wait) + 80ms);
+}
+:is(.ptr-pa, .ptr-pn, .ptr-pw) > :nth-child(4) {
+  animation-delay: calc(var(--wait) + 120ms);
+}
+:is(.ptr-pa, .ptr-pn, .ptr-pw) > :nth-child(n + 5) {
+  animation-delay: calc(var(--wait) + 160ms);
+}
+@keyframes ptr-pp-come {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.ptr-pp-pick {
+  display: grid;
+  gap: 1px;
+  inline-size: min(300px, 100vw - 24px);
+  max-block-size: min(420px, 70dvh);
+  padding: 6px !important;
+  overflow-y: auto;
+}
+.ptr-pp-pick .ptr-pp-seek {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding-block-end: 6px;
+  background: inherit;
+}
+.ptr-pp-pick .ptr-pp-seek .ptr-tm-find {
+  inline-size: 100%;
+  max-inline-size: none;
+  flex: 1 1 auto;
+}
+.ptr-pp-pick button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  inline-size: 100%;
+  min-block-size: 46px;
+  padding-inline: 10px;
+  border-radius: 14px;
+  font: var(--t-row);
+  text-align: start;
+  transition: background-color 110ms ease-out;
+}
+.ptr-pp-pick bdi {
+  flex: 1;
+  min-inline-size: 0;
+}
+.ptr-pp-pick i {
+  margin-inline-start: auto;
+  color: var(--soft);
+  font: var(--t-seg);
+  font-variant-numeric: tabular-nums;
+}
+.ptr-pp-pick svg {
+  color: var(--tint-text);
+}
+.ptr-pp-pick button[data-on] {
+  background: color-mix(in srgb, var(--tint-fill) 10%, transparent);
+  color: var(--tint-text);
+}
+.ptr-pp-pick button[data-busy] {
+  opacity: 0.5;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ptr-pp-pick button:hover:not([data-on]) {
+    background: var(--sunk);
+  }
+}
+
+/* ------------------------------------------------------------- leaving */
+.ptr-pa-leave {
+  justify-items: start;
+  gap: 16px;
+}
+.ptr-pa-leave h2 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+}
+.ptr-pa-lead {
+  max-inline-size: 60ch;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.ptr-pa-moves {
+  display: grid;
+  gap: 8px;
+  inline-size: 100%;
+}
+.ptr-pa-moves h3 {
+  font: var(--t-label);
+}
+.ptr-pa-moves > ul {
+  padding-block: 6px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.ptr-pa-moves li {
+  display: grid;
+  grid-template-columns: auto 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-block-size: 76px;
+  padding-inline: 18px;
+}
+.ptr-pa-from {
+  display: grid;
+  min-inline-size: 0;
+}
+.ptr-pa-moves .ptr-pa-from b {
+  font: var(--t-card);
+}
+.ptr-pa-from bdi {
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-help);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptr-pa-none {
+  color: var(--sys-orange-text);
+  font: var(--t-seg);
+}
+.ptr-pa-to {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  padding-block: 8px;
+}
+.ptr-pa-to > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  animation: ptr-pp-come 380ms calc(260ms + var(--i) * 45ms) var(--out)
+    backwards;
+}
+.ptr-pa-to .ptr-pk {
+  inline-size: 46px;
+}
+.ptr-pa-to > span {
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.ptr-pa-to > span > span:not(.ptr-pk) {
+  display: grid;
+  min-inline-size: 0;
+  font: var(--t-row);
+}
+.ptr-pa-to > span > span > bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptr-pa-to .ptr-pk {
+  flex: none;
+}
+.ptr-pa-to em {
+  color: var(--sys-orange-text);
+  font: var(--t-help);
+  font-style: normal;
+}
+.ptr-pa-moves .ptr-pa-to b {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--tint-fill) 11%, transparent);
+  color: var(--tint-text);
+  font: var(--t-small);
+}
+.ptr-pa-leave-end {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block-start: 6px;
+}
+
+/* -------------------------------------------------------- a new person */
+.ptr-pn {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-inline-size: 820px;
+}
+.ptr-pn fieldset,
+.ptr-pw fieldset {
+  display: grid;
+  gap: 9px;
+}
+.ptr-pn legend,
+.ptr-pw legend {
+  font: var(--t-label);
+  padding-block-end: 9px;
+}
+.ptr-pn-name input {
+  inline-size: 100%;
+  min-block-size: 46px;
+  border-block-end: 1.5px solid var(--hair);
+  background: none;
+  outline: none !important;
+  /* The page's side, whatever is typed. */
+  text-align: match-parent;
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+  transition: border-color 160ms ease-out;
+}
+.ptr-pn-name input::placeholder {
+  color: var(--label-3);
+}
+.ptr-pn-name input:focus {
+  border-color: var(--tint-fill);
+}
+.ptr-pn-name input[aria-invalid='true'] {
+  border-color: var(--sys-red);
+}
+
+.ptr-pc {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.ptr-pc > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 24px;
+}
+.ptr-pc > header b {
+  font: var(--t-label);
+}
+.ptr-pc-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 86px));
+  justify-content: space-between;
+  gap: 12px;
+  padding-block-start: 8px;
+}
+.ptr-pc-more {
+  min-block-size: 32px;
+  margin-block: -4px;
+  margin-inline-end: -10px;
+}
+.ptr-pc-one {
+  position: relative;
+}
+.ptr-pc-one .ptr-pk-duck {
+  animation: ptr-pp-enter 620ms var(--out) calc(var(--n) * 45ms) backwards;
+}
+.ptr-pc-one .ptr-pk-ground {
+  transition:
+    box-shadow 200ms ease-out,
+    background-color 420ms ease-out;
+}
+.ptr-pc-one[aria-checked='true'] .ptr-pk-ground {
+  box-shadow:
+    0 0 0 2.5px var(--page-ground),
+    0 0 0 5px var(--tint-fill);
+}
+.ptr-pc-one[aria-checked='true'] .ptr-pk-art {
+  translate: 0 -4%;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ptr-pc-one:hover .ptr-pk-art {
+    translate: 0 -5%;
+  }
+}
+.ptr-pc-one:active .ptr-pk-art {
+  translate: 0 1.5%;
+}
+.ptr-pp .ptr-pc-one:focus-visible {
+  outline: none;
+}
+.ptr-pc-one:focus-visible .ptr-pk-ground {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 6px;
+}
+
+.ptr-pn-roles {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.ptr-pn-roles > button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 9px;
+  align-content: start;
+  padding: 9px 13px 10px;
+  border-radius: calc(var(--radius-2xl) - 4px);
+  text-align: start;
+  color: var(--soft);
+  transition: color 180ms ease-out;
+}
+.ptr-pn-roles b {
+  align-self: center;
+  color: var(--label);
+  font: var(--t-card);
+}
+.ptr-pn-roles > button > span {
+  grid-column: 1 / -1;
+  font: var(--t-help);
+  text-wrap: pretty;
+}
+.ptr-pn-roles > button[aria-checked='true'] :is(b, svg) {
+  color: var(--tint-text);
+}
+.ptr-pn-roles-on {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  inline-size: calc((100% - 8px) / 3);
+  border-radius: calc(var(--radius-2xl) - 4px);
+  background: color-mix(in srgb, var(--tint-fill) 10%, transparent);
+  opacity: 0;
+  transform: translateX(calc(var(--at) * var(--dir) * 100%));
+  transition:
+    transform var(--glide),
+    opacity 180ms ease-out;
+}
+.ptr-pn-roles[data-on] .ptr-pn-roles-on {
+  opacity: 1;
+}
+.ptr-pn-choose {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ptr-pn-choose button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 44px;
+  padding-inline: 8px 12px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  font: var(--t-row);
+  transition:
+    background-color 160ms ease-out,
+    scale 150ms var(--out),
+    color 160ms ease-out;
+}
+fieldset:has(> .ptr-pn-choose) {
+  min-inline-size: 0;
+}
+.ptr-pn-choose button {
+  max-inline-size: 100%;
+}
+.ptr-pn-choose button > bdi {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ptr-pn-choose button:active {
+  scale: 0.97;
+}
+.ptr-pn-choose button[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--tint-fill) 12%, var(--card));
+  color: var(--tint-text);
+}
+.ptr-pn-tick {
+  display: grid;
+  place-items: center;
+  inline-size: 0;
+  block-size: 18px;
+  margin-inline-start: -9px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  opacity: 0;
+  transform: scale(0.5);
+  transition:
+    transform 240ms var(--out),
+    opacity 140ms ease-out,
+    inline-size 220ms var(--out),
+    margin 220ms var(--out);
+}
+[aria-pressed='true'] > .ptr-pn-tick {
+  inline-size: 18px;
+  margin-inline-start: 0;
+  opacity: 1;
+  transform: none;
+}
+.ptr-pn-who {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.ptr-pn .ptr-pn-mail input {
+  min-block-size: 46px;
+  padding-inline: 13px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--hair);
+  font: var(--t-input);
+  letter-spacing: 0;
+  transition: box-shadow 140ms ease-out;
+}
+.ptr-pn .ptr-pn-mail input::placeholder {
+  color: var(--soft);
+}
+.ptr-pn .ptr-pn-mail input:focus {
+  box-shadow: 0 0 0 1.5px var(--tint-fill);
+}
+.ptr-pn .ptr-pn-mail input[aria-invalid='true'] {
+  box-shadow: 0 0 0 1.5px var(--sys-red);
+}
+.ptr-pn-paid input {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+.ptr-pn-paid input:focus {
+  box-shadow: 0 0 0 1.5px var(--tint-fill);
+}
+.ptr-pn-paid input[aria-invalid='true'] {
+  box-shadow: 0 0 0 1.5px var(--sys-red);
+}
+.ptr-pn > .ptr-pn-paid {
+  transition:
+    grid-template-rows 420ms var(--out),
+    opacity 240ms ease-out,
+    margin 420ms var(--out),
+    visibility 0s 420ms;
+}
+.ptr-pn > .ptr-pn-paid:not([data-open]) {
+  margin-block-end: -16px;
+  opacity: 0;
+}
+.ptr-pn-pay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ptr-pn-pay b {
+  min-inline-size: 86px;
+  font: var(--t-label);
+}
+.ptr-pn-pay small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.ptr-pn-paid {
+  scroll-margin-block-end: 104px;
+}
+.ptr-pn-pay .ptr-tm-seg button,
+.ptr-pn-pay .ptr-tm-seg span[data-item] {
+  padding-inline: 12px;
+}
+.ptr-pn-amount {
+  direction: ltr;
+  position: relative;
+  display: block;
+  inline-size: 150px;
+}
+.ptr-pn-amount input {
+  padding-inline-end: 52px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.ptr-pn-amount i {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 13px;
+  translate: 0 -50%;
+  color: var(--soft);
+  font: var(--t-seg);
+  font-style: normal;
+}
+/* The way to finish is always in sight. */
+.ptr-pn footer {
+  position: sticky;
+  z-index: 5;
+  inset-block-end: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-block: -22px -24px;
+  padding-block: 34px 24px;
+  background: linear-gradient(transparent, var(--page-ground) 28px);
+}
+.ptr-pn footer p {
+  margin-inline-start: 6px !important;
+}
+
+/* -------------------------------------------------------- the wardrobe */
+.ptr-pw {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-inline-size: 820px;
+  justify-items: start;
+}
+.ptr-pw > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  inline-size: 100%;
+}
+.ptr-pw h2 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+  text-wrap: balance;
+}
+.ptr-pw > header > span {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.ptr-pw-grid {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 10px;
+  inline-size: calc(100% + 16px);
+  max-block-size: max(280px, calc(100dvh - 430px));
+  margin-inline: -8px;
+  padding: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--label) 20%, transparent) transparent;
+  -webkit-mask: linear-gradient(
+    transparent,
+    #000 10px calc(100% - 26px),
+    transparent
+  );
+  mask: linear-gradient(transparent, #000 10px calc(100% - 26px), transparent);
+}
+.ptr-pw-opt {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  transition:
+    background-color 200ms ease-out,
+    box-shadow 200ms ease-out;
+}
+:root[data-theme='dark'] .ptr-pw-opt:not([data-worn], [aria-checked='true']) {
+  background: var(--bust-ground);
+}
+.ptr-pw-opt svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  transition: scale 260ms var(--out);
+  animation: ptr-pp-fade 180ms ease-out calc(var(--n) * 7ms) backwards;
+}
+[dir='rtl'] .ptr-pw-opt svg {
+  transform: scaleX(-1);
+}
+.ptr-pw-opt[aria-checked='true'] {
+  background: var(--ground);
+  box-shadow:
+    0 0 0 2.5px var(--page-ground),
+    0 0 0 5px var(--tint-fill);
+}
+.ptr-pp .ptr-pw-opt:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 5px;
+}
+.ptr-pw-opt:active svg {
+  scale: 0.95;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ptr-pw-opt:hover {
+    background: var(--ground);
+  }
+  .ptr-pw-opt:hover svg {
+    scale: 1.05;
+  }
+}
+.ptr-pw-paints {
+  inline-size: 100%;
+  display: grid;
+  gap: 18px;
+  padding-block: 8px;
+}
+.ptr-pw-row > div {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 9px;
+}
+.ptr-pw-row .ptr-pw-opt {
+  border-radius: 16px;
+}
+.ptr-pw-paints[data-one] .ptr-pw-row > div {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 10px;
+}
+.ptr-pw-paints[data-one] .ptr-pw-opt {
+  border-radius: 22px;
+}
+.ptr-pw-row .ptr-pw-opt {
+  background: var(--ground);
+  box-shadow: none;
+}
+.ptr-pw-row .ptr-pw-opt:is([data-of='skin'], [data-of='wear']) {
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+:root[data-theme='dark']
+  .ptr-pw-row
+  .ptr-pw-opt:is([data-of='skin'], [data-of='wear']) {
+  background: var(--bust-ground);
+}
+.ptr-pw-row .ptr-pw-opt[aria-checked='true'][data-of] {
+  box-shadow:
+    0 0 0 2.5px var(--page-ground),
+    0 0 0 5px var(--tint-fill);
+}
+.ptr-pw-undo {
+  transition:
+    opacity 180ms ease-out,
+    transform 280ms var(--out);
+}
+.ptr-pw-undo[data-off] {
+  opacity: 0;
+  transform: translateX(calc(var(--dir) * -8px));
+}
+
+/* ----------------------------------------------------------- former, etc. */
+.ptr-pp-former {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  margin-inline-start: -10px;
+  margin-block-start: 8px;
+}
+.ptr-pp-former > .ptr-tm-btn {
+  color: var(--soft);
+}
+.ptr-pp-former-few {
+  display: inline-flex;
+}
+.ptr-pp-former-few .ptr-pk {
+  inline-size: 24px;
+  margin-inline-start: -7px;
+}
+.ptr-pp-former-few .ptr-pk:first-child {
+  margin-inline-start: 0;
+}
+.ptr-pp-former-few .ptr-pk-ground {
+  background: none;
+}
+.ptr-pp-turn {
+  transition: transform 260ms var(--out);
+}
+.ptr-pp-turn:dir(rtl) {
+  transform: scaleX(-1);
+}
+[aria-expanded='true'] > .ptr-pp-turn {
+  transform: rotate(90deg);
+}
+.ptr-pp-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  inline-size: 100%;
+  visibility: hidden;
+  transition:
+    grid-template-rows 320ms var(--out),
+    visibility 0s 320ms;
+}
+.ptr-pp-fold > * {
+  min-block-size: 0;
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.ptr-pp-fold[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 460ms var(--out);
+}
+.ptr-pp-former ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 26px;
+  padding: 0 10px;
+}
+.ptr-pp-former li {
+  display: grid;
+  justify-items: center;
+  inline-size: 92px;
+  padding-block: 6px 10px;
+  color: var(--soft);
+  font: var(--t-help);
+  text-align: center;
+  white-space: nowrap;
+}
+.ptr-pp-former li .ptr-pk {
+  inline-size: 72px;
+  margin-block-end: 7px;
+}
+.ptr-pp-former li .ptr-pk-duck {
+  transform: translateY(110%);
+  transition: transform 200ms ease-in;
+}
+.ptr-pp-fold[data-open] li .ptr-pk-duck {
+  transform: none;
+  transition: transform 560ms var(--out) calc(80ms + var(--n) * 50ms);
+}
+.ptr-pp-former li b {
+  color: var(--label);
+  font: var(--t-row);
+}
+.ptr-pp-none {
+  position: absolute;
+  inset-block-start: 26px;
+  min-block-size: 160px;
+  justify-items: start;
+  text-align: start;
+}
+.ptr-pp-bones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 24px 22px;
+  padding-block-start: 84px;
+}
+.ptr-pp-bones > span > span {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 21%;
+}
+.ptr-pp-bones > span {
+  padding-block-end: 74px;
+}
+.ptr-pp-bones {
+  position: relative;
+}
+.ptr-pp-bones::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 56%;
+  block-size: 40px;
+  border-radius: var(--radius-xl);
+  background: var(--sunk);
+}
+.ptr-pp-ask {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(360px, 100vw - 32px);
+  block-size: fit-content;
+  padding: 20px;
+  border: 0;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  color: var(--label);
+  box-shadow: 0 24px 64px -12px rgb(0 0 0 / 0.35);
+  animation: ptr-pp-ask 260ms var(--out);
+}
+@keyframes ptr-pp-ask {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+}
+.ptr-pp-ask::backdrop {
+  background: color-mix(in srgb, var(--overlay) 60%, transparent);
+}
+.ptr-pp-ask h2 {
+  font: var(--t-card);
+}
+.ptr-pp-ask > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-block-start: 18px;
+}
+
+@media (max-width: 1240px) {
+  .ptr-pp-beside {
+    padding-inline-start: calc(var(--hero) + 30px);
+  }
+}
+/* No room beside the person: they stand in the middle and everything comes under them. */
+.ptr-pp-stage:not([data-wide]) .ptr-pp-beside {
+  padding-inline-start: 0;
+  padding-block-start: calc(var(--hero-top) + var(--hero) * 1.2312 + 12px);
+}
+.ptr-pp-stage:not([data-wide]) .ptr-pp-change {
+  inset-inline: 0;
+  inline-size: auto;
+}
+.ptr-pp-stage:not([data-wide]) .ptr-pp-beside:has(:is(.ptr-pn, .ptr-pw)) {
+  padding-block-start: calc(var(--hero-top) + var(--hero) * 1.2312 + 66px);
+}
+.ptr-pp-stage:not([data-wide]) :is(.ptr-pa, .ptr-pn, .ptr-pw) {
+  margin-inline: auto;
+}
+@media (max-width: 700px) {
+  .ptr-pp-cut[data-all] {
+    display: none;
+  }
+  .ptr-pp-says b {
+    font-size: 14.5px;
+  }
+  .ptr-pa-moves li {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding-block: 12px;
+  }
+  .ptr-pa-to,
+  .ptr-pa-none {
+    grid-column: 1 / -1;
+  }
+  .ptr-pn-name input {
+    text-align: center !important;
+  }
+  .ptr-pc-row {
+    grid-template-columns: repeat(7, 78px);
+    justify-content: start;
+    gap: 10px;
+    margin-inline: -16px;
+    padding: 4px 16px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ptr-pn-roles {
+    grid-template-columns: 1fr;
+  }
+  .ptr-pn-roles > button {
+    min-block-size: 66px;
+    align-content: center;
+  }
+  .ptr-pn-roles > button > span {
+    grid-column: 2;
+  }
+  .ptr-pn-roles-on {
+    inline-size: calc(100% - 8px);
+    block-size: calc((100% - 8px) / 3);
+    inset-block-end: auto;
+    transform: translateY(calc(var(--at) * 100%));
+  }
+  .ptr-pn-who {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .ptr-pn {
+    gap: 20px;
+  }
+  .ptr-pn > .ptr-pn-paid:not([data-open]) {
+    margin-block-end: -20px;
+  }
+  .ptr-pn-pay b {
+    flex-basis: 100%;
+  }
+  .ptr-pn footer .ptr-tm-btn[data-main] {
+    flex: 1;
+  }
+  .ptr-pw h2 {
+    font: var(--t-card);
+  }
+  .ptr-pp-bar .ptr-tm-seg {
+    -webkit-mask: linear-gradient(
+      to right,
+      #000 calc(100% - 34px),
+      transparent
+    );
+    mask: linear-gradient(to right, #000 calc(100% - 34px), transparent);
+  }
+  .ptr-pp-bar .ptr-tm-seg:dir(rtl) {
+    -webkit-mask: linear-gradient(to left, #000 calc(100% - 34px), transparent);
+    mask: linear-gradient(to left, #000 calc(100% - 34px), transparent);
+  }
+  .ptr-pn footer {
+    position: static;
+    background: none;
+  }
+  .ptr-pw-row > div {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .ptr-pw .ptr-tm-seg {
+    max-inline-size: calc(100% + 32px);
+    margin-inline: -16px;
+    border-radius: 0;
+    background: none;
+    padding-inline: 16px;
+  }
+  .ptr-pw-grid {
+    grid-template: repeat(2, 84px) / none;
+    grid-auto-flow: column;
+    grid-auto-columns: 84px;
+    inline-size: calc(100% + 32px);
+    max-block-size: none;
+    margin-inline: -16px;
+    padding: 7px 16px 12px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+    mask: none;
+    -webkit-mask: none;
+  }
+  .ptr-pw {
+    gap: 12px;
+  }
+  .ptr-pp-none {
+    inset-inline: 0 !important;
+    inset-block-start: 230px;
+  }
+}
+/* The coloured light behind an open person takes a little contrast away; the quiet words give it back. */
+.ptr-pp[data-open] {
+  --soft: color-mix(
+    in srgb,
+    var(--label-2-solid, var(--label-2)) 94%,
+    var(--label)
+  );
+}

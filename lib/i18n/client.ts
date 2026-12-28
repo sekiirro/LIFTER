@@ -38,9 +38,12 @@ export function applyClientLocale(
 export function captureClientLocale(
   locale: Locale,
   documentRef: Document,
+  /** False in a preview: the page changes language, the person's own choice does not. */
+  keep = true,
 ): { x: number; y: number } {
   const view = documentRef.defaultView;
   const scroll = { x: view?.scrollX ?? 0, y: view?.scrollY ?? 0 };
+  if (!keep) return scroll;
   documentRef.cookie = serializePreferenceCookie(LOCALE_COOKIE, locale);
   syncLocaleMetadata(locale);
   return scroll;

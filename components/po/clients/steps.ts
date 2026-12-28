@@ -1,0 +1,317 @@
+/** What a client needs, the most pressing first, and whose turn it is. Every line comes from a stored fact. */
+import {
+  add,
+  between,
+  coachOf,
+  currentTerm,
+  iceNow,
+  isLate,
+  lastEnd,
+  isOwed,
+  weekState,
+  type Client,
+} from './model';
+import { firstName } from './names';
+import type { Say } from './kit';
+
+export type Tab =
+  | 'overview'
+  | 'checkins'
+  | 'progress'
+  | 'notes'
+  | 'subscription'
+  | 'nutrition'
+  | 'workout';
+export type Step = {
+  id: string;
+  say: string;
+  why: string;
+  tone?: 'red' | 'orange';
+  act?: {
+    label: string;
+    tab?: Tab;
+    week?: number;
+    ask?: 'renew' | 'goal' | 'coach';
+    out?: 'approvals' | 'payments';
+    pay?: string;
+  };
+  /** The check-in the step is about: its answers are shown with it. */
+  week?: number;
+  checkin?: string;
+  term?: string;
+};
+export function stepsOf(c: Client, s: Say): Step[] {
+  const { t, unit, date, money, ago } = s,
+    out: Step[] = [];
+  const who = firstName(c),
+    coach = coachOf(c) ? firstName(coachOf(c)!) : null,
+    term = currentTerm(c),
+    life = c.life,
+    { today: TODAY, now: NOW } = c;
+  if (life === 'pending_approval')
+    out.push({
+      id: 'approve',
+      say: t(`Decide on ${who}’s registration`, `القرار في تسجيل ${who}`),
+      why: t(
+        'Nothing else can start before it is approved.',
+        'مفيش حاجة تانية هتبدأ قبل الموافقة.',
+      ),
+      act: {
+        label: t('Open the registration', 'افتح التسجيل'),
+        out: 'approvals',
+      },
+    });
+  /* The one that has waited longest first, whichever subscription it came with. */
+  const owed = c.terms
+    .flatMap((y) => y.checkins.map((x) => ({ ...x, term: y.id })))
+    .filter((x) => isOwed(x, NOW));
+  for (const x of owed) {
+    const left = Date.parse(x.sent!) + 86_400_000 - NOW,
+      h = Math.max(1, Math.floor(Math.abs(left) / 3_600_000)),
+      late = weekState(x, NOW) === 'late',
+      long = h >= 48 ? unit(Math.floor(h / 24), 'day') : unit(h, 'hour');
+    out.push({
+      id: `ci${x.id}`,
+      week: x.k,
+      checkin: x.id,
+      term: x.term === term?.id ? undefined : x.term,
+      tone: late ? 'red' : undefined,
+      say: late
+        ? coach
+          ? t(
+              `${coach} is ${long} late reviewing ${who}’s check-in`,
+              `مراجعة ${coach} لمتابعة ${who} متأخرة ${long}`,
+            )
+          : t(
+              `${who}’s check-in is ${long} past its review time`,
+              `متابعة ${who} عدّت ميعاد المراجعة بـ ${long}`,
+            )
+        : coach
+          ? t(
+              `${coach} has ${long} left to review ${who}’s check-in`,
+              `قدام ${coach} ${long} لمراجعة متابعة ${who}`,
+            )
+          : t(
+              `${who}’s check-in needs a review within ${long}`,
+              `متابعة ${who} محتاجة مراجعة خلال ${long}`,
+            ),
+      why: t(
+        `Week ${x.k}, sent ${ago(x.sent!, NOW)}`,
+        `الأسبوع ${x.k}، اتبعتت ${ago(x.sent!, NOW)}`,
+      ),
+      act: {
+        label: t('Open the check-in', 'افتح المتابعة'),
+        tab: 'checkins',
+        week: x.k,
+      },
+    });
+  }
+  const end = lastEnd(c);
+  if (life === 'expired')
+    out.push({
+      id: 'ended',
+      tone: 'red',
+      say: t(
+        `${who}’s subscription ended ${unit(between(end!, TODAY), 'day')} ago`,
+        `اشتراك ${who} خلص من ${unit(between(end!, TODAY), 'day')}`,
+      ),
+      why: t(
+        'No renewal has been recorded since.',
+        'مفيش تجديد اتسجّل من ساعتها.',
+      ),
+      act: {
+        label: t('Record a renewal', 'سجّل تجديد'),
+        ask: 'renew',
+        tab: 'subscription',
+      },
+    });
+  if (life === 'expiring')
+    out.push({
+      id: 'ending',
+      tone: 'orange',
+      say: t(
+        `${who}’s last day is ${date(add(end!, -1))}`,
+        `آخر يوم لـ ${who}: ${date(add(end!, -1))}`,
+      ),
+      why: t('No renewal has been recorded yet.', 'لسه مفيش تجديد متسجّل.'),
+      act: {
+        label: t('Record a renewal', 'سجّل تجديد'),
+        ask: 'renew',
+        tab: 'subscription',
+      },
+    });
+  if (life === 'awaiting_activation') {
+    const w = !!c.workout?.rev,
+      n = !!c.nutrition?.rev;
+    out.push({
+      id: 'start',
+      say:
+        w && !n
+          ? t(
+              'The nutrition plan is the last thing before the start',
+              'خطة التغذية آخر حاجة قبل البداية',
+            )
+          : n && !w
+            ? t(
+                'The workout plan is the last thing before the start',
+                'خطة التمرين آخر حاجة قبل البداية',
+              )
+            : t(
+                'Both first plans are still to be written',
+                'لسه أول خطتين ما اتكتبوش',
+              ),
+      why: t(
+        `${who}’s ${unit(term!.pack.days, 'day')} begin when both first plans are delivered.`,
+        `الـ ${unit(term!.pack.days, 'day')} بتوع ${who} بيبدأوا لما أول خطتين يوصلوا.`,
+      ),
+      act: {
+        label: w
+          ? t('Write the nutrition plan', 'اكتب خطة التغذية')
+          : t('Write the workout plan', 'اكتب خطة التمرين'),
+        tab: w ? 'nutrition' : 'workout',
+      },
+    });
+  }
+  const ice = iceNow(c);
+  if (ice)
+    out.push({
+      id: 'ice',
+      say: t(
+        `${who} is frozen and returns ${date(add(ice.on, ice.held))}`,
+        `اشتراك ${who} متجمد لحد ${date(add(ice.on, ice.held))}`,
+      ),
+      why: t(
+        'No check-in is due while the subscription is frozen.',
+        'مفيش متابعات مطلوبة طول ما الاشتراك متجمد.',
+      ),
+      act: { label: t('See the freeze', 'شوف التجميد'), tab: 'subscription' },
+    });
+  for (const x of c.terms)
+    for (const p of x.payments)
+      if (isLate(c, p))
+        out.push({
+          id: `pay${p.id}`,
+          tone: 'orange',
+          say: t(
+            `${money(p.minor, x.cur)} was due ${date(p.due!)}`,
+            `${money(p.minor, x.cur)} كان ميعادها ${date(p.due!)}`,
+          ),
+          why:
+            p.of > 1
+              ? t(
+                  `Payment ${p.n} of ${p.of} for ${x.pack.name}`,
+                  `الدفعة ${p.n} من ${p.of} في ${x.pack.name}`,
+                )
+              : t(`The payment for ${x.pack.name}`, `دفعة ${x.pack.name}`),
+          act: {
+            label: t('See the payment', 'شوف الدفعة'),
+            tab: 'subscription',
+            pay: p.id,
+          },
+        });
+  for (const [k, p, en, ar] of [
+    ['nutrition', c.nutrition, 'nutrition plan', 'خطة التغذية'],
+    ['workout', c.workout, 'workout plan', 'خطة التمرين'],
+  ] as const)
+    if (p?.ahead)
+      out.push({
+        id: k,
+        say: t(
+          `The ${en} has changes ${who} has not received`,
+          `${ar} فيها تعديلات ما وصلتش لـ ${who}`,
+        ),
+        why: t(
+          `Edited ${date(p.edited)}, not published`,
+          `اتعدلت ${date(p.edited)} وما اتنشرتش`,
+        ),
+        act: {
+          label:
+            k === 'nutrition'
+              ? t('Open Nutrition Lab', 'افتح معمل التغذية')
+              : t('Open Workout Lab', 'افتح معمل التمرين'),
+          tab: k,
+        },
+      });
+  const running = c.approved && !c.closed && life !== 'refunded';
+  if (!c.coach && running)
+    out.push({
+      id: 'coach',
+      say: t(`Nobody coaches ${who}`, `مفيش مدرب مع ${who}`),
+      why: t(
+        'Check-ins have no one to review them.',
+        'المتابعات ملهاش حد يراجعها.',
+      ),
+      act: { label: t('Choose a coach', 'اختار مدرب'), ask: 'coach' },
+    });
+  if (!c.goal && running)
+    out.push({
+      id: 'goal',
+      say: t('The goal is not set', 'الهدف مش متحدد'),
+      why: t(
+        'The Labs use it for their first suggestions.',
+        'المعامل بتعتمد عليه في أول اقتراحاتها.',
+      ),
+      act: { label: t('Set the goal', 'حدد الهدف'), ask: 'goal' },
+    });
+  return out;
+}
+/** When nothing waits: what comes next, said calmly. */
+export function calmOf(c: Client, s: Say): { say: string; why: string } {
+  const { t, date, money } = s,
+    term = currentTerm(c),
+    who = firstName(c);
+  if (c.life === 'refunded')
+    return {
+      say: t(`${who}’s money was returned`, `فلوس ${who} رجعت`),
+      why: c.refund
+        ? t(
+            `${money(c.refund.minor, c.refund.cur)} on ${date(c.refund.on, 'long')}. The subscription is closed.`,
+            `${money(c.refund.minor, c.refund.cur)} يوم ${date(c.refund.on, 'long')}. الاشتراك اتقفل.`,
+          )
+        : t('The subscription is closed.', 'الاشتراك اتقفل.'),
+    };
+  if (c.life === 'rejected')
+    return {
+      say: t(
+        `${who}’s registration was not approved`,
+        `تسجيل ${who} ما اتوافقش عليه`,
+      ),
+      why: t(
+        'Nothing was recorded, and the client cannot sign in to a plan.',
+        'مفيش حاجة اتسجلت، والعميل مش هيلاقي خطة.',
+      ),
+    };
+  if (c.life === 'future' && term?.start)
+    return {
+      say: t(
+        `${who} starts ${date(term.start)}`,
+        `${who} بيبدأ ${date(term.start)}`,
+      ),
+      why: t('Nothing is waiting until then.', 'مفيش حاجة مستنية لحد ساعتها.'),
+    };
+  if (!term?.start)
+    return {
+      say: t('Nothing to do now', 'مفيش حاجة دلوقتي'),
+      why: t('No subscription is running.', 'مفيش اشتراك شغال.'),
+    };
+  const now = term.cells.find((x) => x.type === 'week' && x.state === 'now'),
+    x = now?.type === 'week' ? now : null;
+  if (x?.x?.until)
+    return {
+      say: t(`It is ${who}’s turn`, `الدور على ${who}`),
+      why: t(
+        `This week’s check-in was asked on ${date(x.x.on)}. It can be sent until ${date(x.x.until)}.`,
+        `متابعة الأسبوع ده اتطلبت ${date(x.x.on)}، وممكن تتبعت لحد ${date(x.x.until)}.`,
+      ),
+    };
+  return {
+    say: t(`It is ${who}’s turn`, `الدور على ${who}`),
+    why: x?.ask
+      ? t(
+          `Nothing waits for a review. The next check-in is asked on ${date(x.ask)}.`,
+          `مفيش حاجة مستنية مراجعة. المتابعة الجاية هتتطلب ${date(x.ask)}.`,
+        )
+      : t('Nothing waits for a review.', 'مفيش حاجة مستنية مراجعة.'),
+  };
+}
+export type { Cell } from './model';

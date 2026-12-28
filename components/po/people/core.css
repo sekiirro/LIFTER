@@ -1,0 +1,853 @@
+/* Team: type, light, portraits and the controls both directions share. Everything is under .ptr-tm, so nothing reaches the shell.
+   Colours, radii and shadows are shipped tokens; type sizes are LIFTER v5 roles (RC2 candidates) bound here. The portrait tones are
+   made for this page and are not tokens. */
+.ptr-tm,
+.ptr-tm-pop,
+.ptr-tm-note {
+  --t-page: 700 30px/36px var(--font-sans);
+  --t-name: 650 20px/26px var(--font-sans);
+  --t-card: 650 16px/21px var(--font-sans);
+  --t-row: 500 14.5px/20px var(--font-sans);
+  --t-body: 400 15px/22px var(--font-sans);
+  --t-go: 600 15px/20px var(--font-sans);
+  --t-small: 600 14px/19px var(--font-sans);
+  --t-seg: 550 14px/19px var(--font-sans);
+  --t-label: 600 14px/19px var(--font-sans);
+  --t-help: 400 13px/19px var(--font-sans);
+  --t-head: 600 13px/18px var(--font-sans);
+  --t-err: 550 13px/19px var(--font-sans);
+  --t-kpi: 700 30px/34px var(--font-sans);
+  --t-input: 400 16px/24px var(--font-sans);
+  --track-page: -0.4px;
+  --card: var(--bg-grouped-secondary);
+  --soft: var(--label-2-solid, var(--label-2));
+  --cast: var(--label);
+  --shade: var(--label);
+  --hair: color-mix(in srgb, var(--label) 8%, transparent);
+  --sunk: color-mix(in srgb, var(--label) 7%, transparent);
+  --well: color-mix(in srgb, var(--label) 4%, var(--card));
+  --thumb: var(--card);
+  --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--shade));
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 7%, transparent),
+    0 1px 1px color-mix(in srgb, var(--cast) 3%, transparent),
+    0 3px 6px -2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--cast) 12%, transparent);
+  --lift-up:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 11%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 6px 12px -4px color-mix(in srgb, var(--cast) 8%, transparent),
+    0 22px 40px -18px color-mix(in srgb, var(--cast) 22%, transparent);
+  /* Two springs sampled into curves, so the browser runs them and a change of mind starts from where things are. */
+  --glide: 560ms
+    linear(
+      0,
+      0.053,
+      0.168,
+      0.302,
+      0.432,
+      0.549,
+      0.647,
+      0.728,
+      0.792,
+      0.843,
+      0.882,
+      0.912,
+      0.934,
+      0.952,
+      0.964,
+      0.974,
+      0.981,
+      0.986,
+      0.99,
+      0.993,
+      0.995,
+      0.996,
+      0.997,
+      0.998,
+      1
+    );
+  --snap: 340ms
+    linear(
+      0,
+      0.051,
+      0.167,
+      0.311,
+      0.457,
+      0.59,
+      0.705,
+      0.797,
+      0.869,
+      0.922,
+      0.96,
+      0.985,
+      1.001,
+      1.01,
+      1.014,
+      1.015,
+      1.014,
+      1.013,
+      1.01,
+      1.008,
+      1.006,
+      1.004,
+      1.003,
+      1.002,
+      1
+    );
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dir: 1;
+  color: var(--label);
+  font: var(--t-body);
+}
+.ptr-tm:lang(ar),
+.ptr-tm-pop:lang(ar),
+.ptr-tm-note:lang(ar) {
+  --t-page: 700 32px/44px var(--font-sans);
+  --t-name: 650 22px/32px var(--font-sans);
+  --t-card: 650 18px/27px var(--font-sans);
+  --t-row: 500 16.5px/26px var(--font-sans);
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-small: 600 16px/25px var(--font-sans);
+  --t-seg: 550 16px/25px var(--font-sans);
+  --t-label: 600 16px/25px var(--font-sans);
+  --t-help: 400 15px/25px var(--font-sans);
+  --t-head: 600 15px/23px var(--font-sans);
+  --t-err: 550 15px/25px var(--font-sans);
+  --t-kpi: 700 31px/40px var(--font-sans);
+  --t-input: 400 18px/28px var(--font-sans);
+  --track-page: 0;
+}
+.ptr-tm:dir(rtl),
+.ptr-tm-pop:dir(rtl) {
+  --dir: -1;
+}
+:root[data-theme='dark'] :is(.ptr-tm, .ptr-tm-pop, .ptr-tm-note) {
+  --shade: var(--bg);
+  --cast: var(--bg);
+  --at-night: 72%;
+  --well: color-mix(in srgb, var(--label) 7%, var(--card));
+  --thumb: color-mix(in srgb, var(--label) 22%, var(--card));
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+  --lift-up:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 13%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+    0 20px 40px -20px var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.ptr-tm, .ptr-tm-pop, .ptr-tm-note) {
+    --shade: var(--bg);
+    --cast: var(--bg);
+    --at-night: 72%;
+    --well: color-mix(in srgb, var(--label) 7%, var(--card));
+    --thumb: color-mix(in srgb, var(--label) 22%, var(--card));
+    --lift:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+    --lift-up:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 13%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+      0 20px 40px -20px var(--bg);
+  }
+}
+@media (max-width: 1023px) {
+  .ptr-tm {
+    --t-page: 700 26px/32px var(--font-sans);
+  }
+  .ptr-tm:lang(ar) {
+    --t-page: 700 28px/40px var(--font-sans);
+  }
+}
+.ptr-tm :where(h1, h2, h3, p, ul, ol, dl, dd, dt, fieldset, legend),
+.ptr-tm-pop :where(h2, h3, p, ul, li) {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+.ptr-tm bdi,
+.ptr-tm-pop bdi,
+.ptr-tm-note,
+.ptr-tm input,
+.ptr-tm-pop input {
+  font-family: var(--font-arabic);
+}
+.ptr-tm :where(button, a, input, [tabindex]):focus-visible,
+.ptr-tm-pop :where(button, a, input):focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.ptr-tm .ptr-tm-num {
+  font-variant-numeric: tabular-nums;
+}
+[data-shell-page-content]:has(> .ptr-tm, > * > .ptr-tm) {
+  overflow: visible;
+}
+.ptr-tm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+  max-inline-size: 1560px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: 24px 32px 40px;
+}
+
+/* ------------------------------------------------------------ portraits */
+/* Not in LIFTER yet: the outline is there, the colour is not. It is poured in the day they arrive. */
+
+/* ------------------------------------------------------- page head */
+.ptr-tm-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ptr-tm-top-says {
+  flex: 1;
+  min-inline-size: 0;
+}
+.ptr-tm-top h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+}
+.ptr-tm-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-block-size: 30px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.ptr-tm-fact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 28px;
+  padding-inline: 10px 7px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--sys-orange) 15%, transparent);
+  color: var(--sys-orange-text);
+  font: var(--t-seg);
+  white-space: nowrap;
+  transition: scale 150ms var(--out);
+}
+.ptr-tm-fact::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+.ptr-tm-fact:active {
+  scale: 0.97;
+}
+.ptr-tm-sign {
+  display: block;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(165deg in oklab, var(--tint-fill), var(--deep));
+  color: var(--on-tint);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--deep) 60%, transparent);
+}
+.ptr-tm-sign svg {
+  display: block;
+}
+.ptr-tm-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.ptr-tm-bar > .ptr-tm-gap {
+  flex: 1;
+}
+
+/* -------------------------------------------------------- controls */
+.ptr-tm-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border-radius: var(--radius-xl);
+  background: var(--sunk);
+  color: var(--label);
+  font: var(--t-small);
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease-out,
+    scale 150ms var(--out),
+    opacity 160ms ease-out;
+}
+.ptr-tm-btn[data-main] {
+  background: linear-gradient(
+    175deg in oklab,
+    var(--tint-fill),
+    color-mix(in oklab, var(--tint-fill) 88%, var(--shade))
+  );
+  color: var(--on-tint);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 35%, transparent),
+    0 4px 10px -5px var(--deep);
+}
+.ptr-tm-btn[data-big] {
+  min-block-size: 44px;
+  padding-inline: 20px;
+  font: var(--t-go);
+}
+.ptr-tm-btn[data-quiet] {
+  background: none;
+  color: var(--tint-text);
+  padding-inline: 10px;
+}
+.ptr-tm-btn[data-no] {
+  background: none;
+  color: var(--sys-red-text);
+  padding-inline: 10px;
+}
+.ptr-tm-btn:active:not([aria-disabled='true']) {
+  scale: 0.97;
+}
+.ptr-tm-btn[aria-disabled='true'] {
+  opacity: 0.55;
+}
+.ptr-tm-btn > svg {
+  flex: none;
+}
+.ptr-tm-swap {
+  display: inline-grid;
+  justify-items: center;
+}
+.ptr-tm-swap > * {
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms ease-out,
+    filter 180ms ease-out,
+    transform 260ms var(--out);
+}
+.ptr-tm-swap > [data-off] {
+  opacity: 0;
+  filter: blur(3px);
+  transform: translateY(7px);
+  visibility: hidden;
+  transition:
+    opacity 140ms ease-out,
+    filter 140ms ease-out,
+    transform 200ms ease-out,
+    visibility 0s 140ms;
+}
+.ptr-tm-swap > [data-off='up'] {
+  transform: translateY(-7px);
+}
+.ptr-tm-ico {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-lg);
+  color: var(--soft);
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out,
+    scale 150ms var(--out);
+}
+.ptr-tm-ico::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.ptr-tm-ico:active {
+  scale: 0.92;
+}
+.ptr-tm-ico:disabled {
+  color: var(--label-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ptr-tm-btn:hover:not(
+      [data-main],
+      [data-quiet],
+      [data-no],
+      [aria-disabled='true']
+    ) {
+    background: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+  .ptr-tm-btn[data-main]:hover {
+    background: var(--tint-fill-hover);
+  }
+  .ptr-tm-btn[data-quiet]:hover {
+    background: color-mix(in srgb, var(--tint-fill) 9%, transparent);
+  }
+  .ptr-tm-btn[data-no]:hover {
+    background: color-mix(in srgb, var(--sys-red) 10%, transparent);
+  }
+  .ptr-tm-ico:hover:not(:disabled) {
+    background: var(--sunk);
+    color: var(--label);
+  }
+}
+
+/* Segments: one thumb that travels; the words over it are its own, cut to its shape. */
+.ptr-tm-seg {
+  position: relative;
+  display: flex;
+  flex: none;
+  max-inline-size: 100%;
+  padding: 3px;
+  border-radius: var(--radius-xl);
+  background: var(--sunk);
+  font: var(--t-seg);
+}
+.ptr-tm-seg-track {
+  position: relative;
+  display: flex;
+  inline-size: max-content;
+}
+.ptr-tm-seg-track > div {
+  display: flex;
+}
+.ptr-tm-seg button,
+.ptr-tm-seg-on span[data-item] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 38px;
+  padding-inline: 14px;
+  border-radius: calc(var(--radius-xl) - 3px);
+  color: var(--soft);
+  white-space: nowrap;
+}
+.ptr-tm-seg i {
+  min-inline-size: 22px;
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: var(--sunk);
+  font: var(--t-head);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.ptr-tm-seg .ptr-tm-seg-on {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--radius-xl) - 3px);
+  background: linear-gradient(
+    175deg in oklab,
+    var(--tint-fill),
+    color-mix(in oklab, var(--tint-fill) 90%, var(--shade))
+  );
+  pointer-events: none;
+  transition: clip-path var(--snap);
+}
+.ptr-tm-seg .ptr-tm-seg-on span[data-item] {
+  color: var(--on-tint);
+}
+.ptr-tm-seg .ptr-tm-seg-on i {
+  background: color-mix(in srgb, var(--on-tint) 24%, transparent);
+}
+.ptr-tm-seg[data-plain] .ptr-tm-seg-on {
+  background: var(--thumb);
+  box-shadow: none;
+}
+.ptr-tm-seg[data-plain] .ptr-tm-seg-on span[data-item] {
+  color: var(--label);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ptr-tm-seg button:hover {
+    color: var(--label);
+  }
+}
+
+.ptr-tm-find {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 250px;
+  min-inline-size: 120px;
+  min-block-size: 40px;
+  padding-inline: 12px 6px;
+  border-radius: var(--radius-xl);
+  background: var(--sunk);
+  color: var(--soft);
+  transition:
+    background-color 140ms ease-out,
+    box-shadow 140ms ease-out;
+}
+.ptr-tm-find:focus-within {
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--tint-fill);
+}
+.ptr-tm-find input {
+  flex: 1;
+  min-inline-size: 0;
+  background: none;
+  outline: none !important;
+  color: var(--label);
+  font: var(--t-body);
+}
+.ptr-tm-find input::placeholder {
+  color: var(--soft);
+}
+.ptr-tm-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.ptr-tm-find kbd {
+  display: grid;
+  place-items: center;
+  min-inline-size: 22px;
+  block-size: 22px;
+  border-radius: 6px;
+  background: var(--sunk);
+  font: var(--t-head);
+}
+.ptr-tm-find:focus-within kbd {
+  display: none;
+}
+
+.ptr-tm-field {
+  display: grid;
+  gap: 7px;
+}
+.ptr-tm-field > span {
+  font: var(--t-label);
+}
+.ptr-tm-field input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 13px;
+  border-radius: var(--radius-lg);
+  background: var(--sunk);
+  color: var(--label);
+  font: var(--t-input);
+  transition:
+    box-shadow 140ms ease-out,
+    background-color 140ms ease-out;
+}
+.ptr-tm-field input:focus {
+  outline: none;
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--tint-fill);
+}
+.ptr-tm-field input[aria-invalid='true'] {
+  box-shadow: 0 0 0 1.5px var(--sys-red);
+}
+.ptr-tm-help {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.ptr-tm-err {
+  color: var(--sys-red-text);
+  font: var(--t-err);
+  animation: ptr-tm-said 220ms var(--out);
+}
+@keyframes ptr-tm-said {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* A workspace is the same card everywhere: the shell's finish, never the workspace's own brand. */
+.ptr-tm-ws {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 8px;
+  background: linear-gradient(
+    150deg in oklab,
+    var(--ws-lit),
+    var(--ws) 55%,
+    var(--ws-deep)
+  );
+  color: #fff;
+  font: 700 11px/1 var(--font-latin);
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.35);
+}
+.ptr-tm-ws[data-s] {
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 5.5px;
+  font-size: 0;
+}
+
+/* The link's hour, running out. */
+
+/* Popover: it grows out of what was pressed and goes back into it. */
+.ptr-tm-pop {
+  position: fixed;
+  z-index: 60;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  inline-size: max-content;
+  max-inline-size: min(460px, 100vw - 24px);
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 14%, transparent),
+    0 12px 24px -8px color-mix(in srgb, var(--cast) 16%, transparent),
+    0 32px 56px -16px color-mix(in srgb, var(--cast) 28%, transparent);
+  overflow: clip;
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 130ms ease-out,
+    transform 160ms ease-out,
+    overlay 170ms allow-discrete,
+    display 170ms allow-discrete;
+}
+:root[data-theme='dark'] .ptr-tm-pop {
+  background: color-mix(in srgb, var(--label) 9%, var(--card));
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+    0 28px 50px -16px #000;
+}
+.ptr-tm-pop:popover-open {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 150ms ease-out,
+    transform var(--snap);
+}
+@starting-style {
+  .ptr-tm-pop:popover-open {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+.ptr-tm-note {
+  position: fixed;
+  padding-inline: 32px;
+  z-index: 70;
+  inset-block-end: 28px;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+/* At the end of the page, where it covers neither a name nor the way out. */
+@media (min-width: 1024px) {
+  .ptr-tm-note {
+    justify-content: flex-end;
+  }
+}
+.ptr-tm-note > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-inline-size: min(520px, 100vw - 32px);
+  min-block-size: 44px;
+  padding: 8px 8px 8px 16px;
+  padding-inline: 16px 8px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in oklab, var(--label) 88%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  color: var(--bg);
+  font: var(--t-seg);
+  pointer-events: auto;
+  box-shadow: 0 16px 36px -14px rgb(0 0 0 / 0.4);
+}
+.ptr-tm-note > div[data-bad] {
+  background: var(--sys-red-text);
+  color: #fff;
+}
+:root[data-theme='dark'] .ptr-tm-note > div[data-bad] {
+  color: #000;
+}
+.ptr-tm-note svg {
+  flex: none;
+}
+.ptr-tm-note button {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 9px;
+  opacity: 0.7;
+}
+
+/* Hold: the button fills with a deeper shade of itself. */
+
+/* What a role may do. */
+
+/* Reading, failing, empty. */
+.ptr-tm-state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 6px;
+  min-block-size: 380px;
+  text-align: center;
+}
+.ptr-tm-state h2 {
+  font: var(--t-name);
+}
+.ptr-tm-state p {
+  max-inline-size: 42ch;
+  color: var(--soft);
+}
+.ptr-tm-state .ptr-tm-btn {
+  margin-block-start: 12px;
+}
+.ptr-tm-bone {
+  border-radius: 10px;
+  background: var(--sunk);
+  animation: ptr-tm-bone 1.5s ease-in-out infinite alternate;
+}
+@keyframes ptr-tm-bone {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Preview controls. Not part of the design. */
+
+/* Between a tablet and a wide screen the tabs, the workspace and the search are wider than the room beside the menu. */
+@media (max-width: 1310px) {
+  .ptr-tm-bar {
+    flex-wrap: wrap;
+  }
+  .ptr-tm-bar > .ptr-tm-gap {
+    display: none;
+  }
+  .ptr-tm-find {
+    flex: 1 1 200px;
+  }
+}
+@media (max-width: 1023px) {
+  .ptr-tm {
+    padding: 16px 16px 24px;
+    gap: 14px;
+  }
+  .ptr-tm-sign {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+  .ptr-tm-sign svg {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+  .ptr-tm-top {
+    gap: 12px;
+  }
+  .ptr-tm-btn {
+    min-block-size: 44px;
+  }
+  .ptr-tm-ico {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+  .ptr-tm-bar {
+    flex-wrap: wrap;
+  }
+  .ptr-tm-bar > .ptr-tm-gap {
+    display: none;
+  }
+  .ptr-tm-find {
+    flex: 1;
+    inline-size: auto;
+    min-inline-size: 160px;
+    min-block-size: 44px;
+  }
+  .ptr-tm-find kbd {
+    display: none;
+  }
+  .ptr-tm-seg {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .ptr-tm-note {
+    padding-inline: 0;
+    inset-block-end: calc(130px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptr-tm *,
+  .ptr-tm-pop,
+  .ptr-tm-note *,
+  .ptr-tm *::after {
+    transition-property:
+      opacity, background-color, color, box-shadow !important;
+    transition-duration: 160ms !important;
+    transition-delay: 0ms !important;
+    animation: none !important;
+  }
+  .ptr-tm-pop,
+  .ptr-tm-pop:popover-open {
+    transform: none;
+  }
+}
+/* The envelope leaves when the email does. */
+.ptr-tm-send-ico {
+  position: relative;
+  display: grid;
+  inline-size: 17px;
+  block-size: 17px;
+}
+.ptr-tm-send-ico > * {
+  grid-area: 1 / 1;
+  transition:
+    transform 320ms var(--out),
+    opacity 180ms ease-out;
+}
+.ptr-tm-send-ico > :last-child {
+  opacity: 0;
+  transform: scale(0.5);
+}
+.ptr-tm-send[data-phase='going'] .ptr-tm-send-ico > :first-child {
+  animation: ptr-tm-away 620ms cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+@keyframes ptr-tm-away {
+  45% {
+    transform: translate(calc(var(--dir) * 15px), -5px)
+      rotate(calc(var(--dir) * -8deg));
+    opacity: 0;
+  }
+  46% {
+    transform: translate(calc(var(--dir) * -13px), 4px);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.ptr-tm-send:is([data-phase='done'], [data-phase='pause'])
+  .ptr-tm-send-ico
+  > :first-child {
+  opacity: 0;
+  transform: translate(calc(var(--dir) * 15px), -5px);
+}
+.ptr-tm-send[data-phase='done'] .ptr-tm-send-ico > :last-child {
+  opacity: 1;
+  transform: none;
+}
+.ptr-tm-send[data-phase='pause'] .ptr-tm-send-ico > :last-child {
+  opacity: 0.6;
+  transform: none;
+}
+.ptr-tm-send[data-phase='done'][aria-disabled='true'] {
+  opacity: 1;
+}

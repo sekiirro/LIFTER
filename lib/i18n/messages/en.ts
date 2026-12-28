@@ -2191,4 +2191,25 @@ export const en: Record<keyof typeof ar, string> = {
   ...s93FoodEn,
   ...s93ExEn,
   ...s93LbEn,
+  'registration.workspace_full':
+    'Every client seat in this workspace is taken, so new links are paused. Links already sent keep working.',
+  'clientSignup.workspaceFull':
+    'This gym is full right now, so your registration wasn’t sent. Please contact your coach. Your link still works if a place opens before it expires.',
+  'branding.clash.title': '{who} published a change while you were editing',
+  'branding.clash.why':
+    'You changed the same thing. Nothing of yours is live yet. Choose what people should see.',
+  'branding.clash.live': 'Live now',
+  'branding.clash.mine': 'Yours',
+  'branding.clash.go': 'Publish this',
+  'branding.clash.took': 'Nothing changed. What was live stays.',
+  'branding.clash.colour': 'Colour',
+  'branding.clash.logo': 'Logo',
+  'branding.clash.banner': 'Banner',
+  'nutritionPlan.everyDay': 'Every day',
+  'nutritionPlan.trainingOnly': 'Training days only',
+  'workforce.payroll.input.reasonRequired': 'Write a reason first.',
+  'workforce.compensation.own.adjustments': 'Why your salary changed',
+  'workforce.compensation.own.noReason': 'No reason was written',
+  'workforce.compensation.own.adjustmentsError':
+    'The reasons didn’t load. Refresh the page to try again.',
 };

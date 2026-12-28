@@ -1,0 +1,207 @@
+/* Sending a template to workspaces, and the page of what was sent. The window, its type and light are the assign window's. */
+.d3-share .d3-said {
+  color: var(--soft);
+  font: var(--t-small);
+  text-wrap: pretty;
+}
+.d3-share h2 {
+  outline: none;
+}
+.d3-share footer p:empty {
+  display: none;
+}
+.d3-people.d3-places {
+  block-size: auto;
+  max-block-size: min(336px, 40dvh);
+  margin-block: 0;
+  padding: 0;
+  border: 0;
+}
+.d3-places label {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.d3-places label[data-on] {
+  background: var(--wash);
+}
+.d3-places label[data-off] {
+  cursor: default;
+}
+.d3-places label:has(:focus-visible) {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+.d3-places input {
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--tint-fill);
+  outline: none !important;
+}
+.d3-places span {
+  display: grid;
+  min-inline-size: 0;
+}
+.d3-places b {
+  overflow-wrap: anywhere;
+  font: var(--t-item);
+  font-weight: 600;
+}
+.d3-places label[data-off] b {
+  color: var(--soft);
+}
+.d3-places small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+@media (hover: hover) {
+  .d3-places label:not([data-off], [data-on]):hover {
+    background: var(--well);
+  }
+}
+.d3-sent {
+  display: grid;
+  gap: 8px;
+  max-block-size: min(300px, 38dvh);
+  overflow-y: auto;
+}
+.d3-sent li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font: var(--t-item);
+}
+.d3-sent svg {
+  color: var(--tint-text);
+}
+
+/* The page */
+.d3-shared {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+  inline-size: 100%;
+  max-inline-size: 960px;
+  margin-inline: auto;
+  padding: 32px 24px 64px;
+}
+.d3-shared > header {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.d3-shared h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+}
+.d3-shared > header p {
+  max-inline-size: 60ch;
+  color: var(--soft);
+  font: var(--t-body);
+  text-wrap: pretty;
+}
+.d3-masters {
+  display: grid;
+  gap: 16px;
+}
+.d3-masters > li {
+  display: grid;
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.d3-masters h2 {
+  overflow-wrap: anywhere;
+  font: var(--t-section);
+}
+.d3-masters > li > div > p,
+.d3-masters .d3-note {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.d3-masters h3 {
+  font: var(--t-soft);
+}
+.d3-copies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 8px;
+}
+.d3-copies a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
+  min-block-size: 40px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--well);
+  color: var(--label);
+  font: var(--t-item);
+  overflow-wrap: anywhere;
+}
+.d3-copies small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-masters footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.d3-shared :is(a, button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.d3-shared .nt-go,
+.d3-shared .nt-soft {
+  min-block-size: 44px;
+}
+.d3-bare {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.d3-bare h2 {
+  font: var(--t-section);
+}
+.d3-bare p {
+  max-inline-size: 52ch;
+  color: var(--soft);
+  font: var(--t-body);
+}
+@media (max-width: 719px) {
+  .d3-shared {
+    padding: 20px 16px 120px;
+  }
+  .d3-masters > li {
+    padding: 18px 16px;
+  }
+}
+.d3-sends {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 8px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.d3-sends li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+}
+.d3-sends time {
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,686 @@
+/* Three columns on the desk: one lit sheet in the middle, and on both sides of it only the desk. The widths are written by
+   Panels.tsx, one frame at a time; nothing here animates them. What only cuts is `clip`: a box that is `hidden` can still be
+   pushed sideways by the browser when a field in it gets the focus, and then every line under it loses its first letter. */
+.nx-frame {
+  display: flex;
+  overflow: clip;
+  min-block-size: 0;
+  flex: 1;
+  padding: 8px 12px 12px;
+}
+.nx-col {
+  position: relative;
+  overflow: clip;
+  min-inline-size: 0;
+  flex: none;
+}
+.nx-col[data-col='editor'] {
+  flex: 1 1 0;
+  border-radius: 24px;
+}
+/* What stands on the desk has no card of its own: its parts are told apart by space and by a line. */
+.nx-col:not([data-col='editor']) {
+  --card: var(--nx-desk);
+  --lift: none;
+}
+/* The desk is darker than the sheet in the light, so a well on it is a little deeper to be seen as well. */
+:where(:root:not([data-theme='dark'])) .nx-col:not([data-col='editor']) {
+  --well: color-mix(in srgb, var(--nx-ink) 6.5%, transparent);
+  --well-2: color-mix(in srgb, var(--nx-ink) 11%, transparent);
+}
+/* The open meal reaches over the gap to the sheet, so this column is cut a gap later than its own edge. */
+.nx-col[data-col='meals'] {
+  z-index: 1;
+  overflow: visible;
+  clip-path: inset(0 -13px 0 0);
+}
+.nx-col[data-col='meals']:dir(rtl) {
+  clip-path: inset(0 0 0 -13px);
+}
+/* The inside never gets narrower than it can be read: past that the column closes over it like a drawer. */
+.nx-col-in {
+  position: absolute;
+  inline-size: max(100%, var(--low));
+  inset-block: 0;
+  inset-inline-start: 0;
+  transition: opacity 180ms ease 60ms;
+}
+/* Each side keeps to its own edge of the desk, and closes from the sheet outwards. */
+.nx-col[data-col='plan'] > .nx-col-in,
+.nx-col[data-col='plan'] > .nx-col-rail {
+  inset-inline: auto 0;
+}
+.nx-col[data-col='plan'] {
+  --low: 280px;
+}
+.nx-col[data-col='meals'] {
+  --low: 268px;
+}
+.nx-col[data-col='editor'] {
+  --low: 340px;
+}
+.nx-col-in > * {
+  block-size: 100%;
+}
+/* Folding: the column closes over what is in it. The rail is there before the last of it is gone, so there is never
+   an empty hole on the desk. */
+.nx-col[data-rail] > .nx-col-in {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 200ms ease,
+    visibility 0s 200ms;
+}
+.nx-col-rail {
+  position: absolute;
+  inline-size: 56px;
+  inset-block: 0;
+  inset-inline-start: 0;
+  opacity: 0;
+  transform: translateX(calc(var(--out, -1) * 10px));
+  transition:
+    opacity 80ms ease,
+    transform 0s 80ms,
+    visibility 0s 80ms;
+  visibility: hidden;
+}
+.nx-col-rail:dir(rtl) {
+  --out: 1;
+}
+.nx-col[data-col='plan'] > .nx-col-rail {
+  --out: 1;
+}
+.nx-col[data-col='plan'] > .nx-col-rail:dir(rtl) {
+  --out: -1;
+}
+.nx-col[data-rail] > .nx-col-rail {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 170ms ease 50ms,
+    transform 300ms var(--in) 30ms,
+    visibility 0s;
+  visibility: visible;
+}
+
+/* ---- Dividers ---- */
+.nx-divide {
+  position: relative;
+  z-index: 6;
+  inline-size: 12px;
+  flex: none;
+  cursor: col-resize;
+  outline: none;
+  touch-action: none;
+}
+.nx .nx-divide:focus-visible {
+  outline: none;
+}
+/* A target wider than the gap it stands in. */
+.nx-divide::before {
+  position: absolute;
+  content: '';
+  inset-block: 0;
+  inset-inline: -4px;
+}
+.nx .nx-divide > i {
+  position: absolute;
+  display: grid;
+  inline-size: 4px;
+  block-size: 40px;
+  place-items: center;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--nx-ink) 40%, transparent);
+  color: transparent;
+  opacity: 0;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  translate: -50% -50%;
+  transition:
+    inline-size 220ms var(--in),
+    block-size 220ms var(--in),
+    background-color 160ms ease,
+    opacity 140ms ease,
+    color 120ms ease;
+}
+.nx .nx-divide > i:where(:dir(rtl)) {
+  inset-inline-start: auto;
+  inset-inline-end: 50%;
+}
+/* Seen when the hand is near, or while it is held; beside a folded column it stays, because there is something to open. */
+.nx .nx-divide:is(:hover, :focus-visible, [data-held], [data-opens]) > i {
+  opacity: 1;
+}
+@media (hover: none) {
+  .nx .nx-divide > i {
+    opacity: 0.6;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-divide:hover > i {
+    inline-size: 6px;
+    block-size: 56px;
+    background: color-mix(in srgb, var(--nx-ink) 55%, transparent);
+  }
+}
+/* Beside a folded column the handle stays in sight. */
+.nx .nx-divide[data-opens]:not([data-held]) > i {
+  inline-size: 4px;
+  block-size: 48px;
+  background: color-mix(in srgb, var(--nx-ink) 24%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-divide[data-opens]:hover:not([data-held]) > i {
+    inline-size: 8px;
+    block-size: 72px;
+    background: var(--blue);
+  }
+}
+.nx .nx-divide:focus-visible > i {
+  inline-size: 6px;
+  block-size: 56px;
+  background: var(--ring);
+}
+/* In the hand it is the same black handle as every other in LIFTER. */
+.nx .nx-divide[data-held] > i {
+  inline-size: 14px;
+  block-size: 60px;
+  background: var(--nx-ink);
+  box-shadow: 0 0 0 3px var(--nx-desk);
+  color: var(--nx-paper);
+}
+/* A little further and the column folds. */
+.nx .nx-divide[data-held][data-ready] > i {
+  block-size: 76px;
+  background: var(--blue);
+  color: #fff;
+}
+.nx-frame[data-drag] {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---- Rails: the desk goes on, with the few things a folded column still says ---- */
+.nx-rail {
+  display: flex;
+  overflow: hidden auto;
+  block-size: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0 12px;
+  border-radius: 18px;
+  cursor: pointer;
+  scrollbar-width: none;
+  transition: background-color 160ms ease;
+}
+.nx .nx-rail-open {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx-rail:not([data-of='editor']):hover:not(:has(.nx-rail-tools :hover)) {
+    background: var(--well);
+  }
+  .nx .nx-rail:hover:not(:has(.nx-rail-tools :hover)) .nx-rail-open {
+    background: none;
+    color: var(--blue-ink);
+  }
+}
+/* Folded, the sheet is the narrow end of the same sheet. */
+.nx-rail[data-of='editor'] {
+  border-radius: 24px;
+  background:
+    linear-gradient(
+      in oklab,
+      color-mix(in oklab, var(--sky) var(--wash-2, 20%), transparent),
+      color-mix(in oklab, var(--deep) var(--wash-1, 9%), transparent) 46%,
+      transparent
+    ),
+    var(--sheet);
+  box-shadow: var(--lift);
+}
+.nx-rail-tools {
+  display: grid;
+  inline-size: 100%;
+  justify-items: center;
+  gap: 4px;
+}
+.nx .nx-railtool {
+  display: grid;
+  inline-size: 52px;
+  block-size: auto;
+  gap: 2px;
+  padding-block: 9px 7px;
+  border-radius: 13px;
+  color: var(--nx-ink-2);
+}
+.nx-railtool > span {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+:lang(ar) .nx-railtool > span {
+  font-size: 13px;
+}
+.nx-rail-sum {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding-block: 4px 6px;
+}
+.nx-rail-sum strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+.nx-rail-sum .nx-ring-in {
+  font-size: 12px;
+  font-weight: 700;
+}
+.nx .nx-rail-day {
+  display: inline-flex;
+  min-block-size: 28px;
+  align-items: center;
+  gap: 3px;
+  border-radius: 9px;
+  background: var(--well);
+  font-size: 13px;
+  font-weight: 640;
+  padding-inline: 9px 7px;
+}
+.nx-rail-tools > nav {
+  display: grid;
+  gap: 2px;
+}
+.nx .nx-rail-tools > nav .nx-icon {
+  inline-size: 44px;
+  block-size: 42px;
+  border-radius: 13px;
+}
+.nx .nx-rail-tools > nav .nx-icon[aria-current] {
+  background: var(--nx-press);
+}
+.nx .nx-rail-tools > .nx-icon:not(.nx-railtool) {
+  inline-size: 44px;
+  block-size: 40px;
+  border-radius: 12px;
+}
+.nx-rail-save {
+  display: grid;
+  block-size: 18px;
+  place-items: center;
+}
+.nx .nx-rail-save i {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--sys-green);
+}
+.nx .nx-rail-save:not([data-state='saved']) i {
+  background: var(--sys-orange);
+}
+.nx .nx-foldbtn {
+  color: var(--nx-ink-2);
+}
+.nx-window .nx-foldbtn,
+.nx-phone .nx-foldbtn {
+  display: none;
+}
+
+/* ---- The column at the end ---- */
+.nx-tools {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+}
+.nx-tooltabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding-block-end: 10px;
+}
+.nx-tooltabs > div {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  flex: 1;
+  padding: 3px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--nx-ink) 6%, transparent);
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+}
+.nx-tooltabs > div > span[aria-hidden]:first-child {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+  border-radius: 11px;
+  background: var(--nx-paper);
+  box-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.05),
+    0 2px 5px rgb(20 24 40 / 0.14);
+  transition:
+    transform 340ms var(--go),
+    width 340ms var(--go);
+}
+.nx-tooltabs > div > span[aria-hidden]:first-child:where(:dir(rtl)) {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+[data-theme='dark'] .nx-tooltabs > div > span[aria-hidden]:first-child {
+  background: #3b3b41;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 1px 2px rgb(0 0 0 / 0.3);
+}
+.nx .nx-tooltabs button[role='tab'] {
+  position: relative;
+  display: flex;
+  overflow: hidden;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  border-radius: 11px;
+  padding-inline: 9px 7px;
+  text-align: start;
+}
+.nx-tooltabs button > span:first-child {
+  display: grid;
+  min-inline-size: 0;
+}
+.nx-tooltabs b {
+  overflow: hidden;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-weight: 640;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  transition: color 160ms ease;
+  white-space: nowrap;
+}
+.nx-tooltabs button[data-on] b {
+  color: var(--nx-ink);
+}
+.nx .nx-tooltabs small {
+  overflow: hidden;
+  color: var(--nx-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx-glyph {
+  position: relative;
+  display: grid;
+  inline-size: 24px;
+  block-size: 24px;
+  flex: none;
+  opacity: 0.62;
+  transition: opacity 160ms ease;
+}
+.nx-tooltabs button:is([data-on], :hover) .nx-glyph {
+  opacity: 1;
+}
+.nx-glyph[data-of='client'] {
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--sky) 50%, var(--blue)),
+    var(--blue)
+  );
+}
+.nx .nx-glyph[data-of='client'] b {
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: -0.02em;
+  line-height: 1.5;
+}
+.nx .nx-glyph[data-of='client'] i {
+  position: absolute;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--sys-red);
+  box-shadow: 0 0 0 2px var(--nx-paper);
+  inset-block-end: -1px;
+  inset-inline-end: -2px;
+}
+.nx-glyph[data-of='calc'] {
+  display: flex;
+  overflow: visible;
+  block-size: 12px;
+  border-radius: 4px;
+  background: var(--well-2);
+}
+.nx .nx-glyph[data-of='calc'] i {
+  block-size: 100%;
+  background: var(--blue);
+  transition: inline-size 340ms var(--go);
+}
+.nx .nx-glyph[data-of='calc'] i:first-child {
+  border-start-start-radius: 4px;
+  border-end-start-radius: 4px;
+}
+.nx .nx-glyph[data-of='calc'] i + i {
+  opacity: 0.5;
+}
+.nx .nx-glyph[data-of='calc'] b {
+  position: absolute;
+  inline-size: 3px;
+  border-radius: 2px;
+  margin-inline-start: -1.5px;
+  background: var(--nx-ink);
+  inset-block: -3px;
+  transition: inset-inline-start 340ms var(--go);
+}
+.nx .nx-glyph[data-of='plans'] i {
+  position: absolute;
+  border: 1.6px solid var(--nx-ink-2);
+  border-radius: 4px;
+  background: var(--nx-paper);
+  inline-size: 14px;
+  block-size: 17px;
+}
+.nx .nx-glyph[data-of='plans'] i:nth-child(1) {
+  inset: 0 auto auto 9px;
+  opacity: 0.35;
+}
+.nx .nx-glyph[data-of='plans'] i:nth-child(2) {
+  inset: 3px auto auto 5px;
+  opacity: 0.6;
+}
+.nx .nx-glyph[data-of='plans'] i:nth-child(3) {
+  inset: 6px auto auto 1px;
+}
+.nx .nx-glyph[data-of='plans'] i[data-on] {
+  border-color: var(--blue);
+}
+.nx-stage {
+  position: relative;
+  overflow: clip;
+  min-block-size: 0;
+  flex: 1;
+}
+.nx-tool {
+  position: absolute;
+  display: grid;
+  overflow: clip;
+  grid-template-rows: minmax(0, 1fr);
+  inset: 0;
+  opacity: 0;
+  contain: strict;
+  transition:
+    opacity 140ms ease,
+    transform 420ms var(--settle);
+}
+/* Each tool keeps to the side its tab is on, and comes and goes there. It can turn back at any point. */
+.nx-tool[data-side='before'] {
+  transform: translateX(calc(var(--way, 1) * -26px));
+}
+.nx-tool[data-side='after'] {
+  transform: translateX(calc(var(--way, 1) * 26px));
+}
+.nx-tool:dir(rtl) {
+  --way: -1;
+}
+/* Drawn already, and left alone until it is asked for: out of sight, of the keyboard and of screen readers. Nothing here
+   may be a property that is passed down, or opening a tool would work out the style of everything inside it. */
+.nx-tool[data-aside] {
+  content-visibility: hidden;
+}
+.nx-tool[data-here] {
+  z-index: 1;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 220ms ease 50ms,
+    transform 420ms var(--settle);
+}
+@starting-style {
+  .nx-tool[data-here] {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-tool:is([data-side], [data-here]) {
+    transform: none;
+    transition: opacity 120ms ease;
+  }
+}
+
+.nx-railmeal {
+  position: relative;
+}
+/* Two breakfasts look the same, so each says its turn. */
+.nx .nx-railmeal > b {
+  position: absolute;
+  display: grid;
+  min-inline-size: 16px;
+  block-size: 16px;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--nx-ink);
+  box-shadow: 0 0 0 2px var(--card);
+  color: var(--nx-paper);
+  font-size: 11px;
+  font-weight: 700;
+  inset-block-end: 1px;
+  inset-inline-end: 1px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-col-in,
+  .nx-col-rail,
+  .nx-col[data-rail] > .nx-col-rail,
+  .nx-divide > i {
+    transition-duration: 0s !important;
+    transform: none;
+  }
+}
+
+/* A narrow Plan column keeps its words and lets the drawings go. */
+.nx-tools {
+  container: tools / inline-size;
+}
+@container tools (min-width: 640px) {
+  .nx-tooltabs > div {
+    max-inline-size: 640px;
+  }
+  .nx .nx-tooltabs button[role='tab'] {
+    justify-content: center;
+    gap: 11px;
+  }
+  .nx-tooltabs .nx-glyph {
+    order: -1;
+  }
+}
+@container tools (max-width: 389px) {
+  .nx-tooltabs .nx-glyph {
+    display: none;
+  }
+  .nx .nx-tooltabs button[role='tab'] {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* ---- Before the data ---- */
+.nx-skel {
+  display: flex;
+  block-size: calc(100dvh - 52px);
+  gap: 12px;
+  padding: 8px 12px 12px;
+}
+.nx-skel > div {
+  display: grid;
+  overflow: hidden;
+  align-content: start;
+  gap: 10px;
+  padding: 1px;
+}
+.nx-skel > [data-of='editor'] {
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  padding: 8px 14px;
+}
+.nx-skel > [data-of='plan'] {
+  inline-size: 320px;
+}
+.nx-skel > [data-of='meals'] {
+  inline-size: 284px;
+}
+.nx-skel > [data-of='editor'] {
+  flex: 1;
+}
+.nx-skel header {
+  display: grid;
+  min-block-size: 54px;
+  align-items: center;
+}
+.nx-skel > [data-of='editor'] > header {
+  margin-block-end: 20px;
+}
+.nx-skel section {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  padding: 13px 6px;
+}
+.nx .nx-skel i,
+.nx.nx-skel i {
+  inline-size: 100%;
+  border-radius: 12px;
+  animation: nx-wait 1.4s ease-in-out infinite;
+  background: var(--well);
+}
+.nx-skel section > b {
+  inline-size: 178px;
+  aspect-ratio: 1;
+  border: 24px solid var(--well);
+  border-radius: 50%;
+  margin-block: 26px;
+}
+.nx-skel section > span {
+  display: grid;
+  inline-size: 100%;
+  gap: 8px;
+  grid-template-columns: repeat(3, 1fr);
+}
+@media (max-width: 767px) {
+  .nx-skel > :not([data-of='editor']) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx.nx-skel i {
+    animation: none;
+  }
+}

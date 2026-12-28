@@ -13,8 +13,8 @@ export function blankNutritionDocument(id: string): NutritionDocumentV1 {
       {
         id,
         name: {
-          en: getMessages('en')['nutritionPlan.restDay'],
-          ar: getMessages('ar')['nutritionPlan.restDay'],
+          en: getMessages('en')['nutritionPlan.everyDay'],
+          ar: getMessages('ar')['nutritionPlan.everyDay'],
         },
         trainingDay: false,
         targets: null,

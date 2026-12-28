@@ -1,0 +1,157 @@
+/*
+ * Arctic Blue, chosen by the owner on 2026-12-24: #E1F3FF, #67B6EE, #155DAD, #092D65, from morning to night. The four stand
+ * exactly on breakfast, lunch, dinner and the night; the hours between them are half way in OKLab, so no step is a jump. A
+ * meal's middle is its hour; its edges are half way to the meals beside it, so each one ends in the colour the next begins with.
+ * On a dark page the same path is lifted at its deep end: there #092D65 would be as dark as the page itself.
+ * Ink is what is measured. Two plans side by side are told apart by shape, full and hollow, never by a colour of their own.
+ * Made for this page: these are not tokens. Steps and contrast: ~/.lifter/nutrition-templates/round3/palette/arctic.cjs
+ */
+.d3 {
+  --glide: 590ms
+    linear(
+      0,
+      0.053,
+      0.168,
+      0.302,
+      0.432,
+      0.549,
+      0.647,
+      0.728,
+      0.792,
+      0.843,
+      0.882,
+      0.912,
+      0.934,
+      0.952,
+      0.964,
+      0.974,
+      0.981,
+      0.986,
+      0.99,
+      0.993,
+      0.995,
+      0.996,
+      0.997,
+      0.998,
+      1
+    );
+  --snap: 400ms
+    linear(
+      0,
+      0.051,
+      0.167,
+      0.311,
+      0.457,
+      0.59,
+      0.705,
+      0.797,
+      0.869,
+      0.922,
+      0.96,
+      0.985,
+      1.001,
+      1.01,
+      1.014,
+      1.015,
+      1.014,
+      1.013,
+      1.01,
+      1.008,
+      1.006,
+      1.004,
+      1.003,
+      1.002,
+      1
+    );
+  --press: 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  --pour: 620ms cubic-bezier(0.16, 1, 0.3, 1);
+  --hush: 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  --day-0: #e1f3ff;
+  --day-1: #e1f3ff;
+  --day-2: #a6d5f7;
+  --day-3: #67b6ee;
+  --day-4: #3f89ce;
+  --day-5: #155dad;
+  --day-6: #092d65;
+  --day-7: #092d65;
+  --day-ink: #020a1a;
+  --day-paper: #ffffff;
+  --two: color-mix(in oklab, var(--label) 50%, var(--card));
+  --face: 26%;
+}
+[data-theme='dark'] .d3 {
+  --day-0: #d3ebfb;
+  --day-1: #d3ebfb;
+  --day-2: #9fd1f5;
+  --day-3: #67b6ee;
+  --day-4: #4893d8;
+  --day-5: #2a70c2;
+  --day-6: #1f4f96;
+  --day-7: #1f4f96;
+  --face: 12%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .d3 {
+    --day-0: #d3ebfb;
+    --day-1: #d3ebfb;
+    --day-2: #9fd1f5;
+    --day-3: #67b6ee;
+    --day-4: #4893d8;
+    --day-5: #2a70c2;
+    --day-6: #1f4f96;
+    --day-7: #1f4f96;
+    --face: 12%;
+  }
+}
+.d3 [data-hour] {
+  --before: var(--day-2);
+  --hr: var(--day-3);
+  --after: var(--day-4);
+  --hr-on: var(--day-ink);
+  --hr-from: color-mix(in oklab, var(--before), var(--hr));
+  --hr-to: color-mix(in oklab, var(--hr), var(--after));
+  --hr-ink: color-mix(in oklab, var(--hr) 58%, var(--label));
+}
+.d3 [data-hour='dawn'] {
+  --before: var(--day-0);
+  --hr: var(--day-1);
+  --after: var(--day-2);
+}
+.d3 [data-hour='light'] {
+  --before: var(--day-1);
+  --hr: var(--day-2);
+  --after: var(--day-3);
+}
+.d3 :is([data-hour='train'], [data-hour='late']) {
+  --before: var(--day-3);
+  --hr: var(--day-4);
+  --after: var(--day-5);
+}
+.d3 [data-hour='dusk'] {
+  --before: var(--day-4);
+  --hr: var(--day-5);
+  --after: var(--day-6);
+  --hr-on: var(--day-paper);
+}
+.d3 [data-hour='night'] {
+  --before: var(--day-5);
+  --hr: var(--day-6);
+  --after: var(--day-7);
+  --hr-on: var(--day-paper);
+}
+/* A lid carries words, so it stays closer to its own hour. */
+.d3-row[data-open] .d3-plate {
+  --hr-from: color-mix(in oklab, var(--before) 25%, var(--hr));
+  --hr-to: color-mix(in oklab, var(--hr), var(--after) 25%);
+}
+.d3-row[data-open] .d3-plate[data-hour='train'] {
+  --hr-to: var(--hr);
+}
+/* A goal is a direction, not a colour: its curve says it. */
+.d3 [data-goal] {
+  --g: var(--label);
+  --g-ink: var(--label);
+}
+.d3 .nt-goal-word .nt-goal {
+  color: var(--strong);
+}

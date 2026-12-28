@@ -1,0 +1,1743 @@
+/* Registration Links, in the proportions and light of the approved Platform Owner pages: 1560px at most, 32px gutters,
+   the page's own mark, raised tabs, rows across the whole width. Colours, radii and shadows are shipped tokens; type
+   sizes are LIFTER v5 roles (RC2 candidates) bound in base.css. */
+.rx,
+.rx-dialog,
+.rx-side,
+.rx-pop {
+  --t-head: 600 13px/18px var(--font-sans); /* tableHeader */
+  --t-num: 650 16px/21px var(--font-sans); /* cardTitle */
+  --t-code: 500 17px/28px var(--font-mono);
+  --t-host: 500 13px/19px var(--font-mono);
+  --card: var(--bg-grouped-secondary);
+  --soft: var(--label-2-solid, var(--label-2));
+  --cast: var(--label);
+  --shade: var(--label);
+  /* The same light the Dashboard's and Approvals' cards stand in. */
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 7%, transparent),
+    0 1px 1px color-mix(in srgb, var(--cast) 3%, transparent),
+    0 3px 6px -2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--cast) 12%, transparent);
+  --lift-up:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 11%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 6px 12px -4px color-mix(in srgb, var(--cast) 8%, transparent),
+    0 22px 40px -18px color-mix(in srgb, var(--cast) 22%, transparent);
+  --hair: color-mix(in srgb, var(--label) 8%, transparent);
+  --sunk: color-mix(in srgb, var(--label) 7%, transparent);
+  --well: color-mix(in srgb, var(--label) 4%, var(--card));
+  --thumb: var(--card);
+  --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--shade));
+  --drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+.rx:lang(ar),
+.rx:lang(ar) :is(.rx-dialog, .rx-side),
+.rx-pop:lang(ar) {
+  --t-head: 600 15px/23px var(--font-sans);
+  --t-num: 650 18px/27px var(--font-sans);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.rx, .rx-dialog, .rx-side, .rx-pop) {
+    --shade: var(--bg);
+    --cast: var(--bg);
+    --lift:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+    --lift-up:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 13%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+      0 20px 40px -20px var(--bg);
+    --well: color-mix(in srgb, var(--label) 7%, var(--card));
+    --thumb: color-mix(in srgb, var(--label) 22%, var(--card));
+  }
+}
+:root[data-theme='dark'] :is(.rx, .rx-dialog, .rx-side, .rx-pop) {
+  --shade: var(--bg);
+  --cast: var(--bg);
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+  --lift-up:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 13%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+    0 20px 40px -20px var(--bg);
+  --well: color-mix(in srgb, var(--label) 7%, var(--card));
+  --thumb: color-mix(in srgb, var(--label) 22%, var(--card));
+}
+[data-accent='blue'] {
+  --ac: var(--sys-blue);
+  --act: var(--sys-blue-text);
+}
+[data-accent='purple'] {
+  --ac: var(--sys-purple);
+  --act: var(--sys-purple-text);
+}
+[data-accent='teal'] {
+  --ac: var(--sys-teal);
+  --act: var(--sys-teal-text);
+}
+[data-accent='pink'] {
+  --ac: var(--sys-pink);
+  --act: var(--sys-pink-text);
+}
+[data-accent='indigo'] {
+  --ac: var(--sys-indigo);
+  --act: var(--sys-indigo-text);
+}
+[data-accent='green'] {
+  --ac: var(--sys-green);
+  --act: var(--sys-green-text);
+}
+[data-accent='orange'] {
+  --ac: var(--sys-orange);
+  --act: var(--sys-orange-text);
+}
+
+/* This page scrolls with the window only. The shell's page area is a scroller of its own, and a row on its way in, hanging
+   below the page for a moment, would give it a second scrollbar. */
+[data-shell-page-content]:has(> .rx, > * > .rx) {
+  overflow: visible;
+}
+.rx {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+  max-inline-size: 1560px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: 24px 32px 40px;
+}
+
+/* ---------------------------------------------------------------- head */
+.rx-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.rx-top-says {
+  flex: 1;
+  min-inline-size: 0;
+}
+.rx-top h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+  text-wrap: balance;
+}
+.rx-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  min-block-size: 30px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.rx-fact {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 28px;
+  padding-inline: 10px 7px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--tint-fill) 10%, transparent);
+  color: var(--tint-text);
+  font: var(--t-item);
+  white-space: nowrap;
+  transition:
+    scale 150ms var(--out),
+    background-color 150ms ease-out;
+}
+.rx-fact::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+.rx-fact[data-soon] {
+  background: color-mix(in srgb, var(--sys-orange) 15%, transparent);
+  color: var(--sys-orange-text);
+}
+.rx-fact:active {
+  scale: 0.97;
+}
+.rx-bone {
+  inline-size: 220px;
+  block-size: 16px;
+  border-radius: var(--radius-md);
+  background: var(--sunk);
+}
+/* The page's mark. The dots of an address arrive, then the hours that are left run into place. */
+.rx-sign {
+  display: block;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(165deg in oklab, var(--tint-fill), var(--deep));
+  color: var(--on-tint);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--deep) 60%, transparent);
+}
+.rx-sign svg {
+  display: block;
+}
+.rx-sign rect {
+  fill: var(--on-tint);
+  transform-origin: 28px 23px;
+  animation: rx-open 460ms var(--out) 80ms backwards;
+}
+.rx-sign circle {
+  fill: var(--tint-fill);
+  animation: rx-pop-in 300ms var(--out) 260ms backwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rx-sign circle:nth-child(2) {
+  animation-delay: 330ms;
+}
+.rx-sign circle:nth-child(3) {
+  animation-delay: 400ms;
+}
+.rx-sign path {
+  fill: none;
+  stroke: var(--on-tint);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-opacity: 0.34;
+}
+.rx-sign path:last-child {
+  stroke-opacity: 1;
+  stroke-dasharray: var(--p) 2;
+  transition: stroke-dasharray 600ms var(--out);
+  animation: rx-run 700ms var(--out) 420ms backwards;
+}
+.rx-sign:dir(rtl) path {
+  transform: scaleX(-1);
+  transform-origin: 28px 0;
+}
+@keyframes rx-open {
+  from {
+    transform: scaleX(0.5);
+    opacity: 0;
+  }
+}
+@keyframes rx-run {
+  from {
+    stroke-dasharray: 0 2;
+    stroke-opacity: 0;
+  }
+}
+@keyframes rx-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+.rx-top-end {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 14px;
+}
+.rx-top-end .rx-btn > span:last-child {
+  display: none;
+}
+.rx-few {
+  color: var(--sys-orange-text);
+  font: var(--t-seg);
+}
+
+/* ------------------------------------------------------------- buttons */
+.rx-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-block-size: 40px;
+  padding-inline: 17px;
+  border-radius: var(--radius-capsule);
+  background: var(--sunk);
+  color: var(--label);
+  font: var(--t-go);
+  white-space: nowrap;
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.rx-btn[data-main] {
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--on-tint) 9%, var(--tint-fill)),
+    var(--tint-fill) 52%
+  );
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 34%, transparent),
+    0 1px 2px color-mix(in srgb, var(--deep) 36%, transparent);
+  color: var(--on-tint);
+}
+.rx-btn:active:not(:disabled, [aria-disabled]) {
+  scale: 0.97;
+}
+.rx-btn:disabled {
+  color: var(--label-3);
+}
+.rx-btn[data-main][aria-disabled]:not([data-busy]) {
+  background: var(--sunk);
+  box-shadow: none;
+  color: var(--soft);
+  cursor: not-allowed;
+}
+.rx-icon,
+.rx-x {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  color: var(--soft);
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+:is(.rx-icon, .rx-x):active:not(:disabled) {
+  scale: 0.93;
+}
+.rx-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 34px;
+  margin-inline: -10px;
+  padding-inline: 10px 12px;
+  border-radius: var(--radius-capsule);
+  color: var(--tint-text);
+  font: var(--t-button);
+  white-space: nowrap;
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out;
+}
+.rx-text-btn[data-quiet] {
+  color: var(--soft);
+}
+.rx-text-btn:active:not(:disabled) {
+  scale: 0.97;
+}
+.rx-text-btn:is([aria-disabled], :disabled) {
+  color: var(--label-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rx-btn:hover:not(:disabled, [aria-disabled], [data-main]) {
+    background: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+  .rx-btn[data-main]:hover:not([aria-disabled]) {
+    background: linear-gradient(
+      180deg in oklab,
+      color-mix(in oklab, var(--on-tint) 14%, var(--tint-fill)),
+      var(--tint-fill-hover) 56%
+    );
+  }
+  :is(.rx-icon, .rx-x):hover:not(:disabled) {
+    background: var(--sunk);
+    color: var(--label);
+  }
+  .rx-text-btn:hover:not([aria-disabled], :disabled) {
+    background: color-mix(in srgb, var(--tint-fill) 9%, transparent);
+  }
+  .rx-text-btn[data-quiet]:hover:not(:disabled) {
+    background: var(--sunk);
+    color: var(--label);
+  }
+  .rx-fact:hover {
+    background: color-mix(in srgb, var(--tint-fill) 17%, transparent);
+  }
+  .rx-fact[data-soon]:hover {
+    background: color-mix(in srgb, var(--sys-orange) 24%, transparent);
+  }
+}
+.rx-swap {
+  display: grid;
+  place-items: center;
+}
+.rx-swap > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms ease-out,
+    transform 260ms var(--out);
+}
+.rx-swap:not([data-on]) > :last-child,
+.rx-swap[data-on] > :first-child {
+  opacity: 0;
+  transform: scale(0.7);
+}
+.rx-spin {
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid color-mix(in srgb, currentcolor 30%, transparent);
+  border-block-start-color: currentcolor;
+  border-radius: 50%;
+  animation: rx-spin 700ms linear infinite;
+}
+@keyframes rx-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* A hint that also works inside a dialog. */
+[data-hint] {
+  position: relative;
+}
+[data-hint]::after {
+  content: attr(data-hint);
+  position: absolute;
+  z-index: 5;
+  inset-block-end: calc(100% + 7px);
+  inset-inline: -200px;
+  inline-size: max-content;
+  margin-inline: auto;
+  padding: 5px 10px;
+  border-radius: var(--radius-md);
+  background: var(--label);
+  color: var(--workspace-canvas);
+  font: var(--t-help);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(3px) scale(0.97);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 125ms ease-out,
+    transform 160ms var(--out);
+  pointer-events: none;
+}
+[data-hint]:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-hint]:hover::after {
+    opacity: 1;
+    transform: none;
+    transition-delay: 300ms;
+  }
+}
+
+/* Two sheets, a circle and a check, in one place. */
+.rx-copy {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rx-copy > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.rx-copy > :nth-child(1) {
+  transition:
+    transform 260ms var(--out) 140ms,
+    opacity 160ms ease-out 160ms;
+}
+.rx-copy > :nth-child(2) {
+  transition:
+    transform 260ms var(--out) 120ms,
+    opacity 140ms ease-out 140ms;
+}
+.rx-copy > :nth-child(3) {
+  stroke-width: 1.8;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transform: rotate(-90deg);
+  transition:
+    stroke-dashoffset 240ms ease-out,
+    opacity 120ms ease-out 80ms;
+}
+.rx-copy > :nth-child(4) {
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 140ms ease-out,
+    opacity 60ms linear 100ms;
+}
+[data-done] .rx-copy > :nth-child(1) {
+  transform: translate(3.6px, 3.6px);
+  opacity: 0;
+  transition:
+    transform 200ms var(--out),
+    opacity 120ms ease-out 70ms;
+}
+[data-done] .rx-copy > :nth-child(2) {
+  transform: translate(-2.2px, -2.2px) scale(1.12);
+  opacity: 0;
+  transition:
+    transform 240ms var(--out) 30ms,
+    opacity 160ms ease-out 110ms;
+}
+[data-done] .rx-copy > :nth-child(3) {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 420ms cubic-bezier(0.65, 0, 0.35, 1) 90ms,
+    opacity 80ms linear 90ms;
+}
+[data-done] .rx-copy > :nth-child(4) {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 260ms cubic-bezier(0.65, 0, 0.35, 1) 360ms,
+    opacity 40ms linear 360ms;
+}
+.rx-btn:not([data-main])[data-done] .rx-copy {
+  color: var(--sys-green-text);
+}
+.rx-letters {
+  display: inline-grid;
+}
+.rx-letters > span {
+  grid-area: 1 / 1;
+  text-align: start;
+}
+.rx-letters i {
+  display: inline-block;
+  font-style: normal;
+  opacity: 0;
+  transform: translateY(0.5em);
+  filter: blur(2px);
+  transition:
+    opacity 130ms ease-out calc(var(--i) * 9ms),
+    transform 220ms var(--out) calc(var(--i) * 9ms),
+    filter 130ms ease-out calc(var(--i) * 9ms);
+}
+.rx-letters > :not([data-on]) i {
+  transform: translateY(-0.5em);
+}
+.rx-letters > :last-child:not([data-on]) i {
+  transform: translateY(0.5em);
+}
+.rx-letters > [data-on] i {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-delay: calc(var(--i) * 14ms + 70ms);
+}
+/* What went into the clipboard, lit where it stands. */
+.rx-lit-copy {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--tint-fill) 17%, transparent);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------- packages and people */
+.rx-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(
+    160deg in oklab,
+    color-mix(in oklab, var(--ac) 13%, var(--card)),
+    color-mix(in oklab, var(--ac) 27%, var(--card))
+  );
+  box-shadow: inset 0 0.5px 0
+    color-mix(in srgb, var(--on-tint) 55%, transparent);
+  color: var(--act);
+  font: var(--t-num);
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+:root[data-theme='dark'] .rx-tile {
+  box-shadow: inset 0 0.5px 0
+    color-mix(in srgb, var(--on-tint) 14%, transparent);
+}
+/* The one that is chosen is cut from solid colour. Its other face is already there, so the change is only a fade. */
+.rx-tile::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    165deg in oklab,
+    color-mix(in oklab, var(--act) 86%, var(--ac)),
+    var(--act)
+  );
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+.rx-tile b {
+  position: relative;
+  font-weight: inherit;
+  transition: color 220ms ease-out;
+}
+.rx-tile b[data-long] {
+  font-size: 13px;
+}
+.rx-tile[data-fly]::before,
+:is([aria-selected='true'], .rx-chosen) .rx-tile::before {
+  opacity: 1;
+}
+.rx-tile[data-fly] b,
+:is([aria-selected='true'], .rx-chosen) .rx-tile b {
+  color: var(--card);
+}
+.rx-fly {
+  position: fixed;
+  z-index: 9;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* On its way it takes on the colour of where it is going. */
+.rx-fly[data-to='solid']::before {
+  opacity: 1;
+  animation: rx-solid 420ms ease-out backwards;
+}
+.rx-fly[data-to='solid'] b {
+  animation: rx-ink 420ms ease-out backwards;
+}
+.rx-fly[data-to='light']::before {
+  opacity: 0;
+  animation: rx-solid 460ms ease-out reverse backwards;
+}
+.rx-fly[data-to='light'] b {
+  animation: rx-ink-out 460ms ease-out backwards;
+}
+@keyframes rx-ink-out {
+  from {
+    color: var(--card);
+  }
+}
+@keyframes rx-solid {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes rx-ink {
+  from {
+    color: var(--act);
+  }
+}
+.rx-face {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: linear-gradient(
+    160deg in oklab,
+    color-mix(in oklab, var(--ac) 15%, var(--card)),
+    color-mix(in oklab, var(--ac) 31%, var(--card))
+  );
+  color: var(--act);
+  font: var(--t-badge);
+  font-size: 12px;
+  line-height: 1;
+}
+.rx-face[data-one] {
+  font-family: var(--font-arabic);
+  font-size: 14px;
+}
+
+/* -------------------------------------------------------------- status */
+.rx-mark {
+  flex: none;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rx-mark-track,
+.rx-mark-life {
+  stroke: var(--tint-text);
+  stroke-width: 2.3;
+}
+.rx-mark-track {
+  stroke-opacity: 0.2;
+}
+.rx-mark-life {
+  stroke-dasharray: var(--life) 101;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  transition: stroke-dasharray 500ms var(--out);
+  animation: rx-life 820ms cubic-bezier(0.65, 0, 0.35, 1) var(--d, 160ms)
+    backwards;
+}
+@keyframes rx-life {
+  from {
+    stroke-dasharray: 0 101;
+    stroke-opacity: 0;
+  }
+}
+.rx-mark-core {
+  fill: var(--tint-text);
+  transform-origin: center;
+  animation: rx-pop-in 360ms var(--out) calc(var(--d, 160ms) + 420ms) backwards;
+}
+.rx-mark-hand {
+  stroke: var(--sys-orange-text);
+  stroke-width: 1.7;
+  transform-origin: 10px 10px;
+}
+/* The hand runs once round and stops where the time really is. */
+.rx-mark[data-soon] .rx-mark-hand {
+  animation: rx-hand 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 160ms)
+    backwards;
+}
+@keyframes rx-hand {
+  from {
+    transform: rotate(-360deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+}
+.rx-mark:is([data-soon], [data-is='paused'])
+  :is(.rx-mark-track, .rx-mark-life) {
+  stroke: var(--sys-orange-text);
+}
+.rx-mark-fill {
+  fill: var(--sys-green-text);
+  transform-origin: 10px 10px;
+  animation: rx-press 420ms cubic-bezier(0.3, 0.9, 0.3, 1) var(--d, 160ms)
+    backwards;
+}
+/* A seal is pressed on. */
+@keyframes rx-press {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-40deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.95) rotate(2deg);
+  }
+}
+.rx-mark-sign {
+  stroke: var(--card);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: rx-sign-in 320ms cubic-bezier(0.65, 0, 0.35, 1)
+    calc(var(--d, 160ms) + 260ms) backwards;
+}
+@keyframes rx-sign-in {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+.rx-mark[data-is='waiting'] .rx-mark-fill {
+  fill: color-mix(in oklab, var(--sys-orange) 20%, var(--card));
+  stroke: var(--sys-orange-text);
+  stroke-width: 1.3;
+}
+.rx-mark-dots {
+  fill: var(--sys-orange-text);
+  transform-box: fill-box;
+  transform-origin: center;
+  /* Someone is waiting: the dots pass a small wave along twice, then rest. */
+  animation:
+    rx-dot-in 160ms ease-out calc(var(--d, 160ms) + 260ms) backwards,
+    rx-wave 900ms ease-in-out calc(var(--d, 160ms) + 480ms + var(--n) * 110ms) 2;
+}
+@keyframes rx-dot-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rx-wave {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  28% {
+    transform: translateY(-1.9px);
+  }
+}
+.rx-mark[data-is='rejected'] .rx-mark-fill {
+  fill: var(--soft);
+}
+.rx-mark-off {
+  stroke: var(--soft);
+  stroke-width: 1.6;
+  stroke-opacity: 0.7;
+}
+.rx-mark[data-is='expired'] .rx-mark-sign {
+  stroke: var(--soft);
+  stroke-width: 1.9;
+}
+/* Pointed at, a sign does its own small thing again, once. The first animation stays in the list, so leaving never
+   plays the entrance a second time. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .rx-row:hover .rx-mark-life {
+    animation:
+      rx-life 820ms cubic-bezier(0.65, 0, 0.35, 1) var(--d) backwards,
+      rx-round 760ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .rx-row:hover .rx-mark-core {
+    animation:
+      rx-pop-in 360ms var(--out) calc(var(--d) + 420ms) backwards,
+      rx-beat 620ms ease-in-out;
+  }
+  .rx-row:hover .rx-mark[data-soon] .rx-mark-hand {
+    animation:
+      rx-hand 1100ms cubic-bezier(0.22, 1, 0.36, 1) var(--d) backwards,
+      rx-tick 900ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .rx-row:hover .rx-mark-dots {
+    animation:
+      rx-dot-in 160ms ease-out calc(var(--d) + 260ms) backwards,
+      rx-wave 900ms ease-in-out calc(var(--d) + 480ms + var(--n) * 110ms) 2,
+      rx-wave-again 900ms ease-in-out calc(var(--n) * 110ms);
+  }
+  .rx-row:hover
+    .rx-mark:is([data-is='approved'], [data-is='consumed'])
+    .rx-mark-fill {
+    animation:
+      rx-press 420ms cubic-bezier(0.3, 0.9, 0.3, 1) var(--d) backwards,
+      rx-notch 520ms var(--out);
+  }
+  .rx-row:hover .rx-mark-sign {
+    animation:
+      rx-sign-in 320ms cubic-bezier(0.65, 0, 0.35, 1) calc(var(--d) + 260ms)
+        backwards,
+      rx-sign-again 420ms cubic-bezier(0.65, 0, 0.35, 1) 60ms;
+  }
+}
+@keyframes rx-round {
+  from {
+    stroke-dasharray: 0 101;
+  }
+}
+@keyframes rx-beat {
+  40% {
+    transform: scale(1.32);
+  }
+}
+@keyframes rx-tick {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rx-wave-again {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  28% {
+    transform: translateY(-1.9px);
+  }
+}
+/* One scallop on, so it ends looking exactly as it began. */
+@keyframes rx-notch {
+  to {
+    transform: rotate(40deg);
+  }
+}
+@keyframes rx-sign-again {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.rx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+.rx-status > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- tabs */
+@property --rx-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --rx-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.rx-seg {
+  --seg-r: 10px;
+  --seg-h: 36px;
+  position: relative;
+  max-inline-size: 100%;
+  padding: 2px;
+  border-radius: calc(var(--seg-r) + 2px);
+  background: var(--sunk);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--cast) 6%, transparent);
+}
+.rx-seg-row {
+  position: relative;
+  display: flex;
+}
+.rx-seg-row > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-inline-size: 0;
+  min-block-size: var(--seg-h);
+  padding-inline: 13px;
+  border-radius: var(--seg-r);
+  color: var(--soft);
+  font: var(--t-button);
+  white-space: nowrap;
+}
+.rx-seg-row > button > * {
+  transition: scale 160ms var(--out);
+}
+.rx-seg-row > button:active > * {
+  scale: 0.95;
+}
+.rx-seg-row b {
+  min-inline-size: 22px;
+  padding-inline: 6px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.rx-seg-lift {
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  filter: drop-shadow(
+    0 2px 3px color-mix(in srgb, var(--tint-text) 34%, transparent)
+  );
+}
+.rx-seg-top {
+  inline-size: 100%;
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--on-tint) 13%, var(--tint-fill)),
+    var(--tint-fill) 46%,
+    color-mix(in oklab, var(--deep) 42%, var(--tint-fill))
+  );
+  clip-path: inset(0 var(--rx-r) 0 var(--rx-l) round var(--seg-r));
+}
+.rx-seg-top[data-live] {
+  transition:
+    --rx-l 230ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    --rx-r 230ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.rx-seg-top[data-live][data-way='right'] {
+  transition-duration: 280ms, 190ms;
+}
+.rx-seg-top[data-live][data-way='left'] {
+  transition-duration: 190ms, 280ms;
+}
+.rx-seg-top > * {
+  color: var(--on-tint);
+}
+.rx-seg-top b {
+  background: color-mix(in srgb, var(--on-tint) 22%, transparent);
+  color: var(--on-tint);
+}
+.rx-seg[data-calm] {
+  --seg-h: 32px;
+  --seg-r: 9px;
+}
+.rx-seg[data-calm] .rx-seg-lift {
+  filter: drop-shadow(
+    0 1px 1.5px color-mix(in srgb, var(--cast) 20%, transparent)
+  );
+}
+.rx-seg[data-calm] .rx-seg-top {
+  background: var(--thumb);
+}
+.rx-seg[data-calm] .rx-seg-top > * {
+  color: var(--label);
+}
+.rx-seg[data-fill] .rx-seg-row > * {
+  flex: 1 1 0;
+  padding-inline: 6px;
+}
+.rx-seg-row > * > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rx-seg[data-none] .rx-seg-lift {
+  opacity: 0;
+}
+.rx-seg-lift {
+  transition: opacity 160ms ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rx-seg-row > button:hover {
+    color: var(--label);
+  }
+}
+
+/* ---------------------------------------------------------------- bar */
+.rx-history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.rx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-block-end: 2px;
+}
+.rx-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.rx-find {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  padding-inline: 14px 5px;
+  border-radius: var(--radius-capsule);
+  background: var(--sunk);
+  color: var(--soft);
+  cursor: text;
+  transition: background-color 160ms ease-out;
+}
+.rx-find > svg {
+  flex: none;
+}
+.rx-find input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 40px;
+  outline: none;
+  background: none;
+  color: var(--label);
+  font: var(--t-body);
+  text-overflow: ellipsis;
+}
+.rx-find input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.rx-find button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  animation: rx-pop-in 200ms var(--out);
+}
+.rx-find button[hidden] {
+  display: none;
+}
+.rx-key {
+  padding-inline-end: 7px;
+}
+.rx-bar .rx-find {
+  inline-size: 280px;
+}
+.rx-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 14px 15px;
+  border-radius: var(--radius-capsule);
+  background: var(--sunk);
+  color: var(--label);
+  font: var(--t-button);
+  white-space: nowrap;
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out;
+}
+.rx-tool:active {
+  scale: 0.97;
+}
+.rx-tool[data-state='open'] {
+  background: color-mix(in srgb, var(--label) 13%, transparent);
+}
+.rx-tool b {
+  display: grid;
+  place-items: center;
+  min-inline-size: 20px;
+  block-size: 20px;
+  margin-inline-end: -4px;
+  border-radius: var(--radius-capsule);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--t-badge);
+  font-size: 12px;
+  line-height: 1;
+  animation: rx-pop-in 240ms var(--out);
+}
+.rx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rx-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 30px;
+  padding-inline: 12px 9px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in oklab, var(--tint-fill) 10%, transparent);
+  color: var(--tint-text);
+  font: var(--t-item);
+  transition: scale 160ms var(--out);
+  animation: rx-pop-in 220ms var(--out);
+}
+.rx-chips button:active {
+  scale: 0.95;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rx-tool:hover,
+  .rx-bar .rx-find:hover {
+    background: color-mix(in srgb, var(--label) 10%, transparent);
+  }
+  .rx-find button:hover {
+    background: var(--sunk);
+    color: var(--label);
+  }
+}
+
+/* ---------------------------------------------------------------- list */
+.rx-head,
+.rx-row,
+.rx-wait > div {
+  --cols: 40px minmax(0, 1.5fr) minmax(0, 1.35fr) minmax(0, 0.95fr)
+    minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.8fr) 62px;
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  column-gap: 14px;
+  padding-inline: 16px 12px;
+}
+.rx-head {
+  min-block-size: 24px;
+  color: var(--soft);
+  font: var(--t-head);
+}
+.rx-head > span {
+  animation: rx-rise 380ms var(--out) backwards;
+}
+.rx-head > :nth-child(2) {
+  animation-delay: 30ms;
+}
+.rx-head > :nth-child(3) {
+  animation-delay: 60ms;
+}
+.rx-head > :nth-child(4) {
+  animation-delay: 90ms;
+}
+.rx-head > :nth-child(n + 5) {
+  animation-delay: 120ms;
+}
+.rx-head[hidden] {
+  display: none;
+}
+.rx-head > :first-child {
+  grid-column: 1 / 3;
+}
+.rx-card {
+  position: relative;
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.rx-list {
+  position: relative;
+}
+.rx-lit {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  border-radius: var(--radius-2xl);
+  opacity: 0;
+  transition:
+    transform 200ms var(--out),
+    block-size 200ms var(--out),
+    opacity 160ms ease-out;
+  pointer-events: none;
+}
+.rx-lit::before {
+  content: '';
+  position: absolute;
+  inset: 3px 6px;
+  border-radius: var(--radius-xl);
+  background: color-mix(
+    in oklab,
+    var(--ac) 7%,
+    color-mix(in srgb, var(--label) 3%, transparent)
+  );
+  transition: background-color 200ms ease-out;
+}
+.rx-lit[data-on] {
+  opacity: 1;
+}
+.rx-row {
+  /* Its turn: the row lands, then its sign finishes drawing itself. */
+  --d: calc(min(var(--i, 0), 9) * 34ms + 140ms);
+  position: relative;
+  min-block-size: 60px;
+  padding-block: 8px;
+  font: var(--t-row);
+  font-variant-numeric: tabular-nums;
+}
+.rx-row + .rx-row::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 70px 16px;
+  block-size: 1px;
+  background: var(--hair);
+  transform-origin: 0 50%;
+  animation: rx-hair 720ms var(--out) var(--d) backwards;
+}
+.rx-row:dir(rtl)::after {
+  transform-origin: 100% 50%;
+}
+@keyframes rx-hair {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* The one whose story is open stays lit in its own colour until the panel is gone. */
+.rx-row::before {
+  content: '';
+  position: absolute;
+  inset: 3px 6px;
+  border-radius: var(--radius-xl);
+  background: color-mix(in oklab, var(--ac) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ac) 26%, transparent);
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+  pointer-events: none;
+}
+.rx-row[data-on]::before {
+  opacity: 1;
+  transition-duration: 160ms;
+}
+.rx-row[data-fresh]::before {
+  animation: rx-fresh 3s ease-out 260ms;
+}
+@keyframes rx-fresh {
+  0% {
+    opacity: 0;
+  }
+  8%,
+  55% {
+    opacity: 1;
+  }
+}
+.rx-row small {
+  display: block;
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-help);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rx-row .lrs-money {
+  font-weight: 650;
+}
+.rx-row .lrs-money > small {
+  display: inline;
+  color: var(--soft);
+  font: inherit;
+  font-size: 12px;
+}
+.rx-row > * {
+  position: relative;
+  min-inline-size: 0;
+}
+.rx-name {
+  position: static !important;
+}
+.rx-name button {
+  display: block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  font: var(--t-row);
+  font-weight: 650;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The whole row opens the link; the name is its button. */
+.rx-name button::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 3px 6px;
+  border-radius: var(--radius-xl);
+}
+.rx-name button:focus-visible {
+  outline: none;
+}
+.rx-name button:focus-visible::after {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+.rx-for {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--soft);
+}
+.rx-for > bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rx-for[data-client] {
+  color: var(--label);
+}
+.rx-cost small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rx-pips {
+  display: inline-flex;
+  gap: 3px;
+}
+.rx-pips i {
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--ac) 34%, transparent);
+}
+.rx-pips i:first-child {
+  background: var(--ac);
+}
+.rx-state {
+  display: flex;
+}
+.rx-state .rx-status {
+  z-index: 2;
+}
+.rx-until[data-soon] {
+  color: var(--sys-orange-text);
+  font-weight: 600;
+}
+.rx-made,
+.rx-until[data-past] {
+  color: var(--soft);
+}
+.rx-row-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--soft);
+}
+.rx-row-end .rx-icon {
+  z-index: 2;
+}
+.rx-row-end > svg {
+  opacity: 0.6;
+  transition:
+    opacity 160ms ease-out,
+    translate 220ms var(--out);
+}
+.rx-row .rx-tile {
+  transition: scale 240ms var(--out);
+  animation: rx-tile-in 460ms var(--out) calc(var(--d) - 100ms) backwards;
+}
+@keyframes rx-tile-in {
+  from {
+    transform: scale(0.82);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rx-row-end .rx-icon {
+    opacity: 0;
+    transition:
+      opacity 160ms ease-out,
+      scale 160ms var(--out),
+      background-color 160ms ease-out;
+  }
+  .rx-row:is(:hover, :focus-within) .rx-icon {
+    opacity: 1;
+  }
+  .rx-row:hover .rx-row-end > svg {
+    opacity: 1;
+    translate: calc(var(--dir) * 3px) 0;
+  }
+  .rx-row:hover .rx-tile {
+    scale: 1.05;
+  }
+}
+.rx-empty {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 40px 24px 44px;
+  text-align: center;
+}
+.rx-empty h2 {
+  font: var(--t-panel);
+}
+.rx-empty p {
+  max-inline-size: 46ch;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.rx-empty .rx-btn {
+  margin-block-start: 14px;
+}
+.rx-wait > div {
+  min-block-size: 60px;
+  animation: rx-breathe 1.4s ease-in-out calc(var(--i) * 90ms) infinite
+    alternate;
+}
+.rx-wait > div + div {
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+.rx-wait :is(i, b) {
+  inline-size: 62%;
+  block-size: 12px;
+  border-radius: var(--radius-xs);
+  background: var(--sunk);
+}
+.rx-wait i {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-xl);
+}
+@keyframes rx-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+.rx-life.rs {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  padding: 34px 24px 0;
+}
+.rx-life.rs > li {
+  --t: calc(var(--i) * 260ms + 160ms);
+  display: grid;
+  grid-template: auto auto / auto;
+  justify-items: center;
+  gap: 9px;
+  min-inline-size: 96px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-card[data-first] .rx-empty {
+  padding-block-start: 24px;
+}
+@keyframes rx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.rx .lrs-pages {
+  justify-content: flex-end;
+  padding-block-start: 4px;
+}
+
+/* --------------------------------------- when nothing new can be made */
+.rx-stop {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 16px;
+  border-radius: var(--radius-3xl);
+  background: color-mix(in oklab, var(--sys-orange) 6%, var(--card));
+  box-shadow: var(--lift);
+}
+.rx-stop-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-xl);
+  background: color-mix(in oklab, var(--sys-orange) 16%, transparent);
+  color: var(--sys-orange-text);
+}
+.rx-stop h2 {
+  outline: none;
+  font: var(--t-card);
+}
+.rx-stop p {
+  max-inline-size: 92ch;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-stop-end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rx-stop-end a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding-inline: 14px;
+  border-radius: var(--radius-capsule);
+  color: var(--tint-text);
+  font: var(--t-button);
+  white-space: nowrap;
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out;
+}
+.rx-stop-end a:first-of-type {
+  background: color-mix(in oklab, var(--tint-fill) 11%, transparent);
+}
+.rx-stop-end a:active {
+  scale: 0.97;
+}
+
+/* ------------------------------------------------------- narrower pages */
+@media (max-width: 1540px) {
+  .rx-head,
+  .rx-row,
+  .rx-wait > div {
+    --cols: 40px minmax(0, 1.35fr) minmax(0, 1.2fr) minmax(0, 1fr)
+      minmax(0, 1.3fr) minmax(0, 1.05fr) 62px;
+  }
+  .rx-made,
+  .rx-head > :last-child {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .rx {
+    gap: 16px;
+    padding: 8px 16px 16px;
+  }
+  .rx-btn,
+  .rx-text-btn,
+  .rx-find,
+  .rx-find input,
+  .rx-tool,
+  .rx-chips button,
+  .rx-stop-end a {
+    min-block-size: 44px;
+  }
+  .rx-icon,
+  .rx-x {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .rx-seg,
+  .rx-seg[data-calm] {
+    --seg-h: 42px;
+  }
+  .rx-find button {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .rx-key {
+    display: none;
+  }
+  .rx-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rx-bar > .rx-seg {
+    justify-self: stretch;
+  }
+  .rx-bar > .rx-seg .rx-seg-row > * {
+    flex: 1 1 auto;
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  .rx-bar > .rx-seg b {
+    min-inline-size: 18px;
+    padding-inline: 4px;
+  }
+  .rx-bar .rx-find {
+    flex: 1;
+    inline-size: auto;
+  }
+  .rx-head {
+    display: none;
+  }
+  /* What it is and what it costs, then where it is and how long it has. */
+  .rx-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    row-gap: 7px;
+    padding: 13px 14px;
+  }
+  .rx-row > .rx-tile {
+    align-self: start;
+  }
+  .rx-name button {
+    min-block-size: 0;
+  }
+  .rx-row .rx-cost {
+    text-align: end;
+  }
+  .rx-row .rx-cost small {
+    justify-content: flex-end;
+  }
+  .rx-row .rx-for {
+    order: 3;
+    grid-column: 2;
+  }
+  .rx-row .rx-for:empty {
+    display: none;
+  }
+  .rx-row .rx-face {
+    inline-size: 22px;
+    block-size: 22px;
+    font-size: 12px;
+  }
+  .rx-row .rx-state {
+    order: 1;
+    grid-column: 2;
+  }
+  .rx-row .rx-until {
+    order: 2;
+    text-align: end;
+  }
+  .rx-row .rx-until small,
+  .rx-row .rx-row-end {
+    display: none;
+  }
+  .rx-row :is(.rx-state, .rx-until, .rx-for) {
+    font: var(--t-help);
+    font-weight: 500;
+  }
+  .rx-wait > div {
+    grid-template-columns: 40px 2fr 1fr;
+  }
+  .rx-wait b:nth-of-type(n + 3) {
+    display: none;
+  }
+  .rx-stop {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .rx-stop-end {
+    grid-column: 1 / -1;
+  }
+  .rx-stop-end a {
+    flex: 1;
+    justify-content: center;
+  }
+  .rx-life.rs {
+    gap: 4px;
+  }
+}
+@media (max-width: 599px) {
+  .rx-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+  .rx-sign {
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: var(--radius-xl);
+  }
+  .rx-sign svg {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .rx-top-says {
+    display: contents;
+  }
+  .rx-top h1 {
+    align-self: center;
+  }
+  .rx-facts {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    padding-block-start: 4px;
+  }
+  .rx-top-end {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .rx-top-end .rx-btn {
+    inline-size: 44px;
+    padding: 0;
+  }
+  .rx-top-end .rx-btn > span,
+  .rx-top-end .rx-few {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx *,
+  .rx *::before,
+  .rx *::after,
+  .rx-pop *,
+  .rx-dialog,
+  .rx-dialog::backdrop {
+    animation: none !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+  .rx .rx-spin {
+    animation: rx-spin 1.4s linear infinite !important;
+  }
+}
+@media (forced-colors: active) {
+  .rx-seg-lift {
+    border: 1px solid Highlight;
+  }
+  .rx-card,
+  .rx-dialog,
+  .rx-side-in {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* The rows stay until the next ones are read. Only a wait long enough to notice says so. */
+.rx-card > .rx-list {
+  transition: opacity 200ms ease-out;
+}
+.rx-card[data-busy] > .rx-list {
+  opacity: 0.55;
+  transition-delay: 260ms;
+}

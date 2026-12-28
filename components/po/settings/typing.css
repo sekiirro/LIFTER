@@ -1,0 +1,18 @@
+/* ---- with the keyboard up, the shell's tabs and its floating workspace card step aside (useTyping). The card is drawn
+   in the shell's own layer, over the tabs; while the list of workspaces is open, it stays. */
+@media (max-width: 1023px) {
+  html
+    :is(.dk-ph-bottom, .dk-sel:not([data-open]) > :is(.dk-card, .dk-pocket)) {
+    transition:
+      translate 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 0s;
+  }
+  html[data-typing]
+    :is(.dk-ph-bottom, .dk-sel:not([data-open]) > :is(.dk-card, .dk-pocket)) {
+    translate: 0 max(100%, 180px);
+    visibility: hidden;
+    transition:
+      translate 160ms ease-in,
+      visibility 0s 160ms;
+  }
+}

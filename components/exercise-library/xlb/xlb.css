@@ -1,0 +1,3085 @@
+/* Exercise Library. Two zones told apart by light only: a sheet that is read, and a body standing in its own soft light.
+   Type sizes are LIFTER v5 roles (RC2 candidates) bound here only; colours, radii and focus are shipped tokens.
+   Every name starts with xlb-. */
+.xlb {
+  --xlb-page: 700 30px/36px var(--font-sans); /* pageTitle */
+  --xlb-record: 750 36px/40px var(--font-sans); /* recordTitle */
+  --xlb-movement: 700 26px/32px var(--font-sans); /* pageTitle, mobile */
+  --xlb-lead: 400 17px/28px var(--font-sans); /* bodyLarge */
+  --xlb-name: 440 16px/22px var(--font-sans); /* cardTitle size */
+  --xlb-answer: 650 17px/22px var(--font-sans); /* subsectionTitle */
+  --xlb-body: 400 15px/22px var(--font-sans); /* body */
+  --xlb-small: 400 13px/19px var(--font-sans); /* helper */
+  --xlb-label: 600 14px/19px var(--font-sans); /* formLabel */
+  --xlb-go: 600 15px/20px var(--font-sans); /* buttonPrimary */
+  --xlb-seg: 550 14px/19px var(--font-sans); /* segmented */
+  --xlb-figure: 700 30px/34px var(--font-sans); /* kpiValue */
+  --xlb-cell: 600 16px/24px var(--font-sans);
+  --xlb-input: 400 16px/24px var(--font-sans); /* formInput */
+  --xlb-tight: -0.4px;
+  --xlb-ink: var(--label);
+  --xlb-soft: var(--label-2-solid, var(--label-2));
+  --xlb-faint: color-mix(in srgb, var(--label) 34%, transparent);
+  --xlb-line: color-mix(in srgb, var(--label) 26%, transparent);
+  --xlb-card: var(--bg-grouped-secondary);
+  --xlb-ground: var(--workspace-canvas, var(--bg-grouped));
+  --xlb-paper: color-mix(in srgb, #fff 70%, var(--xlb-ground));
+  --xlb-press: color-mix(in srgb, var(--label) 5%, transparent);
+  --xlb-fieldfill: color-mix(in srgb, var(--label) 5.5%, transparent);
+  --xlb-edge:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 4%, transparent),
+    0 40px 80px -48px color-mix(in srgb, var(--label) 16%, transparent);
+  --xlb-pool: color-mix(in srgb, #5a6070 11%, var(--xlb-ground));
+  --xlb-light: #0071e3;
+  --xlb-light: var(--tint-fill);
+  --xlb-dark: 0;
+  --xlb-link: var(--tint-text);
+  --xlb-night: color-mix(
+    in oklab,
+    var(--tint-fill) 76%,
+    color-mix(in oklab, var(--sys-blue-text) 16%, #000)
+  );
+  --xlb-relief-front: url('/exercise-library/front-light.webp');
+  --xlb-relief-back: url('/exercise-library/back-light.webp');
+  --xlb-lift:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 7%, transparent),
+    0 1px 1px color-mix(in srgb, var(--label) 3%, transparent),
+    0 14px 32px -14px color-mix(in srgb, var(--label) 18%, transparent);
+  --xlb-out: cubic-bezier(0.23, 1, 0.32, 1); /* curves.enter */
+  --xlb-move: cubic-bezier(0.32, 0.72, 0, 1); /* curves.spatial */
+  color: var(--xlb-ink);
+  font: var(--xlb-body);
+}
+.xlb:lang(ar) {
+  --xlb-page: 700 32px/44px var(--font-sans);
+  --xlb-record: 750 38px/50px var(--font-sans);
+  --xlb-movement: 700 28px/40px var(--font-sans);
+  --xlb-lead: 400 19px/32px var(--font-sans);
+  --xlb-name: 440 18px/27px var(--font-sans);
+  --xlb-answer: 650 19px/29px var(--font-sans);
+  --xlb-body: 400 17px/28px var(--font-sans);
+  --xlb-small: 400 15px/25px var(--font-sans);
+  --xlb-label: 600 16px/25px var(--font-sans);
+  --xlb-go: 600 17px/26px var(--font-sans);
+  --xlb-seg: 550 16px/25px var(--font-sans);
+  --xlb-figure: 700 31px/40px var(--font-sans);
+  --xlb-cell: 600 17px/26px var(--font-sans);
+  --xlb-input: 400 18px/28px var(--font-sans);
+  --xlb-tight: 0;
+}
+:root[data-theme='dark'] .xlb {
+  --xlb-dark: 1;
+  --xlb-relief-front: url('/exercise-library/front-dark.webp');
+  --xlb-relief-back: url('/exercise-library/back-dark.webp');
+  --xlb-paper: color-mix(in srgb, #fff 4%, var(--xlb-ground));
+  --xlb-press: color-mix(in srgb, var(--label) 7%, transparent);
+  --xlb-fieldfill: color-mix(in srgb, var(--label) 8%, transparent);
+  --xlb-edge: inset 0 0.5px 0 color-mix(in srgb, var(--label) 7%, transparent);
+  --xlb-pool: color-mix(in srgb, #8e98ab 13%, var(--xlb-ground));
+  --xlb-lift:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 12%, transparent),
+    0 18px 40px -14px #000;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .xlb {
+    --xlb-dark: 1;
+    --xlb-relief-front: url('/exercise-library/front-dark.webp');
+    --xlb-relief-back: url('/exercise-library/back-dark.webp');
+    --xlb-paper: color-mix(in srgb, #fff 4%, var(--xlb-ground));
+    --xlb-press: color-mix(in srgb, var(--label) 7%, transparent);
+    --xlb-fieldfill: color-mix(in srgb, var(--label) 8%, transparent);
+    --xlb-edge: inset 0 0.5px 0 color-mix(in srgb, var(--label) 7%, transparent);
+    --xlb-pool: color-mix(in srgb, #8e98ab 13%, var(--xlb-ground));
+    --xlb-lift:
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 12%, transparent),
+      0 18px 40px -14px #000;
+  }
+}
+.xlb :where(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xlb :where(button, input, textarea) {
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+.xlb :where(button) {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.xlb :where(button):disabled {
+  cursor: default;
+}
+.xlb [lang='ar'] {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+.xlb [lang='en'] {
+  font-family: var(--font-latin);
+}
+.xlb :where(button, a, [tabindex='0']):focus-visible {
+  border-radius: var(--radius-sm);
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 3px;
+}
+.xlb :where(h1, h2)[tabindex='-1']:focus {
+  outline: none;
+}
+.xlb-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.xlb-flip:dir(rtl) {
+  transform: scaleX(-1);
+}
+.xlb-soft {
+  color: var(--xlb-soft);
+}
+
+/* The page scrolls with the window only, so the body can stay beside it. */
+[data-shell-page-content]:has(> .xlb, > * > .xlb) {
+  overflow: visible;
+}
+/* What stays at the bottom: the Platform Owner's cards and tabs. Set on every root of the page, because a phone draws its
+   search field outside it. The other shells keep their tabs there on a phone, and nothing on a larger screen. */
+.xlb {
+  --xlb-foot: calc(134px + env(safe-area-inset-bottom));
+}
+body:not(:has(.dk-shell)) .xlb {
+  --xlb-foot: 12px;
+}
+@media (max-width: 767px) {
+  body:not(:has(.dk-shell)) .xlb {
+    --xlb-foot: calc(78px + env(safe-area-inset-bottom));
+  }
+}
+.xlb-page {
+  --xlb-top: var(--bar, 56px);
+  /* On a phone: under the shell's bar. */
+  --xlb-under: var(--bar-phone, calc(56px + env(safe-area-inset-top)));
+  --xlb-stuck: 68px;
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr / minmax(560px, 46%) minmax(0, 1fr);
+  align-content: start;
+  max-inline-size: 1560px;
+  min-block-size: calc(100dvh - var(--xlb-top));
+  margin-inline: auto;
+  padding: 24px 32px 0;
+  column-gap: 20px;
+  container: xlb / inline-size;
+}
+.xlb-page:has(.xlb-paper[data-wide]) {
+  grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
+}
+.xlb-main {
+  display: contents;
+}
+/* The sheet. Lighter than the page by a breath, with one soft shadow and no line. */
+.xlb-page:is([data-view='new']) .xlb-paper {
+  padding-block-end: 0;
+}
+.xlb-paper {
+  grid-area: 2 / 1;
+  z-index: 1;
+  min-inline-size: 0;
+  min-block-size: calc(100dvh - var(--xlb-top) - 24px);
+  margin-inline: -4px 0;
+  padding: 0 20px 120px;
+  border-radius: 26px 26px 0 0;
+  background: var(--xlb-paper);
+  box-shadow: var(--xlb-edge);
+}
+.xlb-page:has(.xlb-head) .xlb-paper {
+  min-block-size: calc(100dvh - var(--xlb-top) - 106px);
+}
+
+/* ------------------------------------------------------------- the body */
+.xlb-stage {
+  position: sticky;
+  grid-area: 1 / 2 / 3 / 3;
+  inset-block-start: var(--xlb-top);
+  align-self: start;
+  min-inline-size: 0;
+  block-size: calc(100dvh - var(--xlb-top));
+  margin-block-start: -24px;
+  margin-inline-end: -32px;
+  overflow: clip;
+  opacity: 0;
+  transition: opacity 420ms var(--xlb-out);
+}
+/* The body's own light: a pool behind it that ends before any edge does. */
+.xlb-stage::before {
+  position: absolute;
+  inset: -4% -6%;
+  /* A fine grain, or so few tones would show as rings. */
+  background:
+    url('/exercise-library/grain.webp') 0 0 / 110px 110px,
+    radial-gradient(
+      56% 50% at 50% 47%,
+      var(--xlb-pool),
+      color-mix(in srgb, var(--xlb-pool) 74%, transparent) 38%,
+      color-mix(in srgb, var(--xlb-pool) 28%, transparent) 70%,
+      transparent
+    );
+  mask-image: radial-gradient(closest-side, #000 60%, transparent);
+  content: '';
+  pointer-events: none;
+}
+.xlb-scene {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  /* It dissolves toward its edges. Nothing is ever cut. */
+  mask-image:
+    linear-gradient(to left, transparent, #000 9%, #000 91%, transparent),
+    linear-gradient(
+      to bottom,
+      transparent,
+      #000 40px,
+      #000 70%,
+      transparent 98%
+    );
+  mask-composite: intersect;
+}
+.xlb-stage[data-ready] {
+  opacity: 1;
+}
+.xlb-stage:not([data-close]) .xlb-scene {
+  mask-image:
+    linear-gradient(to left, transparent, #000 4%, #000 96%, transparent),
+    linear-gradient(to bottom, transparent, #000 40px, #000 82%, transparent);
+}
+.xlb-cam {
+  position: absolute;
+  inset: 0 auto auto 0;
+  direction: ltr;
+  transform-origin: 0 0;
+  transition: transform 760ms var(--xlb-move);
+  will-change: transform;
+}
+.xlb-stage[data-still] :is(.xlb-cam, .xlb-figure, .xlb-glow) {
+  transition: none;
+}
+.xlb-figure {
+  position: absolute;
+  inset-block-start: 0;
+  /* Only the outlines are pressed: a figure that is turned away never covers the one that is seen. */
+  pointer-events: none;
+  transition: opacity 420ms var(--xlb-out);
+}
+.xlb-figure[data-away] {
+  opacity: 0;
+}
+.xlb-relief {
+  position: absolute;
+  inset: 0;
+  background: var(--xlb-relief-front) 0 0 / 100% 100% no-repeat;
+}
+.xlb-figure[data-view='back'] .xlb-relief {
+  background-image: var(--xlb-relief-back);
+}
+.xlb-light {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms ease-out;
+}
+.xlb-light[data-on] {
+  opacity: 1;
+  transition: opacity 320ms 40ms ease-out;
+}
+.xlb-light[data-on='faint'] {
+  opacity: 0.62;
+  transition: opacity 140ms ease-out;
+}
+/* Where the list is being read. A breath of light, never mistaken for a choice. */
+.xlb-light[data-on='reading'] {
+  opacity: 0.3;
+  transition: opacity 600ms ease-out;
+}
+/* The light itself travels; the muscles it leaves and reaches fade under it. */
+.xlb-glow {
+  position: absolute;
+  inset: -190px auto auto -190px;
+  inline-size: 380px;
+  block-size: 380px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--xlb-light) 15%, transparent),
+    color-mix(in oklab, var(--xlb-light) 6%, transparent) 60%,
+    transparent
+  );
+  pointer-events: none;
+  transition:
+    transform 520ms var(--xlb-move),
+    opacity 260ms ease-out;
+}
+.xlb-glow[data-faint] {
+  opacity: 0.5;
+}
+.xlb-touch {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+.xlb-touch path {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 6;
+  pointer-events: all;
+  cursor: pointer;
+}
+.xlb-figure[data-away] .xlb-touch path {
+  pointer-events: none;
+}
+.xlb-tip {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: -34px 0 0 14px;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--label) 88%, var(--bg));
+  color: var(--bg);
+  font: 550 13px/18px var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- the head */
+.xlb-head {
+  grid-area: 1 / 1 / 2 / 3;
+  z-index: 2;
+  margin-block-end: 24px;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-block-size: 58px;
+}
+.xlb-head > div {
+  min-inline-size: 0;
+}
+.xlb-head :is(button, a, p, h1) {
+  pointer-events: auto;
+}
+.xlb-title {
+  font: var(--xlb-page);
+  letter-spacing: var(--xlb-tight);
+}
+.xlb-facts-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--xlb-soft);
+}
+.xlb-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(
+    165deg in oklab,
+    var(--tint-fill),
+    var(--xlb-night)
+  );
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--xlb-night) 60%, transparent);
+}
+.xlb-mark svg {
+  inline-size: 46px;
+  block-size: 46px;
+  margin-block-start: 5px;
+}
+.xlb-mark path {
+  fill: var(--on-tint);
+  opacity: 0.32;
+  transition: opacity 300ms ease-out;
+}
+.xlb-mark path[data-on] {
+  opacity: 1;
+}
+.xlb-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 40px;
+  padding: 8px 18px;
+  border-radius: var(--radius-capsule);
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--tint-fill) 92%, #fff),
+    var(--tint-fill) 60%
+  );
+  color: var(--on-tint);
+  font: var(--xlb-go);
+  white-space: nowrap;
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 45%, transparent),
+    0 5px 12px -6px color-mix(in srgb, var(--tint-fill) 70%, transparent);
+  transition:
+    transform 140ms var(--xlb-out),
+    filter 160ms ease;
+}
+.xlb .xlb-go {
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--tint-fill) 92%, #fff),
+    var(--tint-fill) 60%
+  );
+  color: var(--on-tint);
+  font: var(--xlb-go);
+}
+.xlb .xlb-go:focus-visible {
+  border-radius: var(--radius-capsule);
+}
+.xlb-go:active {
+  transform: scale(0.97);
+}
+.xlb-go:disabled {
+  opacity: 0.45;
+}
+.xlb-make-go {
+  margin-inline-start: auto;
+}
+.xlb-link,
+.xlb-quiet {
+  color: var(--xlb-link);
+  font-weight: 550;
+}
+.xlb .xlb-link {
+  color: var(--xlb-link);
+  font-weight: 550;
+}
+.xlb .xlb-quiet {
+  color: var(--xlb-soft);
+  font-weight: 550;
+}
+.xlb-link,
+.xlb-quiet {
+  text-underline-offset: 4px;
+  text-decoration: underline 1px transparent;
+  transition:
+    color 140ms ease,
+    text-decoration-color 140ms ease;
+}
+.xlb-round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  transition:
+    background-color 140ms ease,
+    transform 140ms var(--xlb-out),
+    opacity 140ms ease;
+}
+.xlb .xlb-round {
+  background: color-mix(in srgb, var(--xlb-card) 72%, transparent);
+}
+.xlb .xlb-round:focus-visible {
+  border-radius: 50%;
+}
+.xlb-round:active {
+  transform: scale(0.94);
+}
+.xlb-round:disabled {
+  opacity: 0.35;
+}
+@media (hover: hover) {
+  .xlb-link:hover,
+  .xlb-quiet:hover {
+    text-decoration-color: currentcolor;
+  }
+  .xlb .xlb-quiet:hover {
+    color: var(--xlb-ink);
+  }
+  .xlb .xlb-round:hover:not(:disabled) {
+    background: var(--xlb-card);
+  }
+  .xlb-go:hover:not(:disabled) {
+    filter: brightness(1.06);
+  }
+}
+
+/* ----------------------------------------------------------- the search */
+.xlb-bar {
+  position: sticky;
+  inset-block-start: var(--xlb-top);
+  z-index: 5;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-inline: -20px;
+  padding: 16px 20px 8px;
+  border-radius: 26px 26px 0 0;
+  background: var(--xlb-paper);
+}
+.xlb-find {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+  z-index: 3;
+}
+.xlb-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 14px 10px;
+  border-radius: 22px;
+  background: var(--xlb-fieldfill);
+  color: var(--xlb-soft);
+  pointer-events: auto;
+  cursor: text;
+  transition: box-shadow 160ms ease;
+}
+.xlb-find[data-focus] .xlb-field {
+  background: var(--xlb-card);
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--ring) 80%, transparent),
+    0 10px 26px -14px color-mix(in srgb, var(--ring) 60%, transparent);
+}
+.xlb-field > svg {
+  flex: none;
+}
+.xlb-field input {
+  flex: 1;
+  min-inline-size: 60px;
+  block-size: 44px;
+  outline: none;
+  color: var(--xlb-ink);
+  font: var(--xlb-input);
+}
+.xlb-field input::placeholder,
+.xlb-input::placeholder {
+  color: var(--xlb-soft);
+  opacity: 1;
+}
+.xlb-field kbd,
+.xlb-options kbd {
+  display: grid;
+  place-items: center;
+  min-inline-size: 24px;
+  block-size: 24px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  color: var(--xlb-soft);
+  font: 550 13px/1 var(--font-latin);
+}
+.xlb-clear {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+}
+.xlb-start {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto;
+  padding: 16px 18px 18px;
+  border-radius: 22px;
+  background: var(--xlb-card);
+  box-shadow: var(--xlb-lift);
+  pointer-events: auto;
+  transform-origin: 50% 0;
+  animation: xlb-pop 160ms var(--xlb-out);
+}
+.xlb-start > p {
+  margin-block-end: 6px;
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-start > p:not(:first-child) {
+  margin-block-start: 14px;
+}
+.xlb-start-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 8px;
+}
+.xlb-start-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 38px;
+  padding-inline: 8px;
+  margin-inline: -8px;
+  border-radius: var(--radius-lg);
+  text-align: start;
+  font-weight: 550;
+  transition: color 120ms ease;
+}
+.xlb-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: none;
+  padding: 3px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  pointer-events: auto;
+}
+.xlb-switch::before {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  inline-size: calc(50% - 3px);
+  border-radius: 19px;
+  background: var(--xlb-card);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--label) 14%, transparent);
+  content: '';
+  transition: transform 300ms var(--xlb-move);
+}
+.xlb-switch[data-at='numbers']::before {
+  transform: translateX(100%);
+}
+.xlb-switch[data-at='numbers']:dir(rtl)::before {
+  transform: translateX(-100%);
+}
+.xlb-switch button {
+  position: relative;
+  min-block-size: 38px;
+  padding-inline: 14px;
+  border-radius: 19px;
+  color: var(--xlb-soft);
+}
+.xlb .xlb-switch button {
+  color: var(--xlb-soft);
+  font: var(--xlb-seg);
+}
+.xlb .xlb-switch button[aria-checked='true'] {
+  color: var(--xlb-ink);
+}
+.xlb .xlb-switch button:focus-visible {
+  border-radius: 19px;
+  outline-offset: 0;
+}
+
+/* Every kind of equipment and its sign. Pressing one leaves only its exercises. */
+.xlb-tools-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+  gap: 4px;
+  padding-block: 6px 4px;
+}
+.xlb-filter {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  min-block-size: 58px;
+  padding: 6px 2px;
+  border-radius: var(--radius-xl);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.xlb .xlb-filter {
+  color: var(--xlb-soft);
+  font: 550 13px/18px var(--font-sans);
+}
+.xlb .xlb-filter:lang(ar) {
+  font: 550 15px/22px var(--font-sans);
+}
+.xlb .xlb-filter:focus-visible {
+  border-radius: var(--radius-xl);
+  outline-offset: -2px;
+}
+.xlb-filter:disabled {
+  opacity: 0.38;
+}
+.xlb .xlb-filter[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--tint-fill) 15%, transparent);
+  color: var(--xlb-link);
+}
+.xlb-glyph {
+  flex: none;
+}
+
+/* The muscle that was chosen, and the way out of it. */
+.xlb-scope {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block: 14px 10px;
+  padding-inline-start: 12px;
+}
+.xlb-scope h2 {
+  font: var(--xlb-page);
+  letter-spacing: var(--xlb-tight);
+}
+.xlb-scope > span {
+  flex: 1;
+  padding-block-start: 6px;
+  color: var(--xlb-soft);
+}
+.xlb-second {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  min-block-size: 38px;
+  padding-inline: 14px;
+  border-radius: var(--radius-capsule);
+  transition:
+    background-color 140ms ease,
+    transform 140ms var(--xlb-out);
+}
+.xlb .xlb-second {
+  background: var(--xlb-fieldfill);
+  color: var(--xlb-ink);
+  font: var(--xlb-seg);
+}
+.xlb .xlb-second:focus-visible {
+  border-radius: var(--radius-capsule);
+}
+.xlb .xlb-caption .xlb-second {
+  background: var(--xlb-card);
+  box-shadow: var(--xlb-lift);
+  pointer-events: auto;
+}
+.xlb-second:active {
+  transform: scale(0.97);
+}
+.xlb-second kbd {
+  color: var(--xlb-soft);
+  font: 500 13px/1 var(--font-latin);
+}
+
+.xlb-section {
+  padding-block-end: 34px;
+}
+.xlb-section-head {
+  position: sticky;
+  inset-block-start: calc(var(--xlb-top) + var(--xlb-stuck));
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-inline: -20px;
+  padding: 12px 32px 6px;
+  background: var(--xlb-paper);
+  color: var(--xlb-soft);
+}
+.xlb-section-head h2 {
+  color: var(--xlb-ink);
+  font: var(--xlb-movement);
+  letter-spacing: -0.4px;
+}
+.xlb-section-head h2:lang(ar) {
+  letter-spacing: 0;
+}
+.xlb-section-head h2 button {
+  font: inherit;
+  letter-spacing: inherit;
+  transition: color 120ms ease;
+}
+.xlb-section-head > span {
+  font: var(--xlb-small);
+}
+.xlb-section-helps {
+  position: static;
+}
+.xlb .xlb-section-helps h2 {
+  color: var(--xlb-soft);
+  font: var(--xlb-answer);
+}
+.xlb-label {
+  margin-block-end: 6px;
+  color: var(--xlb-soft);
+  font: var(--xlb-label);
+}
+.xlb-run + .xlb-run {
+  margin-block-start: 26px;
+}
+
+/* One line, one exercise. The whole line is the button. */
+.xlb-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 116px 16px;
+  align-items: center;
+  column-gap: 12px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-xl);
+  text-align: start;
+  transition: background-color 120ms ease;
+}
+.xlb .xlb-item:focus-visible {
+  border-radius: var(--radius-xl);
+  outline-offset: -2px;
+}
+.xlb-item-name {
+  min-inline-size: 0;
+  font: var(--xlb-name);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.xlb [data-name] {
+  display: inline-block;
+}
+.xlb [data-name] b {
+  font-weight: 650;
+}
+.xlb-item-name small,
+.xlb-row-name small {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-inline-size: 0;
+}
+.xlb-item .xlb-tool {
+  color: var(--xlb-soft);
+  font: var(--xlb-body);
+  white-space: nowrap;
+}
+.xlb-item-go {
+  color: color-mix(in srgb, var(--label) 46%, transparent);
+  transition:
+    color 120ms ease,
+    translate 200ms var(--xlb-out);
+}
+.xlb-item[data-sure] {
+  background: var(--xlb-press);
+}
+.xlb-item-more {
+  color: var(--xlb-link);
+}
+.xlb-dot {
+  display: inline-block;
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-start: 8px;
+  border-radius: 50%;
+  background: var(--xlb-link);
+  vertical-align: middle;
+}
+@media (hover: hover) {
+  .xlb-item:hover,
+  .xlb-filter:hover:not(:disabled) {
+    background: var(--xlb-press);
+  }
+  .xlb-item:hover .xlb-tool,
+  .xlb-item:hover .xlb-item-go,
+  .xlb .xlb-filter:hover:not(:disabled) {
+    color: var(--xlb-ink);
+  }
+  .xlb-item:hover .xlb-item-go {
+    translate: 2px 0;
+  }
+  .xlb-item:hover .xlb-item-go:dir(rtl) {
+    translate: -2px 0;
+  }
+  .xlb .xlb-filter[aria-pressed='true']:hover {
+    background: color-mix(in srgb, var(--tint-fill) 20%, transparent);
+    color: var(--xlb-link);
+  }
+  .xlb .xlb-second:hover {
+    background: color-mix(in srgb, var(--label) 10%, transparent);
+  }
+  .xlb-section-head h2 button:hover {
+    color: var(--xlb-link);
+  }
+}
+/* An address that leads nowhere. */
+.xlb-lost {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 12px;
+  padding: 16px 12px 0;
+  font: var(--xlb-lead);
+}
+/* What the light is about, written under the body. It covers nothing. */
+.xlb-caption {
+  position: absolute;
+  inset-block: auto 30px;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding-inline: 24px;
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+  text-align: center;
+  pointer-events: none;
+}
+.xlb-caption:not(:has(b, button)) {
+  animation: xlb-fade 300ms 380ms ease backwards;
+}
+.xlb-caption b {
+  color: var(--xlb-ink);
+  font: var(--xlb-movement);
+  letter-spacing: -0.3px;
+}
+.xlb-caption:lang(ar) b {
+  letter-spacing: 0;
+}
+.xlb-stage[data-single]:not([data-close]) .xlb-caption {
+  inset-block-end: 82px;
+}
+.xlb-say {
+  display: inline-flex;
+  flex-wrap: wrap;
+  column-gap: 0.32em;
+  white-space: nowrap;
+}
+.xlb-say:lang(ar) {
+  column-gap: 0.9em;
+}
+@media (hover: hover) {
+  .xlb-start-list button:hover {
+    background: var(--xlb-press);
+  }
+  .xlb-link-ink:hover {
+    color: var(--xlb-link);
+  }
+}
+
+/* --------------------------------------------------------------- results */
+.xlb-results {
+  padding-block-start: 8px;
+}
+.xlb-fixed {
+  margin-block-end: 8px;
+  padding-inline: 12px;
+  color: var(--xlb-soft);
+}
+.xlb-fixed bdi {
+  color: var(--xlb-ink);
+  font-weight: 590;
+}
+.xlb-empty {
+  padding: 28px 12px;
+  max-inline-size: 460px;
+}
+.xlb-empty > p:first-child {
+  font: 650 20px/26px var(--font-sans);
+  overflow-wrap: anywhere;
+}
+.xlb-empty:lang(ar) > p:first-child {
+  font: 650 22px/32px var(--font-sans);
+}
+.xlb-empty :is(.xlb-link, .xlb-go, .xlb-second) {
+  margin-block-start: 12px;
+}
+
+/* --------------------------------------------------------------- numbers */
+.xlb-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px 84px 84px 100px 84px;
+  align-items: center;
+  column-gap: 4px;
+  min-block-size: 44px;
+  padding-inline: 12px 4px;
+  border-radius: var(--radius-xl);
+}
+.xlb-section-head.xlb-columns {
+  align-items: baseline;
+  padding-inline: 32px 24px;
+}
+.xlb-column {
+  padding-inline-end: 10px;
+  color: var(--xlb-soft);
+  font: var(--xlb-label);
+  text-align: end;
+}
+.xlb-row-tool {
+  display: grid;
+  place-items: center;
+  color: var(--xlb-soft);
+}
+.xlb-row-head h3 {
+  color: var(--xlb-soft);
+  font: var(--xlb-label);
+}
+.xlb-row-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  text-align: start;
+  transition: color 120ms ease;
+}
+.xlb .xlb-row-name {
+  font: var(--xlb-name);
+}
+@media (hover: hover) {
+  .xlb-run-numbers .xlb-row:not(.xlb-row-head):hover {
+    background: color-mix(in srgb, var(--label) 3.5%, transparent);
+  }
+  .xlb .xlb-row-name:hover {
+    color: var(--xlb-link);
+  }
+}
+.xlb-num {
+  position: relative;
+  display: inline-flex;
+}
+.xlb-num:not([data-big]) {
+  font: var(--xlb-cell);
+  font-family: var(--font-latin);
+}
+.xlb-num .xlb-everyone {
+  color: var(--xlb-soft);
+  white-space: nowrap;
+}
+.xlb-num input {
+  inline-size: var(--xlb-w);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font: var(--xlb-cell);
+  font-family: var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  transition: color 500ms ease;
+}
+.xlb-row .xlb-num {
+  display: flex;
+  justify-content: flex-end;
+}
+.xlb-row .xlb-num input {
+  inline-size: 100%;
+  block-size: 36px;
+  padding-inline: 4px 10px;
+  border-radius: var(--radius-md);
+  text-align: end;
+}
+/* Numbers run left to right in both languages, so the field's own start is the outer edge here. */
+.xlb-row .xlb-num:dir(rtl) input {
+  padding-inline: 10px 4px;
+  text-align: start;
+}
+/* Not known is a short line to write on. Never a dash, never a zero. */
+.xlb-row .xlb-num[data-unknown]::after {
+  position: absolute;
+  inset: auto 10px 10px auto;
+  inline-size: 18px;
+  block-size: 1.5px;
+  border-radius: 1px;
+  background: var(--xlb-line);
+  content: '';
+  pointer-events: none;
+}
+.xlb-row .xlb-num[data-unknown]:dir(rtl)::after {
+  inset: auto auto 10px 10px;
+}
+.xlb-num[data-unknown]:focus-within::after {
+  opacity: 0;
+}
+.xlb-num input:focus {
+  background: var(--xlb-card);
+  box-shadow: 0 0 0 1.5px var(--ring);
+}
+.xlb-num[data-unsaved] input,
+.xlb-num[data-unsaved] ~ .xlb-unit {
+  color: var(--xlb-link);
+  transition-duration: 0s;
+}
+/* A workspace's own number stands on a line of its own. Drawn, because a field does not underline its text. */
+.xlb-num[data-own]::before {
+  position: absolute;
+  inset-block: auto 5px;
+  inset-inline: auto 10px;
+  z-index: 1;
+  inline-size: calc(var(--xlb-w) - 10px);
+  max-inline-size: calc(100% - 14px);
+  block-size: 2px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--xlb-link) 62%, transparent);
+  content: '';
+  pointer-events: none;
+}
+.xlb-num[data-own][data-big]::before {
+  inset-block-end: -2px;
+  inset-inline: 0;
+  inline-size: auto;
+  max-inline-size: none;
+}
+.xlb-num[data-own]:focus-within::before {
+  opacity: 0;
+}
+.xlb-num[data-bad] input,
+.xlb-fill[data-bad] input {
+  color: var(--sys-red-text);
+  box-shadow: 0 0 0 1.5px var(--sys-red-text);
+}
+.xlb-problem {
+  color: var(--sys-red-text);
+  font: var(--xlb-small);
+}
+.xlb-num .xlb-problem,
+.xlb-fill .xlb-problem {
+  position: absolute;
+  inset: calc(100% + 5px) 0 auto auto;
+  z-index: 6;
+  inline-size: max-content;
+  max-inline-size: 260px;
+  padding: 6px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--xlb-card);
+  box-shadow: var(--xlb-lift);
+  text-align: start;
+}
+.xlb-fill {
+  position: relative;
+}
+.xlb-fill input {
+  inline-size: 100%;
+  block-size: 32px;
+  padding-inline: 4px 10px;
+  border-radius: var(--radius-md);
+  color: var(--xlb-link);
+  font: var(--xlb-cell);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  outline: none;
+}
+.xlb-fill:dir(rtl) input {
+  padding-inline: 10px 4px;
+  text-align: start;
+}
+.xlb-fill input::placeholder {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.xlb-run-numbers:is(:hover, :focus-within) .xlb-fill input::placeholder {
+  opacity: 1;
+}
+.xlb-fill::after {
+  position: absolute;
+  inset-block: auto 5px;
+  inset-inline: auto 10px;
+  inline-size: 32px;
+  block-size: 1.5px;
+  border-radius: 1px;
+  background: var(--xlb-line);
+  opacity: 0;
+  content: '';
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.xlb-run-numbers:is(:hover, :focus-within) .xlb-fill:not(:focus-within)::after {
+  opacity: 1;
+}
+.xlb-fill input:focus {
+  background: var(--xlb-card);
+  box-shadow: 0 0 0 1.5px var(--ring);
+}
+
+/* ------------------------------------------------------------- the record */
+.xlb-record,
+.xlb-settle,
+.xlb-make {
+  padding: 16px 12px 0;
+}
+.xlb-record-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 44px;
+}
+.xlb-record-top .xlb-round:not(:disabled) {
+  background: var(--xlb-fieldfill);
+}
+.xlb-siblings {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  color: var(--xlb-soft);
+}
+.xlb-siblings span {
+  flex: 1;
+}
+.xlb-record-top > .xlb-round:last-child {
+  margin-inline-start: auto;
+}
+.xlb-record-body > :not(.xlb-record-head),
+.xlb-question > * {
+  animation: xlb-in 320ms var(--xlb-out) backwards;
+}
+.xlb-record-body > :nth-child(2) {
+  animation-delay: 30ms;
+}
+.xlb-record-body > :nth-child(n + 3) {
+  animation-delay: 60ms;
+}
+.xlb-record-head {
+  margin-block-start: 22px;
+}
+.xlb-record-name {
+  inline-size: fit-content;
+  max-inline-size: 15em;
+  font: var(--xlb-record);
+  letter-spacing: -0.7px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.xlb-record-name:lang(ar) {
+  letter-spacing: 0;
+}
+/* The name in the other language lines up with the page, not with its own direction. */
+.xlb-record-other:dir(ltr) > bdi:dir(rtl),
+.xlb-record-other:dir(rtl) > bdi:dir(ltr) {
+  text-align: end;
+}
+.xlb-record-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin-block-start: 4px;
+  color: var(--xlb-soft);
+  font: var(--xlb-lead);
+}
+.xlb-adds {
+  margin-block-start: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
+}
+.xlb-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 30px;
+  margin-block-start: 26px;
+}
+.xlb-number-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.xlb-num[data-big] input {
+  padding: 2px 3px;
+  margin-inline: -3px;
+  max-inline-size: calc(100% + 6px);
+  border-radius: var(--radius-lg);
+  font: var(--xlb-figure);
+  font-family: var(--font-latin);
+  letter-spacing: -0.6px;
+  text-align: start;
+}
+@supports (field-sizing: content) {
+  .xlb-num[data-big] input {
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 1.2ch;
+  }
+}
+.xlb-num[data-big] input[data-long] {
+  font-size: 24px;
+}
+.xlb-page[data-phone] .xlb-num[data-big] input[data-long] {
+  font-size: 19px;
+}
+.xlb-unit {
+  color: var(--xlb-soft);
+  font: var(--xlb-body);
+  transition: color 500ms ease;
+}
+@media (hover: hover) {
+  .xlb-num[data-big] input:hover:not(:focus) {
+    background: color-mix(in srgb, var(--xlb-card) 74%, transparent);
+  }
+  .xlb-row .xlb-num input:hover:not(:focus) {
+    background: color-mix(in srgb, var(--xlb-card) 74%, transparent);
+  }
+}
+.xlb-blank {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-block-size: 38px;
+  padding-block-start: 13px;
+}
+.xlb .xlb-blank {
+  color: var(--xlb-soft);
+}
+.xlb-blank i {
+  inline-size: 30px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--xlb-line);
+  transition:
+    background-color 140ms ease,
+    inline-size 240ms var(--xlb-out);
+}
+@media (hover: hover) {
+  .xlb .xlb-blank:hover {
+    color: var(--xlb-link);
+  }
+  .xlb-blank:hover i {
+    background: var(--xlb-link);
+  }
+}
+.xlb-shared-value {
+  display: grid;
+  justify-items: start;
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+/* After stepping sideways, what is not the same is underlined once and settles. */
+[data-differs~='sets'] [data-field='sets'] .xlb-number-line,
+[data-differs~='reps'] [data-field='reps'] .xlb-number-line,
+[data-differs~='rir'] [data-field='rir'] .xlb-number-line,
+[data-differs~='rest'] [data-field='rest'] .xlb-number-line,
+[data-differs~='sets'] [data-field='sets'].xlb-number > .xlb-blank,
+[data-differs~='reps'] [data-field='reps'].xlb-number > .xlb-blank,
+[data-differs~='rir'] [data-field='rir'].xlb-number > .xlb-blank,
+[data-differs~='rest'] [data-field='rest'].xlb-number > .xlb-blank {
+  animation: xlb-differs 1700ms ease-out;
+}
+.xlb-note {
+  margin-block-start: 10px;
+  color: var(--xlb-soft);
+}
+.xlb-facts {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 30px;
+}
+/* What it is, one question to a line, all the answers on one edge. */
+.xlb-fact {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 16px;
+  padding-block: 6px;
+}
+.xlb-fact h2 {
+  color: var(--xlb-soft);
+  font: var(--xlb-body);
+}
+.xlb-fact > :is(p, .xlb-tool) {
+  font: var(--xlb-body);
+  font-weight: 590;
+}
+.xlb-fact:has(> .xlb-tool) {
+  align-items: center;
+}
+.xlb-more-like {
+  margin: 38px -12px 0;
+}
+.xlb-more-like .xlb-section-head {
+  margin-inline: 0;
+  padding-inline: 12px;
+}
+.xlb-sentence {
+  max-inline-size: 30em;
+}
+.xlb-sentence b {
+  font-weight: 650;
+}
+.xlb-sentence .xlb-link {
+  margin-inline-start: 6px;
+  white-space: nowrap;
+  font: var(--xlb-body);
+}
+.xlb-leads {
+  color: var(--xlb-link);
+}
+.xlb-aliases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+}
+.xlb-aliases > span {
+  display: inline-flex;
+  align-items: center;
+}
+.xlb-aliases > span > button,
+.xlb-x {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.xlb .xlb-x,
+.xlb .xlb-aliases > span > button {
+  color: var(--xlb-soft);
+}
+:is(.xlb-aliases > span, .xlb-instead li):is(:hover, :focus-within)
+  > :is(button, .xlb-x) {
+  opacity: 1;
+}
+.xlb-instead li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+}
+.xlb-put-off {
+  margin-block: 14px 22px;
+}
+.xlb-put-off li {
+  display: grid;
+  justify-items: start;
+  gap: 0;
+  padding-block: 7px;
+}
+.xlb-put-off small {
+  max-inline-size: 60ch;
+  color: var(--xlb-soft);
+}
+.xlb .xlb-link-ink {
+  font-weight: 590;
+  text-align: start;
+}
+.xlb-line-text {
+  max-inline-size: 100%;
+  min-block-size: 30px;
+  text-align: start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.xlb .xlb-line-text[data-empty] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--xlb-soft);
+}
+@media (hover: hover) {
+  .xlb .xlb-line-text:hover {
+    color: var(--xlb-link);
+  }
+}
+.xlb-line-edit {
+  display: inline-grid;
+  gap: 4px;
+  inline-size: min(100%, 420px);
+}
+.xlb .xlb-input {
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding: 7px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--xlb-card);
+  box-shadow: 0 0 0 1.5px var(--ring);
+  color: var(--xlb-ink);
+  font: var(--xlb-input);
+  outline: none;
+  resize: none;
+}
+.xlb-input[aria-invalid='true'] {
+  box-shadow: 0 0 0 1.5px var(--sys-red-text);
+}
+.xlb-rename {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.xlb-rename .xlb-line-text {
+  font: 650 20px/30px var(--font-sans);
+}
+.xlb-video {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+}
+.xlb-video a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--xlb-link);
+  font-weight: 590;
+}
+/* Whose video it is stands under it, the way a number says what the others have. */
+.xlb-video-row {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+/* The sign is part of the line of text, so the row keeps one baseline however tall the button is. */
+.xlb-play svg {
+  display: inline;
+  margin-inline-end: 6px;
+  vertical-align: -2px;
+}
+.xlb .xlb-play {
+  font-weight: 590;
+}
+.xlb .xlb-video a {
+  color: var(--xlb-soft);
+  font-weight: 550;
+}
+.xlb-video-whose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  color: var(--xlb-soft);
+}
+.xlb-video-whose,
+.xlb-video-whose :is(button, a) {
+  font: var(--xlb-small);
+}
+.xlb-video-whose a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: underline 1px transparent;
+  text-underline-offset: 4px;
+}
+.xlb-video-whose a:hover {
+  text-decoration-color: currentcolor;
+}
+.xlb-screen {
+  display: grid;
+  inline-size: min(100%, 480px);
+  margin-block: 8px;
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-screen iframe {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--xlb-fieldfill);
+}
+/* One workspace at a time, inside the same panel. */
+.xlb-ws h3 {
+  padding: 6px 12px 2px;
+  font: var(--xlb-label);
+}
+.xlb-ws h3:focus {
+  outline: none;
+}
+.xlb-ws > .xlb-input {
+  margin-block-start: 6px;
+}
+.xlb-ws small[data-own] {
+  color: var(--xlb-link);
+}
+.xlb-ws > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.xlb-ws > header h3 {
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.xlb-ws > header .xlb-round {
+  background: none;
+}
+.xlb-ws-now {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 2px 12px 12px;
+}
+.xlb-ws form {
+  display: grid;
+  gap: 6px;
+  padding-inline: 12px;
+}
+.xlb-ws label {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-ws form .xlb-input {
+  background: color-mix(in srgb, var(--label) 5%, var(--xlb-card));
+  box-shadow: none;
+}
+.xlb-ws form .xlb-input:focus {
+  box-shadow: 0 0 0 1.5px var(--ring);
+}
+.xlb-ws form .xlb-input[aria-invalid='true'] {
+  box-shadow: 0 0 0 1.5px var(--sys-red-text);
+}
+.xlb-ws form .xlb-go {
+  justify-self: start;
+  max-inline-size: 100%;
+  margin-block-start: 4px;
+  white-space: normal;
+}
+.xlb-ws-say {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-block-size: 30px;
+  padding: 8px 12px 4px;
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-ws[data-state='wait'] {
+  padding: 10px 12px;
+}
+.xlb-video-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.xlb-video-filter > button:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.xlb-video-filter > .xlb-x {
+  opacity: 1;
+}
+.xlb-menu button:has(> small) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 22px;
+}
+.xlb-menu small {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+  font-variant-numeric: tabular-nums;
+}
+.xlb-menu [aria-checked='true'] {
+  color: var(--xlb-link);
+  font-weight: 600;
+}
+.xlb-record-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin-block-start: 26px;
+}
+.xlb-history {
+  color: var(--xlb-soft);
+}
+
+/* ----------------------------------------------------- choosing muscles */
+.xlb-chooser {
+  margin-block: 10px 6px;
+}
+.xlb-roles {
+  inline-size: max-content;
+}
+.xlb-roles button {
+  min-inline-size: 104px;
+}
+.xlb-picks,
+.xlb-options-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 14px;
+}
+/* A choice has a surface, so it is never read as a label. */
+.xlb-pick-one,
+.xlb-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 38px;
+  padding-inline: 14px;
+  border-radius: var(--radius-xl);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 140ms var(--xlb-out);
+}
+.xlb :is(.xlb-pick-one, .xlb-option, .xlb-tile) {
+  background: var(--xlb-fieldfill);
+  color: var(--xlb-ink);
+  font: var(--xlb-seg);
+}
+.xlb :is(.xlb-pick-one, .xlb-option, .xlb-tile):focus-visible {
+  border-radius: var(--radius-xl);
+}
+:is(.xlb-pick-one, .xlb-option, .xlb-tile):active {
+  transform: scale(0.97);
+}
+.xlb
+  :is(
+    .xlb-pick-one[data-state='main'],
+    .xlb-option[aria-pressed='true'],
+    .xlb-tile[aria-pressed='true']
+  ) {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.xlb .xlb-pick-one[data-state='help'] {
+  background: color-mix(in srgb, var(--tint-fill) 16%, transparent);
+  color: var(--xlb-link);
+}
+.xlb-pick-one[aria-disabled] {
+  cursor: default;
+}
+.xlb-tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.xlb-tile {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-block-size: 68px;
+  padding: 6px 2px;
+  border-radius: var(--radius-xl);
+  text-align: center;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 140ms var(--xlb-out);
+}
+@media (hover: hover) {
+  .xlb
+    :is(
+      .xlb-pick-one:not([data-state], [aria-disabled]),
+      .xlb-option[aria-pressed='false'],
+      .xlb-tile[aria-pressed='false']
+    ):hover {
+    background: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+}
+.xlb-chooser-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ---------------------------------------------------------------- panels */
+.xlb-pop {
+  z-index: 60;
+  min-inline-size: 190px;
+  max-inline-size: min(420px, calc(100vw - 32px));
+  max-block-size: min(460px, var(--radix-popover-content-available-height));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px;
+  border-radius: var(--radius-3xl);
+  background: var(--xlb-card);
+  box-shadow: var(--xlb-lift);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: xlb-pop 180ms var(--xlb-out);
+}
+.xlb-pop:focus {
+  outline: none;
+}
+.xlb-pop[data-wide] {
+  inline-size: 400px;
+}
+.xlb-pop[data-state='closed'] {
+  animation: xlb-pop 120ms var(--xlb-out) reverse forwards;
+}
+.xlb-menu {
+  display: grid;
+}
+.xlb-menu button {
+  min-block-size: 38px;
+  padding: 6px 12px;
+  border-radius: var(--radius-xl);
+  text-align: start;
+}
+.xlb-menu button[data-danger] {
+  color: var(--sys-red-text);
+}
+.xlb-picker ul {
+  margin-block-start: 6px;
+}
+.xlb-picker .xlb-input {
+  background: color-mix(in srgb, var(--label) 5%, var(--xlb-card));
+  box-shadow: none;
+}
+.xlb-picker li button {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding: 8px 12px;
+  border-radius: var(--radius-xl);
+  text-align: start;
+  font-weight: 550;
+}
+.xlb-picker li small {
+  flex: none;
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-picker li.xlb-soft {
+  padding: 10px 12px;
+}
+:is(.xlb-picker li, .xlb-menu) button:focus-visible {
+  border-radius: var(--radius-xl);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  :is(.xlb-picker li, .xlb-menu) button:hover {
+    background: color-mix(in srgb, var(--label) 5%, transparent);
+  }
+}
+.xlb-seen {
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+}
+.xlb-seen li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 14px;
+  padding-block: 5px;
+}
+.xlb-seen li > span:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+}
+.xlb-seen small {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-seen .xlb-seen-chosen {
+  color: var(--xlb-link);
+}
+.xlb-evidence {
+  padding: 8px 10px 6px;
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-evidence a {
+  color: var(--xlb-link);
+}
+
+/* ---------------------------------------------------------- to settle */
+.xlb-question {
+  margin-block-start: 30px;
+}
+.xlb-ask {
+  max-inline-size: 28em;
+  margin-block-start: 10px;
+  font: var(--xlb-lead);
+  text-wrap: pretty;
+}
+.xlb-beside {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 22px;
+}
+.xlb-beside-row p {
+  font: 650 20px/26px var(--font-latin);
+  letter-spacing: -0.25px;
+}
+.xlb-beside-row [data-same] {
+  color: var(--xlb-faint);
+  font-weight: 500;
+}
+.xlb-beside-row small {
+  color: var(--xlb-soft);
+  font: var(--xlb-body);
+}
+.xlb-options {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  margin-block-start: 24px;
+}
+.xlb-options button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 46px;
+  text-align: start;
+  transition:
+    color 120ms ease,
+    transform 140ms var(--xlb-out);
+}
+.xlb .xlb-options button {
+  font: 600 19px/27px var(--font-sans);
+}
+.xlb .xlb-options button[data-quiet] {
+  color: var(--xlb-soft);
+  font: 500 17px/26px var(--font-sans);
+}
+.xlb-options button:active {
+  transform: scale(0.985);
+}
+.xlb-options kbd {
+  flex: none;
+}
+@media (hover: hover) {
+  .xlb .xlb-options button:hover:not(:disabled) {
+    color: var(--xlb-link);
+  }
+}
+.xlb-settle-choose {
+  margin-block-start: 18px;
+}
+.xlb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-block-start: 18px;
+}
+.xlb-says {
+  margin-block-start: 34px;
+}
+.xlb-says h3 {
+  color: var(--xlb-soft);
+  font: var(--xlb-label);
+  font-weight: 500;
+}
+.xlb-says small {
+  margin-inline-start: 6px;
+  color: var(--xlb-soft);
+  font: var(--xlb-body);
+}
+.xlb-settled {
+  display: flex;
+  gap: 12px;
+  min-block-size: 24px;
+  margin-block-start: 34px;
+  color: var(--xlb-soft);
+}
+
+.xlb-otherwise {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-block-start: 14px;
+}
+.xlb-options span small {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+
+/* ------------------------------------------------------------- a new one */
+.xlb-make .xlb-over {
+  margin-inline-start: auto;
+}
+.xlb-steps {
+  margin-block-start: 26px;
+}
+.xlb-step {
+  scroll-margin-block: 80px 110px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 14px;
+  padding-block-end: 24px;
+}
+/* The line from one step to the next. */
+.xlb-step:not(:last-child)::before {
+  position: absolute;
+  inset-block: 34px 4px;
+  inset-inline-start: 14.25px;
+  inline-size: 1.5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--label) 10%, transparent);
+  content: '';
+}
+.xlb-step[data-state='wait'] {
+  padding-block-end: 22px;
+}
+.xlb-step:not([data-step='name'], [data-state='wait']) {
+  animation: xlb-in 360ms var(--xlb-out) backwards;
+}
+.xlb-step:nth-child(3) {
+  animation-delay: 50ms;
+}
+.xlb-step:nth-child(4) {
+  animation-delay: 100ms;
+}
+.xlb-step:nth-child(5) {
+  animation-delay: 150ms;
+}
+.xlb-step-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  background: var(--xlb-fieldfill);
+  color: var(--xlb-soft);
+  font: 650 15px/1 var(--font-latin);
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.xlb-step[data-state='open'] > .xlb-step-mark {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.xlb-step[data-state='done'] > .xlb-step-mark {
+  background: color-mix(in srgb, var(--tint-fill) 14%, transparent);
+  color: var(--xlb-link);
+}
+.xlb-step[data-state='guess'] > .xlb-step-mark {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--tint-fill) 50%, transparent);
+  color: var(--xlb-link);
+}
+.xlb-step-head {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 12px;
+}
+.xlb-step[data-state='open'] > .xlb-step-in > .xlb-step-head {
+  display: block;
+}
+.xlb-step-head > :is(.xlb-step-answer, .xlb-step-note) {
+  grid-column: 2;
+}
+.xlb-step-head > h2 + .xlb-step-note {
+  grid-row: 1;
+  align-self: center;
+}
+.xlb-step-head h2 {
+  min-block-size: 30px;
+  color: var(--xlb-soft);
+  font: var(--xlb-label);
+  line-height: 30px;
+}
+.xlb-step[data-state='open'] > .xlb-step-in > .xlb-step-head h2 {
+  color: var(--xlb-ink);
+  font: var(--xlb-answer);
+  line-height: 30px;
+}
+.xlb-step-head > .xlb-second {
+  grid-area: 1 / 3;
+  align-self: start;
+  min-block-size: 34px;
+  margin-block-start: -2px;
+}
+.xlb-step-answer {
+  font: var(--xlb-answer);
+}
+.xlb-step-answer .xlb-sentence {
+  font: inherit;
+}
+.xlb-step[data-step='muscles'] .xlb-step-answer {
+  font: var(--xlb-body);
+}
+.xlb-step-answer small {
+  display: block;
+  color: var(--xlb-ink);
+  font: var(--xlb-body);
+}
+.xlb-step-note,
+.xlb-step-ask {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-step-body {
+  margin-block-start: 12px;
+  animation: xlb-in 260ms var(--xlb-out);
+}
+.xlb-names {
+  display: grid;
+  gap: 14px;
+  margin-block: 8px 12px;
+}
+.xlb-named {
+  display: grid;
+  gap: 6px;
+}
+.xlb-named > span {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb-named small {
+  margin-inline-start: 6px;
+  font: inherit;
+}
+/* A place to write looks like one before it is pressed. */
+.xlb :is(.xlb-make-name, .xlb-make-ar, .xlb-make-number input) {
+  inline-size: 100%;
+  border-radius: var(--radius-xl);
+  background: var(--xlb-card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 13%, transparent);
+  outline: none;
+  transition: box-shadow 140ms ease;
+}
+.xlb :is(.xlb-make-name, .xlb-make-ar, .xlb-make-number input):focus {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.xlb .xlb-make-name {
+  display: block;
+  overflow: hidden;
+  resize: none;
+  min-block-size: 54px;
+  padding: 11px 16px;
+  font: 650 22px/32px var(--font-latin);
+  letter-spacing: -0.3px;
+}
+.xlb .xlb-make-name::placeholder {
+  color: var(--xlb-soft);
+  font-weight: 400;
+}
+.xlb .xlb-make-ar {
+  min-block-size: 48px;
+  padding: 8px 16px;
+  font: 590 18px/30px var(--font-arabic);
+}
+.xlb-offer {
+  justify-self: start;
+  min-block-size: 28px;
+  text-align: start;
+}
+.xlb-already,
+.xlb-near {
+  margin-block-start: 16px;
+}
+:is(.xlb-already, .xlb-near) > p {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+:is(.xlb-already, .xlb-near) .xlb-run {
+  margin: 2px -12px 8px;
+}
+.xlb-already > p:first-child {
+  color: var(--xlb-ink);
+  font: var(--xlb-label);
+}
+.xlb-which-else {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.xlb-which-else .xlb-input {
+  flex: 1 1 200px;
+  background: var(--xlb-card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 13%, transparent);
+}
+.xlb-which-else .xlb-input:focus {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.xlb-make-numbers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-block-end: 14px;
+}
+.xlb-make-number {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.xlb-make-number > span:first-child {
+  color: var(--xlb-soft);
+  font: var(--xlb-small);
+}
+.xlb .xlb-make-number input {
+  min-inline-size: 0;
+  block-size: 46px;
+  padding-inline: 12px;
+  font: var(--xlb-cell);
+  font-family: var(--font-latin);
+}
+.xlb .xlb-make-number[data-bad] input {
+  box-shadow: inset 0 0 0 1.5px var(--sys-red-text);
+}
+.xlb-make-number input::placeholder {
+  color: var(--xlb-soft);
+  font-weight: 400;
+}
+/* The end of the walk is always in sight. */
+.xlb-make-end {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  margin-inline: -32px;
+  padding: 16px 32px 24px 32px;
+  background: linear-gradient(transparent, var(--xlb-paper) 14px);
+}
+.xlb-make-end > p {
+  flex: 1 1 200px;
+  font: var(--xlb-small);
+}
+.xlb .xlb-make-end .xlb-go {
+  min-block-size: 46px;
+  padding-inline: 24px;
+}
+/* Not ready yet: it is there, and it is not shouting. */
+.xlb .xlb-go[data-wait] {
+  background: var(--xlb-fieldfill);
+  box-shadow: none;
+  color: var(--xlb-soft);
+}
+
+/* ---------------------------------------------------------- the save bar */
+.xlb-dock-place {
+  position: fixed;
+  inset-block: auto 24px;
+  inset-inline: var(--side, 0) 0;
+  z-index: 15;
+  display: grid;
+  /* Under the words, clear of the body and what is written beneath it. */
+  justify-items: start;
+  padding-inline: 32px 16px;
+  pointer-events: none;
+  transform: translateY(calc(100% + 40px));
+  visibility: hidden;
+  transition:
+    transform 260ms var(--xlb-move),
+    visibility 0s 260ms;
+}
+.xlb-page .xlb-dock-place[data-on] {
+  transform: none;
+  visibility: visible;
+  transition: transform 340ms var(--xlb-move);
+}
+.dk-shell[data-rail] .xlb-dock-place {
+  inset-inline-start: var(--rail, 0);
+}
+@media (max-width: 1023px) {
+  .xlb-page:not([data-phone]) > .xlb-stage .xlb-turn {
+    inset-block-end: calc(var(--xlb-foot) + 24px - env(safe-area-inset-bottom));
+  }
+  .xlb-page:not([data-phone]) > .xlb-stage .xlb-caption.xlb-caption {
+    inset-block-end: calc(var(--xlb-foot) + 78px - env(safe-area-inset-bottom));
+  }
+}
+/* Below this the Deck keeps its cards and tabs at the bottom, so the bar stands on them. */
+@media (max-width: 1023px) {
+  .xlb-page .xlb-dock-place {
+    inset-block: auto calc(var(--xlb-foot) - 2px);
+    inset-inline: 0;
+    justify-items: center;
+    padding-inline: 16px;
+    transform: translateY(calc(100% + 160px));
+  }
+}
+/* Beside another shell's sidebar, on every width. */
+body:not(:has(.dk-shell)) .xlb-page .xlb-dock-place {
+  inset-inline-start: var(--side, 0);
+}
+.xlb[data-tight] .xlb-page:not([data-phone]) .xlb-row {
+  grid-template-columns: minmax(0, 1fr) 62px 62px 74px 62px;
+}
+.xlb[data-tight]
+  .xlb-page:not([data-phone])
+  :is(.xlb-row-tool, .xlb-row > span:empty) {
+  display: none;
+}
+.xlb-dock {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  max-inline-size: 100%;
+  min-block-size: 56px;
+  padding: 8px 8px 8px 22px;
+  border-radius: 28px;
+  background: var(--xlb-card);
+  box-shadow:
+    var(--xlb-lift),
+    0 18px 44px -18px color-mix(in srgb, var(--label) 34%, transparent);
+  pointer-events: auto;
+}
+.xlb-dock:dir(rtl) {
+  padding: 8px 22px 8px 8px;
+}
+.xlb-dock-say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+  min-inline-size: 0;
+}
+.xlb-dock[data-state='saved'] .xlb-dock-say {
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.xlb-dock[data-state='saved'] {
+  padding-inline-end: 22px;
+}
+.xlb-dock[data-state='saved'] svg {
+  color: var(--sys-green-text);
+}
+.xlb-dock-say b {
+  font-weight: 650;
+}
+.xlb-dock-say small {
+  color: var(--xlb-soft);
+  font: var(--xlb-body);
+}
+.xlb-dock-bad {
+  color: var(--sys-red-text);
+  font-weight: 600;
+}
+.xlb-spin {
+  animation: xlb-spin 900ms linear infinite;
+}
+.xlb-bones {
+  display: grid;
+  gap: 34px;
+  inline-size: 520px;
+  max-inline-size: 100%;
+  margin-block-start: 60px;
+}
+.xlb-bones span {
+  block-size: 26px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  animation: xlb-breathe 1400ms ease-in-out infinite alternate;
+}
+.xlb-page[data-state] {
+  align-content: start;
+  padding: 24px 32px;
+}
+.xlb-archive-link {
+  margin-block-start: 10px;
+}
+
+@keyframes xlb-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes xlb-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+@keyframes xlb-differs {
+  0%,
+  55% {
+    box-shadow: 0 2px 0 var(--xlb-link);
+  }
+  100% {
+    box-shadow: 0 2px 0 transparent;
+  }
+}
+@keyframes xlb-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes xlb-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xlb-cam,
+  .xlb-glow,
+  .xlb-switch::before,
+  .xlb-dock-place {
+    transition-duration: 0s;
+  }
+  .xlb :is(.xlb-record-body, .xlb-question) > *,
+  .xlb :is(.xlb-step, .xlb-step-body),
+  .xlb-pop,
+  .xlb-start,
+  .xlb-bones span {
+    animation-name: none;
+  }
+}
+@media (forced-colors: active) {
+  .xlb-stage {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------- between: one figure that turns */
+.xlb-turn {
+  position: absolute;
+  inset: auto auto 26px 50%;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  transform: translateX(-50%);
+}
+.xlb .xlb-turn {
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--xlb-card) 80%, transparent);
+  color: var(--xlb-soft);
+  font: var(--xlb-seg);
+}
+.xlb-stage[data-single] .xlb-relief,
+.xlb-stage[data-single] .xlb-figure {
+  transition-duration: 240ms;
+}
+@media (max-width: 1160px) {
+  .xlb-page:not([data-phone]) {
+    grid-template-columns: minmax(0, 60%) minmax(0, 1fr);
+  }
+  .xlb-page:not([data-phone]):has(.xlb-paper[data-wide]) {
+    grid-template-columns: minmax(0, 1fr) 0;
+    column-gap: 0;
+  }
+  .xlb-stage[data-quiet] {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------- the phone */
+.xlb-thumb,
+.xlb-layer,
+.xlb-sheet,
+.xlb-veil,
+.xlb-keys {
+  position: fixed;
+  inset-inline: 0;
+}
+.xlb-thumb {
+  inset-block-end: 0;
+  z-index: 19;
+  display: flex;
+  gap: 8px;
+  padding: 44px 16px var(--xlb-foot);
+  background: linear-gradient(
+    transparent,
+    var(--workspace-canvas, var(--bg-grouped)) 40px
+  );
+  pointer-events: none;
+}
+.xlb-thumb > * {
+  pointer-events: auto;
+}
+/* One bar at a time: what is being done now takes the place of the search. */
+body:has(.xlb-keys, .xlb-dock-place[data-on]) .xlb-thumb {
+  display: none;
+}
+.xlb-thumb-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-block-size: 48px;
+  padding-inline: 16px;
+}
+.xlb .xlb-thumb-find {
+  border-radius: 24px;
+  background: var(--xlb-card);
+  box-shadow: var(--xlb-lift);
+  color: var(--xlb-soft);
+  font: var(--xlb-input);
+}
+.xlb .xlb-thumb .xlb-round {
+  inline-size: 48px;
+  block-size: 48px;
+  background: var(--xlb-card);
+  box-shadow: var(--xlb-lift);
+}
+.xlb-layer {
+  inset-block: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  background: var(--workspace-canvas, var(--bg-grouped));
+}
+/* The page is covered at once and the field is there with it: only the list rises. */
+.xlb-layer > .xlb-layer-in {
+  animation: xlb-layer 200ms var(--xlb-out);
+}
+.xlb-layer-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+.xlb-layer-top .xlb-field {
+  flex: 1;
+  min-block-size: 48px;
+  padding-inline-start: 18px;
+}
+.xlb-layer-top input {
+  inline-size: 100%;
+  block-size: 48px;
+}
+.xlb-layer-in {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 20px 60vh;
+}
+.xlb-layer-in .xlb-results {
+  inline-size: 100%;
+}
+.xlb-layer-in .xlb-start-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block-end: 22px;
+}
+.xlb-layer-in .xlb-start-list button {
+  min-block-size: 46px;
+}
+.xlb-layer-in .xlb-run {
+  margin-inline: -12px;
+}
+.xlb-veil {
+  inset-block: 0;
+  z-index: 70;
+  background: var(--overlay);
+  animation: xlb-fade 200ms ease;
+}
+.xlb-sheet {
+  inset-block-end: 0;
+  z-index: 71;
+  display: flex;
+  flex-direction: column;
+  max-block-size: 90dvh;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--workspace-canvas, var(--bg-grouped));
+  outline: none;
+  animation: xlb-up 340ms var(--xlb-move);
+}
+.xlb-sheet-grip {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 8px 16px 0 20px;
+  touch-action: none;
+}
+.xlb-sheet-grip i {
+  grid-column: 1 / -1;
+  justify-self: center;
+  inline-size: 38px;
+  block-size: 5px;
+  border-radius: 3px;
+  background: var(--xlb-line);
+}
+.xlb-sheet-grip p {
+  color: var(--xlb-soft);
+}
+.xlb-sheet-body {
+  margin-block-start: 12px;
+  position: relative;
+  flex: none;
+  block-size: min(400px, 46dvh);
+}
+.xlb-sheet-body .xlb-stage {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.xlb-sheet-body .xlb-stage .xlb-scene.xlb-scene {
+  mask-image: linear-gradient(to bottom, #000 84%, transparent);
+}
+.xlb-sheet-body .xlb-turn {
+  inset: auto 16px 12px auto;
+  transform: none;
+}
+.xlb-sheet-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px 20px calc(18px + env(safe-area-inset-bottom));
+}
+.xlb-sheet-names .xlb-pick-one {
+  min-block-size: 44px;
+}
+.xlb-keys {
+  z-index: 72;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  background: var(--xlb-card);
+  box-shadow: 0 -1px 0 color-mix(in srgb, var(--label) 8%, transparent);
+}
+.xlb-keys button {
+  flex: none;
+  min-inline-size: 54px;
+  min-block-size: 44px;
+  padding-inline: 10px;
+  border-radius: var(--radius-xl);
+  white-space: nowrap;
+}
+.xlb .xlb-keys button {
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  font: 600 16px/24px var(--font-sans);
+}
+.xlb .xlb-keys .xlb-keys-next {
+  margin-inline-start: auto;
+  background: none;
+  color: var(--xlb-link);
+}
+.xlb-page[data-phone] {
+  --xlb-record: 750 32px/36px var(--font-sans);
+  --xlb-figure: 700 26px/29px var(--font-sans);
+  --xlb-page: 700 26px/32px var(--font-sans);
+  --xlb-movement: 650 19px/26px var(--font-sans);
+  --xlb-body: 400 16px/24px var(--font-sans);
+}
+.xlb-page[data-phone]:lang(ar) {
+  --xlb-record: 750 34px/45px var(--font-sans);
+  --xlb-figure: 700 27px/35px var(--font-sans);
+  --xlb-page: 700 28px/40px var(--font-sans);
+  --xlb-movement: 650 21px/32px var(--font-sans);
+  --xlb-body: 400 18px/28px var(--font-sans);
+}
+.xlb-page[data-phone] {
+  display: block;
+  padding: 0;
+}
+.xlb-page[data-phone] .xlb-main {
+  display: block;
+  position: relative;
+  z-index: 1;
+  padding: 12px 16px 90px;
+}
+/* On a phone the page itself is the sheet. */
+.xlb-page[data-phone] .xlb-paper {
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.xlb-page[data-phone] > .xlb-stage::before {
+  display: none;
+}
+/* The head of the page is the body itself: press it to choose. */
+.xlb-page[data-phone] > .xlb-stage {
+  margin: 0;
+  position: absolute;
+  inset-block: 0 auto;
+  inset-inline: auto 0;
+  grid-area: auto;
+  inline-size: 66%;
+  block-size: 236px;
+}
+.xlb-page[data-phone] > .xlb-stage .xlb-scene.xlb-scene {
+  mask-image:
+    linear-gradient(to left, #000 40%, transparent 92%),
+    linear-gradient(to bottom, transparent, #000 15%, #000 50%, transparent 95%);
+}
+.xlb-page[data-phone]:is(
+    [data-view='record'],
+    [data-view='settle'],
+    [data-view='new']
+  )
+  > .xlb-stage {
+  inline-size: 76%;
+  block-size: 210px;
+}
+.xlb-page[data-phone] > .xlb-stage .xlb-scene.xlb-scene:dir(rtl) {
+  mask-image:
+    linear-gradient(to right, #000 40%, transparent 92%),
+    linear-gradient(to bottom, transparent, #000 15%, #000 50%, transparent 95%);
+}
+/* Beside a written title the body stays on its own side. */
+.xlb-page[data-phone]:is([data-view='settle'], [data-view='new'])
+  > .xlb-stage
+  .xlb-scene.xlb-scene {
+  mask-image:
+    linear-gradient(to left, #000 28%, transparent 72%),
+    linear-gradient(to bottom, transparent, #000 15%, #000 50%, transparent 95%);
+}
+.xlb-page[data-phone]:is([data-view='settle'], [data-view='new'])
+  > .xlb-stage
+  .xlb-scene.xlb-scene:dir(rtl) {
+  mask-image:
+    linear-gradient(to right, #000 28%, transparent 72%),
+    linear-gradient(to bottom, transparent, #000 15%, #000 50%, transparent 95%);
+}
+.xlb-page[data-phone] .xlb-head {
+  position: relative;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0;
+  min-block-size: 176px;
+}
+.xlb-page[data-phone][data-view='numbers'] .xlb-head {
+  min-block-size: 132px;
+}
+.xlb-page[data-phone][data-view='numbers'] .xlb-make-go {
+  display: none;
+}
+.xlb-page[data-phone][data-view='numbers'] > .xlb-stage {
+  block-size: 190px;
+}
+.xlb-page[data-phone] .xlb-head .xlb-mark {
+  display: none;
+}
+.xlb-page[data-phone] .xlb-title {
+  max-inline-size: 8em;
+}
+.xlb-page[data-phone] :is(.xlb-settle, .xlb-make) .xlb-title {
+  font: var(--xlb-movement);
+  line-height: 44px;
+}
+.xlb-page[data-phone] .xlb-settle .xlb-title + .xlb-soft {
+  display: none;
+}
+.xlb-page[data-phone] .xlb-head > div {
+  max-inline-size: 62%;
+}
+.xlb-page[data-phone] .xlb-make-go {
+  margin: auto 0 0;
+}
+.xlb-page[data-phone] .xlb-facts-line {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.xlb-page[data-phone] .xlb-facts-line .xlb-link {
+  min-block-size: 44px;
+  margin-block: -4px;
+}
+.xlb-hero {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: auto -20px;
+  inline-size: 46%;
+}
+.xlb-page[data-phone] .xlb-head {
+  margin-block-end: 0;
+}
+.xlb-page[data-phone] .xlb-bar {
+  position: static;
+  margin: 18px 0 8px;
+  padding: 0;
+  background: none;
+}
+.xlb-page[data-phone] .xlb-tools-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.xlb-page[data-phone] .xlb-filter {
+  flex: 1 0 auto;
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+.xlb-page[data-phone] .xlb-second {
+  min-block-size: 44px;
+}
+.xlb-page[data-phone] .xlb-section-head {
+  inset-block-start: var(--xlb-under);
+  margin-inline: -16px;
+  padding-inline: 20px;
+  background: linear-gradient(var(--xlb-ground) 84%, transparent);
+}
+.xlb-page[data-phone] .xlb-section-helps {
+  position: static;
+}
+.xlb-page[data-phone] .xlb-scope {
+  padding-inline-start: 4px;
+}
+.xlb-page[data-phone] .xlb-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-block-size: 50px;
+  padding-inline: 4px;
+}
+.xlb-page[data-phone] .xlb-item-go {
+  display: none;
+}
+.xlb-page[data-phone] .xlb-switch {
+  inline-size: 100%;
+  border-radius: 25px;
+  background: color-mix(
+    in srgb,
+    var(--label) 7%,
+    var(--workspace-canvas, var(--bg-grouped))
+  );
+}
+.xlb-page[data-phone] .xlb-switch::before {
+  border-radius: 22px;
+}
+.xlb-page[data-phone] .xlb-switch button,
+.xlb-page[data-phone] .xlb-blank {
+  min-block-size: 44px;
+}
+.xlb-page[data-phone] :is(.xlb-record, .xlb-settle, .xlb-make) {
+  padding: 0 4px;
+}
+.xlb-page[data-phone] .xlb-record-body {
+  margin-block-start: 118px;
+  touch-action: pan-y;
+}
+.xlb-page[data-phone] .xlb-record-top {
+  gap: 10px;
+}
+.xlb-page[data-phone] .xlb-record-top .xlb-round {
+  inline-size: 44px;
+  block-size: 44px;
+  background: var(--xlb-card);
+}
+.xlb-page[data-phone] .xlb-siblings {
+  gap: 6px;
+}
+.xlb-page[data-phone] .xlb-siblings span {
+  font: var(--xlb-small);
+}
+.xlb-page[data-phone] .xlb-record-head {
+  margin-block-start: 0;
+}
+.xlb-page[data-phone] .xlb-numbers {
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-block-start: 20px;
+}
+.xlb-page[data-phone] .xlb-fact {
+  grid-template-columns: 84px minmax(0, 1fr);
+  column-gap: 12px;
+}
+.xlb-page[data-phone] .xlb-more-like {
+  margin-inline: 0;
+}
+.xlb-page[data-phone] .xlb-more-like .xlb-section-head {
+  padding-inline: 4px;
+}
+.xlb-page[data-phone] :is(.xlb-line-text, .xlb-quiet, .xlb-link-ink) {
+  min-block-size: 44px;
+}
+.xlb-page[data-phone] .xlb-sentence .xlb-link {
+  display: block;
+  min-block-size: 44px;
+  margin: 0;
+}
+.xlb-page[data-phone] .xlb-video-filter > button:first-child {
+  min-block-size: 44px;
+  margin-block: -4px;
+}
+.xlb-page[data-phone]
+  :is(.xlb-play, .xlb-video a, .xlb-video-whose button, .xlb-video-whose a) {
+  min-block-size: 44px;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .xlb-pop :is(.xlb-menu button, .xlb-ws button, .xlb-ws a, .xlb-ws input) {
+    min-block-size: 44px;
+  }
+}
+.xlb-page[data-phone] :is(.xlb-x, .xlb-aliases > span > button) {
+  inline-size: 40px;
+  block-size: 40px;
+  opacity: 1;
+}
+.xlb-page[data-phone] .xlb-chooser > :not(.xlb-chooser-end) {
+  display: none;
+}
+.xlb-page[data-phone] .xlb-question {
+  margin-block-start: 112px;
+  padding: 0;
+}
+.xlb-page[data-phone] .xlb-options {
+  justify-items: stretch;
+}
+.xlb-page[data-phone] .xlb-options button {
+  inline-size: 100%;
+  min-block-size: 54px;
+}
+.xlb-page[data-phone] .xlb-options span small {
+  display: block;
+}
+.xlb-page[data-phone] .xlb-options kbd {
+  display: none;
+}
+.xlb-page[data-phone] .xlb-steps {
+  margin-block-start: 96px;
+}
+.xlb-page[data-phone] .xlb-over {
+  padding-inline: 14px;
+  border-radius: var(--radius-capsule);
+  background: var(--xlb-card);
+}
+.xlb-page[data-phone] :is(.xlb-already, .xlb-near) .xlb-run {
+  margin-inline: -4px;
+}
+.xlb-page[data-phone] .xlb-step {
+  column-gap: 12px;
+}
+.xlb-page[data-phone] .xlb-step-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.xlb-page[data-phone]
+  .xlb-step-head
+  > :is(.xlb-step-answer, .xlb-step-note, h2 + .xlb-step-note) {
+  grid-area: auto / 1;
+}
+.xlb-page[data-phone] .xlb-step-head > .xlb-second {
+  grid-area: 1 / 2 / span 3;
+  min-block-size: 44px;
+}
+.xlb-page[data-phone] :is(.xlb-option, .xlb-pick-one) {
+  min-block-size: 44px;
+}
+.xlb-page[data-phone] .xlb-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.xlb-page[data-phone] .xlb-make-numbers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.xlb-page[data-phone] .xlb-make-end {
+  position: static;
+  margin-inline: 0;
+  padding: 4px 0 24px;
+  background: none;
+}
+.xlb-page[data-phone] .xlb-make-end .xlb-go {
+  inline-size: 100%;
+}
+.xlb-page[data-phone] .xlb-dock-place {
+  inset-block: auto calc(var(--xlb-foot) - 4px);
+  inset-inline: 0;
+  padding-inline: 12px;
+}
+.xlb-page[data-phone] .xlb-dock {
+  gap: 10px;
+  inline-size: 100%;
+  padding-inline-start: 18px;
+}
+@media (max-width: 359px) {
+  .xlb-page[data-phone] .xlb-dock {
+    gap: 2px;
+    padding-inline-start: 12px;
+  }
+  .xlb-page[data-phone] .xlb-dock .xlb-go {
+    padding-inline: 11px;
+  }
+  .xlb-page[data-phone] .xlb-dock :is(.xlb-go, .xlb-quiet, .xlb-dock-say) {
+    font-size: 14px;
+  }
+}
+.xlb-page[data-phone] .xlb-dock-say {
+  flex: 1;
+}
+.xlb-page[data-phone] .xlb-dock-say small {
+  display: none;
+}
+/* One column at a time. */
+.xlb-page[data-phone] .xlb-row {
+  grid-template-columns: minmax(0, 1fr) 104px;
+}
+.xlb-page[data-phone]
+  .xlb-index[data-numbers]
+  :is(.xlb-num, .xlb-fill, .xlb-row-head > span) {
+  display: none;
+}
+.xlb-page[data-phone]
+  .xlb-index[data-column='sets']
+  .xlb-num[data-field='sets'],
+.xlb-page[data-phone]
+  .xlb-index[data-column='reps']
+  .xlb-num[data-field='reps'],
+.xlb-page[data-phone] .xlb-index[data-column='rir'] .xlb-num[data-field='rir'],
+.xlb-page[data-phone]
+  .xlb-index[data-column='rest']
+  .xlb-num[data-field='rest'] {
+  display: flex;
+}
+.xlb-page[data-phone] .xlb-row .xlb-num input {
+  block-size: 44px;
+}
+.xlb-page[data-phone] .xlb-row .xlb-num[data-unknown]::after {
+  inset-block-end: 14px;
+  inline-size: 28px;
+}
+.xlb-page[data-phone] .xlb-row {
+  padding-inline: 4px 0;
+}
+.xlb-page[data-phone] .xlb-row-name {
+  min-block-size: 48px;
+}
+.xlb-page[data-phone] .xlb-index[data-numbers] .xlb-section-head {
+  inset-block-start: calc(var(--xlb-under) + 52px);
+}
+.xlb-page[data-phone] :is(.xlb-column, .xlb-row-tool, .xlb-row > span:empty) {
+  display: none;
+}
+.xlb-pick {
+  position: sticky;
+  inset-block-start: var(--xlb-under);
+  z-index: 4;
+  grid-template-columns: repeat(4, 1fr);
+  margin-block-end: 16px;
+}
+.xlb .xlb-pick {
+  background: color-mix(
+    in srgb,
+    var(--label) 7%,
+    var(--workspace-canvas, var(--bg-grouped))
+  );
+}
+.xlb-switch.xlb-pick::before {
+  inline-size: calc(25% - 1.5px);
+}
+.xlb-pick[data-at='1']::before {
+  transform: translateX(100%);
+}
+.xlb-pick[data-at='2']::before {
+  transform: translateX(200%);
+}
+.xlb-pick[data-at='3']::before {
+  transform: translateX(300%);
+}
+.xlb-pick[data-at='1']:dir(rtl)::before {
+  transform: translateX(-100%);
+}
+.xlb-pick[data-at='2']:dir(rtl)::before {
+  transform: translateX(-200%);
+}
+.xlb-pick[data-at='3']:dir(rtl)::before {
+  transform: translateX(-300%);
+}
+.xlb-pick button {
+  padding-inline: 4px;
+}
+@keyframes xlb-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes xlb-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes xlb-layer {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xlb-sheet,
+  .xlb-layer > .xlb-layer-in,
+  .xlb-veil {
+    animation-name: xlb-fade;
+  }
+}

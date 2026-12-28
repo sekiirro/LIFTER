@@ -1,0 +1,422 @@
+/* What the Workspaces page shares with the other approved Platform Owner pages: 1560px at most, 32px gutters, a 56px mark,
+   raised tabs. Colours, radii and shadows are shipped tokens; type sizes are LIFTER v5 roles (RC2 candidates) bound here
+   only. Classes start with wx-. */
+.wx {
+  --t-page: 700 30px/36px var(--font-sans); /* pageTitle */
+  --t-section: 650 20px/26px var(--font-sans); /* sectionTitle */
+  --t-panel: 650 17px/22px var(--font-sans); /* panelTitle */
+  --t-card: 650 16px/21px var(--font-sans); /* cardTitle */
+  --t-body: 400 15px/22px var(--font-sans); /* body */
+  --t-tight: 400 14px/20px var(--font-sans); /* bodyCompact */
+  --t-go: 600 15px/20px var(--font-sans); /* buttonPrimary */
+  --t-kpi: 700 30px/34px var(--font-sans); /* kpiValue */
+  --t-row: 500 14.5px/20px var(--font-sans); /* tablePrimary */
+  --t-seg: 550 14px/19px var(--font-sans); /* segmented */
+  --t-label: 600 14px/19px var(--font-sans); /* formLabel */
+  --t-help: 400 13px/19px var(--font-sans); /* helper */
+  --t-head: 600 13px/18px var(--font-sans); /* tableHeader */
+  --t-badge: 650 13px/18px var(--font-sans); /* badge */
+  --t-input: 400 16px/24px var(--font-sans); /* formInput, as in the shell */
+  --track-page: -0.4px;
+  --track-section: -0.25px;
+  --soft: var(--label-2-solid, var(--label-2));
+  --card: var(--bg-grouped-secondary);
+  --cast: var(--label);
+  --night: color-mix(in oklab, var(--sys-blue-text) 16%, #000);
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 7%, transparent),
+    0 1px 1px color-mix(in srgb, var(--cast) 3%, transparent),
+    0 3px 6px -2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--cast) 12%, transparent);
+  --hair: color-mix(in srgb, var(--label) 8%, transparent);
+  --sunk: color-mix(in srgb, var(--label) 7%, transparent);
+  --well: color-mix(in srgb, var(--label) 4%, var(--card));
+  --thumb: var(--card);
+  --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--night));
+  --out: cubic-bezier(0.23, 1, 0.32, 1); /* curves.enter */
+  --drawer: cubic-bezier(0.32, 0.72, 0, 1); /* curves.spatial */
+  --people: var(--tint-fill);
+  --money: #2eb050;
+  color: var(--label);
+}
+.wx:lang(ar) {
+  --t-page: 700 32px/44px var(--font-sans);
+  --t-section: 650 22px/32px var(--font-sans);
+  --t-panel: 650 19px/29px var(--font-sans);
+  --t-card: 650 18px/27px var(--font-sans);
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-tight: 400 16px/24px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-kpi: 700 31px/40px var(--font-sans);
+  --t-row: 500 16.5px/26px var(--font-sans);
+  --t-seg: 550 16px/25px var(--font-sans);
+  --t-label: 600 16px/25px var(--font-sans);
+  --t-help: 400 15px/25px var(--font-sans);
+  --t-head: 600 15px/23px var(--font-sans);
+  --t-badge: 650 14px/22px var(--font-sans);
+  --t-input: 400 18px/28px var(--font-sans);
+  --track-page: 0;
+  --track-section: 0;
+}
+:root[data-theme='dark'] .wx {
+  --cast: var(--bg);
+  --money: #2fbf57;
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+  --well: color-mix(in srgb, var(--label) 7%, var(--card));
+  --thumb: color-mix(in srgb, var(--label) 22%, var(--card));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .wx {
+    --cast: var(--bg);
+    --money: #2fbf57;
+    --lift:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+    --well: color-mix(in srgb, var(--label) 7%, var(--card));
+    --thumb: color-mix(in srgb, var(--label) 22%, var(--card));
+  }
+}
+@media (max-width: 1023px) {
+  .wx {
+    --t-page: 700 26px/32px var(--font-sans);
+    --t-section: 650 19px/26px var(--font-sans);
+    --t-panel: 650 16px/21px var(--font-sans);
+    --t-body: 400 16px/24px var(--font-sans);
+    --t-go: 600 16px/22px var(--font-sans);
+    --t-kpi: 700 26px/29px var(--font-sans);
+  }
+  .wx:lang(ar) {
+    --t-page: 700 28px/40px var(--font-sans);
+    --t-section: 650 21px/32px var(--font-sans);
+    --t-panel: 650 18px/27px var(--font-sans);
+    --t-body: 400 18px/28px var(--font-sans);
+    --t-go: 600 18px/28px var(--font-sans);
+    --t-kpi: 700 27px/35px var(--font-sans);
+  }
+}
+.wx :where(h1, h2, h3, p, ul, ol, dl, dd, dt, fieldset, legend) {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+.wx bdi {
+  max-inline-size: 100%;
+  font-family: var(--font-arabic);
+}
+.wx [lang='ar'] {
+  font-family: var(--font-arabic);
+}
+.wx :where(button, a, input:not(label input), [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.wx-flip:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.wx-sign {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(165deg in oklab, var(--tint-fill), var(--deep));
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--deep) 60%, transparent);
+}
+
+/* ------------------------------------------------------------- buttons */
+.wx-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-block-size: 40px;
+  padding-inline: 17px;
+  border-radius: var(--radius-capsule);
+  background: var(--sunk);
+  color: var(--label);
+  font: var(--t-go);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.wx-btn[data-small] {
+  min-block-size: 34px;
+  padding-inline: 14px;
+  font: var(--t-label);
+}
+.wx-btn[data-main] {
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--on-tint) 8%, var(--tint-fill)),
+    /* Plain where the words begin, so they always read. */ var(--tint-fill) 30%
+  );
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 34%, transparent),
+    0 1px 2px color-mix(in srgb, var(--deep) 36%, transparent);
+  color: var(--on-tint);
+}
+.wx-btn[data-heavy] {
+  background: var(--sys-red-text);
+  color: var(--bg-grouped-secondary);
+}
+.wx-btn[data-heavy='archive'] {
+  background: var(--label);
+}
+.wx-btn:active:not(:disabled, [aria-disabled]) {
+  scale: 0.97;
+}
+.wx-btn:disabled {
+  opacity: 0.6;
+}
+.wx-x {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  color: var(--soft);
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.wx-x::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.wx-x:active:not(:disabled) {
+  scale: 0.93;
+}
+.wx-x:disabled {
+  color: var(--label-3);
+}
+.wx-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 34px;
+  padding-inline: 12px;
+  border-radius: var(--radius-capsule);
+  color: var(--tint-text);
+  font: var(--t-label);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out;
+}
+.wx-text[data-quiet] {
+  color: var(--soft);
+}
+.wx-text:active:not(:disabled) {
+  scale: 0.97;
+}
+.wx-text:disabled {
+  color: var(--label-3);
+}
+.wx-spin {
+  flex: none;
+  inline-size: 16px;
+  block-size: 16px;
+  border: 2px solid color-mix(in srgb, currentcolor 30%, transparent);
+  border-block-start-color: currentcolor;
+  border-radius: 50%;
+  animation: wx-spin 700ms linear infinite;
+}
+@keyframes wx-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .wx-btn:hover:not(:disabled, [aria-disabled], [data-main], [data-heavy]) {
+    background: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+  .wx-btn[data-main]:hover:not(:disabled, [aria-disabled]) {
+    background: linear-gradient(
+      180deg in oklab,
+      color-mix(in oklab, var(--on-tint) 14%, var(--tint-fill)),
+      var(--tint-fill-hover) 56%
+    );
+  }
+  .wx-x:hover:not(:disabled) {
+    background: var(--sunk);
+    color: var(--label);
+  }
+  .wx-text:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--tint-fill) 9%, transparent);
+  }
+  .wx-text[data-quiet]:hover:not(:disabled) {
+    background: var(--sunk);
+    color: var(--label);
+  }
+}
+
+/* ---------------------------------------------------------------- logo */
+.wx-logo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--z);
+  block-size: var(--z);
+  border-radius: calc(var(--z) * 0.28);
+  background: linear-gradient(
+    165deg in oklab,
+    var(--c),
+    color-mix(in oklab, var(--c) 74%, #000)
+  );
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, #fff 16%, transparent);
+  color: #fff;
+}
+.wx-logo[data-ink='dark'] {
+  background: linear-gradient(
+    165deg in oklab,
+    var(--c),
+    color-mix(in oklab, var(--c) 90%, #000)
+  );
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, #000 14%, transparent);
+  color: #0b0c0e;
+}
+.wx-logo[data-corners='compact'] {
+  border-radius: calc(var(--z) * 0.17);
+}
+.wx-logo[data-corners='rounded'] {
+  border-radius: calc(var(--z) * 0.42);
+}
+.wx-logo[data-picture] {
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset 0 0 0 0.5px
+    color-mix(in srgb, var(--label) 14%, transparent);
+}
+.wx-logo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+.wx-logo b {
+  font: 700 calc(var(--z) * 0.4) / 1 var(--font-latin);
+  letter-spacing: -0.02em;
+}
+.wx-logo b[lang='ar'] {
+  font: 700 calc(var(--z) * 0.48) / 1 var(--font-arabic);
+}
+
+/* ---------------------------------------------------------------- tabs */
+@property --wx-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --wx-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.wx-seg {
+  --seg-r: 10px;
+  --seg-h: 36px;
+  position: relative;
+  max-inline-size: 100%;
+  padding: 2px;
+  border-radius: calc(var(--seg-r) + 2px);
+  background: var(--sunk);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--cast) 6%, transparent);
+}
+.wx-seg-row {
+  position: relative;
+  display: flex;
+}
+.wx-seg-row > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-inline-size: 0;
+  min-block-size: var(--seg-h);
+  padding-inline: 13px;
+  border-radius: var(--seg-r);
+  color: var(--soft);
+  font: var(--t-label);
+  white-space: nowrap;
+}
+.wx-seg-row > button > * {
+  transition: scale 160ms var(--out);
+}
+.wx-seg-row > button:active > * {
+  scale: 0.95;
+}
+.wx-seg-row b {
+  min-inline-size: 22px;
+  padding-inline: 6px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.wx-seg-lift {
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  filter: drop-shadow(
+    0 2px 3px color-mix(in srgb, var(--tint-text) 34%, transparent)
+  );
+}
+.wx-seg-top {
+  inline-size: 100%;
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--on-tint) 13%, var(--tint-fill)),
+    var(--tint-fill) 46%,
+    color-mix(in oklab, var(--deep) 42%, var(--tint-fill))
+  );
+  clip-path: inset(0 var(--wx-r) 0 var(--wx-l) round var(--seg-r));
+}
+.wx-seg-top[data-live] {
+  transition:
+    --wx-l 230ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    --wx-r 230ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.wx-seg-top[data-live][data-way='right'] {
+  transition-duration: 280ms, 190ms;
+}
+.wx-seg-top[data-live][data-way='left'] {
+  transition-duration: 190ms, 280ms;
+}
+.wx-seg-top > * {
+  color: var(--on-tint);
+}
+.wx-seg-top b {
+  background: color-mix(in srgb, var(--on-tint) 22%, transparent);
+  color: var(--on-tint);
+}
+.wx-seg[data-calm] .wx-seg-lift {
+  filter: drop-shadow(
+    0 1px 1.5px color-mix(in srgb, var(--cast) 20%, transparent)
+  );
+}
+.wx-seg[data-calm] .wx-seg-top {
+  background: var(--thumb);
+}
+.wx-seg[data-calm] .wx-seg-top > * {
+  color: var(--label);
+}

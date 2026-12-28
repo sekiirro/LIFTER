@@ -1,0 +1,314 @@
+/* Registration links: type, buttons and fields under the page. Colours, radii and shadows are shipped tokens;
+   type sizes are LIFTER v5 roles (RC2 candidates) bound locally. */
+.lrs,
+.lrs [lang] {
+  --t-lead: 400 17px/26px var(--font-sans); /* bodyLarge */
+  --t-body: 400 15px/22px var(--font-sans); /* body */
+  --t-go: 600 15px/20px var(--font-sans); /* buttonPrimary */
+  --t-name: 650 20px/26px var(--font-sans); /* sectionTitle */
+  --t-kpi: 700 30px/34px var(--font-sans); /* kpiValue */
+  --t-row: 500 14.5px/20px var(--font-sans); /* tablePrimary */
+  --t-seg: 550 14px/19px var(--font-sans); /* segmented */
+  --t-label: 600 14px/19px var(--font-sans); /* formLabel */
+  --t-help: 400 13px/19px var(--font-sans); /* helper */
+  --t-err: 550 13px/19px var(--font-sans); /* error */
+  --soft: var(--label-2);
+  --raised: var(--bg-grouped-secondary);
+  --glide: cubic-bezier(0.32, 0.72, 0, 1); /* curves.spatial */
+  --out: cubic-bezier(0.23, 1, 0.32, 1); /* curves.enter */
+  --dir: 1;
+}
+.lrs:lang(ar),
+.lrs [lang]:lang(ar) {
+  --t-lead: 400 19px/32px var(--font-sans);
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-name: 650 22px/32px var(--font-sans);
+  --t-kpi: 700 31px/40px var(--font-sans);
+  --t-row: 500 16.5px/26px var(--font-sans);
+  --t-seg: 550 16px/25px var(--font-sans);
+  --t-label: 600 16px/25px var(--font-sans);
+  --t-help: 400 15px/25px var(--font-sans);
+  --t-err: 550 15px/25px var(--font-sans);
+}
+.lrs:dir(rtl) {
+  --dir: -1;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .lrs {
+    --raised: color-mix(in srgb, var(--label) 9%, var(--bg-grouped-secondary));
+  }
+}
+:root[data-theme='dark'] .lrs {
+  --raised: color-mix(in srgb, var(--label) 9%, var(--bg-grouped-secondary));
+}
+@media (max-width: 1023px) {
+  .lrs,
+  .lrs [lang] {
+    --t-body: 400 16px/24px var(--font-sans);
+    --t-go: 600 16px/22px var(--font-sans);
+    --t-name: 650 19px/26px var(--font-sans);
+    --t-kpi: 700 26px/29px var(--font-sans);
+  }
+  .lrs:lang(ar),
+  .lrs [lang]:lang(ar) {
+    --t-body: 400 18px/28px var(--font-sans);
+    --t-go: 600 18px/28px var(--font-sans);
+    --t-name: 650 21px/32px var(--font-sans);
+    --t-kpi: 700 27px/35px var(--font-sans);
+  }
+}
+.lrs {
+  color: var(--label);
+}
+.lrs :where(h1, h2, h3, p, ul, ol, dl, dd, fieldset, legend) {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+.lrs [lang='ar'] {
+  --font-sans: var(--font-arabic);
+}
+.lrs [lang='en'] {
+  --font-sans: var(--font-latin);
+}
+.lrs bdi {
+  max-inline-size: 100%;
+}
+/* The English stack has no Arabic face, so a name that may be Arabic asks for the one that has both. */
+.lrs bdi:not(.lrs-money) {
+  font-family: var(--font-arabic);
+}
+.lrs-money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lrs-money small {
+  font-size: max(0.72em, 12px);
+  font-weight: 550;
+}
+/* A field inside a label shows one ring, on the label. */
+.lrs :where(button, a, input:not(label input), [tabindex]):focus-visible,
+.lrs :where(label):has(> input:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* What is on its way out, held as a picture. */
+.lrs-ghost {
+  position: absolute !important;
+  z-index: 0;
+  margin: 0 !important;
+  animation: none !important;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------- buttons */
+.lrs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 18px;
+  border-radius: var(--radius-xl);
+  background: var(--fill-3);
+  color: var(--label);
+  font: var(--t-go);
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease-out,
+    transform 140ms var(--out);
+}
+.lrs-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.lrs-btn[data-main] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.lrs-btn[aria-disabled='true'] {
+  opacity: 0.72;
+}
+.lrs-btn:disabled {
+  color: var(--label-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lrs-btn:hover:not(:disabled, [data-main]) {
+    background: var(--fill-2);
+  }
+  .lrs-btn[data-main]:hover {
+    background: var(--tint-fill-hover);
+  }
+}
+
+.lrs-pages {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--soft);
+  font: var(--t-seg);
+  font-variant-numeric: tabular-nums;
+}
+.lrs-pages > span {
+  margin-inline-end: 8px;
+}
+.lrs-pages button {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-lg);
+  color: var(--label);
+}
+.lrs-pages button:disabled {
+  color: var(--label-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .lrs-pages button:hover:not(:disabled) {
+    background: var(--fill-4);
+  }
+}
+
+/* ---------------------------------------------- one payment's two fields */
+.lrs-amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  min-inline-size: 0;
+  margin-inline: -8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-lg);
+  direction: ltr;
+  font: var(--t-name);
+  font-variant-numeric: tabular-nums;
+  touch-action: pan-y;
+}
+label.lrs-amount {
+  cursor: ew-resize;
+  transition: background-color 120ms ease-out;
+}
+label.lrs-amount:focus-within {
+  background: var(--fill-3);
+  cursor: text;
+}
+.lrs-amount input {
+  inline-size: calc(var(--ch) * 0.62em + 4px);
+  min-inline-size: 1.4em;
+  max-inline-size: 11em;
+  outline: none;
+  background: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: inherit;
+}
+.lrs-amount input[aria-invalid] {
+  color: var(--sys-red-text);
+}
+.lrs-amount small {
+  font: var(--t-help);
+  font-weight: 550;
+}
+.lrs-amount {
+  position: relative;
+}
+/* Why a typed amount is refused, next to it. */
+.lrs-amount > em {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  padding: 6px 10px;
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow: var(--shadow-popover);
+  color: var(--sys-red-text);
+  font: var(--t-err);
+  white-space: nowrap;
+}
+.lrs-due {
+  flex: 1;
+  color: var(--soft);
+  font: var(--t-row);
+  text-align: end;
+}
+.lrs-days {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.lrs-days input {
+  inline-size: calc(var(--ch) * 0.62em + 8px);
+  outline: none;
+  background: none;
+  color: var(--label);
+  font: var(--t-row);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.lrs-days > span {
+  margin-inline-start: 4px;
+}
+.lrs-days button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 40px;
+  border-radius: var(--radius-md);
+  color: var(--soft);
+}
+.lrs-days button:active {
+  transform: scale(0.92);
+}
+@media (hover: hover) and (pointer: fine) {
+  label.lrs-amount:hover,
+  .lrs-days button:hover {
+    background: var(--fill-4);
+    color: var(--label);
+  }
+}
+@media (max-width: 1023px) {
+  .lrs-days button {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+
+.lrs-hand {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.lrs-hand p {
+  color: var(--sys-orange-text);
+  font: var(--t-err);
+}
+.lrs-hand input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: var(--radius-lg);
+  background: var(--fill-3);
+  color: var(--label);
+  font: 400 15px/22px var(--font-mono);
+}
+
+@media (max-width: 1023px) {
+  .lrs-btn,
+  .lrs-pages button {
+    min-block-size: 44px;
+  }
+  .lrs-pages button {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lrs-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

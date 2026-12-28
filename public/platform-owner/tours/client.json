@@ -1,0 +1,276 @@
+{
+  "portal": "client",
+  "pages": {
+    "/home": {
+      "desktop": {
+        "v": "bffa201c",
+        "h": { "en": 1000, "ar": 1000 },
+        "en": {
+          "tab-today": [492, 6, 60, 44],
+          "tab-workout": [556, 6, 73, 44],
+          "tab-nutrition": [633, 6, 75, 44],
+          "tab-progress": [712, 6, 76, 44],
+          "bell": [1154, 6, 44, 44],
+          "account": [1204, 6, 44, 44],
+          "today-waiting": [32, 139, 1216, 52],
+          "today-workout": [32, 211, 701, 386],
+          "today-nutrition": [753, 211, 495, 386],
+          "today-progress": [32, 617, 701, 228],
+          "today-subscription": [753, 617, 495, 228]
+        },
+        "ar": {
+          "tab-today": [702, 6, 65, 44],
+          "tab-workout": [635, 6, 63, 44],
+          "tab-nutrition": [580, 6, 51, 44],
+          "tab-progress": [514, 6, 62, 44],
+          "bell": [82, 6, 44, 44],
+          "account": [32, 6, 44, 44],
+          "today-waiting": [32, 146, 1216, 52],
+          "today-workout": [547, 218, 701, 392],
+          "today-nutrition": [32, 218, 495, 392],
+          "today-progress": [547, 630, 701, 234],
+          "today-subscription": [32, 630, 495, 234]
+        }
+      },
+      "phone": {
+        "v": "d9c2c8d1",
+        "bare": 1,
+        "h": { "en": 1474, "ar": 1492 },
+        "en": {
+          "tab-today": [8, 720, 91, 54],
+          "tab-workout": [103, 720, 91, 54],
+          "tab-nutrition": [197, 720, 91, 54],
+          "tab-progress": [292, 720, 91, 54],
+          "bell": [280, 6, 44, 44],
+          "account": [330, 6, 44, 44],
+          "today-waiting": [16, 143, 358, 128],
+          "today-workout": [16, 286, 358, 260],
+          "today-nutrition": [16, 562, 358, 336],
+          "today-progress": [16, 915, 358, 240],
+          "today-subscription": [16, 1171, 358, 175]
+        },
+        "ar": {
+          "tab-today": [292, 720, 91, 54],
+          "tab-workout": [197, 720, 91, 54],
+          "tab-nutrition": [103, 720, 91, 54],
+          "tab-progress": [8, 720, 91, 54],
+          "bell": [66, 6, 44, 44],
+          "account": [16, 6, 44, 44],
+          "today-waiting": [16, 154, 358, 130],
+          "today-workout": [16, 300, 358, 260],
+          "today-nutrition": [16, 576, 358, 342],
+          "today-progress": [16, 935, 358, 228],
+          "today-subscription": [16, 1179, 358, 185]
+        }
+      }
+    },
+    "/plans/workout": {
+      "desktop": {
+        "v": "886f783b",
+        "h": { "en": 1161, "ar": 1243 },
+        "en": {
+          "tab-today": [492, 6, 60, 44],
+          "tab-workout": [556, 6, 73, 44],
+          "tab-nutrition": [633, 6, 75, 44],
+          "tab-progress": [712, 6, 76, 44],
+          "bell": [1154, 6, 44, 44],
+          "account": [1204, 6, 44, 44],
+          "plan-download": [1006, 144, 162, 44],
+          "plan-notes": [112, 279, 1056, 79],
+          "workout-days": [112, 390, 1056, 60],
+          "workout-exercises": [112, 611, 1056, 470]
+        },
+        "ar": {
+          "tab-today": [702, 6, 65, 44],
+          "tab-workout": [635, 6, 63, 44],
+          "tab-nutrition": [580, 6, 51, 44],
+          "tab-progress": [514, 6, 62, 44],
+          "bell": [82, 6, 44, 44],
+          "account": [32, 6, 44, 44],
+          "plan-download": [112, 154, 118, 44],
+          "plan-notes": [112, 306, 1056, 85],
+          "workout-days": [112, 423, 1056, 70],
+          "workout-exercises": [112, 662, 1056, 500]
+        }
+      },
+      "phone": {
+        "v": "2164881e",
+        "bare": 1,
+        "h": { "en": 1513, "ar": 1565 },
+        "en": {
+          "tab-today": [8, 720, 91, 54],
+          "tab-workout": [103, 720, 91, 54],
+          "tab-nutrition": [197, 720, 91, 54],
+          "tab-progress": [292, 720, 91, 54],
+          "bell": [280, 6, 44, 44],
+          "account": [330, 6, 44, 44],
+          "plan-download": [16, 281, 158, 44],
+          "plan-notes": [16, 345, 358, 109],
+          "workout-days": [16, 474, 358, 70],
+          "workout-exercises": [16, 738, 358, 647]
+        },
+        "ar": {
+          "tab-today": [292, 720, 91, 54],
+          "tab-workout": [197, 720, 91, 54],
+          "tab-nutrition": [103, 720, 91, 54],
+          "tab-progress": [8, 720, 91, 54],
+          "bell": [66, 6, 44, 44],
+          "account": [16, 6, 44, 44],
+          "plan-download": [256, 301, 118, 44],
+          "plan-notes": [16, 365, 358, 115],
+          "workout-days": [16, 500, 358, 82],
+          "workout-exercises": [16, 782, 358, 655]
+        }
+      }
+    },
+    "/plans/nutrition": {
+      "desktop": {
+        "v": "e1625f1d",
+        "h": { "en": 1121, "ar": 1158 },
+        "en": {
+          "tab-today": [492, 6, 60, 44],
+          "tab-workout": [556, 6, 73, 44],
+          "tab-nutrition": [633, 6, 75, 44],
+          "tab-progress": [712, 6, 76, 44],
+          "bell": [1154, 6, 44, 44],
+          "account": [1204, 6, 44, 44],
+          "plan-download": [1006, 118, 162, 44],
+          "plan-notes": [112, 228, 1056, 79],
+          "nutrition-days": [112, 339, 1056, 60],
+          "nutrition-meals": [112, 419, 1056, 622]
+        },
+        "ar": {
+          "tab-today": [702, 6, 65, 44],
+          "tab-workout": [635, 6, 63, 44],
+          "tab-nutrition": [580, 6, 51, 44],
+          "tab-progress": [514, 6, 62, 44],
+          "bell": [82, 6, 44, 44],
+          "account": [32, 6, 44, 44],
+          "plan-download": [112, 124, 118, 44],
+          "plan-notes": [112, 244, 1056, 85],
+          "nutrition-days": [112, 362, 1056, 70],
+          "nutrition-meals": [112, 452, 1056, 626]
+        }
+      },
+      "phone": {
+        "v": "2ec8706c",
+        "bare": 1,
+        "h": { "en": 1514, "ar": 1577 },
+        "en": {
+          "tab-today": [8, 720, 91, 54],
+          "tab-workout": [103, 720, 91, 54],
+          "tab-nutrition": [197, 720, 91, 54],
+          "tab-progress": [292, 720, 91, 54],
+          "bell": [280, 6, 44, 44],
+          "account": [330, 6, 44, 44],
+          "plan-download": [16, 247, 158, 44],
+          "plan-notes": [16, 311, 358, 109],
+          "nutrition-days": [16, 440, 358, 70],
+          "nutrition-meals": [16, 530, 358, 857]
+        },
+        "ar": {
+          "tab-today": [292, 720, 91, 54],
+          "tab-workout": [197, 720, 91, 54],
+          "tab-nutrition": [103, 720, 91, 54],
+          "tab-progress": [8, 720, 91, 54],
+          "bell": [66, 6, 44, 44],
+          "account": [16, 6, 44, 44],
+          "plan-download": [256, 260, 118, 44],
+          "plan-notes": [16, 324, 358, 115],
+          "nutrition-days": [16, 459, 358, 82],
+          "nutrition-meals": [16, 561, 358, 888]
+        }
+      }
+    },
+    "/progress": {
+      "desktop": {
+        "v": "605567c3",
+        "h": { "en": 1538, "ar": 1563 },
+        "en": {
+          "tab-today": [492, 6, 60, 44],
+          "tab-workout": [556, 6, 73, 44],
+          "tab-nutrition": [633, 6, 75, 44],
+          "tab-progress": [712, 6, 76, 44],
+          "bell": [1154, 6, 44, 44],
+          "account": [1204, 6, 44, 44],
+          "progress-measurements": [32, 206, 1216, 769]
+        },
+        "ar": {
+          "tab-today": [702, 6, 65, 44],
+          "tab-workout": [635, 6, 63, 44],
+          "tab-nutrition": [580, 6, 51, 44],
+          "tab-progress": [514, 6, 62, 44],
+          "bell": [82, 6, 44, 44],
+          "account": [32, 6, 44, 44],
+          "progress-measurements": [32, 216, 1216, 781]
+        }
+      },
+      "phone": {
+        "v": "5f716cd9",
+        "bare": 1,
+        "h": { "en": 1900, "ar": 1900 },
+        "en": {
+          "tab-today": [8, 720, 91, 54],
+          "tab-workout": [103, 720, 91, 54],
+          "tab-nutrition": [197, 720, 91, 54],
+          "tab-progress": [292, 720, 91, 54],
+          "bell": [280, 6, 44, 44],
+          "account": [330, 6, 44, 44],
+          "progress-measurements": [16, 161, 358, 1547]
+        },
+        "ar": {
+          "tab-today": [292, 720, 91, 54],
+          "tab-workout": [197, 720, 91, 54],
+          "tab-nutrition": [103, 720, 91, 54],
+          "tab-progress": [8, 720, 91, 54],
+          "bell": [66, 6, 44, 44],
+          "account": [16, 6, 44, 44],
+          "progress-measurements": [16, 192, 358, 1569]
+        }
+      }
+    },
+    "/account/settings": {
+      "desktop": {
+        "v": "a67ff91c",
+        "h": { "en": 1000, "ar": 1000 },
+        "en": {
+          "tab-today": [492, 6, 60, 44],
+          "tab-workout": [556, 6, 73, 44],
+          "tab-nutrition": [633, 6, 75, 44],
+          "tab-progress": [712, 6, 76, 44],
+          "bell": [1154, 6, 44, 44],
+          "account": [1204, 6, 44, 44]
+        },
+        "ar": {
+          "tab-today": [702, 6, 65, 44],
+          "tab-workout": [635, 6, 63, 44],
+          "tab-nutrition": [580, 6, 51, 44],
+          "tab-progress": [514, 6, 62, 44],
+          "bell": [82, 6, 44, 44],
+          "account": [32, 6, 44, 44]
+        }
+      },
+      "phone": {
+        "v": "8ab4dfe5",
+        "bare": 1,
+        "h": { "en": 1265, "ar": 1320 },
+        "en": {
+          "tab-today": [8, 720, 91, 54],
+          "tab-workout": [103, 720, 91, 54],
+          "tab-nutrition": [197, 720, 91, 54],
+          "tab-progress": [292, 720, 91, 54],
+          "bell": [280, 6, 44, 44],
+          "account": [330, 6, 44, 44]
+        },
+        "ar": {
+          "tab-today": [292, 720, 91, 54],
+          "tab-workout": [197, 720, 91, 54],
+          "tab-nutrition": [103, 720, 91, 54],
+          "tab-progress": [8, 720, 91, 54],
+          "bell": [66, 6, 44, 44],
+          "account": [16, 6, 44, 44]
+        }
+      }
+    }
+  }
+}

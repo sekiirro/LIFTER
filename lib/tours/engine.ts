@@ -87,14 +87,84 @@ export function placeTooltip(
       return { x: target.x + target.width + pad, y: clampY(cy), side };
     case 'left':
       return { x: target.x - pad - card.width, y: clampY(cy), side };
-    default:
-      // Nothing fits (small screens, huge targets): dock the card at the bottom edge.
-      return {
-        x: clampX(cx),
-        y: clampY(viewport.height - card.height - EDGE),
-        side: 'bottom',
-      };
+    default: {
+      // Nothing fits beside it (small screens, tall targets): the corner or edge that covers least of the target.
+      const docks = [
+        {
+          x: clampX(cx),
+          y: clampY(viewport.height - card.height - EDGE),
+          side: 'bottom' as const,
+        },
+        { x: clampX(cx), y: clampY(EDGE), side: 'top' as const },
+        {
+          x: clampX(rtl ? EDGE : viewport.width),
+          y: clampY(viewport.height - card.height - EDGE),
+          side: 'bottom' as const,
+        },
+        {
+          x: clampX(rtl ? viewport.width : EDGE),
+          y: clampY(viewport.height - card.height - EDGE),
+          side: 'bottom' as const,
+        },
+      ];
+      // Something nearly as tall as the screen keeps its beginning: that is where its name is.
+      if (target.height > viewport.height * 0.6) return docks[0]!;
+      return docks.reduce((best, dock) =>
+        covered(target, dock, card) < covered(target, best, card) - 1
+          ? dock
+          : best,
+      );
+    }
   }
+}
+
+/** How much of the target a card at this place would hide, in square pixels. */
+export function covered(
+  target: Rect,
+  at: { x: number; y: number },
+  card: Size,
+): number {
+  const w =
+    Math.min(target.x + target.width, at.x + card.width) -
+    Math.max(target.x, at.x);
+  const h =
+    Math.min(target.y + target.height, at.y + card.height) -
+    Math.max(target.y, at.y);
+  return w > 0 && h > 0 ? w * h : 0;
+}
+
+/** A rounded rectangle as a path, its corners never larger than its half. */
+export function roundRect(
+  { x, y, width, height }: Rect,
+  radius: number,
+): string {
+  const w = Math.max(0, width);
+  const h = Math.max(0, height);
+  const r = Math.max(0, Math.min(radius, w / 2, h / 2));
+  const f = (v: number) => Math.round(v * 100) / 100;
+  return `M${f(x + r)} ${f(y)}H${f(x + w - r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + w)} ${f(y + r)}V${f(y + h - r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + w - r)} ${f(y + h)}H${f(x + r)}A${f(r)} ${f(r)} 0 0 1 ${f(x)} ${f(y + h - r)}V${f(y + r)}A${f(r)} ${f(r)} 0 0 1 ${f(x + r)} ${f(y)}Z`;
+}
+
+/** Everything except the lit place, for an evenodd clip: presses pass through the opening and nowhere else. */
+export function veilPath(size: Size, hole: Rect, radius: number): string {
+  return `M0 0H${size.width}V${size.height}H0Z${roundRect(hole, radius)}`;
+}
+
+/** The part of a target that can be seen, given everything that clips it. Null when none of it can. */
+export function visiblePart(target: Rect, clips: readonly Rect[]): Rect | null {
+  let left = target.x;
+  let top = target.y;
+  let right = target.x + target.width;
+  let bottom = target.y + target.height;
+  for (const c of clips) {
+    left = Math.max(left, c.x);
+    top = Math.max(top, c.y);
+    right = Math.min(right, c.x + c.width);
+    bottom = Math.min(bottom, c.y + c.height);
+  }
+  return right - left > 1 && bottom - top > 1
+    ? { x: left, y: top, width: right - left, height: bottom - top }
+    : null;
 }
 
 /** The spotlight hole around a target (or a zero hole in the middle when there is none). */

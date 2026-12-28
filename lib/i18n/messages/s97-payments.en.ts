@@ -138,4 +138,5 @@ export const s97PaymentsEn = {
   's97.pay.errConflict':
     'This request was already used for different details. Close and reopen.',
   's97.pay.errUnavailable': 'Could not confirm the payment. Retrying is safe.',
+  's97.pay.event.upgrade': 'Upgraded to {name}',
 };

@@ -2110,4 +2110,25 @@ export const ar = {
   ...s93FoodAr,
   ...s93ExAr,
   ...s93LbAr,
+  'registration.workspace_full':
+    'كل أماكن العملاء في المساحة محجوزة، فالروابط الجديدة واقفة. الروابط اللي اتبعتت لسه شغالة.',
+  'clientSignup.workspaceFull':
+    'مفيش أماكن فاضية دلوقتي، فالتسجيل ما اتبعتش. التواصل مع الكوتش هو الخطوة الجاية، والرابط هيفضل شغال لو فضي مكان قبل ما ينتهي.',
+  'branding.clash.title': '{who} نشر تغيير وإنت بتعدّل',
+  'branding.clash.why':
+    'إنتوا الاتنين غيّرتوا نفس الحاجة. لسه مفيش حاجة من عندك اتنشرت. اختار الناس تشوف إيه.',
+  'branding.clash.live': 'المنشور دلوقتي',
+  'branding.clash.mine': 'بتاعك',
+  'branding.clash.go': 'انشر الاختيار',
+  'branding.clash.took': 'مفيش حاجة اتغيّرت. المنشور زي ما هو.',
+  'branding.clash.colour': 'اللون',
+  'branding.clash.logo': 'اللوجو',
+  'branding.clash.banner': 'البانر',
+  'nutritionPlan.everyDay': 'كل يوم',
+  'nutritionPlan.trainingOnly': 'لأيام التمرين بس',
+  'workforce.payroll.input.reasonRequired': 'اكتب السبب الأول.',
+  'workforce.compensation.own.adjustments': 'مرتبك اتغيّر ليه',
+  'workforce.compensation.own.noReason': 'مفيش سبب مكتوب',
+  'workforce.compensation.own.adjustmentsError':
+    'الأسباب ماحمّلتش. حدّث الصفحة وجرّب تاني.',
 } as const;

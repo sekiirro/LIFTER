@@ -155,6 +155,8 @@ export type BasisSnapshotEntry = {
     fat: string;
     fiber: string | null;
   };
+  /** What the food is known to contain, when it was asked for with it. For reading on screen, never kept in a plan. */
+  known?: { contains: unknown; diet: unknown };
 };
 
 export type ServingSnapshotEntry = {
@@ -430,4 +432,40 @@ export function computeAlternativeValues(
     }
   }
   return out;
+}
+
+/**
+ * Derives full-day and rest-day totals from exact persisted meal totals without
+ * changing `ComputedValues` or `algorithmVersion`. Rest-day totals exclude
+ * meals marked `trainingOnly: true`.
+ */
+export function computeDayVariantTotals(
+  meals: readonly NutritionMeal[],
+  mealValues: Record<string, MacroSet | undefined>,
+): {
+  hasTrainingOnly: boolean;
+  full: MacroSet;
+  rest: MacroSet;
+  trainingOnly: MacroSet;
+} {
+  const allSets: MacroSet[] = [];
+  const restSets: MacroSet[] = [];
+  const trainingOnlySets: MacroSet[] = [];
+  let hasTrainingOnly = false;
+  for (const meal of meals) {
+    const value = mealValues[meal.id];
+    if (value) allSets.push(value);
+    if (meal.trainingOnly === true) {
+      hasTrainingOnly = true;
+      if (value) trainingOnlySets.push(value);
+    } else if (value) {
+      restSets.push(value);
+    }
+  }
+  return {
+    hasTrainingOnly,
+    full: sumMacroSets(allSets),
+    rest: sumMacroSets(restSets),
+    trainingOnly: sumMacroSets(trainingOnlySets),
+  };
 }

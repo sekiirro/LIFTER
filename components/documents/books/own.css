@@ -1,0 +1,316 @@
+/* A workspace's own pages. Left and right are the page's own: its clear space does not turn round with the language. */
+.bx[data-book='own'] {
+  font-family: 'BxReadex', sans-serif;
+  font-size: 15.5px;
+  font-weight: 300;
+  line-height: 1.45;
+  --quiet: color-mix(in oklab, currentColor 74%, transparent);
+  --soft: var(--quiet);
+  --num: 13px;
+  --small: 13px;
+  --sum: 13.5px;
+  --name: 18px;
+  --day: currentColor;
+  background: none;
+}
+.bx[data-book='own']:lang(ar) {
+  line-height: 1.6;
+}
+.bx .ow-sheet {
+  position: absolute;
+  inset: 0;
+}
+/* A hair larger than the page, so a dark picture leaves no white line where the sheet is rounded. */
+.bx .ow-art {
+  position: absolute;
+  inset: 0;
+  inline-size: calc(100% + 1px);
+  block-size: calc(100% + 1px);
+  max-inline-size: none;
+}
+.bx
+  :is(
+    .ow-title,
+    .ow-pad,
+    .ow-note,
+    .ow-again,
+    .ow-open,
+    .ow-move,
+    .ow-meal,
+    .ow-food,
+    .ow-end,
+    .ow-numbers,
+    .ow-foot
+  ) {
+  padding-inline: var(--l) var(--r);
+}
+.bx:dir(rtl)
+  :is(
+    .ow-title,
+    .ow-pad,
+    .ow-note,
+    .ow-again,
+    .ow-open,
+    .ow-move,
+    .ow-meal,
+    .ow-food,
+    .ow-end,
+    .ow-numbers,
+    .ow-foot
+  ) {
+  padding-inline: var(--r) var(--l);
+}
+.bx[data-book='own'] :is(b, strong) {
+  font-weight: 500;
+}
+.bx[data-book='own'] small {
+  font-size: 13px;
+  color: var(--quiet);
+}
+
+.bx .ow-cover {
+  position: absolute;
+  inset: 0 var(--r) calc(var(--b) + 8px) var(--l);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.bx .ow-cover h1,
+.bx .ow-open h1 {
+  font-size: 38px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.bx:lang(ar) :is(.ow-cover, .ow-open) h1 {
+  line-height: 1.38;
+  letter-spacing: 0;
+}
+.bx :is(.ow-cover, .ow-open) h1[data-size='mid'] {
+  font-size: 31px;
+}
+.bx :is(.ow-cover, .ow-open) h1[data-size='long'] {
+  font-size: 25px;
+}
+.bx .ow-cover p {
+  margin-block-start: 12px;
+  font-size: 19px;
+}
+.bx .ow-cover small {
+  margin-block-start: 4px;
+  font-size: 14.5px;
+  color: inherit;
+}
+
+.bx .ow-title {
+  padding-block-end: 16px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.bx:lang(ar) .ow-title {
+  line-height: 1.45;
+}
+.bx .ow-line {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: baseline;
+  padding-block: 7px;
+  font-size: 17px;
+}
+.bx .ow-pad[data-many] .ow-line {
+  padding-block: 3px;
+  font-size: 16px;
+}
+.bx .ow-line small {
+  display: block;
+}
+.bx .ow-line em {
+  font-style: normal;
+}
+.bx .ow-line[data-rest] {
+  color: var(--quiet);
+}
+.bx .ow-more {
+  padding-block-start: 12px;
+}
+.bx .ow-note {
+  padding-block-end: 12px;
+}
+.bx .ow-note p {
+  line-height: 1.55;
+}
+.bx:lang(ar) .ow-note p {
+  line-height: 1.7;
+}
+.bx .ow-note h2 {
+  font-size: 17.5px;
+  font-weight: 500;
+}
+.bx .ow-again {
+  padding-block-end: 8px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+
+/* The day's name stands at the foot of the opening's clear space, as a title stands on a chapter page. */
+.bx .ow-open {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  block-size: var(--oh);
+  padding-block: var(--ot) 6px;
+}
+.bx .ow-open[data-plain] {
+  display: block;
+  block-size: auto;
+  padding-block: var(--t) 14px;
+}
+.bx .ow-open > p {
+  margin-block-start: 5px;
+}
+.bx .ow-macros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-size: 14px;
+}
+
+.bx .ow-meal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 14px;
+  padding-block: 26px 4px;
+}
+.bx .ow-meal h2 {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.bx:lang(ar) .ow-meal h2 {
+  line-height: 1.45;
+}
+.bx .ow-meal small {
+  grid-column: 1 / -1;
+}
+.bx .ow-food {
+  padding-block-start: 6px;
+}
+.bx .ow-food p {
+  display: grid;
+  grid-template-columns: minmax(74px, min-content) minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+}
+.bx .ow-food [data-or] {
+  font-size: 14.5px;
+  color: var(--quiet);
+}
+.bx[data-book='own'] .ow-food [data-or] b {
+  font-weight: 300;
+}
+.bx .ow-end {
+  padding-block-start: 8px;
+}
+
+.bx .ow-move {
+  padding-block-start: 24px;
+}
+.bx .ow-move h2 {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  align-items: baseline;
+  font-size: 19.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.bx .ow-move > div {
+  padding-inline-start: 26px;
+}
+.bx .ow-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  align-items: baseline;
+}
+.bx .ow-do strong {
+  font-size: 19px;
+}
+.bx .ow-loads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.bx .ow-loads > span {
+  color: var(--quiet);
+}
+.bx .ow-say {
+  padding-block-start: 4px;
+  line-height: 1.5;
+}
+.bx .ow-ors {
+  padding-block-start: 5px;
+}
+.bx .ow-ors small {
+  display: block;
+}
+/* A long note stands by itself, and the replacements after it, where the rest of its exercise stands. */
+.bx-piece > :is(.ow-ors, .ow-note[data-under]) {
+  padding-inline: calc(var(--l) + 26px) var(--r);
+}
+.bx:dir(rtl) .bx-piece > :is(.ow-ors, .ow-note[data-under]) {
+  padding-inline: calc(var(--r) + 26px) var(--l);
+}
+.bx .ow-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.bx .ow-link svg {
+  inline-size: 9px;
+  block-size: 9px;
+  margin-inline-start: 6px;
+  fill: currentColor;
+}
+.bx:lang(ar) .ow-link svg {
+  transform: scaleX(-1);
+}
+
+.bx .ow-numbers-title p {
+  padding-inline: var(--l) var(--r);
+  margin-block-start: -10px;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.bx:dir(rtl) .ow-numbers-title p {
+  padding-inline: var(--r) var(--l);
+}
+.bx:lang(ar) .ow-numbers thead th:first-child {
+  line-height: 1.6;
+}
+.bx .ow-numbers :is(td, thead th:not(:first-child)) {
+  inline-size: 44px;
+}
+.bx .ow-foot {
+  position: absolute;
+  inset: auto 0 calc(var(--b) + 1px);
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--quiet);
+}
+/* This face is wide: "Protein" needs a little more than the other books give it, or it touches "kcal". */
+.bx[data-book='own'] .bx-numbers :is(td, thead th):nth-child(3) {
+  inline-size: 62px;
+}
+/* A plan's name may be long, and in the other language. */
+.bx .ow-cover h1[data-size='full'] {
+  font-size: 21px;
+}
+.bx :is(.ow-cover, .ow-open) h1[data-script='ar'] {
+  line-height: 1.38;
+  letter-spacing: 0;
+}

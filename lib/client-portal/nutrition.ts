@@ -1,6 +1,7 @@
 import type { NutritionExportProjection } from '../plans/nutrition/export';
 import {
   computeAlternativeValues,
+  computeDayVariantTotals,
   displayCalories,
   displayMacroGrams,
   snapshotMapKey,
@@ -52,6 +53,7 @@ export type MealView = {
   name: Bilingual;
   note: string | null;
   recipeUrl: string | null;
+  trainingOnly: boolean;
   macros: MacroDisplay | null;
   items: ItemView[];
 };
@@ -66,6 +68,7 @@ export type DayView = {
   } | null;
   note: string | null;
   macros: MacroDisplay | null;
+  restMacros: MacroDisplay | null;
   meals: MealView[];
 };
 
@@ -154,6 +157,7 @@ export function nutritionView(
     name: bilingual(meal.name),
     note: meal.note,
     recipeUrl: meal.recipeUrl,
+    trainingOnly: meal.trainingOnly === true,
     macros: display(values.meals?.[meal.id]),
     items: meal.items.map((item) => {
       const base = entryFor(
@@ -213,6 +217,11 @@ export function nutritionView(
     };
   };
 
+  const restDisplay = (meals: NutritionMeal[]): MacroDisplay | null => {
+    const variants = computeDayVariantTotals(meals, values.meals ?? {});
+    return variants.hasTrainingOnly ? display(variants.rest) : null;
+  };
+
   const days: DayView[] =
     document.structure === 'single_day'
       ? [
@@ -222,6 +231,7 @@ export function nutritionView(
             dayType: dayTypeView(document.implicitDayTypeId),
             note: null,
             macros: display(values.days?.['0']),
+            restMacros: restDisplay(document.meals ?? []),
             meals: (document.meals ?? []).map(mealView),
           },
         ]
@@ -234,6 +244,7 @@ export function nutritionView(
             dayType: dayTypeView(day.dayTypeId),
             note: day.note ?? null,
             macros: display(values.days?.[String(day.dayIndex)]),
+            restMacros: restDisplay(day.meals ?? []),
             meals: (day.meals ?? []).map(mealView),
           }));
 

@@ -1,0 +1,25 @@
+/* Image Compare token map (adapted 21st chatcn component → Apple tokens). */
+[data-slot='image-compare'] {
+  --chatcn-accent: var(--tint);
+  --chatcn-alpha-400: color-mix(in srgb, var(--label) 10%, transparent);
+  --chatcn-alpha-500: color-mix(in srgb, var(--label) 14%, transparent);
+  --chatcn-alpha-600: color-mix(in srgb, var(--label) 20%, transparent);
+  --chatcn-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --chatcn-ease-out-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --chatcn-fg-muted: var(--label-2);
+  --chatcn-fg-subtle: var(--label-3);
+  --chatcn-fill: var(--fill-4);
+  --chatcn-on-media: #fff;
+  --chatcn-on-media-shadow: rgb(0 0 0 / 0.55);
+  --chatcn-press-scale-icon: 0.94;
+  --chatcn-radius-lg: 14px;
+  --chatcn-radius-sm: 8px;
+  --chatcn-shadow-md:
+    0 0 0 1px rgb(0 0 0 / 0.06), 0 2px 4px -1px rgb(0 0 0 / 0.06),
+    0 8px 16px -4px rgb(0 0 0 / 0.12);
+  --chatcn-surface: var(--bg-grouped-secondary);
+}
+[data-slot='image-compare'] .chatcn-focus:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}

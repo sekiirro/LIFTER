@@ -113,4 +113,8 @@ export const s99TemplatesAr = {
   's99.tpl.assignFailed': 'المسودة ما اتعملتش. مفيش حاجة اتغيّرت عند العميل.',
   's99.tpl.loadFailed': 'ما اتحمّلش. جرّب تاني.',
   's99.tpl.loading': 'بنحمّل القوالب',
+  's99.tpl.sendImpact':
+    'هتتضاف مسودة باسم “{name}” عند {client}. مش هتوصله غير لما تنشرها، وتعديل القالب بعد كده مش هيغيّرها.',
+  's99.tpl.sendOpen': 'افتحها',
+  's99.tpl.sendDone': 'المسودة اتعملت',
 } as const;

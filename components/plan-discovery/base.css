@@ -1,0 +1,1066 @@
+/* Nutrition templates: type, surfaces and the pieces everything on the page is made of. Scoped to .nt and what it opens.
+   Colours, radii: shipped tokens. Type: LIFTER v5 roles (RC2 candidates). Surfaces and light: the approved Dashboard, Approvals and Studio pages. */
+.nt,
+.nt-menu,
+.nt-window,
+.pd-edit,
+.nt-notices {
+  --t-page: 700 30px/36px var(--font-sans);
+  --t-section: 650 20px/26px var(--font-sans);
+  --t-panel: 650 17px/22px var(--font-sans);
+  --t-card: 650 16px/21px var(--font-sans);
+  --t-figure: 700 30px/34px var(--font-sans);
+  --t-body: 400 15px/22px var(--font-sans);
+  --t-item: 500 14px/19px var(--font-sans);
+  --t-small: 400 14px/20px var(--font-sans);
+  --t-go: 600 15px/20px var(--font-sans);
+  --t-soft: 600 14px/19px var(--font-sans);
+  --t-meta: 400 13px/18px var(--font-sans);
+  --t-badge: 650 13px/18px var(--font-sans);
+  --t-tab: 550 15px/20px var(--font-sans);
+  --t-num: 700 20px/26px var(--font-sans);
+  --t-ask: 500 20px/30px var(--font-sans);
+  --track-page: -0.4px;
+  --card: var(--bg-grouped-secondary);
+  --soft: var(--label-2-solid);
+  --cast: var(--label);
+  --shade: var(--label);
+  --strong: color-mix(in srgb, var(--label) 72%, var(--card));
+  --hair: color-mix(in srgb, var(--label) 8%, transparent);
+  --well: color-mix(in srgb, var(--label) 5%, var(--card));
+  --tray: color-mix(in srgb, var(--label) 8%, transparent);
+  --wash: color-mix(in oklab, var(--tint-fill) 10%, var(--card));
+  --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--shade));
+  --cloth: linear-gradient(165deg in oklab, var(--tint-fill), var(--deep));
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 7%, transparent),
+    0 1px 1px color-mix(in srgb, var(--cast) 3%, transparent),
+    0 3px 6px -2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--cast) 12%, transparent);
+  --lift-up:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 11%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 6px 12px -4px color-mix(in srgb, var(--cast) 8%, transparent),
+    0 22px 40px -18px color-mix(in srgb, var(--cast) 22%, transparent);
+  --out: cubic-bezier(0.22, 1, 0.36, 1);
+  --in: cubic-bezier(0.23, 1, 0.32, 1);
+  color: var(--label);
+}
+:is(.nt, .nt-menu, .nt-window, .pd-edit, .nt-notices):lang(ar) {
+  --t-page: 700 32px/44px var(--font-sans);
+  --t-section: 650 22px/32px var(--font-sans);
+  --t-panel: 650 19px/29px var(--font-sans);
+  --t-card: 650 18px/27px var(--font-sans);
+  --t-figure: 700 31px/40px var(--font-sans);
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-item: 500 16px/25px var(--font-sans);
+  --t-small: 400 16px/24px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-soft: 600 16px/25px var(--font-sans);
+  --t-meta: 400 14px/22px var(--font-sans);
+  --t-badge: 650 14px/22px var(--font-sans);
+  --t-tab: 550 17px/26px var(--font-sans);
+  --t-num: 700 20px/28px var(--font-sans);
+  --t-ask: 500 22px/34px var(--font-sans);
+  --track-page: 0;
+}
+[data-theme='dark'] :is(.nt, .nt-menu, .nt-window, .pd-edit, .nt-notices) {
+  --shade: var(--bg);
+  --cast: var(--bg);
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+  --lift-up:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 13%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+    0 20px 40px -20px var(--bg);
+  --well: color-mix(in srgb, var(--label) 9%, var(--card));
+  --tray: color-mix(in srgb, var(--label) 12%, transparent);
+  --wash: color-mix(in oklab, var(--tint-fill) 26%, var(--card));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])
+    :is(.nt, .nt-menu, .nt-window, .pd-edit, .nt-notices) {
+    --shade: var(--bg);
+    --cast: var(--bg);
+    --lift:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+    --lift-up:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 13%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+      0 20px 40px -20px var(--bg);
+    --well: color-mix(in srgb, var(--label) 9%, var(--card));
+    --tray: color-mix(in srgb, var(--label) 12%, transparent);
+    --wash: color-mix(in oklab, var(--tint-fill) 26%, var(--card));
+  }
+}
+:is(.nt, .nt-window, .pd-edit):not(:lang(ar)) bdi {
+  font-family: 'SF Pro', var(--font-arabic);
+}
+.nt {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  max-inline-size: 1560px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: 24px 32px 40px;
+  font: var(--t-body);
+}
+#pd-layer.nt {
+  display: contents;
+}
+:where(.nt, .nt-window, .pd-edit)
+  :where(h1, h2, h3, h4, p, ul, ol, dl, dd, fieldset) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+:where(.nt, .nt-menu, .nt-window, .pd-edit, .nt-notices)
+  :where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.nt, .nt-window, .pd-edit) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+}
+:is(.nt, .nt-window, .pd-edit) button:disabled {
+  cursor: default;
+}
+:is(.nt, .nt-window, .pd-edit) :is(button, a, input):focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.nt svg {
+  flex: none;
+}
+.nt bdi,
+.nt-roll {
+  font-variant-numeric: tabular-nums;
+}
+.nt-goal path {
+  stroke-dasharray: 1;
+}
+.nt-goal-word .nt-goal {
+  color: var(--g-ink);
+}
+
+/* ------------------------------------------------------------- controls */
+.nt-go,
+.nt-soft,
+.nt-plain {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-block-size: 40px;
+  padding: 6px 18px !important;
+  border-radius: var(--radius-capsule);
+  font: var(--t-go) !important;
+  white-space: nowrap;
+  transition:
+    scale 140ms var(--in),
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+:is(.nt-go, .nt-soft, .nt-plain, .nt-icon):active {
+  scale: 0.97;
+}
+.nt-go {
+  background: var(--tint-fill) !important;
+  color: var(--on-tint) !important;
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 34%, transparent),
+    0 6px 14px -8px color-mix(in srgb, var(--deep) 80%, transparent);
+}
+.nt-go:disabled {
+  opacity: 0.45;
+}
+.nt-soft {
+  background: var(--tray) !important;
+  font: var(--t-soft) !important;
+  padding-inline: 16px !important;
+}
+.nt-plain {
+  color: var(--tint-text) !important;
+}
+@media (hover: hover) {
+  .nt-go:hover:not(:disabled) {
+    background: var(--tint-fill-hover) !important;
+  }
+  .nt-soft:hover,
+  .nt-icon:hover {
+    background: color-mix(in srgb, var(--label) 12%, transparent) !important;
+  }
+  .nt-plain:hover {
+    background: var(--wash) !important;
+  }
+}
+.nt-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-lg);
+  color: var(--strong) !important;
+  transition:
+    scale 140ms var(--in),
+    background-color 140ms ease;
+}
+.nt-icon[data-solid] {
+  background: var(--tray);
+  border-radius: var(--radius-capsule);
+  inline-size: 40px;
+  block-size: 40px;
+}
+.nt-star[aria-pressed='true'] {
+  color: var(--sys-orange) !important;
+}
+.nt-star[aria-pressed='true'] svg {
+  fill: currentcolor;
+  animation: nt-pop 360ms var(--out);
+}
+@keyframes nt-pop {
+  from {
+    scale: 0.6;
+    rotate: -18deg;
+  }
+}
+.nt-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-xl);
+  background: var(--tray);
+}
+.nt-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.nt-week button {
+  display: grid;
+  grid-template-rows: 9px 1fr;
+  overflow: hidden;
+  block-size: 40px;
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 12%, transparent);
+  text-align: center;
+  transition:
+    box-shadow 160ms ease,
+    translate 200ms var(--out);
+}
+.nt-week i {
+  background: color-mix(in srgb, var(--label) 10%, transparent);
+}
+.nt-week b {
+  align-self: center;
+  font: var(--t-item);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.nt-week [aria-selected='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--label);
+  translate: 0 -2px;
+}
+.nt-week [aria-selected='true'] i {
+  background: var(--label);
+}
+@media (hover: hover) {
+  .nt-week button:hover {
+    translate: 0 -2px;
+  }
+}
+.nt-seg button {
+  min-block-size: 34px;
+  padding-inline: 12px;
+  border-radius: 9px;
+  font: var(--t-soft);
+  color: var(--soft);
+  text-align: center;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.nt-seg :is([aria-selected='true'], [aria-pressed='true']) {
+  background: var(--card);
+  color: var(--label);
+  box-shadow: var(--lift);
+}
+
+/* ----------------------------------------------------------------- head */
+.nt-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nt-head > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+.nt-head h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+  text-wrap: balance;
+}
+.nt-head p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  min-block-size: 30px;
+  color: var(--soft);
+}
+.nt-head p b {
+  color: var(--label);
+  font-weight: 600;
+}
+.nt-sign {
+  display: grid;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-2xl);
+  background: var(--cloth);
+  color: var(--on-tint);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--deep) 60%, transparent);
+}
+[dir='rtl'] .nt-sign[data-sign='day'] svg {
+  transform: scaleX(-1);
+}
+.nt-head > .nt-go svg {
+  display: none;
+}
+.nt-goal-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.nt-face {
+  --h: var(--sys-blue);
+  --ink: var(--sys-blue-text);
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: linear-gradient(
+    160deg in oklab,
+    color-mix(in oklab, var(--h) 15%, var(--card)),
+    color-mix(in oklab, var(--h) 31%, var(--card))
+  );
+  color: var(--ink);
+  font-weight: 650;
+  line-height: 1;
+  user-select: none;
+}
+.nt-face[data-hue='1'] {
+  --h: var(--sys-teal);
+  --ink: var(--sys-teal-text);
+}
+.nt-face[data-hue='2'] {
+  --h: var(--sys-indigo);
+  --ink: var(--sys-indigo-text);
+}
+.nt-face[data-hue='3'] {
+  --h: var(--sys-orange);
+  --ink: var(--sys-orange-text);
+}
+.nt-face[data-hue='4'] {
+  --h: var(--sys-pink);
+  --ink: var(--sys-pink-text);
+}
+.nt-face[data-ring] {
+  box-shadow: 0 0 0 2px var(--card);
+}
+.nt-gap {
+  color: var(--strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------- menus */
+.nt-sort {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-inline-size: 148px;
+  min-block-size: 40px;
+  padding-inline: 14px 12px !important;
+  border-radius: var(--radius-xl);
+  background: var(--tray) !important;
+  font: var(--t-soft) !important;
+  white-space: nowrap;
+}
+.nt-sort svg {
+  color: var(--soft);
+  transition: rotate 260ms var(--out);
+}
+.nt-sort[data-state='open'] svg {
+  rotate: 180deg;
+}
+.nt-menu {
+  z-index: 400;
+  min-inline-size: 212px;
+  padding: 6px;
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow: var(--lift-up);
+  font: var(--t-body);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: nt-menu 200ms var(--out);
+}
+.nt-menu[data-state='closed'] {
+  animation: nt-menu 120ms ease-in reverse forwards;
+}
+@keyframes nt-menu {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-6px);
+  }
+}
+.nt-menu[data-grown] {
+  min-inline-size: max(212px, var(--radix-dropdown-menu-trigger-width));
+  padding-block-start: 0;
+  animation: nt-grown 300ms var(--out);
+}
+.nt-menu[data-grown][data-state='closed'] {
+  animation: nt-grown 160ms ease-in reverse forwards;
+}
+@keyframes nt-grown {
+  from {
+    clip-path: inset(0 0 calc(100% - 40px) 0 round 12px);
+    opacity: 0.6;
+  }
+  to {
+    clip-path: inset(-30px -30px -44px -30px round 16px);
+  }
+}
+.nt-menu[data-grown] > [role='presentation'],
+.nt-menu[data-grown] > div:first-child:not([role]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-block-size: 40px;
+  margin-inline: -6px;
+  padding-inline: 14px 12px;
+  color: var(--soft);
+  font: var(--t-soft);
+  border-block-end: 0.5px solid var(--hair);
+  margin-block-end: 6px;
+}
+.nt-menu :is([role='menuitem'], [role='menuitemradio']) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 38px;
+  padding-inline: 10px;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  outline: none;
+}
+.nt-menu [role='menuitemradio'] {
+  justify-content: space-between;
+}
+.nt-menu svg {
+  color: var(--soft);
+}
+.nt-menu [data-highlighted] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.nt-menu [data-highlighted] svg {
+  color: inherit;
+}
+.nt-menu [role='separator'] {
+  block-size: 0.5px;
+  margin: 6px 10px;
+  background: var(--hair);
+}
+
+/* ---------------------------------------------------------------- window */
+.nt-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: color-mix(in srgb, black 26%, transparent);
+  backdrop-filter: blur(6px);
+  animation: nt-fade 260ms ease;
+}
+@keyframes nt-fade {
+  from {
+    opacity: 0;
+  }
+}
+.nt-window {
+  position: fixed;
+  z-index: 301;
+  inline-size: min(560px, calc(100vw - 32px));
+  max-block-size: calc(100dvh - 48px);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow:
+    var(--lift-up),
+    0 40px 90px -30px color-mix(in srgb, black 45%, transparent);
+  font: var(--t-body);
+  outline: none;
+}
+
+/* ---------------------------------------------------------------- pieces */
+
+/* goals as curves, tags */
+@keyframes nt-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* save */
+.nt-notices {
+  position: fixed;
+  z-index: 500;
+  inset-block-end: 26px;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+@media (max-width: 719px) {
+  /* Above whatever the shell keeps at the bottom of a phone. */
+  .nt-notices {
+    inset-block-end: calc(env(safe-area-inset-bottom) + 132px);
+    padding-inline: 14px;
+  }
+}
+.nt-notices > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-block-size: 46px;
+  padding: 6px 8px 6px 18px;
+  padding-inline: 18px 8px;
+  border-radius: var(--radius-capsule);
+  background: var(--label);
+  color: var(--card);
+  font: var(--t-soft);
+  box-shadow: var(--lift-up);
+  pointer-events: auto;
+  animation: nt-notice 360ms var(--out);
+}
+.nt-notices > div:not(:has(button)) {
+  padding-inline: 18px;
+}
+.nt-notices button {
+  min-block-size: 34px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--card) 18%, transparent);
+  cursor: pointer;
+}
+@keyframes nt-notice {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+}
+
+/* empty places */
+.nt-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 44px 24px 48px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  text-align: center;
+}
+.nt-empty h2 {
+  font: var(--t-section);
+  text-wrap: balance;
+}
+.nt-empty > p {
+  max-inline-size: 52ch;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.nt-empty > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-block-start: 12px;
+}
+.nt-empty .nt-go {
+  margin-block-start: 0;
+}
+.nt-empty[data-kind='map'] {
+  padding: 8px 24px 20px;
+  background: none;
+  box-shadow: none;
+}
+.nt-empty-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 60px;
+  block-size: 60px;
+  margin-block-end: 8px;
+  border-radius: 18px;
+  background: var(--well);
+  color: var(--strong);
+}
+.nt-empty-day {
+  inline-size: min(400px, 88%);
+  overflow: visible;
+  margin-block-end: 14px;
+}
+[dir='rtl'] .nt-empty-day {
+  transform: scaleX(-1);
+}
+.nt-empty-day path {
+  fill: none;
+  stroke: var(--day-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: nt-draw 1200ms var(--out);
+}
+.nt-empty-day circle {
+  fill: var(--day-4);
+  offset-path: path('M0 0C56 -86 292 -86 348 0');
+  offset-distance: 50%;
+  animation: nt-sun 1200ms var(--out);
+}
+@keyframes nt-sun {
+  from {
+    offset-distance: 0%;
+  }
+}
+.nt-empty-day rect {
+  fill: color-mix(in oklab, var(--tint-fill) 8%, var(--card));
+  stroke: color-mix(in oklab, var(--tint-fill) 24%, var(--card));
+  stroke-width: 1.5;
+  animation: nt-rise 460ms var(--out) backwards;
+}
+@keyframes nt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.nt-ways button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 12px 6px;
+  border-radius: var(--radius-capsule);
+  background: var(--well);
+  font: var(--t-soft);
+}
+.nt-ways s {
+  color: var(--soft);
+  text-decoration-thickness: 1.5px;
+}
+.nt-ways svg {
+  color: var(--soft);
+}
+.nt-ways b {
+  display: grid;
+  place-items: center;
+  min-inline-size: 28px;
+  block-size: 28px;
+  padding-inline: 8px;
+  border-radius: 14px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--t-badge);
+}
+
+/* the word editor of the written question */
+.pd-edit {
+  position: fixed;
+  z-index: 350;
+  display: grid;
+  gap: 10px;
+  inline-size: 316px;
+  padding: 12px;
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--lift-up);
+  font: var(--t-body);
+  animation: nt-tool 220ms var(--out);
+}
+@keyframes nt-tool {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-8px);
+  }
+}
+.pd-edit-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-xl);
+  background: var(--tray);
+}
+.pd-edit-row .pd-word {
+  min-block-size: 34px;
+  padding-inline: 6px;
+  border-radius: 9px;
+  color: var(--soft);
+  font: var(--t-item);
+  text-align: center;
+}
+.pd-edit-row [aria-pressed='true'] {
+  background: var(--card);
+  color: var(--label);
+  box-shadow: var(--lift);
+}
+.pd-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pd-step output {
+  font: var(--t-small);
+  color: var(--soft);
+}
+.pd-step output b {
+  color: var(--label);
+  font: var(--t-figure);
+  margin-inline-end: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.pd-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+}
+.pd-step .pd-icon {
+  background: var(--tray);
+}
+.pd-edit-note {
+  color: var(--soft);
+  font: var(--t-meta);
+  padding-inline: 4px !important;
+}
+.pd-edit-foot {
+  display: flex;
+  justify-content: space-between;
+  padding-block-start: 6px;
+  border-block-start: 0.5px solid var(--hair);
+}
+.pd-edit-foot button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 34px;
+  padding-inline: 8px;
+  border-radius: var(--radius-lg);
+  color: var(--strong);
+  font: var(--t-item);
+}
+
+/* the lab's stand-in */
+
+@media (max-width: 719px) {
+  .nt {
+    padding: 16px 16px 32px;
+    gap: 14px;
+  }
+  .nt-head {
+    gap: 12px;
+  }
+  .nt-head h1 {
+    font-size: 26px;
+    line-height: 34px;
+  }
+  .nt-head > .nt-go {
+    inline-size: 44px;
+    padding-inline: 0 !important;
+  }
+  .nt-head > .nt-go > span {
+    display: none;
+  }
+  .nt-head > .nt-go svg {
+    display: block;
+  }
+  .nt-head {
+    align-items: flex-start;
+  }
+  .nt-head p {
+    gap: 0 12px;
+  }
+  .nt-sign {
+    inline-size: 48px;
+    block-size: 48px;
+    border-radius: 14px;
+  }
+  .nt-sign svg {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+  .nt-icon {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .nt-go,
+  .nt-soft {
+    min-block-size: 44px;
+  }
+  .nt-window {
+    inset: auto 0 0;
+    inline-size: 100%;
+    max-block-size: 94dvh;
+    border-radius: 24px 24px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.nt, .nt-menu, .nt-window, .pd-edit, .nt-veil, .nt-notices) *,
+  .nt-menu,
+  .nt-veil,
+  .pd-edit {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+/* The Day */
+.nt-ask {
+  position: relative;
+  z-index: 20;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--lift);
+  transition: box-shadow 200ms ease;
+}
+.nt-ask:focus-within {
+  box-shadow: var(--lift-up);
+}
+.nt-ask[data-open] {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.nt-ask-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 64px;
+  padding-inline: 20px 12px;
+}
+.nt-ask .pd-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-inline-size: 0;
+}
+.pd-field-icon {
+  color: var(--soft);
+}
+.pd-write {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  cursor: text;
+  font: var(--t-ask);
+}
+.pd-write > * {
+  grid-area: 1 / 1;
+}
+.pd-mirror {
+  min-block-size: 34px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.pd-mirror[data-example] {
+  color: var(--soft);
+}
+.pd-write textarea {
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: transparent !important;
+  caret-color: var(--tint-fill);
+  font: inherit !important;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pd-write textarea::selection {
+  background: color-mix(in srgb, var(--tint) 24%, transparent);
+}
+.pd-mirror mark {
+  background: none;
+  color: inherit;
+}
+.pd-mirror mark[data-known] {
+  margin-inline: -5px;
+  padding: 3px 5px;
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--tint-fill) 12%, var(--card));
+  color: var(--tint-text);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: nt-ink 300ms var(--out);
+}
+.pd-mirror mark[data-not] {
+  background: color-mix(in oklab, var(--sys-red) 10%, var(--card));
+  color: var(--sys-red-text);
+}
+.pd-mirror mark[data-assumed] {
+  box-shadow: inset 0 -2px 0
+    color-mix(in oklab, var(--tint-fill) 45%, transparent);
+}
+.pd-mirror[data-example] mark[data-known] {
+  background: var(--well);
+  color: var(--strong);
+}
+@keyframes nt-ink {
+  from {
+    background-color: transparent;
+    color: var(--label);
+  }
+}
+.pd-hint {
+  color: var(--label-3);
+}
+.pd-hint kbd,
+.pd-keys kbd {
+  margin-inline-start: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--well);
+  color: var(--soft);
+  font: var(--t-meta);
+  vertical-align: 2px;
+}
+
+/* rows: every day on one scale */
+
+/* unfolded */
+
+/* what is on this meal */
+.nt-daybar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 68px;
+  margin-inline-end: 44px;
+}
+.nt-daybar h2 {
+  font: var(--t-panel);
+}
+.nt-daybar-says p {
+  color: var(--soft);
+  font: var(--t-small);
+  white-space: nowrap;
+}
+.nt-daybar-says p b {
+  color: var(--label);
+}
+.nt-daybar-track {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 44px;
+  border-radius: 14px;
+  background: var(--tray);
+}
+.nt-daybar-track > p {
+  display: grid;
+  place-items: center;
+  block-size: 100%;
+  padding-inline: 16px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.nt-daybar-track u {
+  position: absolute;
+  inset-block: -5px;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--label);
+}
+.nt-daybar-left {
+  color: var(--strong);
+  font: var(--t-soft);
+  white-space: nowrap;
+}
+.nt-daybar-left[data-over] {
+  color: var(--sys-orange-text);
+}
+
+/* two days on one scale, joined meal to meal */
+@media (max-width: 719px) {
+  .nt-ask-line {
+    flex-wrap: wrap;
+    min-block-size: 56px;
+    padding: 8px 14px;
+  }
+  .nt-ask .nt-sort {
+    display: none;
+  }
+  .pd-field-icon {
+    display: none;
+  }
+  .nt-daybar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-inline-end: 0;
+  }
+  .nt-daybar-left {
+    margin-inline-end: 52px;
+  }
+  .nt-daybar > .nt-face {
+    display: none;
+  }
+  .nt-daybar-track {
+    order: 5;
+    flex-basis: 100%;
+  }
+  .nt-daybar-says {
+    flex: 1;
+    /* Room for the window's own button beside it, also when there is no target to say. */
+    min-block-size: 48px;
+  }
+  .nt-daybar[data-filled] .nt-go {
+    order: 6;
+    flex: 1 1 100%;
+  }
+}

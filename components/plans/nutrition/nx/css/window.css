@@ -1,0 +1,212 @@
+/* A window over the lab, after the approved Registration Links dialog: the page behind goes out of focus, the window
+   comes up into the optical middle and settles; it leaves quicker and shorter than it came. */
+.nx-veil {
+  position: fixed;
+  z-index: 60;
+  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  backdrop-filter: blur(9px) saturate(1.15);
+  background: color-mix(in srgb, var(--overlay) 62%, transparent);
+  inset: 0;
+  transition: opacity 320ms ease-out;
+}
+.nx-veil[data-leaving] {
+  opacity: 0;
+  transition-duration: 220ms;
+}
+@starting-style {
+  .nx-veil {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .nx-veil {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--overlay);
+  }
+}
+.nx-window {
+  position: fixed;
+  z-index: 61;
+  display: flex;
+  overflow: clip;
+  block-size: fit-content;
+  /* A little above the true middle, where the eye takes the middle to be. */
+  inset: 0 0 4dvh;
+  max-block-size: min(780px, calc(100dvh - 4dvh - 40px));
+  flex-direction: column;
+  border-radius: 24px;
+  margin: auto;
+  background: var(--nx-paper);
+  box-shadow:
+    0 0 0 0.5px rgb(20 24 40 / 0.12),
+    0 2px 6px rgb(20 24 40 / 0.06),
+    0 24px 64px -12px rgb(20 24 40 / 0.3);
+  inline-size: min(520px, calc(100vw - 32px));
+  outline: none;
+  transition:
+    opacity 200ms ease-out,
+    transform 440ms var(--in);
+}
+[data-theme='dark'] .nx-window {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 0.5px rgb(255 255 255 / 0.12),
+    0 32px 72px -12px rgb(0 0 0 / 0.75);
+}
+.nx-window[data-wide] {
+  inline-size: min(780px, calc(100vw - 32px));
+}
+@starting-style {
+  .nx-window:not([data-sheet]) {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
+}
+.nx-window[data-leaving] {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+  transition:
+    opacity 170ms ease-out,
+    transform 200ms var(--in);
+}
+.nx-window > header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 14px 10px 24px;
+}
+.nx-window > header:dir(rtl) {
+  padding: 20px 24px 10px 14px;
+}
+.nx-window > header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.nx-window > header p {
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  line-height: 1.5;
+}
+.nx-window-body {
+  overflow: hidden auto;
+  min-block-size: 0;
+  flex: 1;
+  overscroll-behavior: contain;
+  padding: 4px 24px 20px;
+  scrollbar-color: color-mix(in srgb, var(--nx-ink) 22%, transparent)
+    transparent;
+  scrollbar-width: thin;
+  /* A new step fades in over the old one's place while the window finds its size. */
+  transition: opacity 260ms ease-out 60ms;
+}
+@starting-style {
+  .nx-window-body {
+    opacity: 0;
+  }
+}
+.nx-window > footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 24px 20px;
+}
+.nx-window > footer > .nx-quiet {
+  flex: 1;
+}
+.nx-window > footer > .nx-switch {
+  inline-size: auto;
+}
+
+/* On a phone it rises from the edge and leaves by it. */
+.nx-window[data-sheet] {
+  max-block-size: calc(100dvh - 56px);
+  border-radius: 24px 24px 0 0;
+  inline-size: 100%;
+  inset: auto 0 0;
+  margin: 0;
+  transition: transform 420ms var(--go);
+}
+.nx-window[data-sheet][data-leaving] {
+  opacity: 1;
+  transform: translateY(100%);
+  transition: transform 240ms var(--go);
+}
+@starting-style {
+  .nx-window[data-sheet] {
+    transform: translateY(100%);
+  }
+}
+
+/* ---- Before it is sent ---- */
+.nx-review {
+  display: grid;
+  align-items: start;
+  column-gap: 26px;
+  grid-template-columns: minmax(0, 1fr) 306px;
+  row-gap: 20px;
+}
+.nx-review[data-alone] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.nx-review > div {
+  display: grid;
+  gap: 18px;
+}
+.nx-review h3 {
+  font-size: var(--t-btn);
+  font-weight: 660;
+  margin: 0 0 6px;
+}
+#nx-safety > .nx-quiet {
+  margin: 0 0 6px;
+}
+.nx-review > aside {
+  display: grid;
+  align-content: start;
+  border-radius: 20px;
+  background: var(--well);
+  gap: 14px;
+  padding: 16px;
+}
+.nx-review[data-alone] > aside {
+  background: none;
+  padding: 4px 0 0;
+}
+.nx-review > aside .nx-tpl-day {
+  gap: 16px;
+}
+.nx-review > aside .nx-tpl-day > .nx-dial {
+  inline-size: 118px;
+}
+.nx-review .nx-pills {
+  background: color-mix(in srgb, var(--nx-ink) 7%, transparent);
+}
+.nx-diff > [data-tone='care'] {
+  --tone: var(--sys-orange-text);
+}
+.nx-window[data-sheet] .nx-review {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 700px) {
+  .nx-review {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* It is with the client: the mark is drawn once, then the words. */
+.nx-done > :is(p, button) {
+  animation: nx-here 320ms ease 260ms backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-window:is(:not([data-sheet]), [data-sheet]) {
+    transform: none;
+  }
+}

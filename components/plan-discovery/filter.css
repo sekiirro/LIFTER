@@ -1,0 +1,689 @@
+/* Choosing by picture. It grows out of its button and goes back into it. */
+.d3-filter {
+  z-index: 340;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(452px, calc(100vw - 24px));
+  max-block-size: min(var(--radix-popover-content-available-height), 720px);
+  overflow: clip;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--label);
+  font: var(--t-item);
+  outline: none;
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 10%, transparent),
+    0 2px 6px color-mix(in srgb, black 6%, transparent),
+    0 28px 64px -18px color-mix(in srgb, black 40%, transparent);
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+[data-theme='dark'] .d3-filter {
+  background: color-mix(in srgb, var(--label) 4%, var(--card));
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 18%, transparent),
+    0 28px 64px -10px black;
+}
+.d3-filter[data-state='open'] {
+  animation: d3-unfold var(--glide);
+}
+.d3-filter[data-state='closed'] {
+  animation: d3-refold 170ms cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
+}
+@keyframes d3-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.72, 0.4);
+    border-radius: 60px;
+  }
+  34% {
+    opacity: 1;
+  }
+}
+@keyframes d3-refold {
+  to {
+    opacity: 0;
+    transform: scale(0.86, 0.72);
+  }
+}
+.d3-filter-in {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 18px;
+  min-block-size: 0;
+  padding: 18px 18px 14px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.d3-filter section {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+.d3-filter section[data-half] {
+  grid-column: auto;
+}
+.d3-filter[data-state='open'] section {
+  animation: d3-settle 380ms calc(var(--i, 0) * 34ms + 40ms)
+    cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+.d3-filter section:nth-child(2) {
+  --i: 1;
+}
+.d3-filter section:nth-child(3) {
+  --i: 2;
+}
+.d3-filter section:nth-child(4) {
+  --i: 3;
+}
+@keyframes d3-settle {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+.d3-filter h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-block-size: 24px;
+  margin-block-end: 7px;
+  font: var(--t-item);
+  font-weight: 650;
+}
+.d3-filter output {
+  color: var(--soft);
+  font: var(--t-item);
+  font-variant-numeric: tabular-nums;
+  transition: color 180ms ease;
+}
+.d3-filter output[data-on] {
+  color: var(--label);
+  font-weight: 650;
+}
+
+/* calories: the shape of the library */
+.d3-shape {
+  --from: 0;
+  --to: 1;
+  position: relative;
+  block-size: 92px;
+  border-radius: 14px;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+  direction: ltr;
+  background: linear-gradient(
+    color-mix(in srgb, var(--label) 2%, transparent),
+    color-mix(in srgb, var(--label) 6%, transparent)
+  );
+  overflow: clip;
+}
+.d3-shape svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+[dir='rtl'] .d3-shape svg {
+  transform: scaleX(-1);
+}
+.d3-shape svg:first-child path {
+  fill: color-mix(in srgb, var(--label) 30%, var(--card));
+  transition: d 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.d3-shape [data-lit] path {
+  transition: d 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+/* The colours of the day mean time, so calories do not borrow them: ink for the library, blue for what is chosen. */
+.d3-shape stop:first-child {
+  stop-color: color-mix(in oklab, var(--on-tint) 22%, var(--tint-fill));
+}
+.d3-shape stop:last-child {
+  stop-color: var(--tint-fill);
+}
+.d3-shape [data-lit] {
+  clip-path: inset(0 calc((1 - var(--to)) * 100%) 0 calc(var(--from) * 100%));
+  transition:
+    clip-path var(--glide),
+    opacity 200ms ease;
+}
+.d3-shape:not([data-set]) [data-lit] {
+  clip-path: inset(0 50%);
+  opacity: 0;
+}
+.d3-shape[data-set] svg:first-child path {
+  fill: color-mix(in srgb, var(--label) 15%, var(--card));
+}
+.d3-shape[data-live] :is([data-lit], .d3-edge) {
+  transition: none !important;
+}
+.d3-filter[data-state='open'] .d3-shape svg {
+  animation: d3-swell 560ms 60ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  transform-origin: 50% 100%;
+}
+@keyframes d3-swell {
+  from {
+    opacity: 0;
+    clip-path: inset(100% 0 0);
+  }
+}
+.d3-edge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--v) * 100%);
+  inline-size: 22px;
+  margin-inline-start: -11px !important;
+  cursor: ew-resize !important;
+  transition: inset-inline-start var(--glide) !important;
+}
+.d3-edge::before {
+  content: '';
+  position: absolute;
+  inset: 6px 9px;
+  border-radius: 2px;
+  background: var(--label);
+  transition: inset var(--snap);
+}
+.d3-edge::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  inline-size: 14px;
+  block-size: 26px;
+  translate: -50% -50%;
+  border-radius: 7px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1.5px var(--label),
+    0 3px 8px color-mix(in srgb, black 22%, transparent);
+  transition: scale var(--snap);
+}
+@media (hover: hover) {
+  .d3-edge:hover::after {
+    scale: 1.14;
+  }
+}
+.d3-shape[data-live] .d3-edge::after {
+  scale: 1.1;
+}
+.d3-shape-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 4px !important;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+
+/* goals: four directions */
+.d3-goals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.d3-goals button {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  min-block-size: 76px;
+  padding: 7px 10px;
+  border-radius: 15px;
+  background: var(--well);
+  color: var(--strong);
+  transition:
+    scale var(--press),
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease;
+}
+.d3-goals svg {
+  justify-self: start;
+  color: var(--label);
+  overflow: visible;
+}
+.d3-goals small {
+  grid-area: 1 / 2;
+  align-self: start;
+}
+.d3-goals span {
+  grid-area: 2 / 1 / auto / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d3-goals small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-goals button:disabled {
+  opacity: 0.38;
+}
+.d3-goals [aria-pressed='true'] {
+  background: linear-gradient(
+    160deg in oklab,
+    color-mix(in oklab, var(--on-tint) 16%, var(--tint-fill)),
+    var(--tint-fill)
+  );
+  color: var(--on-tint);
+  font-weight: 650;
+  box-shadow: 0 8px 18px -10px var(--tint-fill);
+}
+.d3-goals [aria-pressed='true'] :is(svg, small) {
+  color: inherit;
+}
+.d3-goals [aria-pressed='true'] path {
+  animation: nt-draw 620ms cubic-bezier(0.45, 0, 0.2, 1);
+}
+.d3-goals [aria-pressed='true'] circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: d3-dot 280ms 420ms cubic-bezier(0.34, 1.4, 0.5, 1) backwards;
+}
+@media (hover: hover) {
+  .d3-goals button:hover:not([aria-pressed='true'], :disabled) {
+    background: var(--tray);
+  }
+}
+.d3-goals[data-row] {
+  grid-template-columns: repeat(4, 1fr);
+}
+.d3-goals[data-row] button {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  min-block-size: 68px;
+}
+.d3-goals[data-row] svg {
+  justify-self: center;
+}
+.d3-goals[data-row] span {
+  grid-area: auto;
+}
+
+/* meals: a day cut into pieces */
+.d3-cuts {
+  display: grid;
+  gap: 4px;
+}
+.d3-cuts button {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) 22px;
+  align-items: center;
+  gap: 9px;
+  block-size: 36px;
+  padding-inline: 11px;
+  border-radius: 13px;
+  transition:
+    scale var(--press),
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.d3-cuts b {
+  font: var(--t-card);
+  font-variant-numeric: tabular-nums;
+}
+.d3-cuts span {
+  display: flex;
+  gap: 2px;
+}
+.d3-cuts i {
+  flex: 1;
+  block-size: 14px;
+  border-radius: 4px;
+  background: linear-gradient(
+    var(--along, 100deg) in oklab,
+    var(--hr-from),
+    var(--hr),
+    var(--hr-to)
+  );
+  transition:
+    translate var(--snap),
+    opacity 160ms ease;
+}
+.d3-cuts i:first-child {
+  border-start-start-radius: 7px;
+  border-end-start-radius: 7px;
+}
+.d3-cuts i:last-child {
+  border-start-end-radius: 7px;
+  border-end-end-radius: 7px;
+}
+.d3-cuts small {
+  color: var(--soft);
+  font: var(--t-meta);
+  text-align: end;
+}
+.d3-cuts button:disabled {
+  opacity: 0.35;
+}
+.d3-cuts [aria-pressed='true'] {
+  background: color-mix(in oklab, var(--tint-fill) 13%, var(--card));
+  box-shadow: inset 0 0 0 1.5px var(--tint-fill);
+}
+.d3-cuts [aria-pressed='true'] b {
+  color: var(--tint-text);
+}
+.d3-cuts [aria-pressed='true'] i {
+  animation: d3-cut 420ms calc(var(--i) * 34ms) cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+@keyframes d3-cut {
+  40% {
+    transform: scaleY(1.35);
+  }
+}
+@media (hover: hover) {
+  .d3-cuts button:hover:not([aria-pressed='true'], :disabled) {
+    background: var(--well);
+  }
+}
+
+/* foods: on plates */
+.d3-foodplates {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 4px;
+}
+.d3-foodplates button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-inline-size: 0;
+  border-radius: 14px;
+}
+.d3-foodplates i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 34%,
+    var(--card) 40%,
+    var(--well) 41%
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--label) 9%, transparent),
+    0 3px 7px -4px color-mix(in srgb, black 40%, transparent);
+  color: var(--strong);
+  transition:
+    background 200ms ease,
+    color 200ms ease,
+    box-shadow 200ms ease,
+    transform var(--snap);
+}
+.d3-foodplates i::after {
+  content: '';
+  position: absolute;
+  inline-size: 2.5px;
+  block-size: 60px;
+  border-radius: 2px;
+  background: var(--sys-red);
+  rotate: 45deg;
+  scale: 1 0;
+  transition: scale 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.d3-foodplates span {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font: var(--t-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+[data-theme='dark'] .d3-foodplates i {
+  background: radial-gradient(
+    circle at 50% 34%,
+    color-mix(in srgb, var(--label) 12%, var(--card)) 40%,
+    color-mix(in srgb, var(--label) 7%, var(--card)) 41%
+  );
+}
+.d3-foodplates [data-state='with'] i {
+  background: linear-gradient(
+    160deg in oklab,
+    color-mix(in oklab, var(--on-tint) 16%, var(--tint-fill)),
+    var(--tint-fill)
+  );
+  color: var(--on-tint);
+  box-shadow: 0 8px 16px -8px var(--tint-fill);
+  transform: scale(1.02);
+}
+.d3-foodplates [data-state='with'] span {
+  font-weight: 650;
+}
+.d3-foodplates [data-state='with'] svg {
+  animation: d3-serve 420ms cubic-bezier(0.34, 1.4, 0.5, 1);
+}
+@keyframes d3-serve {
+  from {
+    transform: translateY(-13px) scale(0.8);
+  }
+}
+.d3-foodplates [data-state='without'] i {
+  color: var(--soft);
+  box-shadow: inset 0 0 0 2px
+    color-mix(in oklab, var(--sys-red) 60%, transparent);
+}
+.d3-foodplates [data-state='without'] i::after {
+  scale: 1;
+}
+.d3-foodplates [data-state='without'] span {
+  color: var(--sys-red-text);
+  text-decoration: line-through;
+}
+@media (hover: hover) {
+  .d3-foodplates button:hover i {
+    transform: translateY(-3px);
+  }
+}
+.d3-peek {
+  display: grid;
+}
+.d3-peek > span {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+  transition:
+    opacity 160ms ease,
+    translate 260ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.d3-peek small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-peek > span:last-child {
+  opacity: 0;
+  translate: 0 6px;
+}
+.d3-peek[data-on] > span:first-child {
+  opacity: 0;
+  translate: 0 -6px;
+}
+.d3-peek[data-on] > span:last-child {
+  opacity: 1;
+  translate: none;
+}
+.d3-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--glide),
+    opacity 200ms ease;
+}
+.d3-drawer[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.d3-drawer > div {
+  min-block-size: 0;
+  overflow: hidden;
+}
+.d3-drawer .d3-foodplates {
+  padding-block: 10px 4px;
+}
+.d3-drawer h3 {
+  margin-block: 10px 6px;
+}
+.d3-drawer-pull {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  inline-size: 100%;
+  min-block-size: 32px;
+  margin-block-start: 8px !important;
+  border-radius: 10px;
+  color: var(--tint-text) !important;
+  font: var(--t-meta) !important;
+  font-weight: 600 !important;
+}
+.d3-drawer-pull svg {
+  transition: rotate var(--snap);
+}
+.d3-drawer-pull[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+@media (hover: hover) {
+  .d3-drawer-pull:hover {
+    background: var(--wash);
+  }
+}
+.d3-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.d3-kinds :is(button, input) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 33px;
+  padding-inline: 13px !important;
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: var(--well);
+  font: var(--t-item);
+  transition:
+    scale var(--press),
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.d3-kinds small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-kinds [aria-pressed='true'] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.d3-kinds i {
+  display: grid;
+  inline-size: 0;
+  overflow: hidden;
+  margin-inline-end: -6px;
+  opacity: 0;
+  transition:
+    inline-size var(--snap),
+    margin var(--snap),
+    opacity 160ms ease;
+}
+.d3-kinds [aria-pressed='true'] i {
+  inline-size: 13px;
+  margin-inline-end: 0;
+  opacity: 1;
+}
+.d3-kinds input {
+  inline-size: 130px;
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+.d3-kinds [data-add] {
+  background: none;
+  color: var(--tint-text);
+}
+.d3-filter > footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px 13px;
+  border-block-start: 0.5px solid var(--hair);
+}
+.d3-filter > footer p {
+  flex: 1;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.d3-filter > footer p b {
+  color: var(--label);
+  font: var(--t-num);
+}
+.d3-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 36px;
+  padding-inline: 12px !important;
+  border-radius: var(--radius-capsule);
+  color: var(--strong) !important;
+  font: var(--t-soft) !important;
+  transition:
+    scale var(--press),
+    opacity 180ms ease,
+    background-color 160ms ease !important;
+}
+.d3-clear:disabled {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .d3-clear:hover {
+    background: var(--tray);
+  }
+}
+.d3-filter > footer .nt-go {
+  display: none;
+}
+@media (max-width: 519px) {
+  .d3-filter > footer .nt-go {
+    display: inline-flex;
+    min-block-size: 44px;
+  }
+  .d3-filter section[data-half] {
+    grid-column: 1 / -1;
+  }
+  .d3-goals {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .d3-goals button {
+    padding-inline: 7px;
+  }
+  .d3-goals span {
+    font: var(--t-meta);
+  }
+  .d3-filter > footer p {
+    white-space: nowrap;
+  }
+  .d3-cuts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .d3-cuts button {
+    block-size: 42px;
+  }
+  .d3-foodplates i {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+  .d3-kinds button {
+    min-block-size: 40px;
+  }
+}
+/* The narrowest phones, and anyone who reads at double size. */
+@media (max-width: 359px) {
+  .d3-clear:disabled {
+    display: none;
+  }
+  .d3-filter > footer .nt-go {
+    padding-inline: 14px;
+  }
+}

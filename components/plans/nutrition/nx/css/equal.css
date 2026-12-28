@@ -1,0 +1,413 @@
+/* ---- A food as a mark ---- */
+.nx-foodmark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 30%;
+  background: color-mix(in srgb, var(--m, var(--nx-ink)) 15%, transparent);
+  color: var(--mi, var(--nx-ink-2));
+}
+
+/* ---- One food equals another ---- */
+.nx-equal {
+  display: grid;
+  overflow: hidden auto;
+  align-content: start;
+  gap: 14px;
+  padding: 12px 12px 20px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.nx-equal-main {
+  display: grid;
+  gap: 12px;
+}
+.nx-equation {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.nx-equation > section {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  border-radius: 18px;
+  background: var(--well);
+  grid-template-rows: auto 48px auto;
+  padding: 4px 4px 10px;
+}
+.nx .nx-eqpick {
+  display: grid;
+  inline-size: 100%;
+  align-content: start;
+  justify-items: center;
+  border-radius: 14px;
+  gap: 7px;
+  grid-template-rows: 44px 42px;
+  padding: 11px 8px 4px;
+  transition: background-color 160ms ease;
+}
+.nx .nx-eqpick:is(:hover, [data-state='open']) {
+  background: var(--nx-hover);
+}
+.nx-eqpick > .nx-foodmark {
+  inline-size: 44px;
+  block-size: 44px;
+  animation: nx-mark 380ms var(--settle);
+}
+@keyframes nx-mark {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+.nx-eqpick[data-empty] > .nx-foodmark {
+  border: 1.5px dashed color-mix(in srgb, var(--nx-ink) 30%, transparent);
+  background: none;
+}
+/* Two lines at most, and the arrow keeps to the last word. */
+.nx-eqpick > span:last-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 640;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+.nx-eqpick > span:last-child > svg {
+  display: inline-block;
+  color: var(--nx-ink-2);
+  margin-inline-start: 4px;
+  transition: rotate 260ms var(--in);
+  vertical-align: -2px;
+}
+.nx-eqpick[data-state='open'] > span:last-child > svg {
+  rotate: 180deg;
+}
+.nx-equation .nx-scrub[data-size='hero'] {
+  font-size: 30px;
+}
+.nx-equation-n {
+  display: flex;
+  min-block-size: 48px;
+  align-items: baseline;
+  align-content: center;
+  align-self: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 48px;
+}
+.nx-equation-n > strong {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+.nx .nx-equation-n > span {
+  color: var(--nx-ink-2);
+}
+.nx-equation-n[data-none] {
+  align-items: center;
+  color: var(--nx-ink-2);
+  font-size: 24px;
+  font-weight: 640;
+}
+.nx .nx-equation-n[data-none] > small {
+  font-size: var(--t-meta);
+  font-weight: 500;
+  line-height: 1.45;
+  padding-inline: 8px;
+  text-align: center;
+}
+.nx .nx-equation-also {
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  margin-block-start: -4px;
+}
+/* The sign between them. It is also what turns them round. */
+.nx .nx-equal-turn {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  inline-size: 38px;
+  block-size: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow:
+    0 0 0 4px var(--card),
+    0 0 0 4.5px rgb(20 24 40 / 0.04),
+    0 2px 8px rgb(20 24 40 / 0.14);
+  color: var(--nx-ink);
+  inset-block-start: 14px;
+  inset-inline-start: calc(50% - 19px);
+  transition: scale 160ms var(--in);
+}
+.nx-equal-turn > svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 160ms ease,
+    scale 260ms var(--in);
+}
+.nx-equal-turn > svg + svg {
+  opacity: 0;
+  scale: 0.5;
+}
+.nx .nx-equal-turn:disabled {
+  opacity: 1;
+  color: var(--nx-ink-2);
+}
+.nx .nx-equal-turn:active:not(:disabled) {
+  scale: 0.92;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx-equal-turn:hover:not(:disabled) > svg {
+    opacity: 0;
+    scale: 0.5;
+  }
+  .nx-equal-turn:hover:not(:disabled) > svg + svg {
+    opacity: 1;
+    scale: 1;
+  }
+}
+.nx-equal-turn:focus-visible:not(:disabled) > svg {
+  opacity: 0;
+}
+.nx-equal-turn:focus-visible:not(:disabled) > svg + svg {
+  opacity: 1;
+  scale: 1;
+}
+.nx .nx-equal .nx-seg {
+  background: var(--well);
+}
+
+/* What each gives, back to back. Where they are equal both bars are full. */
+.nx-versus {
+  display: grid;
+  gap: 2px;
+}
+.nx-versus > li {
+  --m: color-mix(in srgb, var(--nx-ink) 62%, transparent);
+  display: grid;
+  min-block-size: 34px;
+  align-items: center;
+  border-radius: 11px;
+  column-gap: 8px;
+  font-variant-numeric: tabular-nums;
+  grid-template-columns: 38px minmax(0, 1fr) 56px minmax(0, 1fr) 38px;
+  padding-inline: 6px;
+  transition: background-color 240ms ease;
+}
+.nx-versus > li[data-macro='protein'] {
+  --m: var(--protein);
+}
+.nx-versus > li[data-macro='carbs'] {
+  --m: var(--carbs);
+}
+.nx-versus > li[data-macro='fat'] {
+  --m: var(--fat);
+}
+.nx-versus > li[data-same] {
+  background: color-mix(in srgb, var(--m) 11%, transparent);
+}
+.nx-versus > li > bdi {
+  font-weight: 640;
+  text-align: start;
+}
+.nx-versus > li > bdi:last-child {
+  text-align: end;
+}
+.nx-versus > li > b {
+  font-size: var(--t-meta);
+  font-weight: 600;
+  text-align: center;
+}
+.nx-versus > li > span {
+  overflow: hidden;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--nx-ink) 5%, transparent);
+}
+.nx .nx-versus i {
+  display: block;
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--m);
+  transform-origin: right;
+  transition: transform 480ms var(--settle);
+}
+.nx .nx-versus:dir(rtl) i,
+.nx .nx-versus:dir(ltr) span ~ span > i {
+  transform-origin: left;
+}
+.nx .nx-versus:dir(rtl) span ~ span > i {
+  transform-origin: right;
+}
+.nx-versus[data-alone] > li {
+  grid-template-columns: 38px minmax(0, 1fr) 56px;
+}
+.nx-versus[data-alone] > li > b ~ * {
+  display: none;
+}
+
+/* The closest foods, with how much of each. */
+.nx-equal-near h5 {
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-weight: 560;
+  padding: 0 6px 5px;
+}
+.nx-equal-near > .nx-quiet {
+  padding-inline: 6px;
+}
+.nx .nx-near button {
+  display: grid;
+  inline-size: 100%;
+  min-block-size: 50px;
+  align-items: center;
+  border-radius: 13px;
+  column-gap: 11px;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  padding-inline: 6px 10px;
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+.nx .nx-near button:hover {
+  background: var(--nx-hover);
+}
+.nx .nx-near button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+}
+.nx-near button > span:nth-child(2) {
+  display: grid;
+  min-inline-size: 0;
+}
+.nx-near button > span:nth-child(2) > span:first-child {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 4px;
+}
+.nx-near button bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx .nx-near .nx-delta {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+.nx-near .nx-amount {
+  font-weight: 660;
+  white-space: nowrap;
+}
+.nx .nx-equal-more {
+  justify-self: center;
+}
+
+/* ---- The library, under the name it was asked from ---- */
+.nx-finder {
+  z-index: 70;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--nx-paper);
+  box-shadow: var(--nx-float);
+  inline-size: clamp(
+    270px,
+    var(--radix-popover-trigger-width),
+    min(420px, calc(100vw - 24px))
+  );
+  padding: 8px 8px 0;
+  transform-origin: var(--radix-popover-content-transform-origin);
+}
+[data-theme='dark'] .nx-finder {
+  --nx-paper: #2c2c2f;
+}
+.nx-finder[data-state='open'] {
+  animation: nx-finder 260ms var(--in);
+}
+.nx-finder[data-state='closed'] {
+  animation: nx-finder 130ms ease-out reverse forwards;
+}
+@keyframes nx-finder {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+.nx-finder > ul {
+  overflow: hidden auto;
+  block-size: min(
+    306px,
+    calc(var(--radix-popover-content-available-height) - 64px)
+  );
+  overscroll-behavior: contain;
+  padding-block: 6px 8px;
+  scrollbar-width: none;
+}
+.nx-finder li {
+  display: grid;
+  min-block-size: 42px;
+  align-items: center;
+  border-radius: 11px;
+  column-gap: 10px;
+  cursor: pointer;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  padding-inline: 7px 10px;
+}
+.nx-finder li[aria-selected='true'] {
+  background: var(--nx-pick, var(--nx-hover));
+}
+.nx-finder li > span:nth-child(2) {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 4px;
+}
+.nx-finder li bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx .nx-finder li > small,
+.nx.nx-finder li > small {
+  color: var(--nx-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.nx-finder li[data-none] {
+  display: block;
+  cursor: default;
+  padding: 10px;
+}
+
+/* With room, the closest foods stay beside the answer. */
+.nx-calc:not([data-room='0']) .nx-equal {
+  column-gap: 34px;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  padding: 18px 22px 24px;
+}
+.nx-calc:not([data-room='0']) .nx-equation > section {
+  padding-block: 10px 16px;
+}
+.nx-calc:not([data-room='0'])
+  .nx-equation
+  :is(strong, .nx-scrub[data-size='hero']) {
+  font-size: 38px;
+}
+.nx-calc:not([data-room='0']) .nx-equal-turn {
+  inset-block-start: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-versus i,
+  .nx-equal-turn > svg {
+    transition-duration: 0s !important;
+  }
+  .nx-eqpick > .nx-foodmark,
+  .nx-finder[data-state] {
+    animation: none;
+  }
+}
