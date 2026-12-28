@@ -1,5 +1,0 @@
-.manager {
-  display: grid;
-  gap: var(--space-4);
-  margin-block-end: var(--space-5);
-}
