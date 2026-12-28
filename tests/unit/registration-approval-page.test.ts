@@ -65,7 +65,7 @@ vi.mock('../../lib/registration-approval/read', () => ({
   readRegistrationApprovalInbox: mock.approvalInbox,
   readRegistrationApprovalReview: mock.approvalReview,
   readWorkspacePaymentQueue: mock.paymentQueue,
-  readWorkspacePaymentsLedger: mock.paymentsLedger,
+  readWorkspacePaymentsLedgerPage: mock.paymentsLedger,
   readSubscriptionPaymentStatus: mock.paymentStatus,
 }));
 vi.mock('../../components/approvals/inbox/RegistrationInbox', () => ({
@@ -294,7 +294,13 @@ describe('registration approval and payment pages', () => {
     );
     expect(payments).toContain('data-testid="payments-board"');
     expect(payments).toContain(`data-workspace="${workspace}"`);
-    expect(mock.paymentsLedger).toHaveBeenCalledWith(workspace);
+    expect(mock.paymentsLedger).toHaveBeenCalledWith({
+      workspaceId: workspace,
+      tab: 'all',
+      quick: null,
+      page: 1,
+      pageSize: 20,
+    });
     expect(mock.paymentQueue).not.toHaveBeenCalled();
   });
   it('gives the Platform Owner The Arrival, with its first answer already on the way', async () => {
