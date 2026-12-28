@@ -176,6 +176,17 @@
   background: var(--tint-fill);
   color: var(--on-tint);
 }
+/* A gym may be nearly black. In the dark its button keeps an edge, lit in its own colour. */
+[data-theme='dark'] .ap-go:not([aria-disabled='true']) {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--gym-lit, transparent) 45%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .ap-go:not([aria-disabled='true']) {
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--gym-lit, transparent) 45%, transparent);
+  }
+}
 .ap-quiet {
   background: color-mix(in srgb, var(--label) 7%, transparent);
   color: var(--label);

@@ -1102,7 +1102,7 @@ button.ar-row[aria-expanded='false']:active::before {
   flex: 0 1 268px;
 }
 /* Waiting for a day, it is a place on the card rather than a grey slab. */
-.ar-go[aria-disabled='true']:not([data-busy], [data-won]) {
+.ar .ar-go.ar-go[aria-disabled='true']:not([data-busy], [data-won], .hd-again) {
   background: color-mix(in srgb, var(--card) 76%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 13%, transparent);
 }
