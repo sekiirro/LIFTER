@@ -274,8 +274,10 @@
 .hm-who small > * {
   white-space: nowrap;
 }
+/* A Latin name or handle on an Arabic page starts at the page's side. */
 .hm-who small > bdi {
   flex-basis: 100%;
+  text-align: -webkit-match-parent;
   text-align: match-parent;
 }
 .hm-who [data-late] {
@@ -1652,6 +1654,7 @@ p.hm-got {
   font: var(--t-name);
 }
 .hm-work h3 > bdi {
+  text-align: -webkit-match-parent;
   text-align: match-parent;
 }
 .hm-more {

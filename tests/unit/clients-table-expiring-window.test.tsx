@@ -13,8 +13,9 @@ const clientsTableSrc = readFileSync(
 
 describe('WO /clients?status=expiring&within=168 filter persistence', () => {
   it('passes initialStatus and expiringHours from clients/page.tsx into ClientsTable for owners', () => {
+    expect(clientsPageSrc).toContain('initialStatus={asked.status}');
     expect(clientsPageSrc).toContain(
-      "initialStatus={initialStatusExpiring ? ['expiring'] : undefined}",
+      "status: initialStatusExpiring\n      ? ['expiring']",
     );
     expect(clientsPageSrc).toContain('expiringHours={expiringHours}');
     expect(clientsPageSrc).toContain(

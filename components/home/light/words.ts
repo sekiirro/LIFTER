@@ -353,7 +353,8 @@ const EN: LightWords = {
   picked: (n, of) => `${f(n)} of ${f(of)} will be approved`,
   nonePicked: 'Nobody chosen yet',
   sending: (n) => `Approving ${en(n, 'registration', 'registrations')}`,
-  unheard: (n) => (n === 1 ? 'One has no answer yet' : `${f(n)} have no answer yet`),
+  unheard: (n) =>
+    n === 1 ? 'One has no answer yet' : `${f(n)} have no answer yet`,
   ended: (n, of) => `${f(n)} of ${f(of)} approved`,
   checkMany: (n) =>
     n === 1

@@ -16,7 +16,10 @@ const port: DayPort = {
   count: () => {},
 };
 export function TourDay({ workspace }: { workspace: string }) {
-  const first = useMemo(() => ({ ...day, gym: { id: workspace } }), [workspace]);
+  const first = useMemo(
+    () => ({ ...day, gym: { id: workspace } }),
+    [workspace],
+  );
   return (
     <DayProvider first={first} port={port} who="tour">
       <Line />
