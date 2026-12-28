@@ -61,7 +61,9 @@ export function toLeaderboardView(
   if (!value || typeof value !== 'object' || Array.isArray(value))
     return { status: 'unavailable' };
   const record = value as Record<string, unknown>;
-  if (record.status === 'empty') return { status: 'empty' };
+  // Switched off for this workspace: there is nothing to see, and nothing has gone wrong.
+  if (record.status === 'empty' || record.status === 'not_available')
+    return { status: 'empty' };
   if (record.status === 'not_permitted') return { status: 'not_permitted' };
   if (
     record.status !== 'available' ||
@@ -93,53 +95,6 @@ export function toLeaderboardView(
     periodMonth: record.period_month,
     entries,
     ...(totalParticipants !== undefined ? { totalParticipants } : {}),
-  };
-}
-
-export type PendingCandidateView =
-  | {
-      status: 'pending';
-      publicationId: string;
-      periodMonth: string;
-      entries: LeaderboardEntryView[];
-    }
-  | { status: 'none' }
-  | { status: 'not_permitted' }
-  | { status: 'unavailable' };
-
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu;
-
-/**
- * PO review DTO: the full ranking (PO 2026-11-14) with the same rank/username
- * allow-list, plus the decision handle.
- */
-export function toPendingCandidateView(value: unknown): PendingCandidateView {
-  if (!value || typeof value !== 'object' || Array.isArray(value))
-    return { status: 'unavailable' };
-  const record = value as Record<string, unknown>;
-  if (record.status === 'none') return { status: 'none' };
-  if (record.status === 'not_permitted') return { status: 'not_permitted' };
-  if (record.status !== 'pending' || typeof record.publication_id !== 'string')
-    return { status: 'unavailable' };
-  if (!uuid.test(record.publication_id)) return { status: 'unavailable' };
-  const view = toLeaderboardView(
-    { ...record, status: 'available' },
-    MAX_RANKED_ENTRIES,
-  );
-  if (view.status === 'empty')
-    return {
-      status: 'pending',
-      publicationId: record.publication_id,
-      periodMonth: record.period_month as string,
-      entries: [],
-    };
-  if (view.status !== 'available') return { status: 'unavailable' };
-  return {
-    status: 'pending',
-    publicationId: record.publication_id,
-    periodMonth: view.periodMonth,
-    entries: view.entries,
   };
 }
 

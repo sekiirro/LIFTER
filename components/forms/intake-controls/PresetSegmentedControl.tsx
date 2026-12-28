@@ -145,7 +145,7 @@ export function PresetSegmentedControl({
               hovered === i && !(hasMatch && i === index) ? 'true' : undefined
             }
           >
-            {option.label}
+            <bdi dir="auto">{option.label}</bdi>
           </span>
         ))}
 
@@ -176,7 +176,7 @@ export function PresetSegmentedControl({
                   key={option.value}
                   className={`${styles.ddoLabel} ${styles.ddoThumbLabel}`}
                 >
-                  {option.label}
+                  <bdi dir="auto">{option.label}</bdi>
                 </span>
               ))}
             </div>

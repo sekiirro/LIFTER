@@ -13,10 +13,15 @@ import 'server-only';
 import type { Actor } from '../auth/authorize';
 import { createSessionClient } from '../supabase/server';
 import type { TrainerCheckinRow } from '../workforce/types';
+import { markRejected } from '../workforce/checkins';
 import type { TodayData } from './model';
 import { loadTrainerToday } from './today-load';
 import { loadTrainerPerformance } from '../trainer-self/performance';
 import { loadTrainerPayroll } from '../trainer-self/payroll';
+import {
+  readMyAdjustments,
+  type SalaryAdjustment,
+} from '../workforce/my-adjustments';
 import type { TrainerPerformance } from '../trainer-self/parse';
 
 /** Minor units (integer string) → 2-decimal string; no floating point. */
@@ -63,8 +68,12 @@ export type MeData = {
         currency: string | null;
         incentives: string | null;
         deductions: string | null;
+        /** What points added, once that salary is paid. */
+        points: string | null;
       }
     | { status: 'error' };
+  /** Each amount added or taken off by hand, with its reason. null: it could not be read. */
+  reasons: SalaryAdjustment[] | null;
 };
 
 const cairoMonthOf = (instant: number) =>
@@ -112,7 +121,13 @@ async function readMonthCheckins(
       p_offset: offset,
     });
     if (error || !Array.isArray(data)) return null;
-    rows.push(...(data as TrainerCheckinRow[]));
+    const page = await markRejected(
+      client,
+      workspaceId,
+      data as TrainerCheckinRow[],
+    );
+    if (!page) return null;
+    rows.push(...page);
     if (data.length < 100) break;
   }
   return rows;
@@ -133,11 +148,12 @@ export async function loadTrainerMe(
     .slice(0, 10);
   const months = Array.from({ length: 6 }, (_, i) => shiftMonth(month, -i));
 
-  const [today, checkins, perf, payroll, ...pays] = await Promise.all([
+  const [today, checkins, perf, payroll, reasons, ...pays] = await Promise.all([
     loadTrainerToday(actor, workspaceId, ''),
     readMonthCheckins(client, workspaceId, month, lastDay),
     loadTrainerPerformance(client, actor, workspaceId, month),
     loadTrainerPayroll(client, actor, workspaceId, month),
+    readMyAdjustments(client, month),
     ...months.map((m) =>
       client.rpc('p7_get_own_compensation', {
         p_employee_id: actor.userId,
@@ -193,6 +209,8 @@ export async function loadTrainerMe(
       (r) =>
         r.followup_at &&
         r.followup_due_at &&
+        // One the platform owner did not accept cost the same as a late one.
+        r.rejected_reason === undefined &&
         Date.parse(r.followup_at) <= Date.parse(r.followup_due_at),
     );
     const open = submitted.filter(
@@ -238,6 +256,7 @@ export async function loadTrainerMe(
           currency: payroll.data.currency,
           incentives: minorToDecimal(payroll.data.incentiveTotalMinor),
           deductions: minorToDecimal(payroll.data.deductionTotalMinor),
+          points: minorToDecimal(payroll.data.pointsIncentiveMinor),
         }
       : { status: 'error' };
 
@@ -250,5 +269,6 @@ export async function loadTrainerMe(
     pay,
     points,
     extras,
+    reasons,
   };
 }

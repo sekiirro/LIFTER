@@ -16,6 +16,7 @@ import {
 import { signOut } from '../../../app/(app)/actions';
 import { clearPendingClientNotes } from '../../auth/SignOutForm';
 import { clearAllPaletteRecents } from '../../shell/wo/palette-recents';
+import { NewsCount, NewsEntry } from '../../releases/whats-new/Entry';
 import { spring } from '../core/motion';
 import styles from './ClientShell.module.css';
 
@@ -103,6 +104,7 @@ export function AccountMenu({
         onClick={() => setOpen((value) => !value)}
       >
         <UserRound size={20} strokeWidth={1.9} aria-hidden />
+        <NewsCount className="wn-on-corner" />
       </button>
       <AnimatePresence>
         {open ? (
@@ -115,6 +117,13 @@ export function AccountMenu({
             transition={spring.snappy}
           >
             <ul className={styles.menuList}>
+              <li>
+                <NewsEntry
+                  className={styles.menuItem}
+                  onOpen={close}
+                  from={() => trigger.current}
+                />
+              </li>
               <li>
                 <Link
                   href="/my-forms"

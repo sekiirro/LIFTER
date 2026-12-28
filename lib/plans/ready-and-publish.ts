@@ -11,6 +11,7 @@
  */
 import {
   mapPlanRpcError,
+  publishStop,
   type PlanKind,
   type PlanOperationError,
   type ReadyAndPublishReceipt,
@@ -114,6 +115,9 @@ export function mapReadyAndPublishResult(
     ) {
       return { status: 'not_permitted', reason: 'intake_required' };
     }
+    const stop = publishStop(value.reason);
+    if (value.status === 'invalid_document' && stop)
+      return { status: 'invalid_document', reason: stop };
     return { status: value.status } as PlanOperationError;
   }
   if (

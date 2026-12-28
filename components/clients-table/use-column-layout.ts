@@ -53,6 +53,7 @@ export function useColumnLayout({
   copy,
   preview = false,
   includeWorkspace = false,
+  plain = null,
 }: {
   workspaceId: string | null;
   initialPreferences: ClientTablePreferencesShape | null;
@@ -60,6 +61,8 @@ export function useColumnLayout({
   copy: ClientsTableCopy;
   preview?: boolean;
   includeWorkspace?: boolean;
+  /** What Reset goes back to, when it is not the table's own first layout. */
+  plain?: ClientTablePreferencesShape | null;
 }) {
   const rtl = dir === 'rtl';
   const [layout, setLayoutState] = useState<LayoutColumn[]>(() =>
@@ -127,7 +130,11 @@ export function useColumnLayout({
     if (preview) return;
     if (timer.current) clearTimeout(timer.current);
     const seq = ++saveSeq.current;
-    setLayout(defaultLayout(includeWorkspace));
+    setLayout(
+      plain
+        ? layoutFromPreferences(plain, includeWorkspace)
+        : defaultLayout(includeWorkspace),
+    );
     if (!workspaceId) {
       setMessage(copy.toolbar.layoutResetDone);
       return;
@@ -148,6 +155,7 @@ export function useColumnLayout({
   }, [
     copy.toolbar.layoutResetDone,
     includeWorkspace,
+    plain,
     preview,
     setLayout,
     workspaceId,
@@ -321,7 +329,10 @@ export function useColumnLayout({
     layout,
     columns,
     isVisible,
-    isDefault: isDefaultLayout(layout, includeWorkspace),
+    isDefault: plain
+      ? JSON.stringify(layout) ===
+        JSON.stringify(layoutFromPreferences(plain, includeWorkspace))
+      : isDefaultLayout(layout, includeWorkspace),
     toggleVisible,
     reset,
     saveState,

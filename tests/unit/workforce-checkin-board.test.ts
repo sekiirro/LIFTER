@@ -43,6 +43,7 @@ const row = (id: string, over: Partial<BoardRow> = {}): BoardRow => ({
   reviewedAt: null,
   reviewerName: null,
   formStatus: 'submitted' as BoardRow['formStatus'],
+  rejected: null,
   ...over,
 });
 
@@ -52,6 +53,7 @@ describe('check-in board model', () => {
       row('missing', { submittedAt: null, dueAt: null }),
       row('onTime', { reviewedAt: at(1) }),
       row('late', { dueAt: at(-2), reviewedAt: at(-1) }),
+      row('late', { reviewedAt: at(1), rejected: 'No call' }),
       row('overdue', { dueAt: at(-1) }),
       row('awaiting', { dueAt: at(0) }),
     ];

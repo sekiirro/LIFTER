@@ -124,6 +124,44 @@
   animation: c27-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+.jump {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-block-size: 36px;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-lg);
+}
+
+.jump:hover {
+  background: var(--fill-3);
+}
+
+.jump:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.jump > span {
+  animation: c27-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jump > svg {
+  color: var(--label-2);
+}
+
+.jump > select {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  opacity: 0;
+  font-size: 16px;
+  color: var(--label);
+  background: var(--bg-tertiary);
+  cursor: pointer;
+}
+
 .navGroup {
   display: flex;
   align-items: center;
@@ -280,6 +318,7 @@
   .trigger,
   .popover,
   .title,
+  .jump > span,
   .navBtn,
   .indicator,
   .dayBtn {

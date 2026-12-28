@@ -23,7 +23,25 @@ export type BrandingMutationResult =
   | {
       ok: false;
       code: 'stale' | 'invalid' | 'invalid_branding' | 'unavailable';
-    };
+    }
+  | BrandingClash;
+
+/** Somebody else published the same parts first. Nothing was written; the person decides. */
+export type BrandingClash = {
+  ok: false;
+  code: 'clash';
+  /** `live`: what people see now, in words or a colour. null for a picture. */
+  parts: { part: string; name: string; at: string; live: string | null }[];
+};
+export type BrandingTakeResult =
+  | {
+      ok: true;
+      values: BrandingEditorBaseline;
+      /** How many other changes of this person are still waiting to be published. */
+      left: number;
+      thumbnails: { logo: string | null; banner: string | null };
+    }
+  | { ok: false; code: 'stale' | 'unavailable' };
 
 export type BrandingEditorActions = {
   save: (
@@ -35,7 +53,15 @@ export type BrandingEditorActions = {
   publish: (input: {
     workspaceId: string;
     expectedRevision: number;
+    /** Parts somebody else published that this person still wants to replace. */
+    over?: string[];
   }) => Promise<BrandingMutationResult>;
+  /** Takes what is published for these parts and keeps the rest of the draft. */
+  take?: (input: {
+    workspaceId: string;
+    expectedRevision: number;
+    parts: string[];
+  }) => Promise<BrandingTakeResult>;
 };
 
 export function normalizeColor(input: string): string {

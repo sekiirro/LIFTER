@@ -40,7 +40,6 @@ export const s93ApprAr = {
   's93.ap.firstPage': 'أول صفحة',
   's93.ap.detail.back': 'ارجع للقايمة',
   's93.ap.detail.approveHeading': 'وافق على التسجيل',
-  's93.ap.detail.reconsiderHeading': 'أعد النظر في التسجيل',
   's93.ap.detail.rejectedNote': 'مرفوض',
   's93.ap.detail.status': 'الحالة',
   's93.ap.detail.installments': 'الأقساط',
@@ -52,7 +51,7 @@ export const s93ApprAr = {
   's93.ap.confirmReject.titleNamed': 'ترفض تسجيل {name}؟',
   's93.ap.confirmReject.titleMany': 'ترفض {n} تسجيلات؟',
   's93.ap.confirmReject.body':
-    'التسجيل هيتعلّم مرفوض والعميل مش هيدخل. بس مالك المنصة يقدر يعيد النظر فيه.',
+    'التسجيل هيتعلّم مرفوض والعميل مش هيدخل. تقدر تراجع القرار بعدين.',
   's93.ap.toast.rejected': 'اترفض {name}',
   's93.ap.toast.rejectedMany': 'اترفض {n} تسجيلات',
   's93.ap.toast.approved': 'اتوافق على {name}',

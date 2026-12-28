@@ -15,6 +15,20 @@ function withGateHeaders(request: NextRequest) {
   return NextResponse.next({ request: { headers: forwarded } });
 }
 
+/**
+ * Sample pages (/showcase) shown inside the tour builder may be asked for one language and theme without touching
+ * the viewer's own choice: ?sample-locale=ar|en&sample-theme=light|dark reads as the cookies for this request only.
+ */
+function applySampleLook(request: NextRequest) {
+  if (!request.nextUrl.pathname.startsWith('/showcase/')) return;
+  const lang = request.nextUrl.searchParams.get('sample-locale');
+  const theme = request.nextUrl.searchParams.get('sample-theme');
+  if (lang === 'ar' || lang === 'en')
+    request.cookies.set('lifter_locale', lang);
+  if (theme === 'light' || theme === 'dark')
+    request.cookies.set('lifter_theme', theme);
+}
+
 const LEGACY_WORKSPACE_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,6 +44,7 @@ export async function middleware(request: NextRequest) {
     target.port = '';
     return NextResponse.redirect(target, 308);
   }
+  applySampleLook(request);
   let response = withGateHeaders(request);
   const env = readServerEnv();
   let authenticated = false;
@@ -78,6 +93,8 @@ export async function middleware(request: NextRequest) {
     registrationPath ||
     brandingProxyPath ||
     [
+      /* The picture of a workspace's own sign-in page. It answers only to that page's secret token. */
+      '/api/po-login/art',
       '/login',
       '/auth/recovery',
       '/auth/confirm',

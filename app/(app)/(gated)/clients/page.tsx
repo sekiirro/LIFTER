@@ -3,26 +3,27 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Users, Plus } from 'lucide-react';
+import { ListPage } from '../../../../components/po/clients/ListPage';
 import { ClientsTable } from '../../../../components/clients-table/ClientsTable';
 import { ClientsEmptyState } from '../../../../components/clients-table/ClientsEmptyState';
 import { ClientsLoadError } from '../../../../components/clients-table/ClientsLoadError';
 import { CLIENTS_PAGE_SIZE } from '../../../../lib/client-directory/table-columns';
 import { buttonVariants } from '../../../../components/ds/Button';
 import { parseSortParams } from '../../../../lib/client-directory/table-model';
+import type { DirectoryFilters } from '../../../../lib/client-directory/directory-v2';
+import {
+  EMPTY_FILTERS,
+  toRequestFilters,
+  TRAINER_UNASSIGNED,
+} from '../../../../lib/client-directory/table-filters';
 import { clientsTableCopy } from '../../../../lib/client-directory/table-copy';
 import { requireActor } from '../../../../lib/auth/actor';
 import { authorize } from '../../../../lib/auth/authorize';
 import { roleHasCapability } from '../../../../lib/auth/capabilities';
 import { canReadDirectory } from '../../../../lib/client-directory/query';
-import {
-  loadClientDirectoryV2,
-  loadPlatformClientDirectoryV2,
-} from '../../../../lib/client-directory/service';
+import { loadClientDirectoryV2 } from '../../../../lib/client-directory/service';
 import { getClientTablePreferences } from '../../../../lib/client-directory/preferences';
-import {
-  groupPackageVersions,
-  loadClientFilterOptions,
-} from '../../../../lib/client-directory/filter-options';
+import { loadClientFilterOptions } from '../../../../lib/client-directory/filter-options';
 import { loadClientTrainerFacets } from '../../../../lib/client-directory/trainer-facets';
 import { isUuid } from '../../../../lib/client-access/portal-projection';
 import { createSessionClient } from '../../../../lib/supabase/server';
@@ -49,6 +50,8 @@ export default async function ClientDirectoryPage({
     dir?: SearchValue;
     trainer?: SearchValue;
     scope?: SearchValue;
+    coach?: SearchValue;
+    [key: string]: SearchValue;
   }>;
 }) {
   const actor = await requireActor();
@@ -69,88 +72,8 @@ export default async function ClientDirectoryPage({
   const client = await createSessionClient();
   if (!client) return renderFailure();
   const params = await searchParams;
-  // PO with no workspace in scope: every client on the platform (PO-BG-09).
-  if (actor.role === 'platform_owner' && params.workspace === undefined) {
-    const sort = parseSortParams(params);
-    const copy = clientsTableCopy(locale);
-    const canReassign = true;
-    const [loaded, listed, pkgVersions, staffProfiles, unassignedRes] =
-      await Promise.all([
-        loadPlatformClientDirectoryV2(client, actor, {
-          searchTokens: [],
-          filters: {},
-          sort,
-          page: { limit: CLIENTS_PAGE_SIZE, cursor: null },
-        }),
-        client.from('workspaces').select('id,name').order('name'),
-        client.from('package_versions').select('id,name_en,duration_days'),
-        client
-          .from('staff_profiles')
-          .select('user_id,full_name')
-          .order('full_name'),
-        client
-          .from('clients')
-          .select('id', { count: 'exact', head: true })
-          .is('responsible_trainer_id', null)
-          .eq('deletion_state', 'active'),
-      ]);
-    const allWorkspacesSubtitle =
-      locale === 'ar' ? 'كل المساحات' : 'All workspaces';
-    if (loaded.status !== 'ok') {
-      return (
-        <main
-          className="w-full min-w-0 space-y-4 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-14"
-          data-tour="wo-clients-title"
-        >
-          <PageHeader
-            icon={<Users />}
-            title={copy.title}
-            subtitle={allWorkspacesSubtitle}
-          />
-          <ClientsLoadError locale={locale} />
-        </main>
-      );
-    }
-    const trainers = (staffProfiles.data ?? [])
-      .filter((p) => Boolean(p.user_id))
-      .map((p) => ({
-        id: p.user_id,
-        name: p.full_name?.trim() || p.user_id,
-      }));
-    return (
-      <main
-        className="w-full min-w-0 space-y-4 px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-14"
-        data-tour="wo-clients-title"
-      >
-        <PageHeader
-          icon={<Users />}
-          title={copy.title}
-          subtitle={allWorkspacesSubtitle}
-        />
-        <ClientsTable
-          key="po-all-workspaces"
-          platformMode
-          workspaces={listed.data ?? []}
-          rows={loaded.rows}
-          nextCursor={loaded.nextCursor}
-          locale={locale}
-          workspaceId={null}
-          sort={sort}
-          canAdd={false}
-          canReassignTrainer={canReassign}
-          filterOptions={{
-            packages: groupPackageVersions(pkgVersions.data ?? []),
-            trainers,
-          }}
-          initialTrainerFacets={{
-            status: 'ok',
-            trainers,
-            unassignedCount: unassignedRes.count ?? 0,
-          }}
-        />
-      </main>
-    );
-  }
+  if (actor.role === 'platform_owner')
+    return <ListPage client={client} actor={actor} query={params} />;
   let workspaces: { id: string; name: string }[];
   try {
     const listed = await client
@@ -196,11 +119,14 @@ export default async function ClientDirectoryPage({
       : null;
   const sort = parseSortParams(params);
   // Team Overview deep link: pre-apply the trainer filter (the RPC stays workspace-scoped; owners only).
-  const trainerId =
-    !trainerView && typeof params.trainer === 'string' && isUuid(params.trainer)
-      ? params.trainer
-      : null;
-  const load = (filters: { trainerIds?: string[] }) =>
+  const trainerId = trainerView
+    ? null
+    : params.coach === 'none'
+      ? TRAINER_UNASSIGNED
+      : typeof params.trainer === 'string' && isUuid(params.trainer)
+        ? params.trainer
+        : null;
+  const load = (filters: DirectoryFilters) =>
     loadClientDirectoryV2(client, actor, {
       workspaceId,
       searchTokens: [],
@@ -216,7 +142,7 @@ export default async function ClientDirectoryPage({
         ? { trainerIds: [trainerView.userId] }
         : {}
       : trainerId
-        ? { trainerIds: [trainerId] }
+        ? toRequestFilters({ ...EMPTY_FILTERS, trainerIds: [trainerId] })
         : {},
   );
   if (

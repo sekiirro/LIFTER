@@ -167,16 +167,3 @@ export async function loadPackageOffers(
     return { status: 'unavailable' };
   }
 }
-export async function loadPackageManagement(
-  actor: Actor | null,
-  workspaceId: string,
-): Promise<PackageReadResult> {
-  if (
-    !actor ||
-    actor.role !== 'platform_owner' ||
-    !isUuid(workspaceId) ||
-    !authorize(actor, 'set_package_pricing', workspaceId)
-  )
-    return { status: 'denied' };
-  return loadPackageOffers(actor, workspaceId);
-}

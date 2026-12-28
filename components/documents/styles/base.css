@@ -180,6 +180,10 @@
   margin: 0;
   padding: 0;
 }
+/* A plan's name without a single space is broken, never cut off at the edge of the cover. */
+.bk .cv h1 {
+  overflow-wrap: break-word;
+}
 .bk ol,
 .bk ul {
   list-style: none;

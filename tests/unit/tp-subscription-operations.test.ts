@@ -172,6 +172,53 @@ describe('parseStaffSubscriptionState', () => {
     expect(parseStaffSubscriptionState({ status: 'not_permitted' })).toEqual({
       status: 'forbidden',
     });
+    // The smaller package agreed for the next renewal: known in full, or the whole answer isn't used.
+    const planned = {
+      id,
+      offer_id: id,
+      name_en: 'Base',
+      name_ar: 'أساسي',
+      amount_minor: '75000',
+      seen_minor: '70000',
+      currency: 'EGP',
+      duration_days: 90,
+      state: 'price',
+      when: 'renewal',
+    };
+    expect(
+      parseStaffSubscriptionState({
+        status: 'ok',
+        subscription: { ...subscription, planned },
+      }),
+    ).toMatchObject({
+      subscription: {
+        planned: { amountMinor: '75000', seenMinor: '70000', state: 'price' },
+      },
+    });
+    expect(
+      parseStaffSubscriptionState({
+        status: 'ok',
+        subscription: { ...subscription, planned: { ...planned, state: 'x' } },
+      }),
+    ).toEqual({ status: 'unavailable' });
+    // One for a day says which. Without it, it would pass for the next renewal.
+    const dated = {
+      ...planned,
+      when: 'date',
+      state: 'due',
+      suggested: '36111',
+    };
+    const read = (more: object) =>
+      parseStaffSubscriptionState({
+        status: 'ok',
+        subscription: { ...subscription, planned: { ...dated, ...more } },
+      });
+    expect(read({ on: '2027-01-06' })).toMatchObject({
+      subscription: {
+        planned: { on: '2027-01-06', state: 'due', suggestedMinor: '36111' },
+      },
+    });
+    expect(read({})).toEqual({ status: 'unavailable' });
   });
 });
 

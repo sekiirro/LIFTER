@@ -388,6 +388,7 @@ export function ProgressView({
         <section
           className={styles.measurements}
           aria-labelledby="progress-measurements-title"
+          data-tour="progress-measurements"
         >
           <h2 id="progress-measurements-title" className={styles.sectionTitle}>
             {m['progress.measurements.title']}

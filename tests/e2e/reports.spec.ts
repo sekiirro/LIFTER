@@ -3,6 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { sayFor } from '../../components/po/finance/words';
 import { formatMinorUnits } from '../../lib/packages/money';
 import { clientContext } from '../integration/registration-approval-fixture';
 import {
@@ -15,7 +16,6 @@ import { admin, sql } from '../integration/harness';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
 import { randomUUID } from 'node:crypto';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
-import { ar } from '../../lib/i18n/messages/ar';
 import { en } from '../../lib/i18n/messages/en';
 import { settleAnimations } from './settle-animations';
 
@@ -210,57 +210,34 @@ test('PO and own workspace owner see scoped monthly reporting values and can swi
     .addCookies([{ name: LOCALE_COOKIE, value: 'en', url: baseURL }]);
   await signIn(page, actorFor('po'));
   await page.goto(`/reports?workspace=${fixture.wsA.id}`);
-  // The current owner view presents one report tab at a time.
-  const collections = page.getByRole('tab', {
-    name: new RegExp(en['s96.fr.collections']),
-  });
-  await expect(collections).toBeVisible();
-  await expect(collections).toHaveAttribute('aria-selected', 'true');
-  const panel = page.getByRole('tabpanel');
-  await expect(panel).toBeVisible();
+  // Money: what the workspace earned the platform, one month at a time.
   await expect(
-    panel.getByText(clientName, { exact: true }).first(),
+    page.getByRole('heading', { level: 1, name: 'Money', exact: true }),
   ).toBeVisible();
-  await expect(
-    panel.getByText('4.00 USD', { exact: true }).first(),
-  ).toBeVisible();
-  await expect(panel.getByText(en['s96.fr.noRateShort']).first()).toBeVisible();
-
-  const commissions = page.getByRole('tab', {
-    name: new RegExp(en['s96.fr.commissions']),
-  });
-  await commissions.click();
-  await expect(commissions).toHaveAttribute('aria-selected', 'true');
-  await expect(panel).toContainText('International');
-  const installments = page.getByRole('tab', {
-    name: new RegExp(en['s96.fr.installments']),
-  });
-  await installments.click();
-  await expect(installments).toHaveAttribute('aria-selected', 'true');
-  await expect(panel).toContainText(clientName);
-  await expect(panel).toContainText(en['s96.fr.planClient']);
-
+  const main = page.locator('main');
+  await expect(main).toContainText(`${fixture.wsA.name} earned you in`);
+  await expect(main).toContainText('The USD part has no rate yet.');
   const currentMonth = currentCairoMonth();
   const previousMonth = shiftMonth(currentMonth, -1);
-  await page
-    .getByRole('button', { name: en['s96.fr.month.previous'], exact: true })
-    .click();
-  await expect(page).toHaveURL(new RegExp(`month=${previousMonth}`));
-  await page
-    .getByRole('button', { name: en['s96.fr.month.next'], exact: true })
-    .click();
-  await expect(page).toHaveURL(new RegExp(`month=${currentMonth}`));
-
-  // PO scope changes through the route workspace parameter in the current view.
-  await page.goto(`/reports?workspace=${fixture.wsB.id}`);
   await expect(
-    page.getByRole('button', {
-      name: new RegExp(`${fixture.wsB.name}.*Workspace.*Switch`),
-    }),
-  ).toBeVisible();
-  await expect(page).toHaveURL(new RegExp(`workspace=${fixture.wsB.id}`));
-  await expect(page.locator('body')).not.toContainText(clientName);
-  await expect(page.locator('body')).not.toContainText('4.00 USD');
+    page.getByRole('button', { name: 'Month after', exact: true }),
+  ).toBeDisabled();
+  await page.getByRole('button', { name: 'Month before', exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`month=${previousMonth}`));
+  await page.getByRole('button', { name: 'Month after', exact: true }).click();
+  await expect(page).not.toHaveURL(new RegExp(`month=${previousMonth}`));
+
+  // Payments: who paid it, and never another workspace's client.
+  await page.goto(`/payments?workspace=${fixture.wsA.id}`);
+  await expect(main).toContainText(clientName);
+  await expect(main).toContainText(/4(\.00)?\D{0,6}USD/u);
+  for (const address of ['/reports', '/payments']) {
+    await page.goto(`${address}?workspace=${fixture.wsB.id}`);
+    await expect(main).toContainText(/Money|Payments/u);
+    await expect(page).toHaveURL(new RegExp(`workspace=${fixture.wsB.id}`));
+    await expect(page.locator('body')).not.toContainText(clientName);
+    await expect(main).not.toContainText(`${fixture.wsA.name} earned you`);
+  }
 
   // The workspace owner has their own board (one report at a time).
   await signIn(page, actorFor('woA'));
@@ -315,7 +292,6 @@ test('Design Gate: all locale, theme, and viewport cells render without overflow
     await page.setViewportSize({ width: cell.width, height: cell.height });
     await page.goto(`/reports?workspace=${fixture.wsA.id}`);
     await settleAnimations(page);
-    const messages = cell.locale === 'ar' ? ar : en;
     await expect(page.locator('html')).toHaveAttribute(
       'dir',
       cell.locale === 'ar' ? 'rtl' : 'ltr',
@@ -323,7 +299,7 @@ test('Design Gate: all locale, theme, and viewport cells render without overflow
     await expect(
       page.getByRole('heading', {
         level: 1,
-        name: messages['s96.fr.title'],
+        name: sayFor(cell.locale).money,
         exact: true,
       }),
     ).toBeVisible();

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import type { Locale } from '../../../../lib/design/preferences';
 import { getMessages } from '../../../../lib/i18n';
 import type {
-  BrandingAssetActionResult,
   RemoveBrandingAsset,
   UploadBrandingAsset,
 } from '../../../../lib/branding/client-contract';
@@ -12,7 +11,6 @@ import {
   UploadCard,
   UploadCardView,
 } from '../../../../components/ui/UploadCard';
-import { BrandingUploadManager } from '../../../../components/branding/BrandingUploadManager';
 
 const thumbnail =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
@@ -36,8 +34,6 @@ export function UploadHardeningShowcase({ locale }: { locale: Locale }) {
     setInterruptedAttempts((current) => current + 1);
     throw new Error('simulated network interruption');
   };
-  const pendingUploadAction: UploadBrandingAsset = () =>
-    new Promise<BrandingAssetActionResult>(() => undefined);
 
   return (
     <>
@@ -62,18 +58,6 @@ export function UploadHardeningShowcase({ locale }: { locale: Locale }) {
           role="logo"
           thumbnailUrl={thumbnail}
           uploadAction={interruptedUploadAction}
-          removeAction={removeAction}
-        />
-      </div>
-      <div data-upload-manager-showcase="">
-        <BrandingUploadManager
-          locale={locale}
-          workspaceId="00000000-0000-4000-8000-000000000001"
-          initialRevision={7}
-          initialThumbnails={{ banner: thumbnail }}
-          draftFormId="showcase-draft-form"
-          publishFormId="showcase-publish-form"
-          uploadAction={pendingUploadAction}
           removeAction={removeAction}
         />
       </div>

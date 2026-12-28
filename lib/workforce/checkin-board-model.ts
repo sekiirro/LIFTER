@@ -16,6 +16,8 @@ export type BoardRow = {
   reviewedAt: string | null;
   reviewerName: string | null;
   formStatus: TrainerCheckinRow['form_status'];
+  /** Why the platform owner did not accept the review; null when they did or have not answered. */
+  rejected: string | null;
 };
 
 export const BUCKETS = [
@@ -50,14 +52,18 @@ export const toBoardRow = (row: TrainerCheckinRow): BoardRow => ({
   reviewedAt: row.followup_at,
   reviewerName: row.followup_actor_name ?? null,
   formStatus: row.form_status,
+  rejected: row.rejected_reason ?? null,
 });
 
 /** Mutually exclusive: the five counts always add up to the number of rows. */
 export function bucketOf(row: BoardRow, now: number): Bucket {
   if (!row.submittedAt || !row.dueAt) return 'missing';
   const due = Date.parse(row.dueAt);
+  // A review the platform owner did not accept counts as a late one: that is what it cost.
   if (row.reviewedAt)
-    return Date.parse(row.reviewedAt) <= due ? 'onTime' : 'late';
+    return Date.parse(row.reviewedAt) <= due && row.rejected === null
+      ? 'onTime'
+      : 'late';
   return now > due ? 'overdue' : 'awaiting';
 }
 

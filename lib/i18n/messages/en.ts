@@ -4,7 +4,6 @@ import { s92LabEn } from './s92-lab.en';
 import { s92WlabEn } from './s92-wlab.en';
 import { s93ApprEn } from './s93-appr.en';
 import { s93FormsEn } from './s93-forms.en';
-import { s93RulesEn } from './s93-rules.en';
 import { s93ApprwEn } from './s93-apprw.en';
 import { s93InboxEn } from './s93-inbox.en';
 import { s93NlabEn } from './s93-nlab.en';
@@ -14,7 +13,6 @@ import { s94TeamEn } from './s94-team.en';
 import { s95CheckinsEn } from './s95-checkins.en';
 import { s96ReportsEn } from './s96-reports.en';
 import { s97PaymentsEn } from './s97-payments.en';
-import { s98LibraryEn } from './s98-library.en';
 import { s99TemplatesEn } from './s99-templates.en';
 import { s100ClientEn } from './s100-client.en';
 import { s93SettingsEn } from './s93-settings.en';
@@ -100,25 +98,8 @@ export const en: Record<keyof typeof ar, string> = {
   'reports.statusPendingRate': 'Rate pending',
   'reports.installmentClient': 'Installment client',
   // spec 029 PO reporting drill-down (CB-P8-02, S71-PO-12)
-  'reports.platform.title': 'Platform reports',
-  'reports.breakdown.label': 'Breakdown',
-  'reports.breakdown.byMonth': 'By month',
-  'reports.breakdown.byPackage': 'By package',
-  'reports.metric.revenue': 'Revenue',
-  'reports.metric.subscriptions': 'Subscriptions',
-  'reports.metric.clients': 'Clients',
-  'reports.drilldown.action': 'View details',
-  'reports.drilldown.empty': 'No report data for this selection',
-  'reports.drilldown.error': 'Reports couldn’t be loaded. Try again.',
-  'reports.drilldown.workspaceHeading': 'Workspace details',
-  'reports.drilldown.status.completed': 'Completed',
-  'reports.column.kind': 'Type',
   'reports.column.status': 'Status',
-  'reports.drilldown.sourceRows.empty':
-    'No source rows found for this workspace.',
-  'reports.drilldown.previousPage': 'Previous page',
   'reports.drilldown.nextPage': 'Next page',
-  'reports.drilldown.paginationLabel': 'Reports pagination',
   // spec 023 client progress coaching (S55-PO-10 approved copy)
   'progress.title': 'Progress',
   'progress.measurements.title': 'Measurements',
@@ -207,9 +188,6 @@ export const en: Record<keyof typeof ar, string> = {
   'leaderboard.optOut.turnOffParticipation': 'Turn off participation',
   'leaderboard.optOut.success': 'You will no longer appear on the leaderboard.',
   'leaderboard.optedOut': 'You turned off leaderboard participation.',
-  'leaderboard.publish.action': 'Approve monthly leaderboard',
-  'leaderboard.publish.approved': 'Monthly leaderboard approved.',
-  'leaderboard.publish.rejected': 'Monthly leaderboard rejected.',
   'leaderboard.ineligible': 'You are not eligible for the leaderboard yet.',
   'clientSignup.username.tooShort': 'Username must be at least 3 characters.',
   'clientSignup.username.tooLong': 'Username must be at most 20 characters.',
@@ -226,13 +204,6 @@ export const en: Record<keyof typeof ar, string> = {
   'leaderboard.yourRank': 'Your rank',
   'leaderboard.rankOfTotal': 'Rank {rank} of {total}',
   'accountSettings.username.unavailable': 'Username unavailable',
-  'leaderboard.publish.rejectAction': 'Reject monthly leaderboard',
-  'leaderboard.publish.generateAction': 'Prepare monthly leaderboard',
-  'leaderboard.publish.generated':
-    'The monthly leaderboard is ready for review.',
-  'leaderboard.publish.pendingExists':
-    'A monthly leaderboard is already waiting for review.',
-  'leaderboard.publish.noEligible': 'No clients qualify yet.',
   'accountSettings.title': 'Account settings',
   'clientGoals.title': 'Goals',
   'clientGoals.goalType': 'Goal Type',
@@ -269,6 +240,8 @@ export const en: Record<keyof typeof ar, string> = {
     'These package terms changed. Refresh and try again.',
   'registration.reload': 'Reload',
   'registration.not_permitted': 'This action is not permitted.',
+  'registration.workspace_full':
+    'Every client seat in this workspace is taken, so new links are paused. Links already sent keep working.',
   'registration.unavailable': 'Unable to complete the request. Try again.',
   'registration.copy': 'Copy link',
   'registration.close': 'Close',
@@ -350,18 +323,6 @@ export const en: Record<keyof typeof ar, string> = {
   'packages.reactivateSuccess': 'Offer is available again.',
   'packages.retiredBadge': 'Retired',
   'workspaces.title': 'Workspaces',
-  'workspaces.new': 'New workspace',
-  'workspaces.createTitle': 'Create a new workspace',
-  'workspaces.createDescription':
-    'The new workspace starts empty. No members, clients, packages or branding are added automatically.',
-  'workspaces.nameLabel': 'Workspace name',
-  'workspaces.slugLabel': 'Workspace slug',
-  'workspaces.slugHint':
-    'Use lowercase letters, numbers and hyphens only. Up to 50 characters, not starting or ending with a hyphen.',
-  'workspaces.nameInvalid': 'Enter a workspace name of up to 120 characters.',
-  'workspaces.create': 'Create workspace',
-  'workspaces.created': 'Workspace created.',
-  'workspaces.error': 'Unable to complete the request. Please try again.',
   'auth.signInTitle': 'Sign in',
   'auth.email': 'Email',
   'auth.staffResetEmailSubject': 'Reset your LIFTER password',
@@ -448,8 +409,6 @@ export const en: Record<keyof typeof ar, string> = {
   'workout.volume.empty': 'No working sets yet',
   // S61-PO-3: planner draft/publish bar copy (approved byte-exact).
   'planner.allSaved': 'All changes saved',
-  'planner.saveAsDraft': 'Save as Draft',
-  'planner.readyPublish': 'Ready & Publish',
   'planner.publishing': 'Publishing…',
   'templates.listTitle': 'Available templates',
   'templates.globalScope': 'Global',
@@ -616,6 +575,8 @@ export const en: Record<keyof typeof ar, string> = {
   'clientSignup.complete': 'Thank you. Your registration request is complete.',
   'clientSignup.unavailable': 'Please try again later.',
   'clientSignup.invalidInput': 'Check the highlighted fields and try again.',
+  'clientSignup.workspaceFull':
+    'This gym is full right now, so your registration wasn’t sent. Please contact your coach. Your link still works if a place opens before it expires.',
   'clientSignup.signOutRequired':
     'Please sign out before submitting this registration request.',
   'f14Banner.pageTitle': 'Registration banner comparison',
@@ -645,13 +606,6 @@ export const en: Record<keyof typeof ar, string> = {
   'f14Banner.fallbackAlt':
     'Neutral hero banner surface shown because no image is configured.',
   // DRAFT (PO Q4): branding editor interface copy pending separate approval.
-  'branding.editorTitle': 'Workspace branding',
-  'branding.draftSnapshot': 'Draft preview',
-  'branding.previewTitle': 'Live preview',
-  'branding.editorTab': 'Edit branding',
-  'branding.previewTab': 'Preview',
-  'branding.localOnly':
-    'Unsaved sample controls update this preview only. Nothing is saved.',
   'branding.uploadGuidancePrefix': 'Draft upload guidance: ',
   'branding.uploadGuidanceFormats': 'PNG or WebP',
   'branding.uploadDimensionPrefix': 'about ',
@@ -660,35 +614,25 @@ export const en: Record<keyof typeof ar, string> = {
   'branding.uploadGuidanceSuffix': '.',
   'branding.nameArabic': 'Workspace name in Arabic',
   'branding.nameEnglish': 'Workspace name in English',
-  'branding.nameRequired': 'DRAFT: Enter a name in Arabic or English.',
   'branding.invalidFields':
     'Some branding details are invalid. Check the values and try again.',
   'branding.bannerAltArabic': 'Banner description in Arabic',
   'branding.bannerAltEnglish': 'Banner description in English',
   'branding.colorField': 'Brand color',
-  'branding.registrationSurface': 'Registration',
-  'branding.staffSurface': 'Staff dashboard',
-  'branding.portalSurface': 'DRAFT: Client Portal preview only',
-  'branding.portalPreviewNotice':
-    'DRAFT: This preview shows published branding only. Client Portal behavior is not included.',
-  'branding.colorSource': 'Original brand color',
-  'branding.colorAdjusted': 'Accessible color treatment',
-  'branding.lightTreatment': 'Light theme',
-  'branding.darkTreatment': 'Dark theme',
-  'branding.colorExplanation':
-    'The original color is retained. The preview uses the closest treatment that meets text and focus contrast in each theme.',
+  'branding.clash.title': '{who} published a change while you were editing',
+  'branding.clash.why':
+    'You changed the same thing. Nothing of yours is live yet. Choose what people should see.',
+  'branding.clash.live': 'Live now',
+  'branding.clash.mine': 'Yours',
+  'branding.clash.go': 'Publish this',
+  'branding.clash.took': 'Nothing changed. What was live stays.',
+  'branding.clash.colour': 'Colour',
+  'branding.clash.logo': 'Logo',
+  'branding.clash.banner': 'Banner',
   'branding.staleRevision':
     'This draft changed elsewhere. Reload the latest draft before continuing.',
-  'branding.currentPublished': 'Currently published',
   'branding.showcaseNotice':
     'Sample preview only. Changes are not saved. All branding copy is awaiting review.',
-  'branding.saveDraft': 'DRAFT: Save draft',
-  'branding.publishCurrent': 'DRAFT: Publish current draft',
-  'branding.savedDraft': 'DRAFT: Draft saved.',
-  'branding.publishedNotice': 'DRAFT: Current branding published.',
-  'branding.noPublished': 'DRAFT: Nothing published yet',
-  'branding.genericUnavailable': 'DRAFT: Branding is unavailable. Try again.',
-  'branding.workspaceLoading': 'DRAFT: Loading workspace branding…',
   'registrationApproval.title': 'Registration approvals',
   'registrationApproval.intro':
     'Review submitted requests and issued terms before deciding.',
@@ -740,7 +684,6 @@ export const en: Record<keyof typeof ar, string> = {
     'I confirm this amount was received outside LIFTER.',
   'registrationApproval.approve': 'Approve registration',
   'registrationApproval.reject': 'Reject registration',
-  'registrationApproval.reconsider': 'Reconsider registration',
   'registrationApproval.correct': 'Correct payment record',
   'registrationApproval.pending': 'Pending review',
   'registrationApproval.approved': 'Approved',
@@ -1474,89 +1417,22 @@ export const en: Record<keyof typeof ar, string> = {
     'Review workspace and global templates using sample data.',
   'nutritionTemplates.previewNotice':
     'Showcase only. Templates are mocked; nothing is saved.',
-  'nutritionAlternatives.title': 'Manual alternatives',
-  'nutritionAlternatives.intro':
-    'Add up to three coach-approved alternatives. Each alternative uses its own food, portion quantity, and calculated macros.',
-  'nutritionAlternatives.original': 'Original',
-  'nutritionAlternatives.alternative': 'Alternative',
-  'nutritionAlternatives.add': 'Add alternative',
-  'nutritionAlternatives.limitHelp':
-    'You can add up to three alternatives for this item.',
-  'nutritionAlternatives.addDisabledLimit':
-    'Three alternatives is the maximum. Remove one to add another.',
-  'nutritionAlternatives.food': 'Food',
-  'nutritionAlternatives.quantity': 'Portion quantity',
-  'nutritionAlternatives.unit': 'Unit',
   'nutritionAlternatives.quantityHint':
     'Macros are calculated from this quantity.',
-  'nutritionAlternatives.calculatedMacros': 'Calculated macros',
-  'nutritionAlternatives.calories': 'Calories',
-  'nutritionAlternatives.protein': 'Protein',
-  'nutritionAlternatives.carbs': 'Carbs',
-  'nutritionAlternatives.fat': 'Fat',
-  'nutritionAlternatives.kilocalories': 'kcal',
   'nutritionAlternatives.grams': 'g',
   'nutritionAlternatives.milliliters': 'ml',
-  'nutritionPlan.title': 'Nutrition plan editor',
-  'nutritionPlan.structure': 'Plan structure',
-  'nutritionPlan.singleDay': 'Repeating single day',
-  'nutritionPlan.sevenDay': 'Seven days',
-  'nutritionPlan.day': 'Day',
-  'nutritionPlan.dayType': 'Day type',
-  'nutritionPlan.trainingDay': 'Training day',
-  'nutritionPlan.restDay': 'Rest day',
+  'nutritionPlan.everyDay': 'Every day',
+  'nutritionPlan.trainingOnly': 'Training days only',
   'nutritionPlan.meals': 'Meals',
-  'nutritionPlan.meal': 'Meal',
-  'nutritionPlan.addMeal': 'Add meal',
-  'nutritionPlan.moveUp': 'Move meal up',
-  'nutritionPlan.moveDown': 'Move meal down',
-  'nutritionPlan.duplicate': 'Duplicate meal',
-  'nutritionPlan.quantity': 'Quantity',
-  'nutritionPlan.mealTotals': 'Meal totals',
-  'nutritionPlan.dayTotals': 'Day totals',
-  'nutritionPlan.loading': 'Loading plan…',
-  'nutritionPlan.emptyTitle': 'No meals yet',
-  'nutritionPlan.emptyDescription': 'Add a meal to start building this plan.',
-  'nutritionPlan.errorTitle': 'Unable to load plan',
-  'nutritionPlan.errorDescription': 'Try loading the plan again.',
-  'nutritionPlan.conflictTitle': 'Plan changed elsewhere',
-  'nutritionPlan.conflictDescription':
-    'Refresh the draft before continuing edits.',
-  'nutritionPlan.retry': 'Retry',
-  'nutritionPlan.previewTitle': 'Nutrition plan editor',
-  'nutritionPlan.previewIntro':
-    'Editor preview with sample data. Changes are not saved.',
-  'nutritionPlan.previewNotice':
-    'Showcase only. Plan and foods are mocked; nothing is saved.',
-  'nutritionPlan.totalsAnnouncement': 'Selected day totals',
-  'nutritionPlan.totalsUnavailable': 'Totals could not be calculated',
-  'nutritionAlternatives.moveUp': 'Move up',
-  'nutritionAlternatives.moveDown': 'Move down',
-  'nutritionAlternatives.remove': 'Remove',
-  'nutritionAlternatives.unifiedListLabel': 'Alternatives, original item first',
-  'nutritionAlternatives.manualOnly':
-    'Quantities are entered manually, and macros are calculated from the food and portion. Quantities are never changed automatically, and no suggestions are generated.',
   'nutritionAlternatives.invalidQuantity':
     'Enter a quantity greater than 0 with at most three decimal places.',
   'nutritionAlternatives.unavailableFood':
     'This food is not in the current list, so its macros cannot be recalculated here.',
-  'nutritionAlternatives.macrosUnavailable':
-    'Enter a valid quantity to see calculated macros.',
-  'nutritionAlternatives.errorTitle': 'Could not update alternatives',
-  'nutritionAlternatives.removeTitle': 'Remove alternative?',
-  'nutritionAlternatives.removeDescription':
-    'This alternative, its portion, and its calculated macros will be removed from the draft.',
-  'nutritionAlternatives.removeConfirm': 'Remove alternative',
-  'nutritionAlternatives.removeCancel': 'Keep alternative',
-  'nutritionAlternatives.empty': 'No manual alternatives yet.',
-  'nutritionAlternatives.actionsLabel': 'Alternative actions',
   'nutritionAlternatives.previewTitle': 'Nutrition alternatives editor',
   'nutritionAlternatives.previewIntro':
     'Developer preview of the coach-configured manual alternatives editor with mocked catalog and plan data.',
   'nutritionAlternatives.previewNotice':
     'Showcase only. Foods and plan values are mocked; nothing is saved.',
-  'nutritionPlan.mealNotes': 'Notes for this meal',
-  'nutritionPlan.foodNotes': 'Notes for this food',
   // APPROVED (PO S20 F14b & S65-PO-4)
   'branding.logoLabel': 'Workspace logo',
   'branding.bannerLabel': 'Banner image',
@@ -1656,10 +1532,7 @@ export const en: Record<keyof typeof ar, string> = {
   'staff.clientDetails.noPlans': 'No plans yet',
   'staff.clientDetails.foodDatabase': 'Food Library',
   'staff.clientDetails.workoutTemplates': 'Workout Templates',
-  'staff.clientDetails.templateName': 'Template name',
-  'staff.clientDetails.saveTemplate': 'Save template version',
   'staff.clientDetails.addExercise': 'Add exercise to day',
-  'staff.clientDetails.addFood': 'Add food to meal',
   'staff.clientDetails.allUnits': 'All units',
   'staff.clientDetails.print': 'Print / Save as PDF',
   'staff.clientDetails.nutritionPrint': 'Nutrition plan',
@@ -1694,111 +1567,7 @@ export const en: Record<keyof typeof ar, string> = {
     'Your password wasn’t changed. Request a new reset link and try again.',
   'auth.resetCheckLogin':
     'We couldn’t confirm whether your password changed. Try signing in with your new password. If it doesn’t work, request a new reset link.',
-  'workforce.report.title': 'Workforce report',
-  'workforce.report.closedMonth': 'Closed',
-  'workforce.report.currentMonth': 'Current month',
-  'workforce.report.section.trainers': 'Trainer totals',
-  'workforce.report.section.sales': 'Sales totals',
-  'workforce.report.column.netPoints': 'Net points',
-  'workforce.report.netPointsFormula':
-    'Net points = earned + transformation/feedback − penalties + PO adjustments.',
-  'workforce.report.netPointsHint':
-    'Refund reversals appear as entries in the ledger.',
-  'workforce.report.pointsNotSalary': 'Points are separate from salary.',
-  'workforce.report.points.add': 'Add points',
-  'workforce.report.points.deduct': 'Deduct points',
-  'workforce.report.points.correct': 'Correct points',
-  'workforce.report.points.reattribute': 'Reattribute points',
-  'workforce.report.points.reasonRequired': 'A reason is required.',
-  'workforce.report.points.reasonHint':
-    'Manual point edits are PO-only and recorded with a reason. They never change salary.',
-  'workforce.report.points.confirmTitle': 'Confirm point change?',
-  'workforce.report.points.confirmBody':
-    'This records a manual, PO-only point change with your reason. It does not change salary.',
-  'workforce.report.points.saved': 'Point change recorded.',
-  'workforce.report.points.error':
-    'Could not record the point change. Try again.',
-  'workforce.report.points.stale':
-    'A newer revision exists. Reload before saving.',
-  'workforce.report.refund.selectStaff': 'Select workspace Trainers or Sales',
-  'workforce.report.strikes.title': 'Strike review',
-  'workforce.report.strikes.window': 'Rolling 90 days',
-  'workforce.report.strikes.threshold': 'Review at {count} strikes',
-  'workforce.report.strikes.reviewOnly':
-    'Each late plan delivery counts as one strike, tracked separately from points. For your review only; nothing happens automatically.',
-  'workforce.report.negativeTotal': 'Negative total',
-  'workforce.report.negativeHint':
-    'Negative totals are valid. They do not change salary.',
-  'workforce.report.ledger.title': 'Ledger',
-  'workforce.report.ledger.category.earned': 'Earned',
-  'workforce.report.ledger.category.transformationFeedback':
-    'Transformation / feedback',
-  'workforce.report.ledger.category.planDelay': 'Plan delay (−1)',
-  'workforce.report.ledger.category.checkinDelay': 'Check-in delay (−0.5)',
-  'workforce.report.ledger.category.poAdjustment': 'PO adjustment',
-  'workforce.report.ledger.category.refundReversal': 'Refund reversal',
-  'workforce.report.ledger.column.points': 'Points',
-  'workforce.report.refund.questionTitle': 'Full refund — staff fault?',
-  'workforce.report.refund.questionBody':
-    'Was this full refund caused by staff fault? This is asked once per full refund only.',
-  'workforce.report.refund.faultYes': 'Yes',
-  'workforce.report.refund.faultNo': 'No',
-  'workforce.report.refund.individualDeductions': 'Individual point deductions',
-  'workforce.report.refund.saved': 'Refund review recorded.',
-  'workforce.report.refund.duplicate':
-    'This refund review was already recorded.',
-  'workforce.report.refund.emptyQueue': 'No refund reviews are waiting.',
-  'workforce.report.ledger.column.reason': 'Reason',
   // S78-PO-13 approved labels for automatic penalties without written notes.
-  'workforce.report.ledger.reason.checkin_delay': 'Check-in delay',
-  'workforce.report.ledger.reason.plan_delay': 'Plan delay',
-  'workforce.report.ledger.reason.refund_reversal': 'Refund reversal',
-  'workforce.report.dispute.action': 'Dispute this entry',
-  'workforce.report.dispute.hint':
-    'An open dispute pauses deletion of the linked client record until it is resolved.',
-  'workforce.report.dispute.reason': 'Dispute reason',
-  'workforce.report.dispute.status': 'Disputed',
-  'workforce.report.dispute.success': 'Dispute recorded.',
-  'workforce.strike.correction.action': 'Correct strike',
-  'workforce.strike.correction.void': 'Void strike',
-  'workforce.strike.correction.reinstate': 'Reinstate strike',
-  'workforce.strike.correction.reattribute': 'Reattribute strike',
-  'workforce.strike.correction.pointsUnaffected':
-    'Corrections never change points.',
-  'workforce.strike.correction.effectiveHint':
-    'The latest correction is the one that counts.',
-  'workforce.strike.correction.history': 'Correction history',
-  'workforce.strike.correction.history.empty': 'No corrections recorded.',
-  'workforce.strike.correction.history.column.action': 'Action',
-  'workforce.strike.correction.history.column.date': 'Recorded at',
-  'workforce.strike.correction.confirmTitle': 'Confirm strike correction?',
-  'workforce.strike.correction.success': 'Strike correction recorded.',
-  'workforce.strike.correction.duplicate':
-    'This correction was already recorded.',
-  'workforce.strike.correction.error':
-    'Could not record the correction. Try again.',
-  'workforce.strike.correction.denied':
-    'Only the Platform Owner can correct strikes.',
-  'workforce.strike.correction.trainerHint':
-    'Choose another Trainer in this workspace who had access at the time.',
-  'workforce.strike.correction.reason.client_caused_delay':
-    'Delay caused by the client',
-  'workforce.strike.correction.reason.system_issue':
-    'System or technical issue',
-  'workforce.strike.correction.reason.wrong_trainer':
-    'Strike recorded for the wrong Trainer',
-  'workforce.strike.correction.reason.duplicate': 'Duplicate strike',
-  'workforce.strike.correction.reason.po_exception':
-    'Approved exception by the Platform Owner',
-  'workforce.report.ledger.column.actor': 'Recorded by',
-  'workforce.report.ledger.column.effectiveMonth': 'Effective month',
-  'workforce.report.ledger.originalMonth': 'Original month: {month}',
-  'workforce.report.empty': 'No workforce data for this month.',
-  'workforce.report.noResults': 'No entries match these filters.',
-  'workforce.report.loading': 'Loading workforce report…',
-  'workforce.report.loadError':
-    'Unable to load the workforce report. Try again.',
-  'workforce.report.denied': 'You cannot view the workforce report.',
   'workforce.checkin.title': 'Weekly check-ins',
   'workforce.checkin.column.actions': 'Actions',
   'workforce.checkin.column.platform': 'Platform',
@@ -1814,30 +1583,6 @@ export const en: Record<keyof typeof ar, string> = {
   'workforce.checkin.followStatus.followedUp': 'Reviewed',
   'workforce.checkin.followStatus.late': 'Late',
   'workforce.checkin.followStatus.disputed': 'Disputed',
-  'workforce.checkin.dispute.resolveTitle': 'Resolve follow-up dispute',
-  'workforce.checkin.dispute.reason.follow_up_not_recorded':
-    'Follow-up happened but was not recorded.',
-  'workforce.checkin.dispute.reason.recorded_time_incorrect':
-    'Recorded follow-up time is wrong.',
-  'workforce.checkin.dispute.reason.client_unreachable':
-    'Client was unreachable or contact details were wrong.',
-  'workforce.checkin.dispute.reason.wrong_trainer_attributed':
-    'Follow-up attributed to the wrong Trainer.',
-  'workforce.checkin.dispute.reason.system_or_technical_issue':
-    'System or technical issue.',
-  'workforce.checkin.dispute.resolve.valid': 'Valid follow-up',
-  'workforce.checkin.dispute.resolve.falseFollowUp': 'False follow-up',
-  'workforce.checkin.dispute.resolve.additionalPenalty':
-    'Additional penalty (optional)',
-  'workforce.checkin.dispute.resolve.hint': 'Your decision closes the dispute.',
-  'workforce.checkin.dispute.resolve.confirmTitle': 'Resolve this dispute?',
-  'workforce.checkin.dispute.resolve.success': 'Dispute resolved.',
-  'workforce.checkin.dispute.resolve.duplicate':
-    'This dispute was already resolved.',
-  'workforce.checkin.dispute.resolve.error':
-    'Could not resolve the dispute. Try again.',
-  'workforce.checkin.dispute.resolve.denied':
-    'Only the Platform Owner can resolve follow-up disputes.',
   'workforce.checkin.followUp.action': 'Mark as reviewed',
   'workforce.checkin.followUp.confirmTitle': 'Mark as reviewed?',
   'workforce.checkin.followUp.confirmBody':
@@ -1862,77 +1607,24 @@ export const en: Record<keyof typeof ar, string> = {
   'workforce.reminder.cta': 'Open review',
   // S73-R38 / CB-05-D + S73-PO-5: monthly quality UI (contiguous merge block).
   'workforce.quality.title': 'Monthly quality',
-  'workforce.quality.category.transformation': 'Transformation',
-  'workforce.quality.category.feedback': 'Feedback',
-  'workforce.quality.count': 'Count',
-  'workforce.quality.weight': 'Points per item',
-  'workforce.quality.positiveCount': 'Positive feedback count',
-  'workforce.quality.negativeCount': 'Negative feedback count',
-  'workforce.quality.positiveWeight': 'Points per positive item',
-  'workforce.quality.negativeWeight': 'Points per negative item',
-  'workforce.quality.defaultHint':
-    'Defaults: +1 for positive feedback, -1 for negative. Editable per Trainer.',
-  'workforce.quality.weight.decimalError': 'Use at most two decimal places.',
-  'workforce.quality.stale': 'A newer revision exists. Reload before saving.',
-  'workforce.quality.saved': 'Quality entry saved.',
-  'workforce.quality.saveError': 'Could not save the quality entry. Try again.',
-  'workforce.quality.revision.history': 'Revision history',
-  'workforce.quality.revision.history.empty': 'No earlier revisions.',
-  'workforce.quality.revision.history.column.recordedAt': 'Recorded at',
-  'workforce.quality.revision.effective': 'Counted',
-  'workforce.quality.revision.earlier': 'Earlier revision',
-  'workforce.quality.revision.latestNote': 'Only the latest revision counts.',
-  'workforce.quality.zeroConfirmTitle': 'Save a zero count?',
-  'workforce.quality.zeroConfirmBody':
-    'A zero count replaces the value that counts for this month.',
   'workforce.salary.title': 'Basic salary',
   'workforce.salary.market': 'Market',
   'workforce.salary.currencyHint':
     'Egypt: EGP. International: EGP, USD or SAR.',
   'workforce.salary.saved': 'Basic salary saved.',
-  'workforce.payroll.input.title': 'Manual payroll input',
-  'workforce.payroll.input.category': 'Adjustment type',
-  'workforce.payroll.input.category.incentive': 'Incentive',
-  'workforce.payroll.input.category.deduction': 'Deduction',
-  'workforce.payroll.input.category.correction': 'Correction',
-  'workforce.payroll.input.currencyLocked': 'Currency (salary currency)',
-  'workforce.payroll.input.currencyMismatch':
-    "Use the employee's salary currency for this month: {currency}.",
-  'workforce.payroll.input.saved': 'Payroll input saved.',
-  'workforce.payroll.input.error':
-    'Could not save the payroll input. Try again.',
-  'workforce.payroll.review.title': 'Payroll snapshot',
-  'workforce.payroll.review.inputs': 'Manual inputs',
-  'workforce.payroll.review.total': 'Total for approval',
-  'workforce.payroll.review.snapshotVersion': 'Snapshot version',
-  'workforce.payroll.review.empty':
-    'No payroll snapshot is available for this month.',
-  'workforce.payroll.review.loading': 'Loading payroll snapshot…',
-  'workforce.payroll.review.error':
-    'Unable to load the payroll snapshot. Try again.',
+  'workforce.payroll.input.reasonRequired': 'Write a reason first.',
   'workforce.payroll.review.denied': 'You cannot view payroll.',
-  'workforce.payroll.approve.action': 'Approve as paid externally',
-  'workforce.payroll.approve.confirmTitle': 'Confirm external payment',
-  'workforce.payroll.approve.confirmBody':
-    'Confirm this amount was already paid outside LIFTER. LIFTER does not make any payment.',
-  'workforce.payroll.approve.success': 'Payroll approved as paid externally.',
-  'workforce.payroll.approve.alreadyApproved':
-    'Payroll is already approved for this month.',
-  'workforce.payroll.approve.stale':
-    'The snapshot changed. Reload it before approving.',
-  'workforce.payroll.approve.error':
-    'Could not record the approval. Try again.',
   'workforce.compensation.own.title': 'My compensation',
   'workforce.compensation.own.basicSalary': 'Basic salary',
+  'workforce.compensation.own.adjustments': 'Why your salary changed',
+  'workforce.compensation.own.noReason': 'No reason was written',
+  'workforce.compensation.own.adjustmentsError':
+    'The reasons didn’t load. Refresh the page to try again.',
   'workforce.compensation.own.empty': 'No compensation record for this month.',
   'workforce.compensation.own.denied':
     'You can only view your own compensation.',
-  'workforce.payroll.input.deductionNote':
-    'Manual entry by the Platform Owner. LIFTER never deducts from salary automatically.',
   'workforce.salary.market.egypt': 'Egypt',
   'workforce.salary.market.international': 'International',
-  'workforce.payroll.selectEmployeeFirst': 'Select an employee first.',
-  'workforce.payroll.employee': 'Employee',
   'staff.notifications.title': 'Notifications',
   'staff.notifications.bellLabel': 'Open notifications',
   'staff.notifications.bellLabelWithCount':
@@ -1966,23 +1658,6 @@ export const en: Record<keyof typeof ar, string> = {
   'staff.clientDirectory.previousPage': 'Previous page',
   'staff.clientDirectory.nextPage': 'Next page',
   'staff.clientDirectory.paginationLabel': 'Clients pagination',
-  'workforce.finalize.title': 'Finalize month',
-  'workforce.finalize.selectMonth':
-    'Select a month that has ended (Cairo time)',
-  'workforce.finalize.closedHint':
-    'Only a month that has ended can be finalized.',
-  'workforce.finalize.action': 'Finalize month',
-  'workforce.finalize.confirmTitle': 'Finalize this month?',
-  'workforce.finalize.confirmBody':
-    'This finalization is recorded by the Platform Owner and is permanent. Later corrections go to the current open month and link to this month.',
-  'workforce.finalize.finalized': 'Finalized',
-  'workforce.finalize.alreadyFinalized': 'This month is already finalized.',
-  'workforce.finalize.currentMonthError':
-    'The current month cannot be finalized.',
-  'workforce.finalize.success': 'Month finalized.',
-  'workforce.finalize.error': 'Could not finalize the month. Try again.',
-  'workforce.finalize.stale': 'The month changed. Reload before finalizing.',
-  'workforce.finalize.denied': 'Only the Platform Owner can finalize months.',
   // CB-P8-03 (S71-PO-12) — spec 030 PO full export, screen 1.
   'reports.export.title': 'Export client data',
   'reports.export.description':
@@ -2015,21 +1690,7 @@ export const en: Record<keyof typeof ar, string> = {
   'workforce.salesProjection.notAvailableUntilNextMonth':
     "Your KPI points total isn't available yet. It will be available at the start of next month, once it's finalized.",
   'workforce.salesFunnel.title': 'Sales funnel',
-  'workforce.salesFunnel.column.linksIssued': 'Links issued',
-  'workforce.salesFunnel.column.registrations': 'Registrations',
-  'workforce.salesFunnel.column.approvals': 'Approvals',
-  'workforce.salesFunnel.column.confirmedFirstPayments':
-    'Confirmed first payments',
-  'workforce.salesFunnel.column.acquisitionPoints': 'Acquisition points',
-  'workforce.salesFunnel.column.refundReversals': 'Refund reversals',
-  'workforce.salesFunnel.column.pointDeductions': 'Point deductions',
-  'workforce.salesFunnel.column.poAdjustments': 'PO adjustments',
-  'workforce.salesFunnel.empty': 'No Sales funnel data for this month.',
   'workforce.salesFunnel.loading': 'Loading Sales funnel…',
-  'workforce.salesFunnel.loadError':
-    'Unable to load the Sales funnel. Try again.',
-  'workforce.salesFunnel.denied': 'You cannot view the Sales funnel.',
-  'workforce.salesFunnel.aria.table': 'Sales funnel details',
   // S88 Lane 3: Auth (Smoke Login & Recovery)
   'auth.smokeBrand': 'LIFTER',
   'auth.smokeHeadline': 'Where Champions Are Built.',
@@ -2044,8 +1705,6 @@ export const en: Record<keyof typeof ar, string> = {
   'auth.recoveryStepPassword': '2. New password',
   // S88 Lane 3: Settings
   'settings.title': 'Settings',
-  'settings.subtitle':
-    'Manage workspace branding, display preferences, and account access.',
   'settings.navLabel': 'Settings sections',
   'settings.group.branding': 'Workspace & Branding',
   'settings.group.preferences': 'Preferences',
@@ -2054,9 +1713,6 @@ export const en: Record<keyof typeof ar, string> = {
   'settings.item.assets': 'Logo & Banner',
   'settings.item.themeLocale': 'Theme & Language',
   'settings.item.session': 'Account & Session',
-  'settings.saveDraft': 'Save draft',
-  'settings.publishBranding': 'Publish branding',
-  'settings.publishing': 'Publishing…',
   'settings.publishedSuccess': 'Branding published.',
   'settings.toastInitial': 'Unsaved branding changes',
   'settings.toastLoading': 'Saving draft…',
@@ -2071,28 +1727,6 @@ export const en: Record<keyof typeof ar, string> = {
   'settings.accountRoleWo': 'Workspace Owner',
   'settings.accountEmail': 'Signed-in email',
   // S88 Lane 3: Forms tabs and Sending Rules (G11 unavailable)
-  'forms.tabs.label': 'Forms workspace sections',
-  'forms.tabs.templates': 'Templates',
-  'forms.tabs.rules': 'Sending rules',
-  'forms.sendingRules.title': 'Sending rules are not yet available',
-  'forms.sendingRules.description':
-    'The automated sending rules scheduler (including check-in rules) is not available yet. You can create and publish form templates under Templates.',
-  'forms.sendingRules.plannedPropertiesTitle': 'Planned rule properties',
-  'forms.sendingRules.propName': 'Name',
-  'forms.sendingRules.propNameDetail': 'Rule label for staff.',
-  'forms.sendingRules.propQuestions': 'Questions',
-  'forms.sendingRules.propQuestionsDetail': 'Linked published form template.',
-  'forms.sendingRules.propTrigger': 'Trigger',
-  'forms.sendingRules.propTriggerDetail': 'Event that starts delivery.',
-  'forms.sendingRules.propDelay': 'Delay',
-  'forms.sendingRules.propDelayDetail':
-    'Minutes, hours, or days (0 for immediate).',
-  'forms.sendingRules.propRecurrence': 'Recurrence',
-  'forms.sendingRules.propRecurrenceDetail':
-    'Once or every N days (fixed schedule, one open copy at a time).',
-  'forms.sendingRules.propEnabled': 'Enabled',
-  'forms.sendingRules.propEnabledDetail': 'Turn automatic delivery on or off.',
-  'forms.sendingRules.backToTemplates': 'Open Templates',
   'wo.ops.greeting': 'Hi, {name}',
   'wo.ops.collected': 'Gross collections',
   'wo.ops.netUnavailable': 'Net revenue after refunds isn’t available yet.',
@@ -2144,7 +1778,6 @@ export const en: Record<keyof typeof ar, string> = {
   'wo.ops.notEnoughHistory': 'Not enough history yet',
   'wo.ops.unavailable': 'Not available yet',
   'wo.ops.pages': 'Page {count}',
-  'catalog.addFood': 'Add food',
   'states.foods.empty.title': 'No foods yet',
   'states.foods.empty.description':
     'Foods you add to your workspace appear here and become available in nutrition plans.',
@@ -2157,8 +1790,6 @@ export const en: Record<keyof typeof ar, string> = {
     'A template saves a plan you reuse across clients. Create one to get started.',
   'staff.clientDirectory.empty.description':
     'Add a client manually or share a registration link to get your first one.',
-  'nutritionPlan.dragHandle': 'Drag to reorder meal {name}',
-  'nutritionPlan.dragItemCount': '{count} items',
   'builder.dragHandle': 'Drag to reorder exercise {name}',
   ...s89KpiEn,
   ...s91PackagesEn,
@@ -2170,7 +1801,6 @@ export const en: Record<keyof typeof ar, string> = {
   ...p08wPrioritiesEn,
   ...s93ApprEn,
   ...s93FormsEn,
-  ...s93RulesEn,
   ...s93ApprwEn,
   ...s93InboxEn,
   ...s93NlabEn,
@@ -2180,7 +1810,6 @@ export const en: Record<keyof typeof ar, string> = {
   ...s95CheckinsEn,
   ...s96ReportsEn,
   ...s97PaymentsEn,
-  ...s98LibraryEn,
   ...s99TemplatesEn,
   ...s100ClientEn,
   ...s93SettingsEn,
@@ -2191,25 +1820,4 @@ export const en: Record<keyof typeof ar, string> = {
   ...s93FoodEn,
   ...s93ExEn,
   ...s93LbEn,
-  'registration.workspace_full':
-    'Every client seat in this workspace is taken, so new links are paused. Links already sent keep working.',
-  'clientSignup.workspaceFull':
-    'This gym is full right now, so your registration wasn’t sent. Please contact your coach. Your link still works if a place opens before it expires.',
-  'branding.clash.title': '{who} published a change while you were editing',
-  'branding.clash.why':
-    'You changed the same thing. Nothing of yours is live yet. Choose what people should see.',
-  'branding.clash.live': 'Live now',
-  'branding.clash.mine': 'Yours',
-  'branding.clash.go': 'Publish this',
-  'branding.clash.took': 'Nothing changed. What was live stays.',
-  'branding.clash.colour': 'Colour',
-  'branding.clash.logo': 'Logo',
-  'branding.clash.banner': 'Banner',
-  'nutritionPlan.everyDay': 'Every day',
-  'nutritionPlan.trainingOnly': 'Training days only',
-  'workforce.payroll.input.reasonRequired': 'Write a reason first.',
-  'workforce.compensation.own.adjustments': 'Why your salary changed',
-  'workforce.compensation.own.noReason': 'No reason was written',
-  'workforce.compensation.own.adjustmentsError':
-    'The reasons didn’t load. Refresh the page to try again.',
 };

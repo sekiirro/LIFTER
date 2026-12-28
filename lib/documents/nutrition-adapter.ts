@@ -11,6 +11,7 @@
  * - Honors client-selected alternatives while preserving coach original note
  */
 import {
+  computeDayVariantTotals,
   divExact100,
   mulExact,
   parseExactDecimal,
@@ -23,6 +24,7 @@ import {
 import type { NutritionExportProjection } from '../plans/nutrition/export';
 import type { NutritionQuantity } from '../plans/nutrition/types';
 import { fmtPad2 } from './localization';
+import { servingUnit } from './units';
 import { sanitizeDocumentUrl } from './validation';
 import type {
   CoachNoteEntry,
@@ -61,7 +63,7 @@ function entryNames(entry: NutritionSnapshotEntry | undefined): LocalizedText {
 }
 
 function unitLabels(
-  unit: NutritionQuantity['unit'],
+  { unit, value }: NutritionQuantity,
   entry: NutritionSnapshotEntry | undefined,
 ): LocalizedText {
   if (unit.kind === 'basis') {
@@ -69,10 +71,13 @@ function unitLabels(
   }
   if (entry && entry.kind === 'serving') {
     const labels = entry.snapshot.serving.labels;
-    return {
-      en: labels.en || labels.ar || unit.unitKey,
-      ar: labels.ar || labels.en || unit.unitKey,
-    };
+    return servingUnit(
+      {
+        en: labels.en || labels.ar || unit.unitKey,
+        ar: labels.ar || labels.en || unit.unitKey,
+      },
+      value,
+    );
   }
   return { en: unit.unitKey, ar: unit.unitKey };
 }
@@ -134,6 +139,11 @@ export function adaptNutritionProjection(
   metadata?: {
     clientName?: string | null;
     coachName?: string | null;
+    /**
+     * Days of one type whose meals differ stay apart. Without it only the first day of every type is printed, which is
+     * how the first edition was made.
+     */
+    everyDay?: boolean;
   },
 ): NutritionBookData {
   const { document, snapshotMap } = projection.content;
@@ -161,21 +171,32 @@ export function adaptNutritionProjection(
         ]
       : [...(document.days ?? [])].sort((a, b) => a.dayIndex - b.dayIndex);
 
+  /* Not marked as a training day is not yet a rest day: only where the same plan has training days does it say so. */
+  const trains = document.dayTypes.some((t) => t.trainingDay);
+  const kindOf = (
+    dt: (typeof document.dayTypes)[number] | undefined,
+  ): 'training' | 'rest' | 'custom' =>
+    !dt || document.structure === 'single_day'
+      ? 'custom'
+      : dt.trainingDay
+        ? 'training'
+        : metadata?.everyDay && !trains
+          ? 'custom'
+          : 'rest';
   const weekSchedule: NutritionWeekSlot[] = rawDays.map((day) => {
     const dt = document.dayTypes.find((t) => t.id === day.dayTypeId);
-    const kind: 'training' | 'rest' | 'custom' = dt
-      ? dt.trainingDay
-        ? 'training'
-        : 'rest'
-      : 'custom';
+    const kind = kindOf(dt);
     return {
       dayNumber: day.dayIndex + 1, // Always 1-based!
       dayTypeId: day.dayTypeId,
       kind,
-      label: dt?.name ?? {
-        en: `Day ${day.dayIndex + 1}`,
-        ar: `يوم ${day.dayIndex + 1}`,
-      },
+      label:
+        document.structure === 'single_day'
+          ? { en: 'Every day', ar: 'كل يوم' }
+          : (dt?.name ?? {
+              en: `Day ${day.dayIndex + 1}`,
+              ar: `يوم ${day.dayIndex + 1}`,
+            }),
     };
   });
 
@@ -184,12 +205,36 @@ export function adaptNutritionProjection(
     string,
     { dayNumbers: number[]; representativeDay: (typeof rawDays)[number] }
   >();
+  /* The same food, amounts, replacements, client's choices and notes are one page; anything else is another. */
+  const contentOf = (day: (typeof rawDays)[number]) =>
+    JSON.stringify([
+      day.dayTypeId,
+      day.note ?? null,
+      day.meals.map((m) => [
+        m.name,
+        m.note,
+        m.recipeUrl,
+        m.trainingOnly === true,
+        m.items.map((i) => [
+          i.foodId,
+          i.foodVersion,
+          i.quantity,
+          i.note,
+          i.alternatives.map((a) => [a.foodId, a.foodVersion, a.quantity]),
+          i.alternatives.findIndex(
+            (a) => a.id === projection.selectedAlternativeIds?.[i.id],
+          ),
+        ]),
+      ]),
+    ]);
+  const keyOf = (day: (typeof rawDays)[number]) =>
+    metadata?.everyDay ? contentOf(day) : day.dayTypeId;
   for (const day of rawDays) {
-    const existing = grouped.get(day.dayTypeId);
+    const existing = grouped.get(keyOf(day));
     if (existing) {
       existing.dayNumbers.push(day.dayIndex + 1);
     } else {
-      grouped.set(day.dayTypeId, {
+      grouped.set(keyOf(day), {
         dayNumbers: [day.dayIndex + 1],
         representativeDay: day,
       });
@@ -197,17 +242,12 @@ export function adaptNutritionProjection(
   }
 
   const dayTypes: NutritionDayTypeData[] = [];
-  for (const [
-    dayTypeId,
-    { dayNumbers, representativeDay },
-  ] of grouped.entries()) {
+  const met = new Map<string, number>();
+  for (const { dayNumbers, representativeDay } of grouped.values()) {
+    const { dayTypeId } = representativeDay;
+    const nth = (met.get(dayTypeId) ?? 0) + 1;
+    met.set(dayTypeId, nth);
     const dt = document.dayTypes.find((t) => t.id === dayTypeId);
-    const kind: 'training' | 'rest' | 'custom' = dt
-      ? dt.trainingDay
-        ? 'training'
-        : 'rest'
-      : 'custom';
-
     const meals: NutritionMealData[] = representativeDay.meals.map((meal) => {
       const mealTotals = macroSetToTargets(activeValues.meals?.[meal.id]);
       const items: NutritionFoodRow[] = meal.items.map((item) => {
@@ -227,6 +267,7 @@ export function adaptNutritionProjection(
         );
 
         let originalNote: string | null = null;
+        let original: NutritionFoodRow['original'] = null;
         if (selectedAlt) {
           const origEntry = lookup(
             item.foodId,
@@ -234,7 +275,12 @@ export function adaptNutritionProjection(
             item.quantity.unit,
           );
           const origName = entryNames(origEntry).en;
-          originalNote = `${origName} ${item.quantity.value} ${unitLabels(item.quantity.unit, origEntry).en}`;
+          original = {
+            name: entryNames(origEntry),
+            quantityValue: item.quantity.value,
+            unit: unitLabels(item.quantity, origEntry),
+          };
+          originalNote = `${origName} ${item.quantity.value} ${unitLabels(item.quantity, origEntry).en}`;
         }
 
         const alternatives: NutritionAlternativeItem[] = item.alternatives
@@ -250,7 +296,7 @@ export function adaptNutritionProjection(
               id: alt.id,
               name: entryNames(altEntry),
               quantityValue: alt.quantity.value,
-              unit: unitLabels(alt.quantity.unit, altEntry),
+              unit: unitLabels(alt.quantity, altEntry),
               macros: altMacros,
             };
           });
@@ -259,9 +305,10 @@ export function adaptNutritionProjection(
           id: item.id,
           name: entryNames(primaryEntry),
           quantityValue: primary.quantity.value,
-          unit: unitLabels(primary.quantity.unit, primaryEntry),
+          unit: unitLabels(primary.quantity, primaryEntry),
           prepNote: item.note ? { en: item.note, ar: item.note } : null,
           originalNote,
+          original,
           macros: primaryMacros,
           alternatives,
         };
@@ -269,9 +316,17 @@ export function adaptNutritionProjection(
 
       return {
         id: meal.id,
-        name: meal.name,
+        /* The first edition has no place for this, so it stands with the name there. */
+        name:
+          meal.trainingOnly === true && !metadata?.everyDay
+            ? {
+                en: `${meal.name.en} (Training days only)`,
+                ar: `${meal.name.ar} (لأيام التمرين بس)`,
+              }
+            : meal.name,
         note: meal.note,
         recipeUrl: sanitizeDocumentUrl(meal.recipeUrl),
+        ...(meal.trainingOnly === true ? { trainingOnly: true } : {}),
         totals: mealTotals,
         items,
       };
@@ -280,6 +335,11 @@ export function adaptNutritionProjection(
     const dayTotals = macroSetToTargets(
       activeValues.days?.[representativeDay.dayIndex] ??
         projection.content.computedValues.days?.[representativeDay.dayIndex],
+    );
+
+    const variants = computeDayVariantTotals(
+      representativeDay.meals,
+      activeValues.meals ?? {},
     );
 
     const targets: MacroTargets | null = dt?.targets
@@ -292,11 +352,17 @@ export function adaptNutritionProjection(
       : null;
 
     dayTypes.push({
-      id: dayTypeId,
-      kind,
-      name: dt?.name ?? { en: 'Daily Plan', ar: 'الخطة اليومية' },
+      id: nth === 1 ? dayTypeId : `${dayTypeId}-${nth}`,
+      kind: kindOf(dt),
+      name:
+        document.structure === 'single_day'
+          ? { en: 'Every day', ar: 'كل يوم' }
+          : (dt?.name ?? { en: 'Daily Plan', ar: 'الخطة اليومية' }),
       dayNumbers,
       planned: dayTotals,
+      ...(metadata?.everyDay && variants.hasTrainingOnly
+        ? { restPlanned: macroSetToTargets(variants.rest) }
+        : {}),
       targets,
       meals,
       note: representativeDay.note ?? null,

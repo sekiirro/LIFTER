@@ -213,7 +213,7 @@ export default async function WorkoutShowcasePage({
           locale={locale}
           basePath="/showcase/client/workout"
           eyebrow={t('today.workout.title')}
-          title={PAYLOAD.planTitle}
+          title={PAYLOAD.planTitle ?? t('today.workout.title')}
           icon={<Dumbbell size={16} />}
           planId="0b9c4b9e-8f6e-4a43-9a1e-1f2d3c4b5a61"
           revisionNumber={older ? 1 : 2}

@@ -19,6 +19,8 @@ export type NimbusFx =
 export type LiquidNavItem = {
   label: string;
   href?: string;
+  /** Product-tour name (PC-TOUR-1). */
+  tour?: string;
   groupStart?: boolean;
   expanded?: boolean;
   onPress?: () => void;
@@ -110,7 +112,7 @@ const NIMBUS_CSS = `
 .nimbus-nav[data-vertical="true"] .nimbus-item{display:flex;flex:none;min-width:0;min-height:max(44px,min(57px,7dvh));align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:4px 1px;border-radius:12px;text-align:center;font-size:var(--type-caption-2-size);font-weight:600;line-height:var(--type-caption-2-leading)}
 @media (prefers-reduced-motion:reduce){.nimbus-item[aria-current="page"],.nimbus-item[aria-expanded="true"]{background:var(--fill-3)}.nimbus-drop{opacity:0}}
 .nimbus-item:hover,.nimbus-item[aria-current="page"],.nimbus-item[aria-expanded="true"]{color:var(--n-fg)}
-.nimbus-item[aria-current="page"]{color:var(--tint-text)}
+.nimbus-item[aria-current="page"] .nv-ico{color:var(--tint-text)}
 .nimbus-item:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
 .nimbus-label{overflow-wrap:normal}
 @media (forced-colors:active){.nimbus-item[aria-current="page"]{border:1px solid currentColor}}
@@ -552,6 +554,7 @@ export function LiquidNavbar({
               itemRefs.current[i] = el;
             }}
             href={it.href}
+            data-tour={it.tour}
             aria-label={it.label}
           >
             {content}

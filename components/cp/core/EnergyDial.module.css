@@ -8,13 +8,13 @@
   container-type: inline-size;
 }
 .energy [data-nutrient='protein'] {
-  --segment: var(--sys-blue);
+  --segment: var(--macro-protein);
 }
 .energy [data-nutrient='carbs'] {
-  --segment: var(--sys-orange);
+  --segment: var(--macro-carbs);
 }
 .energy [data-nutrient='fat'] {
-  --segment: var(--sys-pink);
+  --segment: var(--macro-fat);
 }
 .dial {
   display: grid;

@@ -9,14 +9,11 @@ import { PaymentConfirmation } from '../../components/registration-approval/Paym
 import { ApprovalReview } from '../../components/registration-approval/ApprovalReview';
 import { RegistrationLinksManager } from '../../components/registration-links/RegistrationLinksManager';
 import { IssueDialog } from '../../components/registration-links/IssueDialog';
-import { PayrollManager } from '../../components/payroll/PayrollManager';
-import { ToastProvider } from '../../components/ui/Toast';
 import { getMessages } from '../../lib/i18n';
 
 vi.mock('server-only', () => ({}));
 vi.mock('../../app/(app)/registration-approvals/actions', () => ({
   approveRegistrationAction: vi.fn(),
-  reconsiderRegistrationAction: vi.fn(),
   rejectRegistrationAction: vi.fn(),
   correctCollectionAction: vi.fn(),
   recordInstallmentAction: vi.fn(),
@@ -102,7 +99,7 @@ describe('minor-unit money display', () => {
             collected_on: null,
           },
         ],
-        role: 'platform_owner',
+        role: 'workspace_owner',
         messages,
         locale: 'en',
         commissionEvents: [
@@ -228,40 +225,5 @@ describe('minor-unit money display', () => {
     );
     expect(html.match(/1,500\.00[\s\S]*?<em>EGP<\/em>/g)).toHaveLength(2);
     expect(html).not.toContain('150000');
-  });
-  it('formats payroll input and snapshot money displays', () => {
-    const html = markup(
-      <ToastProvider dismissLabel="Dismiss">
-        <PayrollManager
-          locale="en"
-          messages={messages}
-          initialEmployees={[
-            { userId: clientId, displayName: 'Mina', role: 'trainer' },
-          ]}
-          initialMonth="2026-10"
-          denied={false}
-          initialPayrollMonth={{
-            salary: null,
-            inputs: [
-              {
-                id: 'input',
-                category: 'incentive',
-                amountMinor: '150000',
-                currency: 'EGP',
-              },
-            ],
-            snapshot: {
-              id: 'snapshot',
-              version: 1,
-              amountMinor: '150000',
-              currency: 'EGP',
-            },
-            approval: null,
-          }}
-        />
-      </ToastProvider>,
-    );
-    expect(html).toContain('1,500.00 EGP');
-    expect(html).not.toContain('1,500.00 EGP EGP');
   });
 });

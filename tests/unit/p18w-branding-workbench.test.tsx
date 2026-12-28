@@ -111,7 +111,6 @@ function mount(overrides: Partial<BrandingEditorActions> = {}, canEdit = true) {
         published: { revision: 1, nameAr: 'آيرون', nameEn: 'Iron Gym' },
         canEdit,
         actions,
-        layout: 'page',
       }),
     );
   });
@@ -231,6 +230,118 @@ describe('P18W BrandingWorkbench', () => {
     expect(host.textContent).toContain(m['settings.publishedSuccess']);
   });
 
+  describe('when somebody else published the same part first', () => {
+    const clash = {
+      ok: false,
+      code: 'clash',
+      parts: [
+        {
+          part: 'colour',
+          name: 'LIFTER',
+          at: '2026-12-27T10:00:00Z',
+          live: '#FF0000',
+        },
+        {
+          part: 'nameEn',
+          name: 'LIFTER',
+          at: '2026-12-27T10:00:00Z',
+          live: 'Their Gym',
+        },
+      ],
+    } as const;
+    const meet = async (over: Partial<BrandingEditorActions> = {}) => {
+      const actions = mount({
+        publish: vi
+          .fn<BrandingEditorActions['publish']>()
+          .mockResolvedValueOnce(clash as never)
+          .mockResolvedValue({ ok: true, status: 'published', revision: 3 }),
+        ...over,
+      });
+      await act(async () => publishButton()!.click());
+      await act(async () => confirmButton()!.click());
+      return actions;
+    };
+    const pick = (part: string, which: 0 | 1) =>
+      act(() =>
+        document
+          .querySelectorAll<HTMLInputElement>(`[name="clash-${part}"]`)
+          [which]!.click(),
+      );
+    const go = () => button(m['branding.clash.go'])!;
+    const taken = (left: number) => ({
+      take: vi.fn(async () => ({
+        ok: true as const,
+        left,
+        values: {
+          revision: 9,
+          nameAr: 'آيرون',
+          nameEn: 'Iron Gym',
+          color: '#FF0000',
+          bannerAltAr: '',
+          bannerAltEn: '',
+        },
+        thumbnails: { logo: null, banner: null },
+      })),
+    });
+    it('shows who, what is live and what is mine, and waits for every answer', async () => {
+      const actions = await meet(taken(0));
+      const box = document.querySelector<HTMLElement>('[data-branding-clash]')!;
+      for (const text of [
+        'LIFTER',
+        '#FF0000',
+        '#2563EB',
+        'Their Gym',
+        'Iron Gym',
+      ])
+        expect(box.textContent).toContain(text);
+      expect(document.activeElement).toBe(box);
+      expect(actions.publish).toHaveBeenCalledTimes(1);
+      expect(publishButton()!.disabled).toBe(true);
+      expect(go().disabled).toBe(true);
+      pick('colour', 0);
+      expect(go().disabled).toBe(true);
+      pick('nameEn', 1);
+      expect(go().disabled).toBe(false);
+    });
+    it('publishes mine over exactly those parts', async () => {
+      const actions = await meet(taken(0));
+      pick('colour', 1);
+      pick('nameEn', 1);
+      await act(async () => go().click());
+      expect(actions.publish).toHaveBeenLastCalledWith({
+        workspaceId: WS,
+        expectedRevision: 4,
+        over: ['colour', 'nameEn'],
+      });
+      expect(actions.take).not.toHaveBeenCalled();
+      expect(document.querySelector('[data-branding-clash]')).toBeNull();
+    });
+    it('takes one and publishes the other in one go', async () => {
+      const actions = await meet(taken(1));
+      pick('colour', 0);
+      pick('nameEn', 1);
+      await act(async () => go().click());
+      expect(actions.take).toHaveBeenCalledWith({
+        workspaceId: WS,
+        expectedRevision: 4,
+        parts: ['colour'],
+      });
+      expect(actions.publish).toHaveBeenLastCalledWith({
+        workspaceId: WS,
+        expectedRevision: 9,
+        over: ['nameEn'],
+      });
+    });
+    it('publishes nothing when only what is live was chosen, and says so', async () => {
+      const actions = await meet(taken(0));
+      pick('colour', 0);
+      pick('nameEn', 0);
+      await act(async () => go().click());
+      expect(actions.publish).toHaveBeenCalledTimes(1);
+      expect(host.textContent).toContain(m['branding.clash.took']);
+    });
+  });
+
   it('reports a publish failure (invalid branding) and offers a retry', async () => {
     mount({
       publish: vi.fn(
@@ -310,7 +421,6 @@ describe('P18W BrandingWorkbench', () => {
           published: null,
           canEdit: true,
           actions: { save: vi.fn(), publish: vi.fn() },
-          layout: 'page',
         }),
       );
     });

@@ -280,24 +280,6 @@ describe('catalog server authorization and RPC boundary', () => {
     );
   });
 
-  it('rejects unsupported variation restore before writing', async () => {
-    currentActor = {
-      userId: 'actor',
-      role: 'trainer',
-      activeWorkspaceIds: [ws],
-    };
-    expect(
-      await catalog().transitionVariation({
-        operationKey: key,
-        workspaceId: ws,
-        id: '55555555-5555-4555-8555-555555555555',
-        expectedVersion: 1,
-        transition: 'restore',
-      }),
-    ).toEqual({ status: 'not_permitted' });
-    expect(rpc).not.toHaveBeenCalled();
-  });
-
   it('rejects over-limit Notes and Video references in server normalization', async () => {
     currentActor = {
       userId: 'trainer',
@@ -642,13 +624,6 @@ describe('catalog server authorization and RPC boundary', () => {
         id: ws,
         request: {},
       }),
-      catalog().transitionVariation({
-        operationKey: key,
-        workspaceId: ws,
-        id: ws,
-        expectedVersion: 1,
-        transition: 'remove',
-      }),
       catalog().createFood({ operationKey: key, workspaceId: ws, request: {} }),
       catalog().versionFood({
         operationKey: key,
@@ -670,7 +645,7 @@ describe('catalog server authorization and RPC boundary', () => {
       }),
     ];
     await Promise.all(writes);
-    expect(rpc).toHaveBeenCalledTimes(11);
+    expect(rpc).toHaveBeenCalledTimes(10);
   });
 
   it('denies non-PO roles before every PO-only mutation RPC', async () => {
@@ -903,13 +878,6 @@ describe('catalog server authorization and RPC boundary', () => {
         id: ws,
         request: {},
       }),
-      catalog().transitionVariation({
-        operationKey: key,
-        workspaceId: ws,
-        id: ws,
-        expectedVersion: 1,
-        transition: 'remove',
-      }),
       catalog().createFood({ operationKey: key, request: {} }),
       catalog().versionFood({
         operationKey: key,
@@ -931,7 +899,7 @@ describe('catalog server authorization and RPC boundary', () => {
       }),
     ];
     await Promise.all(calls);
-    expect(rpc).toHaveBeenCalledTimes(11);
+    expect(rpc).toHaveBeenCalledTimes(10);
     for (const [, args] of rpc.mock.calls)
       expect(args.p_operation_key).toBe(key);
     rpc.mockClear();

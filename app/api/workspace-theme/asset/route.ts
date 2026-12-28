@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { getActor } from '../../../../lib/auth/actor';
 import { THEME_ASSET_SLOTS } from '../../../../lib/platform-owner/themes';
@@ -17,20 +18,72 @@ const missing = () =>
     },
   });
 
+/** The published logo or banner, for the Workspace Studio. Clients meet it on the registration page, by its own route. */
+async function brandPicture(
+  client: NonNullable<Awaited<ReturnType<typeof createSessionClient>>>,
+  workspaceId: string,
+  slot: 'logo' | 'banner',
+  /** Which picture the address asks for, as `po_workspace_look` stamps it. */
+  stamp: string | null,
+) {
+  try {
+    const { data, error } = await client.rpc('po_workspace_look', {
+      p_workspace_id: workspaceId,
+    });
+    const row = (
+      data as { images?: Record<string, Record<string, unknown>> } | null
+    )?.images?.[slot];
+    if (
+      error ||
+      !row ||
+      typeof row.object !== 'string' ||
+      !new RegExp(
+        `^${workspaceId}/validated/${slot}/[0-9a-f]{64}(?:-[0-9a-f-]{36})?\\.(png|webp)$`,
+        'i',
+      ).test(row.object) ||
+      (row.content_type !== 'image/png' && row.content_type !== 'image/webp')
+    )
+      return missing();
+    const file = await client.storage
+      .from('branding-validated')
+      .download(row.object);
+    if (!file.data || file.error || file.data.size !== row.byte_size)
+      return missing();
+    /* When it is the very one that was asked for it can be kept: another picture gets another address. */
+    const stamped =
+      stamp === createHash('md5').update(row.object).digest('hex').slice(0, 12);
+    return new NextResponse(file.data, {
+      status: 200,
+      headers: {
+        'Content-Type': row.content_type,
+        'Content-Length': String(row.byte_size),
+        'Cache-Control': stamped
+          ? 'private, max-age=604800, immutable'
+          : 'private, no-store',
+        'Referrer-Policy': 'no-referrer',
+        'X-Content-Type-Options': 'nosniff',
+        ...(stamped ? null : { Vary: 'Cookie' }),
+      },
+    });
+  } catch {
+    return missing();
+  }
+}
+
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const workspaceId = url.searchParams.get('workspace');
   const slot = url.searchParams.get('slot');
   const draft = url.searchParams.get('draft') === '1';
-  if (
-    !workspaceId ||
-    !isUuid(workspaceId) ||
-    !THEME_ASSET_SLOTS.some((item) => item.id === slot)
-  )
-    return missing();
+  if (!workspaceId || !isUuid(workspaceId)) return missing();
   const actor = await getActor();
   const client = await createSessionClient();
   if (!actor || actor.deleted || !client) return missing();
+  if (!draft && (slot === 'logo' || slot === 'banner'))
+    return actor.role === 'platform_owner'
+      ? brandPicture(client, workspaceId, slot, url.searchParams.get('v'))
+      : missing();
+  if (!THEME_ASSET_SLOTS.some((item) => item.id === slot)) return missing();
   if (draft && actor.role !== 'platform_owner') return missing();
   try {
     const { data, error } = await client.rpc(

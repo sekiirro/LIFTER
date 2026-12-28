@@ -156,7 +156,7 @@ async function assertBrandScope(page: Page, row: (typeof matrix)[number]) {
 }
 
 for (const row of matrix) {
-  test(`catalog list, keyboard search, add/edit, variation and duplicate review: ${row.locale} ${row.theme} ${row.viewport} ${row.brand}`, async ({
+  test(`catalog list, keyboard search, add/edit and duplicate review: ${row.locale} ${row.theme} ${row.viewport} ${row.brand}`, async ({
     page,
   }) => {
     await setPreferences(page, row);
@@ -303,18 +303,5 @@ for (const row of matrix) {
       row,
       'duplicate-near-confirmation',
     );
-
-    await page.goto(`/showcase/catalog-foods?state=video${brandParam}`);
-    await assertBrandScope(page, row);
-    const variation = page.getByTestId('video-variation-editor');
-    await expect(variation).toHaveAttribute('dir', row.direction);
-    await expect(
-      variation.getByLabel(m['catalog.videoVariationWorkspace']),
-    ).toHaveValue('fixture-kendo');
-    await expect(
-      variation.getByLabel(m['catalog.videoVariationUrl']),
-    ).toHaveValue('https://youtu.be/abcdefghijk');
-    await assertAxeClean(page);
-    await capture(variation, row, 'variation');
   });
 }

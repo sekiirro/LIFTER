@@ -1,4 +1,6 @@
 import { cookies } from 'next/headers';
+import { getActor } from '../../../../lib/auth/actor';
+import { Waiting } from '../../../../components/po/people/Waiting';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { getMessages } from '../../../../lib/i18n/index';
 import { Skeleton } from '../../../../components/ds/Skeleton';
@@ -6,6 +8,7 @@ import styles from '../../../../components/team/team.module.css';
 
 /** Team loading: the real page grid (header, four KPI cards, directory, panel) so nothing shifts. */
 export default async function Loading() {
+  if ((await getActor())?.role === 'platform_owner') return <Waiting />;
   const store = await cookies();
   const m = getMessages(parseLocale(store.get(LOCALE_COOKIE)?.value));
   return (

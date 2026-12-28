@@ -8,7 +8,6 @@ import {
   MAX_RANKED_ENTRIES,
   toLeaderboardView,
   toMyRankView,
-  toPendingCandidateView,
 } from '../../lib/leaderboard/projection';
 
 // PO 2026-11-14: full ranking, public Top 5, private rank and total.
@@ -101,7 +100,7 @@ describe('private rank projection', () => {
   });
 });
 
-describe('public Top 5 vs full PO review', () => {
+describe('public Top 5', () => {
   it('keeps the public view at five entries at most (fails closed otherwise)', () => {
     expect(
       toLeaderboardView({
@@ -117,16 +116,5 @@ describe('public Top 5 vs full PO review', () => {
         entries: entries(6),
       }),
     ).toEqual({ status: 'unavailable' });
-  });
-
-  it('lets the PO review the full ranking', () => {
-    const view = toPendingCandidateView({
-      status: 'pending',
-      publication_id: '11111111-1111-4111-8111-111111111111',
-      period_month: '2026-11-01',
-      entries: entries(12),
-    });
-    expect(view).toMatchObject({ status: 'pending' });
-    expect(view.status === 'pending' && view.entries).toHaveLength(12);
   });
 });

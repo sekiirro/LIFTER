@@ -74,10 +74,7 @@ for (const locale of locales) {
         // Each merged panel carries the smart-mirroring direction and language.
         for (const testId of [
           'workout-template-manager',
-          'workout-volume-panel',
           'template-assign-wizard',
-          'workout-alternatives-editor',
-          'entry-prescription-fields',
         ]) {
           const panel = page.getByTestId(testId).first();
           await expect(panel).toBeVisible();
@@ -88,9 +85,6 @@ for (const locale of locales) {
         // Accessible names are the PO-approved headings (not authored copy).
         await expect(
           page.getByRole('region', { name: m['templates.listTitle'] }).first(),
-        ).toBeVisible();
-        await expect(
-          page.getByRole('region', { name: m['workout.volume.title'] }),
         ).toBeVisible();
 
         // Radiogroup accessible names — mutation target (remove aria-label).
@@ -117,7 +111,7 @@ for (const locale of locales) {
           }),
         ).toHaveCount(0);
 
-        // Required states: empty, success, skipped, no-copies, unavailable.
+        // Required states: empty, success, skipped, no-copies.
         await expect(
           page
             .locator('[data-section="manager-empty"]')
@@ -133,17 +127,6 @@ for (const locale of locales) {
         await expect(
           receipt.getByTestId('assign-receipt-ws-beta'),
         ).toContainText(m['templates.outcomeNoCopies']);
-        await expect(
-          page.getByTestId('alternative-unavailable-1'),
-        ).toContainText(m['builder.alternativeUnavailable']);
-
-        // Mixed-direction content: Latin numbers stay LTR even in AR.
-        expect(
-          await page
-            .getByTestId('workout-volume-panel')
-            .locator('bdi[dir="ltr"]')
-            .count(),
-        ).toBeGreaterThan(0);
 
         await axeClean(page);
 

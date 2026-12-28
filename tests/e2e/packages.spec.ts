@@ -5,7 +5,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
 import { expect, test, type BrowserContext } from '@playwright/test';
 import { getMessages } from '../../lib/i18n';
-import { poCopy } from '../../lib/platform-owner/copy';
+import { words } from '../../components/po/packages/range/words';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { settleAnimations } from './settle-animations';
 
@@ -199,7 +199,7 @@ test.describe('local-stack authenticated package acceptance (required for review
     }
   });
   for (const locale of ['ar', 'en'] as const)
-    test(`${locale}: PO create, presets/custom, cancel/confirm, errors, themes and workspace switch`, async ({
+    test(`${locale}: the Platform Owner makes, sells and reprices a package, and a lost answer is never called a failure`, async ({
       page,
       context,
     }) => {
@@ -207,150 +207,60 @@ test.describe('local-stack authenticated package acceptance (required for review
       await context.addCookies([
         { name: LOCALE_COOKIE, value: locale, url: origin },
       ]);
-      const m = getMessages(locale);
-      const fixtureOffers = await fixture.po.client
-        .from('package_offers')
-        .select('id')
-        .eq('workspace_id', fixture.wsA.id);
-      expect(fixtureOffers.error).toBeNull();
-      expect(
-        fixtureOffers.data,
-        'packages empty-state fixture must begin without offers',
-      ).toEqual([]);
+      const t = words(locale);
+      const save = page.locator(
+        '.pk-form-end [data-save], .pk-acts [data-save]',
+      );
       await page.goto(`/packages?workspace=${fixture.wsA.id}`);
       await expect(page.locator('html')).toHaveAttribute(
         'dir',
         locale === 'ar' ? 'rtl' : 'ltr',
       );
       await expect(
-        page.getByRole('heading', { name: m['packages.title'], exact: true }),
+        page.getByRole('heading', { name: t.emptyTitle }),
       ).toBeVisible();
-      const studio = poCopy(locale);
-      await expect(
-        page.getByRole('heading', { name: studio.pkSetupTitle, exact: true }),
-      ).toBeVisible();
-      await expect(
-        page.getByText(studio.pkSetupBody, { exact: true }),
-      ).toBeVisible();
-      await page
-        .getByRole('button', { name: studio.pkSetup, exact: true })
-        .click();
-      for (const label of [studio.pkEgypt, studio.pkInternational])
-        await expect(
-          page.getByRole('radio', { name: label, exact: true }),
-        ).toBeVisible();
-      for (const label of [studio.pkYearRound, studio.pkPromotional])
-        await expect(
-          page.getByRole('radio', { name: label, exact: true }),
-        ).toBeVisible();
-      await expect(
-        page.getByText(studio.pkNoOffers, { exact: true }),
-      ).toBeVisible();
-      await page
-        .getByRole('radio', { name: studio.pkEgypt, exact: true })
-        .click();
-      await page
-        .getByRole('radio', { name: studio.pkYearRound, exact: true })
-        .click();
-      await page.locator('.po-pk-empty').first().click();
-      await page.getByLabel(studio.pkPrice, { exact: true }).fill('0');
-      await page
-        .getByLabel(studio.pkCommissionLabel, { exact: true })
-        .fill('0');
-      await page
-        .getByLabel(studio.pkNameEn, { exact: true })
-        .fill('test-egypt-year-round');
-      await page
-        .getByLabel(studio.pkNameAr, { exact: true })
-        .fill('test-egypt-year-round-ar');
-      await page
-        .getByRole('button', { name: studio.pkPublishFirst, exact: true })
-        .click();
-      await expect(
-        page.getByText(studio.pkInvalidPrice, { exact: true }),
-      ).toBeVisible();
-      await expect(page.locator('.po-pk-price')).toHaveCount(0);
+      await expect(async () => {
+        await page.getByRole('button', { name: t.add }).first().click();
+        await expect(page.getByLabel(t.nameIn.en)).toBeVisible({
+          timeout: 2_000,
+        });
+      }).toPass();
+      // Nothing is chosen for the owner, and nothing is saved without what it needs.
+      await save.click();
+      await expect(page.getByText(t.pickPlace)).toBeVisible();
+      await expect(page.getByText(t.wrong.price)).toBeVisible();
+      await page.locator('.pk-place').first().click();
+      await page.getByLabel(t.price, { exact: true }).fill('900');
+      await page.getByLabel(t.nameIn.en).fill('test-egypt');
+      await page.getByLabel(t.nameIn.ar).fill('تجربة');
+      await save.click();
+      const cell = page.locator('.pk-cell', { hasText: 'test-egypt' });
+      await expect(cell).toBeVisible();
+      await expect(cell).toHaveAttribute('data-off', 'true');
+      await page.getByRole('button', { name: t.putSale }).click();
+      await expect(cell).not.toHaveAttribute('data-off', 'true');
 
-      await page.getByLabel(studio.pkPrice, { exact: true }).fill('900');
-      await page
-        .getByRole('button', { name: studio.pkPublishFirst, exact: true })
-        .click();
-      await expect(
-        page.getByRole('status').filter({ hasText: studio.pkPublished }),
-      ).toBeVisible();
       await settleAnimations(page);
-      await expect(
-        page.getByRole('button', {
-          name: studio.pkPublishFirst,
-          exact: true,
-        }),
-      ).toBeEnabled();
-      await page
-        .getByRole('dialog')
-        .locator('header')
-        .getByRole('button', { name: studio.csClose, exact: true })
-        .click();
-      await settleAnimations(page);
-      await expect(page.getByRole('dialog')).not.toBeVisible();
-      const egyptCell = page.locator('.po-pk-cell').first();
-      await expect(egyptCell).toContainText('EGP');
-      await expect(egyptCell).toContainText('test-egypt-year-round');
-      await expect(egyptCell).toContainText(studio.pkHidden);
-      await egyptCell.click();
-      const availability = page.getByRole('switch', {
-        name: studio.pkAvailable,
+      await cell.getByRole('button').click();
+      await page.getByRole('button', { name: t.edit }).click();
+      const price = page.getByLabel(t.price, { exact: true });
+      await price.fill('950.50');
+      // The answer is lost: the text stays, and the page does not claim to know.
+      await page.route('**/*', async (route) => {
+        const request = route.request();
+        if (request.method() === 'POST' && 'next-action' in request.headers())
+          await route.abort('failed');
+        else await route.continue();
       });
-      await expect(availability).toHaveAttribute('data-state', 'unchecked');
-      await availability.click();
-      await expect(availability).toHaveAttribute('data-state', 'checked');
-      await page
-        .getByRole('dialog')
-        .locator('header')
-        .getByRole('button', { name: studio.csClose, exact: true })
-        .click();
-      await expect(page.getByRole('dialog')).not.toBeVisible();
-      await expect(page.locator('.po-pk-cell').first()).not.toContainText(
-        studio.pkHidden,
-      );
-
-      await page
-        .getByRole('radio', { name: studio.pkInternational, exact: true })
-        .click();
-      await page.locator('.po-pk-empty').first().click();
-      await page.getByLabel(studio.pkPrice, { exact: true }).fill('12.34');
-      await page
-        .getByLabel(studio.pkCommissionLabel, { exact: true })
-        .fill('0');
-      await page
-        .getByLabel(studio.pkNameEn, { exact: true })
-        .fill('test-international-year-round');
-      await page
-        .getByLabel(studio.pkNameAr, { exact: true })
-        .fill('test-international-year-round-ar');
-      await page.getByRole('radio', { name: 'USD', exact: true }).click();
-      await page
-        .getByRole('button', { name: studio.pkPublishFirst, exact: true })
-        .click();
+      await save.click();
       await expect(
-        page.getByRole('status').filter({ hasText: studio.pkPublished }),
+        page.getByRole('alert').filter({ hasText: t.trouble.unsure }),
       ).toBeVisible();
-      await expect(
-        page.getByRole('button', {
-          name: studio.pkPublishFirst,
-          exact: true,
-        }),
-      ).toBeEnabled();
-      await page
-        .getByRole('dialog')
-        .locator('header')
-        .getByRole('button', { name: studio.csClose, exact: true })
-        .click();
-      await expect(page.getByRole('dialog')).not.toBeVisible();
-      const intlCell = page.locator('.po-pk-cell').first();
-      const intlRow = intlCell;
-      await expect(intlCell).toContainText('USD');
-      await expect(intlCell).not.toContainText('EGP');
-      await expect(page.locator('tfoot')).toHaveCount(0);
+      await expect(price).toHaveValue('950.50');
+      await page.unroute('**/*');
+      await save.click();
+      await expect(page.locator('.pk-done')).toBeVisible();
+      await expect(page.locator('.pk-history li')).toHaveCount(2);
 
       const screenshotDir = join(tmpdir(), 'lifter-s67-f9ui-screenshots');
       await mkdir(screenshotDir, { recursive: true });
@@ -358,16 +268,14 @@ test.describe('local-stack authenticated package acceptance (required for review
         await context.addCookies([
           { name: THEME_COOKIE, value: theme, url: origin },
         ]);
-        await page.reload();
-        await expect(
-          page.getByRole('heading', { name: m['packages.title'], exact: true }),
-        ).toBeVisible();
-        await expect(intlRow).toBeVisible();
+        await page.goto(`/packages?workspace=${fixture.wsA.id}`);
+        await expect(cell).toBeVisible();
         for (const viewport of [
           { width: 390, height: 844 },
-          { width: 1440, height: 900 },
+          { width: 1920, height: 951 },
         ]) {
           await page.setViewportSize(viewport);
+          await settleAnimations(page);
           await page.screenshot({
             path: join(
               screenshotDir,
@@ -378,58 +286,18 @@ test.describe('local-stack authenticated package acceptance (required for review
           expect(
             (
               await new AxeBuilder({ page })
+                .include('.pk')
                 .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
                 .analyze()
             ).violations,
           ).toEqual([]);
         }
       }
-      // Failed server actions keep the PO view usable and do not expose saved-state copy.
-      await page
-        .getByRole('radio', { name: studio.pkInternational, exact: true })
-        .click();
-      await page.locator('.po-pk-empty').last().click();
-      await page.getByLabel(studio.pkPrice, { exact: true }).fill('15');
-      await page
-        .getByLabel(studio.pkCommissionLabel, { exact: true })
-        .fill('0');
-      await page
-        .getByLabel(studio.pkNameEn, { exact: true })
-        .fill('test-transport-failure');
-      await page
-        .getByLabel(studio.pkNameAr, { exact: true })
-        .fill('test-transport-failure-ar');
-      let publishActionIntercepted = false;
-      await page.route('**/*', async (route) => {
-        const request = route.request();
-        if (request.method() === 'POST' && 'next-action' in request.headers()) {
-          publishActionIntercepted = true;
-          await route.abort('failed');
-        } else {
-          await route.continue();
-        }
-      });
-      await page
-        .getByRole('button', { name: studio.pkPublishFirst, exact: true })
-        .click();
-      await expect.poll(() => publishActionIntercepted).toBe(true);
-      await expect(
-        page.getByRole('alert').filter({ hasText: studio.pkPublishFailed }),
-      ).toBeVisible();
-      await page.unroute('**/*');
-      await expect(page.getByRole('dialog')).toBeVisible();
-      await expect(
-        page.getByLabel(studio.pkNameEn, { exact: true }),
-      ).toHaveValue('test-transport-failure');
-      await page
-        .getByRole('dialog')
-        .locator('header')
-        .getByRole('button', { name: studio.csClose, exact: true })
-        .click();
-      await expect(page.getByRole('dialog')).not.toBeVisible();
+      // Another workspace has none of it.
       await page.goto(`/packages?workspace=${fixture.wsB.id}`);
       await expect(
-        page.getByRole('heading', { name: studio.pkSetupTitle, exact: true }),
+        page.getByRole('heading', { name: t.emptyTitle }),
       ).toBeVisible();
+      await expect(page.getByText('test-egypt')).toHaveCount(0);
     });
 });

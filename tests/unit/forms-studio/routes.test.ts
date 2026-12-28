@@ -2,11 +2,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import FormsStaffPage from '../../../app/(app)/(gated)/forms/page';
 import TrainerFormsStudioPage from '../../../app/(app)/(gated)/studio/forms/page';
+import { LiveStudio } from '../../../components/forms-studio/live/LiveStudio';
+import { MasterIntake } from '../../../components/forms-studio/master/MasterIntake';
 
 const mocks = vi.hoisted(() => ({
   actor: {} as { role: string; activeWorkspaceIds: string[] },
   rows: [] as { id: string; name: string }[],
   scoped: undefined as string[] | undefined,
+  read: [] as string[],
+  down: false,
 }));
 vi.mock('next/navigation', () => ({
   notFound: () => {
@@ -45,8 +49,22 @@ vi.mock('../../../lib/supabase/server', () => ({
     },
   }),
 }));
-vi.mock('../../../components/tp/forms-studio/LiveFormsStudio', () => ({
-  LiveFormsStudio: () => null,
+vi.mock('../../../components/forms-studio/master/MasterIntake', () => ({
+  MasterIntake: () => null,
+}));
+vi.mock('../../../components/forms-studio/live/LiveStudio', () => ({
+  LiveStudio: () => null,
+}));
+vi.mock('../../../lib/forms-studio/studio.server', () => ({
+  readStudio: async (_client: unknown, id: string) => {
+    mocks.read.push(id);
+    if (mocks.down) throw new Error('down');
+    return { status: 'ok' };
+  },
+  readReplies: async () => ({ status: 'ok' }),
+}));
+vi.mock('../../../lib/client-portal/brand', () => ({
+  readWorkspaceBrand: async () => null,
 }));
 
 const A = '11111111-1111-4111-8111-111111111111';
@@ -56,9 +74,10 @@ const FOREIGN = '33333333-3333-4333-8333-333333333333';
 const as = (role: string, activeWorkspaceIds = [A, B]) => {
   mocks.actor = { role, activeWorkspaceIds };
 };
-type Query = { workspace?: string | string[]; tab?: string };
-const owners = async (query: Query = {}) =>
-  (await FormsStaffPage({ searchParams: Promise.resolve(query) })).props;
+type Query = { workspace?: string | string[]; tab?: string; view?: string };
+const page = (query: Query = {}) =>
+  FormsStaffPage({ searchParams: Promise.resolve(query) });
+const owners = async (query: Query = {}) => (await page(query)).props;
 const trainer = async (query: Query = {}) =>
   (await TrainerFormsStudioPage({ searchParams: Promise.resolve(query) }))
     .props;
@@ -66,6 +85,8 @@ const trainer = async (query: Query = {}) =>
 describe('forms routes', () => {
   beforeEach(() => {
     mocks.scoped = undefined;
+    mocks.read = [];
+    mocks.down = false;
     mocks.rows = [
       { id: A, name: 'Alpha' },
       { id: B, name: 'Beta' },
@@ -79,37 +100,70 @@ describe('forms routes', () => {
     [{ tab: 'rules' }, '/studio/forms?tab=rules'],
     [{ workspace: B, tab: 'rules' }, `/studio/forms?workspace=${B}&tab=rules`],
     [{ tab: 'other' }, '/studio/forms'],
+    [{ view: 'replies' }, '/studio/forms?view=replies'],
   ])('sends a trainer from /forms %o to %s', async (query, target) => {
     as('trainer');
     await expect(owners(query)).rejects.toThrow(`REDIRECT ${target}`);
   });
 
-  it('gives a workspace owner their own workspaces only, with the switcher', async () => {
-    as('workspace_owner');
-    const props = await owners({ workspace: B });
+  it.each([
+    ['platform_owner', 'po'],
+    ['workspace_owner', 'wo'],
+    ['trainer', 'trainer'],
+  ])('opens the new studio for a %s, on one workspace', async (role, as_) => {
+    as(role);
+    const props = await (role === 'trainer' ? trainer : owners)({
+      workspace: B,
+    });
     expect(props).toMatchObject({
-      role: 'wo',
+      role: as_,
       workspaceId: B,
-      basePath: '/forms',
+      first: { facts: { status: 'ok' }, replies: { status: 'ok' } },
     });
-    expect(props.workspaces.map((w: { id: string }) => w.id)).toEqual([A, B]);
+    expect(mocks.read).toEqual([B]);
+    expect(props).not.toHaveProperty('workspaces');
   });
 
-  it('gives the platform owner every workspace', async () => {
+  it('opens with a way to try again when the forms could not be read', async () => {
+    as('workspace_owner');
+    mocks.down = true;
+    expect((await owners({ workspace: A })).first.facts).toBeNull();
+  });
+
+  it('opens the master intake of the platform for its owner alone', async () => {
     as('platform_owner', []);
-    const props = await owners();
-    expect(props).toMatchObject({ role: 'po', workspaceId: A });
-    expect(props.workspaces).toHaveLength(3);
+    const inside = await page({ workspace: A, tab: 'master' });
+    expect(inside.type).toBe(MasterIntake);
+    expect(inside.props).toEqual({ locale: 'ar', workspaceId: A });
+    // It belongs to the platform, so its address needs no workspace, and an unknown one is still refused.
+    expect((await page({ tab: 'master' })).type).toBe(MasterIntake);
+    await expect(page({ workspace: 'bad', tab: 'master' })).rejects.toThrow(
+      'NOT_FOUND',
+    );
+    as('workspace_owner');
+    expect((await page({ workspace: A, tab: 'master' })).type).toBe(LiveStudio);
   });
 
-  it('serves a trainer the same studio scoped to their workspaces', async () => {
-    as('trainer', [B]);
-    expect(await trainer()).toMatchObject({
-      role: 'trainer',
-      workspaceId: B,
-      basePath: '/studio/forms',
-      workspaces: undefined,
+  it('has one studio: an old address opens it too', async () => {
+    as('workspace_owner');
+    expect((await page({ workspace: B, view: 'legacy' })).type).toBe(
+      LiveStudio,
+    );
+  });
+
+  it('asks the platform owner for a workspace first, and opens any of them', async () => {
+    as('platform_owner', []);
+    expect(await owners()).toEqual({ page: 'forms' });
+    expect(await owners({ workspace: FOREIGN })).toMatchObject({
+      role: 'po',
+      workspaceId: FOREIGN,
     });
+  });
+
+  it('serves a trainer the same studio, scoped to their workspaces', async () => {
+    as('trainer', [B]);
+    expect(await trainer()).toMatchObject({ role: 'trainer', workspaceId: B });
+    expect(mocks.scoped).toEqual([B]);
   });
 
   it.each(['workspace_owner', 'trainer'])(

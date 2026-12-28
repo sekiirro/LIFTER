@@ -3,6 +3,7 @@ import type { AnswerHistoryEntry } from '../../components/forms/CorrectionHistor
 import type { LabeledQuestion } from '../../components/forms/QuestionFlow';
 import type { FormAnswerSet } from './validation';
 import { applicableClientAnswers } from './client-answer-state';
+import { needsBirthDate } from './account-link';
 import { buildProfilePrefill, type SignupProfile } from './profile-prefill';
 import { createSessionClient } from '../supabase/server';
 
@@ -22,6 +23,8 @@ type LoadedAssignment = {
   relationshipActive: boolean;
   history: readonly AnswerHistoryEntry[];
   profileValues: Readonly<Record<string, string>>;
+  /** The form asks for the age and registration has no birth date: asked for once, before the questions. */
+  asksBirthDate?: boolean;
 };
 
 export type ClientAssignmentResult =
@@ -213,6 +216,13 @@ export async function loadClientAssignment(
       relationshipActive: context.relationship_active,
       history: visibleHistory,
       profileValues: buildProfilePrefill(questions, signupProfile, new Date()),
+      // Not of somebody who has already sent this form, and only when registration was really read.
+      ...(!latest &&
+      context.relationship_active &&
+      signupProfile &&
+      needsBirthDate(questions, signupProfile.dateOfBirth)
+        ? { asksBirthDate: true }
+        : {}),
     };
   } catch {
     return { status: 'unavailable' };

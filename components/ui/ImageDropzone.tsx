@@ -121,7 +121,7 @@ export function ImageDropzone({
           type="file"
           accept={accept}
           className="sr-only"
-          style={{ minBlockSize: 0 }}
+          style={{ minBlockSize: '0px' }}
           aria-label={label}
           disabled={inactive}
           onChange={pick}

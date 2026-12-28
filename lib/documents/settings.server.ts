@@ -4,20 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { getActor } from '../auth/actor';
 import { createSessionClient } from '../supabase/server';
 import type { DocumentConfig } from './types';
-import {
-  DEFAULT_DOCUMENT_CONFIG,
-  parseDocumentConfigOrDefault,
-} from './validation';
-
-export type DocumentStudioData = {
-  revision: number;
-  config: DocumentConfig;
-  published: {
-    sequence: number;
-    config: DocumentConfig;
-    publishedAt: string | null;
-  } | null;
-};
+import { DEFAULT_DOCUMENT_CONFIG, validateDocumentConfig } from './validation';
 
 export type DocumentActionResult =
   | { ok: true; revision: number }
@@ -29,58 +16,38 @@ export async function platformOwnerDocClient() {
   return createSessionClient();
 }
 
-/** PO-only read for `/studio/themes?tab=documents`. Falls back gracefully if migration is pending. */
-export async function loadDocumentStudio(
-  workspaceId: string,
-): Promise<DocumentStudioData> {
-  const client = await platformOwnerDocClient();
-  if (!client) {
-    return { revision: 0, config: DEFAULT_DOCUMENT_CONFIG, published: null };
+/** The published configuration could not be read. A book in some other design is no answer to that. */
+export class DocumentConfigUnavailable extends Error {
+  constructor() {
+    super('The published book configuration could not be read');
+    this.name = 'DocumentConfigUnavailable';
   }
-  const { data, error } = await client.rpc('po_document_draft_read', {
-    workspace_id: workspaceId,
-  });
-  if (error || !data || typeof data !== 'object') {
-    return { revision: 0, config: DEFAULT_DOCUMENT_CONFIG, published: null };
-  }
-  const row = data as Record<string, unknown>;
-  const pubRaw =
-    row.published && typeof row.published === 'object'
-      ? (row.published as Record<string, unknown>)
-      : null;
-
-  return {
-    revision: Number.isSafeInteger(row.revision) ? Number(row.revision) : 0,
-    config: parseDocumentConfigOrDefault(row.config),
-    published: pubRaw
-      ? {
-          sequence: Number(pubRaw.sequence) || 0,
-          config: parseDocumentConfigOrDefault(pubRaw.config),
-          publishedAt:
-            typeof pubRaw.publishedAt === 'string' ? pubRaw.publishedAt : null,
-        }
-      : null,
-  };
 }
 
 /**
  * Runtime export read — strictly returns the latest PUBLISHED configuration only
  * (Option A historical branding). Drafts are never exposed to exports.
- * Falls back safely to `DEFAULT_DOCUMENT_CONFIG` (`pulse`) if unconfigured or RPC unavailable.
+ * Nothing published is LIFTER's own book. A question that fails twice, or an answer this code does not understand, throws:
+ * a client must never quietly get another design than the published one.
  */
 export async function readPublishedDocumentConfig(
   client: SupabaseClient,
   workspaceId: string,
 ): Promise<DocumentConfig> {
-  try {
-    const { data, error } = await client.rpc('document_config_current_read', {
-      workspace_id: workspaceId,
-    });
-    if (error || !data) return DEFAULT_DOCUMENT_CONFIG;
-    return parseDocumentConfigOrDefault(data);
-  } catch {
-    return DEFAULT_DOCUMENT_CONFIG;
+  for (let i = 0; i < 2; i++) {
+    const answer = await client
+      .rpc('document_config_current_read', { workspace_id: workspaceId })
+      .then(
+        (r) => r,
+        () => null,
+      );
+    if (!answer || answer.error) continue;
+    if (answer.data === null) return DEFAULT_DOCUMENT_CONFIG;
+    const config = validateDocumentConfig(answer.data);
+    if (config) return config;
+    break;
   }
+  throw new DocumentConfigUnavailable();
 }
 
 export function docErrorCode(

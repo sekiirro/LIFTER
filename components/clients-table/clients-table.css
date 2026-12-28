@@ -695,9 +695,10 @@ a.ct-client-ws:hover {
   min-block-size: 28px;
   padding-inline: 10px 4px;
   border-radius: var(--radius-capsule);
-  background: var(--tinted-blue);
-  border: 1px solid color-mix(in srgb, var(--sys-blue) 28%, transparent);
-  color: var(--sys-blue-text);
+  /* A chosen filter wears the workspace's colour. */
+  background: color-mix(in srgb, var(--tint-fill) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tint-fill) 28%, transparent);
+  color: color-mix(in oklab, var(--tint-text) 82%, var(--label));
   font-size: var(--type-caption-1-size);
   line-height: var(--type-caption-1-leading);
   font-weight: 500;

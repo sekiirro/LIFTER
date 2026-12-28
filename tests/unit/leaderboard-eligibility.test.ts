@@ -206,7 +206,7 @@ describe('candidate pipeline filters before requesting spec 023 inputs', () => {
         }));
       },
     };
-    const ranked = await buildLeaderboardCandidate({
+    const { ranked, leftOut } = await buildLeaderboardCandidate({
       workspaceId: 'ws-a',
       periodMonth: '2026-11-01',
       pool: [
@@ -224,9 +224,17 @@ describe('candidate pipeline filters before requesting spec 023 inputs', () => {
         workspaceId: 'ws-a',
         periodMonth: '2026-11-01',
         clientIds: ['eligible'],
+        onOmitted: expect.any(Function),
       },
     ]);
-    expect(ranked).toEqual([{ rank: 1, clientId: 'eligible' }]);
+    expect(ranked).toEqual([{ rank: 1, clientId: 'eligible', aheadBy: null }]);
+    // Everybody else, each with the one rule that kept them out.
+    expect(leftOut).toEqual([
+      { clientId: 'opted-out', reason: 'opted' },
+      { clientId: 'frozen', reason: 'frozen' },
+      { clientId: 'new', reason: 'days', days: 3 },
+      { clientId: 'no-goal', reason: 'goal' },
+    ]);
 
     const widening: LeaderboardScoreInputSource = {
       async loadScoreInputs() {

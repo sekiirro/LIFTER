@@ -24,9 +24,7 @@ type Viewport = keyof typeof viewports;
 const stateSections = {
   'manager-empty': '[data-section="manager-empty"]',
   'wizard-review': '[data-section="wizard-step-3"]',
-  alternatives: '[data-section="alternatives"]',
   print: '[data-section="print"]',
-  volume: '[data-section="volume"]',
 } as const;
 
 function gateDir(): string {
@@ -69,7 +67,6 @@ for (const locale of locales) {
         await expect(
           page.getByTestId('workout-template-manager').first(),
         ).toBeVisible();
-        await expect(page.getByTestId('workout-volume-panel')).toBeVisible();
 
         // Role-gated control + accessible name must be present in every cell.
         await expect(

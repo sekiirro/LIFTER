@@ -1,6 +1,8 @@
+import { Apple, ClipboardList } from 'lucide-react';
+import { dirFor, type Locale } from '../../lib/design/preferences';
+import { PageHeader } from '../ds/PageHeader';
 import { Skeleton } from '../ds/Skeleton';
-import type { Locale } from '../../lib/design/preferences';
-import { FoodLibraryFrame } from './FoodLibraryFrame';
+import './skeleton.css';
 
 export function FoodLibrarySkeleton({
   title,
@@ -17,16 +19,19 @@ export function FoodLibrarySkeleton({
 }) {
   const directory = variant !== 'form';
   return (
-    <FoodLibraryFrame
-      title={title}
-      locale={locale}
-      workspaceId={null}
-      tab={directory ? variant : null}
-      subtitle={<Skeleton className="h-4 w-64 max-w-full" />}
-      actions={
-        variant === 'foods' ? <Skeleton className="h-8 w-24" /> : undefined
-      }
+    <main
+      dir={dirFor(locale)}
+      className="fl-skeleton"
+      data-directory={directory || undefined}
     >
+      <PageHeader
+        icon={variant === 'templates' ? <ClipboardList /> : <Apple />}
+        title={title}
+        subtitle={<Skeleton className="h-4 w-64 max-w-full" />}
+        actions={
+          variant === 'foods' ? <Skeleton className="h-8 w-24" /> : undefined
+        }
+      />
       <span role="status" className="sr-only">
         {status}
       </span>
@@ -73,6 +78,6 @@ export function FoodLibrarySkeleton({
           <Skeleton className="mt-5 h-32 w-full" />
         </div>
       </div>
-    </FoodLibraryFrame>
+    </main>
   );
 }

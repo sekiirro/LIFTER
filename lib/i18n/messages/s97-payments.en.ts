@@ -108,6 +108,7 @@ export const s97PaymentsEn = {
   's97.pay.noHistory': 'No payments recorded yet.',
   's97.pay.event.collection': 'Installment {n} received',
   's97.pay.event.correction': 'Installment {n} corrected',
+  's97.pay.event.upgrade': 'Upgraded to {name}',
   's97.pay.nothingDue': 'Nothing left to pay.',
   's97.pay.notYetPayable': 'The next installment cannot be recorded yet.',
   's97.pay.previous': 'Previous record',
@@ -138,5 +139,4 @@ export const s97PaymentsEn = {
   's97.pay.errConflict':
     'This request was already used for different details. Close and reopen.',
   's97.pay.errUnavailable': 'Could not confirm the payment. Retrying is safe.',
-  's97.pay.event.upgrade': 'Upgraded to {name}',
 };

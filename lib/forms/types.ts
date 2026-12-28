@@ -80,7 +80,10 @@ export type QuestionRendererKey =
   | 'segmented'
   | 'amountSlider'
   | 'elasticGallery'
-  | 'date';
+  | 'date'
+  | 'weightCounter'
+  | 'countScale'
+  | 'glassOptions';
 
 export type QuestionPresentation = {
   renderer?: QuestionRendererKey;

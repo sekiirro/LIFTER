@@ -4,22 +4,27 @@ import { isUuid } from '../../lib/client-notes/validation';
 import { getMessages } from '../../lib/i18n';
 import { createSessionClient } from '../../lib/supabase/server';
 import { Alert } from '../ui/Alert';
-import { readLibrary } from '../workout-planner/exercise-lab/data';
-import { readExerciseInfo, readTemplates } from './data';
-import { TemplateLab } from './TemplateLab';
-import { TemplatesBoard } from './TemplatesBoard';
+import {
+  readLibrary,
+  readWorkoutLabTemplate,
+} from '../workout-lab/server/load';
+import { WorkoutLab } from '../workout-lab/WorkoutLab';
+import type { StoredExercise } from '../workout-lab/data/library';
+import { readNames, readTemplates, type SavedTemplate } from './data';
+import type { Rec } from './find/program';
+import { Templates } from './Templates';
 
 const one = (value: string | string[] | undefined) =>
   typeof value === 'string' ? value : undefined;
 
-/** Workspace Owner: Saved Templates, or one template open in Exercise Lab. */
+/** The workspace's saved programs, or one of them open in the Exercise Lab. The same page for a platform owner, a workspace
+    owner and a trainer: what each may read and change is decided by the database and by every action again. */
 export async function TemplatesPage({
   workspaceId: requested,
   workspaceIds,
   userId,
   locale,
   template,
-  selected,
   allowAllWorkspaces = false,
 }: {
   /** From the URL; null selects the first workspace by name, as the shell does. */
@@ -28,7 +33,6 @@ export async function TemplatesPage({
   userId: string;
   locale: 'en' | 'ar';
   template?: string | string[];
-  selected?: string | string[];
   allowAllWorkspaces?: boolean;
 }) {
   const m = getMessages(locale);
@@ -47,43 +51,65 @@ export async function TemplatesPage({
     : await baseQuery.in('id', [...workspaceIds]);
   const workspaceId = requested ?? listed.data?.[0]?.id;
   if (listed.error || !workspaceId) return failed;
+  const list = (
+    read: {
+      saved: { templates: SavedTemplate[]; unreadable: number };
+      library: StoredExercise[];
+      names: ReadonlyMap<string, string>;
+    } | null,
+  ) => (
+    <Templates
+      key={workspaceId}
+      workspaceId={workspaceId}
+      packed={
+        read &&
+        JSON.stringify(
+          read.saved.templates.map(({ createdBy, updatedAt, ...x }): Rec => ({
+            ...x,
+            savedAt: updatedAt,
+            by: read.names.get(createdBy) ?? null,
+          })),
+        )
+      }
+      library={read?.library ?? []}
+      unreadable={read?.saved.unreadable ?? 0}
+      me={read?.names.get(userId) ?? null}
+      now={new Date().getTime()}
+      locale={locale}
+      sharing={allowAllWorkspaces}
+    />
+  );
   const saved = await readTemplates(session, workspaceId);
-  if (!saved) return failed;
+  if (!saved) return template === undefined ? list(null) : failed;
 
   if (template !== undefined) {
     const current = saved.templates.find((row) => row.id === template) ?? null;
     if (template !== 'new' && !current) notFound();
-    const library = await readLibrary(workspaceId, locale).catch(() => null);
-    if (!library) return failed;
+    const data = await readWorkoutLabTemplate(
+      session,
+      workspaceId,
+      current?.id ?? null,
+      saved.templates,
+    );
+    if (!data) return failed;
     return (
-      <TemplateLab
-        key={current?.id ?? 'new'}
-        workspaceId={workspaceId}
-        userId={userId}
+      <WorkoutLab
+        key={`${current?.id ?? 'new'}:${locale}`}
         locale={locale}
-        template={current}
-        others={saved.templates.filter((row) => row.id !== current?.id)}
-        library={library}
+        home={`/workout-templates?workspace=${encodeURIComponent(workspaceId)}${current ? `&selected=${current.id}` : ''}`}
+        init={{ template: true, workspaceId, userId, data }}
       />
     );
   }
 
-  const exercises = await readExerciseInfo(session, workspaceId);
-  if (!exercises) return failed;
-  const initial = one(selected);
-  return (
-    <TemplatesBoard
-      key={workspaceId}
-      records={saved.templates}
-      exercises={exercises}
-      unreadable={saved.unreadable}
-      workspaceId={workspaceId}
-      workspaceName={
-        listed.data.find((row) => row.id === workspaceId)?.name ?? ''
-      }
-      initialSelected={initial && isUuid(initial) ? initial : null}
-      now={new Date().getTime()}
-      locale={locale}
-    />
-  );
+  const [library, names] = await Promise.all([
+    readLibrary(
+      session,
+      workspaceId,
+      saved.templates.map((x) => x.document),
+    ),
+    readNames(session, [userId, ...saved.templates.map((x) => x.createdBy)]),
+  ]);
+  if (!library) return list(null);
+  return list({ saved, library, names });
 }

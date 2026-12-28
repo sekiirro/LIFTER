@@ -1,8 +1,7 @@
 import { cookies } from 'next/headers';
 import { unstable_noStore as noStore } from 'next/cache';
-import { notFound } from 'next/navigation';
-import { DocumentBookRenderer } from '../../../../../components/documents/DocumentBookRenderer';
-import { DocumentExportShell } from '../../../../../components/documents/core/DocumentExportShell';
+import { notFound, redirect } from 'next/navigation';
+import { ExportedBook } from '../../../../../components/documents/ExportedBook';
 import { requireActor } from '../../../../../lib/auth/actor';
 import {
   isUuid,
@@ -12,7 +11,7 @@ import {
   LOCALE_COOKIE,
   parseLocale,
 } from '../../../../../lib/design/preferences';
-import { resolveDocumentExportContext } from '../../../../../lib/documents/metadata.server';
+import { documentExportContextOrNull } from '../../../../../lib/documents/metadata.server';
 import { adaptWorkoutPayload } from '../../../../../lib/documents/workout-adapter';
 import { createSessionClient } from '../../../../../lib/supabase/server';
 import { exportClientWorkoutPlan } from '../../../../../lib/workout-planner/client-export';
@@ -52,34 +51,39 @@ export default async function ClientWorkoutPrintPage({
   });
   if (result.status !== 'ok' || result.format !== 'pdf') notFound();
 
-  const docCtx = await resolveDocumentExportContext({
+  const docCtx = await documentExportContextOrNull({
     client,
     workspaceId: result.workspaceId,
     kind: 'workout',
     requestedLocale,
   });
+  if (!docCtx) redirect(`/plans/${planId}?export=unavailable`);
 
   const data = adaptWorkoutPayload(result.payload, {
-    issuedDate: result.publishedAt ? result.publishedAt.slice(0, 10) : null,
+    edition: docCtx.edition,
+    /* The second artwork writes the date itself, as it was in Cairo. */
+    issuedDate: result.publishedAt
+      ? docCtx.edition === 2
+        ? result.publishedAt
+        : result.publishedAt.slice(0, 10)
+      : null,
     revisionNumber: result.revisionNumber,
   });
 
   return (
-    <DocumentExportShell
+    <ExportedBook
+      edition={docCtx.edition}
       clientPreview
       locale={docCtx.locale}
       title={data.title[docCtx.locale] || data.title.en}
       revisionLabel={`v${result.revisionNumber}`}
       backHref={`/plans/${planId}`}
-    >
-      <DocumentBookRenderer
-        templateId={docCtx.templateId}
-        data={data}
-        brand={docCtx.brand}
-        locale={docCtx.locale}
-        showCover={docCtx.showCover}
-        idScope="client-workout"
-      />
-    </DocumentExportShell>
+      templateId={docCtx.templateId}
+      artwork={docCtx.artwork}
+      data={data}
+      brand={docCtx.brand}
+      showCover={docCtx.showCover}
+      idScope="client-workout"
+    />
   );
 }

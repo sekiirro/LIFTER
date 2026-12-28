@@ -17,43 +17,44 @@ import {
   type PointerEvent,
 } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
-import { formatUiNumber } from '../../../lib/i18n/format-digits';
+import { durationText } from '../../../lib/forms/duration';
 import { PresetSegmentedControl } from './PresetSegmentedControl';
 import styles from './IntakeControls.module.css';
 
 const DEFAULT_PRESETS = [45, 60, 90, 120] as const;
 const INSET = 6;
+/** A session is measured in minutes. Anything longer (a night, a work day) is read in hours. */
+const SESSION = 180;
+const TICKS = [5, 10, 15, 30, 60] as const;
+const MAJORS: Record<number, number> = {
+  5: 30,
+  10: 60,
+  15: 60,
+  30: 120,
+  60: 240,
+};
 
-function formatDuration(minutes: number, locale: Locale): string {
-  if (minutes === 0) return locale === 'ar' ? '0 دقيقة' : '0m';
-  const hrs = Math.floor(minutes / 60);
-  const rem = minutes % 60;
-  if (locale === 'ar') {
-    if (hrs === 0) return `${formatUiNumber(minutes, locale)} د`;
-    if (rem === 0) {
-      return hrs === 1 ? 'ساعة' : hrs === 2 ? 'ساعتين' : `${hrs} ساعات`;
-    }
-    if (hrs === 1 && rem === 30) return 'ساعة ونص';
-    return `${hrs} س ${rem} د`;
-  }
-  if (hrs === 0) return `${minutes}m`;
-  if (rem === 0) return `${hrs}h`;
-  return `${hrs}h ${rem}m`;
-}
-
-function presetLabel(minutes: number, locale: Locale): string {
-  if (locale === 'ar') {
-    if (minutes === 45) return '45 دقيقة';
-    if (minutes === 60) return 'ساعة';
-    if (minutes === 90) return 'ساعة ونص';
-    if (minutes === 120) return 'ساعتين';
-    return `${minutes} دقيقة`;
-  }
-  if (minutes === 45) return '45m';
-  if (minutes === 60) return '1h';
-  if (minutes === 90) return '1h 30m';
-  if (minutes === 120) return '2h';
-  return `${minutes}m`;
+/** The ruler's marks for a range: never closer together than a session's own five minutes. */
+export function rulerScale(scaleMax: number) {
+  const minor =
+    scaleMax <= SESSION
+      ? 5
+      : (TICKS.find((every) => scaleMax / every <= 48) ?? 60);
+  const clock = (m: number) =>
+    scaleMax <= SESSION
+      ? `${m}m`
+      : m % 60 === 0
+        ? `${m / 60}h`
+        : `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  return {
+    minor,
+    major: MAJORS[minor] ?? 60,
+    axis: [0, 1, 2, 3, 4].map((i) => {
+      const m = Math.round((scaleMax * i) / 4);
+      return m === 0 ? '0' : clock(m);
+    }),
+    clock,
+  };
 }
 
 function RollingDigit({ d }: { d: number }) {
@@ -112,7 +113,8 @@ export function TimeRuler({
   disabled?: boolean;
   onChange: (next: number) => void;
 }) {
-  const scaleMax = Math.max(max, 180);
+  const scaleMax = Math.max(max, SESSION);
+  const scale = useMemo(() => rulerScale(scaleMax), [scaleMax]);
   const hasValue = typeof value === 'number' && Number.isFinite(value);
   const current = hasValue ? value : 0;
 
@@ -126,9 +128,9 @@ export function TimeRuler({
 
   const ticks = useMemo(() => {
     const out: number[] = [];
-    for (let v = 0; v <= scaleMax; v += 5) out.push(v);
+    for (let v = 0; v <= scaleMax; v += scale.minor) out.push(v);
     return out;
-  }, [scaleMax]);
+  }, [scaleMax, scale.minor]);
 
   const sim = useRef({
     target: current,
@@ -297,7 +299,7 @@ export function TimeRuler({
     }
   }
 
-  const endClock = hasValue ? `${current}m` : '—';
+  const endClock = hasValue ? scale.clock(current) : '—';
 
   return (
     <div
@@ -314,21 +316,23 @@ export function TimeRuler({
           data-answered={hasValue ? 'true' : 'false'}
           aria-live="polite"
         >
-          {hasValue
-            ? formatDuration(current, locale)
-            : locale === 'ar'
-              ? 'اختر المدة'
-              : 'Pick duration'}
+          <bdi dir="auto">
+            {hasValue
+              ? durationText(current, locale)
+              : locale === 'ar'
+                ? 'اختر المدة'
+                : 'Pick duration'}
+          </bdi>
         </div>
       </div>
 
       <div className={styles.trMainRow} dir="ltr">
-        {/* Fixed Start Chip: 0m */}
+        {/* Fixed Start Chip: zero, in the ruler's own unit */}
         <div className={styles.trChip} dir="ltr">
           <span className={styles.trChipLabel}>
             {locale === 'ar' ? 'البداية' : 'Start'}
           </span>
-          <span className={styles.trChipVal}>0m</span>
+          <span className={styles.trChipVal}>{scale.clock(0)}</span>
         </div>
 
         {/* Interactive Ruler Track */}
@@ -343,7 +347,7 @@ export function TimeRuler({
           aria-valuenow={hasValue ? current : undefined}
           aria-valuetext={
             hasValue
-              ? formatDuration(current, locale)
+              ? durationText(current, locale)
               : locale === 'ar'
                 ? 'لم يتم الاختيار'
                 : 'Not selected'
@@ -356,7 +360,7 @@ export function TimeRuler({
           onPointerCancel={onPointerUp}
           onKeyDown={(e) => {
             if (disabled) return;
-            const big = e.shiftKey ? 15 : step;
+            const big = e.shiftKey ? Math.max(15, scale.major / 2) : step;
             if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
               e.preventDefault();
               commit((hasValue ? current : min - big) + big);
@@ -374,7 +378,7 @@ export function TimeRuler({
         >
           <div className={styles.trTicksLayer} aria-hidden>
             {ticks.map((v, i) => {
-              const isMajor = v % 30 === 0;
+              const isMajor = v % scale.major === 0;
               const isPassed = hasValue && v <= current + 0.5;
               const leftPct = (v / scaleMax) * 100;
               return (
@@ -399,11 +403,9 @@ export function TimeRuler({
             />
           </div>
           <div className={styles.trAxis} aria-hidden>
-            <span>0</span>
-            <span>45m</span>
-            <span>90m</span>
-            <span>135m</span>
-            <span>180m</span>
+            {scale.axis.map((mark) => (
+              <span key={mark}>{mark}</span>
+            ))}
           </div>
         </div>
 
@@ -427,7 +429,7 @@ export function TimeRuler({
         disabled={disabled}
         options={presets.map((minutes) => ({
           value: String(minutes),
-          label: presetLabel(minutes, locale),
+          label: durationText(minutes, locale),
         }))}
         onValueChange={(next) => {
           const parsed = Number(next);

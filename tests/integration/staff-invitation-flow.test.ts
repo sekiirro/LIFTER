@@ -1,15 +1,28 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadActorRows } from '../../lib/auth/actor';
+import { LOCALE_COOKIE } from '../../lib/design/preferences';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
 import { anonClient, loadEnv, sql, twoWorkspaceFixture } from './harness';
 
 const db = sql();
 let sessionClientOverride: (() => ReturnType<typeof anonClient>) | null = null;
 let lastOtpError: string | null = null;
+/** The language the platform owner works in; the email goes out in it. */
+let locale: 'en' | 'ar' = 'en';
 
 vi.mock('server-only', () => ({}));
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (name: string) =>
+      name === LOCALE_COOKIE ? { name, value: locale } : undefined,
+    getAll: () => [],
+    set: () => {},
+    delete: () => {},
+  }),
+  headers: async () => new Headers(),
+}));
 vi.mock('../../lib/supabase/server', async () => ({
   createSessionClient: async () =>
     sessionClientOverride
@@ -158,28 +171,48 @@ async function verifyAndSetPassword(
   }
 }
 
+/** Somebody new, the way the Team page makes them. */
+async function addOwner(email: string) {
+  const { createPersonAction } =
+    await import('../../app/(app)/(gated)/team/people-actions');
+  const made = await createPersonAction({
+    key: randomUUID(),
+    name: testStaffDisplayName(),
+    email,
+    role: 'owner',
+    places: [f.wsA.id],
+    market: 'Egypt',
+    currency: 'EGP',
+    pay: null,
+    look: {
+      head: 'Afro',
+      face: 'Calm',
+      body: 'Shirt',
+      skin: 1,
+      hair: 1,
+      wear: 1,
+      ground: 1,
+    },
+  });
+  if (!made.ok || !made.id)
+    throw new Error(
+      `Synthetic staff provisioning failed: ${made.ok || made.why}`,
+    );
+  return made.id;
+}
+
 describe('staff invitation and recovery delivery', () => {
   it.each([
     ['en', 'Activate your LIFTER staff account'],
     ['ar', null],
   ] as const)(
     '%s invitation, resend and activation',
-    async (locale, inviteSubject) => {
+    async (language, inviteSubject) => {
+      locale = language;
       const email = `s97-${locale}-${randomUUID()}@example.test`;
-      const { provisionStaffAction, resendStaffSetupEmailAction } =
-        await import('../../app/(app)/(gated)/team/po-actions');
-      const provisioned = await provisionStaffAction({
-        idempotencyKey: randomUUID(),
-        name: testStaffDisplayName(),
-        email,
-        role: 'workspace_owner',
-        workspaceIds: [f.wsA.id],
-        locale,
-      });
-      if (!provisioned.ok)
-        throw new Error(
-          `Synthetic staff provisioning failed: ${provisioned.code}`,
-        );
+      const { sendLinksAction } =
+        await import('../../app/(app)/(gated)/team/people-actions');
+      const id = await addOwner(email);
       const invite = await expectDeliveredLink(
         email,
         1,
@@ -188,9 +221,13 @@ describe('staff invitation and recovery delivery', () => {
         inviteSubject,
       );
 
-      expect(await resendStaffSetupEmailAction(provisioned.userId)).toEqual({
-        ok: true,
+      // A second link is refused for a minute, so the first one is put a little further back.
+      expect(await sendLinksAction([id])).toMatchObject({
+        ok: false,
+        why: 'too_soon',
       });
+      await db`update app_private.staff_invitation_sends set sent_at = sent_at - interval '2 minutes' where target_user_id = ${id}`;
+      expect(await sendLinksAction([id])).toMatchObject({ ok: true });
       const resentInvite = await expectDeliveredLink(
         email,
         2,
@@ -198,34 +235,16 @@ describe('staff invitation and recovery delivery', () => {
         locale,
         inviteSubject,
       );
-      await verifyAndSetPassword(
-        resentInvite,
-        email,
-        'workspace_owner',
-        provisioned.userId,
-      );
+      await verifyAndSetPassword(resentInvite, email, 'workspace_owner', id);
 
       expect(invite.searchParams.get('type')).toBe('invite');
     },
   );
 
   it('activated staff forgot-password sends and accepts a recovery link', async () => {
-    const locale = 'en';
+    locale = 'en';
     const email = `staff-reset+${randomUUID()}@example.test`;
-    const { provisionStaffAction } =
-      await import('../../app/(app)/(gated)/team/po-actions');
-    const provisioned = await provisionStaffAction({
-      idempotencyKey: randomUUID(),
-      name: testStaffDisplayName(),
-      email,
-      role: 'workspace_owner',
-      workspaceIds: [f.wsA.id],
-      locale,
-    });
-    if (!provisioned.ok)
-      throw new Error(
-        `Synthetic staff provisioning failed: ${provisioned.code}`,
-      );
+    const id = await addOwner(email);
     const invite = await expectDeliveredLink(
       email,
       1,
@@ -233,12 +252,7 @@ describe('staff invitation and recovery delivery', () => {
       locale,
       'Activate your LIFTER staff account',
     );
-    await verifyAndSetPassword(
-      invite,
-      email,
-      'workspace_owner',
-      provisioned.userId,
-    );
+    await verifyAndSetPassword(invite, email, 'workspace_owner', id);
 
     const { requestStaffReset } = await import('../../app/login/actions');
     const resetForm = new FormData();
@@ -253,11 +267,6 @@ describe('staff invitation and recovery delivery', () => {
       'Reset your LIFTER password',
     );
     expect(recovery.searchParams.get('flow')).toBe('staff');
-    await verifyAndSetPassword(
-      recovery,
-      email,
-      'workspace_owner',
-      provisioned.userId,
-    );
+    await verifyAndSetPassword(recovery, email, 'workspace_owner', id);
   });
 });

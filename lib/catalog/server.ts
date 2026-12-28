@@ -94,7 +94,6 @@ const operationNames = {
   mergeExercise: 'catalog_merge_exercise',
   writeWorkspaceExercise: 'catalog_write_workspace_exercise',
   writeVariation: 'catalog_write_exercise_override',
-  transitionVariation: 'catalog_write_exercise_override',
   createFood: 'catalog_create_food',
   versionFood: 'catalog_version_food',
   transitionFood: 'catalog_transition_food',
@@ -418,19 +417,6 @@ export function createCatalogServer(deps: CatalogDependencies) {
         }),
       ),
     writeVariation: (i: CatalogMutation) => writeOverride(i, true),
-    transitionVariation: (i: CatalogMutation) =>
-      mutate(
-        i,
-        operationNames.transitionVariation,
-        (a) => scoped(a, i.workspaceId) && i.transition === 'remove',
-        (x) => ({
-          p_workspace_id: x.workspaceId,
-          p_exercise_id: x.id,
-          p_expected_version: x.expectedVersion,
-          p_operation_key: x.operationKey,
-          p_request: { video_url: null, notes: null },
-        }),
-      ),
     writeExerciseOverride: (i: CatalogMutation) => writeOverride(i, false),
     exerciseOverrideVersion(input: {
       workspaceId: string;
@@ -803,7 +789,6 @@ export const {
   exerciseOverrideVersion,
   exerciseVariationEditorState,
   alternativePickerOptions,
-  transitionVariation,
   createFood,
   versionFood,
   transitionFood,

@@ -93,6 +93,37 @@
   isolation: isolate;
 }
 
+/* The registration page's own veil: the words stay readable on dark smoke in light mode too. */
+.panel:not([data-photo])::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  block-size: 62%;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--bg) 82%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.panel[data-photo]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 30%, rgb(0 0 0 / 72%));
+  pointer-events: none;
+}
+
+/* Any photo can be behind the words, so they bring their own contrast in both themes. */
+.panel[data-photo] .copy {
+  color: #fff;
+}
+
+.panel[data-photo] .subline {
+  color: rgb(255 255 255 / 88%);
+}
+
 .coachArt {
   position: absolute;
   inset: 0;

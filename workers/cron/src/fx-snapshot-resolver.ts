@@ -196,6 +196,7 @@ export async function resolveFxSnapshots(options: {
       if (
         snapshot.status !== 'ready' ||
         snapshot.provider === null ||
+        snapshot.provider === 'TYPED' ||
         snapshot.publicationDate === null
       ) {
         result.pending += 1;

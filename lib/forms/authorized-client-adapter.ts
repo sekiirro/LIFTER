@@ -3,6 +3,7 @@ import type { FormAnswerSet } from './validation';
 
 type SafeRouteResult = {
   status?: unknown;
+  dateOfBirth?: unknown;
   revision?: unknown;
   answers?: unknown;
   httpStatus?: number;
@@ -14,7 +15,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 async function post(
   assignmentId: string,
-  operation: 'draft' | 'submit' | 'corrections',
+  operation: 'draft' | 'submit' | 'corrections' | 'birth-date',
   body: Record<string, unknown>,
 ): Promise<SafeRouteResult | null> {
   try {
@@ -166,6 +167,18 @@ export function createAuthorizedFormsClientAdapter(): FormsClientAdapter {
         status:
           !result || (result.httpStatus ?? 0) >= 500 ? 'retryable' : 'error',
       };
+    },
+    giveBirthDate: async ({ assignmentId, dateOfBirth }) => {
+      const result = await post(assignmentId, 'birth-date', {
+        date_of_birth: dateOfBirth,
+      });
+      // 'kept': registration had one by now. That one counts, not the one just picked.
+      if (
+        (result?.status === 'saved' || result?.status === 'kept') &&
+        typeof result.dateOfBirth === 'string'
+      )
+        return { status: 'saved', dateOfBirth: result.dateOfBirth };
+      return { status: result?.status === 'invalid' ? 'invalid' : 'error' };
     },
   };
 }

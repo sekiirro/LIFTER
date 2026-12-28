@@ -18,6 +18,7 @@ export function ThemeSwitcher({
   onChange,
   scale,
   useIrisTransition = false,
+  keep = true,
 }: {
   value: ThemePreference;
   label?: string;
@@ -25,6 +26,8 @@ export function ThemeSwitcher({
   onChange?: (theme: 'dark' | 'light') => void;
   scale?: number;
   useIrisTransition?: boolean;
+  /** False changes this page only and leaves the saved preference alone. */
+  keep?: boolean;
 }) {
   const currentLocale = useLocaleMessages(locale).locale;
   const documentTheme = useDocumentTheme();
@@ -57,7 +60,9 @@ export function ThemeSwitcher({
     if ((target !== 'dark' && target !== 'light') || target === theme) return;
     const apply = () => {
       setSelection({ base: value, value: target });
-      document.cookie = serializePreferenceCookie(THEME_COOKIE, target);
+      if (keep) {
+        document.cookie = serializePreferenceCookie(THEME_COOKIE, target);
+      }
       document.documentElement.dataset.theme = target;
       onChange?.(target);
     };

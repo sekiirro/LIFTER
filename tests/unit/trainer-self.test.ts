@@ -37,6 +37,7 @@ const payroll = {
   currency: 'EGP',
   basic_salary_minor: '100000',
   incentive_total_minor: '500',
+  points_incentive_minor: null,
   deduction_total_minor: '0',
   approved: false,
   approved_total_minor: null,

@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { copyOf } from '../../components/po/leaderboard/copy';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
 import { s91ShellAr } from '../../lib/i18n/messages/s91-shell.ar';
@@ -117,7 +118,7 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     // Workspace B client with no published leaderboard for empty-state coverage.
     emptyClient = await leaderboardClient(f, { workspace: 'B' });
 
-    // A pending successor for the PO review page.
+    // A pending successor for the Platform Owner's page.
     const pending = await f.po.client.rpc('create_leaderboard_candidate', {
       p_workspace_id: f.wsA.id,
       p_client_ids: [listed[1]!.clientId, listed[0]!.clientId],
@@ -302,92 +303,72 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     });
   });
 
-  test('staff workspace Top 5 and PO review', async ({ page }) => {
+  test('Workspace Owner board, and no way to decide', async ({ page }) => {
     test.setTimeout(300_000);
     const query = `?workspace=${encodeURIComponent(f.wsA.id)}`;
-    await forEachVariant(page, f.po.client, async (variant) => {
+    await forEachVariant(page, f.woA.client, async (variant) => {
       const m = getMessages(variant.locale);
       await page.goto(`/workspace-leaderboard${query}`);
+      const main = page.getByRole('main');
       await expect(
-        page.getByRole('heading', { level: 1, name: m['leaderboard.title'] }),
+        main.getByRole('heading', { level: 1, name: m['leaderboard.title'] }),
       ).toBeVisible();
-      // Pending ranking is offered for review; otherwise the publish action.
-      const reviewLink = page
-        .getByRole('link', {
-          name: m['s93.lb.reviewPendingRanking'],
-          exact: true,
-        })
-        .or(
-          page.getByRole('link', {
-            name: m['leaderboard.publish.action'],
-            exact: true,
-          }),
-        );
-      await expect(reviewLink).toBeVisible();
-      // Keyboard focus path on action link
-      await reviewLink.focus();
-      await expect(reviewLink).toBeFocused();
+      await expect(
+        main.getByText(listed[1]!.username, { exact: true }).first(),
+      ).toBeVisible();
+      // Nobody but the Platform Owner is offered a decision.
+      await expect(
+        main.locator('a[href*="/workspace-leaderboard/review"]'),
+      ).toHaveCount(0);
       await capture(page, 'staff-leaderboard', variant);
 
       await page.goto(`/workspace-leaderboard/review${query}`);
-      const approveBtn = page.getByRole('button', {
-        name: m['leaderboard.publish.action'],
-      });
-      const rejectBtn = page.getByRole('button', {
-        name: m['leaderboard.publish.rejectAction'],
-      });
-      await expect(approveBtn).toBeVisible();
-      await expect(rejectBtn).toBeVisible();
       await expect(
-        // The username renders in the ranking row and its accessible summary.
-        page.getByText(listed[1]!.username, { exact: true }).first(),
+        page.getByText(m['s93.lb.reviewDeniedTitle'], { exact: true }),
       ).toBeVisible();
-
-      // Keyboard focus navigation between approve and reject buttons
-      await approveBtn.focus();
-      await expect(approveBtn).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(rejectBtn).toBeFocused();
-
-      await capture(page, 'po-review', variant);
     });
   });
 
-  test('staff workspace empty state and PO review empty candidate', async ({
+  test('Platform Owner: a month waiting, one to prepare, every workspace', async ({
     page,
   }) => {
     test.setTimeout(300_000);
-    const query = `?workspace=${encodeURIComponent(f.wsB.id)}`;
     await forEachVariant(page, f.po.client, async (variant) => {
-      const m = getMessages(variant.locale);
-      await page.goto(`/workspace-leaderboard${query}`);
-      const staffMain = page.getByRole('main');
-      await expect(
-        page.getByRole('heading', { level: 1, name: m['leaderboard.title'] }),
-      ).toBeVisible();
-      await expect(
-        staffMain.getByRole('heading', {
-          level: 2,
-          name: m['leaderboard.empty'],
-        }),
-      ).toBeVisible();
-      await capture(page, 'staff-leaderboard-empty', variant);
+      const c = copyOf(variant.locale),
+        main = page.locator('main.lb'),
+        action = (text: string) =>
+          main.getByRole('button', { name: text.split('{month}')[0]!.trim() });
+      for (const path of [
+        '/workspace-leaderboard',
+        '/workspace-leaderboard/review',
+      ]) {
+        await page.goto(`${path}?workspace=${encodeURIComponent(f.wsA.id)}`);
+        await expect(
+          main.getByRole('heading', { level: 1, name: c.title }),
+        ).toBeVisible();
+        await expect(action(c.approve).first()).toBeEnabled();
+        await expect(action(c.reject).first()).toBeEnabled();
+        await expect(
+          main.locator('.lb-now').getByRole('button', {
+            name: new RegExp(listed[1]!.username, 'u'),
+          }),
+        ).toBeVisible();
+        // Places are explained in words. No score or percentage ever reaches the page.
+        await expect(main).not.toContainText(/\d[.,]\d|%/u);
+      }
+      await capture(page, 'po-leaderboard-waiting', variant);
 
-      await page.goto(`/workspace-leaderboard/review${query}`);
-      const reviewMain = page.getByRole('main');
+      await page.goto(
+        `/workspace-leaderboard?workspace=${encodeURIComponent(f.wsB.id)}`,
+      );
+      await expect(action(c.prepare).first()).toBeEnabled();
+      await capture(page, 'po-leaderboard-open', variant);
+
+      await page.goto('/workspace-leaderboard');
       await expect(
-        reviewMain.getByRole('heading', {
-          level: 2,
-          name: m['leaderboard.empty'],
-        }),
+        main.getByRole('heading', { level: 1, name: c.title }),
       ).toBeVisible();
-      const generateBtn = page.getByRole('button', {
-        name: m['leaderboard.publish.generateAction'],
-      });
-      await expect(generateBtn).toBeVisible();
-      await generateBtn.focus();
-      await expect(generateBtn).toBeFocused();
-      await capture(page, 'po-review-empty', variant);
+      await capture(page, 'po-leaderboard-all', variant);
     });
   });
 
@@ -396,10 +377,10 @@ test.describe.serial('F24 leaderboard design-gate screenshots', () => {
     const db = sql();
     const query = `?workspace=${encodeURIComponent(f.wsA.id)}`;
     try {
-      // PO/WO read the full board through staff_workspace_leaderboard_read; revoke both reads.
+      // The WO reads the full board through staff_workspace_leaderboard_read; revoke both reads.
       await db`revoke execute on function public.workspace_leaderboard_read(uuid) from authenticated`;
       await db`revoke execute on function public.staff_workspace_leaderboard_read(uuid) from authenticated`;
-      await forEachVariant(page, f.po.client, async (variant) => {
+      await forEachVariant(page, f.woA.client, async (variant) => {
         const shellCopy = variant.locale === 'ar' ? s91ShellAr : s91ShellEn;
         await page.goto(`/workspace-leaderboard${query}`);
 

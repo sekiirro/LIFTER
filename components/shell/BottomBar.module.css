@@ -23,5 +23,5 @@
 }
 .link[aria-current='page'] {
   color: var(--color-text);
-  border-color: #059669;
+  border-color: var(--brand-ring, var(--tint));
 }

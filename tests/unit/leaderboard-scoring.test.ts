@@ -100,7 +100,7 @@ describe('T017 FR-021 tie-breaks', () => {
 });
 
 describe('T020 current-month ranking with incumbents (S55-PO-6 Q12)', () => {
-  it('ranks ALL eligible clients 1..n with rank/client rows only (PO 2026-11-14, FR-024)', () => {
+  it('ranks ALL eligible clients 1..n with rank, client and deciding rule only (PO 2026-11-14, FR-024)', () => {
     const ranked = rankLeaderboard(
       ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((id, index) =>
         inputs(id, { normalizedProgress: index / 10 }),
@@ -119,7 +119,7 @@ describe('T020 current-month ranking with incumbents (S55-PO-6 Q12)', () => {
       'a',
     ]);
     for (const row of ranked)
-      expect(Object.keys(row).sort()).toEqual(['clientId', 'rank']);
+      expect(Object.keys(row).sort()).toEqual(['aheadBy', 'clientId', 'rank']);
   });
 
   it('lists only the eligible clients when fewer than five exist', () => {
@@ -146,18 +146,19 @@ describe('T020 current-month ranking with incumbents (S55-PO-6 Q12)', () => {
         .sort(),
     ).toEqual([...incumbents].sort());
     // The challenger stays in the full ranking, just below the Top 5.
-    expect(keep[5]).toEqual({ rank: 6, clientId: 'new-equal' });
+    expect(keep[4]!.aheadBy).toBe('kept');
+    expect(keep[5]).toMatchObject({ rank: 6, clientId: 'new-equal' });
 
     const higher = inputs('new-higher', { normalizedProgress: 0.9 });
     const weaker = winners.map((row, index) =>
       index === 4 ? { ...row, normalizedProgress: 0.1 } : row,
     );
     const replaced = rankLeaderboard([...weaker, higher], incumbents);
-    expect(replaced[0]).toEqual({ rank: 1, clientId: 'new-higher' });
+    expect(replaced[0]).toMatchObject({ rank: 1, clientId: 'new-higher' });
     expect(replaced.slice(0, 5).map((row) => row.clientId)).not.toContain('w5');
     // The displaced past winner is still ranked, first below the Top 5.
     expect(replaced).toHaveLength(6);
-    expect(replaced[5]).toEqual({ rank: 6, clientId: 'w5' });
+    expect(replaced[5]).toMatchObject({ rank: 6, clientId: 'w5' });
   });
 
   it('re-scores incumbents on current-month data and re-orders them', () => {
@@ -169,8 +170,8 @@ describe('T020 current-month ranking with incumbents (S55-PO-6 Q12)', () => {
       ['w1', 'w2'],
     );
     expect(ranked).toEqual([
-      { rank: 1, clientId: 'w2' },
-      { rank: 2, clientId: 'w1' },
+      { rank: 1, clientId: 'w2', aheadBy: 'score' },
+      { rank: 2, clientId: 'w1', aheadBy: null },
     ]);
   });
 
@@ -194,7 +195,39 @@ describe('T020 current-month ranking with incumbents (S55-PO-6 Q12)', () => {
         .slice(0, 5)
         .sort(),
     ).toEqual(incumbents);
-    expect(ranked.at(-1)).toEqual({ rank: 6, clientId: 'aaa-challenger' });
+    expect(ranked.at(-1)).toMatchObject({
+      rank: 6,
+      clientId: 'aaa-challenger',
+    });
+  });
+
+  it('names the FR-021 key that decided each pair, in the order it is read', () => {
+    const ranked = rankLeaderboard(
+      [
+        inputs('code', { clientCode: 'C-009' }),
+        inputs('first', { clientCode: 'C-001' }),
+        inputs('late', { achievedAt: '2026-11-20T10:00:00.000Z' }),
+        inputs('answers', {
+          workoutAdherence: 10,
+          dietAdherence: 10,
+          normalizedProgress: 0,
+        }),
+        inputs('progress', {
+          workoutAdherence: 0,
+          dietAdherence: 0,
+          normalizedProgress: 1,
+        }),
+        inputs('best', { normalizedProgress: 1 }),
+      ],
+      [],
+    );
+    const by = Object.fromEntries(ranked.map((r) => [r.clientId, r.aheadBy]));
+    expect(by.best).toBe('score');
+    expect(by.answers).toBe('adherence');
+    expect(by.first).toBe('registration');
+    expect(by.code).toBe('date');
+    expect(ranked.at(-1)!.aheadBy).toBeNull();
+    expect(ranked.map((r) => r.aheadBy)).not.toContain('kept');
   });
 
   it('rejects duplicate candidates instead of double-ranking a client', () => {

@@ -56,7 +56,7 @@ const SHORTCUTS = [
 const ENTER_KEY = 'lifter-ra-entered';
 type Pop = 'filter' | 'sort' | 'kbd' | null;
 type DialogState = {
-  kind: 'approve' | 'reject' | 'reconsider';
+  kind: 'approve' | 'reject';
   d: DetailData;
 } | null;
 
@@ -114,7 +114,6 @@ export function RegistrationInbox({
   initialNow,
   initialReviewId,
   workspaceName = '',
-  role = 'workspace_owner',
 }: {
   initialData: InboxData;
   initialQuery: InboxQuery;
@@ -123,7 +122,6 @@ export function RegistrationInbox({
   initialNow: number;
   initialReviewId?: string;
   workspaceName?: string;
-  role?: 'platform_owner' | 'workspace_owner';
 }) {
   const tr = useMemo(() => translator(locale), [locale]);
   const { t, num, ar } = tr;
@@ -355,7 +353,7 @@ export function RegistrationInbox({
     void refine({ search: '', packageName: null, currency: null });
     searchRef.current?.focus();
   };
-  const openDialog = (kind: 'approve' | 'reject' | 'reconsider') => {
+  const openDialog = (kind: 'approve' | 'reject') => {
     if (detail) setDialog({ kind, d: detail });
   };
 
@@ -581,7 +579,6 @@ export function RegistrationInbox({
           d={detail}
           tr={tr}
           today={today}
-          role={role}
           workspaceId={workspaceId}
           tab={tab}
           position={position}
@@ -1098,7 +1095,6 @@ export function RegistrationInbox({
             <RejectDialog
               d={dialog.d}
               tr={tr}
-              role={role}
               workspaceId={workspaceId}
               keys={keys}
               onDecided={(id) => {
@@ -1114,7 +1110,6 @@ export function RegistrationInbox({
             <ApproveDialog
               key={dialog.d.client_id}
               d={dialog.d}
-              mode={dialog.kind}
               tr={tr}
               today={today}
               workspaceId={workspaceId}

@@ -336,7 +336,7 @@ export function SmokeLoginShell({
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <BrandScope color={brandColor}>
+    <BrandScope page color={brandColor}>
       <div data-lifter-brand="" dir={dir} className={styles.shell}>
         <main className={styles.formSection}>
           <header className={styles.topRow}>
@@ -348,7 +348,10 @@ export function SmokeLoginShell({
           <div className={styles.formCard}>{children}</div>
         </main>
 
-        <aside className={styles.panel}>
+        <aside
+          className={styles.panel}
+          data-photo={coachImage ? '' : undefined}
+        >
           {coachImage ? (
             // eslint-disable-next-line @next/next/no-img-element -- private proxy endpoint returns workspace-scoped art.
             <img className={styles.coachArt} src={coachImage} alt="" />

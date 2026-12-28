@@ -4,7 +4,8 @@ import { TrainerPriorities } from '../../../../components/tp/priorities/TrainerP
 import { TodaySkeleton } from '../../../../components/tp/today/TodayStates';
 import { requireCachedActor } from '../../../../lib/auth/actor';
 import { EmptyState } from '../../../../components/ui/States';
-import { PoPrioritiesWaiting } from '../../../../components/po/overview/PoPrioritiesWaiting';
+import { LivePriorities } from '../../../../components/po/priorities/LivePriorities';
+import { readPriorityDetails } from '../../../../lib/platform-owner/priority-details.server';
 import {
   ownerContext,
   type OwnerSearch,
@@ -33,7 +34,8 @@ export default async function PriorityPage({
     );
   }
   // The Platform Owner has a separate, platform-wide feed and read state (PO-BG-23).
-  if (actor.role === 'platform_owner') return <PoPrioritiesWaiting />;
+  if (actor.role === 'platform_owner')
+    return <LivePriorities details={readPriorityDetails()} />;
   const { workspace, messages: m } = await ownerContext(query.workspace);
   return workspace ? (
     <PrioritiesView workspaceId={workspace} />

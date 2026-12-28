@@ -15,10 +15,10 @@ import {
 import { CpRoot } from '../../../components/cp/core/CpRoot';
 import {
   RegisterExperience,
+  RegisterFull,
   RegisterUnavailable,
 } from '../../../components/cp/register/RegisterExperience';
 import { registrationBrandName } from '../../../lib/branding/registration-name';
-import { DEFAULT_BRAND } from '../../../lib/design/color';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export default async function RegisterPage({
@@ -41,6 +41,31 @@ export default async function RegisterPage({
       signedIn = false;
     }
   }
+  if (result.status === 'full')
+    return (
+      <BrandScope page color={result.branding?.color}>
+        <CpRoot>
+          <RegisterFull
+            locale={locale}
+            gymName={registrationBrandName(
+              result.branding?.name,
+              locale,
+              result.workspace_name,
+            )}
+            identity={
+              <RegistrationBrand
+                bannerMode="stage"
+                brand={result.branding}
+                locale={locale}
+                token={token}
+                renderHandle={result.render_handle}
+                fallbackName={result.workspace_name}
+              />
+            }
+          />
+        </CpRoot>
+      </BrandScope>
+    );
   const signupAction = submitClientSignup.bind(null, token);
   if (result.status === 'valid') {
     const packageProjection = signedIn
@@ -58,7 +83,7 @@ export default async function RegisterPage({
           }
         : undefined;
     return (
-      <BrandScope color={branding?.color ?? DEFAULT_BRAND}>
+      <BrandScope page color={branding?.color}>
         <CpRoot>
           <RegisterExperience
             locale={locale}

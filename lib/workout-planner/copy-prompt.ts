@@ -28,7 +28,7 @@ export function formatWorkoutPromptContent(
 ): string {
   const messages = getMessages(locale);
   const lines = [
-    `${messages['workout.export.plan']}: ${payload.planTitle} (${payload.planIdentity})`,
+    `${messages['workout.export.plan']}: ${payload.planTitle ?? messages['workout.export.plan']} (${payload.planIdentity})`,
   ];
   const field = (label: string, value: string | number, indent = 2) =>
     lines.push(`${' '.repeat(indent)}${label}: ${value}`);

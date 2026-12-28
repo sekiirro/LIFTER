@@ -2,8 +2,10 @@
 
 import { requireActor } from '../../../../lib/auth/actor';
 import { createSessionClient } from '../../../../lib/supabase/server';
-import { isUuid } from '../../../../lib/workforce/manual-points';
+import { isUuid } from '../../../../lib/platform-owner/team';
+import { labelledAnswers } from '../../../../lib/workforce/checkin-answers';
 import type { TrainerCheckinRow } from '../../../../lib/workforce/types';
+import { markRejected } from '../../../../lib/workforce/checkins';
 import {
   toBoardRow,
   type BoardRow,
@@ -19,58 +21,6 @@ export type CheckinDetail =
   | { status: 'error' };
 
 type Locale = 'en' | 'ar';
-
-function localized(value: unknown, locale: Locale): string | null {
-  if (typeof value === 'string') return value.trim() || null;
-  if (value && typeof value === 'object') {
-    const v = value as Record<string, unknown>;
-    return localized(v[locale] ?? v.en ?? v.ar, locale);
-  }
-  return null;
-}
-
-/** Answers in the order of the published form, labelled from the version snapshot the client answered. */
-function labelledAnswers(
-  answers: Record<string, unknown>,
-  snapshot: unknown,
-  locale: Locale,
-) {
-  const list = (snapshot as { questions?: unknown[] } | null)?.questions;
-  const questions = (Array.isArray(list) ? list : []).filter(
-    (q): q is Record<string, unknown> =>
-      typeof (q as { id?: unknown })?.id === 'string',
-  );
-  const text = (value: unknown, options: unknown[]): string => {
-    if (Array.isArray(value))
-      return value
-        .map((item) => text(item, options))
-        .join(locale === 'ar' ? '، ' : ', ');
-    if (value === null || value === undefined || value === '') return '';
-    const option = options.find((o) => {
-      const opt = o as Record<string, unknown>;
-      return String(opt?.id ?? opt?.value ?? '') === String(value);
-    }) as Record<string, unknown> | undefined;
-    const label = option ? localized(option.label, locale) : null;
-    if (label) return label;
-    return typeof value === 'object' ? JSON.stringify(value) : String(value);
-  };
-  const known = new Set(questions.map((q) => q.id as string));
-  return [
-    ...questions.map((q) => ({
-      label:
-        localized(q.label, locale) ??
-        localized(q.title, locale) ??
-        String(q.id),
-      value: text(
-        answers[q.id as string],
-        Array.isArray(q.options) ? q.options : [],
-      ),
-    })),
-    ...Object.entries(answers)
-      .filter(([id]) => !known.has(id))
-      .map(([id, value]) => ({ label: id, value: text(value, []) })),
-  ];
-}
 
 export async function loadCheckinDetailAction(input: {
   workspaceId: string;
@@ -108,7 +58,12 @@ export async function loadCheckinDetailAction(input: {
   // Without the version snapshot the answers would be labelled with raw question ids.
   if (forms.error) return { status: 'error' };
 
-  const rows = (history.data ?? []) as TrainerCheckinRow[];
+  const rows = await markRejected(
+    client,
+    input.workspaceId,
+    (history.data ?? []) as TrainerCheckinRow[],
+  );
+  if (!rows) return { status: 'error' };
   const current = rows.find((row) => row.assignment_id === input.assignmentId);
   const answers = current?.answer_history.at(-1)?.answers ?? {};
   const snapshot = (

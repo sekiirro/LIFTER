@@ -7,24 +7,115 @@ import 'server-only';
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { buildDocumentBrand } from './branding';
-import { readPublishedDocumentConfig } from './settings.server';
+import { readBookArtwork } from './artwork.server';
+import {
+  DocumentConfigUnavailable,
+  readPublishedDocumentConfig,
+} from './settings.server';
 import { resolveAccentHex, resolveTemplateForKind } from './registry';
 import type {
+  BookArtwork,
   DocumentBrandInfo,
   DocumentConfig,
+  DocumentDesignId,
+  DocumentEdition,
   DocumentKind,
   DocumentLocale,
-  DocumentTemplateId,
 } from './types';
 
+type BookLogo = { object: string; contentType: string; byteSize: number };
+type BookBrand = {
+  name: string | null;
+  color: string | null;
+  logo: BookLogo | null;
+};
+/**
+ * Name, colour and logo of a workspace as its own clients may see them. null while the database does not know the
+ * question yet, so the older reads below still answer.
+ */
+export async function readBookBrand(
+  client: SupabaseClient,
+  workspaceId: string,
+): Promise<BookBrand | null> {
+  try {
+    const { data, error } = await client.rpc('workspace_book_brand_read', {
+      workspace_id: workspaceId,
+    });
+    if (error || !data || typeof data !== 'object') return null;
+    const row = data as Record<string, unknown>;
+    const logo = row.logo as Record<string, unknown> | null;
+    return {
+      name: typeof row.name === 'string' ? row.name.trim() || null : null,
+      color:
+        typeof row.color === 'string' && /^#[0-9a-f]{6}$/i.test(row.color)
+          ? row.color
+          : null,
+      logo:
+        logo &&
+        typeof logo.object === 'string' &&
+        (logo.contentType === 'image/png' ||
+          logo.contentType === 'image/webp') &&
+        Number.isSafeInteger(logo.byteSize)
+          ? {
+              object: logo.object,
+              contentType: logo.contentType,
+              byteSize: Number(logo.byteSize),
+            }
+          : null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** The logo travels inside the page, so the book needs no second request and prints anywhere. Any doubt: no logo. */
+async function readBookLogo(
+  client: SupabaseClient,
+  workspaceId: string,
+  logo: BookLogo,
+): Promise<string | null> {
+  if (
+    logo.byteSize < 1 ||
+    logo.byteSize > 4 * 1024 * 1024 ||
+    !new RegExp(
+      `^${workspaceId}/validated/logo/[0-9a-f]{64}(?:-[0-9a-f-]{36})?\\.(png|webp)$`,
+      'i',
+    ).test(logo.object)
+  )
+    return null;
+  try {
+    const file = await client.storage
+      .from('branding-validated')
+      .download(logo.object);
+    if (!file.data || file.error || file.data.size !== logo.byteSize)
+      return null;
+    const bytes = Buffer.from(await file.data.arrayBuffer());
+    return `data:${logo.contentType};base64,${bytes.toString('base64')}`;
+  } catch {
+    return null;
+  }
+}
+
 export type ResolvedDocumentContext = {
-  templateId: DocumentTemplateId;
+  templateId: DocumentDesignId;
+  /** The pages of the workspace's own design. Always there with `templateId: 'own'`. */
+  artwork: BookArtwork | null;
+  edition: DocumentEdition;
   brand: DocumentBrandInfo;
   locale: DocumentLocale;
   showCover: boolean;
   config: DocumentConfig;
   workspaceName: string;
 };
+
+/** The same, or null when the published design cannot be read now: the page then says so instead of printing another. */
+export const documentExportContextOrNull = (
+  input: Parameters<typeof resolveDocumentExportContext>[0],
+): Promise<ResolvedDocumentContext | null> =>
+  resolveDocumentExportContext(input).catch((e: unknown) => {
+    if (e instanceof DocumentConfigUnavailable) return null;
+    throw e;
+  });
 
 export async function resolveDocumentExportContext(input: {
   client: SupabaseClient;
@@ -33,8 +124,9 @@ export async function resolveDocumentExportContext(input: {
   requestedLocale: DocumentLocale;
   fallbackWorkspaceName?: string | null;
 }): Promise<ResolvedDocumentContext> {
-  const [config, brandingRes, workspaceRes] = await Promise.all([
+  const [config, look, brandingRes, workspaceRes] = await Promise.all([
     readPublishedDocumentConfig(input.client, input.workspaceId),
+    readBookBrand(input.client, input.workspaceId),
     input.client
       .rpc('branding_current_read', { workspace_id: input.workspaceId })
       .then(
@@ -58,6 +150,7 @@ export async function resolveDocumentExportContext(input: {
       : null;
 
   const workspaceName =
+    look?.name ||
     (typeof brandingData?.name === 'string' && brandingData.name.trim()) ||
     (typeof workspaceRes?.data?.name === 'string' &&
       workspaceRes.data.name.trim()) ||
@@ -65,12 +158,16 @@ export async function resolveDocumentExportContext(input: {
     'LIFTER';
 
   const workspaceBrandHex =
-    typeof brandingData?.color === 'string' &&
+    look?.color ??
+    (typeof brandingData?.color === 'string' &&
     /^#[0-9a-f]{6}$/i.test(brandingData.color)
       ? brandingData.color
-      : null;
+      : null);
 
-  const { template, slot } = resolveTemplateForKind(config, input.kind);
+  const { template, slot, edition } = resolveTemplateForKind(
+    config,
+    input.kind,
+  );
   const accentHex = resolveAccentHex(slot, template, workspaceBrandHex);
 
   const effectiveLocale: DocumentLocale =
@@ -78,15 +175,31 @@ export async function resolveDocumentExportContext(input: {
       ? config.localeMode
       : input.requestedLocale;
 
+  /* The published design is an own one: its pages, or no book at all. */
+  const artwork =
+    slot.templateId === 'own' && slot.artwork
+      ? await readBookArtwork(input.client, slot.artwork, input.workspaceId)
+      : null;
+  if (slot.templateId === 'own' && !artwork)
+    throw new DocumentConfigUnavailable();
+
+  /* The first edition has no place for a picture beside its name, and stays exactly as it was published. */
+  const logoUrl =
+    edition === 2 && !artwork && config.useWorkspaceLogo && look?.logo
+      ? await readBookLogo(input.client, input.workspaceId, look.logo)
+      : null;
   const brand = buildDocumentBrand({
     workspaceName,
     accentHex,
+    logoUrl,
     fallbackAccent: template.defaultAccent,
     useWorkspaceLogo: config.useWorkspaceLogo,
   });
 
   return {
-    templateId: template.id,
+    templateId: artwork ? 'own' : template.id,
+    artwork,
+    edition,
     brand,
     locale: effectiveLocale,
     showCover: config.showCover,

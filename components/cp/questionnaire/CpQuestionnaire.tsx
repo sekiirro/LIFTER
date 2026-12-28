@@ -104,6 +104,8 @@ type Props = {
   /** True on a client's first pending intake so successful submit hands straight
    * to IntakeIntro without flashing the done/revision screen underneath. */
   handoffToIntro?: boolean;
+  /** Something came before the questions: the keyboard goes on from the first one. */
+  focusFirst?: boolean;
 };
 
 export function CpQuestionnaire({
@@ -122,6 +124,7 @@ export function CpQuestionnaire({
   header,
   onSubmitted,
   handoffToIntro = false,
+  focusFirst = false,
 }: Props) {
   const messages = getMessages(locale);
   const runtimeQuestions = useMemo(
@@ -181,6 +184,9 @@ export function CpQuestionnaire({
     setControlInvalid(!valid);
   }, []);
   const cardHeadingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusFirst) cardHeadingRef.current?.focus({ preventScroll: true });
+  }, [focusFirst]);
 
   const [questionId, setQuestionId] = useState<string | undefined>(() => {
     const first = evaluateProgression({
@@ -605,7 +611,8 @@ export function CpQuestionnaire({
   }
 
   async function performSubmit() {
-    if (submittingRef.current) return;
+    // The last question holds the form exactly as Next does: its control says what is wrong.
+    if (submittingRef.current || controlInvalid) return;
     submittingRef.current = true;
     setSubmitting(true);
     try {

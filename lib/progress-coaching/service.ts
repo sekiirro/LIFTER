@@ -101,6 +101,61 @@ export async function readStaffClientProgress(
   };
 }
 
+/** What this coach may add now, and who added or changed what. Any trainer of the workspace, whoever coaches the client. */
+export type StaffReadings = {
+  today: string;
+  asked: MeasurementEntryType[];
+  story: {
+    id: string;
+    kind: 'added' | 'changed';
+    was: number | null;
+    at: string;
+    /** Null: it was the client, or somebody without a name here. */
+    by: string | null;
+    client: boolean;
+  }[];
+};
+export async function readStaffReadings(
+  target: StaffTarget,
+): Promise<StaffReadings | null> {
+  const session = await staffSession(target);
+  if (!session) return null;
+  const { data, error } = await session.rpc('staff_client_readings', {
+    p_workspace_id: target.workspaceId,
+    p_client_id: target.clientId,
+  });
+  const row = record(data),
+    asked = parseList(row.asked, parseEntryType);
+  if (
+    error ||
+    row.status !== 'ok' ||
+    !asked ||
+    typeof row.today !== 'string' ||
+    !Array.isArray(row.story)
+  )
+    return null;
+  return {
+    today: row.today,
+    asked,
+    story: row.story.map(record).flatMap((s) =>
+      typeof s.id === 'string' &&
+      typeof s.at === 'string' &&
+      (s.kind === 'added' || s.kind === 'changed')
+        ? [
+            {
+              id: s.id,
+              kind: s.kind,
+              was: typeof s.was === 'number' ? s.was : null,
+              at: s.at,
+              by: typeof s.by === 'string' ? s.by : null,
+              client: s.client === true,
+            },
+          ]
+        : [],
+    ),
+  };
+}
+
 export async function readClientSelfProgress(): Promise<ClientProgressResult> {
   const session = await createSessionClient();
   if (!session) return { status: 'unavailable' };
@@ -157,6 +212,26 @@ export async function correctMeasurement(
     'invalid',
     'not_found',
   ]);
+}
+
+/** A reading a coach writes down; `raw` is untrusted server-action input. The database asks for membership and role again. */
+export async function recordStaffMeasurement(
+  raw: unknown,
+): Promise<MeasurementWriteResult> {
+  const input = parseOwnEntryInput(raw);
+  if (!input) return { status: 'invalid' };
+  const session = await staffSession(input);
+  if (!session) return { status: 'denied' };
+  const result = await session.rpc('record_client_measurement', {
+    p_workspace_id: input.workspaceId,
+    p_client_id: input.clientId,
+    p_measurement_type: input.measurementType,
+    p_value: input.value,
+    p_recorded_on: input.recordedOn,
+  });
+  if (!result.error && record(result.data).status === 'taken')
+    return { status: 'duplicate_same_day' };
+  return mapWrite(result, ['recorded', 'invalid']);
 }
 
 type RpcResult = { data: unknown; error: { code?: string } | null };

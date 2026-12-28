@@ -280,7 +280,7 @@
   inline-size: 100%;
   transform-origin: left;
   border-radius: inherit;
-  background: var(--sys-blue);
+  background: var(--macro-protein);
 }
 .line:dir(rtl) span {
   transform-origin: right;
@@ -291,10 +291,10 @@
   }
 }
 [data-key='carbs'] .line span {
-  background: var(--sys-orange);
+  background: var(--macro-carbs);
 }
 [data-key='fat'] .line span {
-  background: var(--sys-pink);
+  background: var(--macro-fat);
 }
 .orbit button {
   cursor: pointer;

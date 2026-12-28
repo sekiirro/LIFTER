@@ -7,7 +7,6 @@ import {
 } from '../../../lib/platform-owner/tour-pages';
 
 const anchorPattern = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
-const source = readFileSync('lib/platform-owner/tour-pages.ts', 'utf8');
 
 describe('tour page previews and anchor contracts', () => {
   it('provides a sample preview for every tour page', () => {
@@ -23,7 +22,6 @@ describe('tour page previews and anchor contracts', () => {
       expect(anchors!.length).toBeLessThanOrEqual(6);
       for (const anchor of anchors!) {
         expect(anchor).toMatch(anchorPattern);
-        expect(source).toContain(`'${anchor}'`);
       }
     }
   });

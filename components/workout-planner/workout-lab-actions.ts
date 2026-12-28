@@ -1,6 +1,5 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
 import { getActor } from '../../lib/auth/actor';
 import { authorize } from '../../lib/auth/authorize';
 import { isUuid } from '../../lib/client-notes/validation';
@@ -76,7 +75,8 @@ export async function writeWorkoutLabTemplate(input: {
     !Number.isSafeInteger(data?.version)
   )
     return { status: 'unavailable' as const };
-  revalidatePath('/exercise-library');
+  /* The list asks for itself again when it is opened. Refreshing from here would take the editor's own page away under
+     the coach, with the address it had before a new template got its own. */
   return {
     status: 'ok' as const,
     id: data.template_id as string,

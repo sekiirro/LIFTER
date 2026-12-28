@@ -2,7 +2,7 @@
  * Payments (Workspace Owner) metrics. Every figure derives from the complete ledger snapshot,
  * in integer minor units, one currency at a time.
  *  - outstanding: unpaid, non-cancelled obligations of approved registrations
- *  - collected:   collected obligations of approved registrations, minus refunded principal
+ *  - collected:   collected obligations and upgrade payments of approved registrations, minus refunded principal
  *  - progress:    collected / (collected + outstanding), per currency
  *  - overdue:     unpaid obligation due before today (Cairo)
  *  - due soon:    unpaid obligation due from today through today + 14 days
@@ -92,15 +92,19 @@ export function toItem(row: LedgerRow, today: string): Item {
     dates.push(o.due_on);
     if (o.due_on < today) overdue += BigInt(o.amount_minor);
   }
+  let back = live.some((o) => o.paid && BigInt(o.refunded_minor) > 0n);
+  for (const u of approved ? (row.upgrades ?? []) : []) {
+    paid += BigInt(u.amount_minor) - BigInt(u.refunded_minor);
+    back ||= BigInt(u.refunded_minor) > 0n;
+  }
   // Nothing owed, nothing kept, and money went back out: never shown as paid.
-  const fullyRefunded =
-    outstanding === 0n &&
-    paid === 0n &&
-    live.some((o) => o.paid && BigInt(o.refunded_minor) > 0n);
+  const fullyRefunded = outstanding === 0n && paid === 0n && back;
   dates.sort();
   const soonEnd = addDays(today, SOON_DAYS);
-  const payments = row.events
-    .filter((e) => e.kind === 'collection')
+  const payments = [
+    ...row.events.filter((e) => e.kind === 'collection'),
+    ...(row.upgrades ?? []),
+  ]
     .map((e) => e.recorded_at)
     .sort();
   return {
@@ -176,6 +180,9 @@ export function summarize(items: Item[], today: string) {
   let soonCount = 0;
   for (const item of items) {
     if (item.status === 'notApproved') continue;
+    for (const u of item.row.upgrades ?? [])
+      slot(u.currency).collected +=
+        BigInt(u.amount_minor) - BigInt(u.refunded_minor);
     for (const o of item.row.obligations) {
       const total = slot(o.currency);
       if (o.paid)

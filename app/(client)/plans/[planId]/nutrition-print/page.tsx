@@ -1,8 +1,7 @@
 import { cookies } from 'next/headers';
 import { unstable_noStore as noStore } from 'next/cache';
 import { notFound, redirect } from 'next/navigation';
-import { DocumentBookRenderer } from '../../../../../components/documents/DocumentBookRenderer';
-import { DocumentExportShell } from '../../../../../components/documents/core/DocumentExportShell';
+import { ExportedBook } from '../../../../../components/documents/ExportedBook';
 import { requireActor } from '../../../../../lib/auth/actor';
 import { loadClientNutritionPlan } from '../../../../../lib/client-access/portal';
 import {
@@ -13,7 +12,7 @@ import {
   LOCALE_COOKIE,
   parseLocale,
 } from '../../../../../lib/design/preferences';
-import { resolveDocumentExportContext } from '../../../../../lib/documents/metadata.server';
+import { documentExportContextOrNull } from '../../../../../lib/documents/metadata.server';
 import { adaptNutritionProjection } from '../../../../../lib/documents/nutrition-adapter';
 import { createSessionClient } from '../../../../../lib/supabase/server';
 
@@ -64,6 +63,15 @@ export default async function ClientNutritionPrintPage({
   }
 
   const { projection } = result;
+  const docCtx = await documentExportContextOrNull({
+    client,
+    workspaceId: projection.plan.workspaceId,
+    kind: 'nutrition',
+    requestedLocale,
+  });
+  /* Before the audit: a book that cannot be made is not a success. */
+  if (!docCtx) redirect(`/plans/${planId}?export=unavailable`);
+
   // Fail closed: no document is rendered unless the success audit is written.
   const auditRes = await client
     .rpc('record_nutrition_export_audit', {
@@ -79,31 +87,24 @@ export default async function ClientNutritionPrintPage({
     );
   if (!auditRes) redirect(`/plans/${planId}?export=unavailable`);
 
-  const docCtx = await resolveDocumentExportContext({
-    client,
-    workspaceId: projection.plan.workspaceId,
-    kind: 'nutrition',
-    requestedLocale,
+  const data = adaptNutritionProjection(projection, {
+    everyDay: docCtx.edition === 2,
   });
 
-  const data = adaptNutritionProjection(projection);
-
   return (
-    <DocumentExportShell
+    <ExportedBook
+      edition={docCtx.edition}
       clientPreview
       locale={docCtx.locale}
       title={data.title[docCtx.locale] || data.title.en}
       revisionLabel={`v${projection.revision.revisionNumber}`}
       backHref={`/plans/${planId}`}
-    >
-      <DocumentBookRenderer
-        templateId={docCtx.templateId}
-        data={data}
-        brand={docCtx.brand}
-        locale={docCtx.locale}
-        showCover={docCtx.showCover}
-        idScope="client-nutrition"
-      />
-    </DocumentExportShell>
+      templateId={docCtx.templateId}
+      artwork={docCtx.artwork}
+      data={data}
+      brand={docCtx.brand}
+      showCover={docCtx.showCover}
+      idScope="client-nutrition"
+    />
   );
 }

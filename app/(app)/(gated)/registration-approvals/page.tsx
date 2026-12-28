@@ -1,7 +1,14 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { LiveApprovals } from '../../../../components/po/approvals/LiveApprovals';
+import { ChooseWorkspace } from '../../../../components/po/deck/ChooseWorkspace';
 import { requireActor } from '../../../../lib/auth/actor';
 import { roleHasCapability } from '../../../../lib/auth/capabilities';
+import {
+  lookUp,
+  queryFrom,
+} from '../../../../lib/platform-owner/registration-approvals';
+import { readRegistrations } from '../../../../lib/platform-owner/registration-approvals.server';
 import { createSessionClient } from '../../../../lib/supabase/server';
 import { ensureRequestedWorkspace } from '../../../../lib/workspaces/switcher';
 import {
@@ -11,10 +18,9 @@ import {
 } from '../../../../lib/registration-approval/read';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { getMessages } from '../../../../lib/i18n/index';
-import { Button } from '../../../../components/ds/Button';
-import { WorkspaceRouteSelect } from '../../../../components/owner-operations/WorkspaceRouteSelect';
 import { RegistrationInbox } from '../../../../components/approvals/inbox/RegistrationInbox';
 import { isUuid } from '../../../../lib/registration-links/validation';
+import { cachedWorkspaceCheck } from '../../../../lib/route-gate/cached-reads';
 import Loading from './loading';
 
 export default async function RegistrationApprovalsPage({
@@ -43,25 +49,40 @@ export default async function RegistrationApprovalsPage({
   const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
   const query = await searchParams;
-  const workspaces = await loadWorkspaces(
-    actor.role === 'platform_owner' ? undefined : actor.activeWorkspaceIds,
-    actor,
-    query.workspace,
-  );
+  // One workspace's queue. Without one the Platform Owner is asked, never given the first.
+  if (actor.role === 'platform_owner' && query.workspace === undefined)
+    return <ChooseWorkspace page="approvals" />;
+  // The Arrival. What follows it is the Workspace Owner's own page.
+  if (actor.role === 'platform_owner') {
+    const { workspace, review } = query;
+    if (
+      typeof workspace !== 'string' ||
+      !isUuid(workspace) ||
+      (review !== undefined && !isUuid(review))
+    )
+      notFound();
+    // Not being able to look is not the same as not being there: the page then says that it didn't load.
+    const there = await cachedWorkspaceCheck(workspace).catch(() => null);
+    if (there?.status === 'ok' && !there.exists) notFound();
+    const get = (key: string) => query[key as keyof typeof query];
+    const asked = queryFrom(get);
+    const find = typeof review === 'string' ? review : null;
+    return (
+      <LiveApprovals
+        key={workspace}
+        who={actor.userId}
+        ws={workspace}
+        query={asked}
+        find={find}
+        first={readRegistrations(workspace, asked, lookUp(get) ? find : null)}
+      />
+    );
+  }
+  const workspaces = await loadWorkspaces(actor, query.workspace);
   const main = (children: React.ReactNode) => (
     <main className="grid w-full min-w-0 content-start">{children}</main>
   );
-  const notice = (text: string) => (
-    <p
-      role="alert"
-      className="m-0 rounded-xl continuous bg-red-tinted px-4 py-3 text-subheadline text-red-text"
-    >
-      {text}
-    </p>
-  );
-  if (!workspaces && actor.role === 'workspace_owner')
-    throw new Error('registration_approvals_unavailable');
-  if (!workspaces) return main(notice(m['registrationApproval.unavailable']));
+  if (!workspaces) throw new Error('registration_approvals_unavailable');
   if (!workspaces.length)
     return main(
       <p
@@ -116,62 +137,45 @@ export default async function RegistrationApprovalsPage({
   )
     notFound();
   const result = await readRegistrationApprovalInbox(inboxQuery);
-  if (result.status === 'unavailable' && actor.role === 'workspace_owner')
+  if (result.status === 'unavailable')
     throw new Error('registration_approvals_unavailable');
   if (result.status !== 'ok')
     return main(
-      notice(
-        m[
-          result.status === 'not_permitted'
-            ? 'registrationApproval.notPermitted'
-            : 'registrationApproval.unavailable'
-        ],
-      ),
+      <p
+        role="alert"
+        className="m-0 rounded-xl continuous bg-red-tinted px-4 py-3 text-subheadline text-red-text"
+      >
+        {m['registrationApproval.notPermitted']}
+      </p>,
     );
   return main(
-    <>
-      {/* PO and WO scope through the shell workspace switcher; Sales keeps the route picker. */}
-      {actor.role !== 'workspace_owner' && actor.role !== 'platform_owner' && (
-        <form method="get" className="flex flex-wrap items-center gap-3">
-          <WorkspaceRouteSelect
-            label={m['registrationApproval.workspace']}
-            closeLabel={m['auth.close']}
-            dir={locale === 'ar' ? 'rtl' : 'ltr'}
-            workspaces={workspaces}
-            defaultValue={workspaceId}
-          />
-          <Button type="submit" variant="gray">
-            {m['packages.select']}
-          </Button>
-        </form>
-      )}
-      <RegistrationInbox
-        key={workspaceId}
-        initialData={result}
-        initialQuery={{ ...inboxQuery, page: result.page }}
-        initialNow={Date.now()}
-        initialReviewId={query.review as string | undefined}
-        messages={m}
-        locale={locale}
-        role={actor.role}
-        workspaceName={
-          workspaces.find((workspace) => workspace.id === workspaceId)!.name
-        }
-      />
-    </>,
+    <RegistrationInbox
+      key={workspaceId}
+      initialData={result}
+      initialQuery={{ ...inboxQuery, page: result.page }}
+      initialNow={Date.now()}
+      initialReviewId={query.review as string | undefined}
+      messages={m}
+      locale={locale}
+      workspaceName={
+        workspaces.find((workspace) => workspace.id === workspaceId)!.name
+      }
+    />,
   );
 }
 
 async function loadWorkspaces(
-  ids: readonly string[] | undefined,
   actor: Awaited<ReturnType<typeof requireActor>>,
   requested?: string | string[],
 ) {
   try {
     const client = await createSessionClient();
     if (!client) return null;
-    const query = client.from('workspaces').select('id,name').order('name');
-    const result = ids ? await query.in('id', [...ids]) : await query;
+    const result = await client
+      .from('workspaces')
+      .select('id,name')
+      .order('name')
+      .in('id', [...actor.activeWorkspaceIds]);
     if (result.error || !result.data) return null;
     return await ensureRequestedWorkspace(
       client,

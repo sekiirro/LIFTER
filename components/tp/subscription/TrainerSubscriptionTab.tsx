@@ -81,6 +81,7 @@ export async function TrainerSubscriptionTab({
           amount: formatMinorUnits(opt.amountMinor, opt.currency, locale, true),
           currency: '',
           durationDays: opt.durationDays,
+          ...(opt.planned ? { planned: true } : {}),
         }
       : null;
   const renewalOptions = (facts?.renewalOptions ?? [])

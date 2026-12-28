@@ -40,41 +40,6 @@ test('keyboard users can select, confirm, upload, replace, and remove a banner',
   await expect(fileInput).toBeFocused();
 });
 
-test('another in-flight branding action disables the other card with a reason', async ({
-  page,
-}) => {
-  await page
-    .context()
-    .addCookies([{ name: LOCALE_COOKIE, value: 'en', url: origin }]);
-  await page.goto('/showcase/f14-upload');
-
-  const manager = page.locator('[data-upload-manager-showcase]');
-  await manager.locator('[data-upload-file-input="logo"]').setInputFiles({
-    name: 'logo.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
-      'base64',
-    ),
-  });
-
-  const banner = manager.locator('[data-upload-card="banner"]');
-  await expect(banner).toHaveAttribute('data-upload-state', 'disabled');
-  await expect(banner).toContainText(
-    getMessages('en')['branding.uploadInProgress'],
-  );
-  await expect(
-    banner.getByRole('button', {
-      name: getMessages('en')['branding.replaceImage'],
-    }),
-  ).toBeDisabled();
-  await expect(
-    banner.getByRole('button', {
-      name: getMessages('en')['branding.removeImage'],
-    }),
-  ).toBeDisabled();
-});
-
 test('client validation blocks bad files and an interruption preserves the prior asset', async ({
   page,
 }) => {

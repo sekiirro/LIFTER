@@ -42,7 +42,6 @@ export const s93ApprEn = {
   's93.ap.firstPage': 'First page',
   's93.ap.detail.back': 'Back to the queue',
   's93.ap.detail.approveHeading': 'Approve registration',
-  's93.ap.detail.reconsiderHeading': 'Reconsider registration',
   's93.ap.detail.rejectedNote': 'Rejected',
   's93.ap.detail.status': 'Status',
   's93.ap.detail.installments': 'Installments',
@@ -54,7 +53,7 @@ export const s93ApprEn = {
   's93.ap.confirmReject.titleNamed': 'Reject {name}?',
   's93.ap.confirmReject.titleMany': 'Reject {n} registrations?',
   's93.ap.confirmReject.body':
-    'The registration is marked rejected and the client gets no access. Only the platform owner can reconsider it.',
+    'The registration is marked rejected and the client gets no access. You can reconsider it later.',
   's93.ap.toast.rejected': 'Rejected {name}',
   's93.ap.toast.rejectedMany': 'Rejected {n} registrations',
   's93.ap.toast.approved': 'Approved {name}',

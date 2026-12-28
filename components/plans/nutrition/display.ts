@@ -1,15 +1,7 @@
-import { localizeUiDigits } from '../../../lib/i18n/format-digits';
 import type { Messages } from '../../../lib/i18n';
 import type { Locale } from '../../../lib/design/preferences';
 import type { NutritionSnapshotEntry } from '../../../lib/plans/nutrition/macros';
 import type { NutritionQuantityUnit } from '../../../lib/plans/nutrition/schema';
-
-/** Display a macro decimal string with the product's digit convention. */
-export function macroText(value: string | undefined, locale: Locale): string {
-  if (value === undefined) return '';
-  const digits = localizeUiDigits(value, locale);
-  return locale === 'ar' ? digits.replace('.', '\u066b') : digits;
-}
 
 /** Normalize a quantity input back to the canonical decimal string. */
 export function normalizeQuantityInput(value: string): string {
@@ -22,13 +14,6 @@ export function normalizeQuantityInput(value: string): string {
       String(digit.charCodeAt(0) - 0x06f0),
     )
     .replace(/\u066b/g, '.');
-}
-
-/** Quantity value for an input field, localized for display. */
-export function quantityInputText(value: string, locale: Locale): string {
-  return locale === 'ar'
-    ? localizeUiDigits(value, locale).replace('.', '\u066b')
-    : value;
 }
 
 /** Approved unit label for one quantity unit. */

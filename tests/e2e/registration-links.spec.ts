@@ -5,6 +5,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { copyFor } from '../../components/po/links/copy';
+import { wordsFor } from '../../components/po/links/words';
 import { cpCopy } from '../../lib/client-portal/copy';
 import { getMessages } from '../../lib/i18n';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
@@ -372,7 +374,7 @@ test.describe('required local authenticated registration acceptance', () => {
     await expect(page.locator('[data-tour="sales-links-list"]')).toHaveCount(0);
   });
   for (const locale of ['ar', 'en'] as const)
-    for (const role of ['po', 'woA', 'salesA'] as const)
+    for (const role of ['woA', 'salesA'] as const)
       test(`${locale} ${role}: exact terms, keyboard, schedule, copy-only, scope and themes`, async ({
         page,
         context,
@@ -907,11 +909,68 @@ test.describe('required local authenticated registration acceptance', () => {
       page.getByLabel('Registration URL', { exact: true }),
     ).toHaveCount(0);
   });
+  for (const locale of ['ar', 'en'] as const)
+    test(`${locale} po: the platform owner's own page makes a link, shows it once and keeps to one workspace`, async ({
+      page,
+      context,
+    }) => {
+      test.setTimeout(90_000);
+      await signIn(context, f.po);
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await context.addCookies([
+        { name: LOCALE_COOKIE, value: locale, url: origin },
+        { name: THEME_COOKIE, value: 'dark', url: origin },
+      ]);
+      const c = copyFor(locale),
+        t = wordsFor(locale);
+      await page.goto(`/registration-links?workspace=${f.wsA.id}`);
+      await expect(
+        page.getByRole('heading', { level: 1, name: t.title, exact: true }),
+      ).toBeVisible();
+      await page.getByRole('button', { name: c.create }).first().click();
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toContainText('USD');
+      await dialog.getByRole('radio', { name: t.plan.custom }).click();
+      await expect(dialog.getByLabel(t.amountOf(2))).toBeVisible();
+      await dialog.getByRole('radio', { name: t.plan.full }).click();
+      expect(await violations(page)).toEqual([]);
+      await dialog.getByRole('button', { name: t.makeLink }).click();
+      const address = page.getByRole('region', { name: t.address });
+      await expect(address).toBeVisible({ timeout: 15_000 });
+      await page.getByRole('button', { name: t.copy, exact: true }).click();
+      const link = await page.evaluate(() => navigator.clipboard.readText());
+      expect(new URL(link).pathname.startsWith('/register/')).toBe(true);
+      expect(await violations(page)).toEqual([]);
+
+      // Another workspace, and a fresh look at this one: the address is gone for good.
+      for (const workspace of [f.wsB.id, f.wsA.id]) {
+        await page.goto(`/registration-links?workspace=${workspace}`);
+        await expect(
+          page.getByRole('heading', { level: 1, name: t.title, exact: true }),
+        ).toBeVisible();
+        await expect(address).toHaveCount(0);
+        expect(await page.content()).not.toContain(
+          new URL(link).pathname.slice('/register/'.length),
+        );
+      }
+      await expect(page.locator('main')).toContainText(t.status.valid);
+      const outside = await context.browser()!.newContext();
+      try {
+        const visitor = await outside.newPage();
+        const response = await visitor.goto(link);
+        expect(response!.status()).toBe(200);
+        expect(response!.headers()['referrer-policy']).toBe('no-referrer');
+      } finally {
+        await outside.close();
+      }
+    });
+
   test('late issuance is discarded after close and workspace switch; no-offer/no-workspace states', async ({
     page,
     context,
   }) => {
-    await signIn(context, f.po);
+    await signIn(context, f.woA);
     await context.addCookies([
       { name: LOCALE_COOKIE, value: 'en', url: origin },
     ]);
@@ -950,6 +1009,8 @@ test.describe('required local authenticated registration acceptance', () => {
     await page.keyboard.press('Escape');
     await settleAnimations(page);
     await expect(page.getByRole('dialog')).toBeVisible();
+    // The owner of the other workspace signs in on the same browser.
+    await signIn(context, f.actors.woB);
     const switchWorkspace = page.goto(
       '/registration-links?workspace=' + f.wsB.id,
     );
@@ -969,6 +1030,7 @@ test.describe('required local authenticated registration acceptance', () => {
       page.getByText(getMessages('en')['s93.rl.noPackages']),
     ).toBeVisible();
     await page.keyboard.press('Escape');
+    await signIn(context, f.woA);
     await page.goto('/registration-links?workspace=' + f.wsA.id);
     await page
       .locator('main header')

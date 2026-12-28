@@ -130,6 +130,32 @@
   padding-block: var(--space-2);
 }
 
+.adjustments {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+}
+
+.adjustments ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adjustments li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.adjustments li > span:first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
 .salaryAmount {
   color: var(--color-text);
   font-size: var(--text-xl, 1.25rem);

@@ -1,10 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { createServerClient } from '@supabase/ssr';
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { getMessages } from '../../lib/i18n';
+import { words } from '../../components/po/daylight/words';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { settleAnimations } from './settle-animations';
 
@@ -12,8 +9,7 @@ const origin = new URL(process.env.PLAYWRIGHT_BASE_URL!).origin;
 const local = Boolean(process.env.DB_URL || process.env.SUPABASE_DB_URL);
 
 async function expectAxeClean(page: Page) {
-  // Content an open modal hides (Radix marks it data-aria-hidden) is inactive
-  // and dimmed by the backdrop; the dialog and the active page stay scanned.
+  await settleAnimations(page);
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .exclude('[data-aria-hidden="true"]')
@@ -21,6 +17,7 @@ async function expectAxeClean(page: Page) {
   expect(violations).toEqual([]);
 }
 
+/** Opening a new workspace on the Workspaces page: what is asked, what is refused and what is saved. */
 test.describe('local-stack workspace creation acceptance', () => {
   test.skip(!local, 'Requires the disposable local Supabase stack.');
   let fixture: Awaited<
@@ -59,6 +56,34 @@ test.describe('local-stack workspace creation acceptance', () => {
       collected.map(({ name, value }) => ({ name, value, url: origin })),
     );
   }
+  const speak = (
+    context: BrowserContext,
+    locale: 'ar' | 'en',
+    theme = 'dark',
+  ) =>
+    context.addCookies([
+      { name: LOCALE_COOKIE, value: locale, url: origin },
+      { name: THEME_COOKIE, value: theme, url: origin },
+    ]);
+  /** The page as it stands once it answers, with the form's first question open. */
+  async function begin(page: Page, locale: 'ar' | 'en') {
+    const n = words(locale);
+    await page.goto('/workspaces');
+    const open = page.getByRole('button', { name: n.open, exact: true });
+    await expect(async () => {
+      if (await open.isVisible()) await open.click();
+      await expect(
+        page.getByRole('heading', { name: n.makeTitle }),
+      ).toBeVisible({ timeout: 1500 });
+    }).toPass();
+    return {
+      n,
+      open,
+      name: page.getByRole('textbox', { name: n.makeName, exact: true }),
+      address: page.getByRole('button', { name: `${n.addressEdit}:` }),
+      next: page.getByRole('button', { name: n.makeGo, exact: true }),
+    };
+  }
 
   test('non-PO actors cannot open the workspace management route', async ({
     browser,
@@ -71,13 +96,12 @@ test.describe('local-stack workspace creation acceptance', () => {
           const page = await context.newPage();
           const response = await page.goto('/workspaces');
           expect([200, 404]).toContain(response?.status());
-          await expect(page.getByRole('heading')).toBeVisible();
-          await expect(
-            page.getByRole('button', { name: /More|المزيد/, exact: true }),
-          ).toHaveCount(0);
-          await expect(
-            page.getByRole('button', { name: /New workspace|مساحة عمل جديدة/ }),
-          ).toHaveCount(0);
+          await expect(page.getByRole('heading').first()).toBeVisible();
+          for (const locale of ['ar', 'en'] as const)
+            await expect(
+              page.getByRole('button', { name: words(locale).open }),
+            ).toHaveCount(0);
+          await expect(page.locator('.dl')).toHaveCount(0);
         } finally {
           await context.close();
         }
@@ -85,155 +109,64 @@ test.describe('local-stack workspace creation acceptance', () => {
   });
 
   for (const locale of ['ar', 'en'] as const)
-    test(`${locale}: PO sees approved copy, RTL direction, keyboard dialog and accessible states`, async ({
+    test(`${locale}: the name makes the address, the keyboard is enough, and leaving keeps nothing empty`, async ({
       page,
       context,
     }) => {
       await signIn(context, fixture.po);
-      await context.addCookies([
-        { name: LOCALE_COOKIE, value: locale, url: origin },
-      ]);
-      const copy =
-        locale === 'en'
-          ? {
-              title: 'Workspaces',
-              new: 'New workspace',
-              createTitle: 'Create a new workspace',
-              createDescription:
-                'The new workspace starts empty. No members, clients, packages or branding are added automatically.',
-              nameLabel: 'Workspace name',
-              nameInvalid: 'Enter a workspace name of up to 120 characters.',
-              slugLabel: 'Workspace slug',
-              slugHint:
-                'Use lowercase letters, numbers and hyphens only. Up to 50 characters, not starting or ending with a hyphen.',
-            }
-          : {
-              title:
-                '\u0645\u0633\u0627\u062d\u0627\u062a \u0627\u0644\u0639\u0645\u0644',
-              new: '\u0645\u0633\u0627\u062d\u0629 \u0639\u0645\u0644 \u062c\u062f\u064a\u062f\u0629',
-              createTitle:
-                '\u0627\u0639\u0645\u0644 \u0645\u0633\u0627\u062d\u0629 \u0639\u0645\u0644 \u062c\u062f\u064a\u062f\u0629',
-              createDescription:
-                '\u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u0647\u062a\u0628\u062f\u0623 \u0641\u0627\u0636\u064a\u0629. \u0645\u0641\u064a\u0634 \u0623\u0639\u0636\u0627\u0621 \u0648\u0644\u0627 \u0639\u0645\u0644\u0627\u0621 \u0648\u0644\u0627 \u0628\u0627\u0642\u0627\u062a \u0648\u0644\u0627 \u0639\u0644\u0627\u0645\u0629 \u062a\u062a\u0636\u0627\u0641 \u0644\u0648\u062d\u062f\u0647\u0627.',
-              nameLabel:
-                '\u0627\u0633\u0645 \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',
-              nameInvalid:
-                '\u0627\u0643\u062a\u0628 \u0627\u0633\u0645 \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644\u060c 120 \u062d\u0631\u0641 \u0643\u062d\u062f \u0623\u0642\u0635\u0649.',
-              slugLabel:
-                '\u0627\u0633\u0645 \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644 \u0641\u064a \u0627\u0644\u0631\u0627\u0628\u0637',
-              slugHint:
-                '\u0627\u0633\u062a\u062e\u062f\u0645 \u062d\u0631\u0648\u0641 \u0625\u0646\u062c\u0644\u064a\u0632\u064a \u0635\u063a\u064a\u0631\u0629 \u0648\u0623\u0631\u0642\u0627\u0645 \u0648\u0634\u0631\u0637\u0629 (-) \u0628\u0633. \u0628\u062d\u062f \u0623\u0642\u0635\u0649 50 \u062d\u0631\u0641\u060c \u0648\u0645\u064a\u0646\u0641\u0639\u0634 \u062a\u0628\u062f\u0623 \u0623\u0648 \u062a\u0646\u0647\u064a \u0628\u0634\u0631\u0637\u0629.',
-            };
+      await speak(context, locale);
       await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto('/workspaces');
+      const { n, name, address, next } = await begin(page, locale);
       await expect(page.locator('html')).toHaveAttribute(
         'dir',
         locale === 'ar' ? 'rtl' : 'ltr',
       );
-      const more = page.getByRole('button', {
-        name: getMessages(locale)['nav.more'],
-        exact: true,
-      });
-      await expect(more).toBeVisible();
-      await more.click();
-      const workspacesLink = page.getByRole('link', {
-        name: copy.title,
-        exact: true,
-      });
-      await expect(workspacesLink).toHaveAttribute('href', '/workspaces');
+      await expect(name).toBeFocused();
+      await expect(page.getByText(n.addressWhy)).toBeVisible();
+      await expect(next).toHaveAttribute('aria-disabled', 'true');
       await expectAxeClean(page);
-      await workspacesLink.focus();
-      await page.keyboard.press('Escape');
-      await expect(more).toBeFocused();
-      await expect(page.locator('#platform-owner-more-menu')).toHaveCount(0);
-      await expect(
-        page.getByRole('heading', { name: copy.title, exact: true }),
-      ).toBeVisible();
-      const open = page.getByRole('button', {
-        name: copy.new,
-        exact: true,
-      });
-      await open.focus();
+
+      await name.fill(' My @ Test -- 05 ');
+      await expect(address).toHaveText('my-test-05');
+      await name.fill(`${'a'.repeat(40)} ${'b'.repeat(20)}`);
+      await expect(address).toHaveText('a'.repeat(40));
+      await name.fill('مساحة عمل جديدة');
+      await expect(address).toHaveText(/^[a-z0-9]([a-z0-9-]*[a-z0-9])?$/);
+
+      /* A chosen address no longer follows the name. */
+      await address.click();
+      const own = page.getByRole('textbox', { name: n.address, exact: true });
+      await own.fill('Manual Workspace Slug');
       await page.keyboard.press('Enter');
-      const dialog = page.getByRole('dialog');
-      await expect(dialog).toBeVisible();
-      await settleAnimations(page);
-      await expect(dialog).toContainText(copy.createTitle);
-      await expect(dialog).toContainText(copy.createDescription);
-      const cancel = dialog.getByRole('button', {
-        name: getMessages(locale)['dialog.cancel'],
+      await expect(address).toHaveText('manual-workspace-slug');
+      await name.fill('Changed workspace name');
+      await expect(address).toHaveText('manual-workspace-slug');
+
+      /* A name of spaces is no name. */
+      await name.fill('   ');
+      await expect(next).toHaveAttribute('aria-disabled', 'true');
+      await name.fill('Changed workspace name');
+      await name.press('Enter');
+      const go = page.getByRole('button', {
+        name: n.openIt('Changed workspace name'),
         exact: true,
       });
-      const close = dialog.getByRole('button', {
-        name: getMessages(locale)['auth.close'],
-        exact: true,
-      });
-      const create = dialog.getByRole('button', {
-        name:
-          locale === 'en'
-            ? 'Create workspace'
-            : '\u0627\u0639\u0645\u0644 \u0645\u0633\u0627\u062d\u0629 \u0627\u0644\u0639\u0645\u0644',
-        exact: true,
-      });
-      // FR-017's Cancel-first contract applies to the destructive ConfirmDialog,
-      // not this workspace-creation form. This modal must receive initial focus.
-      const activeElement = await page.evaluate(() => {
-        const active = document.activeElement;
-        return {
-          tag: active?.tagName,
-          role: active?.getAttribute('role'),
-          label: active?.getAttribute('aria-label'),
-          text: active?.textContent?.trim(),
-        };
-      });
-      expect(
-        await dialog.evaluate((element) =>
-          element.contains(document.activeElement),
-        ),
-        JSON.stringify(activeElement),
-      ).toBe(true);
-      const nameInput = dialog.getByLabel(copy.nameLabel, { exact: true });
-      await expect(nameInput).toBeVisible();
-      await expect(
-        dialog.getByLabel(copy.slugLabel, { exact: true }),
-      ).toBeVisible();
-      await expect(dialog).toContainText(copy.slugHint);
-      const slugInput = dialog.getByLabel(copy.slugLabel, { exact: true });
-      await nameInput.fill(
-        locale === 'ar'
-          ? '\u0645\u0633\u0627\u062d\u0629 \u0639\u0645\u0644 \u062c\u062f\u064a\u062f\u0629'
-          : 'Green Valley 2026',
-      );
-      await expect(slugInput).toHaveValue(
-        locale === 'ar' ? '' : 'green-valley-2026',
-      );
-      await nameInput.fill(' My @ Test -- 05 ');
-      await expect(slugInput).toHaveValue('my-test-05');
-      await nameInput.fill(`${'a'.repeat(49)} ${'b'.repeat(20)}`);
-      await expect(slugInput).toHaveValue('a'.repeat(49));
-      await nameInput.fill(`${'n'.repeat(50)} trailing`);
-      await expect(slugInput).toHaveValue('n'.repeat(50));
-      await slugInput.fill('manual-workspace-slug');
-      await nameInput.fill('Changed workspace name');
-      await expect(slugInput).toHaveValue('manual-workspace-slug');
-      await cancel.focus();
-      await page.keyboard.press('Tab');
-      await expect(create).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(close).toBeFocused();
-      await page.keyboard.press('Tab');
-      await expect(nameInput).toBeFocused();
-      await page.keyboard.press('Shift+Tab');
-      await expect(close).toBeFocused();
-      await nameInput.fill('   ');
-      await slugInput.fill('valid-workspace');
-      await create.click();
-      await expect(dialog).toContainText(copy.nameInvalid);
-      await expect(nameInput).toHaveAttribute('aria-invalid', 'true');
+      await expect(go).toBeVisible();
       await expectAxeClean(page);
+      await name.fill('');
+      await expect(page.getByText(n.needName)).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(dialog).not.toBeVisible();
-      await expect(open).toBeFocused();
+      await expect(page.locator('.dl-make')).toHaveCount(0);
+      await expect(
+        page.getByRole('heading', { name: n.title, exact: true }),
+      ).toBeVisible();
+      /* It had no name when it was left, so no draft waits for it. */
+      await page.reload();
+      await expect(
+        page.getByRole('heading', { name: n.title, exact: true }),
+      ).toBeVisible();
+      await expect(page.locator('.dl-list')).toBeVisible();
+      await expect(page.getByText(n.draft)).toHaveCount(0);
     });
 
   test('PO submission creates an empty workspace and reports success', async ({
@@ -241,35 +174,21 @@ test.describe('local-stack workspace creation acceptance', () => {
     context,
   }) => {
     await signIn(context, fixture.po);
-    await context.addCookies([
-      { name: LOCALE_COOKIE, value: 'en', url: origin },
-    ]);
+    await speak(context, 'en');
     const token = crypto.randomUUID();
-    const name = `S11-2 ${token}`;
-    const updatedName = `S11-2 changed ${token}`;
+    const called = `S11-2 changed ${token.slice(0, 8)}`;
     const slug = `manual-${token}`;
-    await page.goto('/workspaces');
-    const open = page.getByRole('button', {
-      name: 'New workspace',
-      exact: true,
-    });
-    await open.click();
-    const dialog = page.getByRole('dialog');
-    const nameInput = dialog.getByLabel('Workspace name', { exact: true });
-    const slugInput = dialog.getByLabel('Workspace slug', { exact: true });
-    await nameInput.fill(name);
-    await expect(slugInput).toHaveValue(`s11-2-${token}`);
-    await slugInput.fill(slug);
-    await nameInput.fill(updatedName);
-    await expect(slugInput).toHaveValue(slug);
-    await dialog
-      .getByRole('button', { name: 'Create workspace', exact: true })
-      .click();
-    await expect(dialog).not.toBeVisible();
-    // The directory list head is its own live count region (Lab); target the alert.
-    await expect(
-      page.getByRole('status').filter({ hasText: 'Workspace created.' }),
-    ).toBeVisible();
+    const { n, name, address, next } = await begin(page, 'en');
+    await name.fill(called);
+    await address.click();
+    await page
+      .getByRole('textbox', { name: n.address, exact: true })
+      .fill(slug);
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(n.addressFree, { exact: true })).toBeVisible();
+    await next.click();
+    await page.getByRole('button', { name: n.openIt(called) }).click();
+    await expect(page.locator('.dl-fresh')).toContainText(called);
     const created = await fixture.po.client
       .from('workspaces')
       .select('id,name,slug,created_by')
@@ -277,7 +196,7 @@ test.describe('local-stack workspace creation acceptance', () => {
       .single();
     expect(created.error).toBeNull();
     expect(created.data).toMatchObject({
-      name: updatedName,
+      name: called,
       slug,
       created_by: fixture.po.userId,
     });
@@ -289,167 +208,125 @@ test.describe('local-stack workspace creation acceptance', () => {
     expect(related.data).toEqual([]);
   });
 
-  test('an interrupted create shows approved generic errors and keeps the form', async ({
+  test('a taken address is refused before anything is sent', async ({
     page,
     context,
   }) => {
     await signIn(context, fixture.po);
-    await page.route('**/workspaces', async (route) => {
-      if (route.request().method() === 'POST') {
-        await new Promise((resolve) => setTimeout(resolve, 750));
-        await route.abort('failed');
-      } else await route.continue();
-    });
-    for (const locale of ['ar', 'en'] as const) {
-      await context.addCookies([
-        { name: LOCALE_COOKIE, value: locale, url: origin },
-      ]);
-      const m = getMessages(locale);
-      await page.goto('/workspaces');
-      await page
-        .getByRole('button', { name: m['workspaces.new'], exact: true })
-        .click();
-      const dialog = page.getByRole('dialog');
-      const token = crypto.randomUUID();
-      const name = `S11-2 interrupted ${token}`;
-      const slug = `s11-2-${token.slice(0, 8)}`;
-      await dialog
-        .getByLabel(m['workspaces.nameLabel'], { exact: true })
-        .fill(name);
-      await dialog
-        .getByLabel(m['workspaces.slugLabel'], { exact: true })
-        .fill(slug);
-      const confirm = dialog.getByRole('button', {
-        name: m['workspaces.create'],
-        exact: true,
-      });
-      await confirm.click();
-      await expect(confirm).toHaveAttribute('aria-busy', 'true');
-      await expect(
-        dialog.getByLabel(m['workspaces.nameLabel'], { exact: true }),
-      ).toBeDisabled();
-      await expect(
-        dialog.getByLabel(m['workspaces.slugLabel'], { exact: true }),
-      ).toBeDisabled();
-      await expect(dialog.getByRole('alert')).toHaveText(m['workspaces.error']);
-      await expect(
-        dialog.getByLabel(m['workspaces.nameLabel'], { exact: true }),
-      ).toHaveValue(name);
-      await expect(
-        dialog.getByLabel(m['workspaces.slugLabel'], { exact: true }),
-      ).toHaveValue(slug);
-      await page.keyboard.press('Escape');
-      await expect(dialog).not.toBeVisible();
-    }
-    await page.unroute('**/workspaces');
+    await speak(context, 'en');
+    const taken = await fixture.po.client
+      .from('workspaces')
+      .select('slug')
+      .limit(1)
+      .single();
+    expect(taken.error).toBeNull();
+    const { n, name, address, next } = await begin(page, 'en');
+    await name.fill('Somewhere else');
+    await address.click();
+    await page
+      .getByRole('textbox', { name: n.address, exact: true })
+      .fill(taken.data!.slug as string);
+    await page.keyboard.press('Enter');
+    await expect(page.getByText(n.addressTaken, { exact: true })).toBeVisible();
+    await expect(next).toHaveAttribute('aria-disabled', 'true');
   });
 
   for (const locale of ['ar', 'en'] as const)
-    test(`${locale}: 320px and 200% text zoom keep the create form in bounds`, async ({
+    test(`${locale}: an interrupted opening says so and keeps everything written`, async ({
       page,
       context,
     }) => {
       await signIn(context, fixture.po);
-      await context.addCookies([
-        { name: LOCALE_COOKIE, value: locale, url: origin },
-      ]);
+      await speak(context, locale);
+      const { n, name, address, next } = await begin(page, locale);
+      const called = `S11-2 interrupted ${crypto.randomUUID().slice(0, 8)}`;
+      await name.fill(called);
+      await expect(
+        page.getByText(n.addressFree, { exact: true }),
+      ).toBeVisible();
+      const slug = await address.innerText();
+      await next.click();
+      await page.route('**/workspaces*', async (route) => {
+        if (route.request().method() === 'POST') {
+          await new Promise((resolve) => setTimeout(resolve, 750));
+          await route.abort('failed');
+        } else await route.continue();
+      });
+      const go = page.getByRole('button', { name: n.openIt(called) });
+      await go.click();
+      await expect(page.getByText(n.opening, { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('alert').filter({ hasText: n.openBad }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('button', { name: n.again, exact: true }),
+      ).toBeEnabled();
+      await expect(name).toHaveValue(called);
+      await expect(address).toHaveText(slug);
+      const none = await fixture.po.client
+        .from('workspaces')
+        .select('id')
+        .eq('slug', slug);
+      expect(none.data).toEqual([]);
+      await page.unroute('**/workspaces*');
+    });
+
+  for (const locale of ['ar', 'en'] as const)
+    test(`${locale}: 320px and 200% text zoom keep the form in bounds`, async ({
+      page,
+      context,
+    }) => {
+      await signIn(context, fixture.po);
+      await speak(context, locale);
       await page.setViewportSize({ width: 320, height: 844 });
-      await page.goto('/workspaces');
-      const m = getMessages(locale);
-      await page
-        .getByRole('button', { name: m['workspaces.new'], exact: true })
-        .click();
-      const dialog = page.getByRole('dialog');
-      await dialog
-        .getByLabel(m['workspaces.nameLabel'], { exact: true })
-        .fill('N'.repeat(120));
-      await dialog
-        .getByLabel(m['workspaces.slugLabel'], { exact: true })
-        .fill('n');
+      const { name, next } = await begin(page, locale);
+      const inBounds = async () => {
+        const { clientWidth, scrollWidth } = await page.evaluate(() => ({
+          clientWidth: document.documentElement.clientWidth,
+          scrollWidth: document.documentElement.scrollWidth,
+        }));
+        expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+      };
+      await name.fill('N'.repeat(120));
       await page.evaluate(() => {
         document.documentElement.style.fontSize = '200%';
       });
-      await expect(dialog).toBeVisible();
-      await expect(
-        dialog.getByLabel(m['workspaces.nameLabel'], { exact: true }),
-      ).toBeVisible();
-      const dimensions = await page.evaluate(() => ({
-        clientWidth: document.documentElement.clientWidth,
-        scrollWidth: document.documentElement.scrollWidth,
-      }));
-      expect(dimensions.scrollWidth).toBeLessThanOrEqual(
-        dimensions.clientWidth,
-      );
+      await expect(name).toBeVisible();
+      await inBounds();
+      await expect(next).not.toHaveAttribute('aria-disabled', 'true');
+      await next.click();
+      await expect(page.locator('.dl-make[data-step="rest"]')).toBeVisible();
+      await inBounds();
       await expectAxeClean(page);
     });
 
   for (const locale of ['ar', 'en'] as const)
-    for (const viewport of [
-      { label: 'mobile', width: 390, height: 844 },
-      { label: 'desktop', width: 1440, height: 900 },
-    ])
-      test(`${locale} ${viewport.label}: approved workspace screenshots and axe`, async ({
+    for (const width of [390, 1440])
+      test(`${locale} ${width}px: the page and the form are accessible in both themes`, async ({
         page,
         context,
       }) => {
         await signIn(context, fixture.po);
-        const outputDirectory =
-          process.env.LIFTER_SCREENSHOT_DIR ?? join(tmpdir(), 's65-luna-s112b');
-        mkdirSync(outputDirectory, { recursive: true });
+        await page.setViewportSize({ width, height: width > 700 ? 900 : 844 });
         const backgrounds = new Map<string, string>();
         for (const theme of ['light', 'dark'] as const) {
-          await context.addCookies([
-            { name: LOCALE_COOKIE, value: locale, url: origin },
-            { name: THEME_COOKIE, value: theme, url: origin },
-          ]);
-          await page.setViewportSize({
-            width: viewport.width,
-            height: viewport.height,
-          });
+          await speak(context, locale, theme);
           await page.goto('/workspaces');
-          await settleAnimations(page);
-          await expect(page.locator('html')).toHaveAttribute(
-            'dir',
-            locale === 'ar' ? 'rtl' : 'ltr',
-          );
           await expect(
             page.getByRole('heading', {
-              name:
-                locale === 'ar'
-                  ? '\u0645\u0633\u0627\u062d\u0627\u062a \u0627\u0644\u0639\u0645\u0644'
-                  : 'Workspaces',
+              name: words(locale).title,
               exact: true,
             }),
           ).toBeVisible();
-          const file = join(
-            outputDirectory,
-            `workspaces-${locale}-${theme}-${viewport.label}.png`,
+          await expectAxeClean(page);
+          backgrounds.set(
+            theme,
+            await page
+              .locator('body')
+              .evaluate((el) => getComputedStyle(el).backgroundColor),
           );
-          await page.screenshot({ path: file, fullPage: true });
+          await begin(page, locale);
           await expectAxeClean(page);
-          const background = await page
-            .locator('body')
-            .evaluate((element) => getComputedStyle(element).backgroundColor);
-          backgrounds.set(theme, background);
-          await expectAxeClean(page);
-          console.log(`Design matrix screenshot: ${file}`);
-          await page
-            .getByRole('button', {
-              name:
-                locale === 'ar'
-                  ? '\u0645\u0633\u0627\u062d\u0629 \u0639\u0645\u0644 \u062c\u062f\u064a\u062f\u0629'
-                  : 'New workspace',
-              exact: true,
-            })
-            .click();
-          await expect(page.getByRole('dialog')).toBeVisible();
-          await settleAnimations(page);
-          const dialogFile = file.replace('.png', '-dialog.png');
-          await page.screenshot({ path: dialogFile, fullPage: true });
-          await expectAxeClean(page);
-          console.log(`Design matrix screenshot: ${dialogFile}`);
-          await page.keyboard.press('Escape');
-          await expect(page.getByRole('dialog')).not.toBeVisible();
         }
         expect(backgrounds.get('dark')).not.toBe(backgrounds.get('light'));
       });

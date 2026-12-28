@@ -1,6 +1,10 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
-import { deriveBrand } from '../../lib/design/color';
-import { brandToCssVars } from '../../lib/design/tokens-css';
+import { deriveBrand, parseHex } from '../../lib/design/color';
+import {
+  brandPageCss,
+  brandToCssVars,
+  defaultBrandCssVars,
+} from '../../lib/design/tokens-css';
 import {
   CORNER_RADIUS,
   SURFACE_TINT,
@@ -14,11 +18,14 @@ export function BrandScope({
   style,
   cornerStyle,
   backgroundTone,
+  page = false,
   ...props
 }: HTMLAttributes<HTMLDivElement> & {
   color?: string;
   cornerStyle?: CornerStyle;
   backgroundTone?: SurfaceTone;
+  /** The whole page belongs to this workspace, so its buttons, links and dialogs wear the colour as well. */
+  page?: boolean;
 }) {
   const radius = cornerStyle ? CORNER_RADIUS[cornerStyle] : undefined;
   const surface = backgroundTone ? SURFACE_TINT[backgroundTone] : undefined;
@@ -31,7 +38,9 @@ export function BrandScope({
       style={
         {
           ...style,
-          ...brandToCssVars(deriveBrand(color)),
+          ...(color && parseHex(color)
+            ? brandToCssVars(deriveBrand(color))
+            : defaultBrandCssVars()),
           ...(radius
             ? {
                 '--radius-sm': `${Math.max(4, radius - 6)}px`,
@@ -42,15 +51,24 @@ export function BrandScope({
                 '--radius-3xl': `${radius + 8}px`,
               }
             : {}),
+          /* The tone is the page behind the cards. Cards keep their own surface, so they still stand out. */
           ...(surface
             ? {
-                '--bg-secondary': `light-dark(${surface.light}, ${surface.dark})`,
-                '--bg-grouped-secondary': `light-dark(${surface.light}, ${surface.dark})`,
+                '--bg-grouped': `light-dark(${surface.light}, ${surface.dark})`,
+                /* The staff pages paint this one. Untinted, they keep the shell's own ground. */
+                ...(backgroundTone === 'neutral'
+                  ? {}
+                  : {
+                      '--workspace-canvas': `light-dark(${surface.light}, ${surface.dark})`,
+                    }),
               }
             : {}),
         } as CSSProperties
       }
     >
+      {page && color && parseHex(color) ? (
+        <style>{brandPageCss(deriveBrand(color))}</style>
+      ) : null}
       {children}
     </div>
   );

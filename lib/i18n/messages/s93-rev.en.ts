@@ -95,6 +95,7 @@ export const s93RevEn = {
   's93.pd.title': 'Payment schedule',
   's93.pd.back': 'Back to payments',
   's93.pd.client': 'Open client',
+  's93.pd.deletedClient': 'Deleted client',
   's93.pd.planTotal': 'Plan total',
   's93.pd.collected': 'Collected',
   's93.pd.remaining': 'Remaining',
@@ -117,5 +118,4 @@ export const s93RevEn = {
   's93.pd.empty': 'This subscription has no installments yet.',
   's93.pd.deniedTitle': 'You can’t view this payment',
   's93.pd.deniedBody': 'Your role doesn’t include payments for this client.',
-  's93.pd.deletedClient': 'Deleted client',
 } as const;

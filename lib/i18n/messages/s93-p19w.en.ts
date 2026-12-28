@@ -1,18 +1,9 @@
 /* S93 P19W WO Reports and Add client. English copy for the rebuilt pages. */
 export const s93P19wEn = {
-  's93.rep.subtitle':
-    'Collections, commissions and installments for one month, and platform totals for the owner.',
-  's93.rep.showMore': 'Show more',
-  's93.rep.allShown': 'All rows shown',
   's93.rep.noData': 'No data for this range',
-  's93.rep.cat.platform': 'Platform',
-  's93.rep.cat.payments': 'Payments',
   's93.rep.cat.data': 'Data',
-  's93.rep.back': 'Back to all workspaces',
   's93.rep.monthNav': 'Month',
-  's93.rep.rows': '{count} rows',
   's93.rep.pendingRates': '{count} pending rates',
-  's93.rep.filters': 'Report filters',
   's93.rep.exportHint':
     'Exports every client in the chosen scope as one CSV file. Large files take a moment to prepare.',
   's93.rep.exportStatus': 'Export status',

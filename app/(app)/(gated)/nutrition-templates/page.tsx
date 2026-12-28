@@ -1,14 +1,50 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { FoodLibraryFrame } from '../../../../components/food-library/FoodLibraryFrame';
+import { ChooseWorkspace } from '../../../../components/po/deck/ChooseWorkspace';
+import {
+  TemplatePage,
+  TemplatesNotice,
+} from '../../../../components/plans/nutrition/nx/TemplatePage';
 import { EmptyState } from '../../../../components/ui/States';
 import { requireActor } from '../../../../lib/auth/actor';
 import { isUuid } from '../../../../lib/client-notes/validation';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { getMessages } from '../../../../lib/i18n';
 import { ownerContext } from '../../../../lib/owner-operations/read';
-import { NutritionTemplateDirectory } from '../../food-library/NutritionTemplateDirectory';
 import { resolveTrainerWorkspace } from '../../../../lib/trainer-portal/workspace';
+import { LiveTemplates } from '../../../../components/plan-discovery/LiveTemplates';
+import { startPlans } from '../../../../lib/plan-discovery/library.server';
+
+/** What the address asks for, for whoever may see this workspace. */
+function Templates({
+  workspaceId,
+  locale,
+  params,
+  owner = false,
+}: {
+  workspaceId: string;
+  locale: 'ar' | 'en';
+  params: { template?: string };
+  owner?: boolean;
+}) {
+  // Writing the food of a template is Nutrition Lab's work.
+  if (params.template)
+    return (
+      <TemplatePage
+        workspaceId={workspaceId}
+        locale={locale}
+        template={params.template}
+      />
+    );
+  return (
+    <LiveTemplates
+      key={workspaceId}
+      workspaceId={workspaceId}
+      owner={owner}
+      {...startPlans(workspaceId, locale)}
+    />
+  );
+}
 
 export default async function Page({
   searchParams,
@@ -16,7 +52,6 @@ export default async function Page({
   searchParams: Promise<{
     workspace?: string;
     template?: string;
-    status?: string;
   }>;
 }) {
   const [actor, params, store] = await Promise.all([
@@ -32,16 +67,17 @@ export default async function Page({
     );
     if (!trainerWorkspace) notFound();
     return (
-      <NutritionTemplateDirectory
+      <Templates
         workspaceId={trainerWorkspace}
         locale={parseLocale(store.get(LOCALE_COOKIE)?.value)}
-        template={params.template}
-        archived={params.status === 'archived'}
+        params={params}
       />
     );
   }
   if (actor.role !== 'workspace_owner' && actor.role !== 'platform_owner')
     notFound();
+  if (actor.role === 'platform_owner' && params.workspace === undefined)
+    return <ChooseWorkspace page="nutritionTemplates" />;
   const { workspace: workspaceId } = await ownerContext(
     params.workspace,
     actor,
@@ -50,21 +86,16 @@ export default async function Page({
   const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
   if (workspaceId)
     return (
-      <NutritionTemplateDirectory
+      <Templates
         workspaceId={workspaceId}
         locale={locale}
-        template={params.template}
-        archived={params.status === 'archived'}
+        params={params}
+        owner={actor.role === 'platform_owner'}
       />
     );
   return (
-    <FoodLibraryFrame
-      locale={locale}
-      workspaceId={null}
-      tab={null}
-      title={locale === 'ar' ? 'قوالب التغذية' : 'Nutrition templates'}
-    >
+    <TemplatesNotice locale={locale}>
       <EmptyState title={getMessages(locale)['wo.noWorkspace']} />
-    </FoodLibraryFrame>
+    </TemplatesNotice>
   );
 }

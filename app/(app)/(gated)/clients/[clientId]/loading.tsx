@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
+import { FileWaiting } from '../../../../../components/po/clients/Waiting';
 import { RecordSkeleton } from '../../../../../components/client-record/RecordSkeleton';
 import {
   LOCALE_COOKIE,
@@ -14,7 +15,11 @@ export default async function Loading() {
   const copy = locale === 'ar' ? s91ShellAr : s91ShellEn;
   return (
     <Suspense fallback={<RecordSkeleton label={copy.loadingPage} />}>
-      <ClientLoadingSkeleton label={copy.loadingPage} />
+      <FileWaiting
+        others={
+          <ClientLoadingSkeleton label={copy.loadingPage} locale={locale} />
+        }
+      />
     </Suspense>
   );
 }

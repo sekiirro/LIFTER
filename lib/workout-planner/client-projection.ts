@@ -14,8 +14,6 @@
 // The staff reader (`export-reader.ts`) and its coaching_work checks are
 // untouched; this is the separate client-safe reader.
 
-import type { Locale } from '../design/preferences';
-import { getMessages } from '../i18n';
 import {
   parseWorkoutDocumentV1,
   parseWorkoutReference,
@@ -52,6 +50,8 @@ export type ClientWorkoutProjection = {
     revisionId: string;
     revisionNumber: number;
     publishedAt: string;
+    /** The name the plan had when this version was published. */
+    title?: string;
   };
   document: WorkoutDocumentV1;
   exercises: ClientWorkoutExercise[];
@@ -213,7 +213,11 @@ export function projectClientWorkoutPlan(
       'revision_id',
       'revision_number',
       'published_at',
+      'title',
     ]) ||
+    (plan.title !== undefined &&
+      plan.title !== null &&
+      typeof plan.title !== 'string') ||
     plan.plan_id !== requested.planId ||
     typeof plan.workspace_id !== 'string' ||
     !UUID.test(plan.workspace_id) ||
@@ -254,6 +258,9 @@ export function projectClientWorkoutPlan(
           revisionId: plan.revision_id,
           revisionNumber: plan.revision_number,
           publishedAt: plan.published_at,
+          ...(typeof plan.title === 'string' && plan.title.trim()
+            ? { title: plan.title }
+            : {}),
         },
         document,
         exercises: resolved,
@@ -299,7 +306,6 @@ export async function loadClientWorkoutPlan(
  */
 export function buildClientWorkoutPayload(
   projection: ClientWorkoutProjection,
-  locale: Locale,
 ): WorkoutExportPayload {
   const resolved = new Map(
     projection.exercises.map((exercise) => [
@@ -314,7 +320,7 @@ export function buildClientWorkoutPayload(
   );
   return buildWorkoutExportPayload({
     plan: {
-      title: getMessages(locale)['workout.export.plan'],
+      title: projection.plan.title,
       identity: String(projection.plan.revisionNumber),
     },
     document: projection.document,

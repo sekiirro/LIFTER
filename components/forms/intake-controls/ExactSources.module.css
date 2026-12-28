@@ -603,19 +603,29 @@
   inline-size: 100%;
 }
 
-@media (max-width: 440px) {
+@container (max-width: 408px) {
   .rsgRoot {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--rsg-columns, 3), minmax(0, 1fr));
     justify-items: center;
-    max-inline-size: 204px;
+    max-inline-size: calc(var(--rsg-columns, 3) * 68px);
     margin-inline: auto;
     gap: 10px;
   }
 
   .rsgRoot[data-count='4'] {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
     max-inline-size: 238px;
+  }
+
+  /* Five or more in a row: closer together, so the row stays one row. */
+  .rsgRoot[data-tight='true'] {
+    max-inline-size: calc(var(--rsg-columns) * 58px);
+    gap: 6px;
+  }
+
+  .rsgRoot[data-tight='true'] .rsgItem {
+    inline-size: 100%;
+    max-inline-size: 52px;
   }
 }
 
@@ -801,7 +811,7 @@
   }
 }
 
-@media (max-width: 400px) {
+@container (max-width: 368px) {
   .ddoLabel {
     padding: 10px 8px;
     font-size: 12px;

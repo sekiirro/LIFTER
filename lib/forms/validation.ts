@@ -35,6 +35,9 @@ export const APPROVED_FORM_BOUNDS = {
   maxChoices: 50,
 } as const;
 
+/** One name a client types into a list (a food, an exercise). */
+export const MAX_CUSTOM_ENTRY_BYTES = 256;
+
 const UTF8_ENCODER = new TextEncoder();
 
 function utf8ByteLength(value: string): number {
@@ -293,6 +296,9 @@ const RENDERER_KEYS = new Set([
   'budgetCards',
   'segmented',
   'amountSlider',
+  'weightCounter',
+  'countScale',
+  'glassOptions',
   'elasticGallery',
   'date',
 ]);
@@ -1258,7 +1264,7 @@ export function validateAnswerSet(
               (entry) =>
                 typeof entry !== 'string' ||
                 entry.trim().length === 0 ||
-                measureTextAnswerBytes(entry) > 256,
+                measureTextAnswerBytes(entry) > MAX_CUSTOM_ENTRY_BYTES,
             )
           : value.some(
               (choice) =>

@@ -14,10 +14,10 @@ export const s93ApprwEn = {
   's93.apw.decision.pendingBody':
     'Confirm you received the first payment and when it arrived. Approving creates the subscription from the issued terms.',
   's93.apw.decision.rejected': 'This registration was rejected',
-  's93.apw.decision.rejectedBody':
-    'The client has no access. As platform owner you can reconsider it by confirming the first payment.',
   's93.apw.decision.rejectedStaff':
-    'The client has no access. Only the platform owner can reconsider a rejected registration.',
+    'The client has no access. You can reconsider it: it stays rejected until you approve it.',
+  's93.apw.decision.reconsider': 'Reconsider',
+  's93.apw.decision.keepRejected': 'Keep it rejected',
   's93.apw.decision.approved': 'This registration is approved',
   's93.apw.decision.approvedBody':
     'The first payment is recorded. Later installments are recorded below once the plans are delivered.',
@@ -48,6 +48,4 @@ export const s93ApprwEn = {
   's93.apw.step.next': 'Next',
   's93.apw.step.planned': 'Planned',
   's93.apw.errorTitle': 'Could not load this registration',
-  's93.apw.decision.reconsider': 'Reconsider',
-  's93.apw.decision.keepRejected': 'Keep it rejected',
 } as const;

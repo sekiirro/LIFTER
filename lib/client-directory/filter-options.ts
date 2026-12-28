@@ -11,7 +11,12 @@ export type PackageFilterGroup = {
   durationDays: number;
   versionIds: string[];
 };
-export type TrainerFilterOption = { id: string; name: string };
+export type TrainerFilterOption = {
+  id: string;
+  name: string;
+  /** Where they coach, when the list spans workspaces; a client can only be given a coach of their own workspace. */
+  workspaceIds?: string[];
+};
 export type ClientFilterOptions =
   | {
       status: 'ok';

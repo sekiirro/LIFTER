@@ -5,7 +5,6 @@ import { join } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import { assertLocalStackTarget } from '../../scripts/local-stack.mjs';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
-import { getMessages } from '../../lib/i18n';
 import { settleAnimations } from './settle-animations';
 
 const origin = process.env.PLAYWRIGHT_BASE_URL!;
@@ -33,10 +32,7 @@ let fixture: Awaited<
 >;
 let exerciseId: string;
 let privateExerciseId: string;
-let orderGlobalId: string;
-let orderGlobalName: string;
-let orderPrivateName: string;
-let orderPrefix: string;
+let privateName: string;
 const axeResults: Array<{
   violationCount: number;
   violations: Array<{ id: string; impact: string | null; help: string }>;
@@ -139,19 +135,7 @@ test.beforeAll(async () => {
   if (created.error) throw new Error(created.error.message);
   exerciseId = created.data.exercise_id as string;
 
-  orderPrefix = `S48 list ${randomUUID().slice(0, 8)}`;
-  orderGlobalName = `${orderPrefix} Alpha`;
-  orderPrivateName = `${orderPrefix} Bravo`;
-  const ordered = await fixture.po.client.rpc('catalog_create_exercise', {
-    p_operation_key: randomUUID(),
-    p_request: {
-      name_en: orderGlobalName,
-      primary_muscle_code: 'chest',
-      equipment_codes: ['barbell'],
-    },
-  });
-  if (ordered.error) throw new Error(ordered.error.message);
-  orderGlobalId = ordered.data.exercise_id as string;
+  privateName = `Workspace only ${randomUUID().slice(0, 8)}`;
   const workspaceOnly = await fixture.po.client.rpc(
     'catalog_write_workspace_exercise',
     {
@@ -160,7 +144,7 @@ test.beforeAll(async () => {
       p_expected_version: null,
       p_operation_key: randomUUID(),
       p_request: {
-        name_en: orderPrivateName,
+        name_en: privateName,
         primary_muscle_code: 'lats',
         equipment_codes: ['cable'],
         video_url: 'https://youtu.be/abcdefghijk',
@@ -180,257 +164,76 @@ test.afterAll(async () => {
   }
 });
 
+const versionOf = async (field: string, id = exerciseId) => {
+  const { sql } = await import('../integration/harness');
+  const rows = (await sql()`
+    select v.payload -> ${field} as value
+    from public.exercises e
+    join public.exercise_versions v
+      on v.exercise_id = e.id and v.version = e.current_version
+    where e.id = ${id}
+  `) as { value: unknown }[];
+  return rows[0]?.value ?? null;
+};
+
+/** Types a number the way a person does: open the field, write, Enter. */
+async function setNumber(page: Page, field: string, value: string) {
+  const at = page.locator(`.xlb-number[data-field=${field}]`);
+  const blank = at.locator('.xlb-blank');
+  if (await blank.count()) await blank.click();
+  else await at.locator('input').click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type(value);
+  await page.keyboard.press('Enter');
+}
+
 for (const locale of ['ar', 'en'] as const) {
   for (const theme of ['light', 'dark'] as const) {
     for (const viewport of [
       { name: '390', width: 390, height: 844 },
       { name: '1440', width: 1440, height: 900 },
     ]) {
-      test(`${locale} ${theme} ${viewport.name}: library, add, edit and private video detail (T092 FR-024)`, async ({
+      test(`${locale} ${theme} ${viewport.name}: library, old links, and private video detail (T092 FR-024)`, async ({
         page,
       }) => {
-        test.skip(!local, 'Requires the selected local Supabase stack.');
-        // Library, add, edit and detail with four axe passes exceed the
-        // default 30 s test budget on CI runners.
-        test.setTimeout(120_000);
-        await page.setViewportSize({
-          width: viewport.width,
-          height: viewport.height,
-        });
+        await page.setViewportSize(viewport);
         await page.emulateMedia({ reducedMotion: 'reduce' });
         await authenticate(page, locale, theme);
-        const m = getMessages(locale);
 
         await page.goto('/exercise-library');
-        await expect(page.locator('html')).toHaveAttribute(
-          'dir',
-          locale === 'ar' ? 'rtl' : 'ltr',
-        );
-        await expect(
-          page.getByRole('heading', {
-            level: 1,
-            name: m['catalog.exerciseTitle'],
-          }),
-        ).toBeVisible();
-        await assertAxe(page);
-        await page.screenshot({
-          path: join(
-            screenshotDir,
-            `${locale}-${theme}-${viewport.name}-library.png`,
+        await expect(page.locator('.xlb-index')).toBeVisible();
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth + 1,
           ),
-          fullPage: true,
-        });
-
-        await page.goto(`/exercise-library?workspace=${fixture.wsA.id}`);
-        await page
-          .getByRole('searchbox', { name: m['s98.lib.search'] })
-          .fill(orderPrefix);
-        const globalRow = page.locator(`button[data-id="${orderGlobalId}"]`);
-        const privateRow = page.locator(
-          `button[data-id="${privateExerciseId}"]`,
-        );
-        await expect(globalRow).toBeVisible();
-        await expect(privateRow).toBeVisible();
-        await expect(
-          page.locator(`button[data-id="${exerciseId}"]`),
-        ).toHaveCount(0);
-        const visibleOrder = await page.locator('button[data-id]').evaluateAll(
-          (buttons, { prefix, globalName, privateName }) =>
-            buttons
-              .map((button) => button.textContent?.trim() ?? '')
-              .filter((text) => text.includes(prefix))
-              .map((text) =>
-                text.startsWith(globalName) ? globalName : privateName,
-              ),
-          {
-            prefix: orderPrefix,
-            globalName: orderGlobalName,
-            privateName: orderPrivateName,
-          },
-        );
-        expect(visibleOrder).toEqual([orderGlobalName, orderPrivateName]);
+        ).toBe(true);
         await assertAxe(page);
-        await page.screenshot({
-          path: join(
-            screenshotDir,
-            `${locale}-${theme}-${viewport.name}-workspace-library.png`,
-          ),
-          fullPage: true,
-        });
 
-        for (const [id, name, muscle] of [
-          [orderGlobalId, orderGlobalName, m['catalog.taxonomy.muscle.chest']],
-          [
-            privateExerciseId,
-            orderPrivateName,
-            m['catalog.taxonomy.muscle.lats'],
-          ],
-        ] as const) {
-          await page.locator(`button[data-id="${id}"]`).click();
-          const inspector =
-            viewport.width < 1100
-              ? page.getByRole('dialog')
-              : page.getByRole('complementary', { name: m['s98.lib.details'] });
-          await expect(inspector.getByRole('heading', { name })).toBeVisible();
-          await expect(
-            inspector.getByText(muscle, { exact: true }).first(),
-          ).toBeVisible();
-          await expect(page).toHaveURL(new RegExp(`[?&]exercise=${id}(?:&|$)`));
-          if (viewport.width < 1100) await page.keyboard.press('Escape');
-        }
-        for (const [id, name, muscle, suffix] of [
-          [
-            orderGlobalId,
-            orderGlobalName,
-            m['catalog.taxonomy.muscle.chest'],
-            '',
-          ],
-          [
-            privateExerciseId,
-            orderPrivateName,
-            m['catalog.taxonomy.muscle.lats'],
-            '&scope=workspace',
-          ],
-        ] as const) {
-          await page.goto(
-            `/exercise-library/${id}?workspace=${fixture.wsA.id}${suffix}`,
-          );
-          await expect(page.getByRole('heading', { name })).toBeVisible();
-          const detail = page
-            .getByTestId('exercise-detail')
-            .filter({ visible: true })
-            .first();
-          await expect(detail).toBeVisible();
-          await expect(
-            detail.getByText(muscle, { exact: true }).first(),
-          ).toBeVisible();
-        }
-
+        // The old form's address opens the library's own way of adding.
         await page.goto('/exercise-library/new');
-        const editor = page.getByTestId('exercise-form');
-        // Wait out any streamed duplicate: exactly one editor must remain.
-        await expect(editor).toHaveCount(1);
-        await expect(editor).toBeVisible();
-        await expect(
-          editor.getByLabel(m['catalog.editorNameEn']),
-        ).toBeVisible();
-        await expect(
-          editor.getByLabel(m['catalog.editorEquipment']),
-        ).toBeVisible();
-        await expect(
-          editor.getByLabel(m['catalog.editorDescription']),
-        ).toBeVisible();
-        await expect(editor.getByLabel(m['catalog.editorNotes'])).toBeVisible();
-        await expect(editor.getByLabel(m['catalog.editorVideo'])).toBeVisible();
-        await expect(editor.getByLabel(m['catalog.editorRest'])).toBeVisible();
-        await assertAxe(page);
-        await page.screenshot({
-          path: join(
-            screenshotDir,
-            `${locale}-${theme}-${viewport.name}-new.png`,
-          ),
-          fullPage: true,
-        });
+        await expect(page).toHaveURL(/\/exercise-library\?show=new$/);
+        await expect(page.locator('.xlb-make')).toBeVisible();
 
+        // The old edit address opens the record.
         await page.goto(`/exercise-library/${exerciseId}/edit`);
-        const editMain = page.getByRole('main').filter({
-          has: page.getByRole('heading', {
-            name: m['catalog.editAsNewVersion'],
-          }),
-        });
-        // Next's streamed replacement can temporarily retain a second editor.
-        await expect(page.getByTestId('exercise-editor')).toHaveCount(1);
-        await expect(editMain).toBeVisible();
-        const editEditor = editMain.getByTestId('exercise-editor');
-        await expect(editEditor).toBeVisible();
-        await expect(
-          editEditor.getByLabel(m['catalog.editorDescription']),
-        ).toBeVisible();
-        await expect(
-          editEditor.getByLabel(m['catalog.editorVideo']),
-        ).toBeVisible();
-        await assertAxe(page);
-        await page.screenshot({
-          path: join(
-            screenshotDir,
-            `${locale}-${theme}-${viewport.name}-edit.png`,
-          ),
-          fullPage: true,
-        });
-
-        await page.goto(
-          `/exercise-library/${exerciseId}?workspace=${fixture.wsA.id}`,
+        await expect(page).toHaveURL(
+          new RegExp(`/exercise-library\\?exercise=${exerciseId}$`),
         );
-        const override = page
-          .getByTestId('exercise-override-editor')
-          .filter({ visible: true })
-          .first();
-        await expect(override).toBeVisible();
-        await expect(
-          override.getByLabel(m['catalog.editorDescription']),
-        ).toBeVisible();
-        await expect(
-          override.getByText(m['catalog.overrideInherited']).first(),
-        ).toBeVisible();
-        // Text inputs are disabled until the override panel hydrates.
-        await expect(
-          override.getByLabel(m['catalog.editorNameEn']),
-        ).toBeEnabled();
+        await expect(page.locator('.xlb-record')).toContainText(
+          'Authoring fixture note',
+        );
         await assertAxe(page);
-        await page.screenshot({
-          path: join(
-            screenshotDir,
-            `${locale}-${theme}-${viewport.name}-override.png`,
-          ),
-          fullPage: true,
-        });
 
-        await authenticate(page, locale, theme, fixture.trainerA);
+        // A workspace's own exercise, with its video, only inside that workspace.
         await page.goto(
           `/exercise-library/${privateExerciseId}?workspace=${fixture.wsA.id}&scope=workspace`,
         );
-        await expect(page.getByTestId('exercise-detail')).toBeVisible();
-        await assertAxe(page);
-        await expect(
-          page.locator(`[data-staff-brand-workspace="${fixture.wsA.id}"]`),
-        ).toBeVisible();
-        const privateVideo = page.getByRole('link', {
-          name: m['catalog.detailOpenVideo'],
-        });
-        await expect(privateVideo).toHaveAttribute(
-          'href',
-          'https://youtu.be/abcdefghijk',
-        );
-        // Keep tabbing until keyboard focus reaches the link; record where
-        // focus went so a miss on CI names the element that held it.
-        const focusTrail: string[] = [];
-        let reached = false;
-        for (let press = 0; press < 200 && !reached; press += 1) {
-          await page.keyboard.press('Tab');
-          reached = await privateVideo.evaluate(
-            (element) => element === document.activeElement,
-          );
-          if (!reached)
-            focusTrail.push(
-              await page.evaluate(() => {
-                const active = document.activeElement;
-                if (!active) return 'none';
-                const label =
-                  active.getAttribute('aria-label') ??
-                  active.textContent?.trim().slice(0, 30) ??
-                  '';
-                return `${active.tagName.toLowerCase()}[${label}]`;
-              }),
-            );
-        }
-        expect(reached, `focus trail: ${focusTrail.join(' > ')}`).toBe(true);
-        await expect(privateVideo).toBeFocused();
-        await expect(privateVideo).toHaveCSS('outline-style', 'solid');
-        await assertAxe(page);
+        await expect(page.locator('.xlb-record')).toContainText(privateName);
+        await expect(page.locator('.xlb-record')).toContainText('YouTube');
         await page.screenshot({
           path: join(
             screenshotDir,
-            `${locale}-${theme}-${viewport.name}-private-video-detail.png`,
+            `${locale}-${theme}-${viewport.name}-private.png`,
           ),
           fullPage: true,
         });
@@ -439,133 +242,78 @@ for (const locale of ['ar', 'en'] as const) {
   }
 }
 
-test('creates an English-only Global exercise end to end', async ({ page }) => {
+test('creates a Global exercise end to end', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await authenticate(page, 'en', 'light');
-  const m = getMessages('en');
-  const name = `S47 English only press ${randomUUID()}`;
+  const name = `Kneeling Cable Lateral Raise ${randomUUID().slice(0, 8)}`;
 
-  await page.goto('/exercise-library/new');
-  const editor = page.getByTestId('exercise-form');
-  await editor.getByLabel(m['catalog.editorNameEn']).fill(name);
-  expect(await editor.getByLabel(m['catalog.editorNameAr']).inputValue()).toBe(
-    '',
-  );
-  await page
-    .getByRole('combobox', { name: m['catalog.editorPrimaryMuscle'] })
-    .click();
-  await page
-    .getByRole('option', {
-      name: m['catalog.taxonomy.muscle.chest'],
-      exact: true,
-    })
-    .click();
-  await page
-    .getByRole('combobox', { name: m['catalog.editorEquipment'] })
-    .click();
-  await page
-    .getByRole('option', {
-      name: m['catalog.taxonomy.equipment.barbell'],
-      exact: true,
-    })
-    .click();
-  await editor.getByLabel(m['catalog.editorRepsFixedValue']).fill('8');
-  await editor.getByRole('button', { name: m['catalog.editorSave'] }).click();
-
-  await expect(page).toHaveURL(/\/exercise-library/);
-  await expect(
-    page.getByRole('heading', {
-      level: 1,
-      name: m['catalog.exerciseTitle'],
-    }),
-  ).toBeVisible();
-
-  const { sql } = await import('../integration/harness');
-  const rows = (await sql()`
-    select v.exercise_id::text as exercise_id,
-      v.payload ->> 'name_en' as name_en,
-      v.payload -> 'name_ar' as name_ar
-    from public.exercise_versions v
-    where v.payload ->> 'name_en' = ${name}
-  `) as { exercise_id: string; name_en: string; name_ar: unknown }[];
-  expect(rows).toHaveLength(1);
-  expect(rows[0]?.name_en).toBe(name);
-  expect(rows[0]?.name_ar ?? null).toBeNull();
-
-  await page.goto(`/exercise-library/${rows[0]!.exercise_id}`);
-  await expect(page.getByTestId('exercise-detail')).toContainText(name);
-  await assertAxe(page);
-  await page.screenshot({
-    path: join(screenshotDir, 'en-light-1440-english-only-created.png'),
-    fullPage: true,
+  await page.goto('/exercise-library?show=new');
+  await expect(page.locator('.xlb-make')).toBeVisible();
+  await page.keyboard.type(name);
+  const make = page.locator('.xlb-make');
+  const add = make.locator('.xlb-go');
+  const record = page.locator('.xlb-record');
+  await add.click();
+  // A library without exercises like it asks for the muscle. One that has the same movement asks whether it is another one.
+  const muscle = make.getByRole('button', { name: 'Side delts', exact: true });
+  const different = make.getByRole('button', {
+    name: 'It is different',
+    exact: true,
   });
+  for (let asked = 0; asked < 2; asked += 1) {
+    await expect(record.or(muscle).or(different).first()).toBeVisible();
+    if (await record.isVisible()) break;
+    await ((await different.isVisible()) ? different : muscle).click();
+    if (await add.isEnabled()) await add.click();
+  }
+  await expect(page.locator('.xlb-record')).toBeVisible();
+  const id = new URL(page.url()).searchParams.get('exercise')!;
+  expect(await versionOf('name_en', id)).toBe(name);
+  await page.reload();
+  await expect(page.locator('.xlb-record-name')).toContainText(name);
+  await assertAxe(page);
 });
 
-test('customizes a Global exercise locally and resets one field to Global', async ({
+test('a workspace value stays in the workspace, and a shared value reaches everyone', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await authenticate(page, 'en', 'light');
-  const m = getMessages('en');
-  const localDescription = `Local description ${randomUUID()}`;
 
   await page.goto(
-    `/exercise-library/${exerciseId}?workspace=${fixture.wsA.id}`,
+    `/exercise-library?exercise=${exerciseId}&workspace=${fixture.wsA.id}`,
   );
-  const override = page.getByTestId('exercise-override-editor');
-  await expect(override).toBeVisible();
-  const description = override.getByLabel(m['catalog.editorDescription']);
-  const descriptionReset = override.getByRole('button', {
-    name: `${m['catalog.overrideReset']}: ${m['catalog.editorDescription']}`,
-  });
-  await expect(descriptionReset).toHaveCount(0);
+  await setNumber(page, 'rest', '45');
+  await page.locator('[data-xlb-save]').click();
+  await expect(page.locator('.xlb-dock-say')).toContainText('Saved for');
+  expect(await versionOf('default_rest_time')).toBe(90);
 
-  await description.fill(localDescription);
-  await expect(description).toHaveValue(localDescription);
-  await override
-    .getByRole('button', { name: m['catalog.editorSaveWorkspace'] })
-    .click();
-  await expect(descriptionReset).toBeVisible();
-  await expect(
-    override.getByText(m['catalog.overrideCustomized']).first(),
-  ).toBeVisible();
-  await assertAxe(page);
-  await page.screenshot({
-    path: join(screenshotDir, 'en-light-1440-override-customized.png'),
-    fullPage: true,
-  });
+  await page.goto(`/exercise-library?exercise=${exerciseId}`);
+  await setNumber(page, 'rest', '120');
+  await page.locator('[data-xlb-save]').click();
+  await expect(page.locator('.xlb-dock-say')).toContainText('Saved for');
+  expect(await versionOf('default_rest_time')).toBe(120);
 
-  const { sql } = await import('../integration/harness');
-  const saved = await sql()`
-    select v.payload ->> 'description' as description
-    from public.exercise_override_versions v
-    where v.workspace_id = ${fixture.wsA.id}
-      and v.exercise_id = ${exerciseId}
-      and v.version = (
-        select current_version from public.exercise_overrides
-        where workspace_id = ${fixture.wsA.id} and exercise_id = ${exerciseId}
-      )
-  `;
-  expect(saved[0]?.description).toBe(localDescription);
+  await page.goto(
+    `/exercise-library?exercise=${exerciseId}&workspace=${fixture.wsA.id}`,
+  );
+  await expect(page.locator('.xlb-number[data-field=rest] input')).toHaveValue(
+    '45 s',
+  );
+});
 
-  await descriptionReset.click();
-  await expect(descriptionReset).toHaveCount(0);
-  const reset = await sql()`
-    select v.payload -> 'description' as description
-    from public.exercise_override_versions v
-    where v.workspace_id = ${fixture.wsA.id}
-      and v.exercise_id = ${exerciseId}
-      and v.version = (
-        select current_version from public.exercise_overrides
-        where workspace_id = ${fixture.wsA.id} and exercise_id = ${exerciseId}
-      )
-  `;
-  expect(reset[0]?.description ?? null).toBeNull();
-  await assertAxe(page);
-  await page.screenshot({
-    path: join(screenshotDir, 'en-light-1440-override-reset.png'),
-    fullPage: true,
-  });
+test('another workspace is not found, and its exercise is not shown', async ({
+  page,
+}) => {
+  await authenticate(page, 'en', 'light', fixture.trainerB);
+  for (const at of [
+    `/exercise-library?workspace=${fixture.wsA.id}`,
+    `/exercise-library/${privateExerciseId}?workspace=${fixture.wsA.id}&scope=workspace`,
+  ]) {
+    await page.goto(at);
+    await expect(page.locator('.xlb')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(privateName);
+  }
 });

@@ -79,7 +79,6 @@ export type OwnerSidebarLink = {
   activePath?: string;
   /** Extra path that also marks this link active (same page, second route). */
   activeAlias?: string;
-  activeTab?: string;
   groupLabel?: 'exercise' | 'food';
   children?: readonly OwnerSidebarLink[];
 };
@@ -107,14 +106,12 @@ export function ownerSidebarGroups(
     label: keyof Messages,
     href: string,
     activePath: string,
-    activeTab?: string,
     activeAlias?: string,
   ): OwnerSidebarLink => ({
     id,
     label,
     href: withWorkspace(href, workspaceId),
     activePath,
-    ...(activeTab ? { activeTab } : {}),
     ...(activeAlias ? { activeAlias } : {}),
   });
   const exerciseLinks = [
@@ -127,9 +124,7 @@ export function ownerSidebarGroups(
     link(
       'workout-templates',
       'staff.clientDetails.workoutTemplates',
-      '/exercise-library?tab=templates',
-      '/exercise-library',
-      'templates',
+      '/workout-templates',
       '/workout-templates',
     ),
   ];
@@ -243,7 +238,6 @@ export function ownerSidebarGroups(
               'wo.checkIns',
               '/trainer-check-ins',
               '/trainer-check-ins',
-              undefined,
               '/workforce/check-ins',
             ),
           ],
@@ -273,9 +267,7 @@ export function activeOwnerSidebarLink(
     pathname === base || pathname.startsWith(`${base}/`);
   const onAlias = Boolean(link.activeAlias && matches(link.activeAlias));
   if (!matches(link.activePath) && !onAlias) return false;
-  if (link.activeTab) return onAlias || tab === link.activeTab;
-  if (link.id === 'exercise-library' || link.id === 'food-library')
-    return tab !== 'templates';
+  if (link.id === 'food-library') return tab !== 'templates';
   return true;
 }
 

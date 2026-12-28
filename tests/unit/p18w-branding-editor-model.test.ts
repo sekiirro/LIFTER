@@ -7,7 +7,6 @@ import {
   type BrandingEditorValues,
 } from '../../lib/branding/wo-editor';
 import { normalizeHex } from '../../components/ui/ColorField';
-import { workspaceSlugFromName } from '../../lib/workspaces/slug';
 
 const base: BrandingEditorValues = {
   nameAr: 'نادي النخبة',
@@ -82,14 +81,6 @@ describe('P18W branding editor model', () => {
     expect(normalizeHex('#FFF')).toBe('#ffffff');
     expect(normalizeHex('#12')).toBeNull();
     expect(normalizeHex('#12345g')).toBeNull();
-  });
-
-  it('derives a create-workspace slug from the name', () => {
-    expect(workspaceSlugFromName('  P9 Cairo Studio!! ')).toBe(
-      'p9-cairo-studio',
-    );
-    expect(workspaceSlugFromName('نادي')).toBe('');
-    expect(workspaceSlugFromName('a'.repeat(80)).length).toBe(50);
   });
 });
 

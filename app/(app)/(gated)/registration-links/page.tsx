@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { ChooseWorkspace } from '../../../../components/po/deck/ChooseWorkspace';
 import { requireActor } from '../../../../lib/auth/actor';
 import { authorize } from '../../../../lib/auth/authorize';
 import { roleHasCapability } from '../../../../lib/auth/capabilities';
@@ -17,14 +18,15 @@ import { EmptyState } from '../../../../components/ui/States';
 import { Alert } from '../../../../components/ui/Alert';
 import { RegistrationLinksManager } from '../../../../components/registration-links/RegistrationLinksManager';
 import styles from '../../../../components/registration-links/links.module.css';
+import { LiveLinks } from '../../../../components/po/links/LiveLinks';
+import { readLinksFirst } from '../../../../lib/platform-owner/registration-links.server';
+import { workspaceIsThere } from '../../../../lib/platform-owner/workspace-studio-page.server';
 const mainClass =
   'mx-auto flex w-full min-w-0 max-w-[56rem] flex-col gap-4 px-4 py-6 md:px-5 md:py-8';
 export default async function RegistrationLinksPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    workspace?: string | string[];
-  }>;
+  searchParams: Promise<{ workspace?: string | string[] }>;
 }) {
   const actor = await requireActor();
   // TP-PO-1: trainers hold no registration-link capability anywhere, so the route is absent.
@@ -48,6 +50,15 @@ export default async function RegistrationLinksPage({
     </main>
   );
   const params = await searchParams;
+  if (actor.role === 'platform_owner' && params.workspace === undefined)
+    return <ChooseWorkspace page="registrationLinks" />;
+  // The Platform Owner's own page. What follows it belongs to workspace owners and Sales.
+  if (actor.role === 'platform_owner') {
+    const { workspace } = params;
+    if (!isUuid(workspace) || (await workspaceIsThere(workspace)) === false)
+      notFound();
+    return <LiveLinks ws={workspace} first={readLinksFirst(workspace)} />;
+  }
   let workspaces: { id: string; name: string }[];
   try {
     const client = await createSessionClient();
@@ -94,9 +105,7 @@ export default async function RegistrationLinksPage({
         key={`${actor.userId}:${workspaceId}`}
         workspaceId={workspaceId}
         workspaces={workspaces}
-        useShellWorkspace={
-          actor.role === 'workspace_owner' || actor.role === 'platform_owner'
-        }
+        useShellWorkspace={actor.role === 'workspace_owner'}
         offers={offers}
         initial={list.data}
         canSchedule={authorize(
@@ -104,9 +113,7 @@ export default async function RegistrationLinksPage({
           'configure_installment_schedule',
           workspaceId,
         )}
-        canSeeCommission={
-          actor.role === 'platform_owner' || actor.role === 'workspace_owner'
-        }
+        canSeeCommission={actor.role === 'workspace_owner'}
         locale={locale}
       />
     </main>

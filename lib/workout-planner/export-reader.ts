@@ -12,7 +12,6 @@ import { authorize, type Actor } from '../auth/authorize';
 import { loadActorRows } from '../auth/actor';
 import { roleHasCapability } from '../auth/capabilities';
 import { createSessionClient } from '../supabase/server';
-import { getMessages } from '../i18n';
 import type { Locale } from '../design/preferences';
 import {
   parseWorkoutDocumentV1,
@@ -76,6 +75,8 @@ export type AuthorizedWorkoutRevision = {
   plan_id: string;
   revision_number: number;
   plan_kind: string;
+  /** The name the plan had when this version was published. */
+  title?: string | null;
   content: unknown;
 };
 
@@ -186,7 +187,7 @@ export async function loadAuthorizedWorkoutExportPayload(
   // and must fail the "denies unpublished draft" integration test.
   const selected = await client
     .from('plan_revisions')
-    .select('id,workspace_id,plan_id,revision_number,plan_kind,content')
+    .select('id,workspace_id,plan_id,revision_number,plan_kind,title,content')
     .eq('id', revisionId)
     .eq('plan_kind', 'workout')
     .maybeSingle();
@@ -262,7 +263,7 @@ export async function loadAuthorizedWorkoutExportPayload(
 
     const payload = buildWorkoutExportPayload({
       plan: {
-        title: getMessages(locale)['workout.export.plan'],
+        title: revision.title,
         identity: String(revision.revision_number),
       },
       document,

@@ -246,7 +246,6 @@ export type InspectorProps = {
   d: DetailData;
   tr: Tr;
   today: number;
-  role: 'platform_owner' | 'workspace_owner';
   workspaceId: string;
   tab: DetailData['approval_state'];
   position: number;
@@ -255,14 +254,13 @@ export type InspectorProps = {
   onStep: (delta: number) => void;
   onClose: () => void;
   onRefresh: () => void;
-  onOpen: (kind: 'approve' | 'reject' | 'reconsider') => void;
+  onOpen: (kind: 'approve' | 'reject') => void;
 };
 
 export function Inspector({
   d,
   tr,
   today,
-  role,
   workspaceId,
   tab,
   position,
@@ -501,19 +499,15 @@ export function Inspector({
                 {t('review')}
               </Link>
             )}
-            {role === 'platform_owner' ? (
-              <button
-                type="button"
-                className="btn"
-                disabled={stale}
-                onClick={() => onOpen('reconsider')}
-              >
-                <Icon n="undo" c="s14" />
-                {t('reconsider')}
-              </button>
-            ) : (
-              <p className="fine">{t('rej_wo')}</p>
-            )}
+            <button
+              type="button"
+              className="btn primary big"
+              data-act="reconsider"
+              disabled={stale}
+              onClick={() => onOpen('approve')}
+            >
+              {t('again')}
+            </button>
           </>
         )}
       </div>

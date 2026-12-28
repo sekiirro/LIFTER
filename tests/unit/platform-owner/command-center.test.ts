@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   buildCommandCenter,
   buildTrend,
-  decisionCount,
   parsePeriod,
   partitionOf,
   shiftMonth,
@@ -221,21 +220,6 @@ describe('platform owner command center model', () => {
       'active',
     ]);
     expect(model.activeWorkspaceCount).toBe(1);
-  });
-
-  it('counts only ready attention items with a positive count as decisions', () => {
-    expect(
-      decisionCount([
-        { kind: 'fx', status: 'ready', count: 2, href: '/reports' },
-        { kind: 'approvals', status: 'ready', count: 0, href: '/x' },
-        {
-          kind: 'payroll',
-          status: 'waiting_backend',
-          gap: 'PO-BG-10',
-          href: '/payroll',
-        },
-      ]),
-    ).toBe(1);
   });
 
   it('parses periods and shifts months across years', () => {

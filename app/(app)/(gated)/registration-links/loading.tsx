@@ -1,10 +1,15 @@
 ﻿import { cookies } from 'next/headers';
 import { getMessages } from '../../../../lib/i18n/index';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
+import { OpeningLinks } from '../../../../components/po/links/LiveLinks';
+import { getCachedActor } from '../../../../lib/auth/actor';
 import { Skeleton } from '../../../../components/ds/Skeleton';
 import styles from '../../../../components/registration-links/links.module.css';
 
 export default async function Loading() {
+  // Each portal has its own page here, so each has its own way of opening.
+  if ((await getCachedActor())?.role === 'platform_owner')
+    return <OpeningLinks />;
   const m = getMessages(
     parseLocale((await cookies()).get(LOCALE_COOKIE)?.value),
   );

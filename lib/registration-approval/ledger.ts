@@ -21,6 +21,15 @@ export type LedgerEvent = {
   effective_on: string;
   recorded_at: string;
 };
+/** What a client added to move to a bigger package, and how much of it went back. */
+export type LedgerUpgrade = {
+  upgrade_id: string;
+  package_name: string | null;
+  amount_minor: string;
+  currency: string;
+  recorded_at: string;
+  refunded_minor: string;
+};
 export type LedgerRow = {
   client_id: string;
   subscription_id: string | null;
@@ -31,5 +40,7 @@ export type LedgerRow = {
   price_minor: string;
   currency: string;
   obligations: LedgerObligation[];
+  /** Left out by older samples. */
+  upgrades?: LedgerUpgrade[];
   events: LedgerEvent[];
 };

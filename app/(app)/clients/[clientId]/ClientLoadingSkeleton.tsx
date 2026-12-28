@@ -2,24 +2,21 @@
 
 import { useSearchParams } from 'next/navigation';
 import { RecordSkeleton } from '../../../../components/client-record/RecordSkeleton';
-import { NutritionLabSkeleton } from '../../../../components/plans/nutrition/lab/NutritionLabSkeleton';
+import { LabSkeleton } from '../../../../components/plans/nutrition/nx/Skeleton';
+import { WorkoutLabSkeleton } from '../../../../components/workout-lab/Skeleton';
+import type { Locale } from '../../../../lib/design/preferences';
 
-/**
- * P07-S10 / NAV-03: Renders the 3-panel lab skeleton when navigating to the
- * Workout or Nutrition Lab tab, and RecordSkeleton for other client-record tabs.
- */
-export function ClientLoadingSkeleton({ label }: { label: string }) {
-  const params = useSearchParams();
-  const tab = params.get('tab');
-  if (tab === 'workout' || tab === 'nutrition') {
-    return (
-      <NutritionLabSkeleton
-        label={label}
-        testId={
-          tab === 'workout' ? 'workout-lab-skeleton' : 'nutrition-lab-skeleton'
-        }
-      />
-    );
-  }
+/** What the client's page will be, before it is there: the lab of the tab that was asked for, or the record. */
+export function ClientLoadingSkeleton({
+  label,
+  locale,
+}: {
+  label: string;
+  locale: Locale;
+}) {
+  const tab = useSearchParams().get('tab');
+  if (tab === 'nutrition') return <LabSkeleton label={label} />;
+  if (tab === 'workout')
+    return <WorkoutLabSkeleton label={label} locale={locale} />;
   return <RecordSkeleton label={label} />;
 }

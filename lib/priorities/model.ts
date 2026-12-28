@@ -205,7 +205,6 @@ export type PriorityRow = {
   read: boolean;
   readAt: number | null;
   item?: PriorityItem;
-  platform?: { label: string; destination: string };
 };
 
 const CLIENT_ID =

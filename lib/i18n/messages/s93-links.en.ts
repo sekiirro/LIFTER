@@ -23,7 +23,7 @@ export const s93LinksEn = {
     'Copy it now. Once closed, only the details stay in history.',
   's93.rl.discardTitle': 'Close without copying?',
   's93.rl.discardHelp':
-    'You can?t recover the URL from history. It stays active until used or expired.',
+    'You can’t recover the URL from history. It stays active until used or expired.',
   's93.rl.returnLink': 'Back to link',
   's93.rl.discard': 'Close without copying',
   's93.rl.shareUnavailable':

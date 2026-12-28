@@ -22,6 +22,7 @@ import { AnatomySelector } from './AnatomySelector';
 import { BenchoRollingCounter } from './BenchoRollingCounter';
 import { BudgetPlanToggle } from './BudgetPlanToggle';
 import { ChoiceChips } from './ChoiceChips';
+import { DateChoice } from './DateChoice';
 import { DynamicGrowInput } from './DynamicGrowInput';
 import { ElasticBodyFatGallery } from './ElasticBodyFatGallery';
 import { GlassRadioGroup } from './GlassRadioGroup';
@@ -35,6 +36,7 @@ import { SegmentedChoice } from './SegmentedChoice';
 import { StatusPicker } from './StatusPicker';
 import { TagPreferenceInput } from './TagPreferenceInput';
 import { TimeRuler } from './TimeRuler';
+import styles from './IntakeControls.module.css';
 
 export type RegistryQuestion = FormQuestion & {
   title: { en: string; ar: string };
@@ -43,19 +45,7 @@ export type RegistryQuestion = FormQuestion & {
   optionDescriptions?: readonly { en: string; ar: string }[];
 };
 
-export function QuestionControlRegistry({
-  question,
-  companionQuestions = [],
-  value,
-  answers,
-  profileValue,
-  locale,
-  messages,
-  disabled,
-  onChange,
-  onCompanionChange,
-  onValidityChange,
-}: {
+type RegistryProps = {
   question: RegistryQuestion;
   companionQuestions?: readonly RegistryQuestion[];
   value: FormAnswer | undefined;
@@ -70,7 +60,52 @@ export function QuestionControlRegistry({
     value: FormAnswer | undefined,
   ) => void;
   onValidityChange?: (valid: boolean) => void;
+};
+
+/** "After meal 2", with the number kept in its own direction. */
+export function AfterMealLabel({
+  messages,
+  choice,
+}: {
+  messages: ReturnType<typeof getMessages>;
+  choice: string;
 }) {
+  const [before, after = ''] =
+    messages['forms.afterMealNumber'].split('{number}');
+  return (
+    <>
+      {before}
+      <Bidi dir="ltr">{choice.slice(5)}</Bidi>
+      {after}
+    </>
+  );
+}
+
+/**
+ * The one place a client's answer control is chosen and drawn. Intake, custom forms, check-ins, the staff
+ * studio's live phone and every preview render through here, so a control is improved once, for all of them.
+ */
+export function QuestionControlRegistry(props: RegistryProps) {
+  return (
+    <div className={styles.space} data-control-space="">
+      <QuestionControlFor {...props} />
+    </div>
+  );
+}
+
+function QuestionControlFor({
+  question,
+  companionQuestions = [],
+  value,
+  answers,
+  profileValue,
+  locale,
+  messages,
+  disabled,
+  onChange,
+  onCompanionChange,
+  onValidityChange,
+}: RegistryProps) {
   const pres = resolveQuestionPresentation(question);
   const label = question.title[locale];
 
@@ -107,6 +142,7 @@ export function QuestionControlRegistry({
         <TagPreferenceInput
           id={question.id}
           label={label}
+          labelHidden
           value={
             typeof value === 'string' && value.trim()
               ? value
@@ -168,7 +204,7 @@ export function QuestionControlRegistry({
         />
       );
     }
-    if (question.id === 'B04') {
+    if (pres.renderer === 'weightCounter') {
       return (
         <BenchoRollingCounter
           id={question.id}
@@ -197,6 +233,7 @@ export function QuestionControlRegistry({
         locale={locale}
         disabled={disabled}
         onChange={(next) => onChange(next)}
+        onValidityChange={onValidityChange}
       />
     );
   }
@@ -263,15 +300,7 @@ export function QuestionControlRegistry({
         disabled={disabled}
         formatLabel={(choice) => {
           if (choice.startsWith('meal-')) {
-            const [before, after = ''] =
-              messages['forms.afterMealNumber'].split('{number}');
-            return (
-              <>
-                {before}
-                <Bidi dir="ltr">{choice.slice(5)}</Bidi>
-                {after}
-              </>
-            );
+            return <AfterMealLabel messages={messages} choice={choice} />;
           }
           const idx = question.choices?.indexOf(choice) ?? -1;
           return idx >= 0
@@ -311,20 +340,20 @@ export function QuestionControlRegistry({
         />
       );
     }
+    if (pres.renderer === 'countScale') {
+      return (
+        <RatingScaleGroup
+          label={label}
+          value={typeof value === 'string' ? value : undefined}
+          choices={question.choices ?? []}
+          optionLabels={question.optionLabels}
+          locale={locale}
+          disabled={disabled}
+          onChange={(next) => onChange(next)}
+        />
+      );
+    }
     if (pres.renderer === 'radio3d') {
-      if (question.id === 'T03') {
-        return (
-          <RatingScaleGroup
-            label={label}
-            value={typeof value === 'string' ? value : undefined}
-            choices={question.choices ?? []}
-            optionLabels={question.optionLabels}
-            locale={locale}
-            disabled={disabled}
-            onChange={(next) => onChange(next)}
-          />
-        );
-      }
       return (
         <Radio3DGroup
           label={label}
@@ -337,20 +366,20 @@ export function QuestionControlRegistry({
         />
       );
     }
+    if (pres.renderer === 'glassOptions') {
+      return (
+        <GlassRadioGroup
+          label={label}
+          choices={question.choices ?? []}
+          optionLabels={question.optionLabels}
+          value={typeof value === 'string' ? value : undefined}
+          locale={locale}
+          disabled={disabled}
+          onChange={(next) => onChange(next)}
+        />
+      );
+    }
     if (pres.renderer === 'segmented') {
-      if (question.id === 'N10') {
-        return (
-          <GlassRadioGroup
-            label={label}
-            choices={question.choices ?? []}
-            optionLabels={question.optionLabels}
-            value={typeof value === 'string' ? value : undefined}
-            locale={locale}
-            disabled={disabled}
-            onChange={(next) => onChange(next)}
-          />
-        );
-      }
       return (
         <SegmentedChoice
           label={label}
@@ -452,11 +481,11 @@ export function QuestionControlRegistry({
         otherCompanion && Array.isArray(answers[otherCompanion.id])
           ? (answers[otherCompanion.id] as readonly string[])
           : [];
-      const isFreeEntryExerciseTags =
-        question.id === 'T07.liked' || question.id === 'T07.disliked';
-      const otherIsFreeEntryExerciseTags =
-        otherCompanion?.id === 'T07.liked' ||
-        otherCompanion?.id === 'T07.disliked';
+      const freeEntry = pres.freeEntry === true;
+      const otherPres = otherCompanion
+        ? resolveQuestionPresentation(otherCompanion)
+        : undefined;
+      const otherFreeEntry = otherPres?.freeEntry === true;
       return (
         <div
           style={{
@@ -469,13 +498,12 @@ export function QuestionControlRegistry({
           <TagPreferenceInput
             id={question.id}
             label={label}
+            labelHidden={!otherCompanion}
             value={selected}
             otherList={otherList}
             tone={pres.tone ?? 'positive'}
-            autocompleteSource={
-              isFreeEntryExerciseTags ? undefined : pres.autocompleteSource
-            }
-            freeEntryOnly={isFreeEntryExerciseTags}
+            autocompleteSource={freeEntry ? undefined : pres.autocompleteSource}
+            freeEntryOnly={freeEntry}
             locale={locale}
             disabled={disabled}
             onChange={(next) => onChange(next)}
@@ -486,16 +514,11 @@ export function QuestionControlRegistry({
               label={otherCompanion.title[locale]}
               value={otherList}
               otherList={selected}
-              tone={
-                resolveQuestionPresentation(otherCompanion).tone ?? 'negative'
-              }
+              tone={otherPres?.tone ?? 'negative'}
               autocompleteSource={
-                otherIsFreeEntryExerciseTags
-                  ? undefined
-                  : resolveQuestionPresentation(otherCompanion)
-                      .autocompleteSource
+                otherFreeEntry ? undefined : otherPres?.autocompleteSource
               }
-              freeEntryOnly={otherIsFreeEntryExerciseTags}
+              freeEntryOnly={otherFreeEntry}
               locale={locale}
               disabled={disabled}
               onChange={(next) => onCompanionChange(otherCompanion.id, next)}
@@ -532,13 +555,12 @@ export function QuestionControlRegistry({
 
   if (question.type === 'date') {
     return (
-      <input
-        type="date"
-        dir="ltr"
-        aria-label={label}
+      <DateChoice
+        label={label}
+        value={typeof value === 'string' ? value : undefined}
+        locale={locale}
         disabled={disabled}
-        value={typeof value === 'string' ? value : ''}
-        onChange={(e) => onChange(e.currentTarget.value)}
+        onChange={(next) => onChange(next)}
       />
     );
   }

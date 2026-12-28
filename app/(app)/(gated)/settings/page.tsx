@@ -2,6 +2,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { EmptyState } from '../../../../components/ui/States';
 import { SettingsView } from '../../../../components/settings/SettingsView';
+import { LiveSettings } from '../../../../components/po/settings/LiveSettings';
 import { requireActor } from '../../../../lib/auth/actor';
 import { createSupabaseBrandingRepository } from '../../../../lib/branding/repository';
 import { filterBrandingWorkspaces } from '../../../../lib/branding/workspaces';
@@ -21,6 +22,7 @@ import type { Actor } from '../../../../lib/auth/authorize';
 import {
   publishSettingsBrandingAction,
   saveSettingsBrandingAction,
+  takePublishedBrandingAction,
 } from '../../settings/actions';
 
 export default async function SettingsPage({
@@ -31,8 +33,8 @@ export default async function SettingsPage({
   const actor = await requireActor();
   if (actor.role === 'trainer')
     return renderTrainerSettings(actor, searchParams);
-  if (actor.role !== 'workspace_owner' && actor.role !== 'platform_owner')
-    notFound();
+  if (actor.role === 'platform_owner') return <LiveSettings />;
+  if (actor.role !== 'workspace_owner') notFound();
 
   const store = await cookies();
   const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
@@ -79,11 +81,14 @@ export default async function SettingsPage({
   const workspaceId = requested ?? workspaces[0]!.id;
 
   const repository = createSupabaseBrandingRepository(client);
-  let draft;
-  let current;
+  let draft: Awaited<ReturnType<typeof repository.getDraft>> | null = null;
+  let current: Awaited<
+    ReturnType<typeof repository.getCurrentPublication>
+  > | null = null;
   try {
+    /* The person's own draft. Whatever they did not change themselves is what is published now. */
     [draft, current] = await Promise.all([
-      repository.getDraft(workspaceId),
+      repository.openDraft(workspaceId),
       repository.getCurrentPublication(workspaceId),
     ]);
   } catch {
@@ -97,7 +102,6 @@ export default async function SettingsPage({
       theme={theme}
       workspaceId={workspaceId}
       workspaces={workspaces}
-      platformOwner={actor.role === 'platform_owner'}
       initial={{
         revision: draft?.revision ?? 0,
         nameAr: draft?.fields.names.ar ?? '',
@@ -123,6 +127,7 @@ export default async function SettingsPage({
       actions={{
         save: saveSettingsBrandingAction,
         publish: publishSettingsBrandingAction,
+        take: takePublishedBrandingAction,
       }}
     />
   );

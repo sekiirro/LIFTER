@@ -7,6 +7,7 @@ import type { Actor } from '../auth/authorize';
 import { createSessionClient } from '../supabase/server';
 import type { FollowupStatus, FormStatus } from '../workforce/types';
 import type { TrainerCheckinRow } from '../workforce/types';
+import { markRejected } from '../workforce/checkins';
 
 export type ReviewRow = {
   assignmentId: string;
@@ -20,6 +21,8 @@ export type ReviewRow = {
   formStatus: FormStatus;
   followupStatus: FollowupStatus;
   answers: Record<string, unknown> | null;
+  /** Why the platform owner did not accept the review, if they did not. */
+  rejected?: string | null;
 };
 
 export type ReviewData =
@@ -46,7 +49,13 @@ export async function loadTrainerReview(
       p_offset: offset,
     });
     if (error || !Array.isArray(data)) return { status: 'error', now };
-    raw.push(...(data as TrainerCheckinRow[]));
+    const page = await markRejected(
+      client,
+      workspaceId,
+      data as TrainerCheckinRow[],
+    );
+    if (!page) return { status: 'error', now };
+    raw.push(...page);
     if (data.length < 100) break;
   }
   return {
@@ -64,6 +73,7 @@ export async function loadTrainerReview(
       formStatus: r.form_status,
       followupStatus: r.followup_status,
       answers: r.answer_history?.at(-1)?.answers ?? null,
+      rejected: r.rejected_reason ?? null,
     })),
   };
 }

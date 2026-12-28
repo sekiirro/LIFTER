@@ -74,17 +74,80 @@ export type PlatformPaymentQueue = {
   totals: Array<{ currency: string; count: number; amount_minor: string }>;
 };
 
-export type PlatformClientDirectory = {
-  items: Array<{
-    client_id: string;
-    name: string | null;
+/** Three counts of the same wait. Each screen names the one it shows; they are not meant to be equal. */
+export type PlatformFxWaiting = {
+  /** Collections without a rate: what Priorities, the bell and the Dashboard queue count. */
+  payments: number;
+  corrections: number;
+  refunds: number;
+  /** Every line left out of the EGP totals, refunds included: what sits beside a converted amount. */
+  transactions: number;
+  /** Distinct currency and day. null when some line has no known rate day. */
+  missing_rates: number | null;
+  since: string | null;
+  rates: Array<{
+    currency: string;
+    day: string;
+    payments: number;
+    transactions: number;
+  }>;
+  workspaces: Array<{
+    workspace_id: string;
+    payments: number;
+    transactions: number;
+    since: string;
+  }>;
+};
+
+type CurrencyCount = { currency: string; count: number; amount_minor: string };
+export type PlatformDueCalendar = {
+  /** Today in Cairo. */
+  as_of: string;
+  horizon_days: number;
+  days: Array<CurrencyCount & { due_on: string }>;
+  upcoming: CurrencyCount[];
+  overdue: CurrencyCount[];
+  oldest_due_on: string | null;
+  workspaces: Array<{
     workspace_id: string;
     workspace_name: string;
-    trainer_user_id: string | null;
-    trainer_name: string | null;
-    status: string;
+    overdue_count: number;
+    oldest_due_on: string | null;
+    overdue: CurrencyCount[];
+    upcoming_count: number;
+    upcoming: CurrencyCount[];
   }>;
-  next_cursor: { name: string; id: string } | null;
+};
+
+/** Workspaces that are not listed have no limit set. */
+export type PlatformCapacity = {
+  workspaces: Array<{
+    workspace_id: string;
+    seats: Array<{
+      kind: 'clients' | 'trainers' | 'sales';
+      used: number;
+      limit: number | null;
+    }>;
+  }>;
+};
+
+export type PlatformMonthPoint = {
+  clients: number;
+  egp_minor: string;
+  fx_waiting: number;
+};
+export type PlatformMonthRow = {
+  now: PlatformMonthPoint;
+  previous: PlatformMonthPoint;
+  /** The month before at the same day and time. null when the month on screen is closed. */
+  same_point: PlatformMonthPoint | null;
+};
+export type PlatformMonthCompare = {
+  month: string;
+  previous_month: string;
+  running: boolean;
+  platform: PlatformMonthRow;
+  workspaces: Array<PlatformMonthRow & { workspace_id: string }>;
 };
 
 type RpcStatus = { status?: string };
@@ -121,9 +184,15 @@ function result<T>(
 export async function loadPlatformClientCounts(input: {
   monthStart: string;
   workspaceId?: string | null;
+  /** How many workspaces come back, largest first. The totals always cover all of them. */
+  workspaces?: number;
 }): Promise<PlatformReadResult<PlatformClientCounts>> {
   if (
     !/^\d{4}-\d{2}-01$/.test(input.monthStart) ||
+    (input.workspaces != null &&
+      (!Number.isInteger(input.workspaces) ||
+        input.workspaces < 1 ||
+        input.workspaces > 1000)) ||
     (input.workspaceId != null && !UUID.test(input.workspaceId))
   )
     return { status: 'invalid_input' };
@@ -131,7 +200,7 @@ export async function loadPlatformClientCounts(input: {
   if (auth.status !== 'ok') return auth;
   const { data, error } = await auth.client.rpc('po_platform_client_counts', {
     p_month_start: input.monthStart,
-    p_workspace_limit: 10,
+    p_workspace_limit: input.workspaces ?? 10,
     p_workspace_id: input.workspaceId ?? null,
     p_expiring_hours: 336,
   });
@@ -192,41 +261,99 @@ export async function loadPlatformPaymentQueue(input: {
   return result(error, data);
 }
 
-export async function searchPlatformClients(input: {
-  search?: string;
+/**
+ * Every payment due on one day, a page at a time. The queue runs forward from a cursor, so one day is what
+ * follows the last possible row of the day before it.
+ */
+export async function loadPlatformPaymentsOfDay(input: {
+  day: string;
+  today: string;
   workspaceId?: string | null;
-  trainerId?: string | null;
-  unassigned?: boolean;
   limit?: number;
-  cursor?: { name: string; id: string } | null;
-}): Promise<PlatformReadResult<PlatformClientDirectory>> {
+  cursor?: { dueOn: string; id: string } | null;
+}): Promise<PlatformReadResult<PlatformPaymentQueue>> {
+  const at = Date.parse(input.day);
+  const ahead = Math.round((at - Date.parse(input.today)) / 86_400_000);
+  if (!Number.isInteger(ahead) || ahead < 0 || ahead > 365)
+    return { status: 'invalid_input' };
+  const read = await loadPlatformPaymentQueue({
+    status: 'upcoming',
+    workspaceId: input.workspaceId,
+    limit: input.limit ?? 100,
+    horizonDays: Math.max(1, ahead),
+    cursor: input.cursor ?? {
+      dueOn: new Date(at - 86_400_000).toISOString().slice(0, 10),
+      id: 'ffffffff-ffff-4fff-bfff-ffffffffffff',
+    },
+  });
+  if (read.status !== 'ok') return read;
+  const items = read.data.items.filter((row) => row.due_on === input.day);
+  return {
+    status: 'ok',
+    data: {
+      ...read.data,
+      items,
+      next_cursor:
+        items.length === read.data.items.length ? read.data.next_cursor : null,
+    },
+  };
+}
+
+export async function loadPlatformFxWaiting(
+  input: { workspaceId?: string | null; monthStart?: string | null } = {},
+): Promise<PlatformReadResult<PlatformFxWaiting>> {
   if (
-    (input.search != null && input.search.length > 100) ||
     (input.workspaceId != null && !UUID.test(input.workspaceId)) ||
-    (input.trainerId != null && !UUID.test(input.trainerId)) ||
-    (input.unassigned === true && input.trainerId != null) ||
-    (input.limit != null &&
-      (!Number.isInteger(input.limit) ||
-        input.limit < 1 ||
-        input.limit > 100)) ||
-    (input.cursor != null &&
-      (input.cursor.name.length > 400 || !UUID.test(input.cursor.id))) ||
-    (input.unassigned != null && typeof input.unassigned !== 'boolean')
+    (input.monthStart != null && !/^\d{4}-\d{2}-01$/.test(input.monthStart))
   )
     return { status: 'invalid_input' };
   const auth = await poClient();
   if (auth.status !== 'ok') return auth;
-  const { data, error } = await auth.client.rpc(
-    'po_platform_client_directory',
-    {
-      p_search: input.search ?? null,
-      p_workspace_id: input.workspaceId ?? null,
-      p_trainer_id: input.trainerId ?? null,
-      p_unassigned: input.unassigned ?? false,
-      p_limit: input.limit ?? 25,
-      p_cursor_name: input.cursor?.name ?? null,
-      p_cursor_id: input.cursor?.id ?? null,
-    },
-  );
+  const { data, error } = await auth.client.rpc('po_platform_fx_waiting', {
+    p_workspace_id: input.workspaceId ?? null,
+    p_month_start: input.monthStart ?? null,
+  });
+  return result(error, data);
+}
+
+export async function loadPlatformDueCalendar(
+  input: { workspaceId?: string | null; horizonDays?: number } = {},
+): Promise<PlatformReadResult<PlatformDueCalendar>> {
+  if (
+    (input.workspaceId != null && !UUID.test(input.workspaceId)) ||
+    (input.horizonDays != null &&
+      (!Number.isInteger(input.horizonDays) ||
+        input.horizonDays < 1 ||
+        input.horizonDays > 365))
+  )
+    return { status: 'invalid_input' };
+  const auth = await poClient();
+  if (auth.status !== 'ok') return auth;
+  const { data, error } = await auth.client.rpc('po_platform_due_calendar', {
+    p_workspace_id: input.workspaceId ?? null,
+    p_horizon_days: input.horizonDays ?? 14,
+  });
+  return result(error, data);
+}
+
+export async function loadPlatformCapacity(): Promise<
+  PlatformReadResult<PlatformCapacity>
+> {
+  const auth = await poClient();
+  if (auth.status !== 'ok') return auth;
+  const { data, error } = await auth.client.rpc('po_platform_capacity');
+  return result(error, data);
+}
+
+export async function loadPlatformMonthCompare(input: {
+  monthStart: string;
+}): Promise<PlatformReadResult<PlatformMonthCompare>> {
+  if (!/^\d{4}-\d{2}-01$/.test(input.monthStart))
+    return { status: 'invalid_input' };
+  const auth = await poClient();
+  if (auth.status !== 'ok') return auth;
+  const { data, error } = await auth.client.rpc('po_platform_month_compare', {
+    p_month_start: input.monthStart,
+  });
   return result(error, data);
 }

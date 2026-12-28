@@ -80,6 +80,7 @@ import { TrainerBell } from './TrainerBell';
 import { TrainerPalette } from './TrainerPalette';
 import { ShortcutSheet } from './ShortcutSheet';
 import { ReleaseHost } from '../../releases/ReleaseHost';
+import { NewsCount, NewsEntry } from '../../releases/whats-new/Entry';
 import {
   GO_KEYS,
   GO_WINDOW_MS,
@@ -130,7 +131,7 @@ export function TrainerShell({
   const selected = params.get('workspace');
   const workspace =
     workspaces.find((entry) => entry.id === selected) ?? workspaces[0];
-  const active = activeTpDestination(pathname, params.get('tab'));
+  const active = activeTpDestination(pathname);
   const [moreOpen, setMoreOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -289,6 +290,7 @@ export function TrainerShell({
                                   <Link
                                     href={href(key)}
                                     aria-current={isActive ? 'page' : undefined}
+                                    data-tour={`tp-nav-${key.toLowerCase()}`}
                                   />
                                 }
                                 isActive={isActive}
@@ -400,6 +402,7 @@ export function TrainerShell({
                   return {
                     label: t[key],
                     href: href(key),
+                    tour: `tp-nav-${key.toLowerCase()}`,
                     icon:
                       key === 'today' ? (
                         NimbusIcons.home
@@ -411,7 +414,12 @@ export function TrainerShell({
                 }),
                 {
                   label: t.more,
-                  icon: <Ellipsis size={20} aria-hidden />,
+                  icon: (
+                    <span className="relative grid place-items-center">
+                      <Ellipsis size={20} aria-hidden />
+                      <NewsCount className="wn-on-tab" />
+                    </span>
+                  ),
                   fx: 'drop',
                   expanded: moreOpen,
                   onPress: () => setMoreOpen(true),
@@ -460,6 +468,11 @@ export function TrainerShell({
                   </section>
                 );
               })}
+              <NewsEntry
+                size={19}
+                onOpen={() => setMoreOpen(false)}
+                className="tp-sheet-link w-full text-start"
+              />
               {settingsHref ? (
                 <ul className="m-0 grid list-none gap-0.5 p-0">
                   <li>

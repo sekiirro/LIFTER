@@ -1,26 +1,28 @@
 import { notFound } from 'next/navigation';
+import { LiveDaylight } from '../../../../components/po/daylight/LiveDaylight';
 import { requireActor } from '../../../../lib/auth/actor';
-import { loadWorkspaceDirectory } from '../../../../lib/platform-owner/workspaces.server';
-import { parseDirectoryQuery } from '../../../../lib/platform-owner/workspaces';
-import { WorkspaceDirectory } from '../../../../components/po/workspaces/WorkspaceDirectory';
+import { askFrom } from '../../../../lib/platform-owner/directory';
+import { readFirst } from '../../../../lib/platform-owner/directory.server';
+import { isUuid } from '../../../../lib/registration-links/validation';
 
-/** Platform workspace directory (prompt3 P5-1): server-paged search / sort over every workspace. */
+type Search = Record<string, string | string[] | undefined>;
+
+/** Every workspace of the platform: found, compared, opened, changed and created in one place. */
 export default async function WorkspacesPage({
   searchParams,
 }: {
-  searchParams?: Promise<{
-    q?: string | string[];
-    sort?: string | string[];
-    page?: string | string[];
-    status?: string | string[];
-  }>;
+  searchParams?: Promise<Search>;
 } = {}) {
   const actor = await requireActor();
   if (actor.role !== 'platform_owner') notFound();
-  const query = parseDirectoryQuery((await searchParams) ?? {});
-  const result = await loadWorkspaceDirectory(query);
-  if (result.status === 'not_permitted') notFound();
-  // A failed read is a fetch error (route error boundary with retry), never an empty list.
-  if (result.status !== 'ok') throw new Error('workspaces_read_failed');
-  return <WorkspaceDirectory directory={result.directory} />;
+  const params = (await searchParams) ?? {};
+  const { by, q, only } = askFrom(params);
+  /* Links from elsewhere name one by `workspace`, the page itself by `open`. */
+  const one = params.open ?? params.workspace;
+  return (
+    <LiveDaylight
+      start={await readFirst(params, isUuid(one) ? one : null)}
+      view={{ by, q, only }}
+    />
+  );
 }

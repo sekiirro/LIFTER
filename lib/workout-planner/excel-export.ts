@@ -166,7 +166,7 @@ export function buildWorkoutWorkbook(
   const workbook = new Workbook();
   workbook.creator = 'LIFTER';
   const metaRows: string[][] = [
-    [labels.plan, payload.planTitle],
+    [labels.plan, payload.planTitle ?? messages['workout.export.plan']],
     [labels.plan, payload.planIdentity],
   ];
   if (payload.planNotes !== undefined)

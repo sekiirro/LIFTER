@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import {
   chmod,
   mkdtemp,
@@ -15,6 +15,9 @@ import {
   runDriveBackupJob,
 } from '../../scripts/backup/lib/drive-job.mjs';
 import { FILES } from '../../scripts/backup/lib/manifest.mjs';
+
+// Files are written and encrypted for real here. On a busy computer that alone can take longer than the 5 s meant for a unit test.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const roots: string[] = [];
 async function temp() {

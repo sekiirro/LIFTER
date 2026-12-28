@@ -13,6 +13,7 @@
 
 import {
   computeAlternativeValues,
+  computeDayVariantTotals,
   displayCalories,
   displayMacroGrams,
   snapshotMapKey,
@@ -59,6 +60,8 @@ export const NUTRITION_PROMPT_LABELS = {
     totals: 'totals',
     mealTotals: 'meal',
     dayTotals: 'day',
+    trainingOnly: 'training days only',
+    restDayTotals: 'rest day totals',
     foodNotes: 'food-notes',
     mealNotes: 'meal-notes',
     documentNotes: 'document-notes',
@@ -79,6 +82,8 @@ export const NUTRITION_PROMPT_LABELS = {
     totals: 'الإجمالي',
     mealTotals: 'إجمالي الوجبة',
     dayTotals: 'إجمالي اليوم',
+    trainingOnly: 'لأيام التمرين بس',
+    restDayTotals: 'إجمالي يوم الراحة',
     foodNotes: 'ملاحظات الأكل',
     mealNotes: 'ملاحظات الوجبة',
     documentNotes: 'ملاحظات الخطة',
@@ -276,7 +281,9 @@ export function planContentText(
       lines.push(`${L.day} ${group.dayIndex} ${groupDayType}`.trimEnd());
     }
     for (const meal of group.meals) {
-      lines.push(`${L.meal} ${meal.id} ${meal.name.en}`);
+      const trainingOnlyTag =
+        meal.trainingOnly === true ? ` (${L.trainingOnly})` : '';
+      lines.push(`${L.meal} ${meal.id} ${meal.name.en}${trainingOnlyTag}`);
       if (meal.note !== null) lines.push(`${L.mealNotes}: ${meal.note}`);
       if (meal.recipeUrl !== null) {
         lines.push(`${L.recipe}: ${meal.recipeUrl}`);
@@ -338,6 +345,13 @@ export function planContentText(
             : `${L.dayTotals} ${group.dayIndex} ${macroTotals(dayValues)}`,
         );
       }
+    }
+    const variants = computeDayVariantTotals(
+      group.meals,
+      projection.selectedValues?.meals ?? projection.computedValues.meals,
+    );
+    if (variants.hasTrainingOnly) {
+      lines.push(`${L.restDayTotals} ${macroTotals(variants.rest)}`);
     }
   }
   const totals =

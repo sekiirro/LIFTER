@@ -172,6 +172,7 @@ export async function processClientSignup(
       case 'invalid':
       case 'complete':
       case 'unavailable':
+      case 'workspace_full':
         return signupResult(signup.status, input.locale);
       case 'username_unavailable':
         return signupResult('invalid_input', input.locale, ['username']);

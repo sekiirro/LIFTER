@@ -108,10 +108,7 @@ export default async function ClientWorkoutPage({
     return frame(<PlanState locale={locale} kind="error" />);
 
   const { payload } = view;
-  const title =
-    payload.planTitle && payload.planTitle !== m['workout.export.plan']
-      ? payload.planTitle
-      : t('today.workout.title');
+  const title = payload.planTitle ?? t('today.workout.title');
   const notes = [payload.planNotes, payload.documentNotes].filter(
     (n): n is string => Boolean(n && n.trim()),
   );

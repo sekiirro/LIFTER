@@ -29,7 +29,6 @@ describe('registration approval message parity and semantics', () => {
       'registrationApproval.confirmPayment',
       'registrationApproval.paymentDate',
       'registrationApproval.correct',
-      'registrationApproval.reconsider',
     ] as const) {
       expect(ar[key]).toBeTruthy();
       expect(en[key]).toBeTruthy();

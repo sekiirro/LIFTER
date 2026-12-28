@@ -6,6 +6,8 @@ import { parseHex } from '../design/color';
 import type {
   DocumentColorMode,
   DocumentConfig,
+  DocumentDesignId,
+  DocumentEdition,
   DocumentLocaleMode,
   DocumentSlotConfig,
   DocumentTemplateId,
@@ -15,14 +17,20 @@ export const VALID_TEMPLATE_IDS = ['pulse', 'spectrum', 'elite'] as const;
 export const VALID_COLOR_MODES = ['workspace', 'template', 'custom'] as const;
 export const VALID_LOCALE_MODES = ['client', 'en', 'ar'] as const;
 
+/**
+ * LIFTER's book: what a workspace has until somebody publishes. Always the current edition (owner decision, 2026-12-25);
+ * a workspace that did publish keeps its own row, and with it the edition it was published in.
+ */
 export const DEFAULT_DOCUMENT_CONFIG: DocumentConfig = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   nutrition: {
+    edition: 2,
     templateId: 'pulse',
     colorMode: 'workspace',
     accentColor: null,
   },
   workout: {
+    edition: 2,
     templateId: 'pulse',
     colorMode: 'workspace',
     accentColor: null,
@@ -53,9 +61,46 @@ function isLocaleMode(value: unknown): value is DocumentLocaleMode {
   );
 }
 
-function parseSlot(value: unknown): DocumentSlotConfig | null {
+const ARTWORK = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
+export const isOwnDesign = (id: DocumentDesignId): id is 'own' => id === 'own';
+
+function parseSlot(value: unknown, version: 1 | 2): DocumentSlotConfig | null {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const rec = value as Record<string, unknown>;
+  if ((value as Record<string, unknown>).templateId === 'own')
+    return version === 2 ? parseOwn(value as Record<string, unknown>) : null;
+  const { edition, ...rec } = value as Record<string, unknown>;
+  if (version === 1 ? edition !== undefined : edition !== 1 && edition !== 2)
+    return null;
+  const slot = parseSlotBody(rec);
+  return slot && version === 2
+    ? { edition: edition as DocumentEdition, ...slot }
+    : slot;
+}
+
+/** An own design names its pictures and nothing else: its colours are in them. */
+function parseOwn(rec: Record<string, unknown>): DocumentSlotConfig | null {
+  if (
+    Object.keys(rec).sort().join(',') !==
+      'accentColor,artwork,colorMode,edition,templateId' ||
+    rec.edition !== 2 ||
+    rec.colorMode !== 'workspace' ||
+    rec.accentColor !== null ||
+    typeof rec.artwork !== 'string' ||
+    !ARTWORK.test(rec.artwork)
+  )
+    return null;
+  return {
+    edition: 2,
+    templateId: 'own',
+    colorMode: 'workspace',
+    accentColor: null,
+    artwork: rec.artwork,
+  };
+}
+
+function parseSlotBody(
+  rec: Record<string, unknown>,
+): DocumentSlotConfig | null {
   const keys = Object.keys(rec).sort();
   if (keys.join(',') !== 'accentColor,colorMode,templateId') return null;
   if (!isValidTemplateId(rec.templateId) || !isColorMode(rec.colorMode))
@@ -89,20 +134,33 @@ export function validateDocumentConfig(value: unknown): DocumentConfig | null {
   ) {
     return null;
   }
-  if (rec.schemaVersion !== 1) return null;
-  const nutrition = parseSlot(rec.nutrition);
-  const workout = parseSlot(rec.workout);
+  if (rec.schemaVersion !== 1 && rec.schemaVersion !== 2) return null;
+  const nutrition = parseSlot(rec.nutrition, rec.schemaVersion);
+  const workout = parseSlot(rec.workout, rec.schemaVersion);
   if (!nutrition || !workout) return null;
   if (typeof rec.useWorkspaceLogo !== 'boolean') return null;
   if (typeof rec.showCover !== 'boolean') return null;
   if (!isLocaleMode(rec.localeMode)) return null;
   return {
-    schemaVersion: 1,
+    schemaVersion: rec.schemaVersion,
     nutrition,
     workout,
     useWorkspaceLogo: rec.useWorkspaceLogo,
     showCover: rec.showCover,
     localeMode: rec.localeMode,
+  };
+}
+
+/**
+ * The same choices, on the current artwork. What the studio edits and saves: publishing it is what moves a workspace's
+ * books to the current edition.
+ */
+export function onCurrentEdition(config: DocumentConfig): DocumentConfig {
+  return {
+    ...config,
+    schemaVersion: 2,
+    nutrition: { ...config.nutrition, edition: 2 },
+    workout: { ...config.workout, edition: 2 },
   };
 }
 

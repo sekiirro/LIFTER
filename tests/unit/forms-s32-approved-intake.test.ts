@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createMockFormsStaffAdapter } from '../../lib/forms/mock-staff-adapter';
 import { resolveFormLabel } from '../../lib/forms/types';
 import { validateFormDefinition } from '../../lib/forms/validation';
 import { getMessages } from '../../lib/i18n';
@@ -54,7 +53,7 @@ describe('S32-PO-5/PO-8 intake starter controls', () => {
     expect(question('N08').label.en).toBe('What’s your food budget?');
   });
 
-  it('uses the PO-approved exact T03 labels in both locales', async () => {
+  it('uses the PO-approved exact T03 labels in both locales', () => {
     expect(question('T03').choices).toEqual(['2', '3', '4', '5', '6']);
     expect(
       question('T03').optionLabels.map((item: { en: string }) => item.en),
@@ -62,11 +61,6 @@ describe('S32-PO-5/PO-8 intake starter controls', () => {
     expect(
       question('T03').optionLabels.map((item: { ar: string }) => item.ar),
     ).toEqual(['2', '3', '4', '5', '6']);
-    const result = await createMockFormsStaffAdapter().publish(
-      'po',
-      'your-first-step',
-    );
-    expect(result.status).toBe('ok');
   });
 
   it('derives meal timing from the selected count and retains the same N08 prompt', () => {

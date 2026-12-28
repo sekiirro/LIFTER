@@ -30,6 +30,10 @@ function modeVars(mode) {
     lines.push(`--${k}: ${v};`);
   for (const [k, v] of Object.entries(T.tint[mode]))
     lines.push(`--${k}: ${v};`);
+  for (const [k, v] of Object.entries(T.light[mode]))
+    lines.push(`--${k}: ${v};`);
+  for (const [k, v] of Object.entries(T.macro[mode]))
+    lines.push(`--${k}: ${v};`);
   const text = mode === 'light' ? 'textLight' : 'textDark';
   for (const k of sysKeys) {
     lines.push(`--sys-${k}: ${T.system[k][mode]};`);
@@ -394,7 +398,7 @@ emit(
 emit(
   'app/design/legacy-aliases.css',
   `${BANNER}/* TRANSITIONAL: names read by pages that are not rebuilt yet. Each resolves to a canonical Apple token.
-   No Lime, no glass, no old palette. Removed page by page. */
+   Removed page by page. */
 :root {
   ${Object.entries(T.legacyAliases)
     .map(([k, v]) => `${k}: ${v.startsWith('--') ? `var(${v})` : v};`)

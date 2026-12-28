@@ -82,7 +82,24 @@ export function TrainerShowcaseMe() {
         currency: 'EGP',
         incentives: fresh ? null : '1500.00',
         deductions: fresh ? null : '250.00',
+        points: null,
       },
+      reasons: fresh
+        ? []
+        : [
+            {
+              amountMinor: '150000',
+              currency: 'EGP',
+              reason: 'Covered Hana’s clients for ten days',
+              on: '2026-12-12',
+            },
+            {
+              amountMinor: '-25000',
+              currency: 'EGP',
+              reason: 'Missed two calls',
+              on: '2026-12-18',
+            },
+          ],
     };
   }, [now, scenario, locale]);
   if (!data) return <TodaySkeleton />;

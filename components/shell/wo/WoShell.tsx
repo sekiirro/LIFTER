@@ -36,6 +36,7 @@ import type { ShellProfile, WorkspaceOption } from './types';
 import { WoSidebar } from './WoSidebar';
 import './wo-shell.css';
 import { ReleaseHost } from '../../releases/ReleaseHost';
+import { NewsCount, NewsEntry } from '../../releases/whats-new/Entry';
 
 const tabKeys = ['home', 'priority', 'clients', 'revenue'] as const;
 const tabSet = new Set<OwnerDestination>(tabKeys);
@@ -145,6 +146,7 @@ export function WoShell({
       href: ownerHref(key, workspace?.id),
       icon: key === 'home' ? NimbusIcons.home : <Icon size={18} aria-hidden />,
       fx: tabFx[key] ?? 'pop',
+      tour: `wo-nav-${key}`,
     };
   };
   const moreGroups = ownerSidebarGroups(actorRole, workspace?.id)
@@ -224,7 +226,12 @@ export function WoShell({
               ...tabKeys.map((key) => tabItem(key)),
               {
                 label: m['wo.more'],
-                icon: <Ellipsis size={20} aria-hidden />,
+                icon: (
+                  <span className="relative grid place-items-center">
+                    <Ellipsis size={20} aria-hidden />
+                    <NewsCount className="wn-on-tab" />
+                  </span>
+                ),
                 fx: 'drop',
                 expanded: moreOpen,
                 onPress: () => setMoreOpen(true),
@@ -266,6 +273,13 @@ export function WoShell({
               </ul>
             ))}
             <ul className="m-0 list-none space-y-0.5 p-0">
+              <li>
+                <NewsEntry
+                  icon={false}
+                  onOpen={() => setMoreOpen(false)}
+                  className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-start text-body text-label hover:bg-fill-quaternary"
+                />
+              </li>
               <li>
                 <Link
                   href={ownerHref('settings', workspace?.id)}

@@ -282,7 +282,7 @@ export function RevenueOverview({
     Object.keys(data.packages).length === 0
   ) {
     return (
-      <div className="rvx" data-rvx>
+      <main className="rvx" data-rvx>
         <div
           className="wsempty"
           style={{
@@ -331,7 +331,7 @@ export function RevenueOverview({
             </Link>
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
@@ -341,7 +341,7 @@ export function RevenueOverview({
       data-rvx
       dir={isRtl ? 'rtl' : 'ltr'}
     >
-      <div className="main">
+      <main className="main">
         <PageHeader
           className="head"
           icon={<ChartNoAxesCombined />}
@@ -597,7 +597,7 @@ export function RevenueOverview({
             <Commissions data={data} t={t} num={num} label={label} />
           </div>
         )}
-      </div>
+      </main>
       <Tip tip={tipApi.tip} />
       <div
         className={`toast ${toast ? 'show' : ''}`}

@@ -18,11 +18,6 @@ import {
   UploadCardView,
   type UploadCardStatus,
 } from '../../components/ui/UploadCard';
-import {
-  applyBrandingAssetResult,
-  BrandingUploadManager,
-  type BrandingUploadManagerState,
-} from '../../components/branding/BrandingUploadManager';
 
 function renderCard(
   role: 'logo' | 'banner',
@@ -237,105 +232,5 @@ describe('Upload Card hardening states and keyboard contract', () => {
       '/api/branding/draft-image?workspace=workspace-1&role=logo',
     );
     expect(next.selectedFile).toBe(file);
-  });
-
-  it('disables every manager card when workspace access is unavailable', () => {
-    const html = renderToStaticMarkup(
-      createElement(BrandingUploadManager, {
-        locale: 'en',
-        workspaceId: 'workspace-1',
-        initialRevision: 7,
-        workspaceAvailable: false,
-        draftFormId: 'branding-draft-form',
-        publishFormId: 'branding-publish-form',
-      }),
-    );
-    const messages = getMessages('en');
-
-    expect(html.match(/data-upload-state="disabled"/g)).toHaveLength(2);
-    expect(html).toContain(messages['branding.workspaceUnavailable']);
-    expect(html.match(/<button[^>]*disabled/g)).toHaveLength(2);
-  });
-
-  it('renders no upload controls for a caller without branding access', () => {
-    const html = renderToStaticMarkup(
-      createElement(BrandingUploadManager, {
-        locale: 'en',
-        workspaceId: 'workspace-1',
-        initialRevision: 7,
-        canManage: false,
-        draftFormId: 'branding-draft-form',
-        publishFormId: 'branding-publish-form',
-      }),
-    );
-
-    expect(html).not.toContain('data-branding-upload-manager');
-    expect(html).not.toContain('data-upload-file-input');
-    expect(html).not.toContain('<button');
-  });
-});
-
-describe('branding page upload wiring', () => {
-  const initialState: BrandingUploadManagerState = {
-    revision: 7,
-    thumbnails: {
-      logo: '/api/branding/draft-image?workspace=workspace-1&role=logo&v=7',
-      banner: '/api/branding/draft-image?workspace=workspace-1&role=banner&v=7',
-    },
-  };
-
-  it('updates revision and thumbnail after an upload success', () => {
-    const next = applyBrandingAssetResult(initialState, {
-      ok: true,
-      assetRole: 'banner',
-      newRevision: 8,
-      thumbnailUrl:
-        '/api/branding/draft-image?workspace=workspace-1&role=banner&v=8',
-    });
-
-    expect(next.revision).toBe(8);
-    expect(next.thumbnails.banner).toContain('v=8');
-  });
-
-  it('keeps the current asset after an upload failure', () => {
-    const next = applyBrandingAssetResult(initialState, {
-      ok: false,
-      code: 'server_error',
-    });
-
-    expect(next).toBe(initialState);
-    expect(next.thumbnails.banner).toBe(initialState.thumbnails.banner);
-  });
-
-  it('updates revision and clears the thumbnail after Remove succeeds', () => {
-    const next = applyBrandingAssetResult(initialState, {
-      ok: true,
-      assetRole: 'logo',
-      newRevision: 9,
-      thumbnailUrl: null,
-    });
-
-    expect(next.revision).toBe(9);
-    expect(next.thumbnails.logo).toBeNull();
-    expect(next.thumbnails.banner).toBe(initialState.thumbnails.banner);
-  });
-
-  it('renders synchronized revision inputs for draft save and publish', () => {
-    const html = renderToStaticMarkup(
-      createElement(BrandingUploadManager, {
-        locale: 'en',
-        workspaceId: 'workspace-1',
-        initialRevision: 7,
-        initialThumbnails: {
-          logo: '/api/branding/draft-image?workspace=workspace-1&role=logo&v=7',
-        },
-        draftFormId: 'branding-draft-form',
-        publishFormId: 'branding-publish-form',
-      }),
-    );
-
-    expect(html).toContain('data-upload-revision="branding-draft-form"');
-    expect(html).toContain('data-upload-revision="branding-publish-form"');
-    expect(html.match(/name="revision" value="7"/g)).toHaveLength(2);
   });
 });

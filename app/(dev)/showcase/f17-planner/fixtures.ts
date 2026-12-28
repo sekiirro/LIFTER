@@ -4,17 +4,9 @@
 // `lib/i18n/messages` via the component itself; this module holds only
 // structural fixture data (ids, counts, synthetic names) and no UI copy.
 
-import type { AlternativeCandidate } from '../../../../components/workout-planner/AlternativesEditor';
 import type { AssignReceiptItem } from '../../../../components/workout-planner/TemplateAssignWizard';
 import type { TemplateSummary } from '../../../../components/workout-planner/TemplateManager';
 import type { WorkoutExportPayload } from '../../../../lib/workout-planner/export-payload';
-import type { EntryPrescriptions } from '../../../../lib/workout-planner/entry-prescriptions';
-import type {
-  MuscleMembership,
-  VolumeDay,
-} from '../../../../lib/workout-planner/volume';
-import type { WorkoutExerciseReference } from '../../../../lib/workout-planner/document';
-import { alternativeKey } from '../../../../lib/workout-planner/alternatives';
 
 export const F17_TEMPLATES: TemplateSummary[] = [
   {
@@ -83,99 +75,6 @@ export const F17_RECEIPT: AssignReceiptItem[] = [
     outcome: 'no_copies',
     copiedTemplateIds: [],
     skippedTemplateIds: [],
-  },
-];
-
-export const F17_PRESCRIPTION_FIXED: EntryPrescriptions = {
-  reps: { value: 10 },
-  restSec: 120,
-  rir: 2,
-  notes: 'Pause 1s at the bottom',
-};
-
-export const F17_PRESCRIPTION_RANGE: EntryPrescriptions = {
-  reps: { min: 8, max: 12 },
-  restSec: 90,
-  rir: 1,
-};
-
-const ALT_ACTIVE: WorkoutExerciseReference = {
-  source: 'global',
-  identity_id: '22222222-2222-4222-8222-222222222222',
-  version: 1,
-};
-const ALT_REMOVED: WorkoutExerciseReference = {
-  source: 'global',
-  identity_id: '33333333-3333-4333-8333-333333333333',
-  version: 4,
-};
-const ALT_SPARE: WorkoutExerciseReference = {
-  source: 'global',
-  identity_id: '66666666-6666-4666-8666-666666666666',
-  version: 1,
-};
-
-const ACTIVE_KEY = alternativeKey(ALT_ACTIVE);
-const REMOVED_KEY = alternativeKey(ALT_REMOVED);
-const SPARE_KEY = alternativeKey(ALT_SPARE);
-
-export const F17_ALTERNATIVES: {
-  alternatives: WorkoutExerciseReference[];
-  availability: Record<string, 'active' | 'removed' | 'merged'>;
-  names: Record<string, string>;
-  candidates: AlternativeCandidate[];
-} = {
-  alternatives: [ALT_ACTIVE, ALT_REMOVED],
-  availability: {
-    [ACTIVE_KEY]: 'active',
-    [REMOVED_KEY]: 'removed',
-    [SPARE_KEY]: 'active',
-  },
-  names: {
-    [ACTIVE_KEY]: 'Push-Up',
-    [REMOVED_KEY]: 'Old Fly',
-    [SPARE_KEY]: 'Squat',
-  },
-  candidates: [
-    { ref: ALT_ACTIVE, name: 'Push-Up' },
-    { ref: ALT_SPARE, name: 'Squat' },
-  ],
-};
-
-export const F17_VOLUME_MUSCLES: Record<string, MuscleMembership> = {
-  bench: { primary: 'chest', secondaries: ['triceps', 'front_delts'] },
-  squat: { primary: 'quads', secondaries: ['glutes'] },
-};
-
-export const F17_VOLUME_DAYS: VolumeDay[] = [
-  {
-    dayIndex: 1,
-    kind: 'session',
-    items: [
-      {
-        exerciseId: 'bench',
-        sets: [
-          { type: 'working', exerciseId: 'bench' },
-          { type: 'working', exerciseId: 'bench' },
-          { type: 'working', exerciseId: 'bench' },
-          { type: 'warmup', exerciseId: 'bench' },
-        ],
-      },
-    ],
-  },
-  { dayIndex: 2, kind: 'rest', items: [] },
-  {
-    dayIndex: 3,
-    kind: 'session',
-    items: [
-      {
-        exerciseId: 'squat',
-        sets: [
-          { type: 'working', exerciseId: 'squat' },
-          { type: 'working', exerciseId: 'squat' },
-        ],
-      },
-    ],
   },
 ];
 

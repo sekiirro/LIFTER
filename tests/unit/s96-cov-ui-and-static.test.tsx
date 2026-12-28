@@ -1,13 +1,7 @@
-// @vitest-environment jsdom
-
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { act, createElement } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { evaluateRouteGate } from '../../lib/route-gate/rules';
-import { FormPreview } from '../../components/forms/FormPreview';
-import type { StaffFormDraft } from '../../lib/forms/staff-contracts';
 import starterContent from '../../lib/forms/s14-starter-content.json';
 
 vi.mock('next/image', () => ({
@@ -16,22 +10,6 @@ vi.mock('next/image', () => ({
 
 const WORKSPACE_A = '8c7b63e6-5cba-4948-b55e-cb76174b2f27';
 const WORKSPACE_B = '564fe80e-ebe1-41d6-a4b2-fefe5887b5f3';
-
-let root: Root | undefined;
-let container: HTMLDivElement | undefined;
-
-beforeAll(() => {
-  (
-    globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-  ).IS_REACT_ACT_ENVIRONMENT = true;
-});
-
-afterEach(() => {
-  act(() => root?.unmount());
-  root = undefined;
-  container?.remove();
-  container = undefined;
-});
 
 describe('BE-WO2 /trainer-check-ins route gate negative cases', () => {
   it('denies WO for a foreign workspace or with no active workspaces', () => {
@@ -116,69 +94,6 @@ describe('TP-PO-1 first-step English labels (20270119210000)', () => {
       }
     }
     expect(totalLabels).toBe(23);
-  });
-});
-
-describe('UI-7 FormPreview optionDescriptions rendering', () => {
-  const draft: StaffFormDraft = {
-    id: 'form-1',
-    deadlineDays: 5,
-    status: 'draft',
-    revision: 1,
-    title: { en: 'Onboarding', ar: 'استمارة البداية' },
-    sections: [{ id: 's1', title: { en: 'Goal', ar: 'الهدف' } }],
-    questions: [
-      {
-        id: 'N01',
-        sectionId: 's1',
-        type: 'singleChoice',
-        required: true,
-        label: { en: 'Main goal', ar: 'هدفك الأساسي' },
-        choices: ['cut', 'bulk'],
-        optionLabels: [
-          { en: 'Cut', ar: 'تنشيف' },
-          { en: 'Bulk', ar: 'تضخيم' },
-        ],
-        optionDescriptions: [
-          { en: 'Lose fat steadily', ar: 'تخسس دهون بالتدريج' },
-          { en: 'Build size steadily', ar: 'تزود حجمك بالتدريج' },
-        ],
-      },
-    ],
-  };
-
-  it('renders localized optionDescriptions in EN and AR preview', () => {
-    container = document.createElement('div');
-    document.body.append(container);
-    root = createRoot(container);
-
-    act(() => {
-      root?.render(
-        createElement(FormPreview, {
-          locale: 'en',
-          form: draft,
-          onBack: vi.fn(),
-          onPublish: vi.fn(),
-        }),
-      );
-    });
-    expect(container.textContent).toContain('Cut');
-    expect(container.textContent).toContain('Lose fat steadily');
-    expect(container.textContent).toContain('Build size steadily');
-
-    act(() => {
-      root?.render(
-        createElement(FormPreview, {
-          locale: 'ar',
-          form: draft,
-          onBack: vi.fn(),
-          onPublish: vi.fn(),
-        }),
-      );
-    });
-    expect(container.textContent).toContain('تنشيف');
-    expect(container.textContent).toContain('تخسس دهون بالتدريج');
-    expect(container.textContent).toContain('تزود حجمك بالتدريج');
   });
 });
 

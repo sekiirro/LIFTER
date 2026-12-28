@@ -1,10 +1,10 @@
 import { unstable_noStore as noStore } from 'next/cache';
 import { notFound } from 'next/navigation';
-import { DocumentBookRenderer } from '../../../components/documents/DocumentBookRenderer';
-import { DocumentExportShell } from '../../../components/documents/core/DocumentExportShell';
+import { BookUnavailable } from '../../../components/documents/BookUnavailable';
+import { ExportedBook } from '../../../components/documents/ExportedBook';
 import {
+  documentExportContextOrNull,
   readAuthorizedWorkoutMeta,
-  resolveDocumentExportContext,
 } from '../../../lib/documents/metadata.server';
 import { adaptWorkoutPayload } from '../../../lib/documents/workout-adapter';
 import { getMessages } from '../../../lib/i18n';
@@ -35,7 +35,7 @@ export default async function WorkoutPrintPage({
   if (!client) notFound();
 
   const [docCtx, meta] = await Promise.all([
-    resolveDocumentExportContext({
+    documentExportContextOrNull({
       client,
       workspaceId: result.revision.workspace_id,
       kind: 'workout',
@@ -48,8 +48,10 @@ export default async function WorkoutPrintPage({
       result.revision.workspace_id,
     ),
   ]);
+  if (!docCtx) return <BookUnavailable locale={requestedLocale} />;
 
   const data = adaptWorkoutPayload(result.payload, {
+    edition: docCtx.edition,
     clientName: meta.clientName,
     issuedDate: meta.issuedDate,
     revisionNumber: result.revision.revision_number,
@@ -57,22 +59,20 @@ export default async function WorkoutPrintPage({
   const m = getMessages(docCtx.locale);
 
   return (
-    <DocumentExportShell
+    <ExportedBook
+      edition={docCtx.edition}
       locale={docCtx.locale}
       title={data.title[docCtx.locale] || data.title.en}
       revisionLabel={m['s92.lab.revision'].replace(
         '{n}',
         String(result.revision.revision_number),
       )}
-    >
-      <DocumentBookRenderer
-        templateId={docCtx.templateId}
-        data={data}
-        brand={docCtx.brand}
-        locale={docCtx.locale}
-        showCover={docCtx.showCover}
-        idScope="staff-workout"
-      />
-    </DocumentExportShell>
+      templateId={docCtx.templateId}
+      artwork={docCtx.artwork}
+      data={data}
+      brand={docCtx.brand}
+      showCover={docCtx.showCover}
+      idScope="staff-workout"
+    />
   );
 }

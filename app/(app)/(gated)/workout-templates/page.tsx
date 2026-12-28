@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { ChooseWorkspace } from '../../../../components/po/deck/ChooseWorkspace';
 import { TemplatesPage } from '../../../../components/workout-templates/TemplatesPage';
 import { requireActor } from '../../../../lib/auth/actor';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
@@ -11,7 +12,6 @@ const UUID =
 type SearchParams = {
   template?: string | string[];
   workspace?: string | string[];
-  selected?: string | string[];
 };
 
 export default async function WorkoutTemplatesRoute({
@@ -28,6 +28,8 @@ export default async function WorkoutTemplatesRoute({
   )
     notFound();
   const params = await searchParams;
+  if (actor.role === 'platform_owner' && params.workspace === undefined)
+    return <ChooseWorkspace page="workoutTemplates" />;
   const workspaceId =
     params.workspace === undefined
       ? actor.role === 'workspace_owner'
@@ -58,7 +60,6 @@ export default async function WorkoutTemplatesRoute({
         userId={actor.userId}
         locale={locale}
         template={params.template}
-        selected={params.selected}
       />
     );
   }
@@ -70,7 +71,6 @@ export default async function WorkoutTemplatesRoute({
       userId={actor.userId}
       locale={locale}
       template={params.template}
-      selected={params.selected}
       allowAllWorkspaces={actor.role === 'platform_owner'}
     />
   );

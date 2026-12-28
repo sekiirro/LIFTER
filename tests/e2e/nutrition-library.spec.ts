@@ -55,37 +55,39 @@ test('workspace owner browses shared food and opens a saved nutrition template i
   });
   expect(created.error).toBeNull();
   const workspace = `workspace=${wsA.id}`;
+  // Contrast is measured on what stands still, not on a plan that is still opening.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
 
   await page.goto(`/food-library?${workspace}`);
   await expect(
     page.getByRole('heading', { name: 'Food library' }),
   ).toBeVisible();
-  const search = page.getByRole('searchbox', { name: 'Search foods' });
-  await search.fill('nutrition-library-fixture-no-food-match');
-  await search.press('Enter');
-  await expect(
-    page.locator('main.nutrition-library').getByRole('status'),
-  ).toContainText('No results');
+  const search = page.getByRole('combobox', { name: /^Find a food/ });
+  // Typed before the page has come alive, the first letters would be lost.
+  await expect(async () => {
+    await search.fill('zzqxvw');
+    await expect(page.getByText('No “zzqxvw”.')).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
 
   await page.goto(`/nutrition-templates?${workspace}`);
   await expect(
     page.getByRole('heading', { name: 'Nutrition templates' }),
   ).toBeVisible();
-  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+  const template = page.getByRole('button', { name, exact: true });
+  await expect(template).toBeVisible();
+  await template.click();
   expect(
     (
       await new AxeBuilder({ page })
-        .include('main.nutrition-library')
+        .include('main.d3')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
         .analyze()
     ).violations,
   ).toEqual([]);
-  await page.getByRole('link', { name: 'Edit in Lab' }).click();
+  await page.getByRole('button', { name: 'Edit', exact: true }).click();
   await expect(page.getByTestId('nutrition-lab')).toBeVisible();
   await expect(
     page.getByRole('textbox', { name: 'Template name' }),
   ).toHaveValue(name);
-  await expect(
-    page.getByRole('button', { name: 'Save template', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByTestId('save-template')).toBeVisible();
 });

@@ -13,7 +13,8 @@ export type PublicBrandingProjection = {
 
 export type OpenResult =
   | {
-      status: 'valid';
+      /** `full`: the link is good, but the workspace has no free seat right now. */
+      status: 'valid' | 'full';
       workspace_name: string;
       render_handle?: string;
       branding?: PublicBrandingProjection;
@@ -72,7 +73,7 @@ export function parseOpenResult(value: unknown): OpenResult {
       Object.keys(row).every((key) =>
         ['status', 'workspace_name', 'render_handle', 'branding'].includes(key),
       ) &&
-      row.status === 'valid' &&
+      (row.status === 'valid' || row.status === 'full') &&
       typeof row.workspace_name === 'string' &&
       row.workspace_name.length > 0 &&
       (!('render_handle' in row) ||
@@ -81,7 +82,7 @@ export function parseOpenResult(value: unknown): OpenResult {
       (!('branding' in row) || branding !== null)
     )
       return {
-        status: 'valid',
+        status: row.status,
         workspace_name: row.workspace_name,
         ...('render_handle' in row
           ? { render_handle: row.render_handle as string }

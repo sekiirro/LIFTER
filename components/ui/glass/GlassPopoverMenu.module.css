@@ -65,7 +65,7 @@
 }
 
 .menu a[aria-current='page'] {
-  box-shadow: inset 3px 0 #059669;
+  box-shadow: inset 3px 0 var(--brand-ring, var(--tint));
 }
 
 .menu a:hover,

@@ -199,6 +199,9 @@ export function createSpec023ScoreInputSource(options: {
         adherence.rows,
         request.clientIds,
       );
+      const complete = new Set(monthly.map((row) => row.clientId));
+      for (const clientId of request.clientIds)
+        if (!complete.has(clientId)) request.onOmitted?.(clientId, 'checkin');
       if (monthly.length === 0) return [];
 
       const input: LeaderboardResolverInput = {
@@ -229,8 +232,15 @@ export function createSpec023ScoreInputSource(options: {
           normalizedProgress === undefined ||
           achievedAt === undefined ||
           code === undefined
-        )
+        ) {
+          request.onOmitted?.(
+            row.clientId,
+            normalizedProgress === undefined || achievedAt === undefined
+              ? 'weight'
+              : 'record',
+          );
           continue;
+        }
         inputs.push({
           clientId: row.clientId,
           clientCode: code,

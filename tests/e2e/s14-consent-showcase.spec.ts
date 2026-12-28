@@ -87,33 +87,6 @@ test('Terms, contextual health guidance and Welcome render accessibly across the
           fullPage: true,
         });
 
-        await page.goto('/showcase/forms/staff');
-        await page.addStyleTag({
-          content: 'nextjs-portal { display: none !important; }',
-        });
-        await expect(
-          page.getByRole('heading', { name: messages['forms.staffBuilder'] }),
-        ).toBeVisible();
-        await expect(
-          page.getByLabel(messages['forms.staffEnglishName']),
-        ).toHaveValue(getMessages('en')['forms.defaultOnboardingForm']);
-        await expect(
-          page.getByLabel(messages['forms.staffArabicName']),
-        ).toHaveValue(getMessages('ar')['forms.defaultOnboardingForm']);
-        await expect(
-          page.getByRole('button', {
-            name: messages['forms.staffSetDefaultOnboarding'],
-          }),
-        ).toHaveAttribute('aria-pressed', 'true');
-        await assertAxe(page);
-        await page.screenshot({
-          path: join(
-            evidenceDir,
-            `onboarding-builder-${locale}-${theme}-${viewport.name}.png`,
-          ),
-          fullPage: true,
-        });
-
         await page.evaluate(() =>
           window.sessionStorage.setItem(
             'f15-welcome-terms-mock-v1',

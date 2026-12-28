@@ -5,7 +5,6 @@ import { LOCALE_COOKIE, parseLocale } from '../../lib/design/preferences';
 import { safeReturnTo } from '../../lib/auth/redirect';
 import { LoginExperience } from './LoginExperience';
 import { readLoginPublicProjection } from '../../lib/platform-owner/themes.server';
-import { DEFAULT_BRAND } from '../../lib/design/color';
 
 export default async function LoginPage({
   searchParams,
@@ -32,7 +31,7 @@ export default async function LoginPage({
       locale={locale}
       preferences={<SmokeAuthPreferences />}
       workspaceName={projection?.workspaceName}
-      brandColor={projection?.color ?? DEFAULT_BRAND}
+      brandColor={projection?.color}
       coachImage={coachImage}
     >
       <LoginExperience next={safeReturnTo(params.next)} />

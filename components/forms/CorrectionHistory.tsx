@@ -4,6 +4,7 @@ import { Bidi } from '../ui/Bidi';
 import { Button } from '../ui/Button';
 import { formatUiNumber, localizeUiDigits } from '../../lib/i18n/format-digits';
 import type { LabeledQuestion } from './QuestionFlow';
+import { durationText } from '../../lib/forms/duration';
 import { formatTagEntryLabel } from '../../lib/forms/tag-entries';
 import {
   ANATOMY_MUSCLE_OPTIONS,
@@ -69,6 +70,12 @@ export function CorrectionHistory({
       if (localized) return localized;
     }
     if (typeof value === 'number') {
+      // A duration is stored in minutes and read as a length of time, as on the ruler it came from.
+      if (
+        question &&
+        resolveQuestionPresentation(question).renderer === 'timeRuler'
+      )
+        return durationText(value, locale);
       const unit = question?.unit?.[locale] ?? question?.unit?.en;
       const formatted = formatUiNumber(value, locale);
       return unit ? `${formatted} ${unit}` : formatted;

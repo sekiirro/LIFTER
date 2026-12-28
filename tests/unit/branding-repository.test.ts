@@ -124,7 +124,10 @@ describe('Supabase branding repository publication result', () => {
     const rpc = vi
       .fn()
       .mockResolvedValueOnce({ data: readResult(11), error: null })
-      .mockResolvedValueOnce({ data: 'published-version-12', error: null })
+      .mockResolvedValueOnce({
+        data: { status: 'ok', version: 'published-version-12' },
+        error: null,
+      })
       .mockResolvedValueOnce({ data: readResult(12), error: null });
     const repository = createSupabaseBrandingRepository({
       rpc,

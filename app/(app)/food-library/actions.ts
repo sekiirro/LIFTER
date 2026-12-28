@@ -1,8 +1,5 @@
 'use server';
 
-import { readFoodPage } from '../../../lib/food-library/read';
-import { cleanQuery, parseBasis } from '../../../lib/food-library/model';
-import { transitionFood } from '../../../lib/catalog/server';
 import { getActor } from '../../../lib/auth/actor';
 import { authorize } from '../../../lib/auth/authorize';
 import { isUuid } from '../../../lib/client-notes/validation';
@@ -60,32 +57,6 @@ export async function retireNutritionTemplate(input: {
     : { status: 'unavailable' };
 }
 
-export async function loadFoodPage(input: {
-  q: string;
-  basis: string;
-  cursor: string;
-  locale: 'ar' | 'en';
-}) {
-  const actor = await getActor();
-  if (
-    !actor ||
-    (actor.role !== 'workspace_owner' &&
-      actor.role !== 'platform_owner' &&
-      actor.role !== 'trainer') ||
-    !input ||
-    !isUuid(input.cursor) ||
-    (input.locale !== 'ar' && input.locale !== 'en')
-  )
-    return null;
-  const result = await readFoodPage({
-    actor,
-    q: cleanQuery(input.q),
-    basis: parseBasis(input.basis),
-    cursor: input.cursor,
-    locale: input.locale,
-  });
-  return 'page' in result ? result.page : null;
-}
 export async function readNutritionAssignmentContext(input: {
   workspaceId: string;
   clientId: string;
@@ -198,27 +169,4 @@ export async function assignNutritionDraft(input: {
     p_load_operation_key: input.operationKey,
   });
   return !result.error && isUuid(result.data) ? result.data : null;
-}
-export async function removeSharedFood(input: {
-  id: string;
-  expectedRevision: number;
-  operationKey: string;
-}) {
-  const actor = await getActor();
-  if (
-    !input ||
-    actor?.role !== 'platform_owner' ||
-    !isUuid(input.id) ||
-    !isUuid(input.operationKey) ||
-    !Number.isSafeInteger(input.expectedRevision) ||
-    input.expectedRevision < 0
-  )
-    return false;
-  const result = await transitionFood({
-    id: input.id,
-    expectedVersion: input.expectedRevision,
-    operationKey: input.operationKey,
-    transition: 'remove',
-  });
-  return result.status === 'ok';
 }

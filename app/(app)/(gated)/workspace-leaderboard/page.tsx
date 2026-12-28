@@ -1,15 +1,22 @@
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { WoLeaderboardView } from '../../../../components/leaderboard/wo/WoLeaderboardView';
+import {
+  LiveLeaderboard,
+  LiveLeaderboards,
+} from '../../../../components/po/leaderboard/Live';
 import { EmptyState } from '../../../../components/ui/States';
 import { requireActor } from '../../../../lib/auth/actor';
 import { LOCALE_COOKIE, parseLocale } from '../../../../lib/design/preferences';
 import { getMessages } from '../../../../lib/i18n/index';
-import {
-  canDecideLeaderboard,
-  canViewWorkspaceLeaderboard,
-} from '../../../../lib/leaderboard/authorization';
+import { canViewWorkspaceLeaderboard } from '../../../../lib/leaderboard/authorization';
 import { readStaffFullWorkspaceLeaderboard } from '../../../../lib/leaderboard/service';
+import {
+  readLeaderboards,
+  readLedger,
+} from '../../../../lib/platform-owner/leaderboard.server';
+import { workspaceIsThere } from '../../../../lib/platform-owner/workspace-studio-page.server';
+import { isUuid } from '../../../../lib/registration-links/validation';
 import {
   loadViewableWorkspaces,
   selectWorkspace,
@@ -28,7 +35,20 @@ export default async function WorkspaceLeaderboardPage({
   const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
   const requested = (await searchParams).workspace;
-  const workspaces = await loadViewableWorkspaces(actor, requested);
+  // The Platform Owner's own page. What follows it belongs to the other roles.
+  if (actor.role === 'platform_owner') {
+    if (requested === undefined)
+      return <LiveLeaderboards first={readLeaderboards(m['wo.ironGym'])} />;
+    if (!isUuid(requested) || (await workspaceIsThere(requested)) === false)
+      notFound();
+    return (
+      <LiveLeaderboard
+        ws={requested}
+        first={readLedger(requested).then((r) => (r === 'missing' ? null : r))}
+      />
+    );
+  }
+  const workspaces = await loadViewableWorkspaces(actor);
   if (!workspaces) throw new Error('leaderboard_unavailable');
   if (workspaces.length === 0)
     return (
@@ -49,8 +69,10 @@ export default async function WorkspaceLeaderboardPage({
   const workspace = selectWorkspace(workspaces, requested);
   if (!workspace || !canViewWorkspaceLeaderboard(actor, workspace.id))
     notFound();
-  const { view, fullAccess, pendingStatus } =
-    await readStaffFullWorkspaceLeaderboard(actor, workspace.id);
+  const { view, fullAccess } = await readStaffFullWorkspaceLeaderboard(
+    actor,
+    workspace.id,
+  );
   if (view.status === 'not_permitted') notFound();
   if (view.status === 'unavailable') throw new Error('leaderboard_unavailable');
 
@@ -76,12 +98,6 @@ export default async function WorkspaceLeaderboardPage({
       }
       fullEntries={
         fullAccess && view.status === 'available' ? view.entries : undefined
-      }
-      pendingStatus={pendingStatus}
-      reviewHref={
-        canDecideLeaderboard(actor)
-          ? `/workspace-leaderboard/review?workspace=${encodeURIComponent(workspace.id)}`
-          : null
       }
     />
   );

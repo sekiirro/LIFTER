@@ -12,6 +12,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import type { TrainerFilterOption } from '../../lib/client-directory/filter-options';
 import type { ClientsActionsCopy } from '../../lib/client-directory/table-actions-copy';
 import { fill } from '../../lib/client-directory/table-copy';
+import { useListLook } from './list-look';
 import './clients-table.css';
 
 const wrapperVariants = {
@@ -121,7 +122,8 @@ export function TrainerReassign({
     } else if (event.key === 'Tab') close(false);
   };
 
-  const label = currentName ?? unassignedLabel;
+  const { po } = useListLook(),
+    label = currentName ?? unassignedLabel;
   return (
     <>
       <motion.span
@@ -134,7 +136,11 @@ export function TrainerReassign({
           className="ct-trainer-btn"
           aria-haspopup="menu"
           aria-expanded={open}
-          aria-label={fill(copy.trainer.change, { name: clientName })}
+          aria-label={
+            po
+              ? `${label}, ${fill(copy.trainer.change, { name: clientName })}`
+              : fill(copy.trainer.change, { name: clientName })
+          }
           onClick={() => setOpen((v) => !v)}
         >
           <span className={currentName ? 'ct-trainer' : 'ct-trainer ct-muted'}>

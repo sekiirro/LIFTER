@@ -24,7 +24,15 @@ export function StatusBadge({
   const label = messages[key] ?? messages['registrationApproval.unavailable'];
   return (
     <span data-status={status} className="inline-flex">
-      <AnimatedBadge status={TONES[normalized] ?? 'neutral'} size={size}>
+      <AnimatedBadge
+        status={TONES[normalized] ?? 'neutral'}
+        size={size}
+        className={
+          normalized === 'rejected'
+            ? '[&_[data-badge-label]]:text-label'
+            : undefined
+        }
+      >
         {label}
       </AnimatedBadge>
     </span>

@@ -14,12 +14,15 @@ export function LanguageSwitcher({
   onChange,
   scale,
   useLocaleFade = false,
+  keep = true,
 }: {
   value: Locale;
   label?: string;
   onChange?: (locale: Locale) => void;
   scale?: number;
   useLocaleFade?: boolean;
+  /** False changes this page only and leaves the saved preference alone. */
+  keep?: boolean;
 }) {
   const { locale, messages } = useLocaleMessages(value);
   const documentTheme = useDocumentTheme();
@@ -35,7 +38,9 @@ export function LanguageSwitcher({
   const choose = (candidate: string) => {
     const next = parseLocale(candidate);
     if (next === selected) return;
-    const scroll = captureClientLocale(next, document);
+    const scroll = keep
+      ? captureClientLocale(next, document)
+      : captureClientLocale(next, document, false);
     const apply = () =>
       flushSync(() => {
         window.dispatchEvent(

@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { buildLeaderboardCandidate } from './candidate';
+import { buildLeaderboardCandidate, type LeftOut } from './candidate';
 import {
   parseEligibilityPool,
   type LeaderboardEligibilityFacts,
@@ -60,6 +60,7 @@ export type CandidateStatus =
   | 'no_eligible_clients'
   | 'invalid_input'
   | 'inputs_unresolved'
+  | 'feature_disabled'
   | 'not_permitted'
   | 'unavailable';
 
@@ -69,6 +70,7 @@ const CREATE_STATUSES = [
   'pending_exists',
   'ineligible_client',
   'invalid_input',
+  'feature_disabled',
   'not_permitted',
 ] as const;
 
@@ -104,6 +106,8 @@ export async function generateCandidateWith(input: {
   workspaceId: string;
   sourceFor: (pool: CandidatePool) => LeaderboardScoreInputSource;
   operationKey?: string;
+  /** Told who was left out, and by which rule, when nobody at all can be ranked. */
+  onNobody?: (leftOut: LeftOut[]) => void;
 }): Promise<CandidateStatus> {
   try {
     const raw = await input.rpc('leaderboard_candidate_pool', {
@@ -117,18 +121,27 @@ export async function generateCandidateWith(input: {
       return 'not_permitted';
     const pool = toCandidatePool(raw);
     if (!pool) return 'unavailable';
-    const ranked = await buildLeaderboardCandidate({
+    const { ranked, leftOut } = await buildLeaderboardCandidate({
       workspaceId: input.workspaceId,
       periodMonth: pool.periodMonth,
       pool: pool.pool,
       incumbentClientIds: pool.incumbentClientIds,
       source: input.sourceFor(pool),
     });
-    if (ranked.length === 0) return 'no_eligible_clients';
+    if (ranked.length === 0) {
+      input.onNobody?.(leftOut);
+      return 'no_eligible_clients';
+    }
     const result = await input.rpc('create_leaderboard_candidate', {
       p_workspace_id: input.workspaceId,
       p_client_ids: ranked.map((entry) => entry.clientId),
       p_operation_key: input.operationKey ?? globalThis.crypto.randomUUID(),
+      p_ahead_by: ranked.map((entry) => entry.aheadBy),
+      p_left_out: leftOut.map((row) => ({
+        client_id: row.clientId,
+        reason: row.reason,
+        ...(row.days === undefined ? {} : { days: row.days }),
+      })),
     });
     const status =
       result && typeof result === 'object' && !Array.isArray(result)

@@ -28,6 +28,7 @@ import {
   validateDocumentConfig,
 } from '../../lib/documents/validation';
 import { adaptNutritionProjection } from '../../lib/documents/nutrition-adapter';
+import { getMessages } from '../../lib/i18n';
 import { adaptWorkoutPayload } from '../../lib/documents/workout-adapter';
 import {
   SAMPLE_NUTRITION_BOOK,
@@ -111,6 +112,20 @@ describe('Document Engine — validation & registry', () => {
     );
     expect(elite.template.id).toBe('elite');
     expect(elite.fellBack).toBe(false);
+    expect(
+      resolveAccentHex(
+        { ...elite.slot, colorMode: 'workspace' },
+        elite.template,
+        null,
+      ),
+    ).toBe('#0071E3');
+    expect(
+      resolveAccentHex(
+        { ...elite.slot, colorMode: 'workspace' },
+        elite.template,
+        '#059669',
+      ),
+    ).toBe('#059669');
     expect(resolveAccentHex(elite.slot, elite.template, '#123456')).toBe(
       '#2F4A3F',
     );
@@ -316,6 +331,22 @@ describe('Document Engine — real data adapters', () => {
     expect(book.dayTypes[0]?.meals[0]?.recipeUrl).toBe(
       'https://youtube.com/watch?v=123',
     );
+
+    /* Grams and millilitres are written in the approved words of each language. */
+    const unit = (of: NutritionExportProjection) =>
+      adaptNutritionProjection(of, {}).dayTypes[0]?.meals[0]?.items[0]?.unit;
+    const drink = JSON.parse(
+      JSON.stringify(projection).replaceAll('"value":"g"', '"value":"ml"'),
+    ) as NutritionExportProjection;
+    const [en, ar] = [getMessages('en'), getMessages('ar')];
+    expect(unit(projection)).toEqual({
+      en: en['nutritionAlternatives.grams'],
+      ar: ar['nutritionAlternatives.grams'],
+    });
+    expect(unit(drink)).toEqual({
+      en: en['nutritionAlternatives.milliliters'],
+      ar: ar['nutritionAlternatives.milliliters'],
+    });
   });
 
   it('adapts WorkoutExportPayload preserving FR-018 English names and single primary muscle counts', () => {
@@ -365,5 +396,18 @@ describe('Document Engine — real data adapters', () => {
     expect(book.muscleSets).toEqual([{ code: 'chest', sets: 2 }]);
     expect(book.days[0]?.exercises[0]?.videoUrl).toBeNull();
     expect(book.days[0]?.exercises[0]?.repsLabel).toBe('6–8');
+    expect(book.title).toEqual({ en: 'Strength Block', ar: 'Strength Block' });
+  });
+
+  it('calls a training plan nobody named what it is, in the words its edition was published with', () => {
+    const unnamed = { planTitle: ' ', planIdentity: '1', days: [] };
+    expect(adaptWorkoutPayload(unnamed, { edition: 2 }).title).toEqual({
+      en: 'Training plan',
+      ar: 'خطة التمرين',
+    });
+    expect(adaptWorkoutPayload(unnamed, { edition: 1 }).title).toEqual({
+      en: 'Plan',
+      ar: 'البرنامج',
+    });
   });
 });

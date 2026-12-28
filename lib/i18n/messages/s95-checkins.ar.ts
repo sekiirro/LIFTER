@@ -76,6 +76,7 @@ export const s95CheckinsAr = {
   's95.ci.st.onTime': 'اتراجعت',
   's95.ci.st.late': 'اتراجعت متأخر',
   's95.ci.st.missing': 'متبعتتش',
+  's95.ci.st.rejected': 'اترفضت',
   's95.ci.showing': '{a}–{b} من {n}',
   's95.ci.pages': 'صفحات المتابعات',
   's95.ci.prev': 'الصفحة اللي فاتت',
@@ -118,5 +119,4 @@ export const s95CheckinsAr = {
   's95.ci.durD': '{d}ي {h}س',
   's95.ci.durH': '{h}س {m}د',
   's95.ci.durM': '{m}د',
-  's95.ci.st.rejected': 'اترفضت',
 } as const;

@@ -79,6 +79,7 @@ import {
   toggleSelected,
   type FilterCategory,
   type FilterState,
+  type StatusFilter,
 } from '../../lib/client-directory/table-filters';
 import {
   COLUMN_IDS,
@@ -109,13 +110,56 @@ import {
   clientsTrainerViewCopy,
   type ClientsTrainerViewCopy,
 } from '../../lib/client-directory/table-trainer-copy';
+import {
+  ListLookContext,
+  PLAIN,
+  useListLook,
+  type ListLook,
+} from './list-look';
+import { ExportClients } from './ExportClients';
+import {
+  PoFace,
+  PoPackage,
+  PoStatus,
+  PoTerm,
+  PoUrgency,
+  PoWorkspace,
+} from './po-cells';
+import { placeClientsAction } from '../../app/(app)/po-clients';
+import {
+  writeListAddress,
+  type ListAddress,
+} from '../../lib/client-directory/list-address';
+import { DEFAULT_SORT } from '../../lib/client-directory/table-model';
 import './clients-table.css';
+import './po-look.css';
 
 type Sort = { field: DirectorySort; direction: SortDirection };
 
 export type ClientsTableProps = {
+  /** The Platform Owner's reading of the same table: names first, quiet facts, rows instead of a clipped table on a phone. */
+  look?: 'po';
+  /** What the Platform Owner's rows draw. Only with `look`. */
+  picture?: ListLook['picture'];
+  face?: ListLook['face'];
+  leave?: ListLook['leave'];
+  /** The columns as this look first shows them: what Reset layout goes back to. */
+  initialLook?: ClientTablePreferencesShape;
+  /** The list as its address described it: search, filters and the page it was left on. `rows` is that page. */
+  start?: Omit<ListAddress, 'sort'> & {
+    cursors: (string | null)[];
+    counts: number[];
+  };
+  /** Tells who is on the screen now, so their drawings can be read together. */
+  onRows?: (ids: string[]) => void;
+  /** Clients can be taken out as CSV. */
+  canExport?: boolean;
   /** Deep link (Team Overview): `rows` were already loaded with this trainer filter. */
   initialTrainerId?: string | null;
+  /** The states a link asked for, already applied to `rows`. */
+  initialStatus?: StatusFilter[];
+  /** Overview links count "ending soon" over 14 days; the list keeps that window while it is open. */
+  expiringHours?: number;
   rows: ClientDirectoryRow[];
   nextCursor: string | null;
   locale: Locale;
@@ -256,6 +300,8 @@ function ClientCell({
   showWorkspaceSubtext?: boolean;
 }) {
   const flip = useFlip(rowFocused);
+  const look = useListLook();
+  const router = useRouter();
   const name = displayName(row);
   const username = row.platformUsername;
   const telegram = row.telegramUsername;
@@ -273,37 +319,54 @@ function ClientCell({
           label={fill(copy.grid.selectRow, { name })}
         />
       </span>
-      <div className="ct-client">
-        {username ? (
-          <button
-            type="button"
-            className="ct-username"
-            aria-pressed={flip.pinned}
-            onClick={(event) => {
-              // detail 0 = keyboard (Enter/Space) or AT activation; pointer keeps hover / tap behaviour.
-              if (event.detail === 0) flip.toggle();
-              else flip.tap();
-            }}
-          >
-            <Flip
-              active={flip.active}
-              front={<span dir="ltr">{username}</span>}
-              back={
-                telegram ? (
-                  <span dir="ltr">@{telegram.replace(/^@/, '')}</span>
-                ) : (
-                  <span className="ct-muted">{copy.noTelegram}</span>
-                )
-              }
-            />
-            <span className="sr-only">
-              {fill(copy.platformLabel, { name: username })}.{' '}
-              {telegram
-                ? fill(copy.telegramLabel, { name: telegram.replace(/^@/, '') })
-                : copy.noTelegram}
+      {look.po ? <PoFace row={row} name={name} /> : null}
+      <div className="ct-client" data-twin={look.twins.has(name) || undefined}>
+        <span className="tw-under">
+          {look.po && row.workspaceName && !showWorkspaceSubtext ? (
+            <span className="tw-gym" title={row.workspaceName}>
+              <i aria-hidden>
+                {row.workspaceName
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((w) => w[0])
+                  .join('')}
+              </i>
+              <span className="sr-only">{row.workspaceName}</span>
             </span>
-          </button>
-        ) : null}
+          ) : null}
+          {username ? (
+            <button
+              type="button"
+              className="ct-username"
+              aria-pressed={flip.pinned}
+              onClick={(event) => {
+                // detail 0 = keyboard (Enter/Space) or AT activation; pointer keeps hover / tap behaviour.
+                if (event.detail === 0) flip.toggle();
+                else flip.tap();
+              }}
+            >
+              <Flip
+                active={flip.active}
+                front={<span dir="ltr">{username}</span>}
+                back={
+                  telegram ? (
+                    <span dir="ltr">@{telegram.replace(/^@/, '')}</span>
+                  ) : (
+                    <span className="ct-muted">{copy.noTelegram}</span>
+                  )
+                }
+              />
+              <span className="sr-only">
+                {fill(copy.platformLabel, { name: username })}.{' '}
+                {telegram
+                  ? fill(copy.telegramLabel, {
+                      name: telegram.replace(/^@/, ''),
+                    })
+                  : copy.noTelegram}
+              </span>
+            </button>
+          ) : null}
+        </span>
         {preview ? (
           <span className="ct-name" title={name}>
             <bdi>{name}</bdi>
@@ -311,7 +374,23 @@ function ClientCell({
         ) : (
           <Link
             className="ct-name"
-            href={`/clients/${row.clientId}`}
+            href={look.client(row.clientId, row.workspaceId)}
+            onClick={(event) => {
+              if (!look.po) return;
+              sessionStorage.setItem('clients:last', row.clientId);
+              if (
+                !look.leave ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.button
+              )
+                return;
+              event.preventDefault();
+              look.leave(event.currentTarget.closest('.ct-row'), () =>
+                router.push(look.client(row.clientId, row.workspaceId)),
+              );
+            }}
             title={name}
           >
             <bdi>{name}</bdi>
@@ -325,7 +404,7 @@ function ClientCell({
           ) : (
             <Link
               className="ct-client-ws"
-              href={`/clients?workspace=${row.workspaceId}`}
+              href={look.workspace(row.workspaceId)}
               title={row.workspaceName}
             >
               <bdi>{row.workspaceName}</bdi>
@@ -344,7 +423,19 @@ function WorkspaceCell({
   row: ClientDirectoryRow;
   preview: boolean;
 }) {
+  const look = useListLook();
   const label = row.workspaceName?.trim();
+  if (look.po && label)
+    return (
+      <div role="cell" data-col="workspace" className="ct-cell">
+        <PoWorkspace
+          label={label}
+          href={
+            preview || !row.workspaceId ? null : look.workspace(row.workspaceId)
+          }
+        />
+      </div>
+    );
   if (!label)
     return (
       <div role="cell" data-col="workspace" className="ct-cell">
@@ -360,7 +451,7 @@ function WorkspaceCell({
       ) : (
         <Link
           className="ct-ws-pill"
-          href={`/clients?workspace=${row.workspaceId}`}
+          href={look.workspace(row.workspaceId)}
           title={label}
         >
           <bdi>{label}</bdi>
@@ -378,6 +469,12 @@ function StatusCell({
   copy: ClientsTableCopy;
 }) {
   const key = statusKey(row.lifecycleState);
+  if (useListLook().po)
+    return (
+      <div role="cell" data-col="status" className="ct-cell">
+        <PoStatus life={row.lifecycleState} label={copy.status[key]} />
+      </div>
+    );
   return (
     <div role="cell" data-col="status" className="ct-cell">
       <span className="ct-pill" data-tone={STATUS_TONE[key]}>
@@ -399,6 +496,7 @@ function PackageCell({
   rowFocused: boolean;
 }) {
   const flip = useFlip(rowFocused);
+  const po = useListLook().po;
   const duration = durationParts(row.purchasedDuration);
   const durationText = duration
     ? countUnit(
@@ -415,7 +513,12 @@ function PackageCell({
       onClick={flip.tap}
       {...flip.bind}
     >
-      {row.packageName ? (
+      {row.packageName && po ? (
+        <span className="tw-two">
+          <PoPackage name={row.packageName} tier={row.packageTierRank} />
+          <small>{durationText}</small>
+        </span>
+      ) : row.packageName ? (
         <>
           <span
             className="ct-pill"
@@ -439,7 +542,7 @@ function PackageCell({
 }
 
 type Reassign = {
-  trainers: { id: string; name: string }[];
+  trainers: TrainerFilterOption[];
   copy: ClientsActionsCopy;
   dir: 'ltr' | 'rtl';
   onPick: (
@@ -459,6 +562,7 @@ function TrainerCell({
   reassign?: Reassign;
   marker?: TrainerMarker;
 }) {
+  const face = useListLook().face;
   if (marker)
     return (
       <div role="cell" data-col="trainer" className="ct-cell">
@@ -471,18 +575,24 @@ function TrainerCell({
         )}
       </div>
     );
-  if (reassign)
+  if (reassign) {
+    const here = reassign.trainers.filter(
+      (trainer) =>
+        !trainer.workspaceIds ||
+        !row.workspaceId ||
+        trainer.workspaceIds.includes(row.workspaceId),
+    );
     return (
       <div role="cell" data-col="trainer" className="ct-cell">
+        {face?.(row, 30)}
         <TrainerReassign
           clientName={displayName(row)}
           currentName={row.responsibleTrainerName}
           currentId={
-            reassign.trainers.find(
-              (trainer) => trainer.name === row.responsibleTrainerName,
-            )?.id ?? null
+            here.find((trainer) => trainer.name === row.responsibleTrainerName)
+              ?.id ?? null
           }
-          trainers={reassign.trainers}
+          trainers={here}
           copy={reassign.copy}
           unassignedLabel={copy.unassigned}
           dir={reassign.dir}
@@ -490,6 +600,7 @@ function TrainerCell({
         />
       </div>
     );
+  }
   return (
     <div role="cell" data-col="trainer" className="ct-cell">
       {row.responsibleTrainerName ? (
@@ -513,10 +624,17 @@ function ExpiryCell({
   locale: Locale;
 }) {
   const state = expiryState(row);
-  if (state === 'none')
+  const po = useListLook().po;
+  if (state === 'none' && !po)
     return (
       <div role="cell" data-col="expiry" className="ct-cell">
         <span className="ct-trainer ct-muted">{copy.expiryNone}</span>
+      </div>
+    );
+  if (po)
+    return (
+      <div role="cell" data-col="expiry" className="ct-cell">
+        <PoTerm row={row} locale={locale} />
       </div>
     );
   const card = expiryCard(row, state, copy, locale);
@@ -549,6 +667,7 @@ function UrgencyCell({
   rowFocused: boolean;
 }) {
   const flip = useFlip(rowFocused);
+  const po = useListLook().po;
   const level = row.urgency;
   const isPendingActivation =
     row.pendingActivation ||
@@ -563,6 +682,12 @@ function UrgencyCell({
         ).format(
           Math.abs(detail.value),
         )}${detail.unit === 'hour' ? copy.units.hourShort : ''}`;
+  if (po)
+    return (
+      <div role="cell" data-col="urgency" className="ct-cell">
+        <PoUrgency row={row} locale={locale} />
+      </div>
+    );
   const back = isPendingActivation ? (
     <span>{copy.urgencyPending}</span>
   ) : detail.kind === null ? (
@@ -720,6 +845,7 @@ function Row({
   showWorkspaceSubtext?: boolean;
 }) {
   const router = useRouter();
+  const look = useListLook();
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -802,11 +928,19 @@ function Row({
           ? undefined
           : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
       }
-      transition={allowRowIntro ? undefined : { duration: 0 }}
+      layout={look.po && !reduced ? 'position' : false}
+      transition={
+        look.po
+          ? { layout: { type: 'spring', bounce: 0, duration: 0.45 } }
+          : allowRowIntro
+            ? undefined
+            : { duration: 0 }
+      }
     >
       <div
         role="row"
         className="ct-row"
+        data-life={look.po ? row.lifecycleState : undefined}
         data-client-id={row.clientId}
         data-mine={
           marker && (marker.mineScope || rowIsMine(row)) ? 'true' : undefined
@@ -826,7 +960,12 @@ function Row({
             'a, button, input, select, textarea, label, [role="button"], [role="menuitem"], [contenteditable], [tabindex], .ct-username, [data-col="package"] .ct-pill, [data-col="urgency"] .ct-pill',
           );
           if (control && event.currentTarget.contains(control)) return;
-          if (!preview) router.push('/clients/' + row.clientId);
+          if (preview) return;
+          if (look.po) sessionStorage.setItem('clients:last', row.clientId);
+          const go = () =>
+            router.push(look.client(row.clientId, row.workspaceId));
+          if (look.leave) look.leave(event.currentTarget, go);
+          else go();
         }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -966,9 +1105,19 @@ export function ClientsTable({
   canAdd = false,
   canReassignTrainer = false,
   initialTrainerId = null,
+  initialStatus,
+  expiringHours,
   viewer = null,
   initialMine = false,
   preview = false,
+  look,
+  picture,
+  face,
+  leave,
+  initialLook,
+  start,
+  onRows,
+  canExport = false,
 }: ClientsTableProps) {
   const baseCopy = clientsTableCopy(locale);
   const trainerViewCopy = viewer ? clientsTrainerViewCopy(locale) : null;
@@ -1017,35 +1166,66 @@ export function ClientsTable({
     () => false,
   );
   const reduced = reducedMotion === true;
-  const allowRowIntro = hydrated && reducedMotion === false;
+  /* Coming back from a client, the rows are simply where they were left. */
+  const [returning] = useState(
+    () =>
+      look === 'po' &&
+      typeof window !== 'undefined' &&
+      !!sessionStorage.getItem('clients:last'),
+  );
+  const allowRowIntro = hydrated && reducedMotion === false && !returning;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const [rows, setRows] = useState(initialRows);
   useEffect(() => {
     rowsRef.current = rows;
   }, [rows]);
-  const [pageIndex, setPageIndex] = useState(0);
+  const [pageIndex, setPageIndex] = useState(start?.page ?? 0);
   const [pageCursors, setPageCursors] = useState<(string | null)[]>(() =>
-    initialCursor ? [null, initialCursor] : [null],
+    start ? start.cursors : initialCursor ? [null, initialCursor] : [null],
   );
-  const [pageCounts, setPageCounts] = useState<number[]>(() => [
-    initialRows.length,
-  ]);
+  const [pageCounts, setPageCounts] = useState<number[]>(
+    () => start?.counts ?? [initialRows.length],
+  );
   const [hasMoreBeyond, setHasMoreBeyond] = useState<boolean>(
-    Boolean(initialCursor),
+    start ? false : Boolean(initialCursor),
   );
   const [phase, setPhase] = useState<Phase>('idle');
   const [sort, setSort] = useState<Sort>(initialSort);
-  const [tokens, setTokens] = useState<string[]>([]);
+  const [tokens, setTokens] = useState<string[]>(start?.tokens ?? []);
   const [filters, setFilters] = useState<FilterState>(() =>
-    viewer
-      ? initialMine
-        ? { ...EMPTY_FILTERS, trainerIds: [viewer.userId] }
-        : EMPTY_FILTERS
-      : initialTrainerId
-        ? { ...EMPTY_FILTERS, trainerIds: [initialTrainerId] }
-        : EMPTY_FILTERS,
+    start
+      ? start.filters
+      : viewer
+        ? initialMine
+          ? { ...EMPTY_FILTERS, trainerIds: [viewer.userId] }
+          : EMPTY_FILTERS
+        : {
+            ...EMPTY_FILTERS,
+            trainerIds: initialTrainerId ? [initialTrainerId] : [],
+            status: initialStatus ?? [],
+          },
   );
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [selected, setSelected] = useState<ReadonlySet<string>>(() => {
+    if (
+      look !== 'po' ||
+      typeof window === 'undefined' ||
+      !sessionStorage.getItem('clients:last')
+    )
+      return new Set();
+    try {
+      return new Set(
+        JSON.parse(
+          sessionStorage.getItem('clients:ticked') ?? '[]',
+        ) as string[],
+      );
+    } catch {
+      return new Set();
+    }
+  });
+  useEffect(() => {
+    if (look === 'po')
+      sessionStorage.setItem('clients:ticked', JSON.stringify([...selected]));
+  }, [look, selected]);
   const [options, setOptions] = useState(initialFilterOptions);
   const [trainerState, setTrainerState] = useState<{
     status: 'loading' | 'ok' | 'unavailable';
@@ -1085,6 +1265,7 @@ export function ClientsTable({
     copy,
     preview,
     includeWorkspace: platformMode,
+    plain: look === 'po' ? initialLook : null,
   });
 
   const packageGroups = useMemo(
@@ -1144,13 +1325,20 @@ export function ClientsTable({
   const pageSeq = useRef(0);
   const request = useCallback(
     (cursorValue: string | null) => ({
-      workspaceId,
+      /* A chosen "ending soon" window is read by the platform directory, held to this one workspace. */
+      workspaceId: expiringHours || look === 'po' ? null : workspaceId,
       searchTokens: tokens,
-      filters: toRequestFilters(filters, packageGroups),
+      filters: {
+        ...toRequestFilters(filters, packageGroups),
+        ...(expiringHours ? { expiringHours } : {}),
+        ...((expiringHours || look === 'po') && workspaceId
+          ? { workspaceIds: [workspaceId] }
+          : {}),
+      },
       sort,
       page: { limit: CLIENTS_PAGE_SIZE, cursor: cursorValue },
     }),
-    [filters, packageGroups, sort, tokens, workspaceId],
+    [expiringHours, filters, look, packageGroups, sort, tokens, workspaceId],
   );
 
   const discoverPages = useCallback(
@@ -1187,7 +1375,7 @@ export function ClientsTable({
 
   useEffect(() => {
     if (preview) return;
-    if (!initialCursor) return;
+    if (!initialCursor || start) return;
     void discoverPages(
       seq.current,
       initialCursor,
@@ -1209,44 +1397,55 @@ export function ClientsTable({
     setPageCounts([]);
     setHasMoreBeyond(false);
     try {
-      const result = await loadClientsDirectoryAction(request(null));
+      const question = request(null);
+      /* The platform list is told once where all its pages begin; the others look ahead page by page. */
+      const [result, place] = await Promise.all([
+        loadClientsDirectoryAction(question),
+        look === 'po' ? placeClientsAction(question).catch(() => null) : null,
+      ]);
       if (mine !== seq.current) return;
       if (result.status !== 'ok') {
         setPhase('error');
         return;
       }
-      const nextCursors = result.nextCursor
-        ? [null, result.nextCursor]
-        : [null];
-      const nextCounts = [result.rows.length];
+      const nextCursors = place
+        ? [null, ...place.cursors]
+        : result.nextCursor
+          ? [null, result.nextCursor]
+          : [null];
+      const nextCounts = place
+        ? nextCursors.map((_, i) =>
+            Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
+          )
+        : [result.rows.length];
       setRows(result.rows);
       setPageIndex(0);
       setPageCursors(nextCursors);
       setPageCounts(nextCounts);
-      setHasMoreBeyond(Boolean(result.nextCursor));
+      setHasMoreBeyond(!place && Boolean(result.nextCursor));
       setPhase('idle');
       setAnnounce(
         fill(copy.grid.resultsUpdated, {
-          n: fmt(result.rows.length),
+          n: fmt(place?.total ?? result.rows.length),
         }),
       );
-      if (result.nextCursor) {
+      if (result.nextCursor && !place) {
         void discoverPages(mine, result.nextCursor, nextCursors, nextCounts);
       }
     } catch {
       if (mine === seq.current) setPhase('error');
     }
-  }, [copy.grid.resultsUpdated, discoverPages, fmt, preview, request]);
+  }, [copy.grid.resultsUpdated, discoverPages, fmt, look, preview, request]);
 
-  const first = useRef(true);
+  /* Asks again only when the question is another one: not on opening, where the page brought its own answer. */
+  const asked = useRef(JSON.stringify(request(null)));
   useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
+    const question = JSON.stringify(request(null));
+    if (asked.current === question) return;
+    asked.current = question;
     void loadFirst();
     // loadFirst changes with the query; this effect is the single "query changed" trigger
-  }, [loadFirst]);
+  }, [loadFirst, request]);
 
   const goToPage = useCallback(
     async (targetIndex: number) => {
@@ -1379,6 +1578,7 @@ export function ClientsTable({
       preview ? null : (
         <RowActions
           clientId={row.clientId}
+          workspaceId={row.workspaceId ?? null}
           name={displayName(row)}
           locale={locale}
           dir={dir}
@@ -1409,6 +1609,7 @@ export function ClientsTable({
       setSort((current) => {
         const next = nextSort(current, field);
         if (!preview) {
+          if (look === 'po') return next;
           const params = new URLSearchParams(window.location.search);
           params.set('sort', next.field);
           params.set('dir', next.direction);
@@ -1421,7 +1622,7 @@ export function ClientsTable({
         return next;
       });
     },
-    [preview],
+    [look, preview],
   );
 
   const renderedColumns = useMemo(
@@ -1463,6 +1664,70 @@ export function ClientsTable({
   }, []);
 
   /* TP-PO-1 R1: trainer mode — "My clients" is the self-only Assignment filter, also exposed as a scope switch. */
+  const address = useMemo(
+    () => ({ tokens, filters, sort, page: pageIndex, within: expiringHours }),
+    [expiringHours, filters, pageIndex, sort, tokens],
+  );
+  useEffect(() => {
+    if (look !== 'po' || preview) return;
+    const params = writeListAddress(
+      new URLSearchParams(window.location.search),
+      address,
+      DEFAULT_SORT,
+    ).toString();
+    const next = `${window.location.pathname}${params ? `?${params}` : ''}`;
+    if (next !== window.location.pathname + window.location.search)
+      window.history.replaceState(null, '', next);
+  }, [address, look, preview]);
+  const links = useMemo<ListLook>(() => {
+    if (look !== 'po') return PLAIN;
+    const list = writeListAddress(
+      new URLSearchParams(workspaceId ? { workspace: workspaceId } : {}),
+      address,
+      DEFAULT_SORT,
+    ).toString();
+    const names = rows.map((row) => displayName(row));
+    return {
+      po: true,
+      picture,
+      face,
+      leave,
+      twins: new Set(names.filter((n, i) => names.indexOf(n) !== i)),
+      client: (id, ws, target = 'overview') => {
+        const q = new URLSearchParams();
+        if (target !== 'overview') q.set('tab', target);
+        if (ws ?? workspaceId) q.set('workspace', (ws ?? workspaceId)!);
+        if (list) q.set('list', list);
+        return `/clients/${id}?${q}`;
+      },
+      /* The same question, asked of that one gym: the search and the filters stay. */
+      workspace: (id) => {
+        const q = writeListAddress(
+          new URLSearchParams({ workspace: id }),
+          { ...address, filters: { ...filters, workspaceIds: [] }, page: 0 },
+          DEFAULT_SORT,
+        );
+        return `/clients?${q}`;
+      },
+    };
+  }, [address, face, filters, leave, look, picture, rows, workspaceId]);
+  useEffect(() => {
+    if (rows.length) onRows?.(rows.map((row) => row.clientId));
+  }, [onRows, rows]);
+  /* Back from a client: the row that was opened is where the eyes and the keyboard are. */
+  useEffect(() => {
+    if (look !== 'po') return;
+    const id = sessionStorage.getItem('clients:last');
+    if (!id) return;
+    sessionStorage.removeItem('clients:last');
+    const link = document.querySelector<HTMLElement>(
+      `[data-client-id="${CSS.escape(id)}"] .ct-name`,
+    );
+    link?.closest('.ct-row')?.setAttribute('data-back', '');
+    link?.focus({ preventScroll: true });
+    link?.scrollIntoView({ block: 'nearest' });
+  }, [look]);
+
   const mineScope =
     viewer !== null &&
     filters.trainerIds.length === 1 &&
@@ -1488,6 +1753,26 @@ export function ClientsTable({
       );
     },
     [preview, viewer],
+  );
+  /* The filters in the words of their own chips, for the export's description. */
+  const filterLabels = useMemo(
+    () => [
+      ...filters.workspaceIds.map(
+        (id) => workspaces?.find((w) => w.id === id)?.name ?? id,
+      ),
+      ...filters.status.map((v) => copy.status[v]),
+      ...filters.packageIds.map(
+        (id) => options?.packages.find((g) => g.key === id)?.name ?? id,
+      ),
+      ...filters.trainerIds.map(
+        (id) =>
+          trainerState.trainers.find((t) => t.id === id)?.name ??
+          copy.unassigned,
+      ),
+      ...filters.expiry.map((v) => copy.toolbar.expiryOption[v]),
+      ...filters.urgency.map((v) => copy.urgencyLevel[v]),
+    ],
+    [copy, filters, options, trainerState.trainers, workspaces],
   );
   const scopeSwitch = trainerViewCopy ? (
     <div
@@ -1516,359 +1801,409 @@ export function ClientsTable({
   ) : null;
 
   return (
-    <Tooltip.Provider delayDuration={120} skipDelayDuration={300}>
-      <ClientsToolbar
-        copy={copy}
-        locale={locale}
-        dir={dir}
-        tokens={tokens}
-        onTokensChange={setTokens}
-        filters={filters}
-        onToggleFilter={(category: FilterCategory, value: string) =>
-          setFilters((current) => toggleFilter(current, category, value))
-        }
-        onRemoveFilter={(category: FilterCategory, value: string) =>
-          setFilters((current) => removeFilter(current, category, value))
-        }
-        onClearFilters={() => setFilters(EMPTY_FILTERS)}
-        packages={options?.packages ?? []}
-        trainers={trainerState.trainers}
-        trainerUnassignedCount={trainerState.unassignedCount}
-        trainerStatus={trainerState.status}
-        workspaces={platformMode ? workspaces : undefined}
-        columnIds={
-          platformMode
-            ? COLUMN_IDS
-            : COLUMN_IDS.filter((id) => id !== 'workspace')
-        }
-        layout={layout}
-        actionsExtra={
-          scopeSwitch ??
-          (canAdd && Boolean(workspaceId) && !preview ? (
-            <button
-              ref={importBtnRef}
-              type="button"
-              className="ct-tool"
-              onClick={() => setImporting(true)}
-            >
-              <Upload size={16} aria-hidden="true" />
-              {actionsCopy.import.button}
-            </button>
-          ) : null)
-        }
-      />
-      <div
-        className="ct-scroll"
-        data-pending={busy ? 'true' : 'false'}
-        data-testid="client-directory-results"
-      >
-        <div
-          role="table"
-          data-tour="wo-clients-table"
-          aria-label={copy.tableLabel}
-          aria-busy={busy}
-          aria-rowcount={rows.length + 1}
-          className="ct-table"
-          data-loc={locale}
-          dir={dir}
-          style={
-            {
-              '--ct-cols': template,
-              '--ct-min': `${minWidth}px`,
-              '--ct-gap': `${GRID_GAP}px`,
-            } as CSSProperties
-          }
-        >
-          <div role="rowgroup">
-            <div role="row" className="ct-row ct-head">
-              {renderedColumns.map((column, index) => {
-                const label = copy.columns[column.id];
-                const active = column.sort === sort.field;
-                const pinned = column.id === PINNED_COLUMN;
-                const dragging = layout.dragId === column.id;
-                const dropBefore =
-                  layout.dragId !== null && layout.dropIndex === index;
-                const dropEnd =
-                  layout.dragId !== null &&
-                  layout.dropIndex === renderedColumns.length &&
-                  index === renderedColumns.length - 1;
-                return (
-                  <div
-                    key={column.id}
-                    ref={(el) => {
-                      layout.headRefs.current[column.id] = el;
-                    }}
-                    role="columnheader"
-                    data-col={column.id}
-                    data-dragging={dragging ? 'true' : undefined}
-                    data-drop={
-                      dropBefore ? 'before' : dropEnd ? 'end' : undefined
-                    }
-                    aria-sort={
-                      column.sort && active
-                        ? sort.direction === 'asc'
-                          ? 'ascending'
-                          : 'descending'
-                        : column.sort
-                          ? 'none'
-                          : undefined
-                    }
-                    className={`ct-cell ct-hcell${pinned ? ' ct-cell-client' : ''}`}
-                  >
-                    {pinned ? (
-                      <span className="ct-select">
-                        <RowCheckbox
-                          checked={allState === 'all'}
-                          indeterminate={allState === 'some'}
-                          onChange={() =>
-                            setSelected((current) =>
-                              toggleAllVisible(current, rowIds),
-                            )
-                          }
-                          label={copy.grid.selectAll}
-                        />
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="ct-grip"
-                        aria-label={fill(copy.grid.reorderColumn, {
-                          column: label,
-                        })}
-                        title={copy.grid.reorderHint}
-                        onPointerDown={(event) =>
-                          layout.onGripPointerDown(column.id, event)
-                        }
-                        onPointerMove={layout.onGripPointerMove}
-                        onPointerUp={layout.onGripPointerUp}
-                        onPointerCancel={layout.onGripPointerUp}
-                        onKeyDown={(event) =>
-                          layout.onGripKeyDown(column.id, event)
-                        }
-                      >
-                        <GripVertical aria-hidden="true" />
-                      </button>
-                    )}
-                    {column.sort ? (
-                      <button
-                        type="button"
-                        className="ct-sort"
-                        data-active={active ? 'true' : 'false'}
-                        data-dir={active ? sort.direction : undefined}
-                        onClick={() => onSort(column.sort!)}
-                      >
-                        <span className="ct-hlabel">{label}</span>
-                        <ChevronDown aria-hidden="true" />
-                        <span className="sr-only">
-                          {fill(copy.sortBy, { column: label })}
-                          {active
-                            ? `, ${sort.direction === 'asc' ? copy.sortedAsc : copy.sortedDesc}`
-                            : ''}
-                        </span>
-                      </button>
-                    ) : (
-                      <span className="ct-hlabel">{label}</span>
-                    )}
-                    <span
-                      role="separator"
-                      aria-orientation="vertical"
-                      aria-label={fill(copy.grid.resizeColumn, {
-                        column: label,
-                      })}
-                      aria-valuenow={column.width}
-                      tabIndex={0}
-                      className="ct-resize"
-                      data-active={
-                        layout.resizingId === column.id ? 'true' : undefined
-                      }
-                      onPointerDown={(event) =>
-                        layout.onResizePointerDown(column.id, event)
-                      }
-                      onPointerMove={layout.onResizePointerMove}
-                      onPointerUp={layout.onResizePointerUp}
-                      onPointerCancel={layout.onResizePointerUp}
-                      onKeyDown={(event) =>
-                        layout.onResizeKeyDown(column.id, event)
+    <ListLookContext.Provider value={links}>
+      <Tooltip.Provider delayDuration={120} skipDelayDuration={300}>
+        <div className={look === 'po' ? 'ct-po' : 'contents'}>
+          <ClientsToolbar
+            copy={copy}
+            locale={locale}
+            dir={dir}
+            tokens={tokens}
+            onTokensChange={setTokens}
+            filters={filters}
+            onToggleFilter={(category: FilterCategory, value: string) =>
+              setFilters((current) => toggleFilter(current, category, value))
+            }
+            onRemoveFilter={(category: FilterCategory, value: string) =>
+              setFilters((current) => removeFilter(current, category, value))
+            }
+            onClearFilters={() => setFilters(EMPTY_FILTERS)}
+            packages={options?.packages ?? []}
+            trainers={trainerState.trainers}
+            trainerUnassignedCount={trainerState.unassignedCount}
+            trainerStatus={trainerState.status}
+            workspaces={platformMode ? workspaces : undefined}
+            columnIds={
+              platformMode
+                ? COLUMN_IDS
+                : COLUMN_IDS.filter((id) => id !== 'workspace')
+            }
+            layout={layout}
+            actionsExtra={
+              scopeSwitch ?? (
+                <>
+                  {canAdd && Boolean(workspaceId) && !preview ? (
+                    <button
+                      ref={importBtnRef}
+                      type="button"
+                      className="ct-tool"
+                      onClick={() => setImporting(true)}
+                    >
+                      <Upload size={16} aria-hidden="true" />
+                      {actionsCopy.import.button}
+                    </button>
+                  ) : null}
+                  {canExport && !preview ? (
+                    <ExportClients
+                      locale={locale}
+                      request={request(null)}
+                      pageIds={rowIds}
+                      selectedIds={selected}
+                      chips={filterLabels}
+                      tokens={tokens}
+                      scopeName={
+                        workspaceId
+                          ? (workspaces?.find((w) => w.id === workspaceId)
+                              ?.name ?? null)
+                          : null
                       }
                     />
-                  </div>
-                );
-              })}
-              {showActionsCol ? (
-                <div
-                  role="columnheader"
-                  data-col="actions"
-                  className="ct-cell ct-hcell ct-cell-actions"
-                >
-                  <span className="sr-only">{actionsCopy.row.actions}</span>
-                </div>
-              ) : null}
-            </div>
-          </div>
-          <motion.div
-            role="rowgroup"
-            className="ct-body"
-            variants={allowRowIntro ? containerVariants : undefined}
-            initial={allowRowIntro ? 'hidden' : false}
-            animate="visible"
+                  ) : null}
+                </>
+              )
+            }
+          />
+          <div
+            className="ct-scroll"
+            data-none={
+              rows.length === 0 && phase === 'idle' && !filtered
+                ? ''
+                : undefined
+            }
+            data-pending={busy ? 'true' : 'false'}
+            data-testid="client-directory-results"
           >
-            {busy ? (
-              <SkeletonRows
-                columnIds={columnIds}
-                showActionsCol={showActionsCol}
+            <div
+              role="table"
+              data-tour="wo-clients-table"
+              aria-label={copy.tableLabel}
+              aria-busy={busy}
+              aria-rowcount={rows.length + 1}
+              className="ct-table"
+              data-loc={locale}
+              dir={dir}
+              style={
+                {
+                  '--ct-cols': template,
+                  '--ct-min': `${minWidth}px`,
+                  '--ct-gap': `${GRID_GAP}px`,
+                } as CSSProperties
+              }
+            >
+              <div role="rowgroup">
+                <div role="row" className="ct-row ct-head">
+                  {renderedColumns.map((column, index) => {
+                    const label =
+                      look === 'po' && column.id === 'urgency'
+                        ? locale === 'ar'
+                          ? 'مستني إيه'
+                          : 'Waiting'
+                        : look === 'po' && column.id === 'expiry'
+                          ? locale === 'ar'
+                            ? 'الاشتراك'
+                            : 'Subscription'
+                          : copy.columns[column.id];
+                    const active = column.sort === sort.field;
+                    const pinned = column.id === PINNED_COLUMN;
+                    const dragging = layout.dragId === column.id;
+                    const dropBefore =
+                      layout.dragId !== null && layout.dropIndex === index;
+                    const dropEnd =
+                      layout.dragId !== null &&
+                      layout.dropIndex === renderedColumns.length &&
+                      index === renderedColumns.length - 1;
+                    return (
+                      <div
+                        key={column.id}
+                        ref={(el) => {
+                          layout.headRefs.current[column.id] = el;
+                        }}
+                        role="columnheader"
+                        data-col={column.id}
+                        data-dragging={dragging ? 'true' : undefined}
+                        data-drop={
+                          dropBefore ? 'before' : dropEnd ? 'end' : undefined
+                        }
+                        aria-sort={
+                          column.sort && active
+                            ? sort.direction === 'asc'
+                              ? 'ascending'
+                              : 'descending'
+                            : column.sort
+                              ? 'none'
+                              : undefined
+                        }
+                        className={`ct-cell ct-hcell${pinned ? ' ct-cell-client' : ''}`}
+                      >
+                        {pinned ? (
+                          <span className="ct-select">
+                            <RowCheckbox
+                              checked={allState === 'all'}
+                              indeterminate={allState === 'some'}
+                              onChange={() =>
+                                setSelected((current) =>
+                                  toggleAllVisible(current, rowIds),
+                                )
+                              }
+                              label={copy.grid.selectAll}
+                            />
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="ct-grip"
+                            aria-label={fill(copy.grid.reorderColumn, {
+                              column: label,
+                            })}
+                            title={copy.grid.reorderHint}
+                            onPointerDown={(event) =>
+                              layout.onGripPointerDown(column.id, event)
+                            }
+                            onPointerMove={layout.onGripPointerMove}
+                            onPointerUp={layout.onGripPointerUp}
+                            onPointerCancel={layout.onGripPointerUp}
+                            onKeyDown={(event) =>
+                              layout.onGripKeyDown(column.id, event)
+                            }
+                          >
+                            <GripVertical aria-hidden="true" />
+                          </button>
+                        )}
+                        {column.sort ? (
+                          <button
+                            type="button"
+                            className="ct-sort"
+                            data-active={active ? 'true' : 'false'}
+                            data-dir={active ? sort.direction : undefined}
+                            onClick={() => onSort(column.sort!)}
+                          >
+                            <span className="ct-hlabel">{label}</span>
+                            <ChevronDown aria-hidden="true" />
+                            <span className="sr-only">
+                              {fill(copy.sortBy, { column: label })}
+                              {active
+                                ? `, ${sort.direction === 'asc' ? copy.sortedAsc : copy.sortedDesc}`
+                                : ''}
+                            </span>
+                          </button>
+                        ) : (
+                          <span className="ct-hlabel">{label}</span>
+                        )}
+                        <span
+                          role="separator"
+                          aria-orientation="vertical"
+                          aria-label={fill(copy.grid.resizeColumn, {
+                            column: label,
+                          })}
+                          aria-valuenow={column.width}
+                          tabIndex={0}
+                          className="ct-resize"
+                          data-active={
+                            layout.resizingId === column.id ? 'true' : undefined
+                          }
+                          onPointerDown={(event) =>
+                            layout.onResizePointerDown(column.id, event)
+                          }
+                          onPointerMove={layout.onResizePointerMove}
+                          onPointerUp={layout.onResizePointerUp}
+                          onPointerCancel={layout.onResizePointerUp}
+                          onKeyDown={(event) =>
+                            layout.onResizeKeyDown(column.id, event)
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                  {showActionsCol ? (
+                    <div
+                      role="columnheader"
+                      data-col="actions"
+                      className="ct-cell ct-hcell ct-cell-actions"
+                    >
+                      <span className="sr-only">{actionsCopy.row.actions}</span>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+              <motion.div
+                role="rowgroup"
+                className="ct-body"
+                variants={allowRowIntro ? containerVariants : undefined}
+                initial={allowRowIntro ? 'hidden' : false}
+                animate="visible"
+              >
+                {busy && !(look === 'po' && rows.length) ? (
+                  <SkeletonRows
+                    columnIds={columnIds}
+                    showActionsCol={showActionsCol}
+                  />
+                ) : null}
+                {((busy && !(look === 'po' && rows.length)) || phase === 'error'
+                  ? []
+                  : rows
+                ).map((row) => (
+                  <Fragment key={row.clientId}>
+                    <Row
+                      row={row}
+                      preview={preview}
+                      columnIds={columnIds}
+                      showActionsCol={showActionsCol}
+                      copy={copy}
+                      locale={locale}
+                      rowAction={rowAction}
+                      reassign={reassign}
+                      marker={marker}
+                      coarse={coarse}
+                      reduced={reduced}
+                      allowRowIntro={allowRowIntro}
+                      showWorkspaceSubtext={narrow && platformMode}
+                      selected={selected.has(row.clientId)}
+                      onToggleSelected={() =>
+                        setSelected((current) =>
+                          toggleSelected(current, row.clientId),
+                        )
+                      }
+                    />
+                  </Fragment>
+                ))}
+              </motion.div>
+            </div>
+            {phase === 'error' ? (
+              <div className="ct-state" role="alert" data-testid="table-error">
+                <p className="ct-state-title">{copy.fetchErrorTitle}</p>
+                <p className="ct-state-body">{copy.grid.fetchError}</p>
+                <button
+                  type="button"
+                  className="ct-more"
+                  onClick={() => void loadFirst()}
+                >
+                  {copy.retry}
+                </button>
+              </div>
+            ) : rows.length === 0 && phase === 'idle' && !filtered ? (
+              <ClientsEmptyState
+                locale={locale}
+                workspaceId={workspaceId ?? ''}
+                canAdd={canAdd && Boolean(workspaceId)}
+              />
+            ) : rows.length === 0 && phase === 'idle' ? (
+              <div
+                className="ct-state"
+                role="status"
+                data-testid="table-no-results"
+              >
+                <p className="ct-state-title">{copy.grid.noResultsTitle}</p>
+                <p className="ct-state-body">{copy.grid.noResultsBody}</p>
+                {filtered ? (
+                  <button type="button" className="ct-more" onClick={clearAll}>
+                    {copy.toolbar.clearFilters}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+          <div className="ct-footer" data-testid="table-footer">
+            <span className="ct-footer-meta ct-num" aria-live="polite">
+              {busy
+                ? copy.updating
+                : phase === 'error'
+                  ? ''
+                  : rows.length === 0
+                    ? ''
+                    : fill(
+                        hasMoreBeyond
+                          ? copy.pagination.rangeMore
+                          : copy.pagination.rangeOf,
+                        {
+                          start: fmt(rangeStart),
+                          end: fmt(rangeEnd),
+                          total: fmt(displayTotal),
+                        },
+                      )}
+              {selected.size > 0 ? (
+                <span
+                  data-testid="selected-count"
+                  className="ct-selected-count"
+                >
+                  {' · '}
+                  {fill(copy.grid.selectedCount, {
+                    n: fmt(selected.size),
+                  })}
+                </span>
+              ) : null}
+              {selectAllNotice ? (
+                <span className="ct-selected-notice" role="status">
+                  {' · '}
+                  {selectAllNotice}
+                </span>
+              ) : null}
+            </span>
+            {phase !== 'error' && totalPages > 1 ? (
+              <MorphingPageDots
+                total={totalPages}
+                page={pageIndex}
+                onPageChange={(nextPage) => void goToPage(nextPage)}
+                label={copy.pagination.navLabel}
+                previousLabel={copy.pagination.previous}
+                nextLabel={copy.pagination.next}
+                pageLabel={(n, total) =>
+                  fill(copy.pagination.pageOf, { n: fmt(n), total: fmt(total) })
+                }
+                dir={dir}
+                disabled={busy}
               />
             ) : null}
-            {(busy || phase === 'error' ? [] : rows).map((row) => (
-              <Fragment key={row.clientId}>
-                <Row
-                  row={row}
-                  preview={preview}
-                  columnIds={columnIds}
-                  showActionsCol={showActionsCol}
-                  copy={copy}
-                  locale={locale}
-                  rowAction={rowAction}
-                  reassign={reassign}
-                  marker={marker}
-                  coarse={coarse}
-                  reduced={reduced}
-                  allowRowIntro={allowRowIntro}
-                  showWorkspaceSubtext={narrow && platformMode}
-                  selected={selected.has(row.clientId)}
-                  onToggleSelected={() =>
-                    setSelected((current) =>
-                      toggleSelected(current, row.clientId),
-                    )
-                  }
-                />
-              </Fragment>
-            ))}
-          </motion.div>
-        </div>
-        {phase === 'error' ? (
-          <div className="ct-state" role="alert" data-testid="table-error">
-            <p className="ct-state-title">{copy.fetchErrorTitle}</p>
-            <p className="ct-state-body">{copy.grid.fetchError}</p>
-            <button
-              type="button"
-              className="ct-more"
-              onClick={() => void loadFirst()}
-            >
-              {copy.retry}
-            </button>
           </div>
-        ) : rows.length === 0 && phase === 'idle' && !filtered ? (
-          <ClientsEmptyState
-            locale={locale}
-            workspaceId={workspaceId ?? ''}
-            canAdd={canAdd && Boolean(workspaceId)}
+          <ExportStatus
+            state={exporter.state}
+            copy={actionsCopy}
+            fmt={fmt}
+            onDismiss={exporter.dismiss}
           />
-        ) : rows.length === 0 && phase === 'idle' ? (
-          <div
-            className="ct-state"
-            role="status"
-            data-testid="table-no-results"
-          >
-            <p className="ct-state-title">{copy.grid.noResultsTitle}</p>
-            <p className="ct-state-body">{copy.grid.noResultsBody}</p>
-            {filtered ? (
-              <button type="button" className="ct-more" onClick={clearAll}>
-                {copy.toolbar.clearFilters}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-      </div>
-      <div className="ct-footer" data-testid="table-footer">
-        <span className="ct-footer-meta ct-num" aria-live="polite">
-          {busy
-            ? copy.updating
-            : phase === 'error'
-              ? ''
-              : rows.length === 0
-                ? ''
-                : fill(
-                    hasMoreBeyond
-                      ? copy.pagination.rangeMore
-                      : copy.pagination.rangeOf,
-                    {
-                      start: fmt(rangeStart),
-                      end: fmt(rangeEnd),
-                      total: fmt(displayTotal),
-                    },
-                  )}
-          {selected.size > 0 ? (
-            <span data-testid="selected-count" className="ct-selected-count">
-              {' · '}
-              {fill(copy.grid.selectedCount, {
-                n: fmt(selected.size),
-              })}
-            </span>
-          ) : null}
-          {selectAllNotice ? (
-            <span className="ct-selected-notice" role="status">
-              {' · '}
-              {selectAllNotice}
-            </span>
-          ) : null}
-        </span>
-        {phase !== 'error' && totalPages > 1 ? (
-          <MorphingPageDots
-            total={totalPages}
-            page={pageIndex}
-            onPageChange={(nextPage) => void goToPage(nextPage)}
-            label={copy.pagination.navLabel}
-            previousLabel={copy.pagination.previous}
-            nextLabel={copy.pagination.next}
-            pageLabel={(n, total) =>
-              fill(copy.pagination.pageOf, { n: fmt(n), total: fmt(total) })
+          <SelectionBar
+            plansLabel={
+              look === 'po'
+                ? locale === 'ar'
+                  ? 'تصدير الخطط'
+                  : 'Export plans'
+                : undefined
             }
+            count={selected.size}
+            countLabel={fmt(selected.size)}
             dir={dir}
-            disabled={busy}
+            copy={actionsCopy}
+            tableCopy={copy}
+            canSelectAll={
+              !busy && phase !== 'error' && (totalPages > 1 || hasMoreBeyond)
+            }
+            selectingAll={selectingAll}
+            onSelectAll={() => void selectAllMatching()}
+            onClear={() => {
+              setSelected(new Set());
+              setSelectAllNotice(null);
+            }}
+            onExport={(kind, format) => {
+              if (!preview) void exporter.run([...selected], kind, format);
+            }}
           />
-        ) : null}
-      </div>
-      <ExportStatus
-        state={exporter.state}
-        copy={actionsCopy}
-        fmt={fmt}
-        onDismiss={exporter.dismiss}
-      />
-      <SelectionBar
-        count={selected.size}
-        countLabel={fmt(selected.size)}
-        dir={dir}
-        copy={actionsCopy}
-        tableCopy={copy}
-        canSelectAll={
-          !busy && phase !== 'error' && (totalPages > 1 || hasMoreBeyond)
-        }
-        selectingAll={selectingAll}
-        onSelectAll={() => void selectAllMatching()}
-        onClear={() => {
-          setSelected(new Set());
-          setSelectAllNotice(null);
-        }}
-        onExport={(kind, format) => {
-          if (!preview) void exporter.run([...selected], kind, format);
-        }}
-      />
-      {canAdd && workspaceId ? (
-        <CsvImportDialog
-          open={importing}
-          onOpenChange={setImporting}
-          workspaceId={workspaceId}
-          dir={dir}
-          copy={actionsCopy}
-          fmt={fmt}
-          onImported={() => void loadFirst()}
-          returnFocusRef={importBtnRef}
-        />
-      ) : null}
-      <div className="sr-only" role="status" aria-live="polite">
-        {busy ? copy.updating : announce} {layout.message}
-        {layout.saveState === 'error' ? copy.toolbar.layoutSaveError : ''}
-      </div>
-    </Tooltip.Provider>
+          {canAdd && workspaceId ? (
+            <CsvImportDialog
+              open={importing}
+              onOpenChange={setImporting}
+              workspaceId={workspaceId}
+              dir={dir}
+              copy={actionsCopy}
+              fmt={fmt}
+              onImported={() => void loadFirst()}
+              returnFocusRef={importBtnRef}
+            />
+          ) : null}
+          <div className="sr-only" role="status" aria-live="polite">
+            {busy ? copy.updating : announce} {layout.message}
+            {layout.saveState === 'error' ? copy.toolbar.layoutSaveError : ''}
+          </div>
+        </div>
+      </Tooltip.Provider>
+    </ListLookContext.Provider>
   );
 }

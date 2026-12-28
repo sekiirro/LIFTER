@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RequestBanner } from '../../components/plans/nutrition/lab/RequestBanner';
+import { RequestBanner } from '../../components/plans/nutrition/nx/request/RequestBanner';
 import { getMessages } from '../../lib/i18n';
 import type { NutritionSnapshotEntry } from '../../lib/plans/nutrition/macros';
 import type { NutritionDocumentV1 } from '../../lib/plans/nutrition/types';
@@ -15,7 +15,7 @@ const approve = vi.hoisted(() => vi.fn());
 vi.mock('../../lib/progress-coaching/food-replacement/lab-actions', () => ({
   approveLabRequestAction: approve,
 }));
-vi.mock('../../components/plans/nutrition/lab/FoodPicker', () => ({
+vi.mock('../../components/plans/nutrition/nx/request/FoodPicker', () => ({
   FoodPicker: ({ onPick }: { onPick: (food: unknown) => boolean }) => (
     <button
       type="button"

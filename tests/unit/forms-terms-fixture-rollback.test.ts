@@ -35,6 +35,30 @@ const BOUNDARY = /^\s*(it|test|describe)\s*\(/;
 
 const COMMIT_REQUIRED = [
   {
+    file: 'tests/integration/forms-automatic-sending.test.ts',
+    signature: /sending-\$\{randomUUID/,
+    reason:
+      'terms helper: only called inside withFormsPolicyF13Fixtures, which rolls every caller back',
+  },
+  {
+    file: 'tests/integration/forms-registration-profile.test.ts',
+    signature: /profile-\$\{randomUUID/,
+    reason:
+      'terms helper: only called inside withFormsPolicyF13Fixtures, which rolls every caller back',
+  },
+  {
+    file: 'tests/integration/forms-studio.test.ts',
+    signature: /forms-studio-\$\{randomUUID/,
+    reason:
+      'terms helper: only called inside withFormsPolicyF13Fixtures, which rolls every caller back',
+  },
+  {
+    file: 'tests/integration/forms-studio-lifecycle.test.ts',
+    signature: /forms-lifecycle-\$\{randomUUID/,
+    reason:
+      'terms helper: only called inside withFormsPolicyF13Fixtures, which rolls every caller back',
+  },
+  {
     file: 'tests/integration/terms-policy-fixture.ts',
     signature: /ci-baseline-terms/,
     reason:

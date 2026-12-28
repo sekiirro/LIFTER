@@ -73,6 +73,8 @@ export function ProgressPanel({
   locale,
   nowIso,
   rowActions,
+  addAction,
+  story = {},
   timeline,
 }: {
   series: readonly ProgressSeriesView[];
@@ -86,6 +88,10 @@ export function ProgressPanel({
   nowIso: string;
   /** per-point correction control rendered on the server (MeasurementCorrection). */
   rowActions: Record<string, ReactNode>;
+  /** Writes a new reading down, also when there is none yet. */
+  addAction?: ReactNode;
+  /** Who added or changed a reading, oldest first, by its id. */
+  story?: Record<string, readonly string[]>;
   timeline: readonly { id: string; label: string; date: string }[];
 }) {
   const now = useMemo(() => new Date(nowIso), [nowIso]);
@@ -127,12 +133,12 @@ export function ProgressPanel({
 
   if (!current)
     return (
-      <p
-        role="status"
-        className="m-0 py-8 text-subheadline text-label-secondary"
-      >
-        {copy.empty}
-      </p>
+      <div className="grid justify-items-start gap-3 py-8">
+        <p role="status" className="m-0 text-subheadline text-label-secondary">
+          {copy.empty}
+        </p>
+        {addAction}
+      </div>
     );
 
   const ymd = (d: Date) =>
@@ -311,8 +317,9 @@ export function ProgressPanel({
             <h3 className="m-0 text-[14.5px] font-semibold text-label">
               {copy.measurements}
             </h3>
-            <span className="text-footnote text-label-secondary">
+            <span className="flex items-center gap-3 text-footnote text-label-secondary">
               {num.format(points.length)}
+              {addAction}
             </span>
           </div>
           {points.length === 0 ? (
@@ -385,6 +392,13 @@ export function ProgressPanel({
                       <span className="flex w-8 justify-end">
                         {rowActions[p.id]}
                       </span>
+                      {story[p.id]?.length ? (
+                        <span className="col-span-full grid gap-0.5 pb-2 text-caption-1 text-label-secondary">
+                          {story[p.id]!.map((line, i) => (
+                            <bdi key={i}>{line}</bdi>
+                          ))}
+                        </span>
+                      ) : null}
                     </li>
                   );
                 })}
@@ -396,7 +410,7 @@ export function ProgressPanel({
         <div className="grid min-w-0 content-start gap-4 min-[1101px]:order-first">
           <section
             aria-label={copy.perMonth}
-            className="grid gap-3 rounded-[16px] bg-grouped-secondary px-5 py-[18px]"
+            className="grid min-w-0 gap-3 rounded-[16px] bg-grouped-secondary px-5 py-[18px]"
           >
             <div className="flex min-h-7 items-center justify-between gap-2">
               <h3 className="m-0 text-headline font-semibold text-label">
@@ -406,40 +420,49 @@ export function ProgressPanel({
                 {copy.last12}
               </span>
             </div>
-            <ul
-              className="m-0 flex h-[140px] list-none items-end justify-between gap-1.5 p-0 pt-4"
-              dir="ltr"
+            {/* Start at the latest month while keeping the timeline chronological. */}
+            <div
+              dir="rtl"
+              role="group"
+              aria-label={copy.last12}
+              tabIndex={0}
+              className="min-w-0 overflow-x-auto"
             >
-              {monthly.map((m) => {
-                const isZero = m.value === 0;
-                const barHeight = isZero
-                  ? 3
-                  : Math.max(8, Math.round((m.value / maxMonth) * 80));
-                return (
-                  <li
-                    key={m.key}
-                    aria-label={`${copy.months[m.month]}: ${num.format(m.value)}`}
-                    className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
-                  >
-                    <span className="text-caption-1 tabular-nums text-label-secondary">
-                      {num.format(m.value)}
-                    </span>
-                    <span
-                      className="w-[70%] max-w-6 rounded-t-[4px]"
-                      style={{
-                        height: `${barHeight}px`,
-                        background: isZero
-                          ? 'var(--separator)'
-                          : 'var(--record-chart, var(--tint))',
-                      }}
-                    />
-                    <span className="text-caption-1 text-label-secondary">
-                      {copy.months[m.month]}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
+              <ul
+                className="m-0 flex h-[140px] min-w-max list-none items-end justify-between gap-1.5 p-0 pt-4"
+                dir="ltr"
+              >
+                {monthly.map((m) => {
+                  const isZero = m.value === 0;
+                  const barHeight = isZero
+                    ? 3
+                    : Math.max(8, Math.round((m.value / maxMonth) * 80));
+                  return (
+                    <li
+                      key={m.key}
+                      aria-label={`${copy.months[m.month]}: ${num.format(m.value)}`}
+                      className="flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+                    >
+                      <span className="text-caption-1 tabular-nums text-label-secondary">
+                        {num.format(m.value)}
+                      </span>
+                      <span
+                        className="w-[70%] max-w-6 rounded-t-[4px]"
+                        style={{
+                          height: `${barHeight}px`,
+                          background: isZero
+                            ? 'var(--separator)'
+                            : 'var(--record-chart, var(--tint))',
+                        }}
+                      />
+                      <span className="text-caption-1 text-label-secondary">
+                        {copy.months[m.month]}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           </section>
 
           {timeline.length > 0 && (

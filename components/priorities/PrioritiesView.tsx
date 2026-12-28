@@ -6,7 +6,6 @@
  * toolbar, keyboard model and read-state choreography. Data and read state come
  * from the same store as the bell panel.
  */
-import { Zap } from 'lucide-react';
 import { PageHeader } from '../ds/PageHeader';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -298,21 +297,17 @@ export function PrioritiesView({ workspaceId }: { workspaceId: string }) {
   );
 }
 
-export function PrioritiesDirectory({
+function PrioritiesDirectory({
   rows,
   store,
   now,
   workspaceId,
-  scopeName,
-  emptyHref = '/',
-  copy,
   onRead,
   onMarkAll,
   onRetry,
   onRefresh,
   getUnread,
   announcement: storeAnnouncement,
-  onLoadMore,
 }: {
   rows: PriorityRow[];
   store: Pick<
@@ -321,20 +316,16 @@ export function PrioritiesDirectory({
   > &
     Partial<Pick<PrioritiesState, 'arrivals' | 'announcement'>>;
   now: number;
-  workspaceId?: string;
-  scopeName?: string;
-  emptyHref?: string;
-  copy?: ReturnType<typeof copyFor>;
+  workspaceId: string;
   onRead: (key: string, read: boolean) => Promise<boolean | void>;
   onMarkAll: () => Promise<boolean | void>;
   onRetry: () => unknown;
   onRefresh: () => unknown;
   getUnread: () => number;
   announcement?: string;
-  onLoadMore?: () => void;
 }) {
   const { m, locale: lang } = useShellCopy();
-  const c = copy ?? copyFor(lang);
+  const c = copyFor(lang);
   const dir = lang === 'ar' ? 'rtl' : 'ltr';
   const params = useSearchParams();
   const wide = useMediaQuery('(min-width: 1360px)');
@@ -377,16 +368,14 @@ export function PrioritiesDirectory({
     return () => pendingTimers.forEach((t) => window.clearTimeout(t));
   }, []);
 
-  /* WO header lives in the shell toolbar row; PO header lives inside the page content area. */
+  /* The header lives in the shell toolbar row. */
   const mounted = useSyncExternalStore(
     noSubscribe,
     () => true,
     () => false,
   );
-  const isPo = !workspaceId;
-  const slot =
-    mounted && !isPo ? document.getElementById('pr-head-slot') : null;
-  const workspaceName = scopeName ?? slot?.dataset.workspaceName ?? '';
+  const slot = mounted ? document.getElementById('pr-head-slot') : null;
+  const workspaceName = slot?.dataset.workspaceName ?? '';
 
   const q = normalize(query);
   const visible = useMemo(
@@ -847,24 +836,18 @@ export function PrioritiesDirectory({
       'empty',
       c.e_none_t,
       c.e_none_s,
-      workspaceId ? (
-        <>
-          <Link
-            className="btn"
-            href={`/registration-links?workspace=${workspaceId}`}
-          >
-            <Icon n="link" c="s14" />
-            {c.e_links}
-          </Link>
-          <Link className="btn ghost" href={ownerHref('clients', workspaceId)}>
-            {c.e_clients}
-          </Link>
-        </>
-      ) : (
-        <Link className="btn" href={emptyHref}>
+      <>
+        <Link
+          className="btn"
+          href={`/registration-links?workspace=${workspaceId}`}
+        >
+          <Icon n="link" c="s14" />
           {c.e_links}
         </Link>
-      ),
+        <Link className="btn ghost" href={ownerHref('clients', workspaceId)}>
+          {c.e_clients}
+        </Link>
+      </>,
     );
   else if (!sections.length)
     body = query
@@ -986,7 +969,7 @@ export function PrioritiesDirectory({
   const head = (
     <PageHeader
       className="pr pr-head"
-      icon={isPo ? <Zap aria-hidden="true" /> : <Icon n="bolt" />}
+      icon={<Icon n="bolt" />}
       title={c.title}
       subtitle={
         <span className="subtitle">
@@ -1059,18 +1042,11 @@ export function PrioritiesDirectory({
   return (
     <main
       className={`pr prio${entering ? ' entering' : ''}${marking ? ' marking' : ''}`}
-      data-po-priorities={isPo ? '' : undefined}
       dir={dir}
       ref={root}
     >
       <ThemeStyle />
-      {isPo ? (
-        head
-      ) : slot ? (
-        createPortal(head, slot)
-      ) : (
-        <h1 className="sr">{c.title}</h1>
-      )}
+      {slot ? createPortal(head, slot) : <h1 className="sr">{c.title}</h1>}
       {solo ? null : loading ? (
         <SkeletonBar />
       ) : (
@@ -1223,23 +1199,6 @@ export function PrioritiesDirectory({
             <div className="plate" ref={plate} aria-hidden="true" />
             <div className="lc" ref={content}>
               {body}
-              {onLoadMore && ready ? (
-                <div className="lfoot">
-                  <span>
-                    {fill(c.showing, { a: rows.length, b: store.totalCount })}
-                  </span>
-                  <button
-                    type="button"
-                    className="btn sm"
-                    disabled={store.busy}
-                    onClick={onLoadMore}
-                  >
-                    {fill(c.gMore, {
-                      n: Math.min(50, store.totalCount - rows.length),
-                    })}
-                  </button>
-                </div>
-              ) : null}
             </div>
           </div>
         </section>
@@ -1252,7 +1211,6 @@ export function PrioritiesDirectory({
             lang={lang}
             now={now}
             messages={m}
-            copy={copy}
             open={overlayOpen}
             onClose={closeDetail}
             onRead={setRead}

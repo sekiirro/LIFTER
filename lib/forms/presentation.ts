@@ -12,17 +12,19 @@ export const COMPATIBLE_RENDERERS_BY_TYPE: Readonly<
   boolean: ['statusPicker'],
   shortText: ['dynamicGrow', 'tagInput'],
   longText: ['dynamicGrow'],
-  number: ['numberUnit', 'timeRuler', 'heightScrubber'],
+  number: ['numberUnit', 'weightCounter', 'timeRuler', 'heightScrubber'],
   singleChoice: [
     'infoCards',
     'chips',
     'segmented',
+    'glassOptions',
+    'countScale',
     'radio3d',
     'memberSelector',
     'budgetCards',
   ],
   multiChoice: ['chips', 'tagInput', 'anatomy'],
-  mealCount: ['radio3d', 'chips', 'segmented'],
+  mealCount: ['countScale', 'radio3d', 'chips', 'segmented'],
   derivedChoice: ['chips', 'segmented', 'infoCards'],
   slider: ['amountSlider'],
   imageChoice: ['elasticGallery'],
@@ -87,6 +89,9 @@ export const RENDERER_LABELS: Readonly<
   amountSlider: { en: 'Amount Slider (0–10)', ar: 'مؤشر قياس (0–10)' },
   elasticGallery: { en: 'Elastic Gallery + Scrubber', ar: 'معرض مرن مع مسطرة' },
   date: { en: 'Date Picker', ar: 'اختيار تاريخ' },
+  weightCounter: { en: 'Weight Counter', ar: 'عدّاد الوزن' },
+  countScale: { en: 'Number Keys', ar: 'أزرار أرقام' },
+  glassOptions: { en: 'Stacked Options', ar: 'اختيارات تحت بعض' },
 };
 
 export const T08_DEFAULT_HELPER: LocalizedFormText = {
@@ -221,7 +226,40 @@ function legacyPresetForQuestion(
 
 export type ResolvedQuestionPresentation = QuestionPresentation & {
   renderer: QuestionRendererKey;
+  /** Tags are typed by the client instead of picked from a catalogue. */
+  freeEntry?: boolean;
 };
+
+/**
+ * The only place where a stored question id changes how a question looks.
+ *
+ * Published intake snapshots name a general renderer and relied on the registry recognising their
+ * ids to draw a more specific control. Those controls now have their own renderer keys, so any form
+ * can ask for them; this table keeps every historical snapshot looking exactly as it did.
+ */
+const INTAKE_UPGRADES: Readonly<
+  Record<
+    string,
+    { from: QuestionRendererKey; to: QuestionRendererKey; type: FormAnswerType }
+  >
+> = {
+  B04: { from: 'numberUnit', to: 'weightCounter', type: 'number' },
+  T03: { from: 'radio3d', to: 'countScale', type: 'singleChoice' },
+  N10: { from: 'segmented', to: 'glassOptions', type: 'singleChoice' },
+};
+const INTAKE_FREE_ENTRY = new Set(['T07.liked', 'T07.disliked']);
+
+function upgradeIntakeRenderer(
+  question: Pick<FormQuestion, 'id' | 'type'>,
+  renderer: QuestionRendererKey,
+): QuestionRendererKey {
+  // Meal count has always been drawn as number keys, whatever the snapshot named.
+  if (question.type === 'mealCount') return 'countScale';
+  const upgrade = INTAKE_UPGRADES[question.id];
+  return upgrade?.from === renderer && upgrade.type === question.type
+    ? upgrade.to
+    : renderer;
+}
 
 /**
  * Single resolution path for Client Portal, Studio Preview, and Read-Only views.
@@ -250,10 +288,11 @@ export function resolveQuestionPresentation(
       ? candidate
       : defaultRendererForType(question.type);
 
+  const merged = { ...fallback, ...explicit };
   return {
-    ...fallback,
-    ...explicit,
-    renderer,
+    ...merged,
+    renderer: upgradeIntakeRenderer(question, renderer),
+    ...(INTAKE_FREE_ENTRY.has(question.id) ? { freeEntry: true } : {}),
   };
 }
 

@@ -107,6 +107,8 @@ export function BrandAssetSlot({
     } catch {
       result = { ok: false, code: 'interrupted' };
     }
+    /* What was confirmed is this banner. The next one is asked about again. */
+    if (result.ok) setConfirmed(false);
     dispatch({ type: 'result', result });
     onResult(result);
     onPendingChange(false);

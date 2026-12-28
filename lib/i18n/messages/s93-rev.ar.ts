@@ -91,6 +91,7 @@ export const s93RevAr = {
   's93.pd.title': 'جدول الدفع',
   's93.pd.back': 'الرجوع للمدفوعات',
   's93.pd.client': 'افتح العميل',
+  's93.pd.deletedClient': 'عميل محذوف',
   's93.pd.planTotal': 'إجمالي الخطة',
   's93.pd.collected': 'المحصّل',
   's93.pd.remaining': 'المتبقي',
@@ -113,5 +114,4 @@ export const s93RevAr = {
   's93.pd.empty': 'الاشتراك ده مالوش أقساط لسه.',
   's93.pd.deniedTitle': 'مينفعش تشوف الدفعة دي',
   's93.pd.deniedBody': 'صلاحيتك مش بتشمل مدفوعات العميل ده.',
-  's93.pd.deletedClient': 'عميل محذوف',
 } as const;

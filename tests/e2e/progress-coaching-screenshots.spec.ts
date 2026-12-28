@@ -5,7 +5,6 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { LOCALE_COOKIE, THEME_COOKIE } from '../../lib/design/preferences';
 import { getMessages } from '../../lib/i18n';
-import { STUDIO_COPY } from '../../components/tp/forms-studio/studio-copy';
 import { settleAnimations } from './settle-animations';
 
 // Spec 023 Frontend Design Gate evidence: the staff and client progress pages
@@ -483,74 +482,6 @@ test.describe.serial('spec 023 progress pages (Frontend Design Gate)', () => {
     await page.reload();
     await expect(page.getByText('90.1', { exact: true })).toBeVisible();
     await expect(page.getByText('90.6', { exact: true })).toHaveCount(0);
-  });
-
-  test('staff weekly check-in configuration across the matrix', async ({
-    page,
-    context,
-  }) => {
-    await installSession(context, fixture.trainer);
-    for (const variant of variants) {
-      await applyVariant(page, context, variant);
-      await page.goto(`/check-ins?workspace=${fixture.workspaceId}`);
-      await expect(
-        page.getByRole('heading', {
-          level: 1,
-          name: STUDIO_COPY[variant.locale].title,
-        }),
-      ).toBeVisible();
-      await expect(
-        page.getByRole('tab', {
-          name: STUDIO_COPY[variant.locale].libSending,
-          selected: true,
-        }),
-      ).toBeVisible();
-      const weeklyCard = page.locator('article').filter({
-        has: page.getByRole('button', {
-          name: variant.locale === 'en' ? 'Change form' : 'غيّر الاستمارة',
-        }),
-      });
-      const changeButton = weeklyCard.getByRole('button', {
-        name: variant.locale === 'en' ? 'Change form' : 'غيّر الاستمارة',
-      });
-      await expect(changeButton).toBeEnabled();
-      await expect(weeklyCard).toContainText('v1');
-      await changeButton.click();
-      const changeDialog = page.getByRole('dialog', {
-        name:
-          variant.locale === 'en'
-            ? 'Change weekly check-in form'
-            : 'غيّر استمارة المتابعة الأسبوعية',
-      });
-      await expect(changeDialog).toBeVisible();
-      const checkinChoice = changeDialog.locator(
-        `input[name="weekly"][value="${fixture.checkinFormId}"]`,
-      );
-      const alternateChoice = changeDialog.locator(
-        `input[name="weekly"][value="${fixture.alternateFormId}"]`,
-      );
-      const plainChoice = changeDialog.locator(
-        `input[name="weekly"][value="${fixture.plainFormId}"]`,
-      );
-      // The active form is already assigned; an equivalent unassigned valid
-      // form remains selectable in the redesigned Change form dialog.
-      await expect(checkinChoice).toBeDisabled();
-      await expect(alternateChoice).toBeEnabled();
-      await expect(plainChoice).toBeDisabled();
-      await expectNoHorizontalScroll(page);
-      await expectAxeClean(page);
-      const name = `checkin-config-${variant.locale}-${variant.theme}-${variant.width}`;
-      await page.screenshot({
-        path: join(screenshotDir, `${name}.png`),
-        fullPage: true,
-      });
-      await changeDialog
-        .getByRole('button', {
-          name: variant.locale === 'en' ? 'Close' : 'إغلاق',
-        })
-        .click();
-      await expect(changeDialog).toBeHidden();
-    }
   });
 
   test('T012: the weekly check-in is neutral self-report and never gates access', async ({

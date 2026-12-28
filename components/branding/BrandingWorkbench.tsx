@@ -1,19 +1,20 @@
 'use client';
 
 /*
- * P18W branding workbench shared by /settings (embedded sections) and /branding (full page).
+ * P18W branding workbench in the workspace owner's Settings.
  * ONE draft revision for fields and uploads, dirty tracking vs the last saved baseline, save (C42 toast-save bar),
  * publish with confirmation (C34 + C41), stale/invalid/unavailable feedback (C16), brand preview (custom), uploads (C60).
  * Server contracts are injected (`actions`) so the settings and branding pages keep their own authorisation unchanged.
  */
 import { useRouter } from 'next/navigation';
-import { useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { parseHex } from '../../lib/design/color';
 import {
   adoptUploadRevision,
   isDirty,
   normalizeColor,
   validateEditorValues,
+  type BrandingClash,
   type BrandingEditorActions,
   type BrandingEditorBaseline,
   type BrandingEditorValues,
@@ -38,6 +39,7 @@ import { ToastSave } from '../ui/ToastSave';
 import { SettingsSection, settingsGroup } from '../settings/SettingsSection';
 import { BrandAssetSlot } from './BrandAssetSlot';
 import { BrandPreview } from './BrandPreview';
+import { useReportUnsaved } from '../po/deck/useReportUnsaved';
 
 type Feedback = { tone: 'error' | 'success'; text: string } | null;
 
@@ -50,9 +52,7 @@ export type BrandingWorkbenchProps = {
   published: { revision: number; nameAr: string; nameEn: string } | null;
   /** false => fields are read-only and uploads/save/publish are not rendered (authz stays server-side). */
   canEdit: boolean;
-  readOnlyAction?: ReactNode;
   actions: BrandingEditorActions;
-  layout: 'settings' | 'page';
   uploadAction?: UploadBrandingAsset;
   removeAction?: RemoveBrandingAsset;
 };
@@ -65,9 +65,7 @@ export function BrandingWorkbench({
   initialThumbnails,
   published,
   canEdit,
-  readOnlyAction,
   actions,
-  layout,
   uploadAction,
   removeAction,
 }: BrandingWorkbenchProps) {
@@ -91,6 +89,16 @@ export function BrandingWorkbench({
   const [publishStatus, setPublishStatus] = useState<AsyncActionStatus>('idle');
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [publishedInfo, setPublishedInfo] = useState(published);
+  /** Somebody else published the same parts first. Nothing of ours is out until one of the two is chosen. */
+  const [clash, setClash] = useState<BrandingClash['parts']>([]);
+  const [picks, setPicks] = useState<Record<string, 'live' | 'mine'>>({});
+  const [settling, setSettling] = useState(false);
+  /* How often the published version was taken: the picture places then start again from it. */
+  const [took, setTook] = useState(0);
+  const asked = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (clash.length) asked.current?.focus();
+  }, [clash]);
   const [pendingRole, setPendingRole] = useState<BrandingAssetRole | null>(
     null,
   );
@@ -98,6 +106,7 @@ export function BrandingWorkbench({
   const [, startTransition] = useTransition();
 
   const dirty = isDirty(values, baseline);
+  useReportUnsaved(dirty);
   const colorInvalid = parseHex(values.color.trim()) === null;
   const showBar = canEdit && (dirty || saveState !== 'initial');
   const hasBanner = thumbs.banner !== null;
@@ -115,7 +124,10 @@ export function BrandingWorkbench({
   }
 
   function failureText(
-    code: Extract<BrandingMutationResult, { ok: false }>['code'],
+    code: Exclude<
+      Extract<BrandingMutationResult, { ok: false }>['code'],
+      'clash'
+    >,
   ) {
     return code === 'stale'
       ? m['branding.staleRevision']
@@ -172,26 +184,39 @@ export function BrandingWorkbench({
         setSaveState('success');
         router.refresh();
       } else {
-        setFeedback({ tone: 'error', text: failureText(result.code) });
+        setFeedback({
+          tone: 'error',
+          text: failureText(result.code === 'clash' ? 'stale' : result.code),
+        });
         setSaveState('error');
       }
     });
   }
 
-  async function publish() {
+  async function publish(
+    over: string[] = [],
+    revision: number = baseline.revision,
+  ) {
     setConfirmPublish(false);
+    setSaveState('initial');
+    setClash([]);
     setFeedback(null);
     setPublishStatus('pending');
     let result: BrandingMutationResult;
     try {
       result = await actions.publish({
         workspaceId,
-        expectedRevision: baseline.revision,
+        expectedRevision: revision,
+        ...(over.length ? { over } : null),
       });
     } catch {
       result = { ok: false, code: 'unavailable' };
     }
-    if (result.ok) {
+    if (!result.ok && result.code === 'clash') {
+      setPublishStatus('idle');
+      setPicks({});
+      setClash(result.parts);
+    } else if (result.ok) {
       setPublishStatus('success');
       setPublishedInfo({
         revision: result.revision,
@@ -205,6 +230,63 @@ export function BrandingWorkbench({
       setFeedback({ tone: 'error', text: failureText(result.code) });
     }
   }
+
+  /** Both answers at once: what was live is taken into the draft, and everything else goes out. */
+  async function settle() {
+    if (settling || clash.some((c) => !picks[c.part])) return;
+    const live = clash.map((c) => c.part).filter((p) => picks[p] === 'live');
+    const mine = clash.map((c) => c.part).filter((p) => picks[p] === 'mine');
+    if (!live.length || !actions.take) return publish(mine);
+    setSettling(true);
+    const got = await actions
+      .take({
+        workspaceId,
+        expectedRevision: baseline.revision,
+        parts: live,
+      })
+      .catch(() => ({ ok: false as const, code: 'unavailable' as const }));
+    setSettling(false);
+    if (!got.ok) {
+      setClash([]);
+      setFeedback({ tone: 'error', text: failureText(got.code) });
+      return;
+    }
+    setBaseline(got.values);
+    setValues({ ...got.values, color: normalizeColor(got.values.color) });
+    setThumbs(got.thumbnails);
+    setTook((n) => n + 1);
+    if (got.left) return publish(mine, got.values.revision);
+    setClash([]);
+    setFeedback({ tone: 'success', text: m['branding.clash.took'] });
+    router.refresh();
+  }
+  const mineOf = (part: string) =>
+    part === 'colour'
+      ? normalizeColor(values.color)
+      : part === 'nameAr'
+        ? values.nameAr
+        : part === 'nameEn'
+          ? values.nameEn
+          : part === 'altAr'
+            ? values.bannerAltAr
+            : part === 'altEn'
+              ? values.bannerAltEn
+              : null;
+
+  const partName = (part: string) =>
+    part === 'colour'
+      ? m['branding.clash.colour']
+      : part === 'img:logo'
+        ? m['branding.clash.logo']
+        : part === 'img:banner'
+          ? m['branding.clash.banner']
+          : part === 'altAr'
+            ? m['branding.bannerAltArabic']
+            : part === 'altEn'
+              ? m['branding.bannerAltEnglish']
+              : part === 'nameAr'
+                ? m['branding.nameArabic']
+                : m['branding.nameEnglish'];
 
   function onUploadResult(
     role: BrandingAssetRole,
@@ -296,12 +378,12 @@ export function BrandingWorkbench({
     >
       <div className={settingsGroup}>
         <BrandAssetSlot
-          key={`logo-${workspaceId}`}
+          key={`logo-${workspaceId}-${took}`}
           locale={locale}
           role="logo"
           workspaceId={workspaceId}
           expectedRevision={baseline.revision}
-          thumbnailUrl={initialThumbnails.logo}
+          thumbnailUrl={took ? thumbs.logo : initialThumbnails.logo}
           disabledReason={disabledReason('logo')}
           onResult={(result) => onUploadResult('logo', result)}
           onPendingChange={(pending) => setPendingRole(pending ? 'logo' : null)}
@@ -311,12 +393,12 @@ export function BrandingWorkbench({
         />
         <hr className="m-0 border-0 border-t border-separator" />
         <BrandAssetSlot
-          key={`banner-${workspaceId}`}
+          key={`banner-${workspaceId}-${took}`}
           locale={locale}
           role="banner"
           workspaceId={workspaceId}
           expectedRevision={baseline.revision}
-          thumbnailUrl={initialThumbnails.banner}
+          thumbnailUrl={took ? thumbs.banner : initialThumbnails.banner}
           disabledReason={disabledReason('banner')}
           onResult={(result) => onUploadResult('banner', result)}
           onPendingChange={(pending) =>
@@ -413,6 +495,86 @@ export function BrandingWorkbench({
                 </div>
               ) : null}
             </dl>
+            {clash.length ? (
+              <div
+                ref={asked}
+                tabIndex={-1}
+                role="alertdialog"
+                aria-labelledby="brand-clash-title"
+                aria-describedby="brand-clash-why"
+                data-branding-clash=""
+                className="grid gap-3 rounded-xl bg-[var(--fill-4)] p-4 outline-none"
+              >
+                <div className="grid gap-1">
+                  <p
+                    id="brand-clash-title"
+                    className="m-0 text-headline text-label"
+                  >
+                    {m['branding.clash.title'].replace(
+                      '{who}',
+                      `\u2068${clash[0]!.name}\u2069`,
+                    )}
+                  </p>
+                  <p
+                    id="brand-clash-why"
+                    className="m-0 text-subheadline text-label-secondary"
+                  >
+                    {m['branding.clash.why']}
+                  </p>
+                </div>
+                {clash.map((c) => (
+                  <fieldset key={c.part} className="m-0 min-w-0 border-0 p-0">
+                    <legend className="mb-1.5 p-0 text-subheadline font-semibold text-label">
+                      {partName(c.part)}
+                    </legend>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {(['live', 'mine'] as const).map((pick) => {
+                        const v = pick === 'live' ? c.live : mineOf(c.part);
+                        return (
+                          <label
+                            key={pick}
+                            className="flex min-h-11 min-w-0 cursor-pointer items-center gap-2.5 rounded-lg bg-[var(--bg-grouped-secondary)] px-3 py-2 text-subheadline text-label ring-1 ring-[var(--separator)] has-checked:ring-2 has-checked:ring-[var(--tint-fill)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--ring)]"
+                          >
+                            <input
+                              type="radio"
+                              className="size-4 shrink-0 accent-[var(--tint-fill)] outline-none"
+                              name={`clash-${c.part}`}
+                              checked={picks[c.part] === pick}
+                              onChange={() =>
+                                setPicks((now) => ({ ...now, [c.part]: pick }))
+                              }
+                            />
+                            {c.part === 'colour' && v ? (
+                              <span
+                                aria-hidden
+                                className="size-4 shrink-0 rounded-full"
+                                style={{ background: v }}
+                              />
+                            ) : null}
+                            <span className="grid min-w-0">
+                              <span>{m[`branding.clash.${pick}`]}</span>
+                              {v ? (
+                                <bdi className="truncate text-footnote text-label-secondary">
+                                  {v}
+                                </bdi>
+                              ) : null}
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </fieldset>
+                ))}
+                <button
+                  type="button"
+                  disabled={settling || clash.some((c) => !picks[c.part])}
+                  onClick={() => void settle()}
+                  className="min-h-11 w-fit cursor-pointer rounded-lg bg-[var(--tint-fill)] px-4 text-subheadline font-semibold text-[var(--on-tint)] disabled:cursor-default disabled:bg-[var(--fill-3)] disabled:text-label-secondary"
+                >
+                  {m['branding.clash.go']}
+                </button>
+              </div>
+            ) : null}
             <div className="flex flex-wrap items-center gap-3">
               <LoadingButton
                 onAction={() => setConfirmPublish(true)}
@@ -420,6 +582,7 @@ export function BrandingWorkbench({
                 disabled={
                   dirty ||
                   colorInvalid ||
+                  clash.length > 0 ||
                   publishStatus === 'pending' ||
                   pendingRole !== null
                 }
@@ -450,10 +613,7 @@ export function BrandingWorkbench({
           title={m['s93.set.readonlyTitle']}
           dismissible={false}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <span>{m['s93.set.readonlyBody']}</span>
-            {readOnlyAction}
-          </div>
+          {m['s93.set.readonlyBody']}
         </AlertNotification>
       ) : null}
       {feedback ? (
@@ -475,21 +635,9 @@ export function BrandingWorkbench({
           ) : null}
         </div>
       ) : null}
-      {layout === 'page' ? (
-        <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] xl:items-start">
-          <div className="grid min-w-0 gap-6">
-            {identity}
-            {assets}
-          </div>
-          <div className="min-w-0 xl:sticky xl:top-20">{preview}</div>
-        </div>
-      ) : (
-        <>
-          {identity}
-          {assets}
-          {preview}
-        </>
-      )}
+      {identity}
+      {assets}
+      {preview}
       <AlertDialog
         open={confirmPublish}
         onOpenChange={setConfirmPublish}

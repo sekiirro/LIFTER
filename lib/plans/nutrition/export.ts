@@ -10,6 +10,7 @@
 import { Workbook, type Cell, type Worksheet } from 'exceljs';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import {
+  computeDayVariantTotals,
   computeDocumentValues,
   displayCalories,
   displayMacroGrams,
@@ -93,6 +94,19 @@ function writeSafeRow(sheet: Worksheet, values: unknown[]): void {
   values.forEach((value, index) => {
     writeSafeCell(row.getCell(index + 1), value);
   });
+}
+
+/* What a new one-day plan is called by itself: never written by a coach, and the first of them was wrong ("Rest day"). */
+const AUTOMATIC_DAY = new Set(['Every day', 'كل يوم', 'Rest day', 'يوم راحة']);
+/** A one-day plan is for every day, so it has no kind to name, unless a coach named it. */
+function oneDayLabel(
+  doc: NutritionDocumentV1,
+  locale: NutritionPromptLocale,
+): string {
+  const name = doc.dayTypes.find((d) => d.id === doc.implicitDayTypeId)?.name;
+  const label =
+    locale === 'ar' ? (name?.ar ?? name?.en) : (name?.en ?? name?.ar);
+  return label && !AUTOMATIC_DAY.has(label) ? label : '';
 }
 
 function snapshotEntry(
@@ -425,15 +439,9 @@ export async function buildNutritionWorkbook(
   }> = [];
 
   if (doc.structure === 'single_day') {
-    const dt = doc.dayTypes.find((d) => d.id === doc.implicitDayTypeId);
-    const dayTypeLabel = dt
-      ? locale === 'ar'
-        ? (dt.name.ar ?? dt.name.en)
-        : (dt.name.en ?? dt.name.ar)
-      : '';
     dayGroups.push({
       dayLabel: '',
-      dayTypeLabel,
+      dayTypeLabel: oneDayLabel(doc, locale),
       dayKey: '0',
       meals: doc.meals ?? [],
     });
@@ -463,10 +471,14 @@ export async function buildNutritionWorkbook(
 
   for (const group of dayGroups) {
     for (const meal of group.meals) {
-      const mealName =
+      const baseMealName =
         locale === 'ar'
           ? (meal.name.ar ?? meal.name.en)
           : (meal.name.en ?? meal.name.ar);
+      const mealName =
+        meal.trainingOnly === true
+          ? `${baseMealName} (${L.trainingOnly})`
+          : baseMealName;
 
       for (const item of meal.items) {
         const selectedAltId = selectedIds[item.id];
@@ -594,7 +606,7 @@ export async function buildNutritionWorkbook(
       ]);
     }
 
-    // Day totals row (for seven_day structure)
+    // Day totals row (for multi-day structures)
     if (doc.structure !== 'single_day') {
       const dayMacros =
         selectedValues?.days[group.dayKey] ?? computedValues.days[group.dayKey];
@@ -616,6 +628,28 @@ export async function buildNutritionWorkbook(
           '',
         ]);
       }
+    }
+    const variants = computeDayVariantTotals(
+      group.meals,
+      selectedValues?.meals ?? computedValues.meals,
+    );
+    if (variants.hasTrainingOnly) {
+      writeSafeRow(sheet, [
+        planTitle,
+        group.dayLabel,
+        group.dayTypeLabel,
+        L.restDayTotals,
+        L.totals,
+        '',
+        displayCalories(variants.rest.kcal),
+        displayMacroGrams(variants.rest.protein),
+        displayMacroGrams(variants.rest.carbs),
+        displayMacroGrams(variants.rest.fat),
+        '',
+        '',
+        '',
+        '',
+      ]);
     }
   }
 
@@ -682,15 +716,9 @@ export function renderNutritionPrintHtml(
   }> = [];
 
   if (doc.structure === 'single_day') {
-    const dt = doc.dayTypes.find((d) => d.id === doc.implicitDayTypeId);
-    const dayTypeLabel = dt
-      ? isAr
-        ? (dt.name.ar ?? dt.name.en)
-        : (dt.name.en ?? dt.name.ar)
-      : '';
     dayGroups.push({
       dayLabel: '',
-      dayTypeLabel,
+      dayTypeLabel: oneDayLabel(doc, isAr ? 'ar' : 'en'),
       dayKey: '0',
       meals: doc.meals ?? [],
     });
@@ -728,9 +756,13 @@ export function renderNutritionPrintHtml(
 
     let groupMealsHtml = '';
     for (const meal of group.meals) {
-      const mealName = isAr
+      const baseMealName = isAr
         ? (meal.name.ar ?? meal.name.en)
         : (meal.name.en ?? meal.name.ar);
+      const mealName =
+        meal.trainingOnly === true
+          ? `${baseMealName} (${L.trainingOnly})`
+          : baseMealName;
 
       let recipeLinkHtml = '';
       if (meal.recipeUrl) {
@@ -880,7 +912,7 @@ export function renderNutritionPrintHtml(
       `;
     }
 
-    // Day totals (seven_day)
+    // Day totals (multi-day) + rest-day totals (only when trainingOnly meals exist)
     let dayTotalsHtml = '';
     if (doc.structure !== 'single_day') {
       const dayMacros =
@@ -893,6 +925,18 @@ export function renderNutritionPrintHtml(
           </div>
         `;
       }
+    }
+    const htmlVariants = computeDayVariantTotals(
+      group.meals,
+      selectedValues?.meals ?? computedValues.meals,
+    );
+    if (htmlVariants.hasTrainingOnly) {
+      dayTotalsHtml += `
+        <div class="day-totals rest-day-totals">
+          <strong>${escapeHtml(L.restDayTotals)}:</strong>
+          ${escapeHtml(L.kcal)} ${displayCalories(htmlVariants.rest.kcal)} | ${escapeHtml(L.protein)} ${displayMacroGrams(htmlVariants.rest.protein)} | ${escapeHtml(L.carbs)} ${displayMacroGrams(htmlVariants.rest.carbs)} | ${escapeHtml(L.fat)} ${displayMacroGrams(htmlVariants.rest.fat)}
+        </div>
+      `;
     }
 
     mealsHtml += `

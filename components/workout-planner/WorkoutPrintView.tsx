@@ -259,11 +259,11 @@ export function WorkoutPrintView({ payload, locale }: WorkoutPrintViewProps) {
   return (
     <article lang={locale} dir={dir} className={styles.document}>
       <header className={styles.header}>
-        {payload.planTitle !== m['workout.export.plan'] ? (
+        {payload.planTitle ? (
           <p className={styles.eyebrow}>{m['workout.export.plan']}</p>
         ) : null}
         <h1 className={styles.title}>
-          <Bidi>{payload.planTitle}</Bidi>
+          <Bidi>{payload.planTitle ?? m['workout.export.plan']}</Bidi>
         </h1>
         <p className={styles.identity}>
           {/^\d+$/.test(payload.planIdentity) ? (

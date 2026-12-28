@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createElement } from 'react';
+import { createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Actor } from '../../lib/auth/authorize';
 
@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   search: vi.fn(),
   workspaceLibrary: vi.fn(),
   loadClientDirectoryV2: vi.fn(),
+  loadPlatformClientDirectoryV2: vi.fn(),
   getClientTablePreferences: vi.fn(),
   loadClientFilterOptions: vi.fn(),
   loadClientTrainerFacets: vi.fn(),
@@ -20,6 +21,9 @@ vi.mock('server-only', () => ({}));
 vi.mock('next/headers', () => ({ cookies: mocks.cookies }));
 vi.mock('next/navigation', () => ({
   notFound: mocks.notFound,
+  redirect: (href: string) => {
+    throw new Error(href);
+  },
   useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock('../../lib/auth/actor', () => ({
@@ -39,6 +43,7 @@ vi.mock('../../lib/client-directory/service', async (importOriginal) => {
   return {
     ...actual,
     loadClientDirectoryV2: mocks.loadClientDirectoryV2,
+    loadPlatformClientDirectoryV2: mocks.loadPlatformClientDirectoryV2,
   };
 });
 vi.mock('../../lib/client-directory/preferences', () => ({
@@ -46,6 +51,7 @@ vi.mock('../../lib/client-directory/preferences', () => ({
 }));
 vi.mock('../../lib/client-directory/filter-options', () => ({
   loadClientFilterOptions: mocks.loadClientFilterOptions,
+  groupPackageVersions: () => [],
 }));
 vi.mock('../../lib/client-directory/trainer-facets', () => ({
   loadClientTrainerFacets: mocks.loadClientTrainerFacets,
@@ -58,14 +64,11 @@ vi.mock('../../components/home/OwnerHome', () => ({
     }),
 }));
 // prompt3 P4-1: the Platform Owner lands on the Command center (scoped by ?workspace).
-vi.mock('../../components/po/overview/CommandCenterPage', () => ({
-  CommandCenterSkeleton: () =>
-    createElement('div', { 'data-testid': 'command-center-skeleton' }),
-  CommandCenterPage: ({ query }: { query: { workspace?: string } }) =>
-    createElement('div', {
-      'data-testid': 'command-center',
-      'data-workspace': query.workspace ?? '',
-    }),
+vi.mock('../../components/po/overview/dashboard/Dashboard', () => ({
+  Dashboard: () => createElement('div', { 'data-testid': 'dashboard' }),
+}));
+vi.mock('../../components/po/overview/dashboard/DashboardView', () => ({
+  DashboardWaiting: () => null,
 }));
 vi.mock('../../components/clients-table/ClientsTable', () => ({
   ClientsTable: ({ workspaceId }: { workspaceId: string }) =>
@@ -74,15 +77,9 @@ vi.mock('../../components/clients-table/ClientsTable', () => ({
       'data-workspace-id': workspaceId,
     }),
 }));
-vi.mock('../../app/(app)/exercise-library/WorkoutTemplates', () => ({
-  WorkoutTemplates: ({ workspaceId }: { workspaceId: string }) =>
-    createElement('div', {
-      'data-testid': 'workout-templates',
-      'data-workspace-id': workspaceId,
-    }),
-}));
 
 import HomePage from '../../app/(app)/(gated)/(home)/page';
+import { Directory } from '../../components/po/clients/Directory';
 import ClientsPage from '../../app/(app)/(gated)/clients/page';
 import ExerciseLibraryPage from '../../app/(app)/(gated)/exercise-library/page';
 import { loadHomeExpiryRows } from '../../lib/client-directory/service';
@@ -135,17 +132,20 @@ beforeEach(() => {
   });
 });
 
+/** What /clients hands to the Platform Owner's list. */
+async function platformList(params: Record<string, string>) {
+  const page = await ClientsPage({ searchParams: Promise.resolve(params) });
+  return (
+    page.type as (props: unknown) => Promise<ReactElement<{ ws: unknown }>>
+  )(page.props);
+}
+
 describe('S93-PO-16 WO Portal PO route gates', () => {
   it('renders the Command center on / for PO (prompt3 P4-1), OwnerHome for WO, and keeps Trainer on non-WO home', async () => {
     mocks.actor.mockResolvedValue(po);
-    const poHtml = renderToStaticMarkup(
-      await HomePage({
-        searchParams: Promise.resolve({ workspace: CAIRO_ID }),
-      }),
-    );
-    expect(poHtml).toContain('data-testid="command-center"');
-    expect(poHtml).toContain(`data-workspace="${CAIRO_ID}"`);
-    expect(poHtml).not.toContain('data-testid="owner-home"');
+    const dashboard = renderToStaticMarkup(await HomePage());
+    expect(dashboard).toContain('data-testid="dashboard"');
+    expect(dashboard).not.toContain('data-testid="owner-home"');
 
     mocks.actor.mockResolvedValue({
       ...po,
@@ -159,7 +159,7 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     );
     expect(woHtml).toContain('data-testid="owner-home"');
     expect(woHtml).toContain('data-role="workspace_owner"');
-    expect(woHtml).not.toContain('data-testid="command-center"');
+    expect(woHtml).not.toContain('data-testid="dashboard"');
 
     mocks.actor.mockResolvedValue(trainer);
     const trHtml = renderToStaticMarkup(
@@ -189,10 +189,12 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('renders the WO ClientsTable on /clients for PO even when Cairo is outside the initial 1,000-row list', async () => {
+  it('opens /clients for PO on the one workspace even when Cairo is outside the initial 1,000-row list', async () => {
     mocks.session.mockResolvedValue({
+      rpc: async () => ({ data: null, error: { code: 'XX000' } }),
       from: () => ({
         select: () => ({
+          is: async () => ({ data: [], error: null }),
           order: async () => ({
             data: [{ id: OTHER_ID, name: 'Alpha Gym' }],
             error: null,
@@ -211,13 +213,10 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     });
 
     mocks.actor.mockResolvedValue(po);
-    const html = renderToStaticMarkup(
-      await ClientsPage({
-        searchParams: Promise.resolve({ workspace: CAIRO_ID }),
-      }),
-    );
-    expect(html).toContain('data-testid="wo-clients-table"');
-    expect(html).toContain(`data-workspace-id="${CAIRO_ID}"`);
+    // The Platform Owner has a list of their own: it opens on that one workspace.
+    const page = await platformList({ workspace: CAIRO_ID });
+    expect(page.type).toBe(Directory);
+    expect(page.props.ws).toMatchObject({ id: CAIRO_ID });
 
     mocks.actor.mockResolvedValue(foreignWo);
     await expect(
@@ -225,17 +224,48 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     ).rejects.toThrow('404');
   });
 
-  it('allows PO to open /exercise-library?tab=templates for a selected workspace', async () => {
+  it('opens every workspace with exactly the clients an overview link counted', async () => {
+    const query: Record<string, unknown> = {};
+    for (const step of ['select', 'eq', 'is', 'in', 'order', 'limit'])
+      query[step] = () => query;
+    query.then = (done: (value: unknown) => unknown) =>
+      done({ data: [], error: null, count: 0 });
+    mocks.session.mockResolvedValue({
+      from: () => query,
+      rpc: async () => ({ data: null, error: { code: 'XX000' } }),
+    });
+    mocks.loadPlatformClientDirectoryV2.mockResolvedValue({
+      status: 'ok',
+      rows: [],
+      nextCursor: null,
+    });
     mocks.actor.mockResolvedValue(po);
-    const html = renderToStaticMarkup(
-      await ExerciseLibraryPage({
+    const asked = async (params: Record<string, string>) => {
+      mocks.loadPlatformClientDirectoryV2.mockClear();
+      await platformList(params);
+      return mocks.loadPlatformClientDirectoryV2.mock.calls[0]![2].filters;
+    };
+    expect(await asked({})).toEqual({});
+    expect(await asked({ coach: 'none' })).toEqual({
+      includeUnassigned: true,
+    });
+    expect(await asked({ state: 'expiring' })).toMatchObject({
+      expiringHours: 336,
+    });
+    // A state nobody counts is no filter, not an empty list.
+    expect(await asked({ state: 'constructor' })).toEqual({});
+  });
+
+  it('sends old links to the templates to the page they moved to', async () => {
+    mocks.actor.mockResolvedValue(po);
+    await expect(
+      ExerciseLibraryPage({
         searchParams: Promise.resolve({
           workspace: CAIRO_ID,
           tab: 'templates',
+          template: 'new',
         }),
       }),
-    );
-    expect(html).toContain('data-testid="workout-templates"');
-    expect(html).toContain(`data-workspace-id="${CAIRO_ID}"`);
+    ).rejects.toThrow(`/workout-templates?workspace=${CAIRO_ID}&template=new`);
   });
 });

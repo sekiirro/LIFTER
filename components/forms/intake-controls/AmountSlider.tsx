@@ -383,7 +383,7 @@ export function AmountSlider({
       >
         {feedback ??
           (locale === 'ar'
-            ? 'حرّك المؤشر أو اضغط على رقم للاختيار'
+            ? 'حرّك المؤشر أو دوس على رقم'
             : 'Drag the slider or tap a number to select')}
       </p>
 

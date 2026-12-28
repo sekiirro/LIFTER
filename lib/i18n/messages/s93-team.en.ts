@@ -79,6 +79,9 @@ export const s93TeamEn = {
     'Weekly check-in forms from this workspace. Mark each follow-up as reviewed once you have gone through it.',
   's93.checkins.tabReview': 'Needs review',
   's93.checkins.tabReviewed': 'Reviewed',
+  's93.checkins.reject': 'Reject',
+  's93.checkins.rejected': 'Rejected',
+  's93.checkins.rejectedReason': 'The platform owner rejected this follow-up:',
   's93.checkins.tabLate': 'Late',
   's93.checkins.tabAll': 'All',
   's93.checkins.filters': 'Check-in filters',
@@ -113,7 +116,4 @@ export const s93TeamEn = {
   's93.checkins.resultLabel': 'Check-in review queue',
   's93.checkins.contact': 'Contact',
   's93.checkins.disputesTitle': 'Follow-up disputes',
-  's93.checkins.reject': 'Reject',
-  's93.checkins.rejected': 'Rejected',
-  's93.checkins.rejectedReason': 'The platform owner rejected this follow-up:',
 } as const;

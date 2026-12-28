@@ -1976,6 +1976,7 @@
 }
 .ra .pass.in-dlg {
   padding: 16px 18px 14px;
+  flex: none; /* the amount is never squeezed out on a short screen */
 }
 .ra .pass.in-dlg .big {
   font-size: 34px;

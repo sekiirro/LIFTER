@@ -9,6 +9,8 @@ export type DirectoryFilters = {
   trainerIds?: string[];
   includeUnassigned?: boolean;
   expiryBuckets?: string[];
+  /** How close an end counts as expiring; the list's own 72 hours when left out. Platform Owner's list only. */
+  expiringHours?: number;
   urgency?: Array<'HIGH' | 'MID' | 'LOW'>;
 };
 export type ClientDirectoryRequest = {
@@ -73,6 +75,7 @@ const ALLOWED_FILTER_KEYS = new Set([
   'trainerIds',
   'includeUnassigned',
   'expiryBuckets',
+  'expiringHours',
   'urgency',
 ]);
 
@@ -161,6 +164,7 @@ function parseQueryBody(
     'other',
   ] as const);
   const urgencies = filterValues(filters.urgency, URGENCY);
+  const { expiringHours } = filters;
   if (
     !tokens ||
     !workspaces ||
@@ -170,6 +174,10 @@ function parseQueryBody(
     typeof includeUnassigned !== 'boolean' ||
     !expiry ||
     !urgencies ||
+    (expiringHours !== undefined &&
+      (!Number.isSafeInteger(expiringHours) ||
+        Number(expiringHours) < 1 ||
+        Number(expiringHours) > 8760)) ||
     typeof sort.field !== 'string' ||
     !SORTS.includes(sort.field as DirectorySort) ||
     (sort.direction !== 'asc' && sort.direction !== 'desc') ||
@@ -189,6 +197,9 @@ function parseQueryBody(
       trainerIds: trainers,
       includeUnassigned,
       expiryBuckets: expiry,
+      ...(expiringHours === undefined
+        ? {}
+        : { expiringHours: expiringHours as number }),
       urgency: urgencies as Array<'HIGH' | 'MID' | 'LOW'>,
     },
     sort: {
