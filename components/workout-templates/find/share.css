@@ -1,0 +1,182 @@
+/* Sending a program to workspaces. The window, its type and its colours are the assign window's. */
+.sp-share h2 {
+  outline: none;
+}
+.sh-body {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-inline-size: 0;
+}
+.sp-share .sp-what,
+.sh-stays,
+.sh-stop p {
+  text-wrap: pretty;
+}
+.sh-name {
+  display: grid;
+  gap: 6px;
+}
+.sh-name label,
+.sp-share legend {
+  font: var(--t-soft);
+}
+.sh-name input {
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--well);
+  font-size: 17px;
+}
+.sh-name input[aria-invalid] {
+  box-shadow: 0 0 0 1.5px var(--sys-red-text);
+}
+.sh-name p {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.sh-name p[data-bad],
+.sh-bad {
+  color: var(--sys-red-text);
+}
+.sh-stays summary {
+  inline-size: fit-content;
+  min-block-size: 32px;
+  color: var(--tint-text);
+  font: var(--t-soft);
+  cursor: pointer;
+}
+.sh-stays summary:focus-visible,
+.sh-stays ul:focus-visible,
+.sh-places ul:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.sh-stays > p {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.sh-stays ul {
+  display: grid;
+  gap: 8px;
+  max-block-size: 220px;
+  margin-block-start: 8px;
+  overflow-y: auto;
+}
+.sh-stays li {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.sp-share small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.sh-stop {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--well);
+}
+.sh-stop h3 {
+  font: var(--t-card);
+}
+.sh-who,
+.sh-places {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.sh-who legend {
+  margin-block-end: 4px;
+}
+:is(.sh-who, .sh-places) label {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-block-size: 48px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+:is(.sh-who, .sh-places) label[data-on] {
+  background: var(--well);
+}
+:is(.sh-who, .sh-places) label[data-off] {
+  color: var(--soft);
+  cursor: default;
+}
+:is(.sh-who, .sh-places) label:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+:is(.sh-who, .sh-places) input {
+  inline-size: 20px;
+  block-size: 20px;
+  margin: 0;
+  accent-color: var(--tint-fill);
+  outline: none !important;
+}
+:is(.sh-who, .sh-places) span {
+  display: grid;
+  min-inline-size: 0;
+}
+:is(.sh-who, .sh-places) b,
+.sh-places li {
+  overflow-wrap: anywhere;
+  font: var(--t-item);
+}
+.sh-places,
+.sh-places ul {
+  max-block-size: min(264px, 34dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sh-places li {
+  padding: 6px 12px;
+}
+.sp-share .sp-what:empty {
+  display: none;
+}
+.sh-do {
+  position: sticky;
+  inset-block-end: -22px;
+  margin-inline: -22px;
+  margin-block-end: -22px;
+  padding: 12px 22px 22px;
+  background: var(--card);
+}
+.sh-sent {
+  display: grid;
+  gap: 8px;
+  max-block-size: min(300px, 38dvh);
+  overflow-y: auto;
+}
+.sh-sent li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font: var(--t-item);
+}
+.sh-sent svg {
+  color: var(--tint-text);
+}
+.sh-wait {
+  display: grid;
+  gap: 10px;
+}
+.sh-wait i {
+  block-size: 44px;
+  border-radius: 12px;
+  background: var(--well);
+}
+@media (hover: hover) {
+  :is(.sh-who, .sh-places) label:not([data-off], [data-on]):hover {
+    background: var(--well);
+  }
+}

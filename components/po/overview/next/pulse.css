@@ -1,0 +1,1786 @@
+/* Pulse, refined: the instruments, the card affordance and the focused views.
+   `next.css` holds the type, palette, material and everything Field shares. */
+
+/* ---- a card that opens
+   The title is the button and the card is its target. At rest a small chevron after the title says the
+   card goes further; pointing lifts the card and moves the chevron on; pressing sets the card down. */
+.ccn-chev {
+  flex: none;
+  color: var(--label-2);
+  opacity: 0.72;
+  transition:
+    translate 200ms var(--in),
+    color 160ms var(--in),
+    opacity 160ms var(--in);
+}
+.ccn-chev:dir(rtl) {
+  scale: -1 1;
+}
+.ccn :is(.ccn-link, .ccn-todo, .ccn-space, .ccn-lead) > .ccn-chev {
+  color: inherit;
+}
+.ccn-link {
+  gap: 2px;
+}
+.ccn-card {
+  position: relative;
+  transition:
+    box-shadow 240ms var(--in),
+    scale 200ms var(--in);
+}
+.ccn-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-block-size: 0;
+  font: inherit;
+}
+.ccn-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.ccn .ccn-open:focus-visible {
+  outline: 0;
+}
+.ccn-card:has(.ccn-open:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: var(--focus-offset);
+}
+/* Whatever else works on the card stays above its surface. */
+.ccn-card:has(.ccn-open)
+  :is(a, button:not(.ccn-open), [role='slider'], select) {
+  position: relative;
+  z-index: 1;
+}
+.ccn-card:has(.ccn-open:active) {
+  scale: 0.988;
+  box-shadow: var(--lift);
+}
+.ccn :is(.ccn-todo, .ccn-space, .ccn-agenda button):active {
+  scale: 0.985;
+}
+.ccn :is(.ccn-todo, .ccn-space, .ccn-agenda button) {
+  transition:
+    background-color 160ms var(--in),
+    scale 160ms var(--in);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ccn-card:has(.ccn-open):hover {
+    box-shadow: var(--lift-up);
+  }
+  .ccn
+    :is(
+      .ccn-card:has(.ccn-open:hover) .ccn-open,
+      .ccn-link:hover,
+      .ccn-todo:hover,
+      .ccn-space:hover
+    )
+    > .ccn-chev {
+    translate: 3px 0;
+    color: var(--tint-text);
+    opacity: 1;
+  }
+  .ccn
+    :is(
+      .ccn-card:has(.ccn-open:hover) .ccn-open,
+      .ccn-link:hover,
+      .ccn-todo:hover,
+      .ccn-space:hover
+    )
+    > .ccn-chev:dir(rtl) {
+    translate: -3px 0;
+  }
+  .ccn-link:hover {
+    color: color-mix(in oklab, var(--tint-text) 86%, var(--label));
+  }
+}
+
+/* ---- a reading over a chart: takes no room, never leaves the chart */
+.ccn-read {
+  direction: ltr;
+  position: absolute;
+  z-index: 3;
+  inset-block-end: calc(var(--y) * var(--plot, 100%) + var(--rise, 8px));
+  inset-inline-start: calc(var(--x) * 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms var(--in);
+}
+.ccn-read[data-on] {
+  opacity: 1;
+}
+.ccn-read > span {
+  position: absolute;
+  inset-block-end: 0;
+  padding: 3px var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--label);
+  box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--shade) 40%, transparent);
+  color: var(--bg);
+  font: var(--f-meta);
+  white-space: nowrap;
+  translate: calc(var(--x) * -100%) 0;
+}
+.ccn .ccn-read b {
+  all: unset;
+  font: var(--f-label);
+}
+
+/* ---- clients: one strip to scale, poured into spaces wide enough to read */
+.ccn-clients > div:last-child {
+  min-inline-size: 0;
+}
+.ccn-fan {
+  display: grid;
+  inline-size: 100%;
+}
+.ccn-fan-strip {
+  display: flex;
+  block-size: 16px;
+  overflow: clip;
+  border-radius: 8px;
+  background: var(--c-track);
+}
+.ccn-fan-strip i {
+  flex: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--tone) 86%, var(--on-tint)),
+    var(--tone) 55%
+  );
+  box-shadow: inset -1.5px 0 0 var(--strip-gap, var(--bg-grouped));
+  transition: opacity 200ms var(--in);
+}
+.ccn-fan-strip i:dir(rtl) {
+  box-shadow: inset 1.5px 0 0 var(--strip-gap, var(--bg-grouped));
+}
+.ccn-fan-strip i:last-child {
+  box-shadow: none;
+}
+.ccn-fan svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 52px;
+  margin-block: 2px 0;
+  overflow: visible;
+  mask: linear-gradient(
+    180deg,
+    var(--label),
+    color-mix(in srgb, var(--label) 34%, transparent) 92%
+  );
+}
+.ccn-fan svg:dir(rtl) {
+  scale: -1 1;
+}
+.ccn-fan path {
+  fill: var(--tone);
+  opacity: var(--pour, 0.3);
+  transition: opacity 200ms var(--in);
+}
+[data-theme='dark'] .ccn-fan {
+  --pour: 0.42;
+}
+.ccn-fan-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--cells), minmax(0, 1fr));
+  border-radius: var(--radius-2xl);
+  background: var(--face);
+  box-shadow: var(--lift);
+}
+.ccn-fan-cells > * {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: var(--space-3) var(--space-1) var(--space-3);
+  border-radius: var(--radius-2xl);
+  text-align: center;
+  transition:
+    background-color 200ms var(--in),
+    opacity 200ms var(--in);
+}
+/* The place each pour lands. */
+.ccn-fan-cells > ::before,
+.ccn-fan-cells > *::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 6%;
+  block-size: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--tone);
+  transition: scale 240ms var(--in);
+}
+.ccn-fan-cells strong {
+  font: var(--f-section);
+  letter-spacing: var(--track-section);
+}
+.ccn-fan-cells strong::before,
+.ccn-fan-cells span::before {
+  content: none;
+}
+.ccn-fan-cells > * > span {
+  color: var(--label-2);
+  font: var(--f-meta);
+  text-wrap: balance;
+}
+.ccn-fan-cells > [data-zero] {
+  --tone: var(--c-track);
+}
+.ccn-fan-cells > [data-zero] strong {
+  color: var(--label-2);
+}
+.ccn-fan[data-lit] :is(path, .ccn-fan-strip i):not([data-on]) {
+  opacity: 0.12;
+}
+.ccn-fan[data-lit] .ccn-fan-strip i:not([data-on]) {
+  opacity: 0.3;
+}
+.ccn-fan path[data-on] {
+  opacity: calc(var(--pour, 0.3) * 1.9);
+}
+.ccn-fan-cells > [data-on] {
+  background: color-mix(in oklab, var(--tone) 9%, transparent);
+}
+.ccn-fan-cells > [aria-pressed='true'] {
+  background: color-mix(in oklab, var(--tone) 15%, transparent);
+}
+.ccn-fan-cells > button:active {
+  scale: 0.97;
+}
+.ccn-fan :is(path, .ccn-fan-strip i) {
+  cursor: pointer;
+}
+.ccn-pulse .ccn-fan svg {
+  animation: ccn-pour 520ms var(--in) backwards;
+}
+@keyframes ccn-pour {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 -2px 0);
+  }
+}
+
+/* ---- the first thing waiting */
+.ccn-accent {
+  position: relative;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-tint) 26%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--on-tint) 12%, transparent),
+    0 10px 20px -12px color-mix(in srgb, var(--tint-fill) 62%, transparent);
+}
+.ccn-accent-top > bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ccn-accent-top > :last-child:not(bdi) {
+  flex: none;
+}
+.ccn-accent-foot {
+  align-items: end;
+}
+.ccn-accent-foot > span {
+  text-wrap: balance;
+}
+.ccn-accent-foot b {
+  flex: none;
+  box-shadow: 0 2px 6px -2px color-mix(in srgb, var(--shade) 34%, transparent);
+  transition: scale 200ms var(--in);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ccn-accent:hover .ccn-accent-foot b {
+    scale: 1.04;
+  }
+}
+.ccn-todo-icon {
+  background: var(--well);
+  box-shadow: var(--sunk);
+}
+
+.ccn-card[data-part='decisions'] > .ccn-link {
+  margin-block-start: auto;
+}
+
+/* One observed month has no trend. Read the people in tens and
+   the receipts in their original currencies. */
+.ccn-cohort,
+.ccn-currency-net {
+  display: grid;
+  align-content: center;
+  gap: var(--space-2);
+  font: var(--f-body);
+}
+.ccn-card > :is(.ccn-cohort, .ccn-currency-net) {
+  flex: 1;
+}
+.ccn-people {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, var(--space-4)));
+  gap: var(--space-2);
+  margin-block-end: var(--space-2);
+}
+.ccn-people i {
+  aspect-ratio: 1;
+  border-radius: var(--radius-capsule);
+  background: linear-gradient(var(--tint), var(--tint-fill));
+}
+.ccn-cohort p,
+.ccn-currency-net p {
+  font: var(--f-meta);
+  color: var(--label-2);
+}
+.ccn-cohort strong {
+  font: var(--f-card);
+}
+.ccn-currency-net ul {
+  display: grid;
+  gap: var(--space-2);
+}
+.ccn-currency-net li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+}
+.ccn-currency-net bdi {
+  font: var(--f-figure-s);
+  overflow-wrap: anywhere;
+}
+.ccn-currency-net li span {
+  font: var(--f-meta);
+  color: var(--sys-orange-text);
+}
+
+/* ---- a year of months */
+.ccn-cols {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(132px, 1fr) auto;
+  gap: 6px;
+  min-block-size: 0;
+}
+.ccn-cols-plot {
+  --plot: calc(100% - 34px);
+  position: relative;
+  display: flex;
+  align-items: end;
+  gap: 9px;
+  border-radius: var(--radius-sm);
+  touch-action: pan-y;
+}
+.ccn-cols-plot > [data-step],
+.ccn-cols-plot > [data-blank] {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  block-size: 100%;
+}
+.ccn-cols-plot > [data-blank]::after {
+  content: '';
+  flex: 1;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--c-track);
+}
+.ccn-cols i {
+  position: relative;
+  flex: 1;
+  block-size: max(3px, calc(var(--h) * var(--plot)));
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--c-main) 24%, transparent),
+    color-mix(in oklab, var(--c-main) 7%, transparent)
+  );
+  transform-origin: bottom;
+  animation: ccn-rise 460ms var(--in) backwards;
+  animation-delay: calc(var(--i) * 220ms);
+  transition: opacity 140ms var(--in);
+}
+.ccn-cols i::before,
+.ccn-cols i::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: min(4px, 100%);
+  border-radius: 4px 4px 1px 1px;
+  background: color-mix(in oklab, var(--c-main) 52%, var(--card));
+}
+.ccn-cols i::after {
+  inset: 0;
+  block-size: auto;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--c-main) 82%, var(--c-cool)),
+    var(--c-main) 62%
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-tint) 34%, transparent);
+  opacity: 0;
+  transition: opacity 140ms var(--in);
+}
+.ccn-cols [data-now] i::before {
+  display: none;
+}
+.ccn-cols :is([data-now], [data-on]) i::after {
+  opacity: 1;
+}
+.ccn-cols-plot[data-picked] [data-step]:not([data-on]) i {
+  opacity: 0.5;
+}
+.ccn-cols-plot[data-picked] [data-now]:not([data-on]) i::after {
+  opacity: 0.4;
+}
+.ccn-cols-line {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--h) * var(--plot));
+  border-block-start: 1px dashed
+    color-mix(in srgb, var(--label) 30%, transparent);
+  pointer-events: none;
+}
+.ccn-cols-line > span {
+  position: absolute;
+  inset-block-end: 3px;
+  color: var(--label-2);
+  font: var(--f-meta);
+  white-space: nowrap;
+  transition: opacity 120ms var(--in);
+}
+.ccn-cols-plot[data-picked] .ccn-cols-line > span {
+  opacity: 0;
+}
+.ccn-cols > p {
+  display: flex;
+  justify-content: space-between;
+  color: var(--label-2);
+  font: var(--f-meta);
+}
+
+/* ---- the dial */
+.ccn-dial {
+  container: dial / inline-size;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  margin-block: auto;
+}
+.ccn-dial > div {
+  position: relative;
+  inline-size: min(100%, 256px);
+}
+.ccn-dial svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+.ccn-dial line {
+  stroke: var(--c-faint);
+  stroke-width: 2.75;
+  stroke-linecap: round;
+}
+.ccn-dial line[data-on] {
+  stroke: color-mix(
+    in oklab,
+    var(--c-main),
+    var(--c-cool) calc((1 - var(--i)) * 72%)
+  );
+  animation: ccn-fade 300ms var(--in) backwards;
+  animation-delay: calc(var(--i) * 420ms);
+}
+.ccn-dial line[data-gap='ahead'] {
+  stroke: color-mix(in oklab, var(--c-main) 70%, var(--c-deep));
+  stroke-width: 3.25;
+}
+.ccn-dial line[data-gap='behind'] {
+  stroke: color-mix(in oklab, var(--c-warm) 62%, var(--card));
+}
+.ccn-dial .ccn-dial-now {
+  stroke: var(--label);
+  stroke-width: 3;
+}
+.ccn-dial-tag {
+  position: absolute;
+  inset-inline-start: var(--x);
+  top: var(--y);
+  color: var(--label);
+  font: var(--f-label);
+  white-space: nowrap;
+  translate: var(--dx) var(--dy);
+}
+.ccn-dial-tag:where(:dir(rtl)) {
+  inset-inline-start: auto;
+  inset-inline-end: var(--x);
+}
+/* Beside the dial there is less room than above it: two short lines instead of one that leaves the card. */
+.ccn-dial-tag[data-beside] {
+  inline-size: max-content;
+  max-inline-size: 84px;
+  text-align: start;
+  text-wrap: balance;
+  white-space: normal;
+}
+.ccn-dial-tag[data-beside]:where(:dir(rtl)) {
+  text-align: end;
+}
+.ccn-dial-tag[data-beside='left'] {
+  text-align: end;
+}
+.ccn-dial-tag[data-beside='left']:where(:dir(rtl)) {
+  text-align: start;
+}
+/* Near the top there is room for one line again, and two would reach the caption above. */
+.ccn-dial-tag[data-steep] {
+  max-inline-size: none;
+  white-space: nowrap;
+}
+/* A narrow card has no room beside the dial at all: the label goes under it, with the mark it names. */
+@container dial (max-width: 420px) {
+  .ccn-dial-tag[data-beside] {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    inline-size: auto;
+    max-inline-size: none;
+    translate: none;
+  }
+  .ccn-dial-tag[data-beside]::before {
+    inline-size: 2px;
+    block-size: 12px;
+    border-radius: 1px;
+    background: var(--label);
+    content: '';
+  }
+}
+.ccn-dial > div > p {
+  position: absolute;
+  inset-block-start: 60%;
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  translate: 0 -50%;
+}
+.ccn-dial strong {
+  font: var(--f-display);
+  letter-spacing: var(--track-page);
+}
+.ccn-dial p > span {
+  color: var(--label-2);
+  font: var(--f-meta);
+}
+.ccn-dial em {
+  white-space: nowrap;
+  color: var(--label-2);
+  font: var(--f-label);
+}
+.ccn-dial em[data-side='ahead'] {
+  color: var(--tint-text);
+}
+.ccn-dial em[data-side='behind'] {
+  color: var(--c-warm-text);
+}
+.ccn-dial-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
+  margin-block-start: -2px;
+  font: var(--f-meta);
+}
+.ccn-dial-foot > bdi {
+  font: var(--f-label);
+}
+
+/* ---- late and coming, side by side */
+.ccn-sums {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+}
+.ccn-sums[data-one] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ccn-sums > * {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-xl);
+  background: var(--well);
+  box-shadow: var(--sunk);
+}
+.ccn-sums strong {
+  font: var(--f-figure);
+  letter-spacing: var(--track-figure);
+}
+.ccn-sums > * > span:not(.cco-amounts) {
+  color: var(--label-2);
+  font: var(--f-meta);
+}
+.ccn-sums .cco-amounts {
+  display: grid;
+  justify-items: start;
+  margin-block-start: var(--space-2);
+  font: var(--f-label);
+}
+.ccn-sums > [data-late] {
+  background: color-mix(in oklab, var(--sys-red) 9%, var(--card));
+  box-shadow: inset 0 0 0 0.5px
+    color-mix(in srgb, var(--sys-red) 20%, transparent);
+  transition: scale 160ms var(--in);
+}
+.ccn .ccn-sums > [data-late] > :is(strong, span:not(.cco-amounts)) {
+  color: var(--sys-red-text);
+}
+.ccn-sums > [data-late]:active {
+  scale: 0.97;
+}
+
+/* ---- fifteen dates */
+.ccn-card > .ccn-rail {
+  margin-inline: calc(var(--space-3) * -1);
+}
+.ccn-rail {
+  --rise: calc(100% + 2px);
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  border-radius: var(--radius-lg);
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.ccn-rail > [data-step] {
+  position: relative;
+  display: grid;
+  grid-template-rows: 34px 26px 18px;
+  justify-items: center;
+  align-items: center;
+}
+.ccn-rail i {
+  align-self: end;
+  inline-size: 6px;
+  block-size: 4px;
+  margin-block-end: 4px;
+  border-radius: 3px;
+  background: var(--c-faint);
+  transform-origin: bottom;
+  animation: ccn-rise 420ms var(--in) backwards;
+  animation-delay: calc(var(--i) * 220ms);
+}
+.ccn-rail [data-some] i {
+  block-size: calc(6px + var(--h) * 22px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--c-main) 74%, var(--c-cool)),
+    var(--c-main)
+  );
+}
+.ccn-rail [data-unknown] i {
+  background: repeating-linear-gradient(
+    180deg,
+    var(--c-rest) 0 2px,
+    transparent 2px 4px
+  );
+}
+.ccn-rail b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: min(100%, 26px);
+  block-size: 24px;
+  border-radius: var(--radius-md);
+  color: var(--label-2);
+  font: var(--f-meta);
+}
+.ccn-rail [data-some] b {
+  color: var(--label);
+  font: var(--f-day);
+}
+.ccn-rail small {
+  color: var(--label-2);
+  font: var(--f-meta);
+}
+.ccn-rail [data-today] b {
+  box-shadow: inset 0 0 0 1.5px var(--label);
+}
+.ccn-rail [data-over] b {
+  background: var(--fill-3);
+}
+.ccn-rail [data-kept] b {
+  background: var(--tint-fill);
+  box-shadow: none;
+  color: var(--on-tint);
+}
+
+/* ---- the next days, one row each */
+.ccn-agenda {
+  display: grid;
+  align-content: start;
+  min-block-size: calc(var(--rows) * 62px);
+  margin-inline: calc(var(--space-2) * -1);
+}
+.ccn-agenda button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 62px;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-xl);
+}
+.ccn-agenda strong {
+  display: block;
+  font: var(--f-button);
+}
+.ccn-agenda small {
+  display: block;
+  overflow: hidden;
+  color: var(--label-2);
+  font: var(--f-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ccn-agenda .cco-amounts,
+.ccn-daygroup header .cco-amounts {
+  display: grid;
+  justify-items: end;
+  font: var(--f-label);
+}
+.ccn-leaf {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  inline-size: 40px;
+  block-size: 44px;
+  border-radius: var(--radius-lg);
+  background: var(--well);
+  box-shadow: var(--sunk);
+}
+.ccn-leaf b {
+  font: var(--f-card);
+}
+.ccn .ccn-leaf small {
+  color: var(--label-2);
+  font: var(--f-tick);
+}
+.ccn-leaf:lang(ar) {
+  inline-size: 48px;
+  block-size: 50px;
+}
+.ccn-agenda button:lang(ar) {
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+}
+.ccn-leaf[data-today] {
+  background: linear-gradient(
+    180deg,
+    var(--tint-fill) 30%,
+    color-mix(in oklab, var(--tint-fill) 91%, var(--shade))
+  );
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-tint) 26%, transparent),
+    0 6px 12px -8px var(--tint-fill);
+  color: var(--on-tint);
+}
+.ccn .ccn-leaf[data-today] small {
+  color: inherit;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ccn-agenda button:hover {
+    background: var(--fill-4);
+  }
+}
+
+/* ---- coaches by workload */
+.ccn-card[data-quiet] {
+  align-self: start;
+}
+.ccn-loads-box {
+  display: grid;
+  min-inline-size: 0;
+}
+.ccn-loads {
+  --plot-h: 144px;
+  --count: 26px;
+  --plot: calc(100% - var(--foot) - var(--count));
+  --foot: 28px;
+  position: relative;
+  display: flex;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  min-block-size: calc(var(--plot-h) + var(--foot));
+  border-radius: var(--radius-lg);
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.ccn-loads > [data-step] {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) var(--foot);
+  min-inline-size: 0;
+  text-align: center;
+}
+.ccn-loads > [data-step] > span {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+.ccn-loads b {
+  block-size: var(--count);
+  font: var(--f-card);
+}
+.ccn-loads small {
+  align-self: end;
+  color: var(--label-2);
+  font: var(--f-meta);
+  transition: color 140ms var(--in);
+}
+.ccn-loads [data-none] b {
+  color: var(--label-2);
+}
+.ccn-loads i {
+  position: relative;
+  flex: none;
+  block-size: max(6px, calc(var(--h) * (100% - var(--count))));
+  overflow: clip;
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-sm)
+    var(--radius-sm);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--c-main) 30%, var(--card)),
+    color-mix(in oklab, var(--c-main) 12%, var(--card))
+  );
+  transform-origin: bottom;
+  animation: ccn-rise 460ms var(--in) backwards;
+  animation-delay: calc(var(--i) * 220ms);
+}
+.ccn-loads i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--c-main) 82%, var(--c-cool)),
+    var(--c-main) 62%
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-tint) 34%, transparent);
+  opacity: 0;
+  transition: opacity 140ms var(--in);
+}
+.ccn-loads [data-none] i {
+  block-size: 3px;
+  background: var(--c-track);
+}
+.ccn-loads [data-none] i::after {
+  display: none;
+}
+.ccn-loads :is([data-most], [data-on]) i::after {
+  opacity: 1;
+}
+.ccn-loads[data-picked] [data-most]:not([data-on]) i::after {
+  opacity: 0.3;
+}
+.ccn-loads [data-on] small {
+  color: var(--label);
+}
+.ccn-loads .ccn-read {
+  inset-block-end: calc(
+    var(--foot) + var(--y) * var(--plot) + var(--count) + var(--space-1)
+  );
+}
+.ccn-loads .ccn-read > span {
+  display: grid;
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+}
+.ccn-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ccn-uncoached {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.ccn-uncoached p {
+  display: grid;
+}
+.ccn-uncoached strong {
+  display: flex;
+  align-items: center;
+  block-size: 1lh;
+  font: var(--f-figure);
+  letter-spacing: var(--track-figure);
+}
+.ccn-uncoached p > span {
+  color: var(--label-2);
+  font: var(--f-body);
+}
+.ccn-uncoached .ccn-btn {
+  flex: none;
+  color: var(--tint-text);
+}
+.ccn-card[data-part='coaches'] > .ccn-uncoached {
+  margin-block-start: auto;
+}
+.ccn-card[data-part='coaches'][data-wide] {
+  display: grid;
+  grid-template-columns: minmax(0, 252px) minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-2) var(--space-10);
+}
+.ccn-card[data-wide] > .ccn-loads-box {
+  grid-column: 2;
+  grid-row: 1 / -1;
+}
+.ccn-card[data-wide] > .ccn-uncoached {
+  align-self: end;
+}
+
+/* ---- phone tiles */
+.ccn-tile-detail {
+  margin-block-start: var(--space-2);
+  font: var(--f-meta);
+  color: var(--label);
+  overflow-wrap: anywhere;
+}
+.ccn-mini-bars,
+.ccn-mini-days {
+  display: flex;
+  align-items: end;
+  gap: 4px;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.ccn-mini-bars i {
+  flex: 1;
+  min-block-size: 3px;
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--c-main) 40%, transparent),
+    color-mix(in oklab, var(--c-main) 10%, transparent)
+  );
+}
+.ccn-mini-bars i[data-now] {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--c-main) 82%, var(--c-cool)),
+    var(--c-main) 62%
+  );
+}
+.ccn-mini-bars[data-even] i {
+  opacity: 0.72;
+}
+.ccn-mini-reach {
+  position: relative;
+  align-self: center;
+  inline-size: 100%;
+  block-size: 10px;
+  border-radius: 5px;
+  background: var(--c-track);
+}
+.ccn-mini-reach i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  inline-size: calc(var(--at) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--c-cool), var(--c-main));
+}
+.ccn-mini-reach b {
+  position: absolute;
+  inset-block: -4px;
+  inset-inline-start: calc(var(--now) * 100%);
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--label);
+  box-shadow: 0 0 0 1.5px var(--card);
+}
+.ccn-mini-days {
+  justify-content: space-between;
+  gap: 2px;
+}
+.ccn-mini-days i {
+  inline-size: 5px;
+  block-size: 4px;
+  border-radius: 3px;
+  background: var(--c-faint);
+}
+.ccn-mini-days i[data-some] {
+  block-size: calc(8px + var(--h) * 22px);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--c-main) 74%, var(--c-cool)),
+    var(--c-main)
+  );
+}
+
+/* ---- the focused view: two sheets of LIFTER's colour lead the panel in and end up behind it */
+dialog.ccn-sheet {
+  position: fixed;
+  inset: 0 0 0 auto;
+  inline-size: min(512px, 100vw - 32px);
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  margin: var(--space-3);
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: var(--f-body);
+  transition:
+    overlay 340ms allow-discrete,
+    display 340ms allow-discrete;
+}
+dialog.ccn-sheet:dir(rtl) {
+  inset: 0 auto 0 0;
+}
+.ccn-sheet {
+  --away: calc(100% + 24px) 0;
+}
+.ccn-sheet:dir(rtl) {
+  --away: calc(-100% - 24px) 0;
+}
+.ccn-sheet-layer,
+.ccn-sheet-in {
+  border-radius: var(--radius-sheet);
+  translate: var(--away);
+  transition: translate 280ms cubic-bezier(0.4, 0, 1, 1);
+}
+.ccn-sheet-layer {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--tint-fill) 34%, var(--card));
+}
+.ccn-sheet-layer + .ccn-sheet-layer {
+  background: linear-gradient(
+    200deg,
+    color-mix(in oklab, var(--tint-fill) 84%, var(--c-cool)),
+    var(--tint-fill)
+  );
+}
+.ccn-sheet-in {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  block-size: 100%;
+  overflow: clip;
+  background: var(--card);
+  box-shadow: var(--shadow-sheet);
+}
+.ccn-sheet[open] > :is(.ccn-sheet-layer, .ccn-sheet-in) {
+  translate: 0 0;
+  transition: translate 380ms var(--in);
+}
+.ccn-sheet[open] > .ccn-sheet-layer + .ccn-sheet-layer {
+  transition-delay: 50ms;
+}
+.ccn-sheet[open] > .ccn-sheet-in {
+  transition: translate 440ms var(--in) 100ms;
+}
+.ccn-sheet::backdrop {
+  background: var(--overlay);
+  opacity: 0;
+  transition:
+    opacity 280ms var(--in),
+    overlay 340ms allow-discrete,
+    display 340ms allow-discrete;
+}
+dialog.ccn-sheet[open]::backdrop {
+  opacity: 1;
+}
+.ccn-sheet-in > header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+}
+.ccn-sheet-title {
+  flex: 1;
+  min-inline-size: 0;
+}
+/* The title comes up from behind its own line. */
+.ccn-sheet-title > * {
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.ccn-sheet h2 {
+  outline: 0;
+  font: var(--f-section);
+  letter-spacing: var(--track-section);
+}
+.ccn-sheet h2 > bdi {
+  display: block;
+}
+.ccn-sheet header p {
+  color: var(--label-2);
+  font: var(--f-body);
+}
+.ccn-sheet .ccn-more {
+  background: var(--fill-3);
+}
+.ccn-sheet-in > header[data-finish] {
+  --a: var(--sys-blue-text);
+  --b: var(--tint-fill);
+  background: linear-gradient(160deg, var(--b), var(--a));
+  color: var(--on-tint);
+}
+[data-theme='dark'] .ccn-sheet-in > header[data-finish] {
+  --a: color-mix(in oklab, var(--tint-fill) 70%, var(--bg));
+}
+.ccn-sheet-in > header:is([data-finish='0'], [data-finish='4']) {
+  --a: color-mix(in oklab, var(--tint-fill) 34%, var(--shade));
+  --b: color-mix(in oklab, var(--tint-fill) 70%, var(--shade));
+}
+.ccn-sheet-in > header:is([data-finish='3'], [data-finish='5']) {
+  --a: color-mix(in oklab, var(--sys-teal) 46%, var(--shade));
+  --b: color-mix(in oklab, var(--sys-teal) 66%, var(--shade));
+}
+.ccn-sheet-in > header:is([data-finish='6'], [data-finish='2']) {
+  --a: color-mix(in oklab, var(--sys-indigo) 62%, var(--shade));
+  --b: color-mix(in oklab, var(--sys-indigo) 86%, var(--shade));
+}
+.ccn-sheet header[data-finish] p {
+  color: inherit;
+}
+.ccn-sheet header[data-finish] :is(.ccn-more, .ccn-badge) {
+  background: color-mix(in srgb, var(--on-tint) 18%, transparent);
+  color: inherit;
+}
+.ccn-sheet-body {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  padding: var(--space-1) var(--space-5) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-x: hidden;
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+  transition: scrollbar-color 200ms;
+}
+.ccn-sheet-in > header[data-finish] + .ccn-sheet-body {
+  padding-block-start: var(--space-5);
+}
+.ccn-sheet-body:is(:hover, :focus-within) {
+  scrollbar-color: var(--c-faint) transparent;
+}
+.ccn-sheet-in > footer {
+  position: relative;
+  z-index: 3;
+  padding: var(--space-3) var(--space-5) var(--space-5);
+}
+/* What is under the foot fades instead of being cut. */
+.ccn-sheet-in > footer::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  block-size: 24px;
+  background: linear-gradient(0deg, var(--card), transparent);
+  pointer-events: none;
+}
+.ccn-sheet-in > footer .ccn-btn {
+  inline-size: 100%;
+}
+/* Four beats: the title, then what the view opens with, then the rest together. */
+.ccn-sheet-body > *,
+.ccn-duesheet > *,
+.ccn-sheet-title > * > *,
+.ccn-sheet-title > p {
+  transition:
+    translate 460ms var(--in),
+    opacity 300ms var(--in);
+  transition-delay: var(--beat, 320ms);
+}
+.ccn-sheet-title > * {
+  --beat: 190ms;
+}
+:is(.ccn-sheet-body, .ccn-duesheet) > :nth-child(1) {
+  --beat: 220ms;
+}
+:is(.ccn-sheet-body, .ccn-duesheet) > :nth-child(2) {
+  --beat: 260ms;
+}
+:is(.ccn-sheet-body, .ccn-duesheet) > :nth-child(3) {
+  --beat: 295ms;
+}
+:is(.ccn-sheet-body, .ccn-duesheet) > :nth-child(n + 4) {
+  --beat: 330ms;
+}
+.ccn-sheet-body > .ccn-duesheet {
+  transition: none;
+}
+.ccn-sheet [data-close] svg {
+  transition: rotate 560ms var(--in) 160ms;
+}
+@starting-style {
+  .ccn-sheet[open] > :is(.ccn-sheet-layer, .ccn-sheet-in) {
+    translate: var(--away);
+  }
+  dialog.ccn-sheet[open]::backdrop {
+    opacity: 0;
+  }
+  .ccn-sheet-body > *,
+  .ccn-duesheet > * {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  .ccn-sheet-body > .ccn-duesheet {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .ccn-sheet-title > h2 > * {
+    translate: 0 120%;
+  }
+  .ccn-sheet-title > p {
+    opacity: 0;
+  }
+  .ccn-sheet [data-close] svg {
+    rotate: -135deg;
+  }
+}
+
+/* ---- what the focused views are made of */
+.ccn-lede {
+  display: grid;
+  gap: 2px;
+}
+.ccn-lede > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+}
+.ccn-lede strong {
+  font: var(--f-display);
+  letter-spacing: var(--track-page);
+}
+.ccn-lede > p:first-child > span {
+  color: var(--label-2);
+  font: var(--f-sub);
+}
+.ccn-sheet .ccn-cols {
+  min-block-size: auto;
+  grid-template-rows: 184px auto;
+}
+.ccn-sheet .ccn-loads {
+  --plot-h: 180px;
+}
+.ccn-sheet .ccn-fan-strip {
+  --strip-gap: var(--card);
+}
+.ccn-flag[data-box] {
+  flex-wrap: nowrap;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--c-warm) 10%, var(--card));
+}
+.ccn-flag[data-box] > span + span {
+  inline-size: auto;
+  block-size: auto;
+  border-radius: 0;
+  background: none;
+  color: var(--label);
+}
+.ccn-flag[data-box] > span:first-child {
+  flex: none;
+}
+.ccn-flag[data-box] a {
+  flex: none;
+}
+.ccn-split {
+  display: grid;
+  gap: var(--space-4);
+}
+.ccn-ledger h3,
+.ccn-queuepart h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-2);
+  font: var(--f-card);
+}
+.ccn-ledger h3 > bdi small,
+.ccn-queuepart h3 > bdi {
+  color: var(--label-2);
+  font: var(--f-meta);
+}
+.ccn-ledger h3 > bdi small {
+  margin-inline-start: var(--space-2);
+}
+.ccn-ledger ul {
+  margin-inline: calc(var(--space-2) * -1);
+}
+.ccn-ledger li {
+  --tone: color-mix(in oklab, var(--c-main) 72%, var(--card));
+}
+.ccn .ccn-ledger li[data-now] {
+  --tone: var(--c-main);
+}
+.ccn-ledger li > * {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 6px var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-lg);
+  transition: background-color 160ms var(--in);
+}
+.ccn-ledger li > * > bdi:first-child {
+  grid-column: 1;
+}
+.ccn-ledger li bdi + bdi {
+  font: var(--f-button);
+}
+.ccn-ledger li small {
+  min-inline-size: 5ch;
+  color: var(--label-2);
+  font: var(--f-meta);
+  text-align: end;
+}
+.ccn-ledger li i {
+  position: relative;
+  grid-column: 1 / -1;
+  overflow: clip;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--c-track);
+}
+.ccn-ledger li i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  inline-size: max(3px, calc(var(--part) * 100%));
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--tone) 78%, var(--card)),
+    var(--tone)
+  );
+}
+.ccn-ledger li i:dir(rtl)::after {
+  background: linear-gradient(
+    270deg,
+    color-mix(in oklab, var(--tone) 78%, var(--card)),
+    var(--tone)
+  );
+}
+/* Without a share to draw, a row is one line under a hairline. */
+.ccn-ledger[data-plain] ul {
+  margin-inline: 0;
+}
+.ccn-ledger[data-plain] li + li {
+  border-block-start: 0.5px solid
+    color-mix(in srgb, var(--label) 12%, transparent);
+}
+.ccn-ledger[data-plain] li > * {
+  padding: 10px 0;
+}
+.ccn-ledger[data-plain] li bdi:first-child em {
+  margin-inline-start: var(--space-2);
+  color: var(--tint-text);
+  font: var(--f-meta);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ccn-ledger li > a:hover {
+    background: var(--fill-4);
+  }
+}
+.ccn-trio {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, auto));
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.ccn-trio dt {
+  color: var(--label-2);
+  font: var(--f-meta);
+}
+.ccn-trio dd {
+  display: grid;
+  gap: var(--space-1);
+  font: var(--f-section);
+  letter-spacing: var(--track-section);
+  white-space: nowrap;
+}
+.ccn-trio .ccn-pace {
+  min-inline-size: 104px;
+}
+.ccn-trio dd > small {
+  color: var(--label-2);
+  font: var(--f-meta);
+  letter-spacing: 0;
+}
+.ccn-trio dd > em {
+  color: var(--c-warm-text);
+  font: var(--f-meta);
+}
+.ccn-seatline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* ---- the days ahead, opened */
+.ccn-duesheet {
+  display: grid;
+  gap: var(--space-5);
+}
+.ccn-latebox {
+  --ink: color-mix(in oklab, var(--on-tint) 82%, transparent);
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--sys-red) 58%, var(--sheet-shade)),
+    color-mix(in oklab, var(--sys-red) 52%, var(--sheet-shade))
+  );
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--on-tint) 18%, transparent);
+  color: var(--on-tint);
+}
+.ccn {
+  --sheet-shade: var(--shade);
+}
+.ccn-latebox > div:first-child {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.ccn-latebox > div:first-child > p {
+  display: grid;
+}
+.ccn-latebox strong {
+  font: var(--f-display);
+  letter-spacing: var(--track-page);
+}
+.ccn-latebox p > span {
+  font: var(--f-body);
+}
+.ccn-latebox .ccn-btn {
+  background: var(--on-tint);
+  color: color-mix(in oklab, var(--sys-red) 52%, var(--sheet-shade));
+}
+.ccn-latescale > span {
+  display: flex;
+  align-items: end;
+  gap: 3px;
+}
+.ccn-latescale i {
+  flex: 1;
+  block-size: 8px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--on-tint) 20%, transparent);
+}
+.ccn-latescale i[data-on] {
+  block-size: 18px;
+  background: var(--on-tint);
+}
+.ccn-latescale > p {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-2);
+  direction: ltr;
+}
+/* The label starts where the lit days start, as long as there is room for it. */
+.ccn-latescale > p > span:first-child {
+  margin-inline-start: min((1 - var(--back)) * 100%, 40%);
+  white-space: nowrap;
+}
+.ccn-latescale > p > span {
+  font: var(--f-meta);
+  unicode-bidi: plaintext;
+}
+.ccn :is(.ccn-latebox, .ccn-coming) > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+.ccn :is(.ccn-latebox, .ccn-coming) > ul li {
+  display: grid;
+}
+.ccn :is(.ccn-latebox, .ccn-coming) > ul bdi {
+  font: var(--f-card);
+}
+.ccn :is(.ccn-latebox, .ccn-coming) > ul small {
+  font: var(--f-meta);
+}
+.ccn-coming {
+  display: grid;
+  gap: var(--space-3);
+}
+.ccn-coming > p {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.ccn-coming strong {
+  font: var(--f-kpi);
+  letter-spacing: var(--track-page);
+}
+.ccn-coming > p > span,
+.ccn .ccn-coming > ul small {
+  color: var(--label-2);
+}
+.ccn-railbar {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: calc(var(--space-1) * -1);
+  margin-inline: calc(var(--space-5) * -1);
+  padding: var(--space-2) var(--space-5) var(--space-2);
+  background: var(--card);
+}
+.ccn-railbar::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  block-size: 16px;
+  background: linear-gradient(180deg, var(--card), transparent);
+  pointer-events: none;
+}
+.ccn-railbar .ccn-read {
+  --rise: calc(100% - 18px);
+}
+.ccn-daygroups {
+  display: grid;
+  gap: var(--space-6);
+}
+.ccn-daygroup > header {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ccn-daygroup .ccn-leaf {
+  inline-size: 52px;
+  block-size: 56px;
+  border-radius: var(--radius-xl);
+}
+.ccn-daygroup .ccn-leaf b {
+  font: var(--f-figure);
+  letter-spacing: var(--track-figure);
+}
+.ccn-daygroup h3 {
+  display: grid;
+  font: var(--f-section);
+  letter-spacing: var(--track-section);
+}
+.ccn-daygroup h3 small {
+  color: var(--label-2);
+  font: var(--f-meta);
+  letter-spacing: 0;
+}
+.ccn-daygroup .ccn-leaf:lang(ar) {
+  inline-size: 52px;
+  block-size: 60px;
+}
+.ccn-daygroup > ul > .ccn-wait > .ccn-bone {
+  grid-column: 1 / -1;
+  block-size: 32px;
+}
+/* A part of a panel that is still being read, or that did not come. */
+.ccn-late-chart {
+  display: block;
+  block-size: 168px;
+}
+.ccn-late-chart > .ccn-bone {
+  block-size: 100%;
+}
+.ccn-retry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+/* The payments hang from the date they belong to. */
+.ccn-daygroup > :is(ul, .ccn-quiet, .ccn-retry) {
+  position: relative;
+  margin-block-start: var(--space-2);
+  padding-inline-start: 64px;
+}
+.ccn-daygroup > ul::before {
+  content: '';
+  position: absolute;
+  inset-block: 0 var(--space-3);
+  inset-inline-start: 25px;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: linear-gradient(180deg, var(--c-faint), var(--c-track));
+}
+.ccn-daygroup li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 52px;
+}
+.ccn-daygroup li + li {
+  box-shadow: 0 -0.5px 0 var(--separator);
+}
+.ccn-daygroup li .ccn-badge {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-lg);
+}
+.ccn-daygroup li > span:not(.ccn-badge) {
+  display: grid;
+  min-inline-size: 0;
+}
+.ccn-daygroup li > span > bdi {
+  font: var(--f-button);
+}
+.ccn-daygroup li small {
+  overflow: hidden;
+  color: var(--label-2);
+  font: var(--f-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ccn-daygroup li > bdi {
+  font: var(--f-button);
+}
+
+/* ---- phone */
+@container ccn (max-width: 639px) {
+  .ccn-tile {
+    background: var(--face);
+  }
+  .ccn-stackcard[data-more='true'] {
+    background: var(--face);
+  }
+  .ccn-stackcard > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  button.ccn-clients {
+    transition: scale 160ms var(--in);
+  }
+  button.ccn-clients:active {
+    scale: 0.985;
+  }
+  .ccn-clients .ccn-lead > .ccn-chev {
+    align-self: center;
+    margin-inline-start: auto;
+  }
+  .ccn-fan-strip {
+    block-size: 12px;
+  }
+  .ccn-fan svg {
+    block-size: 34px;
+  }
+  .ccn-fan-cells > * {
+    padding-block: var(--space-2) var(--space-2);
+  }
+  .ccn-fan-cells strong {
+    font: var(--f-card);
+  }
+}
+@media (max-width: 767px) {
+  dialog.ccn-sheet,
+  dialog.ccn-sheet:dir(rtl) {
+    inset: auto 0 0;
+    inline-size: auto;
+    max-block-size: 90dvh;
+    margin: 0 var(--space-2) var(--space-2);
+  }
+  .ccn-sheet,
+  .ccn-sheet:dir(rtl) {
+    --away: 0 calc(100% + 16px);
+  }
+  dialog.ccn-sheet > .ccn-sheet-in {
+    block-size: auto;
+    max-block-size: 90dvh;
+  }
+  .ccn-sheet[open][data-pull] > .ccn-sheet-in {
+    transition: none;
+  }
+  .ccn-sheet[data-pull] > .ccn-sheet-layer {
+    visibility: hidden;
+  }
+  .ccn-sheet-in > header {
+    padding: var(--space-5) var(--space-4) var(--space-3);
+    touch-action: none;
+  }
+  .ccn-sheet-in > header::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline: calc(50% - 18px);
+    block-size: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+  }
+  .ccn-sheet-body {
+    padding-inline: var(--space-4);
+    scrollbar-width: none;
+  }
+  .ccn-sheet-in > footer {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .ccn-railbar {
+    margin-inline: calc(var(--space-4) * -1);
+    padding-inline: var(--space-3);
+  }
+  .ccn-daygroup > :is(ul, .ccn-quiet, .ccn-retry) {
+    padding-inline-start: 0;
+  }
+  .ccn-daygroup > ul::before {
+    content: none;
+  }
+  .ccn-trio {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccn .ccn-sheet-layer {
+    display: none;
+  }
+  .ccn .ccn-sheet > .ccn-sheet-in,
+  .ccn .ccn-sheet[open] > .ccn-sheet-in {
+    opacity: 0;
+    translate: 0 0;
+    transition: opacity 160ms linear !important;
+  }
+  .ccn .ccn-sheet[open] > .ccn-sheet-in {
+    opacity: 1;
+  }
+  .ccn .ccn-sheet * {
+    transition-delay: 0s !important;
+  }
+  @starting-style {
+    .ccn .ccn-sheet[open] > .ccn-sheet-in {
+      opacity: 0;
+    }
+  }
+}

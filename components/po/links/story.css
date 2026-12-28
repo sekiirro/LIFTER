@@ -1,0 +1,742 @@
+/* The side panel: the Dashboard's own movement. Two sheets of LIFTER's colour lead it in and end up behind it, the
+   title comes up from behind its line, then the rest in beats. */
+dialog.rx-side {
+  --away: calc(100% + 24px) 0;
+  position: fixed;
+  inset: 0 0 0 auto;
+  inline-size: min(512px, 100vw - 32px);
+  max-inline-size: none;
+  block-size: auto;
+  max-block-size: none;
+  margin: 12px;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
+  color: var(--label);
+  transition:
+    overlay 340ms allow-discrete,
+    display 340ms allow-discrete;
+}
+dialog.rx-side:dir(rtl) {
+  --away: calc(-100% - 24px) 0;
+  inset: 0 auto 0 0;
+}
+.rx-side-layer,
+.rx-side-in {
+  border-radius: var(--radius-sheet);
+  translate: var(--away);
+  transition: translate 280ms cubic-bezier(0.4, 0, 1, 1);
+}
+.rx-side-layer {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--tint-fill) 34%, var(--card));
+}
+.rx-side-layer + .rx-side-layer {
+  background: linear-gradient(
+    200deg,
+    color-mix(in oklab, var(--tint-fill) 84%, var(--sys-cyan)),
+    var(--tint-fill)
+  );
+}
+.rx-side-in {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  block-size: 100%;
+  overflow: clip;
+  background: var(--card);
+  box-shadow: var(--shadow-sheet);
+}
+.rx-side[open] > :is(.rx-side-layer, .rx-side-in) {
+  translate: 0 0;
+  transition: translate 380ms var(--out);
+}
+.rx-side[open] > .rx-side-layer + .rx-side-layer {
+  transition-delay: 50ms;
+}
+.rx-side[open] > .rx-side-in {
+  transition: translate 440ms var(--out) 100ms;
+}
+.rx-side::backdrop {
+  /* The list stays readable: the row this came from is still there, lit. */
+  background: color-mix(in srgb, var(--overlay) 52%, transparent);
+  opacity: 0;
+  transition:
+    opacity 280ms var(--out),
+    overlay 340ms allow-discrete,
+    display 340ms allow-discrete;
+}
+.rx-side[open]::backdrop {
+  opacity: 1;
+}
+.rx-side-in > header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 14px;
+}
+.rx-side-title {
+  flex: 1;
+  min-inline-size: 0;
+}
+.rx-side-title > * {
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+.rx-side h2 {
+  font: var(--t-name);
+}
+.rx-side h2 > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.rx-side header p {
+  color: var(--soft);
+  font: var(--t-help);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rx-side-step {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  color: var(--soft);
+  font: var(--t-help);
+  font-variant-numeric: tabular-nums;
+}
+.rx-side-step > span {
+  margin-inline-end: 4px;
+}
+.rx-side-step .rx-icon:disabled {
+  opacity: 0.35;
+}
+.rx-side .rx-x {
+  align-self: flex-start;
+  background: var(--sunk);
+}
+.rx-side-body {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 20px 24px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-color: transparent transparent;
+  scrollbar-width: thin;
+  transition: scrollbar-color 200ms;
+}
+.rx-side-body:is(:hover, :focus-within) {
+  scrollbar-color: color-mix(in srgb, var(--label) 26%, transparent) transparent;
+}
+/* A shorter window: the offer says the same in fewer lines, so the story keeps its room. */
+@media (max-height: 920px) {
+  .rx-side-in > footer {
+    gap: 10px;
+    padding: 14px 20px 16px;
+  }
+  .rx-side .rs-once > span {
+    display: none;
+  }
+}
+.rx-side-in > footer {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  gap: 14px;
+  padding: 18px 20px 20px;
+  background: var(--well);
+  box-shadow: 0 -1px 0 var(--hair);
+}
+/* The story fades out under the offer instead of being cut by it. */
+.rx-side-in > footer::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% + 1px);
+  block-size: 28px;
+  background: linear-gradient(0deg, var(--card), transparent);
+  pointer-events: none;
+}
+.rx-side-in > footer .rx-btn {
+  inline-size: 100%;
+  margin-block-start: 2px;
+}
+.rx-side-in > footer > * {
+  transition:
+    translate 460ms var(--out) 300ms,
+    opacity 300ms var(--out) 300ms;
+}
+@starting-style {
+  .rx-side-in > footer > * {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+.rx-side-title > * > *,
+.rx-side-title > p,
+.rx-side-body > * {
+  transition:
+    translate 460ms var(--out),
+    opacity 300ms var(--out);
+  transition-delay: var(--beat, 330ms);
+}
+.rx-side-title > * {
+  --beat: 190ms;
+}
+.rx-side-body > :nth-child(1) {
+  --beat: 200ms;
+}
+.rx-side-body > :nth-child(2) {
+  --beat: 295ms;
+}
+.rx-side .rx-x svg {
+  transition: rotate 560ms var(--out) 160ms;
+}
+@starting-style {
+  .rx-side[open] > :is(.rx-side-layer, .rx-side-in) {
+    translate: var(--away);
+  }
+  .rx-side[open]::backdrop {
+    opacity: 0;
+  }
+  .rx-side-body > * {
+    opacity: 0;
+    translate: 0 18px;
+  }
+  /* The story brings itself in. */
+  .rx-side-body > .rs {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .rx-side-title > h2 > * {
+    translate: 0 120%;
+  }
+  .rx-side-title > p {
+    opacity: 0;
+  }
+  .rx-side .rx-x svg {
+    rotate: -135deg;
+  }
+}
+
+/* ------------------------------------------------------------ the story */
+.rs {
+  --ink: color-mix(in srgb, var(--label) 82%, var(--card));
+  --way: color-mix(in srgb, var(--label) 16%, transparent);
+  --run: var(--tint-fill);
+  --run-text: var(--tint-text);
+  --base: 240ms;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  padding-block: 4px;
+}
+.rx-side .rs > ol {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.rx-side .rs > ol > li {
+  flex: var(--grow, 0) 0 auto;
+  /* The way takes what is left, but never so much that the steps lose each other. */
+  max-block-size: 268px;
+}
+.rs[data-soon] {
+  --run: var(--sys-orange);
+  --run-text: var(--sys-orange-text);
+}
+.rs[data-end] {
+  --run: color-mix(in oklab, var(--soft) 80%, var(--card));
+  --run-text: var(--soft);
+}
+.rs-amb {
+  position: absolute;
+  inset: -90px -20px -24px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 80px,
+    black 170px calc(100% - 90px),
+    transparent
+  );
+}
+.rs-amb > span {
+  position: absolute;
+  /* Moved to where the story has got to by measured, physical places. */
+  inset: 90px auto auto 20px;
+}
+.rs-amb > span::before {
+  content: '';
+  position: absolute;
+  inset: -190px -300px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--run) 17%, transparent),
+    color-mix(in oklab, var(--run) 7%, transparent) 48%,
+    transparent
+  );
+}
+.rs li {
+  --t: calc((var(--i) * 150ms) * var(--k) + var(--base));
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  grid-template-rows: minmax(84px, auto) minmax(auto, 1fr);
+  column-gap: 16px;
+}
+.rs-art {
+  display: block;
+  block-size: 84px;
+  color: var(--ink);
+  transition: translate 280ms var(--out);
+}
+.rs-art svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rs-text {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  /* Words do not wait for the drawing. */
+  animation: rx-rise 420ms var(--out)
+    calc(var(--i) * 45ms * var(--k) + var(--base)) backwards;
+}
+.rs-text > b {
+  font: var(--t-card);
+}
+.rs-text > p {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rs-text > p > span {
+  display: block;
+}
+.rs li:not([data-done], [data-scene='waiting']) .rs-text > b {
+  color: var(--soft);
+}
+.rs-text > .rx-btn {
+  min-block-size: 34px;
+  margin-block-start: 8px;
+  padding-inline: 14px;
+  background: color-mix(in oklab, var(--tint-fill) 12%, transparent);
+  color: var(--tint-text);
+  font: var(--t-button);
+}
+.rs-said {
+  margin-block-start: 6px;
+  padding: 5px 11px 6px;
+  border-radius: 12px;
+  border-end-start-radius: 4px;
+  background: var(--well);
+  color: var(--label);
+  font: var(--t-help);
+}
+.rs-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-start: 6px;
+  font: var(--t-row);
+  font-weight: 600;
+}
+.rs-who .rx-face {
+  inline-size: 24px;
+  block-size: 24px;
+}
+
+/* lines draw, fills settle behind them */
+.rs-l {
+  stroke-dasharray: 1;
+  animation: rs-draw calc(560ms * var(--k)) cubic-bezier(0.65, 0, 0.35, 1)
+    calc(var(--t) + var(--g) * 38ms * var(--k)) backwards;
+}
+.rs-f {
+  stroke-width: 1;
+  opacity: 0.62;
+}
+.rs-w,
+.rs-t,
+.rs-dots,
+.rs-dot,
+.rs text {
+  stroke: none;
+  animation: rs-fade calc(260ms * var(--k)) ease-out
+    calc(var(--t) + var(--g) * 38ms * var(--k)) backwards;
+}
+.rs-w {
+  fill: var(--card);
+}
+.rs-t {
+  fill: color-mix(in oklab, var(--run) 20%, var(--card));
+}
+.rs-dots {
+  opacity: 0.5;
+}
+.rs-dot {
+  fill: var(--ink);
+}
+.rs text {
+  fill: var(--label);
+  font: 650 11.5px/16px var(--font-arabic);
+}
+@keyframes rs-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@keyframes rs-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* What stands in front comes down onto what is behind it. */
+.rs-land {
+  animation: rs-land calc(460ms * var(--k)) var(--out)
+    calc(var(--t) + 150ms * var(--k)) backwards;
+}
+@keyframes rs-land {
+  from {
+    transform: translate(6px, -12px);
+  }
+}
+.rs-tap {
+  stroke: var(--run);
+  stroke-width: 1.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.55;
+  animation: rs-tap calc(520ms * var(--k)) var(--out)
+    calc(var(--t) + var(--g) * 60ms * var(--k)) backwards;
+}
+.rs-tap:nth-of-type(2) {
+  opacity: 0.25;
+}
+@keyframes rs-tap {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+/* The seal is pressed, not drawn. */
+.rs-seal {
+  animation: rs-stamp calc(340ms * var(--k)) cubic-bezier(0.3, 0.9, 0.3, 1)
+    calc(var(--t) + 300ms * var(--k)) backwards;
+}
+@keyframes rs-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.7) rotate(-14deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.95) rotate(2deg);
+  }
+}
+.rs-seal .rs-sign {
+  stroke-width: 2.4;
+}
+.rs-seal[data-kind='yes'] .rs-t {
+  fill: var(--sys-green-text);
+}
+.rs-seal[data-kind='yes'] .rs-l {
+  stroke: var(--sys-green-text);
+}
+.rs-seal .rs-sign.rs-l {
+  stroke: var(--card);
+}
+.rs-seal[data-kind='no'] .rs-t {
+  fill: var(--soft);
+}
+.rs-seal[data-kind='no'] .rs-l:not(.rs-sign) {
+  stroke: var(--soft);
+}
+.rs-seal[data-kind='empty'] .rs-t {
+  fill: color-mix(in oklab, var(--sys-orange) 20%, var(--card));
+}
+.rs-seal[data-kind='empty'] .rs-l {
+  stroke: var(--sys-orange-text);
+}
+.rs-hand {
+  stroke-width: 1.8;
+}
+/* Not yet: the same drawing in one quiet tone, with nothing filled in. */
+.rs [data-ghost] {
+  color: color-mix(
+    in oklab,
+    var(--run-text) 34%,
+    color-mix(in srgb, var(--label) 50%, var(--card))
+  );
+}
+.rs [data-ghost] .rs-w {
+  fill: var(--card);
+}
+.rs [data-ghost] .rs-t {
+  fill: color-mix(in oklab, var(--run) 7%, var(--card));
+}
+.rs [data-ghost] .rs-tap {
+  display: none;
+}
+
+/* the way between two events */
+.rs-way {
+  position: relative;
+  grid-area: 2 / 1;
+  justify-self: center;
+  inline-size: 1.5px;
+  min-block-size: var(--way-h, 32px);
+  margin-block: 3px;
+}
+.rs-way[data-now] {
+  min-block-size: 56px;
+}
+.rs-way::before,
+.rs-way > i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1px;
+  background: var(--way);
+}
+.rs-way::before {
+  transform-origin: 50% 0;
+  animation: rs-run calc(260ms * var(--k)) var(--out)
+    calc(var(--t) + 120ms * var(--k)) backwards;
+}
+.rs-way > i {
+  background: var(--run);
+  transform: scaleY(var(--part));
+  transform-origin: 50% 0;
+  animation: rs-run calc(300ms * var(--k)) cubic-bezier(0.65, 0, 0.35, 1)
+    calc(var(--t) + 160ms * var(--k)) backwards;
+}
+@keyframes rs-run {
+  from {
+    transform: scaleY(0);
+  }
+}
+.rs-way > small,
+.rs-now > span {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 64.75px;
+  color: var(--soft);
+  font: var(--t-help);
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+.rs-way > small {
+  animation: rs-fade 300ms ease-out calc(var(--t) + 260ms * var(--k)) backwards;
+}
+.rs-now {
+  position: absolute;
+  inset-block-start: calc(var(--part) * 100% - 5.5px);
+  inset-inline-start: -4.75px;
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 50%;
+  background: var(--run);
+  box-shadow: 0 0 0 4.5px color-mix(in srgb, var(--run) 20%, transparent);
+  animation: rs-arrive calc(380ms * var(--k)) var(--out)
+    calc(var(--t) + 400ms * var(--k)) backwards;
+}
+@keyframes rs-arrive {
+  from {
+    opacity: 0;
+    scale: 0.3;
+    box-shadow: 0 0 0 16px color-mix(in srgb, var(--run) 0%, transparent);
+  }
+}
+.rs-now > span {
+  inset-inline-start: 69.5px;
+  color: var(--run-text);
+}
+.rs-now b {
+  font-weight: 650;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rs li:hover > .rs-art {
+    translate: 0 -3px;
+  }
+}
+
+/* ------------------------------------------------------------- the money */
+.rs-pays {
+  display: grid;
+  gap: 10px;
+}
+.rs-pays > p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--soft);
+  font: var(--t-row);
+}
+.rs-pays > p .lrs-money {
+  color: var(--label);
+  font: var(--t-num);
+}
+.rs-pays h3 {
+  font: var(--t-label);
+}
+.rs-pays li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(96px, max-content) 12px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-block-size: 32px;
+  color: var(--soft);
+  font: var(--t-row);
+}
+.rs-pays .lrs-money {
+  font: var(--t-row);
+  font-weight: 600;
+  text-align: end;
+}
+.rs-pays li > i {
+  position: relative;
+  z-index: 1;
+  inline-size: 9px;
+  block-size: 9px;
+  margin: 1.5px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--label) 42%, transparent);
+}
+.rs-pays li[data-first] {
+  color: var(--label);
+}
+.rs-pays li[data-first] .lrs-money {
+  font: var(--t-num);
+}
+.rs-pays li[data-first] > i {
+  background: var(--tint-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tint-fill) 20%, transparent);
+}
+.rs-pays li:not([data-all]):has(+ li:not([data-all]))::after {
+  content: '';
+  position: absolute;
+  inset-block: calc(50% + 8px) calc(-50% + 8px);
+  inset-inline-start: calc(max(96px, var(--w, 96px)) + 19.25px);
+  inline-size: 1.5px;
+  background: var(--hair);
+}
+.rs-pays li[data-all] {
+  margin-block-start: 4px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--hair);
+}
+.rs-pays li[data-all] > i {
+  visibility: hidden;
+}
+.rs-pays li[data-all] .lrs-money {
+  color: var(--label);
+}
+.rs-once {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rs-once > span {
+  display: table;
+  font: var(--t-host);
+}
+
+@media (max-width: 767px) {
+  dialog.rx-side,
+  dialog.rx-side:dir(rtl) {
+    --away: 0 calc(100% + 16px);
+    inset: auto 0 0;
+    inline-size: auto;
+    block-size: auto;
+    max-block-size: 90dvh;
+    margin: 0 8px 8px;
+  }
+  .rx-side > .rx-side-in {
+    block-size: auto;
+    max-block-size: 90dvh;
+  }
+  /* On a phone the story and the offer are one page to read, under a heading that stays. */
+  .rx-side > .rx-side-in {
+    display: block;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .rx-side-in > header {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--card);
+  }
+  .rx-side > .rx-side-in > .rx-side-body {
+    overflow: visible;
+  }
+  .rx-side-in > footer::before {
+    content: none;
+  }
+  .rx-side[open][data-pull] > .rx-side-in {
+    transition: none;
+  }
+  .rx-side[data-pull] > .rx-side-layer {
+    visibility: hidden;
+  }
+  .rx-side-in > header {
+    padding: 22px 16px 12px;
+    touch-action: none;
+  }
+  .rx-side-in > header::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline: calc(50% - 18px);
+    block-size: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, currentcolor 22%, transparent);
+  }
+  .rx-side-step > span {
+    display: none;
+  }
+  .rx-side-step .rx-icon {
+    inline-size: 40px;
+  }
+  .rx-side header p {
+    white-space: normal;
+  }
+  .rx-side-body {
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+  .rx-side-in > footer {
+    padding: 12px 16px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rx .rx-side-layer {
+    display: none;
+  }
+  .rx .rx-side > .rx-side-in,
+  .rx .rx-side[open] > .rx-side-in {
+    opacity: 0;
+    translate: 0 0;
+    transition: opacity 160ms linear !important;
+  }
+  .rx .rx-side[open] > .rx-side-in {
+    opacity: 1;
+  }
+}

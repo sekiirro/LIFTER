@@ -1,0 +1,1563 @@
+/* The Year: identity and what waits, the sections, the year itself, the people of today, and the page's other states. */
+.st-id-more {
+  display: flex;
+  flex-wrap: wrap;
+  /* The name takes what it needs; what waits folds into the rest. */
+  flex: 1 1 0;
+  justify-content: end;
+  gap: 8px;
+  min-inline-size: min(100%, 380px);
+}
+.st-id-more:empty {
+  display: none;
+}
+.st-asks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 8px;
+}
+.st-ask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 48px;
+  padding: 5px;
+  padding-inline-start: 14px;
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+  transition: scale 160ms var(--in);
+}
+a.st-ask:active {
+  scale: 0.98;
+}
+.st-ask > svg {
+  flex: none;
+  color: var(--tint-text);
+}
+.st-ask > span:not(.st-ask-verb) {
+  display: grid;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.st-ask b {
+  color: var(--label);
+  font: var(--t-go);
+}
+.st-ask-verb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 38px;
+  padding-inline: 14px;
+  margin-inline-start: 8px;
+  border-radius: 11px;
+  background: var(--fill-4);
+  color: var(--tint-text);
+  font: var(--t-go);
+  white-space: nowrap;
+  transition: background-color 160ms var(--in);
+}
+.st-ask[data-first] .st-ask-verb {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.st-stale > svg {
+  color: var(--sys-orange-text);
+}
+.st-stale[data-fresh] {
+  padding-inline-end: 18px;
+}
+.st-stale[data-fresh] > svg {
+  color: var(--sys-green-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-ask:hover .st-ask-verb {
+    background: var(--fill-3);
+  }
+  .st-ask[data-first]:hover .st-ask-verb {
+    background: var(--tint-fill-hover);
+  }
+}
+
+/* ---- the sections */
+.st-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--fill-4);
+}
+.st-tabs button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 56px;
+  padding: 7px 16px;
+  border-radius: 16px;
+  text-align: start;
+  transition: background-color 160ms var(--in);
+}
+.st-tab-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+[data-theme='dark'] .st-tab-thumb {
+  background: color-mix(in srgb, var(--label) 14%, var(--card));
+}
+/* The highlight travels under every name it passes. */
+.st-tabs,
+.st-strip {
+  isolation: isolate;
+}
+.st-tabs button > span {
+  position: relative;
+  z-index: 1;
+}
+.st-tabs button > span:not(.st-tab-draw) {
+  display: grid;
+  min-inline-size: 0;
+}
+.st-tabs b {
+  font: var(--t-go);
+}
+.st-tabs small {
+  overflow: hidden;
+  /* The bar has a tint of its own, darker still under the pointer: the usual grey is too light on it. */
+  color: color-mix(in srgb, var(--label) 76%, transparent);
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-tabs small[data-tight] {
+  color: color-mix(in oklab, var(--sys-orange-text) 82%, var(--label));
+  font-weight: 600;
+}
+.st-tab-draw {
+  flex: none;
+  display: grid;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-tabs button:not([aria-current]):hover {
+    background: var(--fill-4);
+  }
+}
+.st-ring {
+  inline-size: 32px;
+  rotate: -90deg;
+}
+.st-ring circle {
+  fill: none;
+  stroke: var(--fill-2);
+  stroke-width: 5;
+}
+.st-ring circle + circle {
+  stroke: var(--c-active);
+  stroke-dasharray: var(--v) 1;
+  transition: stroke-dasharray 400ms var(--in);
+}
+.st-ring[data-tight] circle + circle {
+  stroke: var(--sys-orange);
+}
+.st-stack {
+  display: flex;
+}
+.st-stack .st-avatar {
+  box-shadow: 0 0 0 2px var(--card);
+}
+.st-stack .st-avatar + .st-avatar {
+  margin-inline-start: -7px;
+}
+.st-pips {
+  display: flex;
+  gap: 4px;
+}
+.st-pips span {
+  display: grid;
+  align-content: end;
+  gap: 3px;
+}
+.st-pips i {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--label-3);
+  transition:
+    background-color 200ms var(--in),
+    box-shadow 200ms var(--in);
+}
+.st-pips i[data-on] {
+  background: var(--c-active);
+  box-shadow: none;
+}
+.st-mini-look {
+  inline-size: 23px;
+  block-size: 32px;
+  border-radius: 7px;
+  background:
+    linear-gradient(var(--c), var(--c)) center 24px / 14px 4px no-repeat,
+    linear-gradient(transparent 50%, var(--card) 50%),
+    var(--c);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+.st-mini-year {
+  inline-size: 52px;
+}
+.st-mini-year path {
+  fill: var(--c-active);
+}
+.st-mini-year path + path {
+  fill: var(--sys-green);
+}
+.st-stage {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.st-over {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Words arrive from the side the section is on. Surfaces and people do not: they are already here. */
+@keyframes st-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--side, 0));
+  }
+}
+.st-stage[data-from='right'] {
+  --side: 12px;
+}
+.st-stage[data-from='left'] {
+  --side: -12px;
+}
+/* They wait for the bar to pass, so nothing solid crosses something being read. */
+.st-stage:not([data-from='first'])
+  :is(
+    .st-in,
+    .st-chart,
+    .st-capacity > header,
+    .st-capacity-set,
+    .st-seats-two > section > *
+  ) {
+  animation: st-in 260ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+/* Coming from Seats, the people travel down to their card. What they pass waits until they have passed. */
+.st-stage.st-stage[data-prev='seats']
+  :is(.st-rail.st-in, .st-people-main.st-in) {
+  animation-delay: 110ms;
+  animation-fill-mode: backwards;
+}
+@keyframes st-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* The ones who hold no seat were not on that line, so they grow from where the others arrive. */
+.st-stage[data-prev='seats']
+  .st-body
+  button:is(
+    [data-status='awaiting'],
+    [data-status='pending'],
+    [data-status='other']
+  ) {
+  transform-origin: 0 50%;
+  animation: st-grow 200ms var(--in) 200ms backwards;
+}
+.st-stage[data-prev='seats']:dir(rtl) .st-body button {
+  transform-origin: 100% 50%;
+}
+
+/* ---- the year: what a month was on one side, the year on the other */
+.st-year,
+.st-people,
+.st-start {
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.st-year {
+  /* People in blue, money coming in in green. */
+  --up: var(--c-active);
+  --down: color-mix(in oklab, var(--sys-green) 76%, var(--sys-green-text));
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 32px;
+  padding: 16px 24px 16px 20px;
+}
+.st-year:dir(rtl) {
+  padding-inline: 20px 24px;
+}
+[data-theme='dark'] .st-year {
+  --down: color-mix(in oklab, var(--sys-green) 82%, var(--card));
+}
+/* It takes the height the picture gives it, so a month with more to say never pushes the page. */
+.st-rail {
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  block-size: 0;
+  /* Folded or not, the button that folds it stays under the pointer. */
+  min-block-size: min(100%, 364px);
+}
+.st-year:is([data-new], [data-flat]) .st-rail {
+  block-size: auto;
+  min-block-size: 0;
+}
+.st-rail header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+}
+.st-rail header > div {
+  min-inline-size: 0;
+}
+.st-rail header > span {
+  display: flex;
+  margin-inline-end: -8px;
+}
+.st-rail h2 {
+  font: var(--t-section);
+  letter-spacing: var(--track-section);
+}
+@keyframes st-month {
+  from {
+    opacity: 0.2;
+    transform: translateX(var(--side));
+  }
+}
+.st-rail h2[data-from] {
+  --side: 10px;
+  animation: st-month 200ms var(--in);
+}
+.st-rail h2[data-from='left'] {
+  --side: -10px;
+}
+.st-rail header p {
+  color: var(--soft);
+  font: var(--t-compact);
+  font-variant-numeric: tabular-nums;
+}
+.st-rail dl {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 14px;
+}
+.st-rail dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--soft);
+  font: var(--t-label);
+}
+.st-rail dt svg {
+  color: var(--tint-text);
+}
+.st-rail dt[data-c='down'] svg {
+  color: var(--sys-green-text);
+}
+.st-rail dd:not(.st-fig) {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.st-rail dd.st-rail-none {
+  color: var(--label);
+  font: var(--t-panel);
+  line-height: 34px;
+}
+.st-rail-new {
+  margin-block: 10px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+/* Arabic lines are taller, and the picture beside them is not. */
+.st-year:lang(ar) .st-rail dl {
+  gap: 6px;
+  margin-block-start: 6px;
+}
+.st-year:lang(ar) .st-went {
+  margin-block: 6px 4px;
+}
+.st-year:lang(ar) .st-went button {
+  min-block-size: 26px;
+}
+.st-went {
+  flex: 1;
+  min-block-size: 0;
+  margin-block: 14px 8px;
+  overflow: clip;
+  transition: opacity 160ms var(--in);
+}
+.st-year[data-open] .st-went {
+  opacity: 0;
+}
+.st-went h3 {
+  color: var(--soft);
+  font: var(--t-label);
+}
+.st-went ul {
+  margin-inline: -8px;
+}
+.st-went button {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 30px;
+  padding-inline: 8px;
+  border-radius: 9px;
+  font: var(--t-meta);
+  text-align: start;
+  transition: background-color 140ms var(--in);
+}
+.st-went button svg {
+  color: var(--soft);
+}
+.st-went button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-went button small {
+  color: var(--soft);
+  font: inherit;
+  white-space: nowrap;
+}
+.st-went .st-went-more {
+  grid-column: 2 / -1;
+  color: var(--tint-text);
+  font-weight: 600;
+}
+.st-year-turn {
+  justify-content: center;
+  margin-inline-start: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-went button:hover {
+    background: var(--fill-4);
+  }
+}
+.st-chart {
+  position: relative;
+  min-inline-size: 0;
+}
+.st-year > :is(.st-part, .st-apart) {
+  grid-column: 1 / -1;
+  margin-block-start: 12px;
+}
+.st-chart-hit {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-xl);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.st-chart-hit:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 4px;
+}
+.st-chart svg {
+  /* Drawn full size and scaled, so only the area around it may answer the pointer. */
+  pointer-events: none;
+  display: block;
+  overflow: visible;
+}
+.st-chart-hit > svg {
+  position: absolute;
+  inset: 0;
+}
+.st-up {
+  fill: color-mix(in oklab, var(--up) 15%, var(--card));
+}
+.st-up[data-on] {
+  fill: var(--up);
+}
+/* The same day of last month, as one line across the month that is still running. */
+/* Nothing that month: nothing lit. */
+:is(.st-up, .st-down)[data-none] {
+  opacity: 0;
+}
+.st-pace path {
+  fill: none;
+  stroke: var(--label);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.st-pace {
+  opacity: 0;
+  transition: opacity 140ms linear;
+}
+.st-pace[data-on] {
+  opacity: 1;
+}
+.st-rail dd[data-pace]::before {
+  content: '';
+  display: inline-block;
+  inline-size: 12px;
+  block-size: 2px;
+  margin-inline-end: 6px;
+  vertical-align: middle;
+  background: var(--label);
+}
+.st-in-0 {
+  stop-color: color-mix(in oklab, var(--down) 11%, var(--card));
+}
+.st-in-1 {
+  stop-color: color-mix(in oklab, var(--down) 30%, var(--card));
+}
+.st-down[data-on] {
+  fill: var(--down);
+}
+.st-value {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.st-value span {
+  display: block;
+  padding-inline: 7px;
+  border-radius: var(--radius-sm);
+  background: var(--label);
+  color: var(--bg);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+/* Each half says what it is on its own ground: people above, money in below. */
+.st-half {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  line-height: 22px;
+  transition: opacity 120ms var(--in);
+}
+.st-half[data-c='down'] {
+  inset-block: auto 0;
+}
+.st-half[data-hush] {
+  opacity: 0;
+}
+.st-months {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  color: var(--soft);
+  font: var(--t-meta);
+  line-height: 26px;
+}
+.st-months span {
+  justify-self: center;
+  white-space: nowrap;
+}
+.st-months [data-on] {
+  color: var(--label);
+  font-weight: 650;
+}
+.st-months [data-out] {
+  opacity: 0.6;
+}
+.st-pins {
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 0;
+}
+.st-pins button {
+  position: absolute;
+  inset-block-start: -5px;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  translate: -50% 0;
+}
+.st-pins button > span {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 1px 3px color-mix(in srgb, var(--cast) 12%, transparent);
+  color: var(--label);
+  font: var(--t-badge);
+  transition:
+    background-color 180ms var(--in),
+    color 180ms var(--in),
+    scale 180ms var(--in);
+}
+/* The changes of the month being read. */
+.st-pins button[data-on] > span {
+  background: var(--label);
+  color: var(--bg);
+}
+.st-pins button:active > span {
+  scale: 0.94;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-pins button:hover > span {
+    scale: 1.14;
+  }
+}
+.st-part {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-block-start: 4px;
+  padding: 12px;
+  padding-inline-start: 18px;
+  border-radius: var(--radius-2xl);
+  background: var(--wash);
+}
+.st-part > svg {
+  flex: none;
+  color: var(--soft);
+}
+.st-part p {
+  display: grid;
+  flex: 1;
+  color: var(--soft);
+  font: var(--t-compact);
+}
+.st-part b {
+  color: var(--label);
+  font: var(--t-go);
+}
+/* ---- the people of today */
+.st-people {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  /* The people take the height the other side needs: the bar grows into it, the figures stand on the floor. */
+  grid-template-rows: auto minmax(86px, 1fr) auto;
+  column-gap: 40px;
+  padding: 16px 24px 18px;
+  container: st-people / inline-size;
+}
+.st-people > :not(.st-now) {
+  grid-column: 1;
+}
+.st-people-main header {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 24px;
+}
+.st-people h2 {
+  font: var(--t-panel);
+}
+.st-people-main header p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--soft);
+}
+.st-people-main header .st-fig {
+  color: var(--label);
+}
+.st-people-main .st-go {
+  margin-inline-start: auto;
+}
+.st-body {
+  --end: 15px;
+  align-self: center;
+  block-size: calc(100% - 30px);
+  min-block-size: 56px;
+  max-block-size: 84px;
+}
+/* The key is the figures themselves, each in the colour of its part. */
+.st-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  margin-inline: -10px;
+}
+.st-kinds a {
+  display: grid;
+  padding: 6px 10px 7px;
+  border-radius: 12px;
+  transition: background-color 140ms var(--in);
+}
+.st-kinds b {
+  color: var(--s-text, var(--label));
+  font: 700 20px/24px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.st-kinds a > span {
+  color: var(--soft);
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+/* Under the whole workspace they reach from one end of the bar to the other, in the figures of the list beside them. */
+.st-people > .st-kinds {
+  justify-content: space-between;
+  margin-inline: -12px;
+}
+/* Two or three keep to equal parts, so none is sent to the far end alone. */
+.st-people > .st-kinds[data-few] {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  justify-items: start;
+}
+.st-people > .st-kinds a {
+  gap: 2px;
+  padding: 8px 12px 9px;
+  border-radius: 14px;
+}
+.st-people > .st-kinds b {
+  font: 700 26px/30px var(--font-sans);
+}
+.st-people > .st-kinds a > span {
+  font: var(--t-item);
+}
+/* Less room: the words get smaller, and then take a second line under figures that stay in one. */
+@container st-people (max-width: 1130px) {
+  .st-people > .st-kinds a > span {
+    font: var(--t-meta);
+  }
+}
+@media (min-width: 1241px) {
+  .st-people > .st-kinds {
+    flex-wrap: nowrap;
+  }
+  .st-people > .st-kinds a > span {
+    white-space: normal;
+  }
+  @container st-people (max-width: 1020px) {
+    .st-people-main header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+    }
+    .st-people-main header p {
+      grid-area: 2 / 1 / auto / span 2;
+    }
+    .st-people > .st-kinds {
+      gap: 0;
+      margin-inline: -8px;
+    }
+    .st-people > .st-kinds a {
+      padding-inline: 8px;
+    }
+  }
+}
+/* They arrive one after the other along the bar, the way it is read. */
+.st-people > .st-kinds > li {
+  animation: st-key 320ms var(--in) calc(60ms + var(--i) * 28ms) backwards;
+}
+@keyframes st-key {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.st-now {
+  grid-area: 1 / 2 / span 3 / auto;
+  align-self: start;
+}
+.st-now h3 {
+  color: var(--soft);
+  font: var(--t-label);
+  line-height: 26px;
+}
+.st-now ul {
+  margin-inline: -12px;
+}
+.st-now-row {
+  display: grid;
+  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  inline-size: 100%;
+  min-block-size: 54px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  transition: background-color 140ms var(--in);
+}
+/* How many, first: in the colour these people have on the bar. */
+.st-now-row strong {
+  color: var(--s-text, var(--label));
+  font: 700 26px/30px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.st-now-row > span {
+  display: grid;
+  min-inline-size: 0;
+}
+.st-now-row b {
+  font: var(--t-go);
+  text-wrap: pretty;
+}
+.st-now-row small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.st-now-row em {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--tint-text);
+  font: var(--t-go);
+}
+.st-ends-li {
+  padding-block-end: 8px;
+}
+.st-ends-li .st-now-row {
+  min-block-size: 38px;
+}
+/* Two weeks off the wall calendar. */
+.st-days {
+  display: grid;
+  grid-template-columns: repeat(14, minmax(0, 1fr));
+  align-items: center;
+  margin-inline: 6px;
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.st-days > :not(em) {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  inline-size: min(24px, 100%);
+  min-block-size: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--soft);
+}
+/* The name of a month starts where its first day's circle starts. */
+.st-days > em {
+  justify-self: start;
+  margin-block: 2px 6px;
+  margin-inline-start: calc(max(0px, (100cqi / 14 - 24px) / 2) + 3px);
+  color: var(--soft);
+  font: var(--t-meta);
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.st-days > em[data-next] {
+  color: var(--label);
+  font-weight: 650;
+}
+/* Only its first day is here: the name ends where the day ends. */
+.st-days > em[data-last] {
+  justify-self: end;
+  margin-inline: 0 calc(max(0px, (100cqi / 14 - 24px) / 2) + 3px);
+}
+.st-days button {
+  position: relative;
+  background: color-mix(in oklab, var(--c-ending) 20%, var(--card));
+  color: var(--sys-orange-text);
+  font-weight: 650;
+  transition: scale 160ms var(--in);
+}
+.st-days button::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+/* The day most of them fall on. */
+.st-days button[data-most] {
+  background: var(--c-ending);
+  color: var(--black, #000);
+}
+.st-days button[data-on] {
+  scale: 1.14;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-now-row:hover,
+  .st-kinds a:hover {
+    background: var(--fill-4);
+  }
+}
+:is(.st-now-row, .st-kinds a)[data-on] {
+  background: color-mix(in oklab, var(--s) 13%, transparent);
+}
+.st-look-fine {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block: 16px;
+}
+.st-look-fine i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  background: var(--tinted-green);
+  color: var(--sys-green-text);
+}
+.st-look-fine p {
+  display: grid;
+  color: var(--soft);
+  font: var(--t-compact);
+}
+.st-look-fine b {
+  color: var(--label);
+  font: var(--t-go);
+}
+/* ---- closed, not reachable, loading, new */
+.st-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  padding-inline-start: 18px;
+  border-radius: var(--radius-3xl);
+  background: var(--tinted-orange);
+}
+.st-note p {
+  flex: 1;
+}
+.st-note b {
+  font: var(--t-go);
+}
+.st-note > svg {
+  flex: none;
+  color: var(--sys-orange-text);
+}
+.st-note .st-btn {
+  background: var(--card);
+}
+.st-down {
+  position: relative;
+  display: grid;
+  overflow: clip;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.st-broken {
+  position: relative;
+  block-size: 248px;
+  margin-block-start: 20px;
+}
+.st-broken > svg {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+.st-gone-up {
+  fill: color-mix(in oklab, var(--c-active) 11%, var(--card));
+}
+.st-gone-down {
+  fill: color-mix(in oklab, var(--sys-green) 14%, var(--card));
+}
+.st-broken-line {
+  position: absolute;
+  inset-block-start: 52.6%;
+  inset-inline: 0;
+  block-size: 3px;
+  translate: 0 -50%;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 200ms var(--in);
+}
+.st-broken-line[data-run] {
+  opacity: 1;
+}
+.st-broken-line::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 22%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--tint-fill),
+    transparent
+  );
+  animation: st-run 1000ms linear infinite;
+}
+.st-broken-pin {
+  position: absolute;
+  inset-block-start: 52.6%;
+  inset-inline-start: 50%;
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  margin: -24px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--hair),
+    0 6px 16px -6px color-mix(in srgb, var(--cast) 30%, transparent);
+  color: var(--label);
+}
+@keyframes st-run {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 455% 0;
+  }
+}
+.st-down-say {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: 28px 32px;
+}
+.st-down-say h2 {
+  font: var(--t-section);
+  letter-spacing: var(--track-section);
+}
+.st-down-say p {
+  max-inline-size: 56ch;
+  margin-block-start: 4px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.st-down-act {
+  display: flex;
+  gap: 8px;
+}
+.st-down-act .st-btn[data-main] {
+  min-inline-size: 148px;
+}
+.st-down-else {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.st-down-else h2 {
+  margin-inline-end: 8px;
+  color: var(--soft);
+  font: var(--t-label);
+}
+.st-down-else a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 14px 10px;
+  border-radius: var(--radius-xl);
+  font: var(--t-go);
+  transition: background-color 160ms var(--in);
+}
+.st-down-else a > svg:first-child {
+  color: var(--tint-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-down-else a:hover {
+    background: var(--fill-4);
+  }
+}
+.st-skel {
+  display: grid;
+  gap: 16px;
+}
+.st-skel i {
+  display: block;
+  border-radius: var(--radius-lg);
+  background: var(--fill-3);
+}
+.st-skel :is(i, svg) {
+  animation: st-breathe 1100ms ease-in-out infinite alternate;
+}
+@keyframes st-breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+.st-skel .st-id-text i {
+  inline-size: 220px;
+  block-size: 14px;
+  margin-block: 4px;
+}
+.st-skel-nav {
+  block-size: 64px;
+  border-radius: 20px !important;
+}
+.st-skel-year {
+  display: grid;
+  gap: 24px;
+  block-size: 476px;
+  padding: 20px 24px;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.st-skel-year > div {
+  display: flex;
+  gap: 40px;
+}
+.st-skel-year > div i {
+  inline-size: 148px;
+  block-size: 52px;
+}
+.st-skel-year > div i:first-child {
+  margin-inline-end: auto;
+}
+.st-skel-year svg {
+  inline-size: 100%;
+  block-size: 320px;
+}
+.st-skel-year path {
+  fill: var(--fill-4);
+}
+.st-skel-people {
+  block-size: 220px;
+  border-radius: var(--radius-sheet) !important;
+}
+.st-start {
+  padding: 20px 24px 24px;
+}
+.st-start header {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.st-start h2 {
+  font: var(--t-section);
+  letter-spacing: var(--track-section);
+}
+.st-start header p {
+  color: var(--soft);
+}
+/* Stops on one line. The part already travelled is drawn. */
+.st-start ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--of), minmax(0, 1fr));
+  gap: 20px;
+  margin-block-start: 20px;
+}
+.st-start ol::before,
+.st-start ol::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 21px;
+  inset-inline: 22px calc(100% / var(--of) - 38px);
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--fill-3);
+}
+.st-start ol::after {
+  background: var(--sys-green);
+  transform: scaleX(calc(var(--at) / (var(--of) - 1)));
+  transform-origin: left;
+  transition: transform 420ms var(--in);
+}
+.st-start ol:dir(rtl)::after {
+  transform-origin: right;
+}
+.st-start li {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 12px;
+}
+.st-start li > i {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--label) 7%, var(--card));
+  box-shadow: 0 0 0 5px var(--card);
+  color: var(--soft);
+}
+.st-start li[data-done] > i {
+  background: var(--sys-green);
+  color: var(--card);
+}
+.st-start li[data-next] > i {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.st-start b {
+  font: var(--t-card);
+}
+.st-start li p {
+  color: var(--soft);
+  font: var(--t-compact);
+}
+.st-start small {
+  color: var(--sys-green-text);
+  font: var(--t-go);
+  line-height: 40px;
+}
+.st-start small[data-wait] {
+  color: var(--soft);
+}
+.st-start-go {
+  min-block-size: 40px;
+  align-content: center;
+  color: var(--tint-text);
+  font: var(--t-go);
+}
+
+/* Something in this section is waiting to be saved. */
+.st-edited {
+  display: inline-block;
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-start: 6px;
+  border-radius: 50%;
+  background: var(--sys-orange);
+  vertical-align: 2px;
+  animation: st-saved 200ms var(--in);
+}
+
+/* ---- narrower */
+@media (max-width: 1240px) {
+  .st-tabs button {
+    padding-inline: 12px;
+  }
+  .st-tabs .st-tab-draw {
+    display: none;
+  }
+  .st-id {
+    flex-wrap: wrap;
+  }
+  .st-id-more {
+    flex-basis: 100%;
+    justify-content: start;
+  }
+  .st-asks {
+    justify-content: start;
+  }
+  /* No room for a column: the month stands over the year, and what changed goes under it. */
+  .st-year {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding: 16px 20px;
+  }
+  .st-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-row: auto;
+    gap: 0 32px;
+    block-size: auto;
+    min-block-size: 0;
+  }
+  .st-rail header {
+    justify-content: start;
+    gap: 16px;
+  }
+  .st-rail header > div {
+    min-inline-size: 112px;
+  }
+  .st-rail dl {
+    grid-auto-flow: column;
+    gap: 32px;
+    margin: 0;
+  }
+  .st-rail > .st-went {
+    display: none;
+  }
+  .st-rail > .st-year-turn {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-block: 6px;
+  }
+  .st-people {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    row-gap: 0;
+  }
+  .st-body {
+    block-size: 56px;
+    margin-block: 14px 10px;
+  }
+  .st-now {
+    grid-area: auto;
+    margin-block-start: 14px;
+  }
+  .st-days {
+    max-inline-size: 460px;
+  }
+}
+@media (max-width: 1023px) {
+  /* The server draws the wide tabs; until the phone's strip takes over they hold exactly its place. */
+  .st-tabs {
+    block-size: 52px;
+    overflow: hidden;
+    visibility: hidden;
+  }
+  .st-asks {
+    flex-wrap: nowrap;
+    inline-size: calc(100% + 32px);
+    flex: none;
+    margin-inline: -16px;
+    padding: 2px 16px 10px;
+    margin-block-end: -8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+  }
+  .st-asks li {
+    flex: 0 0 auto;
+    max-inline-size: calc(100vw - 32px);
+    scroll-snap-align: start;
+  }
+  .st-asks li:only-child {
+    flex: 1;
+  }
+  .st-asks li:only-child .st-ask > span:not(.st-ask-verb),
+  .st-stale > span:first-of-type {
+    flex: 1;
+  }
+  .st-stale {
+    flex-basis: 100%;
+  }
+  .st-ask-verb {
+    min-block-size: 44px;
+  }
+  .st-strip {
+    position: relative;
+    display: flex;
+    margin-inline: -16px;
+    padding: 4px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .st-strip button {
+    position: relative;
+    flex: 1 0 auto;
+    min-block-size: 44px;
+    padding-inline: 13px;
+    border-radius: 14px;
+    color: var(--soft);
+    font: var(--t-go);
+    white-space: nowrap;
+  }
+  .st-strip button[aria-current] {
+    color: var(--label);
+  }
+  .st-strip button > span {
+    position: relative;
+    z-index: 1;
+  }
+  .st-strip-dot {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-end: -8px;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: var(--sys-orange);
+  }
+  .st-stage,
+  .st-over {
+    gap: 14px;
+  }
+  .st-year {
+    padding: 14px;
+  }
+  .st-rail {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .st-rail header {
+    justify-content: space-between;
+  }
+  .st-rail header > div {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .st-rail header > span {
+    margin-inline-end: -6px;
+  }
+  .st-rail header .dk-icon {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .st-rail dl {
+    grid-auto-flow: row;
+    grid-template-columns: minmax(0, 1fr) minmax(min-content, 1.35fr);
+    gap: 16px;
+  }
+  .st-rail > .st-year-turn {
+    justify-self: stretch;
+    margin: 4px 0 6px;
+  }
+  /* Reading the record, the strip stays at the top as the way through it. */
+  .st-year[data-open] .st-chart {
+    position: sticky;
+    inset-block-start: var(--st-top, 72px);
+    z-index: 3;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    background: var(--card);
+  }
+  .st-year[data-open] .st-rail dl {
+    display: none;
+  }
+  .st-part {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+  .st-part .st-btn {
+    flex: 1 1 100%;
+  }
+  .st-people {
+    padding: 14px;
+  }
+  /* The way to all of them stays beside the title. */
+  .st-people-main header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .st-people-main header p {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+  .st-body {
+    block-size: 56px;
+    margin-block: 12px 8px;
+  }
+  .st-kinds,
+  .st-people > .st-kinds[data-few] {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: stretch;
+  }
+  .st-people > .st-kinds {
+    row-gap: 4px;
+  }
+  .st-kinds a {
+    min-block-size: 44px;
+  }
+  .st-kinds a > span {
+    white-space: normal;
+  }
+  .st-now-row {
+    min-block-size: 58px;
+    padding-inline: 12px;
+  }
+  .st-days {
+    margin-inline: 8px;
+  }
+  .st-note {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+  .st-note .st-btn {
+    flex: 1 1 100%;
+  }
+  .st-note p span {
+    display: block;
+  }
+  .st-down {
+    min-block-size: 0;
+  }
+  .st-broken {
+    block-size: 168px;
+  }
+  .st-down-say {
+    padding: 16px;
+  }
+  .st-down-act {
+    flex: 1 1 100%;
+    flex-direction: column;
+  }
+  .st-down-act .st-btn {
+    min-block-size: 48px;
+  }
+  .st-down-else {
+    display: grid;
+    padding-inline: 4px;
+  }
+  .st-down-else a {
+    min-block-size: 48px;
+    margin-inline: 8px;
+  }
+  .st-down-else a > span {
+    flex: 1;
+  }
+  .st-skel-nav {
+    block-size: 44px;
+  }
+  .st-skel-year > div i:first-child {
+    display: none;
+  }
+  .st-skel-year > div i {
+    flex: 1;
+  }
+  .st-start {
+    padding: 16px;
+  }
+  .st-start header {
+    flex-wrap: wrap;
+    gap: 0 12px;
+  }
+  .st-start ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .st-start ol::before,
+  .st-start ol::after {
+    inset-block: 22px 64px;
+    inset-inline: 21px auto;
+    inline-size: 3px;
+    block-size: auto;
+  }
+  .st-start ol::after {
+    transform: scaleY(calc(var(--at) / 3));
+    transform-origin: top;
+  }
+  .st-start li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 4px 14px;
+  }
+  .st-start li > :last-child {
+    grid-column: 2;
+  }
+  .st-start li > .st-btn {
+    margin-block-start: 6px;
+    min-block-size: 44px;
+  }
+  .st-start li small,
+  .st-start-go {
+    line-height: 24px;
+    min-block-size: 24px;
+  }
+  .st-start-go {
+    min-block-size: 44px;
+    margin-block: -8px;
+  }
+}
+/* The narrowest phones: an amount never breaks from its currency. */
+@media (max-width: 359px) {
+  .st-rail .st-fig {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,853 @@
+/* The filter: what each choice would leave, said before it is pressed. */
+.rx-tool.rx-tool {
+  gap: 9px;
+  padding-inline: 12px 15px;
+}
+.rx-knobs {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+.rx-knobs circle {
+  fill: var(--knob, var(--bg-grouped));
+  transition:
+    transform 320ms var(--out),
+    fill 200ms ease-out;
+}
+:is(.rx-tool[data-on], .rx-tool[data-open]) .rx-knobs circle:nth-of-type(1) {
+  transform: translateX(6px);
+}
+:is(.rx-tool[data-on], .rx-tool[data-open]) .rx-knobs circle:nth-of-type(2) {
+  transform: translateX(-6px);
+}
+.rx-tool[data-on] .rx-knobs {
+  color: var(--tint-text);
+}
+.rx-tool[data-on] .rx-knobs circle {
+  fill: currentcolor;
+}
+
+/* It grows out of its button and goes back into it. */
+.rx-pop.rx-pop:focus {
+  outline: none;
+}
+.rx-pop.rx-pop {
+  inline-size: 488px;
+  padding: 0;
+  overflow: clip auto;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 14%, transparent),
+    0 2px 6px color-mix(in srgb, var(--cast) 6%, transparent),
+    0 28px 64px -18px color-mix(in srgb, var(--cast) 34%, transparent);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  scrollbar-width: none;
+}
+:root[data-theme='dark'] .rx-pop.rx-pop {
+  background: color-mix(in srgb, var(--label) 4%, var(--card));
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 18%, transparent),
+    0 28px 64px -10px var(--bg);
+}
+.rx-pop.rx-pop[data-state='open'] {
+  animation: rx-unfold 300ms var(--out);
+}
+.rx-pop.rx-pop[data-state='closed'] {
+  animation: rx-fold 160ms ease-out forwards;
+}
+@keyframes rx-unfold {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 46% 0 round 24px);
+    transform: translateY(-8px) scale(0.965);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(-60px -60px -90px round 24px);
+    transform: none;
+  }
+}
+@keyframes rx-fold {
+  to {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.98);
+  }
+}
+.rx-filter.rx-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+  gap: 18px 18px;
+  padding: 18px 18px 0;
+}
+.rx-fgroup.rx-fgroup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.rx-fgroup[data-wide] {
+  grid-column: 1 / -1;
+}
+.rx-pop[data-state='open'] .rx-fgroup {
+  animation: rx-rise 320ms var(--out) calc(var(--i) * 18ms) backwards;
+}
+.rx-fgroup > p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-block-size: 20px;
+  color: var(--label);
+  font: var(--t-head);
+}
+.rx-fgroup .rx-seg {
+  --seg-h: 36px;
+}
+.rx-fgroup .rx-seg svg {
+  flex: none;
+}
+.rx-fgroup .rx-seg-top > * > svg {
+  color: var(--tint-text);
+}
+.rx-opts {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 8px;
+}
+.rx-opt {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-inline-size: 0;
+  color: var(--label);
+  transition:
+    scale 160ms var(--out),
+    background-color 200ms ease-out;
+}
+.rx-opt > span:not([aria-hidden]) {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font: var(--t-item);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 200ms ease-out;
+}
+.rx-opt > small {
+  color: var(--soft);
+  font: var(--t-help);
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms ease-out;
+}
+.rx-opt[aria-pressed='true'] > span:not([aria-hidden]) {
+  font-weight: 600;
+}
+.rx-opt:active:not(:disabled) {
+  scale: 0.965;
+}
+.rx-opt:disabled {
+  opacity: 0.4;
+}
+
+/* What marks the chosen one, on its way from the last. */
+.rx-glide {
+  position: absolute;
+  border-radius: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out;
+}
+.rx-glide[data-on] {
+  opacity: 1;
+}
+/* The check, in the same hand as everywhere else on the page. */
+.rx-tick {
+  inline-size: 18px;
+  block-size: 18px;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rx-tick circle {
+  fill: var(--tint-fill);
+  opacity: 0;
+  transform: scale(0.5);
+  transform-origin: center;
+  transition:
+    opacity 120ms ease-out,
+    transform 260ms cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.rx-tick path {
+  stroke: var(--on-tint);
+  stroke-width: 1.9;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition: opacity 80ms linear;
+}
+[aria-pressed='true'] .rx-tick circle {
+  opacity: 1;
+  transform: none;
+}
+[aria-pressed='true'] .rx-tick path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 240ms cubic-bezier(0.65, 0, 0.35, 1) 90ms,
+    opacity 40ms linear 90ms;
+}
+
+/* Payment: the amount itself, whole or in three. */
+.rx-opt:is([data-kind='pay'] > *) {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  justify-items: start;
+  min-block-size: 96px;
+  padding: 11px 11px 8px;
+  border-radius: 16px;
+  background: linear-gradient(
+    170deg in oklab,
+    color-mix(in oklab, var(--tint-fill) 12%, var(--card)),
+    color-mix(in oklab, var(--tint-fill) 5%, var(--card))
+  );
+}
+[data-kind='pay'] > .rx-glide {
+  z-index: 1;
+  box-shadow:
+    inset 0 0 0 2px var(--tint-fill),
+    0 8px 18px -8px color-mix(in oklab, var(--tint-fill) 50%, transparent);
+}
+[data-kind='pay'] > .rx-opt[aria-pressed='true'] > * {
+  color: var(--tint-text);
+}
+.rx-amount {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  block-size: 30px;
+  margin-block-end: 7px;
+}
+.rx-amount > i {
+  flex: 1;
+  border-radius: 9px;
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--on-tint) 20%, var(--tint-fill)),
+    var(--tint-fill)
+  );
+  transition:
+    translate 300ms cubic-bezier(0.34, 1.3, 0.5, 1),
+    border-radius 240ms var(--out);
+}
+.rx-amount[data-cut] > i {
+  flex: 1;
+  border-radius: 5px;
+}
+.rx-amount[data-cut] {
+  gap: 4px;
+}
+.rx-amount[data-cut] > i:first-child {
+  flex: 1.7;
+  border-start-start-radius: 9px;
+  border-end-start-radius: 9px;
+}
+.rx-amount[data-cut] > i:nth-child(2) {
+  opacity: 0.66;
+}
+.rx-amount[data-cut] > i:nth-child(3) {
+  opacity: 0.38;
+  border-start-end-radius: 9px;
+  border-end-end-radius: 9px;
+}
+.rx-amount > .rx-tick {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: 7px;
+}
+.rx-amount .rx-tick circle {
+  fill: var(--on-tint);
+}
+.rx-amount .rx-tick path {
+  stroke: var(--tint-fill);
+}
+
+/* Market: two places, each by its own colours, one above the other. */
+.rx-opts[data-kind='place'] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+.rx-opt:is([data-kind='place'] > *) {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  gap: 10px;
+  min-block-size: 46px;
+  padding: 6px 12px 6px 8px;
+  border-radius: 23px;
+}
+.rx-opt:is([data-kind='place'] > *):dir(rtl) {
+  padding: 6px 8px 6px 12px;
+}
+[data-kind='place'] > .rx-glide {
+  border-radius: 23px;
+  background: color-mix(in oklab, var(--tint-fill) 13%, var(--card));
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in oklab, var(--tint-fill) 72%, transparent);
+}
+[data-kind='place'] > .rx-opt[aria-pressed='true'] > * {
+  color: var(--tint-text);
+}
+.rx-round {
+  position: relative;
+  display: block;
+  inline-size: 32px;
+  block-size: 32px;
+  overflow: clip;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--cast) 26%, transparent);
+  transition: transform 300ms cubic-bezier(0.34, 1.45, 0.5, 1);
+}
+.rx-round::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--on-color) 26%, transparent),
+    transparent 46%,
+    color-mix(in srgb, var(--overlay) 26%, transparent)
+  );
+  box-shadow: inset 0 0 0 0.5px
+    color-mix(in srgb, var(--overlay) 60%, transparent);
+}
+.rx-round > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+[data-of='egypt'] path:nth-child(1) {
+  fill: var(--sys-red);
+}
+[data-of='egypt'] path:nth-child(2) {
+  fill: var(--on-color);
+}
+[data-of='egypt'] path:nth-child(3) {
+  fill: color-mix(in oklab, var(--shade) 84%, var(--on-color));
+}
+[data-of='egypt'] path:nth-child(4) {
+  fill: color-mix(in oklab, var(--sys-orange) 76%, var(--sys-brown));
+}
+[data-of='world'] {
+  background: linear-gradient(
+    160deg in oklab,
+    var(--sys-teal),
+    var(--sys-blue)
+  );
+}
+[data-of='world'] > svg {
+  fill: none;
+  stroke: color-mix(in srgb, var(--on-color) 82%, transparent);
+  stroke-width: 1.3;
+}
+[data-of='world'] g {
+  transition: transform 700ms var(--drawer);
+}
+[aria-pressed='true'] > [data-of='world'] g {
+  transform: translateX(-28px);
+}
+
+/* Currency: a coin, which turns over when it is chosen. */
+.rx-opt:is([data-kind='coin'] > *),
+.rx-opt:is([data-kind='span'] > *) {
+  align-content: start;
+  padding-block: 4px 2px;
+  border-radius: 14px;
+}
+.rx-coin {
+  --gold: color-mix(in oklab, var(--sys-orange) 58%, var(--on-color));
+  position: relative;
+  display: grid;
+  inline-size: 48px;
+  block-size: 48px;
+  margin-block-end: 6px;
+  transform-style: preserve-3d;
+  transition: transform 460ms cubic-bezier(0.3, 1.1, 0.4, 1);
+}
+.rx-coin > b {
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 24% in oklab,
+    color-mix(in oklab, var(--on-color) 62%, var(--gold)),
+    var(--gold) 74%
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--sys-orange) 62%, transparent),
+    inset 0 0 0 4px color-mix(in oklab, var(--on-color) 34%, transparent),
+    inset 0 0 0 5px color-mix(in oklab, var(--sys-orange) 34%, transparent),
+    0 4px 8px -4px color-mix(in oklab, var(--sys-orange) 90%, var(--overlay));
+  color: color-mix(in oklab, var(--sys-orange) 42%, var(--shade));
+  font: var(--t-item);
+  font-weight: 700;
+  backface-visibility: hidden;
+}
+.rx-coin > b:last-child {
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--on-tint) 20%, var(--tint-fill)),
+    var(--tint-fill)
+  );
+  box-shadow:
+    inset 0 0 0 4px color-mix(in oklab, var(--on-color) 22%, transparent),
+    0 6px 12px -5px color-mix(in oklab, var(--tint-fill) 80%, transparent);
+  transform: rotateY(180deg);
+}
+.rx-coin .rx-tick {
+  inline-size: 28px;
+  block-size: 28px;
+}
+.rx-coin .rx-tick circle {
+  fill: none;
+}
+.rx-coin .rx-tick path {
+  transition-delay: 220ms;
+}
+[aria-pressed='true'] > .rx-coin {
+  transform: rotateY(180deg);
+}
+:is([data-kind='coin'], [data-kind='span'])
+  > .rx-opt[aria-pressed='true']
+  > span:not([aria-hidden]) {
+  color: var(--tint-text);
+}
+:is([data-kind='coin'], [data-kind='span']) > .rx-glide {
+  display: none;
+}
+
+/* Length: a leaf for every month, which open like a hand of cards. */
+.rx-stack {
+  position: relative;
+  display: grid;
+  inline-size: 40px;
+  block-size: 48px;
+  margin-block-end: 6px;
+}
+.rx-stack > i {
+  grid-area: 1 / 1;
+  border-radius: 10px;
+  background: color-mix(
+    in oklab,
+    var(--sys-indigo) calc(16% + var(--k) * 15%),
+    var(--card)
+  );
+  box-shadow: 0 0 0 1px var(--card);
+  transform: translate(calc(var(--k) * var(--dir) * 3px), calc(var(--k) * -2px))
+    rotate(calc(var(--k) * var(--dir) * 4deg));
+  transform-origin: 50% 100%;
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.35, 0.5, 1),
+    background-color 200ms ease-out;
+}
+.rx-stack > b {
+  position: relative;
+  display: grid;
+  grid-area: 1 / 1;
+  place-items: center;
+  color: var(--sys-indigo-text);
+  font: var(--t-num);
+  font-variant-numeric: tabular-nums;
+  transition: color 200ms ease-out;
+}
+.rx-stack > b[data-long] {
+  font: var(--t-item);
+  font-weight: 650;
+}
+.rx-stack > .rx-tick {
+  position: absolute;
+  inset-block-end: -5px;
+  inset-inline-end: -7px;
+  inline-size: 20px;
+  block-size: 20px;
+}
+.rx-stack > .rx-tick circle {
+  stroke: var(--card);
+  stroke-width: 1.8;
+}
+[aria-pressed='true'] > .rx-stack > i {
+  background: color-mix(
+    in oklab,
+    var(--sys-indigo) calc(100% - var(--k) * 28%),
+    var(--card)
+  );
+  transform: translate(calc(var(--k) * var(--dir) * 5px), calc(var(--k) * -2px))
+    rotate(calc(var(--k) * var(--dir) * 10deg));
+}
+[aria-pressed='true'] > .rx-stack > b {
+  color: var(--on-color);
+}
+
+/* ---------------------------------------------------------------- days */
+.rx-peek {
+  display: grid;
+  min-inline-size: 0;
+}
+.rx-peek > span {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    opacity 140ms ease-out,
+    transform 240ms var(--out);
+}
+.rx-peek > span:last-child {
+  color: var(--tint-text);
+  opacity: 0;
+  transform: translateY(5px);
+}
+.rx-peek[data-on] > span:first-child {
+  opacity: 0;
+  transform: translateY(-5px);
+}
+.rx-peek[data-on] > span:last-child {
+  opacity: 1;
+  transform: none;
+}
+.rx-month-open,
+.rx-month [data-text] {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 26px;
+  margin-block: -3px;
+  padding-inline: 9px 6px;
+  border-radius: var(--radius-capsule);
+  color: var(--tint-text);
+  font: var(--t-help);
+  font-weight: 600;
+  transition: background-color 160ms ease-out;
+}
+.rx-month {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+.rx-month b {
+  min-inline-size: 104px;
+  font: var(--t-help);
+  font-weight: 600;
+  text-align: center;
+}
+.rx-month > button:not([data-text]) {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+.rx-month > button:disabled {
+  opacity: 0.35;
+}
+.rx-month [data-text] {
+  margin-inline-start: 6px;
+  padding-inline: 9px;
+}
+.rx-days-box {
+  overflow: clip;
+  overflow-clip-margin: 14px;
+}
+.rx-leaves,
+.rx-cal {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.rx-cal {
+  gap: 4px 6px;
+  animation: rx-turn-month 280ms var(--out);
+}
+@keyframes rx-turn-month {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--way) * var(--dir) * 22px));
+  }
+}
+.rx-cal > u {
+  color: var(--soft);
+  font: var(--t-help);
+  text-align: center;
+  text-decoration: none;
+}
+/* The more links a day has, the deeper its colour. */
+[data-heat] {
+  --heat: 0%;
+}
+[data-heat='1'] {
+  --heat: 6%;
+}
+[data-heat='2'] {
+  --heat: 12%;
+}
+[data-heat='3'] {
+  --heat: 20%;
+}
+[data-heat='4'] {
+  --heat: 32%;
+}
+:is(.rx-leaves, .rx-cal) > button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--tint-fill) var(--heat), var(--card));
+  color: var(--label);
+  transition:
+    scale 160ms var(--out),
+    translate 220ms var(--out),
+    color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+/* A leaf of the calendar: the day of the week on its band, the date below. */
+.rx-leaves > button {
+  align-content: start;
+  block-size: 62px;
+  overflow: clip;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--tint-fill) 20%, transparent),
+    0 3px 6px -3px color-mix(in srgb, var(--cast) 18%, transparent);
+}
+.rx-pop[data-state='open'] .rx-leaves > button {
+  animation: rx-leaf 320ms var(--out) calc(var(--i) * 16ms + 90ms) backwards;
+}
+@keyframes rx-leaf {
+  from {
+    opacity: 0;
+    transform: translateY(8px) rotateX(-40deg);
+  }
+}
+.rx-leaves > button > span {
+  inline-size: 100%;
+  overflow: hidden;
+  padding-block: 2px;
+  background: color-mix(in oklab, var(--tint-fill) 15%, transparent);
+  color: color-mix(in oklab, var(--tint-text) 68%, var(--label));
+  font: var(--t-help);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.rx-leaves b {
+  margin-block-start: 6px;
+  font: var(--t-num);
+  font-variant-numeric: tabular-nums;
+}
+.rx-cal > button {
+  background: color-mix(in oklab, var(--tint-fill) var(--heat), transparent);
+  block-size: 34px;
+  border-radius: 11px;
+}
+.rx-cal b {
+  font: var(--t-item);
+  font-variant-numeric: tabular-nums;
+}
+:is(.rx-leaves, .rx-cal) > button:disabled {
+  color: var(--soft);
+  opacity: 0.55;
+}
+.rx-leaves > button:disabled {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 12%, transparent);
+}
+.rx-leaves > button:disabled > span {
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  color: var(--soft);
+}
+/* Today is written on its own leaf; in the month it is underlined. */
+.rx-leaves > [data-today] > span {
+  background: var(--sys-red);
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--sys-red) 88%, var(--on-color)),
+    var(--sys-red)
+  );
+  color: var(--on-color);
+}
+.rx-cal > [data-today]::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 4px;
+  inline-size: 12px;
+  block-size: 2.5px;
+  border-radius: 2px;
+  background: var(--sys-red);
+}
+:is(.rx-leaves, .rx-cal) > button:active:not(:disabled) {
+  scale: 0.94;
+}
+:is(.rx-leaves, .rx-cal) > .rx-glide {
+  z-index: 1;
+  border-radius: 12px;
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--on-tint) 14%, var(--tint-fill)),
+    var(--tint-fill)
+  );
+  box-shadow: 0 8px 16px -6px
+    color-mix(in oklab, var(--tint-fill) 70%, transparent);
+}
+.rx-cal > .rx-glide {
+  border-radius: 11px;
+}
+:is(.rx-leaves, .rx-cal) > button[aria-pressed='true'] {
+  color: var(--on-tint);
+}
+/* Its words stand on what glides under them. */
+:is(.rx-leaves, .rx-cal) > button[aria-pressed='true'] {
+  z-index: 2;
+  background: none;
+  box-shadow: none;
+}
+.rx-leaves > button[aria-pressed='true'] > span {
+  background: color-mix(in srgb, var(--on-tint) 20%, transparent);
+  color: var(--on-tint);
+}
+
+/* ---------------------------------------------------------- what is left */
+.rx-filter > .rx-filter-end {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-inline: -18px;
+  padding: 10px 18px 14px;
+  background: inherit;
+  box-shadow: 0 -1px 0 var(--hair);
+}
+.rx-pop > .rx-filter {
+  background: inherit;
+}
+.rx-filter-end p {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-filter-end number-flow-react {
+  color: var(--label);
+  font: var(--t-num);
+  font-variant-numeric: tabular-nums;
+}
+.rx-filter-end > .rx-btn.rx-btn {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .rx-filter-end.rx-filter-end:has(:disabled) {
+    display: flex;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-kind='pay'] > .rx-opt:hover:not(:disabled) .rx-amount[data-cut] > i {
+    &:first-child {
+      translate: calc(var(--dir) * -2px) 0;
+    }
+    &:nth-child(3) {
+      translate: calc(var(--dir) * 2px) 0;
+    }
+  }
+  [data-kind='pay'] > .rx-opt:hover:not(:disabled, [aria-pressed='true']) {
+    background-color: color-mix(in oklab, var(--tint-fill) 10%, transparent);
+    background-blend-mode: multiply;
+  }
+  [data-kind='place'] > .rx-opt:hover:not(:disabled, [aria-pressed='true']) {
+    background: var(--sunk);
+  }
+  .rx-opt:hover:not(:disabled) > .rx-round {
+    transform: scale(1.07);
+  }
+  .rx-opt:hover:not(:disabled, [aria-pressed='true']) > [data-of='world'] g {
+    transform: translateX(-10px);
+  }
+  .rx-opt:hover:not(:disabled, [aria-pressed='true']) > .rx-coin {
+    transform: rotateY(calc(var(--dir) * 24deg)) translateY(-2px);
+  }
+  .rx-opt:hover:not(:disabled, [aria-pressed='true']) > .rx-stack > i {
+    transform: translate(
+        calc(var(--k) * var(--dir) * 4px),
+        calc(var(--k) * -2px)
+      )
+      rotate(calc(var(--k) * var(--dir) * 8deg));
+  }
+  .rx-leaves > button:hover:not(:disabled, [aria-pressed='true']) {
+    box-shadow:
+      inset 0 0 0 1px color-mix(in oklab, var(--tint-fill) 55%, transparent),
+      0 8px 14px -6px color-mix(in oklab, var(--tint-fill) 50%, transparent);
+    translate: 0 -3px;
+  }
+  .rx-cal > button:hover:not(:disabled, [aria-pressed='true']) {
+    box-shadow: inset 0 0 0 1.5px
+      color-mix(in oklab, var(--tint-fill) 60%, transparent);
+  }
+  .rx-month > button:not([data-text], :disabled):hover {
+    background: var(--sunk);
+  }
+  .rx-month-open:hover,
+  .rx-month [data-text]:hover {
+    background: color-mix(in oklab, var(--tint-fill) 10%, transparent);
+  }
+}
+@media (max-width: 1023px) {
+  .rx-pop.rx-pop {
+    inline-size: auto;
+  }
+  .rx-filter.rx-filter {
+    padding: 4px 0 0;
+  }
+  .rx-filter > .rx-filter-end {
+    margin-inline: -16px;
+    padding: 12px 16px 4px;
+  }
+  .rx-filter-end > p {
+    display: none;
+  }
+  .rx-filter-end > .rx-btn.rx-btn {
+    display: inline-flex;
+    flex: 1;
+  }
+  .rx-month-open,
+  .rx-month [data-text],
+  .rx-month > button:not([data-text]) {
+    min-block-size: 44px;
+    margin-block: -12px;
+  }
+  .rx-month > button:not([data-text]) {
+    inline-size: 40px;
+  }
+  .rx-cal > button {
+    block-size: 44px;
+  }
+}
+@media (max-width: 519px) {
+  /* The two with long words get a line each. */
+  .rx-fgroup:nth-child(2),
+  .rx-fgroup:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+  .rx-filter.rx-filter {
+    gap: 14px 10px;
+  }
+}

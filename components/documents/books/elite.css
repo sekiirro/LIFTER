@@ -1,0 +1,617 @@
+/* Every rule is said from the book itself, because it also stands inside other pages with rules of their own. */
+.bx[data-book='elite'] {
+  font-family: 'BxAmiri', 'BxNews', serif;
+  font-size: 17.5px;
+  line-height: 1.5;
+  --side: 38px;
+  --top: 78px;
+  --foot: 66px;
+}
+.bx.bx.bx[data-book='elite'] :is(.bx-num, .bx-qty) {
+  font-family: 'BxNews', 'BxAmiri', serif;
+}
+.bx[data-book='elite']:lang(ar) {
+  font-size: 20px;
+  line-height: 1.72;
+}
+
+.bx .el-still {
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+  object-position: 50% 68%;
+}
+.bx .el-cover {
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+.bx .el-cover header {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 34px var(--side) 26px;
+  font-size: 16px;
+}
+.bx .el-cover .bx-mono {
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  background: var(--plate);
+  color: var(--onPlate);
+  font:
+    500 15px/1 'BxNews',
+    serif;
+}
+.bx .el-cover .bx-logo img {
+  max-inline-size: 150px;
+  max-block-size: 46px;
+}
+.bx .el-cover .el-still {
+  block-size: 330px;
+}
+.bx .el-cover > div {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  padding-inline: var(--side);
+}
+.bx .el-cover h1 {
+  font:
+    300 43px/1.06 'BxNewsDisplay',
+    'BxAmiri',
+    serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.bx:lang(ar) .el-cover h1 {
+  font-size: 46px;
+  line-height: 1.34;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.bx .el-cover > div p {
+  margin-block-start: 12px;
+  font-size: 21px;
+}
+.bx .el-cover footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 20px;
+  padding: 0 var(--side) 32px;
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.bx .el-top {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 26px;
+  inset-inline: var(--side);
+  text-align: center;
+  font-size: 15.5px;
+  color: var(--soft);
+}
+.bx .el-top > * {
+  display: inline-block;
+  padding-block: 4px;
+}
+.bx .el-foot {
+  position: absolute;
+  inset-block-end: 18px;
+  inset-inline: 0;
+  text-align: center;
+  font-size: 17px;
+}
+.bx .el-foot > * {
+  display: inline-block;
+  min-inline-size: 44px;
+  padding: 4px 10px;
+}
+.bx .el-foot small {
+  margin-inline-end: 7px;
+  font-size: 15.5px;
+  color: var(--soft);
+}
+
+.bx .el-first {
+  padding-block-end: 22px;
+}
+.bx .el-title {
+  padding-inline: var(--side);
+  text-align: center;
+  font:
+    300 42px/1.1 'BxNewsDisplay',
+    'BxAmiri',
+    serif;
+  letter-spacing: -0.02em;
+}
+.bx:lang(ar) .el-title {
+  font-size: 44px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.bx .el-row {
+  padding: 6px var(--side);
+}
+.bx .el-row[data-many] {
+  padding-block: 2.5px;
+}
+.bx .el-line {
+  display: flex;
+  align-items: last baseline;
+  gap: 8px;
+}
+.bx .el-line > span {
+  min-inline-size: 0;
+}
+.bx .el-line i {
+  display: block;
+  font-style: normal;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--soft);
+}
+.bx .el-line b {
+  font-weight: 400;
+  font-size: 24px;
+  line-height: 1.25;
+}
+.bx:lang(ar) .el-line b {
+  font-size: 23px;
+  line-height: 1.4;
+}
+.bx:lang(ar) .el-line i {
+  line-height: 1.15;
+}
+.bx:lang(ar) .el-row {
+  padding-block: 3px;
+}
+.bx:lang(ar) .el-row[data-many] {
+  padding-block: 1px;
+}
+.bx .el-row[data-many] .el-line i {
+  display: inline-block;
+  min-inline-size: 62px;
+}
+.bx .el-row[data-many] .el-line b {
+  font-size: 19px;
+}
+.bx .el-line em {
+  font-style: normal;
+  font-size: 19px;
+}
+.bx .el-row[data-rest] {
+  color: var(--soft);
+}
+.bx .el-extras {
+  padding: 18px var(--side) 0;
+}
+.bx .el-extras .el-line {
+  padding-block: 4px;
+}
+.bx .el-extras .el-line b {
+  font-size: 19px;
+}
+/* Dots lead the eye over a distance. Under a sixth of the line there is none to cross. */
+.bx[data-book='elite'] u {
+  flex: 1;
+  min-inline-size: 18px;
+  container-type: inline-size;
+  block-size: 3px;
+  text-decoration: none;
+  align-self: last baseline;
+  translate: 0 -1px;
+}
+.bx[data-book='elite'] u svg {
+  display: none;
+  inline-size: 100%;
+  block-size: 3px;
+}
+.bx[data-book='elite'] u line {
+  stroke: var(--soft);
+  stroke-width: 1.4px;
+  stroke-linecap: round;
+  stroke-dasharray: 0 6px;
+}
+@container (min-width: 63px) {
+  .bx[data-book='elite'] u svg {
+    display: block;
+  }
+}
+.bx[data-book='elite'] .bx-latin {
+  font-size: 0.84em;
+}
+
+.bx .el-open {
+  text-align: center;
+  padding-block-end: 14px;
+}
+/* Training keeps its list on the page that opens it: the picture takes what the list leaves. */
+.bx .el-open[data-kind='work'] {
+  padding-block-start: 176px;
+}
+.bx .el-open[data-kind='food'] {
+  padding-block-start: 34px;
+}
+.bx .el-plate {
+  position: absolute;
+  inset: 0 -1px -1px 0;
+  background: var(--plate);
+}
+.bx .el-sheet[data-plate] {
+  color: var(--onPlate);
+  --soft: var(--onPlate);
+  --ink: var(--onPlate);
+}
+.bx .el-sheet[data-plate] > .el-still {
+  object-position: 50% 100%;
+}
+.bx .el-sheet > .el-still {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: calc(100% + 1px);
+}
+.bx .el-when {
+  padding-inline: var(--side);
+  font-size: 17px;
+  color: var(--soft);
+}
+.bx .el-open h1 {
+  padding-inline: var(--side);
+  font:
+    300 56px/1.02 'BxNewsDisplay',
+    'BxAmiri',
+    serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.bx:lang(ar) .el-open h1 {
+  font-size: 58px;
+  line-height: 1.32;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.bx :is(.el-open, .el-cover) h1[data-size='mid'] {
+  font-size: 42px;
+  line-height: 1.08;
+}
+.bx .el-cover h1[data-size='mid'] {
+  font-size: 38px;
+}
+.bx :is(.el-open, .el-cover) h1[data-size='long'] {
+  font-size: 32px;
+  line-height: 1.14;
+  letter-spacing: -0.01em;
+}
+.bx:lang(ar) :is(.el-open, .el-cover) h1[data-size] {
+  line-height: 1.36;
+}
+.bx:lang(ar) :is(.el-open, .el-cover) h1[data-size='long'] {
+  font-size: 34px;
+}
+.bx .el-facts {
+  margin-block-start: 8px !important;
+  padding-inline: var(--side);
+  font-size: 18px;
+}
+.bx .el-macros {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+  padding-inline: 20px;
+  font-size: 16px;
+  color: var(--soft);
+}
+.bx:lang(ar) .el-macros {
+  gap: 0 14px;
+  font-size: 17px;
+}
+
+.bx .el-note {
+  padding: 8px var(--side) 0;
+  text-align: center;
+  font-family: 'BxAmiri', 'BxNews', serif;
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.bx:lang(ar) .el-note {
+  font-style: normal;
+  font-size: 19px;
+  line-height: 1.7;
+}
+.bx:lang(ar) .el-note [data-latin] {
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.bx .el-note h2 {
+  margin-block: 18px 0;
+  font-style: normal;
+  font-size: 22px;
+  color: var(--ink);
+}
+.bx [data-section='notes'] .el-note,
+.bx [data-kind='work']:not([data-bleed]) .el-note {
+  text-align: start;
+}
+/* The front notes belong on one page together: closer set than a note inside a day. */
+.bx [data-section='notes'] .el-note {
+  padding-block-start: 4px;
+  font-size: 16.5px;
+  line-height: 1.38;
+}
+.bx [data-section='notes'] .el-note h2 {
+  margin-block-start: 12px;
+  text-align: start;
+  font-size: 21px;
+}
+.bx:lang(ar) [data-section='notes'] .el-note {
+  font-size: 18px;
+  line-height: 1.55;
+}
+.bx .el-again {
+  padding: 0 var(--side) 6px;
+  text-align: center;
+  font-size: 21px;
+}
+
+.bx .el-meal {
+  padding: 38px var(--side) 0;
+  text-align: center;
+}
+.bx .el-meal h2,
+.bx .el-move h2 {
+  font:
+    400 32px/1.15 'BxNewsDisplay',
+    'BxAmiri',
+    serif;
+  letter-spacing: -0.012em;
+}
+.bx:lang(ar) .el-meal h2 {
+  font-size: 34px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.bx .el-meal p {
+  font-size: 16px;
+  color: var(--soft);
+}
+.bx .el-food {
+  padding: 10px var(--side) 0;
+}
+.bx .el-dish {
+  display: flex;
+  align-items: last baseline;
+  gap: 8px;
+  font-size: 19.5px;
+  line-height: 1.32;
+}
+.bx:lang(ar) .el-dish {
+  font-size: 21.5px;
+  line-height: 1.5;
+}
+.bx .el-dish > span {
+  min-inline-size: 0;
+}
+.bx :is(.el-dish, .el-aside, .el-ors) small {
+  font-size: 16.5px;
+  line-height: 1.25;
+  color: var(--soft);
+}
+.bx :is(.el-aside, .el-ors) small {
+  display: block;
+}
+.bx .el-aside[data-or] {
+  padding-inline-start: 20px;
+}
+.bx:lang(ar) :is(.el-dish, .el-aside, .el-ors) small {
+  font-size: 17.5px;
+  line-height: 1.4;
+}
+.bx :is(.el-dish, .el-aside, .el-ors) small[data-latin] {
+  font-family: 'BxAmiri', 'BxNews', serif;
+  font-style: italic;
+}
+.bx .el-dish b {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.bx .el-dish[data-or] {
+  margin-block-start: 2px;
+  padding-inline-start: 20px;
+  font-size: 17.5px;
+  color: var(--soft);
+}
+.bx:lang(ar) .el-dish[data-or] {
+  font-size: 19.5px;
+}
+.bx .el-dish[data-or] i {
+  color: var(--ink);
+}
+.bx:lang(ar) :is(.el-dish, .el-ors) i {
+  font-style: normal;
+}
+.bx .el-dish[data-or] b {
+  font-weight: 400;
+}
+.bx .el-swap {
+  padding-inline-start: 20px;
+  font-size: 16px;
+  color: var(--soft);
+}
+.bx .el-end {
+  padding: 13px 14px 0;
+  text-align: center;
+}
+.bx .el-link {
+  font-size: 16.5px;
+}
+.bx .el-link svg {
+  inline-size: 9px;
+  block-size: 9px;
+  margin-inline-start: 6px;
+  fill: var(--mid);
+}
+.bx:lang(ar) .el-link svg {
+  transform: scaleX(-1);
+}
+.bx:lang(ar) .el-link {
+  font-size: 18px;
+}
+
+.bx .el-move {
+  padding: 20px var(--side) 0;
+}
+.bx .el-move .el-dish {
+  align-items: baseline;
+  font:
+    400 23px/1.2 'BxNewsDisplay',
+    'BxAmiri',
+    serif;
+  letter-spacing: -0.005em;
+}
+.bx:lang(ar) .el-move .el-dish {
+  font-size: 24px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+.bx .el-move .el-dish b {
+  margin-inline-start: auto;
+  font-weight: 400;
+  font-size: 21px;
+}
+.bx .el-move .el-dish .bx-side {
+  font:
+    400 16px 'BxNews',
+    'BxAmiri',
+    serif;
+}
+.bx .el-lift {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  align-items: baseline;
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.bx .el-lift b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.bx:lang(ar) .el-lift {
+  font-size: 20px;
+  line-height: 1.6;
+}
+.bx .el-how {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.bx:lang(ar) .el-how {
+  font-size: 18.5px;
+  line-height: 1.6;
+}
+.bx .el-say {
+  margin-block-start: 3px;
+  font-style: italic;
+  font-size: 16.5px;
+  line-height: 1.38;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.bx:lang(ar) .el-say:not([data-latin]) {
+  font-style: normal;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.bx .el-ors {
+  padding-block-start: 4px;
+  font-size: 17.5px;
+  line-height: 1.36;
+}
+.bx .el-ors > p {
+  padding-inline-start: 20px;
+}
+.bx-piece > .el-ors {
+  padding-inline: var(--side);
+}
+.bx:lang(ar) .el-ors {
+  font-size: 20px;
+}
+
+.bx .el-numbers-title {
+  padding: 0 var(--side);
+  text-align: center;
+}
+.bx .el-numbers-title h1 {
+  font:
+    300 36px/1.1 'BxNewsDisplay',
+    'BxAmiri',
+    serif;
+  letter-spacing: -0.02em;
+}
+.bx:lang(ar) .el-numbers-title h1 {
+  font-size: 38px;
+  line-height: 1.35;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.bx .el-numbers-title p {
+  margin-block-start: 4px;
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: var(--soft);
+}
+.bx .el-numbers {
+  --num: 15px;
+  --small: 14px;
+  --sum: 16.5px;
+  --name: 23px;
+  --quiet: var(--soft);
+  --day: var(--ink);
+}
+.bx:lang(ar) .el-numbers {
+  --num: 16px;
+  --sum: 17.5px;
+}
+/* Amiri's letters reach far below their line. */
+.bx:lang(ar) .el-numbers thead th:first-child {
+  line-height: 1.7;
+}
+.bx .el-numbers [data-sum] :is(th, td) {
+  font-weight: 500;
+}
+.bx .el-numbers [data-day] :is(th, td) {
+  padding-block-start: 14px;
+  font-size: 17.5px;
+}
+/* A plan's name may be long, and in the other language. */
+.bx .el-cover h1 {
+  overflow-wrap: anywhere;
+}
+.bx .el-cover h1[data-size='full'] {
+  font-size: 25px;
+  line-height: 1.2;
+  letter-spacing: 0;
+}
+.bx:lang(ar) .el-cover h1[data-size='full'] {
+  font-size: 26px;
+  line-height: 1.36;
+}
+.bx :is(.el-open, .el-cover) h1[data-script='ar'] {
+  line-height: 1.36;
+  letter-spacing: 0;
+}

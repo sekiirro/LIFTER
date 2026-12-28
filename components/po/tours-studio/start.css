@@ -1,0 +1,397 @@
+/* New tour: the editor before anything is chosen. Same head, same stage, same side; the page is asleep. */
+.tg-start {
+  grid-area: 1 / 1;
+}
+.tg-start .tg-ed-name h1 {
+  color: var(--soft);
+}
+.tg-start .tg-ed-name h1[data-first] {
+  color: var(--label);
+}
+
+/* ---- the page, asleep */
+.tg-dusk {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  margin-inline-start: -32px;
+  overflow: clip;
+  direction: ltr;
+  user-select: none;
+  touch-action: pan-y;
+  cursor: default;
+}
+.tg-start:lang(ar) .tg-dusk {
+  margin-inline: 0 -32px;
+}
+.tg-dusk[data-point] {
+  cursor: pointer;
+}
+.tg-dusk-in,
+.tg-dusk-page {
+  position: absolute;
+  inset: 0;
+}
+.tg-dusk-ghost {
+  position: absolute;
+  overflow: hidden;
+}
+.tg-dusk-ghost img {
+  display: block;
+  max-inline-size: none;
+  opacity: var(--asleep);
+  filter: grayscale(1) contrast(0.94);
+}
+.tg-start {
+  --asleep: 0.62;
+}
+[data-theme='dark'] .tg-start {
+  --asleep: 0.5;
+}
+/* The page ends in the canvas: no edge, no frame, no corner. */
+.tg-dusk-mist {
+  position: absolute;
+  background:
+    linear-gradient(90deg, var(--ground), transparent 11% 89%, var(--ground)),
+    linear-gradient(var(--ground), transparent 10% 58%, var(--ground) 98%);
+}
+[data-device='phone'] > .tg-dusk-in .tg-dusk-mist {
+  background:
+    linear-gradient(90deg, var(--ground), transparent 9% 91%, var(--ground)),
+    linear-gradient(var(--ground), transparent 8% 66%, var(--ground) 98%);
+}
+.tg-dusk-light {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+  background: var(--ground);
+  box-shadow: var(--lit);
+  transition: box-shadow 420ms ease;
+}
+.tg-dusk-light[data-risen] {
+  box-shadow: var(--float);
+}
+.tg-dusk-light img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  max-inline-size: none;
+}
+
+/* ---- the words */
+.tg-ask {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+.tg-question {
+  position: relative;
+  display: grid;
+  flex: none;
+  padding-inline-end: 30px;
+  cursor: text;
+  font: var(--t-name);
+  letter-spacing: -0.35px;
+}
+.tg:lang(ar) .tg-question {
+  letter-spacing: 0;
+}
+.tg-question > :is(span[aria-hidden], input) {
+  grid-area: 1 / 1;
+}
+.tg-question > span[aria-hidden] {
+  text-wrap: balance;
+  pointer-events: none;
+}
+.tg-question[data-asked] > span[aria-hidden] {
+  display: none;
+}
+.tg-question input {
+  align-self: start;
+  inline-size: 100%;
+  min-inline-size: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--tint);
+}
+.tg .tg-question input:focus-visible {
+  outline: none;
+}
+.tg-question > svg {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: 8px;
+  color: var(--soft);
+  transition: color 160ms ease;
+}
+.tg:lang(ar) .tg-question > svg {
+  inset-block-start: 12px;
+}
+.tg-question:focus-within > svg {
+  color: var(--tint-text);
+}
+/* Words in a line that breaks evenly: never one of them alone on the last one. */
+.tg-roles {
+  flex: none;
+  margin-block: 14px 8px;
+  text-wrap: balance;
+}
+.tg-roles button {
+  display: inline-block;
+  margin-inline-end: 18px;
+}
+.tg-roles button {
+  position: relative;
+  min-block-size: 30px;
+  color: var(--soft);
+  font: var(--t-row);
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+.tg-roles button::after {
+  content: '';
+  position: absolute;
+  inset: -2px -9px;
+}
+.tg-roles button[aria-pressed='true'] {
+  color: var(--tint-text);
+}
+.tg-dests {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  margin-inline: -4px !important;
+  padding: 6px 4px 26px !important;
+  mask: linear-gradient(transparent, #000 8px calc(100% - 30px), transparent);
+}
+.tg-dests li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 42px;
+  padding-block: 5px;
+  color: var(--soft);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 160ms ease;
+}
+.tg-dests li[aria-selected='true'] {
+  color: var(--label);
+}
+.tg-dest {
+  flex: 1;
+  min-inline-size: 0;
+}
+.tg-dest b {
+  display: block;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  font: 700 22px/28px var(--font-sans);
+  letter-spacing: -0.26px;
+  text-wrap: pretty;
+}
+.tg:lang(ar) .tg-dest b {
+  font: 700 24px/36px var(--font-sans);
+  letter-spacing: 0;
+}
+.tg-dest small {
+  display: block;
+  font: var(--t-small);
+  color: var(--soft);
+}
+.tg-go {
+  color: var(--tint-text);
+  opacity: 0;
+  transform: scaleX(-1) translateX(6px);
+  transition:
+    opacity 160ms ease,
+    transform 220ms var(--out);
+}
+.tg-go:dir(rtl) {
+  transform: translateX(6px);
+}
+.tg-dests li[aria-selected='true'] .tg-go {
+  opacity: 1;
+  transform: scaleX(-1);
+}
+.tg-dests li[aria-selected='true'] .tg-go:dir(rtl) {
+  transform: none;
+}
+.tg-dests li:active .tg-dest {
+  opacity: 0.7;
+}
+.tg-lost {
+  padding-block: 14px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+/* ---- in a hand: the page above, the words under the thumb, and nothing between them */
+.tg-start[data-phone] .tg-ed-body {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* The first tour of all is made inside the shell. */
+.tg-start:not([data-full]) {
+  position: relative;
+}
+.tg-start[data-phone]:not([data-full]) .tg-ask-dock {
+  inset-inline: -16px;
+}
+.tg-start[data-phone]:not([data-full]) .tg-ed-body {
+  margin-inline: -16px;
+}
+.tg-start[data-phone]:not([data-full]) .tg-ed-name h1 {
+  font-size: 26px;
+}
+.tg-start[data-phone] .tg-dusk {
+  margin-inline: 0 !important;
+}
+.tg-ask-dock {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 5;
+  gap: 0;
+  padding: 46px 20px calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--ground) 44px);
+}
+.tg-ask-dock .tg-question {
+  font: var(--t-title);
+  font-size: 22px;
+}
+.tg-ask-dock .tg-question > svg {
+  inset-block-start: 3px;
+}
+.tg-ask-dock .tg-question:lang(ar) > svg {
+  inset-block-start: 6px;
+}
+.tg-ask-dock .tg-roles {
+  display: flex;
+  gap: 0 20px;
+  margin: 8px -20px 0;
+  padding-inline: 20px;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.tg-ask-dock .tg-roles button {
+  margin: 0;
+  min-block-size: 44px;
+}
+.tg-ask-dock .tg-dests {
+  block-size: 184px;
+  padding-block: 4px 18px !important;
+}
+.tg-ask-dock .tg-dests li {
+  min-block-size: 46px;
+}
+.tg-ask-dock > .tg-btn {
+  min-block-size: 50px;
+  margin-block-start: 8px;
+}
+.tg-start[data-phone] .tg-ed-head {
+  position: relative;
+  z-index: 6;
+}
+
+/* ---- chosen: the words make room, the page wakes under the light */
+.tg-page[data-place='tour'] > .tg-start:not([data-full]) {
+  grid-area: auto;
+  position: absolute;
+  inset: 24px 32px auto;
+  z-index: 4;
+  pointer-events: none;
+}
+.tg-start:not([data-phase='asleep']),
+.tg-start:not([data-phase='asleep'])::backdrop {
+  background: none;
+}
+.tg-start:not([data-phase='asleep']) .tg-ed-head {
+  visibility: hidden;
+}
+.tg-start:not([data-phase='asleep']) .tg-ask {
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+.tg-start[data-phase='gone'] .tg-dusk {
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.tg-climb {
+  position: absolute;
+  font: 700 22px/28px var(--font-sans);
+  letter-spacing: -0.26px;
+  white-space: nowrap;
+  color: var(--tint-text);
+  animation: tg-lit-word 320ms ease both;
+}
+.tg:lang(ar) .tg-climb {
+  font: 700 24px/36px var(--font-sans);
+  letter-spacing: 0;
+}
+@keyframes tg-lit-word {
+  from {
+    color: var(--label);
+  }
+}
+/* It is the same word: the one in its place waits until this one is there. */
+.tg-page[data-rising='rising'] .tg-editor:not(.tg-start) .tg-page-now {
+  opacity: 0;
+}
+@keyframes tg-come {
+  from {
+    opacity: 0;
+  }
+}
+.tg-start[data-phase='asleep'] .tg-ask {
+  animation: tg-come 260ms ease both;
+}
+.tg-page[data-rising] .tg-editor:not(.tg-start) :is(.tg-side-in, .tg-ed-tools) {
+  animation: tg-come 280ms 140ms ease both;
+}
+/* The list goes dark before the one light comes on, and is there again when it goes out. */
+.tg-list {
+  min-inline-size: 0;
+}
+.tg-list[data-dim] {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: inherit;
+  animation: tg-go-out 160ms ease both;
+}
+.tg-list[data-lit] {
+  animation: tg-come 220ms ease both;
+}
+@keyframes tg-go-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tg-list,
+  .tg-start[data-phase='asleep'] .tg-ask,
+  .tg-page[data-rising]
+    .tg-editor:not(.tg-start)
+    :is(.tg-side-in, .tg-ed-tools) {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .tg-dusk-light {
+    outline: 2px solid Highlight;
+  }
+  .tg-roles button[aria-pressed='true'],
+  .tg-dests li[aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+/* As tall as the name of a tour is for a finger, so the page below stays where it is. */
+@media (pointer: coarse) {
+  .tg-start:not([data-phone]) .tg-name {
+    min-block-size: 44px;
+    align-content: center;
+  }
+}

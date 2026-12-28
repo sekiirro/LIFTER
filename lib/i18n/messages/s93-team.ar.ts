@@ -111,4 +111,7 @@ export const s93TeamAr = {
   's93.checkins.resultLabel': 'قايمة مراجعة المتابعات',
   's93.checkins.contact': 'التواصل',
   's93.checkins.disputesTitle': 'اعتراضات التواصل',
+  's93.checkins.reject': 'ارفضها',
+  's93.checkins.rejected': 'اترفضت',
+  's93.checkins.rejectedReason': 'صاحب المنصة رفض المتابعة دي:',
 } as const;

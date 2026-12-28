@@ -1,0 +1,1326 @@
+/* Registration approvals: what every part of the page shares. Scoped to .ap and what it opens.
+   Colours, radii and shadows are shipped tokens. Type is the 55 LIFTER v5 roles (RC2 candidates) as local properties. */
+.ap,
+.ap-pop,
+.ap-dialog {
+  --t-body: 400 15px/22px var(--font-sans); /* body */
+  --t-small: 400 14px/20px var(--font-sans); /* bodyCompact */
+  --t-go: 600 15px/20px var(--font-sans); /* buttonPrimary */
+  --t-num: 500 14.5px/20px var(--font-sans); /* tableNumeric */
+  --t-money: 650 16px/21px var(--font-sans); /* cardTitle */
+  --t-head: 600 13px/18px var(--font-sans); /* tableHeader */
+  --soft: var(--label-2-solid);
+  /* Small words that have to be read, not only seen. */
+  --strong: color-mix(in srgb, var(--label) 70%, var(--card));
+  --card: var(--bg-grouped-secondary);
+  --shade: var(--label);
+  --cast: var(--label);
+  /* The same light the Dashboard's cards stand in. */
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 7%, transparent),
+    0 1px 1px color-mix(in srgb, var(--cast) 3%, transparent),
+    0 3px 6px -2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--cast) 12%, transparent);
+  --lift-up:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 11%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 6px 12px -4px color-mix(in srgb, var(--cast) 8%, transparent),
+    0 22px 40px -18px color-mix(in srgb, var(--cast) 22%, transparent);
+  --tray: color-mix(in srgb, var(--bg-grouped) 72%, var(--card));
+  --sunk:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--cast) 6%, transparent),
+    inset 0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent);
+  --hair: color-mix(in srgb, var(--label) 8%, transparent);
+  --well: color-mix(in srgb, var(--label) 5%, var(--card));
+  --wash: color-mix(in oklab, var(--tint-fill) 10%, var(--card));
+  --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--shade));
+  --cloth: linear-gradient(165deg in oklab, var(--tint-fill), var(--deep));
+  color: var(--label);
+}
+/* The Latin stack has no Arabic face, so a client's Arabic name would fall back to whatever the computer has. */
+:is(.ap, .ap-pop, .ap-dialog):not(:lang(ar)) bdi {
+  font-family: 'SF Pro', var(--font-arabic) !important;
+}
+:is(.ap, .ap-pop, .ap-dialog):lang(ar) {
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-small: 400 16px/24px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-num: 500 15.5px/24px var(--font-sans);
+  --t-money: 650 18px/27px var(--font-sans);
+  --t-head: 600 15px/23px var(--font-sans);
+}
+@media (max-width: 719px), (max-height: 480px) and (pointer: coarse) {
+  :is(.ap, .ap-pop, .ap-dialog) {
+    --t-body: 400 16px/24px var(--font-sans);
+    --t-go: 600 16px/22px var(--font-sans);
+  }
+  :is(.ap, .ap-pop, .ap-dialog):lang(ar) {
+    --t-body: 400 18px/28px var(--font-sans);
+    --t-go: 600 18px/28px var(--font-sans);
+  }
+}
+[data-theme='dark'] :is(.ap, .ap-pop, .ap-dialog) {
+  --shade: var(--bg);
+  --cast: var(--bg);
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+  --lift-up:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 13%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+    0 20px 40px -20px var(--bg);
+  --tray: color-mix(in srgb, var(--bg) 38%, var(--card));
+  --sunk: inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+  --well: color-mix(in srgb, var(--label) 9%, var(--card));
+  --wash: color-mix(in oklab, var(--tint-fill) 26%, var(--card));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) :is(.ap, .ap-pop, .ap-dialog) {
+    --shade: var(--bg);
+    --cast: var(--bg);
+    --lift:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 6%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+    --lift-up:
+      inset 0 1px 0 color-mix(in srgb, var(--label) 13%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 17%, transparent),
+      0 20px 40px -20px var(--bg);
+    --tray: color-mix(in srgb, var(--bg) 38%, var(--card));
+    --sunk: inset 0 0 0 0.5px color-mix(in srgb, var(--label) 8%, transparent);
+    --well: color-mix(in srgb, var(--label) 9%, var(--card));
+    --wash: color-mix(in oklab, var(--tint-fill) 26%, var(--card));
+  }
+}
+/* Another portal's stylesheet makes the area around the page a scroller of its own. A card folding away hangs below the page
+   for a moment, so that area grew a scrollbar and everything stepped sideways. This page scrolls with the window only. */
+[data-shell-page-content]:has(> .ap, > * > .ap) {
+  overflow: visible;
+}
+.ap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 18px;
+  max-inline-size: 1560px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: 24px 32px 40px;
+}
+:is(.ap, .ap-pop, .ap-dialog) :is(h1, h2, h3, p, ul, ol, dl, dd, fieldset) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+:is(.ap, .ap-pop, .ap-dialog) :is(button, a) {
+  -webkit-tap-highlight-color: transparent;
+}
+.ap :is(button, a, [tabindex='0']):focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.ap [tabindex='-1']:focus {
+  outline: none;
+}
+.ap-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ap-amount small {
+  font-size: max(0.7em, 13px);
+  font-weight: 600;
+  line-height: 0;
+}
+/* The shell keeps its labels inside the window as long as they are no wider than this. */
+.dk-shell:has(.ap) .dk-tip:not([data-rail]) > span {
+  max-inline-size: 216px;
+}
+.ap-bone {
+  display: inline-block;
+  block-size: 18px;
+  max-inline-size: 100%;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  animation: ap-bone 1.4s ease-in-out infinite alternate;
+}
+@keyframes ap-bone {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* ------------------------------------------------------------ controls */
+.ap-go,
+.ap-quiet,
+.ap-stop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-block-size: 40px;
+  padding: 6px 18px;
+  border-radius: var(--radius-capsule);
+  font: var(--t-go);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    scale 150ms var(--in),
+    background-color 160ms ease-out var(--after, 0ms),
+    color 160ms ease-out var(--after, 0ms);
+}
+.ap-go {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.ap-quiet {
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--label);
+}
+.ap-stop {
+  background: var(--sys-red-text);
+  color: var(--card);
+}
+:is(.ap-go, .ap-quiet, .ap-stop, .ap-chip, .ap-icon):not(
+    :disabled,
+    [aria-disabled='true']
+  ):active {
+  scale: 0.97;
+}
+.ap-go[aria-disabled='true']:not([data-busy], [data-won]) {
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--soft);
+}
+:is(.ap-go, .ap-stop)[data-busy] {
+  cursor: progress;
+  overflow: hidden;
+}
+:is(.ap-go, .ap-stop)[data-busy]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--on-tint) 26%, transparent),
+    transparent
+  );
+  animation: ap-busy 1.1s linear infinite;
+}
+@keyframes ap-busy {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+.ap-quiet:disabled,
+.ap-icon:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.ap-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  color: var(--soft);
+  cursor: pointer;
+  transition:
+    scale 150ms var(--in),
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.ap-link {
+  min-block-size: 32px;
+  color: var(--tint-text);
+  font: var(--t-button);
+  cursor: pointer;
+}
+.ap a:not([class]) {
+  color: var(--tint-text);
+  font: var(--t-button);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ap-go:not([aria-disabled='true']):hover {
+    background: var(--tint-fill-hover);
+  }
+  .ap-stop:not([aria-disabled='true']):hover {
+    background: color-mix(in oklab, var(--sys-red-text) 92%, var(--label));
+  }
+  .ap-quiet:not(:disabled):hover {
+    background: color-mix(in srgb, var(--label) 12%, transparent);
+  }
+  .ap-icon:not(:disabled):hover {
+    background: color-mix(in srgb, var(--label) 7%, transparent);
+    color: var(--label);
+  }
+  :is(.ap-link, .ap a:not([class])):hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.ap-next-key {
+  display: contents;
+}
+.ap-next-key > * {
+  flex: none;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--on-tint) 22%, transparent);
+  color: var(--on-tint);
+}
+
+/* ---------------------------------------------------------------- head */
+.ap-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ap-head-says {
+  flex: 1;
+  min-inline-size: 0;
+}
+.ap-head h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+  text-wrap: balance;
+}
+.ap-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  min-block-size: 30px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.ap-expected {
+  border-radius: var(--radius-sm);
+}
+.ap-sums {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  color: var(--label);
+  font-weight: 600;
+}
+.ap-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: var(--radius-2xl);
+  background: var(--cloth);
+  color: var(--on-tint);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 40%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--deep) 60%, transparent);
+}
+.ap-fresh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ap-fresh p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sys-orange-text);
+  font: var(--t-item);
+}
+.ap-fresh [data-turning] svg {
+  animation: ap-turn 700ms linear infinite;
+}
+@keyframes ap-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ------------------------------------------------ people, waits, counts */
+.ap-face {
+  --h: var(--sys-blue);
+  --ink: var(--sys-blue-text);
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: linear-gradient(
+    160deg in oklab,
+    color-mix(in oklab, var(--h) 15%, var(--card)),
+    color-mix(in oklab, var(--h) 31%, var(--card))
+  );
+  color: var(--ink);
+  font: var(--t-badge);
+  font-size: 12px;
+  line-height: 1;
+  user-select: none;
+}
+.ap-face[data-one] {
+  font-size: 15px;
+}
+.ap-face[data-hue='1'] {
+  --h: var(--sys-teal);
+  --ink: var(--sys-teal-text);
+}
+.ap-face[data-hue='2'] {
+  --h: var(--sys-indigo);
+  --ink: var(--sys-indigo-text);
+}
+.ap-face[data-hue='3'] {
+  --h: var(--sys-orange);
+  --ink: var(--sys-orange-text);
+}
+.ap-face[data-hue='4'] {
+  --h: var(--sys-pink);
+  --ink: var(--sys-pink-text);
+}
+.ap-face > i {
+  position: absolute;
+  inset-block-end: -3px;
+  inset-inline-end: -4px;
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  animation: ap-pop 260ms 60ms var(--in) backwards;
+}
+.ap-face[data-badge='no'] {
+  filter: grayscale(1);
+}
+.ap-face[data-badge='no'] > i {
+  background: var(--soft);
+  color: var(--card);
+}
+.ap-face[data-badge='other'] > i {
+  background: var(--sys-orange-text);
+  color: var(--card);
+}
+.ap-face path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: ap-draw 260ms 200ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+@keyframes ap-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.ap-wait {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ap-wait circle {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  opacity: 0.75;
+}
+.ap-wait circle + circle {
+  stroke-width: 5;
+  opacity: 1;
+}
+.ap-wait[data-long] {
+  color: var(--sys-orange-text);
+  font-weight: 600;
+}
+.ap-roll {
+  position: relative;
+  display: inline-grid;
+  overflow: clip;
+  overflow-clip-margin: 1px;
+}
+.ap-roll > * {
+  grid-area: 1 / 1;
+}
+.ap-roll > [data-in] {
+  animation: ap-roll-in 220ms var(--in);
+}
+.ap-roll > [data-out] {
+  justify-self: center;
+  opacity: 0;
+  animation: ap-roll-out 160ms ease-out;
+}
+@keyframes ap-roll-in {
+  from {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+}
+@keyframes ap-roll-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+.ap-roll[data-up] > * {
+  animation-direction: normal;
+}
+/* A fact that goes somewhere, as on Priorities. */
+.ap-fact-go {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 30px;
+  padding-inline: 10px 8px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--tint-fill) 10%, transparent);
+  color: var(--tint-text);
+  font: var(--t-item);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    scale 150ms var(--in),
+    background-color 150ms ease-out;
+}
+.ap-fact-go::after {
+  content: '';
+  position: absolute;
+  inset: -7px -4px;
+}
+.ap-fact-go b {
+  font-weight: 650;
+}
+.ap-fact-go:active {
+  scale: 0.97;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ap-fact-go:hover {
+    background: color-mix(in srgb, var(--tint-fill) 17%, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------- bar */
+.ap-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+/* A registered name belongs to the whole app, wherever this file is loaded. So these carry the page's own prefix. */
+@property --ap-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --ap-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+.ap-seg {
+  --seg-r: 10px;
+  position: relative;
+  max-inline-size: 100%;
+  padding: 2px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--cast) 6%, transparent);
+}
+.ap-seg-row {
+  position: relative;
+  display: flex;
+}
+.ap-seg-row > * {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 36px;
+  padding-inline: 13px;
+  border-radius: var(--seg-r);
+  color: var(--soft);
+  font: var(--t-button);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ap-seg-row > button > * {
+  transition: scale 160ms var(--in);
+}
+.ap-seg-row > button:active > * {
+  scale: 0.95;
+}
+.ap-seg-row b {
+  min-inline-size: 22px;
+  padding-inline: 6px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+/* The shadow follows the window, so the chosen tab really stands on the track. */
+.ap-seg-lift {
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  filter: drop-shadow(
+    0 2px 3px color-mix(in srgb, var(--tint-text) 34%, transparent)
+  );
+}
+.ap-seg-top {
+  inline-size: 100%;
+  background: linear-gradient(
+    180deg in oklab,
+    color-mix(in oklab, var(--on-tint) 13%, var(--tint-fill)),
+    var(--tint-fill) 46%,
+    color-mix(in oklab, var(--deep) 42%, var(--tint-fill))
+  );
+  clip-path: inset(0 var(--ap-r) 0 var(--ap-l) round var(--seg-r));
+}
+.ap-seg-top[data-live] {
+  transition:
+    --ap-l 220ms cubic-bezier(0.3, 0.9, 0.3, 1),
+    --ap-r 220ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+.ap-seg-top[data-live][data-way='right'] {
+  transition-duration: 260ms, 180ms;
+}
+.ap-seg-top[data-live][data-way='left'] {
+  transition-duration: 180ms, 260ms;
+}
+.ap-seg-top > * {
+  color: var(--on-tint);
+}
+.ap-seg-top b {
+  background: color-mix(in srgb, var(--on-tint) 22%, transparent);
+  color: var(--on-tint);
+}
+.ap-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ap-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 260px;
+  min-block-size: 40px;
+  padding-inline: 14px 6px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--soft);
+  cursor: text;
+}
+.ap-search:focus-within {
+  outline: var(--focus-width) solid var(--ring);
+}
+.ap-search input {
+  flex: 1;
+  min-inline-size: 0;
+  background: none;
+  color: var(--label);
+  font: var(--t-input);
+  outline: none;
+  appearance: none;
+}
+.ap-search input::placeholder {
+  color: var(--soft);
+}
+.ap-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.ap-search svg {
+  flex: none;
+}
+.ap-search button {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  color: var(--soft);
+  cursor: pointer;
+}
+.ap-search-key {
+  padding-inline-end: 6px;
+}
+.ap-filter[data-on] {
+  background: var(--wash);
+  color: var(--tint-text);
+}
+.ap-chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  inline-size: 100%;
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding-inline: 12px 9px;
+  border-radius: var(--radius-capsule);
+  background: var(--wash);
+  color: var(--tint-text);
+  font: var(--t-button);
+  cursor: pointer;
+}
+.ap-pop.ap-pop {
+  padding: 8px;
+}
+@property --ap-bar {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+/* It unfolds out of its button, the way the shell's account menu does, and folds back into it. The states drive it, so a
+   second press turns it round from wherever it is. */
+.ap-pop.ap-pop-filter {
+  --fold: inset(0 0 calc(100% - 44px) calc(100% - 72px) round 18px);
+  display: flex;
+  max-block-size: min(
+    720px,
+    var(--radix-popover-content-available-height, 80dvh)
+  );
+  padding: 0;
+  overflow: hidden;
+  animation: none;
+  clip-path: inset(-48px round 20px);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  transition:
+    clip-path 300ms var(--in),
+    transform 300ms var(--in),
+    opacity 70ms ease-out;
+}
+/* Focus lands on the panel only to be somewhere. The option that has it shows it. */
+.ap-pop.ap-pop-filter:focus-visible {
+  outline: none;
+}
+.ap-pop-filter.ap-pop:dir(rtl) {
+  --fold: inset(0 calc(100% - 72px) calc(100% - 44px) 0 round 18px);
+}
+.ap-pop-filter.ap-pop[data-side='top'] {
+  --fold: inset(calc(100% - 44px) 0 0 0 round 18px);
+}
+@starting-style {
+  .ap-pop.ap-pop-filter {
+    clip-path: var(--fold);
+    transform: translateY(-8px) scale(0.97);
+    opacity: 0;
+  }
+}
+.ap-pop.ap-pop-filter[data-state='closed'] {
+  /* Holds it in the page while it leaves. */
+  animation: dk-hold 170ms;
+  clip-path: var(--fold);
+  transform: translateY(-6px) scale(0.98);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    clip-path 170ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 170ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 90ms ease-in 70ms;
+}
+/* The one thing in it that scrolls. What it holds is as wide with a scrollbar as without: the bar takes the margin. */
+.ap-filters {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  --ap-bar: color-mix(in srgb, var(--label) 22%, transparent);
+  transition: --ap-bar 200ms 240ms ease-out;
+}
+/* Only there if there is more to see, and only once the panel is still. */
+@starting-style {
+  .ap-filters {
+    --ap-bar: transparent;
+  }
+}
+[data-state='closed'] > .ap-filters {
+  --ap-bar: transparent;
+  transition: none;
+}
+.ap-filters::-webkit-scrollbar {
+  inline-size: 10px;
+}
+.ap-filters::-webkit-scrollbar-track {
+  margin-block: 14px;
+}
+.ap-filters::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background: var(--ap-bar) content-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .ap-filters {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ap-bar) transparent;
+  }
+}
+/* Positioned, so the unseen inputs scroll with their rows instead of spilling out and making the panel scroll too. */
+.ap-filters > div {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  inline-size: 100%;
+  padding: 8px;
+}
+.ap-pop-filter .ap-filters > div {
+  inline-size: 328px;
+  padding-inline-end: 0;
+}
+.ap-pop-filter .ap-filters fieldset {
+  transition:
+    transform 240ms 30ms var(--in),
+    opacity 160ms 30ms ease-out;
+}
+.ap-pop-filter .ap-filters fieldset:nth-child(2) {
+  transition-delay: 55ms;
+}
+.ap-pop-filter .ap-filters fieldset:nth-child(3) {
+  transition-delay: 80ms;
+}
+@starting-style {
+  .ap-pop-filter .ap-filters fieldset {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+.ap-filter[aria-expanded='true']:not([data-on]) {
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+  color: var(--label);
+}
+.ap-filters legend {
+  padding: 6px 10px 4px;
+  color: var(--soft);
+  font: var(--t-group);
+}
+.ap-filters label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 40px;
+  padding-inline: 10px;
+  border-radius: var(--radius-lg);
+  font: var(--t-menu);
+  cursor: pointer;
+  transition:
+    background-color 130ms ease-out,
+    color 160ms ease-out,
+    scale 150ms ease-out;
+}
+.ap-filters label:not([data-off]):active {
+  scale: 0.985;
+  background: color-mix(in srgb, var(--tint-fill) 13%, transparent);
+}
+.ap-filters label[data-off] {
+  color: var(--soft);
+  cursor: default;
+}
+.ap-filters input {
+  position: absolute;
+  opacity: 0;
+}
+/* The tick is drawn when you choose, and simply goes when you choose something else. */
+.ap-filters label svg {
+  flex: none;
+  color: var(--tint-text);
+  opacity: 0;
+  transition: opacity 110ms ease-out;
+}
+.ap-filters label path {
+  stroke-dasharray: 23;
+  stroke-dashoffset: 23;
+  transition: stroke-dashoffset 0s 110ms;
+}
+.ap-filters input:checked ~ svg {
+  opacity: 1;
+}
+.ap-filters input:checked ~ svg path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 240ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ap-filters label:has(:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+.ap-filters p {
+  padding: 2px 10px 4px;
+  color: var(--soft);
+  font: var(--t-meta);
+  transition:
+    opacity 160ms ease-out,
+    visibility 160ms;
+}
+.ap-filters p[data-quiet] {
+  visibility: hidden;
+  opacity: 0;
+}
+.ap-pager {
+  display: flex;
+  align-items: center;
+  justify-content: end;
+  gap: 4px;
+  color: var(--soft);
+  font: var(--t-item);
+  font-variant-numeric: tabular-nums;
+}
+.ap-pager span {
+  margin-inline-end: 8px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ap-seg button:hover,
+  .ap-search button:hover {
+    color: var(--label);
+  }
+  .ap-filters label:not([data-off]):hover {
+    background: color-mix(in srgb, var(--label) 6%, transparent);
+  }
+}
+
+/* ------------------------------------------------------------ calendar */
+.ap-month {
+  display: grid;
+  gap: 8px;
+  inline-size: 292px;
+  max-inline-size: 100%;
+  padding: 6px;
+}
+.ap-month-head {
+  display: flex;
+  align-items: center;
+}
+.ap-month-head h2 {
+  flex: 1;
+  padding-inline-start: 8px;
+  font: var(--t-panel);
+}
+.ap-week,
+.ap-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.ap-week span {
+  color: var(--soft);
+  font: var(--t-meta);
+  text-align: center;
+}
+.ap-days button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 11px;
+  font: var(--t-num);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ap-days button:disabled {
+  color: var(--label-3);
+  cursor: default;
+}
+.ap-days [aria-current] {
+  color: var(--tint-text);
+  font-weight: 700;
+}
+.ap-days [aria-pressed='true'] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.ap-days [data-signup]::after,
+.ap-month-foot i {
+  content: '';
+  position: absolute;
+  inset-block-end: 4px;
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+.ap-month-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 4px;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ap-month-foot i {
+  position: static;
+  flex: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ap-days button:not(:disabled, [aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--label) 7%, transparent);
+  }
+}
+.ap-plan {
+  display: grid;
+  gap: 8px;
+  inline-size: 320px;
+  max-inline-size: 100%;
+  max-block-size: min(480px, 70dvh);
+  padding: 8px 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ap-plan h2 {
+  font: var(--t-panel);
+}
+.ap-plan li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 32px;
+  font: var(--t-small);
+}
+.ap-plan li > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--soft);
+  font: var(--t-meta);
+  font-size: 11px;
+  font-style: normal;
+}
+.ap-plan [data-tone='in'] > i {
+  color: var(--sys-green-text);
+}
+.ap-plan [data-tone='late'] > span {
+  color: var(--sys-orange-text);
+}
+.ap-plan li > span {
+  flex: 1;
+  color: var(--soft);
+}
+.ap-plan li > .ap-amount {
+  font: var(--t-num);
+}
+.ap-plan [data-total] {
+  margin-block-start: 6px;
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--hair);
+}
+.ap-plan [data-total] > .ap-amount {
+  font-weight: 650;
+}
+.ap-plan > p {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+
+/* -------------------------------------------------------------- notes */
+.ap-trouble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  inline-size: 100%;
+}
+.ap-trouble > svg {
+  flex: none;
+  color: var(--sys-orange-text);
+}
+.ap-trouble p {
+  display: grid;
+  flex: 1 1 240px;
+}
+.ap-trouble b {
+  font: var(--t-card);
+}
+.ap-trouble p span {
+  color: var(--soft);
+  font: var(--t-body);
+}
+.ap-calm {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  min-block-size: min(460px, 52vh);
+  text-align: center;
+}
+.ap-calm > svg {
+  color: var(--soft);
+}
+.ap-calm h2 {
+  font: var(--t-section);
+  text-wrap: balance;
+}
+.ap-calm p {
+  max-inline-size: 46ch;
+  color: var(--soft);
+  font: var(--t-body);
+  text-wrap: pretty;
+}
+.ap-calm > :is(.ap-go, .ap-quiet, div) {
+  margin-block-start: 14px;
+}
+.ap-calm > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.ap-clear-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  margin-block-end: 6px;
+  border-radius: 50%;
+  background: var(--cloth);
+  color: var(--on-tint);
+}
+.ap-clear-mark path {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.ap-clear-mark path {
+  animation: ap-draw 420ms 120ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+}
+@keyframes ap-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ------------------------------------------------------------ keyboard */
+.ap-keys-btn {
+  justify-self: end;
+}
+.ap-keys.dk-dialog {
+  inset: 0;
+  margin: auto;
+  inline-size: min(460px, calc(100vw - 32px));
+  block-size: fit-content;
+  max-block-size: calc(100dvh - 32px);
+  padding: 20px;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.ap-keys-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: 6px;
+}
+.ap-keys-head h2 {
+  font: var(--t-section);
+}
+.ap-keys dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 34px;
+  font: var(--t-item);
+}
+.ap-keys dl > [data-off] {
+  opacity: 0.4;
+}
+.ap-keys dd {
+  display: flex;
+  gap: 4px;
+}
+.ap-keys .dk-switch {
+  margin-block: 14px 8px;
+}
+.ap-keys-safe {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+
+/* -------------------------------------------------------- narrow places */
+
+@media (max-width: 1023px) {
+  .ap {
+    padding: 20px 20px 24px;
+  }
+  .ap-keys-btn {
+    display: none;
+  }
+}
+@media (max-width: 719px), (max-height: 480px) and (pointer: coarse) {
+  .ap {
+    gap: 14px;
+    padding: 12px 16px 20px;
+  }
+  /* The facts get the whole width, so the money stays on one line. */
+  .ap-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+  }
+  .ap-head-says {
+    display: contents;
+  }
+  .ap-facts {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ap-fresh {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .ap-fresh:has(p) {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-content: space-between;
+  }
+  /* The tabs already count them. */
+  .ap-count:not(:only-child, [data-on]),
+  .ap-mark,
+  .ap-fact-go,
+  .ap-next-key,
+  .ap-search-key {
+    display: none;
+  }
+  .ap-seg {
+    inline-size: 100%;
+  }
+  .ap-icon {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  :is(.ap-go, .ap-quiet, .ap-stop) {
+    min-block-size: 44px;
+  }
+  .ap-seg-row > * {
+    flex: 1 1 auto;
+    gap: 6px;
+    min-block-size: 44px;
+    padding-inline: 6px;
+  }
+  .ap-tools {
+    inline-size: 100%;
+  }
+  .ap-search {
+    flex: 1;
+    inline-size: 0;
+    min-inline-size: 0;
+    min-block-size: 44px;
+  }
+  .ap-filters,
+  .ap-plan {
+    inline-size: 100%;
+  }
+  .ap-filters label {
+    min-block-size: 48px;
+  }
+  .ap-month {
+    inline-size: min(100%, 400px);
+    margin-inline: auto;
+  }
+  /* A finger's height for each day, and no two of them share any of their width. */
+  .ap-days button {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    aspect-ratio: auto;
+  }
+}
+@media (max-width: 360px) {
+  .ap-seg-row > * {
+    gap: 4px;
+    padding-inline: 3px;
+  }
+  .ap-seg-row b {
+    min-inline-size: 18px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 719px), (max-height: 480px) and (pointer: coarse) {
+  .ap-link,
+  .ap a:not([class]) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-seg-top[data-live],
+  .ap-go,
+  .ap-quiet,
+  .ap-icon {
+    transition-duration: 0ms;
+  }
+  .ap-clear-mark path,
+  .ap-face path,
+  .ap-face > i,
+  .ap-roll > *,
+  .ap-bone,
+  .ap-fresh [data-turning] svg {
+    animation: none;
+  }
+  :is(.ap-go, .ap-stop)[data-busy]::after {
+    animation-duration: 2.4s;
+  }
+  .ap-pop.ap-pop-filter,
+  .ap-pop.ap-pop-filter[data-state='closed'] {
+    clip-path: none;
+    transform: none;
+    transition: opacity 120ms ease-out;
+  }
+  .ap-pop-filter .ap-filters fieldset {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .ap-filters label,
+  .ap-filters label:not([data-off]):active {
+    scale: 1;
+    transition: none;
+  }
+  .ap-filters label path {
+    transition: none !important;
+  }
+}
+
+/* High contrast drops fills, so what can be pressed gets an edge. */
+@media (forced-colors: active) {
+  :is(.ap-go, .ap-quiet, .ap-stop, .ap-search) {
+    border: 1px solid CanvasText;
+  }
+  .ap-seg-row [aria-checked='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

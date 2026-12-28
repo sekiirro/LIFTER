@@ -1,0 +1,977 @@
+/* Every rule starts with .rv: this page stands on the list's stylesheet, and which of the two is loaded first depends on where
+   somebody came from. */
+/* Registration review. Facts stand on the page; one lit sheet holds the answer.
+   Type is the 55 LIFTER v5 roles as local properties, on top of what .ap already defines. */
+.rv.rv {
+  --rv-title: 700 30px/36px var(--font-sans); /* pageTitle */
+  --rv-head: 650 20px/26px var(--font-sans); /* sectionTitle */
+  --rv-label: 600 13px/18px var(--font-sans); /* tableHeader */
+  --rv-row: 600 15px/22px var(--font-sans); /* body, at the weight of buttonPrimary */
+  /* The owner's Riptide shades, used by .rv-light and nowhere else. */
+  --rv-ice: #d8f5f3;
+  --rv-sky: #3ea3e1;
+  --rv-blue: #2475c4;
+  --rv-deep: #1a5cac;
+  --rv-ink: #080d14;
+  gap: 22px;
+}
+.rv.rv:lang(ar) {
+  --rv-title: 700 32px/44px var(--font-sans);
+  --rv-head: 650 22px/32px var(--font-sans);
+  --rv-label: 600 15px/23px var(--font-sans);
+  --rv-row: 600 17px/28px var(--font-sans);
+}
+@media (max-width: 719px) {
+  .rv.rv {
+    --rv-title: 700 26px/32px var(--font-sans);
+    --rv-head: 650 19px/26px var(--font-sans);
+  }
+  .rv.rv:lang(ar) {
+    --rv-title: 700 28px/40px var(--font-sans);
+    --rv-head: 650 21px/32px var(--font-sans);
+  }
+}
+
+/* --------------------------------------------------------------- strip */
+.rv .rv-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px 16px;
+  min-block-size: 40px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.rv .rv-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 40px;
+  margin-inline-start: -5px;
+  color: var(--tint-text);
+  font: var(--t-button);
+  text-decoration: none;
+}
+.rv .rv-only {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv .rv-steps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rv .rv-steps > span {
+  margin-inline-end: 6px;
+}
+
+/* -------------------------------------------------------------- person */
+.rv .rv-who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-inline-size: 0;
+}
+.rv .rv-who > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+.rv .rv-who .ap-face {
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  font-size: 20px;
+}
+.rv .rv-bone-face.ap-bone {
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 50%;
+}
+.rv .rv-who h1 {
+  font: var(--rv-title);
+  letter-spacing: -0.4px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.rv .rv-who h1:lang(ar) {
+  letter-spacing: 0;
+}
+.rv .rv-who p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.rv .rv-who p b {
+  color: var(--label);
+  font-weight: 600;
+}
+.rv .rv-who p b[data-long] {
+  color: var(--sys-orange-text);
+}
+.rv .rv-file {
+  flex: none;
+  min-block-size: 40px;
+  align-content: center;
+}
+
+/* ---------------------------------------------------------------- body */
+.rv .rv-body {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px 48px;
+}
+.rv .rv-facts {
+  display: grid;
+  justify-items: start;
+  padding-block-start: 24px;
+}
+.rv .rv-facts > h2 {
+  color: var(--soft);
+  font: var(--rv-label);
+}
+.rv .rv-pkg {
+  font: var(--rv-head);
+  overflow-wrap: anywhere;
+}
+.rv .rv-total {
+  color: var(--soft);
+  font: var(--t-body);
+}
+.rv .rv-pays {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  inline-size: 100%;
+  margin-block-start: 12px !important;
+}
+.rv .rv-pays > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  column-gap: 12px;
+}
+/* The payments of one agreement hang on one thread. */
+.rv .rv-pays > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: 26px -12px;
+  inset-inline-start: 11.5px;
+  inline-size: 1px;
+  background: color-mix(in srgb, var(--label) 16%, transparent);
+}
+.rv .rv-pays i {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 22%, transparent);
+  color: var(--soft);
+  font: 600 13px/1 var(--font-sans);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.rv .rv-pays [data-paid] i {
+  background: color-mix(in srgb, var(--sys-green-text) 14%, transparent);
+  box-shadow: none;
+  color: var(--sys-green-text);
+}
+.rv .rv-pays .ap-amount {
+  justify-self: start;
+  font: var(--t-money);
+  line-height: 24px;
+}
+.rv .rv-pays li > span {
+  grid-column: 2;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.rv .rv-more {
+  min-block-size: 40px;
+  margin-block-start: 6px;
+}
+.rv .rv-more:not([data-many]) {
+  display: none;
+}
+.rv .rv-twin {
+  display: flex;
+  gap: 10px;
+  margin-block-start: 26px;
+}
+.rv .rv-twin > svg {
+  flex: none;
+  margin-block-start: 2px;
+  color: var(--sys-orange-text);
+}
+.rv .rv-twin p {
+  display: grid;
+  justify-items: start;
+  font: var(--t-small);
+}
+.rv .rv-twin b {
+  font: var(--t-card);
+}
+.rv .rv-twin span {
+  color: var(--strong);
+}
+.rv .rv-twin .ap-link {
+  min-block-size: 32px;
+  align-content: center;
+}
+
+/* --------------------------------------------------------------- sheet */
+.rv .rv-sheet {
+  position: relative;
+  isolation: isolate;
+  container: table / inline-size;
+  display: grid;
+  gap: 18px;
+  min-inline-size: 0;
+  padding: 24px 28px 26px;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: var(--lift-up);
+  scroll-margin-block: 72px 24px;
+}
+.rv .rv-bones {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  justify-items: start;
+  align-content: start;
+}
+.rv .rv-sheet.rv-bones {
+  gap: 24px;
+  box-shadow: var(--lift);
+}
+.rv .rv-bone-day.ap-bone {
+  inline-size: 122px;
+  block-size: 58px;
+  border-radius: 14px;
+}
+.rv .rv-bone-go.ap-bone {
+  inline-size: 260px;
+  block-size: 40px;
+  border-radius: var(--radius-capsule);
+}
+.rv .rv-short,
+.rv .rv-file[data-low] {
+  display: none;
+}
+.rv-sure.rv-sure {
+  padding-block: 20px 0;
+}
+/* Under the button, never beside it: the button stays where the hand is. */
+.rv .hd-says {
+  grid-column: 1;
+  padding-block-start: 0;
+}
+.rv .rv-amb {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+}
+/* One diagonal current: bright in the middle, quiet before it reaches any edge of the words. It is there while there is
+   something to approve, it gathers while the button is held, and it leaves when the answer is no. */
+.rv .rv-light {
+  position: absolute;
+  inset: 0;
+  transform-origin: 78% 12%;
+  opacity: 1;
+  transition:
+    opacity 380ms ease-out,
+    scale 200ms ease-out;
+}
+.rv .rv-light::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -210px;
+  inset-inline-end: -170px;
+  inline-size: 820px;
+  block-size: 400px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side in oklab,
+    color-mix(in oklab, var(--rv-ice) 92%, transparent) 0%,
+    color-mix(in oklab, var(--rv-sky) 46%, transparent) 30%,
+    color-mix(in oklab, var(--rv-blue) 22%, transparent) 56%,
+    color-mix(in oklab, var(--rv-deep) 7%, transparent) 78%,
+    transparent 100%
+  );
+  rotate: 24deg;
+}
+.rv .rv-light:dir(rtl) {
+  transform-origin: 22% 12%;
+}
+.rv .rv-light:dir(rtl)::before {
+  rotate: -24deg;
+}
+[data-theme='dark'] .rv .rv-light::before {
+  background: radial-gradient(
+    closest-side in oklab,
+    color-mix(in oklab, var(--rv-sky) 62%, transparent) 0%,
+    color-mix(in oklab, var(--rv-blue) 50%, transparent) 28%,
+    color-mix(in oklab, var(--rv-deep) 34%, transparent) 54%,
+    color-mix(in oklab, var(--rv-ink) 24%, transparent) 80%,
+    transparent 100%
+  );
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .rv .rv-light::before {
+    background: radial-gradient(
+      closest-side in oklab,
+      color-mix(in oklab, var(--rv-sky) 62%, transparent) 0%,
+      color-mix(in oklab, var(--rv-blue) 50%, transparent) 28%,
+      color-mix(in oklab, var(--rv-deep) 34%, transparent) 54%,
+      color-mix(in oklab, var(--rv-ink) 24%, transparent) 80%,
+      transparent 100%
+    );
+  }
+}
+.rv .rv-sheet:is([data-face='no'], [data-face='ifno'], [data-dim]) .rv-light {
+  opacity: 0;
+}
+.rv .rv-sheet[data-face='yes'] .rv-light {
+  opacity: 0.55;
+}
+
+.rv .rv-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  min-block-size: 44px;
+}
+.rv .rv-top h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
+  font: var(--rv-head);
+}
+.rv .rv-top small {
+  color: var(--strong);
+  font: var(--t-small);
+}
+.rv .rv-seal {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--sys-green-text);
+  color: var(--card);
+}
+.rv .rv-seal[data-no] {
+  background: var(--sys-red-text);
+}
+.rv .rv-sheet[data-fresh] .rv-seal {
+  animation: rv-seal 380ms cubic-bezier(0.34, 1.5, 0.5, 1) backwards;
+}
+@keyframes rv-seal {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+/* Approve or reject: a real choice, not two buttons that act. */
+.rv .rv-answer {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 9%, var(--card));
+}
+.rv .rv-answer > span {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  inline-size: calc(50% - 3px);
+  border-radius: inherit;
+  background: var(--card);
+  box-shadow: var(--lift);
+  transition: transform 240ms var(--in);
+}
+[data-theme='dark'] .rv .rv-answer > span {
+  background: color-mix(in srgb, var(--label) 20%, var(--card));
+}
+.rv .rv-answer[data-no] > span {
+  transform: translateX(100%);
+}
+.rv .rv-answer[data-no]:dir(rtl) > span {
+  transform: translateX(-100%);
+}
+.rv .rv-answer button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding-inline: 18px;
+  border-radius: inherit;
+  color: var(--strong);
+  font: var(--t-button);
+  cursor: pointer;
+}
+.rv .rv-answer [aria-checked='true'] {
+  color: var(--label);
+}
+.rv .rv-answer [aria-checked='true'] > svg {
+  color: var(--tint-text);
+}
+.rv .rv-answer [aria-checked='true']:last-child > svg {
+  color: var(--sys-red-text);
+}
+
+/* --------------------------------------------------------------- lines */
+/* No rules between them: a shared edge, an even step, and headings strong enough to start a line of their own. */
+.rv .rv-lines {
+  display: grid;
+  gap: 18px;
+}
+.rv .rv-line {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: 2px 16px;
+}
+.rv .rv-line dt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  align-self: start;
+  color: var(--label);
+  font: var(--rv-row);
+}
+.rv .rv-line dt i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+}
+/* Still to come: a point on the way, not something to tick. */
+.rv .rv-line[data-mark='will'] dt i::before {
+  content: '';
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--tint-text);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--tint-text) 14%, transparent);
+}
+.rv .rv-line[data-mark='warn'] dt i {
+  color: var(--sys-orange-text);
+}
+.rv .rv-line dd .ap-link {
+  min-block-size: 0;
+  font: inherit;
+  font-weight: 600;
+}
+.rv .rv-line[data-mark='is'] dt i {
+  background: var(--sys-green-text);
+  color: var(--card);
+}
+.rv .rv-line[data-mark='none'] dt i {
+  background: color-mix(in srgb, var(--label) 11%, transparent);
+  color: var(--strong);
+}
+.rv .rv-line dd {
+  max-inline-size: 60ch;
+  color: var(--strong);
+  font: var(--t-body);
+}
+.rv .rv-line[data-lead] {
+  margin-block-end: 14px;
+  color: var(--label);
+}
+.rv .rv-line[data-lead] dd {
+  color: inherit;
+}
+.rv .rv-line[data-lead] dt {
+  min-block-size: 36px;
+}
+.rv .rv-line[data-lead] dd {
+  max-inline-size: none;
+}
+.rv .rv-amount .ap-amount {
+  font: var(--rv-title);
+  letter-spacing: -0.4px;
+}
+.rv .rv-amount .ap-amount small {
+  letter-spacing: 0;
+}
+.rv .rv-when h3 {
+  margin-block: 10px 8px;
+  font: var(--t-card);
+}
+.rv .rv-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rv :is(.rv-days, .rv-days > .contents) > button {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 1px;
+  min-block-size: 58px;
+  min-inline-size: 122px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 17%, transparent);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out,
+    scale 150ms var(--in);
+}
+.rv :is(.rv-days, .rv-days > .contents) > button > b {
+  font: var(--t-button);
+}
+.rv :is(.rv-days, .rv-days > .contents) > button > span {
+  display: flex;
+  align-items: center;
+  min-block-size: 18px;
+  color: var(--strong);
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+}
+.rv :is(.rv-days, .rv-days > .contents) > button:active:not(:disabled) {
+  scale: 0.97;
+}
+.rv :is(.rv-days, .rv-days > .contents) > [aria-pressed='true'] {
+  background: var(--tint-fill);
+  box-shadow: none;
+  color: var(--on-tint);
+}
+.rv :is(.rv-days, .rv-days > .contents) > [aria-pressed='true'] span {
+  color: inherit;
+}
+.rv
+  :is(.rv-days, .rv-days > .contents)
+  > button:disabled:not([aria-pressed='true']) {
+  opacity: 0.5;
+}
+.rv :is(.rv-days, .rv-days > .contents) > button:disabled {
+  cursor: default;
+}
+.rv .rv-proof {
+  color: var(--strong);
+  font: var(--t-small);
+}
+.rv .rv-line .rv-proof,
+.rv .rv-line .rv-doubt {
+  margin-block-start: 10px;
+}
+.rv .rv-doubt {
+  display: flex;
+  align-items: start;
+  gap: 7px;
+  color: var(--label);
+  font: var(--t-small);
+}
+.rv .rv-doubt > svg {
+  flex: none;
+  margin-block-start: 3px;
+  color: var(--sys-orange-text);
+}
+
+/* On record: the sum and the day that were attested read first. */
+.rv .rv-sheet[data-face='yes'] .rv-line:first-of-type dd {
+  color: var(--label);
+}
+
+/* ---------------------------------------------------------------- foot */
+/* What the last try meant is over once the next one begins. Its room stays. */
+.rv .rv-acts:has([data-phase='holding']) + .hd-says {
+  visibility: hidden;
+}
+.rv .rv-foot {
+  scroll-margin-block: 72px 28px;
+  display: grid;
+  gap: 12px;
+  margin-block-start: 14px;
+}
+.rv .rv-acts,
+.rv .rv-then {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rv .rv-acts .hd {
+  min-inline-size: 260px;
+}
+.rv .rv-state {
+  display: grid;
+  gap: 4px;
+}
+.rv .rv-state > span:first-child {
+  font: var(--t-body);
+  text-wrap: pretty;
+}
+.rv .rv-state > span:first-child > span,
+.rv .rv-state > span[key] {
+  animation: rv-in 200ms ease-out;
+}
+.rv .rv-state b {
+  font-weight: 650;
+}
+.rv .rv-state small {
+  color: var(--strong);
+  font: var(--t-small);
+}
+.rv .rv-clip {
+  overflow: hidden;
+  max-inline-size: 34ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rv .rv-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in oklab, var(--sys-orange-text) 11%, var(--card));
+}
+.rv .rv-notice > svg {
+  flex: none;
+  color: var(--sys-orange-text);
+}
+.rv .rv-notice p {
+  display: grid;
+  flex: 1 1 220px;
+}
+.rv .rv-notice b {
+  font: var(--t-card);
+}
+.rv .rv-notice p span {
+  font: var(--t-small);
+}
+.rv .rv-lost {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-block: 60px;
+}
+.rv .rv-lost :is(h1, p) {
+  flex-basis: 100%;
+}
+.rv .rv-lost h1 {
+  font: var(--rv-head);
+}
+
+/* What the sheet says changes with the answer: the words step in, nothing travels. */
+.rv .rv-line {
+  animation: rv-in 220ms ease-out backwards;
+}
+@keyframes rv-in {
+  from {
+    opacity: 0;
+  }
+}
+.rv .rv-sheet[data-fresh] .rv-line[data-mark='is'] dt i {
+  animation: rv-seal 320ms 120ms cubic-bezier(0.34, 1.5, 0.5, 1) backwards;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rv .rv-back:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .rv
+    :is(.rv-days, .rv-days > .contents)
+    > button:not([aria-pressed='true'], :disabled):hover {
+    background: color-mix(in srgb, var(--label) 4%, var(--card));
+  }
+}
+
+/* -------------------------------------------------------------- narrow */
+@media (max-width: 1480px) {
+  .rv .rv-body {
+    grid-template-columns: 270px minmax(0, 1fr);
+    column-gap: 36px;
+  }
+}
+/* The shell's bars lie over the page. Whatever gets the focus stops short of them. */
+.rv :is(a, button, input, select, [tabindex]) {
+  scroll-margin-block: 72px 24px;
+}
+@media (max-width: 1023px) {
+  .rv :is(a, button, input, select, [tabindex], .rv-foot, .hd-says, .rv-sheet) {
+    scroll-margin-block: 72px calc(146px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 1100px) {
+  .rv .rv-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .rv .rv-facts {
+    padding-block-start: 0;
+  }
+  /* The schedule folds here, so the question stays on the first screen. */
+  .rv .rv-pays[data-slim] {
+    display: none;
+  }
+  .rv .rv-more:not([data-many]) {
+    display: inline-block;
+  }
+  .rv .rv-twin {
+    margin-block-start: 8px;
+  }
+}
+@container table (max-width: 720px) {
+  .rv .rv-days {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-inline-size: 340px;
+  }
+}
+@container table (max-width: 540px) {
+  .rv .rv-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rv .rv-line dd {
+    padding-inline-start: 32px;
+  }
+  .rv .rv-line[data-lead] dd {
+    padding-inline-start: 0;
+  }
+  .rv .rv-line[data-lead] dt {
+    min-block-size: 24px;
+  }
+  .rv .rv-days {
+    max-inline-size: none;
+  }
+  .rv :is(.rv-days, .rv-days > .contents) > button {
+    min-inline-size: 0;
+  }
+  .rv .rv-answer {
+    inline-size: 100%;
+  }
+  .rv .rv-answer button {
+    min-block-size: 44px;
+  }
+  .rv .rv-acts .hd {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+  .rv .rv-then > .ap-go {
+    flex: 1 1 100%;
+  }
+}
+@media (max-width: 719px) {
+  .rv.rv {
+    gap: 14px;
+    padding: 6px 16px 32px;
+  }
+  .rv .rv-strip {
+    min-block-size: 44px;
+  }
+  .rv .rv-back,
+  .rv .rv-file {
+    min-block-size: 44px;
+  }
+  .rv .rv-only {
+    display: none;
+  }
+  .rv .rv-facts {
+    grid-template-columns: 1fr auto;
+    column-gap: 12px;
+  }
+  .rv .rv-facts > :not(.rv-pkg, .rv-total, .rv-more) {
+    grid-column: 1 / -1;
+  }
+  .rv .rv-pkg {
+    grid-area: 1 / 1;
+  }
+  .rv .rv-total {
+    grid-area: 2 / 1;
+  }
+  .rv .rv-facts > h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .rv .rv-total {
+    align-self: center;
+  }
+  /* The whole warning opens the other person, so the way there takes no row of its own. */
+  .rv .rv-twin {
+    position: relative;
+    margin-block: 6px 0;
+  }
+  .rv .rv-twin p {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .rv .rv-twin .ap-link {
+    position: absolute;
+    inset: -4px;
+    min-block-size: 0;
+    border-radius: var(--radius-lg);
+    font-size: 0;
+  }
+  .rv .rv-twin > .rv-short {
+    display: block;
+    align-self: center;
+    margin: 0;
+    color: var(--tint-text);
+    pointer-events: none;
+  }
+  .rv .rv-twin:active {
+    opacity: 0.7;
+  }
+  .rv .rv-more {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+    min-block-size: 44px;
+    margin: 0;
+  }
+  .rv .rv-pays {
+    margin-block: 6px 10px !important;
+  }
+  .rv .rv-who {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .rv .rv-who > div {
+    flex-basis: 200px;
+  }
+  .rv .rv-long,
+  .rv .rv-file:not([data-low]) {
+    display: none;
+  }
+  .rv .rv-short {
+    display: inline;
+  }
+  .rv .rv-file[data-low] {
+    display: block;
+    justify-self: center;
+  }
+  .rv .rv-who p {
+    column-gap: 10px;
+    font: var(--t-small);
+  }
+  .rv .rv-body {
+    gap: 12px;
+  }
+  .rv .rv-who .ap-face {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+  .rv .rv-sheet {
+    gap: 14px;
+    padding: 16px 16px 18px;
+  }
+  .rv .rv-light::before {
+    inset-inline-end: -260px;
+  }
+  /* The record and what comes next fit between the shell's bars. */
+  .rv .rv-sheet:is([data-face='yes'], [data-face='no']) .rv-lines {
+    gap: 12px;
+  }
+  .rv .rv-then {
+    margin-block-start: 4px;
+  }
+  .rv .rv-sheet {
+    scroll-margin-block-start: 64px;
+  }
+}
+/* A short phone: the days are the question, so they come up to meet the eye. Nothing is left out. */
+@media (max-width: 719px) and (max-height: 780px) {
+  .rv.rv {
+    gap: 8px;
+  }
+  .rv .rv-sheet {
+    gap: 12px;
+    padding-block-start: 12px;
+  }
+  .rv .rv-sheet:is([data-face='ifyes'], [data-face='ifno']) .rv-top {
+    gap: 8px;
+  }
+  /* The amount stands across from its heading, on the same line, or under it when it is too long for that. */
+  .rv .rv-line[data-lead] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 12px;
+    margin-block-end: 6px;
+  }
+  .rv .rv-line[data-lead] dt {
+    align-self: center;
+    min-block-size: 32px;
+  }
+  .rv .rv-line[data-lead] dd {
+    display: contents;
+  }
+  .rv .rv-line[data-lead] dd > :not(.rv-amount) {
+    flex: 1 1 100%;
+  }
+  .rv .rv-when h3 {
+    margin-block: 2px 6px;
+  }
+  .rv :is(.rv-days, .rv-days > .contents) > button {
+    min-block-size: 52px;
+    padding-block: 5px;
+  }
+}
+/* Shorter still: the two answers already say which one is chosen, so their heading is only read aloud. */
+@media (max-width: 719px) and (max-height: 700px) {
+  .rv
+    .rv-sheet:is([data-face='ifyes'], [data-face='ifno']):not([data-dim])
+    .rv-top:has(.rv-answer)
+    h2 {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv .rv-line,
+  .rv .rv-seal,
+  .rv .rv-line dt i,
+  .rv .rv-state > span {
+    animation: none !important;
+  }
+  .rv .rv-light,
+  .rv .rv-answer > span,
+  .rv :is(.rv-days, .rv-days > .contents) > button {
+    transition: none;
+  }
+  .rv :is(.rv-days, .rv-days > .contents) > button:active:not(:disabled) {
+    scale: 1;
+  }
+}
+@media (forced-colors: active) {
+  .rv :is(.rv-days, .rv-days > .contents) > [aria-pressed='true'],
+  .rv .rv-answer [aria-checked='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+.rv .rv-who > div > .ap-bone {
+  display: block;
+}
+.rv .rv-who > div > .ap-bone + .ap-bone {
+  margin-block-start: 8px;
+}
+.rv .rv-blind {
+  font: var(--rv-head);
+}

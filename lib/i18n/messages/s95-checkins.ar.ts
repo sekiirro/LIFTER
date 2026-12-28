@@ -118,4 +118,5 @@ export const s95CheckinsAr = {
   's95.ci.durD': '{d}ي {h}س',
   's95.ci.durH': '{h}س {m}د',
   's95.ci.durM': '{m}د',
+  's95.ci.st.rejected': 'اترفضت',
 } as const;

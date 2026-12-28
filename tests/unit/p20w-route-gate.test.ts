@@ -229,6 +229,9 @@ describe('R-NOTFOUND-200 route gate (pure rules)', () => {
       for (const path of [
         '/workspaces',
         '/workforce/quality',
+        '/workforce/report',
+        '/workforce/strikes',
+        '/workforce/finalize',
         `/exercise-library/${ID}/edit`,
       ]) {
         expect(run(wo, path).status).toBe('not_found');
@@ -236,13 +239,7 @@ describe('R-NOTFOUND-200 route gate (pure rules)', () => {
       }
     });
     it('routes that render an inline state for WO are not gated', () => {
-      for (const path of [
-        '/payroll',
-        '/workforce/report',
-        '/workforce/strikes',
-        '/workforce/finalize',
-      ])
-        expect(run(wo, path).status).toBe('ok');
+      expect(run(wo, '/payroll').status).toBe('ok');
     });
   });
 

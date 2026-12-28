@@ -1,0 +1,1671 @@
+/* Making a link: one dialog in the optical middle of the window, over a page that has gone out of focus. */
+dialog.rx-dialog {
+  position: fixed;
+  /* A little above the true middle, where the eye takes the middle to be. */
+  inset: 0 0 5dvh;
+  display: flex;
+  flex-direction: column;
+  inline-size: min(600px, 100vw - 32px);
+  block-size: fit-content;
+  max-block-size: min(820px, 100dvh - 5dvh - 40px);
+  max-inline-size: none;
+  margin: auto;
+  padding: 0;
+  overflow: clip;
+  border: 0;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 12%, transparent),
+    0 2px 6px color-mix(in srgb, var(--cast) 6%, transparent),
+    0 24px 64px -12px color-mix(in srgb, var(--cast) 30%, transparent);
+  color: var(--label);
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+  transition:
+    opacity 170ms ease-out,
+    transform 200ms var(--out),
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+dialog.rx-dialog[data-wide] {
+  inline-size: min(940px, 100vw - 48px);
+}
+dialog.rx-dialog:not([open]) {
+  display: none;
+}
+dialog.rx-dialog[open] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms ease-out,
+    transform 440ms var(--out);
+}
+.rx-dialog.rx-dialog:focus-visible,
+.rx-side.rx-side:focus-visible {
+  outline: none;
+}
+@starting-style {
+  dialog.rx-dialog[open] {
+    opacity: 0;
+    transform: translateY(18px) scale(0.975);
+  }
+}
+.rx-dialog::backdrop {
+  background: color-mix(in srgb, var(--overlay) 62%, transparent);
+  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  backdrop-filter: blur(9px) saturate(1.15);
+  opacity: 0;
+  transition:
+    opacity 220ms ease-out,
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+.rx-dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: 320ms;
+}
+@starting-style {
+  .rx-dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rx-dialog::backdrop {
+    background: var(--overlay);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.rx-dialog[data-moving] > :not(.rx-last) {
+  inline-size: var(--hold, 100%);
+}
+.rx-dhead {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: none;
+  padding: 22px 16px 16px 26px;
+}
+.rx-dhead:dir(rtl) {
+  padding: 22px 26px 16px 16px;
+}
+.rx-dhead > .rx-icon {
+  margin-block-start: -4px;
+  margin-inline-start: -10px;
+}
+.rx-dhead > .rx-x {
+  margin-block-start: -5px;
+}
+.rx-dhead > div {
+  flex: 1;
+  min-inline-size: 0;
+  animation: rx-head-in 380ms var(--out);
+}
+@keyframes rx-head-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dir) * 14px));
+  }
+}
+.rx-dhead h2 {
+  font: var(--t-name);
+}
+.rx-dhead p {
+  margin-block-start: 1px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-body {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.rx-dialog[data-moving] .rx-body {
+  overflow: hidden;
+}
+.rx-room {
+  position: relative;
+}
+.rx-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 2px 26px 24px;
+}
+.rx-end {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  margin-block-start: auto;
+  padding: 14px 26px 20px;
+  background: var(--card);
+}
+/* What is under the foot fades instead of being cut. */
+.rx-end::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  block-size: 18px;
+  background: linear-gradient(0deg, var(--card), transparent);
+  pointer-events: none;
+}
+.rx-end > p,
+.rx-end-start {
+  flex: 1;
+  min-inline-size: 0;
+}
+.rx-end > p {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-end-start {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rx-make {
+  display: grid;
+}
+.rx-make > span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition:
+    opacity 160ms ease-out,
+    transform 260ms var(--out);
+}
+.rx-btn:not([data-busy]) .rx-make > :last-child {
+  opacity: 0;
+  transform: translateY(70%);
+}
+.rx-btn[data-busy] .rx-make > :first-child {
+  opacity: 0;
+  transform: translateY(-70%);
+}
+.rx-note-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-note-line > svg {
+  flex: none;
+}
+.rx-note-line > span {
+  flex: 1;
+}
+.rx-note-line[data-warn] {
+  padding: 9px 13px;
+  border-radius: var(--radius-xl);
+  background: color-mix(in oklab, var(--sys-orange) 12%, transparent);
+  color: var(--sys-orange-text);
+  font: var(--t-err);
+  animation: rx-rise 280ms var(--out);
+}
+.rx-note-line .rx-text-btn {
+  margin: -4px -6px;
+}
+
+/* A short window: closer to the edges, and closer together, before anything has to scroll. */
+@media (max-height: 800px) and (min-width: 768px) {
+  dialog.rx-dialog {
+    inset-block-end: 1.5dvh;
+    max-block-size: calc(98.5dvh - 24px);
+  }
+  .rx-dhead {
+    padding-block: 18px 12px;
+  }
+  .rx-step {
+    gap: 16px;
+    padding-block-end: 18px;
+  }
+  .rx-end {
+    padding-block: 10px 16px;
+  }
+  .rx-parts > li {
+    min-block-size: 45px;
+  }
+}
+
+/* -------------------------------------------------- choosing a package */
+.rx-step[data-step='pack'] {
+  padding: 0 0 12px;
+}
+.rx-packs {
+  --row: 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rx-packs:lang(ar) {
+  --row: 74px;
+}
+.rx-packs-find {
+  display: grid;
+  gap: 10px;
+  padding: 0 26px 10px;
+}
+.lrs .rx-packs-find .rx-find:has(> input:focus-visible) {
+  outline-offset: -2px;
+}
+.rx-packs-scroll[data-many] {
+  block-size: min(calc(var(--row) * 5.5 + 8px), 46dvh);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 10px calc(100% - 40px),
+    transparent
+  );
+}
+.rx-packs-list {
+  position: relative;
+  padding: 4px 14px;
+  outline: none;
+}
+.lrs .rx-packs-list:focus-visible {
+  outline: none;
+}
+/* One light, in the colour of the package it is on. It goes wherever the choice is about to be made. */
+.rx-packs-on {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline: 14px;
+  block-size: var(--row);
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(
+    100deg in oklab,
+    color-mix(in oklab, var(--ac) 13%, var(--card)),
+    color-mix(in oklab, var(--ac) 4%, var(--card))
+  );
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--ac) 58%, transparent),
+    0 8px 20px -10px color-mix(in oklab, var(--ac) 45%, transparent);
+  transform: translateY(calc(var(--at) * var(--row)));
+  transition:
+    transform 260ms var(--out),
+    box-shadow 260ms ease-out;
+  pointer-events: none;
+}
+.rx-packs-on:dir(rtl) {
+  background: linear-gradient(
+    -100deg in oklab,
+    color-mix(in oklab, var(--ac) 13%, var(--card)),
+    color-mix(in oklab, var(--ac) 4%, var(--card))
+  );
+}
+.rx-pack {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 22px;
+  align-items: center;
+  gap: 13px;
+  block-size: var(--row);
+  padding-inline: 13px 15px;
+  border-radius: var(--radius-2xl);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition: opacity 180ms ease-out;
+  animation: rx-rise 380ms var(--out) calc(var(--i) * 30ms + 90ms) backwards;
+}
+.rx-pack .rx-tile {
+  transition: scale 260ms var(--out);
+}
+.rx-pack[data-on] .rx-tile {
+  scale: 1.06;
+}
+.rx-pack:active .rx-tile {
+  scale: 0.96;
+}
+/* Chosen: the others step back while it gets ready to go. */
+.rx-packs-list[data-pressed] .rx-pack[aria-selected='false'] {
+  opacity: 0.38;
+}
+.rx-pack-name {
+  min-inline-size: 0;
+}
+.rx-pack-name > bdi {
+  display: inline-block;
+  max-inline-size: 100%;
+  overflow: hidden;
+  font: var(--t-row);
+  font-weight: 650;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.rx-pack-name mark {
+  border-radius: var(--radius-xs);
+  background: color-mix(in oklab, var(--tint-fill) 20%, transparent);
+  color: inherit;
+}
+.rx-pack-name small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-pack-name em {
+  color: var(--act, var(--tint-text));
+  color: var(--tint-text);
+  font-style: normal;
+  font-weight: 550;
+}
+.rx-pack .lrs-money {
+  font: var(--t-num);
+  font-variant-numeric: tabular-nums;
+}
+.rx-pack .lrs-money small {
+  color: var(--soft);
+  font-size: 12px;
+}
+.rx-radio {
+  display: block;
+  block-size: 22px;
+  color: var(--soft);
+}
+.rx-radio svg {
+  display: block;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rx-radio circle {
+  stroke: currentcolor;
+  stroke-width: 1.5;
+  stroke-opacity: 0.55;
+  transform-origin: center;
+  transition:
+    fill 160ms ease-out,
+    stroke 160ms ease-out;
+}
+.rx-radio path {
+  stroke: var(--on-tint);
+  stroke-width: 2.1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.rx-pack[data-on] .rx-radio circle {
+  stroke-opacity: 0.9;
+}
+.rx-radio[data-on] circle,
+.rx-pack[data-on] .rx-radio[data-on] circle {
+  fill: var(--tint-fill);
+  stroke: var(--tint-fill);
+  stroke-opacity: 1;
+}
+.rx-radio[data-on] path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 220ms cubic-bezier(0.65, 0, 0.35, 1) 40ms,
+    opacity 40ms linear 40ms;
+}
+.rx-none {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  block-size: min(calc(var(--row) * 5.5 + 8px), 46dvh);
+  font: var(--t-row);
+}
+.rx-keys {
+  display: flex;
+  gap: 16px;
+  padding: 10px 26px 6px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+@media (hover: none), (pointer: coarse) {
+  .rx-keys {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------- setting up the terms */
+.rx-chosen,
+.rx-pass {
+  position: relative;
+  border-radius: var(--radius-3xl);
+  background:
+    radial-gradient(
+      120% 160% at var(--lamp, 0%) 0%,
+      color-mix(in oklab, var(--ac) 19%, transparent),
+      transparent 62%
+    ),
+    color-mix(in oklab, var(--ac) 5%, var(--card));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ac) 17%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--on-tint) 60%, transparent),
+    0 10px 24px -18px color-mix(in oklab, var(--ac) 60%, transparent);
+}
+:is(.rx-chosen, .rx-pass):dir(rtl) {
+  --lamp: 100%;
+}
+:root[data-theme='dark'] :is(.rx-chosen, .rx-pass) {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ac) 26%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--on-tint) 8%, transparent);
+}
+.rx-chosen {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 13px;
+  inline-size: 100%;
+  padding: 14px 14px 14px 13px;
+  text-align: start;
+  transition: scale 160ms var(--out);
+}
+.rx-chosen > svg {
+  color: var(--soft);
+  transition: color 160ms ease-out;
+}
+.rx-chosen:active:not(:disabled) {
+  scale: 0.99;
+}
+.rx-chosen-name > bdi {
+  display: inline-block;
+  max-inline-size: 100%;
+  font: var(--t-card);
+  overflow-wrap: anywhere;
+}
+.rx-chosen small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-chosen-name small {
+  display: block;
+}
+.rx-chosen-price {
+  display: grid;
+  justify-items: end;
+  text-align: end;
+}
+.rx-price {
+  display: inline-flex;
+  align-items: baseline;
+  font: var(--t-name);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rx-price small,
+.rx-chosen .rx-price small {
+  color: var(--soft);
+  font: var(--t-help);
+  font-weight: 600;
+}
+.rx-pay {
+  display: grid;
+  gap: 10px;
+}
+.rx-pay-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rx-pay h3,
+.rx-msg h3,
+.rx-write h3,
+.rx-note > span {
+  font: var(--t-label);
+}
+.rx-pay-top small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-modes.rx-modes {
+  --seg-h: 38px;
+}
+.rx-cut {
+  flex: none;
+  fill: currentcolor;
+  opacity: 0.55;
+}
+.rx-seg-top .rx-cut {
+  color: var(--tint-text);
+  opacity: 1;
+}
+.rx-plan {
+  display: grid;
+  gap: 2px;
+}
+/* The price as one bar: a payment is a piece of it, and a cut can be dragged. */
+.rx-shares {
+  position: relative;
+  block-size: 14px;
+  margin-block: 12px 10px;
+}
+.rx-share {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--from) * 1%);
+  inline-size: calc(var(--size) * 1% - 3px);
+  min-inline-size: 3px;
+  border-radius: 4px;
+  background: color-mix(
+    in oklab,
+    var(--tint-fill) max(26%, 100% - var(--n) * 24%),
+    var(--card)
+  );
+  transition:
+    inset-inline-start 300ms var(--out),
+    inline-size 300ms var(--out);
+}
+.rx-share:first-child {
+  border-start-start-radius: 7px;
+  border-end-start-radius: 7px;
+}
+.rx-share[data-last] {
+  inline-size: calc(var(--size) * 1%);
+  border-start-end-radius: 7px;
+  border-end-end-radius: 7px;
+}
+@starting-style {
+  .rx-shares[data-live] > .rx-share.rx-share {
+    inset-inline-start: 100%;
+    inline-size: 0;
+  }
+}
+.rx-shares[data-held] .rx-share {
+  transition: none;
+}
+.rx-joint {
+  position: absolute;
+  inset-block: -13px;
+  inset-inline-start: calc(var(--from) * 1% - 1.5px);
+  inline-size: 32px;
+  margin-inline-start: -16px;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.rx-joint::before {
+  content: '';
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 50%;
+  inline-size: 8px;
+  margin-inline-start: -4px;
+  border-radius: var(--radius-capsule);
+  background: var(--on-tint);
+  box-shadow:
+    0 0 0 1px
+      color-mix(in srgb, var(--shadow-ink, var(--label)) 18%, transparent),
+    0 2px 5px color-mix(in srgb, var(--cast) 26%, transparent);
+  transition: scale 200ms var(--out);
+  animation: rx-pop-in 300ms var(--out);
+}
+.rx-shares:not([data-held]) .rx-joint {
+  transition: inset-inline-start 300ms var(--out);
+}
+.rx-joint[data-held]::before {
+  scale: 1.2 1.1;
+}
+.lrs .rx-joint:focus-visible {
+  outline: none;
+}
+.rx-joint:focus-visible::before {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+.rx-joint > span {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: calc(100% - 4px);
+  inset-inline: -200px;
+  inline-size: max-content;
+  margin-inline: auto;
+  display: flex;
+  gap: 1px;
+  overflow: clip;
+  border-radius: var(--radius-md);
+  color: var(--workspace-canvas);
+  font: var(--t-help);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transform: translateY(4px) scale(0.96);
+  transform-origin: 50% 100%;
+  transition:
+    opacity 125ms ease-out,
+    transform 180ms var(--out);
+  pointer-events: none;
+}
+.rx-joint > span > bdi {
+  padding: 4px 9px;
+  background: var(--label);
+  white-space: nowrap;
+}
+.rx-joint:is([data-held], :focus-visible) > span {
+  opacity: 1;
+  transform: none;
+}
+/* The payments in the order they are due, on one line. */
+.rx-parts {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto 34px;
+  column-gap: 10px;
+}
+.rx-parts > li {
+  position: relative;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 48px;
+}
+.rx-parts:not(:has([data-bin])) {
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+}
+.rx-parts > li > i {
+  position: relative;
+  z-index: 1;
+  inline-size: 12px;
+  block-size: 12px;
+  margin-inline: 1px;
+  border: 3px solid
+    color-mix(
+      in oklab,
+      var(--tint-fill) max(26%, 100% - var(--n) * 24%),
+      var(--card)
+    );
+  border-radius: 50%;
+  background: var(--card);
+}
+.rx-parts > li:first-child > i {
+  background: var(--tint-fill);
+}
+.rx-parts > li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(50% + 8px) calc(-50% + 8px);
+  inset-inline-start: 6.25px;
+  inline-size: 1.5px;
+  background: color-mix(in srgb, var(--label) 16%, transparent);
+}
+.rx-parts .lrs-amount {
+  justify-self: start;
+  margin: 0;
+  padding: 6px 11px;
+  font: var(--t-num);
+  font-variant-numeric: tabular-nums;
+}
+.rx-parts[data-many] .lrs-amount {
+  background: var(--sunk);
+}
+.rx-parts:not([data-many]) .lrs-amount {
+  padding-inline: 0;
+}
+.rx-parts .lrs-amount small {
+  color: color-mix(in srgb, var(--label) 72%, var(--card));
+  font: var(--t-help);
+  font-weight: 600;
+}
+.rx-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--soft);
+  font: var(--t-help);
+  white-space: nowrap;
+}
+.rx-due > [aria-hidden]:nth-child(3),
+.rx-from {
+  display: none;
+}
+.rx-days {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-lg);
+  background: var(--sunk);
+  overflow: clip;
+}
+.rx-days button {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  color: var(--soft);
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out;
+}
+.rx-days button:active > svg {
+  scale: 0.8;
+}
+.rx-days button > svg {
+  transition: scale 160ms var(--out);
+}
+.rx-days input {
+  inline-size: 38px;
+  outline: none;
+  background: none;
+  color: var(--label);
+  font: var(--t-go);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.rx-days:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--ring);
+}
+.lrs .rx-days input:focus-visible {
+  outline: none;
+}
+/* Clear enough to find, red only when it is about to be used. */
+.rx-icon[data-bin] {
+  color: color-mix(in srgb, var(--label) 72%, transparent);
+}
+.rx-bin {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rx-bin > :last-child {
+  transform-origin: 14px 5px;
+  transition: transform 240ms var(--out);
+}
+.rx-icon[data-bin]:focus-visible {
+  color: var(--sys-red-text);
+}
+.rx-icon[data-bin]:active:not(:disabled) {
+  background: color-mix(in oklab, var(--sys-red) 22%, transparent);
+  color: var(--sys-red-text);
+}
+.rx-plan-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 40px;
+  padding-inline-start: 2px;
+}
+.rx-plan-end small {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-plan-end small svg {
+  color: var(--sys-green-text);
+}
+.rx-note {
+  display: grid;
+  gap: 8px;
+}
+.rx-note > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rx-note small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-note input,
+.rx-write-top input {
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: var(--radius-xl);
+  outline: none;
+  background: var(--sunk);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  color: var(--label);
+  font: var(--t-body);
+  transition:
+    background-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+.rx-note input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+:is(.rx-note, .rx-write-top) input:focus {
+  background: color-mix(in oklab, var(--tint-fill) 4%, var(--card));
+  box-shadow: inset 0 0 0 1.5px var(--tint-fill);
+}
+.lrs :is(.rx-note, .rx-write-top label):has(> input:focus-visible),
+.lrs :is(.rx-note, .rx-write-top) input:focus-visible {
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rx-chosen:hover:not(:disabled) > svg {
+    color: var(--label);
+  }
+  .rx-joint:hover::before {
+    scale: 1.15 1.06;
+  }
+  .rx-days button:hover {
+    background: var(--sunk);
+    color: var(--label);
+  }
+  .rx-parts[data-many] .lrs-amount:hover {
+    background: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+  .rx-icon[data-bin]:hover:not(:active) {
+    background: color-mix(in oklab, var(--sys-red) 12%, transparent);
+    color: var(--sys-red-text);
+  }
+  .rx-icon[data-bin]:hover .rx-bin > :last-child {
+    transform: translateY(-1.4px) rotate(11deg);
+  }
+}
+
+/* -------------------------------------------------------------- the link */
+.rx-step[data-step='ready'] {
+  gap: 18px;
+}
+.rx-pass {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  overflow: clip;
+}
+/* Made: light crosses it once, with the letters. */
+.rx-pass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    color-mix(in oklab, var(--ac) 24%, transparent) 50%,
+    transparent 68%
+  );
+  transform: translateX(-100%);
+  animation: rx-sheen 950ms var(--drawer) 120ms;
+  pointer-events: none;
+}
+@keyframes rx-sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+.rx-pass-top {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+.rx-pass-name > bdi {
+  display: inline-block;
+  max-inline-size: 100%;
+  font: var(--t-card);
+  overflow-wrap: anywhere;
+}
+.rx-pass-name small {
+  display: block;
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-help);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rx-pass-ends {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+/* The address sits in the card like a key in its field. */
+.rx-url {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 7px 10px 14px;
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--ac) 16%, var(--hair)),
+    inset 0 1px 3px color-mix(in srgb, var(--cast) 7%, transparent);
+}
+.rx-url:dir(rtl) {
+  flex-direction: row-reverse;
+}
+:root[data-theme='dark'] .rx-url {
+  background: color-mix(in srgb, var(--bg) 46%, var(--card));
+}
+.rx-url-says {
+  position: relative;
+  flex: 1;
+  min-inline-size: 0;
+  border-radius: var(--radius-md);
+}
+.rx-url-says > span:first-child {
+  display: block;
+  color: var(--soft);
+  font: var(--t-host);
+}
+.rx-token {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 0.6em);
+  color: var(--label);
+  font: var(--t-code);
+  user-select: all;
+}
+.rx-token > i {
+  display: grid;
+  place-items: center;
+  block-size: 28px;
+  font-style: normal;
+  transition: color 180ms ease-out;
+}
+.rx-token > [data-is='mix'] {
+  color: var(--act);
+  transition: none;
+}
+.rx-token > [data-is='dot']::before {
+  content: '';
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) 56%, transparent);
+}
+.rx-take {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.rx-take .rx-btn {
+  min-block-size: 44px;
+}
+.rx-take .rx-btn:not([data-main]) {
+  background: color-mix(in oklab, var(--ac) 10%, var(--card));
+}
+
+/* ----------------------------------------------------------- the message */
+.rx-msg {
+  display: grid;
+  gap: 10px;
+}
+.rx-msg-top,
+.rx-msg-acts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rx-msg-acts {
+  justify-content: flex-start;
+  gap: 18px;
+}
+.rx-which {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rx-which button {
+  min-block-size: 32px;
+  max-inline-size: 220px;
+  padding-inline: 13px;
+  border-radius: var(--radius-capsule);
+  background: var(--sunk);
+  color: color-mix(in srgb, var(--soft) 84%, var(--label));
+  font: var(--t-item);
+  transition:
+    scale 160ms var(--out),
+    background-color 180ms ease-out,
+    color 180ms ease-out;
+}
+.rx-which bdi {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rx-which button:active {
+  scale: 0.96;
+}
+.rx-which [aria-checked='true'] {
+  background: color-mix(in oklab, var(--tint-fill) 12%, transparent);
+  color: var(--tint-text);
+}
+.rx-which [data-new] {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  padding: 0;
+}
+/* A message, as it will stand in the client's chat. */
+.rx-says {
+  position: relative;
+  padding: 13px 16px 14px;
+  border-radius: 18px;
+  border-end-start-radius: 5px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 0.5px var(--hair);
+}
+.rx-says > p {
+  font: var(--t-body);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.rx-says b {
+  font-weight: 600;
+}
+.rx-says b[data-var='plan'] {
+  font-weight: inherit;
+}
+.rx-says-link {
+  display: inline-block;
+  max-inline-size: 100%;
+  color: var(--tint-text);
+  font: var(--t-host);
+  overflow-wrap: anywhere;
+}
+.rx-safe {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  animation: rx-rise 320ms var(--out);
+}
+.rx-safe svg {
+  flex: none;
+  color: var(--sys-orange-text);
+}
+.rx-safe[data-safe] svg {
+  color: var(--sys-green-text);
+}
+/* The last word: red when the address is about to be lost, green when it is held. One piece in two moods. The colour
+   itself is what changes, so going from one to the other passes through everything it paints. */
+@property --rx-mood {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+.rx-last {
+  --rx-mood: var(--sys-red);
+  --rx-mood-ink: var(--sys-red-text);
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  flex: none;
+  align-items: center;
+  gap: 2px 14px;
+  margin: 0 14px 14px;
+  padding: 16px;
+  border-radius: var(--radius-2xl);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--rx-mood) 11%, var(--card)),
+    color-mix(in oklab, var(--rx-mood) 6%, var(--card))
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--rx-mood) 32%, transparent),
+    inset 0 12px 28px -20px color-mix(in oklab, var(--rx-mood) 60%, transparent),
+    0 10px 24px -16px color-mix(in oklab, var(--rx-mood) 42%, transparent);
+  transition: --rx-mood 420ms ease-out;
+  animation: rx-last-in 420ms var(--out);
+}
+.rx-last[data-mood='held'] {
+  --rx-mood: var(--sys-green);
+  --rx-mood-ink: var(--sys-green-text);
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+@keyframes rx-last-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.rx-last > svg {
+  overflow: visible;
+  fill: none;
+  stroke: var(--rx-mood-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rx-last > svg > circle:first-child {
+  fill: color-mix(in oklab, var(--rx-mood) 16%, var(--card));
+  stroke: none;
+}
+.rx-last > svg > circle:nth-child(2) {
+  display: none;
+}
+/* They stand together, then let go. */
+.rx-last > svg > g:nth-of-type(1) {
+  --from: 3px;
+  transform: translateX(-1.5px);
+  animation: rx-half 520ms cubic-bezier(0.34, 1.2, 0.5, 1) 220ms backwards;
+}
+.rx-last > svg > g:nth-of-type(2) {
+  --from: -3px;
+  transform: translateX(1.5px);
+  animation: rx-half 520ms cubic-bezier(0.34, 1.2, 0.5, 1) 220ms backwards;
+}
+@keyframes rx-half {
+  from {
+    transform: translateX(var(--from));
+  }
+}
+.rx-last [data-gap] {
+  stroke-width: 1.8;
+  transform-origin: 22px 22px;
+  animation: rx-spark 360ms var(--out) 330ms backwards;
+}
+@keyframes rx-spark {
+  from {
+    opacity: 0;
+    transform: scaleY(0.6);
+  }
+}
+.rx-last :is([data-bar], [data-tick]) {
+  display: none;
+}
+/* Held: the same halves come together, the bar closes them, and the check is set on it. */
+.rx-last[data-mood='held'] > svg {
+  & > g:nth-of-type(1) {
+    --from: -5px;
+    transform: translateX(0.6px);
+    animation: rx-half 420ms cubic-bezier(0.34, 1.45, 0.5, 1) 60ms backwards;
+  }
+  & > g:nth-of-type(2) {
+    --from: 5px;
+    transform: translateX(-0.6px);
+    animation: rx-half 420ms cubic-bezier(0.34, 1.45, 0.5, 1) 60ms backwards;
+  }
+  & > [data-gap] {
+    display: none;
+  }
+  & > [data-bar] {
+    display: block;
+    stroke-dasharray: 1;
+    animation: rx-draw 240ms var(--out) 230ms backwards;
+  }
+  /* A ring of light leaves it once, as they meet. */
+  & > circle:nth-child(2) {
+    display: block;
+    stroke-width: 1.5;
+    opacity: 0;
+    transform-origin: center;
+    animation: rx-ring 720ms var(--out) 240ms;
+  }
+  & > [data-tick] {
+    display: block;
+    transform-origin: 35px 35px;
+    animation: rx-tick 380ms cubic-bezier(0.34, 1.45, 0.5, 1) 340ms backwards;
+  }
+  & > [data-tick] > circle {
+    fill: var(--rx-mood-ink);
+    stroke: color-mix(in oklab, var(--rx-mood) 8%, var(--card));
+    stroke-width: 2.5;
+  }
+  & > [data-tick] > path {
+    stroke: var(--card);
+    stroke-width: 2.1;
+    stroke-dasharray: 1;
+    animation: rx-draw 260ms cubic-bezier(0.65, 0, 0.35, 1) 460ms backwards;
+  }
+}
+@keyframes rx-draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@keyframes rx-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+@keyframes rx-tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+.rx-last[data-mood='held'] > div {
+  animation: rx-rise 340ms var(--out) 60ms backwards;
+}
+.rx-last strong {
+  display: block;
+  font: var(--t-card);
+  text-wrap: balance;
+}
+.rx-last p {
+  color: color-mix(in srgb, var(--label) 78%, var(--card));
+  font: var(--t-help);
+}
+.rx-last > .rx-btn {
+  min-inline-size: 84px;
+  /* The colour it takes is already moving. */
+  transition: scale 160ms var(--out);
+  background: color-mix(in oklab, var(--rx-mood) 20%, var(--card));
+  color: var(--rx-mood-ink);
+}
+.rx-last-acts {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 8px;
+  padding-block-start: 14px;
+}
+.rx-last-acts > :first-child {
+  margin-inline: -4px auto;
+}
+.rx-text-btn[data-danger] {
+  color: var(--sys-red-text);
+}
+.rx-last-acts .rx-btn:not([data-main]) {
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+}
+.rx-msg {
+  transition: opacity 260ms ease-out;
+}
+.rx-dialog:has([data-mood='lost']) .rx-msg {
+  opacity: 0.4;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rx-text-btn[data-danger]:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--sys-red) 13%, transparent);
+  }
+  .rx-last > .rx-btn:hover {
+    background: color-mix(in oklab, var(--rx-mood) 30%, var(--card));
+  }
+}
+@media (max-width: 767px) {
+  .rx-last {
+    margin: 0 10px calc(10px + env(safe-area-inset-bottom));
+  }
+  .rx-last > .rx-btn {
+    grid-column: 1 / -1;
+    min-block-size: 44px;
+    margin-block-start: 12px;
+  }
+  .rx-last-acts {
+    flex-wrap: wrap;
+  }
+  .rx-last-acts > .rx-btn {
+    flex: 1;
+  }
+  .rx-last-acts > .rx-btn[data-main] {
+    flex: 1.6;
+  }
+  .rx-last-acts > :first-child {
+    flex: 1 0 100%;
+    order: 3;
+    justify-content: center;
+    margin: 0;
+  }
+}
+
+/* writing it */
+.rx-write {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 14px 26px;
+}
+.rx-write-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rx-write-top label {
+  flex: 1;
+  min-inline-size: 0;
+}
+.rx-write-top input {
+  inline-size: 100%;
+  min-block-size: 38px;
+  font: var(--t-label);
+}
+.rx-write-view {
+  display: none;
+}
+.rx-write-area {
+  display: grid;
+  gap: 14px;
+  grid-column: 1;
+  align-content: start;
+}
+.rx-editor {
+  min-block-size: 232px;
+  max-block-size: 40dvh;
+  padding: 14px 16px;
+  overflow: hidden auto;
+  border-radius: var(--radius-2xl);
+  outline: none;
+  background: var(--sunk);
+  box-shadow: inset 0 0 0 1.5px transparent;
+  font: var(--t-body);
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  scrollbar-width: thin;
+  transition:
+    background-color 180ms ease-out,
+    box-shadow 180ms ease-out;
+}
+.lrs .rx-editor:focus-visible,
+.rx-editor:focus {
+  outline: none;
+  background: color-mix(in oklab, var(--tint-fill) 3%, var(--card));
+  box-shadow: inset 0 0 0 1.5px var(--tint-fill);
+}
+.rx-chip {
+  display: inline-block;
+  padding: 0 8px;
+  margin-inline: 1px;
+  border-radius: 7px;
+  background: color-mix(in oklab, var(--tint-fill) 13%, var(--card));
+  color: var(--tint-text);
+  font: var(--t-item);
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: default;
+  user-select: all;
+  white-space: nowrap;
+}
+.rx-chip[data-var='link'] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.rx-chip.rx-fly {
+  line-height: 1.6;
+}
+.rx-vars {
+  display: grid;
+  gap: 9px;
+}
+.rx-vars > p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 10px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.rx-vars > p b {
+  color: var(--label);
+  font: var(--t-label);
+}
+.rx-vars > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rx-vars button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding-inline: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--label) 13%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent);
+  color: var(--label);
+  font: var(--t-item);
+  transition:
+    scale 160ms var(--out),
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.rx-vars button svg {
+  color: var(--tint-text);
+}
+.rx-vars button:active {
+  scale: 0.95;
+}
+.rx-vars [data-used] {
+  color: var(--soft);
+}
+.rx-write-see {
+  align-self: start;
+  display: grid;
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-content: start;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-3xl);
+  background:
+    radial-gradient(
+      110% 70% at 50% 0%,
+      color-mix(in oklab, var(--tint-fill) 13%, transparent),
+      transparent 70%
+    ),
+    color-mix(in oklab, var(--tint-fill) 4%, var(--card));
+}
+.rx-write-see h3 {
+  padding: 4px 4px 0;
+}
+.rx-write-see .rx-says {
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rx-which button:hover {
+    color: var(--label);
+  }
+  .rx-vars button:hover {
+    background: color-mix(in oklab, var(--tint-fill) 7%, var(--card));
+  }
+}
+
+/* --------------------------------------------- a sheet the thumb can reach */
+@media (max-width: 767px) {
+  dialog.rx-dialog.rx-dialog {
+    inset: auto 0 0;
+    inline-size: 100%;
+    max-block-size: calc(100dvh - 24px - env(safe-area-inset-top));
+    margin: 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+    opacity: 1;
+    transform: translateY(100%);
+    transition:
+      transform 300ms var(--drawer),
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
+  }
+  dialog.rx-dialog.rx-dialog[open] {
+    transform: none;
+    transition: transform 460ms var(--drawer);
+  }
+  dialog.rx-dialog[open][data-pull] {
+    transition: none;
+  }
+  @starting-style {
+    dialog.rx-dialog.rx-dialog[open] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+  }
+  .rx-dhead,
+  .rx-dhead:dir(rtl) {
+    padding: 22px 8px 12px 18px;
+    touch-action: none;
+  }
+  .rx-dhead:dir(rtl) {
+    padding: 22px 18px 12px 8px;
+  }
+  .rx-dhead::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline: calc(50% - 18px);
+    block-size: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--label) 20%, transparent);
+  }
+  .rx-dhead > :is(.rx-icon, .rx-x) {
+    margin-block-start: -9px;
+  }
+  .rx-step {
+    padding-inline: 16px;
+  }
+  .rx-step[data-step='pack'] {
+    padding: 0 0 calc(12px + env(safe-area-inset-bottom));
+  }
+  .rx-packs,
+  .rx-packs:lang(ar) {
+    --row: 68px;
+  }
+  .rx-packs:lang(ar) {
+    --row: 76px;
+  }
+  .rx-packs-find {
+    padding-inline: 16px;
+  }
+  .rx-packs-list {
+    padding-inline: 8px;
+  }
+  .rx-packs-on {
+    inset-inline: 8px;
+  }
+  .rx-packs-scroll[data-many] {
+    block-size: min(calc(var(--row) * 6.5 + 8px), 54dvh);
+  }
+  .rx-end {
+    flex-wrap: wrap;
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+  .rx-end > p,
+  .rx-end-start {
+    flex: 1 1 100%;
+  }
+  .rx-end > .rx-btn {
+    flex: 1;
+  }
+  .rx-end > .rx-btn[data-main] {
+    flex: 2;
+  }
+  .rx-take .rx-btn {
+    min-block-size: 50px;
+  }
+  .rx-pass-top {
+    row-gap: 8px;
+  }
+  .rx-pass-ends {
+    grid-column: 1 / -1;
+  }
+  .rx-modes.rx-modes {
+    --seg-h: 42px;
+  }
+  .rx-modes .rx-cut {
+    display: none;
+  }
+  .rx-parts > li {
+    gap: 8px;
+    min-block-size: 54px;
+  }
+  .rx-parts .rx-icon {
+    margin-inline: -3px;
+  }
+  .rx-parts .lrs-amount {
+    min-block-size: 44px;
+    padding-block: 0;
+    align-items: center;
+  }
+  .rx-parts .lrs-amount input {
+    min-block-size: 44px;
+  }
+  .rx-days button {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .rx-due:has(.rx-days) > :nth-child(2) {
+    display: none;
+  }
+  .rx-due > [aria-hidden]:nth-child(3),
+  .rx-from {
+    display: inline;
+  }
+  .rx-from {
+    color: var(--soft);
+    font: var(--t-help);
+  }
+  .rx-joint {
+    inset-block: -15px;
+    inline-size: 44px;
+    margin-inline-start: -22px;
+  }
+  .rx-joint::before {
+    inset-block: 10px;
+  }
+  .rx-which button,
+  .rx-vars button {
+    min-block-size: 44px;
+  }
+  .rx-which [data-new] {
+    inline-size: 44px;
+  }
+  .rx-msg-acts > .rx-btn {
+    flex: 1;
+  }
+  /* One side at a time: writing, or what comes out of it. */
+  .rx-write {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rx-write-top {
+    flex-wrap: wrap;
+  }
+  .rx-write-top label {
+    flex: 1 1 100%;
+  }
+  .rx-write-top > .rx-seg {
+    flex: 1;
+  }
+  .rx-write-top .rx-seg-row > * {
+    flex: 1;
+  }
+  .rx-write-view {
+    display: block;
+  }
+  .rx-write-see {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .rx-write[data-view='write'] .rx-write-see > :not(.rx-note-line),
+  .rx-write[data-view='read'] .rx-write-area {
+    display: none;
+  }
+  .rx-write[data-view='write'] .rx-write-see {
+    padding: 0;
+    background: none;
+  }
+  .rx-editor {
+    min-block-size: 200px;
+    max-block-size: 34dvh;
+  }
+}

@@ -1,0 +1,436 @@
+/* Seats. The line is drawn to scale; the handle on it is the limit. */
+.st-seats {
+  display: grid;
+  gap: 16px;
+}
+.st-capacity,
+.st-staff {
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.st-capacity {
+  display: grid;
+  --gap: 20px;
+  gap: var(--gap);
+  padding: 18px 24px 36px;
+}
+.st-capacity > header,
+.st-staff > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.st-capacity .st-seg {
+  margin-inline-start: auto;
+}
+.st-capacity-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px 48px;
+}
+.st-capacity-n {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  flex: 1 1 320px;
+  margin-inline-start: -2px;
+}
+.st-capacity-say {
+  max-inline-size: 52ch;
+  min-block-size: 44px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.st-capacity:lang(ar) .st-capacity-say {
+  min-block-size: 56px;
+}
+.st-capacity[data-over] .st-capacity-say {
+  color: var(--sys-orange-text);
+}
+.st-endless {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 50px;
+  font: var(--t-section);
+}
+.st-capacity dl {
+  display: flex;
+  gap: 36px;
+}
+.st-capacity dl > div {
+  min-inline-size: 104px;
+}
+.st-capacity dt {
+  color: var(--soft);
+  font: var(--t-label);
+}
+/* Each figure wears the colour of its stretch of the line. */
+.st-capacity [data-k='used'] .st-fig {
+  color: var(--tint-text);
+}
+.st-capacity [data-k='way'] .st-fig {
+  color: var(--sys-indigo-text);
+}
+.st-capacity dd:not(.st-fig) {
+  min-block-size: 20px;
+  color: var(--soft);
+  font: var(--t-compact);
+}
+.st-capacity [data-over] .st-fig {
+  color: var(--sys-orange-text);
+}
+
+.st-line {
+  position: relative;
+  block-size: 64px;
+  margin-block-start: 8px;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.st-line[data-open] {
+  cursor: default;
+}
+.st-line > span {
+  position: absolute;
+  inset-block: 0;
+  transition:
+    inset-inline-start 280ms var(--in),
+    inline-size 280ms var(--in),
+    opacity 160ms var(--in);
+}
+.st-line[data-drag] > span {
+  transition: none;
+}
+.st-line::before {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(50% - 1px);
+  inset-inline: 0;
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--fill-3);
+}
+.st-line-room {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--label) 5%, var(--card));
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+/* No limit: the ground simply goes on. */
+.st-line[data-open] .st-line-room {
+  box-shadow: none;
+  mask-image: linear-gradient(90deg, black 55%, transparent);
+}
+.st-line[data-open]:dir(rtl) .st-line-room {
+  mask-image: linear-gradient(270deg, black 55%, transparent);
+}
+.st-line-in {
+  --end: 4px;
+  z-index: 1;
+  min-inline-size: 8px;
+  cursor: default;
+}
+.st-line-in > .st-crowd > button:first-of-type {
+  border-start-start-radius: 14px;
+  border-end-start-radius: 14px;
+}
+.st-line-way {
+  background: color-mix(in oklab, var(--c-pending) 34%, var(--card));
+}
+[data-theme='dark'] .st-line-way {
+  background: color-mix(in oklab, var(--c-pending) 62%, var(--card));
+}
+.st-line-new {
+  display: grid;
+  place-items: center;
+  border-start-end-radius: 14px;
+  border-end-end-radius: 14px;
+  background: color-mix(in oklab, var(--tint-fill) 13%, transparent);
+  color: var(--tint-text);
+  font: var(--t-go);
+  font-variant-numeric: tabular-nums;
+}
+/* Taken away: the ground is gone, only its number is left. */
+.st-line-new[data-less] {
+  /* On a narrow line the number would sit under the handle, so it stands above. */
+  overflow: visible;
+  white-space: nowrap;
+  background: none;
+  color: var(--sys-orange-text);
+}
+/* Over the limit: the people are still there, seen through the hatch. */
+.st-line-over {
+  z-index: 1;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+  background: repeating-linear-gradient(
+    -55deg,
+    var(--sys-orange) 0 5px,
+    var(--card) 5px 9px
+  );
+  pointer-events: none;
+}
+.st-line-was {
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  background: var(--label-3);
+}
+.st-line-was[data-off] {
+  opacity: 0;
+  transition:
+    inset-inline-start 320ms var(--in),
+    opacity 140ms linear 200ms;
+}
+.st-line-was small {
+  opacity: 0;
+  transition: opacity 120ms linear;
+}
+.st-line-was:not([data-off]) small[data-show] {
+  opacity: 1;
+}
+.st-line-was small {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  color: var(--soft);
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.st-line-was:dir(rtl) small {
+  translate: 50% 0;
+}
+.st-line-grip {
+  z-index: 2;
+  display: grid;
+  place-content: center;
+  inline-size: 44px;
+  margin-inline-start: -22px;
+  border-radius: 12px;
+  cursor: grab;
+}
+.st-line[data-drag] .st-line-grip {
+  cursor: grabbing;
+}
+.st-line-grip:focus-visible {
+  outline: none;
+}
+.st-line-grip i {
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 80px;
+  border-radius: 9px;
+  background: var(--label);
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 8px 18px -6px color-mix(in srgb, var(--cast) 50%, transparent);
+  color: var(--bg);
+  transition: scale 180ms var(--in);
+}
+.st-line-grip:focus-visible i {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 3px;
+}
+.st-line[data-drag] .st-line-grip i {
+  scale: 1.08 1.05;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-staff-people:hover {
+    background: var(--fill-4);
+  }
+  .st-line-grip:hover i {
+    scale: 1.06 1.03;
+  }
+}
+
+.st-links-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  /* Closed, it takes back the gap above it as well. */
+  margin-block-start: calc(var(--gap) * -1);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms var(--in),
+    margin-block-start 260ms var(--in),
+    opacity 120ms linear,
+    visibility 260ms;
+}
+.st-links-fold[data-open] {
+  grid-template-rows: 1fr;
+  margin-block-start: 0;
+  visibility: visible;
+  opacity: 1;
+}
+.st-links-fold > div {
+  min-block-size: 0;
+  overflow: hidden;
+}
+.st-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--soft);
+  font: var(--t-compact);
+  text-wrap: pretty;
+}
+.st-links svg {
+  flex: none;
+  color: var(--sys-orange-text);
+}
+.st-links[data-on] svg {
+  color: var(--sys-green-text);
+}
+
+.st-seats-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.st-staff {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  padding: 18px 24px 14px;
+}
+.st-staff > header > :last-child {
+  margin-inline-start: auto;
+}
+.st-staff-open {
+  block-size: 32px;
+  color: var(--soft);
+}
+.st-staff-people {
+  justify-self: start;
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border-radius: 28px;
+  transition: background-color 140ms var(--in);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-block-size: 40px;
+}
+.st-staff-people > span {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+}
+.st-staff-people > span[data-over] {
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--sys-orange);
+}
+.st-staff-people > .st-staff-free {
+  background: var(--fill-4);
+  box-shadow: inset 0 0 0 1.5px var(--label-3);
+}
+.st-staff-more {
+  color: var(--soft);
+  font: var(--t-go);
+}
+.st-staff footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.st-staff footer p {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.st-staff footer p[data-tight] {
+  color: var(--sys-orange-text);
+}
+.st-switch {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
+  min-block-size: 44px;
+  border-radius: var(--radius-lg);
+  color: var(--soft);
+  font: var(--t-compact);
+}
+.st-dock-list {
+  display: grid;
+  font-weight: 450;
+}
+.st-dock-list b {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-btn[data-danger] {
+  background: var(--destructive-fill);
+  color: var(--on-tint);
+}
+@media (max-width: 1240px) {
+  .st-capacity dl {
+    gap: 24px;
+  }
+}
+@media (max-width: 1023px) {
+  .st-seats,
+  .st-seats-two {
+    gap: 14px;
+  }
+  .st-seats-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-capacity {
+    --gap: 16px;
+    padding: 16px;
+  }
+  .st-capacity > header {
+    flex-wrap: wrap;
+  }
+  .st-capacity-n {
+    justify-items: center;
+    text-align: center;
+  }
+  .st-capacity-say {
+    min-block-size: 48px;
+  }
+  /* The line comes straight under the number it draws, clear of the dock. */
+  .st-capacity-set {
+    display: contents;
+  }
+  .st-capacity > .st-line {
+    margin-block: 18px 24px;
+  }
+  .st-capacity > .st-links-fold {
+    order: 2;
+  }
+  .st-capacity dl {
+    order: 1;
+    flex: 1 1 100%;
+    gap: 12px;
+  }
+  .st-capacity dl > div {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .st-staff {
+    padding: 14px 16px 10px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .st-line-new[data-less] b {
+    position: absolute;
+    inset-block-end: calc(100% + 9px);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+  }
+  .st-line-new[data-less]:dir(rtl) b {
+    translate: 50% 0;
+  }
+}

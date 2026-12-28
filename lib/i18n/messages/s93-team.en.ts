@@ -113,4 +113,7 @@ export const s93TeamEn = {
   's93.checkins.resultLabel': 'Check-in review queue',
   's93.checkins.contact': 'Contact',
   's93.checkins.disputesTitle': 'Follow-up disputes',
+  's93.checkins.reject': 'Reject',
+  's93.checkins.rejected': 'Rejected',
+  's93.checkins.rejectedReason': 'The platform owner rejected this follow-up:',
 } as const;

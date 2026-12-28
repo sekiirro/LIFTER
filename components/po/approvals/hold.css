@@ -1,0 +1,212 @@
+/* Hold to decide. The button fills with a deeper shade of itself, so the words on it only ever get easier to read. */
+.hd {
+  --full: color-mix(in oklab, var(--tint-fill) 77%, var(--shade));
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.hd.ap-stop {
+  --full: color-mix(in oklab, var(--sys-red-text) 75%, var(--label));
+}
+.hd-fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--full);
+  /* A thin light on the front edge, so it reads as something moving and not as a second button. */
+  box-shadow: inset -2px 0 0 color-mix(in srgb, currentcolor 46%, transparent);
+  visibility: hidden;
+}
+.hd-fill:dir(rtl) {
+  box-shadow: inset 2px 0 0 color-mix(in srgb, currentcolor 46%, transparent);
+}
+.hd:is([data-busy], [data-won]) > .hd-fill {
+  box-shadow: none;
+}
+/* Always fully there while it moves, so no frame is hard to read. */
+.hd-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  animation: hd-text 200ms var(--in);
+}
+@keyframes hd-text {
+  from {
+    transform: translateY(5px);
+  }
+}
+/* From one way of working to the other: the old words rise out, the new ones come up in their place. */
+.hd-was {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-inline: 10px;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: hd-was 170ms ease-out;
+}
+@keyframes hd-was {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(-9px);
+  }
+}
+.hd-text[data-swap] {
+  animation: hd-swap 280ms 70ms var(--in) backwards;
+}
+@keyframes hd-swap {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+    transform: translateY(10px);
+  }
+}
+/* It gives the moment it is touched, and springs back when it is done. */
+.hd[data-phase='holding'] {
+  scale: 0.965;
+  transition: scale 110ms ease-out;
+}
+.hd[data-phase='armed'] {
+  scale: 0.985;
+}
+.hd[data-phase='sent'] {
+  scale: 1;
+  transition: scale 420ms cubic-bezier(0.34, 1.7, 0.5, 1);
+}
+.hd[data-won] {
+  overflow: visible;
+  animation: hd-ring 620ms ease-out;
+}
+@keyframes hd-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--full) 52%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 14px color-mix(in srgb, var(--full) 0%, transparent);
+  }
+}
+.hd-seal {
+  flex: none;
+  inline-size: 23px;
+  block-size: 23px;
+  margin-inline-start: -4px;
+  animation: jr-stamp 320ms cubic-bezier(0.3, 0.9, 0.3, 1) backwards;
+}
+.hd-seal > :first-child {
+  fill: currentcolor;
+}
+.hd-seal > :last-child {
+  fill: none;
+  stroke: var(--full);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: jr-draw 260ms 170ms ease-out backwards;
+}
+
+/* Under the button, so the button never moves away from the finger. */
+.hd-says {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  grid-column: 3 / -1;
+  gap: 0 10px;
+  padding-block-start: 6px;
+  color: var(--strong);
+  font: var(--t-meta);
+}
+.hd-says:empty {
+  position: absolute;
+}
+.hd-says > * {
+  animation: ar-said 180ms ease-out backwards;
+}
+/* All the wordings lie in one cell. Only one is seen, and the widest one sets the room. */
+.hd-says > .hd-same {
+  display: grid;
+  justify-items: start;
+  text-align: start;
+}
+.hd-same > * {
+  grid-area: 1 / 1;
+}
+.hd-same > i {
+  visibility: hidden;
+  font-style: normal;
+}
+.hd-same > i::before {
+  content: attr(data-x);
+}
+.hd-same > span {
+  animation: ar-said 200ms ease-out backwards;
+}
+.hd-says > .ap-link {
+  min-block-size: 24px;
+  font: var(--t-meta);
+  font-weight: 600;
+}
+.hd-short {
+  display: none;
+}
+@container table (max-width: 859px) {
+  .hd {
+    padding-inline: 10px;
+  }
+  .hd.ap-stop .hd-short {
+    display: inline;
+  }
+  .hd.ap-stop .hd-long {
+    display: none;
+  }
+  .hd-says {
+    grid-column: 1;
+    padding-block-start: 0;
+  }
+}
+@container table (max-width: 375px) {
+  .hd .hd-short {
+    display: inline;
+  }
+  .hd .hd-long {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hd,
+  .hd[data-phase] {
+    scale: 1;
+    transition: none;
+  }
+  .hd[data-won],
+  .hd-was,
+  .hd-text,
+  .hd-text[data-swap],
+  .hd-same > span,
+  .hd-seal,
+  .hd-seal > :last-child,
+  .hd-says > * {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .hd-fill {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+  .hd[data-phase]:not([data-phase='rest']) {
+    outline: 2px solid Highlight;
+  }
+}

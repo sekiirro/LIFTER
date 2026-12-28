@@ -1,0 +1,348 @@
+/* Client books, edition 2. Page: 456 x 760 px (3 to 5), on paper 120.6 x 201 mm. One phone screen wide at
+   reading size, two to an A4 sheet at full size. */
+@font-face {
+  font-family: 'BxBeiruti';
+  src: url('/fonts/documents/beiruti-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxBeiruti';
+  src: url('/fonts/documents/beiruti-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxBeiruti';
+  src: url('/fonts/documents/beiruti-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxBeiruti';
+  src: url('/fonts/documents/beiruti-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxBeiruti';
+  src: url('/fonts/documents/beiruti-800.woff2') format('woff2');
+  font-weight: 800;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxReadex';
+  src: url('/fonts/documents/readex-pro-300.woff2') format('woff2');
+  font-weight: 300;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxReadex';
+  src: url('/fonts/documents/readex-pro-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxReadex';
+  src: url('/fonts/documents/readex-pro-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxReadex';
+  src: url('/fonts/documents/readex-pro-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxAmiri';
+  src: url('/fonts/documents/amiri-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'BxAmiri';
+  src: url('/fonts/documents/amiri-700.woff2') format('woff2');
+  font-weight: 700;
+  font-display: block;
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFC;
+}
+@font-face {
+  font-family: 'BxNews';
+  src: url('/fonts/documents/newsreader-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxNews';
+  src: url('/fonts/documents/newsreader-500.woff2') format('woff2');
+  font-weight: 500;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxNews';
+  src: url('/fonts/documents/newsreader-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxNews';
+  src: url('/fonts/documents/newsreader-italic-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxNewsDisplay';
+  src: url('/fonts/documents/newsreader-display-300.woff2') format('woff2');
+  font-weight: 300;
+  font-display: block;
+}
+@font-face {
+  font-family: 'BxNewsDisplay';
+  src: url('/fonts/documents/newsreader-display-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+
+.bx {
+  --pw: 456px;
+  --ph: 760px;
+  /* Where words start and end, and the first line of a page. */
+  --side: 30px;
+  --top: 70px;
+  --foot: 56px;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums lining-nums;
+  /* Nothing of the page around it: a book measures and prints the same wherever it is opened. */
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-transform: none;
+  text-indent: 0;
+  text-shadow: none;
+  -webkit-font-smoothing: antialiased;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  text-align: start;
+  /* Arabic has no slanted letters; a browser would lean them itself. */
+  font-synthesis: none;
+}
+.bx *,
+.bx *::before,
+.bx *::after {
+  box-sizing: border-box;
+}
+.bx :where(h1, h2, h3, p, ol, ul, dl, dd, figure, table) {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  list-style: none;
+}
+.bx :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+/* The small arrow after a link is a letter of its line. */
+.bx a > svg:not(.pu-wave) {
+  display: inline-block;
+  vertical-align: baseline;
+}
+.bx-page {
+  position: relative;
+  text-align: start;
+  inline-size: var(--pw);
+  block-size: var(--ph);
+  overflow: hidden;
+  background: var(--paper);
+  break-after: page;
+  break-inside: avoid;
+}
+.bx-page:last-child {
+  break-after: auto;
+}
+.bx-body {
+  position: absolute;
+  inset: 0;
+  padding-block-start: calc(var(--top) + var(--down, 0px));
+}
+.bx-page[data-bleed] .bx-body,
+.bx-page[data-whole] .bx-body {
+  padding-block-start: var(--down, 0px);
+}
+/* Every piece keeps its own margins inside, so heights add up exactly. */
+.bx-piece {
+  display: flow-root;
+  position: relative;
+  inline-size: var(--pw);
+}
+/* First on its page: the page's own margin is space enough. */
+.bx-page:not([data-bleed]) .bx-body > .bx-piece:first-child [data-lead] {
+  padding-block-start: 0;
+}
+.bx-piece[data-whole] {
+  block-size: var(--ph);
+}
+.bx-galley {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  block-size: 0;
+  inline-size: var(--pw);
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.bx-galley > .bx {
+  inline-size: var(--pw);
+}
+.bx-num {
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+.bx-dose {
+  white-space: nowrap;
+}
+.bx-qty {
+  white-space: nowrap;
+}
+.bx-qty[data-long] {
+  white-space: normal;
+}
+.bx-logo {
+  display: block;
+}
+.bx-logo img {
+  display: block;
+  object-fit: contain;
+  max-inline-size: inherit;
+  max-block-size: inherit;
+}
+.bx-logo[data-plate] {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #fff;
+}
+.bx-logo[data-plate][data-paper='light'] {
+  background: var(--ink);
+}
+.bx-mono {
+  display: inline-grid;
+  place-items: center;
+  background: var(--mark);
+  color: var(--onMark);
+  font-weight: 700;
+  line-height: 1;
+}
+/* What everything counts, one page for a kind of day. The sizes and colours are the design's own. */
+.bx-numbers {
+  padding-inline: var(--side) var(--far, var(--side));
+}
+.bx-numbers table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--num);
+  line-height: 1.28;
+}
+.bx-numbers :is(th, td) {
+  padding-block: 2.5px;
+  vertical-align: baseline;
+  font-weight: inherit;
+  text-align: start;
+}
+.bx-numbers :is(td, thead th:not(:first-child)) {
+  inline-size: 48px;
+  text-align: end;
+}
+.bx-numbers :is(td, thead th):nth-child(3) {
+  inline-size: 54px;
+}
+.bx-numbers thead th {
+  padding-block-start: 14px;
+  font-size: var(--small);
+  color: var(--quiet);
+}
+.bx-numbers thead th:first-child {
+  font-size: var(--name);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.bx-numbers thead small {
+  display: block;
+  font-size: var(--small);
+  color: var(--quiet);
+}
+.bx-numbers tbody th {
+  padding-inline-end: 10px;
+  font-weight: 400;
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+.bx-numbers [data-or] th {
+  padding-inline-start: 14px;
+}
+.bx-numbers [data-sum] :is(th, td) {
+  padding-block-start: 13px;
+  font-size: var(--sum);
+  font-weight: 600;
+  color: var(--ink);
+}
+.bx-numbers [data-day] :is(th, td) {
+  color: var(--day);
+}
+.bx-numbers tbody th small {
+  display: block;
+  font-size: var(--small);
+  font-weight: 400;
+  color: var(--quiet);
+}
+.bx-numbers [data-rest] :is(th, td) {
+  padding-block-start: 5px;
+  font-weight: 400;
+}
+.bx .bx-rest {
+  margin-block-start: 5px;
+  font-size: 0.94em;
+}
+.bx :is(.pu-say, .sp-say, .el-say, .ow-say) {
+  white-space: pre-line;
+}
+/* What a coach wrote may hold an address longer than a line. */
+.bx
+  :is(
+    [data-cut],
+    .pu-say,
+    .sp-say,
+    .el-say,
+    .ow-say,
+    .pu-note,
+    .sp-note,
+    .el-note,
+    .ow-note,
+    .pu-prep,
+    small bdi
+  ) {
+  overflow-wrap: anywhere;
+}
+/* The page around a book may have its own idea of names and headings. In here the design's face is the only one. */
+.bx.bx.bx bdi {
+  font-family: inherit;
+}
+/* A coach may write in either language inside either book. */
+.bx [data-cut] {
+  display: block;
+  white-space: pre-line;
+}
+@media print {
+  /* A printed sheet is a hair larger than the page drawn on it. Full fields of colour reach over that hair. */
+  .bx-page {
+    overflow: clip;
+    overflow-clip-margin: 1px;
+  }
+}

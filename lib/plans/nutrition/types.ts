@@ -53,6 +53,8 @@ export type NutritionMeal = {
   note: string | null;
   /** D18-6 optional recipe/preparation HTTPS link. */
   recipeUrl: string | null;
+  /** Optional: meal is intended for training days only. Absent means every day. */
+  trainingOnly?: true;
   items: NutritionItem[];
 };
 

@@ -1,0 +1,350 @@
+/* The record. Days on one side, what happened beside them. No rail, no boxes: the dates carry the order. */
+.st-record {
+  grid-column: -2 / -1;
+  min-inline-size: 0;
+  overflow: clip;
+  visibility: hidden;
+}
+.st-history {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+}
+.st-filter {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 10px 0 8px;
+}
+.st-filter button {
+  min-block-size: 32px;
+  padding-inline: 12px;
+  border-radius: var(--radius-capsule);
+  color: var(--soft);
+  font: var(--t-meta);
+  font-weight: 550;
+  white-space: nowrap;
+  transition:
+    background-color 140ms var(--in),
+    color 140ms var(--in);
+}
+.st-filter b {
+  margin-inline-start: 2px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  opacity: 0.8;
+}
+.st-filter button[aria-pressed='true'] {
+  background: var(--label);
+  color: var(--bg);
+}
+.st-history-list {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  margin-inline-end: -12px;
+  padding-block: 6px 28px;
+  padding-inline-end: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  mask-image: linear-gradient(
+    transparent,
+    black 14px,
+    black calc(100% - 32px),
+    transparent
+  );
+  transition: scrollbar-color 200ms;
+}
+/* The strip above says where this is; the thumb shows for the hand that looks for it. */
+.st-history-list:is(:hover, :focus-visible) {
+  scrollbar-color: color-mix(in srgb, var(--label) 26%, transparent) transparent;
+}
+.st-history-list:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.st-history-list > section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+}
+.st-history-list > section + section {
+  margin-block-start: 14px;
+}
+.st-history-list h3 {
+  padding-block: 6px 2px;
+  color: var(--soft);
+  font: var(--t-label);
+}
+.st-day {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: start;
+}
+/* The day stays beside its changes for as long as they last. */
+.st-day > p {
+  position: sticky;
+  inset-block-start: 14px;
+  display: grid;
+  padding-block: 9px;
+}
+.st-day > p b {
+  font: 700 26px/28px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.4px;
+}
+.st-day > p span {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.st-event {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto minmax(116px, 168px);
+  align-items: center;
+  gap: 4px 14px;
+  min-block-size: 58px;
+  padding: 7px 10px;
+  border-radius: 16px;
+  font: var(--t-compact);
+  transition: background-color 500ms var(--in);
+}
+.st-event[data-lit] {
+  background: color-mix(in srgb, var(--tint-fill) 11%, transparent);
+  transition-duration: 160ms;
+}
+.st-event-lead {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--soft);
+}
+.st-event[data-kind='opened'] .st-event-lead {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.st-event[data-kind='suspended'] .st-event-lead {
+  background: var(--tinted-orange);
+  color: var(--sys-orange-text);
+}
+.st-event[data-kind='resumed'] .st-event-lead {
+  background: var(--tinted-green);
+  color: var(--sys-green-text);
+}
+.st-event > p:not(.st-event-who) {
+  display: grid;
+  min-inline-size: 0;
+}
+.st-event b {
+  font: var(--t-go);
+  overflow-wrap: anywhere;
+}
+.st-event > p > span {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.st-event-draw {
+  grid-column: 3;
+  display: flex;
+  justify-content: end;
+}
+.st-event-who {
+  grid-column: 4;
+  display: grid;
+  justify-items: end;
+  color: var(--soft);
+  font: var(--t-meta);
+  text-align: end;
+}
+.st-event-who bdi {
+  overflow: hidden;
+  max-inline-size: 100%;
+  color: var(--label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-event-who time {
+  font-variant-numeric: tabular-nums;
+}
+/* Seats: the block that was there, and the block that joined it. */
+.st-block-n {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.st-block-n > b {
+  min-inline-size: 46px;
+  font: 700 20px/28px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.st-block-n s {
+  color: var(--soft);
+}
+.st-block {
+  display: flex;
+  gap: 2px;
+  inline-size: 148px;
+  block-size: 30px;
+  font: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.st-block i {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  min-inline-size: 42px;
+  border-radius: 6px;
+  background: var(--fill-3);
+  font-style: normal;
+}
+.st-block i:first-child {
+  border-start-start-radius: 10px;
+  border-end-start-radius: 10px;
+  color: var(--soft);
+}
+.st-block i:last-child {
+  border-start-end-radius: 10px;
+  border-end-end-radius: 10px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  clip-path: inset(0 round 6px 10px 10px 6px);
+  transition: clip-path 420ms var(--in);
+}
+.st-block[data-less] i:last-child {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--label-3);
+  color: var(--soft);
+}
+.st-event[data-before] .st-block i:last-child {
+  clip-path: inset(0 100% 0 0 round 6px 10px 10px 6px);
+}
+/* A look: the new colour arrives over the old one. */
+.st-dye {
+  position: relative;
+  display: block;
+  inline-size: 54px;
+  block-size: 32px;
+}
+.st-dye i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 32px;
+  border-radius: 50%;
+  background: var(--a);
+}
+.st-dye i + i {
+  inset-inline: auto 0;
+  background: var(--st-b);
+  box-shadow: 0 0 0 3px var(--card);
+  transition: translate 420ms var(--in);
+}
+.st-event[data-before] .st-dye i + i {
+  translate: -22px 0;
+}
+.st-event[data-before] .st-dye:dir(rtl) i + i {
+  translate: 22px 0;
+}
+/* The frame in which it is still as it was. */
+.st-event[data-before] :is(*, ::before, ::after) {
+  transition-duration: 0ms !important;
+  transition-delay: 0ms !important;
+}
+.st-history-end {
+  padding-block: 18px 4px;
+  padding-inline-start: 74px;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-filter button:not([aria-pressed='true']):hover {
+    background: var(--fill-4);
+    color: var(--label);
+  }
+}
+@media (max-width: 1240px) {
+  .st-event {
+    grid-template-columns: 36px minmax(0, 1fr) auto minmax(96px, 128px);
+  }
+}
+@media (max-width: 1023px) {
+  .st-record,
+  .st-history-list {
+    overflow: visible;
+  }
+  .st-history-list {
+    margin: 0;
+    padding-inline: 0;
+    mask-image: none;
+  }
+  .st-filter {
+    margin-inline: -14px;
+    padding-inline: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .st-filter button {
+    min-block-size: 44px;
+  }
+  .st-day {
+    grid-template-columns: 50px minmax(0, 1fr);
+  }
+  .st-day > p {
+    inset-block-start: 236px;
+    align-self: start;
+  }
+  .st-day > p span {
+    overflow: hidden;
+    inline-size: 46px;
+    text-overflow: ellipsis;
+  }
+  .st-event {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 2px 12px;
+    padding-inline: 8px 4px;
+  }
+  .st-event-lead {
+    align-self: start;
+  }
+  .st-event-draw,
+  .st-event-who {
+    grid-column: 2;
+    justify-content: start;
+  }
+  .st-event-draw {
+    padding-block: 4px;
+  }
+  .st-event-who {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    text-align: start;
+  }
+  .st-event-who bdi {
+    white-space: normal;
+  }
+  .st-history-end {
+    padding-inline-start: 50px;
+  }
+}
+
+.st-turned {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: var(--t-go);
+}
+.st-turned s {
+  color: var(--soft);
+  text-decoration: none;
+}
+.st-turned svg {
+  color: var(--soft);
+}

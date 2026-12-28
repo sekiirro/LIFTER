@@ -134,4 +134,9 @@ export const s92RecordEn = {
   's92.rec.notes.backToList': 'All notes',
   's92.rec.notes.selectPrompt': 'Select a note to read or edit.',
   's92.rec.checkins.answers': 'Submitted answers',
+  's92.rec.progress.between': 'Type a number from {min} to {max}.',
+  's92.rec.progress.added': 'Added by {who}, {date}',
+  's92.rec.progress.changed': 'Was {n}. Changed by {who}, {date}',
+  's92.rec.progress.byClient': 'the client',
+  's92.rec.progress.bySomeone': 'somebody',
 } as const;

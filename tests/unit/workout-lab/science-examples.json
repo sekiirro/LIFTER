@@ -1,0 +1,4243 @@
+{
+  "meta": {
+    "generatedBy": "reference.mjs",
+    "note": "volume/frequency/wns/duration expected values are regression values of the reference code; wnsTrackedPage values are external observations; reference.test.mjs also holds hand-computed checks.",
+    "tolerance": 0.001
+  },
+  "volume": [
+    {
+      "id": "V01",
+      "description": "Seven rest days: empty result",
+      "input": {
+        "plan": {
+          "days": [
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": { "muscles": {}, "warnings": [] }
+    },
+    {
+      "id": "V02",
+      "description": "One bench session: 2 warm-ups ignored, 4 working sets",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "warmup" },
+                    { "type": "warmup" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "front_delts": {
+            "cycle": { "direct": 0, "indirect": 4, "fractional": 2 },
+            "weekly": { "direct": 0, "indirect": 4, "fractional": 2 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 4 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 4,
+                "fractional": 2
+              }
+            ]
+          },
+          "triceps": {
+            "cycle": { "direct": 0, "indirect": 4, "fractional": 2 },
+            "weekly": { "direct": 0, "indirect": 4, "fractional": 2 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 4 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 4,
+                "fractional": 2
+              }
+            ]
+          },
+          "chest": {
+            "cycle": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "weekly": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "maxSessionFractional": 4,
+            "weeklyRange": { "directOnly": 4, "indirectCountedFull": 4 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 4,
+                "indirect": 0,
+                "fractional": 4
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V03",
+      "description": "Two weekly sessions with overlapping muscles",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                },
+                {
+                  "id": "pushdown",
+                  "primary": "triceps",
+                  "secondary": [],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                },
+                {
+                  "id": "row",
+                  "primary": "upper_back",
+                  "secondary": ["lats", "biceps", "rear_delts"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                },
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "front_delts": {
+            "cycle": { "direct": 0, "indirect": 7, "fractional": 3.5 },
+            "weekly": { "direct": 0, "indirect": 7, "fractional": 3.5 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 7 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 7 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 7,
+                "fractional": 3.5
+              }
+            ]
+          },
+          "triceps": {
+            "cycle": { "direct": 3, "indirect": 7, "fractional": 6.5 },
+            "weekly": { "direct": 3, "indirect": 7, "fractional": 6.5 },
+            "maxSessionFractional": 5,
+            "weeklyRange": { "directOnly": 3, "indirectCountedFull": 10 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 10 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 3,
+                "indirect": 7,
+                "fractional": 6.5
+              }
+            ]
+          },
+          "chest": {
+            "cycle": { "direct": 7, "indirect": 0, "fractional": 7 },
+            "weekly": { "direct": 7, "indirect": 0, "fractional": 7 },
+            "maxSessionFractional": 4,
+            "weeklyRange": { "directOnly": 7, "indirectCountedFull": 7 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 7 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 7,
+                "indirect": 0,
+                "fractional": 7
+              }
+            ]
+          },
+          "lats": {
+            "cycle": { "direct": 0, "indirect": 4, "fractional": 2 },
+            "weekly": { "direct": 0, "indirect": 4, "fractional": 2 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 4 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 4,
+                "fractional": 2
+              }
+            ]
+          },
+          "biceps": {
+            "cycle": { "direct": 3, "indirect": 4, "fractional": 5 },
+            "weekly": { "direct": 3, "indirect": 4, "fractional": 5 },
+            "maxSessionFractional": 5,
+            "weeklyRange": { "directOnly": 3, "indirectCountedFull": 7 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 7 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 3,
+                "indirect": 4,
+                "fractional": 5
+              }
+            ]
+          },
+          "rear_delts": {
+            "cycle": { "direct": 0, "indirect": 4, "fractional": 2 },
+            "weekly": { "direct": 0, "indirect": 4, "fractional": 2 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 4 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 4,
+                "fractional": 2
+              }
+            ]
+          },
+          "upper_back": {
+            "cycle": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "weekly": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "maxSessionFractional": 4,
+            "weeklyRange": { "directOnly": 4, "indirectCountedFull": 4 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 4,
+                "indirect": 0,
+                "fractional": 4
+              }
+            ]
+          },
+          "forearms": {
+            "cycle": { "direct": 0, "indirect": 3, "fractional": 1.5 },
+            "weekly": { "direct": 0, "indirect": 3, "fractional": 1.5 },
+            "maxSessionFractional": 1.5,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 3 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 3 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 3,
+                "fractional": 1.5
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V04",
+      "description": "Indirect value 0 (direct-only counting)",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                },
+                {
+                  "id": "pushdown",
+                  "primary": "triceps",
+                  "secondary": [],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": { "indirectWeight": 0 }
+      },
+      "expected": {
+        "muscles": {
+          "chest": {
+            "cycle": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "weekly": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "maxSessionFractional": 4,
+            "weeklyRange": { "directOnly": 4, "indirectCountedFull": 4 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 4,
+                "indirect": 0,
+                "fractional": 4
+              }
+            ]
+          },
+          "triceps": {
+            "cycle": { "direct": 3, "indirect": 0, "fractional": 3 },
+            "weekly": { "direct": 3, "indirect": 0, "fractional": 3 },
+            "maxSessionFractional": 3,
+            "weeklyRange": { "directOnly": 3, "indirectCountedFull": 3 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 3 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 3,
+                "indirect": 0,
+                "fractional": 3
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V05",
+      "description": "Indirect value 1 (all sets count fully)",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                },
+                {
+                  "id": "pushdown",
+                  "primary": "triceps",
+                  "secondary": [],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": { "indirectWeight": 1 }
+      },
+      "expected": {
+        "muscles": {
+          "front_delts": {
+            "cycle": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "weekly": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "maxSessionFractional": 4,
+            "weeklyRange": { "directOnly": 4, "indirectCountedFull": 4 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 4,
+                "indirect": 0,
+                "fractional": 4
+              }
+            ]
+          },
+          "triceps": {
+            "cycle": { "direct": 7, "indirect": 0, "fractional": 7 },
+            "weekly": { "direct": 7, "indirect": 0, "fractional": 7 },
+            "maxSessionFractional": 7,
+            "weeklyRange": { "directOnly": 7, "indirectCountedFull": 7 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 7 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 7,
+                "indirect": 0,
+                "fractional": 7
+              }
+            ]
+          },
+          "chest": {
+            "cycle": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "weekly": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "maxSessionFractional": 4,
+            "weeklyRange": { "directOnly": 4, "indirectCountedFull": 4 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 4,
+                "indirect": 0,
+                "fractional": 4
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V06",
+      "description": "Per-exercise contribution overrides the flat value",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ],
+                  "contributions": { "triceps": 0.4, "front_delts": 0.6 }
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "front_delts": {
+            "cycle": { "direct": 0, "indirect": 4, "fractional": 2.4 },
+            "weekly": { "direct": 0, "indirect": 4, "fractional": 2.4 },
+            "maxSessionFractional": 2.4,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 4 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 4,
+                "fractional": 2.4
+              }
+            ]
+          },
+          "triceps": {
+            "cycle": { "direct": 0, "indirect": 4, "fractional": 1.6 },
+            "weekly": { "direct": 0, "indirect": 4, "fractional": 1.6 },
+            "maxSessionFractional": 1.6,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 4 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 4,
+                "fractional": 1.6
+              }
+            ]
+          },
+          "chest": {
+            "cycle": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "weekly": { "direct": 4, "indirect": 0, "fractional": 4 },
+            "maxSessionFractional": 4,
+            "weeklyRange": { "directOnly": 4, "indirectCountedFull": 4 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 4 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 4,
+                "indirect": 0,
+                "fractional": 4
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V07",
+      "description": "8-day repeating cycle: weekly = cycle x 7/8",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "front_delts": {
+            "cycle": { "direct": 0, "indirect": 8, "fractional": 4 },
+            "weekly": { "direct": 0, "indirect": 7, "fractional": 3.5 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 7 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 8 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 8,
+                "fractional": 4
+              },
+              {
+                "fromDay": 8,
+                "toDay": 8,
+                "partial": true,
+                "direct": 0,
+                "indirect": 0,
+                "fractional": 0
+              }
+            ]
+          },
+          "triceps": {
+            "cycle": { "direct": 0, "indirect": 8, "fractional": 4 },
+            "weekly": { "direct": 0, "indirect": 7, "fractional": 3.5 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 7 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 8 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 8,
+                "fractional": 4
+              },
+              {
+                "fromDay": 8,
+                "toDay": 8,
+                "partial": true,
+                "direct": 0,
+                "indirect": 0,
+                "fractional": 0
+              }
+            ]
+          },
+          "chest": {
+            "cycle": { "direct": 8, "indirect": 0, "fractional": 8 },
+            "weekly": { "direct": 7, "indirect": 0, "fractional": 7 },
+            "maxSessionFractional": 4,
+            "weeklyRange": { "directOnly": 7, "indirectCountedFull": 7 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 8 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 8,
+                "indirect": 0,
+                "fractional": 8
+              },
+              {
+                "fromDay": 8,
+                "toDay": 8,
+                "partial": true,
+                "direct": 0,
+                "indirect": 0,
+                "fractional": 0
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V08",
+      "description": "4-day cycle, one session: weekly = cycle x 7/4",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "squat",
+                  "primary": "quads",
+                  "secondary": ["glutes", "adductors"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "glutes": {
+            "cycle": { "direct": 0, "indirect": 5, "fractional": 2.5 },
+            "weekly": { "direct": 0, "indirect": 8.75, "fractional": 4.375 },
+            "maxSessionFractional": 2.5,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 8.75 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 5 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 4,
+                "partial": true,
+                "direct": 0,
+                "indirect": 5,
+                "fractional": 2.5
+              }
+            ]
+          },
+          "adductors": {
+            "cycle": { "direct": 0, "indirect": 5, "fractional": 2.5 },
+            "weekly": { "direct": 0, "indirect": 8.75, "fractional": 4.375 },
+            "maxSessionFractional": 2.5,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 8.75 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 5 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 4,
+                "partial": true,
+                "direct": 0,
+                "indirect": 5,
+                "fractional": 2.5
+              }
+            ]
+          },
+          "quads": {
+            "cycle": { "direct": 5, "indirect": 0, "fractional": 5 },
+            "weekly": { "direct": 8.75, "indirect": 0, "fractional": 8.75 },
+            "maxSessionFractional": 5,
+            "weeklyRange": { "directOnly": 8.75, "indirectCountedFull": 8.75 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 5 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 4,
+                "partial": true,
+                "direct": 5,
+                "indirect": 0,
+                "fractional": 5
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V09",
+      "description": "Two different weeks: per-block totals differ",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "squat",
+                  "primary": "quads",
+                  "secondary": ["glutes", "adductors"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "squat",
+                  "primary": "quads",
+                  "secondary": ["glutes", "adductors"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "squat",
+                  "primary": "quads",
+                  "secondary": ["glutes", "adductors"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "glutes": {
+            "cycle": { "direct": 0, "indirect": 12, "fractional": 6 },
+            "weekly": { "direct": 0, "indirect": 6, "fractional": 3 },
+            "maxSessionFractional": 3,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 6 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 12 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 3,
+                "fractional": 1.5
+              },
+              {
+                "fromDay": 8,
+                "toDay": 14,
+                "partial": false,
+                "direct": 0,
+                "indirect": 9,
+                "fractional": 4.5
+              }
+            ]
+          },
+          "adductors": {
+            "cycle": { "direct": 0, "indirect": 12, "fractional": 6 },
+            "weekly": { "direct": 0, "indirect": 6, "fractional": 3 },
+            "maxSessionFractional": 3,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 6 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 12 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 3,
+                "fractional": 1.5
+              },
+              {
+                "fromDay": 8,
+                "toDay": 14,
+                "partial": false,
+                "direct": 0,
+                "indirect": 9,
+                "fractional": 4.5
+              }
+            ]
+          },
+          "quads": {
+            "cycle": { "direct": 12, "indirect": 0, "fractional": 12 },
+            "weekly": { "direct": 6, "indirect": 0, "fractional": 6 },
+            "maxSessionFractional": 6,
+            "weeklyRange": { "directOnly": 6, "indirectCountedFull": 6 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 12 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 3,
+                "indirect": 0,
+                "fractional": 3
+              },
+              {
+                "fromDay": 8,
+                "toDay": 14,
+                "partial": false,
+                "direct": 9,
+                "indirect": 0,
+                "fractional": 9
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V10",
+      "description": "10-day plan: second block is partial",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "forearms": {
+            "cycle": { "direct": 0, "indirect": 6, "fractional": 3 },
+            "weekly": { "direct": 0, "indirect": 4.2, "fractional": 2.1 },
+            "maxSessionFractional": 1.5,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 4.2 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 6 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 3,
+                "fractional": 1.5
+              },
+              {
+                "fromDay": 8,
+                "toDay": 10,
+                "partial": true,
+                "direct": 0,
+                "indirect": 3,
+                "fractional": 1.5
+              }
+            ]
+          },
+          "biceps": {
+            "cycle": { "direct": 6, "indirect": 0, "fractional": 6 },
+            "weekly": { "direct": 4.2, "indirect": 0, "fractional": 4.2 },
+            "maxSessionFractional": 3,
+            "weeklyRange": { "directOnly": 4.2, "indirectCountedFull": 4.2 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "unspecified": 6 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 3,
+                "indirect": 0,
+                "fractional": 3
+              },
+              {
+                "fromDay": 8,
+                "toDay": 10,
+                "partial": true,
+                "direct": 3,
+                "indirect": 0,
+                "fractional": 3
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V11",
+      "description": "Unilateral sets count once per left+right pair",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "split-squat",
+                  "primary": "quads",
+                  "secondary": ["glutes"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ],
+                  "unilateral": true
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "glutes": {
+            "cycle": { "direct": 0, "indirect": 3, "fractional": 1.5 },
+            "weekly": { "direct": 0, "indirect": 3, "fractional": 1.5 },
+            "maxSessionFractional": 1.5,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 3 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 3 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 3,
+                "fractional": 1.5
+              }
+            ]
+          },
+          "quads": {
+            "cycle": { "direct": 3, "indirect": 0, "fractional": 3 },
+            "weekly": { "direct": 3, "indirect": 0, "fractional": 3 },
+            "maxSessionFractional": 3,
+            "weeklyRange": { "directOnly": 3, "indirectCountedFull": 3 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 3 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 3,
+                "indirect": 0,
+                "fractional": 3
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V12",
+      "description": "Drop set and rest-pause series count as one set each",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }],
+                  "drops": { "count": 2 }
+                },
+                {
+                  "id": "pushdown",
+                  "primary": "triceps",
+                  "secondary": [],
+                  "sets": [{ "type": "working" }],
+                  "restPause": { "miniSets": 3 }
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "forearms": {
+            "cycle": { "direct": 0, "indirect": 2, "fractional": 1 },
+            "weekly": { "direct": 0, "indirect": 2, "fractional": 1 },
+            "maxSessionFractional": 1,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 2 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 2 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 2,
+                "fractional": 1
+              }
+            ]
+          },
+          "biceps": {
+            "cycle": { "direct": 2, "indirect": 0, "fractional": 2 },
+            "weekly": { "direct": 2, "indirect": 0, "fractional": 2 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 2, "indirectCountedFull": 2 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 2 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 2,
+                "indirect": 0,
+                "fractional": 2
+              }
+            ]
+          },
+          "triceps": {
+            "cycle": { "direct": 1, "indirect": 0, "fractional": 1 },
+            "weekly": { "direct": 1, "indirect": 0, "fractional": 1 },
+            "maxSessionFractional": 1,
+            "weeklyRange": { "directOnly": 1, "indirectCountedFull": 1 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 1 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 1,
+                "indirect": 0,
+                "fractional": 1
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    },
+    {
+      "id": "V13",
+      "description": "Exercise with no working sets and one with no primary: warnings",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "warmup" },
+                    { "type": "warmup" },
+                    { "type": "warmup" }
+                  ]
+                },
+                {
+                  "id": "x",
+                  "secondary": ["abs"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "abs": {
+            "cycle": { "direct": 0, "indirect": 2, "fractional": 1 },
+            "weekly": { "direct": 0, "indirect": 2, "fractional": 1 },
+            "maxSessionFractional": 1,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 2 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 2 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 2,
+                "fractional": 1
+              }
+            ]
+          }
+        },
+        "warnings": [
+          { "day": 0, "id": "bench", "code": "no_working_sets" },
+          { "day": 0, "id": "x", "code": "no_primary_muscle" }
+        ]
+      }
+    },
+    {
+      "id": "V14",
+      "description": "RIR is reported, never used to reweight",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ],
+                  "rir": 0
+                },
+                {
+                  "id": "pushdown",
+                  "primary": "triceps",
+                  "secondary": [],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ],
+                  "rir": 4
+                },
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "muscles": {
+          "front_delts": {
+            "cycle": { "direct": 0, "indirect": 3, "fractional": 1.5 },
+            "weekly": { "direct": 0, "indirect": 3, "fractional": 1.5 },
+            "maxSessionFractional": 1.5,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 3 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "rir0to1": 3 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 3,
+                "fractional": 1.5
+              }
+            ]
+          },
+          "triceps": {
+            "cycle": { "direct": 3, "indirect": 3, "fractional": 4.5 },
+            "weekly": { "direct": 3, "indirect": 3, "fractional": 4.5 },
+            "maxSessionFractional": 4.5,
+            "weeklyRange": { "directOnly": 3, "indirectCountedFull": 6 },
+            "band": "from_4_to_10",
+            "rirSetsPerCycle": { "rir0to1": 3, "rir4to5": 3 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 3,
+                "indirect": 3,
+                "fractional": 4.5
+              }
+            ]
+          },
+          "chest": {
+            "cycle": { "direct": 3, "indirect": 0, "fractional": 3 },
+            "weekly": { "direct": 3, "indirect": 0, "fractional": 3 },
+            "maxSessionFractional": 3,
+            "weeklyRange": { "directOnly": 3, "indirectCountedFull": 3 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "rir0to1": 3 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 3,
+                "indirect": 0,
+                "fractional": 3
+              }
+            ]
+          },
+          "forearms": {
+            "cycle": { "direct": 0, "indirect": 2, "fractional": 1 },
+            "weekly": { "direct": 0, "indirect": 2, "fractional": 1 },
+            "maxSessionFractional": 1,
+            "weeklyRange": { "directOnly": 0, "indirectCountedFull": 2 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 2 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 0,
+                "indirect": 2,
+                "fractional": 1
+              }
+            ]
+          },
+          "biceps": {
+            "cycle": { "direct": 2, "indirect": 0, "fractional": 2 },
+            "weekly": { "direct": 2, "indirect": 0, "fractional": 2 },
+            "maxSessionFractional": 2,
+            "weeklyRange": { "directOnly": 2, "indirectCountedFull": 2 },
+            "band": "below_4",
+            "rirSetsPerCycle": { "unspecified": 2 },
+            "blocks": [
+              {
+                "fromDay": 1,
+                "toDay": 7,
+                "partial": false,
+                "direct": 2,
+                "indirect": 0,
+                "fractional": 2
+              }
+            ]
+          }
+        },
+        "warnings": []
+      }
+    }
+  ],
+  "frequency": [
+    {
+      "id": "F01",
+      "description": "No training",
+      "input": {
+        "plan": {
+          "days": [
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 0,
+        "longestTrainingRunDays": 0,
+        "trainsEveryDay": false,
+        "muscles": {}
+      }
+    },
+    {
+      "id": "F02",
+      "description": "Once a week",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "squat",
+                  "primary": "quads",
+                  "secondary": ["glutes", "adductors"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 1,
+        "longestTrainingRunDays": 1,
+        "trainsEveryDay": false,
+        "muscles": {
+          "glutes": {
+            "exposureDays": [1],
+            "directDays": [],
+            "perWeek": { "any": 1, "direct": 0, "fractional": 0.5 },
+            "spacingAny": { "gaps": [7], "min": 7, "max": 7, "mean": 7 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "adductors": {
+            "exposureDays": [1],
+            "directDays": [],
+            "perWeek": { "any": 1, "direct": 0, "fractional": 0.5 },
+            "spacingAny": { "gaps": [7], "min": 7, "max": 7, "mean": 7 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "quads": {
+            "exposureDays": [1],
+            "directDays": [1],
+            "perWeek": { "any": 1, "direct": 1, "fractional": 1 },
+            "spacingAny": { "gaps": [7], "min": 7, "max": 7, "mean": 7 },
+            "spacingDirect": { "gaps": [7], "min": 7, "max": 7, "mean": 7 },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "F03",
+      "description": "Days 1 and 4: gaps 3 and 4 across the week boundary",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 2,
+        "longestTrainingRunDays": 1,
+        "trainsEveryDay": false,
+        "muscles": {
+          "front_delts": {
+            "exposureDays": [1, 4],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          },
+          "triceps": {
+            "exposureDays": [1, 4],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          },
+          "chest": {
+            "exposureDays": [1, 4],
+            "directDays": [1, 4],
+            "perWeek": { "any": 2, "direct": 2, "fractional": 2 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [3, 4],
+              "min": 3,
+              "max": 4,
+              "mean": 3.5
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "F04",
+      "description": "Back-to-back days 1 and 2",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 2,
+        "longestTrainingRunDays": 2,
+        "trainsEveryDay": false,
+        "muscles": {
+          "front_delts": {
+            "exposureDays": [1, 2],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [1, 6], "min": 1, "max": 6, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 2,
+            "everyDay": false,
+            "backToBack": [
+              { "from": 1, "to": 2, "kind": "indirect_then_indirect" }
+            ],
+            "largestSessionShare": 0.5
+          },
+          "triceps": {
+            "exposureDays": [1, 2],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [1, 6], "min": 1, "max": 6, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 2,
+            "everyDay": false,
+            "backToBack": [
+              { "from": 1, "to": 2, "kind": "indirect_then_indirect" }
+            ],
+            "largestSessionShare": 0.5
+          },
+          "chest": {
+            "exposureDays": [1, 2],
+            "directDays": [1, 2],
+            "perWeek": { "any": 2, "direct": 2, "fractional": 2 },
+            "spacingAny": { "gaps": [1, 6], "min": 1, "max": 6, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [1, 6],
+              "min": 1,
+              "max": 6,
+              "mean": 3.5
+            },
+            "longestRunDays": 2,
+            "everyDay": false,
+            "backToBack": [
+              { "from": 1, "to": 2, "kind": "direct_then_direct" }
+            ],
+            "largestSessionShare": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "F05",
+      "description": "Days 7 and 1 are consecutive when the plan repeats",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 2,
+        "longestTrainingRunDays": 2,
+        "trainsEveryDay": false,
+        "muscles": {
+          "front_delts": {
+            "exposureDays": [1, 7],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [6, 1], "min": 1, "max": 6, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 2,
+            "everyDay": false,
+            "backToBack": [
+              { "from": 7, "to": 1, "kind": "indirect_then_indirect" }
+            ],
+            "largestSessionShare": 0.5
+          },
+          "triceps": {
+            "exposureDays": [1, 7],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [6, 1], "min": 1, "max": 6, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 2,
+            "everyDay": false,
+            "backToBack": [
+              { "from": 7, "to": 1, "kind": "indirect_then_indirect" }
+            ],
+            "largestSessionShare": 0.5
+          },
+          "chest": {
+            "exposureDays": [1, 7],
+            "directDays": [1, 7],
+            "perWeek": { "any": 2, "direct": 2, "fractional": 2 },
+            "spacingAny": { "gaps": [6, 1], "min": 1, "max": 6, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [6, 1],
+              "min": 1,
+              "max": 6,
+              "mean": 3.5
+            },
+            "longestRunDays": 2,
+            "everyDay": false,
+            "backToBack": [
+              { "from": 7, "to": 1, "kind": "direct_then_direct" }
+            ],
+            "largestSessionShare": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "F06",
+      "description": "Same plan, not repeating: no wrap gap",
+      "input": {
+        "plan": {
+          "repeating": false,
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": false,
+        "trainingDaysPerWeek": 2,
+        "longestTrainingRunDays": 1,
+        "trainsEveryDay": false,
+        "muscles": {
+          "front_delts": {
+            "exposureDays": [1, 7],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [6], "min": 6, "max": 6, "mean": 6 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          },
+          "triceps": {
+            "exposureDays": [1, 7],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [6], "min": 6, "max": 6, "mean": 6 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          },
+          "chest": {
+            "exposureDays": [1, 7],
+            "directDays": [1, 7],
+            "perWeek": { "any": 2, "direct": 2, "fractional": 2 },
+            "spacingAny": { "gaps": [6], "min": 6, "max": 6, "mean": 6 },
+            "spacingDirect": { "gaps": [6], "min": 6, "max": 6, "mean": 6 },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "F07",
+      "description": "Every day",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 7,
+        "longestTrainingRunDays": 7,
+        "trainsEveryDay": true,
+        "muscles": {
+          "forearms": {
+            "exposureDays": [1, 2, 3, 4, 5, 6, 7],
+            "directDays": [],
+            "perWeek": { "any": 7, "direct": 0, "fractional": 3.5 },
+            "spacingAny": {
+              "gaps": [1, 1, 1, 1, 1, 1, 1],
+              "min": 1,
+              "max": 1,
+              "mean": 1
+            },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 7,
+            "everyDay": true,
+            "backToBack": [
+              { "from": 1, "to": 2, "kind": "indirect_then_indirect" },
+              { "from": 2, "to": 3, "kind": "indirect_then_indirect" },
+              { "from": 3, "to": 4, "kind": "indirect_then_indirect" },
+              { "from": 4, "to": 5, "kind": "indirect_then_indirect" },
+              { "from": 5, "to": 6, "kind": "indirect_then_indirect" },
+              { "from": 6, "to": 7, "kind": "indirect_then_indirect" },
+              { "from": 7, "to": 1, "kind": "indirect_then_indirect" }
+            ],
+            "largestSessionShare": 0.1429
+          },
+          "biceps": {
+            "exposureDays": [1, 2, 3, 4, 5, 6, 7],
+            "directDays": [1, 2, 3, 4, 5, 6, 7],
+            "perWeek": { "any": 7, "direct": 7, "fractional": 7 },
+            "spacingAny": {
+              "gaps": [1, 1, 1, 1, 1, 1, 1],
+              "min": 1,
+              "max": 1,
+              "mean": 1
+            },
+            "spacingDirect": {
+              "gaps": [1, 1, 1, 1, 1, 1, 1],
+              "min": 1,
+              "max": 1,
+              "mean": 1
+            },
+            "longestRunDays": 7,
+            "everyDay": true,
+            "backToBack": [
+              { "from": 1, "to": 2, "kind": "direct_then_direct" },
+              { "from": 2, "to": 3, "kind": "direct_then_direct" },
+              { "from": 3, "to": 4, "kind": "direct_then_direct" },
+              { "from": 4, "to": 5, "kind": "direct_then_direct" },
+              { "from": 5, "to": 6, "kind": "direct_then_direct" },
+              { "from": 6, "to": 7, "kind": "direct_then_direct" },
+              { "from": 7, "to": 1, "kind": "direct_then_direct" }
+            ],
+            "largestSessionShare": 0.1429
+          }
+        }
+      }
+    },
+    {
+      "id": "F08",
+      "description": "3 on 1 off (4-day cycle)",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "row",
+                  "primary": "upper_back",
+                  "secondary": ["lats", "biceps", "rear_delts"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "squat",
+                  "primary": "quads",
+                  "secondary": ["glutes", "adductors"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 4,
+        "repeating": true,
+        "trainingDaysPerWeek": 5.25,
+        "longestTrainingRunDays": 3,
+        "trainsEveryDay": false,
+        "muscles": {
+          "front_delts": {
+            "exposureDays": [1],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "triceps": {
+            "exposureDays": [1],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "chest": {
+            "exposureDays": [1],
+            "directDays": [1],
+            "perWeek": { "any": 1.75, "direct": 1.75, "fractional": 1.75 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "lats": {
+            "exposureDays": [2],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "biceps": {
+            "exposureDays": [2],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "rear_delts": {
+            "exposureDays": [2],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "upper_back": {
+            "exposureDays": [2],
+            "directDays": [2],
+            "perWeek": { "any": 1.75, "direct": 1.75, "fractional": 1.75 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "glutes": {
+            "exposureDays": [3],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "adductors": {
+            "exposureDays": [3],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "quads": {
+            "exposureDays": [3],
+            "directDays": [3],
+            "perWeek": { "any": 1.75, "direct": 1.75, "fractional": 1.75 },
+            "spacingAny": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": { "gaps": [4], "min": 4, "max": 4, "mean": 4 },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "F09",
+      "description": "8-day cycle, two exposures",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 8,
+        "repeating": true,
+        "trainingDaysPerWeek": 1.75,
+        "longestTrainingRunDays": 1,
+        "trainsEveryDay": false,
+        "muscles": {
+          "front_delts": {
+            "exposureDays": [1, 5],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4, 4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          },
+          "triceps": {
+            "exposureDays": [1, 5],
+            "directDays": [],
+            "perWeek": { "any": 1.75, "direct": 0, "fractional": 0.875 },
+            "spacingAny": { "gaps": [4, 4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          },
+          "chest": {
+            "exposureDays": [1, 5],
+            "directDays": [1, 5],
+            "perWeek": { "any": 1.75, "direct": 1.75, "fractional": 1.75 },
+            "spacingAny": { "gaps": [4, 4], "min": 4, "max": 4, "mean": 4 },
+            "spacingDirect": { "gaps": [4, 4], "min": 4, "max": 4, "mean": 4 },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "F10",
+      "description": "Indirect exposure only (triceps from bench)",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 2,
+        "longestTrainingRunDays": 1,
+        "trainsEveryDay": false,
+        "muscles": {
+          "front_delts": {
+            "exposureDays": [1, 4],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          },
+          "triceps": {
+            "exposureDays": [1, 4],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          },
+          "chest": {
+            "exposureDays": [1, 4],
+            "directDays": [1, 4],
+            "perWeek": { "any": 2, "direct": 2, "fractional": 2 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [3, 4],
+              "min": 3,
+              "max": 4,
+              "mean": 3.5
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.5
+          }
+        }
+      }
+    },
+    {
+      "id": "F11",
+      "description": "Indirect day before a direct day",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "bench",
+                  "primary": "chest",
+                  "secondary": ["front_delts", "triceps"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "pushdown",
+                  "primary": "triceps",
+                  "secondary": [],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 2,
+        "longestTrainingRunDays": 2,
+        "trainsEveryDay": false,
+        "muscles": {
+          "front_delts": {
+            "exposureDays": [1],
+            "directDays": [],
+            "perWeek": { "any": 1, "direct": 0, "fractional": 0.5 },
+            "spacingAny": { "gaps": [7], "min": 7, "max": 7, "mean": 7 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "triceps": {
+            "exposureDays": [1, 2],
+            "directDays": [2],
+            "perWeek": { "any": 2, "direct": 1, "fractional": 1.5 },
+            "spacingAny": { "gaps": [1, 6], "min": 1, "max": 6, "mean": 3.5 },
+            "spacingDirect": { "gaps": [7], "min": 7, "max": 7, "mean": 7 },
+            "longestRunDays": 2,
+            "everyDay": false,
+            "backToBack": [
+              { "from": 1, "to": 2, "kind": "indirect_then_direct" }
+            ],
+            "largestSessionShare": 0.6667
+          },
+          "chest": {
+            "exposureDays": [1],
+            "directDays": [1],
+            "perWeek": { "any": 1, "direct": 1, "fractional": 1 },
+            "spacingAny": { "gaps": [7], "min": 7, "max": 7, "mean": 7 },
+            "spacingDirect": { "gaps": [7], "min": 7, "max": 7, "mean": 7 },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "F12",
+      "description": "Uneven volume: share of the largest session",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "squat",
+                  "primary": "quads",
+                  "secondary": ["glutes", "adductors"],
+                  "sets": [
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" },
+                    { "type": "working" }
+                  ]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "squat",
+                  "primary": "quads",
+                  "secondary": ["glutes", "adductors"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] },
+            { "type": "rest", "exercises": [] }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 7,
+        "repeating": true,
+        "trainingDaysPerWeek": 2,
+        "longestTrainingRunDays": 1,
+        "trainsEveryDay": false,
+        "muscles": {
+          "glutes": {
+            "exposureDays": [1, 4],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.8571
+          },
+          "adductors": {
+            "exposureDays": [1, 4],
+            "directDays": [],
+            "perWeek": { "any": 2, "direct": 0, "fractional": 1 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.8571
+          },
+          "quads": {
+            "exposureDays": [1, 4],
+            "directDays": [1, 4],
+            "perWeek": { "any": 2, "direct": 2, "fractional": 2 },
+            "spacingAny": { "gaps": [3, 4], "min": 3, "max": 4, "mean": 3.5 },
+            "spacingDirect": {
+              "gaps": [3, 4],
+              "min": 3,
+              "max": 4,
+              "mean": 3.5
+            },
+            "longestRunDays": 1,
+            "everyDay": false,
+            "backToBack": [],
+            "largestSessionShare": 0.8571
+          }
+        }
+      }
+    },
+    {
+      "id": "F13",
+      "description": "1-day cycle (same session every day)",
+      "input": {
+        "plan": {
+          "days": [
+            {
+              "type": "session",
+              "exercises": [
+                {
+                  "id": "curl",
+                  "primary": "biceps",
+                  "secondary": ["forearms"],
+                  "sets": [{ "type": "working" }, { "type": "working" }]
+                }
+              ]
+            }
+          ]
+        },
+        "options": {}
+      },
+      "expected": {
+        "cycleDays": 1,
+        "repeating": true,
+        "trainingDaysPerWeek": 7,
+        "longestTrainingRunDays": 1,
+        "trainsEveryDay": true,
+        "muscles": {
+          "forearms": {
+            "exposureDays": [1],
+            "directDays": [],
+            "perWeek": { "any": 7, "direct": 0, "fractional": 3.5 },
+            "spacingAny": { "gaps": [1], "min": 1, "max": 1, "mean": 1 },
+            "spacingDirect": {
+              "gaps": [],
+              "min": null,
+              "max": null,
+              "mean": null
+            },
+            "longestRunDays": 1,
+            "everyDay": true,
+            "backToBack": [],
+            "largestSessionShare": 1
+          },
+          "biceps": {
+            "exposureDays": [1],
+            "directDays": [1],
+            "perWeek": { "any": 7, "direct": 7, "fractional": 7 },
+            "spacingAny": { "gaps": [1], "min": 1, "max": 1, "mean": 1 },
+            "spacingDirect": { "gaps": [1], "min": 1, "max": 1, "mean": 1 },
+            "longestRunDays": 1,
+            "everyDay": true,
+            "backToBack": [],
+            "largestSessionShare": 1
+          }
+        }
+      }
+    }
+  ],
+  "wns": [
+    {
+      "id": "W01",
+      "description": "3 x 10 even (equals public tool 6.55)",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 10 },
+          { "day": 2.3333333333333335, "sets": 10 },
+          { "day": 4.666666666666667, "sets": 10 }
+        ]
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 3,
+        "grossStimulus": 6.87,
+        "uncoveredDays": 1,
+        "lossRate": 0.32,
+        "loss": 0.32,
+        "net": 6.55,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 10, "stimulus": 2.29 },
+          { "day": 2.3333, "sets": 10, "stimulus": 2.29 },
+          { "day": 4.6667, "sets": 10, "stimulus": 2.29 }
+        ]
+      }
+    },
+    {
+      "id": "W02",
+      "description": "2 x 10 even",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 10 },
+          { "day": 3.5, "sets": 10 }
+        ]
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 2,
+        "grossStimulus": 4.58,
+        "uncoveredDays": 3,
+        "lossRate": 0.32,
+        "loss": 0.96,
+        "net": 3.62,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 10, "stimulus": 2.29 },
+          { "day": 3.5, "sets": 10, "stimulus": 2.29 }
+        ]
+      }
+    },
+    {
+      "id": "W03",
+      "description": "1 x 10",
+      "input": { "sessions": [{ "day": 0, "sets": 10 }] },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 1,
+        "grossStimulus": 2.29,
+        "uncoveredDays": 5,
+        "lossRate": 0.32,
+        "loss": 1.6,
+        "net": 0.69,
+        "beyondAuthorRecoveryLimit": false,
+        "aboveCurveRange": false,
+        "perSession": [{ "day": 0, "sets": 10, "stimulus": 2.29 }]
+      }
+    },
+    {
+      "id": "W04",
+      "description": "Pelland curve, maintenance 4, 36 h, 2 x 5",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 5 },
+          { "day": 3.5, "sets": 5 }
+        ],
+        "dataset": "pelland",
+        "maintenanceSets": 4,
+        "durationHours": 36
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 2,
+        "grossStimulus": 7.12,
+        "uncoveredDays": 4,
+        "lossRate": 0.56,
+        "loss": 2.24,
+        "net": 4.88,
+        "beyondAuthorRecoveryLimit": false,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 5, "stimulus": 3.56 },
+          { "day": 3.5, "sets": 5, "stimulus": 3.56 }
+        ]
+      }
+    },
+    {
+      "id": "W05",
+      "description": "3 x 10 on days 1,3,5: windows do not overlap, same as even",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 10 },
+          { "day": 2, "sets": 10 },
+          { "day": 4, "sets": 10 }
+        ]
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 3,
+        "grossStimulus": 6.87,
+        "uncoveredDays": 1,
+        "lossRate": 0.32,
+        "loss": 0.32,
+        "net": 6.55,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 10, "stimulus": 2.29 },
+          { "day": 2, "sets": 10, "stimulus": 2.29 },
+          { "day": 4, "sets": 10, "stimulus": 2.29 }
+        ]
+      }
+    },
+    {
+      "id": "W06",
+      "description": "3 x 10 on days 1,2,3: overlapping windows add loss",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 10 },
+          { "day": 1, "sets": 10 },
+          { "day": 2, "sets": 10 }
+        ]
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 3,
+        "grossStimulus": 6.87,
+        "uncoveredDays": 3,
+        "lossRate": 0.32,
+        "loss": 0.96,
+        "net": 5.91,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 10, "stimulus": 2.29 },
+          { "day": 1, "sets": 10, "stimulus": 2.29 },
+          { "day": 2, "sets": 10, "stimulus": 2.29 }
+        ]
+      }
+    },
+    {
+      "id": "W07",
+      "description": "Unequal 15 + 5 sets",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 15 },
+          { "day": 3, "sets": 5 }
+        ]
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 2,
+        "grossStimulus": 4.4,
+        "uncoveredDays": 3,
+        "lossRate": 0.32,
+        "loss": 0.96,
+        "net": 3.44,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 15, "stimulus": 2.5 },
+          { "day": 3, "sets": 5, "stimulus": 1.9 }
+        ]
+      }
+    },
+    {
+      "id": "W08",
+      "description": "Fractional sets 4.5 and 2",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 4.5 },
+          { "day": 3, "sets": 2 }
+        ]
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 2,
+        "grossStimulus": 3.225,
+        "uncoveredDays": 3,
+        "lossRate": 0.32,
+        "loss": 0.96,
+        "net": 2.265,
+        "beyondAuthorRecoveryLimit": false,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 4.5, "stimulus": 1.835 },
+          { "day": 3, "sets": 2, "stimulus": 1.39 }
+        ]
+      }
+    },
+    {
+      "id": "W09",
+      "description": "8-day cycle, days 1 and 5",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 8 },
+          { "day": 4, "sets": 8 }
+        ],
+        "cycleDays": 8
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 1.75,
+        "grossStimulus": 3.78,
+        "uncoveredDays": 3.5,
+        "lossRate": 0.32,
+        "loss": 1.12,
+        "net": 2.66,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 8, "stimulus": 2.16 },
+          { "day": 4, "sets": 8, "stimulus": 2.16 }
+        ]
+      }
+    },
+    {
+      "id": "W10",
+      "description": "3-day cycle (on, off, off)",
+      "input": { "sessions": [{ "day": 0, "sets": 10 }], "cycleDays": 3 },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 2.3333,
+        "grossStimulus": 5.3433,
+        "uncoveredDays": 2.3333,
+        "lossRate": 0.32,
+        "loss": 0.7467,
+        "net": 4.5967,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [{ "day": 0, "sets": 10, "stimulus": 2.29 }]
+      }
+    },
+    {
+      "id": "W11",
+      "description": "Muscle not trained: interface must not show the negative number",
+      "input": { "sessions": [] },
+      "expected": {
+        "trained": false,
+        "sessionsPerWeek": 0,
+        "grossStimulus": 0,
+        "uncoveredDays": 7,
+        "lossRate": 0.32,
+        "loss": 2.24,
+        "net": -2.24,
+        "beyondAuthorRecoveryLimit": false,
+        "aboveCurveRange": false,
+        "perSession": []
+      }
+    },
+    {
+      "id": "W12",
+      "description": "1 set once: negative estimate",
+      "input": { "sessions": [{ "day": 0, "sets": 1 }] },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 1,
+        "grossStimulus": 1,
+        "uncoveredDays": 5,
+        "lossRate": 0.32,
+        "loss": 1.6,
+        "net": -0.6,
+        "beyondAuthorRecoveryLimit": false,
+        "aboveCurveRange": false,
+        "perSession": [{ "day": 0, "sets": 1, "stimulus": 1 }]
+      }
+    },
+    {
+      "id": "W13",
+      "description": "Above the curve range: 25 sets held at the 20-set value",
+      "input": { "sessions": [{ "day": 0, "sets": 25 }] },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 1,
+        "grossStimulus": 2.62,
+        "uncoveredDays": 5,
+        "lossRate": 0.32,
+        "loss": 1.6,
+        "net": 1.02,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": true,
+        "perSession": [{ "day": 0, "sets": 25, "stimulus": 2.62 }]
+      }
+    },
+    {
+      "id": "W14",
+      "description": "Two entries on the same day are one workout",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 5 },
+          { "day": 0, "sets": 5 }
+        ]
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 1,
+        "grossStimulus": 2.29,
+        "uncoveredDays": 5,
+        "lossRate": 0.32,
+        "loss": 1.6,
+        "net": 0.69,
+        "beyondAuthorRecoveryLimit": false,
+        "aboveCurveRange": false,
+        "perSession": [{ "day": 0, "sets": 10, "stimulus": 2.29 }]
+      }
+    },
+    {
+      "id": "W15",
+      "description": "Window wraps the cycle end (days 7 and 1)",
+      "input": {
+        "sessions": [
+          { "day": 6, "sets": 10 },
+          { "day": 0, "sets": 10 }
+        ]
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 2,
+        "grossStimulus": 4.58,
+        "uncoveredDays": 4,
+        "lossRate": 0.32,
+        "loss": 1.28,
+        "net": 3.3,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 10, "stimulus": 2.29 },
+          { "day": 6, "sets": 10, "stimulus": 2.29 }
+        ]
+      }
+    },
+    {
+      "id": "W16",
+      "description": "Duration 72 h, 2 x 6",
+      "input": {
+        "sessions": [
+          { "day": 0, "sets": 6 },
+          { "day": 3.5, "sets": 6 }
+        ],
+        "durationHours": 72
+      },
+      "expected": {
+        "trained": true,
+        "sessionsPerWeek": 2,
+        "grossStimulus": 4,
+        "uncoveredDays": 1,
+        "lossRate": 0.4,
+        "loss": 0.4,
+        "net": 3.6,
+        "beyondAuthorRecoveryLimit": true,
+        "aboveCurveRange": false,
+        "perSession": [
+          { "day": 0, "sets": 6, "stimulus": 2 },
+          { "day": 3.5, "sets": 6, "stimulus": 2 }
+        ]
+      }
+    }
+  ],
+  "wnsTrackedPage": [
+    {
+      "id": "P01",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 3,
+        "setsPerWorkout": 10,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 48
+      },
+      "expected": {
+        "totalWeeklyStimulus": 6.87,
+        "weeklyAtrophy": 0.32,
+        "weeklyNetStimulus": 6.55
+      }
+    },
+    {
+      "id": "P02",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 2,
+        "setsPerWorkout": 10,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 48
+      },
+      "expected": {
+        "totalWeeklyStimulus": 4.58,
+        "weeklyAtrophy": 0.96,
+        "weeklyNetStimulus": 3.62
+      }
+    },
+    {
+      "id": "P03",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 1,
+        "setsPerWorkout": 10,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 48
+      },
+      "expected": {
+        "totalWeeklyStimulus": 2.29,
+        "weeklyAtrophy": 1.6,
+        "weeklyNetStimulus": 0.69
+      }
+    },
+    {
+      "id": "P04",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 2,
+        "setsPerWorkout": 5,
+        "dataset": "pelland",
+        "maintenanceVolume": 4,
+        "stimulusDuration": 36
+      },
+      "expected": {
+        "totalWeeklyStimulus": 7.12,
+        "weeklyAtrophy": 2.24,
+        "weeklyNetStimulus": 4.88
+      }
+    },
+    {
+      "id": "P05",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 3,
+        "setsPerWorkout": 5,
+        "dataset": "pelland",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 36
+      },
+      "expected": {
+        "totalWeeklyStimulus": 10.68,
+        "weeklyAtrophy": 1.13,
+        "weeklyNetStimulus": 9.55
+      }
+    },
+    {
+      "id": "P06",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 4,
+        "setsPerWorkout": 4,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 4,
+        "stimulusDuration": 48
+      },
+      "expected": {
+        "totalWeeklyStimulus": 7.08,
+        "weeklyAtrophy": 0,
+        "weeklyNetStimulus": 7.08
+      }
+    },
+    {
+      "id": "P07",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 2,
+        "setsPerWorkout": 8,
+        "dataset": "pelland",
+        "maintenanceVolume": 4,
+        "stimulusDuration": 72
+      },
+      "expected": {
+        "totalWeeklyStimulus": 9.56,
+        "weeklyAtrophy": 0.77,
+        "weeklyNetStimulus": 8.79
+      }
+    },
+    {
+      "id": "P08",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 1,
+        "setsPerWorkout": 20,
+        "dataset": "pelland",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 12
+      },
+      "expected": {
+        "totalWeeklyStimulus": 8.13,
+        "weeklyAtrophy": 2.47,
+        "weeklyNetStimulus": 5.66
+      }
+    },
+    {
+      "id": "P09",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 3,
+        "setsPerWorkout": 7,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 60
+      },
+      "expected": {
+        "totalWeeklyStimulus": 6.27,
+        "weeklyAtrophy": 0.18,
+        "weeklyNetStimulus": 6.09
+      }
+    },
+    {
+      "id": "P10",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 2,
+        "setsPerWorkout": 6,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 40
+      },
+      "expected": {
+        "totalWeeklyStimulus": 4,
+        "weeklyAtrophy": 1.47,
+        "weeklyNetStimulus": 2.53
+      }
+    },
+    {
+      "id": "P11",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 2,
+        "setsPerWorkout": 6,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 72
+      },
+      "expected": {
+        "totalWeeklyStimulus": 4,
+        "weeklyAtrophy": 0.4,
+        "weeklyNetStimulus": 3.6
+      }
+    },
+    {
+      "id": "P12",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 2,
+        "setsPerWorkout": 6,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 1,
+        "stimulusDuration": 48
+      },
+      "expected": {
+        "totalWeeklyStimulus": 4,
+        "weeklyAtrophy": 0.96,
+        "weeklyNetStimulus": 3.04
+      }
+    },
+    {
+      "id": "P13",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 2,
+        "setsPerWorkout": 6,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 5,
+        "stimulusDuration": 48
+      },
+      "expected": {
+        "totalWeeklyStimulus": 4,
+        "weeklyAtrophy": 1.05,
+        "weeklyNetStimulus": 2.95
+      }
+    },
+    {
+      "id": "P15",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 3,
+        "setsPerWorkout": 6,
+        "dataset": "pelland",
+        "maintenanceVolume": 4,
+        "stimulusDuration": 24
+      },
+      "expected": {
+        "totalWeeklyStimulus": 12,
+        "weeklyAtrophy": 2.04,
+        "weeklyNetStimulus": 9.96
+      }
+    },
+    {
+      "id": "P19",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 3,
+        "setsPerWorkout": 10,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 48
+      },
+      "expected": {
+        "totalWeeklyStimulus": 6.87,
+        "weeklyAtrophy": 0.32,
+        "weeklyNetStimulus": 6.55
+      }
+    },
+    {
+      "id": "P20",
+      "observed": "tracked.gg page, headless run 2026-12-25",
+      "input": {
+        "frequency": 1,
+        "setsPerWorkout": 1,
+        "dataset": "schoenfeld",
+        "maintenanceVolume": 3,
+        "stimulusDuration": 12
+      },
+      "expected": {
+        "totalWeeklyStimulus": 1,
+        "weeklyAtrophy": 1.63,
+        "weeklyNetStimulus": -0.63
+      }
+    }
+  ],
+  "duration": [
+    {
+      "id": "D01",
+      "description": "Empty session",
+      "input": { "exercises": [], "config": {} },
+      "expected": {
+        "lowSec": 0,
+        "midSec": 0,
+        "highSec": 0,
+        "breakdownMid": {
+          "work": 0,
+          "rest": 0,
+          "transition": 0,
+          "warmup": 0,
+          "general": 0
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D02",
+      "description": "One barbell exercise, 3 x 8-12, 90 s rest",
+      "input": {
+        "exercises": [
+          {
+            "id": "bench",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 288,
+        "midSec": 690,
+        "highSec": 1164,
+        "breakdownMid": {
+          "work": 90,
+          "rest": 180,
+          "transition": 120,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D03",
+      "description": "Same with 2 warm-up sets",
+      "input": {
+        "exercises": [
+          {
+            "id": "bench",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "warmup" },
+              { "type": "warmup" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 372,
+        "midSec": 858,
+        "highSec": 1424,
+        "breakdownMid": {
+          "work": 90,
+          "rest": 180,
+          "transition": 120,
+          "warmup": 168,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D04",
+      "description": "Two exercises: last rest is absorbed by the next setup",
+      "input": {
+        "exercises": [
+          {
+            "id": "bench",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "curl",
+            "equipment": ["dumbbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 606,
+        "midSec": 1050,
+        "highSec": 1608,
+        "breakdownMid": {
+          "work": 180,
+          "rest": 360,
+          "transition": 210,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D05",
+      "description": "Missing rest and reps: fallbacks widen the band",
+      "input": {
+        "exercises": [
+          {
+            "id": "mystery",
+            "equipment": ["machine"],
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 198,
+        "midSec": 630,
+        "highSec": 1194,
+        "breakdownMid": {
+          "work": 90,
+          "rest": 180,
+          "transition": 60,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": [
+          { "id": "mystery", "field": "rest" },
+          { "id": "mystery", "field": "reps" }
+        ]
+      }
+    },
+    {
+      "id": "D06",
+      "description": "Unilateral doubles the work time",
+      "input": {
+        "exercises": [
+          {
+            "id": "split-squat",
+            "equipment": ["dumbbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ],
+            "unilateral": true
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 321,
+        "midSec": 735,
+        "highSec": 1248,
+        "breakdownMid": {
+          "work": 210,
+          "rest": 180,
+          "transition": 45,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D07",
+      "description": "Superset of two exercises",
+      "input": {
+        "exercises": [
+          {
+            "id": "curl",
+            "equipment": ["dumbbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ],
+            "supersetGroup": "A"
+          },
+          {
+            "id": "pushdown",
+            "equipment": ["cable"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ],
+            "supersetGroup": "A"
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 351,
+        "midSec": 810,
+        "highSec": 1428,
+        "breakdownMid": {
+          "work": 180,
+          "rest": 180,
+          "transition": 150,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D08",
+      "description": "The same two exercises as straight sets",
+      "input": {
+        "exercises": [
+          {
+            "id": "curl",
+            "equipment": ["dumbbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "pushdown",
+            "equipment": ["cable"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 576,
+        "midSec": 975,
+        "highSec": 1518,
+        "breakdownMid": {
+          "work": 180,
+          "rest": 360,
+          "transition": 135,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D09",
+      "description": "One set with 2 drops",
+      "input": {
+        "exercises": [
+          {
+            "id": "curl",
+            "equipment": ["dumbbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }],
+            "drops": { "count": 2 }
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 72,
+        "midSec": 431,
+        "highSec": 888,
+        "breakdownMid": {
+          "work": 86,
+          "rest": 0,
+          "transition": 45,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D10",
+      "description": "Rest-pause: activation set + 3 mini-sets",
+      "input": {
+        "exercises": [
+          {
+            "id": "press",
+            "equipment": ["machine"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }],
+            "restPause": { "miniSets": 3, "pauseSec": 20 }
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 124,
+        "midSec": 486,
+        "highSec": 918,
+        "breakdownMid": {
+          "work": 126,
+          "rest": 0,
+          "transition": 60,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D11",
+      "description": "Timed sets (45 s plank)",
+      "input": {
+        "exercises": [
+          {
+            "id": "plank",
+            "equipment": ["bodyweight"],
+            "seconds": 45,
+            "restSec": 60,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 265,
+        "midSec": 585,
+        "highSec": 930,
+        "breakdownMid": {
+          "work": 135,
+          "rest": 120,
+          "transition": 30,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D12",
+      "description": "Tempo 3010 = 4 s per rep, no low/high spread on rep time",
+      "input": {
+        "exercises": [
+          {
+            "id": "press",
+            "equipment": ["machine"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ],
+            "tempo": "3010"
+          }
+        ],
+        "config": {}
+      },
+      "expected": {
+        "lowSec": 306,
+        "midSec": 660,
+        "highSec": 1074,
+        "breakdownMid": {
+          "work": 120,
+          "rest": 180,
+          "transition": 60,
+          "warmup": 0,
+          "general": 300
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D13",
+      "description": "Published protocol, 7 exercises x 1 set (measured about 13 min)",
+      "input": {
+        "exercises": [
+          {
+            "id": "bench",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }]
+          },
+          {
+            "id": "press",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }]
+          },
+          {
+            "id": "pulldown",
+            "equipment": ["cable"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }]
+          },
+          {
+            "id": "row",
+            "equipment": ["cable"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }]
+          },
+          {
+            "id": "squat",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }]
+          },
+          {
+            "id": "legpress",
+            "equipment": ["machine"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }]
+          },
+          {
+            "id": "legext",
+            "equipment": ["machine"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [{ "type": "working" }],
+            "unilateral": true
+          }
+        ],
+        "config": { "generalWarmup": [0, 0, 0] }
+      },
+      "expected": {
+        "lowSec": 733,
+        "midSec": 970,
+        "highSec": 1724,
+        "breakdownMid": {
+          "work": 250,
+          "rest": 0,
+          "transition": 720,
+          "warmup": 0,
+          "general": 0
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D14",
+      "description": "Published protocol, 3 sets (measured about 40 min)",
+      "input": {
+        "exercises": [
+          {
+            "id": "bench",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "press",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "pulldown",
+            "equipment": ["cable"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "row",
+            "equipment": ["cable"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "squat",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "legpress",
+            "equipment": ["machine"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "legext",
+            "equipment": ["machine"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ],
+            "unilateral": true
+          }
+        ],
+        "config": { "generalWarmup": [0, 0, 0] }
+      },
+      "expected": {
+        "lowSec": 2259,
+        "midSec": 2730,
+        "highSec": 3792,
+        "breakdownMid": {
+          "work": 750,
+          "rest": 1260,
+          "transition": 720,
+          "warmup": 0,
+          "general": 0
+        },
+        "missing": []
+      }
+    },
+    {
+      "id": "D15",
+      "description": "Published protocol, 5 sets (measured about 68 min)",
+      "input": {
+        "exercises": [
+          {
+            "id": "bench",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "press",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "pulldown",
+            "equipment": ["cable"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "row",
+            "equipment": ["cable"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "squat",
+            "equipment": ["barbell"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "legpress",
+            "equipment": ["machine"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ]
+          },
+          {
+            "id": "legext",
+            "equipment": ["machine"],
+            "reps": [8, 12],
+            "restSec": 90,
+            "sets": [
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" },
+              { "type": "working" }
+            ],
+            "unilateral": true
+          }
+        ],
+        "config": { "generalWarmup": [0, 0, 0] }
+      },
+      "expected": {
+        "lowSec": 3785,
+        "midSec": 4490,
+        "highSec": 5860,
+        "breakdownMid": {
+          "work": 1250,
+          "rest": 2520,
+          "transition": 720,
+          "warmup": 0,
+          "general": 0
+        },
+        "missing": []
+      }
+    }
+  ],
+  "durationVsAvailable": [
+    {
+      "id": "A01",
+      "input": {
+        "duration": { "low": 2259, "mid": 2730, "high": 3792 },
+        "availableMinutes": 45
+      },
+      "expected": "likely_over"
+    },
+    {
+      "id": "A02",
+      "input": {
+        "duration": { "low": 2259, "mid": 2730, "high": 3792 },
+        "availableMinutes": 46
+      },
+      "expected": "likely_fits"
+    },
+    {
+      "id": "A03",
+      "input": {
+        "duration": { "low": 2259, "mid": 2730, "high": 3792 },
+        "availableMinutes": 60
+      },
+      "expected": "likely_fits"
+    },
+    {
+      "id": "A04",
+      "input": {
+        "duration": { "low": 2259, "mid": 2730, "high": 3792 },
+        "availableMinutes": 70
+      },
+      "expected": "fits"
+    },
+    {
+      "id": "A05",
+      "input": {
+        "duration": { "low": 2259, "mid": 2730, "high": 3792 },
+        "availableMinutes": 30
+      },
+      "expected": "over"
+    },
+    {
+      "id": "A06",
+      "input": {
+        "duration": { "low": 2259, "mid": 2730, "high": 3792 },
+        "availableMinutes": null
+      },
+      "expected": "unknown"
+    }
+  ]
+}

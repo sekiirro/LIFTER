@@ -66,6 +66,7 @@ const WORKSPACE_PARAM_ROUTES: Record<
   '/nutrition-templates': { wo: true, po: true },
   '/exercise-library': { wo: true, po: 'shape' },
   '/exercise-library/new': { wo: true, po: false },
+  '/workout-templates': { wo: true, po: 'shape' },
   '/workforce/check-ins': { wo: true, po: true },
   '/workspace-leaderboard': { wo: true, po: true },
   '/workspace-leaderboard/review': { wo: false, po: true },
@@ -74,7 +75,14 @@ const WORKSPACE_PARAM_ROUTES: Record<
 };
 
 /** Routes that are Platform-Owner-only: the page answers notFound() for a Workspace Owner. */
-const PO_ONLY_ROUTES = new Set(['/workspaces', '/workforce/quality']);
+const PO_ONLY_ROUTES = new Set([
+  '/workspaces',
+  // Before Performance in Team; they lead there now.
+  '/workforce/quality',
+  '/workforce/report',
+  '/workforce/strikes',
+  '/workforce/finalize',
+]);
 
 function normalize(pathname: string): string {
   const trimmed = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;

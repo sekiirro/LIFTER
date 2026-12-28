@@ -1,0 +1,1334 @@
+/* An update as people get it. Riptide belongs to updates only: #D8F5F3 #3EA3E1 #2475C4 #1A5CAC #080D14. Everything a
+   person can press keeps the colour of their own app. Type: v5 roles as local properties, the headings larger, as an
+   experimental figure of this marked prototype. */
+.ms-root,
+.ms-box {
+  --ice: #d8f5f3;
+  --sky: #3ea3e1;
+  --blue: #2475c4;
+  --deep: #1a5cac;
+  --ink: #080d14;
+  --glide: cubic-bezier(0.32, 0.72, 0, 1);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ms-root {
+  z-index: 177;
+}
+.ms-root[data-layer='fixed'] {
+  position: fixed;
+  inset: 0;
+}
+.ms-root[data-layer='inside'] {
+  position: absolute;
+  inset: 0;
+}
+.ms-root[data-as='spotlight'] {
+  pointer-events: none;
+}
+.ms-lay {
+  position: absolute;
+  inset: 0;
+  container: lay / size;
+  display: grid;
+  place-items: center;
+}
+.ms-dim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, #04070c 44%, transparent);
+}
+:is([data-theme='dark'], [data-scope-theme='dark']) .ms-dim {
+  background: color-mix(in srgb, #04070c 66%, transparent);
+}
+[data-scope-theme='light'] .ms-dim {
+  background: color-mix(in srgb, #04070c 40%, transparent);
+}
+.ms-hold {
+  position: relative;
+  outline: none;
+  pointer-events: auto;
+  inline-size: min(960px, 100cqi - 96px);
+  will-change: transform;
+}
+.ms-lay[data-as='sheet'] .ms-hold {
+  align-self: end;
+  margin-block-end: 24px;
+}
+.ms-lay[data-as='spotlight'] .ms-hold {
+  place-self: end;
+  inline-size: min(400px, 100cqi - 24px);
+  margin: 24px;
+}
+@container lay (max-width: 767px) {
+  .ms-lay .ms-hold {
+    place-self: end center;
+    inline-size: calc(100cqi - 16px);
+    margin: 0 0 8px;
+  }
+}
+/* A phone on its side: too low for words beside a picture, so they stand under each other and scroll. */
+@container lay (max-height: 480px) {
+  .ms-lay .ms-hold {
+    inline-size: min(600px, 100cqi - 16px);
+  }
+  .ms-lay .ms-card {
+    max-block-size: calc(100cqh - 24px);
+  }
+}
+.ms-box {
+  container: ms / inline-size;
+  inline-size: 100%;
+}
+
+/* The card ------------------------------------------------------------------------------------- */
+.ms-card {
+  --base: #ffffff;
+  --air: #e3f3f8;
+  --head: #07131f;
+  --body: #3d4d5d;
+  --edge: color-mix(in srgb, #0b2a4a 10%, transparent);
+  --glass: color-mix(in srgb, #0b2a4a 7%, transparent);
+  --go: 600 17px/22px var(--font-sans);
+  --words: 400 17px/26px var(--font-sans);
+  --big: 700 32px/36px var(--font-sans);
+  --pad: 24px;
+  --r: 32px;
+  position: relative;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  max-block-size: calc(100cqh - 56px);
+  border-radius: var(--r);
+  color: var(--head);
+  font: var(--words);
+  touch-action: pan-y;
+  isolation: isolate;
+}
+:is([data-theme='dark'], [data-scope-theme='dark']) .ms-card,
+.ms-card[data-must] {
+  --base: #080d14;
+  --air: #0f2c4d;
+  --head: #ffffff;
+  --body: #c3d1de;
+  --edge: color-mix(in srgb, white 16%, transparent);
+  --glass: color-mix(in srgb, white 14%, transparent);
+}
+[data-scope-theme='light'] .ms-card:not([data-must]) {
+  --base: #ffffff;
+  --air: #e3f3f8;
+  --head: #07131f;
+  --body: #3d4d5d;
+  --edge: color-mix(in srgb, #0b2a4a 10%, transparent);
+  --glass: color-mix(in srgb, #0b2a4a 7%, transparent);
+}
+.ms-card:lang(ar) {
+  --go: 600 18px/26px var(--font-sans);
+  --words: 400 18px/31px var(--font-sans);
+  --big: 700 32px/45px var(--font-sans);
+}
+.ms-bed {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(95% 130% at 82% 36%, var(--air), var(--base) 74%);
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 50px 100px -30px rgb(2 10 22 / 0.55);
+}
+.ms-card :is(h2, p, ul, ol, figcaption) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ms-x {
+  position: absolute;
+  inset-block-start: 14px;
+  inset-inline-end: 14px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: 99px;
+  color: var(--head);
+  background: color-mix(in srgb, var(--base) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: 0 0 0 1px var(--edge);
+  cursor: pointer;
+  transition: scale 140ms ease-out;
+}
+.ms-card button:active {
+  scale: 0.96;
+}
+.ms-card :is(button, [role='slider']):focus-visible {
+  outline: 3px solid var(--ring, #0a84ff);
+  outline-offset: 3px;
+}
+
+/* Picture and words. Beside each other they are placed one by one; under each other they are one thing that scrolls. */
+.ms-body {
+  display: contents;
+}
+
+/* Words ------------------------------------------------------------------------------------------- */
+.ms-media {
+  grid-row: 1;
+}
+.ms-words {
+  grid-row: 2;
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 6px var(--pad) 4px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.ms-screen {
+  display: grid;
+  gap: 12px;
+}
+.ms-heading {
+  font: var(--big);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.ms-card:lang(ar) .ms-heading {
+  letter-spacing: 0;
+}
+.ms-text {
+  color: var(--body);
+  text-wrap: pretty;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+.ms-line {
+  inline-size: 56px;
+  block-size: 3px;
+  margin: 6px 0;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--sky), var(--ice));
+}
+/* The other language, as a shadow of what will stand here. */
+.ms-card [data-hole] {
+  opacity: 0.72;
+  text-align: start;
+}
+.ms-card [data-hole]::before {
+  content: 'ع';
+  float: inline-start;
+  display: grid;
+  place-items: center;
+  inline-size: 1.5em;
+  block-size: 1.5em;
+  margin-block-start: 0.1em;
+  margin-inline-end: 0.5em;
+  border-radius: 99px;
+  border: 1.5px dashed currentColor;
+  font: 600 13px/1 var(--font-sans);
+}
+.ms-card [data-hole]:lang(ar)::before {
+  content: 'E';
+}
+.ms-card .ms-label[data-hole]::before {
+  content: none;
+}
+
+/* The foot: what to do next, and how far the light has come ------------------------------------------- */
+.ms-foot {
+  grid-row: 3;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px var(--pad) max(20px, env(safe-area-inset-bottom));
+}
+.ms-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 50px;
+  padding: 8px 26px;
+  border: 0;
+  border-radius: 25px;
+  font: var(--go);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    scale 140ms ease-out,
+    filter 140ms ease;
+}
+.ms-primary {
+  flex: 1 1 auto;
+  color: var(--on-tint, #fff);
+  background: var(--tint-fill, #0071e3);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 14px 30px -12px
+      color-mix(in srgb, var(--tint-fill, #0071e3) 80%, transparent);
+}
+/* On the last part the light has come down to the buttons, so what stands beside them brings its own ground. */
+.ms-secondary {
+  color: var(--head);
+  background:
+    linear-gradient(var(--glass), var(--glass)),
+    color-mix(in srgb, var(--base) 56%, transparent);
+}
+@media (hover: hover) {
+  .ms-btn:hover {
+    filter: brightness(1.08);
+  }
+}
+.ms-way {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  align-self: center;
+}
+.ms-way button {
+  position: relative;
+  inline-size: 44px;
+  block-size: 32px;
+  margin-block: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.ms-way i {
+  position: absolute;
+  inset: 50% 2px auto;
+  block-size: 3px;
+  translate: 0 -50%;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--head) 24%, transparent);
+  overflow: hidden;
+}
+.ms-way i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to right, var(--blue), var(--sky));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 520ms var(--glide);
+}
+:is([data-theme='dark'], [data-scope-theme='dark'], .ms-card[data-must])
+  .ms-way
+  i::after {
+  background: linear-gradient(to right, var(--sky), var(--ice));
+}
+.ms-way:dir(rtl) i::after {
+  transform-origin: 100% 50%;
+}
+.ms-nth {
+  margin-inline-end: 6px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--base) 62%, transparent);
+  font: 600 15px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--head);
+  white-space: nowrap;
+}
+.ms-way button[data-done] i::after {
+  transform: scaleX(1);
+}
+.ms-way button[aria-current] {
+  inline-size: 60px;
+}
+/* Read and confirmed: the words step back, the night turns to day and the sign is drawn in it. */
+.ms-seal {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  margin: auto;
+  inline-size: 128px;
+  block-size: 128px;
+}
+.ms-seal svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.ms-seal path {
+  fill: none;
+  stroke: var(--deep);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  animation: ms-sign 420ms var(--out) 120ms both;
+}
+@keyframes ms-sign {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.ms-card[data-agreed] :is(.ms-words, .ms-foot, .ms-media, .ms-x) {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.ms-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+@container ms (max-width: 699px) {
+  .ms-marks .ms-until {
+    display: none;
+  }
+}
+.ms-until {
+  color: var(--body);
+  font: 500 15px/21px var(--font-sans);
+  text-align: center;
+}
+.ms-card:lang(ar) .ms-until {
+  font: 500 16px/26px var(--font-sans);
+}
+
+/* Pictures: a sheet that hangs in the light --------------------------------------------------------------- */
+.ms-media {
+  position: relative;
+  z-index: 1;
+  min-inline-size: 0;
+  padding: 22px var(--pad) 10px;
+  perspective: 1500px;
+}
+.ms-hang {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.ms-hang > .ms-block {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.ms-film,
+.ms-empty {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 10%, white);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.28),
+    0 34px 50px -30px rgb(2 12 28 / 0.6),
+    0 8px 20px -10px rgb(2 12 28 / 0.3);
+  transition:
+    transform 700ms var(--glide),
+    opacity 200ms ease;
+}
+/* The picture is the ground. What changed rises out of it. */
+.ms-shot {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: var(--ratio);
+  transform-style: preserve-3d;
+  transition:
+    transform 700ms var(--glide),
+    opacity 200ms ease;
+}
+.ms-shot:not([data-ready]) {
+  opacity: 0;
+}
+.ms-sheet {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ink) 10%, white);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.28),
+    0 34px 50px -30px rgb(2 12 28 / 0.6),
+    0 8px 20px -10px rgb(2 12 28 / 0.3);
+}
+.ms-sheet img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+/* The rest of it steps back. */
+.ms-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--base) 56%, transparent);
+  opacity: 0;
+  transition: opacity 520ms ease;
+}
+.ms-shot[data-up] .ms-sheet::after {
+  opacity: 1;
+}
+.ms-slot {
+  position: absolute;
+  z-index: 1;
+  border-radius: 6px;
+  background: linear-gradient(
+    to bottom,
+    rgb(36 117 196 / 0.2),
+    rgb(62 163 225 / 0.46) 55%,
+    rgb(185 230 244 / 0.78)
+  );
+  box-shadow:
+    0 0 0 1.5px #d8f5f3,
+    0 0 26px 2px rgb(62 163 225 / 0.8);
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.ms-slot[data-above] {
+  background: linear-gradient(
+    to top,
+    rgb(36 117 196 / 0.2),
+    rgb(62 163 225 / 0.46) 55%,
+    rgb(185 230 244 / 0.78)
+  );
+}
+.ms-shot[data-up] .ms-slot {
+  opacity: 1;
+}
+.ms-beam {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+.ms-beam[data-up] {
+  opacity: 1;
+  transition: opacity 420ms ease 160ms;
+}
+.ms-up {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: white;
+  opacity: 0;
+  transform-origin: 0 0;
+  transform: translate(var(--tx), var(--ty)) scale(var(--s));
+  box-shadow:
+    0 0 0 2.5px #d8f5f3,
+    0 0 44px -4px rgb(62 163 225 / 0.9),
+    0 30px 50px -18px rgb(2 12 28 / 0.75);
+  transition:
+    transform 420ms var(--glide),
+    opacity 120ms ease 300ms;
+}
+.ms-up[data-up] {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+  transition:
+    transform 720ms var(--glide),
+    opacity 90ms ease;
+}
+.ms-card button.ms-up {
+  cursor: zoom-out;
+}
+.ms-card button.ms-up:active {
+  scale: 1;
+}
+.ms-up img {
+  position: absolute;
+  max-inline-size: none;
+}
+.ms-shot[data-shape='tall'] {
+  inline-size: 56%;
+  margin-inline: auto;
+}
+.ms-shot[data-shape='tall'] .ms-sheet {
+  border-radius: 26px;
+}
+.ms-shot[data-shape='small'] {
+  inline-size: 72%;
+  margin: 8% auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-up,
+  .ms-beam,
+  .ms-slot,
+  .ms-sheet::after {
+    transition: none !important;
+  }
+}
+.ms-eye {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 0;
+  border-radius: 99px;
+  color: white;
+  background: color-mix(in srgb, var(--ink) 62%, transparent);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    scale 140ms ease-out;
+}
+.ms-card:is(:hover, :focus-within) .ms-eye {
+  opacity: 1;
+}
+@media (hover: none) {
+  .ms-eye {
+    opacity: 1;
+  }
+}
+.ms-film {
+  aspect-ratio: 16 / 10;
+  background: var(--ink);
+}
+.ms-film video {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.ms-film[data-on] video {
+  object-fit: contain;
+}
+.ms-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: radial-gradient(closest-side, rgb(4 12 26 / 0.44), transparent);
+  cursor: pointer;
+}
+.ms-play i {
+  display: grid;
+  place-items: center;
+  inline-size: 76px;
+  block-size: 76px;
+  padding-inline-start: 5px;
+  border-radius: 99px;
+  color: var(--deep);
+  background: radial-gradient(circle at 32% 24%, white, var(--ice) 70%);
+  box-shadow:
+    0 0 0 9px rgb(216 245 243 / 0.22),
+    0 14px 40px rgb(6 40 90 / 0.5);
+  transition:
+    scale 220ms var(--out),
+    box-shadow 220ms ease;
+}
+.ms-play:dir(rtl) i {
+  padding-inline: 5px 0;
+}
+@media (hover: hover) {
+  .ms-play:hover i {
+    scale: 1.07;
+    box-shadow:
+      0 0 0 14px rgb(216 245 243 / 0.2),
+      0 18px 50px rgb(6 40 90 / 0.55);
+  }
+}
+.ms-card .ms-compare {
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.28),
+    0 40px 60px -26px rgb(2 12 28 / 0.62);
+}
+.ms-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 4px;
+  color: var(--head);
+  background: color-mix(in srgb, var(--base) 34%, transparent);
+  box-shadow: none;
+  border: 1.5px dashed color-mix(in srgb, var(--head) 34%, transparent);
+  backdrop-filter: blur(6px);
+}
+.ms-empty i {
+  display: grid;
+  place-items: center;
+  inline-size: 56px;
+  block-size: 56px;
+  margin-block-end: 6px;
+  border-radius: 18px;
+  color: var(--deep);
+  background: linear-gradient(160deg, white, var(--ice));
+  box-shadow: 0 10px 24px -8px rgb(6 40 90 / 0.4);
+}
+.ms-empty b {
+  font: var(--go);
+}
+.ms-empty span {
+  font: 400 15px/21px var(--font-sans);
+  opacity: 0.8;
+}
+.ms-inline {
+  margin-block: 6px;
+}
+.ms-inline > * {
+  aspect-ratio: 16 / 10;
+}
+
+/* Several things at once: each one is a place the light has reached ----------------------------------------- */
+.ms-points {
+  position: relative;
+  display: grid;
+  gap: 18px;
+}
+.ms-points li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.ms-points li > i {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 18px;
+  color: white;
+  background: linear-gradient(
+    155deg in oklab,
+    var(--sky),
+    var(--blue) 60%,
+    var(--deep)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 12px 24px -10px rgb(10 60 130 / 0.7);
+}
+.ms-points li + li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 25px;
+  inset-block: -34px calc(50% + 20px);
+  inline-size: 2px;
+  background: linear-gradient(var(--blue), var(--sky));
+  opacity: 0.55;
+}
+.ms-points li > span {
+  display: grid;
+  gap: 2px;
+}
+.ms-point {
+  font: 650 18px/24px var(--font-sans);
+  color: var(--head);
+}
+.ms-point-more {
+  color: var(--body);
+  font: 400 16px/23px var(--font-sans);
+}
+.ms-card:lang(ar) .ms-point {
+  font: 650 19px/30px var(--font-sans);
+}
+.ms-card:lang(ar) .ms-point-more {
+  font: 400 17px/28px var(--font-sans);
+}
+/* The way a tour goes ------------------------------------------------------------------------------------------ */
+.ms-route svg {
+  display: none;
+}
+.ms-route ol {
+  display: grid;
+  gap: 8px;
+}
+.ms-route li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  justify-self: start;
+  padding: 8px 18px 8px 8px;
+  padding-inline: 8px 18px;
+  border-radius: 99px;
+  font: 600 16px/22px var(--font-sans);
+  color: var(--head);
+  background: color-mix(in srgb, var(--base) 66%, transparent);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 18px 30px -18px rgb(2 12 28 / 0.6);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+.ms-card:lang(ar) .ms-route li {
+  font: 600 17px/27px var(--font-sans);
+}
+.ms-route li > i {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 99px;
+  font: 700 15px/1 var(--font-sans);
+  font-style: normal;
+  color: var(--deep);
+  background: linear-gradient(160deg, white, var(--ice));
+}
+
+/* In What's New: the whole panel is the update ---------------------------------------------------------------------- */
+.ms-card[data-as='panel'] {
+  --r: 0px;
+  position: static;
+  max-block-size: none;
+  block-size: 100%;
+}
+.ms-card[data-as='panel'] .ms-bed {
+  box-shadow: none;
+}
+.ms-card[data-as='panel'] .ms-media {
+  padding-block-start: 12px;
+}
+/* A picture that is asked for whole takes the room; the words wait. */
+.ms-card[data-whole] .ms-film {
+  aspect-ratio: var(--ratio, 16 / 9);
+}
+.ms-card:is([data-comp='words'], [data-comp='notice']) .ms-words {
+  padding-block-start: 128px;
+}
+/* Under each other, every point is still a sheet of its own, so its words never stand on the light. */
+.ms-card[data-comp='points']:not([data-as='panel']) .ms-points {
+  gap: 10px;
+}
+.ms-card[data-comp='points'] .ms-points li {
+  padding: 12px 14px;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--base) 84%, transparent);
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 24px 34px -26px rgb(2 12 28 / 0.7);
+}
+.ms-card[data-comp='points'] .ms-points li::before {
+  content: none;
+}
+/* Points and stops belong to their heading, so it comes first; the light stands over it. */
+@container ms (max-width: 699px) {
+  .ms-card:is([data-comp='points'], [data-comp='tour']) {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .ms-card:is([data-comp='points'], [data-comp='tour']) .ms-words {
+    grid-row: 1;
+    padding-block-start: 132px;
+  }
+  .ms-card:is([data-comp='points'], [data-comp='tour']) .ms-media {
+    grid-row: 2;
+    min-block-size: 0;
+    align-self: start;
+    max-block-size: 100%;
+    padding-block: 14px 34px;
+    margin-block-end: -28px;
+  }
+  .ms-card[data-many]:is([data-comp='points'], [data-comp='tour']) .ms-media {
+    overflow: hidden auto;
+    scrollbar-width: none;
+  }
+  .ms-card[data-as='spotlight']:is([data-comp='points'], [data-comp='tour'])
+    .ms-words {
+    padding-block-start: 104px;
+  }
+  .wn
+    .ms-card[data-as='panel']:is([data-comp='points'], [data-comp='tour'])
+    .ms-words {
+    padding-block-start: clamp(84px, 22cqh, 176px);
+  }
+}
+/* Under each other: what does not fit scrolls, and what to press stays where it is. */
+@container ms (max-width: 699px) {
+  .ms-card:not([data-comp='words'], [data-comp='notice']) {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .ms-card:not([data-comp='words'], [data-comp='notice']) .ms-foot {
+    grid-row: 2;
+  }
+  .ms-card:not([data-comp='words'], [data-comp='notice']) .ms-body {
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    touch-action: pan-y;
+    outline: none;
+  }
+  .ms-body[data-deep] {
+    -webkit-mask: linear-gradient(to top, transparent, black 36px);
+    mask: linear-gradient(to top, transparent, black 36px);
+  }
+  .ms-card:not([data-comp='words'], [data-comp='notice'])
+    .ms-body
+    > :is(.ms-words, .ms-media) {
+    flex: none;
+    min-block-size: auto;
+    max-block-size: none;
+    margin-block-end: 0;
+    /* A part on its way out never widens what can be scrolled. */
+    overflow: clip visible;
+  }
+  .ms-body[data-deep] > :last-child {
+    padding-block-end: 30px;
+  }
+  .ms-card:is([data-comp='points'], [data-comp='tour']) .ms-body > .ms-media {
+    order: 2;
+  }
+  .ms-card[data-as='panel'] .ms-shot[data-shape='tall'] {
+    block-size: min(380px, 50cqh);
+  }
+}
+.ms-body:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--ring, #0a84ff);
+}
+/* On a phone the picture stands higher than the sheet it belongs to. */
+@container lay (max-width: 767px) {
+  .ms-card:not([data-as='panel'])[data-comp='tall'] .ms-x {
+    inset-block-start: -50px;
+    color: white;
+    background: color-mix(in srgb, var(--ink) 60%, transparent);
+  }
+}
+.ms-card[data-as='spotlight'] {
+  --pad: 20px;
+  --r: 28px;
+  --big: 700 24px/29px var(--font-sans);
+  --words: 400 16px/24px var(--font-sans);
+}
+.ms-card[data-as='spotlight']:lang(ar) {
+  --big: 700 25px/36px var(--font-sans);
+  --words: 400 17px/28px var(--font-sans);
+}
+.ms-card[data-as='spotlight']:is([data-comp='words'], [data-comp='notice'])
+  .ms-words {
+  padding-block-start: 84px;
+}
+.ms-card[data-as='spotlight'] .ms-route {
+  padding: 14px 16px;
+}
+.ms-card[data-as='spotlight'] .ms-media {
+  padding-block-start: 56px;
+}
+
+/* Wide: words on one side, and the picture comes out of the card on the other --------------------------------------- */
+@container ms (min-width: 700px) {
+  .ms-card {
+    --pad: 48px;
+    --r: 36px;
+    --big: 700 46px/49px var(--font-sans);
+    --words: 400 18px/28px var(--font-sans);
+    grid-template: minmax(0, 1fr) auto / minmax(0, 42fr) minmax(0, 58fr);
+    block-size: min(560px, 100cqh - 88px);
+  }
+  .ms-card:lang(ar) {
+    --big: 700 45px/63px var(--font-sans);
+    --words: 400 19px/33px var(--font-sans);
+  }
+  .ms-card[data-head='m'] {
+    --big: 700 40px/44px var(--font-sans);
+  }
+  .ms-card[data-head='l'] {
+    --big: 700 32px/37px var(--font-sans);
+  }
+  .ms-card[data-head='m']:lang(ar) {
+    --big: 700 38px/54px var(--font-sans);
+  }
+  .ms-card[data-head='l']:lang(ar) {
+    --big: 700 31px/45px var(--font-sans);
+  }
+  .ms-words,
+  .ms-card:is([data-comp='words'], [data-comp='notice']) .ms-words {
+    grid-area: 1 / 1;
+    align-self: center;
+    max-block-size: 100%;
+    padding: 56px 8px 8px var(--pad);
+    padding-inline: var(--pad) 8px;
+  }
+  .ms-screen {
+    gap: 18px;
+  }
+  .ms-foot {
+    /* The picture reaches down beside it, but never takes its presses. */
+    z-index: 3;
+    pointer-events: none;
+    grid-area: 2 / 1 / 3 / 3;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px var(--pad) 40px;
+  }
+  /* A tall picture reaches down to where the count would stand, so it stands with the buttons. */
+  .ms-card:has(.ms-shot[data-shape='tall']) .ms-foot {
+    justify-content: flex-start;
+    gap: 24px;
+  }
+  .ms-foot > * {
+    pointer-events: auto;
+  }
+  .ms-primary {
+    flex: none;
+  }
+  .ms-way {
+    align-self: auto;
+  }
+  .ms-media {
+    grid-area: 1 / 2 / 3 / 3;
+    padding: 0;
+    margin: 34px 34px 74px 16px;
+    margin-inline: 16px 34px;
+    z-index: 2;
+  }
+  .ms-card:has(.ms-way) .ms-media {
+    margin-block-end: 92px;
+  }
+  .ms-film,
+  .ms-empty {
+    aspect-ratio: auto;
+    block-size: 100%;
+    border-radius: 24px;
+  }
+  .ms-shot,
+  .ms-film,
+  .ms-empty {
+    transform: rotateY(-9deg) rotateX(2deg);
+    transform-origin: 0 45%;
+  }
+  .ms-card:dir(rtl) :is(.ms-shot, .ms-film, .ms-empty) {
+    transform: rotateY(9deg) rotateX(2deg);
+    transform-origin: 100% 45%;
+  }
+  .ms-card .ms-hang:hover .ms-shot,
+  .ms-card[data-writing] .ms-shot {
+    transform: none;
+  }
+  .ms-hang > .ms-block:has(> .ms-shot),
+  .ms-hang > .rd-block[data-type='image'] {
+    display: grid;
+    align-content: center;
+  }
+  .ms-card .ms-compare {
+    margin-block-start: 74px;
+    margin-inline-end: 0;
+    border-radius: 24px;
+  }
+  .ms-card[data-media='compare'] .ms-media {
+    margin-inline-end: -30px;
+  }
+  .ms-shot[data-shape='tall'] {
+    inline-size: auto;
+    block-size: 100cqh;
+    max-block-size: 540px;
+  }
+  .ms-shot[data-shape='tall'] .ms-sheet {
+    border-radius: 34px;
+  }
+  .ms-shot[data-shape='small'] {
+    margin: 0 auto;
+  }
+  .ms-film {
+    block-size: auto;
+    aspect-ratio: 16 / 10.5;
+  }
+  .ms-hang > .ms-block:has(> .ms-film) {
+    display: grid;
+    align-content: center;
+  }
+  .ms-inline > .ms-shot {
+    transform: none;
+  }
+  .ms-inline > :is(.ms-film, .ms-empty) {
+    transform: none;
+    aspect-ratio: 16 / 10;
+    block-size: auto;
+    margin-block-start: 0;
+  }
+  /* See the whole of it: the sheet turns to face you and takes the card. */
+  .ms-card[data-whole] .ms-media {
+    grid-area: 1 / 1 / 3 / 3;
+    margin: -14px;
+    z-index: 3;
+  }
+  .ms-card[data-whole] .ms-shot {
+    transform: none;
+    inline-size: auto;
+    block-size: 100%;
+    max-inline-size: 100%;
+    margin: 0 auto;
+  }
+  .ms-card[data-whole] .ms-film {
+    aspect-ratio: auto;
+    block-size: 100%;
+    margin: 0;
+    transform: none;
+  }
+  .ms-card[data-whole] :is(.ms-words, .ms-foot) {
+    visibility: hidden;
+  }
+  .ms-card:is([data-comp='words'], [data-comp='notice']) .ms-text {
+    max-inline-size: 31em;
+  }
+  /* The statement begins at the top; what is under it belongs to the light. */
+  .ms-card:is([data-comp='words'], [data-comp='notice']):not([data-long])
+    .ms-words {
+    align-self: start;
+    padding-block-start: 60px;
+  }
+  .ms-card:is([data-comp='words'], [data-comp='notice']) .ms-screen {
+    gap: 22px;
+  }
+  .ms-until {
+    text-align: start;
+  }
+  .ms-foot .ms-until {
+    display: none;
+  }
+  /* The light may be as bright as it likes: what stands on it has a ground of its own. */
+  .ms-card:is([data-comp='words'], [data-comp='notice']) .ms-secondary {
+    background: color-mix(in srgb, var(--base) 74%, transparent);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+  /* Words alone are the picture. */
+  .ms-card:is([data-comp='words'], [data-comp='notice']) {
+    --big: 700 76px/76px var(--font-sans);
+    grid-template-columns: minmax(0, 1fr) 0;
+    block-size: min(540px, 100cqh - 88px);
+  }
+  .ms-card:is([data-comp='words'], [data-comp='notice']):lang(ar) {
+    --big: 700 56px/78px var(--font-sans);
+  }
+  .ms-card:is([data-comp='words'], [data-comp='notice'])[data-head='m'] {
+    --big: 700 50px/53px var(--font-sans);
+  }
+  .ms-card:is([data-comp='words'], [data-comp='notice'])[data-head='m']:lang(
+      ar
+    ) {
+    --big: 700 46px/65px var(--font-sans);
+  }
+  .ms-card:is([data-comp='words'], [data-comp='notice'])[data-head='l'],
+  .ms-card:is([data-comp='words'], [data-comp='notice'])[data-long] {
+    --big: 700 36px/41px var(--font-sans);
+  }
+  .ms-card:is([data-comp='points'], [data-comp='tour']) .ms-media {
+    align-self: center;
+    margin-block: 40px 20px;
+    margin-inline: 40px var(--pad);
+    display: grid;
+    align-content: center;
+  }
+  .ms-card:is([data-comp='points'], [data-comp='tour']) .ms-hang {
+    block-size: auto;
+  }
+  /* Each point is its own sheet, and they come down along the fold of the light. */
+  .ms-card[data-comp='points'] .ms-points {
+    gap: 14px;
+    transform: rotateY(-9deg) rotateX(2deg);
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+  }
+  .ms-card[data-comp='points']:dir(rtl) .ms-points {
+    transform: rotateY(9deg) rotateX(2deg);
+    transform-origin: 100% 50%;
+  }
+  .ms-card[data-comp='points'] .ms-points li {
+    margin-inline: calc(var(--i) * 26px) calc((2 - var(--i)) * 14px);
+    padding: 16px 20px 16px 16px;
+    padding-inline: 16px 20px;
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--base) 62%, transparent);
+    box-shadow:
+      0 0 0 1px var(--edge),
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 34px 44px -28px rgb(2 12 28 / 0.75);
+    backdrop-filter: blur(20px) saturate(1.5);
+  }
+  .ms-card[data-comp='points'] .ms-points li::before {
+    content: none;
+  }
+  .ms-route {
+    position: relative;
+    block-size: 400px;
+  }
+  .ms-route svg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible;
+    animation: ms-draw 1000ms var(--glide) both 200ms;
+  }
+  .ms-route:dir(rtl) svg {
+    scale: -1 1;
+  }
+  .ms-route path {
+    fill: none;
+    stroke: white;
+    stroke-width: 3;
+    filter: drop-shadow(0 1px 6px rgb(10 60 130 / 0.55));
+    vector-effect: non-scaling-stroke;
+    stroke-linecap: round;
+  }
+  .ms-route li {
+    position: absolute;
+    inset-inline-start: calc(74% - var(--i) / var(--of) * 54% - 23px);
+    inset-block-start: calc(22% + var(--i) / var(--of) * 51% - 23px);
+    animation: ms-land 420ms var(--out) both calc(320ms + var(--i) * 130ms);
+  }
+  /* The first one stands near the edge, so its words go the other way. */
+  .ms-route li:first-child:not(:last-child) {
+    inset-inline: auto calc(26% - 23px);
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-inline: 18px 8px;
+  }
+  .ms-route li:first-child:not(:last-child) > i {
+    order: 2;
+  }
+  .ms-route li {
+    inline-size: max-content;
+    max-inline-size: 250px;
+  }
+  .ms-route li[data-rest] {
+    display: none;
+  }
+  .ms-card[data-comp='tour'] .ms-media {
+    margin: 0;
+    margin-inline-end: var(--pad);
+  }
+  .ms-card[data-long] {
+    block-size: min(640px, 100cqh - 88px);
+  }
+  .ms-card[data-long] .ms-words {
+    align-self: start;
+    -webkit-mask: linear-gradient(
+      transparent,
+      black 40px,
+      black calc(100% - 40px),
+      transparent
+    );
+    mask: linear-gradient(
+      transparent,
+      black 40px,
+      black calc(100% - 40px),
+      transparent
+    );
+    padding-block-end: 40px;
+  }
+}
+@keyframes ms-draw {
+  from {
+    clip-path: inset(-20% 0 -20% 100%);
+  }
+  to {
+    clip-path: inset(-20% -20% -20% -20%);
+  }
+}
+@keyframes ms-land {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms-route :is(path, li) {
+    animation: none;
+  }
+  .ms-card
+    :is(.ms-shot, .ms-shot img, .ms-way i::after, .ms-btn, .ms-x, .ms-play i) {
+    transition-duration: 0.01ms;
+  }
+}
+
+.ms-flip:dir(rtl) {
+  scale: -1 1;
+}
+/* The close button stands in the upper corner, so the names of the two pictures stand below. */
+.ms-card .ms-compare [data-slot='image-compare-label'] {
+  inset-block: auto 12px;
+}
+/* The close button never stands on a film or a picture. */
+@container ms (max-width: 699px) {
+  .ms-card:not([data-as='panel']):is([data-comp='film'], [data-comp='shot'])
+    .ms-media {
+    padding-block-start: 68px;
+  }
+}
+/* It has to be read, and says so. */
+.ms-mark {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: fit-content;
+  padding: 6px 14px 6px 10px !important;
+  padding-inline: 10px 14px !important;
+  border-radius: 99px;
+  font: 600 15px/22px var(--font-sans);
+  color: var(--ink);
+  background: linear-gradient(120deg, white, var(--ice));
+  box-shadow:
+    0 0 0 1px var(--edge),
+    0 10px 24px -12px rgb(10 60 130 / 0.7);
+}
+.ms-card:lang(ar) .ms-mark {
+  font: 600 16px/26px var(--font-sans);
+}
+.ms-mark svg {
+  color: var(--deep);
+}
+
+/* Words alone are the picture: the light passes over them once as they arrive, and leaves them in ink. */
+@media (prefers-reduced-motion: no-preference) {
+  .ms-card:is([data-comp='words'], [data-comp='notice']):not([data-writing])
+    .ms-screen[data-arrives]
+    .ms-heading:not([data-hole]) {
+    background: linear-gradient(
+        100deg,
+        var(--head) 0 38%,
+        var(--sky) 47%,
+        var(--ice) 50%,
+        var(--sky) 53%,
+        var(--head) 62% 100%
+      )
+      100% 0 / 320% 100% no-repeat;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ms-lit 1000ms cubic-bezier(0.4, 0, 0.2, 1) 140ms both;
+  }
+  .ms-card:is([data-comp='words'], [data-comp='notice']):not([data-writing])
+    .ms-screen[data-arrives]:dir(rtl)
+    .ms-heading:not([data-hole]) {
+    animation-direction: reverse;
+  }
+}
+@keyframes ms-lit {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}

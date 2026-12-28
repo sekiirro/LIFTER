@@ -1,0 +1,1323 @@
+/* The scene: the page's first screen is one lit room. Night in the dark theme, a clear morning in the light one. The
+   light in it is the update, and it stands only behind the apps that get it. */
+.sg {
+  position: relative;
+  padding-block-start: 8px;
+}
+.sg-sky {
+  position: absolute;
+  z-index: -1;
+  inset-block: -150px -70px;
+  inset-inline: -420px;
+  pointer-events: none;
+  background: radial-gradient(
+    64% 74% at 50% 44%,
+    #c5e4f1,
+    #dcedf4 52%,
+    transparent
+  );
+  -webkit-mask: linear-gradient(
+    to bottom,
+    transparent,
+    black 30%,
+    black 72%,
+    transparent
+  );
+  mask: linear-gradient(
+    to bottom,
+    transparent,
+    black 30%,
+    black 72%,
+    transparent
+  );
+}
+[data-theme='dark'] .sg-sky {
+  background:
+    radial-gradient(58% 70% at 50% 40%, #143758, #0c2036 48%, transparent),
+    linear-gradient(to bottom, #0a1626, #0a1626);
+}
+.rd-landing,
+.rd-editor {
+  isolation: isolate;
+}
+.sg .sg-lt {
+  position: absolute;
+  inset-block: calc(150px + var(--cap, 0px) - 172px) -34px;
+  inset-inline: 380px;
+  scale: none;
+}
+.sg[data-small] .sg-lt {
+  inset-block: calc(150px + var(--cap, 0px) - 54px)
+    calc(var(--foot, 0px) + 70px - 96px);
+}
+.sg-line {
+  position: relative;
+  block-size: var(--h);
+  perspective: var(--eye);
+  perspective-origin: 50% 46%;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+/* A pull may also begin a little outside of the apps. */
+.sg-line::before {
+  content: '';
+  position: absolute;
+  inset: -16px -48px -14px;
+}
+.sg-line[data-pulling] {
+  cursor: grabbing;
+}
+.sg-app {
+  position: absolute;
+  inset: 0 auto auto 0;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.sg-app {
+  --round: 20px;
+}
+.sg-app[data-round='phone'] {
+  --round: calc(var(--h) * 0.068);
+}
+.sg-app:not([data-open]) {
+  cursor: pointer;
+}
+/* Shadows are only shadows. Colour around an app says one thing: it gets the update. */
+.sg-fall {
+  position: absolute;
+  inset: 0 auto auto 0;
+  border-radius: 22px;
+  pointer-events: none;
+  box-shadow:
+    0 50px 60px -40px rgb(10 18 30 / 0.42),
+    0 14px 24px -16px rgb(10 18 30 / 0.26);
+}
+[data-theme='dark'] .sg-fall {
+  box-shadow: 0 60px 70px -36px black;
+}
+.sg-fall[data-device='phone'] {
+  border-radius: calc(var(--h) * 0.068);
+}
+/* The update, closed to one line, on every app that gets it. */
+.sg-cut {
+  position: absolute;
+  z-index: 6;
+  block-size: 4px;
+  border-radius: 4px;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    #d8f5f3 14%,
+    white 50%,
+    #d8f5f3 86%,
+    transparent
+  );
+  box-shadow:
+    0 0 22px 5px #3ea3e1,
+    0 0 90px 16px rgb(62 163 225 / 0.65);
+}
+/* What is not being looked at is only pressed as a whole. One sheet over it says so, so nothing inside is drawn again. */
+.sg-app:not([data-open]) > .sg-shade {
+  z-index: 7;
+  pointer-events: auto;
+}
+.sg-app .rd-window {
+  box-shadow: 0 0 0 1px color-mix(in srgb, #0b2a4a 12%, transparent);
+}
+[data-theme='dark'] .sg-app .rd-window {
+  box-shadow:
+    0 0 0 1px rgb(214 236 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.sg-app .rd-window[data-device='phone'] {
+  border-radius: calc(var(--h) * 0.068);
+}
+/* Turned away means less light on it, never less colour. */
+.sg-shade {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  pointer-events: none;
+  opacity: var(--away, 0);
+  background: linear-gradient(to right, transparent, rgb(8 24 44 / 0.12));
+}
+.sg-app:has([data-device='phone']) .sg-shade {
+  border-radius: calc(var(--h) * 0.068);
+}
+[data-theme='dark'] .sg-shade {
+  background: linear-gradient(to right, transparent, rgb(4 10 20 / 0.3));
+}
+/* Where it opened: a light goes over it once. */
+.sg-app::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: 20px;
+  pointer-events: none;
+  opacity: 0;
+}
+.sg-app:has([data-device='phone'])::after {
+  border-radius: calc(var(--h) * 0.068);
+}
+.sg-app[data-hit]::after {
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    rgb(216 245 243 / 0.62) 48%,
+    rgb(62 163 225 / 0.34) 58%,
+    transparent 70%
+  );
+  background-size: 300% 100%;
+  box-shadow:
+    0 0 0 2px #7fd0f2,
+    0 0 70px 6px rgb(62 163 225 / 0.75);
+  animation: sg-hit 1200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+@keyframes sg-hit {
+  0% {
+    opacity: 0;
+    background-position: 120% 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    background-position: -40% 0;
+  }
+}
+.sg-labels {
+  position: relative;
+  block-size: 78px;
+  margin-block-start: 14px;
+}
+.sg-label {
+  position: absolute;
+  inset: 0 auto auto 0;
+  inline-size: max-content;
+}
+.sg-label:dir(rtl) {
+  translate: -100% 0;
+}
+.sg-label button {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  max-inline-size: 100%;
+  min-block-size: 48px;
+  padding: 6px 10px 6px 4px;
+  padding-inline: 0 10px;
+  border-radius: 14px;
+}
+.sg-label span {
+  display: grid;
+  min-inline-size: 0;
+}
+.sg-label b {
+  font: var(--t-row);
+  color: color-mix(
+    in srgb,
+    var(--label) calc(74% + 26% * var(--open, 0)),
+    transparent
+  );
+  white-space: nowrap;
+}
+.sg-label small {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: var(--t-small);
+  color: color-mix(in srgb, var(--label) 72%, transparent);
+}
+/* Lit: it gets it. Hollow: it does not. */
+.sg-label small::before {
+  content: '';
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 50%, transparent);
+}
+.sg-label[data-gets] small::before {
+  background: var(--sky);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--sky) 28%, transparent),
+    0 0 12px var(--sky);
+}
+@media (hover: hover) {
+  .sg-label button:hover {
+    background: color-mix(in srgb, var(--label) 6%, transparent);
+  }
+}
+/* On a phone the apps come first and what is said about the update follows. */
+.sg[data-small]:not([data-close-up]) {
+  display: flex;
+  flex-direction: column;
+}
+.sg[data-small]:not([data-close-up]) .rd-cap {
+  order: 3;
+  margin-block: 26px 0;
+}
+/* On a phone: four marks to choose by, and the name of the one that is open. */
+.sg[data-small]:not([data-close-up]) .sg-labels {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  block-size: auto;
+  margin-block-start: 20px;
+}
+.sg[data-small]:not([data-close-up]) .sg-label {
+  position: static;
+  translate: none;
+  transform: none !important;
+}
+.sg[data-small]:not([data-close-up]) .sg-label button {
+  position: relative;
+  align-items: center;
+  min-inline-size: 48px;
+  min-block-size: 52px;
+  justify-content: center;
+  padding: 6px 11px;
+  border-radius: 18px;
+}
+.sg[data-small]:not([data-close-up]) .sg-label[data-open] button {
+  padding-inline-end: 16px;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--label) 8%, transparent);
+}
+.sg[data-small]:not([data-close-up])
+  .sg-label:not([data-open])
+  button
+  > span:last-child {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sg[data-small]:not([data-close-up])
+  .sg-label[data-gets]:not([data-open])
+  button::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 3px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 9px;
+  background: var(--sky);
+  box-shadow: 0 0 10px var(--sky);
+}
+/* Who it is ------------------------------------------------------------------------------------------ */
+.gl {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 9px;
+  color: white;
+  background: linear-gradient(155deg in oklab, var(--g1), var(--g2));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    0 2px 6px -2px color-mix(in srgb, var(--g2) 70%, transparent);
+}
+.gl[data-who='trainer'] {
+  --g1: #45a9e8;
+  --g2: #1f6fc0;
+}
+.gl[data-who='workspace_owner'] {
+  --g1: #7d8cf2;
+  --g2: #4a55c4;
+}
+.gl[data-who='sales'] {
+  --g1: #35b8aa;
+  --g2: #14766f;
+}
+.gl[data-who='client'] {
+  --g1: #ec9a5b;
+  --g2: #b8562a;
+}
+.gl[data-off] {
+  color: color-mix(in srgb, var(--g2) 80%, var(--label));
+  background: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g1) 70%, transparent);
+}
+[data-theme='dark'] .gl[data-off] {
+  color: color-mix(in srgb, var(--g1) 80%, white);
+}
+.gl-who {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: var(--t-small);
+  color: var(--soft);
+}
+.gl-stack {
+  display: flex;
+}
+.gl-stack .gl {
+  inline-size: 24px;
+  block-size: 24px;
+}
+.gl-stack .gl + .gl {
+  margin-inline-start: -7px;
+  box-shadow:
+    0 0 0 2px var(--under, var(--card)),
+    inset 0 1px 0 rgb(255 255 255 / 0.34);
+}
+/* How it stands -------------------------------------------------------------------------------------------- */
+.st {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  inline-size: fit-content;
+  font: var(--t-small);
+  font-weight: 600;
+  color: var(--tone);
+  --tone: var(--soft);
+}
+.st[data-is='ready'],
+.st[data-is='sent'] {
+  --tone: var(--sys-green-text);
+}
+.st[data-is='failed'] {
+  --tone: var(--sys-red-text);
+}
+.st[data-is='unsure'] {
+  --tone: var(--sys-orange-text);
+}
+.st[data-is='scheduled'] {
+  --tone: var(--tint-text);
+}
+.lg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font: var(--t-small);
+}
+.lg > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+}
+.lg b {
+  font-weight: 500;
+}
+.lg svg {
+  color: var(--sys-green-text);
+}
+.lg [data-left] :is(svg, em) {
+  color: var(--sys-orange-text);
+}
+.lg em {
+  font-style: normal;
+  font-weight: 600;
+}
+/* How to start: what each one looks like when it opens. */
+.rd-menu[data-gallery] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  inline-size: min(600px, calc(100vw - 24px));
+  max-inline-size: none;
+  padding: 14px;
+  border-radius: 30px;
+}
+.rd-menu[data-gallery] > div:first-child {
+  grid-column: 1 / -1;
+  padding: 8px 10px 10px;
+  font: var(--t-section);
+  color: var(--label);
+}
+.rd-menu[data-gallery] [role='menuitem'] {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 8px;
+  border-radius: 20px;
+}
+.rd-menu[data-gallery] [role='menuitem'] > span {
+  font: var(--t-go);
+}
+.rd-menu .nw {
+  inline-size: 96px;
+  block-size: 60px;
+  border-radius: 12px;
+  transition: scale 260ms var(--out);
+}
+.rd-menu [data-highlighted] .nw {
+  scale: 1.05;
+}
+.nw:dir(rtl) {
+  transform: scaleX(-1);
+}
+@media (max-width: 560px) {
+  .rd-menu[data-gallery] {
+    grid-template-columns: minmax(0, 1fr);
+    max-block-size: 70dvh;
+    overflow: auto;
+  }
+}
+/* Head and caption --------------------------------------------------------------------------------------------- */
+.rd-head {
+  z-index: 4;
+}
+.rd-landing .rd-head p,
+.rd-cap
+  .st:not(
+    [data-is='ready'],
+    [data-is='sent'],
+    [data-is='failed'],
+    [data-is='unsure'],
+    [data-is='scheduled']
+  ) {
+  --tone: color-mix(in srgb, var(--label) 72%, transparent);
+  color: color-mix(in srgb, var(--label) 72%, transparent);
+}
+.rd-head-do {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rd-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  inline-size: 300px;
+  block-size: 44px;
+  padding-inline: 16px 6px;
+  border-radius: 99px;
+  color: var(--soft);
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--label) 8%, transparent);
+  backdrop-filter: blur(16px) saturate(1.3);
+  transition: inline-size 320ms var(--glide);
+}
+.rd-find:focus-within {
+  inline-size: 360px;
+  outline: var(--focus-width) solid var(--ring);
+}
+.rd-find input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 100%;
+  border: 0;
+  background: none;
+  color: var(--label);
+  font: var(--t-body);
+  font-size: 16px;
+  outline: none;
+}
+.rd .rd-find input:focus-visible {
+  outline: none;
+}
+.rd-seek {
+  block-size: 40px;
+}
+.rd-find input::placeholder {
+  color: var(--soft);
+}
+.rd-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.rd kbd {
+  display: grid;
+  place-items: center;
+  min-inline-size: 24px;
+  block-size: 24px;
+  margin-inline-end: 8px;
+  padding: 0 6px;
+  border-radius: 7px;
+  font: 600 12px/1 var(--font-sans);
+  color: var(--soft);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+}
+.rd-find:focus-within kbd {
+  display: none;
+}
+.rd-find .rd-tool {
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 99px;
+}
+.rd-apps {
+  position: relative;
+  margin-block: 18px 44px;
+}
+.rd-cap {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-block-end: 20px;
+  animation: rd-rise 420ms var(--out);
+}
+.rd-cap > div:first-child {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.rd-cap h2 {
+  font: 700 28px/34px var(--font-sans);
+  letter-spacing: -0.006em;
+  text-wrap: balance;
+}
+.rd-cap h2:is(:lang(ar), :dir(rtl)) {
+  letter-spacing: 0;
+}
+.rd:lang(ar) .rd-cap h2 {
+  font: 700 29px/42px var(--font-sans);
+}
+.rd-cap p {
+  color: color-mix(in srgb, var(--label) 74%, transparent);
+  max-inline-size: 62ch;
+}
+.rd-cap-do {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.rd-cap .rd-tray {
+  background: color-mix(in srgb, var(--card) 60%, transparent);
+  backdrop-filter: blur(14px);
+}
+.rd-cap .rd-tint {
+  background: linear-gradient(165deg in oklab, var(--blue), var(--deep));
+  color: white;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 12px 24px -12px var(--deep);
+}
+.rd-starts {
+  display: grid;
+  gap: 22px;
+}
+.rd-starts > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 12px;
+  margin-inline: -10px;
+}
+.rd-starts button {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+  inline-size: 100%;
+  padding: 10px;
+  border-radius: 26px;
+  text-align: start;
+  transition:
+    background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.rd-starts .nw {
+  inline-size: 128px;
+  block-size: 80px;
+  border-radius: 16px;
+  transition: scale 260ms var(--out);
+}
+.rd-starts b {
+  display: block;
+  font: var(--t-go);
+}
+.rd-starts small {
+  font: var(--t-small);
+  color: var(--soft);
+}
+@media (hover: hover) {
+  .rd-starts button:hover {
+    background: var(--card);
+    box-shadow: 0 24px 44px -32px rgb(8 40 80 / 0.5);
+  }
+  .rd-starts button:hover .nw {
+    scale: 1.04;
+  }
+}
+.rd-warm {
+  background: color-mix(in oklab, var(--sys-red-text) 13%, var(--card));
+  color: var(--sys-red-text);
+}
+@keyframes rd-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* Only looking ----------------------------------------------------------------------------------------------------- */
+.rd-out {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: 18px;
+  inset-inline: 18px;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 36px);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px 12px 16px;
+  padding-inline: 16px 14px;
+  border-radius: 22px;
+  color: #f2f8fc;
+  background: rgb(8 20 36 / 0.82);
+  box-shadow:
+    inset 0 0 0 1px rgb(216 245 243 / 0.2),
+    0 24px 48px -16px rgb(2 12 28 / 0.7);
+  backdrop-filter: blur(20px) saturate(1.4);
+  cursor: default;
+  animation: rd-rise 420ms var(--out);
+}
+.rd-out > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 13px;
+  color: #d8f5f3;
+  background: rgb(216 245 243 / 0.14);
+}
+.rd-out p {
+  display: grid;
+}
+.rd-out b {
+  font: var(--t-go);
+}
+.rd-out span {
+  font: var(--t-small);
+}
+.rd-out p > span {
+  opacity: 0.8;
+}
+.rd-out .rd-btn {
+  color: var(--ink);
+  background: linear-gradient(160deg, white, var(--ice));
+}
+.rd-out[data-small] {
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  gap: 10px;
+  padding: 16px;
+}
+.rd-out[data-small] p > span {
+  display: none;
+}
+.rd-out[data-small] > i {
+  display: none;
+}
+/* What is under the scene -------------------------------------------------------------------------------------------- */
+.rd-lists {
+  display: grid;
+  gap: 64px;
+}
+.rd-lists section {
+  display: grid;
+  gap: 22px;
+}
+.rd-sec {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+}
+.rd-sec h2 {
+  font: 700 26px/32px var(--font-sans);
+  letter-spacing: -0.006em;
+}
+.rd:lang(ar) .rd-sec h2 {
+  font: 700 27px/40px var(--font-sans);
+  letter-spacing: 0;
+}
+.rd-sec p {
+  color: var(--soft);
+  font: var(--t-body);
+}
+.rd-only label {
+  min-inline-size: 44px;
+  padding-inline: 9px;
+}
+.rd-only label:first-child {
+  padding-inline: 14px;
+}
+.en-face {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  border-radius: 22px;
+}
+.en-face:active .cv {
+  scale: 0.985;
+}
+.en-face .cv {
+  transition: scale 160ms ease-out;
+}
+.en-on {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px 5px 8px;
+  padding-inline: 8px 11px;
+  border-radius: 99px;
+  font: 600 13px/18px var(--font-sans);
+  color: #f2f8fc;
+  background: rgb(8 20 36 / 0.74);
+  backdrop-filter: blur(12px);
+}
+.en-tag {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 9px;
+  padding-inline: 9px 12px;
+  border-radius: 99px;
+  font: 600 13px/18px var(--font-sans);
+  color: white;
+  background: #c02b22;
+  box-shadow: 0 8px 18px -8px #7a120c;
+}
+.en-tag[data-is='unsure'] {
+  color: #2b1700;
+  background: #ffb340;
+}
+.en-body {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.rd-lists h3 {
+  margin: 0;
+  font: 650 19px/25px var(--font-sans);
+  letter-spacing: -0.006em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.rd:lang(ar) .rd-lists h3 {
+  font: 650 20px/31px var(--font-sans);
+  letter-spacing: 0;
+}
+.rd-lists h3[data-none] {
+  color: var(--soft);
+  font-weight: 500;
+}
+.rd-soft:not(.rd-btn) {
+  color: var(--soft);
+  font: var(--t-small);
+}
+/* Being written: things on the table. */
+.en-drafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  gap: 24px;
+}
+.en-drafts > li {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 10px;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 9%, transparent),
+    0 24px 44px -32px rgb(8 40 80 / 0.5);
+}
+@media (min-width: 1180px) {
+  .en-drafts[data-few] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .en-drafts[data-few] > li {
+    grid-template: 1fr / minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .en-drafts[data-few] .cv {
+    aspect-ratio: auto;
+    block-size: 100%;
+    min-block-size: 250px;
+  }
+  .en-drafts[data-few] .en-face {
+    block-size: 100%;
+  }
+}
+.en-drafts .en-body {
+  padding: 18px 14px 10px;
+  gap: 10px;
+}
+.en-drafts footer,
+.en-coming footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-block-start: 8px;
+}
+.en-drafts footer {
+  align-self: end;
+}
+.en-drafts footer .rd-tool {
+  margin-inline-start: auto;
+}
+.en-drafts > li {
+  align-content: start;
+}
+.en-drafts .en-body {
+  align-content: stretch;
+  grid-template-rows: repeat(3, auto) 1fr;
+}
+/* It did not go out: its light is cut off half way. */
+.en-drafts [data-is='failed'] .cv .lt,
+.en-drafts [data-is='unsure'] .cv .lt {
+  -webkit-mask: linear-gradient(
+    100deg,
+    black 44%,
+    transparent 45% 50%,
+    rgb(0 0 0 / 0.35) 51%,
+    transparent 78%
+  );
+  mask: linear-gradient(
+    100deg,
+    black 44%,
+    transparent 45% 50%,
+    rgb(0 0 0 / 0.35) 51%,
+    transparent 78%
+  );
+}
+.en-drafts > [data-is='failed'] {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--sys-red-text) 46%, transparent),
+    0 24px 44px -32px rgb(8 40 80 / 0.5);
+}
+.en-drafts > [data-is='unsure'] {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--sys-orange-text) 46%, transparent),
+    0 24px 44px -32px rgb(8 40 80 / 0.5);
+}
+/* Going out by itself: the day leads. */
+.en-coming {
+  display: grid;
+  gap: 16px;
+}
+.en-coming > li {
+  --from: #c9e8f3;
+  --till: #ffffff;
+  --under: #ffffff;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(210px, 1fr) minmax(0, 2.4fr) minmax(
+      220px,
+      300px
+    );
+  gap: 24px 36px;
+  align-items: center;
+  padding: 14px;
+  padding-inline-start: 32px;
+  border-radius: 32px;
+  overflow: hidden;
+  background: linear-gradient(to right in oklab, var(--from), var(--till) 68%);
+}
+.en-coming > li:dir(rtl) {
+  background: linear-gradient(to left in oklab, var(--from), var(--till) 68%);
+}
+.en-coming time {
+  display: grid;
+  gap: 2px;
+  font: var(--t-body);
+  color: color-mix(in srgb, var(--label) 78%, transparent);
+}
+.en-coming time b {
+  font: 700 34px/38px var(--font-sans);
+  letter-spacing: -0.006em;
+  color: var(--label);
+}
+.rd:lang(ar) .en-coming time b {
+  font: 700 33px/48px var(--font-sans);
+  letter-spacing: 0;
+}
+.en-coming time i {
+  font-style: normal;
+  margin-inline-start: 8px;
+  color: var(--tint-text);
+  font-weight: 600;
+}
+[data-theme='dark'] .en-coming > li {
+  --from: #17406b;
+  --till: #101c2b;
+  --under: #142a42;
+}
+/* Already with people: no boxes, the pictures carry it. The newest one is the cover of the page, the next ones stand
+   beside it. */
+.en-sent {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 34px 48px;
+}
+.en-sent > li {
+  --under: var(--bg-grouped);
+  grid-column: span 6;
+  display: grid;
+  grid-template-columns: minmax(130px, 188px) minmax(0, 1fr) auto;
+  gap: 20px;
+  align-items: center;
+}
+.en-sent time {
+  font: var(--t-small);
+  color: var(--soft);
+}
+.en-sent .en-body {
+  gap: 5px;
+}
+.en-do {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: end;
+  align-self: stretch;
+  justify-content: space-between;
+}
+.en-sent > [data-large] {
+  grid-column: 1 / 8;
+  grid-row: 1 / span 4;
+  grid-template: auto auto / minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 20px 24px;
+}
+.en-sent > [data-large] ~ li:nth-child(-n + 5) {
+  grid-column: 8 / -1;
+}
+.en-sent [data-large] .en-face {
+  grid-column: 1 / -1;
+}
+.en-sent [data-large] .cv {
+  aspect-ratio: 16 / 7.4;
+  border-radius: 28px;
+}
+.en-sent [data-large] h3 {
+  font: 700 28px/34px var(--font-sans);
+}
+.rd:lang(ar) .en-sent [data-large] h3 {
+  font: 700 29px/43px var(--font-sans);
+}
+.en-sent [data-large] .en-body {
+  gap: 7px;
+}
+.en-sent [data-large] .en-do {
+  flex-direction: row-reverse;
+  align-self: end;
+  align-items: center;
+  gap: 6px;
+}
+.en-sent > .en-month {
+  display: block;
+  grid-column: 1 / -1;
+}
+.rd-lists .en-month h3 {
+  color: var(--soft);
+  font: var(--t-go);
+}
+/* It did not go out. One line of its own, above everything that is only waiting to be written. */
+.rd-stuck {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: 210px minmax(0, 1fr) auto;
+  gap: 8px 28px !important;
+  align-items: center;
+  padding: 12px;
+  padding-inline-end: 24px;
+  border-radius: 32px;
+  background: linear-gradient(
+    to right in oklab,
+    color-mix(in oklab, var(--sys-red-text) 12%, var(--card)),
+    var(--card) 62%
+  );
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--sys-red-text) 34%, transparent),
+    0 24px 44px -32px rgb(8 20 40 / 0.5);
+}
+.rd-stuck:dir(rtl) {
+  background: linear-gradient(
+    to left in oklab,
+    color-mix(in oklab, var(--sys-red-text) 12%, var(--card)),
+    var(--card) 62%
+  );
+}
+.rd-stuck > div {
+  display: grid;
+  gap: 6px;
+}
+.rd-stuck > footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rd-stuck .cv .lt {
+  -webkit-mask: linear-gradient(
+    100deg,
+    black 44%,
+    transparent 45% 50%,
+    rgb(0 0 0 / 0.35) 51%,
+    transparent 78%
+  );
+  mask: linear-gradient(
+    100deg,
+    black 44%,
+    transparent 45% 50%,
+    rgb(0 0 0 / 0.35) 51%,
+    transparent 78%
+  );
+}
+.rd-stuck .en-tag,
+.rd-stuck .en-on {
+  display: none;
+}
+/* The line that is missing, with the words it is waiting to say. */
+.en-gap {
+  display: grid;
+  gap: 6px;
+  margin: 4px -14px 0;
+  padding: 12px 14px 14px;
+  border-radius: 20px;
+  text-align: start;
+  background: color-mix(in srgb, #ffb340 13%, transparent);
+  transition: background-color 160ms ease;
+}
+.en-gap:hover {
+  background: color-mix(in srgb, #ffb340 22%, transparent);
+}
+.en-gap > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 15px/21px var(--font-sans);
+  color: var(--sys-orange-text);
+}
+.en-gap i {
+  margin-inline-start: auto;
+  font-style: normal;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--label) 72%, transparent);
+}
+.en-gap q {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  quotes: none;
+  text-align: start;
+  font: var(--t-body);
+  color: var(--label);
+}
+.rd-example {
+  --tone: var(--tint-text);
+}
+.en-reach p {
+  margin: 0;
+}
+.en-reach {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  padding-block-end: 10px;
+  font: var(--t-small);
+  color: var(--soft);
+}
+.en-reach b {
+  font-weight: 650;
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+/* Of those who opened it, how many read to the end. */
+.en-reach i {
+  position: absolute;
+  inset: auto auto 0 0;
+  inset-inline: 0 auto;
+  inline-size: min(100%, 220px);
+  block-size: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--sky) 24%, transparent);
+}
+.en-reach i::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--k) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(to right, var(--deep), var(--sky));
+}
+[data-large] .en-reach {
+  gap: 0 28px;
+  font: var(--t-body);
+}
+[data-large] .en-reach b {
+  font: 700 30px/36px var(--font-sans);
+  letter-spacing: -0.006em;
+}
+[data-large] .en-reach i {
+  inline-size: min(100%, 360px);
+}
+.rd-downs {
+  justify-items: start;
+}
+.rd-downs > ul {
+  inline-size: 100%;
+}
+[data-down] .cv {
+  opacity: 0.72;
+}
+.rd-flying {
+  box-shadow: 0 40px 80px -20px rgb(2 12 28 / 0.6);
+}
+.rd-wait {
+  display: flex;
+  gap: 24px;
+  margin-block-start: 96px;
+}
+.rd-wait i {
+  flex: 0 1 150px;
+  block-size: var(--h);
+  border-radius: 22px;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--sky) 10%, var(--card)),
+    color-mix(in srgb, var(--sky) 22%, var(--card)),
+    color-mix(in srgb, var(--sky) 10%, var(--card))
+  );
+  background-size: 300% 100%;
+  animation: rd-wash 1.8s ease-in-out infinite alternate;
+}
+.rd-wait i:first-child {
+  flex: 1 1 860px;
+}
+@keyframes rd-wash {
+  to {
+    background-position: 100% 0;
+  }
+}
+@media (max-width: 767px) {
+  .rd-stuck .cv {
+    border-radius: 14px;
+  }
+  .rd-stuck {
+    grid-template-columns: 96px minmax(0, 1fr);
+    padding-inline-end: 14px;
+  }
+  .rd-stuck > footer {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+  }
+}
+@media (max-width: 1180px) {
+  .en-sent > li,
+  .en-sent > [data-large],
+  .en-sent > [data-large] ~ li:nth-child(-n + 5) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+  .en-coming > li {
+    grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr);
+  }
+  .en-coming .en-face {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .rd-desk-root {
+    padding: 12px 16px 120px;
+  }
+  .rd-head {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .rd-head-do {
+    grid-column: 1 / -1;
+    min-inline-size: 0;
+  }
+  .rd-find {
+    min-inline-size: 0;
+  }
+  .rd-head-do .rd-btn {
+    padding-inline: 16px;
+  }
+  .rd-head p {
+    display: none;
+  }
+  .rd-find,
+  .rd-find:focus-within {
+    flex: 1;
+    inline-size: auto;
+  }
+  .rd-find kbd {
+    display: none;
+  }
+  .rd-cap {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-inline: 0;
+  }
+  .rd-cap h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+  .rd-cap-do {
+    justify-content: space-between;
+  }
+  .rd-lists {
+    gap: 48px;
+  }
+  .en-coming > li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px;
+  }
+  .en-sent {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .en-sent > li {
+    grid-template-columns: 116px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+  .en-sent > [data-large] {
+    grid-template: auto / minmax(0, 1fr);
+    gap: 16px;
+  }
+  .en-sent > li:not([data-large]) .en-do {
+    display: none;
+  }
+  .en-do {
+    flex-direction: row;
+    justify-content: start;
+    align-items: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rd-wait i,
+  .rd-cap,
+  .rd-out {
+    animation: none;
+  }
+}
+/* Tools of the picture are for the person who gets it; in a preview they would be too small to press. */
+.sg-app .ms-eye {
+  display: none;
+}

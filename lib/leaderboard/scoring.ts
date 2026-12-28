@@ -48,6 +48,26 @@ export function compareScores(
   return Math.abs(difference) <= SCORE_EPSILON ? 0 : difference;
 }
 
+/** What put one place above the next. It names the rule and never a value. */
+export const AHEAD_BY = [
+  'score',
+  'adherence',
+  'date',
+  'registration',
+  'kept',
+] as const;
+export type AheadBy = (typeof AHEAD_BY)[number];
+
+/** The first FR-021 key on which two candidates differ, in the order `compareCandidates` reads them. */
+export function decidingKey(
+  upper: ScoredCandidate,
+  lower: ScoredCandidate,
+): Exclude<AheadBy, 'kept'> {
+  if (compareScores(upper, lower) !== 0) return 'score';
+  if (upper.adherence !== lower.adherence) return 'adherence';
+  return upper.achievedAt !== lower.achievedAt ? 'date' : 'registration';
+}
+
 /**
  * Total order: higher composite, then FR-021 tie-breaks — higher adherence,
  * earlier achievement date, then client code (ordinal, locale-independent).

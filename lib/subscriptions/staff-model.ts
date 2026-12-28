@@ -8,6 +8,27 @@ export type RenewalOption = {
   amountMinor: string;
   currency: string;
   durationDays: number;
+  /** Agreed for this renewal: they move to a smaller package. */
+  planned?: boolean;
+};
+
+export type PlannedDowngrade = RenewalOption & {
+  id: string;
+  seenMinor: string;
+  /** `due` and `blocked` belong to one agreed for a day. */
+  state: 'ready' | 'price' | 'higher' | 'gone' | 'due' | 'blocked';
+  /** The day it was agreed for. Null: the next renewal. */
+  on: string | null;
+  why: string | null;
+  used: number;
+  left: number;
+  /** Money is told to the platform owner only. */
+  suggestedMinor: string | null;
+  agreedSuggestedMinor: string | null;
+  minor: string | null;
+  reason: string | null;
+  paid: string | null;
+  share: string | null;
 };
 
 export type StaffSubscription = {
@@ -29,6 +50,7 @@ export type StaffSubscription = {
   freezes: FreezeApplication[];
   renewal: RenewalOption | null;
   renewalOptions: RenewalOption[];
+  planned: PlannedDowngrade | null;
 };
 
 export type StaffStateResult =
@@ -74,7 +96,38 @@ function parseRenewalOption(value: unknown): RenewalOption | null {
     amountMinor: value.amount_minor,
     currency: value.currency,
     durationDays: value.duration_days,
+    ...(value.planned === true ? { planned: true } : {}),
   };
+}
+
+function parsePlanned(value: unknown): PlannedDowngrade | null {
+  const option = parseRenewalOption(value);
+  if (!option || !isRow(value) || !isId(value.id)) return null;
+  const state = (
+    ['ready', 'price', 'higher', 'gone', 'due', 'blocked'] as const
+  ).find((s) => s === value.state);
+  const said = (v: unknown) => (typeof v === 'string' ? v : null);
+  // A day that can't be read would pass for "at the next renewal".
+  if (value.when === 'date' ? !isDate(value.on) : value.when !== 'renewal')
+    return null;
+  return state && typeof value.seen_minor === 'string'
+    ? {
+        ...option,
+        id: value.id,
+        seenMinor: value.seen_minor,
+        state,
+        on: isDate(value.on) ? value.on : null,
+        why: said(value.why),
+        used: isCount(value.used) ? value.used : 0,
+        left: isCount(value.left) ? value.left : 0,
+        suggestedMinor: said(value.suggested),
+        agreedSuggestedMinor: said(value.agreed_suggested),
+        minor: said(value.minor),
+        reason: said(value.reason),
+        paid: said(value.paid),
+        share: said(value.share),
+      }
+    : null;
 }
 
 export function parseStaffSubscriptionState(value: unknown): StaffStateResult {
@@ -125,6 +178,8 @@ export function parseStaffSubscriptionState(value: unknown): StaffStateResult {
       renewalOptions.push(parsed);
     }
   }
+  const planned = s.planned ? parsePlanned(s.planned) : null;
+  if (s.planned && !planned) return unavailable;
   return {
     status: 'ok',
     subscription: {
@@ -142,6 +197,7 @@ export function parseStaffSubscriptionState(value: unknown): StaffStateResult {
       freezes,
       renewal,
       renewalOptions,
+      planned,
     },
   };
 }

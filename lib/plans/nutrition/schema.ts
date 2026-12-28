@@ -92,7 +92,14 @@ const TARGETS_KEYS = ['kcal', 'protein', 'carbs', 'fat'] as const;
 const DAY_KEYS = ['dayIndex', 'dayTypeId', 'meals', 'note'] as const;
 export const NUTRITION_MAX_CYCLES = 14;
 
-const MEAL_KEYS = ['id', 'name', 'note', 'recipeUrl', 'items'] as const;
+const MEAL_KEYS = [
+  'id',
+  'name',
+  'note',
+  'recipeUrl',
+  'trainingOnly',
+  'items',
+] as const;
 
 const ITEM_KEYS = [
   'id',
@@ -516,7 +523,20 @@ function assertMeals(
       context,
       idRegistry,
     );
-    return { id, name, note, recipeUrl, items };
+    const meal: NutritionMeal = { id, name, note, recipeUrl, items };
+    if (obj.trainingOnly !== undefined && obj.trainingOnly !== null) {
+      if (typeof obj.trainingOnly !== 'boolean') {
+        throw new NutritionDocumentError(
+          'structure',
+          `${mealField}.trainingOnly`,
+          'trainingOnly must be a boolean',
+        );
+      }
+      if (obj.trainingOnly === true) {
+        meal.trainingOnly = true;
+      }
+    }
+    return meal;
   });
 }
 

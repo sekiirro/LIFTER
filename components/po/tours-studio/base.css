@@ -1,0 +1,615 @@
+/* Product Tours in The Deck. Type is the LIFTER v5 roles the approved pages use (RC2 candidates) as local properties;
+   colours, radii and shadows are shipped tokens. One idea: a page fades into the canvas, and what a tour points at keeps
+   its colour. So this page has no colour of its own beyond the tint of its actions. */
+.tg {
+  --t-page: 700 34px/41px var(--font-sans);
+  --t-name: 700 28px/34px var(--font-sans);
+  --t-title: 650 20px/26px var(--font-sans);
+  --t-card: 650 17px/23px var(--font-sans);
+  --t-row: 600 15px/20px var(--font-sans);
+  --t-body: 400 15px/22px var(--font-sans);
+  --t-small: 400 14px/20px var(--font-sans);
+  --t-go: 600 15px/20px var(--font-sans);
+  --t-head: 600 13px/18px var(--font-sans);
+  --soft: var(--label-2-solid);
+  --card: var(--bg-grouped-secondary);
+  --ground: var(--workspace-canvas, var(--bg-grouped));
+  --cast: var(--label);
+  --well: color-mix(in srgb, var(--label) 5%, var(--card));
+  --hair: color-mix(in srgb, var(--label) 9%, transparent);
+  --tray: color-mix(in srgb, var(--label) 6%, var(--ground));
+  --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--cast));
+  --cloth: linear-gradient(165deg in oklab, var(--tint-fill), var(--deep));
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 8%, transparent),
+    0 1px 2px color-mix(in srgb, var(--cast) 4%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--cast) 14%, transparent);
+  --float:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 9%, transparent),
+    0 2px 5px color-mix(in srgb, var(--cast) 7%, transparent),
+    0 28px 60px -16px color-mix(in srgb, var(--cast) 34%, transparent);
+  /* A lit place lies on top of its faded page. */
+  --lit:
+    0 0 0 1.5px color-mix(in srgb, var(--card) 92%, transparent),
+    0 2px 5px color-mix(in srgb, var(--cast) 9%, transparent),
+    0 18px 40px -12px color-mix(in srgb, var(--cast) 30%, transparent);
+  --ghost: 0.4;
+  --warn: var(--sys-orange-text);
+  --bad: var(--sys-red-text);
+  --good: var(--sys-green-text);
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+  --move: cubic-bezier(0.77, 0, 0.175, 1);
+  color: var(--label);
+  font: var(--t-body);
+  overflow-wrap: break-word;
+}
+.tg:not(:lang(ar)) {
+  --font-sans: 'SF Pro', var(--font-arabic), sans-serif;
+}
+.tg:lang(ar) {
+  --t-page: 700 34px/52px var(--font-sans);
+  --t-name: 700 28px/42px var(--font-sans);
+  --t-title: 650 22px/32px var(--font-sans);
+  --t-card: 650 18px/27px var(--font-sans);
+  --t-row: 600 17px/25px var(--font-sans);
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-small: 400 16px/24px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-head: 600 15px/23px var(--font-sans);
+}
+[data-theme='dark'] .tg {
+  --cast: var(--bg);
+  --ground: var(--workspace-canvas, var(--bg));
+  --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--bg));
+  --well: color-mix(in srgb, var(--label) 9%, var(--card));
+  --tray: color-mix(in srgb, var(--label) 10%, var(--bg));
+  --hair: color-mix(in srgb, var(--label) 13%, transparent);
+  --lift: inset 0 0 0 0.5px color-mix(in srgb, var(--label) 12%, transparent);
+  --float:
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 15%, transparent),
+    0 28px 60px -16px var(--bg);
+  --lit:
+    0 0 0 1.5px color-mix(in srgb, var(--label) 24%, transparent),
+    0 0 52px 2px color-mix(in oklab, var(--tint) 28%, transparent);
+  --ghost: 0.36;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .tg {
+    --cast: var(--bg);
+    --ground: var(--workspace-canvas, var(--bg));
+    --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--bg));
+    --well: color-mix(in srgb, var(--label) 9%, var(--card));
+    --tray: color-mix(in srgb, var(--label) 10%, var(--bg));
+    --hair: color-mix(in srgb, var(--label) 13%, transparent);
+    --lift: inset 0 0 0 0.5px color-mix(in srgb, var(--label) 12%, transparent);
+    --float:
+      inset 0 0 0 0.5px color-mix(in srgb, var(--label) 15%, transparent),
+      0 28px 60px -16px var(--bg);
+    --lit:
+      0 0 0 1.5px color-mix(in srgb, var(--label) 24%, transparent),
+      0 0 52px 2px color-mix(in oklab, var(--tint) 28%, transparent);
+    --ghost: 0.36;
+  }
+}
+[data-shell-page-content]:has(> .tg-page, > * > .tg-page) {
+  overflow: visible;
+}
+.tg-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  max-inline-size: 1560px;
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: 24px 32px 72px;
+}
+:where(.tg) :where(h1, h2, h3, p, ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.tg) :where(button, input, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+}
+:where(.tg) :where(button) {
+  cursor: pointer;
+  text-align: start;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* What people see from a release keeps its own buttons. */
+:where(.tg) :where(.tg-run button) {
+  text-align: center;
+}
+:where(.tg) :where(button:disabled) {
+  cursor: default;
+  opacity: 0.4;
+}
+.tg :where(button, a, input, textarea, [tabindex='0']):focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 2px;
+}
+:where(.tg) :where(input, textarea)::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.tg-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.tg svg {
+  flex: none;
+}
+
+/* ---- buttons */
+.tg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding: 6px 18px;
+  border-radius: var(--radius-capsule);
+  font: var(--t-go);
+  white-space: nowrap;
+  transition:
+    transform 160ms var(--out),
+    background-color 140ms ease;
+}
+.tg-btn:active,
+.tg-icon:active {
+  transform: scale(0.97);
+}
+.tg-main {
+  color: var(--on-tint);
+  background: var(--cloth);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-tint) 24%, transparent),
+    0 6px 14px -6px color-mix(in srgb, var(--tint-fill) 55%, transparent);
+}
+.tg-soft {
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.tg-quiet {
+  color: var(--tint-text);
+  padding-inline: 12px;
+}
+.tg-danger {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--sys-red) 11%, var(--card));
+}
+.tg-icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-xl);
+  color: var(--soft);
+  transition:
+    transform 160ms var(--out),
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.tg-icon[data-small] {
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-lg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tg-icon:not(:disabled):hover {
+    background: var(--hair);
+    color: var(--label);
+  }
+  .tg-quiet:not(:disabled):hover {
+    background: color-mix(in srgb, var(--tint) 9%, transparent);
+  }
+}
+@media (pointer: coarse) {
+  .tg-btn {
+    min-block-size: 44px;
+  }
+  .tg-icon,
+  .tg-icon[data-small] {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+}
+.tg-flip:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+/* ---- a tray with a sliding choice */
+.tg-tray {
+  display: inline-flex;
+  max-inline-size: 100%;
+  padding: 4px;
+  border-radius: var(--radius-2xl);
+  background: var(--tray);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tg-tray button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  min-block-size: 36px;
+  padding: 4px 15px;
+  border-radius: var(--radius-xl);
+  font: var(--t-go);
+  /* Quiet, and still easy to read on the tray. */
+  color: color-mix(in srgb, var(--label) 64%, transparent);
+  white-space: nowrap;
+  transition: color 160ms ease;
+}
+.tg-tray button > span {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.tg-tray button[aria-pressed='true'],
+.tg-tray button[aria-checked='true'] {
+  color: var(--label);
+}
+.tg-tray i {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.tg-tray[data-strong] button[aria-pressed='true'] {
+  color: var(--on-tint);
+}
+.tg-tray[data-strong] i {
+  background: var(--cloth);
+  box-shadow: 0 6px 14px -8px
+    color-mix(in srgb, var(--tint-fill) 60%, transparent);
+}
+.tg-tray small {
+  font: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+.tg-tray[data-small] {
+  padding: 3px;
+  border-radius: var(--radius-xl);
+}
+.tg-tray[data-small] button {
+  min-block-size: 30px;
+  padding: 2px 11px;
+  border-radius: 9px;
+  font: var(--t-head);
+}
+@media (pointer: coarse) {
+  .tg-tray button,
+  .tg-tray[data-small] button {
+    min-block-size: 44px;
+  }
+}
+
+/* ---- things that open */
+.tg-pop {
+  z-index: 60;
+  max-block-size: min(var(--radix-popper-available-height, 80vh), 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--float);
+  outline: none;
+}
+.tg-menu {
+  min-inline-size: 210px;
+  padding: 6px;
+}
+.tg-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font: var(--t-row);
+  outline: none;
+  cursor: pointer;
+}
+.tg-item svg {
+  color: var(--soft);
+}
+.tg-item[data-highlighted],
+.tg-item:focus-visible {
+  background: var(--well);
+}
+.tg-item[data-disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+.tg-item[data-tone='bad'],
+.tg-item[data-tone='bad'] svg {
+  color: var(--bad);
+}
+@media (pointer: coarse) {
+  .tg-item {
+    min-block-size: 48px;
+  }
+}
+.tg-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+  backdrop-filter: grayscale(1);
+}
+.tg-dialog {
+  position: fixed;
+  z-index: 71;
+  inset: 50% auto auto 50%;
+  inline-size: min(440px, calc(100vw - 28px));
+  max-block-size: calc(100dvh - 40px);
+  overflow: auto;
+  padding: 22px 24px 20px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--float);
+  outline: none;
+}
+.tg-dialog h2 {
+  font: var(--t-title);
+  text-wrap: balance;
+}
+.tg-dialog p {
+  margin-block-start: 6px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.tg-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 20px;
+}
+.tg-sheet {
+  position: fixed;
+  z-index: 71;
+  inset: auto 0 0;
+  max-block-size: min(86dvh, 720px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 10px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--card);
+  box-shadow: var(--float);
+  outline: none;
+}
+.tg-grab {
+  display: block;
+  inline-size: 38px;
+  block-size: 5px;
+  position: absolute;
+  inset: 9px 0 auto;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: var(--hair);
+}
+.tg-sheet-head {
+  /* Pulled down from here, the sheet follows the finger and leaves. */
+  touch-action: none;
+  margin-block-start: -10px;
+  padding-block-start: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 4px;
+}
+.tg-sheet-head h2 {
+  font: var(--t-title);
+}
+.tg-sheet-head .tg-icon {
+  margin-inline-end: -8px;
+}
+
+/* ---- short word from the page */
+.tg-line[popover] {
+  position: fixed;
+  inset: 0 0 auto;
+  inline-size: auto;
+  block-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+}
+.tg-toast {
+  position: fixed;
+  z-index: 90;
+  inset: auto 0 28px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 28px);
+  margin-inline: auto;
+  padding: 7px 8px 7px 18px;
+  border-radius: var(--radius-capsule);
+  background: var(--label);
+  color: var(--bg);
+  font: var(--t-row);
+  box-shadow: 0 18px 40px -14px color-mix(in srgb, var(--cast) 55%, transparent);
+}
+.tg-toast:dir(rtl) {
+  padding: 7px 18px 7px 8px;
+}
+.tg-toast span {
+  padding-block: 6px;
+  padding-inline-end: 10px;
+}
+.tg-toast button {
+  min-block-size: 32px;
+  padding: 4px 14px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--bg) 18%, transparent);
+}
+@media (max-width: 1023px) {
+  .tg-toast {
+    inset-block-end: calc(150px + env(safe-area-inset-bottom));
+  }
+  /* Along the top, so it never lies over the words or the buttons under them. */
+  .tg-toast[data-full] {
+    inset-block: calc(60px + env(safe-area-inset-top)) auto;
+  }
+  .tg-page {
+    padding: 12px 16px 40px;
+  }
+  .tg-toast button {
+    min-block-size: 44px;
+  }
+}
+
+/* ---- pictures: a page that fades, places that do not */
+.tg-pic {
+  position: relative;
+  overflow: hidden;
+  direction: ltr;
+}
+.tg-win {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+}
+.tg-win > img {
+  display: block;
+  max-inline-size: none;
+}
+.tg-ghost {
+  opacity: var(--ghost);
+  filter: grayscale(1) contrast(0.92);
+}
+.tg-fade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      75% 85% at 50% 48%,
+      color-mix(in oklab, var(--tint) 7%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(90deg, var(--ground), transparent 16% 84%, var(--ground)),
+    linear-gradient(var(--ground), transparent 18% 78%, var(--ground));
+}
+.tg-lit {
+  position: absolute;
+  background-repeat: no-repeat;
+  box-shadow: var(--lit);
+  transition: opacity 260ms ease;
+}
+.tg-hollow {
+  position: absolute;
+  background: var(--ground);
+  box-shadow:
+    inset 0 5px 16px color-mix(in srgb, var(--label) 17%, transparent),
+    inset 0 0 0 1.5px color-mix(in srgb, var(--label) 9%, transparent);
+}
+.tg-chip {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  inline-size: 46px;
+  block-size: 34px;
+  border-radius: 10px;
+  direction: ltr;
+  background: var(--well);
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 14%, transparent),
+    0 4px 10px -5px color-mix(in srgb, var(--cast) 34%, transparent);
+}
+.tg-chip[data-kind='gone'] {
+  background: var(--ground);
+  box-shadow:
+    inset 0 2px 7px color-mix(in srgb, var(--label) 18%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--label) 9%, transparent);
+}
+.tg-chip[data-kind='middle']::before {
+  content: '';
+  position: absolute;
+  inset: 9px 11px;
+  border-radius: 4px;
+  background: var(--card);
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--cast) 28%, transparent);
+}
+@media (forced-colors: active) {
+  .tg-lit,
+  .tg-glow {
+    outline: 2px solid Highlight;
+  }
+  .tg-card,
+  .tg-pop,
+  .tg-dialog,
+  .tg-sheet,
+  .tg-toast,
+  .tg-says,
+  .tg-end,
+  .tg-find,
+  .tg-btn,
+  .tg-tray,
+  .tg-switch,
+  .tg-press i {
+    border: 1px solid CanvasText;
+  }
+  /* What is chosen or on is a filled shape, not only a colour. */
+  .tg-tray i {
+    border: 2px solid Highlight;
+  }
+  .tg-choices button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  .tg-switch::after,
+  .tg-press i::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .tg-switch[aria-checked='true'],
+  .tg-press[aria-checked='true'] i {
+    forced-color-adjust: none;
+    background: Highlight !important;
+  }
+}
+.tg-tip {
+  z-index: 95;
+  max-inline-size: 260px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: var(--label);
+  color: var(--bg);
+  font: var(--t-head);
+  text-wrap: pretty;
+}
+.tg-tip kbd {
+  margin-inline-start: 9px;
+  font: inherit;
+  opacity: 0.66;
+}

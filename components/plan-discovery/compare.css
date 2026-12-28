@@ -1,0 +1,759 @@
+/* Two plans on one table. The first is full, the second is hollow: on the letter, the card, the bars and the lines beside the foods. Blue is only what can be pressed. */
+.d3-compare {
+  display: grid;
+  grid-template: auto auto auto minmax(0, 1fr) / minmax(0, 1fr);
+  position: relative;
+  z-index: 14;
+  scroll-margin-block-start: 68px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--lift-up);
+}
+.d3-compare:not([data-two]) {
+  position: sticky;
+  inset-block-start: 68px;
+}
+[data-theme='dark'] .d3-compare {
+  background: color-mix(in srgb, var(--label) 4%, var(--card));
+}
+.d3-compare > header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 4px 20px;
+  padding-inline: 20px 12px;
+}
+.d3-compare > header h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font: var(--t-panel);
+}
+.d3-letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  background: var(--label);
+  color: var(--card);
+  font: var(--t-card);
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1 !important;
+}
+.d3-lane > .d3-letter {
+  animation: d3-dot var(--snap) 160ms backwards;
+}
+[data-side='b'] > .d3-letter,
+.d3-letter[data-side='b'] {
+  border-radius: 10px;
+  background: none;
+  box-shadow: inset 0 0 0 2px currentcolor;
+  color: var(--label);
+}
+.d3-letter[data-small] {
+  inline-size: 20px;
+  block-size: 20px;
+  font-size: 13px;
+}
+.d3-letter[data-small][data-side='b'],
+[data-side='b'] > .d3-letter[data-small] {
+  border-radius: 6.5px;
+  box-shadow: inset 0 0 0 1.5px currentcolor;
+}
+.d3-kind {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--day-3) 32%, var(--card));
+  color: color-mix(in oklab, var(--day-3) 40%, var(--label));
+}
+.d3-kind[data-kind='same'] {
+  background: var(--tray);
+  color: var(--soft);
+}
+.d3-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-block-size: 38px;
+  margin-inline-start: auto !important;
+  padding-inline: 16px 12px !important;
+  border-radius: var(--radius-capsule);
+  background: var(--label) !important;
+  color: var(--card) !important;
+  font: var(--t-soft) !important;
+  white-space: nowrap;
+}
+.d3-end svg {
+  transition: rotate var(--snap);
+}
+@media (hover: hover) {
+  .d3-end:hover svg {
+    rotate: 90deg;
+  }
+}
+.d3-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-inline: auto;
+}
+.d3-legend button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 34px;
+  padding-inline: 9px 11px;
+  border-radius: var(--radius-capsule);
+  color: var(--strong);
+  font: var(--t-item);
+  white-space: nowrap;
+  transition:
+    scale var(--press),
+    background-color 180ms ease,
+    opacity 180ms ease;
+  animation: d3-soft 280ms ease-out;
+}
+.d3-legend b {
+  color: var(--label);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.d3-legend button:disabled {
+  opacity: 0.4;
+}
+.d3-legend [aria-pressed='true'] {
+  background: var(--tray);
+  color: var(--label);
+  font-weight: 650;
+}
+@media (hover: hover) {
+  .d3-legend button:hover:not(:disabled) {
+    background: var(--tray);
+  }
+}
+
+.d3-duel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 12px 12px;
+}
+.d3-compare[data-two] .d3-duel {
+  grid-template-columns: minmax(0, 1fr) 288px minmax(0, 1fr);
+  gap: 16px;
+}
+.d3-duelist {
+  position: relative;
+  display: grid;
+  grid-template:
+    'letter mark name kcal' 1fr 'plates plates plates plates' auto / 30px 44px minmax(
+      0,
+      1fr
+    )
+    auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--label) 5%, var(--card));
+}
+.d3-duelist > .d3-letter {
+  animation: d3-dot var(--snap) 160ms backwards;
+}
+.d3-duelist > [data-part='mark'] {
+  display: grid;
+}
+.d3-duelist > div {
+  min-inline-size: 0;
+}
+.d3-duelist h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  font: var(--t-card);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.d3-duelist small {
+  display: flex;
+  gap: 10px;
+  color: var(--soft);
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+.d3-duelist > p {
+  display: grid;
+  justify-items: end;
+}
+.d3-duelist > p b {
+  font: 700 26px/32px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.d3-duelist > p small {
+  margin-block-start: -4px;
+}
+.d3-duelist .d3-plate,
+.d3-duelist .d3-skin,
+.d3-duelist .d3-lid {
+  block-size: 34px;
+}
+.d3-use {
+  grid-column: 1 / -1;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  inline-size: 100%;
+  block-size: 42px;
+  border-radius: 13px !important;
+  background: var(--tint-fill) !important;
+  color: var(--on-tint) !important;
+  font: var(--t-go) !important;
+  animation: d3-soft 260ms 180ms ease-out backwards;
+  transition:
+    scale var(--press),
+    opacity 160ms ease !important;
+}
+.d3-use > .d3-letter {
+  background: var(--on-tint);
+  color: var(--tint-fill);
+}
+[data-side='b'] > .d3-use > .d3-letter {
+  background: none;
+  border-radius: 6.5px;
+  box-shadow: inset 0 0 0 1.5px currentcolor;
+  color: inherit;
+}
+@media (hover: hover) {
+  .d3-use:hover {
+    opacity: 0.88;
+  }
+}
+.d3-slot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--label) 3%, transparent);
+  outline: 1.5px dashed color-mix(in srgb, var(--label) 34%, transparent);
+  outline-offset: -1.5px;
+  color: var(--label);
+  animation: d3-soft 300ms 120ms ease-out backwards;
+}
+.d3-slot > div {
+  flex: 1;
+}
+.d3-slot b {
+  display: block;
+  font: var(--t-panel);
+}
+.d3-slot small {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.d3-slot > svg {
+  animation: d3-nod 900ms 520ms 3 cubic-bezier(0.45, 0, 0.3, 1);
+}
+@keyframes d3-nod {
+  45% {
+    transform: translateY(8px);
+  }
+}
+.d3-second {
+  grid-area: fold;
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1.5px currentcolor;
+  color: var(--soft);
+  font: var(--t-badge);
+  font-weight: 700;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    scale var(--snap);
+  animation: d3-dot var(--snap);
+}
+@media (hover: hover) {
+  .d3-row[data-choosing]:hover .d3-second {
+    background: var(--tint-fill);
+    box-shadow: none;
+    color: var(--on-tint);
+    scale: 1.1;
+  }
+}
+
+.d3-spine {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  animation: d3-soft 280ms 260ms ease-out backwards;
+}
+.d3-turn {
+  display: inline-block;
+  animation: d3-turn 180ms 130ms ease-out backwards;
+}
+@keyframes d3-turn {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+.d3-spine > p {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 7px;
+  padding-inline: 40px;
+}
+.d3-spine > p b {
+  font: 700 26px/32px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.d3-spine > p small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-spine dl {
+  display: grid;
+  gap: 4px;
+}
+.d3-spine dl > div {
+  display: grid;
+  grid-template-columns: 1fr 108px 1fr;
+  align-items: center;
+}
+.d3-spine dt {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-spine dt b {
+  color: var(--label);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+}
+.d3-spine dt b[data-none] {
+  opacity: 0.4;
+}
+.d3-spine dd {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  block-size: 24px;
+  font: var(--t-item);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.d3-spine dd[data-side='a'] {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+.d3-spine dd[data-side='a'] i {
+  order: 2;
+}
+.d3-spine dd i {
+  inline-size: calc(var(--v) * 46px);
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--label);
+  transition: inline-size var(--pour);
+}
+.d3-spine dd[data-side='b'] i {
+  background: var(--two);
+}
+.d3-swap {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50% !important;
+  background: var(--tray) !important;
+}
+
+/* the two days, joined meal to meal */
+.d3-table {
+  position: relative;
+  z-index: 2;
+  padding: 4px 20px 0;
+}
+.d3-under {
+  min-block-size: 0;
+  overflow: clip;
+  padding-inline: 20px;
+}
+.d3-lane {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.d3-lane .d3-plates {
+  grid-area: auto;
+}
+.d3-lane .d3-plate,
+.d3-lane .d3-skin,
+.d3-lane .d3-lid {
+  block-size: 44px;
+}
+.d3-lane .d3-lid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font: var(--t-item);
+}
+.d3-lane .d3-lid > bdi {
+  display: none;
+}
+@container (min-width: 78px) {
+  .d3-lane .d3-lid > bdi {
+    display: block;
+    animation: d3-soft 240ms 200ms ease-out backwards;
+  }
+}
+.d3-lane .d3-plate {
+  transition: opacity 200ms ease;
+}
+.d3-lane [data-hot] > .d3-plate:not([data-on]) {
+  opacity: 0.34;
+}
+.d3-ribbons {
+  position: relative;
+  block-size: 64px;
+  margin-inline-start: 32px;
+}
+.d3-ribbons svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+.d3-ribbons path {
+  fill: color-mix(in oklab, var(--hr) 30%, var(--card));
+  transition:
+    opacity 200ms ease,
+    fill 200ms ease;
+  clip-path: inset(0);
+  animation: d3-flow 560ms calc(180ms + var(--i) * 46ms)
+    cubic-bezier(0.5, 0, 0.2, 1) backwards;
+}
+@keyframes d3-flow {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+}
+.d3-ribbons path[data-on] {
+  fill: color-mix(in oklab, var(--hr) 58%, var(--card));
+}
+.d3-ribbons path[data-off] {
+  opacity: 0.25;
+}
+.d3-ribbons > span {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  min-inline-size: 28px;
+  min-block-size: 24px;
+  padding-inline: 8px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--label);
+  font: var(--t-badge);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 3px color-mix(in srgb, black 14%, transparent);
+  pointer-events: none;
+  transition: opacity 200ms ease;
+  animation: d3-dot 320ms calc(420ms + var(--i) * 46ms)
+    cubic-bezier(0.34, 1.3, 0.5, 1) backwards;
+}
+[dir='rtl'] .d3-ribbons > span {
+  translate: 50% -50%;
+}
+.d3-ribbons > span[data-none] {
+  background: none;
+  box-shadow: none;
+  color: var(--soft);
+}
+.d3-ribbons > span[data-off] {
+  opacity: 0.2;
+}
+
+/* meal by meal: changed, only here, only there, alike */
+.d3-meals {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 14px 16px !important;
+  margin-inline-start: 32px !important;
+}
+.d3-meals > li {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  padding: 9px 10px 10px;
+  border-radius: 13px 13px 0 0;
+  background: linear-gradient(
+      color-mix(in oklab, var(--hr) calc(var(--face) * 0.8), transparent),
+      transparent
+    )
+    0 0 / 100% 120px no-repeat;
+  transition:
+    background-size 320ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 200ms ease;
+  animation: d3-served 340ms calc(300ms + var(--i) * 34ms)
+    cubic-bezier(0.23, 1, 0.32, 1) backwards;
+}
+.d3-meals > li[data-on] {
+  background-size: 100% 340px;
+  background-image: linear-gradient(
+    color-mix(in oklab, var(--hr) calc(var(--face) * 1.7), transparent),
+    transparent
+  );
+}
+.d3-meals h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin-block-end: 4px !important;
+  font: var(--t-item);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.d3-meals h4 small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--strong);
+  font: var(--t-meta);
+}
+.d3-meals ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+}
+.d3-meals [data-dim] {
+  opacity: 0.2;
+}
+.d3-group {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 0 7px;
+  padding-block: 5px;
+  transition: opacity 180ms ease;
+}
+.d3-group > i {
+  margin-block-start: 3px;
+}
+.d3-group:is([data-kind='a'], [data-kind='b'])::before {
+  content: '';
+  position: absolute;
+  inset-block: 32px 9px;
+  inset-inline-start: 9px;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--label);
+  opacity: 0.8;
+}
+.d3-group[data-kind='b']::before {
+  background: var(--two);
+  opacity: 1;
+}
+.d3-group li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  min-block-size: 26px;
+  font: var(--t-item);
+}
+.d3-group li > :first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.d3-group li > bdi {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-meals ul p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  margin-inline-start: auto;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.d3-meals ul p svg {
+  color: var(--soft);
+}
+[dir='ltr'] .d3-meals ul p svg {
+  rotate: 180deg;
+}
+.d3-meals p [data-side='b'] {
+  color: var(--label);
+  font-weight: 650;
+}
+.d3-alike {
+  margin-block-start: 3px;
+  transition: opacity 180ms ease;
+}
+.d3-alike > button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  inline-size: 100%;
+  min-block-size: 30px;
+  color: var(--soft) !important;
+  font: var(--t-meta) !important;
+  border-radius: 8px;
+}
+.d3-alike > button > span {
+  display: flex;
+  gap: 4px;
+  color: var(--strong);
+  transition: opacity 160ms ease;
+}
+.d3-alike[data-open] > button > span {
+  opacity: 0;
+  inline-size: 0;
+}
+.d3-alike > div {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--glide),
+    opacity 180ms ease;
+}
+.d3-alike[data-open] > div {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.d3-alike > div > ul {
+  min-block-size: 0;
+  overflow: hidden;
+}
+.d3-alike > div li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 26px;
+  color: var(--strong);
+  font: var(--t-meta);
+}
+.d3-alike > div li svg {
+  margin-inline-start: 2px;
+}
+
+@media (max-width: 1239px) {
+  .d3-compare[data-two] .d3-duel {
+    grid-template-columns: 1fr 1fr;
+  }
+  .d3-spine {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .d3-meals {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+@media (max-width: 719px) {
+  .d3-compare > header {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding-inline: 14px 10px;
+  }
+  .d3-legend {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .d3-legend button {
+    min-block-size: 40px;
+  }
+  .d3-duel {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 6px 8px 8px;
+  }
+  .d3-duelist {
+    padding: 10px;
+    gap: 8px 10px;
+    grid-template-columns: 26px 40px minmax(0, 1fr) auto;
+  }
+  .d3-duelist .d3-letter {
+    inline-size: 26px;
+    block-size: 26px;
+  }
+  .d3-duelist h3 {
+    font: var(--t-card);
+  }
+  .d3-duelist > p b {
+    font: var(--t-num);
+  }
+  .d3-compare[data-two] .d3-duel {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .d3-compare[data-two] .d3-duelist {
+    grid-template: 'letter kcal' auto 'name name' auto / 26px minmax(0, 1fr);
+  }
+  .d3-compare[data-two] .d3-duelist > [data-part='mark'] {
+    display: none;
+  }
+  .d3-compare[data-two] .d3-duelist > div {
+    grid-column: 1 / -1;
+  }
+  .d3-compare[data-two] .d3-duelist h3 {
+    white-space: normal;
+  }
+  .d3-compare[data-two] .d3-duelist small {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .d3-use {
+    block-size: 46px;
+  }
+  .d3-slot {
+    padding: 10px 12px;
+  }
+  .d3-table,
+  .d3-under {
+    padding-inline: 12px;
+  }
+  .d3-meals {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline-start: 0 !important;
+  }
+}

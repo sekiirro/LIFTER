@@ -1,0 +1,560 @@
+/* The client's own words, to be read. */
+
+/* ---- The way in: the parts of the form, in the card ---- */
+.nx-form {
+  display: grid;
+  gap: 8px;
+  border-radius: 20px;
+  background: var(--block);
+  box-shadow: var(--block-lift);
+  padding: 6px 6px 12px;
+}
+.nx .nx-form > button {
+  display: flex;
+  min-block-size: 48px;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 15px;
+  padding-inline: 9px 8px;
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+.nx .nx-form > button:hover {
+  background: var(--nx-hover);
+}
+.nx-form > button > span {
+  display: grid;
+}
+.nx-form > button b {
+  font-weight: 660;
+}
+.nx .nx-form > button small {
+  color: var(--nx-ink-2);
+}
+.nx-form > button > svg {
+  color: var(--nx-ink-2);
+  transition: translate 260ms var(--in);
+}
+.nx-form > button > svg:dir(ltr) {
+  scale: -1 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx-form > button:hover > svg {
+    translate: -3px 0;
+  }
+  .nx-form > button:hover > svg:dir(ltr) {
+    translate: 3px 0;
+  }
+}
+.nx-form > ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-inline: 8px;
+}
+.nx .nx-form li > button {
+  display: inline-flex;
+  min-block-size: 32px;
+  align-items: center;
+  border-radius: 10px;
+  background: var(--well);
+  font-size: var(--t-meta);
+  font-weight: 560;
+  gap: 6px;
+  padding-inline: 9px 10px;
+  transition:
+    background-color 140ms ease,
+    scale 160ms var(--in);
+}
+.nx-form li > button > svg {
+  color: var(--nx-ink-2);
+}
+.nx .nx-form li > button:hover {
+  background: var(--well-2);
+}
+.nx .nx-form li > button:active {
+  scale: 0.96;
+}
+
+/* With room it is the contents of the form: each part, and what was asked in it. */
+.nx-client:not([data-room='0']) .nx-form {
+  padding-block-end: 8px;
+}
+.nx-client:not([data-room='0']) .nx-form > ul {
+  display: grid;
+  gap: 0;
+  padding: 0;
+}
+.nx .nx-client:not([data-room='0']) .nx-form li > button {
+  display: grid;
+  inline-size: 100%;
+  align-items: start;
+  background: none;
+  border-radius: 13px;
+  column-gap: 10px;
+  grid-template-columns: 15px minmax(0, 1fr);
+  padding: 8px 10px;
+  text-align: start;
+}
+.nx .nx-client:not([data-room='0']) .nx-form li > button:hover {
+  background: var(--nx-hover);
+}
+.nx-client:not([data-room='0']) .nx-form li > button > svg {
+  margin-block-start: 3px;
+}
+.nx-client:not([data-room='0']) .nx-form li > button > span {
+  font-weight: 640;
+}
+.nx .nx-client:not([data-room='0']) .nx-form li small {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  font-weight: 400;
+  grid-column: 2;
+  line-height: 1.5;
+}
+
+/* ---- The page itself ---- */
+/* Over the cards it stands in for, also when it has stopped moving. */
+.nx-reader-in {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-block-size: 0;
+  min-inline-size: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.nx-reader {
+  container: reader / inline-size;
+  display: flex;
+  overflow: clip;
+  flex-direction: column;
+  border-radius: 20px;
+  background: var(--block);
+  box-shadow: var(--block-lift);
+}
+.nx-reader > header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 6px;
+}
+.nx-reader > header > h3 {
+  flex: none;
+  font-size: 17px;
+  font-weight: 680;
+  outline: none !important;
+}
+.nx .nx-reader .nx-formpick {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 32px;
+  flex: 1;
+  align-items: center;
+  justify-content: flex-start;
+  border-radius: 9px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  gap: 6px;
+  padding-inline: 7px;
+}
+.nx .nx-reader button.nx-formpick:hover {
+  background: var(--nx-hover);
+}
+.nx-formpick > bdi {
+  overflow: hidden;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Cut to a few letters a title says nothing: in the narrow column the date stands for the form, and the list has the names. */
+@container reader (max-width: 420px) {
+  .nx-formpick > bdi {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+}
+.nx .nx-formpick > :is(small, svg) {
+  flex: none;
+  color: var(--nx-ink-2);
+}
+.nx-reader > .nx-field-search {
+  flex: none;
+  margin: 0 12px 8px;
+}
+/* Every part is one mark. The one being read says its name. */
+.nx-parts {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  margin: 0 10px 6px;
+}
+.nx .nx-parts > button {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 36px;
+  flex: 1 1 27px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  background: var(--well);
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-weight: 640;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.nx .nx-parts > button:hover {
+  background: var(--well-2);
+  color: var(--nx-ink);
+}
+.nx-parts > button > svg {
+  flex: none;
+}
+.nx-parts > button > span {
+  display: grid;
+  overflow: hidden;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns 380ms var(--settle),
+    opacity 160ms ease;
+  white-space: nowrap;
+}
+.nx-parts > button > span > span {
+  overflow: hidden;
+  min-inline-size: 0;
+  padding-inline-start: 6px;
+}
+.nx .nx-parts > button[data-on] {
+  flex: 1 0 auto;
+  padding-inline: 8px;
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+  color: var(--blue-ink);
+}
+.nx-parts > button[data-on] > span {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+.nx-parts > button[data-alarm]::after {
+  position: absolute;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-red);
+  content: '';
+  inset-block-start: 5px;
+  inset-inline-end: 6px;
+}
+.nx-parts > button[data-alarm][data-on]::after {
+  opacity: 0;
+}
+.nx-reader > .nx-scrollbox {
+  flex: 1;
+}
+.nx-pages {
+  position: relative;
+  outline: none;
+}
+.nx-pages > section {
+  padding: 14px 18px 12px;
+}
+.nx-pages > section:last-of-type {
+  min-block-size: 46%;
+}
+.nx-pages h4 {
+  display: flex;
+  align-items: center;
+  font-size: var(--t-btn);
+  font-weight: 680;
+  gap: 8px;
+  margin-block-end: 12px;
+}
+.nx-pages h4 > svg {
+  color: var(--blue-ink);
+}
+.nx-pages section[data-part='health'] > h4 > svg {
+  color: var(--sys-red-text);
+}
+.nx-pages section[data-part='food'] > h4 > svg {
+  color: var(--sys-green-text);
+}
+.nx-pages section[data-part='training'] > h4 > svg {
+  color: var(--sys-orange-text);
+}
+.nx .nx-pages h4 > small {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sys-green-text);
+  font-size: var(--t-meta);
+  font-weight: 560;
+  gap: 5px;
+  margin-inline-start: auto;
+}
+.nx-pages dl {
+  display: grid;
+  gap: 17px 14px;
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.nx-pages dl > div {
+  min-inline-size: 0;
+}
+.nx-pages dl > [data-wide] {
+  grid-column: 1 / -1;
+}
+.nx-pages dt {
+  display: flex;
+  align-items: center;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  gap: 7px;
+  line-height: 1.5;
+}
+.nx-pages dt span {
+  cursor: default;
+}
+.nx-pages dd {
+  line-height: 1.5;
+}
+.nx-pages dd > b {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 640;
+  overflow-wrap: anywhere;
+}
+.nx-pages dd > b[data-no] {
+  color: var(--nx-ink-2);
+  font-weight: 560;
+}
+.nx-pages dd > strong {
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 720;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+.nx .nx-pages dd > small {
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  margin-inline-start: 5px;
+}
+.nx-pages dd > :is(.nx-dotrow, .nx-coins) {
+  display: flex;
+  margin-block-start: 5px;
+}
+.nx-pages [data-kind='scale'] .nx-dotrow {
+  gap: 5px;
+}
+.nx .nx-pages [data-kind='scale'] .nx-dotrow > i {
+  inline-size: 100%;
+  max-inline-size: 26px;
+  block-size: 8px;
+  border-radius: 4px;
+}
+.nx .nx-pages .nx-coins {
+  padding-inline-start: 5px;
+}
+.nx-pages dd > .nx-tags {
+  margin-block-start: 6px;
+}
+.nx .nx-pages .nx-tags:not([data-kind]) > li > bdi {
+  background: var(--well);
+}
+.nx .nx-pages em {
+  display: block;
+  color: var(--blue-ink);
+  font-size: var(--t-small);
+  font-style: normal;
+  font-weight: 560;
+}
+.nx-story {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  font-size: 16px;
+  line-height: 1.8;
+  margin-block-start: 2px;
+  max-inline-size: 62ch;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+.nx-story[data-all] {
+  display: block;
+}
+/* What must not be missed: "no" is one quiet line, "yes" stands out with what was written. */
+.nx-pages dl > [data-marked] {
+  display: grid;
+  align-items: center;
+  column-gap: 14px;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.nx-pages section[data-part='health'] dl {
+  row-gap: 9px;
+}
+.nx-pages dl > [data-marked] > dt > svg {
+  align-self: center;
+  opacity: 0.75;
+}
+.nx-pages dl > [data-marked][data-yes] {
+  grid-template-columns: minmax(0, 1fr);
+  padding-block-end: 4px;
+}
+.nx-pages dl > [data-yes][data-marked] > dt {
+  color: var(--sys-red-text);
+  font-weight: 640;
+}
+.nx-pages dl > [data-yes][data-marked] > dt > svg {
+  opacity: 1;
+}
+.nx-pages mark {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--sys-yellow, #ffcc00) 46%, transparent);
+  color: inherit;
+}
+
+/* ---- Looking for a word ---- */
+/* The glass says what it is for where there is room for the word. */
+.nx .nx-reader .nx-glass {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.nx-glass > span {
+  display: none;
+  font-size: var(--t-meta);
+  font-weight: 560;
+}
+.nx-reader .nx-field-search {
+  padding-inline-end: 6px;
+}
+.nx-reader .nx-field-search > svg {
+  flex: none;
+}
+.nx-reader .nx-field-search > output {
+  flex: none;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-variant-numeric: tabular-nums;
+}
+.nx-steps {
+  display: inline-flex;
+  flex: none;
+}
+.nx .nx-steps > .nx-icon {
+  inline-size: 28px;
+  block-size: 28px;
+}
+.nx .nx-field-search > .nx-link {
+  flex: none;
+  padding-inline: 6px;
+}
+/* One result under the other, each with its whole question. The one being read has a quiet ground. */
+.nx-pages dl > [data-item] {
+  border-radius: 12px;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+.nx-pages dl:has(.nx-inplace) {
+  gap: 4px;
+}
+.nx-pages dl > [data-item]:has(.nx-inplace) {
+  position: relative;
+  margin-inline: -10px;
+  padding-block: 7px 9px;
+  padding-inline: 10px 44px;
+}
+.nx-pages dl > [data-here] {
+  background: color-mix(in srgb, var(--blue) 9%, transparent);
+}
+.nx-pages dl > [data-here] mark {
+  background: color-mix(in srgb, var(--sys-yellow, #ffcc00) 78%, transparent);
+}
+.nx .nx-inplace {
+  position: absolute;
+  display: grid;
+  inline-size: 32px;
+  block-size: 30px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--nx-ink-2);
+  inset-block-start: 4px;
+  inset-inline-end: 6px;
+}
+.nx .nx-inplace:hover {
+  background: var(--nx-hover);
+  color: var(--blue-ink);
+}
+.nx-pages > .nx-quiet {
+  padding: 14px 18px;
+}
+.nx-pages-wait {
+  display: grid;
+  gap: 18px;
+  padding: 18px;
+}
+.nx .nx-pages-wait > i {
+  block-size: 40px;
+  border-radius: 12px;
+  animation: nx-wait 1.3s ease-in-out infinite;
+  background: var(--well);
+}
+.nx .nx-pages-wait > i:nth-child(odd) {
+  inline-size: 62%;
+}
+/* Wide enough, the parts are named down the side and short answers stand four in a row. */
+@container reader (min-width: 480px) {
+  .nx-pages dl {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .nx-pages dl > [data-kind='word'][data-wide],
+  .nx-pages dl > [data-kind='check'][data-wide]:not([data-marked]) {
+    grid-column: span 2;
+  }
+  .nx-pages dl > [data-kind='tags'],
+  .nx-pages dl > [data-kind='scale'] {
+    grid-column: 1 / -1;
+  }
+  .nx-pages > section {
+    padding-inline: 24px;
+  }
+  .nx .nx-reader .nx-glass {
+    inline-size: auto;
+    padding-inline: 9px 11px;
+  }
+  .nx .nx-reader .nx-glass[aria-expanded='true'] {
+    padding-inline: 7px;
+  }
+  .nx-glass > span {
+    display: inline;
+  }
+}
+@container reader (min-width: 640px) {
+  .nx .nx-parts > button {
+    flex: 1 1 auto;
+  }
+  .nx-parts > button > span,
+  .nx-parts > button[data-on] > span {
+    grid-template-columns: 1fr;
+    opacity: 1;
+  }
+  .nx-pages dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-parts *,
+  .nx-client-cards {
+    transition-duration: 0s !important;
+  }
+}

@@ -1,0 +1,31 @@
+/* The bar that switches sample situations. Plainly not part of the design. */
+.rv-lab {
+  position: fixed;
+  inset-block-end: 10px;
+  inset-inline-end: 12px;
+  z-index: 60;
+  padding: 4px 6px 4px 12px;
+  border-radius: 10px;
+  background: var(--label);
+  color: var(--bg);
+  font: 500 13px/20px var(--font-sans);
+}
+.rv-lab label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rv-lab select {
+  min-block-size: 28px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--label);
+  font: inherit;
+}
+@media (max-width: 719px) {
+  .rv-lab {
+    position: static;
+    margin: 0 16px 190px;
+  }
+}

@@ -1,0 +1,49 @@
+/* The line in a menu and the number on it. Loaded with every page of the four apps; the panel itself is not. */
+.wn-entry {
+  flex: 1;
+  min-inline-size: 0;
+}
+.wn-home {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wn-count {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 20px;
+  block-size: 20px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: 650 12px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.wn-on-tab {
+  position: absolute;
+  inset-block-start: -10px;
+  inset-inline-start: 10px;
+}
+.wn-on-corner {
+  position: absolute;
+  inset-block-start: -3px;
+  inset-inline-end: -3px;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+/* Sales has no menu: a plain line among its links. */
+.wn-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.wn-plain .wn-entry {
+  flex: none;
+}

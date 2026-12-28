@@ -1,0 +1,881 @@
+/* The day: a dial, three macros, and the meals drawn to one scale. */
+.nx-day {
+  display: flex;
+  min-block-size: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+.nx-daytabs {
+  display: flex;
+  min-block-size: 54px;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+}
+.nx-daystrip {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  min-inline-size: 0;
+  flex: 1;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--nx-ink) 6%, transparent);
+  scrollbar-width: none;
+}
+.nx-daythumb {
+  border-radius: 11px;
+}
+.nx-daychip {
+  position: relative;
+  display: inline-flex;
+  min-inline-size: 0;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+.nx .nx-daychip > button[data-tab] {
+  display: grid;
+  min-block-size: 38px;
+  align-content: center;
+  justify-items: center;
+  gap: 3px;
+  border-radius: 11px;
+  color: var(--nx-ink-2);
+  font-weight: 600;
+  padding-inline: 12px;
+  transition: color 160ms ease;
+}
+.nx .nx-daychip[data-on] > button[data-tab] {
+  color: var(--nx-ink);
+  padding-inline: 12px 4px;
+}
+.nx-daychip > button > span:first-child {
+  overflow: hidden;
+  max-inline-size: 116px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Many days: the name of the open one, and under it the whole week, each day its number and what it is made of. */
+.nx-daytabs[data-many] {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.nx-daytabs[data-many] > .nx-daystrip {
+  flex: 1 0 100%;
+  order: 1;
+  margin-inline-end: 10px;
+}
+.nx-daytabs[data-many] .nx-daychip {
+  flex: 1 0 28px;
+}
+.nx .nx-daytabs[data-many] .nx-daychip > button[data-tab] {
+  inline-size: 100%;
+  padding-inline: 0;
+}
+.nx-daytabs[data-many] .nx-daychip .nx-bar3 {
+  inline-size: 18px;
+}
+/* More than fit: the last one in sight fades, so it is known that there are more. */
+.nx-daytabs[data-many] > .nx-daystrip:has(> :nth-child(10)),
+.nx-daytabs:not([data-many]) > .nx-daystrip:has(> :nth-child(5)) {
+  mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent);
+  padding-inline-end: 24px;
+}
+.nx-daytabs[data-many] > .nx-daystrip:has(> :nth-child(10)):dir(rtl),
+.nx-daytabs:not([data-many]) > .nx-daystrip:has(> :nth-child(5)):dir(rtl) {
+  mask-image: linear-gradient(-90deg, #000 calc(100% - 26px), transparent);
+}
+.nx
+  .nx-daytabs:not([data-many])
+  .nx-daystrip:has(> :nth-child(5))
+  .nx-daychip:not([data-on])
+  > button {
+  padding-inline: 9px;
+}
+.nx-daytabs:not([data-many])
+  .nx-daystrip:has(> :nth-child(5))
+  .nx-daychip:not([data-on])
+  .nx-bar3 {
+  inline-size: 18px;
+}
+.nx-daytabs:not([data-many]) .nx-daychip[data-on] > button > span > b {
+  color: var(--nx-ink-2);
+  margin-inline-end: 5px;
+}
+.nx-daychip > button > span:first-child > b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 680;
+}
+.nx-daychip .nx-bar3 {
+  inline-size: 26px;
+  block-size: 3px;
+  gap: 1px;
+  opacity: 0.55;
+}
+.nx-daychip[data-on] .nx-bar3 {
+  opacity: 1;
+}
+.nx .nx-daychip-more {
+  display: grid;
+  inline-size: 26px;
+  block-size: 32px;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--nx-ink-2);
+  margin-inline-end: 3px;
+}
+.nx .nx-daychip-more:is(:hover, [data-state='open']) {
+  background: var(--nx-press);
+  color: var(--nx-ink);
+}
+.nx-daychip-more > svg {
+  transition: rotate 220ms var(--in);
+}
+.nx-daychip-more[data-state='open'] > svg {
+  rotate: 180deg;
+}
+.nx :is(.nx-daychip, .nx-dayone) > input {
+  min-block-size: 38px;
+  max-inline-size: 160px;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  outline: none;
+  padding-inline: 12px;
+  text-align: center;
+}
+/* One day has nothing to choose between: its name and its menu. */
+.nx-dayone {
+  min-inline-size: 0;
+  flex: 1;
+}
+.nx .nx-dayone button {
+  display: inline-flex;
+  min-inline-size: 0;
+  min-block-size: 38px;
+  align-items: center;
+  gap: 6px;
+  border-radius: 11px;
+  padding-inline: 10px 8px;
+  transition: background-color 140ms ease;
+}
+.nx .nx-dayone button:is(:hover, [data-state='open']) {
+  background: var(--nx-hover);
+}
+.nx-dayone > span {
+  display: flex;
+  min-inline-size: 0;
+}
+.nx-dayone b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--t-meal);
+  font-weight: 680;
+}
+.nx-dayone svg {
+  color: var(--nx-ink-2);
+  transition: rotate 220ms var(--in);
+}
+.nx-dayone [data-state='open'] svg {
+  rotate: 180deg;
+}
+.nx-day-scroll {
+  display: grid;
+  overflow: hidden auto;
+  min-block-size: 0;
+  flex: 1;
+  align-content: start;
+  gap: 10px;
+  /* As far as the sheet: the open meal goes over the gap and is part of it. */
+  padding-block: 1px 16px;
+  padding-inline: 0 13px;
+  margin-inline-end: -13px;
+  scrollbar-width: none;
+}
+/* The dial is as large as the window is high, and its words with it, so the meals under it stay in sight. */
+.nx-day-scroll {
+  --dial: clamp(164px, 22vh, 236px);
+}
+.nx-day-scroll .nx-dial-mid strong {
+  font-size: calc(var(--dial) * 0.155);
+  line-height: 1.17;
+}
+/* The light behind the ring stays here, so nothing makes the column wider than it is. */
+.nx-daycard {
+  display: grid;
+  overflow: clip;
+  gap: 10px;
+  padding-block: 4px 8px;
+  padding-inline: 8px 14px;
+}
+
+/* ---- The dial ---- */
+.nx-balance {
+  display: grid;
+  justify-items: center;
+}
+.nx-dial {
+  position: relative;
+  inline-size: min(100%, var(--dial, 244px));
+  aspect-ratio: 1;
+}
+.nx-dial > svg {
+  display: block;
+  overflow: visible;
+  inline-size: 100%;
+  block-size: 100%;
+}
+.nx-dial-track {
+  fill: none;
+  stroke: var(--well);
+}
+.nx-dial-in {
+  stop-color: color-mix(in oklab, var(--m) 86%, #000);
+}
+.nx-dial-out {
+  stop-color: color-mix(in oklab, var(--m) 88%, #fff);
+}
+[data-theme='dark'] .nx-dial-in {
+  stop-color: color-mix(in oklab, var(--m) 74%, #000);
+}
+[data-theme='dark'] .nx-dial-out {
+  stop-color: var(--m);
+}
+.nx-dial-part {
+  cursor: pointer;
+  transition: opacity 180ms ease;
+}
+.nx-dial-part[data-off] {
+  opacity: 0.24;
+}
+.nx-dial-ticks path {
+  stroke: color-mix(in srgb, var(--nx-ink) 18%, transparent);
+  stroke-linecap: round;
+  stroke-width: 2.7;
+  transition: stroke 260ms ease;
+}
+.nx-dial-ticks:not([data-goal]) path {
+  stroke: color-mix(in srgb, var(--nx-ink) 7%, transparent);
+}
+.nx-dial-ticks path[data-lit] {
+  stroke: var(--nx-ink);
+}
+.nx-dial-ticks path[data-over] {
+  stroke: var(--sys-orange);
+}
+/* A meal that is pointed at lights its own stretch of the day. */
+.nx-dial-ticks path[data-meal] {
+  stroke: var(--blue);
+  stroke-width: 3.4;
+  transition-delay: 0ms !important;
+}
+.nx-dial > .nx-dial-top {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.nx-dial-aim {
+  stroke: var(--blue);
+  stroke-linecap: round;
+  stroke-width: 3.6;
+}
+/* Where the day stood, while a suggestion is being looked at. */
+.nx-dial-was {
+  stroke: var(--nx-ink);
+  stroke-linecap: round;
+  stroke-width: 2.4;
+  opacity: 0.5;
+  transition: opacity 260ms ease;
+}
+@starting-style {
+  .nx-dial-was {
+    opacity: 0;
+  }
+}
+/*
+ * The breath. Each patch is the card's own colour, thickest in its middle and gone at its edges, cut to the ring of
+ * ticks. It waits in the opening under the gauge, goes round once and comes back to rest there. The second one is
+ * fainter, slower and goes the other way, so the two never meet at the same place twice and nothing seems to spin.
+ */
+.nx-dial-breath {
+  position: absolute;
+  inset: 0;
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+@starting-style {
+  .nx-dial-breath {
+    opacity: 0;
+  }
+}
+.nx-dial[data-meal] > .nx-dial-breath {
+  opacity: 0;
+  transition-duration: 160ms;
+}
+.nx .nx-dial-breath > i {
+  --deep: 74%;
+  position: absolute;
+  border-radius: 50%;
+  animation: nx-breath 11s cubic-bezier(0.45, 0.05, 0.55, 0.95) 1.2s infinite;
+  background: conic-gradient(
+    from 100deg,
+    transparent,
+    color-mix(in srgb, var(--card) calc(var(--deep) * 0.1), transparent) 18deg,
+    color-mix(in srgb, var(--card) calc(var(--deep) * 0.38), transparent) 36deg,
+    color-mix(in srgb, var(--card) calc(var(--deep) * 0.78), transparent) 58deg,
+    color-mix(in srgb, var(--card) var(--deep), transparent) 80deg,
+    color-mix(in srgb, var(--card) calc(var(--deep) * 0.78), transparent) 102deg,
+    color-mix(in srgb, var(--card) calc(var(--deep) * 0.38), transparent) 124deg,
+    color-mix(in srgb, var(--card) calc(var(--deep) * 0.1), transparent) 142deg,
+    transparent 160deg
+  );
+  inset: 0;
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 81.5%,
+    #000 83% 94.5%,
+    transparent 96%
+  );
+  will-change: transform;
+}
+.nx .nx-dial-breath > i + i {
+  --deep: 34%;
+  animation-delay: 3s;
+  animation-direction: reverse;
+  animation-duration: 17s;
+}
+@keyframes nx-breath {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Nothing eaten yet: the channel is there and nothing is in it. */
+.nx-dial-rim {
+  fill: none;
+  stroke: color-mix(in srgb, var(--nx-ink) 16%, transparent);
+  stroke-width: 1.2;
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+.nx-dial[data-empty] .nx-dial-rim {
+  opacity: 1;
+}
+.nx-dial-track {
+  transition: stroke 320ms ease;
+}
+.nx-dial[data-empty] .nx-dial-track {
+  stroke: color-mix(in srgb, var(--well) 42%, transparent);
+}
+.nx-dial[data-empty] .nx-dial-mid strong {
+  color: var(--nx-ink-2);
+}
+.nx-dial-mid {
+  position: absolute;
+  display: grid;
+  inset: 26%;
+  place-content: center;
+  pointer-events: none;
+}
+.nx-dial-mid > p {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  white-space: nowrap;
+}
+.nx-dial-mid strong {
+  font-size: 36px;
+  font-weight: 740;
+  letter-spacing: -0.03em;
+  line-height: 42px;
+}
+.nx .nx-dial-mid small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-weight: 560;
+  line-height: 1.45;
+}
+.nx-dial-mid > p[data-macro] :is(strong, small:first-child) {
+  color: var(--mi);
+}
+.nx .nx-dial-mid small[data-tone='good'] {
+  color: var(--sys-green-text);
+}
+.nx .nx-dial-mid small[data-tone='over'] {
+  color: var(--sys-orange-text);
+}
+/* The target stands in the opening of the gauge, where the gauge is heading. */
+.nx-aim {
+  display: inline-flex;
+  min-block-size: 32px;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: -36px;
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  position: relative;
+  z-index: 1;
+}
+.nx-aim .nx-scrub {
+  color: var(--nx-ink);
+  font-size: 17px;
+  font-weight: 700;
+}
+.nx-aim:has(.nx-btn) {
+  margin-block-start: -20px;
+}
+.nx-goals {
+  display: grid;
+  inline-size: 100%;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block-start: 8px;
+}
+.nx-goals > li {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  padding: 7px 8px 8px;
+  border-radius: 12px;
+  margin-inline: -3px;
+  transition:
+    opacity 180ms ease,
+    background-color 160ms ease;
+}
+.nx-goals > li[data-off] {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx-goals > li:hover {
+    background: color-mix(in srgb, var(--m) 9%, transparent);
+  }
+}
+.nx .nx-goals > li > button {
+  color: var(--mi);
+  font-size: var(--t-meta);
+  font-weight: 660;
+  justify-self: start;
+  line-height: 1.5;
+}
+.nx .nx-goals > li > button[aria-pressed='true'] {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+.nx-goals p {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  line-height: 1.3;
+}
+.nx-goals:has([data-long]) p {
+  flex-wrap: wrap;
+  font-size: var(--t-small);
+}
+.nx-goals:has([data-long]) p > strong {
+  flex-basis: 100%;
+}
+.nx-goals p > strong {
+  font-size: 21px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+.nx .nx-goals p > i {
+  color: var(--nx-ink-2);
+  font-style: normal;
+  opacity: 0.6;
+}
+.nx-goals .nx-scrub {
+  color: var(--nx-ink-2);
+  font-size: var(--t-meta);
+  font-weight: 560;
+}
+.nx-goalbar:not([data-goal]) {
+  display: none;
+}
+.nx-goalbar {
+  position: relative;
+  overflow: hidden;
+  block-size: 8px;
+  border-radius: 4px;
+  margin-block: 4px 5px;
+  background: color-mix(in srgb, var(--m) 16%, transparent);
+}
+.nx .nx-goalbar > i {
+  position: absolute;
+  border-radius: 4px;
+  background: var(--m);
+  inset: 0;
+  transform-origin: left;
+  transition: transform 420ms var(--go);
+}
+.nx .nx-goalbar:dir(rtl) > i {
+  transform-origin: right;
+}
+.nx-goalbar > b {
+  position: absolute;
+  inline-size: 2px;
+  margin-inline-start: -1px;
+  background: var(--card);
+  inset-block: 0;
+}
+.nx .nx-goals small {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+.nx .nx-goals small[data-tone='good'] {
+  color: var(--sys-green-text);
+}
+.nx .nx-goals small[data-tone='over'] {
+  color: var(--sys-orange-text);
+}
+/* One button that becomes two answers in its own place, and goes back the same way. */
+.nx-go {
+  display: grid;
+  grid-template-columns: 1fr 0fr;
+  transition:
+    grid-template-columns 460ms var(--settle),
+    column-gap 460ms var(--settle);
+}
+.nx-go[data-asking] {
+  column-gap: 8px;
+  grid-template-columns: 1fr 1.18fr;
+}
+/* Meals on their way in ask one thing more, above the two answers. */
+.nx-go > .nx-go-way {
+  grid-column: 1 / -1;
+}
+.nx-go-way > div > * {
+  margin-block-end: 10px;
+}
+.nx .nx-go > .nx-btn {
+  overflow: hidden;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  border-radius: 12px;
+}
+.nx .nx-go > .nx-go-main {
+  display: grid;
+  background: color-mix(in srgb, var(--blue) 11%, transparent);
+  color: var(--blue-ink);
+  padding-inline: 6px;
+  transition:
+    background-color 260ms ease,
+    transform 120ms var(--ease);
+}
+.nx .nx-go[data-asking] > .nx-go-main {
+  background: var(--tint-fill);
+  color: #fff;
+}
+.nx-go-main > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  grid-area: 1 / 1;
+  transition:
+    opacity 180ms ease,
+    transform 320ms var(--settle);
+}
+.nx-go:not([data-asking]) > .nx-go-main > span + span,
+.nx-go[data-asking] > .nx-go-main > span:first-child {
+  opacity: 0;
+  transition-duration: 110ms, 320ms;
+}
+.nx-go:not([data-asking]) > .nx-go-main > span + span {
+  transform: translateY(6px);
+}
+.nx-go[data-asking] > .nx-go-main > span:first-child {
+  transform: translateY(-6px);
+}
+.nx .nx-go > .nx-go-no {
+  background: var(--well-2);
+  opacity: 0;
+  padding-inline: 0;
+  transition:
+    opacity 140ms ease,
+    transform 120ms var(--ease);
+}
+.nx .nx-go[data-asking] > .nx-go-no {
+  opacity: 1;
+  transition:
+    opacity 240ms ease 90ms,
+    transform 120ms var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-go > .nx-go-main:hover {
+    background: color-mix(in srgb, var(--blue) 18%, transparent);
+  }
+  .nx .nx-go[data-asking] > .nx-go-main:hover {
+    background: color-mix(in srgb, var(--blue) 88%, #fff);
+  }
+}
+
+/* ---- Meals ---- */
+.nx-meals {
+  padding-block: 4px 16px;
+}
+.nx-meals > header {
+  display: flex;
+  min-block-size: 40px;
+  align-items: center;
+  gap: 2px;
+  padding-inline: 10px 8px;
+}
+.nx-meals > header > h3 {
+  flex: 1;
+  color: var(--nx-ink-2);
+  font-size: var(--t-btn);
+  font-weight: 650;
+}
+.nx-meals > .nx-quiet {
+  padding: 2px 8px 6px;
+}
+.nx-map > li {
+  position: relative;
+  border-radius: 13px;
+  transition: opacity 160ms ease;
+}
+.nx-map > li[data-dim] {
+  opacity: 0.42;
+}
+.nx .nx-map > li > button {
+  display: grid;
+  inline-size: 100%;
+  align-items: center;
+  border-radius: 13px;
+  column-gap: 10px;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  padding: 6px 8px 7px;
+  text-align: start;
+  transition: background-color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nx .nx-map > li > button:hover {
+    background: var(--nx-hover);
+  }
+}
+/* The meal that is open is part of the sheet: its line runs over the gap into it, and the two corners are rounded inwards. */
+.nx .nx-map > li[data-active] > button {
+  background: var(--sheet);
+}
+.nx-map > li[data-active] {
+  z-index: 1;
+}
+.nx-frame[data-join] .nx-map > li[data-active] > button {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.nx-frame[data-join] .nx-map > li[data-active]::before {
+  position: absolute;
+  inline-size: 15px;
+  background:
+    radial-gradient(circle at 0 0, transparent 11.5px, var(--sheet) 12px) right
+      1px top / 12px 12px,
+    radial-gradient(circle at 0 100%, transparent 11.5px, var(--sheet) 12px)
+      right 1px bottom / 12px 12px,
+    linear-gradient(var(--sheet) 0 0) 0 12px / 100% calc(100% - 24px);
+  background-repeat: no-repeat;
+  content: '';
+  inset-block: -12px;
+  /* A pixel into the sheet, over the line around it. */
+  inset-inline-end: -13px;
+  pointer-events: none;
+}
+.nx-frame[data-join] .nx-map > li[data-active]:dir(rtl)::before {
+  background:
+    radial-gradient(circle at 100% 0, transparent 11.5px, var(--sheet) 12px)
+      left 1px top / 12px 12px,
+    radial-gradient(circle at 100% 100%, transparent 11.5px, var(--sheet) 12px)
+      left 1px bottom / 12px 12px,
+    linear-gradient(var(--sheet) 0 0) 0 12px / 100% calc(100% - 24px);
+  background-repeat: no-repeat;
+}
+.nx-map-mark {
+  cursor: grab;
+  grid-row: 1 / 3;
+  touch-action: none;
+  transition: transform 180ms var(--in);
+}
+.nx-map > li:hover .nx-map-mark {
+  transform: scale(1.06);
+}
+.nx-map-name {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+.nx-map-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx-map-name > svg {
+  flex: none;
+  color: var(--nx-ink-2);
+}
+.nx-map-kcal {
+  font-weight: 660;
+}
+.nx-map-bar {
+  display: flex;
+  align-items: center;
+}
+.nx-map-bar > span {
+  display: flex;
+  overflow: hidden;
+  min-inline-size: 6px;
+  block-size: 8px;
+  border-radius: 4px;
+  gap: 1.5px;
+  transition: inline-size 420ms var(--go);
+}
+.nx .nx-map-bar i {
+  min-inline-size: 0;
+  flex-basis: 0;
+  background: var(--m);
+  transition:
+    flex-grow 420ms var(--go),
+    opacity 180ms ease;
+}
+.nx .nx-map-bar i[data-off] {
+  opacity: 0.2;
+}
+.nx .nx-map small {
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.nx .nx-map small [data-macro] {
+  color: var(--mi);
+  font-weight: 620;
+}
+.nx-map > li[data-over]::after,
+.nx-meal[data-over]::before {
+  position: absolute;
+  z-index: 4;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--blue);
+  content: '';
+  inset-block-start: -2px;
+  inset-inline: 8px;
+}
+.nx-map > li[data-over='after']::after,
+.nx-meal[data-over='after']::before {
+  inset-block: auto -2px;
+}
+.nx-map > li[data-over='']::after {
+  display: none;
+}
+.nx-map > li[data-over=''] {
+  background: var(--nx-pick);
+}
+.nx [data-dim] {
+  opacity: 0.45;
+}
+.nx-day-note {
+  display: flex;
+  gap: 8px;
+  border-radius: 12px;
+  margin: 2px 4px 8px;
+  background: var(--well);
+  color: var(--nx-ink-2);
+  padding: 7px 10px;
+}
+.nx-day-note > svg {
+  flex: none;
+  margin-block-start: 5px;
+}
+.nx-day-note .nx-note {
+  color: var(--nx-ink);
+}
+
+/* ---- Small rings ---- */
+.nx-ring {
+  position: relative;
+  flex: none;
+}
+.nx-ring > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  transform: rotate(-90deg);
+}
+.nx-ring circle {
+  fill: none;
+}
+.nx-ring-track {
+  stroke: color-mix(in srgb, var(--nx-ink) 9%, transparent);
+}
+.nx-ring-arc {
+  stroke: var(--m);
+  transition:
+    stroke-dasharray 420ms var(--go),
+    stroke-dashoffset 420ms var(--go);
+}
+.nx-ring-in {
+  position: absolute;
+  display: grid;
+  inset: 0;
+  place-items: center;
+}
+
+/* ---- With the editor folded the day has the whole desk: the dial on one side, the meals on the other ---- */
+.nx-col[data-col='meals'] {
+  container: meals / inline-size;
+}
+.nx-map-foods {
+  display: none;
+}
+@container meals (min-width: 600px) {
+  .nx-daychip {
+    max-inline-size: 220px;
+  }
+  .nx .nx-map-foods {
+    display: block;
+    color: var(--nx-ink-2);
+    font-size: var(--t-meta);
+    grid-column: 2 / -1;
+    line-height: 1.6;
+    margin-block-start: 5px;
+    text-align: start;
+  }
+  .nx-day-scroll {
+    grid-template-columns: minmax(280px, 380px) minmax(0, 1fr);
+  }
+  .nx-day-scroll {
+    --dial: clamp(200px, 30vh, 300px);
+  }
+  .nx .nx-map > li > button {
+    padding-block: 13px;
+  }
+  .nx-map-bar > span {
+    block-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-dial-breath {
+    display: none;
+  }
+  .nx-dial-ticks path,
+  .nx-goalbar > i,
+  .nx-map-bar > span,
+  .nx-map-bar i,
+  .nx-ring-arc {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

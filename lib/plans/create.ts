@@ -36,6 +36,7 @@ export type CreateWorkoutPlanResult =
         | 'invalid_document'
         | 'stale_version'
         | 'key_conflict'
+        | 'capacity_reached'
         | 'unavailable';
     };
 

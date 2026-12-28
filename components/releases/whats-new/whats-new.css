@@ -1,0 +1,391 @@
+/* What's New beside somebody's page. Colours are the app's own; type is the v5 roles as local properties. */
+.wn,
+.wn-return {
+  --n-name: 700 26px/32px var(--font-sans);
+  --n-title: 650 17px/23px var(--font-sans);
+  --n-body: 400 15px/22px var(--font-sans);
+  --n-small: 400 14px/20px var(--font-sans);
+  --n-go: 600 15px/20px var(--font-sans);
+  color: var(--label);
+}
+.wn:lang(ar),
+.wn-return:lang(ar) {
+  --n-name: 700 28px/40px var(--font-sans);
+  --n-title: 650 19px/29px var(--font-sans);
+  --n-body: 400 17px/27px var(--font-sans);
+  --n-small: 400 16px/24px var(--font-sans);
+  --n-go: 600 17px/26px var(--font-sans);
+}
+.wn-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 178;
+  background: rgb(8 40 80 / 0.06);
+}
+:is([data-theme='dark'], [data-scope-theme='dark']) .wn-dim {
+  background: rgb(2 8 16 / 0.26);
+}
+[data-scope-theme='light'] .wn-dim {
+  background: rgb(8 40 80 / 0.06);
+}
+.wn {
+  position: fixed;
+  z-index: 179;
+  inset-block: 12px;
+  inset-inline-end: 12px;
+  inline-size: min(500px, calc(100vw - 24px));
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--bg-grouped-secondary);
+  box-shadow:
+    0 32px 80px -24px rgb(0 0 0 / 0.4),
+    0 0 0 0.5px color-mix(in srgb, var(--label) 12%, transparent);
+  outline: none;
+}
+.wn-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 64px;
+  padding: 12px 12px 4px 24px;
+  padding-inline: 24px 12px;
+}
+.wn-name {
+  flex: 1;
+  margin: 0;
+  font: var(--n-name);
+}
+.wn-name:lang(ar) {
+  letter-spacing: 0;
+}
+.wn-name[data-hidden] {
+  color: transparent;
+  user-select: none;
+}
+.wn-top:has(.wn-back) {
+  padding-inline-start: 12px;
+}
+.wn-x,
+.wn-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--tint-text);
+  font: var(--n-go);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wn-x {
+  padding: 0;
+  color: var(--label-2-solid);
+}
+.wn-page {
+  min-block-size: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding-block-end: max(16px, env(safe-area-inset-bottom));
+}
+/* Reading: the update takes the whole panel and the way back lies over it. */
+.wn[data-reading] {
+  inline-size: min(540px, calc(100vw - 24px));
+  grid-template-rows: minmax(0, 1fr);
+}
+.wn[data-reading] .wn-page {
+  grid-area: 1 / 1;
+  padding: 0;
+  overflow: hidden;
+  container: lay / size;
+}
+.wn[data-reading] .wn-page > .ms-box {
+  block-size: 100%;
+}
+.wn[data-reading] .wn-top {
+  grid-area: 1 / 1;
+  align-self: start;
+  z-index: 3;
+  padding: 14px;
+}
+/* It lies on the light, which is at its brightest there, so it brings its own ground. */
+.wn[data-reading] .wn-day {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  margin: 0;
+  margin-inline-start: auto;
+  padding-inline: 14px;
+  border-radius: 99px;
+  color: var(--label);
+  background: color-mix(in srgb, var(--bg-grouped-secondary) 66%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.wn[data-reading] :is(.wn-x, .wn-back) {
+  color: var(--label);
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--bg-grouped-secondary) 66%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--label) 9%, transparent);
+}
+.wn .ms-card[data-as='panel'] .ms-media {
+  padding-block-start: 82px;
+}
+/* Points and stops stand under their heading, so nothing lies over them. */
+.wn
+  .ms-card[data-as='panel']:is([data-comp='points'], [data-comp='tour'])
+  .ms-media {
+  padding-block-start: 22px;
+}
+.wn
+  .ms-card[data-as='panel']:is([data-comp='words'], [data-comp='notice'])
+  .ms-words {
+  align-self: end;
+  max-block-size: 100%;
+  padding-block-start: 170px;
+}
+/* Long words go away under the light, before they reach what stands at the top. */
+.wn
+  .ms-card[data-as='panel'][data-long]:is(
+    [data-comp='words'],
+    [data-comp='notice']
+  )
+  .ms-words {
+  -webkit-mask: linear-gradient(
+    transparent 76px,
+    black 148px,
+    black calc(100% - 28px),
+    transparent
+  );
+  mask: linear-gradient(
+    transparent 76px,
+    black 148px,
+    black calc(100% - 28px),
+    transparent
+  );
+  padding-block-end: 28px;
+}
+.wn-day {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: var(--n-small);
+  color: var(--label-2-solid);
+}
+.wn-day b {
+  font-weight: 650;
+  color: var(--tint-text);
+}
+.wn-day b[data-left] {
+  color: var(--sys-orange-text);
+}
+.wn-list {
+  margin: 0;
+  padding: 4px 12px;
+  display: grid;
+  gap: 4px;
+  list-style: none;
+}
+.wn-list button {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  inline-size: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: 24px;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition:
+    scale 160ms ease-out,
+    background-color 160ms ease;
+}
+.wn-list button:active {
+  scale: 0.985;
+}
+.wn-list .cv {
+  border-radius: 16px;
+}
+.wn-say {
+  display: grid;
+  gap: 2px;
+}
+.wn-say .wn-day {
+  margin: 0;
+}
+/* The newest one that was not read yet is shown large. */
+.wn-list [data-first] button {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 10px 10px 18px;
+}
+.wn-list [data-first] .cv {
+  border-radius: 22px;
+}
+.wn-list [data-first] .wn-say {
+  padding-inline: 10px;
+}
+.wn-list [data-first] .wn-title {
+  font: var(--n-name);
+  font-size: 22px;
+}
+.wn-list [data-first] .wn-title:lang(ar) {
+  letter-spacing: 0;
+}
+.wn-title {
+  font: var(--n-title);
+  font-weight: 500;
+  text-wrap: pretty;
+}
+[data-new] .wn-title {
+  font-weight: 700;
+}
+.wn-sum {
+  font: var(--n-body);
+  color: var(--label-2-solid);
+  text-wrap: pretty;
+}
+@media (hover: hover) {
+  .wn-list button:hover,
+  .wn-x:hover,
+  .wn-back:hover {
+    background: color-mix(in srgb, var(--label) 5%, transparent);
+  }
+}
+.wn-quiet {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  padding: 24px;
+}
+.wn-quiet p {
+  margin: 0;
+  font: var(--n-title);
+}
+.wn-quiet span {
+  font: var(--n-body);
+  color: var(--label-2-solid);
+}
+.wn-again {
+  min-block-size: 44px;
+  margin-block-start: 12px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--n-go);
+  cursor: pointer;
+}
+.wn-wait {
+  display: grid;
+  gap: 28px;
+  padding: 24px;
+}
+.wn-wait i {
+  block-size: 56px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+}
+.wn :focus-visible,
+.wn-return :focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+.wn-return {
+  position: fixed;
+  z-index: 170;
+  inset-block-end: 24px;
+  inset-inline: 16px;
+  margin-inline: auto;
+  inline-size: fit-content;
+  max-inline-size: min(460px, calc(100vw - 32px));
+  display: flex;
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--label);
+  box-shadow: 0 16px 40px -12px rgb(0 0 0 / 0.5);
+}
+.wn-return button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  justify-content: center;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--bg);
+  font: var(--n-go);
+  cursor: pointer;
+}
+.wn-return button:first-child {
+  min-inline-size: 0;
+}
+.wn-return svg {
+  flex: none;
+}
+.wn-return span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 1023px) {
+  .wn-return {
+    inset-block-end: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 359px) {
+  .wn[data-reading] .wn-top {
+    gap: 6px;
+  }
+  .wn[data-reading] .wn-day {
+    padding-inline: 10px;
+  }
+  .wn[data-reading] .wn-day bdi {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .wn-dim:not(.wn-still) {
+    background: rgb(8 24 44 / 0.42);
+  }
+  /* So little of the page shows above it that nothing there is cut in half. */
+  .wn.wn {
+    inset: max(10px, env(safe-area-inset-top)) 0 0;
+    inline-size: 100%;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+/* The same panel standing still inside a preview. */
+.wn-still.wn-still {
+  position: absolute;
+  z-index: 1;
+  max-block-size: none;
+}
+
+.wn-still.wn-dim {
+  inset: 0;
+}
+@container (max-width: 640px) {
+  .wn-still.wn {
+    inset: 10px 0 0;
+    inline-size: 100%;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}

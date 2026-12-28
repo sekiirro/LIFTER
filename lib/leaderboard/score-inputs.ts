@@ -41,7 +41,12 @@ export type LeaderboardScoreRequest = {
   periodMonth: string;
   /** Eligible clients only; the source must not widen this set. */
   clientIds: readonly string[];
+  /** Told about every requested client that is omitted, and which input is missing. */
+  onOmitted?: (clientId: string, missing: MissingInput) => void;
 };
+
+/** `record`: the registration approval that orders equal clients is missing. */
+export type MissingInput = 'checkin' | 'weight' | 'record';
 
 export interface LeaderboardScoreInputSource {
   /**

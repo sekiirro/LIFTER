@@ -1,0 +1,15 @@
+/* A workspace's own name can be Arabic, whose letters must stay joined, and longer than the room there is. */
+.own {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-family: inherit;
+  letter-spacing: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.letter {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+}

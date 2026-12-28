@@ -60,12 +60,19 @@ export type ReadyAndPublishRequest = {
   operationKey: string;
 };
 
+/** Why a workout plan cannot be published as it is. A rest day is never one of them. */
+export type PublishStop = 'no_days' | 'empty_day';
+export const publishStop = (reason: unknown): PublishStop | undefined =>
+  reason === 'no_days' || reason === 'empty_day' ? reason : undefined;
+
 export type PlanOperationError =
   | { status: 'not_permitted'; reason?: 'intake_required' }
   | { status: 'invalid_input' }
-  | { status: 'invalid_document' }
+  | { status: 'invalid_document'; reason?: PublishStop }
   | { status: 'stale_version' }
   | { status: 'key_conflict' }
+  /** The first plan starts the subscription, and a start needs a free client seat. The draft stays. */
+  | { status: 'capacity_reached' }
   | { status: 'unavailable' };
 
 export type PlanOperationResult<TReceipt> =
@@ -92,6 +99,8 @@ export function mapPlanRpcError(error: unknown): PlanOperationError {
     return { status: 'invalid_document' };
   if (code === '40001' && message === 'stale_version')
     return { status: 'stale_version' };
+  if (code === 'P0001' && message === 'capacity_reached')
+    return { status: 'capacity_reached' };
   if (code === '23505' && message === 'key_conflict')
     return { status: 'key_conflict' };
   return { status: 'unavailable' };

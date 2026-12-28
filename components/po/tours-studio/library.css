@@ -1,0 +1,299 @@
+.tg-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-inline-size: 0;
+}
+.tg-tile-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 56px;
+  block-size: 56px;
+  border-radius: 16px;
+  color: var(--on-tint);
+  background: var(--cloth);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--on-tint) 26%, transparent),
+    0 10px 22px -12px color-mix(in srgb, var(--tint-fill) 70%, transparent);
+}
+.tg-tile-mark:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.tg-head-words {
+  min-inline-size: 0;
+}
+.tg-head h1 {
+  font: var(--t-page);
+  letter-spacing: -0.4px;
+}
+.tg:lang(ar) .tg-head h1 {
+  letter-spacing: 0;
+}
+.tg-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 22px;
+  color: var(--soft);
+}
+.tg-facts button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  position: relative;
+  min-block-size: 26px;
+  /* The words line up with the line above; only the ground of a chosen one reaches past them. */
+  margin-inline: -10px;
+  padding: 1px 10px;
+  border-radius: var(--radius-capsule);
+  color: var(--tint-text);
+  font-weight: 600;
+  transition: background-color 140ms ease;
+}
+.tg-facts button::after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+.tg-facts button[data-tone='warn'] {
+  color: var(--warn);
+}
+.tg-facts button[aria-pressed='true'] {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.tg-new {
+  margin-inline-start: auto;
+}
+.tg-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 20px;
+}
+.tg-find {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  inline-size: 260px;
+  margin-inline-start: auto;
+  min-block-size: 44px;
+  padding-inline: 14px 6px;
+  border-radius: var(--radius-2xl);
+  background: var(--tray);
+  color: var(--soft);
+  cursor: text;
+}
+.tg-find input {
+  flex: 1;
+  min-inline-size: 0;
+  font: var(--t-body);
+  font-size: 16px;
+  color: var(--label);
+  outline: none;
+  text-align: match-parent;
+}
+.tg-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.tg-find input:focus-visible {
+  outline: none;
+}
+.tg-find:focus-within {
+  box-shadow: 0 0 0 var(--focus-width) var(--ring);
+}
+.tg-find button {
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-lg);
+}
+.tg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(310px, 100%), 1fr));
+  gap: 26px 20px;
+  margin-block-start: 14px;
+}
+.tg-tile {
+  position: relative;
+  min-inline-size: 0;
+  content-visibility: auto;
+}
+.tg-open {
+  display: block;
+  container-type: inline-size;
+  inline-size: 100%;
+  border-radius: 24px;
+}
+.tg-open:focus-visible {
+  /* Inside: a tile that waits off screen cuts off whatever is drawn around it. */
+  outline-offset: -3px;
+}
+.tg-face {
+  display: block;
+  /* Its room is kept before the picture in it is measured. */
+  block-size: clamp(196px, 62cqi, 250px);
+  transition: transform 220ms var(--out);
+}
+.tg-open:active .tg-face {
+  transform: scale(0.985);
+}
+.tg-phones {
+  display: flex;
+  justify-content: center;
+}
+.tg-tile-name {
+  display: block;
+  margin-block-start: 4px;
+  padding-inline: 14px 96px;
+  font: var(--t-card);
+  letter-spacing: -0.12px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.tg:lang(ar) .tg-tile-name {
+  letter-spacing: 0;
+}
+.tg-tile-line {
+  padding-inline: 14px;
+  min-block-size: 44px;
+  font: var(--t-small);
+  color: var(--soft);
+}
+.tg-tile-facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 12px;
+}
+.tg-tile-facts i,
+.tg-releases i,
+.tg-ed-name p i {
+  display: inline-block;
+  inline-size: 3px;
+  block-size: 3px;
+  margin-inline: 7px;
+  border-radius: 2px;
+  background: currentColor;
+  vertical-align: middle;
+  opacity: 0.6;
+}
+.tg [data-tone='tint'] {
+  color: var(--tint-text);
+  font-weight: 600;
+}
+.tg [data-tone='warn'] {
+  color: var(--warn);
+  font-weight: 600;
+}
+.tg [data-tone='bad'] {
+  color: var(--bad);
+  font-weight: 600;
+}
+/* What the light is on, said inside the picture: the line under the name never changes under the pointer. */
+.tg-face {
+  position: relative;
+}
+.tg-tile-step {
+  position: absolute;
+  inset: auto 14px 4px;
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 28px);
+  margin-inline: auto;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ground) 88%, transparent);
+  font: var(--t-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--label);
+}
+.tg-tile-step b {
+  font-weight: 600;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  margin-inline-end: 4px;
+}
+.tg-tile-tools {
+  position: absolute;
+  inset-inline-end: 8px;
+  inset-block-end: 40px;
+  display: flex;
+}
+.tg-play {
+  color: var(--label);
+}
+.tg-play svg:dir(rtl) {
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tg-tile-tools .tg-icon {
+    opacity: 0;
+    transition:
+      opacity 160ms ease,
+      background-color 140ms ease;
+  }
+  .tg-tile:is(:hover, :focus-within) .tg-tile-tools .tg-icon,
+  .tg-tile-tools .tg-icon[data-state='open'] {
+    opacity: 1;
+  }
+}
+.tg-none {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 72px 16px;
+  text-align: center;
+  color: var(--soft);
+}
+.tg-none h1 {
+  font: var(--t-title);
+  color: var(--label);
+}
+.tg-none .tg-btn {
+  margin-block-start: 10px;
+}
+@media (max-width: 1023px) {
+  .tg-find {
+    flex: 1 1 220px;
+  }
+}
+@media (max-width: 767px) {
+  .tg-head {
+    gap: 12px;
+  }
+  /* The three facts share one line in either font, so nothing moves when the font arrives. */
+  .tg-facts {
+    column-gap: 14px;
+  }
+  .tg-head h1 {
+    font-size: 28px;
+    line-height: 34px;
+  }
+  .tg:lang(ar) .tg-head h1 {
+    line-height: 42px;
+  }
+  .tg-head .tg-new {
+    flex: none;
+    align-self: flex-start;
+    inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .tg-new > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tg-tile-tools {
+    inset-block-end: 34px;
+  }
+}

@@ -1,0 +1,3299 @@
+{
+  "version": 1,
+  "generated": "2026-12-25",
+  "movements": {
+    "chest_press": {
+      "en": "Chest Press",
+      "ar": "ضغط صدر"
+    },
+    "chest_fly": {
+      "en": "Chest Fly",
+      "ar": "تفتيح صدر"
+    },
+    "push_up": {
+      "en": "Push-Up",
+      "ar": "ضغط أرضي"
+    },
+    "shoulder_press": {
+      "en": "Shoulder Press",
+      "ar": "ضغط كتف"
+    },
+    "lateral_raise": {
+      "en": "Lateral Raise",
+      "ar": "رفرفة جانبي"
+    },
+    "lu_raise": {
+      "en": "Lu Raise",
+      "ar": "لو ريز"
+    },
+    "y_raise": {
+      "en": "Y Raise",
+      "ar": "رفع Y"
+    },
+    "rear_delt_fly": {
+      "en": "Rear Delt Fly",
+      "ar": "تفتيح كتف خلفي"
+    },
+    "rear_delt_extension": {
+      "en": "Rear Delt Hyperextension",
+      "ar": "مد كتف خلفي"
+    },
+    "lat_pulldown": {
+      "en": "Lat Pulldown",
+      "ar": "سحب أمامي"
+    },
+    "row": {
+      "en": "Row",
+      "ar": "تجديف"
+    },
+    "lat_pullover": {
+      "en": "Lat Pullover",
+      "ar": "بول أوفر"
+    },
+    "keenan_flap": {
+      "en": "Keenan Flap",
+      "ar": "كينان فلاب"
+    },
+    "kelso_shrug": {
+      "en": "Kelso Shrug",
+      "ar": "كيلسو شراج"
+    },
+    "scapular_retraction": {
+      "en": "Scapular Retraction",
+      "ar": "ضم لوح الكتف"
+    },
+    "scapular_depression": {
+      "en": "Scapular Depression",
+      "ar": "خفض لوح الكتف"
+    },
+    "hang": {
+      "en": "Hang",
+      "ar": "تعليق"
+    },
+    "back_extension": {
+      "en": "Back Extension",
+      "ar": "مد الضهر"
+    },
+    "side_extension": {
+      "en": "QL Extension",
+      "ar": "مد جانبي للضهر"
+    },
+    "curl": {
+      "en": "Biceps Curl",
+      "ar": "باي"
+    },
+    "preacher_curl": {
+      "en": "Preacher Curl",
+      "ar": "باي ارتكاز"
+    },
+    "reverse_curl": {
+      "en": "Reverse Curl",
+      "ar": "باي عكسي"
+    },
+    "wrist_extension": {
+      "en": "Wrist Extension",
+      "ar": "سواعد ضهر الإيد"
+    },
+    "wrist_flexion": {
+      "en": "Wrist Flexion",
+      "ar": "سواعد بطن الإيد"
+    },
+    "supination": {
+      "en": "Forearm Supination",
+      "ar": "لف الساعد للخارج"
+    },
+    "triceps_pushdown": {
+      "en": "Triceps Pushdown",
+      "ar": "تراي بوش داون"
+    },
+    "triceps_extension": {
+      "en": "Triceps Extension",
+      "ar": "تراي مد"
+    },
+    "overhead_triceps": {
+      "en": "Overhead Triceps Extension",
+      "ar": "تراي فوق الراس"
+    },
+    "skull_crusher": {
+      "en": "Skull Crusher",
+      "ar": "تراي نايم"
+    },
+    "squat": {
+      "en": "Squat",
+      "ar": "سكوات"
+    },
+    "leg_press": {
+      "en": "Leg Press",
+      "ar": "ليج بريس"
+    },
+    "leg_extension": {
+      "en": "Leg Extension",
+      "ar": "رفرفة رجل أمامي"
+    },
+    "hinge": {
+      "en": "Deadlift",
+      "ar": "ديدليفت"
+    },
+    "leg_curl": {
+      "en": "Leg Curl",
+      "ar": "رفرفة رجل خلفي"
+    },
+    "hip_extension": {
+      "en": "Hip Extension",
+      "ar": "مد الحوض"
+    },
+    "bridge": {
+      "en": "Glute Bridge",
+      "ar": "جلوت بريدج"
+    },
+    "hip_abduction": {
+      "en": "Hip Abduction",
+      "ar": "فتح الرجل"
+    },
+    "hip_adduction": {
+      "en": "Hip Adduction",
+      "ar": "ضم الرجل"
+    },
+    "kickback": {
+      "en": "Kickback",
+      "ar": "كيك باك"
+    },
+    "calf_raise": {
+      "en": "Calf Raise",
+      "ar": "سمانة"
+    },
+    "dorsiflexion": {
+      "en": "Dorsiflexion",
+      "ar": "رفع مشط القدم"
+    },
+    "crunch": {
+      "en": "Crunch",
+      "ar": "كرانش"
+    },
+    "leg_raise": {
+      "en": "Leg Raise",
+      "ar": "رفع رجل"
+    },
+    "rotation": {
+      "en": "Core Rotation",
+      "ar": "لف الجذع"
+    },
+    "neck_extension": {
+      "en": "Neck Extension",
+      "ar": "رقبة خلفي"
+    },
+    "neck_flexion": {
+      "en": "Neck Flexion",
+      "ar": "رقبة أمامي"
+    },
+    "stretch": {
+      "en": "Stretch",
+      "ar": "إطالة"
+    }
+  },
+  "traits": {
+    "flat": {
+      "axis": "angle",
+      "en": "Flat",
+      "ar": "مستوي"
+    },
+    "low_incline": {
+      "axis": "angle",
+      "en": "Low incline",
+      "ar": "ميل بسيط"
+    },
+    "incline": {
+      "axis": "angle",
+      "en": "Incline",
+      "ar": "مايل"
+    },
+    "decline": {
+      "axis": "angle",
+      "en": "Decline",
+      "ar": "مايل لتحت"
+    },
+    "recline": {
+      "axis": "angle",
+      "en": "Recline",
+      "ar": "مسنود لورا"
+    },
+    "deg45": {
+      "axis": "angle",
+      "en": "45°",
+      "ar": "45 درجة"
+    },
+    "prone": {
+      "axis": "body",
+      "en": "Prone",
+      "ar": "على البطن"
+    },
+    "seated": {
+      "axis": "body",
+      "en": "Seated",
+      "ar": "قاعد"
+    },
+    "standing": {
+      "axis": "body",
+      "en": "Standing",
+      "ar": "واقف"
+    },
+    "lying": {
+      "axis": "body",
+      "en": "Lying",
+      "ar": "نايم"
+    },
+    "kneeling": {
+      "axis": "body",
+      "en": "Kneeling",
+      "ar": "على الركبة"
+    },
+    "chest_supported": {
+      "axis": "body",
+      "en": "Chest-supported",
+      "ar": "صدر مسنود"
+    },
+    "bench": {
+      "axis": "body",
+      "en": "On a bench",
+      "ar": "على البنش"
+    },
+    "wall": {
+      "axis": "body",
+      "en": "Against a wall",
+      "ar": "ساند على الحيطة"
+    },
+    "single_arm": {
+      "axis": "side",
+      "en": "Single arm",
+      "ar": "إيد واحدة"
+    },
+    "cuffed": {
+      "axis": "grip",
+      "en": "Cuffed",
+      "ar": "بالكاف"
+    },
+    "rope": {
+      "axis": "grip",
+      "en": "Rope",
+      "ar": "حبل"
+    },
+    "v_grip": {
+      "axis": "grip",
+      "en": "V grip",
+      "ar": "مقبض V"
+    },
+    "ez_bar": {
+      "axis": "grip",
+      "en": "EZ bar",
+      "ar": "بار زجزاج"
+    },
+    "mag_close": {
+      "axis": "grip",
+      "en": "Close MAG grip",
+      "ar": "مقبض MAG ضيق"
+    },
+    "close_grip": {
+      "axis": "grip",
+      "en": "Close grip",
+      "ar": "مسكة ضيقة"
+    },
+    "wide_grip": {
+      "axis": "grip",
+      "en": "Wide grip",
+      "ar": "مسكة واسعة"
+    },
+    "low_to_high": {
+      "axis": "path",
+      "en": "Low to high",
+      "ar": "من تحت لفوق"
+    },
+    "behind_back": {
+      "axis": "path",
+      "en": "Behind the back",
+      "ar": "من ورا الضهر"
+    },
+    "knee_height": {
+      "axis": "path",
+      "en": "Knee height",
+      "ar": "من مستوى الركبة"
+    },
+    "wrist_height": {
+      "axis": "path",
+      "en": "Wrist height",
+      "ar": "من مستوى الرسغ"
+    },
+    "face_away": {
+      "axis": "path",
+      "en": "Facing away",
+      "ar": "ضهرك للجهاز"
+    },
+    "bayesian": {
+      "axis": "path",
+      "en": "Bayesian",
+      "ar": "بايزيان"
+    },
+    "cross_body": {
+      "axis": "path",
+      "en": "Cross-body",
+      "ar": "بعرض الجسم"
+    },
+    "frontal": {
+      "axis": "path",
+      "en": "Frontal plane",
+      "ar": "مستوى جانبي"
+    },
+    "sagittal": {
+      "axis": "path",
+      "en": "Sagittal plane",
+      "ar": "مستوى أمامي"
+    },
+    "rocking": {
+      "axis": "path",
+      "en": "Rocking",
+      "ar": "مع هز الجسم"
+    },
+    "converging": {
+      "axis": "path",
+      "en": "Converging",
+      "ar": "مسار متقارب"
+    },
+    "ski": {
+      "axis": "path",
+      "en": "Ski",
+      "ar": "سكي"
+    },
+    "pec_deck": {
+      "axis": "station",
+      "en": "Pec deck",
+      "ar": "بيك ديك"
+    },
+    "t_bar": {
+      "axis": "station",
+      "en": "T-bar",
+      "ar": "تي بار"
+    },
+    "seated_row": {
+      "axis": "station",
+      "en": "Seated row",
+      "ar": "جهاز السحب الأرضي"
+    },
+    "pulldown": {
+      "axis": "station",
+      "en": "Lat pulldown",
+      "ar": "جهاز السحب العالي"
+    },
+    "hack": {
+      "axis": "station",
+      "en": "Hack",
+      "ar": "هاك"
+    },
+    "romanian": {
+      "axis": "path",
+      "en": "Romanian",
+      "ar": "روماني"
+    },
+    "stiff_leg": {
+      "axis": "path",
+      "en": "Stiff-leg",
+      "ar": "رجل مفرودة"
+    },
+    "kas": {
+      "axis": "path",
+      "en": "Kas",
+      "ar": "كاس"
+    }
+  },
+  "exercises": [
+    {
+      "key": "45-hip-extension",
+      "id": "730915c7-51cc-4717-84e8-daa51dfdcaf1",
+      "version": 1,
+      "en": "45° Hip Extension",
+      "ar": "مد حوض 45 درجة",
+      "aliases": [
+        "45 degree hip extension",
+        "45 back extension",
+        "glute hyperextension",
+        "هايبر جلوتس"
+      ],
+      "movement": "hip_extension",
+      "primary": "glutes",
+      "secondary": ["hamstrings", "spinal_erectors"],
+      "region": null,
+      "equipment": ["bodyweight"],
+      "traits": ["deg45"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "back-extension",
+      "id": "30b8000a-cd45-4b5f-8a18-1c87c04061b6",
+      "version": 1,
+      "en": "Back Extension",
+      "ar": "مد الضهر",
+      "aliases": [
+        "قطنية",
+        "hyperextension",
+        "lower back extension",
+        "هايبر",
+        "قطنيه",
+        "مد ضهر",
+        "هايبر اكستنشن"
+      ],
+      "movement": "back_extension",
+      "primary": "spinal_erectors",
+      "secondary": ["glutes", "hamstrings"],
+      "region": null,
+      "equipment": ["bodyweight"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "barbell-biceps-curl",
+      "id": "36658f9b-b84e-4fe4-8e23-760909cd7696",
+      "version": 1,
+      "en": "Barbell Biceps Curl",
+      "ar": "باي بار",
+      "aliases": ["barbell curl", "BB curl", "باي بالبار"],
+      "movement": "curl",
+      "primary": "biceps",
+      "secondary": ["forearms"],
+      "region": null,
+      "equipment": ["barbell"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "seconds": null,
+        "rir": [1],
+        "rest": 60
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "behind-the-back-cable-lateral-raise",
+      "id": "1b00d6c5-d3f8-44b5-8613-11ed81740abb",
+      "version": 1,
+      "en": "Behind-the-Back Cable Lateral Raise",
+      "ar": "رفرفة جانبي كابل من ورا الضهر",
+      "aliases": ["behind back lateral raise", "رفرفة كابل ورا الضهر"],
+      "movement": "lateral_raise",
+      "primary": "side_delts",
+      "secondary": ["front_delts", "traps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["behind_back"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "cable-core-rotation",
+      "id": "90ffce85-fe9e-46f5-8a59-8868ff1ecd05",
+      "version": 1,
+      "en": "Cable Core Rotation",
+      "ar": "لف الجذع كابل",
+      "aliases": ["cable twist", "woodchop", "oblique twist", "جوانب كابل"],
+      "movement": "rotation",
+      "primary": "abs",
+      "secondary": [],
+      "region": "obliques",
+      "equipment": ["cable"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "cable-forearm-supination",
+      "id": "8ea159dc-33df-4565-8b9b-79dcd5c4e860",
+      "version": 1,
+      "en": "Cable Forearm Supination",
+      "ar": "لف الساعد للخارج كابل",
+      "aliases": ["supination", "سوبينيشن"],
+      "movement": "supination",
+      "primary": "forearms",
+      "secondary": ["biceps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "cable-lat-pullover",
+      "id": "781f8a50-a12b-4b23-8273-4e446f1c9144",
+      "version": 1,
+      "en": "Cable Lat Pullover",
+      "ar": "بول أوفر كابل",
+      "aliases": ["cable pullover", "straight arm pulldown", "سحب دراع مفرود"],
+      "movement": "lat_pullover",
+      "primary": "lats",
+      "secondary": ["rear_delts", "triceps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [1, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "cable-lateral-raise",
+      "id": "3c3981d7-4b55-46f7-8225-dd3803771fbe",
+      "version": 1,
+      "en": "Cable Lateral Raise",
+      "ar": "رفرفة جانبي كابل",
+      "aliases": ["cable side raise"],
+      "movement": "lateral_raise",
+      "primary": "side_delts",
+      "secondary": ["front_delts", "traps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 5,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "cable-rear-delt-hyperextension",
+      "id": "2e6fce1e-7be1-4e4d-8660-6b3ad3bf5002",
+      "version": 1,
+      "en": "Cable Rear Delt Hyperextension",
+      "ar": "مد كتف خلفي كابل",
+      "aliases": ["rear delt cable extension"],
+      "movement": "rear_delt_extension",
+      "primary": "rear_delts",
+      "secondary": [],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 6,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "chest-supported-dumbbell-kelso-shrug",
+      "id": "cbe72932-859e-4d8f-8227-0273bbc0b551",
+      "version": 1,
+      "en": "Chest-Supported Dumbbell Kelso Shrug",
+      "ar": "كيلسو شراج دمبل صدر مسنود",
+      "aliases": ["DB kelso shrug", "كيلسو دمبل"],
+      "movement": "kelso_shrug",
+      "primary": "upper_back",
+      "secondary": ["traps"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["chest_supported"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "chest-supported-dumbbell-lateral-raise",
+      "id": "fadd2638-d9a3-4fa9-8d10-0556a92c1aa6",
+      "version": 1,
+      "en": "Chest-Supported Dumbbell Lateral Raise",
+      "ar": "رفرفة جانبي دمبل صدر مسنود",
+      "aliases": ["chest supported lateral raise", "رفرفة على بنش مايل"],
+      "movement": "lateral_raise",
+      "primary": "side_delts",
+      "secondary": ["front_delts", "traps"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["chest_supported"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "chest-supported-smith-machine-kelso-shrug",
+      "id": "71f5db36-fea0-418a-862e-4f9b6ecf351a",
+      "version": 1,
+      "en": "Chest-Supported Smith Machine Kelso Shrug",
+      "ar": "كيلسو شراج سميث صدر مسنود",
+      "aliases": ["كيلسو سميث مسنود"],
+      "movement": "kelso_shrug",
+      "primary": "upper_back",
+      "secondary": ["traps"],
+      "region": null,
+      "equipment": ["smith_machine"],
+      "traits": ["chest_supported"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": ["chest-supported-t-bar-row"],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "chest-supported-t-bar-kelso-shrug",
+      "id": "164920ce-5a51-4fa5-8aef-f3d91e47c5c7",
+      "version": 1,
+      "en": "Chest-Supported T-Bar Kelso Shrug",
+      "ar": "كيلسو شراج جهاز تي بار صدر مسنود",
+      "aliases": ["كيلسو شراج تي بار صدر مسنود", "T bar kelso", "كيلسو تي بار"],
+      "movement": "kelso_shrug",
+      "primary": "upper_back",
+      "secondary": ["traps"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["t_bar", "chest_supported"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "chest-supported-t-bar-row",
+      "id": "b0908517-f8dd-4a14-8d65-a4c4d61c2ba2",
+      "version": 1,
+      "en": "Chest-Supported T-Bar Row",
+      "ar": "تجديف جهاز تي بار صدر مسنود",
+      "aliases": [
+        "تجديف تي بار صدر مسنود",
+        "chest supported T bar",
+        "تي بار مسنود"
+      ],
+      "movement": "row",
+      "primary": "upper_back",
+      "secondary": ["lats", "biceps", "rear_delts"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["t_bar", "chest_supported"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "close-mag-grip-seated-row",
+      "id": "78a640ae-9c02-4440-894f-d2db5797653f",
+      "version": 1,
+      "en": "Close MAG Grip Seated Row",
+      "ar": "تجديف كابل أرضي مقبض MAG ضيق",
+      "aliases": ["سحب أرضي مقبض MAG ضيق", "سحب أرضي ضيق"],
+      "movement": "row",
+      "primary": "upper_back",
+      "secondary": ["lats", "biceps", "rear_delts"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["seated", "mag_close"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "close-grip-lat-pulldown",
+      "id": "fbb74eb2-3504-466c-89f2-bb3e33f994df",
+      "version": 1,
+      "en": "Close-Grip Lat Pulldown",
+      "ar": "سحب أمامي كابل مسكة ضيقة",
+      "aliases": [
+        "سحب أمامي ضيق",
+        "narrow pulldown",
+        "close pulldown",
+        "سحب ضيق",
+        "سحب عالي ضيق"
+      ],
+      "movement": "lat_pulldown",
+      "primary": "lats",
+      "secondary": ["biceps", "upper_back"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["close_grip"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "converging-machine-chest-press",
+      "id": "2c65da4d-b9b4-4cf1-893d-82641acec8e2",
+      "version": 1,
+      "en": "Converging Machine Chest Press",
+      "ar": "ضغط صدر جهاز مسار متقارب",
+      "aliases": ["ضغط صدر جهاز متقارب", "converging chest press"],
+      "movement": "chest_press",
+      "primary": "chest",
+      "secondary": ["front_delts", "triceps"],
+      "region": "mid_chest",
+      "equipment": ["machine"],
+      "traits": ["converging"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": {
+          "min": 6,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "cuffed-low-to-high-cable-fly",
+      "id": "299daa7f-bc6b-4632-837c-7300e13c5e50",
+      "version": 1,
+      "en": "Cuffed Low-to-High Cable Fly",
+      "ar": "تفتيح صدر كابل من تحت لفوق بالكاف",
+      "aliases": [
+        "تفتيح كابل بالكاف من تحت لفوق",
+        "cuff cable fly",
+        "كروس بالكاف"
+      ],
+      "movement": "chest_fly",
+      "primary": "chest",
+      "secondary": ["front_delts"],
+      "region": "upper_chest",
+      "equipment": ["cable"],
+      "traits": ["low_to_high", "cuffed"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "decline-machine-chest-press",
+      "id": "8924e69d-a2b5-4498-8d76-4cc2b182b004",
+      "version": 1,
+      "en": "Decline Machine Chest Press",
+      "ar": "ضغط صدر جهاز مايل لتحت",
+      "aliases": [
+        "ضغط صدر سفلي جهاز",
+        "decline press machine",
+        "بنش مقلوب جهاز",
+        "بنش نازل جهاز"
+      ],
+      "movement": "chest_press",
+      "primary": "chest",
+      "secondary": ["front_delts", "triceps"],
+      "region": "lower_chest",
+      "equipment": ["machine"],
+      "traits": ["decline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-biceps-curl",
+      "id": "5fd108df-f408-454b-8682-4bf242b41055",
+      "version": 1,
+      "en": "Dumbbell Biceps Curl",
+      "ar": "باي دمبل",
+      "aliases": ["DB curl", "dumbbell curl", "تبادل باي"],
+      "movement": "curl",
+      "primary": "biceps",
+      "secondary": ["forearms"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-kas-bridge",
+      "id": "4ceb9c7c-27cc-4941-8c1f-0c623effa4f4",
+      "version": 1,
+      "en": "Dumbbell Kas Bridge",
+      "ar": "جلوت بريدج دمبل كاس",
+      "aliases": [
+        "DB kas bridge",
+        "كاس بريدج دمبل",
+        "kas glute bridge",
+        "كاس بريدج"
+      ],
+      "movement": "bridge",
+      "primary": "glutes",
+      "secondary": [],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["kas"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 15
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-lateral-raise",
+      "id": "cd6ae0a6-d460-4353-8d3d-c79bea218e6d",
+      "version": 1,
+      "en": "Dumbbell Lateral Raise",
+      "ar": "رفرفة جانبي دمبل",
+      "aliases": ["DB lateral raise"],
+      "movement": "lateral_raise",
+      "primary": "side_delts",
+      "secondary": ["front_delts", "traps"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["standing"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 3,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-preacher-curl",
+      "id": "2995d6ae-fc47-4517-8961-fd46ffb835d1",
+      "version": 1,
+      "en": "Dumbbell Preacher Curl",
+      "ar": "باي ارتكاز دمبل",
+      "aliases": ["DB Preacher Curl", "DB preacher", "بريتشر دمبل"],
+      "movement": "preacher_curl",
+      "primary": "biceps",
+      "secondary": ["forearms"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-rear-delt-hyperextension",
+      "id": "03cae8f9-823c-41e3-8ede-21e3d4354c82",
+      "version": 1,
+      "en": "Dumbbell Rear Delt Hyperextension",
+      "ar": "مد كتف خلفي دمبل",
+      "aliases": ["rear delt dumbbell extension"],
+      "movement": "rear_delt_extension",
+      "primary": "rear_delts",
+      "secondary": [],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 6,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-rear-delt-ski-fly",
+      "id": "8d44aa51-1917-4aae-8e86-dc8a9e51eaa4",
+      "version": 1,
+      "en": "Dumbbell Rear Delt Ski Fly",
+      "ar": "تفتيح كتف خلفي دمبل سكي",
+      "aliases": ["سكي فلاي كتف خلفي دمبل", "ski fly", "سكي فلاي"],
+      "movement": "rear_delt_fly",
+      "primary": "rear_delts",
+      "secondary": ["upper_back"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["ski"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-romanian-deadlift",
+      "id": "9457a67e-bfed-4561-8945-3a73c22c6a98",
+      "version": 1,
+      "en": "Dumbbell Romanian Deadlift",
+      "ar": "ديدليفت دمبل روماني",
+      "aliases": ["DB RDL", "ديدليفت روماني دمبل"],
+      "movement": "hinge",
+      "primary": "hamstrings",
+      "secondary": ["glutes", "spinal_erectors"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["romanian"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [3, 2],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-shoulder-press",
+      "id": "07f3b730-5963-4b66-8710-7e4494443fe4",
+      "version": 1,
+      "en": "Dumbbell Shoulder Press",
+      "ar": "ضغط كتف دمبل",
+      "aliases": [
+        "Frontal Plane DB Shoulder Press",
+        "DB shoulder press",
+        "DB overhead press",
+        "dumbbell overhead press",
+        "شولدر بريس دمبل"
+      ],
+      "movement": "shoulder_press",
+      "primary": "front_delts",
+      "secondary": ["side_delts", "triceps"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-wrist-extension",
+      "id": "94d74536-83e0-425b-880e-fc5d0e28260c",
+      "version": 1,
+      "en": "Dumbbell Wrist Extension",
+      "ar": "سواعد ضهر الإيد دمبل",
+      "aliases": [
+        "سواعد ظهر الإيد دمبل",
+        "DB wrist extension",
+        "DB reverse wrist curl"
+      ],
+      "movement": "wrist_extension",
+      "primary": "forearms",
+      "secondary": [],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "dumbbell-wrist-flexion",
+      "id": "63e70995-4046-49bf-8e7e-044dabb106c5",
+      "version": 1,
+      "en": "Dumbbell Wrist Flexion",
+      "ar": "سواعد بطن الإيد دمبل",
+      "aliases": ["DB wrist curl"],
+      "movement": "wrist_flexion",
+      "primary": "forearms",
+      "secondary": [],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "ez-bar-triceps-pushdown",
+      "id": "cfb06c02-5fb1-4d63-8e02-c57878bffe0c",
+      "version": 1,
+      "en": "EZ-Bar Triceps Pushdown",
+      "ar": "تراي بوش داون كابل بار زجزاج",
+      "aliases": ["تراي بوش داون بار زجزاج", "EZ pushdown"],
+      "movement": "triceps_pushdown",
+      "primary": "triceps",
+      "secondary": [],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["ez_bar"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "ez-bar-wrist-extension",
+      "id": "ce91f9ef-a5ff-4433-838b-2ca6affb7882",
+      "version": 1,
+      "en": "EZ-Bar Wrist Extension",
+      "ar": "سواعد ضهر الإيد بار زجزاج",
+      "aliases": ["سواعد ظهر الإيد بار زجزاج", "EZ reverse wrist curl"],
+      "movement": "wrist_extension",
+      "primary": "forearms",
+      "secondary": [],
+      "region": null,
+      "equipment": ["barbell"],
+      "traits": ["ez_bar"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "ez-bar-wrist-flexion",
+      "id": "d92a3921-4283-4162-886f-d84b66d835d7",
+      "version": 1,
+      "en": "EZ-Bar Wrist Flexion",
+      "ar": "سواعد بطن الإيد بار زجزاج",
+      "aliases": ["EZ wrist curl"],
+      "movement": "wrist_flexion",
+      "primary": "forearms",
+      "secondary": [],
+      "region": null,
+      "equipment": ["barbell"],
+      "traits": ["ez_bar"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "face-away-cable-curl",
+      "id": "b3a7543b-1e84-4434-83ae-a94ba9a96758",
+      "version": 1,
+      "en": "Face-Away Cable Curl",
+      "ar": "باي كابل ضهرك للجهاز",
+      "aliases": ["Face Away Cable Biceps Curl", "facing away cable curl"],
+      "movement": "curl",
+      "primary": "biceps",
+      "secondary": ["forearms"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["face_away"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "flat-dumbbell-chest-press",
+      "id": "eb6c3be6-46ff-46ad-85f5-bec2043147d5",
+      "version": 1,
+      "en": "Flat Dumbbell Chest Press",
+      "ar": "ضغط صدر دمبل مستوي",
+      "aliases": ["Flat DB Press", "بنش دمبل مستوي", "flat DB bench"],
+      "movement": "chest_press",
+      "primary": "chest",
+      "secondary": ["front_delts", "triceps"],
+      "region": "mid_chest",
+      "equipment": ["dumbbell"],
+      "traits": ["flat"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 6,
+          "max": 8
+        },
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "frontal-plane-lat-pulldown",
+      "id": "234cccfa-cbc0-402b-8735-692b26c0b8be",
+      "version": 1,
+      "en": "Frontal Plane Lat Pulldown",
+      "ar": "سحب أمامي كابل مستوى جانبي",
+      "aliases": ["سحب أمامي للمجنص", "wide pulldown", "سحب واسع"],
+      "movement": "lat_pulldown",
+      "primary": "lats",
+      "secondary": ["biceps", "upper_back"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["frontal"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "hack-squat",
+      "id": "410f7640-63c6-4e42-8847-63474262b98f",
+      "version": 1,
+      "en": "Hack Squat",
+      "ar": "هاك سكوات",
+      "aliases": ["hack", "هاك"],
+      "movement": "squat",
+      "primary": "quads",
+      "secondary": ["glutes"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["hack"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 6,
+          "max": 8
+        },
+        "seconds": null,
+        "rir": [1, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "hamstring-stretch",
+      "id": "54090cfc-ddb2-4fa8-89c6-f2acd6751a31",
+      "version": 1,
+      "en": "Hamstring Stretch",
+      "ar": "إطالة رجل خلفي",
+      "aliases": ["hammy stretch", "استرتش خلفي"],
+      "movement": "stretch",
+      "primary": "hamstrings",
+      "secondary": [],
+      "region": null,
+      "equipment": ["bodyweight"],
+      "traits": [],
+      "perSide": false,
+      "kind": "stretch",
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "seconds": {
+          "min": 30,
+          "max": 60
+        },
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "hip-abduction-machine",
+      "id": "c5a2a36a-2c9e-4d12-8e95-ead9e3e03a9a",
+      "version": 1,
+      "en": "Hip Abduction Machine",
+      "ar": "جهاز فتح الرجل",
+      "aliases": [
+        "abductor machine",
+        "abduction machine",
+        "جهاز المبعدة",
+        "مبعدة"
+      ],
+      "movement": "hip_abduction",
+      "primary": "abductors",
+      "secondary": ["glutes"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "hip-adduction-machine",
+      "id": "74f3bb66-5a8d-4dba-8a5e-c9298f07e340",
+      "version": 1,
+      "en": "Hip Adduction Machine",
+      "ar": "جهاز ضم الرجل",
+      "aliases": [
+        "Adduction Machine",
+        "adductor machine",
+        "inner thigh machine",
+        "جهاز الضامة",
+        "ضامة"
+      ],
+      "movement": "hip_adduction",
+      "primary": "adductors",
+      "secondary": [],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "incline-dumbbell-curl",
+      "id": "c9c0d04c-1c8b-4b27-8296-cbc827ce912c",
+      "version": 1,
+      "en": "Incline Dumbbell Curl",
+      "ar": "باي دمبل على بنش مايل",
+      "aliases": ["incline DB curl", "incline curl"],
+      "movement": "curl",
+      "primary": "biceps",
+      "secondary": ["forearms"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["incline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "incline-dumbbell-preacher-curl",
+      "id": "3b7f9dee-066d-4faa-8f8f-8ecb1416a826",
+      "version": 1,
+      "en": "Incline Dumbbell Preacher Curl",
+      "ar": "باي ارتكاز دمبل على بنش مايل",
+      "aliases": [
+        "60 Degree DB Preacher Curl",
+        "incline preacher",
+        "بريتشر على بنش"
+      ],
+      "movement": "preacher_curl",
+      "primary": "biceps",
+      "secondary": ["forearms"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["incline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "incline-dumbbell-ski-fly",
+      "id": "d05f3812-0a9e-4a38-86be-973c1e3c8fa3",
+      "version": 1,
+      "en": "Incline Dumbbell Ski Fly",
+      "ar": "تفتيح كتف خلفي دمبل سكي على بنش مايل",
+      "aliases": ["سكي فلاي دمبل على بنش مايل", "incline ski fly"],
+      "movement": "rear_delt_fly",
+      "primary": "rear_delts",
+      "secondary": ["upper_back"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["ski", "incline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "incline-dumbbell-skull-crusher",
+      "id": "fca1cbf6-9944-4308-86e7-eb1799fd2d70",
+      "version": 1,
+      "en": "Incline Dumbbell Skull Crusher",
+      "ar": "تراي نايم دمبل على بنش مايل",
+      "aliases": [
+        "DB skull crusher",
+        "dumbbell skullcrusher",
+        "سكل كراشر",
+        "تراي نايم"
+      ],
+      "movement": "skull_crusher",
+      "primary": "triceps",
+      "secondary": [],
+      "region": "long_head",
+      "equipment": ["dumbbell"],
+      "traits": ["incline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "incline-machine-chest-press",
+      "id": "37d8df71-96b1-4a7d-8766-9a87905ee23d",
+      "version": 1,
+      "en": "Incline Machine Chest Press",
+      "ar": "ضغط صدر جهاز مايل",
+      "aliases": [
+        "ضغط صدر عالي جهاز",
+        "incline machine press",
+        "incline chest press machine",
+        "بنش عالي جهاز",
+        "بنش مايل جهاز"
+      ],
+      "movement": "chest_press",
+      "primary": "chest",
+      "secondary": ["front_delts", "triceps"],
+      "region": "upper_chest",
+      "equipment": ["machine"],
+      "traits": ["incline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "incline-smith-machine-press",
+      "id": "93279b1b-d4cb-44b0-85e6-bd84203db10d",
+      "version": 1,
+      "en": "Incline Smith Machine Press",
+      "ar": "ضغط صدر سميث مايل",
+      "aliases": [
+        "60 Degree High Incline Smith Machine Press",
+        "بنش عالي سميث",
+        "smith incline press",
+        "incline smith bench",
+        "بنش مايل سميث",
+        "سميث عالي"
+      ],
+      "movement": "chest_press",
+      "primary": "chest",
+      "secondary": ["front_delts", "triceps"],
+      "region": "upper_chest",
+      "equipment": ["smith_machine"],
+      "traits": ["incline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [1, 1],
+        "rest": null
+      },
+      "alternatives": ["incline-machine-chest-press"],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "knee-height-cable-lateral-raise",
+      "id": "8041cc5e-b70e-4022-8e1f-ca9f5e0b8b9e",
+      "version": 1,
+      "en": "Knee-Height Cable Lateral Raise",
+      "ar": "رفرفة جانبي كابل من مستوى الركبة",
+      "aliases": ["low cable lateral raise"],
+      "movement": "lateral_raise",
+      "primary": "side_delts",
+      "secondary": ["front_delts", "traps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["knee_height"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "knee-height-face-away-cable-curl",
+      "id": "45a0927f-5e6e-4992-86cd-3113972cb2d6",
+      "version": 1,
+      "en": "Knee-Height Face-Away Cable Curl",
+      "ar": "باي كابل ضهرك للجهاز من مستوى الركبة",
+      "aliases": [],
+      "movement": "curl",
+      "primary": "biceps",
+      "secondary": ["forearms"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["face_away", "knee_height"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "kneeling-single-arm-cuffed-triceps-pushdown",
+      "id": "14c7cfed-1efa-4f7a-83be-67c4579f64d0",
+      "version": 1,
+      "en": "Kneeling Single-Arm Cuffed Triceps Pushdown",
+      "ar": "تراي بوش داون كابل إيد واحدة بالكاف على الركبة",
+      "aliases": [
+        "تراي بوش داون بالكاف على الركبة إيد واحدة",
+        "kneeling pushdown"
+      ],
+      "movement": "triceps_pushdown",
+      "primary": "triceps",
+      "secondary": [],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["single_arm", "cuffed", "kneeling"],
+      "perSide": true,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [1, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "lat-pulldown-rope-crunch",
+      "id": "64fa0c80-978c-47f7-8695-3e0fe2abaec3",
+      "version": 1,
+      "en": "Lat Pulldown Rope Crunch",
+      "ar": "كرانش كابل بالحبل على جهاز السحب",
+      "aliases": [
+        "rope crunch",
+        "كرانش حبل على جهاز السحب",
+        "cable crunch",
+        "كرانش كابل",
+        "كرانش حبل"
+      ],
+      "movement": "crunch",
+      "primary": "abs",
+      "secondary": [],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["pulldown", "rope"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "leg-extension",
+      "id": "354bb1e7-3d53-4d54-8a89-09c10bd6f9e5",
+      "version": 1,
+      "en": "Leg Extension",
+      "ar": "رفرفة رجل أمامي",
+      "aliases": ["quad extension", "leg ext", "ليج اكستنشن"],
+      "movement": "leg_extension",
+      "primary": "quads",
+      "secondary": [],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "leg-press",
+      "id": "73a6aae8-a423-453f-8400-aaee57b53a93",
+      "version": 1,
+      "en": "Leg Press",
+      "ar": "ليج بريس",
+      "aliases": [
+        "Shoulder Width Low Leg Press",
+        "legpress",
+        "مكبس رجل",
+        "مكبس",
+        "ضغط رجل"
+      ],
+      "movement": "leg_press",
+      "primary": "quads",
+      "secondary": ["glutes"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [2, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "leg-raise",
+      "id": "83c1a15d-1fe3-476a-810c-5fa80caf0390",
+      "version": 1,
+      "en": "Leg Raise",
+      "ar": "رفع رجل للبطن",
+      "aliases": ["hanging leg raise", "lying leg raise", "رفع رجلين"],
+      "movement": "leg_raise",
+      "primary": "abs",
+      "secondary": [],
+      "region": "lower_abs",
+      "equipment": ["bodyweight"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "low-incline-dumbbell-chest-press",
+      "id": "64b5dcbe-2ce0-452e-81b2-16f5f18bd0fa",
+      "version": 1,
+      "en": "Low Incline Dumbbell Chest Press",
+      "ar": "ضغط صدر دمبل ميل بسيط",
+      "aliases": [
+        "low incline DB press",
+        "بنش دمبل ميل بسيط",
+        "low incline dumbbell bench",
+        "بنش دامبل ميل خفيف"
+      ],
+      "movement": "chest_press",
+      "primary": "chest",
+      "secondary": ["front_delts", "triceps"],
+      "region": "upper_chest",
+      "equipment": ["dumbbell"],
+      "traits": ["low_incline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [2, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "low-incline-machine-chest-press",
+      "id": "ea6ce339-b6de-44de-8f3e-c77597cf0598",
+      "version": 1,
+      "en": "Low Incline Machine Chest Press",
+      "ar": "ضغط صدر جهاز ميل بسيط",
+      "aliases": ["low incline machine press", "بنش جهاز ميل بسيط"],
+      "movement": "chest_press",
+      "primary": "chest",
+      "secondary": ["front_delts", "triceps"],
+      "region": "upper_chest",
+      "equipment": ["machine"],
+      "traits": ["low_incline"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "lying-leg-curl",
+      "id": "1a0b7997-168a-4b37-87e5-ed9fc641e05d",
+      "version": 1,
+      "en": "Lying Leg Curl",
+      "ar": "رفرفة رجل خلفي نايم",
+      "aliases": ["lying hamstring curl", "prone leg curl", "خلفي نايم"],
+      "movement": "leg_curl",
+      "primary": "hamstrings",
+      "secondary": [],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["lying"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "machine-preacher-curl",
+      "id": "1e4399ab-0fce-4509-8806-3635349616e3",
+      "version": 1,
+      "en": "Machine Preacher Curl",
+      "ar": "باي ارتكاز جهاز",
+      "aliases": ["biceps machine", "بريتشر جهاز"],
+      "movement": "preacher_curl",
+      "primary": "biceps",
+      "secondary": ["forearms"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "machine-reverse-fly",
+      "id": "71b9ceb4-67d0-4cf8-87be-154ae7c5096b",
+      "version": 1,
+      "en": "Machine Reverse Fly",
+      "ar": "تفتيح كتف خلفي جهاز",
+      "aliases": [
+        "reverse pec deck",
+        "rear delt machine",
+        "reverse fly machine",
+        "فراشة عكسي"
+      ],
+      "movement": "rear_delt_fly",
+      "primary": "rear_delts",
+      "secondary": ["upper_back"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["pec_deck"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "machine-shoulder-press",
+      "id": "b34d2d0d-38e0-4c91-8d3e-38512fb7c3e7",
+      "version": 1,
+      "en": "Machine Shoulder Press",
+      "ar": "ضغط كتف جهاز",
+      "aliases": [
+        "Frontal Plane Machine Shoulder Press",
+        "shoulder press machine",
+        "machine overhead press",
+        "شولدر بريس جهاز"
+      ],
+      "movement": "shoulder_press",
+      "primary": "front_delts",
+      "secondary": ["side_delts", "triceps"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "pec-deck-fly",
+      "id": "15392e0d-d3fe-4a9e-82ad-53ccffda36a5",
+      "version": 1,
+      "en": "Pec Deck Fly",
+      "ar": "تفتيح صدر جهاز الفراشة",
+      "aliases": [
+        "Machine Pec Deck Fly",
+        "فراشة صدر",
+        "pec deck",
+        "chest fly machine",
+        "butterfly",
+        "فراشة",
+        "بيك ديك",
+        "فلاي جهاز"
+      ],
+      "movement": "chest_fly",
+      "primary": "chest",
+      "secondary": ["front_delts"],
+      "region": "mid_chest",
+      "equipment": ["machine"],
+      "traits": ["pec_deck", "seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "pec-major-stretch",
+      "id": "d4a71edb-53eb-4a82-86fb-be1b8380b8e5",
+      "version": 1,
+      "en": "Pec Major Stretch",
+      "ar": "إطالة صدر",
+      "aliases": ["pec stretch", "chest stretch", "استرتش صدر", "اطالة الصدر"],
+      "movement": "stretch",
+      "primary": "chest",
+      "secondary": [],
+      "region": null,
+      "equipment": ["bodyweight"],
+      "traits": [],
+      "perSide": false,
+      "kind": "stretch",
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "seconds": {
+          "min": 30,
+          "max": 60
+        },
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "quadriceps-stretch",
+      "id": "39c3cf09-db09-442c-8bbf-4340b2892c13",
+      "version": 1,
+      "en": "Quadriceps Stretch",
+      "ar": "إطالة رجل أمامي",
+      "aliases": ["quads stretch", "quad stretch", "استرتش أمامي"],
+      "movement": "stretch",
+      "primary": "quads",
+      "secondary": [],
+      "region": null,
+      "equipment": ["bodyweight"],
+      "traits": [],
+      "perSide": false,
+      "kind": "stretch",
+      "defaults": {
+        "sets": 1,
+        "reps": null,
+        "seconds": {
+          "min": 30,
+          "max": 60
+        },
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "rocking-triceps-pushdown",
+      "id": "9169ff5c-c805-409f-8b68-3e98512146ed",
+      "version": 1,
+      "en": "Rocking Triceps Pushdown",
+      "ar": "تراي بوش داون كابل مع هز الجسم",
+      "aliases": ["تراي بوش داون مع هز الجسم", "rocking pushdown"],
+      "movement": "triceps_pushdown",
+      "primary": "triceps",
+      "secondary": [],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["rocking"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "rope-lat-pullover",
+      "id": "1119bec9-b1da-4f6b-8629-20dcfa856b2f",
+      "version": 1,
+      "en": "Rope Lat Pullover",
+      "ar": "بول أوفر كابل بالحبل",
+      "aliases": [
+        "بول أوفر حبل",
+        "rope pullover",
+        "rope straight arm pulldown",
+        "بول اوفر حبل"
+      ],
+      "movement": "lat_pullover",
+      "primary": "lats",
+      "secondary": ["rear_delts", "triceps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["rope"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 10,
+          "max": 15
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "rope-overhead-triceps-extension",
+      "id": "5fb1d437-f2e5-44aa-825a-18086936cd7b",
+      "version": 1,
+      "en": "Rope Overhead Triceps Extension",
+      "ar": "تراي فوق الراس كابل بالحبل",
+      "aliases": [
+        "rope overhead extension",
+        "تراي حبل فوق الراس",
+        "overhead rope"
+      ],
+      "movement": "overhead_triceps",
+      "primary": "triceps",
+      "secondary": [],
+      "region": "long_head",
+      "equipment": ["cable"],
+      "traits": ["rope"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-barbell-reverse-curl",
+      "id": "8080264a-168a-486c-8e21-0a9c89d21166",
+      "version": 1,
+      "en": "Seated Barbell Reverse Curl",
+      "ar": "باي عكسي بار قاعد",
+      "aliases": ["BB reverse curl", "باي عكسي بار"],
+      "movement": "reverse_curl",
+      "primary": "forearms",
+      "secondary": ["biceps"],
+      "region": null,
+      "equipment": ["barbell"],
+      "traits": ["seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-calf-raise",
+      "id": "66fafdb9-5cbb-4bef-829b-80bb1e016d74",
+      "version": 1,
+      "en": "Seated Calf Raise",
+      "ar": "سمانة قاعد",
+      "aliases": ["seated calves", "soleus raise", "سمانه قاعد"],
+      "movement": "calf_raise",
+      "primary": "calves",
+      "secondary": [],
+      "region": "soleus",
+      "equipment": ["machine"],
+      "traits": ["seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-dumbbell-lateral-raise",
+      "id": "5967d682-77ea-4a3b-8fa5-82aa7d9fc8c9",
+      "version": 1,
+      "en": "Seated Dumbbell Lateral Raise",
+      "ar": "رفرفة جانبي دمبل قاعد",
+      "aliases": ["seated DB lateral raise", "رفرفة قاعد"],
+      "movement": "lateral_raise",
+      "primary": "side_delts",
+      "secondary": ["front_delts", "traps"],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-dumbbell-wrist-extension",
+      "id": "e21f80aa-afdd-4840-896b-0a54243dae2a",
+      "version": 1,
+      "en": "Seated Dumbbell Wrist Extension",
+      "ar": "سواعد ضهر الإيد دمبل قاعد",
+      "aliases": ["سواعد ظهر الإيد دمبل قاعد"],
+      "movement": "wrist_extension",
+      "primary": "forearms",
+      "secondary": [],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 10,
+          "max": 15
+        },
+        "seconds": null,
+        "rir": [2, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-dumbbell-wrist-flexion",
+      "id": "5d2cd704-6896-43b7-8e1a-2b4abc88870e",
+      "version": 1,
+      "en": "Seated Dumbbell Wrist Flexion",
+      "ar": "سواعد بطن الإيد دمبل قاعد",
+      "aliases": ["seated wrist curl"],
+      "movement": "wrist_flexion",
+      "primary": "forearms",
+      "secondary": [],
+      "region": null,
+      "equipment": ["dumbbell"],
+      "traits": ["seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 10,
+          "max": 15
+        },
+        "seconds": null,
+        "rir": [2, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-leg-curl",
+      "id": "9f24e3f3-ed4c-4f98-8f5c-c81d08ca8784",
+      "version": 1,
+      "en": "Seated Leg Curl",
+      "ar": "رفرفة رجل خلفي قاعد",
+      "aliases": ["seated hamstring curl", "خلفي قاعد"],
+      "movement": "leg_curl",
+      "primary": "hamstrings",
+      "secondary": [],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-low-to-high-cable-fly",
+      "id": "f3d0c427-9624-40fb-8c75-a4b17e07c0b6",
+      "version": 1,
+      "en": "Seated Low-to-High Cable Fly",
+      "ar": "تفتيح صدر كابل من تحت لفوق قاعد",
+      "aliases": [
+        "تفتيح كابل قاعد من تحت لفوق",
+        "seated low cable fly",
+        "كروس قاعد من تحت"
+      ],
+      "movement": "chest_fly",
+      "primary": "chest",
+      "secondary": ["front_delts"],
+      "region": "upper_chest",
+      "equipment": ["cable"],
+      "traits": ["low_to_high", "seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": ["standing-low-to-high-cable-fly"],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-row-kelso-shrug",
+      "id": "63c4645f-fe3c-49a3-8b8d-f392149e9d95",
+      "version": 1,
+      "en": "Seated Row Kelso Shrug",
+      "ar": "كيلسو شراج كابل على السحب الأرضي",
+      "aliases": [
+        "كيلسو شراج على السحب الأرضي",
+        "cable kelso shrug",
+        "كيلسو كابل"
+      ],
+      "movement": "kelso_shrug",
+      "primary": "upper_back",
+      "secondary": ["traps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["seated_row", "seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "seated-row-machine-kelso-shrug",
+      "id": "96aaacd7-aa40-44b3-88f5-bc640f4deab7",
+      "version": 1,
+      "en": "Seated Row Machine Kelso Shrug",
+      "ar": "كيلسو شراج جهاز السحب الأرضي",
+      "aliases": [
+        "كيلسو شراج على جهاز التجديف",
+        "machine kelso shrug",
+        "كيلسو جهاز"
+      ],
+      "movement": "kelso_shrug",
+      "primary": "upper_back",
+      "secondary": ["traps"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["seated_row", "seated"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 3,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 0, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "single-arm-cable-lat-row",
+      "id": "9fb53539-3676-4db5-8ae7-2e73bc765bf8",
+      "version": 1,
+      "en": "Single-Arm Cable Lat Row",
+      "ar": "تجديف كابل إيد واحدة للمجنص",
+      "aliases": [
+        "تجديف مجنص كابل إيد واحدة",
+        "single arm cable row",
+        "one arm lat row",
+        "سحب كابل إيد واحدة"
+      ],
+      "movement": "row",
+      "primary": "lats",
+      "secondary": ["upper_back", "biceps", "rear_delts"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["single_arm"],
+      "perSide": true,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "single-arm-cable-pullover",
+      "id": "52a2fa82-468a-4cc3-83a2-badf3e289913",
+      "version": 1,
+      "en": "Single-Arm Cable Pullover",
+      "ar": "بول أوفر كابل إيد واحدة",
+      "aliases": ["SA cable pullover", "one arm cable pullover"],
+      "movement": "lat_pullover",
+      "primary": "lats",
+      "secondary": ["rear_delts", "triceps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["single_arm"],
+      "perSide": true,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "single-arm-cuffed-triceps-pushdown",
+      "id": "94c68499-969a-48d3-871b-bf3e7303afd8",
+      "version": 1,
+      "en": "Single-Arm Cuffed Triceps Pushdown",
+      "ar": "تراي بوش داون كابل إيد واحدة بالكاف",
+      "aliases": [
+        "تراي بوش داون بالكاف إيد واحدة",
+        "cuffed pushdown",
+        "تراي بالكاف"
+      ],
+      "movement": "triceps_pushdown",
+      "primary": "triceps",
+      "secondary": [],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["single_arm", "cuffed"],
+      "perSide": true,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [1, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "single-arm-triceps-pushdown",
+      "id": "15805ad7-0dc5-4444-81b5-8fb167564727",
+      "version": 1,
+      "en": "Single-Arm Triceps Pushdown",
+      "ar": "تراي بوش داون كابل إيد واحدة",
+      "aliases": [
+        "SA Triceps Pushdown",
+        "تراي بوش داون إيد واحدة",
+        "one arm pushdown",
+        "SA pushdown",
+        "تراي كابل إيد واحدة"
+      ],
+      "movement": "triceps_pushdown",
+      "primary": "triceps",
+      "secondary": [],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["single_arm"],
+      "perSide": true,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "smith-machine-kelso-shrug",
+      "id": "4e6a3704-4a08-4252-83dd-1a36c98e3fb7",
+      "version": 1,
+      "en": "Smith Machine Kelso Shrug",
+      "ar": "كيلسو شراج سميث",
+      "aliases": ["smith kelso", "كيلسو سميث"],
+      "movement": "kelso_shrug",
+      "primary": "upper_back",
+      "secondary": ["traps"],
+      "region": null,
+      "equipment": ["smith_machine"],
+      "traits": [],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "standing-calf-raise",
+      "id": "942fa545-db52-422f-80dd-462aa0bb23be",
+      "version": 1,
+      "en": "Standing Calf Raise",
+      "ar": "سمانة واقف",
+      "aliases": ["standing calves", "سمانه واقف"],
+      "movement": "calf_raise",
+      "primary": "calves",
+      "secondary": [],
+      "region": "gastrocnemius",
+      "equipment": ["machine"],
+      "traits": ["standing"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "standing-low-to-high-cable-fly",
+      "id": "cd590b11-1e7d-444e-846b-d5df54dfb139",
+      "version": 1,
+      "en": "Standing Low-to-High Cable Fly",
+      "ar": "تفتيح صدر كابل من تحت لفوق واقف",
+      "aliases": [
+        "تفتيح كابل واقف من تحت لفوق",
+        "standing low cable fly",
+        "كروس واقف من تحت"
+      ],
+      "movement": "chest_fly",
+      "primary": "chest",
+      "secondary": ["front_delts"],
+      "region": "upper_chest",
+      "equipment": ["cable"],
+      "traits": ["low_to_high", "standing"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": null,
+        "reps": null,
+        "seconds": null,
+        "rir": [],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "standing-pec-deck-fly",
+      "id": "2337bc23-bd0e-4982-8112-bee73bbce091",
+      "version": 1,
+      "en": "Standing Pec Deck Fly",
+      "ar": "تفتيح صدر جهاز الفراشة واقف",
+      "aliases": ["فراشة صدر واقف", "standing pec deck", "بيك ديك واقف"],
+      "movement": "chest_fly",
+      "primary": "chest",
+      "secondary": ["front_delts"],
+      "region": "mid_chest",
+      "equipment": ["machine"],
+      "traits": ["pec_deck", "standing"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 8,
+          "max": 10
+        },
+        "seconds": null,
+        "rir": [0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "stiff-leg-deadlift",
+      "id": "2322f1a3-5926-4875-8acc-01a26017c3ac",
+      "version": 1,
+      "en": "Stiff-Leg Deadlift",
+      "ar": "ديدليفت بار رجل مفرودة",
+      "aliases": [
+        "SLDL",
+        "ديدليفت رجل مفرودة",
+        "stiff legged deadlift",
+        "straight leg deadlift",
+        "ديد ليفت رجل مفرودة"
+      ],
+      "movement": "hinge",
+      "primary": "hamstrings",
+      "secondary": ["glutes", "spinal_erectors"],
+      "region": null,
+      "equipment": ["barbell"],
+      "traits": ["stiff_leg"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 6,
+          "max": 8
+        },
+        "seconds": null,
+        "rir": [2],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "t-bar-row",
+      "id": "4c23cde7-db26-40fe-86cf-e77fd56029d3",
+      "version": 1,
+      "en": "T-Bar Row",
+      "ar": "تجديف جهاز تي بار",
+      "aliases": ["تجديف تي بار", "T bar", "تي بار"],
+      "movement": "row",
+      "primary": "upper_back",
+      "secondary": ["lats", "biceps", "rear_delts", "spinal_erectors"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["t_bar"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 7,
+          "max": 9
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "v-grip-overhead-triceps-extension",
+      "id": "9915c243-bfbf-4535-8a77-c9dbd1dfa27b",
+      "version": 1,
+      "en": "V-Grip Overhead Triceps Extension",
+      "ar": "تراي فوق الراس كابل بمقبض V",
+      "aliases": ["تراي مقبض V فوق الراس", "V bar overhead extension"],
+      "movement": "overhead_triceps",
+      "primary": "triceps",
+      "secondary": [],
+      "region": "long_head",
+      "equipment": ["cable"],
+      "traits": ["v_grip"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 1,
+        "reps": {
+          "min": 6,
+          "max": 8
+        },
+        "seconds": null,
+        "rir": [1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "wide-grip-chest-supported-machine-row",
+      "id": "5300a0b0-d3a5-44c2-8128-0ed8e3639a49",
+      "version": 1,
+      "en": "Wide-Grip Chest-Supported Machine Row",
+      "ar": "تجديف جهاز صدر مسنود مسكة واسعة",
+      "aliases": [
+        "تجديف جهاز واسع صدر مسنود",
+        "wide machine row",
+        "سحب جهاز واسع"
+      ],
+      "movement": "row",
+      "primary": "upper_back",
+      "secondary": ["lats", "biceps", "rear_delts"],
+      "region": null,
+      "equipment": ["machine"],
+      "traits": ["chest_supported", "wide_grip"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [2, 1],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    },
+    {
+      "key": "wrist-height-cable-lateral-raise",
+      "id": "d6ca39d2-e347-4e95-82ae-b51da7212b91",
+      "version": 1,
+      "en": "Wrist-Height Cable Lateral Raise",
+      "ar": "رفرفة جانبي كابل من مستوى الرسغ",
+      "aliases": ["hand height cable lateral raise"],
+      "movement": "lateral_raise",
+      "primary": "side_delts",
+      "secondary": ["front_delts", "traps"],
+      "region": null,
+      "equipment": ["cable"],
+      "traits": ["wrist_height"],
+      "perSide": false,
+      "kind": "strength",
+      "defaults": {
+        "sets": 2,
+        "reps": {
+          "min": 8,
+          "max": 12
+        },
+        "seconds": null,
+        "rir": [1, 0],
+        "rest": null
+      },
+      "alternatives": [],
+      "notes": null,
+      "video": null,
+      "state": "active",
+      "ask": [],
+      "workspace": null
+    }
+  ]
+}

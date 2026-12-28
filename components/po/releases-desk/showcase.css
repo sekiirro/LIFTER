@@ -1,0 +1,72 @@
+.proto {
+  position: fixed;
+  z-index: 95;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--sys-yellow, gold);
+  color: black;
+  font: 600 13px/18px var(--font-sans);
+  cursor: pointer;
+}
+.proto-box {
+  z-index: 96;
+  display: grid;
+  gap: 12px;
+  inline-size: 264px;
+  max-block-size: 80vh;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-grouped-secondary);
+  color: var(--label);
+  font: 400 14px/20px var(--font-sans);
+  box-shadow:
+    0 20px 60px -16px rgb(0 0 0 / 0.5),
+    0 0 0 0.5px color-mix(in srgb, var(--label) 16%, transparent);
+}
+.proto-box p {
+  margin: 0;
+}
+.proto-box fieldset,
+.proto-box nav {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.proto-box legend {
+  font-weight: 650;
+  padding: 0;
+}
+.proto-box :is(label, a, button) {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-block-size: 32px;
+}
+.proto-box :is(a, button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--tint-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (max-width: 1023px) {
+  .proto {
+    inset-block-end: calc(124px + env(safe-area-inset-bottom));
+    inset-inline-end: 8px;
+  }
+  .proto span {
+    display: none;
+  }
+}

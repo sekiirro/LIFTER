@@ -1,0 +1,3413 @@
+/* Performance: the team's month as lanes. Everything is under .wk or .wk-dialog. Text sizes and shadows come from Team (.ptr-tm).
+   The light is Riptide: it lies only where attention is, on the lane under the hand and on the coach who was opened. */
+.wk,
+.wk-dialog {
+  --rip-ice: #d8f5f3;
+  --rip-sky: #3ea3e1;
+  --rip-blue: #2475c4;
+  --rip-deep: #1a5cac;
+  --rip-ink: #080d14;
+  --up: var(--rip-blue);
+  --off: var(--s-late);
+  --s-in: color-mix(in oklab, var(--rip-blue) 76%, var(--card));
+  --s-on: var(--rip-blue);
+  --s-late: color-mix(in oklab, var(--sys-orange) 82%, var(--sys-orange-text));
+  --s-open: var(--sys-red);
+  --wk-sans: var(--font-sans);
+  --glow-a: color-mix(in oklab, var(--rip-sky) 25%, transparent);
+  --glow-b: color-mix(in oklab, var(--rip-ice) 90%, transparent);
+  --cols: 224px minmax(0, 1fr) 104px 44px 88px 92px 112px 72px 58px;
+  --gap: 16px;
+}
+:root[data-theme='dark'] :is(.wk, .wk-dialog) {
+  --s-in: color-mix(in oklab, var(--rip-sky) 64%, var(--card));
+  --s-on: var(--rip-sky);
+  --s-late: var(--sys-orange);
+  --glow-a: color-mix(in oklab, var(--rip-blue) 44%, transparent);
+  --glow-b: color-mix(in oklab, var(--rip-deep) 38%, transparent);
+}
+.wk {
+  gap: 14px;
+}
+/* An Arabic name inside an English sentence is still set in SF Arabic. */
+.wk:lang(en) {
+  --wk-sans:
+    'SF Pro', 'SF Arabic', 'SF Pro Fallback', 'SF Arabic Fallback Win',
+    -apple-system, system-ui, 'Segoe UI', sans-serif;
+  --font-sans:
+    'SF Pro', 'SF Arabic', 'SF Pro Fallback', 'SF Arabic Fallback Win',
+    -apple-system, system-ui, 'Segoe UI', sans-serif;
+}
+.wk :where(button),
+.wk-dialog :where(button) {
+  text-align: start;
+}
+.wk-views {
+  flex: none;
+}
+.wk .ptr-tm-seg[data-plain] .ptr-tm-seg-on i {
+  background: color-mix(in srgb, var(--label) 5%, transparent);
+}
+:root[data-theme='dark'] .wk .ptr-tm-seg[data-plain] .ptr-tm-seg-on i {
+  background: color-mix(in srgb, var(--bg) 34%, transparent);
+}
+
+/* where and when */
+.wk-where {
+  gap: 2px 14px;
+}
+.wk-ws {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: 32px;
+  color: var(--label);
+  font: var(--t-small);
+}
+.wk-ws bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wk-ws svg {
+  flex: none;
+  color: var(--soft);
+}
+.wk-month {
+  display: inline-flex;
+  align-items: center;
+  color: var(--label);
+  font: var(--t-small);
+}
+.wk-month b {
+  min-inline-size: 5.4em;
+  text-align: center;
+  font-weight: 650;
+}
+.wk-month button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 32px;
+  border-radius: 8px;
+  color: var(--soft);
+}
+.wk-month button::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.wk-month button:disabled {
+  color: var(--label-3);
+}
+.wk-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: var(--t-help);
+}
+
+.wk-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 32px;
+  color: var(--tint-text);
+  font: var(--t-seg);
+}
+.wk-more > i {
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: var(--sys-red);
+}
+.ptr-tm-pop:has(.wk-openin) {
+  inline-size: min(380px, calc(100vw - 32px));
+  max-inline-size: none;
+}
+.ptr-tm-pop:has(.wk-openin) :is(.ptr-pp-pick, .ptr-pp-pick button) {
+  inline-size: 100%;
+  max-inline-size: none;
+}
+.ptr-tm-pop .ptr-pp-pick .wk-openin {
+  flex: none;
+  margin-inline-start: auto;
+  padding-inline-start: 18px;
+  color: var(--sys-red-text);
+  font-style: normal;
+}
+/* the row of controls */
+.wk-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 40px;
+  padding-inline: 4px;
+  color: var(--soft);
+  font: var(--t-seg);
+}
+.wk-toggle > i {
+  position: relative;
+  flex: none;
+  inline-size: 34px;
+  block-size: 21px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--label) 20%, transparent);
+  transition: background-color 160ms ease-out;
+}
+.wk-toggle > i::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 17px;
+  block-size: 17px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
+  transition: transform var(--snap);
+}
+.wk-toggle[aria-pressed='true'] {
+  color: var(--label);
+}
+.wk-toggle[aria-pressed='true'] > i {
+  background: var(--tint-fill);
+}
+.wk-toggle[aria-pressed='true'] > i::after {
+  transform: translateX(calc(var(--dir) * 13px));
+}
+.wk-short {
+  display: none;
+}
+.wk-waits > i {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--sys-orange);
+}
+
+/* it lies at the end of the order menu */
+.ptr-tm-pop .wk-toggle {
+  justify-content: space-between;
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding-inline: 18px;
+  border-block-start: 0.5px solid var(--hair);
+  color: var(--label);
+  font: var(--t-small);
+}
+.wk-order[data-only] {
+  color: var(--sys-red-text);
+}
+
+/* the sentence */
+.wk-say {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding-block: 12px 12px;
+  font: 650 26px/34px var(--wk-sans);
+  letter-spacing: -0.4px;
+}
+.wk:lang(ar) .wk-say {
+  font: 650 28px/42px var(--wk-sans);
+  letter-spacing: 0;
+}
+.wk-say button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-block-size: 32px;
+  color: var(--tint-text);
+  font: inherit;
+}
+.wk-say svg {
+  flex: none;
+}
+.wk-part {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  color: var(--sys-orange-text);
+  font: var(--t-seg);
+}
+
+/* the sheet with the lanes */
+.wk-sheet {
+  position: relative;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.wk-head,
+.wk-lane {
+  display: grid;
+  grid-template-columns: var(--cols);
+  column-gap: var(--gap);
+  padding-inline: 20px 22px;
+}
+.wk-head {
+  align-items: last baseline;
+  padding-block: 14px 6px;
+  color: var(--soft);
+  font: var(--t-head);
+}
+.wk-head > :is(span, button) {
+  text-align: end;
+  font: inherit;
+}
+.wk-head > button:first-child {
+  text-align: start;
+}
+.wk-head > button {
+  position: relative;
+  border-radius: 8px;
+  color: inherit;
+}
+.wk-head > button::after {
+  content: '';
+  position: absolute;
+  inset: -7px -8px -5px;
+  border-radius: 9px;
+}
+.wk-head > button > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.wk-head > button[aria-pressed='true'] {
+  color: var(--label);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-head > button:hover {
+    color: var(--label);
+  }
+}
+.wk-head small {
+  display: block;
+  font: var(--t-help);
+}
+.wk-axis {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  color: var(--soft);
+  font: var(--t-help);
+  font-variant-numeric: tabular-nums;
+}
+.wk-axis > span:not(.ptr-ro-sr) {
+  grid-row: 1;
+  inline-size: 0;
+  justify-self: center;
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+.wk-axis[data-lens='reply'] {
+  position: relative;
+  block-size: 18px;
+}
+.wk-axis[data-lens='reply'] > span:not(.ptr-ro-sr) {
+  position: absolute;
+  inset-inline-start: calc(var(--x) * 100%);
+}
+.wk-head .wk-axis[data-lens='reply'] > [data-at='14.5'] {
+  visibility: hidden;
+}
+.wk-axis[data-lens='reply'] > [data-at='0'] {
+  justify-content: flex-start;
+}
+.wk-axis > [data-now] {
+  color: var(--label);
+  font-weight: 650;
+}
+.wk-lane {
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  min-block-size: 80px;
+}
+.wk-lane::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 6px;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      46% 150% at calc(50% - var(--dir) * 44%) 110%,
+      var(--glow-a),
+      transparent 72%
+    ),
+    radial-gradient(
+      60% 190% at calc(50% - var(--dir) * 30%) 0%,
+      var(--glow-b),
+      transparent 74%
+    );
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.wk-lane[data-lit]::before,
+.wk-lane:has(:focus-visible)::before {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-lane:hover::before {
+    opacity: 1;
+  }
+}
+.wk-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  align-self: stretch;
+  min-inline-size: 0;
+}
+/* The whole lane is the door to the coach; the figures lie over it and lead further. */
+.wk-lane > .wk-who::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.wk-face {
+  position: relative;
+  flex: none;
+  inline-size: 46px;
+}
+.wk-face .ptr-pk[data-tone='flat'] .ptr-pk-ground {
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+}
+.wk-name {
+  display: grid;
+  min-inline-size: 0;
+}
+.wk-name b {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  text-align: start;
+  font: var(--t-card);
+}
+.wk-name small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-plot {
+  align-self: end;
+  min-inline-size: 0;
+  padding-block: 4px 12px;
+}
+.wk-idle {
+  align-self: center;
+  padding-block-end: 10px;
+  border-block-end: 1.5px dashed
+    color-mix(in srgb, var(--label) 16%, transparent);
+  color: var(--soft);
+  font: var(--t-help);
+}
+
+/* the marks */
+.wk-days {
+  position: relative;
+  /* The number over the tallest column has its own room, so it never meets what stands above. */
+  block-size: calc(var(--tall) + 20px);
+}
+.wk-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  align-items: end;
+  block-size: 100%;
+  transform-origin: 50% 100%;
+}
+.wk-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  block-size: 100%;
+}
+.wk-day::after {
+  content: '';
+  inline-size: 100%;
+  block-size: 1.5px;
+  margin-block-start: 2px;
+  background: color-mix(in srgb, var(--label) 13%, transparent);
+}
+.wk-day[data-later]::after {
+  background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--label) 13%, transparent) 50%,
+      transparent 0
+    )
+    0 0 / 6px 100%;
+}
+.wk-day > i {
+  flex: none;
+  inline-size: clamp(4px, 62%, 18px);
+  background: var(--c);
+  transform-origin: 50% 100%;
+}
+.wk-days:is([data-lens='reply'], [data-lens='months']) .wk-day > i {
+  inline-size: clamp(6px, 62%, 26px);
+}
+/* In the list a reply time is a mark, not a field of paint. */
+.wk-lane .wk-days[data-lens='reply'] .wk-day > i {
+  max-inline-size: 20px;
+}
+/* The same, hanging from the line: whoever stands beside. */
+.wk-days[data-down] .wk-cols {
+  align-items: start;
+  transform-origin: 50% 0;
+}
+.wk-days[data-down] .wk-day {
+  flex-direction: column-reverse;
+}
+.wk-days[data-down] .wk-day > i {
+  transform-origin: 50% 0;
+}
+.wk-days[data-down] .wk-day::after {
+  order: 9;
+  margin-block: 0 2px;
+}
+.wk-days[data-down] .wk-tip {
+  inset-block: calc(100% + 6px) auto;
+}
+.wk-day > i:first-of-type {
+  border-start-start-radius: 3px;
+  border-start-end-radius: 3px;
+}
+[data-s='in'] {
+  --c: var(--s-in);
+}
+[data-s='late'] {
+  --c: var(--s-late);
+}
+[data-s='open'] {
+  --c: var(--s-open);
+}
+[data-s='on'] {
+  --c: var(--s-on);
+}
+[data-s='unsent'] {
+  --c: color-mix(in srgb, var(--label) 34%, transparent);
+}
+.wk-days[data-blocks] .wk-day > i {
+  border-radius: 0;
+  background: none;
+  background-image: linear-gradient(var(--c) calc(100% - 1.5px), transparent 0);
+  background-size: 100% var(--u);
+}
+.wk-day > i[data-s='on'],
+.wk-days[data-blocks] .wk-day > i[data-s='on'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+.wk-peak {
+  color: var(--sys-red-text);
+  font: 650 12px/16px var(--wk-sans);
+  font-variant-numeric: tabular-nums;
+}
+/* Two clear gaps near the top: this day goes on. */
+.wk-cut {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 30px;
+  block-size: 7px;
+  background: linear-gradient(
+      var(--card) 2px,
+      transparent 2px 5px,
+      var(--card) 5px
+    )
+    0 0 / 100% 100%;
+  transform: skewY(-14deg);
+}
+.wk-peak[data-all] {
+  color: var(--label);
+}
+.wk-today {
+  position: absolute;
+  inset-block: 14px 0;
+  inset-inline-start: calc(var(--x) * 100%);
+  inline-size: 1.5px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--label) 42%, transparent)
+  );
+}
+.wk-days[data-down] > :is(.wk-today, .wk-middle) {
+  scale: 1 -1;
+  inset-block: 0 14px;
+}
+/* Half of the follow-ups came before it. */
+.wk-middle {
+  position: absolute;
+  z-index: 1;
+  inset-block: 2px 2px;
+  inset-inline-start: calc(var(--x) * 100% - 1px);
+  inline-size: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    var(--rip-sky),
+    color-mix(in oklab, var(--rip-sky) 0%, transparent)
+  );
+  transition: inset-inline-start 380ms var(--out);
+}
+.wk-middle::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: -3px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--rip-sky);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--rip-sky) 26%, transparent);
+}
+.wk-day[data-this] .wk-peak {
+  color: var(--tint-text);
+}
+.wk-days[data-pick] {
+  cursor: pointer;
+  touch-action: pan-y;
+  border-radius: 8px;
+  user-select: none;
+}
+.wk-days[data-some] .wk-day:not([data-lit]) > * {
+  opacity: 0.32;
+}
+.wk-day > * {
+  transition: opacity 120ms ease-out;
+}
+.wk-day[data-lit]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -2px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--rip-blue) 13%, transparent);
+}
+.wk-tip {
+  position: absolute;
+  z-index: 5;
+  /* The chart runs one way; what is written over it does not. */
+  inset: auto auto calc(100% + 6px) calc(var(--x) * 100%);
+  translate: calc(var(--k) * -100%) 0;
+  display: grid;
+  gap: 2px;
+  inline-size: max-content;
+  max-inline-size: 250px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: var(--card);
+  box-shadow: var(--lift-up);
+  font: var(--t-help);
+  pointer-events: none;
+}
+.wk-tip b {
+  font: var(--t-head);
+}
+.wk-tip span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.wk-tip small {
+  color: var(--soft);
+  font: inherit;
+}
+.wk-tip em {
+  margin-inline-start: auto;
+  padding-inline-start: 14px;
+  font-style: normal;
+  font-weight: 650;
+}
+.wk-tip span::before,
+.wk-key span::before,
+.wk-chips i {
+  content: '';
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.wk-key [data-s='middle']::before {
+  border-radius: 50%;
+  background: var(--rip-sky);
+}
+.wk-key [data-s='cut']::before {
+  background: linear-gradient(
+    var(--soft) 3px,
+    transparent 3px 5px,
+    var(--soft) 5px
+  );
+}
+.wk-key [data-s='on']::before,
+.wk-tip [data-s='on']::before,
+.wk-chips [data-s='on'] i {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+
+/* the figures */
+.wk-cell {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: center;
+  justify-content: flex-end;
+  gap: 0 5px;
+  min-block-size: 48px;
+  border-radius: 12px;
+  color: var(--soft);
+  font: var(--t-help);
+  font-variant-numeric: tabular-nums;
+}
+.wk-cell > i {
+  display: none;
+}
+.wk-cell > b {
+  color: var(--label);
+  font: 600 17px/22px var(--wk-sans);
+  font-variant-numeric: tabular-nums;
+}
+.wk-cell > em {
+  font-style: normal;
+}
+.wk-cell > em[data-strong] {
+  color: var(--label);
+  font: var(--t-seg);
+}
+.wk-by {
+  display: inline-flex;
+  align-items: center;
+  color: var(--sys-orange-text);
+  font: var(--t-help);
+  font-variant-numeric: tabular-nums;
+}
+.wk-by[data-up] {
+  color: var(--tint-text);
+}
+.wk-cell {
+  white-space: nowrap;
+}
+.wk-cell > small {
+  font: var(--t-help);
+}
+.wk-cell[data-hot='open'] > b {
+  color: var(--sys-red-text);
+  font-weight: 700;
+}
+.wk-cell[data-hot='late'] > b {
+  color: var(--sys-orange-text);
+}
+.wk-cell[data-hot='look'] > small {
+  flex-basis: 100%;
+  text-align: end;
+  color: var(--sys-orange-text);
+}
+button.wk-cell::after {
+  content: '';
+  position: absolute;
+  inset: 4px -9px;
+  border-radius: 11px;
+  transition: background-color 120ms ease-out;
+}
+button.wk-cell:active > b {
+  scale: 0.95;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.wk-cell:hover::after {
+    background: color-mix(in srgb, var(--rip-blue) 11%, transparent);
+  }
+}
+.wk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+  padding: 10px 22px 12px;
+}
+.wk-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.wk-none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 26px 22px;
+  color: var(--soft);
+}
+.ptr-tm-pop:has(.wk-how) {
+  inline-size: min(780px, calc(100vw - 32px));
+  max-inline-size: none;
+}
+@media (min-width: 760px) {
+  .wk-how {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: 30px;
+  }
+}
+.wk-how {
+  display: grid;
+  gap: 10px;
+  padding: 20px 22px;
+  font: var(--t-body);
+  outline: none;
+}
+.wk-how > section {
+  display: grid;
+  gap: 10px;
+}
+.wk-how h2,
+.wk-keys h3 {
+  font: var(--t-card);
+}
+.wk-keys {
+  align-content: start;
+}
+.wk-keys dl {
+  display: grid;
+  gap: 5px;
+}
+.wk-keys dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.wk-keys dd {
+  display: flex;
+  gap: 4px;
+}
+.wk-keys p {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-how ul {
+  display: grid;
+  gap: 9px;
+}
+.wk-how small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+
+/* another month on its way: what stands there waits, quietly */
+.wk-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.wk-stage[data-moving]
+  > :is(.wk-team, .wk-coach)
+  :is(.wk-lanes, .wk-say, .wk-load, .wk-month-of, .wk-pane) {
+  opacity: 0.55;
+  transition: opacity 160ms ease-out 140ms;
+}
+.wk-team {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.wk-lanes[data-many] > .wk-lane {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 80px;
+}
+.wk-helps {
+  display: flex;
+  justify-content: flex-end;
+  padding-inline: 6px;
+}
+.wk-helps kbd,
+.wk-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 22px;
+  min-block-size: 22px;
+  padding-inline: 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--soft);
+  font: 600 12px/16px var(--wk-sans);
+}
+@media (hover: none) {
+  .wk-helps kbd,
+  .wk-keys {
+    display: none;
+  }
+}
+.wk-order svg:last-child {
+  color: var(--soft);
+}
+.wk-orders {
+  display: grid;
+  padding: 6px;
+  inline-size: min(330px, calc(100vw - 32px));
+}
+.wk-orders button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  font: var(--t-small);
+}
+.wk-orders span {
+  display: grid;
+}
+.wk-orders small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-orders svg {
+  flex: none;
+  color: var(--tint-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-orders button:hover {
+    background: color-mix(in srgb, var(--label) 5%, transparent);
+  }
+}
+
+/* who carries what: one river, cut at every coach */
+.wk-bar {
+  flex-wrap: wrap;
+}
+.wk-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 20px;
+}
+.wk-loads {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 44px;
+  color: var(--soft);
+  font: var(--t-seg);
+  font-variant-numeric: tabular-nums;
+}
+.wk-loads[aria-expanded='true'] {
+  color: var(--label);
+}
+.wk-loads svg {
+  transition: rotate 200ms var(--out);
+}
+.wk-loads[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.wk-load {
+  flex: 1 0 100%;
+  padding: 0 4px 14px;
+  animation: wk-ask 200ms var(--out);
+}
+.wk-river {
+  display: flex;
+  gap: 3px;
+}
+.wk-reach {
+  cursor: pointer;
+  flex: var(--share) 1 0;
+  min-inline-size: 5px;
+  container-type: inline-size;
+  padding-block: 7px 2px;
+  transition: flex-grow 360ms var(--out);
+}
+.wk-reach > i {
+  display: block;
+  block-size: 10px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--label) 17%, transparent);
+  transition: background-color 140ms ease-out;
+}
+.wk-reach[data-on] > i {
+  background: var(--rip-blue);
+}
+.wk-reach > span {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-inline-size: 0;
+  margin-block-start: 5px;
+  color: var(--soft);
+  font: var(--t-help);
+  white-space: nowrap;
+}
+.wk-reach bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wk-reach b {
+  color: var(--label);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+@container (max-width: 90px) {
+  .wk-reach bdi {
+    display: none;
+  }
+}
+@container (max-width: 26px) {
+  .wk-reach b {
+    visibility: hidden;
+  }
+}
+
+/* one coach */
+.wk-coach {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.wk-others {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-inline-size: 0;
+}
+.wk-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  min-block-size: 44px;
+  color: var(--tint-text);
+  font: var(--t-small);
+}
+.wk-others ul {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px;
+}
+.wk-others li button {
+  position: relative;
+  display: block;
+  inline-size: 38px;
+  padding: 0;
+  opacity: 0.45;
+  transition: opacity 140ms ease-out;
+}
+.wk-others li button:is([aria-current], :hover, :focus-visible) {
+  opacity: 1;
+}
+.wk-others li button[aria-current]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 8px;
+  inset-block-end: -4px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--tint-fill);
+}
+.wk-others li i {
+  position: absolute;
+  inset-block-start: 5px;
+  inset-inline-end: -1px;
+  inline-size: 10px;
+  block-size: 10px;
+  border: 2px solid var(--bg-grouped, var(--bg));
+  border-radius: 50%;
+  background: var(--s-open);
+}
+.wk-steps {
+  display: flex;
+  flex: none;
+}
+.wk-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 10px 28px;
+  padding: 18px 26px 18px 22px;
+  padding-inline: 22px 26px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+/* The light that was on the lane stays with whoever was opened. It leaves the face, runs along the days, and is gone before the edge. */
+.wk-hero::before {
+  --core: color-mix(in oklab, var(--rip-sky) 50%, transparent);
+  --flow: color-mix(
+    in oklab,
+    color-mix(in oklab, var(--rip-ice) 40%, var(--rip-sky)) 40%,
+    transparent
+  );
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  /* Behind the face, then along their own line. It says whose work this is, never how good it was. */
+  background:
+    radial-gradient(
+      170px 96px at var(--fx, -200px) var(--fy, 50%),
+      var(--core),
+      transparent
+    ),
+    radial-gradient(
+      var(--tr, 0) 46px at var(--tx, -200px) var(--ty, 50%),
+      var(--flow),
+      transparent
+    );
+  mask: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 64px calc(100% - 64px),
+    transparent
+  );
+}
+:root[data-theme='dark'] .wk-hero::before {
+  --core: color-mix(in oklab, var(--rip-sky) 42%, transparent);
+  --flow: color-mix(in oklab, var(--rip-blue) 42%, transparent);
+}
+.wk-id {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  min-inline-size: 0;
+}
+.wk-id .wk-face {
+  inline-size: 112px;
+}
+.wk-id > div {
+  min-inline-size: 0;
+  padding-block-end: 4px;
+}
+.wk-id h2 {
+  overflow-wrap: anywhere;
+  text-align: start;
+  font: var(--t-name);
+}
+.wk .wk-id h2:focus-visible,
+.wk .wk-dialog h2:focus-visible {
+  outline: none;
+}
+.wk-id p {
+  color: color-mix(in srgb, var(--label) 78%, transparent);
+  font: var(--t-help);
+}
+.wk-id .ptr-tm-btn {
+  margin-inline-start: -10px;
+}
+.wk-month-of {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: end;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.wk-doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2px;
+}
+.wk-id .wk-doors {
+  display: grid;
+  justify-items: start;
+}
+/* three figures, and each is a way to look at the marks */
+.wk-three {
+  display: flex;
+  gap: 6px;
+  margin-inline: -12px;
+  padding-block-end: 6px;
+}
+.wk-three button {
+  display: grid;
+  align-content: start;
+  min-inline-size: 148px;
+  padding: 8px 12px 9px;
+  border-radius: 14px;
+  color: var(--soft);
+  font: var(--t-help);
+  transition:
+    background-color 140ms ease-out,
+    scale 150ms var(--out);
+}
+.wk-three button:active {
+  scale: 0.98;
+}
+.wk-three button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  box-shadow:
+    0 1px 2px rgb(8 13 20 / 0.06),
+    0 5px 18px -8px rgb(8 13 20 / 0.26);
+}
+:root[data-theme='dark'] .wk-three button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--label) 11%, transparent);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-three button:not([aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--label) 4%, transparent);
+  }
+}
+.wk-three i {
+  font: var(--t-seg);
+  font-style: normal;
+}
+.wk-three button[aria-pressed='true'] i {
+  color: var(--tint-text);
+}
+.wk-three span {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.wk-three :is(b, em) {
+  color: var(--label);
+  font: 680 24px/30px var(--wk-sans);
+  letter-spacing: -0.3px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.wk:lang(ar) .wk-three :is(b, em) {
+  letter-spacing: 0;
+}
+.wk-three small {
+  font: inherit;
+}
+.wk-chart {
+  min-inline-size: 0;
+}
+
+/* two beside each other */
+.wk-versus {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+  padding-block-start: 14px;
+  border-block-start: 0.5px solid var(--hair);
+}
+.wk-versus header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.wk-versus header > span:not(.ptr-ro-sr),
+.wk-versus header button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wk-versus header b {
+  font: var(--t-card);
+}
+.wk-versus .wk-face {
+  inline-size: 34px;
+}
+.wk-versus dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 190px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-block-size: 38px;
+}
+.wk-versus dt {
+  text-align: center;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-versus dd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wk-versus dd[data-side='c'] {
+  flex-direction: row-reverse;
+}
+.wk-versus dd > b {
+  flex: none;
+  min-inline-size: 76px;
+  font: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+.wk-versus dd[data-side='c'] > b {
+  text-align: end;
+}
+.wk-versus dd em {
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 400;
+}
+.wk-versus dd > i {
+  flex: 1;
+  display: flex;
+  justify-content: flex-end;
+  block-size: 8px;
+}
+.wk-versus dd[data-side='c'] > i {
+  justify-content: flex-start;
+}
+.wk-versus dd u {
+  inline-size: max(3px, calc(var(--w) * 100%));
+  border-radius: 4px;
+  background: var(--rip-blue);
+  transition: inline-size 380ms var(--out);
+}
+.wk-versus dd[data-side='c'] u {
+  background: color-mix(in srgb, var(--label) 38%, transparent);
+}
+.wk-versus dd u[data-minus] {
+  background: var(--s-late);
+}
+.wk-vs-pick {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  inline-size: min(320px, calc(100vw - 32px));
+}
+.wk-vs-pick > button {
+  margin-block-end: 4px;
+}
+.wk-vs-pick button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding: 5px 10px;
+  border-radius: 13px;
+}
+.wk-vs-pick button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--rip-blue) 12%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-vs-pick button:hover {
+    background: color-mix(in srgb, var(--label) 5%, transparent);
+  }
+}
+.wk-vs-pick .wk-face {
+  inline-size: 36px;
+}
+.wk-vs-pick button > span:last-child {
+  display: grid;
+}
+.wk-vs-pick b {
+  font: var(--t-small);
+}
+.wk-vs-pick small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+
+/* what the points are made of */
+.wk-made-of {
+  display: grid;
+  gap: 8px;
+  padding: 18px 22px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.wk-here span {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-made-of li > :is(button, div) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 56px 15px;
+  align-items: center;
+  gap: 14px;
+  inline-size: 100%;
+  min-block-size: 40px;
+  padding-inline: 4px;
+}
+.wk-made-of li span {
+  font: var(--t-small);
+}
+.wk-made-of li small {
+  margin-inline-start: 8px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-made-of li i {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  block-size: 8px;
+  background: linear-gradient(
+      color-mix(in srgb, var(--label) 30%, transparent) 0 0
+    )
+    50% 0 / 1.5px 100% no-repeat;
+}
+.wk-made-of li u {
+  display: block;
+  grid-column: 2;
+  inline-size: max(3px, calc(var(--w) * 100%));
+  block-size: 100%;
+  border-radius: 4px;
+  background: var(--up);
+}
+.wk-made-of li u[data-minus] {
+  grid-column: 1;
+  justify-self: end;
+  background: var(--off);
+}
+.wk-made-of li b {
+  text-align: end;
+  font: var(--t-small);
+  font-variant-numeric: tabular-nums;
+}
+.wk-made-of li b[data-minus] {
+  color: var(--sys-orange-text);
+}
+.wk-made-of li svg {
+  color: var(--soft);
+}
+
+.wk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-block-start: 10px;
+}
+.wk-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  font: var(--t-seg);
+  transition:
+    background-color 120ms ease-out,
+    scale 150ms var(--out);
+}
+.wk-chips button:active {
+  scale: 0.97;
+}
+.wk-chips b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.wk-chips [data-s='open'] b {
+  color: var(--sys-red-text);
+}
+.wk-chips [data-s='late'] b {
+  color: var(--sys-orange-text);
+}
+.wk-chips button[aria-pressed='true'] {
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--tint-fill);
+}
+.wk-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 14px;
+}
+.wk-pane {
+  inline-size: 100%;
+}
+
+/* the check-ins */
+.wk-checks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.wk-tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wk-tools > .ptr-tm-gap {
+  flex: 1;
+}
+.wk-dayis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+.wk-dayis b {
+  font: var(--t-card);
+}
+.wk-group > h3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(120px, 1fr) 190px 16px;
+  align-items: end;
+  gap: 4px 24px;
+  padding-inline: 18px;
+  margin-block-end: 6px;
+  font: var(--t-label);
+}
+.wk-group > h3 > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Says what the line in every row under it stands for. */
+.wk-group > h3 small {
+  position: relative;
+  block-size: 19px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-group > h3 small > span {
+  position: absolute;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.wk-group > h3 > span::before {
+  content: '';
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.wk-group[data-s='on'] > h3 > span::before {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--c);
+}
+.wk-group > h3 i {
+  color: var(--soft);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.wk-group > ul,
+.wk-pile > ul,
+.wk-you > ul {
+  overflow: clip;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.wk-one + .wk-one {
+  border-block-start: 0.5px solid var(--hair);
+}
+.wk-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(120px, 1fr) 190px 16px;
+  align-items: center;
+  gap: 4px 24px;
+  inline-size: 100%;
+  min-block-size: 60px;
+  padding: 8px 18px;
+  transition: background-color 120ms ease-out;
+}
+.wk-line > svg {
+  color: var(--soft);
+  transition: transform var(--snap);
+}
+.wk-one[data-open] > .wk-line > svg {
+  transform: rotate(180deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-line:hover {
+    background: color-mix(in srgb, var(--label) 3%, transparent);
+  }
+}
+.wk-client,
+.wk-stand {
+  display: grid;
+  min-inline-size: 0;
+}
+.wk-client b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  font: var(--t-small);
+}
+.wk-client small,
+.wk-stand small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-of {
+  margin-inline-end: 8px;
+  color: var(--label);
+}
+.wk-stand {
+  justify-items: end;
+  text-align: end;
+}
+.wk-stand b {
+  font: var(--t-seg);
+}
+.wk-one[data-s='open'] .wk-stand b {
+  color: var(--sys-red-text);
+}
+.wk-one[data-s='late'] .wk-stand b {
+  color: var(--sys-orange-text);
+}
+.wk-stand small[data-you] {
+  color: var(--tint-text);
+}
+/* 24 hours up to the line, whatever came after it beyond. */
+.wk-track {
+  position: relative;
+  display: block;
+  block-size: 18px;
+}
+.wk-track:not([data-void])::before {
+  content: '';
+  position: absolute;
+  inset-block: 7.5px;
+  inset-inline: 0 48%;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+}
+.wk-track:not([data-void])::after {
+  content: '';
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-start: 52%;
+  inline-size: 1.5px;
+  background: color-mix(in srgb, var(--label) 45%, transparent);
+}
+.wk-track > u {
+  position: absolute;
+  inset-block: 5px;
+  inline-size: 1.5px;
+  background: color-mix(in srgb, var(--label) 22%, transparent);
+}
+.wk-track > i {
+  position: absolute;
+  inset-block: 7.5px;
+  inset-inline-start: 0;
+  inline-size: var(--at);
+  border-radius: 2px;
+  background: var(--c);
+}
+.wk-track > b {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: calc(var(--at) - 5px);
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2.5px var(--c);
+}
+.wk-track[data-done] > b {
+  background: var(--c);
+}
+.wk-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 14px;
+  padding: 6px 18px 18px;
+}
+.wk-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 28px;
+  inline-size: 100%;
+}
+.wk-facts dl {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  gap: 8px 26px;
+}
+.wk-facts dl > [data-long] {
+  flex-basis: 100%;
+  max-inline-size: 60ch;
+}
+.wk-wrote-bone {
+  block-size: 44px;
+  inline-size: min(320px, 100%);
+}
+.wk-why {
+  inline-size: min(480px, 100%);
+}
+.wk-facts dt {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-facts dd {
+  font: var(--t-small);
+}
+.wk-facts blockquote {
+  flex-basis: 100%;
+  margin: 0;
+  max-inline-size: 52ch;
+}
+.wk-log {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  inline-size: 100%;
+  font: var(--t-help);
+}
+.wk-log li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 14px;
+}
+.wk-log time {
+  color: var(--soft);
+}
+.wk-log [data-strong] {
+  font-weight: 600;
+}
+.wk-ask {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  inline-size: 100%;
+}
+[data-busy] {
+  cursor: progress;
+}
+.wk-ask[data-busy] {
+  opacity: 0.6;
+}
+.wk-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.wk-file {
+  margin-inline-start: -10px;
+}
+:is(.wk, .wk-dialog) .ptr-tm-btn[data-danger] {
+  background: color-mix(in srgb, var(--sys-red) 14%, transparent);
+  color: var(--sys-red-text);
+}
+.wk-reason {
+  display: grid;
+  gap: 7px;
+  inline-size: min(560px, 100%);
+}
+.wk-reason label,
+.wk-options legend,
+.wk-off legend {
+  font: var(--t-label);
+}
+.wk-reason textarea {
+  inline-size: 100%;
+  padding: 10px 13px;
+  border-radius: var(--radius-lg);
+  background: var(--sunk);
+  font: var(--t-input);
+  resize: vertical;
+}
+.wk-reason textarea:focus {
+  outline: none;
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--tint-fill);
+}
+.wk-options {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wk-options label,
+.wk-off label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 36px;
+  cursor: pointer;
+}
+:is(.wk-options, .wk-off) input:is([type='radio'], [type='checkbox']) {
+  flex: none;
+  inline-size: 18px;
+  block-size: 18px;
+  accent-color: var(--tint-fill);
+}
+.wk-amount {
+  inline-size: 140px;
+}
+
+/* results: how many, times what one is worth, makes so many points */
+.wk-results {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(220px, 1fr);
+  gap: 24px 48px;
+  padding: 24px 26px 26px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.wk-results > section {
+  display: grid;
+  gap: 6px;
+}
+.wk-results h3,
+.wk-plans h3 {
+  font: var(--t-name);
+}
+.wk-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 22px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-state > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  transition: background-color 180ms ease-out;
+}
+.wk-state[data-s='saved'] > i {
+  background: var(--rip-blue);
+}
+.wk-state[data-s='draft'] {
+  color: var(--sys-orange-text);
+}
+.wk-state[data-s='draft'] > i {
+  background: var(--sys-orange);
+}
+.wk-state[data-s='none'] > i {
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 34%, transparent);
+}
+.wk-state[data-s='shut'] > i {
+  inline-size: auto;
+}
+.wk-sums {
+  display: grid;
+  padding-block-start: 10px;
+}
+.wk-sumrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 168px 112px 86px;
+  align-items: center;
+  gap: 8px 14px;
+  min-block-size: 76px;
+}
+.wk-sumrow + .wk-sumrow {
+  border-block-start: 0.5px solid var(--hair);
+}
+.wk-sumrow > p {
+  display: grid;
+  justify-items: start;
+  min-inline-size: 0;
+}
+.wk-sumrow > p > b {
+  font: var(--t-small);
+}
+.wk-sumrow > p > small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-sumrow > p > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-block-size: 24px;
+  color: var(--sys-orange-text);
+  font: var(--t-help);
+}
+.wk-step {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  block-size: 52px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--sunk);
+  transition:
+    box-shadow 160ms ease-out,
+    background-color 160ms ease-out;
+}
+.wk-step > button {
+  display: grid;
+  place-items: center;
+  block-size: 44px;
+  border-radius: 12px;
+  color: var(--soft);
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out,
+    scale 150ms var(--out);
+}
+.wk-step > button:disabled {
+  color: var(--label-3);
+}
+.wk-step > button:active:not(:disabled) {
+  scale: 0.9;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wk-step > button:hover:not(:disabled) {
+    background: var(--card);
+    color: var(--label);
+  }
+}
+/* Never written: the field is an outline with nothing in it. A zero that was written is as solid as any other number. */
+.wk-sumrow[data-none] .wk-step:not(:focus-within, :has([data-pulling])) {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 13%, transparent);
+}
+.wk-step:has([data-pulling]),
+.wk-step:has(.wk-num:focus-within) {
+  background: var(--card);
+  box-shadow:
+    0 0 0 1.5px var(--tint-fill),
+    0 8px 24px -12px color-mix(in oklab, var(--rip-blue) 60%, transparent);
+}
+.wk-step[data-still] {
+  grid-template-columns: 1fr;
+  background: none;
+  box-shadow: none;
+}
+/* The number itself: the approved control of the Nutrition Lab, in the clothes of this page. */
+.wk .wk-num {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  block-size: 44px;
+  min-inline-size: 0;
+  border-radius: 12px;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.wk .wk-num[data-still] {
+  cursor: default;
+}
+.wk .wk-num .nx-scrub-in {
+  position: relative;
+  display: inline-flex;
+}
+.wk .wk-num input {
+  inline-size: calc(var(--ch, 2) * 1ch + 8px);
+  min-inline-size: 2ch;
+  max-inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  cursor: inherit;
+  outline: none;
+  text-align: center;
+  font: 680 24px/32px var(--wk-sans);
+  font-variant-numeric: tabular-nums;
+}
+.wk .wk-num[data-editing],
+.wk .wk-num[data-editing] input {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.wk .wk-num input::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+.wk .wk-num[data-pulling] input {
+  color: var(--tint-text);
+}
+.wk .wk-num input[aria-invalid] {
+  color: var(--sys-red-text);
+}
+/* A small ruler says the number can be pulled. It slides under the hand. */
+.wk .wk-num .nx-scrub-rule {
+  position: absolute;
+  inset-block-end: -5px;
+  inset-inline: -10px;
+  block-size: 5px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentcolor 0 1px,
+    transparent 1px 6px
+  );
+  background-position-x: calc(var(--pull, 0px) * 0.6);
+  color: var(--soft);
+  mask-image: linear-gradient(90deg, transparent, #000 30% 70%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease-out,
+    color 160ms ease-out;
+}
+.wk .wk-num:not([data-editing], [data-still]):hover .nx-scrub-rule {
+  opacity: 0.6;
+}
+@media (pointer: coarse) {
+  .wk .wk-num:not([data-editing], [data-still]) .nx-scrub-rule {
+    opacity: 0.4;
+  }
+}
+.wk .wk-num[data-pulling] .nx-scrub-rule {
+  color: var(--tint-text);
+  opacity: 1;
+}
+.wk-each {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wk-each > i,
+.wk-sumrow > output > i {
+  color: var(--soft);
+  font: 500 15px/20px var(--wk-sans);
+  font-style: normal;
+}
+.wk-each .wk-num {
+  flex: 1;
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+}
+.wk-each .wk-num[data-still] {
+  background: none;
+}
+.wk-each .wk-num:is(:focus-within, [data-pulling]) {
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--tint-fill);
+}
+.wk-each .wk-num input {
+  color: var(--soft);
+  font: 600 16px/24px var(--wk-sans);
+}
+.wk-each .wk-num:is(:focus-within, :hover) input {
+  color: var(--label);
+}
+.wk-sumrow > output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--tint-text);
+  font: 680 20px/26px var(--wk-sans);
+  font-variant-numeric: tabular-nums;
+}
+.wk-sumrow[data-minus] > output {
+  color: var(--sys-orange-text);
+}
+.wk-sumrow > output em {
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 500;
+}
+/* What takes away on one side of the line, what adds on the other. */
+.wk-scale {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  block-size: 12px;
+  margin-block: 8px 4px;
+}
+.wk-scale em {
+  position: absolute;
+  inset-block-start: 14px;
+  color: var(--label);
+  font: var(--t-help);
+  font-style: normal;
+  font-weight: 650;
+}
+.wk-scale [data-side='up'] em {
+  inset-inline-end: 0;
+}
+.wk-scale::after {
+  content: '';
+  position: absolute;
+  inset-block: -5px;
+  inset-inline-start: calc(50% - 0.75px);
+  inline-size: 1.5px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--label) 40%, transparent);
+}
+.wk-scale > span {
+  display: flex;
+  overflow: clip;
+  background: color-mix(in srgb, var(--label) 5%, transparent);
+}
+.wk-scale > [data-side='off'] {
+  justify-content: flex-end;
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
+}
+.wk-scale > [data-side='up'] {
+  gap: 0;
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+}
+.wk-scale i {
+  flex: none;
+  inline-size: calc(var(--w) * 100%);
+  background: var(--off);
+  transition: inline-size 150ms var(--out);
+}
+.wk-scale i[data-k='change'] {
+  background: linear-gradient(
+    calc(90deg * var(--dir)),
+    var(--rip-deep),
+    var(--rip-blue)
+  );
+}
+.wk-scale i[data-k='good'] {
+  background: linear-gradient(
+    calc(90deg * var(--dir)),
+    var(--rip-blue),
+    var(--rip-sky)
+  );
+}
+.wk-scale i[data-k='bad'] {
+  background: var(--rip-sky);
+}
+.wk-results footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  min-block-size: 64px;
+  padding-block-start: 8px;
+}
+/* The end of the sum: under its lines, in their column. */
+.wk-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-block-end: 6px;
+  padding-block: 8px 10px;
+  border-block-start: 1.5px solid var(--label);
+  color: var(--tint-text);
+  font: 720 38px/46px var(--wk-sans);
+  letter-spacing: -0.8px;
+}
+.wk:lang(ar) .wk-total {
+  letter-spacing: 0;
+}
+.wk-total[data-minus] {
+  color: var(--sys-orange-text);
+}
+.wk-total[data-none] {
+  color: var(--soft);
+}
+.wk-total-of {
+  color: var(--soft);
+  font: var(--t-small);
+  letter-spacing: 0;
+}
+.wk-pull {
+  max-inline-size: 60ch;
+}
+@media (pointer: coarse) {
+  .wk-pull {
+    padding-block-start: 2px;
+  }
+}
+/* digits that turn, as in the Nutrition Lab */
+.wk .nx-roll {
+  position: relative;
+  display: inline-flex;
+  unicode-bidi: isolate;
+}
+.wk .nx-roll > .sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.wk .nx-digit {
+  display: inline-block;
+  block-size: 1.2em;
+  overflow: clip;
+  line-height: 1.2;
+}
+.wk .nx-digit > span {
+  display: block;
+  transition: transform 300ms var(--out);
+}
+.wk .nx-digit i {
+  display: block;
+  block-size: 1.2em;
+  font-style: normal;
+}
+.wk .nx-roll > span:not(.nx-digit, .sr-only) {
+  line-height: 1.2;
+}
+.wk .nx-roll > .nx-roll-count {
+  position: absolute;
+  display: none;
+  inset: 0;
+}
+.wk .nx-roll[data-counting] > .nx-roll-count {
+  display: flex;
+}
+.wk .nx-roll[data-counting] > span:not(.nx-roll-count, .sr-only) {
+  visibility: hidden;
+}
+.wk-zero {
+  display: grid;
+  gap: 8px;
+}
+.wk-before h4 {
+  margin: 0 0 8px;
+  font: var(--t-label);
+}
+.wk-before ol {
+  display: grid;
+  gap: 10px;
+}
+.wk-before li {
+  display: grid;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-before li[data-on] > span {
+  color: var(--label);
+  font: var(--t-seg);
+}
+.wk-before li em {
+  margin-inline-start: 8px;
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 400;
+}
+.wk-before small {
+  font: inherit;
+}
+.wk-before small b {
+  margin-inline-start: 8px;
+  color: var(--tint-text);
+  font-weight: 600;
+}
+
+/* late first plans */
+.wk-plans {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.wk-plans > .ptr-tm-help {
+  max-inline-size: 74ch;
+}
+.wk-ninety {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  block-size: 62px;
+  margin-inline: 6px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-ninety::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 23px;
+  block-size: 2px;
+  border-radius: 1px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--label) 8%, transparent),
+    color-mix(in srgb, var(--label) 30%, transparent)
+  );
+}
+.wk-ninety > i {
+  position: absolute;
+  inset-block-start: 17px;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-start: -7px;
+  border-radius: 4px;
+  background: var(--s-late);
+}
+.wk-ninety > i[data-void] {
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--label) 34%, transparent);
+}
+.wk-strikes > li {
+  display: grid;
+  gap: 8px;
+  padding-block: 12px;
+}
+.wk-strikes > li + li {
+  border-block-start: 0.5px solid var(--hair);
+}
+.wk-strike {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.wk-strike > span {
+  display: grid;
+}
+.wk-strike b {
+  font: var(--t-small);
+}
+.wk-strike small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+li[data-void] > .wk-strike b {
+  color: var(--soft);
+  text-decoration: line-through;
+}
+.wk .wk-points {
+  display: grid;
+  gap: 12px;
+  max-inline-size: 900px;
+}
+/* One light on the page, and it is on the coach: the card that stands under them has none. */
+.wk .wk-points .ptr-po {
+  background: var(--card);
+}
+.wk .wk-points .ptr-po-n {
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -0.4px;
+}
+.wk-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  padding-inline: 4px;
+}
+.wk-here b {
+  font: var(--t-name);
+}
+.wk-rest {
+  padding: 10px 4px 0;
+  color: var(--soft);
+  font: var(--t-help);
+}
+
+.wk-behind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  padding-inline: 4px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+
+/* sales */
+.wk-sales-head {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) 390px;
+  gap: 28px;
+  padding: 14px 22px 0;
+  color: var(--soft);
+  font: var(--t-head);
+}
+.wk-sales-head > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.wk-sales-head > div:last-child {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  text-align: end;
+}
+@media (min-width: 1481px) {
+  .wk .wk-seller {
+    grid-template-columns: 236px minmax(0, 1fr) 390px;
+  }
+  .wk .wk-made {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .wk .wk-made [data-sum] {
+    padding: 0;
+    border: 0;
+  }
+  :is(.wk-steps4, .wk-made) dt {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.wk-seller {
+  position: relative;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 28px;
+  padding: 16px 22px;
+}
+.wk-seller + .wk-seller {
+  border-block-start: 0.5px solid var(--hair);
+}
+.wk-steps4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.wk-steps4 dt,
+.wk-made dt {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-steps4 dd {
+  display: grid;
+  gap: 5px;
+}
+.wk-steps4 b {
+  font: 650 20px/26px var(--wk-sans);
+  font-variant-numeric: tabular-nums;
+}
+.wk-steps4 i {
+  inline-size: calc(var(--w) * 100%);
+  block-size: 8px;
+  border-radius: 3px;
+  background: color-mix(
+    in oklab,
+    var(--rip-blue) calc(46% + var(--i) * 16%),
+    var(--card)
+  );
+}
+.wk-made {
+  display: flex;
+  gap: 20px;
+}
+.wk-made dd {
+  font: var(--t-small);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.wk-made dt {
+  text-align: end;
+}
+.wk-made [data-zero] dd {
+  color: var(--soft);
+  font-weight: 400;
+}
+.wk-made [data-sum] {
+  padding-inline-start: 20px;
+  border-inline-start: 0.5px solid var(--hair);
+}
+.wk-made [data-sum] dd {
+  font: 700 17px/22px var(--wk-sans);
+}
+.wk-sales .wk-foot p {
+  max-inline-size: 80ch;
+}
+
+/* sheets */
+.wk-dialog {
+  position: fixed;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  color: var(--label);
+  font: var(--t-body);
+}
+.wk-dialog::backdrop {
+  background: rgb(8 13 20 / 0.34);
+  animation: wk-fade 200ms ease-out;
+}
+.wk-dialog[data-out]::backdrop {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+.wk-dialog-in {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(600px, 100%);
+  block-size: 100%;
+  margin-inline-start: auto;
+  border-radius: 24px;
+  background: var(--bg-grouped, var(--bg));
+  box-shadow: 0 30px 80px -20px rgb(8 13 20 / 0.5);
+  overflow: clip;
+  animation: wk-side 340ms var(--drawer);
+}
+.wk-dialog[data-out] .wk-dialog-in {
+  transform: translateX(calc(var(--dir) * 104%));
+  transition: transform 220ms var(--drawer);
+}
+@keyframes wk-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wk-side {
+  from {
+    transform: translateX(calc(var(--dir) * 104%));
+  }
+}
+@keyframes wk-up {
+  from {
+    transform: translateY(104%);
+  }
+}
+.wk-dialog-in > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px 12px;
+  padding-inline: 22px 14px;
+}
+.wk-dialog-in > header h2 {
+  font: var(--t-name);
+  outline: none;
+}
+.wk-dialog-in > header p {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-dialog-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 26px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 22px 28px;
+}
+.wk-dialog-in > footer {
+  padding: 14px 22px calc(16px + env(safe-area-inset-bottom));
+  background: var(--card);
+  box-shadow: 0 -0.5px 0 var(--hair);
+}
+.wk-dialog-body h3 {
+  font: var(--t-card);
+}
+.wk-dialog-body section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.wk-two {
+  display: flex;
+  justify-self: start;
+  padding: 3px;
+  border-radius: 13px;
+  background: var(--sunk);
+}
+.wk-two button {
+  min-block-size: 36px;
+  padding-inline: 14px;
+  border-radius: 10px;
+  color: var(--soft);
+  font: var(--t-seg);
+}
+.wk-two button[aria-pressed='true'] {
+  background: var(--thumb);
+  color: var(--label);
+}
+.wk-pile {
+  display: grid;
+  gap: 8px;
+  padding-block-start: 10px;
+}
+.wk-pile > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wk-pile > header b {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  text-align: start;
+  font: var(--t-small);
+}
+.wk-pile .wk-face,
+.wk-final .wk-face {
+  inline-size: 34px;
+}
+.wk-pile[data-busy] {
+  opacity: 0.6;
+}
+.wk-dialog .wk-line {
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  gap: 4px 14px;
+}
+.wk-dialog .wk-line .wk-track {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.wk-dialog .wk-facts {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wk-refund {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.wk-refund > p {
+  display: grid;
+}
+.wk-refund small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-refund .wk-options legend {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.wk-off {
+  display: grid;
+  gap: 2px;
+}
+.wk-off > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+}
+.wk-off > div > input {
+  inline-size: 92px;
+  min-block-size: 40px;
+  border-radius: 10px;
+  background: var(--sunk);
+  text-align: center;
+  font: var(--t-input);
+}
+.wk-off input[aria-invalid] {
+  box-shadow: 0 0 0 1.5px var(--sys-red);
+}
+/* reviewing a month */
+.wk-left {
+  overflow: clip;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.wk-left li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 12px 12px 18px;
+  padding-inline: 18px 12px;
+}
+.wk-left li + li {
+  border-block-start: 0.5px solid var(--hair);
+}
+.wk-left p {
+  max-inline-size: 48ch;
+}
+.wk-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sys-green-text);
+}
+.wk-final {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 26px;
+  padding-block-start: 4px;
+}
+.wk-final li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 48px;
+}
+.wk-final b {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  font: var(--t-seg);
+}
+.wk-final em {
+  display: grid;
+  justify-items: end;
+  font: var(--t-card);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+}
+.wk-final small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-dialog[data-wide] .wk-dialog-in {
+  inline-size: min(700px, 100%);
+}
+.wk-hold {
+  display: grid;
+  gap: 8px;
+}
+.wk-hold > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.wk-hold-go {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  min-block-size: 44px;
+  padding-inline: 22px;
+  border-radius: var(--radius-xl);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--t-go);
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  transition: scale 160ms var(--out);
+}
+.wk-hold-go[data-phase='holding'] {
+  scale: 0.985;
+}
+.wk-hold-fill {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in oklab, var(--tint-fill) 58%, var(--rip-ink));
+  transform: scaleX(var(--p, 0));
+  transform-origin: left;
+}
+.wk-hold-fill:dir(rtl) {
+  transform-origin: right;
+}
+.wk-hold-go[data-phase='holding'] > span:last-child,
+.wk-hold-go[data-phase='armed'] > span:last-child {
+  color: inherit;
+}
+.wk-hold p {
+  text-align: end;
+}
+.wk-hold p button {
+  color: var(--tint-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wk-done {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding-block-start: 10px;
+}
+.wk-done > span {
+  display: grid;
+  place-items: center;
+  inline-size: 60px;
+  block-size: 60px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+}
+
+.wk-bones {
+  display: grid;
+  gap: 14px;
+}
+.wk-bone {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  gap: 18px;
+  align-items: center;
+  block-size: 80px;
+  padding-inline: 20px;
+}
+.wk-bone > :first-child {
+  block-size: 44px;
+}
+.wk-bone > :last-child {
+  block-size: calc(14px + var(--i) * 4px);
+}
+
+/* The showcase's own control. Not part of the page. */
+/* less room */
+@media (max-width: 1480px) {
+  /* The figures carry their own headings here. What the marks stand on is still said once, over all of them. */
+  .wk-head {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 18px 2px;
+  }
+  .wk-head > :not(.wk-axis) {
+    display: none;
+  }
+  .wk-waits > span:not(.wk-short) {
+    position: absolute;
+    inline-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .wk-waits > .wk-short {
+    display: inline;
+  }
+  .wk-head .wk-axis[data-lens='reply'] > [data-at='14.5'] {
+    visibility: visible;
+  }
+  .wk-lane {
+    grid-template-columns: minmax(0, 1fr) 92px 44px 92px 80px 104px 72px 56px;
+    gap: 0 20px;
+    padding: 12px 18px 8px;
+  }
+  .wk-lane + .wk-lane {
+    border-block-start: 0.5px solid var(--hair);
+  }
+  .wk-lane::before {
+    inset: 4px 6px;
+  }
+  .wk-lane > .wk-who {
+    grid-area: 1 / 1;
+  }
+  .wk-lane > .wk-plot {
+    grid-area: 2 / 1 / auto / -1;
+    padding-block-end: 4px;
+  }
+  .wk-cell {
+    display: block;
+    text-align: end;
+  }
+  .wk-cell > i {
+    display: block;
+    font-style: normal;
+  }
+  .wk-cell[data-void] {
+    display: none;
+  }
+  .wk-cell > small {
+    margin-inline-start: 5px;
+  }
+  .wk-axis > [data-near] {
+    visibility: hidden;
+  }
+  .wk-hero {
+    grid-template-columns: 236px minmax(0, 1fr);
+  }
+  .wk-id .wk-face {
+    inline-size: 92px;
+  }
+  .wk-id {
+    align-self: center;
+  }
+  .wk-sales-head {
+    display: none;
+  }
+  .wk-seller {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .wk-made {
+    grid-column: 2;
+  }
+  .wk-made dt,
+  .wk-made dd {
+    text-align: start;
+  }
+}
+@media (max-width: 1180px) {
+  /* The name above the days: beside them there is no room for the three figures. */
+  .wk-hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px 16px;
+  }
+  .wk-id {
+    align-items: center;
+  }
+  .wk-id .wk-face {
+    inline-size: 64px;
+  }
+  .wk-id .wk-doors {
+    display: flex;
+  }
+  .wk-results {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wk-lane > .wk-cell:is([data-c='reply'], [data-c='results']) {
+    display: none;
+  }
+  .wk-lane {
+    grid-template-columns: minmax(0, 1fr) 92px 44px 92px 104px 56px;
+  }
+}
+@media (max-width: 1023px) {
+  .wk-chips button,
+  .wk-toggle,
+  .wk-two button,
+  .wk-options label {
+    min-block-size: 44px;
+  }
+  .wk-lab {
+    position: static;
+    inline-size: fit-content;
+    margin: 8px auto 96px;
+  }
+}
+@media (max-width: 700px) {
+  .wk .ptr-tm-top {
+    flex-wrap: wrap;
+  }
+  .wk-views {
+    inline-size: 100%;
+  }
+  .wk-views :is(.ptr-tm-seg, .ptr-tm-seg-track),
+  .wk-views .ptr-tm-seg-track > div {
+    inline-size: 100%;
+  }
+  .wk-views :is(button, [data-item]) {
+    flex: 1;
+  }
+  .wk-where {
+    gap: 0 10px;
+  }
+  .wk-bar > [data-main] {
+    flex-basis: 100%;
+  }
+  .wk-waits {
+    margin-inline-start: auto;
+  }
+  .wk-ws {
+    flex-basis: 100%;
+  }
+  .wk-say {
+    padding-block: 6px 2px;
+    font-size: 22px;
+    line-height: 30px;
+  }
+  .wk-lane {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 2px 14px;
+    padding: 12px 16px 8px;
+  }
+  .wk-lane > .wk-who {
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+  }
+  .wk-axis > [data-near] {
+    visibility: hidden;
+  }
+  .wk-lane > .wk-cell[data-c='open'] {
+    grid-area: 1 / 2;
+  }
+  .wk-lane > .wk-cell[data-c='rate'] {
+    grid-area: 1 / 3;
+  }
+  /* What is said less often stands in one quiet line under the marks. */
+  .wk-lane
+    > .wk-cell:is([data-c='late'], [data-c='plans'], [data-c='points']):not(
+      [data-void]
+    ) {
+    grid-row: 3;
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    align-content: normal;
+    gap: 5px;
+    min-block-size: 44px;
+  }
+  .wk-lane
+    > .wk-cell:is([data-c='late'], [data-c='plans'], [data-c='points'])
+    > b {
+    font-size: 15px;
+  }
+  .wk-lane > .wk-cell[data-c='late'] {
+    justify-self: start;
+  }
+  .wk-lane > .wk-cell[data-c='plans'] {
+    justify-self: center;
+  }
+  .wk-lane > .wk-cell[data-c='plans'] > small {
+    display: none;
+  }
+  .wk-lane > .wk-cell[data-hot='look'] > b {
+    color: var(--sys-orange-text);
+  }
+  .wk-lane > .wk-cell[data-c='points'] {
+    justify-self: end;
+  }
+  .wk-face {
+    inline-size: 42px;
+  }
+  .wk-lane .wk-name b {
+    font-size: 15px;
+  }
+  .wk-group > h3 {
+    grid-template-columns: minmax(0, 1fr);
+    padding-inline: 14px;
+  }
+  .wk-back span,
+  .wk-steps > :last-child {
+    display: none;
+  }
+  .wk-others {
+    gap: 4px;
+  }
+  .wk-back {
+    justify-content: center;
+    min-inline-size: 44px;
+    margin-inline-start: -13px;
+  }
+  .wk-line {
+    grid-template-columns: minmax(0, 1fr) auto 16px;
+    gap: 2px 12px;
+    padding: 10px 14px;
+  }
+  .wk-line .wk-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .wk-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wk-in {
+    padding-inline: 14px;
+  }
+  .wk-tools {
+    flex-wrap: wrap;
+  }
+  .wk-results,
+  .wk-plans {
+    padding: 18px 16px;
+  }
+  .wk-sumrow {
+    grid-template-columns: minmax(0, 1fr) 100px 74px;
+    padding-block: 12px;
+  }
+  .wk-sumrow > p {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .wk-sumrow > p > button {
+    min-block-size: 32px;
+  }
+  .wk-results footer > :is(.wk-row, .wk-zero) {
+    flex: 1 1 100%;
+  }
+  .wk-results footer [data-big] {
+    flex: 1;
+    justify-content: center;
+  }
+  .wk-three {
+    margin-inline: -6px;
+    gap: 2px;
+  }
+  .wk-three button {
+    flex: 1;
+    min-inline-size: 0;
+    padding: 8px 8px 9px;
+  }
+  .wk-three :is(b, em) {
+    font-size: 20px;
+    line-height: 26px;
+  }
+  .wk-versus dl > div {
+    grid-template-columns: 1fr 1fr;
+    gap: 0 14px;
+    padding-block: 7px;
+  }
+  .wk-versus dt {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .wk-versus dd > b {
+    min-inline-size: 58px;
+  }
+  .wk-made-of {
+    padding: 16px;
+  }
+  .wk-made-of li > :is(button, div) {
+    grid-template-columns: minmax(0, 1fr) 44px 15px;
+    min-block-size: 46px;
+  }
+  .wk-made-of li i {
+    display: none;
+  }
+  .wk-bar {
+    row-gap: 8px;
+  }
+  .wk-bar > .ptr-tm-gap {
+    display: none;
+  }
+  .wk-bar > .wk-waits {
+    order: 0;
+  }
+  .wk-bar > :nth-child(2):not(.ptr-tm-gap),
+  .wk-bar > .wk-order {
+    order: 1;
+  }
+  .wk-bar > [data-main] {
+    order: 2;
+  }
+  .wk-order {
+    margin-inline-start: auto;
+    min-inline-size: 44px;
+    justify-content: center;
+  }
+  .wk-order > :is(span, svg:last-child) {
+    display: none;
+  }
+  .wk-seller {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .wk-steps4 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .wk-steps4 > div {
+    display: grid;
+    grid-template-columns: 9.5em minmax(0, 1fr);
+    align-items: center;
+  }
+  .wk-steps4 dd {
+    grid-template-columns: 2em minmax(0, 1fr);
+    align-items: center;
+  }
+  .wk-made {
+    grid-column: auto;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+  }
+  .wk-dialog {
+    padding: 44px 0 0;
+  }
+  .wk-dialog-in {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    animation-name: wk-up;
+  }
+  .wk-dialog[data-out] .wk-dialog-in {
+    transform: translateY(104%);
+  }
+  .wk-final {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wk-hold-go {
+    flex: 1;
+  }
+  .wk-left li {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+@media (max-width: 1023px) {
+  .wk-group small > [data-mid] {
+    display: none;
+  }
+}
+/* Zero is neither a gain nor a loss. */
+.wk-sumrow[data-zero] > output,
+.wk-total[data-zero]:not([data-none]) {
+  color: var(--label);
+}
+/* Under the hand the total is simply there: a digit on its way cannot be read. */
+.wk-results:has([data-pulling]) :is(.nx-digit > span, .wk-scale i) {
+  transition: none;
+}
+.wk-points {
+  --up: var(--sys-green);
+}
+.wk-key [data-s='whole']::before {
+  display: none;
+}
+.wk-half {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.wk-half > bdi {
+  font-weight: 650;
+}
+.wk-vs-months {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 10px;
+}
+.wk-vs-months > p {
+  flex: 1 1 200px;
+  padding-inline-start: 6px;
+  font: var(--t-small);
+}
+.wk-vs-pick .wk-vs-months > button {
+  flex: 1;
+  justify-content: center;
+  inline-size: auto;
+  min-inline-size: 48px;
+  min-block-size: 40px;
+  padding: 0 6px;
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  font: var(--t-seg);
+}
+.wk-vs-pick .wk-vs-months > button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--rip-blue) 16%, transparent);
+}
+.wk-dialog[data-low] {
+  overflow: auto;
+}
+.wk-dialog[data-low] .wk-dialog-in {
+  block-size: auto;
+}
+/* What the client never sent was nobody's to answer: it stands apart from the three that add up. */
+.wk-chips button[data-s='unsent'] {
+  margin-inline-start: 8px;
+}
+.wk-called {
+  display: flex;
+  align-items: center;
+}
+.wk-switch,
+.wk-three-sub {
+  display: none;
+}
+.wk-vs-pick button[aria-current] {
+  background: color-mix(in srgb, var(--rip-blue) 12%, transparent);
+}
+.wk-vs-pick small[data-open] {
+  color: var(--sys-red-text);
+}
+/* ------------------------------------------------ before an answer that is final */
+.wk-sure {
+  display: grid;
+  gap: 10px;
+  margin-block: 10px 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--rip-sky) 14%, var(--card));
+  outline: none;
+  animation: wk-ask 200ms var(--out);
+}
+.wk-sure > p {
+  font: var(--t-small);
+  text-align: start;
+}
+.wk-hold > .wk-sure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 4px;
+}
+@keyframes wk-ask {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.wk-decide {
+  display: contents;
+}
+/* ------------------------------------------------------------- not saved, not kept */
+.wk-odd {
+  grid-column: 1 / -1;
+  margin-block-end: 10px;
+  color: var(--sys-orange-text);
+  font: var(--t-help);
+}
+.wk-sumrow {
+  outline: none;
+}
+.wk-sumrow:focus-visible {
+  border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--tint-fill);
+}
+.wk .wk-cell > .wk-unsaved {
+  color: var(--sys-orange-text);
+}
+.wk-others li u {
+  position: absolute;
+  inset-block-end: 2px;
+  inset-inline-end: 2px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 2.5px var(--sys-orange-text);
+}
+.wk-than {
+  margin-inline-start: 4px;
+}
+.wk-bar .ptr-tm-find {
+  inline-size: 200px;
+}
+@media (max-width: 700px) {
+  /* One line says who it is and leads to the next one: the way back, the face, the name that opens the others, and the two steps. */
+  .wk-others {
+    z-index: 2;
+    grid-area: 1 / 1;
+    align-self: start;
+    justify-content: space-between;
+    padding: 12px 6px 0;
+    pointer-events: none;
+  }
+  .wk-others > * {
+    pointer-events: auto;
+  }
+  .wk-others ul {
+    display: none;
+  }
+  .wk-back {
+    margin-inline-start: 0;
+  }
+  .wk-hero {
+    grid-area: 1 / 1;
+  }
+  .wk-id {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 0 10px;
+    padding-inline-start: 26px;
+  }
+  .wk-id .wk-face {
+    grid-row: 1 / 3;
+    inline-size: 48px;
+  }
+  .wk-id > div {
+    display: contents;
+  }
+  .wk-called,
+  .wk-id > div > p {
+    margin-inline-end: 76px;
+  }
+  .wk-called {
+    position: relative;
+    align-self: end;
+  }
+  .wk-called h2 {
+    font-size: 17px;
+    line-height: 22px;
+  }
+  .wk-switch {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 24px;
+    color: var(--soft);
+  }
+  .wk-switch::after {
+    content: '';
+    position: absolute;
+    inset: -8px 0 -14px;
+  }
+  .wk-id .wk-doors {
+    grid-column: 1 / -1;
+    margin-block-start: 2px;
+    margin-inline-start: -26px;
+  }
+  .wk-three small {
+    display: none;
+  }
+  .wk-three-sub {
+    display: block;
+    padding-inline: 2px;
+    color: var(--soft);
+    font: var(--t-help);
+  }
+  .wk .ptr-tm-sign {
+    align-self: start;
+  }
+  .wk .wk-ws {
+    flex: 0 1 auto;
+  }
+  .wk-where .wk-more {
+    order: 1;
+  }
+  .wk-where > :is(.wk-month, .wk-phase) {
+    order: 2;
+  }
+  .wk-more > span:not(.wk-short) {
+    position: absolute;
+    inline-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .wk-more > .wk-short {
+    display: inline;
+  }
+  .wk-head .wk-axis[data-lens='reply'] > [data-at='14.5'] {
+    visibility: hidden;
+  }
+  .wk-three .wk-than {
+    display: none;
+  }
+  .wk-bar .ptr-tm-find {
+    order: 9;
+    inline-size: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wk-sure {
+    animation: none;
+  }
+  .wk-dialog-in,
+  .wk-dialog::backdrop {
+    animation: wk-fade 140ms ease-out;
+  }
+  .wk-dialog[data-out] .wk-dialog-in {
+    transform: none;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  .wk-middle,
+  .wk-load *,
+  .wk-loads svg,
+  .wk-scale i,
+  .wk-versus u,
+  .wk .nx-digit > span,
+  .wk-hold-go,
+  .wk-dialog * {
+    transition-duration: 0ms;
+  }
+}

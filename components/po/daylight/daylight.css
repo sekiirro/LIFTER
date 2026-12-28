@@ -1,0 +1,3582 @@
+/* Daylight. The light is one hue and has no edges; everything the eye reads stands on the page itself. Classes start with dl-. */
+.dl {
+  --t-h1: 700 34px/42px var(--font-sans);
+  --track-h1: -0.6px;
+  --lit: color-mix(in oklab, var(--tint-fill) 13%, transparent);
+  /* Secondary words stand on light here, so they are a little stronger than elsewhere. */
+  --soft: color-mix(in oklab, var(--label) 72%, transparent);
+  /* The one hue of the page, as the canvas draws it. */
+  --glow: oklch(0.72 0.115 254);
+  /* What a hand can take hold of stands out from the light it is in: dark on light, light on dark. */
+  --grip: color-mix(in oklab, var(--tint-text) 62%, var(--label));
+  --grip-edge:
+    0 0 0 2px color-mix(in srgb, var(--bg-grouped-secondary) 82%, transparent),
+    0 2px 8px rgb(0 40 100 / 0.22);
+  position: relative;
+  display: block;
+  min-block-size: calc(100dvh - 56px);
+  padding-block-end: 80px;
+}
+.dl[data-fresh] {
+  padding-block-end: 170px;
+}
+.dl:lang(ar) {
+  --t-h1: 700 34px/48px var(--font-sans);
+  --track-h1: 0;
+}
+.dl ::selection {
+  background: color-mix(in oklab, var(--tint-fill) 42%, transparent);
+}
+:where(.dl) button {
+  min-inline-size: 0;
+}
+.dl-soft {
+  color: var(--soft);
+}
+
+:root[data-theme='dark'] .dl {
+  --soft: color-mix(in oklab, var(--label) 64%, transparent);
+  --glow: oklch(0.52 0.1 255);
+  --grip: #fff;
+  --grip-edge: 0 1px 8px rgb(0 0 0 / 0.4);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .dl {
+    --soft: color-mix(in oklab, var(--label) 64%, transparent);
+    --glow: oklch(0.52 0.1 255);
+    --grip: #fff;
+    --grip-edge: 0 1px 8px rgb(0 0 0 / 0.4);
+  }
+}
+
+/* Arabic letters hold hands; pulling them together breaks them. */
+.dl [data-ar] {
+  letter-spacing: 0 !important;
+}
+
+/* ----------------------------------------------------------------- sky */
+.dl-sky {
+  position: sticky;
+  inset-block-start: var(--bar, 56px);
+  z-index: 0;
+  block-size: 0;
+  pointer-events: none;
+}
+.dl-sky canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: calc(100dvh - var(--bar, 56px));
+}
+.dl-sky[data-works='false'] canvas {
+  display: none;
+}
+.dl-home {
+  position: relative;
+  z-index: 1;
+}
+/* While one is open the page is as long as that one, however long the list behind it is. */
+.dl[data-dl-open] {
+  overflow-y: clip;
+}
+
+/* ---------------------------------------------------------------- head */
+.dl-top {
+  display: grid;
+  grid-template: auto auto / auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 26px var(--pad) 0;
+}
+.dl-sign {
+  grid-row: 1 / 3;
+}
+/* The words under the title may run on beneath the search, so they stay on one line when the page is narrower. */
+.dl-title {
+  display: contents;
+}
+.dl-title h1 {
+  grid-area: 1 / 2;
+}
+.dl-facts-row {
+  grid-area: 2 / 2 / 3 / 4;
+}
+.dl-do {
+  grid-area: 1 / 3;
+}
+.dl-sign svg {
+  inline-size: 56px;
+  block-size: 56px;
+}
+.dl-sign:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.dl-sign g {
+  transform-box: view-box;
+  transform-origin: 12px 0;
+  transform: scaleX(var(--v));
+  transition: transform var(--calm-ms) var(--calm);
+}
+.dl-title h1 {
+  font: var(--t-h1);
+  letter-spacing: var(--track-h1);
+}
+.dl-facts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-block-size: 30px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.dl-facts-row > span:first-child {
+  margin-inline-end: 6px;
+}
+.dl-facts-row button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 30px;
+  padding-inline: 11px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+  color: var(--soft);
+  font: var(--t-seg);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    scale 150ms var(--out),
+    color 160ms ease-out,
+    background-color 160ms ease-out;
+}
+.dl-facts-row button::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+.dl-facts-row button[data-asks] {
+  background: var(--lit);
+  color: var(--tint-text);
+}
+.dl-facts-row button[aria-pressed='true'] {
+  background: var(--label);
+  color: var(--bg);
+}
+.dl-facts-row button:active {
+  scale: 0.97;
+}
+.dl-do {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.dl-find {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  inline-size: 232px;
+  min-block-size: 40px;
+  padding-inline: 14px 8px;
+  border-radius: var(--radius-capsule);
+  background: var(--sunk);
+  color: var(--soft);
+  cursor: text;
+  transition:
+    inline-size var(--quick-ms) var(--quick),
+    box-shadow 160ms ease-out;
+}
+.dl-find:has(input:focus),
+.dl-find[data-has] {
+  inline-size: 288px;
+}
+.dl-find:has(input:focus) {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--tint-fill) 70%, transparent);
+}
+.dl-find input {
+  flex: 1;
+  min-inline-size: 0;
+  background: none;
+  color: var(--label);
+  font: var(--t-body);
+  outline: none;
+}
+.dl-find input::placeholder {
+  color: var(--soft);
+}
+.dl-find kbd {
+  display: grid;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--label);
+  font: 500 13px/1 var(--font-latin);
+}
+.dl-find button {
+  display: grid;
+  place-items: center;
+  inline-size: 26px;
+  block-size: 26px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+.dl-by {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px var(--pad) 6px;
+}
+.dl-by[data-long] {
+  position: sticky;
+  inset-block-start: var(--bar, 56px);
+  z-index: 6;
+  padding-block: 14px;
+}
+.dl-by[data-long]::before {
+  content: '';
+  position: absolute;
+  inset: -16px 0 -22px;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 62%, transparent);
+  backdrop-filter: blur(18px);
+  /* It has no edge of its own, above or below. */
+  mask-image: linear-gradient(transparent, #000 20px, #000 64%, transparent);
+  pointer-events: none;
+}
+.dl-by[data-long] > .dl-find {
+  order: 3;
+  margin-inline-start: auto;
+}
+.dl-by[aria-busy] > p {
+  opacity: 0.6;
+  transition: opacity 200ms ease-out 180ms;
+}
+.dl-says-too,
+.dl-by[data-long] .dl-says {
+  display: none;
+}
+.dl-by[data-long] .dl-says-too {
+  display: inline;
+}
+.dl-by > p {
+  display: flex;
+  align-items: center;
+  gap: 2px 10px;
+  min-inline-size: 0;
+  color: var(--soft);
+  font: var(--t-tight);
+}
+.dl-by > p b {
+  color: var(--label);
+  font-weight: 600;
+}
+.dl-by > p > span:first-child {
+  animation: dl-in 260ms ease-out;
+}
+.dl-total {
+  flex: none;
+  color: var(--label);
+  font-weight: 600;
+}
+/* With the search beside it, the figure is the one that gives way. */
+.dl:not([data-phone]) .dl-by[data-long] .dl-total {
+  inline-size: min-content;
+  min-inline-size: 174px;
+}
+.dl-by[data-long] > .dl-find {
+  min-inline-size: 170px;
+}
+.dl-why {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+.dl-why::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+@keyframes dl-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ----------------------------------------------------------------- tip */
+.dl-tip-at {
+  position: relative;
+  display: inline-flex;
+}
+.dl-tip {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 50%;
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+  inline-size: max-content;
+  max-inline-size: 260px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  background: color-mix(
+    in oklab,
+    var(--tint-fill) 7%,
+    var(--bg-grouped-secondary)
+  );
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 14%, transparent),
+    0 12px 32px -8px rgb(0 0 0 / 0.42);
+  color: var(--label);
+  font: var(--t-help);
+  text-align: start;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  translate: -50% -4px;
+  scale: 0.96;
+  transform-origin: 50% 0;
+  transition:
+    opacity 110ms ease-out,
+    translate 160ms var(--out),
+    scale 160ms var(--out),
+    visibility 0s 160ms;
+}
+.dl-tip:dir(rtl) {
+  translate: 50% -4px;
+}
+.dl-tip[data-wide] {
+  gap: 10px;
+  max-inline-size: 320px;
+  padding: 14px 16px;
+}
+.dl-tip[data-on] {
+  opacity: 1;
+  visibility: visible;
+  translate: -50% 0;
+  scale: 1;
+  transition:
+    opacity 140ms ease-out,
+    translate 200ms var(--out),
+    scale 200ms var(--out);
+}
+.dl-tip[data-on]:dir(rtl) {
+  translate: 50% 0;
+}
+
+/* ---------------------------------------------------------------- list */
+.dl-list {
+  position: relative;
+  margin-block-start: 14px !important;
+}
+/* One or two stand in the middle of the page, not under its ceiling. */
+.dl-list[data-size='xl']:not([data-phone]) {
+  margin-block-start: max(
+    14px,
+    (100dvh - 250px - var(--rows) * var(--pitch)) * 0.36
+  ) !important;
+}
+.dl-list > li {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--pitch);
+  translate: 0 var(--y);
+  transition: translate var(--calm-ms) var(--calm);
+}
+.dl-list > li > button {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  color: var(--label);
+  text-align: start;
+  outline: none;
+  cursor: pointer;
+}
+.dl .dl-list > li > button:focus-visible {
+  outline: none;
+}
+.dl-who {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  /* A long name may use the light it stands on. */
+  max-inline-size: max(var(--name) + 4px, var(--wide, 0px));
+}
+.dl-who > span:last-child {
+  display: grid;
+  min-inline-size: 0;
+}
+.dl-list[data-size='xl'] .dl-who {
+  gap: 20px;
+}
+.dl-who .dl-facts {
+  margin-block-start: 4px;
+}
+.dl-list:not([data-phone]) .dl-who .dl-facts {
+  inline-size: 0;
+  overflow: visible;
+}
+.dl-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.dl-name bdi {
+  overflow: hidden;
+  font: 650 21px/30px var(--font-arabic);
+  letter-spacing: -0.012em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-list[data-size='xl'] .dl-name bdi {
+  font-size: 34px;
+  line-height: 46px;
+  letter-spacing: -0.022em;
+}
+.dl-list[data-size='l'] .dl-name bdi {
+  font-size: 27px;
+  line-height: 38px;
+  letter-spacing: -0.018em;
+}
+.dl-list[data-size='m'] .dl-name bdi {
+  font-size: 23px;
+  line-height: 32px;
+}
+.dl-list[data-size='xs'] .dl-name bdi {
+  font-size: 17px;
+  line-height: 26px;
+}
+.dl-list > li:is([data-kind='dark'], [data-kind='draft']) .dl-name bdi {
+  color: var(--soft);
+}
+.dl-list > li:is([data-kind='dark'], [data-kind='draft']) .wx-logo {
+  filter: saturate(0.35) brightness(0.86);
+}
+.dl-ask {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 24px;
+  padding-inline: 8px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in oklab, var(--tint-fill) 20%, transparent);
+  color: color-mix(in oklab, var(--tint-text) 74%, var(--label));
+  font: 650 13px/18px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+.dl-list[data-size='xl'] .dl-ask {
+  min-block-size: 30px;
+  padding-inline: 10px;
+  font-size: 15px;
+}
+.dl-fig {
+  --d: 1;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  translate: calc((var(--x) + 46px) * var(--d)) 0;
+  white-space: nowrap;
+}
+.dl-fig:dir(rtl) {
+  --d: -1;
+}
+.dl-said {
+  display: grid;
+}
+.dl-said > span {
+  grid-area: 1 / 1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.dl-said > [data-was] {
+  animation: dl-leave 90ms ease-in forwards;
+}
+.dl-said > [data-new] {
+  animation: dl-come 220ms var(--out) 80ms backwards;
+}
+@keyframes dl-leave {
+  to {
+    opacity: 0;
+    translate: 0 -5px;
+  }
+}
+@keyframes dl-come {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+.dl-list:not([data-laid]) :is(li, .dl-fig) {
+  transition: none !important;
+}
+.dl-list[data-first] .dl-fig {
+  animation: dl-in 420ms ease-out calc(240ms + var(--i) * 36ms) backwards;
+}
+.dl-fig b {
+  font: 600 20px/28px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+.dl-fig small {
+  color: color-mix(in oklab, var(--label) 80%, transparent);
+  font: var(--t-help);
+}
+.dl-list[data-size='xl'] .dl-fig b {
+  font-size: 30px;
+  line-height: 40px;
+  letter-spacing: -0.02em;
+}
+.dl-list[data-size='l'] .dl-fig b {
+  font-size: 25px;
+}
+.dl-list[data-size='xs'] .dl-fig b {
+  font-size: 16px;
+}
+.dl-fig[data-none] {
+  color: var(--soft);
+}
+.dl-list > li[data-passing] > button > :is(.dl-who, .dl-fig) {
+  opacity: 0;
+  transition:
+    translate var(--calm-ms) var(--calm),
+    opacity 80ms ease-out !important;
+}
+/* What is looked at is lit; the rest steps back a little. */
+.dl-list[data-hot] > li:not([data-hot]) > button > :is(.dl-who, .dl-fig) {
+  opacity: 0.78;
+  transition-duration: var(--calm-ms), 200ms;
+  transition-delay: 0ms;
+}
+.dl-list > li > button::before {
+  content: '';
+  position: absolute;
+  inset-block: 24%;
+  inset-inline-start: calc(var(--pad) - 16px);
+  inline-size: 3px;
+  border-radius: 3px;
+  background: var(--label);
+  opacity: 0;
+  scale: 1 0.3;
+  transition:
+    opacity 140ms ease-out,
+    scale 220ms var(--out);
+}
+.dl-list > li > button:focus-visible::before {
+  opacity: 1;
+  scale: 1;
+}
+.dl-list > li > button:active .dl-who {
+  scale: 0.992;
+}
+/* Already quiet, so they do not step back twice. */
+.dl-list[data-hot]
+  > li:is([data-kind='dark'], [data-kind='draft']):not([data-hot])
+  > button
+  > .dl-who {
+  opacity: 0.94;
+}
+/* What is looked at makes room under its name for the three things worth knowing. */
+.dl-list:not([data-size='xl'], [data-phone]) .dl-name,
+.dl-fig > * {
+  transition: translate 240ms var(--out);
+}
+.dl-list:not([data-size='xl'], [data-phone]) > li[data-hot] .dl-name {
+  translate: 0 -16px;
+}
+.dl-list[data-size='xs'] > li[data-hot] .dl-name {
+  translate: 0 -10px !important;
+}
+/* On a short sheet they would meet the figure, so it moves out until there is room for both. */
+.dl-list[data-size='xl']:not([data-phone]) .dl-fig > *,
+.dl-list:not([data-size='xl'], [data-phone]) > li[data-hot] .dl-fig > * {
+  translate: calc(var(--push, 0px) * var(--d)) 0;
+}
+.dl-list:not([data-size='xl'], [data-phone]) .dl-who .dl-facts {
+  position: absolute;
+  /* Clear of the bright line, so they read on every light. */
+  inset-block-start: calc(50% - 4px);
+  gap: 20px;
+  margin: 0;
+  font: var(--t-tight);
+}
+.dl-list[data-size='l'] .dl-who .dl-facts {
+  inset-block-start: calc(50% + 7px);
+}
+.dl-facts {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  color: var(--label);
+  font: var(--t-tight);
+  white-space: nowrap;
+}
+.dl-facts > span {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+}
+.dl-list > li[data-fits='1'] .dl-facts > span:nth-child(n + 2),
+.dl-list > li[data-fits='2'] .dl-facts > span:nth-child(n + 3) {
+  display: none !important;
+}
+.dl-facts > span[data-none] {
+  color: var(--soft);
+}
+.dl-facts svg {
+  flex: none;
+  opacity: 0.82;
+}
+.dl-list:not([data-size='xl'], [data-phone]) .dl-who .dl-facts > span {
+  animation: dl-lift 260ms var(--out) backwards;
+}
+.dl-list:not([data-size='xl'], [data-phone])
+  .dl-who
+  .dl-facts
+  > span:nth-child(2) {
+  animation-delay: 34ms;
+}
+.dl-list:not([data-size='xl'], [data-phone])
+  .dl-who
+  .dl-facts
+  > span:nth-child(3) {
+  animation-delay: 60ms;
+}
+@keyframes dl-lift {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    translate: 0 5px;
+  }
+}
+.dl-face {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--z);
+  block-size: var(--z);
+  border-radius: 50%;
+  background: linear-gradient(
+    165deg in oklab,
+    color-mix(in oklab, var(--tint-fill) 34%, var(--bg-grouped-secondary)),
+    color-mix(in oklab, var(--tint-fill) 18%, var(--bg-grouped-secondary))
+  );
+  color: var(--label);
+  font: 650 calc(var(--z) * 0.42) / 1 var(--font-arabic);
+  font-style: normal;
+}
+.dl-face[data-none] {
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+  color: var(--soft);
+}
+.dl-pie {
+  flex: none;
+}
+.dl-pie circle:first-child {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.7;
+  opacity: 0.55;
+}
+.dl-pie circle:last-child {
+  fill: none;
+  stroke: currentcolor;
+  transition: stroke-dasharray 200ms ease-out;
+}
+.dl-list > li[data-out] {
+  pointer-events: none;
+}
+.dl-list > li[data-out] > button {
+  opacity: 0;
+  filter: blur(4px);
+  transition:
+    opacity 180ms ease-out,
+    filter 180ms ease-out;
+}
+@starting-style {
+  .dl-list > li[data-out] > button {
+    opacity: 1;
+    filter: none;
+  }
+}
+.dl-none {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 60px var(--pad);
+  color: var(--soft);
+  font: var(--t-section);
+}
+.dl-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px var(--pad) 0;
+  color: var(--soft);
+  font: var(--t-tight);
+}
+/* How far down a long list this is. */
+.dl-where {
+  position: sticky;
+  inset-block-end: 22px;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.dl-where span {
+  padding: 6px 14px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--bg-grouped-secondary) 78%, transparent);
+  backdrop-filter: blur(14px);
+  color: var(--soft);
+  font: var(--t-help);
+  font-variant-numeric: tabular-nums;
+}
+.dl-where span:empty {
+  display: none;
+}
+.dl[data-dl-open] .dl-where {
+  visibility: hidden;
+}
+/* ------------------------------------------------------- opening one */
+/* The words of the list step out and come back; the light behind them never stops being there. */
+.dl-home > :not(.dl-list),
+.dl-list > li > button > * {
+  transition: opacity 300ms ease-out 90ms;
+}
+.dl-list .dl-fig {
+  transition:
+    translate var(--calm-ms) var(--calm),
+    opacity 300ms ease-out 90ms;
+}
+/* A name on its way back passes these, so they wait until it has gone by. */
+.dl-home:has(li[data-land]) .dl-by,
+.dl-list > li:has(~ li[data-land]) > button > .dl-who {
+  transition: opacity 220ms ease-out 520ms;
+}
+/* On its way. */
+.dl-list > li[data-kind='hole'] > i {
+  position: absolute;
+  inset-block-start: calc(50% - 7px);
+  inset-inline-start: calc(var(--pad) + 42px);
+  inline-size: calc(110px + var(--i) * 14px);
+  block-size: 14px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+}
+/* Named one by one: "everything in it" would be worked out for every element of the page, in the first frame of the movement. */
+.dl[data-dl-open]
+  .dl-home
+  > :is(.dl-top, .dl-by, .dl-note, .dl-none, .dl-first, .dl-where),
+.dl[data-dl-open] .dl-list > li > button > :is(.dl-who, .dl-fig) {
+  opacity: 0;
+  transition-duration: 150ms;
+  transition-delay: 0ms;
+}
+/* The name itself is the one thing that is never gone: it is either here or there. */
+.dl-list > li[data-gone] > button > .dl-who,
+.dl-list > li[data-land] > button > .dl-who {
+  transition: none !important;
+}
+.dl-list > li[data-land] {
+  z-index: 2;
+}
+.dl-in {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  min-block-size: calc(100dvh - 56px);
+  /* Whatever waits to be saved never covers the end of the page. */
+  padding-block-end: calc(max(72px, var(--dock, 0px)) + 68px);
+}
+/* What the keyboard reaches is never left under the save bar. */
+.dl-in :is(button, input, a) {
+  scroll-margin-block: 80px calc(var(--dock, 0px) + 60px);
+}
+.dl-shade {
+  position: fixed !important;
+  inset: auto;
+  z-index: 3;
+  overflow: hidden;
+  margin: 0 !important;
+  pointer-events: none;
+}
+.dl-shade,
+.dl-shade * {
+  animation: none !important;
+}
+.dl-gone.dl-parts h3 {
+  visibility: hidden;
+}
+.dl-ghost .dl-who-in {
+  visibility: hidden;
+}
+.dl-in-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 26px var(--pad) 0;
+}
+.dl-in-top > :not(.dl-who-in),
+.dl-who-in p,
+.dl-in-body > * {
+  animation: dl-arrive 420ms var(--out) 110ms backwards;
+}
+.dl-in-body > .dl-parts {
+  animation: none;
+}
+/* What is under it arrives as the light gets there. */
+.dl-in:not([data-turn]) .dl-part {
+  animation: dl-arrive 420ms var(--out) backwards;
+}
+.dl-in:not([data-turn]) .dl-part:nth-child(1) {
+  animation-delay: 130ms;
+}
+.dl-in:not([data-turn]) .dl-part:nth-child(2) {
+  animation-delay: 180ms;
+}
+.dl-in:not([data-turn]) .dl-part:nth-child(3) {
+  animation-delay: 230ms;
+}
+.dl-in:not([data-turn]) .dl-part:nth-child(4) {
+  animation-delay: 270ms;
+}
+/* The next one: nothing that stays the same moves. */
+.dl-in[data-turn] :is(.dl-in-top > *, .dl-who-in p, .dl-in-body > *) {
+  animation: none;
+}
+.dl-in[data-turn] .dl-swap.dl-swap {
+  animation: dl-swap 240ms var(--out) 100ms backwards;
+}
+@keyframes dl-swap {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--way, 0) * 14px);
+  }
+}
+/* The name passes here on its way up, so what stands on its way waits until it has gone by. */
+.dl-in[data-from]:not([data-turn])
+  :is(
+    .dl-earned,
+    .dl-who-in p,
+    .dl-share,
+    .dl-room,
+    .dl-edge,
+    .dl-line,
+    .dl-stops
+  ) {
+  animation: dl-in 300ms ease-out 340ms backwards;
+}
+.dl-in[data-from]:not([data-turn]) .dl-in-do {
+  animation: dl-in 260ms ease-out 380ms backwards;
+}
+@keyframes dl-arrive {
+  from {
+    opacity: 0;
+    translate: 0 9px;
+  }
+}
+.dl-back,
+.dl-dots3,
+.dl-step button {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 14px;
+  background: var(--sunk);
+  color: var(--label);
+  transition:
+    scale 150ms var(--out),
+    background-color 150ms ease-out,
+    color 150ms ease-out;
+}
+.dl-back:active,
+.dl-dots3:active,
+.dl-step button:active:not(:disabled) {
+  scale: 0.95;
+}
+.dl-who-in {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 18px;
+  min-inline-size: 0;
+}
+.dl-who-in > div {
+  min-inline-size: 0;
+}
+.dl-who-in h2,
+.dl .dl-who-in h2:focus-visible {
+  overflow: visible;
+  outline: none;
+}
+.dl-who-in h2 bdi {
+  display: inline-block;
+  overflow: hidden;
+  max-inline-size: 100%;
+  font: 700 38px/50px var(--font-arabic);
+  letter-spacing: -0.024em;
+  text-overflow: ellipsis;
+  vertical-align: top;
+  white-space: nowrap;
+  overflow-clip-margin: 6px;
+}
+/* Opened, a long name is said whole. */
+.dl-who-in h2[data-long] bdi {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 28px;
+  line-height: 36px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.dl-who-in p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+  color: var(--soft);
+  font: var(--t-tight);
+}
+.dl-who-in p bdi {
+  font-family: var(--font-latin);
+}
+.dl-ask-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 28px;
+  padding-inline: 10px;
+  border-radius: var(--radius-capsule);
+  background: var(--lit);
+  color: var(--tint-text);
+  font: var(--t-seg);
+  text-decoration: none;
+}
+.dl-in-do {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+}
+.dl-step {
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--sunk);
+}
+.dl-step button {
+  flex: none;
+  border-radius: 0;
+  background: none;
+}
+.dl-step button:disabled {
+  color: var(--label-3);
+}
+.dl-more {
+  position: relative;
+}
+.dl-dots3 {
+  border-radius: 50%;
+}
+.dl-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 20;
+  display: grid;
+  inline-size: 236px;
+  padding: 7px;
+  border-radius: 20px;
+  background: color-mix(
+    in oklab,
+    var(--tint-fill) 6%,
+    var(--bg-grouped-secondary)
+  );
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 14%, transparent),
+    0 24px 60px -18px rgb(0 0 0 / 0.55);
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.9;
+  transform-origin: calc(50% + 98px * var(--e, 1)) -20px;
+  interpolate-size: allow-keywords;
+  transition:
+    opacity 120ms ease-out,
+    scale 160ms var(--out),
+    inline-size var(--quick-ms) var(--quick),
+    visibility 0s 160ms;
+}
+.dl-menu:dir(rtl) {
+  --e: -1;
+}
+.dl-menu[data-on] {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 140ms ease-out,
+    scale 240ms var(--out),
+    inline-size var(--quick-ms) var(--quick);
+}
+.dl-menu[data-ask] {
+  inline-size: 320px;
+}
+.dl-menu > :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-block-size: 42px;
+  padding-inline: 12px;
+  border-radius: 13px;
+  color: var(--label);
+  font: var(--t-body);
+  text-align: start;
+  text-decoration: none;
+}
+.dl-menu hr {
+  block-size: 6px;
+  border: 0;
+}
+.dl-sure {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px 9px;
+  color: var(--soft);
+  font: var(--t-tight);
+  animation: dl-in 200ms ease-out;
+}
+.dl-sure [data-bad],
+.dl-sure[data-bad] {
+  color: var(--sys-red-text);
+}
+.dl-sure b {
+  color: var(--label);
+  font: var(--t-panel);
+}
+.dl-sure > span:last-child {
+  display: flex;
+  gap: 6px;
+  margin-block-start: 6px;
+}
+.dl-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 36px;
+  padding-inline: 13px;
+  border-radius: var(--radius-capsule);
+  color: var(--soft);
+  font: var(--t-label);
+  white-space: nowrap;
+  transition:
+    scale 150ms var(--out),
+    color 150ms ease-out,
+    background-color 150ms ease-out;
+}
+.dl-quiet:active {
+  scale: 0.97;
+}
+
+.dl-warm {
+  position: fixed;
+  inset: 60px 0 0;
+  overflow: hidden;
+  /* Not zero: it has to be drawn for the drawing to be ready. */
+  opacity: 0.004;
+  pointer-events: none;
+}
+
+/* The others, at the side the light comes from. */
+.dl-spine {
+  position: absolute;
+  inset-inline-start: 0;
+  z-index: 3;
+  display: grid;
+  inline-size: 72px;
+  animation: dl-in 300ms ease-out 260ms backwards;
+}
+.dl-spine button {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  outline-offset: -3px;
+}
+.dl-spine button[aria-current] i {
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 14px;
+  inline-size: 30px;
+  border-radius: 3px;
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--tint-fill) 20%, transparent),
+    var(--tint-fill)
+  );
+}
+.dl-spine button[aria-current] i:dir(rtl) {
+  background: linear-gradient(
+    to left,
+    color-mix(in oklab, var(--tint-fill) 20%, transparent),
+    var(--tint-fill)
+  );
+}
+/* It opens towards the page, whichever way the name itself is written. */
+.dl-spine span {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 74px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: color-mix(
+    in oklab,
+    var(--tint-fill) 7%,
+    var(--bg-grouped-secondary)
+  );
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 14%, transparent),
+    0 12px 32px -8px rgb(0 0 0 / 0.42);
+  color: var(--label);
+  font: var(--t-seg);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  translate: 0 -50%;
+  transition: opacity 90ms ease-out;
+}
+
+/* --------------------------------------------------------- the light */
+.dl-stage {
+  --d: 1;
+  position: relative;
+  block-size: clamp(262px, 29dvh, 310px);
+  user-select: none;
+}
+.dl-stage:dir(rtl) {
+  --d: -1;
+}
+.dl-earned {
+  position: absolute;
+  inset-block-start: 18px;
+  inset-inline-start: var(--inset);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.dl-earned b {
+  color: var(--label);
+  font-weight: 600;
+}
+.dl-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+}
+.dl-share,
+.dl-room {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+:is(.dl-share, .dl-room) > span:last-child {
+  display: grid;
+  justify-items: start;
+  color: var(--label);
+  font: var(--t-label);
+}
+:is(.dl-share, .dl-room) small {
+  color: color-mix(in oklab, var(--label) 84%, transparent);
+  font: var(--t-tight);
+}
+.dl-share {
+  inset-block-start: calc(var(--base) - var(--hem) - 12px);
+  inset-inline-start: var(--inset);
+  translate: 0 -100%;
+}
+.dl-room {
+  inset-block-start: calc(var(--base) - 34px);
+  inset-inline-start: 0;
+  translate: calc(var(--block) * var(--d)) -100%;
+  transition: translate var(--quick-ms) var(--quick);
+}
+.dl-stage[data-hand] .dl-room {
+  transition: none;
+}
+.dl-room[data-low] small {
+  color: var(--sys-red-text);
+}
+.dl-mixed {
+  max-inline-size: 300px;
+  white-space: normal;
+}
+.dl-num {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  border-radius: 14px;
+  color: var(--label);
+  font: 700 56px/66px var(--font-latin);
+  letter-spacing: -0.035em;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.dl-num > span {
+  display: inline-grid;
+}
+.dl-num > span::after {
+  content: attr(data-v);
+  grid-area: 1 / 1;
+  font-variant-numeric: tabular-nums;
+  visibility: hidden;
+  white-space: pre;
+}
+.dl-num input {
+  grid-area: 1 / 1;
+  inline-size: 0;
+  min-inline-size: calc(100% + 0.06em);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: inherit;
+  cursor: inherit;
+}
+.dl .dl-num input::selection {
+  background: transparent;
+  color: color-mix(in oklab, var(--tint-text) 82%, var(--label));
+}
+/* Its own line lights up under it; a box around it says nothing more. */
+.dl .dl-num input:is(:focus, :focus-visible) {
+  outline: none;
+  cursor: text;
+}
+.dl-num i {
+  margin-inline-start: 3px;
+  color: color-mix(in oklab, var(--label) 88%, transparent);
+  font-size: 0.56em;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.dl-num::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 3px;
+  block-size: 2.5px;
+  border-radius: 3px;
+  background: var(--tint-fill);
+  opacity: 0;
+  scale: 0.2 1;
+  transition:
+    opacity 130ms ease-out,
+    scale 240ms var(--out);
+}
+.dl-num:has(input:focus)::after,
+.dl-num[data-scrub]::after {
+  opacity: 1;
+  scale: 1;
+}
+.dl-num[data-bad] {
+  color: var(--sys-red-text);
+}
+.dl-num[data-bad]::after {
+  background: var(--sys-red-text);
+}
+.dl-endless {
+  display: grid;
+  place-items: center;
+  min-block-size: 66px;
+  color: var(--label);
+}
+.dl-edge,
+.dl-line {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  outline: none;
+  touch-action: none;
+}
+.dl-edge {
+  inset-block-start: calc(var(--base) - 128px);
+  inset-inline-start: 0;
+  inline-size: 60px;
+  block-size: 128px;
+  grid-auto-flow: column;
+  justify-content: center;
+  gap: 4px;
+  translate: calc((var(--edge) - 40px) * var(--d)) 0;
+  cursor: ew-resize;
+  transition: translate var(--quick-ms) var(--quick);
+}
+.dl-line {
+  inset-block-start: calc(var(--base) - var(--hem) - 28px);
+  inset-inline-start: 0;
+  inline-size: 110px;
+  block-size: 56px;
+  align-content: center;
+  gap: 2px;
+  translate: calc(var(--line) * var(--d)) 0;
+  cursor: ns-resize;
+  transition: translate var(--quick-ms) var(--quick);
+}
+.dl-stage[data-hand] :is(.dl-edge, .dl-line) {
+  transition: none;
+}
+:is(.dl-edge, .dl-line) i {
+  border-radius: 6px;
+  background: var(--grip);
+  box-shadow: var(--grip-edge);
+  transition:
+    scale 200ms var(--out),
+    box-shadow 200ms ease-out;
+}
+:is(.dl-edge, .dl-line) svg {
+  color: var(--label);
+  opacity: 0.5;
+  transition:
+    opacity 160ms ease-out,
+    translate 220ms var(--out);
+}
+/* No limit: nothing stands in the light. What can be pulled in from the far end is only hinted at. */
+.dl-stage[data-endless] .dl-edge:not(:hover, :active, :focus-visible) i {
+  opacity: 0.45;
+  scale: 0.8 0.62;
+}
+.dl-edge i {
+  inline-size: 5px;
+  block-size: 58px;
+}
+.dl-line i {
+  inline-size: 52px;
+  block-size: 5px;
+}
+.dl-edge:is(:active, :focus-visible) i {
+  scale: 1.3 1.1;
+}
+.dl-line:is(:active, :focus-visible) i {
+  scale: 1.1 1.3;
+}
+:is(.dl-edge, .dl-line):is(:active, :focus-visible) svg {
+  opacity: 1;
+}
+.dl-edge:is(:active, :focus-visible) svg:first-child {
+  translate: -3px 0;
+}
+.dl-edge:is(:active, :focus-visible) svg:last-child {
+  translate: 3px 0;
+}
+.dl-line:is(:active, :focus-visible) svg:first-child {
+  translate: 0 -2px;
+}
+.dl-line:is(:active, :focus-visible) svg:last-child {
+  translate: 0 2px;
+}
+:is(.dl-edge, .dl-line):focus-visible i {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--tint-fill) 60%, transparent);
+}
+.dl-stops {
+  position: absolute;
+  inset-block-start: calc(var(--base) + 8px);
+  inset-inline: 0;
+}
+.dl-stops button {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  min-block-size: 38px;
+  padding: 8px 11px 0;
+  border-radius: 12px;
+  color: var(--soft);
+  font: var(--t-seg);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  translate: calc((var(--at) - 50%) * var(--d)) 0;
+  transition:
+    color 150ms ease-out,
+    translate var(--quick-ms) var(--quick);
+}
+.dl-stops button::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: calc(50% - 1px);
+  inline-size: 2px;
+  block-size: 7px;
+  border-radius: 2px;
+  background: currentcolor;
+  opacity: 0.55;
+  transform-origin: 50% 0;
+  transition:
+    scale 200ms var(--out),
+    opacity 150ms ease-out;
+}
+.dl-stops button[data-end]::before {
+  inline-size: 22px;
+  block-size: 2px;
+  inset-inline-start: calc(50% - 11px);
+  inset-block-start: 4px;
+  background: linear-gradient(to left, transparent, currentcolor);
+}
+.dl-stops button[data-end]:dir(ltr)::before {
+  background: linear-gradient(to right, transparent, currentcolor);
+}
+.dl-stops button[data-own] {
+  font-weight: 650;
+}
+.dl-stops button[aria-pressed='true'] {
+  color: var(--label);
+}
+.dl-stops button[aria-pressed='true']::before {
+  background: var(--tint-fill);
+  opacity: 1;
+  scale: 1.5 1.3;
+}
+
+/* --------------------------------------------------------- its parts */
+.dl-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 44px clamp(40px, 5vw, 88px);
+  padding: 26px var(--pad) 0 0;
+  padding-inline: var(--inset) var(--pad);
+}
+.dl-part {
+  min-inline-size: 0;
+}
+.dl-part h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-block-end: 14px;
+  color: var(--label);
+  font: var(--t-panel);
+}
+.dl-part h3 small {
+  color: var(--soft);
+  font: var(--t-tight);
+}
+.dl-hint {
+  min-block-size: 22px;
+  margin-block-start: 10px !important;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.dl-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--quick-ms) var(--quick),
+    opacity 170ms ease-out;
+}
+.dl-fold[data-on] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.dl-fold > div {
+  overflow: hidden;
+  min-block-size: 0;
+  margin-inline: -12px;
+  padding-inline: 12px;
+}
+
+/* packages */
+.dl-packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 12px;
+}
+/* As wide as they are long. A few more than fit give way a little before one of them has to start a row alone. */
+.dl-packs > div {
+  display: grid;
+  flex: 0 1 calc(100px + var(--m, 1) * 27px);
+  min-inline-size: calc(92px + var(--m, 1) * 15px);
+  transition:
+    flex-basis var(--quick-ms) var(--quick),
+    min-inline-size var(--quick-ms) var(--quick);
+}
+.dl-packs button {
+  --way: to left;
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: 1px;
+  inline-size: 100%;
+  min-block-size: 152px;
+  padding: 12px 12px calc(var(--cut, 2px) + 13px);
+  border-radius: 14px;
+  color: var(--label);
+  text-align: start;
+  isolation: isolate;
+  transition: scale 160ms var(--out);
+}
+.dl-packs button:dir(ltr) {
+  --way: to right;
+}
+/* The same sheet as in the list: it glows where it ends, climbs from its hem and is gone at the top and behind. */
+.dl-packs button::before,
+.dl-packs button::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.dl-packs button::before {
+  inset: 0 -4px 0 0;
+  border-start-end-radius: 92% 100%;
+  background: linear-gradient(
+    to top in oklab,
+    color-mix(in oklab, var(--glow) 62%, transparent),
+    color-mix(in oklab, var(--glow) 24%, transparent) 36%,
+    color-mix(in oklab, var(--glow) 7%, transparent) 70%,
+    transparent 94%
+  );
+  mask-image: linear-gradient(
+    var(--way),
+    rgb(0 0 0 / 0.28),
+    rgb(0 0 0 / 0.62) 45%,
+    #000 82%,
+    rgb(0 0 0 / 0.4) 95%,
+    transparent
+  );
+  opacity: 0.76;
+  transition: opacity 220ms ease-out;
+}
+.dl-packs button::after {
+  inset: auto -4px -1px 0;
+  block-size: var(--cut, 0);
+  border-radius: 4px;
+  background: linear-gradient(
+    var(--way) in oklab,
+    color-mix(in oklab, var(--glow) 34%, transparent),
+    var(--glow) 62%,
+    color-mix(in oklab, #fff 46%, var(--glow)) 90%,
+    transparent
+  );
+  transition:
+    block-size 90ms ease-out,
+    opacity 200ms ease-out;
+}
+.dl-packs button[aria-expanded='true']::before {
+  opacity: 1.5;
+}
+.dl-packs button:active {
+  scale: 0.985;
+}
+.dl-pack-name {
+  display: grid;
+  align-self: start;
+  min-inline-size: 0;
+  contain: inline-size;
+}
+.dl-pack-name bdi {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: 600 15px/21px var(--font-arabic);
+  overflow-wrap: anywhere;
+}
+.dl-pack-name small,
+.dl-pack-sum small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.dl-pack-sum {
+  justify-self: start;
+  white-space: nowrap;
+}
+.dl-pack-sum b {
+  font: 700 23px/30px var(--font-latin);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.dl-pack-cut {
+  color: var(--tint-text);
+  font: 600 13px/18px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dl-packs button[data-bad] .dl-pack-sum {
+  color: var(--sys-red-text);
+}
+/* In a row it is as high as the others; on a row of its own it is only a line. */
+.dl-packs [data-add] {
+  flex: 1 0 98px;
+  min-inline-size: 98px;
+  max-inline-size: 240px;
+}
+.dl-packs [data-add]:not([data-first]) button {
+  min-block-size: 58px;
+}
+.dl-packs [data-add][data-first] {
+  flex: 0 0 auto;
+}
+.dl-packs button[data-fresh] {
+  color: var(--soft);
+}
+.dl-pack-name em {
+  margin-inline-start: 7px;
+  padding: 1px 7px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in oklab, var(--tint-fill) 22%, transparent);
+  color: var(--label);
+  font-style: normal;
+}
+.dl-packs [data-add] button {
+  --glow: var(--label);
+  align-content: center;
+  justify-items: start;
+  gap: 10px;
+  color: var(--soft);
+}
+.dl-packs [data-add] button::before {
+  opacity: 0.16;
+}
+.dl-packs [data-add] button::after {
+  content: none;
+}
+.dl-packs [data-add] b {
+  display: block;
+  color: var(--label);
+  font: var(--t-label);
+}
+.dl-packs [data-add] small {
+  font: var(--t-help);
+}
+.dl-take {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: 14px !important;
+  color: var(--soft);
+  font: var(--t-tight);
+}
+.dl-take span {
+  margin-inline-end: 6px;
+}
+.dl-take button {
+  min-block-size: 34px;
+  padding-inline: 12px;
+  border-radius: var(--radius-capsule);
+  background: var(--sunk);
+  color: var(--label);
+  font: var(--t-seg);
+}
+.dl-pack-edit {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  margin-block-start: 16px;
+  padding: 20px 22px;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      130% 170px at 100% 0,
+      color-mix(in oklab, var(--tint-fill) 13%, transparent),
+      transparent 72%
+    ),
+    var(--card);
+  box-shadow: var(--lift);
+}
+.dl-pack-edit:dir(ltr) {
+  background:
+    radial-gradient(
+      130% 170px at 0 0,
+      color-mix(in oklab, var(--tint-fill) 13%, transparent),
+      transparent 72%
+    ),
+    var(--card);
+}
+.dl-pack-names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.dl-pack-names label {
+  display: grid;
+  gap: 5px;
+  min-inline-size: 0;
+}
+.dl-label,
+.dl-pack-names label > span {
+  color: var(--soft);
+  font: var(--t-help);
+}
+/* What can be typed in looks like it. */
+.dl-well {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 50px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  background: var(--sunk);
+  transition: box-shadow 150ms ease-out;
+}
+.dl-well:has(input:focus) {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--tint-fill) 72%, transparent);
+}
+.dl-well .dl-num::after {
+  content: none;
+}
+.dl-pack-names input,
+.dl-mail input,
+.dl-owner-find input {
+  min-inline-size: 0;
+  background: none;
+  color: var(--label);
+  outline: none;
+}
+.dl-pack-names input {
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  background: var(--sunk);
+  font: 600 17px/26px var(--font-arabic);
+  transition: box-shadow 150ms ease-out;
+}
+.dl-pack-names input:focus,
+.dl-owner-find label:has(input:focus),
+.dl-hex:has(input:focus) {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--tint-fill) 72%, transparent);
+}
+.dl-pack-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 28px;
+}
+.dl-pack-price {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: 5px 12px;
+}
+.dl-pack-price > .dl-label {
+  grid-column: 1 / -1;
+}
+.dl-pack-price .dl-num {
+  font-size: 32px;
+  line-height: 42px;
+}
+.dl-pack-price .dl-num input::placeholder,
+.dl-seats-set .dl-num input::placeholder {
+  color: var(--soft);
+}
+.dl-pack-long {
+  display: inline-grid;
+  gap: 5px;
+}
+.dl-pack-long > span:last-child {
+  display: inline-flex;
+  align-items: end;
+  gap: 3px;
+  min-block-size: 50px;
+}
+.dl-pack-long button {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  inline-size: 38px;
+  padding-block: 4px 5px;
+  border-radius: 10px;
+  color: var(--soft);
+  font: 600 14px/18px var(--font-latin);
+}
+.dl-pack-long button i {
+  inline-size: calc(var(--m) * 8px);
+  block-size: 16px;
+  border-radius: 2px;
+  border-start-end-radius: 9px 12px;
+  background: linear-gradient(to top, currentcolor, transparent 130%);
+  opacity: 0.6;
+}
+.dl-pack-long button[aria-checked='true'] {
+  background: color-mix(in oklab, var(--tint-fill) 20%, transparent);
+  color: var(--tint-text);
+}
+.dl-pack-long button[aria-checked='true'] i {
+  opacity: 1;
+}
+.dl-pack-long small {
+  align-self: center;
+  margin-inline-start: 8px;
+  color: var(--soft);
+  font: var(--t-tight);
+}
+.dl-pack-end {
+  display: inline-flex;
+  align-items: center;
+  align-self: end;
+  gap: 6px;
+  min-block-size: 50px;
+  margin-inline-start: auto;
+}
+.dl-pack-edit .dl-hint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 !important;
+}
+.dl-hint a {
+  border-radius: 6px;
+  color: var(--tint-text);
+}
+.dl-lost {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 40px var(--inset);
+  color: var(--soft);
+  font: var(--t-body);
+}
+/* The place of what is on its way. */
+.dl-later {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dl-later i {
+  inline-size: calc(118px + var(--i) * 16px);
+  block-size: 44px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--label) 5%, transparent);
+  animation: dl-breathe 1.6s ease-in-out calc(var(--i) * 120ms + 300ms) infinite
+    alternate;
+}
+.dl-a .dl-later i {
+  block-size: 152px;
+}
+
+/* people */
+.dl-owner {
+  margin-block-end: 24px;
+}
+.dl-owner-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  animation: dl-in 240ms ease-out;
+}
+.dl-owner-top > div {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+.dl-owner-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  justify-self: start;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--label);
+  font: 650 20px/30px var(--font-arabic) !important;
+  overflow-wrap: anywhere;
+}
+.dl-owner-name[data-none] {
+  color: var(--soft);
+}
+.dl-owner-top small,
+.dl-mail small,
+.dl-logo small {
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-help);
+  text-overflow: ellipsis;
+}
+.dl-mail {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  align-items: center;
+  gap: 6px 8px;
+  margin-block-start: 12px;
+  color: var(--soft);
+}
+.dl-mail input:focus {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--tint-fill) 72%, transparent);
+}
+.dl-invite,
+.dl-next {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-block-start: 12px !important;
+  padding: 9px 9px 9px 15px;
+  padding-inline: 15px 9px;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--tint-fill) 9%, transparent);
+  color: var(--label);
+  font: var(--t-tight);
+}
+.dl-invite > svg {
+  flex: none;
+  color: var(--tint-text);
+}
+.dl-invite[data-bad] > svg {
+  color: var(--sys-orange-text, var(--sys-red-text));
+}
+.dl-invite > span {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+.dl-invite b {
+  font: var(--t-label);
+}
+.dl-invite small {
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-help);
+  text-overflow: ellipsis;
+}
+.dl-next {
+  padding-inline: 9px;
+  background: var(--sunk);
+}
+.dl-next bdi {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-mail input {
+  min-block-size: 42px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  background: var(--sunk);
+  font: 500 16px/24px var(--font-arabic);
+  text-align: start;
+}
+.dl-mail small {
+  grid-column: 1 / -1;
+  padding-inline: 4px;
+}
+.dl-owner-find {
+  display: grid;
+  gap: 10px;
+  padding-block: 14px 4px;
+}
+.dl-owner-find label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  padding-inline: 14px;
+  border-radius: 14px;
+  background: var(--sunk);
+  color: var(--soft);
+  transition: box-shadow 150ms ease-out;
+}
+.dl-owner-find input {
+  flex: 1;
+  font: var(--t-body);
+}
+.dl-owner-find > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dl-owner-find button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 100%;
+  min-block-size: 46px;
+  padding-inline: 8px 15px;
+  border-radius: 16px;
+  background: var(--sunk);
+  color: var(--label);
+  font: var(--t-seg);
+  text-align: start;
+}
+.dl-owner-find button > span {
+  display: grid;
+  min-inline-size: 0;
+}
+.dl-owner-find button small {
+  overflow: hidden;
+  max-inline-size: 220px;
+  color: var(--soft);
+  font: var(--t-help);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-owner-find button[data-new] {
+  padding-inline: 13px;
+  background: var(--lit);
+  color: var(--tint-text);
+}
+.dl-seats {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 50px;
+}
+.dl-seats-name {
+  color: var(--soft);
+  font: var(--t-tight);
+}
+.dl-seats-row {
+  display: flex;
+  /* Whoever does not fit is left out whole, never cut in half. */
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  block-size: 28px;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.dl-seats-row > i {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 20%, transparent);
+  animation: dl-seat 260ms var(--out);
+}
+@keyframes dl-seat {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+.dl-seats-row[data-endless] {
+  mask-image: linear-gradient(to left, #000 20%, transparent 92%);
+}
+.dl-seats-row[data-endless]:dir(ltr) {
+  mask-image: linear-gradient(to right, #000 20%, transparent 92%);
+}
+.dl-seats-set {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.dl-seats-set > button:not(.dl-quiet) {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  color: var(--soft);
+}
+.dl-seats-set > button:disabled {
+  color: var(--label-3);
+}
+.dl-seats-set > .dl-quiet {
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+  cursor: pointer;
+}
+.dl-seats-set > button[aria-pressed='true'] {
+  color: var(--tint-text);
+}
+.dl-seats-low {
+  grid-column: 1 / -1;
+  color: var(--sys-red-text);
+  font: var(--t-help);
+}
+.dl-seats-set .dl-num {
+  justify-content: center;
+  min-inline-size: 34px;
+  font-size: 20px;
+  line-height: 30px;
+  letter-spacing: -0.01em;
+}
+
+/* features */
+.dl-uses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 12px;
+}
+.dl-uses > div {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.dl-uses > [data-alone] {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  max-inline-size: 520px;
+  margin-block-start: 10px;
+}
+.dl-uses > div > span {
+  display: flex;
+  align-items: center;
+  padding-inline-start: 18px;
+}
+.dl-uses svg path {
+  fill: none;
+}
+.dl-uses > div > span > svg {
+  flex: none;
+  margin-block-start: -14px;
+}
+.dl-uses > div > span > svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+.dl-uses > div > span > svg path {
+  stroke: color-mix(in oklab, var(--tint-text) 78%, transparent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 44;
+  transition:
+    stroke-dashoffset 320ms var(--out),
+    stroke 200ms ease-out;
+}
+.dl-uses > div > span[data-off] > svg path {
+  stroke: color-mix(in srgb, var(--label) 30%, transparent);
+  stroke-dashoffset: 30;
+}
+.dl-uses button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 42px;
+  padding-inline: 13px 16px;
+  border-radius: 15px;
+  background: color-mix(in oklab, var(--tint-fill) 17%, transparent);
+  color: var(--label);
+  font: var(--t-seg);
+  white-space: nowrap;
+  transition:
+    scale 150ms var(--out),
+    background-color 240ms ease-out,
+    color 240ms ease-out;
+}
+.dl-uses button svg {
+  color: var(--tint-text);
+  transition: color 240ms ease-out;
+}
+.dl-uses button[aria-checked='false'] {
+  background: color-mix(in srgb, var(--label) 5%, transparent);
+  color: var(--soft);
+}
+.dl-uses button[aria-checked='false'] svg {
+  color: var(--soft);
+  opacity: 0.7;
+}
+.dl-uses button span {
+  background: linear-gradient(currentcolor, currentcolor) no-repeat 100% 54% / 0
+    1.5px;
+  transition: background-size 260ms var(--out);
+}
+.dl-uses button[aria-checked='false'] span {
+  background-size: 100% 1.5px;
+}
+.dl-uses button:active {
+  scale: 0.97;
+}
+
+/* look */
+.dl-look {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: start;
+  gap: 26px;
+}
+.dl-mini {
+  --paper: var(--paper-l);
+  --ink: #0b0c0e;
+  --go: var(--go-l);
+  --on: var(--on-l);
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 26px 16px 18px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--label) 11%, transparent),
+    0 30px 60px -34px color-mix(in oklab, var(--glow) 90%, transparent);
+  background: var(--paper);
+  color: var(--ink);
+  transition:
+    background-color 300ms ease-out,
+    border-radius 300ms var(--out);
+}
+:root[data-theme='dark'] .dl-mini {
+  --paper: var(--paper-d);
+  --ink: #fff;
+  --go: var(--go-d);
+  --on: var(--on-d);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .dl-mini {
+    --paper: var(--paper-d);
+    --ink: #fff;
+    --go: var(--go-d);
+    --on: var(--on-d);
+  }
+}
+.dl-mini bdi {
+  overflow: hidden;
+  max-inline-size: 100%;
+  margin-block-start: 8px;
+  font: 650 14px/20px var(--font-arabic);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-mini small {
+  margin-block-end: 6px;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+  font: 400 12px/17px var(--font-sans);
+}
+.dl-mini > i {
+  inline-size: 100%;
+  block-size: 24px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  transition: border-radius 300ms var(--out);
+}
+.dl-mini > em {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  min-block-size: 30px;
+  margin-block-start: 4px;
+  background: var(--go);
+  color: var(--on);
+  font: 600 13px/18px var(--font-sans);
+  font-style: normal;
+  transition:
+    background-color 260ms ease-out,
+    color 260ms ease-out,
+    border-radius 300ms var(--out);
+}
+.dl-look-set {
+  display: grid;
+  gap: 14px;
+  min-inline-size: 0;
+}
+.dl-dots {
+  display: grid;
+  grid-template-columns: repeat(6, 30px);
+  gap: 9px;
+}
+.dl-logo .dl-dots {
+  display: flex;
+}
+.dl-dots button {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.2);
+  color: #fff;
+  transition: scale 160ms var(--out);
+}
+.dl-dots button svg {
+  opacity: 0;
+  scale: 0.5;
+  transition:
+    opacity 140ms ease-out,
+    scale 200ms var(--out);
+}
+.dl-dots button[aria-checked='true'] {
+  box-shadow:
+    0 0 0 2.5px var(--bg),
+    0 0 0 4.5px color-mix(in oklab, var(--c) 70%, var(--label));
+}
+.dl-dots button[aria-checked='true'] svg {
+  opacity: 1;
+  scale: 1;
+}
+.dl-dots button:active {
+  scale: 0.92;
+}
+.dl-dots .dl-any {
+  background: var(--sunk);
+  color: var(--label);
+}
+.dl-dots .dl-any[data-own] {
+  background: var(--c);
+  color: #fff;
+}
+.dl-dots .dl-any svg {
+  opacity: 1;
+  scale: 1;
+}
+.dl-paint {
+  display: grid;
+  gap: 12px;
+  padding-block: 4px 6px;
+}
+.dl-pad {
+  position: relative;
+  /* White is on the left in every language, like its gradient. */
+  direction: ltr;
+  block-size: 132px;
+  border-radius: 16px;
+  background:
+    linear-gradient(to top, #000, transparent),
+    linear-gradient(to right, #fff, transparent), hsl(var(--h) 100% 50%);
+  cursor: crosshair;
+  outline-offset: 3px;
+  touch-action: none;
+}
+.dl-pad i {
+  position: absolute;
+  inset-block-start: var(--y);
+  inset-inline-start: var(--x);
+  inline-size: 22px;
+  block-size: 22px;
+  margin: -11px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.45);
+}
+.dl-hue {
+  appearance: none;
+  inline-size: 100%;
+  block-size: 16px;
+  margin: 0;
+  border-radius: 10px;
+  background: linear-gradient(to right, var(--strip));
+  cursor: ew-resize;
+}
+.dl-hue::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: 24px;
+  block-size: 24px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.4);
+}
+.dl-hex {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  min-block-size: 40px;
+  padding-inline: 10px;
+  border-radius: 13px;
+  background: var(--sunk);
+}
+.dl-hex > i {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 7px;
+  background: var(--c);
+}
+.dl-hex input {
+  inline-size: 88px;
+  background: none;
+  color: var(--label);
+  font: 600 15px/22px var(--font-latin);
+  outline: none;
+}
+.dl-hex button {
+  display: grid;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: 9px;
+  color: var(--soft);
+}
+.dl-reads {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.dl-reads em {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 30px;
+  block-size: 24px;
+  border-radius: 8px;
+  font: 700 12px/1 var(--font-sans);
+  font-style: normal;
+}
+.dl-look-two {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.dl-tone {
+  inline-size: 15px;
+  block-size: 15px;
+  border-radius: 5px;
+  background: var(--c);
+  box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.3);
+}
+.dl-logo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  border-radius: 14px;
+}
+.dl-logo .dl-quiet {
+  background: var(--sunk);
+  color: var(--label);
+}
+.dl-logo small[data-bad] {
+  color: var(--sys-red-text);
+}
+.dl-logo[data-over] {
+  box-shadow: 0 0 0 2px var(--tint-fill);
+}
+
+/* -------------------------------------------------------------- dock */
+.dl-dock-at {
+  position: sticky;
+  inset-block-end: 24px;
+  z-index: 40;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  block-size: 0;
+  padding-inline: 20px;
+  pointer-events: none;
+}
+.dl-dock-at[data-page] {
+  position: fixed;
+  inset-inline: 0;
+}
+.dl-dock {
+  position: relative;
+  max-inline-size: min(100%, 980px);
+  border-radius: 26px;
+  background: color-mix(
+    in oklab,
+    var(--tint-fill) 9%,
+    var(--bg-grouped-secondary)
+  );
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 16%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 9%, transparent),
+    0 26px 70px -20px rgb(0 0 0 / 0.6),
+    0 0 60px -18px color-mix(in oklab, var(--tint-fill) 60%, transparent);
+  pointer-events: auto;
+  display: grid;
+  justify-content: center;
+  overflow: clip;
+  transition:
+    opacity 180ms ease-out,
+    translate 220ms ease-out,
+    filter 180ms ease-out;
+}
+.dl-dock[data-out] {
+  opacity: 0;
+  filter: blur(6px);
+  translate: 0 14px;
+}
+.dl-dock-in {
+  inline-size: max-content;
+  max-inline-size: min(100vw - 40px, 980px);
+  display: grid;
+  grid-template-columns: minmax(0, auto) auto;
+  align-items: center;
+  gap: 4px 28px;
+  padding: 9px 9px 9px 20px;
+  padding-inline: 20px 9px;
+  transition:
+    opacity 160ms ease-out,
+    filter 160ms ease-out;
+}
+.dl-dock ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+}
+.dl-dock li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 40px;
+  color: var(--soft);
+  font: var(--t-tight);
+  animation: dl-in 200ms ease-out;
+}
+.dl-dock li b {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--label);
+  font: var(--t-label);
+  font-variant-numeric: tabular-nums;
+}
+.dl-dock li b bdi:first-child {
+  color: var(--soft);
+  font-weight: 500;
+}
+.dl-dock li b bdi {
+  overflow: hidden;
+  max-inline-size: 160px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dl-dock li b svg {
+  color: var(--tint-text);
+}
+.dl-dock li > button:not(.dl-quiet) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 22px;
+  block-size: 22px;
+  min-block-size: 22px;
+  border-radius: 50%;
+  background: var(--sunk);
+  color: var(--soft);
+}
+.dl-dock li > button:not(.dl-quiet)::after {
+  content: '';
+  position: absolute;
+  inset: -9px -6px;
+}
+.dl-dock-do {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.dl-dock-in > p {
+  grid-column: 1 / -1;
+  padding-block-end: 5px;
+  color: var(--soft);
+  font: var(--t-help);
+}
+.dl-dock p[data-bad] {
+  color: var(--sys-red-text);
+}
+.dl-dock-in[hidden] {
+  display: none;
+}
+.dl-dock-yes {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: var(--label);
+  font: var(--t-go);
+  pointer-events: none;
+}
+.dl-dock[data-done] {
+  overflow: hidden;
+}
+.dl-dock[data-done] .dl-dock-yes {
+  display: flex;
+  min-block-size: 52px;
+  padding-inline: 24px;
+  white-space: nowrap;
+  animation: dl-lift 260ms var(--out) backwards;
+}
+.dl-dock-yes svg {
+  color: var(--sys-green-text, var(--money));
+}
+.dl-held {
+  flex: none;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--sys-orange-text, #ff9f0a);
+}
+
+/* ------------------------------------------------------- a new one */
+.dl-make {
+  min-block-size: calc(100dvh - var(--bar, 56px));
+}
+.dl-asks {
+  display: grid;
+  gap: 16px;
+  padding: clamp(40px, 17dvh, 190px) var(--pad) 0;
+  padding-inline-start: var(--inset);
+}
+.dl-asks h2 {
+  color: var(--soft);
+  font: var(--t-section);
+}
+.dl-asks-name {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.dl-mark[data-none] .wx-logo {
+  background: color-mix(in srgb, var(--label) 6%, transparent);
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, var(--label) 16%, transparent);
+}
+.dl-make .dl-mark .wx-logo {
+  transition:
+    background-color 260ms ease-out,
+    box-shadow 260ms ease-out,
+    border-radius 260ms var(--out);
+}
+.dl-named {
+  flex: 1;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: 0;
+  background: none;
+  color: var(--label);
+  font: 700 38px/50px var(--font-arabic);
+  letter-spacing: -0.024em;
+  text-align: start;
+  outline: none;
+  caret-color: var(--tint-fill);
+}
+.dl .dl-named:focus-visible {
+  outline: none;
+}
+.dl[dir] .dl-named,
+.dl:lang(ar) .dl-named {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.dl-asks .dl-named {
+  font-size: clamp(40px, 4.6vw, 68px);
+  line-height: 1.35;
+  letter-spacing: -0.03em;
+}
+.dl-named::placeholder {
+  color: color-mix(in srgb, var(--label) 26%, transparent);
+}
+.dl-asks-under {
+  min-block-size: 38px;
+  padding-inline-start: 108px;
+  font: var(--t-body);
+}
+.dl-address {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  color: var(--soft);
+}
+.dl-address button,
+.dl-address input {
+  min-block-size: 34px;
+  padding-inline: 12px;
+  border-radius: 12px;
+  background: var(--sunk);
+  color: var(--label);
+  font: 500 15px/22px var(--font-latin);
+}
+.dl-address button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.dl-address button bdi {
+  font-family: var(--font-latin);
+}
+.dl-address button svg {
+  color: var(--soft);
+}
+.dl-address input {
+  inline-size: calc(var(--ch) * 8.6px + 30px);
+  outline: none;
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--tint-fill) 72%, transparent);
+}
+.dl-address em {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sys-red-text);
+  font: var(--t-seg);
+  font-style: normal;
+}
+.dl-address em[data-ok] {
+  color: var(--sys-green-text, var(--money));
+}
+.dl-grow {
+  display: inline-grid;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+}
+.dl-grow > input {
+  inline-size: 0;
+  min-inline-size: 100%;
+}
+.dl-grow > input,
+.dl-grow::after {
+  grid-area: 1 / 1;
+  /* A long name is said a little more quietly, so more of it can be read. */
+  font: 700 calc(clamp(40px, 4.6vw, 68px) * var(--fit, 1)) /
+    clamp(54px, 6.2vw, 92px) var(--font-arabic) !important;
+  letter-spacing: -0.03em;
+}
+.dl-grow::after {
+  content: attr(data-v) '\200b';
+  overflow: hidden;
+  padding-inline-end: 6px;
+  visibility: hidden;
+  white-space: pre;
+}
+.dl-asks-more {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 64px;
+  padding-inline: var(--inset) var(--pad);
+}
+.dl-likes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--soft);
+  font: var(--t-tight);
+}
+.dl-likes > .dl-tip-at {
+  margin-inline-end: 8px;
+}
+.dl-likes > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 40px;
+  padding-inline: 7px 14px;
+  border-radius: 14px;
+  color: var(--soft);
+  font: var(--t-seg);
+  transition:
+    scale 150ms var(--out),
+    color 160ms ease-out,
+    background-color 160ms ease-out;
+}
+.dl-likes > button[aria-busy] {
+  opacity: 0.6;
+}
+.dl-seek {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+  cursor: text;
+}
+.dl-seek input {
+  inline-size: 84px;
+  background: none;
+  color: var(--label);
+  font: var(--t-seg);
+  outline: none;
+  transition: inline-size var(--quick-ms) var(--quick);
+}
+.dl-seek input:is(:focus, :not(:placeholder-shown)) {
+  inline-size: 168px;
+}
+.dl-seek:has(input:focus) {
+  box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--tint-fill) 72%, transparent);
+}
+.dl-takes {
+  min-block-size: 24px;
+  color: var(--soft);
+  font: var(--t-tight);
+}
+.dl-likes > button .wx-logo {
+  opacity: 0.75;
+}
+.dl-likes > button[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--tint-fill) 20%, transparent);
+  color: var(--label);
+}
+.dl-likes > button[aria-pressed='true'] .wx-logo {
+  opacity: 1;
+}
+.dl-likes > button:active {
+  scale: 0.97;
+}
+.dl-go {
+  min-block-size: 46px !important;
+  padding-inline: 22px !important;
+  transition:
+    opacity 200ms ease-out,
+    scale 160ms var(--out);
+}
+/* It follows the last letter, and is there from the first one. */
+.dl-go {
+  flex: none;
+}
+.dl-go:not([data-on]) {
+  opacity: 0;
+  scale: 0.8;
+  pointer-events: none;
+}
+.dl-go[data-on][aria-disabled] {
+  opacity: 0.45;
+}
+.dl-make[data-step='name'] > :is(.dl-asks, .dl-asks-more) > * {
+  animation: dl-arrive 460ms var(--out) 90ms backwards;
+}
+.dl-make[data-step='name'] > .dl-asks-more > * {
+  animation-delay: 170ms;
+}
+.dl-liked {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-block-size: 30px;
+  padding-inline: 11px;
+  border-radius: var(--radius-capsule);
+  background: var(--lit);
+  color: var(--tint-text);
+  font: var(--t-seg);
+}
+.dl-dock[data-make] {
+  animation: dl-rise 620ms var(--out) 260ms backwards;
+}
+@keyframes dl-rise {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    translate: 0 26px;
+  }
+}
+.dl-dock[data-make] p[data-bad] :is(svg, span) {
+  color: var(--sys-red-text);
+}
+.dl-dock[data-make] p {
+  grid-column: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  color: var(--label);
+  font: var(--t-tight);
+  animation: dl-in 260ms ease-out;
+}
+.dl-dock[data-make] p svg {
+  flex: none;
+  color: var(--tint-text);
+}
+.dl-dock[data-ready] p svg {
+  color: var(--sys-green-text, var(--money));
+}
+.dl-quiet[data-tint] {
+  background: var(--lit);
+  color: var(--tint-text);
+}
+.dl-fresh {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 14px;
+  animation: dl-rise 620ms var(--out) 420ms backwards;
+  max-inline-size: min(100%, 780px);
+}
+.dl-fresh p {
+  display: grid;
+  padding: 0;
+  color: var(--label);
+  font: var(--t-label);
+  flex: 1;
+}
+.dl-fresh small {
+  color: var(--soft);
+  font: var(--t-help);
+}
+.dl-first {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: clamp(60px, 18dvh, 190px) var(--pad);
+}
+.dl-first h2 {
+  font: 700 38px/50px var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.dl-first p {
+  color: var(--soft);
+  font: var(--t-body);
+}
+.dl-first .wx-btn {
+  margin-block-start: 16px;
+}
+.dl-top-later i {
+  grid-area: 1 / 2 / 3 / 3;
+  inline-size: 210px;
+  block-size: 30px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+}
+.dl-wait {
+  padding: 14px var(--pad);
+}
+.dl-wait i {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  block-size: 76px;
+  animation: dl-breathe 1.8s ease-in-out calc(var(--i) * 110ms) infinite
+    alternate;
+}
+.dl-wait i::before,
+.dl-wait i::after {
+  content: '';
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+}
+.dl-wait i::after {
+  inline-size: calc(130px + 90px * abs(sin(var(--i) * 2.1)));
+  block-size: 16px;
+  border-radius: 8px;
+}
+@keyframes dl-breathe {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dl-likes > button:hover:not([aria-pressed='true']),
+  .dl-address button:hover {
+    background: color-mix(in srgb, var(--label) 9%, transparent);
+    color: var(--label);
+  }
+  .dl-facts-row button:hover:not([aria-pressed='true'], [data-asks]) {
+    background: var(--sunk);
+    color: var(--label);
+  }
+  .dl-facts-row button[data-asks]:hover:not([aria-pressed='true']) {
+    background: color-mix(in oklab, var(--tint-fill) 22%, transparent);
+  }
+  .dl-why:hover,
+  .dl-find button:hover,
+  .dl-quiet:hover:not(:disabled),
+  .dl-seats-set > button:hover:not(:disabled, .dl-quiet),
+  .dl-hex button:hover {
+    background: var(--sunk);
+    color: var(--label);
+  }
+  :is(.dl-back, .dl-dots3):hover,
+  .dl-step button:hover:not(:disabled),
+  .dl-menu > :is(a, button):hover,
+  :is(.dl-take, .dl-owner-find) button:hover:not([data-new]) {
+    background: color-mix(in srgb, var(--label) 11%, transparent);
+  }
+  .dl-stops button:hover {
+    color: var(--label);
+  }
+  .dl-stops button:hover::before {
+    opacity: 1;
+    scale: 1 1.4;
+  }
+  .dl-spine button:hover:not(:disabled) span {
+    opacity: 1;
+  }
+  .dl-edge:hover i {
+    scale: 1.3 1.1;
+  }
+  .dl-line:hover i {
+    scale: 1.1 1.3;
+  }
+  :is(.dl-edge, .dl-line):hover svg {
+    opacity: 1;
+  }
+  .dl-edge:hover svg:first-child {
+    translate: -3px 0;
+  }
+  .dl-edge:hover svg:last-child {
+    translate: 3px 0;
+  }
+  .dl-line:hover svg:first-child {
+    translate: 0 -2px;
+  }
+  .dl-line:hover svg:last-child {
+    translate: 0 2px;
+  }
+  .dl-num:hover:not(:has(input:focus), [data-scrub])::after {
+    opacity: 0.5;
+    scale: 1;
+  }
+  .dl-packs button:hover::before {
+    opacity: 1;
+  }
+  .dl-uses button:hover {
+    background: color-mix(in oklab, var(--tint-fill) 26%, transparent);
+  }
+  .dl-dots button:hover {
+    scale: 1.08;
+  }
+}
+/* ------------------------------------------------- half a page wide */
+.dl[data-narrow]:not([data-phone]) {
+  .dl-parts {
+    grid-template-columns: minmax(0, 1fr);
+    max-inline-size: 680px;
+  }
+  .dl-in-top {
+    flex-wrap: wrap;
+    row-gap: 14px;
+  }
+  .dl-who-in {
+    flex-basis: calc(100% - 60px);
+  }
+  .dl-in-do {
+    margin-inline-start: 58px;
+  }
+  .dl-by {
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+  .dl-title h1 {
+    white-space: nowrap;
+  }
+  .dl-mixed {
+    max-inline-size: 200px;
+  }
+}
+/* ------------------------------------------------------------- phone */
+/* By the width of the page itself: next to an open menu a wide window can hold a narrow page. */
+.dl[data-phone] {
+  --t-h1: 700 27px/36px var(--font-sans);
+  padding-block-end: 230px;
+  &:lang(ar) {
+    --t-h1: 700 28px/40px var(--font-sans);
+  }
+  .dl-top {
+    grid-template: auto auto auto / auto minmax(0, 1fr);
+    gap: 0 12px;
+    padding-block-start: 18px;
+  }
+  .dl-facts-row {
+    grid-area: 2 / 1 / 3 / 3;
+    margin-block-start: 8px;
+  }
+  .dl-sign {
+    grid-row: 1;
+  }
+  .dl-do {
+    grid-area: 3 / 1 / 4 / 3;
+    margin-block-start: 12px;
+  }
+  .dl-sign,
+  .dl-sign svg {
+    inline-size: 46px;
+    block-size: 46px;
+  }
+  .dl-facts-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline-end: calc(var(--pad) * -1);
+    padding-inline-end: calc(var(--pad) + 18px);
+    scrollbar-width: none;
+    /* There is more of it. */
+    mask-image: linear-gradient(to right, #000 calc(100% - 46px), transparent);
+  }
+  .dl-facts-row:dir(rtl) {
+    mask-image: linear-gradient(to left, #000 calc(100% - 46px), transparent);
+  }
+  .dl-facts-row > * {
+    flex: none;
+  }
+  .dl-facts-row .dl-tip {
+    display: none;
+  }
+  .dl-do {
+    inline-size: 100%;
+  }
+  .dl-find,
+  .dl-find:has(input:focus),
+  .dl-find[data-has] {
+    flex: 1;
+    min-inline-size: 0;
+    inline-size: auto;
+    min-block-size: 44px;
+  }
+  .dl-find input {
+    font-size: 16px;
+  }
+  .dl-find kbd {
+    display: none;
+  }
+  .dl-new {
+    min-block-size: 44px;
+  }
+  .dl-by {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding-block-start: 14px;
+  }
+  .dl-by[data-long] > .dl-find {
+    order: 0;
+    margin: 0;
+  }
+  .dl-by > p {
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  /* The figure is said, how the light is read waits behind the sign for it. */
+  .dl-says {
+    display: none;
+  }
+  .dl-says-too {
+    display: inline;
+  }
+  .dl-by > p > .dl-tip-at {
+    margin-inline-start: auto;
+  }
+  .dl-by .wx-seg {
+    inline-size: 100%;
+  }
+  .dl-by .wx-seg-row {
+    justify-content: space-between;
+  }
+  .dl-by .wx-seg-row > * {
+    flex: 1 1 auto;
+    padding-inline: 8px;
+  }
+  .dl-by .wx-seg svg {
+    display: none;
+  }
+  .dl-by .dl-tip {
+    inset-inline-start: auto;
+    inset-inline-end: -8px;
+    translate: 0 0 !important;
+    max-inline-size: 280px;
+  }
+  /* The name takes what the figure leaves it, whatever either of them is. */
+  .dl-list > li > button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 var(--pad) 16px;
+  }
+  .dl-who {
+    position: static;
+    flex: 1;
+    min-inline-size: 0;
+    max-inline-size: none;
+  }
+  .dl-who > span:last-child {
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dl-name {
+    gap: 8px;
+  }
+  .dl-list .dl-who .dl-facts {
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+  .dl-list[data-size] .dl-name bdi {
+    font-size: 18px;
+    line-height: 26px;
+  }
+  .dl-list[data-size='xl'] .dl-name bdi {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 23px;
+    line-height: 32px;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .dl-list .dl-who .dl-facts {
+    gap: 12px;
+    font: var(--t-help);
+    color: var(--soft);
+  }
+  .dl-who .dl-facts > span:first-child {
+    flex: 0 1 auto;
+    overflow: hidden;
+  }
+  .dl-who .dl-facts bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dl-list .dl-who .dl-facts > span:nth-child(2) > span {
+    display: none;
+  }
+  .dl-list .dl-who .dl-facts > span:nth-child(2) {
+    display: none;
+  }
+  .dl-list[data-size] .dl-fig {
+    position: static;
+    flex: 0 1 auto;
+    max-inline-size: 48%;
+    translate: none;
+  }
+  .dl-said b {
+    text-align: end;
+    white-space: normal;
+  }
+  .dl-said > span {
+    justify-self: end;
+    display: grid;
+    justify-items: end;
+    gap: 0;
+  }
+  .dl-list[data-size] .dl-fig b {
+    font-size: 19px;
+    line-height: 25px;
+  }
+  .dl-list[data-size='xl'] .dl-fig b {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  .dl-fig[data-none] svg {
+    display: none;
+  }
+  .dl-fig[data-none] small {
+    max-inline-size: 90px;
+    text-align: end;
+    white-space: normal;
+  }
+  .dl-in {
+    padding-block-end: calc(max(20px, var(--dock, 0px)) + 170px);
+  }
+  .dl-who-in h2[data-long] bdi {
+    -webkit-line-clamp: 3;
+    font-size: 21px;
+    line-height: 28px;
+  }
+  .dl-in-top {
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 12px;
+    padding-block-start: 16px;
+  }
+  .dl-who-in {
+    flex-basis: calc(100% - 56px);
+    gap: 12px;
+  }
+  .dl-who-in h2 bdi,
+  .dl-named {
+    font-size: 25px;
+    line-height: 34px;
+  }
+  .dl-who-in p {
+    gap: 2px 10px;
+    font: var(--t-help);
+  }
+  .dl-who-in p > bdi,
+  .dl-ask-link > span {
+    display: none;
+  }
+  /* What waits gets a line of its own, from the edge of the mark. */
+  .dl-who-in {
+    align-items: start;
+  }
+  .dl-ask-link {
+    margin-inline-start: -58px;
+    margin-block-start: 6px;
+    padding-block: 3px;
+    border-radius: 14px;
+  }
+  .dl-who-in h2 bdi {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .dl-studio svg {
+    flex: none;
+  }
+  .dl-in-do {
+    inline-size: 100%;
+  }
+  .dl-in-do .dl-studio {
+    flex: 1;
+    min-inline-size: 0;
+    padding-inline: 10px;
+    min-block-size: 44px;
+  }
+  .dl-back,
+  .dl-dots3,
+  .dl-step button {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .dl-stage {
+    block-size: 364px;
+  }
+  .dl-earned {
+    inset-inline-end: var(--pad);
+    flex-wrap: wrap;
+    gap: 0 12px;
+    font: var(--t-tight);
+  }
+  .dl-num {
+    font-size: 42px;
+    line-height: 50px;
+  }
+  /* The number stands on the edge it belongs to, as far as the page lets it. */
+  .dl-room {
+    --m: calc(var(--w) - var(--pad) - 100%);
+    align-items: center;
+    gap: 10px;
+    inset-block-start: calc(var(--base) - 136px);
+    translate: calc(
+        clamp(var(--pad), var(--block) - 50%, var(--m)) * var(--d)
+      ) -100%;
+  }
+  .dl-mixed {
+    max-inline-size: 150px;
+  }
+  .dl-share {
+    display: grid;
+    gap: 0;
+    inset-block-start: calc(var(--base) - var(--hem) - 36px);
+  }
+  .dl-share > span:last-child {
+    grid-row: 1;
+  }
+  .dl-endless {
+    min-block-size: 50px;
+  }
+  .dl-stops {
+    inset-inline: 0;
+    display: flex;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding-inline: var(--pad);
+    scrollbar-width: none;
+  }
+  .dl-stops button {
+    position: relative;
+    flex: none;
+    min-block-size: 44px;
+    translate: none;
+  }
+  .dl-line {
+    inline-size: 90px;
+  }
+  .dl-parts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 44px;
+    padding-inline: var(--pad);
+  }
+  .dl-packs > div {
+    inline-size: calc(50% - 6px);
+    min-inline-size: 0;
+  }
+  .dl-pack-names {
+    grid-template-columns: 1fr;
+  }
+  .dl-pack-edit {
+    padding: 16px;
+  }
+  .dl-pack-names input,
+  .dl-owner-find input,
+  .dl-mail input {
+    font-size: 16px;
+  }
+  .dl-pack-end {
+    margin-inline-start: 0;
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+  .dl-seats {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+    padding-block: 6px;
+  }
+  .dl-seats-row {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .dl-seats-set > button:not(.dl-quiet) {
+    inline-size: 42px;
+    block-size: 42px;
+  }
+  .dl-uses button {
+    min-block-size: 44px;
+  }
+  .dl-look {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .dl-mini {
+    justify-self: center;
+    inline-size: 200px;
+  }
+  .dl-dots {
+    grid-template-columns: repeat(6, 38px);
+  }
+  .dl-dots button {
+    inline-size: 38px;
+    block-size: 38px;
+  }
+  .dl-mail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dl-seek input {
+    font-size: 16px;
+  }
+  /* It steps out of the way of a hand. */
+  .dl-in[data-hand] .dl-dock {
+    opacity: 0;
+    translate: 0 60px;
+    pointer-events: none;
+  }
+  .dl-dock-at {
+    inset-block-end: calc(130px + env(safe-area-inset-bottom, 0px));
+    padding-inline: 12px;
+  }
+  .dl-dock {
+    inline-size: 100%;
+    border-radius: 24px;
+  }
+  .dl-dock-in {
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: calc(100vw - 24px);
+    max-inline-size: none;
+    padding: 10px 10px 10px 16px;
+    padding-inline: 14px 10px;
+  }
+  .dl-fresh {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 12px;
+  }
+  .dl-fresh .wx-btn {
+    grid-area: 2 / 1 / 3 / 4;
+    min-block-size: 44px;
+  }
+  /* Each change on its own line, never cut. */
+  .dl-dock ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 6px;
+  }
+  .dl-dock li:not([data-more], :has(+ [data-more])) {
+    grid-column: 1 / -1;
+  }
+  .dl-dock li {
+    min-block-size: 36px;
+  }
+  .dl-dock li b {
+    margin-inline-start: auto;
+  }
+  .dl-dock-do {
+    inline-size: 100%;
+  }
+  .dl-dock-do .wx-btn {
+    flex: 1;
+    min-block-size: 44px;
+  }
+  .dl-dock[data-make] p {
+    min-inline-size: 0;
+  }
+  .dl-dock[data-make] p > span {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .dl-dock[data-make] p .dl-quiet {
+    flex: none;
+  }
+  .dl-dock[data-make] p .dl-quiet {
+    margin-inline-start: auto;
+  }
+  .dl-make {
+    padding-block-end: calc(max(20px, var(--dock, 0px)) + 170px);
+  }
+  .dl-asks {
+    padding-block-start: 34px;
+    padding-inline: var(--pad);
+  }
+  .dl-asks-name {
+    gap: 14px;
+  }
+  .dl-asks-name {
+    flex-wrap: wrap;
+  }
+  .dl-grow {
+    flex: 1 1 0;
+  }
+  .dl-grow > input,
+  .dl-grow::after {
+    font-size: calc(34px * max(0.62, var(--fit, 1))) !important;
+    line-height: 50px !important;
+  }
+  .dl-asks-under {
+    padding-inline-start: 0;
+  }
+  .dl-asks-more {
+    display: grid;
+    margin-block-start: 54px;
+    padding-inline: var(--pad);
+  }
+  .dl-go {
+    inline-size: 100%;
+  }
+  .dl-go kbd {
+    display: none;
+  }
+  .dl-likes > button {
+    min-block-size: 44px;
+  }
+}
+@media (max-width: 359px) {
+  .dl[data-phone] .dl-by .wx-seg-row > * {
+    padding-inline: 5px;
+    font-size: 13px;
+  }
+  .dl[data-phone] .dl-by > p {
+    gap: 4px;
+    font-size: 13px;
+  }
+  .dl[data-phone] .dl-by > p * {
+    font-size: inherit;
+  }
+}
+/* Until it has measured itself. */
+@media (max-width: 719px) {
+  .dl-top {
+    padding-inline: 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dl *,
+  .dl *::before {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

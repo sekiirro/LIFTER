@@ -1,0 +1,1155 @@
+/* Workspace Studio prototypes: what both directions share. Scoped to .st and the sheets it opens.
+   Type: LIFTER v5 roles (RC2 candidates), most inherited from the shell's --t-*. Colour, radius, spacing: shipped tokens.
+   --t-hero is a prototype-only size. */
+.st,
+.st-sheet,
+.st-menu,
+.st-about {
+  --t-body: 400 15px/22px var(--font-sans); /* body */
+  --t-compact: 400 14px/20px var(--font-sans); /* bodyCompact */
+  --t-go: 600 14px/19px var(--font-sans); /* tableAction */
+  --t-label: 600 13px/18px var(--font-sans); /* kpiLabel */
+  --t-figure: 700 30px/34px var(--font-sans); /* kpiValue */
+  --t-hero: 700 46px/50px var(--font-sans); /* prototype only */
+  --track-figure: -0.4px;
+  --soft: var(--label-2-solid);
+  --card: var(--bg-grouped-secondary);
+  --cast: color-mix(in oklab, var(--label) 88%, var(--tint-fill));
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--cast) 7%, transparent),
+    0 1px 1px color-mix(in srgb, var(--cast) 3%, transparent),
+    0 3px 6px -2px color-mix(in srgb, var(--cast) 5%, transparent),
+    0 14px 28px -16px color-mix(in srgb, var(--cast) 12%, transparent);
+  --wash: color-mix(in srgb, var(--label) 4%, transparent);
+  --hair: color-mix(in srgb, var(--label) 9%, transparent);
+  /* Where a subscription stands. The same colours as the Command Center. */
+  --c-pending: var(--sys-indigo);
+  --c-awaiting: var(--sys-cyan);
+  --c-active: var(--tint-fill);
+  --c-ending: var(--sys-orange);
+  --c-frozen: color-mix(in oklab, var(--sys-blue) 38%, var(--sys-gray2));
+  --c-expired: color-mix(in srgb, var(--label) 38%, var(--workspace-canvas));
+  --c-other: color-mix(in srgb, var(--label) 22%, var(--workspace-canvas));
+  /* The same states as words and figures: dark enough to read. */
+  --c-pending-text: var(--sys-indigo-text);
+  --c-awaiting-text: var(--sys-cyan-text);
+  --c-active-text: var(--tint-text);
+  --c-ending-text: var(--sys-orange-text);
+  --c-frozen-text: color-mix(in oklab, var(--sys-blue) 42%, var(--soft));
+  --c-expired-text: var(--soft);
+  color: var(--label);
+}
+/* An Arabic name inside an English page keeps the Arabic face. Both stacks are the shipped ones, joined. */
+:is(.st, .st-menu, .st-bubble):not(:lang(ar)) bdi {
+  font-family:
+    'SF Pro',
+    'SF Arabic',
+    'SF Pro Fallback',
+    'SF Arabic Fallback Win',
+    'SF Arabic Fallback Linux',
+    -apple-system,
+    BlinkMacSystemFont,
+    system-ui,
+    'Segoe UI',
+    sans-serif;
+}
+/* A short section and a long one keep the page in the same place. Only while this page is open. */
+html:has(main.st) {
+  scrollbar-gutter: stable;
+  background: var(--workspace-canvas);
+}
+[data-theme='dark'] :is(.st, .st-sheet, .st-menu, .st-about) {
+  --soft: var(--label-2);
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 7%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 9%, transparent),
+    0 16px 32px -20px var(--bg);
+  --wash: color-mix(in srgb, var(--label) 7%, transparent);
+  --hair: color-mix(in srgb, var(--label) 13%, transparent);
+  --c-active: var(--tint);
+}
+:is(.st, .st-sheet, .st-menu, .st-about):lang(ar) {
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-compact: 400 16px/24px var(--font-sans);
+  --t-go: 600 16px/25px var(--font-sans);
+  --t-label: 600 15px/23px var(--font-sans);
+  --t-figure: 700 31px/40px var(--font-sans);
+  --t-hero: 700 46px/56px var(--font-sans);
+  --track-figure: 0;
+}
+/* The shell lets wide tables scroll inside the page. Nothing here is wider than the page, and what holds to the screen, such
+   as the save bar, can only do so when the page scrolls as a whole. */
+[data-shell-page-content]:has(> .st, > * > .st) {
+  overflow: visible;
+}
+.st {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  inline-size: 100%;
+  max-inline-size: 1440px;
+  margin-inline: auto;
+  padding: 16px 32px 96px;
+  font: var(--t-body);
+}
+:is(.st, .st-sheet, .st-menu, .st-about) :where(h1, h2, h3, p, ul, ol, dl, dd) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:where(.st) h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+}
+:where(.st) h2 {
+  font: var(--t-panel);
+}
+:where(.st) h3 {
+  font: var(--t-label);
+}
+.st button {
+  -webkit-tap-highlight-color: transparent;
+}
+.st :is(.st-chart svg, .st-body) {
+  transition:
+    opacity 260ms var(--in),
+    filter 260ms var(--in);
+}
+.st[data-stale] :is(.st-chart svg, .st-body) {
+  opacity: 0.55;
+  filter: saturate(0.4);
+}
+.st-card {
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+:is(.st, .st-sheet) [data-status] {
+  --s: var(--c-other);
+  --s-text: var(--soft);
+}
+:is(.st, .st-sheet) [data-status='pending'] {
+  --s: var(--c-pending);
+  --s-text: var(--c-pending-text);
+}
+:is(.st, .st-sheet) [data-status='awaiting'] {
+  --s: var(--c-awaiting);
+  --s-text: var(--c-awaiting-text);
+}
+:is(.st, .st-sheet) [data-status='active'] {
+  --s: var(--c-active);
+  --s-text: var(--c-active-text);
+}
+:is(.st, .st-sheet) [data-status='ending'] {
+  --s: var(--c-ending);
+  --s-text: var(--c-ending-text);
+}
+:is(.st, .st-sheet) [data-status='frozen'] {
+  --s: var(--c-frozen);
+  --s-text: var(--c-frozen-text);
+}
+:is(.st, .st-sheet) [data-status='expired'] {
+  --s: var(--c-expired);
+  --s-text: var(--c-expired-text);
+}
+.st-fig {
+  display: block;
+  font: var(--t-figure);
+  letter-spacing: var(--track-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- small parts */
+.st-chev {
+  flex: none;
+  opacity: 0.7;
+  transition: translate 200ms var(--in);
+}
+.st-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  justify-self: start;
+  min-block-size: 32px;
+  border-radius: var(--radius-md);
+  color: var(--tint-text);
+  font: var(--t-go);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.st, .st-sheet) :is(a, button):hover > .st-chev,
+  .st :is(a, button):hover .st-wait-verb > .st-chev {
+    translate: 3px 0;
+  }
+  :is(.st, .st-sheet) :is(a, button):hover > .st-chev:dir(rtl),
+  .st :is(a, button):hover .st-wait-verb > .st-chev:dir(rtl) {
+    translate: -3px 0;
+  }
+}
+.st-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border-radius: var(--radius-xl);
+  background: var(--fill-3);
+  color: var(--label);
+  font: var(--t-go);
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--in),
+    scale 160ms var(--in);
+}
+.st-btn[data-main] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.st-btn:active {
+  scale: 0.97;
+}
+.st-btn:disabled {
+  opacity: 0.55;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-btn:hover {
+    background: var(--fill);
+  }
+  .st-btn[data-main]:hover {
+    background: var(--tint-fill-hover);
+  }
+}
+.st-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--sys-blue) 13%, var(--card));
+  color: var(--tint-text);
+  font-family: var(--font-sans);
+  font-weight: 650;
+  line-height: 1;
+}
+.st-seg {
+  isolation: isolate;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-xl);
+  background: var(--fill-3);
+}
+.st-seg button {
+  position: relative;
+  min-block-size: 34px;
+  padding-inline: 14px;
+  border-radius: 9px;
+  color: color-mix(in srgb, var(--label) 74%, transparent);
+  font: var(--t-item);
+  font-weight: 550;
+  white-space: nowrap;
+  transition: color 160ms var(--in);
+}
+.st-seg button[aria-checked='true'] {
+  color: var(--label);
+}
+.st-seg-thumb {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+[data-theme='dark'] .st-seg-thumb {
+  background: var(--fill);
+}
+.st-seg span {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- identity: the name opens what is done to the workspace itself */
+.st-id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.st-who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-inline-size: 0;
+  margin: -8px;
+  margin-inline-start: -10px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 22px;
+  text-align: start;
+  transition: background-color 160ms var(--in);
+}
+.st-who:dir(rtl) {
+  padding: 8px 10px 8px 14px;
+}
+.st-stop {
+  align-content: start;
+  justify-items: start;
+}
+.st-stop h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+}
+.st-stop > p {
+  color: var(--soft);
+}
+.st-stop ul {
+  columns: 220px;
+  inline-size: 100%;
+}
+.st-stop li {
+  display: grid;
+  padding-block: 6px;
+  break-inside: avoid;
+}
+.st-stop small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.st-id:has(> .st-id-text) {
+  justify-content: start;
+}
+.st-id-text {
+  display: grid;
+  gap: 1px;
+  min-inline-size: 0;
+}
+.st-id-text > b {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.st-who-end {
+  white-space: nowrap;
+}
+.st-who i {
+  display: inline-grid;
+  place-items: center;
+  vertical-align: middle;
+  grid-auto-flow: column;
+  gap: 2px;
+  min-inline-size: 28px;
+  block-size: 28px;
+  margin-inline-start: 10px;
+  margin-block-start: -4px;
+  border-radius: 14px;
+  background: var(--fill-3);
+  color: var(--soft);
+  font: var(--t-label);
+  letter-spacing: 0;
+  transition:
+    background-color 160ms var(--in),
+    color 160ms var(--in);
+}
+.st-who i span {
+  padding-inline-start: 11px;
+}
+.st-who i:has(span) {
+  padding-inline-end: 6px;
+}
+.st-who i svg {
+  transition: rotate 260ms var(--in);
+}
+.st-who[aria-expanded='true'] i {
+  background: var(--label);
+  color: var(--bg);
+}
+.st-who[aria-expanded='true'] i svg {
+  rotate: 180deg;
+}
+.st-id-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  color: var(--soft);
+  font: var(--t-body);
+}
+.st-tag {
+  padding: 2px 10px;
+  border-radius: var(--radius-capsule);
+  background: var(--tinted-orange);
+  color: var(--sys-orange-text);
+  font: var(--t-badge);
+  letter-spacing: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-who:hover {
+    background: var(--fill-4);
+  }
+  .st-who:hover i {
+    background: var(--card);
+    color: var(--label);
+  }
+  .st-who[aria-expanded='true']:hover i {
+    background: var(--label);
+    color: var(--bg);
+  }
+  .st .dk-icon:not(:disabled):hover {
+    background: var(--fill-4);
+    color: var(--label);
+  }
+}
+.st .dk-icon:disabled {
+  opacity: 0.3;
+}
+/* It unfolds out of the name, the way the shell's account menu unfolds out of its avatar, and folds back into it. */
+.dk-pop.st-menu {
+  --from: inset(0 calc(100% - 220px) calc(100% - 44px) 0 round 20px);
+  inline-size: 352px;
+  padding: 0;
+  overflow: hidden;
+  animation: none;
+  clip-path: inset(-48px round 20px);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  transition:
+    clip-path 320ms var(--in),
+    transform 320ms var(--in),
+    opacity 40ms linear;
+}
+.dk-pop.st-menu:dir(rtl) {
+  --from: inset(0 0 calc(100% - 44px) calc(100% - 220px) round 20px);
+}
+@starting-style {
+  .dk-pop.st-menu {
+    clip-path: var(--from);
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+}
+.dk-pop.st-menu[data-state='closed'] {
+  animation: dk-hold 170ms;
+  clip-path: var(--from);
+  transform: translateY(-6px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    clip-path 170ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 170ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 90ms ease-in 70ms;
+}
+.st-manage {
+  overflow: hidden;
+}
+.st-manage > div {
+  position: relative;
+}
+.st-manage > div > div {
+  display: grid;
+  padding: 8px;
+}
+.st-manage > div > div > button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  text-align: start;
+  transition: background-color 140ms var(--in);
+}
+.st-manage > div > div > button:active {
+  background: var(--fill-3);
+}
+.st-manage > div > div > button > svg {
+  justify-self: center;
+  color: var(--soft);
+}
+.st-manage > div > div > button > span {
+  display: grid;
+}
+.st-manage b {
+  font: var(--t-go);
+}
+.st-manage small {
+  color: var(--soft);
+  font: var(--t-meta);
+  text-wrap: pretty;
+}
+.st-manage > div > div > .st-address {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-block-end: 8px;
+  padding: 10px 12px;
+  background: var(--fill-4);
+}
+.st-address bdi {
+  /* On the menu's own side, whichever way the address itself reads. */
+  justify-self: start;
+  font: var(--t-go);
+  overflow-wrap: anywhere;
+}
+.st-manage .st-address > span:last-child {
+  display: inline-grid;
+  grid-template-columns: 16px auto;
+  align-items: center;
+  gap: 7px;
+  color: var(--tint-text);
+  font: var(--t-go);
+}
+.st-address svg {
+  grid-area: 1 / 1;
+  transition:
+    opacity 140ms var(--in),
+    scale 200ms var(--in);
+}
+.st-address svg + svg,
+.st-address [data-done] svg:first-child {
+  opacity: 0;
+  scale: 0.5;
+}
+.st-address [data-done] svg + svg {
+  opacity: 1;
+  scale: 1;
+}
+.st-address [data-done] {
+  color: var(--sys-green-text) !important;
+}
+.st-chev-on:dir(ltr) {
+  scale: -1 1;
+}
+.st-manage section {
+  display: grid;
+  gap: 12px;
+  padding: 10px 16px 16px;
+}
+.st-manage section header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: -8px;
+}
+.st-manage h2 {
+  margin: 0;
+  font: var(--t-panel);
+}
+.st-manage ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--t-compact);
+}
+.st-manage li {
+  display: flex;
+  text-wrap: pretty;
+}
+.st-manage li svg {
+  flex: none;
+  margin: -1px;
+  margin-inline: -6px 2px;
+  color: var(--soft);
+}
+.st-manage [role='alert'] {
+  margin: 0;
+  padding: 0 12px 6px;
+  color: var(--sys-red-text);
+  font: var(--t-compact);
+}
+.st-manage section [role='alert'] {
+  padding: 0;
+}
+.st-manage footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.st-btn[aria-busy='true'] {
+  cursor: progress;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-manage > div > div > button:hover {
+    background: var(--fill-4);
+  }
+  .st-manage > div > div > .st-address:hover {
+    background: var(--fill-3);
+  }
+}
+[data-spin] {
+  animation: st-spin 700ms linear infinite;
+}
+@keyframes st-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* ---- money kept apart */
+.st-apart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 20px;
+  padding: 12px 16px;
+  border-radius: var(--radius-2xl);
+  background: var(--wash);
+}
+.st-apart p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  color: var(--soft);
+  font: var(--t-compact);
+}
+.st-apart p b {
+  display: flex;
+  gap: 16px;
+  color: var(--label);
+  font-weight: 600;
+}
+.st-inline-fail {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding-block: 4px;
+}
+
+/* ---- sections past the overview */
+.st-toggle {
+  position: relative;
+  flex: none;
+  inline-size: 46px;
+  block-size: 28px;
+  border-radius: var(--radius-capsule);
+  background: var(--fill);
+  transition: background-color 200ms var(--in);
+}
+.st-toggle::after {
+  content: '';
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: 2px;
+  inline-size: 24px;
+  border-radius: 50%;
+  background: var(--on-tint);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--overlay) 60%, transparent);
+  transition: translate 220ms var(--in);
+}
+.st-toggle[data-on] {
+  background: var(--tint-fill);
+}
+.st-toggle[data-on]::after {
+  translate: 18px 0;
+}
+.st-toggle[data-on]:dir(rtl)::after {
+  translate: -18px 0;
+}
+.st-preview {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 48px;
+  color: var(--soft);
+  font: 400 13px/18px var(--font-sans);
+}
+.st-preview nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-inline: -10px;
+}
+.st-preview a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 32px;
+  padding-inline: 10px;
+  border-radius: var(--radius-lg);
+}
+.st-preview a[aria-current] {
+  background: var(--fill-3);
+  color: var(--label);
+}
+
+@media (max-width: 1023px) {
+  .st,
+  .st-sheet {
+    --t-body: 400 16px/24px var(--font-sans);
+    --t-figure: 700 26px/29px var(--font-sans);
+    --t-hero: 700 40px/44px var(--font-sans);
+  }
+  :is(.st, .st-sheet):lang(ar) {
+    --t-body: 400 18px/28px var(--font-sans);
+    --t-figure: 700 27px/35px var(--font-sans);
+    --t-hero: 700 40px/50px var(--font-sans);
+  }
+  .st {
+    gap: 14px;
+    padding: 6px 16px 20px;
+  }
+  .st-who {
+    align-items: start;
+    gap: 12px;
+  }
+  .st-who > .dk-tile {
+    inline-size: 44px !important;
+    block-size: 44px !important;
+    margin-block-start: 4px;
+  }
+  .st-id-facts {
+    font: var(--t-compact);
+  }
+  .st-id-facts > span:not(.st-tag, :last-child) {
+    display: none;
+  }
+  .st-go,
+  .st-btn {
+    min-block-size: 44px;
+  }
+  .st-seg button {
+    min-block-size: 40px;
+  }
+  .st-manage {
+    margin-inline: -8px;
+  }
+  .st-manage > div > div > button {
+    min-block-size: 60px;
+  }
+  .st-manage section {
+    padding: 4px 8px 8px;
+  }
+}
+/* Asked for less motion: nothing travels, grows or turns. Changes still show, as a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.st, .st-sheet, .st-menu) :is(*, ::before, ::after),
+  .dk-pop.st-menu,
+  .st-bubble {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-property:
+      opacity, color, background-color, fill, visibility !important;
+    transition-duration: 120ms !important;
+    transition-delay: 0ms !important;
+  }
+}
+/* A very long name keeps its place at the top without taking the whole first screen. */
+@media (max-width: 1023px) {
+  .st-who i span {
+    display: none;
+  }
+  .st-who i:has(span) {
+    padding: 0;
+  }
+  .st-id-text > b[data-long] {
+    font: var(--t-section);
+    letter-spacing: 0;
+  }
+}
+
+/* ---- shared controls, phase 2 */
+.st-roll {
+  display: inline-flex;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+/* Ten figures on a strip behind a window one line tall. */
+.st-digit {
+  display: inline-block;
+  block-size: 1lh;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, black 14%, black 86%, transparent);
+}
+.st-digit > span {
+  display: grid;
+  transition: transform 380ms var(--in);
+}
+.st-digit i {
+  block-size: 1lh;
+  font-style: normal;
+}
+.st-info {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  color: var(--soft);
+  transition:
+    background-color 160ms var(--in),
+    color 160ms var(--in);
+}
+.st-info[aria-expanded='true'] {
+  background: var(--fill-3);
+  color: var(--label);
+}
+.st-about {
+  inline-size: 300px;
+  padding: 16px 18px;
+}
+.st-about-in {
+  display: grid;
+  gap: 12px;
+  font: var(--t-compact);
+}
+.st-about-in h3 {
+  margin: 0;
+  font: var(--t-card);
+}
+.st-about-in h4 {
+  margin: 0;
+  color: var(--soft);
+  font: var(--t-label);
+}
+.st-step {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+.st-step button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background: var(--fill-3);
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    background-color 160ms var(--in),
+    scale 160ms var(--in);
+}
+/* A round button smaller than a fingertip still answers one. */
+.st-step button::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.st-step button:not(:disabled):active {
+  scale: 0.9;
+  background: var(--fill);
+}
+.st-step button:disabled {
+  opacity: 0.35;
+}
+.st-step input {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--label);
+  font: 650 20px/32px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.st-step input:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: 0;
+}
+.st-step[data-big] {
+  gap: 8px;
+}
+.st-step[data-big] button {
+  inline-size: 44px;
+  block-size: 44px;
+}
+.st-step[data-big] input {
+  font: var(--t-hero);
+  letter-spacing: -1px;
+}
+.st-step-bad {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: -40px;
+  color: var(--sys-orange-text);
+  font: var(--t-meta);
+  text-align: center;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-info:hover {
+    background: var(--fill-4);
+    color: var(--label);
+  }
+  .st-step button:not(:disabled):hover {
+    background: var(--fill);
+  }
+}
+.st-draw {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.st-draw path {
+  stroke-dasharray: 1;
+  animation: st-draw 320ms var(--in) 60ms both;
+}
+@keyframes st-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+/* ---- the dock */
+.st-dock {
+  position: sticky;
+  inset-block-end: 20px;
+  z-index: 6;
+  justify-self: center;
+  inline-size: min(560px, 100%);
+  color: var(--bg);
+  font: var(--t-go);
+}
+.st-dock-high {
+  position: relative;
+  overflow: clip;
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--label) 92%, var(--tint-fill));
+  box-shadow: var(--shadow-sheet);
+}
+[data-theme='dark'] .st-dock {
+  color: var(--label);
+}
+[data-theme='dark'] .st-dock-high {
+  background: color-mix(in srgb, var(--label) 17%, var(--card));
+}
+.st-dock-high:not(:has(.st-dock-ask)) {
+  transition: block-size 280ms var(--in);
+}
+/* Held by its foot: what opens, opens above the buttons. */
+.st-dock-high > div {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+}
+.st-dock-high:not([style*='block-size']) > div {
+  position: static;
+}
+.st-dock-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 54px;
+  padding: 7px;
+  padding-inline-start: 20px;
+}
+.st-dock-row p {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 8px;
+  min-inline-size: 0;
+  margin-inline-end: 12px;
+}
+.st-dock-row p svg {
+  flex: none;
+}
+.st-dock[data-state='failed'] p svg {
+  color: var(--sys-orange);
+}
+.st-dock button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 16px;
+  border-radius: 15px;
+  font: inherit;
+  white-space: nowrap;
+  transition:
+    background-color 160ms var(--in),
+    opacity 160ms var(--in),
+    scale 160ms var(--in);
+}
+.st-dock-row button > .dk-flip {
+  display: none;
+}
+.st-dock button[data-main],
+.st-dock button[data-danger] {
+  min-inline-size: 96px;
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.st-dock button[data-danger] {
+  background: var(--destructive-fill);
+}
+.st-dock button:active {
+  scale: 0.97;
+}
+.st-dock button:disabled {
+  opacity: 0.6;
+}
+.st-dock-row .st-dock-done {
+  justify-content: center;
+  margin: 0;
+  padding-inline-end: 13px;
+  animation: st-saved 200ms var(--in);
+}
+@keyframes st-saved {
+  from {
+    opacity: 0;
+  }
+}
+.st-dock-done svg {
+  color: var(--sys-green);
+}
+.st-dock-more {
+  padding: 16px 20px 6px;
+}
+.st-dock-ask {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 300ms var(--in),
+    visibility 300ms;
+}
+.st-dock[data-open] .st-dock-ask {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 300ms var(--in),
+    visibility 0ms;
+}
+.st-dock-ask > div {
+  display: grid;
+  gap: 4px;
+  min-block-size: 0;
+  overflow: hidden;
+  padding-inline: 20px;
+}
+.st-dock-ask h2 {
+  padding-block-start: 18px;
+  outline: none;
+  font: var(--t-panel);
+}
+.st-dock-ask p {
+  color: color-mix(in srgb, currentColor 78%, transparent);
+  font: var(--t-compact);
+  text-wrap: pretty;
+}
+.st-dock-ask ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  column-gap: 24px;
+  max-block-size: min(300px, 44dvh);
+  margin: 8px -8px 6px;
+  padding-inline: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  /* More below: the list fades instead of being cut. */
+  mask-image: linear-gradient(black calc(100% - 26px), transparent);
+  padding-block-end: 14px;
+  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 32%, transparent) transparent;
+}
+.st-dock-ask li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  min-block-size: 52px;
+  font-weight: 500;
+}
+.st-dock-ask li > .st-avatar {
+  grid-row: span 2;
+}
+/* The whole name: these people are about to be deleted. */
+.st-dock-ask li bdi {
+  align-self: end;
+  justify-self: start;
+  overflow-wrap: anywhere;
+}
+.st-dock-ask li span:last-child {
+  align-self: start;
+  color: color-mix(in srgb, currentColor 74%, transparent);
+  font: var(--t-compact);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-dock button:not([data-main], [data-danger]):hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .st-dock button[data-main]:not(:disabled):hover {
+    background: var(--tint-fill-hover);
+  }
+}
+@media (max-width: 1023px) {
+  /* Clear of the shell's floating card and tabs, or standing on the keyboard when it is up. */
+  .st-dock {
+    inset-block-end: max(
+      calc(148px + env(safe-area-inset-bottom)),
+      calc(var(--kb, 0px) + 8px)
+    );
+    inline-size: 100%;
+  }
+  /* The shell's card and tabs are away while somebody types, so it comes down to the keyboard. */
+  html[data-typing] .st-dock {
+    inset-block-end: calc(var(--kb, 0px) + 8px);
+  }
+  /* What scrolls towards it fades out first, instead of being cut across the middle. */
+  .st-dock::before {
+    content: '';
+    position: absolute;
+    inset: -20px -16px -160px;
+    background: linear-gradient(transparent, var(--bg-grouped) 20px);
+    pointer-events: none;
+  }
+  .st-dock-row {
+    padding-inline-start: 16px;
+  }
+  .st-dock-row p {
+    margin-inline-end: 4px;
+  }
+  .st-dock-row button {
+    min-block-size: 44px;
+  }
+  /* One line: what changed, take it back, keep it. Each in words. */
+  .st-dock-row {
+    padding-inline-start: 14px;
+  }
+  .st-dock-row p {
+    font: var(--t-compact);
+  }
+  .st-dock-row button {
+    padding-inline: 12px;
+  }
+  .st-dock-row:has([data-word]) {
+    flex-wrap: wrap;
+    padding-inline-start: 7px;
+  }
+  .st-dock-row:has([data-word]) p {
+    flex-basis: 100%;
+    padding: 8px 12px 4px;
+  }
+  .st-dock-row:has([data-word]) p:empty {
+    display: none;
+  }
+  .st-dock-row:has([data-word]) button {
+    flex: 1;
+  }
+  .st-info {
+    inline-size: 44px;
+    block-size: 44px;
+    margin: -8px;
+  }
+  .st-about {
+    inline-size: auto;
+    padding: 8px 4px 12px;
+  }
+  .st-step button {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+  .st-step[data-big] button {
+    inline-size: 48px;
+    block-size: 48px;
+  }
+}
+/* Reached with the keyboard, nothing stops under the bar or the shell's own header. */
+.st :is(a, button, input, [tabindex='0']) {
+  scroll-margin-block: 84px 132px;
+}

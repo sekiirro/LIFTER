@@ -1,0 +1,3815 @@
+{
+  "730915c7-51cc-4717-84e8-daa51dfdcaf1": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant untrained chest back", "Lower2", 6],
+    "seen": [
+      ["Quadrant untrained chest back", "Lower2", 1, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained chest back", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Lower2", 1, null, null, [], []]
+    ]
+  },
+  "30b8000a-cd45-4b5f-8a18-1c87c04061b6": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 2],
+    "seen": [
+      ["Hybrid original trained", "Posterior", 2, [8, 12], null, [1, 0], []],
+      ["Arnold trained arms", "ChestBack", 2, null, null, [1, 0], []],
+      ["Arnold trained arms", "Posterior", 2, [8, 12], null, [1, 0], []],
+      ["Tricore trained chest back", "Full", null, [8, 12], null, [2, 0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        2,
+        null,
+        null,
+        [1, 0],
+        []
+      ],
+      ["Hybrid trained chest back", "Posterior", 2, [8, 12], null, [1, 0], []],
+      [
+        "Hybrid trained shoulders arms",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "36658f9b-b84e-4fe4-8e23-760909cd7696": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Pull", 9],
+    "seen": [
+      ["Hybrid original trained", "Pull", 1, null, [60, 60], [1], []],
+      ["Hybrid trained chest back", "Pull", 1, null, [60, 60], [], []]
+    ]
+  },
+  "5e665bcb-1ed6-4b14-8ffd-eab869b1ece4": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained shoulders arms", "Upper2", 1],
+    "seen": [
+      ["Quadrant trained shoulders arms", "Upper2", 2, null, null, [1, 1], []]
+    ]
+  },
+  "1b00d6c5-d3f8-44b5-8613-11ed81740abb": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 8],
+    "seen": [
+      [
+        "Quadrant trained chest back",
+        "Upper1",
+        1,
+        null,
+        null,
+        [],
+        ["Bare 1 interpreted as sets"]
+      ],
+      [
+        "Quadrant trained chest back",
+        "Upper2",
+        1,
+        null,
+        null,
+        [],
+        ["Bare 1 interpreted as sets"]
+      ]
+    ]
+  },
+  "e013850c-205e-4a52-85b3-972df3b1c172": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Upper Lower 4D trained shoulders arms A", "Upper2", 10],
+    "seen": [
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper2",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "90ffce85-fe9e-46f5-8a59-8868ff1ecd05": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Arnold trained arms", "ShouldersArms", 10],
+    "seen": [
+      ["Arnold trained arms", "ShouldersArms", 2, [8, 12], null, [1, 1], []],
+      ["Tricore trained chest back", "Posterior", 2, [8, 12], null, [1, 0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        2,
+        [8, 12],
+        null,
+        [1, "P"],
+        ["Conflicting RIR"]
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        2,
+        null,
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        2,
+        [8, 12],
+        null,
+        [2, 0],
+        []
+      ]
+    ]
+  },
+  "8ea159dc-33df-4565-8b9b-79dcd5c4e860": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Upper2", 11],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        1,
+        [8, 12],
+        null,
+        [1],
+        []
+      ]
+    ]
+  },
+  "6c67f4f6-fa78-45e1-826e-79e0c33bd801": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 7],
+    "seen": [["Quadrant trained chest back", "Upper1", 1, [7, 9], null, [], []]]
+  },
+  "781f8a50-a12b-4b23-8273-4e446f1c9144": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant untrained shoulders arms", "Upper1", 11],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant untrained chest back",
+        "Upper1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        2,
+        [8, 10],
+        null,
+        [1, 1],
+        []
+      ],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper1",
+        2,
+        [8, 10],
+        null,
+        [1, 1],
+        []
+      ]
+    ]
+  },
+  "3c3981d7-4b55-46f7-8225-dd3803771fbe": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Hybrid trained shoulders arms", "Anterior", 7],
+    "seen": [
+      ["Hybrid trained shoulders arms", "Anterior", 1, null, [5, 10], [], []]
+    ]
+  },
+  "2e6fce1e-7be1-4e4d-8660-6b3ad3bf5002": {
+    "evidence": {
+      "note": "The name states the muscle and the equipment. No independent reference found for this variant.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained shoulders arms A", "Upper1", 7],
+    "seen": [
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        1,
+        [6, 10],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        1,
+        [8, 10],
+        null,
+        [0],
+        []
+      ]
+    ]
+  },
+  "1d28865e-5e9d-46b5-832a-7e63e9bfeb69": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained shoulders arms", "Upper2", 4],
+    "seen": [
+      [
+        "Quadrant trained shoulders arms",
+        "Upper2",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "782959d6-ddce-4927-8761-967196b4e51e": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained chest back A", "Upper1", 10],
+    "seen": [
+      ["Upper Lower 4D trained chest back A", "Upper1", 1, null, null, [0], []],
+      [
+        "Quadrant trained chest back",
+        "Upper1",
+        1,
+        null,
+        null,
+        [],
+        ["Bare 1 interpreted as sets"]
+      ]
+    ]
+  },
+  "531b8792-1ad6-4b36-82d7-64eea991a3c8": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Lower1", 4],
+    "seen": [
+      ["Arnold trained arms", "Leg", 2, [8, 12], null, [1, 0], []],
+      [
+        "Tricore trained chest back",
+        "Anterior",
+        3,
+        [10, 15],
+        null,
+        [1, 0],
+        ["Conflicting RIR", "Paired prescription unclear"]
+      ],
+      ["Tricore 3D untrained chest back", "Lower1", 1, [8, 12], null, [1], []],
+      ["Tricore 3D untrained chest back", "Lower1", 1, [7, 9], null, [0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        1,
+        [8, 12],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        1,
+        [7, 9],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        1,
+        [8, 12],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        1,
+        [7, 9],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower1", 1, [8, 12], null, [1], []],
+      ["Quadrant untrained chest back", "Lower1", 1, [7, 9], null, [0], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        1,
+        [8, 12],
+        null,
+        [1],
+        []
+      ],
+      ["Quadrant untrained shoulders arms", "Lower1", 1, [7, 9], null, [0], []],
+      ["Quadrant trained chest back", "Lower1", 1, [8, 12], null, [1], []],
+      ["Quadrant trained chest back", "Lower1", 1, [7, 9], null, [0], []],
+      ["Quadrant trained shoulders arms", "Lower1", 1, [8, 12], null, [1], []],
+      ["Quadrant trained shoulders arms", "Lower1", 1, [7, 9], null, [0], []],
+      ["Hybrid trained chest back", "Leg", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid trained shoulders arms", "Leg", 2, [8, 12], null, [1, 0], []]
+    ]
+  },
+  "cbe72932-859e-4d8f-8227-0273bbc0b551": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Quadrant untrained shoulders arms", "Upper2", 7],
+    "seen": [
+      ["Quadrant untrained shoulders arms", "Upper2", null, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Upper2", null, null, null, [], []]
+    ]
+  },
+  "fadd2638-d9a3-4fa9-8d10-0556a92c1aa6": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Quadrant untrained shoulders arms", "Upper1", 9],
+    "seen": [
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        1,
+        [8, 12],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant trained chest back", "Upper2", 2, [8, 10], null, [1, 0], []],
+      ["Quadrant trained shoulders arms", "Upper1", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "59cba906-5932-40fd-82d4-b594a3341d5a": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Upper2", 8],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        null,
+        null,
+        null,
+        [],
+        []
+      ]
+    ]
+  },
+  "392de72d-c798-4b05-86d3-783cb13bb018": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper1", 7],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        null,
+        [8, 12],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper1", null, [8, 12], null, [0], []]
+    ]
+  },
+  "71f5db36-fea0-418a-862e-4f9b6ecf351a": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Quadrant untrained shoulders arms", "Upper1", 8],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        null,
+        [6, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant untrained chest back",
+        "Upper1",
+        null,
+        [6, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant trained shoulders arms", "Upper1", 2, [7, 9], null, [1, 0], []]
+    ]
+  },
+  "164920ce-5a51-4fa5-8aef-f3d91e47c5c7": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Hybrid trained shoulders arms", "Pull", 4],
+    "seen": [
+      ["Hybrid trained shoulders arms", "Pull", 2, [8, 12], null, [1, 0], []]
+    ]
+  },
+  "b0908517-f8dd-4a14-8d65-a4c4d61c2ba2": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper2", 2],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Upper2", 1, [7, 9], null, [0], []],
+      ["Quadrant untrained chest back", "Upper2", 1, [7, 9], null, [0], []]
+    ]
+  },
+  "78a640ae-9c02-4440-894f-d2db5797653f": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 5],
+    "seen": [
+      ["Hybrid original trained", "Posterior", 1, [8, 12], null, [1], []],
+      ["Hybrid trained chest back", "Posterior", 1, [8, 12], null, [1], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [8, 12], null, [1], []]
+    ]
+  },
+  "fbb74eb2-3504-466c-89f2-bb3e33f994df": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained shoulders arms", "Pull", 5],
+    "seen": [
+      ["Hybrid untrained shoulders arms", "Pull", 1, [8, 12], null, [1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [1, 1],
+        []
+      ]
+    ]
+  },
+  "2c65da4d-b9b4-4cf1-893d-82641acec8e2": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 3],
+    "seen": [
+      ["Quadrant trained chest back", "Upper1", null, [6, 12], null, [1, 0], []]
+    ]
+  },
+  "a6a6da15-fe9e-492d-8478-4c5e5955c6d2": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 13],
+    "seen": [
+      ["Quadrant trained chest back", "Upper1", 1, [7, 9], null, [0], []],
+      ["Quadrant trained chest back", "Upper2", 1, [7, 9], null, [0], []]
+    ]
+  },
+  "299daa7f-bc6b-4632-837c-7300e13c5e50": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained chest back", "Upper2", 3],
+    "seen": [["Quadrant trained chest back", "Upper2", 2, null, null, [], []]]
+  },
+  "8924e69d-a2b5-4498-8d76-4cc2b182b004": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Push", 8],
+    "seen": [
+      ["Hybrid original trained", "Push", 2, [8, 12], null, [2, 0], []],
+      ["Tricore trained chest back", "Anterior", 1, [8, 10], null, ["F"], []],
+      ["Hybrid trained chest back", "Push", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid trained shoulders arms", "Push", 1, [8, 12], null, [1], []]
+    ]
+  },
+  "54e7a1ae-a4ee-4a55-88ea-02ba23dc3691": {
+    "evidence": {
+      "note": "Ankle dorsiflexion trains the tibialis anterior, which LIFTER does not list.",
+      "url": "https://www.strengthlog.com/tibialis-anterior-exercises-workout/"
+    },
+    "chosen": ["Arnold trained arms", "Leg", 2],
+    "seen": [
+      ["Arnold trained arms", "Leg", 2, [8, 12], null, [1, 0], []],
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        null,
+        [10, 15],
+        null,
+        [],
+        ["Source says both 2 and 1 sets"]
+      ],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        null,
+        [10, 15],
+        null,
+        [],
+        ["Source says both 2 and 1 sets"]
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        1,
+        [10, 15],
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        null,
+        [10, 15],
+        null,
+        [],
+        ["Source says both 2 and 1 sets"]
+      ],
+      [
+        "Quadrant untrained chest back",
+        "Lower1",
+        null,
+        [10, 15],
+        null,
+        [],
+        ["Source says both 2 and 1 sets"]
+      ],
+      ["Quadrant untrained chest back", "Lower2", 1, null, null, [], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        null,
+        [10, 15],
+        null,
+        [],
+        ["Source says both 2 and 1 sets"]
+      ],
+      ["Quadrant untrained shoulders arms", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained chest back", "Lower1", 1, [10, 15], null, [], []],
+      ["Quadrant trained chest back", "Lower2", 1, null, null, [], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower1",
+        null,
+        [10, 15],
+        null,
+        [],
+        ["Source says both 2 and 1 sets"]
+      ],
+      ["Quadrant trained shoulders arms", "Lower2", 1, null, null, [], []]
+    ]
+  },
+  "5fd108df-f408-454b-8682-4bf242b41055": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Anterior", 8],
+    "seen": [
+      ["Hybrid original trained", "Anterior", 1, [8, 10], null, [0], []],
+      ["Arnold trained arms", "ShouldersArms", 2, [8, 10], null, [1, 0], []],
+      ["Arnold trained arms", "Anterior", 1, [8, 10], null, [0], []],
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        2,
+        [7, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper1", 2, [7, 10], null, [1, 0], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Hybrid trained chest back", "Anterior", 1, [8, 10], null, [0], []],
+      ["Hybrid trained shoulders arms", "Pull", 1, [8, 10], null, [0], []],
+      ["Hybrid trained shoulders arms", "Anterior", 1, [8, 10], null, [0], []]
+    ]
+  },
+  "4ceb9c7c-27cc-4941-8c1f-0c623effa4f4": {
+    "evidence": {
+      "note": "Hip extension near lockout: glutes lead, hamstrings assist.",
+      "url": "https://barbend.com/glute-bridge-vs-hip-thrust"
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 12],
+    "seen": [
+      ["Hybrid original trained", "Posterior", 2, [8, 15], null, [1, 0], []],
+      ["Arnold trained arms", "Posterior", 2, [8, 15], null, [1, 0], []],
+      ["Tricore trained chest back", "Posterior", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid trained chest back", "Posterior", 2, [8, 15], null, [1, 0], []],
+      [
+        "Hybrid untrained chest back",
+        "Posterior",
+        2,
+        [10, 15],
+        null,
+        [2, 1],
+        []
+      ],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        2,
+        [10, 15],
+        null,
+        [2, 1],
+        []
+      ],
+      [
+        "Hybrid trained shoulders arms",
+        "Posterior",
+        2,
+        [8, 15],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "cd6ae0a6-d460-4353-8d3d-c79bea218e6d": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Upper1", 9],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        3,
+        [8, 12],
+        null,
+        [2, 1, 0],
+        []
+      ]
+    ]
+  },
+  "2995d6ae-fc47-4517-8961-fd46ffb835d1": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Pull", 8],
+    "seen": [
+      ["Hybrid original trained", "Pull", 1, [8, 12], null, [1], []],
+      ["Hybrid original trained", "Anterior", 1, [8, 10], null, [1], []],
+      ["Arnold trained arms", "Anterior", 2, [8, 10], null, [1, 1], []],
+      ["Hybrid trained chest back", "Pull", 1, [8, 12], null, [1], []],
+      ["Hybrid trained chest back", "Anterior", 1, [8, 10], null, [1], []]
+    ]
+  },
+  "03cae8f9-823c-41e3-8ede-21e3d4354c82": {
+    "evidence": {
+      "note": "The name states the muscle and the equipment. No independent reference found for this variant.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained shoulders arms", "Upper1", 6],
+    "seen": [
+      ["Quadrant trained shoulders arms", "Upper1", 1, [6, 10], null, [0], []]
+    ]
+  },
+  "8d44aa51-1917-4aae-8e86-dc8a9e51eaa4": {
+    "evidence": {
+      "note": "The name states the muscle and the equipment. No independent reference found for this variant.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained shoulders arms", "Upper2", 11],
+    "seen": [
+      ["Quadrant trained shoulders arms", "Upper2", 1, [8, 10], null, [0], []]
+    ]
+  },
+  "72165146-20b7-4336-8190-1fcdf0ea2d35": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid trained shoulders arms", "Pull", 7],
+    "seen": [
+      ["Hybrid trained shoulders arms", "Pull", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "9457a67e-bfed-4561-8945-3a73c22c6a98": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Leg", 4],
+    "seen": [
+      ["Hybrid untrained chest back", "Leg", 2, [8, 12], null, [3, 2], []],
+      ["Hybrid untrained chest back", "Posterior", 1, [8, 12], null, [2], []],
+      ["Hybrid untrained shoulders arms", "Leg", 2, [8, 12], null, [3, 2], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        1,
+        [8, 12],
+        null,
+        [2],
+        []
+      ]
+    ]
+  },
+  "07f3b730-5963-4b66-8710-7e4494443fe4": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Anterior", 7],
+    "seen": [
+      ["Hybrid original trained", "Push", 2, [7, 9], null, [2, 0], []],
+      ["Hybrid original trained", "Anterior", 1, [8, 12], null, [0], []],
+      ["Arnold trained arms", "Anterior", 1, [8, 12], null, [0], []],
+      ["Tricore trained chest back", "Anterior", 1, [8, 12], null, [0], []],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        2,
+        null,
+        null,
+        [2, 1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Hybrid trained chest back", "Push", 1, [7, 9], null, [1], []],
+      ["Hybrid trained chest back", "Anterior", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "94d74536-83e0-425b-880e-fc5d0e28260c": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Lower1", 3],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ]
+    ]
+  },
+  "63e70995-4046-49bf-8e7e-044dabb106c5": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Lower1", 2],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ]
+    ]
+  },
+  "ddcce102-7498-4efd-821d-4731f7522826": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained shoulders arms A", "Upper1", 9],
+    "seen": [
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      ["Quadrant trained shoulders arms", "Upper1", 1, [8, 10], null, [1], []]
+    ]
+  },
+  "cfb06c02-5fb1-4d63-8e02-c57878bffe0c": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Push", 6],
+    "seen": [
+      ["Hybrid original trained", "Push", 1, [8, 10], null, [1], []],
+      ["Hybrid original trained", "Posterior", 2, [8, 10], null, [1, 1], []],
+      ["Arnold trained arms", "ShouldersArms", 2, [8, 12], null, [2, 1], []],
+      [
+        "Tricore trained chest back",
+        "Posterior",
+        3,
+        [8, 12],
+        null,
+        [2, 2, 0],
+        []
+      ],
+      ["Hybrid trained chest back", "Push", 1, [8, 10], null, [1], []],
+      ["Hybrid trained chest back", "Posterior", 1, [8, 10], null, [1], []],
+      ["Hybrid untrained chest back", "Push", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained chest back",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Hybrid untrained shoulders arms", "Push", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Push", 1, [8, 10], null, [1], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [8, 10], null, [1], []]
+    ]
+  },
+  "ce91f9ef-a5ff-4433-838b-2ca6affb7882": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Lower1", 3],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      [
+        "Quadrant untrained chest back",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      ["Quadrant untrained chest back", "Lower2", null, null, null, [], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      ["Quadrant untrained shoulders arms", "Lower2", null, null, null, [], []],
+      [
+        "Quadrant trained chest back",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      ["Quadrant trained chest back", "Lower2", null, null, null, [], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      ["Quadrant trained shoulders arms", "Lower2", null, null, null, [], []]
+    ]
+  },
+  "d92a3921-4283-4162-886f-d84b66d835d7": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Lower1", 2],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      [
+        "Quadrant untrained chest back",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      ["Quadrant untrained chest back", "Lower2", null, null, null, [], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      ["Quadrant untrained shoulders arms", "Lower2", null, null, null, [], []],
+      [
+        "Quadrant trained chest back",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      ["Quadrant trained chest back", "Lower2", null, null, null, [], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [1, 0],
+        ["60s between paired movements only"]
+      ],
+      ["Quadrant trained shoulders arms", "Lower2", null, null, null, [], []]
+    ]
+  },
+  "b3a7543b-1e84-4434-83ae-a94ba9a96758": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 10],
+    "seen": [
+      ["Hybrid original trained", "Pull", 2, [8, 12], null, [1, 0], []],
+      [
+        "Tricore trained chest back",
+        "Anterior",
+        3,
+        [8, 12],
+        null,
+        [2, 0, 0],
+        []
+      ],
+      ["Tricore trained chest back", "Full", 2, [8, 12], null, [2, 0], []],
+      ["Tricore 3D untrained chest back", "Upper2", 1, null, null, [], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        2,
+        null,
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        2,
+        [8, 12],
+        null,
+        [0, 1, 0],
+        ["Conflicting RIR"]
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        1,
+        [8, 10],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        2,
+        null,
+        null,
+        [1, 1],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper2", 1, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Upper2", 2, null, null, [], []],
+      ["Quadrant trained chest back", "Upper1", 1, [7, 9], null, [0], []],
+      ["Quadrant trained chest back", "Upper2", 1, [7, 9], null, [0], []],
+      ["Hybrid trained chest back", "Pull", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "eb6c3be6-46ff-46ad-85f5-bec2043147d5": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained shoulders arms A", "Upper2", 2],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        null,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        2,
+        null,
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        1,
+        [6, 8],
+        null,
+        [],
+        ["1 set written twice"]
+      ],
+      [
+        "Quadrant untrained chest back",
+        "Upper1",
+        null,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ],
+      ["Quadrant untrained shoulders arms", "Upper2", 1, null, null, [], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper2",
+        1,
+        [6, 8],
+        null,
+        [],
+        ["1 set written twice"]
+      ]
+    ]
+  },
+  "4b6fce32-ad55-4b7e-8031-5575d070f8e6": {
+    "evidence": {
+      "note": "Arm cuff above the triceps, one arm, cable: a lat isolation. Coaching source only; neither plane variant is described.",
+      "url": "https://strive-workout.com/2025/06/11/keenan-flaps/"
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 5],
+    "seen": [
+      ["Quadrant trained chest back", "Upper1", 1, [8, 10], null, [0], []]
+    ]
+  },
+  "234cccfa-cbc0-402b-8735-692b26c0b8be": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 4],
+    "seen": [
+      ["Hybrid original trained", "Pull", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid original trained", "Posterior", 2, [8, 12], null, [2, 1], []],
+      ["Arnold trained arms", "ChestBack", 2, [8, 12], null, [1, 0], []],
+      ["Arnold trained arms", "Posterior", 2, [8, 12], null, [2, 1], []],
+      ["Tricore trained chest back", "Posterior", 2, [8, 12], null, [2, 0], []],
+      ["Tricore trained chest back", "Full", 2, [8, 12], null, [2, 0], []],
+      ["Tricore 3D untrained chest back", "Upper2", 2, [8, 10], null, [], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        2,
+        null,
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      ["Upper Lower 4D trained chest back A", "Upper2", 1, null, null, [0], []],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        2,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper2", 2, [8, 10], null, [], []],
+      ["Quadrant untrained shoulders arms", "Upper2", 2, null, null, [], []],
+      ["Quadrant trained chest back", "Upper2", 1, null, null, [0], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper2",
+        2,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ],
+      ["Hybrid trained chest back", "Pull", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid trained chest back", "Posterior", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained chest back", "Pull", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained chest back",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        1,
+        [8, 12],
+        null,
+        [1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Pull", 1, [8, 12], null, [1], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "410f7640-63c6-4e42-8847-63474262b98f": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Lower1", 6],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        2,
+        [6, 8],
+        null,
+        [1, 1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        2,
+        [6, 8],
+        null,
+        [1, 1],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower1", 2, [6, 8], null, [1, 1], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        2,
+        [6, 8],
+        null,
+        [1, 1],
+        []
+      ],
+      [
+        "Quadrant trained chest back",
+        "Lower1",
+        3,
+        [6, 12],
+        null,
+        [2, 1, 0],
+        []
+      ],
+      ["Quadrant trained shoulders arms", "Lower1", 2, [6, 8], null, [1, 1], []]
+    ]
+  },
+  "54090cfc-ddb2-4fa8-89c6-f2acd6751a31": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Leg", 9],
+    "seen": [
+      ["Quadrant untrained chest back", "Lower2", null, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Lower2", null, null, null, [], []],
+      ["Quadrant trained chest back", "Lower2", null, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Lower2", null, null, null, [], []],
+      ["Hybrid untrained chest back", "Leg", 1, null, [30, 60], [], []],
+      ["Hybrid untrained shoulders arms", "Leg", 1, null, [30, 60], [], []]
+    ]
+  },
+  "e5bbee35-712b-464c-8280-f9faea1bdd16": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Lower1", 11],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        null,
+        [10, 12],
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        null,
+        [10, 12],
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        2,
+        null,
+        null,
+        [2, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        null,
+        [10, 12],
+        null,
+        [],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower1", null, [10, 12], null, [], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        null,
+        [10, 12],
+        null,
+        [],
+        []
+      ],
+      ["Quadrant trained chest back", "Lower1", null, [10, 12], null, [], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower1",
+        null,
+        [10, 12],
+        null,
+        [],
+        []
+      ]
+    ]
+  },
+  "c5a2a36a-2c9e-4d12-8e95-ead9e3e03a9a": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant untrained chest back", "Lower2", 12],
+    "seen": [
+      ["Quadrant untrained chest back", "Lower2", 1, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained chest back", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Lower2", 1, null, null, [], []]
+    ]
+  },
+  "f9911ecb-a882-412c-88ba-fccc5d7df053": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Lower1", 10],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Lower1", 1, [10, 12], null, [1], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        1,
+        [10, 12],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        2,
+        null,
+        null,
+        [2, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        1,
+        [10, 12],
+        null,
+        [1],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower1", 1, [10, 12], null, [1], []],
+      ["Quadrant untrained chest back", "Lower2", 2, null, null, [], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        1,
+        [10, 12],
+        null,
+        [1],
+        []
+      ],
+      ["Quadrant untrained shoulders arms", "Lower2", 2, null, null, [], []],
+      ["Quadrant trained chest back", "Lower1", 1, [10, 12], null, [1], []],
+      ["Quadrant trained chest back", "Lower2", 2, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Lower1", 1, [10, 12], null, [1], []],
+      ["Quadrant trained shoulders arms", "Lower2", 2, null, null, [], []]
+    ]
+  },
+  "74f3bb66-5a8d-4dba-8a5e-c9298f07e340": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid trained chest back", "Anterior", 7],
+    "seen": [
+      ["Hybrid original trained", "Anterior", null, [8, 12], null, [2, 0], []],
+      ["Arnold trained arms", "Anterior", null, [8, 12], null, [2, 0], []],
+      ["Tricore trained chest back", "Anterior", 1, [8, 12], null, [1], []],
+      ["Hybrid trained chest back", "Anterior", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid untrained chest back", "Leg", 2, [10, 15], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Leg", 2, [10, 15], null, [2, 1], []],
+      [
+        "Hybrid trained shoulders arms",
+        "Anterior",
+        2,
+        [8, 12],
+        null,
+        [2, 0],
+        []
+      ]
+    ]
+  },
+  "7c5a286f-1b76-48d9-8277-01cbcfb52426": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper1", 8],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Upper1", 1, null, null, [], []],
+      ["Quadrant untrained chest back", "Upper1", 1, null, null, [], []]
+    ]
+  },
+  "c9c0d04c-1c8b-4b27-8296-cbc827ce912c": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Pull", 4],
+    "seen": [
+      ["Hybrid untrained chest back", "Pull", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained chest back", "Anterior", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Pull", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ]
+    ]
+  },
+  "3b7f9dee-066d-4faa-8f8f-8ecb1416a826": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Upper1", 4],
+    "seen": [
+      ["Arnold trained arms", "ShouldersArms", 2, [8, 12], null, [2, 1], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ],
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Pull", 1, [8, 12], null, [1], []],
+      ["Hybrid trained shoulders arms", "Anterior", 1, [8, 12], null, [1], []]
+    ]
+  },
+  "d05f3812-0a9e-4a38-86be-973c1e3c8fa3": {
+    "evidence": {
+      "note": "The name states the muscle and the equipment. No independent reference found for this variant.",
+      "url": null
+    },
+    "chosen": ["Hybrid trained shoulders arms", "Posterior", 7],
+    "seen": [
+      [
+        "Hybrid trained shoulders arms",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "fca1cbf6-9944-4308-86e7-eb1799fd2d70": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper2", 11],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Upper2", null, null, null, [], []],
+      ["Quadrant untrained chest back", "Upper2", null, null, null, [], []]
+    ]
+  },
+  "37d8df71-96b1-4a7d-8766-9a87905ee23d": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": null,
+    "seen": []
+  },
+  "93279b1b-d4cb-44b0-85e6-bd84203db10d": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper1", 1],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        1,
+        [6, 8],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        2,
+        [6, 8],
+        null,
+        [1, 1],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper1", 2, [7, 9], null, [1, 1], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant trained chest back", "Upper1", 1, [6, 8], null, [1], []],
+      ["Quadrant trained shoulders arms", "Upper1", 2, [6, 8], null, [1, 1], []]
+    ]
+  },
+  "1dce0f49-309d-4a32-880f-223ede6a3c5a": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper2", 3],
+    "seen": [
+      ["Arnold trained arms", "ChestBack", 3, [8, 12], null, [1, 0, 0], []],
+      ["Tricore 3D untrained chest back", "Upper2", 1, [7, 9], null, [0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        3,
+        [7, 9],
+        null,
+        [1, 0, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        3,
+        [7, 9],
+        null,
+        [1, 0, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        null,
+        null,
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        3,
+        [8, 12],
+        null,
+        [2, 0, 0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper2", 1, [7, 9], null, [0], []],
+      ["Quadrant trained chest back", "Upper2", null, null, null, [], []]
+    ]
+  },
+  "fad9d80b-459a-43af-81b2-64f75b13270c": {
+    "evidence": {
+      "note": "Ankle dorsiflexion trains the tibialis anterior, which LIFTER does not list.",
+      "url": "https://www.strengthlog.com/tibialis-anterior-exercises-workout/"
+    },
+    "chosen": ["Tricore trained chest back", "Anterior", 10],
+    "seen": [
+      [
+        "Tricore trained chest back",
+        "Anterior",
+        3,
+        [10, 15],
+        null,
+        [1, 0],
+        ["Conflicting RIR", "Paired prescription unclear"]
+      ]
+    ]
+  },
+  "8041cc5e-b70e-4022-8e1f-ca9f5e0b8b9e": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Hybrid original trained", "Anterior", 3],
+    "seen": [
+      ["Hybrid original trained", "Push", 1, [8, 12], null, [1], []],
+      ["Hybrid original trained", "Anterior", 2, [8, 12], null, [1, 0], []],
+      ["Arnold trained arms", "Anterior", 2, [8, 12], null, [1, 0], []],
+      [
+        "Tricore 3D untrained chest back",
+        "Upper2",
+        2,
+        [8, 10],
+        null,
+        [1, 1],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper2", 2, [8, 10], null, [1, 1], []],
+      ["Hybrid trained chest back", "Push", 1, [8, 12], null, [1], []],
+      ["Hybrid trained chest back", "Anterior", 1, [8, 12], null, [0], []],
+      ["Hybrid trained shoulders arms", "Push", 2, [8, 12], null, [1, 0], []]
+    ]
+  },
+  "45a0927f-5e6e-4992-86cd-3113972cb2d6": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid trained shoulders arms", "Pull", 3],
+    "seen": [
+      ["Hybrid trained shoulders arms", "Pull", 1, [8, 12], null, [1], []]
+    ]
+  },
+  "14c7cfed-1efa-4f7a-83be-67c4579f64d0": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant untrained shoulders arms", "Upper1", 1],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        null,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant untrained chest back",
+        "Upper1",
+        null,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ]
+    ]
+  },
+  "64fa0c80-978c-47f7-8695-3e0fe2abaec3": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Push", 1],
+    "seen": [
+      ["Hybrid original trained", "Push", 2, [8, 12], null, [2, 0], []],
+      ["Arnold trained arms", "ChestBack", 2, [8, 12], null, [1, 0], []],
+      [
+        "Tricore trained chest back",
+        "Anterior",
+        1,
+        [10, 15],
+        null,
+        [1, 0],
+        ["Conflicting RIR"]
+      ],
+      ["Tricore trained chest back", "Full", 2, [8, 12], null, [1, 0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        2,
+        [8, 12],
+        null,
+        [2, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        2,
+        null,
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Hybrid trained chest back", "Push", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid untrained chest back", "Push", 2, [10, 15], null, [2, 1], []],
+      [
+        "Hybrid untrained chest back",
+        "Anterior",
+        2,
+        [10, 15],
+        null,
+        [2, 1],
+        []
+      ],
+      [
+        "Hybrid untrained shoulders arms",
+        "Push",
+        2,
+        [10, 15],
+        null,
+        [2, 1],
+        []
+      ],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        2,
+        [10, 15],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Push", 2, [8, 12], null, [2, 0], []]
+    ]
+  },
+  "ae6b9390-44c3-4ba2-8e3c-b1abd710adb9": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Arnold trained arms", "ChestBack", 7],
+    "seen": [
+      ["Arnold trained arms", "ChestBack", 1, null, null, [0], []],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        null,
+        null,
+        null,
+        [],
+        []
+      ],
+      ["Quadrant trained chest back", "Upper2", null, null, null, [], []]
+    ]
+  },
+  "0fcbf98b-f82c-4bd7-83d4-30b51f4234f2": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore trained chest back", "Full", 10],
+    "seen": [
+      ["Tricore trained chest back", "Full", 2, [8, 12], null, [1, 0], []]
+    ]
+  },
+  "354bb1e7-3d53-4d54-8a89-09c10bd6f9e5": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore trained chest back", "Anterior", 9],
+    "seen": [
+      ["Hybrid original trained", "Anterior", 2, [8, 12], null, [2, 0], []],
+      ["Arnold trained arms", "Leg", 2, [8, 12], null, [1, 0], []],
+      ["Arnold trained arms", "Anterior", 2, [8, 12], null, [2, 0], []],
+      ["Tricore trained chest back", "Anterior", 2, [8, 10], null, [1, 0], []],
+      ["Tricore trained chest back", "Full", 2, [8, 12], null, [1, 0], []],
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        null,
+        null,
+        [20, 30],
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower1", 2, [8, 10], null, [1, 0], []],
+      ["Quadrant untrained chest back", "Lower2", 2, null, null, [], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant untrained shoulders arms", "Lower2", 2, null, null, [], []],
+      ["Quadrant trained chest back", "Lower1", 2, [8, 10], null, [1, 0], []],
+      ["Quadrant trained chest back", "Lower1", null, null, [20, 30], [], []],
+      ["Quadrant trained chest back", "Lower2", 2, null, null, [], []],
+      ["Quadrant trained chest back", "Lower2", null, null, [20, 30], [], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant trained shoulders arms", "Lower2", 2, null, null, [], []],
+      ["Hybrid trained chest back", "Leg", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid trained chest back", "Anterior", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid untrained chest back", "Leg", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained chest back", "Anterior", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Leg", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Leg", 2, [8, 12], null, [1, 0], []],
+      [
+        "Hybrid trained shoulders arms",
+        "Anterior",
+        2,
+        [8, 12],
+        null,
+        [2, 0],
+        []
+      ]
+    ]
+  },
+  "73a6aae8-a423-453f-8400-aaee57b53a93": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Arnold trained arms", "Leg", 3],
+    "seen": [
+      ["Arnold trained arms", "Leg", 2, [8, 10], null, [2, 0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        2,
+        [6, 8],
+        null,
+        [1, 1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        3,
+        [6, 12],
+        null,
+        [2, 1, 0],
+        []
+      ],
+      ["Hybrid trained chest back", "Leg", 2, [8, 10], null, [2, 0], []],
+      ["Hybrid untrained chest back", "Leg", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Leg", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid trained shoulders arms", "Leg", 2, [8, 10], null, [2, 0], []]
+    ]
+  },
+  "83c1a15d-1fe3-476a-810c-5fa80caf0390": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid trained chest back", "Anterior", 13],
+    "seen": [
+      ["Hybrid original trained", "Anterior", 1, [8, 12], null, [], []],
+      ["Arnold trained arms", "Anterior", 1, [8, 12], null, [], []],
+      ["Hybrid trained chest back", "Anterior", 1, [8, 12], null, [0], []],
+      ["Hybrid trained shoulders arms", "Anterior", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "64b5dcbe-2ce0-452e-81b2-16f5f18bd0fa": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Push", 2],
+    "seen": [
+      ["Hybrid original trained", "Push", 2, [7, 9], null, [2, 1], []],
+      ["Hybrid original trained", "Anterior", 2, [8, 12], null, [2, 1], []],
+      ["Arnold trained arms", "ChestBack", 2, [8, 10], null, [1, 1], []],
+      ["Arnold trained arms", "Anterior", 2, [8, 12], null, [2, 1], []],
+      ["Tricore trained chest back", "Anterior", 2, [7, 9], null, [2, 1], []],
+      ["Hybrid trained chest back", "Push", 2, [7, 9], null, [2, 1], []],
+      ["Hybrid trained chest back", "Anterior", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid trained shoulders arms", "Push", 2, [7, 9], null, [2, 1], []],
+      ["Hybrid trained shoulders arms", "Anterior", 1, [8, 12], null, [1], []]
+    ]
+  },
+  "ea6ce339-b6de-44de-8f3e-c77597cf0598": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Push", 1],
+    "seen": [
+      ["Hybrid untrained chest back", "Push", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained chest back", "Anterior", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Push", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ]
+    ]
+  },
+  "69cc52d8-fa4c-4f4c-8de8-ea2e3c6c5636": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained chest back A", "Upper2", 4],
+    "seen": [
+      ["Upper Lower 4D trained chest back A", "Upper2", 2, null, null, [], []]
+    ]
+  },
+  "1a0b7997-168a-4b37-87e5-ed9fc641e05d": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 7],
+    "seen": [
+      ["Hybrid original trained", "Posterior", 1, [8, 10], null, [0], []],
+      ["Arnold trained arms", "Posterior", 2, [8, 10], null, [0], []],
+      ["Quadrant untrained chest back", "Lower2", 3, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Lower2", 3, null, null, [], []],
+      ["Quadrant trained chest back", "Lower2", 3, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Lower2", 3, null, null, [], []],
+      ["Hybrid trained chest back", "Posterior", 1, [8, 10], null, [0], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [8, 10], null, [0], []]
+    ]
+  },
+  "1e4399ab-0fce-4509-8806-3635349616e3": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained shoulders arms", "Pull", 4],
+    "seen": [
+      ["Hybrid untrained shoulders arms", "Pull", 1, [8, 12], null, [1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        1,
+        [8, 12],
+        null,
+        [1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Anterior", 1, null, [30, 60], [], []]
+    ]
+  },
+  "71b9ceb4-67d0-4cf8-87be-154ae7c5096b": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 8],
+    "seen": [
+      ["Hybrid original trained", "Pull", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid original trained", "Posterior", 1, [8, 12], null, [0], []],
+      ["Arnold trained arms", "Posterior", 1, [8, 12], null, [0], []],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        1,
+        [7, 9],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant trained chest back", "Upper2", 1, [7, 9], null, [0], []],
+      ["Hybrid trained chest back", "Pull", 1, [8, 12], null, [0], []],
+      ["Hybrid trained chest back", "Posterior", 1, [8, 12], null, [0], []],
+      ["Hybrid untrained chest back", "Pull", 1, [10, 15], null, [1], []],
+      ["Hybrid untrained chest back", "Posterior", 1, [8, 12], null, [1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Pull",
+        2,
+        [10, 15],
+        null,
+        [2, 1],
+        []
+      ],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        2,
+        [10, 15],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Pull", 2, [8, 12], null, [1, 0], []]
+    ]
+  },
+  "b34d2d0d-38e0-4c91-8d3e-38512fb7c3e7": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Push", 5],
+    "seen": [
+      ["Tricore trained chest back", "Full", 1, [7, 9], null, [2], []],
+      ["Tricore 3D untrained chest back", "Upper2", 1, [7, 9], null, [0], []],
+      ["Quadrant untrained chest back", "Upper2", 1, [7, 9], null, [0], []],
+      ["Hybrid untrained chest back", "Push", 1, [8, 12], null, [2], []],
+      ["Hybrid untrained chest back", "Anterior", 1, [8, 12], null, [2], []],
+      ["Hybrid untrained shoulders arms", "Push", 1, [8, 12], null, [2], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        1,
+        [8, 12],
+        null,
+        [2],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Push", 2, [7, 9], null, [2, 0], []],
+      ["Hybrid trained shoulders arms", "Anterior", 1, [7, 9], null, [0], []]
+    ]
+  },
+  "6aebc099-97c1-4dcd-84e4-633857997727": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Pull", 2],
+    "seen": [
+      ["Hybrid original trained", "Pull", 1, [15, 20], null, [1], []],
+      ["Hybrid trained chest back", "Pull", 1, [15, 20], null, [1], []],
+      ["Hybrid trained shoulders arms", "Pull", 1, [15, 20], null, [1], []]
+    ]
+  },
+  "304f9210-5f20-4173-8dd9-6709a2a4c065": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Pull", 1],
+    "seen": [
+      ["Hybrid original trained", "Pull", 1, [15, 20], null, [1], []],
+      ["Hybrid trained chest back", "Pull", 1, [15, 20], null, [1], []],
+      ["Hybrid trained shoulders arms", "Pull", 1, [15, 20], null, [1], []]
+    ]
+  },
+  "2f610fe6-4bcf-4d80-8101-8006e6cd6767": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained shoulders arms A", "Upper1", 5],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        2,
+        null,
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant untrained shoulders arms", "Upper2", 1, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Upper1", 1, [8, 10], null, [0], []],
+      ["Quadrant trained shoulders arms", "Upper2", 1, [7, 9], null, [1], []]
+    ]
+  },
+  "15392e0d-d3fe-4a9e-82ad-53ccffda36a5": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Anterior", 4],
+    "seen": [
+      ["Hybrid original trained", "Anterior", 2, [8, 12], null, [1, 0], []],
+      ["Arnold trained arms", "ChestBack", 2, [8, 12], null, [1, 0], []],
+      ["Arnold trained arms", "Anterior", 2, [8, 12], null, [1, 0], []],
+      ["Tricore trained chest back", "Anterior", 2, [8, 12], null, [1, 0], []],
+      ["Tricore trained chest back", "Full", 2, [8, 12], null, [1, 0], []],
+      ["Tricore 3D untrained chest back", "Upper2", 2, [8, 10], null, [], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        2,
+        [6, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        1,
+        [7, 9],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper2", 2, [8, 10], null, [], []],
+      ["Quadrant untrained shoulders arms", "Upper1", 1, [7, 9], null, [0], []],
+      ["Quadrant trained shoulders arms", "Upper1", 1, [7, 9], null, [0], []],
+      ["Hybrid trained chest back", "Anterior", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid untrained chest back", "Push", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained chest back", "Anterior", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Push", 1, [8, 12], null, [1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        1,
+        [8, 12],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Hybrid trained shoulders arms",
+        "Anterior",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "d4a71edb-53eb-4a82-86fb-be1b8380b8e5": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Push", 9],
+    "seen": [
+      ["Hybrid original trained", "Push", 1, null, [30, 60], [], []],
+      ["Hybrid original trained", "Anterior", 1, null, [30, 60], [], []],
+      ["Arnold trained arms", "Anterior", 1, null, [30, 60], [], []],
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        null,
+        null,
+        [30, 30],
+        [],
+        []
+      ],
+      [
+        "Tricore 3D untrained chest back",
+        "Upper2",
+        null,
+        null,
+        [30, 30],
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        null,
+        null,
+        null,
+        [],
+        ["30 degrees in source, duration unclear"]
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        null,
+        null,
+        null,
+        [],
+        ["30 degrees in source, duration unclear"]
+      ],
+      ["Quadrant untrained chest back", "Upper1", null, null, [30, 30], [], []],
+      ["Quadrant untrained chest back", "Upper2", null, null, [30, 30], [], []],
+      ["Quadrant trained chest back", "Upper1", null, null, [30, 30], [], []],
+      [
+        "Quadrant trained chest back",
+        "Upper2",
+        null,
+        null,
+        null,
+        [],
+        ["30 degrees in source, duration unclear"]
+      ],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper1",
+        null,
+        null,
+        null,
+        [],
+        ["30 degrees in source, duration unclear"]
+      ],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper2",
+        null,
+        null,
+        null,
+        [],
+        ["30 degrees in source, duration unclear"]
+      ],
+      ["Hybrid trained chest back", "Push", 1, null, [30, 60], [], []],
+      ["Hybrid trained chest back", "Anterior", 1, null, [30, 60], [], []],
+      ["Hybrid untrained chest back", "Push", 1, null, [30, 60], [], []],
+      ["Hybrid untrained chest back", "Anterior", 1, null, [30, 60], [], []],
+      ["Hybrid untrained shoulders arms", "Push", 1, null, [30, 60], [], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        1,
+        null,
+        [30, 60],
+        [],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Push", 1, null, [30, 60], [], []],
+      ["Hybrid trained shoulders arms", "Anterior", 1, null, [30, 60], [], []]
+    ]
+  },
+  "0b1e5375-9365-42c8-8391-d400980677f9": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper1", 12],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Upper1",
+        null,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        1,
+        null,
+        null,
+        [],
+        ["Hold time missing"]
+      ],
+      ["Quadrant untrained chest back", "Upper1", null, [8, 10], null, [1], []],
+      [
+        "Quadrant trained chest back",
+        "Upper1",
+        1,
+        null,
+        null,
+        [],
+        ["Hold time missing"]
+      ],
+      [
+        "Quadrant trained chest back",
+        "Upper2",
+        1,
+        null,
+        null,
+        [],
+        ["Hold time missing"]
+      ]
+    ]
+  },
+  "fb99bf4c-8708-468a-859c-cc8769f0c39a": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Upper1", 1],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        null,
+        null,
+        null,
+        [],
+        []
+      ]
+    ]
+  },
+  "d121a9a8-03fc-40b6-83ec-20052b8942a2": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Lower1", 12],
+    "seen": [
+      ["Arnold trained arms", "Leg", null, null, [30, 60], [], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        1,
+        null,
+        [30, 60],
+        [],
+        []
+      ],
+      ["Hybrid trained chest back", "Leg", 1, null, [30, 60], [], []],
+      ["Hybrid trained shoulders arms", "Leg", 1, null, [30, 60], [], []]
+    ]
+  },
+  "8094f408-fbbf-47a2-8057-a4ec7bdb792e": {
+    "evidence": {
+      "note": "EMG: serratus anterior leads in the plus phase. LIFTER does not list it.",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/14977678/"
+    },
+    "chosen": ["Hybrid original trained", "Anterior", 1],
+    "seen": [
+      ["Hybrid original trained", "Anterior", 1, [12, 15], null, [0], []],
+      ["Arnold trained arms", "Anterior", 1, [12, 15], null, [0], []],
+      ["Hybrid trained chest back", "Anterior", 1, [12, 15], null, [0], []],
+      ["Hybrid untrained chest back", "Anterior", 1, [12, 15], null, [2], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        1,
+        [12, 15],
+        null,
+        [2],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Anterior", 1, [12, 15], null, [0], []]
+    ]
+  },
+  "dbecce88-27a6-486c-8d31-1254839376ea": {
+    "evidence": {
+      "note": "The quadratus lumborum side-bends and extends the lower spine. LIFTER does not list it.",
+      "url": "https://theprehabguys.com/quadratus-lumborum-exercises-stretches/"
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 1],
+    "seen": [
+      ["Hybrid original trained", "Push", 1, [8, 12], null, [0], []],
+      ["Hybrid original trained", "Posterior", 1, [8, 10], null, [0], []],
+      ["Arnold trained arms", "Posterior", 1, [8, 10], null, [0], []],
+      ["Hybrid trained chest back", "Push", 1, [8, 12], null, [0], []],
+      ["Hybrid trained chest back", "Posterior", 1, [8, 10], null, [0], []],
+      ["Hybrid trained shoulders arms", "Push", 1, [8, 12], null, [0], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [8, 10], null, [0], []]
+    ]
+  },
+  "39c3cf09-db09-442c-8bbf-4340b2892c13": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Anterior", 12],
+    "seen": [
+      ["Hybrid original trained", "Anterior", 1, null, [30, 60], [], []],
+      ["Arnold trained arms", "Anterior", 1, null, [30, 60], [], []],
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        null,
+        null,
+        [30, 30],
+        [],
+        []
+      ],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        null,
+        null,
+        [30, 30],
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        null,
+        null,
+        [30, 30],
+        [],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower1", null, null, [30, 30], [], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        null,
+        null,
+        [30, 30],
+        [],
+        []
+      ],
+      ["Quadrant trained chest back", "Lower1", null, null, [30, 60], [], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower1",
+        null,
+        null,
+        [30, 30],
+        [],
+        []
+      ],
+      ["Hybrid trained chest back", "Anterior", 1, null, [30, 60], [], []],
+      ["Hybrid untrained chest back", "Leg", 1, null, [30, 60], [], []],
+      ["Hybrid untrained chest back", "Anterior", 1, null, [30, 60], [], []],
+      ["Hybrid untrained shoulders arms", "Leg", 1, null, [30, 60], [], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        1,
+        null,
+        [30, 60],
+        [],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Anterior", 1, null, [30, 60], [], []]
+    ]
+  },
+  "fe5c52a3-5719-444c-8926-48387b674f88": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper1", 9],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Upper1", 1, [8, 10], null, [0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        1,
+        [7, 9],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        1,
+        [6, 8],
+        null,
+        [1],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper1", 1, [8, 10], null, [0], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      ["Quadrant trained shoulders arms", "Upper1", 1, [7, 9], null, [0], []],
+      ["Quadrant trained shoulders arms", "Upper2", 1, [6, 8], null, [1], []]
+    ]
+  },
+  "eb680992-af06-4eec-8ee8-4a92e883a074": {
+    "evidence": {
+      "note": "The name states the muscle and the equipment. No independent reference found for this variant.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper1", 10],
+    "seen": [
+      ["Arnold trained arms", "ShouldersArms", 2, [8, 12], null, [1, 0], []],
+      ["Tricore 3D untrained chest back", "Upper1", 1, [10, 12], null, [0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        1,
+        [6, 8],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        1,
+        [7, 9],
+        null,
+        [],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper1", 1, [10, 12], null, [0], []],
+      ["Quadrant untrained shoulders arms", "Upper1", 1, [6, 8], null, [0], []]
+    ]
+  },
+  "bb398bac-8475-4d9c-8781-c0a670e032d4": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained chest back A", "Upper1", 11],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Upper2", 2, null, null, [], []],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        1,
+        [8, 10],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper2", 2, null, null, [], []],
+      ["Quadrant trained chest back", "Upper1", 1, [8, 10], null, [0], []],
+      ["Quadrant trained chest back", "Upper2", 1, [8, 10], null, [0], []]
+    ]
+  },
+  "b785289f-5a70-4dfe-8a15-1221a183a6cd": {
+    "evidence": {
+      "note": "The name states the muscle and the equipment. No independent reference found for this variant.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper2", 10],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Upper2", 2, null, null, [], []],
+      ["Quadrant untrained chest back", "Upper2", 2, null, null, [], []]
+    ]
+  },
+  "9169ff5c-c805-409f-8b68-3e98512146ed": {
+    "evidence": {
+      "note": "The name states the muscle and the equipment. No independent reference found for this variant.",
+      "url": null
+    },
+    "chosen": ["Quadrant untrained shoulders arms", "Upper2", 4],
+    "seen": [
+      ["Quadrant untrained shoulders arms", "Upper2", 2, null, null, [], []]
+    ]
+  },
+  "1119bec9-b1da-4f6b-8629-20dcfa856b2f": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Pull", 3],
+    "seen": [
+      ["Hybrid untrained chest back", "Pull", 1, [10, 15], null, [1], []],
+      ["Hybrid untrained chest back", "Posterior", 1, [10, 15], null, [1], []]
+    ]
+  },
+  "5fb1d437-f2e5-44aa-825a-18086936cd7b": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 10],
+    "seen": [
+      ["Hybrid original trained", "Push", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid original trained", "Posterior", 1, [8, 12], null, [1], []],
+      ["Arnold trained arms", "ShouldersArms", 2, [8, 12], null, [1, 1], []],
+      ["Arnold trained arms", "Posterior", 1, [8, 12], null, [1], []],
+      ["Tricore trained chest back", "Posterior", 2, [8, 12], null, [1, 0], []],
+      ["Tricore trained chest back", "Full", 2, [8, 12], null, [2, 0], []],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        1,
+        [8, 10],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        1,
+        [6, 8],
+        null,
+        [1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        1,
+        [7, 9],
+        null,
+        [1],
+        []
+      ],
+      ["Hybrid trained chest back", "Push", 1, [8, 12], null, [1], []],
+      ["Hybrid trained chest back", "Posterior", 1, [8, 12], null, [1], []],
+      ["Hybrid untrained shoulders arms", "Push", 1, [10, 15], null, [1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        1,
+        [10, 15],
+        null,
+        [1],
+        []
+      ]
+    ]
+  },
+  "7d593e8f-c60f-4e84-89b8-d84d608604aa": {
+    "evidence": {
+      "note": "Arm cuff above the triceps, one arm, cable: a lat isolation. Coaching source only; neither plane variant is described.",
+      "url": "https://strive-workout.com/2025/06/11/keenan-flaps/"
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 6],
+    "seen": [
+      ["Quadrant trained chest back", "Upper1", 1, [7, 9], null, [0], []]
+    ]
+  },
+  "50c33287-6ca7-4fd1-8796-96cbf8e0cc9c": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Upper1", 2],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Upper1", null, null, null, [], []],
+      ["Tricore 3D untrained chest back", "Upper2", null, null, null, [], []],
+      ["Quadrant untrained chest back", "Upper1", null, null, null, [], []],
+      ["Quadrant untrained chest back", "Upper2", null, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Upper1", null, null, null, [], []]
+    ]
+  },
+  "8080264a-168a-486c-8e21-0a9c89d21166": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Pull", 10],
+    "seen": [
+      ["Hybrid original trained", "Pull", 1, [8, 12], null, [0], []],
+      ["Arnold trained arms", "ShouldersArms", 1, [8, 12], null, [0], []],
+      ["Hybrid trained chest back", "Pull", 1, [8, 12], null, [0], []],
+      ["Hybrid trained shoulders arms", "Pull", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "1754b0ee-9bff-40c7-82a2-8f0d0ef1b529": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid trained chest back", "Anterior", 11],
+    "seen": [
+      [
+        "Hybrid original trained",
+        "Anterior",
+        1,
+        [8, 10],
+        null,
+        [],
+        ["Barbell and cable both mentioned"]
+      ],
+      [
+        "Arnold trained arms",
+        "Anterior",
+        1,
+        [8, 10],
+        null,
+        [],
+        ["Barbell and cable both mentioned"]
+      ],
+      ["Hybrid trained chest back", "Anterior", 1, [8, 10], null, [0], []],
+      ["Hybrid trained shoulders arms", "Anterior", 1, [8, 10], null, [0], []]
+    ]
+  },
+  "66fafdb9-5cbb-4bef-829b-80bb1e016d74": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 13],
+    "seen": [
+      ["Hybrid original trained", "Posterior", 2, [8, 12], null, [2, 0], []],
+      ["Arnold trained arms", "Posterior", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid trained chest back", "Posterior", 2, [8, 12], null, [2, 0], []],
+      [
+        "Hybrid trained shoulders arms",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 0],
+        []
+      ]
+    ]
+  },
+  "5967d682-77ea-4a3b-8fa5-82aa7d9fc8c9": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Hybrid original trained", "Push", 4],
+    "seen": [
+      ["Hybrid original trained", "Push", 1, [8, 12], null, [0], []],
+      ["Arnold trained arms", "ShouldersArms", 3, [8, 12], null, [2, 0, 0], []],
+      [
+        "Tricore trained chest back",
+        "Posterior",
+        3,
+        [8, 12],
+        null,
+        [2, 0, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        1,
+        [8, 12],
+        null,
+        [0],
+        []
+      ],
+      ["Hybrid trained chest back", "Push", 1, [8, 12], null, [0], []],
+      ["Hybrid untrained chest back", "Push", 2, [10, 15], null, [2, 1], []],
+      [
+        "Hybrid untrained chest back",
+        "Anterior",
+        2,
+        [10, 15],
+        null,
+        [2, 1],
+        []
+      ],
+      [
+        "Hybrid untrained shoulders arms",
+        "Push",
+        3,
+        [10, 15],
+        null,
+        [2, 2, 1],
+        []
+      ],
+      [
+        "Hybrid untrained shoulders arms",
+        "Anterior",
+        3,
+        [10, 15],
+        null,
+        [2, 2, 1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Push", 1, [8, 12], null, [0], []],
+      [
+        "Hybrid trained shoulders arms",
+        "Anterior",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "e21f80aa-afdd-4840-896b-0a54243dae2a": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Pull", 7],
+    "seen": [
+      ["Hybrid untrained chest back", "Pull", 2, [10, 15], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Pull", 2, [10, 15], null, [2, 1], []]
+    ]
+  },
+  "5d2cd704-6896-43b7-8e1a-2b4abc88870e": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Pull", 6],
+    "seen": [
+      ["Hybrid untrained chest back", "Pull", 2, [10, 15], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Pull", 2, [10, 15], null, [2, 1], []]
+    ]
+  },
+  "9f24e3f3-ed4c-4f98-8f5c-c81d08ca8784": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Lower1", 7],
+    "seen": [
+      ["Arnold trained arms", "Leg", 2, [8, 12], null, [1, 0], []],
+      ["Tricore trained chest back", "Posterior", 2, [8, 12], null, [2, 0], []],
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        3,
+        [8, 10],
+        null,
+        [2, 1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower1", 2, [8, 10], null, [1, 0], []],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Quadrant trained chest back",
+        "Lower1",
+        3,
+        [8, 10],
+        null,
+        [2, 1, 0],
+        []
+      ],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Hybrid trained chest back", "Leg", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid untrained chest back", "Leg", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid untrained chest back", "Posterior", 1, [8, 12], null, [1], []],
+      ["Hybrid untrained shoulders arms", "Leg", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        1,
+        [8, 12],
+        null,
+        [1],
+        []
+      ],
+      ["Hybrid trained shoulders arms", "Leg", 2, [8, 12], null, [1, 0], []]
+    ]
+  },
+  "f3d0c427-9624-40fb-8c75-a4b17e07c0b6": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained shoulders arms A", "Upper2", 7],
+    "seen": [
+      ["Tricore 3D untrained chest back", "Upper2", null, null, null, [], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        null,
+        null,
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Upper2", null, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Upper2", null, null, null, [], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Upper2",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "91f090ec-f6a6-4c2f-8a5b-efecb6106b0f": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained shoulders arms A", "Upper2", 5],
+    "seen": [
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        1,
+        [8, 10],
+        null,
+        [],
+        []
+      ]
+    ]
+  },
+  "63c4645f-fe3c-49a3-8b8d-f392149e9d95": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Hybrid original trained", "Pull", 3],
+    "seen": [
+      ["Hybrid original trained", "Pull", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid trained chest back", "Pull", 2, [8, 12], null, [1, 0], []]
+    ]
+  },
+  "96aaacd7-aa40-44b3-88f5-bc640f4deab7": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Tricore trained chest back", "Full", 3],
+    "seen": [
+      ["Tricore trained chest back", "Full", 3, [8, 12], null, [2, 0, 0], []]
+    ]
+  },
+  "af5acee4-b3b2-4dfa-8b4d-8c1e25bdd72f": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained shoulders arms", "Upper2", 5],
+    "seen": [
+      ["Quadrant trained shoulders arms", "Upper2", 1, [8, 10], null, [], []]
+    ]
+  },
+  "f139d73f-b3a9-4fc0-8af3-ae083096812c": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Upper2", 10],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        2,
+        null,
+        null,
+        [],
+        []
+      ],
+      ["Quadrant untrained shoulders arms", "Upper2", 1, null, null, [], []]
+    ]
+  },
+  "9fb53539-3676-4db5-8ae7-2e73bc765bf8": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained chest back A", "Upper2", 5],
+    "seen": [
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant trained chest back", "Upper2", 2, [8, 10], null, [1, 0], []]
+    ]
+  },
+  "52a2fa82-468a-4cc3-83a2-badf3e289913": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Arnold trained arms", "ChestBack", 4],
+    "seen": [["Arnold trained arms", "ChestBack", 2, [8, 12], null, [1, 0], []]]
+  },
+  "94c68499-969a-48d3-871b-bf3e7303afd8": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 3D untrained shoulders arms", "Upper1", 2],
+    "seen": [
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 1],
+        []
+      ]
+    ]
+  },
+  "498dd447-d147-49a1-804d-74b675794fb5": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Arnold trained arms", "Posterior", 7],
+    "seen": [
+      ["Hybrid original trained", "Pull", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid original trained", "Posterior", 1, [8, 12], null, [0], []],
+      ["Arnold trained arms", "Posterior", 2, [8, 12], null, [1, 0], []],
+      ["Tricore trained chest back", "Posterior", 2, [8, 12], null, [1, 0], []],
+      ["Tricore trained chest back", "Full", 2, [8, 12], null, [1, 0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper1",
+        2,
+        [8, 10],
+        null,
+        [1, 1],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        2,
+        [8, 12],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        2,
+        [8, 10],
+        null,
+        [1, 1],
+        []
+      ],
+      ["Hybrid trained chest back", "Pull", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid trained chest back", "Posterior", 1, [8, 12], null, [0], []],
+      ["Hybrid trained shoulders arms", "Pull", 2, [8, 12], null, [2, 0], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "c74e60d9-3fd5-45a8-8453-7680a30252ee": {
+    "evidence": {
+      "note": "Lateral raise carried to overhead. Sources agree on the deltoids and trapezius, not on which deltoid head leads.",
+      "url": "https://www.boxrox.com/lu-raises-vs-lateral-raises-which-is-better-for-developing-wider-shoulders/"
+    },
+    "chosen": ["Quadrant untrained shoulders arms", "Lower1", 1],
+    "seen": [
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Quadrant untrained shoulders arms",
+        "Lower2",
+        null,
+        [8, 12],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant trained chest back", "Lower1", null, [8, 12], null, [0], []],
+      ["Quadrant trained chest back", "Lower2", null, [8, 12], null, [0], []],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Quadrant trained shoulders arms",
+        "Lower2",
+        null,
+        [8, 12],
+        null,
+        [0],
+        []
+      ]
+    ]
+  },
+  "0dd73f21-caad-44bf-847b-dd5c4383e146": {
+    "evidence": {
+      "note": "Lateral raise carried to overhead. Sources agree on the deltoids and trapezius, not on which deltoid head leads.",
+      "url": "https://www.boxrox.com/lu-raises-vs-lateral-raises-which-is-better-for-developing-wider-shoulders/"
+    },
+    "chosen": ["Tricore 3D untrained chest back", "Lower1", 1],
+    "seen": [
+      [
+        "Tricore 3D untrained chest back",
+        "Lower1",
+        null,
+        [8, 12],
+        null,
+        [0],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower1", null, [8, 12], null, [0], []],
+      ["Quadrant untrained chest back", "Lower2", null, [8, 12], null, [0], []]
+    ]
+  },
+  "2cc289a5-1209-4362-88bd-2bf031f9b808": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained chest back A", "Upper1", 12],
+    "seen": [
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        1,
+        [7, 9],
+        null,
+        [0],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper2",
+        2,
+        [8, 10],
+        null,
+        [1, 0],
+        []
+      ]
+    ]
+  },
+  "15805ad7-0dc5-4444-81b5-8fb167564727": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained shoulders arms A", "Upper1", 2],
+    "seen": [
+      ["Arnold trained arms", "Posterior", 2, [8, 10], null, [1, 1], []],
+      ["Tricore trained chest back", "Full", 1, [8, 12], null, [0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        2,
+        null,
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained shoulders arms A",
+        "Upper1",
+        2,
+        [7, 9],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant trained shoulders arms", "Upper1", 2, [7, 9], null, [1, 0], []]
+    ]
+  },
+  "4e6a3704-4a08-4252-83dd-1a36c98e3fb7": {
+    "evidence": {
+      "note": "Scapular retraction with straight arms: middle trapezius and rhomboids lead.",
+      "url": "https://strive-workout.com/2026/02/25/kelso-shrug-form/"
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 2],
+    "seen": [
+      ["Quadrant trained chest back", "Upper1", 2, [7, 9], null, [1, 0], []]
+    ]
+  },
+  "f12df084-bd4a-450c-8faa-4ff38e5522f0": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Push", 7],
+    "seen": [
+      ["Hybrid original trained", "Push", 1, [8, 12], null, [0], []],
+      ["Hybrid trained chest back", "Push", 1, [8, 12], null, [0], []],
+      ["Hybrid trained shoulders arms", "Push", 1, [8, 12], null, [0], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [8, 12], null, [0], []]
+    ]
+  },
+  "942fa545-db52-422f-80dd-462aa0bb23be": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Leg", 1],
+    "seen": [
+      ["Quadrant untrained chest back", "Lower2", 1, null, null, [], []],
+      ["Quadrant untrained chest back", "Lower2", 1, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Lower2", 1, null, null, [], []],
+      ["Quadrant untrained shoulders arms", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained chest back", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained chest back", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Lower2", 1, null, null, [], []],
+      ["Quadrant trained shoulders arms", "Lower2", 1, null, null, [], []],
+      ["Hybrid untrained chest back", "Leg", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained chest back",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Hybrid untrained shoulders arms", "Leg", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ]
+    ]
+  },
+  "cd590b11-1e7d-444e-846b-d5df54dfb139": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": null,
+    "seen": []
+  },
+  "2337bc23-bd0e-4982-8112-bee73bbce091": {
+    "evidence": {
+      "note": "The name states the muscle and the equipment. No independent reference found for this variant.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained chest back", "Upper2", 7],
+    "seen": [
+      ["Quadrant trained chest back", "Upper2", 1, [8, 10], null, [0], []]
+    ]
+  },
+  "2322f1a3-5926-4875-8acc-01a26017c3ac": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 11],
+    "seen": [
+      ["Hybrid original trained", "Posterior", 1, [6, 8], null, [2], []],
+      ["Arnold trained arms", "Leg", 2, [6, 8], null, [2, 1], []],
+      ["Tricore trained chest back", "Posterior", 1, [6, 8], null, [1], []],
+      ["Tricore trained chest back", "Full", 1, [6, 8], null, [2], []],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Lower1",
+        2,
+        [6, 8],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Quadrant untrained chest back", "Lower2", 2, [6, 8], null, [1], []],
+      ["Quadrant untrained shoulders arms", "Lower2", 2, [6, 8], null, [1], []],
+      ["Quadrant trained chest back", "Lower2", 2, [6, 8], null, [1], []],
+      ["Quadrant trained shoulders arms", "Lower2", 2, [6, 8], null, [1], []],
+      ["Hybrid trained chest back", "Leg", 2, [6, 8], null, [2, 1], []],
+      ["Hybrid trained chest back", "Posterior", 1, [6, 8], null, [2], []],
+      ["Hybrid trained shoulders arms", "Leg", 2, [6, 8], null, [2, 1], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [6, 8], null, [2], []]
+    ]
+  },
+  "4c23cde7-db26-40fe-86cf-e77fd56029d3": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Upper Lower 4D trained chest back A", "Upper2", 2],
+    "seen": [
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper2",
+        2,
+        [7, 9],
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant trained chest back", "Upper2", 2, [7, 9], null, [1, 0], []]
+    ]
+  },
+  "9915c243-bfbf-4535-8a77-c9dbd1dfa27b": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Quadrant trained chest back", "Upper1", 14],
+    "seen": [
+      ["Quadrant trained chest back", "Upper1", 1, [6, 8], null, [1], []],
+      ["Quadrant trained chest back", "Upper2", 1, [6, 8], null, [1], []],
+      ["Hybrid trained shoulders arms", "Push", 2, [8, 12], null, [2, 1], []],
+      ["Hybrid trained shoulders arms", "Posterior", 1, [8, 12], null, [1], []]
+    ]
+  },
+  "8f66d869-46e4-4318-8c9e-2d781ba04e5b": {
+    "evidence": {
+      "note": "Ankle dorsiflexion trains the tibialis anterior, which LIFTER does not list.",
+      "url": "https://www.strengthlog.com/tibialis-anterior-exercises-workout/"
+    },
+    "chosen": ["Hybrid trained chest back", "Leg", 2],
+    "seen": [
+      ["Hybrid trained chest back", "Leg", 2, [8, 12], null, [1, 0], []],
+      ["Hybrid untrained chest back", "Leg", 2, [10, 15], null, [2, 1], []],
+      ["Hybrid untrained shoulders arms", "Leg", 2, [10, 15], null, [2, 1], []],
+      ["Hybrid trained shoulders arms", "Leg", 2, [8, 12], null, [1, 0], []]
+    ]
+  },
+  "5300a0b0-d3a5-44c2-8128-0ed8e3639a49": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid untrained chest back", "Pull", 2],
+    "seen": [
+      ["Hybrid untrained chest back", "Pull", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained chest back",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ],
+      ["Hybrid untrained shoulders arms", "Pull", 2, [8, 12], null, [2, 1], []],
+      [
+        "Hybrid untrained shoulders arms",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 1],
+        []
+      ]
+    ]
+  },
+  "a6672706-d56d-4368-872e-889e0f52c30e": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Hybrid original trained", "Posterior", 3],
+    "seen": [
+      ["Hybrid original trained", "Posterior", 3, [8, 12], null, [2, 0, 0], []],
+      ["Arnold trained arms", "Posterior", 3, [8, 12], null, [2, 0, 0], []],
+      [
+        "Tricore trained chest back",
+        "Posterior",
+        3,
+        [8, 12],
+        null,
+        [2, 0, 0],
+        []
+      ],
+      [
+        "Hybrid trained chest back",
+        "Posterior",
+        3,
+        [8, 12],
+        null,
+        [2, 0, 0],
+        []
+      ],
+      [
+        "Hybrid trained shoulders arms",
+        "Posterior",
+        2,
+        [8, 12],
+        null,
+        [2, 0],
+        []
+      ]
+    ]
+  },
+  "01817d63-96af-4242-8046-3d3b86503a65": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Arnold trained arms", "Leg", 8],
+    "seen": [
+      ["Arnold trained arms", "ShouldersArms", null, null, null, [1, 0], []],
+      ["Arnold trained arms", "Leg", 2, [10, 15], null, [1, 0], []],
+      ["Tricore trained chest back", "Posterior", 1, null, null, [0], []],
+      ["Hybrid trained chest back", "Leg", 2, [10, 15], null, [1, 0], []],
+      ["Hybrid trained shoulders arms", "Leg", 2, [10, 15], null, [1, 0], []]
+    ]
+  },
+  "5e7bc178-4594-4cd3-8340-e9f3c2aecceb": {
+    "evidence": {
+      "note": "Standard joint action for this movement.",
+      "url": null
+    },
+    "chosen": ["Arnold trained arms", "Leg", 7],
+    "seen": [
+      ["Arnold trained arms", "ShouldersArms", null, null, null, [1, 0], []],
+      ["Arnold trained arms", "Leg", 2, [10, 15], null, [1, 0], []],
+      ["Tricore trained chest back", "Posterior", 1, null, null, [0], []],
+      ["Hybrid trained chest back", "Leg", 2, [10, 15], null, [1, 0], []],
+      ["Hybrid trained shoulders arms", "Leg", 2, [10, 15], null, [1, 0], []]
+    ]
+  },
+  "d6ca39d2-e347-4e95-82ae-b51da7212b91": {
+    "evidence": {
+      "note": "Lateral deltoid leads; front deltoid and trapezius assist.",
+      "url": "https://www.medicinenet.com/what_do_lateral_raises_do/article.htm"
+    },
+    "chosen": ["Tricore trained chest back", "Anterior", 3],
+    "seen": [
+      ["Tricore trained chest back", "Anterior", 2, [8, 12], null, [1, 0], []],
+      [
+        "Upper Lower 3D untrained shoulders arms",
+        "Upper2",
+        2,
+        null,
+        null,
+        [],
+        []
+      ],
+      [
+        "Upper Lower 4D trained chest back A",
+        "Upper1",
+        2,
+        null,
+        null,
+        [1, 0],
+        []
+      ],
+      ["Quadrant untrained shoulders arms", "Upper2", 2, null, null, [], []]
+    ]
+  }
+}

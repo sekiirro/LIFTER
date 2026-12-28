@@ -1,0 +1,194 @@
+/* The window that gives a template to a client. Every selector starts at the window, so it looks the same wherever it opens. */
+.window {
+  --wash: color-mix(in srgb, var(--label) 4%, transparent);
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+.window :is(p, dl, dd, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.window :is(button, input) {
+  min-block-size: 0;
+  min-inline-size: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.window button {
+  cursor: pointer;
+}
+.window button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.window :is(button, a, input):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 12px;
+  border-radius: 14px;
+  background: var(--wash);
+  color: var(--label-2);
+}
+.search:focus-within {
+  outline: 2px solid var(--ring);
+}
+.window .search input {
+  flex: 1;
+  color: var(--label);
+}
+.window .search input:focus-visible {
+  outline: none;
+}
+.window .more {
+  margin: 4px 4px 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  color: var(--tint-text, var(--tint-fill));
+  font-weight: 600;
+}
+.window .go {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 36px;
+  padding-inline: 16px;
+  border-radius: 18px;
+  background: var(--tint-fill);
+  color: var(--on-tint, white);
+  font-weight: 600;
+  text-decoration: none;
+}
+/* One narrow window, because a client opens where they stand in the list. */
+.window {
+  max-inline-size: 94vw;
+  inline-size: 480px;
+}
+.what {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-block-end: 16px;
+}
+.what > span {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  min-block-size: 46px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--wash);
+}
+.what i {
+  inline-size: 10px;
+}
+.what svg {
+  display: block;
+}
+.what rect {
+  fill: var(--label);
+  opacity: 0.72;
+}
+.what span:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+.what > div {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.what strong {
+  font-weight: 600;
+}
+.window small {
+  color: var(--label-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+.clients {
+  block-size: min(380px, 50dvh);
+  margin-block-start: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.clients > p {
+  padding: 12px 8px;
+}
+.clients li {
+  border-radius: 14px;
+}
+.clients li[data-open] {
+  background: var(--wash);
+}
+.window .clients li > button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: 14px;
+  text-align: start;
+}
+.window .clients li:not([data-open]) > button:hover {
+  background: var(--wash);
+}
+.window .clients :is(button, a):focus-visible {
+  outline-offset: -2px;
+}
+.clients li > button > bdi {
+  justify-self: start;
+}
+.clients li > button > svg {
+  color: var(--label-2);
+  transition: rotate 200ms var(--ease);
+}
+.clients li > button[aria-expanded='true'] > :global(.lucide-chevron-down) {
+  rotate: 180deg;
+}
+.clients li > button > :global(.lucide-check) {
+  color: var(--tint-text, var(--tint-fill));
+}
+.clients li > div:not([hidden]) {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding: 2px 12px 14px;
+  overflow-wrap: anywhere;
+}
+.clients li > div > p {
+  color: var(--label-2);
+}
+.window .clients .warning {
+  color: var(--sys-red-text);
+}
+.window .clients dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 14px;
+}
+.clients dt {
+  color: var(--label-2);
+}
+.assigned {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  inline-size: 100%;
+}
+.skeleton {
+  inline-size: 100%;
+  block-size: 72px;
+  border-radius: 12px;
+  background: var(--wash);
+}

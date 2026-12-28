@@ -265,7 +265,7 @@ const ar = {
   'register.rule.symbol': 'رمز زي ! أو @',
   'register.rule.met': 'متحقق',
   'register.rule.unmet': 'لسه',
-  'register.usernameHint': 'ده الاسم اللي هيظهر في لوحة الترتيب.',
+  'register.usernameHint': 'ده الاسم اللي هيظهر في لوحة الصدارة.',
   'register.telegramHint': 'لو حابب الكوتش يكلمك على تيليجرام.',
   'register.asideTitle': 'خطة على مقاسك، من أول يوم',
   'register.asideBody': 'تمرين وأكل معمولين ليك انت، وكوتش متابعك خطوة بخطوة.',
@@ -275,6 +275,11 @@ const ar = {
   'register.after3': 'خطتك تتجهز في 5 أيام شغل',
   'register.invalidTitle': 'الرابط ده مش شغال',
   'register.invalidBody': 'اطلب رابط جديد من الجيم أو الكوتش اللي بعتهولك.',
+  'register.fullTitle': 'مفيش أماكن فاضية دلوقتي',
+  'register.fullBody':
+    '{gym} وصلت لأقصى عدد عملاء. التواصل مع الكوتش هو الخطوة الجاية.',
+  'register.fullKeep':
+    'الرابط ده لسه ما اتستخدمش: لو فضي مكان قبل ما ينتهي، التسجيل هيشتغل منه عادي.',
   'register.signedInTitle': 'انت داخل بحساب بالفعل',
   'register.completeNext': 'ادخل بحسابك وتابع طلبك',
   'form.eyebrow': 'استمارة البداية',
@@ -284,6 +289,12 @@ const ar = {
   'form.saved': 'اتحفظ',
   'form.doneTitle': 'إجاباتك وصلت',
   'form.doneBody': 'الشيف بدأ يجهز خطتك. هنبلغك أول ما تجهز.',
+  'form.birthTitle': 'تاريخ ميلادك إيه؟',
+  'form.birthBody':
+    'ناقص في بيانات تسجيلك. هيتحفظ في حسابك ومش هنسألك عليه تاني.',
+  'form.birthPick': 'اختار تاريخ ميلادك عشان تكمّل.',
+  'form.birthPast': 'اختار تاريخ قبل النهارده.',
+  'form.birthFailed': 'التاريخ ما اتحفظش. اتأكد من النت وجرّب تاني.',
   'intro.l1': 'كده عرفنا عنك كل اللي محتاجينه.',
   'intro.l2': 'دلوقتي الدور علينا.',
   'intro.l3': 'الكابتن دخل المطبخ… يلا نشوف بيحضّرلك إيه!',
@@ -732,6 +743,11 @@ const en: Record<CpKey, string> = {
   'register.after3': 'Your plans are ready within 5 working days',
   'register.invalidTitle': 'This link isn’t working',
   'register.invalidBody': 'Ask the gym or coach who sent it for a new link.',
+  'register.fullTitle': 'No open places right now',
+  'register.fullBody':
+    '{gym} is full at the moment. Please contact your coach.',
+  'register.fullKeep':
+    'This link hasn’t been used. If a place opens before it expires, you can register with it.',
   'register.signedInTitle': 'You’re already signed in',
   'register.completeNext': 'Sign in to follow your request',
   'form.eyebrow': 'Your starting form',
@@ -742,6 +758,13 @@ const en: Record<CpKey, string> = {
   'form.doneTitle': 'Your answers are in',
   'form.doneBody':
     'The chef has started on your plans. We’ll let you know the moment they’re ready.',
+  'form.birthTitle': 'What is your date of birth?',
+  'form.birthBody':
+    'It is missing from your registration. It is saved to your account, so you won’t be asked again.',
+  'form.birthPick': 'Choose your date of birth to continue.',
+  'form.birthPast': 'Choose a date before today.',
+  'form.birthFailed':
+    'Unable to save the date. Check your connection and try again.',
   'intro.l1': 'That’s everything we need to know about you.',
   'intro.l2': 'Now it’s our turn.',
   'intro.l3':
