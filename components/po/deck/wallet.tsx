@@ -789,9 +789,7 @@ export function Wallet({ shell }: { shell: Deck }) {
     arrange();
     /* A card that overtakes another shows only what was already visible of it, then grows. Nothing pops over. */
     const lidded = !open && !wasOpenBefore && !compact;
-    /* Pulled off sideways, a card uncovers the one below whole. */
-    const uncovered = compact && !plan.whole && !open && !wasOpenBefore;
-    for (const w of uncovered ? [] : all) {
+    for (const w of all) {
       const z = layer(w.id);
       const before = depth.current.get(w.id);
       if (before === undefined) continue;
@@ -907,8 +905,6 @@ export function Wallet({ shell }: { shell: Deck }) {
     let speed = 0;
     let p = 0;
     const span = Math.min(420, window.innerHeight * 0.5);
-    const docked = compact && !inHead && !plan.whole && !!ws;
-    let aside = false;
     track(
       (e) => {
         const dx = e.clientX - down.clientX;
@@ -917,11 +913,6 @@ export function Wallet({ shell }: { shell: Deck }) {
           swallow.current = true;
           drive = hold();
           setSelecting({ drag: true });
-        }
-        if (!drive && docked && (aside || Math.abs(dx) > 8)) {
-          /* The card goes with the finger and shows the one it is lying on. */
-          aside = true;
-          rigOf(ws!.id).x.set(poses.current.home.get(ws!.id)!.x + dx);
         }
         if (!drive) return;
         const dt = e.timeStamp - y.t;
@@ -939,20 +930,7 @@ export function Wallet({ shell }: { shell: Deck }) {
           Math.abs(dx) > Math.abs(e.clientY - down.clientY) * 1.5
         ) {
           swallow.current = true;
-          if (plan.whole) step(dx < 0 !== rtl ? 1 : -1);
-          else {
-            const own = deck.filter((w) => !w.status);
-            const i = own.findIndex((w) => w.id === ws?.id);
-            const by = dx < 0 !== rtl ? 1 : -1;
-            if (i >= 0 && own.length > 1)
-              shell.swap(own[(i + by + own.length) % own.length]!.id);
-          }
-        }
-        /* Moved or not, it comes to rest where it now belongs. */
-        if (aside) {
-          swallow.current = true;
-          seen.current = '';
-          live.current.settle(HOME);
+          step(dx < 0 !== rtl ? 1 : -1);
         }
       },
     );

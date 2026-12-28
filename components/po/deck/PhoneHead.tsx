@@ -16,6 +16,7 @@ import {
   type MotionValue,
 } from 'motion/react';
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -23,10 +24,11 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from 'react';
-import { GYM_SETTLE } from '../../../lib/design/gym-light';
 import { initialsOf } from '../../shell/wo/types';
 import { toldApart, type DeckWorkspace } from './core';
+import { GLIDE_MS, glideTo, play, speedOf, type Glide } from './glide';
 import { skin } from './skin';
+import { hasUnsaved } from './unsaved';
 import type { Deck } from './useDeck';
 import { track } from './wallet';
 
@@ -35,9 +37,39 @@ const TWO_LINES = 32;
 /** Far enough that the next card is what you see, or a flick: then it is meant. */
 const FAR = 0.4;
 const FLICK = 0.45;
-const SETTLE = GYM_SETTLE;
+const GAP = 8;
 /** A card's width and the room between two. */
-const beside = (v: number) => `calc(${v * 100}% + ${v * 8}px)`;
+const beside = (v: number) => `calc(${v * 100}% + ${v * GAP}px)`;
+/** The name goes ahead of its mark: of a card that is half in, what tells it apart is seen first. */
+function aheadBy(name: HTMLElement | null, v: number) {
+  const plate = name?.closest<HTMLElement>('.dk-plate');
+  if (!name || !plate || !v) return 0;
+  const start = name.offsetLeft;
+  const end = plate.clientWidth - start - name.offsetWidth;
+  const much = Math.max(0, Math.min(1, (Math.abs(v) - 0.08) / 0.3));
+  return much * (v < 0 ? end - 12 : 12 - start);
+}
+/** Both cards on their way, whatever the page is busy with. */
+function send(room: HTMLElement | null, g: Glide, beyondBy: number) {
+  const runs: (Animation | null)[] = [];
+  for (const plate of room?.querySelectorAll<HTMLElement>('.dk-plate') ?? []) {
+    const by = plate.ariaHidden === 'true' ? beyondBy : 0;
+    const wide = plate.offsetWidth + GAP;
+    const name = plate.querySelector<HTMLElement>('[data-name]');
+    const inner = plate.firstElementChild as HTMLElement;
+    runs.push(play(plate, g, (v) => (v + by) * wide));
+    /* Read once per end of the way, not once per step. */
+    const ends = [aheadBy(name, -1), aheadBy(name, 1)];
+    runs.push(
+      play(inner, g, (v) => {
+        const x = v + by;
+        const much = Math.max(0, Math.min(1, (Math.abs(x) - 0.08) / 0.3));
+        return much * ends[x < 0 ? 0 : 1]!;
+      }),
+    );
+  }
+  return () => runs.forEach((run) => run?.cancel());
+}
 
 function stepBack(v: number, pulling: boolean) {
   const page = document.getElementById('po-content');
@@ -93,23 +125,15 @@ function Plate({
     w.label,
     shell.workspaces.filter((o) => o.id !== w.id).map((o) => o.label),
   );
-  /* The name goes ahead of its mark: of a card that is half in, what tells it apart is seen first. */
   const words = useRef<HTMLElement>(null);
-  const ahead = useTransform(by, (v) => {
-    const name = words.current;
-    const plate = name?.closest<HTMLElement>('.dk-plate');
-    if (!name || !plate || !v) return 0;
-    const start = name.offsetLeft;
-    const end = plate.clientWidth - start - name.offsetWidth;
-    const much = Math.max(0, Math.min(1, (Math.abs(v) - 0.08) / 0.3));
-    return much * (v < 0 ? end - 12 : 12 - start);
-  });
+  const ahead = useTransform(by, (v) => aheadBy(words.current, v));
   return (
     <motion.span
       className="dk-plate"
       aria-hidden={still}
       data-face={w.id}
       data-long={long}
+      data-marked={w.look?.logo ? '' : undefined}
       {...own}
       style={{ ...own.style, x }}
     >
@@ -119,10 +143,15 @@ function Plate({
           <span>
             {parts ? (
               <span className="dk-plate-two">
-                <bdi>{parts[0]}</bdi> <bdi ref={words}>{parts[1]}</bdi>
+                <bdi>{parts[0]}</bdi>{' '}
+                <bdi ref={words} data-name="">
+                  {parts[1]}
+                </bdi>
               </span>
             ) : (
-              <bdi ref={words}>{w.label}</bdi>
+              <bdi ref={words} data-name="">
+                {w.label}
+              </bdi>
             )}
           </span>
         </span>
@@ -156,12 +185,50 @@ export function PhoneHead({
   /* Pulled, the page steps back but stays readable. Let go, the new one shows as soon as its name does. */
   useMotionValueEvent(at, 'change', (v) => stepBack(v, held.get() === 1));
   useEffect(() => () => stepBack(0, false), []);
-  const settle = () => {
-    if (reduced) at.jump(0);
-    else animate(at, 0, SETTLE);
-  };
   const pulled = useRef(false);
   const room = useRef<HTMLSpanElement>(null);
+  /** The way the cards are on now. The script and the played keyframes follow the same one. */
+  const way = useRef<{ g: Glide; stop: () => void } | null>(null);
+  const now = () => way.current?.g.at(performance.now()) ?? at.get();
+  const halt = useCallback(() => {
+    const on = way.current;
+    way.current = null;
+    if (on) at.set(on.g.at(performance.now()));
+    on?.stop();
+  }, [at]);
+  const glide = useCallback(
+    (from: number, to: number, speed: number, by: number) => {
+      halt();
+      at.jump(from);
+      const g = glideTo(from, to, speed, performance.now());
+      const unplay = send(room.current, g, by);
+      const script = animate(0, 1, {
+        duration: GLIDE_MS / 1000,
+        ease: 'linear',
+        onUpdate: () => at.set(g.at(performance.now())),
+        onComplete: () => {
+          at.set(to);
+          way.current = null;
+          unplay();
+        },
+      });
+      way.current = {
+        g,
+        stop: () => {
+          script.stop();
+          unplay();
+        },
+      };
+    },
+    [at, halt],
+  );
+  useEffect(() => () => way.current?.stop(), []);
+  const settle = (speed = 0) => {
+    if (reduced) at.jump(0);
+    else glide(now(), 0, speed, beyondBy);
+  };
+  /** The page that is being left, on its way out before the next one is drawn. */
+  const going = useRef<Animation | null>(null);
 
   /* The one that was in use becomes the one beside it, from exactly where both lie now. */
   const last = useRef({ id: ws?.id, picking: false });
@@ -187,15 +254,21 @@ export function PhoneHead({
     };
     if (was.id === ws?.id) return;
     held.set(0);
+    going.current?.cancel();
     /* Out of the large cards the chosen one flies here by itself. */
     /* Beside a sidebar nobody sees this header, and nothing may wait for it. */
     const unseen = !room.current?.offsetParent;
-    if (reduced || unseen || was.picking || !other || !was.id)
+    const on = way.current;
+    const t = performance.now();
+    const from = on ? on.g.at(t) : at.get();
+    const speed = on ? speedOf(on.g, t) : 0;
+    if (reduced || unseen || was.picking || !other || !was.id) {
+      halt();
       return at.jump(0);
-    at.jump(Math.max(-1, Math.min(1, at.get() - other.side)));
+    }
     /* Not stopped when this runs again: only a finger or a newer change takes the card over. */
-    animate(at, 0, SETTLE);
-  }, [ws?.id, shell.selecting, other, reduced, at, held]);
+    glide(Math.max(-1, Math.min(1, from - other.side)), 0, speed, other.side);
+  }, [ws?.id, shell.selecting, other, reduced, at, held, halt, glide]);
 
   const open = deck.filter((w) => !w.status);
   const nextBy = (by: 1 | -1) => {
@@ -210,7 +283,8 @@ export function PhoneHead({
       return;
     const width =
       down.currentTarget.querySelector<HTMLElement>('.dk-plate')!.offsetWidth;
-    const from = at.get();
+    let from = 0;
+    let begun = down.clientX;
     let on = false;
     let v = { x: down.clientX, t: down.timeStamp, speed: 0 };
     track(
@@ -224,7 +298,9 @@ export function PhoneHead({
             return;
           on = pulled.current = true;
           held.set(1);
-          at.stop();
+          halt();
+          from = at.get();
+          begun = e.clientX - Math.sign(dx) * 8;
         }
         const dt = e.timeStamp - v.t;
         v = {
@@ -232,7 +308,7 @@ export function PhoneHead({
           t: e.timeStamp,
           speed: dt > 0 ? (e.clientX - v.x) / dt : v.speed,
         };
-        const p = Math.max(-1, Math.min(1, from + dx / width));
+        const p = Math.max(-1, Math.min(1, from + (e.clientX - begun) / width));
         const side = p < 0 ? 1 : -1;
         const next = nextBy((side === 1) !== rtl ? 1 : -1);
         if (next)
@@ -250,9 +326,28 @@ export function PhoneHead({
           (Math.abs(p) > FAR ||
             (Math.abs(p) > 0.08 && v.speed * Math.sign(p) > FLICK));
         const next = nextBy(p < 0 !== rtl ? 1 : -1);
+        const speed =
+          e.timeStamp - v.t < 60 ? (v.speed * 1000) / (width + GAP) : 0;
+        if (!meant || !next) return settle(speed);
         /* It may have to ask about unsaved work first; then the card goes back to its place. */
-        if (meant && next && shell.swap(next.id)) return;
-        settle();
+        if (reduced || hasUnsaved() || !navigator.onLine) {
+          if (!shell.swap(next.id)) settle();
+          return;
+        }
+        /* Off at once. Drawing the next page can take a slow phone a tenth of a second, and the finger is already gone. */
+        glide(p, Math.sign(p), speed, p < 0 ? 1 : -1);
+        going.current =
+          document
+            .getElementById('po-content')
+            ?.animate([{ opacity: 0 }], { duration: 90, fill: 'forwards' }) ??
+          null;
+        requestAnimationFrame(() =>
+          window.setTimeout(() => {
+            if (shell.swap(next.id)) return;
+            going.current?.cancel();
+            settle();
+          }),
+        );
       },
     );
   };

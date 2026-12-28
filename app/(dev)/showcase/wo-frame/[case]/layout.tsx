@@ -9,7 +9,7 @@ import { OwnerFixtures } from '../../../../../components/po/deck-showcase/OwnerF
 import '../../../../../components/ds/ds.css';
 import '../../../../../components/po/shell/po-shell.css';
 
-/** The frame of a workspace owner on invented data. `<case>-card` keeps the approved card on the phone. */
+/** The frame of a workspace owner on invented data. */
 export default async function OwnerFrameLayout({
   children,
   params,
@@ -18,16 +18,13 @@ export default async function OwnerFrameLayout({
   params: Promise<{ case: string }>;
 }) {
   if (!isShowcaseEnabled(process.env)) notFound();
-  const asked = (await params).case;
-  const card = asked.endsWith('-card');
-  const kind = asked.replace(/-(card|stripe)$/, '');
+  const kind = (await params).case;
   if (!(OWNER_CASES as readonly string[]).includes(kind)) notFound();
   return (
     <Suspense fallback={null}>
       <OwnerFixtures
         kind={kind as OwnerCase}
-        card={card}
-        base={`/showcase/wo-frame/${asked}`}
+        base={`/showcase/wo-frame/${kind}`}
       >
         {children}
       </OwnerFixtures>

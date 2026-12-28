@@ -168,11 +168,17 @@
 }
 .dk-card-name[data-long='two'] {
   display: -webkit-box;
+  /* A Latin name starts where the Arabic lines start, and never runs under the check. */
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 32px);
   font-size: 14px;
   line-height: 19px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   white-space: normal;
+}
+.dk-shell:dir(rtl) .dk-card-name[data-long='two'] {
+  text-align: right;
 }
 .dk-card[data-off] .dk-card-mono {
   filter: grayscale(1);
@@ -313,6 +319,23 @@
     + span {
     margin-block-start: 12px;
   }
+  /* A phone on its side is too low for one above the other. */
+  @media (max-height: 430px) and (min-width: 560px) {
+    .dk-shell[data-one-level='1']
+      .dk-sel:not([data-count='many'])
+      .dk-sel-slots {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .dk-shell[data-one-level='1']
+      .dk-sel:not([data-count='many'])
+      .dk-sel-slots
+      > span
+      + span {
+      margin-block-start: 0;
+    }
+  }
   .dk-plate-name {
     flex: 1;
     min-inline-size: 0;
@@ -337,6 +360,29 @@
   }
   .dk-plate[data-long='two'] .dk-plate-name {
     font-size: 12.5px;
+  }
+  /* On the narrowest phones the whole name says more than its initials. A published mark stays. */
+  @media (max-width: 374px) {
+    .dk-plate[data-long]:not([data-marked]) .dk-head-mark {
+      display: none;
+    }
+    .dk-plate[data-long]:not([data-marked]) {
+      padding-inline-start: 11px;
+    }
+    .dk-plate[data-long] {
+      gap: 6px;
+    }
+    .dk-plate[data-long='two']:not([data-marked]) .dk-plate-name {
+      font-size: 11.5px;
+    }
+  }
+  @media (max-width: 345px) {
+    .dk-plate[data-long='two']:not([data-marked]) .dk-plate-in > svg {
+      display: none;
+    }
+  }
+  .dk-shell:dir(rtl) .dk-plate-name bdi {
+    text-align: right;
   }
   /* What the tab bar does not show, two by two: the whole list stands in the thumb's half, without scrolling. */
   .dk-ph-menu[data-more='rest'] .dk-nav-group ul {
@@ -452,9 +498,6 @@
   /* The way back lies where the thumb is, and covers no title. */
   .dk-notice[data-act] {
     inset-block: auto calc(72px + env(safe-area-inset-bottom));
-  }
-  .dk-shell[data-phone='card'] .dk-notice[data-act] {
-    inset-block-end: calc(120px + env(safe-area-inset-bottom));
   }
 }
 @media (prefers-reduced-motion: reduce) {

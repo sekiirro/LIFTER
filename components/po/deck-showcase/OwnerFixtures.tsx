@@ -1,12 +1,12 @@
 'use client';
 
 /** The Deck of a workspace owner on invented data (W02-A-frame). Development only; nothing here reaches a server. */
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { PriorityKind } from '../../../lib/priorities/contract';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
 import { finishOf, type DeckWorkspace } from '../deck/core';
 import { OwnerDeck } from '../deck/OwnerDeck';
-import { ownerPlan, type OwnerItem } from '../deck/ownerPlan';
+import type { OwnerItem } from '../deck/ownerPlan';
 import { parsePrefs, type DeckBoot, type DeckPort } from '../deck/port';
 import { rowsFor, TOURS } from '../releases-desk/samples';
 import { gymsFor, NILE, HELIO, type OwnerCase } from './ownerCases';
@@ -193,29 +193,17 @@ function fixtures(kind: OwnerCase): { boot: DeckBoot; port: DeckPort } {
 
 export function OwnerFixtures({
   kind,
-  card,
   base,
   children,
 }: {
   kind: OwnerCase;
-  /** The other phone opening: the approved card above the tabs. */
-  card: boolean;
   base: string;
   children: ReactNode;
 }) {
   const { boot, port } = useMemo(() => fixtures(kind), [kind]);
-  const plan = useMemo(
-    () => (card ? { ...ownerPlan, phone: 'card' as const } : ownerPlan),
-    [card],
-  );
   if (typeof window !== 'undefined') answerNews();
-  useEffect(() => {
-    const root = document.documentElement;
-    if (base.endsWith('-stripe')) root.dataset.try = 'stripe';
-    return () => void delete root.dataset.try;
-  }, [base]);
   return (
-    <OwnerDeck boot={boot} port={port} base={base} plan={plan}>
+    <OwnerDeck boot={boot} port={port} base={base}>
       {children}
     </OwnerDeck>
   );
