@@ -28,12 +28,12 @@ Then open `/studio/tours` once and look: the list shows by itself which tours ne
 
 ## What belongs where
 
-| What | Where | Who changes it |
-| --- | --- | --- |
-| The name of an element | `data-tour` on the element itself | The portal's session |
-| Pages, words, what may be pressed, renames | `lib/tours/portals/<portal>.ts`, one file per portal | The portal's session |
-| Photographs, and where each part is on them | `public/platform-owner/tours/`, one JSON file per portal | `npm run tours:capture` only |
-| Spotlights, the light under the pointer, search, the list of parts | Worked out from the three above | Nobody |
+| What                                                               | Where                                                    | Who changes it               |
+| ------------------------------------------------------------------ | -------------------------------------------------------- | ---------------------------- |
+| The name of an element                                             | `data-tour` on the element itself                        | The portal's session         |
+| Pages, words, what may be pressed, renames                         | `lib/tours/portals/<portal>.ts`, one file per portal     | The portal's session         |
+| Photographs, and where each part is on them                        | `public/platform-owner/tours/`, one JSON file per portal | `npm run tours:capture` only |
+| Spotlights, the light under the pointer, search, the list of parts | Worked out from the three above                          | Nobody                       |
 
 A saved tour holds a page address and a name. It holds no coordinates, so nothing in the database has to change when a layout does. While somebody is looking at a page, the place is measured on the live element; the captured positions only serve the pictures and the search.
 
@@ -55,15 +55,15 @@ replaced: {},
 - **`renamed`**: the same part under a new name. Saved tours follow by themselves, for people too. Prefer keeping the old name.
 - **`replaced`**: another part does the job now. The owner is offered it as a repair; it is never applied by itself.
 
-| Your redesign… | Do this |
-| --- | --- |
-| moved, resized or restyled a part | Keep its name, capture |
-| gave a part a new name | `renamed`, capture |
-| merged two parts into one | Keep one name; put the other in `renamed` |
-| removed a part | Remove its entry. `tours:check` lists the tours that lost it; the owner repairs or removes the step |
-| added a part | Put `data-tour` on it, capture; add an entry if its own label is not clear enough |
-| added a page | A showcase page with sample data, an entry in `pages`, capture |
-| removed a page | Remove the entry and its photographs. Steps on it say so in the studio and are passed over or shown in the middle for people |
+| Your redesign…                    | Do this                                                                                                                      |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| moved, resized or restyled a part | Keep its name, capture                                                                                                       |
+| gave a part a new name            | `renamed`, capture                                                                                                           |
+| merged two parts into one         | Keep one name; put the other in `renamed`                                                                                    |
+| removed a part                    | Remove its entry. `tours:check` lists the tours that lost it; the owner repairs or removes the step                          |
+| added a part                      | Put `data-tour` on it, capture; add an entry if its own label is not clear enough                                            |
+| added a page                      | A showcase page with sample data, an entry in `pages`, capture                                                               |
+| removed a page                    | Remove the entry and its photographs. Steps on it say so in the studio and are passed over or shown in the middle for people |
 
 Names follow PC-TOUR-1 in `AGENTS.md`: `<area>-<thing>`, lowercase, with dashes. A menu item is `<area>-nav-<thing>` or `tab-<thing>`; the studio keeps those out of the way because they are on every page.
 

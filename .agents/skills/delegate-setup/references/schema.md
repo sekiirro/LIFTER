@@ -32,10 +32,10 @@ One concept: **lanes**. A lane names an implementer and optional dials.
 
 ## Paths
 
-| Scope | Path |
-| --- | --- |
-| Global | `$XDG_CONFIG_HOME/delegate-skills/config.json` when `XDG_CONFIG_HOME` is set; otherwise `~/.config/delegate-skills/config.json` (`os.homedir()` → `HOME` / `USERPROFILE`) |
-| Project | `<git-root>/.delegate/config.json` |
+| Scope   | Path                                                                                                                                                                      |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Global  | `$XDG_CONFIG_HOME/delegate-skills/config.json` when `XDG_CONFIG_HOME` is set; otherwise `~/.config/delegate-skills/config.json` (`os.homedir()` → `HOME` / `USERPROFILE`) |
+| Project | `<git-root>/.delegate/config.json`                                                                                                                                        |
 
 Project overlays global by **whole-lane replace** (same lane name in project fully replaces the global lane).
 Relays apply a project lane only when its exact config content matches the approval hash written under
@@ -44,26 +44,26 @@ later-edited project config fails closed until it is reviewed and written again 
 
 ## Implementer keys and dials
 
-| Key | Skill | Binary | Supported dials |
-| --- | --- | --- | --- |
-| `claude` | claude-delegate | `claude` | model, effort, timeout, readOnly |
-| `cline` | cline-delegate | `cline` | provider, model, timeout |
-| `codex` | codex-delegate | `codex` | model, effort, sandbox, timeout, readOnly |
-| `commandcode` | commandcode-delegate | `cmd` | model, effort, timeout, readOnly |
-| `opencode` | opencode-delegate | `opencode` | model, **variant**, timeout, readOnly |
-| `agy` | agy-delegate | `agy` | model, effort, timeout, readOnly |
-| `grok` | grok-delegate | `grok` | model, effort, sandbox, timeout, readOnly |
-| `kimi` | kimi-delegate | `kimi` | model, timeout |
-| `muse` | muse-delegate | `muse` | model, effort, timeout, readOnly |
-| `qoder` | qoder-delegate | `qodercli` | model, permissionMode, timeout, readOnly |
-| `vibe` | vibe-delegate | `vibe` | timeout, readOnly |
-| `cursor` | cursor-delegate | `cursor-agent` | model, force, timeout, readOnly |
-| `pi` | pi-delegate | `pi` | provider, model, timeout, readOnly |
-| `omp` | omp-delegate | `omp` | provider, model, **effort** (`--thinking`), timeout, readOnly |
-| `aider` | aider-delegate | `aider` | model, timeout, readOnly |
-| `copilot` | copilot-delegate | `copilot` | model, effort, timeout, readOnly |
-| `warp` | warp-delegate | `oz` | model, timeout |
-| `zcode` | zcode-delegate | `zcode` | permissionMode, timeout, readOnly |
+| Key           | Skill                | Binary         | Supported dials                                               |
+| ------------- | -------------------- | -------------- | ------------------------------------------------------------- |
+| `claude`      | claude-delegate      | `claude`       | model, effort, timeout, readOnly                              |
+| `cline`       | cline-delegate       | `cline`        | provider, model, timeout                                      |
+| `codex`       | codex-delegate       | `codex`        | model, effort, sandbox, timeout, readOnly                     |
+| `commandcode` | commandcode-delegate | `cmd`          | model, effort, timeout, readOnly                              |
+| `opencode`    | opencode-delegate    | `opencode`     | model, **variant**, timeout, readOnly                         |
+| `agy`         | agy-delegate         | `agy`          | model, effort, timeout, readOnly                              |
+| `grok`        | grok-delegate        | `grok`         | model, effort, sandbox, timeout, readOnly                     |
+| `kimi`        | kimi-delegate        | `kimi`         | model, timeout                                                |
+| `muse`        | muse-delegate        | `muse`         | model, effort, timeout, readOnly                              |
+| `qoder`       | qoder-delegate       | `qodercli`     | model, permissionMode, timeout, readOnly                      |
+| `vibe`        | vibe-delegate        | `vibe`         | timeout, readOnly                                             |
+| `cursor`      | cursor-delegate      | `cursor-agent` | model, force, timeout, readOnly                               |
+| `pi`          | pi-delegate          | `pi`           | provider, model, timeout, readOnly                            |
+| `omp`         | omp-delegate         | `omp`          | provider, model, **effort** (`--thinking`), timeout, readOnly |
+| `aider`       | aider-delegate       | `aider`        | model, timeout, readOnly                                      |
+| `copilot`     | copilot-delegate     | `copilot`      | model, effort, timeout, readOnly                              |
+| `warp`        | warp-delegate        | `oz`           | model, timeout                                                |
+| `zcode`       | zcode-delegate       | `zcode`        | permissionMode, timeout, readOnly                             |
 
 ZCode carries its `--mode` as `permissionMode`, and only `plan` and `yolo` are accepted: ZCode also
 documents `build` and `edit`, but a headless run has no permission client, so those two block every

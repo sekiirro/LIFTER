@@ -12,7 +12,7 @@ People and jobs, on purpose without sections or layouts. If this page and the co
 
 **Public visitor.** Deciding whether to trust a coach with their body and money, or answering a long first form. Wants warmth, credibility and to know how much is left. The form saves as it goes. A reset request never reveals whether an account exists.
 
-Coaching products already show what coaches ask of a home screen. CoachRx puts "needs attention" first and says why each client is there: two missed workouts in a row, compliance under half, a consultation due. Everfit calculates a status per client and shows the reasoning behind it. Learn from the *reason next to the name*. The look is yours.
+Coaching products already show what coaches ask of a home screen. CoachRx puts "needs attention" first and says why each client is there: two missed workouts in a row, compliance under half, a consultation due. Everfit calculates a status per client and shows the reasoning behind it. Learn from the _reason next to the name_. The look is yours.
 
 ## Jobs worth rethinking boldly
 

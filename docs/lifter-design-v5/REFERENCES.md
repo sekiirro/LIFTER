@@ -15,27 +15,27 @@ The owner selected these examples. The notes below are prompts for visual explor
 **01 · Quantro — emphasis and density**  
 Notice how one dark metric draws the eye while compact trends, a larger chart and short lists support it. Explore the hierarchy without importing the sales focus.
 
-![Quantro sales overview](references/po-dashboard/image(20261223-203637).webp)
+![Quantro sales overview](<references/po-dashboard/image(20261223-203637).webp>)
 
 **02 · Dark widgets — depth and rhythm**  
 Study the variation in scale, subtle blue lighting and relationship between numbers and graphics. Keep labels legible and the glow quiet.
 
-![Dark blue widget collection](references/po-dashboard/image(20261223-203728).webp)
+![Dark blue widget collection](<references/po-dashboard/image(20261223-203728).webp>)
 
 **03 · Merivo — distinctive chart details**  
 Explore how the dotted marks connect small trends to a larger visualization. Use texture only where the pattern stays easy to read.
 
-![Merivo dotted charts](references/po-dashboard/image(20261223-203913).webp)
+![Merivo dotted charts](<references/po-dashboard/image(20261223-203913).webp>)
 
 **04 · I-Mentor — focal contrast**  
 Study the contrast between a dark summary and a calm light canvas. The heatmap and patterned bars offer different ways to read activity.
 
-![I-Mentor analytical board](references/po-dashboard/image(20261223-203924).webp)
+![I-Mentor analytical board](<references/po-dashboard/image(20261223-203924).webp>)
 
 **05 · AgentOps — selective colour**  
 Notice how a single blue bar directs attention among neutral values. Explore the balance between the large figure, live issues and comparisons. Verify that every displayed proportion has a meaningful denominator.
 
-![AgentOps overview](references/po-dashboard/image(20261223-203931).webp)
+![AgentOps overview](<references/po-dashboard/image(20261223-203931).webp>)
 
 ### Dribbble studies
 

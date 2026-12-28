@@ -1,6 +1,7 @@
 # Feature Specification: Packages & Package Versions (P1-F9)
 
 > **Read with its addenda.** Where they differ, the addendum is the rule:
+>
 > - `addendum-po-packages-v5.md`: the Platform Owner's page. Pricing, currency, commission and renewal rules are unchanged.
 
 **Feature Branch**: `009-packages`

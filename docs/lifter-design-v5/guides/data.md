@@ -6,18 +6,18 @@ Use when a screen shows quantities, change or status.
 
 Pick the question first. The form follows, and there is almost always more than one good form. Optional study in boards/one-fact.png.
 
-| The question | Some honest forms |
-|---|---|
-| How much, right now? | A big figure alone. A figure inside a sentence. A dial if there is a real limit or goal |
-| Is it changing? | Area or line that bleeds to the edge. Bars with one lit. This period over a ghost of the last. A slope between two points |
-| What is it made of? | One thick segmented bar. Unit dots, where each dot is a person. Nested areas. A donut for two to four parts, when one part matters |
-| How did we get here? | A bridge: start, added, lost, now |
-| Who or what is ahead? | Rows whose own background is the bar. A podium. Faces placed along a line |
-| When does it happen? | A calendar of tones. A 24 hour ring. A strip of days |
-| How close to the goal? | A path with a marker. A ring. A range with a tick |
-| Is anyone in trouble? | Names and faces with the reason, not a count. The longest wait first |
-| What just happened? | A short feed with faces. A before and after |
-| What does it all mean? | One sentence in the user's language, with the numbers set inside it |
+| The question           | Some honest forms                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| How much, right now?   | A big figure alone. A figure inside a sentence. A dial if there is a real limit or goal                                            |
+| Is it changing?        | Area or line that bleeds to the edge. Bars with one lit. This period over a ghost of the last. A slope between two points          |
+| What is it made of?    | One thick segmented bar. Unit dots, where each dot is a person. Nested areas. A donut for two to four parts, when one part matters |
+| How did we get here?   | A bridge: start, added, lost, now                                                                                                  |
+| Who or what is ahead?  | Rows whose own background is the bar. A podium. Faces placed along a line                                                          |
+| When does it happen?   | A calendar of tones. A 24 hour ring. A strip of days                                                                               |
+| How close to the goal? | A path with a marker. A ring. A range with a tick                                                                                  |
+| Is anyone in trouble?  | Names and faces with the reason, not a count. The longest wait first                                                               |
+| What just happened?    | A short feed with faces. A before and after                                                                                        |
+| What does it all mean? | One sentence in the user's language, with the numbers set inside it                                                                |
 
 If your answer is always a list with progress bars, you stopped at the first idea. If the page has six charts and nobody can say what changed, you chose pictures before questions.
 
