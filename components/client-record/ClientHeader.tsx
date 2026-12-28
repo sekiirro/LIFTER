@@ -17,6 +17,7 @@ import {
 } from 'react';
 import { CompactClientHeader } from './CompactClientHeader';
 import type { RecordTabItem } from './RecordTabs';
+import { frameHasKeys } from '../po/deck/pageKeys';
 import {
   MorphingPopover,
   MorphingPopoverContent,
@@ -103,13 +104,19 @@ export function ClientHeader({
     if (folded) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
-      if (isTyping(event.target)) return;
+      if (isTyping(event.target) || frameHasKeys()) return;
       if (event.key === 'i') {
         event.preventDefault();
         setOpen(true);
       }
+      /* In the Deck [ and ] change the workspace, and J and K walk through a list on every page. */
+      const deck = !!document.querySelector('[data-platform-shell]');
       const target =
-        event.key === '[' ? prev : event.key === ']' ? next : undefined;
+        event.key === (deck ? 'k' : '[')
+          ? prev
+          : event.key === (deck ? 'j' : ']')
+            ? next
+            : undefined;
       if (target) {
         event.preventDefault();
         router.push(target.href, { scroll: false });

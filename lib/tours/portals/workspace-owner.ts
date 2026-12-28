@@ -91,7 +91,6 @@ export const workspaceOwner: PortalTours = {
     },
     'wo-nav-reports': {
       name: n('Money in the menu', 'الفلوس في القايمة'),
-      press: { to: '/revenue' },
     },
     'wo-nav-leaderboard': {
       name: n('Leaderboard in the menu', 'الترتيب في القايمة'),

@@ -54,6 +54,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent,
@@ -164,8 +165,6 @@ function Go({
     </Link>
   );
 }
-
-const UNBRANDED = gymPageCss(deriveGymLight(null));
 
 const NO_KEYS: readonly DeckKey[] = [];
 
@@ -859,6 +858,11 @@ export function DeckShell({
   }, [rail, dir, reduced, x]);
 
   const others = shell.workspaces.length - 1;
+  const colour = parseHex(ws?.look?.color ?? '') ? ws!.look!.color! : null;
+  const family = useMemo(
+    () => (own.wears ? gymPageCss(deriveGymLight(colour)) : ''),
+    [own.wears, colour],
+  );
   const frame = (
     <DeckContext.Provider value={shell}>
       <MotionConfig reducedMotion="user">
@@ -873,9 +877,7 @@ export function DeckShell({
           data-hinting={shell.hinting || undefined}
           data-one-level={own.whole ? undefined : Math.min(2, others)}
           data-phone={own.phone}
-          data-branded={
-            own.wears && !!parseHex(ws?.look?.color ?? '') ? '' : undefined
-          }
+          data-branded={own.wears && colour ? '' : undefined}
         >
           <a href="#po-content" className="po-skip">
             {c.skip}
@@ -992,10 +994,9 @@ export function DeckShell({
       cornerStyle={ws?.look?.cornerStyle}
       backgroundTone={ws?.look?.backgroundTone}
     >
-      {/* Without a colour of its own the workspace shows LIFTER's, so nothing that reads this family is ever empty. */}
-      {ws?.look?.color && parseHex(ws.look.color) ? null : (
-        <style>{UNBRANDED}</style>
-      )}
+      {/* The colour's family, for this frame and its pages alone. Without a colour of its own the workspace shows
+          LIFTER's, so nothing that reads it is ever empty. */}
+      <style>{family}</style>
       {frame}
     </BrandScope>
   ) : (

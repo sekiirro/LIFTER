@@ -55,6 +55,7 @@ import { useShellCopy } from '../shell/wo/hooks';
 import { useMediaQuery } from '../shell/wo/useMediaQuery';
 import { Art, Icon } from './icons';
 import { Inspector } from './Inspector';
+import { frameHasKeys } from '../po/deck/pageKeys';
 import {
   ConfirmPopover,
   reducedMotion,
@@ -760,6 +761,7 @@ function PrioritiesDirectory({
         return;
       const box = list.current;
       if (!box) return;
+      if (frameHasKeys()) return;
       const hits = [...box.querySelectorAll<HTMLElement>('.hit')].filter(
         (h) => !h.closest('.grp.closed,.it.gone'),
       );

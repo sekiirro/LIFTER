@@ -1,6 +1,5 @@
 import type { CSSProperties, HTMLAttributes } from 'react';
 import { deriveBrand, parseHex } from '../../lib/design/color';
-import { deriveGymLight, gymPageCss } from '../../lib/design/gym-light';
 import {
   brandPageCss,
   brandToCssVars,
@@ -68,9 +67,7 @@ export function BrandScope({
       }
     >
       {page && color && parseHex(color) ? (
-        <style>
-          {brandPageCss(deriveBrand(color)) + gymPageCss(deriveGymLight(color))}
-        </style>
+        <style>{brandPageCss(deriveBrand(color))}</style>
       ) : null}
       {children}
     </div>

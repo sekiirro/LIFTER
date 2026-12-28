@@ -36,6 +36,7 @@ import {
 } from '../studio/model';
 import { Art, Avatar, Icon, Money, Sprite, Tween } from '../studio/ui';
 import { amountText } from './format';
+import { frameHasKeys } from '../../po/deck/pageKeys';
 import '../studio/studio.css';
 
 const TABS = [
@@ -405,6 +406,7 @@ export function RegistrationInbox({
         return;
       }
       if (inField || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (frameHasKeys()) return;
       if (failed || emptyWorkspace) return;
       if (
         target.closest?.(
@@ -416,8 +418,10 @@ export function RegistrationInbox({
       if (key === '/') {
         e.preventDefault();
         searchRef.current?.focus();
-      } else if (key === '?') setPop(pop === 'kbd' ? null : 'kbd');
-      else if (key === '1' || key === '2' || key === '3')
+      } else if (key === '?') {
+        e.preventDefault();
+        setPop(pop === 'kbd' ? null : 'kbd');
+      } else if (key === '1' || key === '2' || key === '3')
         setTab(TABS[Number(key) - 1]![0]);
       else if (key === 'arrowdown' || key === 'j') {
         e.preventDefault();
