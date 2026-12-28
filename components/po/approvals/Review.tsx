@@ -24,7 +24,7 @@ import { Panel } from '../deck/shared';
 import { reviewCopy } from '../approval-detail/copy';
 import { remember } from '../approval-detail/place';
 import { Mover, part } from '../priorities/glide';
-import { PACE } from './flow';
+import { PACE, useMedia } from './flow';
 import {
   Amount,
   amountText,
@@ -90,6 +90,8 @@ export function Review({
 }) {
   const { t, locale } = useWords();
   const still = !!useReducedMotion();
+  /* Below this width the shell's bars lie over the page, also on a tablet or in a small window. */
+  const bars = useMedia('(max-width: 1023px)');
   const review = useReview(item, settle, draft, onDraft, still ? 200 : LINGER);
   const { detail, day, busy, asking, trouble, approve, won } = review;
   const { unsure, checking } = review;
@@ -239,9 +241,9 @@ export function Review({
       top +
       el.offsetTop +
       el.offsetHeight +
-      (phone ? 132 : 24) -
+      (bars ? 132 : 24) -
       window.innerHeight;
-    const room = top - (phone ? 116 : 76);
+    const room = top - (bars ? 116 : 76);
     const by = over > 0 ? Math.min(over, room) : room < 0 ? room : 0;
     if (Math.abs(by) > 1)
       window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
@@ -254,7 +256,7 @@ export function Review({
       const el = box.current?.querySelector(note ? '.hd-says' : '.ar-acts');
       if (!el) return;
       const over =
-        el.getBoundingClientRect().bottom + (phone ? 134 : 20) - innerHeight;
+        el.getBoundingClientRect().bottom + (bars ? 134 : 20) - innerHeight;
       if (over > 1)
         window.scrollBy({ top: over, behavior: still ? 'instant' : 'smooth' });
     };
