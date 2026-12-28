@@ -143,25 +143,3 @@ export async function loadClientDirectory(
     return { status: 'unavailable' };
   }
 }
-
-/** Bounded, workspace-authorized projection for the WO home Expiring card. */
-export async function loadHomeExpiryRows(
-  client: DirectoryRpc,
-  actor: Actor,
-  workspaceId: string,
-): Promise<DirectoryResult> {
-  if (
-    (actor.role !== 'platform_owner' &&
-      (actor.role !== 'workspace_owner' ||
-        !actor.activeWorkspaceIds.includes(workspaceId))) ||
-    !canReadDirectory(actor, workspaceId)
-  )
-    return { status: 'not_permitted' };
-  return loadClientDirectory(client, actor, workspaceId, {
-    search: null,
-    approvalState: 'approved',
-    subscriptionStatus: 'home_expiry',
-    assignment: null,
-    page: 1,
-  });
-}

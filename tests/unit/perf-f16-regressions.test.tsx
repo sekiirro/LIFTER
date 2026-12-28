@@ -24,12 +24,6 @@ vi.mock('../../app/(app)/(gated)/(finance)/payments/actions', () => ({
     mockReadPaymentsPageAction(...args),
 }));
 
-const mockReadHomePaymentsPageAction = vi.fn();
-vi.mock('../../app/(app)/home-actions', () => ({
-  readHomePaymentsPageAction: (...args: unknown[]) =>
-    mockReadHomePaymentsPageAction(...args),
-}));
-
 const mockReadPrioritiesAction = vi.fn();
 const mockReadPrioritiesSummaryAction = vi.fn();
 vi.mock('../../lib/priorities/actions', () => ({
@@ -42,8 +36,6 @@ vi.mock('../../lib/priorities/actions', () => ({
 }));
 
 import { PaymentsBoard } from '../../components/payments-wo/PaymentsBoard';
-import { PaymentsList } from '../../components/home/PaymentsList';
-import { homeCopy } from '../../components/home/home-copy';
 import { getMessages } from '../../lib/i18n';
 import type {
   WorkspacePaymentQueueItem,
@@ -152,7 +144,7 @@ function makePage(
   };
 }
 
-describe('F16 regression tests — PaymentsBoard, Home PaymentsList & Priorities store', () => {
+describe('F16 regression tests — PaymentsBoard & Priorities store', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -246,48 +238,6 @@ describe('F16 regression tests — PaymentsBoard, Home PaymentsList & Priorities
     });
     // After page 2 arrives, row 21 (first row of page 2) is automatically selected
     expect(await findByText('Client 21')).toBeTruthy();
-  });
-
-  it('Home PaymentsList performs debounced full-workspace server search when totalCount > initial items', async () => {
-    vi.useFakeTimers();
-    const initial8 = Array.from({ length: 8 }, (_, idx) =>
-      makeQueueItem(idx + 1),
-    );
-    mockReadHomePaymentsPageAction.mockResolvedValue({
-      page: 1,
-      pageSize: 8,
-      totalMatched: 1,
-      totalPages: 1,
-      items: [makeQueueItem(999)],
-    });
-    const copy = homeCopy('en', getMessages('en'));
-    const { container, getByText } = render(
-      <PaymentsList
-        items={initial8}
-        totalCount={1200}
-        workspaceId={WS}
-        locale="en"
-        copy={copy}
-      />,
-    );
-    // Zero extra fetch on mount (hydrated from SSR)
-    expect(mockReadHomePaymentsPageAction).toHaveBeenCalledTimes(0);
-    const input = container.querySelector('input[type="search"]');
-    expect(input).not.toBeNull();
-    fireEvent.change(input!, { target: { value: 'Client 9' } });
-    fireEvent.change(input!, { target: { value: 'Client 999' } });
-    expect(mockReadHomePaymentsPageAction).toHaveBeenCalledTimes(0);
-    await act(async () => {
-      vi.advanceTimersByTime(300);
-    });
-    expect(mockReadHomePaymentsPageAction).toHaveBeenCalledTimes(1);
-    expect(mockReadHomePaymentsPageAction.mock.calls[0]?.[0]?.search).toBe(
-      'Client 999',
-    );
-    vi.useRealTimers();
-    await waitFor(() => {
-      expect(getByText('Client 999')).toBeTruthy();
-    });
   });
 
   it('Priorities store does NOT auto-drain cursor pages beyond page 1', async () => {

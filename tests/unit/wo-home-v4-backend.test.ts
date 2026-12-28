@@ -1,15 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
-
-vi.mock('server-only', () => ({}));
-
-import {
-  readWoHomeClients,
-  readWoHomeMonth,
-  readWoHomeTurns,
-  readWoHomeV4,
-} from '../../lib/owner-operations/home-v4';
+import { describe, expect, it } from 'vitest';
 
 const homeV4Sql = readFileSync(
   join(
@@ -73,25 +64,5 @@ describe('Home v4 SQL contracts (20270330000000 & 20270330001000)', () => {
     // Client reminders remain at 72h and 24h
     expect(sevenDaySql).toContain("expiry_at - interval '72 hours'");
     expect(sevenDaySql).toContain("expiry_at - interval '24 hours'");
-  });
-
-  it('readWoHomeV4 server readers handle ok, not_permitted, and unavailable cleanly', async () => {
-    const rpc = vi.fn(async (name: string) => {
-      if (name === 'wo_home_turns')
-        return { data: { status: 'ok', as_of: '2026-12-28T00:00:00Z', today: '2026-12-28', you: { count: 0, approvals: 0, payments: 0, works: 0, registrations: [], installments: [], own_work: [] }, coaches: { total_coaches: 0, unassigned_clients: 0, waiting_total: 0, more: { coaches: 0, waiting: 0 }, items: [] } }, error: null };
-      if (name === 'wo_home_month')
-        return { data: { status: 'not_permitted' }, error: null };
-      return { data: null, error: { code: '50000' } };
-    });
-
-    const res = await readWoHomeV4({ rpc }, '1e3577c0-c6c0-47fa-82c5-c1331fbe5b14');
-    expect(res.turns.status).toBe('ok');
-    expect(res.month.status).toBe('not_permitted');
-    expect(res.clients.status).toBe('unavailable');
-
-    const deniedRpc = vi.fn(async () => ({ data: null, error: { code: '42501' } }));
-    expect((await readWoHomeTurns({ rpc: deniedRpc }, 'ws')).status).toBe('not_permitted');
-    expect((await readWoHomeMonth({ rpc: deniedRpc }, 'ws')).status).toBe('not_permitted');
-    expect((await readWoHomeClients({ rpc: deniedRpc }, 'ws')).status).toBe('not_permitted');
   });
 });

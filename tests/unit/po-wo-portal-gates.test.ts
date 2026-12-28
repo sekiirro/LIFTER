@@ -84,7 +84,6 @@ import HomePage from '../../app/(app)/(gated)/(home)/page';
 import { Directory } from '../../components/po/clients/Directory';
 import ClientsPage from '../../app/(app)/(gated)/clients/page';
 import ExerciseLibraryPage from '../../app/(app)/(gated)/exercise-library/page';
-import { loadHomeExpiryRows } from '../../lib/client-directory/service';
 
 const CAIRO_ID = '8c7b63e6-5cba-4948-b55e-cb76174b2f27';
 const OTHER_ID = '11111111-1111-4111-8111-111111111111';
@@ -170,25 +169,6 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
       }),
     );
     expect(trHtml).not.toContain('data-testid="owner-home"');
-  });
-
-  it('allows PO in loadHomeExpiryRows for any workspace while denying foreign WO and Trainer', async () => {
-    const rpc = vi.fn().mockResolvedValue({
-      data: { status: 'ok', clients: [], has_more: false },
-      error: null,
-    });
-    const poRes = await loadHomeExpiryRows({ rpc }, po, CAIRO_ID);
-    expect(poRes.status).toBe('ok');
-    expect(rpc).toHaveBeenCalledOnce();
-
-    rpc.mockClear();
-    await expect(
-      loadHomeExpiryRows({ rpc }, foreignWo, CAIRO_ID),
-    ).resolves.toEqual({ status: 'not_permitted' });
-    await expect(
-      loadHomeExpiryRows({ rpc }, trainer, CAIRO_ID),
-    ).resolves.toEqual({ status: 'not_permitted' });
-    expect(rpc).not.toHaveBeenCalled();
   });
 
   it('opens /clients for PO on the one workspace even when Cairo is outside the initial 1,000-row list', async () => {
