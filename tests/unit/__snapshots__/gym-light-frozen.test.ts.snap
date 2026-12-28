@@ -1,0 +1,247 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`#0071E3 keeps the values of F2.0 1`] = `
+{
+  "dark": {
+    "data": "#0071E3",
+    "glow": "#0095FF",
+    "line": "#334987",
+    "ramp": [
+      "#273679",
+      "#2A52B5",
+      "#2280F4",
+      "#00BBFF",
+      "#8CEAFF",
+    ],
+    "text": "#23C7FF",
+    "wash": "#1C2238",
+    "washStrong": "#242F5A",
+  },
+  "light": {
+    "data": "#0071E3",
+    "glow": "#34CFFF",
+    "line": "#85E0FF",
+    "ramp": [
+      "#A1EBFF",
+      "#2CCBFF",
+      "#0090FF",
+      "#205CD2",
+      "#212F8C",
+    ],
+    "text": "#2058CF",
+    "wash": "#E3F8FF",
+    "washStrong": "#BEF1FF",
+  },
+  "material": {
+    "deep": "#243999",
+    "ink": "#FFFFFF",
+    "lit": "#00B0FF",
+    "mid": "#0071E3",
+  },
+}
+`;
+
+exports[`#1F7A4D keeps the values of F2.0 1`] = `
+{
+  "dark": {
+    "data": "#1F7A4D",
+    "glow": "#48A77E",
+    "line": "#275846",
+    "ramp": [
+      "#094838",
+      "#106B4D",
+      "#409769",
+      "#55C5A9",
+      "#A9EAE2",
+    ],
+    "text": "#5BCEB8",
+    "wash": "#172722",
+    "washStrong": "#183A30",
+  },
+  "light": {
+    "data": "#1F7A4D",
+    "glow": "#57D6C2",
+    "line": "#A8DDD7",
+    "ramp": [
+      "#BCE9E3",
+      "#71CFBD",
+      "#47A479",
+      "#027953",
+      "#004A37",
+    ],
+    "text": "#007651",
+    "wash": "#EAF7F6",
+    "washStrong": "#D0F0EB",
+  },
+  "material": {
+    "deep": "#004634",
+    "ink": "#FFFFFF",
+    "lit": "#50BB9B",
+    "mid": "#1F7A4D",
+  },
+}
+`;
+
+exports[`#14110F keeps the values of F2.0 1`] = `
+{
+  "dark": {
+    "data": "#6B6865",
+    "glow": "#95918E",
+    "line": "#4F4D4B",
+    "ramp": [
+      "#3F3D3B",
+      "#5D5A58",
+      "#86827F",
+      "#B1ADAA",
+      "#DDDAD8",
+    ],
+    "text": "#BBB6B3",
+    "wash": "#242323",
+    "washStrong": "#343232",
+  },
+  "light": {
+    "data": "#14110F",
+    "glow": "#C1BDBA",
+    "line": "#D3D0CF",
+    "ramp": [
+      "#DFDDDC",
+      "#BDBAB7",
+      "#928E8B",
+      "#696563",
+      "#3F3C3B",
+    ],
+    "text": "#14110F",
+    "wash": "#F4F4F3",
+    "washStrong": "#E9E7E7",
+  },
+  "material": {
+    "deep": "#161311",
+    "ink": "#FFFFFF",
+    "lit": "#787471",
+    "mid": "#302D2B",
+  },
+}
+`;
+
+exports[`#D70015 keeps the values of F2.0 1`] = `
+{
+  "dark": {
+    "data": "#D70015",
+    "glow": "#FE4430",
+    "line": "#83292F",
+    "ramp": [
+      "#740B20",
+      "#AD0024",
+      "#EC2B2D",
+      "#FF845F",
+      "#FFCCB5",
+    ],
+    "text": "#FF9571",
+    "wash": "#38191A",
+    "washStrong": "#581B21",
+  },
+  "light": {
+    "data": "#D70015",
+    "glow": "#FFA07C",
+    "line": "#FFBEA2",
+    "ramp": [
+      "#FFD1BC",
+      "#FF9B76",
+      "#FB3F2F",
+      "#C30021",
+      "#79001C",
+    ],
+    "text": "#BE0021",
+    "wash": "#FFEFE6",
+    "washStrong": "#FFDECF",
+  },
+  "material": {
+    "deep": "#84001E",
+    "ink": "#FFFFFF",
+    "lit": "#FF714E",
+    "mid": "#D70015",
+  },
+}
+`;
+
+exports[`#E4572E keeps the values of F2.0 1`] = `
+{
+  "dark": {
+    "data": "#E4572E",
+    "glow": "#EA6318",
+    "line": "#79371B",
+    "ramp": [
+      "#6A2300",
+      "#9E2F00",
+      "#DA4E23",
+      "#FF8C00",
+      "#FFD185",
+    ],
+    "text": "#FF9B00",
+    "wash": "#341D13",
+    "washStrong": "#512410",
+  },
+  "light": {
+    "data": "#E4572E",
+    "glow": "#FFA600",
+    "line": "#F4C98C",
+    "ramp": [
+      "#FCD8A5",
+      "#FCA536",
+      "#E75E1D",
+      "#B62D00",
+      "#711900",
+    ],
+    "text": "#B32900",
+    "wash": "#FEF2E3",
+    "washStrong": "#FDE4BF",
+  },
+  "material": {
+    "deep": "#882000",
+    "ink": "#FFFFFF",
+    "lit": "#FE8800",
+    "mid": "#D04518",
+  },
+}
+`;
+
+exports[`#FFE08A keeps the values of F2.0 1`] = `
+{
+  "dark": {
+    "data": "#FFE08A",
+    "glow": "#AC8F37",
+    "line": "#5F4924",
+    "ramp": [
+      "#51380D",
+      "#755506",
+      "#9D7F25",
+      "#C9AB55",
+      "#ECDAA9",
+    ],
+    "text": "#FFE08A",
+    "wash": "#2A2216",
+    "washStrong": "#403017",
+  },
+  "light": {
+    "data": "#AE9039",
+    "glow": "#DBBA5F",
+    "line": "#DFD0A8",
+    "ramp": [
+      "#EADDBC",
+      "#D2B872",
+      "#A98C34",
+      "#835F00",
+      "#553600",
+    ],
+    "text": "#805C00",
+    "wash": "#F8F4E9",
+    "washStrong": "#F0E7CF",
+  },
+  "material": {
+    "deep": "#E8C14D",
+    "ink": "#0B0C0E",
+    "lit": "#FFEDB3",
+    "mid": "#FFE08A",
+  },
+}
+`;

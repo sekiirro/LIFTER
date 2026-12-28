@@ -13,19 +13,9 @@ import {
   useTransition,
 } from 'react';
 import { useShellCopy } from '../../shell/wo/hooks';
-import { deckCopy } from './copy';
-import {
-  ALL_KEYS,
-  altitude,
-  hrefOf,
-  keepFrom,
-  LETTER,
-  placeFrom,
-  type DeckKey,
-  type DeckWorkspace,
-  type Place,
-} from './core';
+import { keepFrom, type DeckKey, type DeckWorkspace, type Place } from './core';
 import { useDecisions } from './decisions';
+import { platformPlan, type DeckPlan } from './plan';
 import {
   DECK_SIZE,
   prefsCookie,
@@ -46,7 +36,13 @@ const STAYS =
 /** The workspace selector. `intent` is the page that asked; choosing continues straight to it. */
 export type Selecting = { intent?: Place; drag?: boolean };
 /** A short line above the page. `again` repeats what did not work. */
-export type Notice = { text: string; again?: () => void; to?: Place };
+export type Notice = {
+  text: string;
+  again?: () => void;
+  to?: Place;
+  /** What the button says, when it is not "try again". Then the line also leaves by itself. */
+  act?: string;
+};
 
 /** Addresses of pages that moved. Their own filters mean nothing where they moved to. */
 const RETIRED = /^\/(studio\/themes|branding)(\/|$)/;
@@ -54,7 +50,7 @@ const RETIRED = /^\/(studio\/themes|branding)(\/|$)/;
 /** Shortcut preference and recents: ids only, one entry per person, never a name. */
 const memoryKey = (userId: string) => `lifter.po.deck:${userId}`;
 type Memory = { recents: Place[]; single: boolean };
-function recall(userId: string): Memory {
+function recall(userId: string, keys: readonly DeckKey[]): Memory {
   try {
     const v = JSON.parse(
       window.localStorage.getItem(memoryKey(userId)) ?? '{}',
@@ -64,7 +60,7 @@ function recall(userId: string): Memory {
       recents: recents
         .filter(
           (r) =>
-            ALL_KEYS.includes(r?.key) &&
+            keys.includes(r?.key) &&
             (r.ws === undefined || typeof r.ws === 'string'),
         )
         .map(({ key, ws }) => ({ key, ws }))
@@ -83,9 +79,16 @@ function remember(userId: string, memory: Memory) {
   }
 }
 
-export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
+export function useDeck(
+  boot: DeckBoot,
+  port: DeckPort,
+  base = '',
+  plan: DeckPlan = platformPlan,
+) {
   const { locale, dir } = useShellCopy();
-  const c = deckCopy(locale);
+  const c = plan.words(locale);
+  const { hrefOf } = plan;
+  const { altitude, keys: ALL_KEYS } = plan.find;
   const router = useRouter();
   const pathname = usePathname() ?? '/';
   const params = useSearchParams();
@@ -103,9 +106,11 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
         (old) => new Map([...old, ...some.map((w) => [w.id, w] as const)]),
       );
   }, []);
-  const committed = placeFrom(pathname, params, base);
+  const named = plan.placeFrom(pathname, params, base);
+  const committed =
+    named.ws || !boot.home ? named : { ...named, ws: boot.home };
   const place = `${pathname}?${params.toString()}`;
-  const news = useDecisions(boot, port, place);
+  const news = useDecisions(boot, port, place, plan);
   const { clients } = news;
   const listed = boot.workspaces ?? NO_WORKSPACES;
   const workspaces = useMemo(() => {
@@ -134,6 +139,20 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
   const shownWs =
     altitude(committed.key) === 'never' ? undefined : committed.ws;
   const switching = asked !== shownWs;
+  /** How the page on screen came: opened, or the same person changing workspace. Its entrance may differ. */
+  const [came, setCame] = useState({
+    place,
+    ws: shownWs,
+    by: 'open' as 'open' | 'switch',
+  });
+  if (came.place !== place)
+    setCame({
+      place,
+      ws: shownWs,
+      by: came.ws && shownWs && came.ws !== shownWs ? 'switch' : 'open',
+    });
+  /** Something to switch to. */
+  const several = plan.whole || total > 1;
 
   const [lost, setLost] = useState<Record<string, 'missing' | 'failed'>>({});
   const scope = !asked ? 'none' : ws ? 'ready' : (lost[asked] ?? 'resolving');
@@ -155,7 +174,7 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
 
   /* -------------------------------------------------- moving */
 
-  const href = useCallback((next: Place) => hrefOf(next, base), [base]);
+  const href = useCallback((next: Place) => hrefOf(next, base), [hrefOf, base]);
   const [notice, setNotice] = useState<Notice | null>(null);
   const go = useCallback(
     (next: Place) => {
@@ -165,7 +184,7 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
         router.push(hrefOf(next, base), { scroll: true });
       });
     },
-    [router, base, setPlace],
+    [router, base, setPlace, hrefOf],
   );
   const push = useCallback(
     (address: string) => startTransition(() => router.push(address)),
@@ -184,6 +203,15 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
         setSelecting({ intent: next });
         return false;
       }
+      /* A suspended workspace can be seen by its owner, not entered. */
+      const paused =
+        !plan.whole && next.ws !== committed.ws && next.ws
+          ? byId.get(next.ws)
+          : undefined;
+      if (paused?.status) {
+        setNotice({ text: c.cantOpen.replace('{name}', paused.label) });
+        return false;
+      }
       if (!navigator.onLine) {
         setNotice({ text: c.offline, to: next });
         return false;
@@ -195,7 +223,7 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
       });
       return left;
     },
-    [guard, go, c],
+    [guard, go, c, altitude, plan.whole, committed.ws, byId],
   );
   /** The page you are on, in another workspace, or that workspace's overview when the page has no such view. */
   const query = params.toString();
@@ -218,8 +246,36 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
       }
       return next;
     },
-    [key, committed.key, committed.path, query],
+    [key, committed.key, committed.path, query, altitude],
   );
+  /** Changed by a pull, which can happen by mistake: said, with the way back beside it. */
+  const swap = useCallback(
+    (id: string): boolean => {
+      const back = ws && inWorkspace(ws.id);
+      const left = visit(inWorkspace(id));
+      if (left && back)
+        setNotice({
+          text: c.nowIn.replace('{name}', byId.get(id)?.label ?? ''),
+          to: back,
+          act: c.undo,
+        });
+      return left;
+    },
+    [ws, inWorkspace, visit, byId, c],
+  );
+  /** Still waiting for the other workspace: the page that was here has only been put aside. */
+  const stay = () => {
+    setNotice(null);
+    startTransition(() => {
+      setPlace(committed);
+      router.push(`${pathname}${query ? `?${query}` : ''}`, { scroll: false });
+    });
+  };
+  useEffect(() => {
+    if (!notice?.act) return;
+    const gone = window.setTimeout(() => setNotice(null), 6000);
+    return () => window.clearTimeout(gone);
+  }, [notice]);
   useEffect(() => {
     if (!pending) return;
     const late = window.setTimeout(
@@ -234,7 +290,7 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
       window.clearTimeout(late);
       setNotice((n) => (n?.text === 'slow' ? null : n));
     };
-  }, [pending, to, base]);
+  }, [pending, to, base, hrefOf]);
   useEffect(() => {
     const back = () => setNotice(null);
     window.addEventListener('online', back);
@@ -248,13 +304,16 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
   const single = memory?.single ?? true;
   const setSingle = useCallback(
     (on: boolean) =>
-      setMemory((old) => ({ ...(old ?? recall(userId)), single: on })),
-    [userId],
+      setMemory((old) => ({
+        ...(old ?? recall(userId, ALL_KEYS)),
+        single: on,
+      })),
+    [userId, ALL_KEYS],
   );
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- this browser's memory is only known in the browser
-    setMemory((old) => old ?? recall(userId));
-  }, [userId]);
+    setMemory((old) => old ?? recall(userId, ALL_KEYS));
+  }, [userId, ALL_KEYS]);
   useEffect(() => {
     if (memory) remember(userId, memory);
   }, [userId, memory]);
@@ -268,7 +327,7 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
     if (!ALL_KEYS.includes(prev.key)) return;
     if (altitude(prev.key) === 'needs' && !prev.ws) return;
     setMemory((old) => {
-      const all = old ?? recall(userId);
+      const all = old ?? recall(userId, ALL_KEYS);
       return {
         ...all,
         recents: [
@@ -277,7 +336,7 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
         ].slice(0, 6),
       };
     });
-  }, [here, key, ws?.id, userId]);
+  }, [here, key, ws?.id, userId, ALL_KEYS, altitude]);
 
   const [pins, setPins] = useState<readonly string[]>(() =>
     boot.prefs.pins.filter((id) => byId.has(id)),
@@ -286,7 +345,8 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
     [
       ...new Set([
         ...boot.prefs.slots.filter((id) => byId.has(id)),
-        ...listed.filter((w) => !w.status).map((w) => w.id),
+        /* An own workspace that is suspended is still one's own: it is shown, and says why it cannot be opened. */
+        ...listed.filter((w) => !plan.whole || !w.status).map((w) => w.id),
       ]),
     ].slice(0, DECK_SIZE),
   );
@@ -373,16 +433,17 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
   const goLetter = useCallback(
     (next: DeckKey) =>
       visit({ key: next, ws: altitude(next) === 'never' ? undefined : ws?.id }),
-    [visit, ws?.id],
+    [visit, ws?.id, altitude],
   );
   /** Previous / next card in the deck, same page. */
   const step = useCallback(
     (by: 1 | -1) => {
-      if (!ws || deck.length < 2) return;
-      const i = deck.findIndex((w) => w.id === ws.id);
-      visit(inWorkspace(deck[(i + by + deck.length) % deck.length]!.id));
+      const open = plan.whole ? deck : deck.filter((w) => !w.status);
+      if (!ws || open.length < 2) return;
+      const i = open.findIndex((w) => w.id === ws.id);
+      visit(inWorkspace(open[(i + by + open.length) % open.length]!.id));
     },
-    [visit, inWorkspace, deck, ws],
+    [visit, inWorkspace, deck, ws, plan.whole],
   );
 
   const timer = useRef<number | null>(null);
@@ -426,7 +487,8 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
       if (typing(e.target) || layerOpen()) return stop();
       if (timer.current !== null) {
         const next =
-          !e.shiftKey && ALL_KEYS.find((k) => e.code === `Key${LETTER[k]}`);
+          !e.shiftKey &&
+          ALL_KEYS.find((k) => e.code === `Key${plan.letters[k]}`);
         if (e.key !== 'Shift') stop();
         if (next) {
           e.preventDefault();
@@ -449,7 +511,8 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
       } else if (e.key === '/' || e.code === 'Slash') {
         e.preventDefault();
         setCommand(true);
-      } else if (e.code === 'KeyW') {
+      } else if (!several) return;
+      else if (e.code === 'KeyW') {
         e.preventDefault();
         setSelecting({});
       } else if (e.code === 'BracketLeft') step(-1);
@@ -457,10 +520,12 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [single, goLetter, step, command, help, stop]);
+  }, [single, goLetter, step, command, help, stop, several, plan, ALL_KEYS]);
 
   return {
     c,
+    plan,
+    several,
     locale,
     dir,
     port,
@@ -489,6 +554,9 @@ export function useDeck(boot: DeckBoot, port: DeckPort, base = '') {
     guard,
     inWorkspace,
     step,
+    swap,
+    stay,
+    arrival: came.by,
     selecting,
     setSelecting,
     leaving,

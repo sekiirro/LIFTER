@@ -2,14 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
-import { waitingByWorkspace } from './core';
+import type { DeckPlan } from './plan';
 import type { DeckBoot, DeckDecisions, DeckPort } from './port';
 
 const NONE: readonly PoPriority[] = [];
 const FRESH_MS = 15_000;
 
 /** One copy of what is waiting, shared by the bell, the cards, the navigation and search. */
-export function useDecisions(boot: DeckBoot, port: DeckPort, place: string) {
+export function useDecisions(
+  boot: DeckBoot,
+  port: DeckPort,
+  place: string,
+  plan: DeckPlan,
+) {
   const [data, setData] = useState<
     (Omit<DeckDecisions, 'asOf'> & { asOf: number }) | null
   >(null);
@@ -121,7 +126,7 @@ export function useDecisions(boot: DeckBoot, port: DeckPort, place: string) {
     [items, port, refresh],
   );
 
-  const waits = useMemo(() => waitingByWorkspace(items), [items]);
+  const waits = useMemo(() => plan.waits(items), [plan, items]);
   return {
     decisions: items,
     waits,

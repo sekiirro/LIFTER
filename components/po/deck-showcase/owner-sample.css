@@ -1,0 +1,258 @@
+.osp {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  max-inline-size: 760px;
+  padding: 40px 32px;
+}
+.osp h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track-page);
+}
+.osp p {
+  color: var(--label-2);
+  font: var(--t-item);
+}
+.osp ul {
+  overflow: hidden;
+  border-radius: var(--radius-2xl);
+  background: var(--bg-grouped-secondary);
+}
+.osp li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 52px;
+  padding-inline: 16px;
+  font: var(--t-nav);
+}
+.osp textarea {
+  padding: 12px 16px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-grouped-secondary);
+  font: var(--t-input);
+}
+.osp-do {
+  justify-self: start;
+  min-block-size: 44px;
+  padding-inline: 18px;
+  border-radius: var(--radius-xl);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--t-button);
+}
+@media (max-width: 1023px) {
+  .osp {
+    padding: 24px 16px;
+  }
+}
+/* ---- the colour family at work */
+.osp-lit {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-block-size: 190px;
+  align-content: start;
+  padding: 20px;
+  overflow: clip;
+  border-radius: var(--radius-3xl);
+  background: var(--gym-surface);
+  box-shadow: var(--gym-lift);
+  color: var(--gym-ink);
+}
+.osp-lit span {
+  font: var(--t-item);
+}
+.osp-lit strong {
+  font: var(--t-page);
+  font-variant-numeric: tabular-nums;
+}
+.osp-lit svg {
+  position: absolute;
+  inset: auto 0 14px;
+  inline-size: 100%;
+  block-size: 90px;
+}
+.osp-lit:dir(rtl) svg {
+  direction: ltr;
+}
+.osp-lit polyline {
+  fill: none;
+  stroke: var(--gym-ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.osp ul.osp-mix {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+}
+.osp-mix button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  inline-size: 100%;
+  min-block-size: 52px;
+  padding: 8px 12px;
+  border-radius: var(--radius-xl);
+  font: var(--t-nav);
+  text-align: start;
+}
+.osp-mix button[aria-pressed='true'] {
+  background: var(--gym-wash-strong);
+}
+@media (hover: hover) {
+  .osp-mix button:hover:not([aria-pressed='true']) {
+    background: var(--gym-wash);
+  }
+}
+.osp-mix i {
+  display: block;
+  grid-column: 1 / -1;
+  block-size: 8px;
+  border-radius: var(--radius-capsule);
+}
+.osp-said {
+  color: var(--gym-text) !important;
+}
+.osp-late {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-grouped-secondary);
+  box-shadow: inset 0 0 0 1.5px var(--sys-red-text);
+  color: var(--sys-red-text) !important;
+  font-weight: 650 !important;
+}
+/* What moves: a line draws, an amount grows from where it is counted. Once, when it is first seen. */
+.osp-colours polyline {
+  animation: osp-draw var(--gym-move) var(--gym-ease) backwards;
+}
+.osp-colours[data-arrival='switch'] .osp-lit polyline {
+  animation: none;
+}
+@keyframes osp-draw {
+  from {
+    clip-path: inset(-10% 100% -10% 0);
+  }
+}
+.osp-mix i > i {
+  scale: 0 1;
+  transform-origin: left;
+  transition:
+    scale var(--gym-move) var(--gym-settle),
+    opacity var(--gym-quick) var(--gym-ease);
+}
+.osp-mix i > i:dir(rtl) {
+  transform-origin: right;
+}
+.osp-mix[data-seen] i > i {
+  scale: 1 1;
+}
+.osp-mix[data-picked] button:not([aria-pressed='true']) i > i {
+  opacity: 0.38;
+}
+.osp-mix button {
+  transition: background-color var(--gym-quick) var(--gym-ease);
+}
+.osp-area {
+  position: relative;
+  padding: 16px 0 0;
+  overflow: clip;
+  border-radius: var(--radius-3xl);
+  background: var(--bg-grouped-secondary);
+}
+.osp-area h2 {
+  padding-inline: 20px;
+  font: var(--t-nav);
+}
+.osp-area svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 150px;
+  direction: ltr;
+}
+.osp-area polyline {
+  fill: none;
+  stroke: var(--gym-data);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.osp-area:not([data-seen]) polyline {
+  animation-play-state: paused;
+}
+.osp-area polygon {
+  opacity: 0;
+  transition: opacity var(--gym-move) var(--gym-ease) 120ms;
+}
+.osp-area[data-seen] polygon {
+  opacity: 1;
+}
+.osp-now {
+  position: absolute;
+  inset-block-start: 26px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 84px;
+  block-size: 84px;
+  background: var(--gym-halo);
+  color: var(--gym-text);
+  font: var(--t-card);
+}
+/* ---- rival S for the comparison: a neutral header, the colour as a band that deepens behind the mark */
+@media (max-width: 1023px) {
+  html[data-try='stripe'] .dk-ph-top.dk-head {
+    --ink: var(--label);
+    --try-ink: black;
+    background: var(--workspace-canvas);
+  }
+  html[data-try='stripe'] .dk-head-face {
+    color: var(--try-ink);
+  }
+  html[data-try='stripe'] .dk-head-card.dk-head-card {
+    background: var(--workspace-canvas);
+  }
+  html[data-try='stripe'] .dk-head-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      var(--ws-deep),
+      var(--ws-lit) 60%,
+      var(--ws-glow) 130%
+    );
+    clip-path: polygon(0 0, 100% 0, 100% 7px, 78px 7px, 56px 100%, 0 100%);
+  }
+  html[data-try='stripe'] .dk-head-card:dir(rtl)::before {
+    background: linear-gradient(
+      260deg,
+      var(--ws-deep),
+      var(--ws-lit) 60%,
+      var(--ws-glow) 130%
+    );
+    clip-path: polygon(
+      100% 0,
+      0 0,
+      0 7px,
+      calc(100% - 78px) 7px,
+      calc(100% - 56px) 100%,
+      100% 100%
+    );
+  }
+  html[data-try='stripe'] .dk-head-mark {
+    margin-inline-end: 14px;
+    color: var(--on-tint);
+  }
+}
+@media (max-width: 1023px) {
+  html[data-try='stripe'][data-theme='dark'] .dk-ph-top.dk-head {
+    --try-ink: white;
+  }
+}

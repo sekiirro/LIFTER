@@ -59,6 +59,15 @@
   --accent: var(--ws-accent);
   --ws-night: color-mix(in oklab, var(--sys-blue-text) 24%, var(--label));
 }
+/* The workspace's own published colour, where the frame is its own (skin.ts): lit, itself, and in the shade. */
+[data-finish='own'] {
+  --on-tint: var(--own-ink);
+  --ws-lit: var(--own);
+  --ws: color-mix(in oklab, var(--own) 72%, var(--own-deep));
+  --ws-deep: var(--own-deep);
+  --ws-glow: var(--own-lit);
+  --ws-accent: var(--own);
+}
 [data-finish='0'] {
   --ws-lit: color-mix(in oklab, var(--sys-blue-text) 62%, var(--ws-night));
   --ws: color-mix(in oklab, var(--sys-blue-text) 34%, var(--ws-night));
@@ -197,7 +206,7 @@
   padding-inline: 5px;
   border-radius: var(--radius-capsule);
   background: var(--destructive-fill);
-  color: var(--on-tint);
+  color: var(--on-color);
   font: var(--t-badge);
   line-height: 18px;
   text-align: center;
@@ -238,6 +247,12 @@
   line-height: 1;
   box-shadow: inset 0 0.5px 0
     color-mix(in srgb, var(--on-tint) 40%, transparent);
+}
+.dk-tile-ws > img {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  object-fit: cover;
 }
 .dk-tile-new {
   inline-size: 32px;

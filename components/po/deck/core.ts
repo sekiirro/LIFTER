@@ -9,7 +9,11 @@ import {
   poHref,
   type PoDestination,
 } from '../../../lib/platform-owner/navigation';
-import { retiredThemeAddress } from '../../../lib/platform-owner/themes';
+import {
+  retiredThemeAddress,
+  type CornerStyle,
+  type SurfaceTone,
+} from '../../../lib/platform-owner/themes';
 import type { PoPriority } from '../../../lib/platform-owner/priority-types';
 import { deckCopies, deckCopy } from './copy';
 
@@ -18,7 +22,14 @@ import { deckCopies, deckCopy } from './copy';
  * `look` and `books` are two sections of a workspace that people ask for by name.
  */
 export type DeckKey =
-  PoDestination | 'home' | 'look' | 'books' | 'workforce' | 'settings' | 'none';
+  | PoDestination
+  | 'home'
+  | 'look'
+  | 'books'
+  | 'workforce'
+  | 'followups'
+  | 'settings'
+  | 'none';
 export type DeckWorkspace = {
   id: string;
   label: string;
@@ -28,6 +39,14 @@ export type DeckWorkspace = {
   clients: number | null;
   since: number | null;
   status?: 'suspended' | 'archived';
+  /** What the workspace published for itself. Only where the whole frame belongs to it, so never for the platform. */
+  look?: WorkspaceLook;
+};
+export type WorkspaceLook = {
+  color?: string;
+  logo?: string;
+  cornerStyle?: CornerStyle;
+  backgroundTone?: SurfaceTone;
 };
 export type Place = {
   key: DeckKey;
@@ -72,6 +91,7 @@ const ALTITUDE: Record<DeckKey, Altitude> = {
   forms: 'needs',
   leaderboard: 'may',
   workforce: 'needs',
+  followups: 'needs',
   settings: 'may',
   none: 'may',
 };
@@ -117,7 +137,9 @@ export function pageLabel(key: DeckKey, locale: Locale): string {
   if (key === 'books') return c.books;
   if (key === 'settings') return c.settings;
   if (key === 'none') return c.platform;
-  return poCopy(locale)[key === 'workforce' ? 'people' : key];
+  return poCopy(locale)[
+    key === 'workforce' || key === 'followups' ? 'people' : key
+  ];
 }
 
 /* ---------------------------------------------------------- addresses */
@@ -159,7 +181,11 @@ export function hrefOf(to: Place, base = ''): string {
   }
   let href: string;
   if (to.key === 'none') href = '/';
-  else if (to.key === 'settings' || to.key === 'workforce') {
+  else if (
+    to.key === 'settings' ||
+    to.key === 'workforce' ||
+    to.key === 'followups'
+  ) {
     href = to.key === 'settings' ? '/settings' : '/team?view=performance';
     if (scoped)
       href += `${href.includes('?') ? '&' : '?'}workspace=${encodeURIComponent(scoped)}`;
@@ -185,6 +211,24 @@ const hash = (s: string) =>
 export const FINISHES = 8;
 /** A workspace keeps the same card for good: its finish comes from its id, never from a list position. */
 export const finishOf = (id: string) => hash(id) % FINISHES;
+
+/** A name as [what it shares with another one, what tells it apart], in whole words. Undefined where nothing is shared. */
+export function toldApart(
+  name: string,
+  others: readonly string[],
+): readonly [string, string] | undefined {
+  const mine = name.trim().split(/\s+/);
+  let same = 0;
+  for (const other of others) {
+    const theirs = other.trim().split(/\s+/);
+    let n = 0;
+    while (n < mine.length && fold(mine[n]!) === fold(theirs[n] ?? '')) n++;
+    same = Math.max(same, n);
+  }
+  return same && same < mine.length
+    ? [mine.slice(0, same).join(' '), mine.slice(same).join(' ')]
+    : undefined;
+}
 
 /* ----------------------------------------------------------- decisions */
 
@@ -293,14 +337,25 @@ const EXTRA: Partial<Record<DeckKey, string>> = {
     'pdf documents document templates download print theme studio مستندات قوالب ملفات تحميل طباعة',
   home: 'capacity features سعة',
 };
-const PAGE_WORDS = new Map(
-  ALL_KEYS.map((key) => [
-    key,
-    words(
-      `${pageLabel(key, 'en')} ${pageLabel(key, 'ar')} ${EXTRA[key] ?? ''}`,
-    ),
-  ]),
-);
+/** Every word a page answers to, in both languages. */
+export const pageWords = (
+  keys: readonly DeckKey[],
+  label: (key: DeckKey, locale: Locale) => string,
+  extra: Partial<Record<DeckKey, string>>,
+) =>
+  new Map(
+    keys.map((key) => [
+      key,
+      words(`${label(key, 'en')} ${label(key, 'ar')} ${extra[key] ?? ''}`),
+    ]),
+  );
+/** What the search may offer. The platform's is the default; another plan brings its own (plan.ts). */
+export type Findable = {
+  keys: readonly DeckKey[];
+  words: ReadonlyMap<DeckKey, readonly string[]>;
+  altitude: (key: DeckKey) => Altitude;
+  actions: readonly ActionId[];
+};
 const GLUE = new Set([
   ...words(deckCopies.en.in),
   ...words(deckCopies.ar.in),
@@ -348,6 +403,12 @@ export const ACTIONS: Record<
     asked: true,
   },
 };
+export const PLATFORM_FIND: Findable = {
+  keys: ALL_KEYS,
+  words: pageWords(ALL_KEYS, pageLabel, EXTRA),
+  altitude,
+  actions: Object.keys(ACTIONS) as ActionId[],
+};
 export type Section = {
   id: 'waiting' | 'recent' | 'go' | 'workspaces' | 'clients' | 'do';
   results: Result[];
@@ -368,6 +429,7 @@ export function search(
     /** Clients of the workspace in scope that the server found for this query. */
     clients?: readonly DeckClient[];
   },
+  find: Findable = PLATFORM_FIND,
 ): Section[] {
   const tokens = words(query).filter(
     (t, i, all) => !GLUE.has(t) || all.length === 1,
@@ -398,7 +460,7 @@ export function search(
       },
       {
         id: 'do',
-        results: (Object.keys(ACTIONS) as ActionId[])
+        results: find.actions
           .filter((action) => !ACTIONS[action].asked)
           .map((action) => ({
             type: 'action' as const,
@@ -413,9 +475,9 @@ export function search(
   const score = (t: string, hay: readonly string[]) =>
     Math.max(hit(t, hay), hit(strip(t), hay));
 
-  const pageHits = ALL_KEYS.map((key) => ({
+  const pageHits = find.keys.map((key) => ({
     key,
-    s: typed.map((t) => score(t, PAGE_WORDS.get(key)!)),
+    s: typed.map((t) => score(t, find.words.get(key)!)),
   }));
   const wsHits = ctx.workspaces.map((w) => ({
     w,
@@ -425,7 +487,7 @@ export function search(
   const go: { r: Result; n: number }[] = [];
 
   for (const p of pageHits) {
-    const alt = altitude(p.key);
+    const alt = find.altitude(p.key);
     if (p.s.every(Boolean)) {
       if (alt === 'needs') {
         // The honest answer to "payments" with no workspace is one sentence per workspace.
@@ -473,7 +535,7 @@ export function search(
     .sort((a, b) => sum(b.s) - sum(a.s))
     .slice(0, 5)
     .map(({ w }) => ({ type: 'workspace', id: `w:${w.id}`, ws: w.id }));
-  const acts = (Object.keys(ACTIONS) as ActionId[])
+  const acts = find.actions
     .filter((id) => {
       const hay = words(
         `${poCopy('en')[ACTIONS[id].label]} ${poCopy('ar')[ACTIONS[id].label]}`,
@@ -501,12 +563,15 @@ export function search(
 }
 
 /** The part of a query that names no page: what to look a workspace up by when it is not already here. */
-export function workspaceTerm(query: string): string {
+export function workspaceTerm(
+  query: string,
+  find: Findable = PLATFORM_FIND,
+): string {
   const typed = query.trim().split(/\s+/).filter(Boolean);
   const rest = typed.filter((t) => {
     const f = fold(t);
     return (
-      !GLUE.has(f) && !ALL_KEYS.some((k) => hit(f, PAGE_WORDS.get(k)!) >= 3)
+      !GLUE.has(f) && !find.keys.some((k) => hit(f, find.words.get(k)!) >= 3)
     );
   });
   return (rest.length ? rest : typed).join(' ');

@@ -1,0 +1,58 @@
+'use client';
+
+/** The Deck of a workspace owner: the shared drawing, the owner's plan, and What's New, which only readers have. */
+import type { ReactNode } from 'react';
+import { ReleaseHost } from '../../releases/ReleaseHost';
+import { NewsEntry } from '../../releases/whats-new/Entry';
+import { useDeckContext } from './context';
+import { DeckShell } from './DeckView';
+import { ownerPlan } from './ownerPlan';
+import type { DeckPlan } from './plan';
+import type { DeckBoot, DeckPort } from './port';
+
+function News() {
+  const { ws, locale } = useDeckContext()!;
+  return (
+    <ReleaseHost
+      portal="workspace_owner"
+      workspaceId={ws?.id ?? null}
+      locale={locale === 'ar' ? 'ar' : 'en'}
+    />
+  );
+}
+
+export function OwnerDeck({
+  boot,
+  port,
+  base,
+  plan = ownerPlan,
+  children,
+}: {
+  boot: DeckBoot;
+  port: DeckPort;
+  base?: string;
+  plan?: DeckPlan;
+  children: ReactNode;
+}) {
+  return (
+    <DeckShell
+      boot={boot}
+      port={port}
+      base={base}
+      plan={plan}
+      accountExtra={(close) => (
+        <NewsEntry
+          onOpen={close}
+          from={() => {
+            /* Both headers are in the page; focus returns to the one that can be seen. */
+            const all = document.querySelectorAll<HTMLElement>('.dk-me');
+            return [...all].find((el) => el.checkVisibility()) ?? null;
+          }}
+        />
+      )}
+    >
+      {children}
+      <News />
+    </DeckShell>
+  );
+}

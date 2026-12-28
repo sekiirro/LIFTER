@@ -9,7 +9,8 @@
   min-inline-size: 18px;
   block-size: 18px;
   background: var(--destructive-fill);
-  color: var(--on-tint);
+  /* Red keeps its own white, whatever ink the workspace's colour asks for. */
+  color: var(--on-color);
   font: var(--t-badge);
   line-height: 18px;
   box-shadow: 0 0 0 2px var(--workspace-canvas);

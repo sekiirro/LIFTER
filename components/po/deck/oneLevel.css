@@ -1,0 +1,464 @@
+/* The Deck without a level above the workspaces: ownerPlan.ts. Only what the missing level changes; the rest is deck.css. */
+/* Read here, outside the cards' own light scope. */
+.dk-shell[data-one-level] {
+  --quiet: var(--bg-grouped-secondary);
+  --quiet-ink: var(--label);
+}
+.dk-shell[data-one-level] .dk-side[data-inside] .dk-nav-sheet {
+  inset-block-start: 136px;
+}
+/* No pocket for one workspace, one open card for two. */
+.dk-shell[data-one-level='0'] .dk-nav-sheet {
+  inset-block-end: 12px;
+}
+.dk-shell[data-one-level='1'] .dk-nav-sheet {
+  inset-block-end: 84px;
+}
+/* Settings stands apart without a heading of its own. */
+.dk-shell[data-one-level] .dk-nav-group + .dk-nav-group:not(:has(h2)) {
+  margin-block-start: 18px;
+}
+/* Seventeen places stand whole on a 951 px screen, with a second workspace's card under them. */
+@media (max-height: 1023px) and (min-width: 1024px) {
+  .dk-shell[data-one-level] .dk-nav-row {
+    min-block-size: 32px;
+  }
+  .dk-shell[data-one-level] .dk-nav-group + .dk-nav-group {
+    margin-block-start: 6px;
+  }
+  .dk-shell[data-one-level] .dk-nav-group + .dk-nav-group:not(:has(h2)) {
+    margin-block-start: 12px;
+  }
+}
+.dk-shell[data-one-level] .dk-nav {
+  padding-block-end: 28px;
+}
+/* A dot in the folded menu says "something waits", and What's New is LIFTER's: neither wears the workspace's colour,
+   which beside a red bell could pass for a warning. */
+.dk-shell[data-one-level] .dk-side[data-rail] .dk-nav-icon i {
+  background: var(--label);
+}
+.dk-shell[data-one-level] .wn-count,
+.dk-pop-account .wn-count,
+.dk-sheet .dk-account .wn-count {
+  background: var(--label);
+  color: var(--bg);
+}
+/* What waits is said in ink, never in the workspace's colour. */
+.dk-shell[data-one-level] .dk-sel-row bdi + [data-why] {
+  color: var(--label);
+  font-weight: 550;
+}
+/* Something new, without a number that would compete with the owner's own. */
+.dk-dot {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 8px;
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+  background: var(--destructive-fill);
+  box-shadow: 0 0 0 2px var(--workspace-canvas);
+}
+.dk-shell[data-one-level] .dk-me > .dk-dot {
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  inline-size: 8px;
+  block-size: 8px;
+  min-inline-size: 0;
+  padding: 0;
+  background: var(--destructive-fill);
+}
+.dk-me > .dk-dot > [aria-hidden] {
+  display: none;
+}
+/* Where you are is cut from the same material as the card above it. A button keeps the published colour itself. The ring
+   shows only where the material is too close to the surface: near-black at night, near-white by day. */
+.dk-shell[data-one-level]
+  :is(.dk-nav-row[aria-current], .dk-ph-tabs [aria-current] .dk-ph-tab-icon) {
+  --accent: var(--gym-mid);
+  --on-tint: var(--gym-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 60%, transparent);
+}
+/* The colour of a place belongs to the workspace, so it changes with its name instead of passing through a third hue. */
+.dk-shell[data-one-level] .dk-nav-row {
+  transition-duration: 280ms, 0s, 0s;
+}
+.dk-shell[data-one-level] .dk-ph-tab-icon {
+  transition-duration: 0s;
+}
+/* LIFTER's own mark steps back to ink beside a workspace that has a colour. */
+.dk-shell[data-branded] :is(.dk-side-logo, .dk-ph-id) > img {
+  filter: grayscale(1) contrast(9);
+}
+:root[data-theme='dark']
+  .dk-shell[data-branded]
+  :is(.dk-side-logo, .dk-ph-id)
+  > img {
+  filter: grayscale(1) contrast(9) invert(1);
+}
+/* What waits could not be read: said where the number would stand, so its absence never passes for "nothing". */
+.dk-nav-unknown {
+  display: grid;
+  color: var(--label-2);
+}
+.dk-nav-row[aria-current] .dk-nav-unknown {
+  color: inherit;
+}
+/* Two own names often begin alike: when room runs out, the shared beginning gives way and the difference stays. */
+.dk-own-name {
+  display: flex;
+  gap: 0.28em;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.dk-own-name > span:first-child {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-own-name > span:last-child {
+  flex: none;
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dk-bar-scope-btn[data-still] {
+  cursor: default;
+}
+
+/* The initials are a watermark, not a picture. */
+.dk-shell[data-one-level] .dk-card:not([data-quiet]) .dk-card-mono {
+  color: color-mix(in srgb, var(--on-tint) 10%, transparent);
+}
+/* ---- only the workspace you are in is in colour. Another own one is a plain card with its colour in its initials.
+   The colour is always underneath, so a switch passes it from one card to the other. */
+.dk-shell[data-one-level] .dk-card-in::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--quiet);
+  opacity: 0;
+  transition: opacity 320ms var(--in);
+}
+.dk-card[data-quiet] {
+  color: var(--quiet-ink);
+  box-shadow: 0 0 0 0.5px var(--separator);
+}
+.dk-shell[data-one-level] .dk-card {
+  transition: color 320ms var(--in);
+}
+.dk-shell[data-one-level] .dk-card[data-quiet] .dk-card-in::before {
+  opacity: 1;
+}
+.dk-card[data-quiet] .dk-card-sheen {
+  display: none;
+}
+.dk-card[data-quiet] .dk-card-mono {
+  color: color-mix(in srgb, var(--own, var(--ws-accent)) 22%, transparent);
+}
+.dk-card[data-quiet] .dk-card-tag b {
+  background: var(--quiet-ink);
+  color: var(--quiet);
+}
+.dk-card-name[data-long] {
+  font-size: 15px;
+}
+.dk-card-name[data-long='two'] {
+  display: -webkit-box;
+  font-size: 14px;
+  line-height: 19px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+.dk-card[data-off] .dk-card-mono {
+  filter: grayscale(1);
+  opacity: 0.3 !important;
+}
+
+/* ---- numbers. The bell's red says "unread"; a number in the bar only says how much. */
+.dk-badge[data-quiet] {
+  background: var(--label);
+  color: var(--bg);
+  box-shadow: 0 0 0 2px var(--bg-grouped-secondary);
+}
+.dk-badge > svg {
+  display: block;
+  block-size: 18px;
+  margin-inline: auto;
+}
+
+@media (max-width: 1023px) {
+  .dk-shell[data-one-level] .dk-ph-tabs [data-here] {
+    color: var(--label);
+    font-weight: 650;
+  }
+  .dk-shell[data-phone='header'] .dk-main {
+    padding-block-end: calc(76px + env(safe-area-inset-bottom));
+  }
+  /* ---- the workspace's card in the header's size. Beside it everything is neutral, so a red dot stays a red dot. */
+  .dk-ph-top.dk-head {
+    gap: 2px;
+    padding-inline: 8px 6px;
+    touch-action: pan-y;
+  }
+  .dk-head-room {
+    position: relative;
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 44px;
+    /* Only what lies in its place is seen; the corners stay the card's. */
+    overflow: clip;
+    border-radius: 14px;
+  }
+  .dk-plate {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding-inline: 6px 8px;
+    border-radius: 14px;
+    background: linear-gradient(100deg, var(--ws-deep), var(--ws-lit) 78%);
+    color: var(--on-tint);
+    box-shadow:
+      inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 36%, transparent),
+      inset 0 0 0 0.5px color-mix(in srgb, var(--on-tint) 18%, transparent);
+    overflow: clip;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .dk-plate:dir(rtl) {
+    background: linear-gradient(260deg, var(--ws-deep), var(--ws-lit) 78%);
+  }
+  .dk-plate-in {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: inherit;
+    min-inline-size: 0;
+  }
+  .dk-plate svg {
+    flex: none;
+    color: inherit;
+    opacity: 0.85;
+  }
+  .dk-head-mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    overflow: clip;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--on-tint) 16%, transparent);
+    font: var(--t-badge);
+    font-size: 13px;
+  }
+  .dk-head-mark img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+  /* The part two names share is said quietly, the part that tells them apart is the name. */
+  .dk-plate-two {
+    display: grid;
+    min-inline-size: 0;
+  }
+  /* As wide as its words: PhoneHead measures them. */
+  .dk-plate .dk-plate-two > bdi {
+    display: block;
+    justify-self: start;
+    max-inline-size: 100%;
+    overflow: hidden;
+    font: var(--t-nav);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 19px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dk-plate .dk-plate-two > bdi:first-child {
+    font: var(--t-meta);
+    font-size: 12px;
+    line-height: 15px;
+  }
+  .dk-head-hit {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-inline: 8px;
+    border-radius: 14px;
+    font: var(--t-nav);
+  }
+  .dk-head-hit:focus-visible {
+    outline-offset: -3px;
+  }
+  .dk-head .dk-head-hit.dk-head-hit:focus-visible {
+    outline-color: var(--gym-ink);
+  }
+  .dk-head-room:has(.dk-head-hit:active) .dk-plate:not([aria-hidden]) {
+    filter: brightness(0.94);
+  }
+  /* Two lie side by side in the thumb's reach, both whole. */
+  .dk-shell[data-one-level='1']
+    .dk-sel:not([data-count='many'])
+    .dk-sel-slots
+    > span
+    + span {
+    margin-block-start: 12px;
+  }
+  .dk-plate-name {
+    flex: 1;
+    min-inline-size: 0;
+    font: var(--t-nav);
+    font-size: 15px;
+    font-weight: 700;
+  }
+  /* A long name takes two lines before it is cut. */
+  .dk-plate-name bdi {
+    max-inline-size: 100%;
+  }
+  .dk-plate-name > span > bdi {
+    display: -webkit-box;
+    inline-size: fit-content;
+    overflow: hidden;
+    line-height: 1.25;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .dk-plate[data-long] .dk-plate-name {
+    font-size: 14px;
+  }
+  .dk-plate[data-long='two'] .dk-plate-name {
+    font-size: 12.5px;
+  }
+  /* What the tab bar does not show, two by two: the whole list stands in the thumb's half, without scrolling. */
+  .dk-ph-menu[data-more='rest'] .dk-nav-group ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
+    gap: 0 6px;
+  }
+  .dk-ph-menu[data-more='rest'] .dk-nav-row {
+    gap: 9px;
+    padding-inline: 10px 2px;
+    font-size: 15px;
+  }
+  .dk-ph-menu[data-more='rest'] .dk-nav-row:lang(ar) {
+    font-size: 17px;
+  }
+  /* Two by two, a number at the far edge would stand beside the next page's name: it follows its own. */
+  .dk-ph-menu[data-more='rest'] .dk-nav-label {
+    flex: 0 1 auto;
+  }
+  .dk-ph-menu[data-more='rest'] .dk-nav-n {
+    min-inline-size: 20px;
+    padding-inline: 6px;
+    border-radius: var(--radius-capsule);
+    background: var(--label);
+    color: var(--bg);
+    line-height: 20px;
+    text-align: center;
+  }
+  /* A Latin name starts where the Arabic line above it starts. */
+  .dk-ph-other .dk-wsrow-name > bdi {
+    justify-self: start;
+    max-inline-size: 100%;
+    font-size: 15px;
+    line-height: 22px;
+  }
+  .dk-ph-other > .dk-badge {
+    position: static;
+    flex: none;
+  }
+  .dk-ph-menu[data-more='rest'] .dk-nav-group h2 {
+    padding-inline: 10px;
+    padding-block: 8px 2px;
+  }
+  .dk-ph-menu[data-more='rest'] .dk-nav-group:not(:has(h2)) {
+    margin-block: 4px 0;
+  }
+  .dk-ph-other {
+    gap: 12px;
+    min-block-size: 60px;
+    margin-block-start: 10px;
+    padding-inline: 14px;
+    border-radius: var(--radius-2xl);
+    background: var(--fill-4);
+    text-align: start;
+  }
+  .dk-ph-other.dk-wsrow > svg {
+    color: var(--label-2);
+  }
+  .dk-ph-other .dk-wsrow-name {
+    display: grid;
+    flex: 1;
+  }
+  .dk-ph-other .dk-wsrow-name > span {
+    color: var(--label-2);
+    font: var(--t-meta);
+  }
+  /* The card at rest is the header; its corners open with it. */
+  .dk-shell[data-phone='header'] .dk-card {
+    border-radius: 14px;
+    transition:
+      border-radius 300ms var(--in),
+      color 320ms var(--in);
+  }
+  .dk-shell[data-phone='header'] .dk-sel[data-open] .dk-card {
+    border-radius: var(--card-r);
+  }
+}
+/* "Not read yet" is not late: its dot is ink here, because the workspace's own colour may be orange or red. */
+:root:has(.dk-shell[data-one-level]) .pr.bpanel .udot {
+  background: var(--label);
+}
+/* A slow answer says what it is waiting for. A quick one never gets this far. */
+.dk-opening {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  max-inline-size: 760px;
+  padding: 28px 32px 0;
+  color: var(--label);
+  font: var(--t-nav);
+  animation: dk-row-in 200ms 600ms var(--in) backwards;
+}
+.dk-opening button {
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border-radius: var(--radius-xl);
+  background: var(--fill-4);
+  font: var(--t-item);
+}
+/* Beside a workspace the place is held at once: a page is never simply gone. */
+.dk-shell[data-one-level] .dk-ghost {
+  animation: none;
+}
+.dk-opening + .dk-ghost {
+  padding-block-start: 20px;
+}
+@media (max-width: 1023px) {
+  .dk-opening {
+    padding: 20px 16px 0;
+  }
+  /* The way back lies where the thumb is, and covers no title. */
+  .dk-notice[data-act] {
+    inset-block: auto calc(72px + env(safe-area-inset-bottom));
+  }
+  .dk-shell[data-phone='card'] .dk-notice[data-act] {
+    inset-block-end: calc(120px + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dk-shell[data-one-level] .dk-card-in::before {
+    transition: none;
+  }
+}

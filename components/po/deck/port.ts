@@ -25,6 +25,8 @@ export type DeckBoot = {
   /** The first page of workspaces by name, plus any the address or the wallet refers to. null: not readable. */
   workspaces: readonly DeckWorkspace[] | null;
   total: number;
+  /** The workspace an address without one means. Left out where such an address means the whole platform. */
+  home?: string;
   prefs: DeckPrefs;
   /** Follows the page; the shell never waits for it. */
   facts: Promise<DeckFacts>;

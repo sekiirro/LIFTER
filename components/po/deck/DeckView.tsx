@@ -6,6 +6,7 @@
  * enter or leave a workspace; only the platform-only and workspace-only rows trade places.
  */
 import {
+  ArrowLeftRight,
   BookMarked,
   BookOpen,
   Building2,
@@ -14,6 +15,7 @@ import {
   ChevronRight,
   ClipboardCheck,
   ClipboardList,
+  CloudOff,
   Dumbbell,
   FileText,
   Gauge,
@@ -58,24 +60,19 @@ import {
   type ReactNode,
 } from 'react';
 import { fill } from '../../../lib/platform-owner/copy';
-import { isOpenDecision } from '../../../lib/platform-owner/priority-order';
 import { useCompactViewport } from '../../shell/wo/hooks';
+import { parseHex } from '../../../lib/design/color';
+import { deriveGymLight, gymPageCss } from '../../../lib/design/gym-light';
 import { initialsOf } from '../../shell/wo/types';
 import { DeckContext } from './context';
-import type { DeckCopy } from './copy';
-import {
-  altitude,
-  decisionPlace,
-  LETTER,
-  pageLabel,
-  platformPlace,
-  type DeckKey,
-  type Place,
-} from './core';
+import { NewsCount } from '../../releases/whats-new/Entry';
+import { BrandScope } from '../../ui/BrandScope';
+import { platformPlace, type DeckKey, type Place } from './core';
 import {
   AccountPanel,
   CommandPanel,
   Kbd,
+  OwnName,
   DeckDialog,
   Panel,
   setLocale,
@@ -86,18 +83,22 @@ import {
 } from './shared';
 import { Tips } from './Tips';
 import { DeckBell } from './DeckBell';
+import { PhoneHead } from './PhoneHead';
 import { ThemeToggle } from './ThemeToggle';
 import type { DeckBoot, DeckPort } from './port';
+import type { DeckPlan } from './plan';
 import { hasUnsaved } from './unsaved';
 import { useDeck, type Deck } from './useDeck';
 import { FOLD, Wallet as WalletCards } from './wallet';
 import './base.css';
 import './deck.css';
+import './oneLevel.css';
 
 const ICON: Record<DeckKey, LucideIcon> = {
   none: Gauge,
   settings: Settings2,
   workforce: UserRound,
+  followups: UserRound,
   home: Gauge,
   overview: Gauge,
   priorities: ListTodo,
@@ -122,89 +123,17 @@ const ICON: Record<DeckKey, LucideIcon> = {
   nutritionTemplates: Salad,
   leaderboard: Trophy,
 };
-type Group = { label?: keyof DeckCopy; items: readonly DeckKey[] };
-/**
- * The original five groups, in the same order at both levels, so a page is always under the same heading.
- * Pages that belong to one workspace close their group on the platform level and say that they will ask.
- */
-const PLATFORM: readonly Group[] = [
-  { label: 'gOverview', items: ['overview', 'priorities'] },
-  {
-    label: 'gWork',
-    items: [
-      'approvals',
-      'clients',
-      'workspaces',
-      'people',
-      'registrationLinks',
-    ],
-  },
-  {
-    label: 'gMoney',
-    items: ['reports', 'payments', 'payroll', 'packages'],
-  },
-  {
-    label: 'gLibrary',
-    items: [
-      'exerciseLibrary',
-      'workoutTemplates',
-      'foodLibrary',
-      'nutritionTemplates',
-    ],
-  },
-  {
-    label: 'gExperience',
-    items: ['releases', 'tours', 'forms', 'leaderboard'],
-  },
-];
-/** Inside, the card itself is the heading of the first group. */
-const INSIDE: readonly Group[] = [
-  { items: ['home'] },
-  {
-    label: 'gWork',
-    items: ['approvals', 'clients', 'registrationLinks'],
-  },
-  {
-    label: 'gMoney',
-    items: ['reports', 'payments', 'packages'],
-  },
-  {
-    label: 'gLibrary',
-    items: [
-      'exerciseLibrary',
-      'workoutTemplates',
-      'foodLibrary',
-      'nutritionTemplates',
-    ],
-  },
-  { label: 'gExperience', items: ['forms', 'leaderboard'] },
-];
 const SIDE = 288;
 const RAIL = 72;
 /** How far the list moves down to make room for the way back and the card. */
 const HEAD = 136;
 
-/** Pages whose own work the shell counts. */
-const COUNTED: readonly DeckKey[] = [
-  'approvals',
-  'payments',
-  'payroll',
-  'reports',
-];
-/** What still needs doing. Reading a decision clears the bell, not the work. */
-function waitingOn(key: DeckKey, shell: Deck) {
-  if (key === 'priorities')
-    return shell.decisions.filter((d) => isOpenDecision(d.kind)).length;
-  if (!COUNTED.includes(key)) return 0;
-  return shell.decisions.reduce(
-    (n, d) =>
-      decisionPlace(d).key === key &&
-      (!shell.ws || d.workspaceId === shell.ws.id)
-        ? n + d.quantity
-        : n,
-    0,
-  );
-}
+/** Unread counts say nothing: a number is only drawn when it was read and is not zero. */
+const waitingOn = (key: DeckKey, shell: Deck) =>
+  shell.plan.count(key, shell.decisions, shell.ws?.id);
+
+/** An owner acts on that one number, so not knowing it is said. The platform says it in its own overview. */
+const cantTell = (shell: Deck) => !shell.plan.whole && shell.status === 'error';
 
 /** A real link (open in new tab, copy address) whose plain click asks the shell first. */
 function Go({
@@ -236,9 +165,13 @@ function Go({
   );
 }
 
+const UNBRANDED = gymPageCss(deriveGymLight(null));
+
+const NO_KEYS: readonly DeckKey[] = [];
+
 /** Where you are takes the colour of the card you are holding; on the platform it is LIFTER's own blue. */
 const held = (active: boolean, shell: Deck) =>
-  active && shell.ws
+  active && shell.ws && !shell.plan.wears
     ? { 'data-scope-theme': 'light', 'data-finish': shell.ws.finish }
     : {};
 
@@ -251,12 +184,14 @@ function Row({
   k: DeckKey;
   onGo?: () => void;
 }) {
-  const Icon = ICON[k];
+  const { plan } = shell;
+  const Icon = shell.plan.icons?.[k] ?? ICON[k];
   const n = waitingOn(k, shell);
-  const label = pageLabel(k, shell.locale);
+  const label = plan.label(k, shell.locale);
+  const unknown = k === 'priorities' && cantTell(shell);
   const active =
     shell.key === k || (k === 'people' && shell.key === 'workforce');
-  const asks = !shell.ws && altitude(k) === 'needs';
+  const asks = !shell.ws && plan.find.altitude(k) === 'needs';
   return (
     <li>
       <Go
@@ -266,9 +201,9 @@ function Row({
         className="dk-nav-row"
         aria-current={active ? 'page' : undefined}
         {...held(active, shell)}
-        data-tour={k === 'home' ? undefined : `po-nav-${k}`}
+        data-tour={plan.tour(k)}
         data-tip={shell.rail && !onGo ? label : undefined}
-        data-tip-key={`G ${LETTER[k]}`}
+        data-tip-key={`G ${plan.letters[k]}`}
         data-tip-n={n || undefined}
       >
         <span className="dk-nav-icon" aria-hidden>
@@ -277,9 +212,14 @@ function Row({
         </span>
         <span className="dk-nav-label">{label}</span>
         {shell.hinting ? (
-          <Kbd>{LETTER[k]}</Kbd>
+          <Kbd>{plan.letters[k]}</Kbd>
         ) : n ? (
           <span className="dk-nav-n">{n}</span>
+        ) : unknown ? (
+          <span className="dk-nav-unknown" data-tip={shell.c.countsFailed}>
+            <CloudOff size={15} aria-hidden />
+            <span className="sr-only">{shell.c.countsFailed}</span>
+          </span>
         ) : asks ? (
           <span className="dk-nav-asks">
             <Layers size={14} aria-hidden />
@@ -291,8 +231,17 @@ function Row({
   );
 }
 
-function Nav({ shell, onGo }: { shell: Deck; onGo?: () => void }) {
-  const { c, ws, key } = shell;
+function Nav({
+  shell,
+  onGo,
+  without = NO_KEYS,
+}: {
+  shell: Deck;
+  onGo?: () => void;
+  /** Pages the bar under this list already shows. */
+  without?: readonly DeckKey[];
+}) {
+  const { c, ws, key, plan } = shell;
   const id = useId();
   const scroller = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -306,17 +255,19 @@ function Nav({ shell, onGo }: { shell: Deck; onGo?: () => void }) {
       className="dk-nav"
       aria-label={ws ? fill(c.navIn, { name: ws.label }) : c.nav}
     >
-      {(ws ? INSIDE : PLATFORM).map(({ label, items }) => (
-        <div key={label ?? 'top'} className="dk-nav-group">
+      {plan.groups(!!ws).map(({ label, items }) => (
+        <div key={label ?? items[0]} className="dk-nav-group">
           {label ? (
             <h2 id={`${id}${label}`}>
               <span>{c[label]}</span>
             </h2>
           ) : null}
           <ul aria-labelledby={label ? `${id}${label}` : undefined}>
-            {items.map((k) => (
-              <Row key={k} shell={shell} k={k} onGo={onGo} />
-            ))}
+            {items
+              .filter((k) => !without.includes(k))
+              .map((k) => (
+                <Row key={k} shell={shell} k={k} onGo={onGo} />
+              ))}
           </ul>
         </div>
       ))}
@@ -325,7 +276,7 @@ function Nav({ shell, onGo }: { shell: Deck; onGo?: () => void }) {
 }
 
 function Side({ shell }: { shell: Deck }) {
-  const { c, ws, rail } = shell;
+  const { c, ws, rail, plan } = shell;
   const sep = shell.locale === 'ar' ? '، ' : ', ';
   const inside = !!ws;
   /* Entering a workspace opens room for its card; the list travels with it instead of jumping. */
@@ -354,15 +305,15 @@ function Side({ shell }: { shell: Deck }) {
     >
       <Go
         shell={shell}
-        to={{ key: 'overview' }}
+        to={plan.whole ? { key: 'overview' } : { key: 'home', ws: ws?.id }}
         className="dk-side-logo"
-        aria-label={c.platform}
+        aria-label={plan.whole ? c.platform : `LIFTER${sep}${c.tabHome}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed local mark */}
         <img src="/lifter-logo.png" alt="" width={32} height={32} />
         <span lang="en">LIFTER</span>
       </Go>
-      {ws ? (
+      {ws && plan.whole ? (
         <Go
           shell={shell}
           to={platformPlace(shell.key)}
@@ -384,7 +335,7 @@ function Side({ shell }: { shell: Deck }) {
 /* ------------------------------------------------------------ toolbar */
 
 function Scope({ shell }: { shell: Deck }) {
-  const { c, ws, key } = shell;
+  const { c, ws, key, plan } = shell;
   const [open, setOpen] = useState(false);
   const sep = shell.locale === 'ar' ? '، ' : ', ';
   const label =
@@ -393,11 +344,20 @@ function Scope({ shell }: { shell: Deck }) {
       ? c.loadingWs
       : shell.scope !== 'none'
         ? c.goneWs
-        : altitude(key) === 'never'
+        : plan.find.altitude(key) === 'never'
           ? c.wholePlatform
           : c.everywhere);
   const scopeInitials = ws ? initialsOf(ws.label) : '';
   const scopeText = scopeInitials ? `${scopeInitials} ${label}` : label;
+  /* One workspace and nothing above it: a name, not a switch. */
+  if (!shell.several && ws)
+    return (
+      <div className="dk-bar-scope">
+        <span className="dk-bar-scope-btn" data-still>
+          <WsTile w={ws} size={26} /> <bdi>{ws.label}</bdi>
+        </span>
+      </div>
+    );
   return (
     <div className="dk-bar-scope">
       <Panel
@@ -417,7 +377,7 @@ function Scope({ shell }: { shell: Deck }) {
             ) : (
               <Layers size={20} aria-hidden />
             )}{' '}
-            <bdi>{label}</bdi>
+            {ws ? <OwnName shell={shell} w={ws} /> : <bdi>{label}</bdi>}
             <ChevronDown size={16} aria-hidden />
           </button>
         }
@@ -453,9 +413,11 @@ function Scope({ shell }: { shell: Deck }) {
 function AccountButton({
   shell,
   phone = false,
+  extra,
 }: {
   shell: Deck;
   phone?: boolean;
+  extra?: AccountExtra;
 }) {
   const compact = useCompactViewport();
   const { profile } = shell;
@@ -482,12 +444,14 @@ function AccountButton({
           <span className="dk-avatar" aria-hidden>
             <bdi>{initials}</bdi>
           </span>
+          {extra ? <NewsCount className="wn-on-corner dk-dot" /> : null}
         </button>
       }
     >
       <AccountPanel
         shell={shell}
         prefs={phone}
+        extra={extra?.(() => shell.setAccount(false))}
         onClose={() => shell.setAccount(false)}
       />
     </Panel>
@@ -511,8 +475,16 @@ function useTitleGone(shell: Deck) {
   return gone;
 }
 
-function Bar({ shell, gone }: { shell: Deck; gone: boolean }) {
-  const { c, locale } = shell;
+function Bar({
+  shell,
+  gone,
+  extra,
+}: {
+  shell: Deck;
+  gone: boolean;
+  extra?: AccountExtra;
+}) {
+  const { c, locale, plan } = shell;
   const mod = useModKey();
   const sep = locale === 'ar' ? '، ' : ', ';
   return (
@@ -532,21 +504,26 @@ function Bar({ shell, gone }: { shell: Deck; gone: boolean }) {
       >
         <PanelLeft size={20} aria-hidden className="dk-flip" />
       </button>
-      <Scope shell={shell} />
+      {/* The card already names it while the sidebar is open. */}
+      {plan.whole || shell.rail || !shell.ws ? (
+        <Scope shell={shell} />
+      ) : (
+        <span />
+      )}
       <span className="dk-bar-title" aria-hidden>
-        {pageLabel(shell.key, locale)}
+        {plan.label(shell.key, locale)}
       </span>
       <button
         type="button"
         className="dk-bar-search"
-        data-tour="po-search"
+        data-tour={plan.tours.search}
         aria-label={`${c.placeholder} ${mod} K${sep}${c.search}`}
         aria-keyshortcuts="Control+K Meta+K"
         onClick={() => shell.setCommand(true)}
       >
         <Search size={18} aria-hidden />
         <span>{c.placeholder}</span>{' '}
-        <span className="dk-keys" aria-hidden>
+        <span className="dk-keys" dir="ltr" aria-hidden>
           <Kbd>{mod}</Kbd> <Kbd>K</Kbd>
         </span>
       </button>
@@ -563,7 +540,7 @@ function Bar({ shell, gone }: { shell: Deck; gone: boolean }) {
           <Languages size={20} aria-hidden />
         </button>
         <ThemeToggle shell={shell} />
-        <AccountButton shell={shell} />
+        <AccountButton shell={shell} extra={extra} />
       </div>
     </header>
   );
@@ -571,43 +548,119 @@ function Bar({ shell, gone }: { shell: Deck; gone: boolean }) {
 
 /* -------------------------------------------------------------- phone */
 
-/** Five fixed places. They never change with the workspace; only what they show does. */
-const TABS: readonly DeckKey[] = ['approvals', 'payments'];
-
-function PhoneTop({ shell, gone }: { shell: Deck; gone: boolean }) {
+function PhoneTop({
+  shell,
+  gone,
+  extra,
+}: {
+  shell: Deck;
+  gone: boolean;
+  extra?: AccountExtra;
+}) {
+  const { plan } = shell;
+  if (plan.phone === 'header')
+    return (
+      <PhoneHead shell={shell} gone={gone}>
+        <PhoneSearch shell={shell} />
+        <DeckBell shell={shell} phone />
+        <AccountButton shell={shell} phone extra={extra} />
+      </PhoneHead>
+    );
   return (
     <header className="dk-ph-top" data-gone={gone || undefined}>
       <Go
         shell={shell}
-        to={{ key: 'overview' }}
+        to={
+          plan.whole ? { key: 'overview' } : { key: 'home', ws: shell.ws?.id }
+        }
         className="dk-ph-id"
-        aria-label={`LIFTER ${pageLabel(shell.key, shell.locale)}`}
+        aria-label={`LIFTER ${plan.label(shell.key, shell.locale)}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed local mark */}
         <img src="/lifter-logo.png" alt="" width={32} height={32} />
         <span aria-hidden>
           <span lang="en">LIFTER</span>{' '}
-          <span>{pageLabel(shell.key, shell.locale)}</span>
+          <span>{plan.label(shell.key, shell.locale)}</span>
         </span>
       </Go>
+      {plan.tabs.length > 2 ? <PhoneSearch shell={shell} /> : null}
       <DeckBell shell={shell} phone />
-      <AccountButton shell={shell} phone />
+      <AccountButton shell={shell} phone extra={extra} />
     </header>
   );
 }
 
+/** With four places of their own in the tab bar, search stands in the header. */
+function PhoneSearch({ shell }: { shell: Deck }) {
+  return (
+    <button
+      type="button"
+      className="dk-icon"
+      data-tour={shell.plan.tours.search}
+      aria-label={shell.c.search}
+      onClick={() => shell.setCommand(true)}
+    >
+      <Search size={20} aria-hidden />
+    </button>
+  );
+}
+
+/** The other own workspaces close the list on the phone as their cards close it beside the page: in the thumb's reach. */
+function OtherOwn({ shell, onGo }: { shell: Deck; onGo: () => void }) {
+  const { c, ws, deck, several, total, waits } = shell;
+  if (!several) return null;
+  const other = total === 2 ? deck.find((w) => w.id !== ws?.id) : undefined;
+  const n = other && !other.status ? waits.get(other.id)?.n : 0;
+  return (
+    <button
+      type="button"
+      className="dk-wsrow dk-ph-other"
+      onClick={() => {
+        onGo();
+        if (other) shell.visit(shell.inWorkspace(other.id));
+        else shell.setSelecting({});
+      }}
+    >
+      {other ? (
+        <WsTile w={other} size={36} />
+      ) : (
+        <span className="dk-tile dk-tile-new" aria-hidden>
+          <Layers size={18} />
+        </span>
+      )}
+      <span className="dk-wsrow-name">
+        <span>
+          {other ? (other.status ? c[other.status] : c.switchTo) : c.switchWs}
+        </span>
+        <bdi>{other ? other.label : c.everywhere}</bdi>
+      </span>
+      {n ? (
+        <span className="dk-badge" data-quiet>
+          <span aria-hidden>{n}</span>
+          <span className="sr-only">
+            {c.waitingYou.replace('{n}', String(n))}
+          </span>
+        </span>
+      ) : null}
+      {other?.status ? null : <ArrowLeftRight size={18} aria-hidden />}
+    </button>
+  );
+}
+
 function PhoneBottom({ shell }: { shell: Deck }) {
-  const { c, ws, key } = shell;
+  const { c, ws, key, plan } = shell;
   const [menu, setMenu] = useState(false);
-  const home: DeckKey = ws ? 'home' : 'overview';
+  const home = plan.home(!!ws);
   const tab = (k: DeckKey, label: string) => {
-    const Icon = ICON[k];
+    const Icon = shell.plan.icons?.[k] ?? ICON[k];
     const n = waitingOn(k, shell);
     return (
       <Go
+        key={k}
         shell={shell}
         to={{ key: k, ws: ws?.id }}
         aria-current={key === k ? 'page' : undefined}
+        data-tour={plan.whole ? undefined : plan.tour(k)}
       >
         <span
           className="dk-ph-tab-icon"
@@ -615,7 +668,15 @@ function PhoneBottom({ shell }: { shell: Deck }) {
           {...held(key === k, shell)}
         >
           <Icon size={22} strokeWidth={key === k ? 2.25 : 1.75} />
-          {n ? <span className="dk-badge">{n}</span> : null}
+          {n ? (
+            <span className="dk-badge" data-quiet={plan.wears || undefined}>
+              {n}
+            </span>
+          ) : k === 'priorities' && cantTell(shell) ? (
+            <span className="dk-badge" data-quiet>
+              <CloudOff size={11} strokeWidth={2.5} />
+            </span>
+          ) : null}
         </span>
         <span>{label}</span>
       </Go>
@@ -625,15 +686,23 @@ function PhoneBottom({ shell }: { shell: Deck }) {
     <div className="dk-ph-bottom" inert={!!shell.selecting}>
       <nav className="dk-ph-tabs" aria-label={c.nav}>
         {tab(home, c.tabHome)}
-        {tab(TABS[0]!, pageLabel(TABS[0]!, shell.locale))}
-        {tab(TABS[1]!, pageLabel(TABS[1]!, shell.locale))}
-        <button type="button" onClick={() => shell.setCommand(true)}>
-          <span className="dk-ph-tab-icon" aria-hidden>
-            <Search size={22} strokeWidth={1.75} />
-          </span>
-          <span>{c.search}</span>
-        </button>
-        <button type="button" onClick={() => setMenu(true)}>
+        {plan.tabs.map((k) => tab(k, plan.label(k, shell.locale)))}
+        {plan.tabs.length > 2 ? null : (
+          <button type="button" onClick={() => shell.setCommand(true)}>
+            <span className="dk-ph-tab-icon" aria-hidden>
+              <Search size={22} strokeWidth={1.75} />
+            </span>
+            <span>{c.search}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          data-here={
+            (!plan.whole && key !== home && !plan.tabs.includes(key)) ||
+            undefined
+          }
+          onClick={() => setMenu(true)}
+        >
           <span className="dk-ph-tab-icon" aria-hidden>
             <TextAlignStart size={22} strokeWidth={1.75} className="dk-flip" />
           </span>
@@ -645,8 +714,16 @@ function PhoneBottom({ shell }: { shell: Deck }) {
         onClose={() => setMenu(false)}
         label={c.menu}
         className="dk-sheet dk-ph-menu"
+        more={plan.more}
       >
-        <Nav shell={shell} onGo={() => setMenu(false)} />
+        <Nav
+          shell={shell}
+          onGo={() => setMenu(false)}
+          without={plan.more === 'rest' ? [home, ...plan.tabs] : undefined}
+        />
+        {plan.phone === 'header' ? (
+          <OtherOwn shell={shell} onGo={() => setMenu(false)} />
+        ) : null}
       </DeckDialog>
     </div>
   );
@@ -668,14 +745,18 @@ function PageGhost() {
 
 /** What did not work, said once, where the tooltips speak. */
 function NoticeBar({ shell }: { shell: Deck }) {
-  const { c, notice, setNotice, key, locale } = shell;
+  const { c, notice, setNotice, key, locale, plan } = shell;
   return (
-    <div className="dk-notice" role="status">
+    <div
+      className="dk-notice"
+      role="status"
+      data-act={notice?.act ? '' : undefined}
+    >
       {notice ? (
         <p>
           <span>
             {notice.text === 'slow'
-              ? fill(c.slow, { page: pageLabel(key, locale) })
+              ? fill(c.slow, { page: plan.label(key, locale) })
               : notice.text}
           </span>
           {notice.again || notice.to ? (
@@ -687,7 +768,7 @@ function NoticeBar({ shell }: { shell: Deck }) {
                 else notice.again!();
               }}
             >
-              {c.retry}
+              {notice.act ?? c.retry}
             </button>
           ) : null}
           <button
@@ -721,26 +802,35 @@ function onContentClick(e: MouseEvent<HTMLElement>, shell: Deck) {
   });
 }
 
+/** Lines this portal adds to the account menu. `close` puts the menu away first. */
+export type AccountExtra = (close: () => void) => ReactNode;
+
 export function DeckShell({
   boot,
   port,
   base,
+  plan,
+  accountExtra,
   children,
 }: {
   boot: DeckBoot;
   port: DeckPort;
+  /** What this Deck is for. The platform's own when left out. */
+  plan?: DeckPlan;
+  accountExtra?: AccountExtra;
   /** Where the portal's addresses live in a preview. */
   base?: string;
   children: ReactNode;
 }) {
-  const shell = useDeck(boot, port, base);
+  const shell = useDeck(boot, port, base, plan);
   const { c, key, ws, rail, dir, wanted, setSelecting } = shell;
+  const own = shell.plan;
   const gone = useTitleGone(shell);
 
   /* An address that names a workspace page but no workspace asks; it never guesses one. With no workspaces to
      choose from, or none that could be read, the page itself says so. */
   const unanswered =
-    altitude(key) === 'needs' &&
+    own.find.altitude(key) === 'needs' &&
     shell.scope === 'none' &&
     !!shell.workspaces.length;
   const askedFor = useRef<string | null>(null);
@@ -768,7 +858,8 @@ export function DeckShell({
     return () => run.stop();
   }, [rail, dir, reduced, x]);
 
-  return (
+  const others = shell.workspaces.length - 1;
+  const frame = (
     <DeckContext.Provider value={shell}>
       <MotionConfig reducedMotion="user">
         <div
@@ -779,6 +870,11 @@ export function DeckShell({
           data-single-keys={shell.single ? 'on' : 'off'}
           data-rail={rail || undefined}
           data-hinting={shell.hinting || undefined}
+          data-one-level={own.whole ? undefined : Math.min(2, others)}
+          data-phone={own.phone}
+          data-branded={
+            own.wears && !!parseHex(ws?.look?.color ?? '') ? '' : undefined
+          }
         >
           <a href="#po-content" className="po-skip">
             {c.skip}
@@ -790,8 +886,8 @@ export function DeckShell({
             style={{ x }}
             inert={!!shell.selecting}
           >
-            <Bar shell={shell} gone={gone} />
-            <PhoneTop shell={shell} gone={gone} />
+            <Bar shell={shell} gone={gone} extra={accountExtra} />
+            <PhoneTop shell={shell} gone={gone} extra={accountExtra} />
             <NoticeBar shell={shell} />
             {/* Pages bring their own <main>. */}
             <div
@@ -807,6 +903,20 @@ export function DeckShell({
                   loaded for the last one can be left behind. */}
               <Fragment key={shell.shownWs ?? 'platform'}>{children}</Fragment>
             </div>
+            {shell.switching && ws && !own.whole ? (
+              <div className="dk-opening">
+                <p role="status">
+                  {c.opening} <bdi>{ws.label}</bdi>
+                </p>
+                {shell.shownWs ? (
+                  <button type="button" onClick={shell.stay}>
+                    {fill(c.stay, {
+                      name: shell.byId.get(shell.shownWs)?.label ?? '',
+                    })}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
             {shell.switching ? <PageGhost /> : null}
           </motion.div>
           <PhoneBottom shell={shell} />
@@ -821,7 +931,7 @@ export function DeckShell({
               shell={shell}
               onClose={() => shell.setCommand(false)}
               icon={(k) => {
-                const Icon = ICON[k];
+                const Icon = shell.plan.icons?.[k] ?? ICON[k];
                 return <Icon size={20} />;
               }}
             />
@@ -835,7 +945,7 @@ export function DeckShell({
             <h2>{c.unsavedTitle}</h2>
             <p>
               {fill(c.unsavedBody, {
-                page: pageLabel(key, shell.locale),
+                page: own.label(key, shell.locale),
                 name: ws?.label ?? c.platform,
               })}
             </p>
@@ -854,6 +964,8 @@ export function DeckShell({
               <button
                 type="button"
                 data-main
+                /* Enter on a question must never throw work away. */
+                data-focus-first=""
                 onClick={() => shell.setLeaving(null)}
               >
                 {c.unsavedStay}
@@ -862,13 +974,30 @@ export function DeckShell({
           </DeckDialog>
           <ShortcutSheet
             shell={shell}
-            groups={PLATFORM.map(({ label, items }) => ({
-              label: label!,
-              items: label === 'gOverview' ? [...items, 'home'] : items,
+            groups={own.help.map(({ label, items }) => ({
+              label: label ?? items[0]!,
+              items,
             }))}
           />
         </div>
       </MotionConfig>
     </DeckContext.Provider>
+  );
+  /* The frame belongs to the workspace: its look changes in the same commit as its name. */
+  return own.wears ? (
+    <BrandScope
+      page
+      color={ws?.look?.color}
+      cornerStyle={ws?.look?.cornerStyle}
+      backgroundTone={ws?.look?.backgroundTone}
+    >
+      {/* Without a colour of its own the workspace shows LIFTER's, so nothing that reads this family is ever empty. */}
+      {ws?.look?.color && parseHex(ws.look.color) ? null : (
+        <style>{UNBRANDED}</style>
+      )}
+      {frame}
+    </BrandScope>
+  ) : (
+    frame
   );
 }

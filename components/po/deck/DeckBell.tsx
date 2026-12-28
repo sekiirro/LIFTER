@@ -15,10 +15,6 @@ import {
   useState,
 } from 'react';
 import { fill } from '../../../lib/platform-owner/copy';
-import {
-  mapPoPrioritiesToRows,
-  poPriorityCopy,
-} from '../../../lib/platform-owner/priority-rows';
 import { waitingSince } from '../../../lib/platform-owner/priority-order';
 import { BellPanelView } from '../../priorities/BellPanel';
 import {
@@ -28,6 +24,7 @@ import {
   ThemeStyle,
 } from '../../priorities/shared';
 import { useCompactViewport } from '../../shell/wo/hooks';
+import { platformPlan } from './plan';
 import { ago } from './shared';
 import type { Deck } from './useDeck';
 import './bell.css';
@@ -42,8 +39,17 @@ export function DeckBell({
   shell: Deck;
   phone?: boolean;
 }) {
-  const { c, locale, decisions, unread, byId, inbox, setInbox, refresh } =
-    shell;
+  const { c, locale, byId, inbox, setInbox, refresh } = shell;
+  const { bell, tours, hrefOf } = shell.plan ?? platformPlan;
+  const wsId = shell.ws?.id;
+  const decisions = useMemo(
+    () => bell.of(shell.decisions, wsId),
+    [bell, shell.decisions, wsId],
+  );
+  const unread =
+    decisions.length === shell.decisions.length
+      ? shell.unread
+      : decisions.filter((d) => !d.read).length;
   const mine = useCompactViewport() === phone;
   const trigger = useRef<HTMLButtonElement>(null);
   const [closing, setClosing] = useState(false);
@@ -52,15 +58,16 @@ export function DeckBell({
 
   const rows = useMemo(
     () =>
-      mapPoPrioritiesToRows(
-        decisions.slice(0, SHOWN).map((d) => ({
-          ...d,
-          workspaceName:
-            (d.workspaceId && byId.get(d.workspaceId)?.label) ||
-            d.workspaceName,
-        })),
-        locale === 'ar',
-      )
+      bell
+        .rows(
+          decisions.slice(0, SHOWN).map((d) => ({
+            ...d,
+            workspaceName:
+              (d.workspaceId && byId.get(d.workspaceId)?.label) ||
+              d.workspaceName,
+          })),
+          locale,
+        )
         .map((row) => {
           /* "2 hr. ago" says more than a full date in a list of the latest, and leaves the name its room. */
           const d = decisions.find((x) => x.eventKey === row.key);
@@ -68,7 +75,7 @@ export function DeckBell({
           return since ? { ...row, time: ago(since, locale) } : row;
         })
         .sort((a, b) => b.arrived - a.arrived),
-    [decisions, byId, locale],
+    [bell, decisions, byId, locale],
   );
   /* The panel keeps the height it opened with, so a filter never moves the controls under the pointer. */
   useLayoutEffect(() => {
@@ -76,7 +83,7 @@ export function DeckBell({
     if (inbox && mine && box)
       box.style.setProperty('--bell-h', `${box.offsetHeight}px`);
   }, [inbox, mine, locale]);
-  const copy = useMemo(() => poPriorityCopy(locale), [locale]);
+  const copy = useMemo(() => bell.copy(locale), [bell, locale]);
   const close = useCallback(
     (restoreFocus: boolean) => {
       setInbox(false);
@@ -98,7 +105,12 @@ export function DeckBell({
   }, [showing, refresh]);
   const open = (query = '') => {
     close(false);
-    shell.visit({ key: 'priorities', href: `/priority${query}` });
+    const to = hrefOf({ key: 'priorities', ws: wsId });
+    shell.visit({
+      key: 'priorities',
+      ws: wsId,
+      href: query ? `${to}${to.includes('?') ? '&' : '?'}${query}` : to,
+    });
   };
 
   return (
@@ -109,7 +121,7 @@ export function DeckBell({
           ref={trigger}
           type="button"
           className="dk-icon"
-          data-tour="po-notifications"
+          data-tour={tours.bell}
           data-tip={inbox ? undefined : c.inbox}
           aria-label={
             unread ? fill(c.inboxN, { n: badgeText(unread) }) : c.inbox
@@ -124,7 +136,11 @@ export function DeckBell({
           }}
         >
           <Bell size={20} aria-hidden />
-          <RollingBadge value={unread} />
+          {bell.badge === 'count' ? (
+            <RollingBadge value={unread} />
+          ) : unread ? (
+            <span className="dk-dot" aria-hidden />
+          ) : null}
         </button>
       </span>
       {mine && (inbox || closing) ? (
@@ -139,8 +155,8 @@ export function DeckBell({
           trigger={trigger}
           closing={!inbox}
           onClose={close}
-          onOpenRow={(row) => open(`?item=${encodeURIComponent(row.key)}`)}
-          onOpenGroup={(group) => open(`?group=${encodeURIComponent(group)}`)}
+          onOpenRow={(row) => open(`item=${encodeURIComponent(row.key)}`)}
+          onOpenGroup={(group) => open(`group=${encodeURIComponent(group)}`)}
           onOpenAll={() => open()}
           onMarkRead={(key) => void shell.markRead([key])}
           onMarkAllRead={() =>

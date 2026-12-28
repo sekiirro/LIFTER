@@ -78,6 +78,10 @@ const en = {
   inside: 'Inside a workspace',
   enterOpens: 'Enter opens {name}',
   swipeHint: 'Switch workspace, now {name}',
+  opening: 'Opening',
+  stay: 'Stay in {name}',
+  nowIn: 'You’re now in {name}',
+  undo: 'Go back',
   toDark: 'Use dark appearance',
   toLight: 'Use light appearance',
   toArabic: 'العربية',
@@ -110,6 +114,12 @@ const en = {
   waitingIn: 'Waiting now',
   nothingWaiting: 'Nothing is waiting in any workspace.',
   countsFailed: 'What’s waiting didn’t load.',
+  switchTo: 'Switch to',
+  gRegistration: 'Registration',
+  gCoaches: 'Coaches',
+  waitingYou: '{n} waiting for you',
+  withCoaches: '{n} with your coaches',
+  cantOpen: '{name} is suspended. Contact LIFTER to open it again.',
 };
 type DeckCopy = typeof en;
 
@@ -190,6 +200,10 @@ const ar: DeckCopy = {
   inside: 'جوه مساحة',
   enterOpens: 'Enter هيفتح {name}',
   swipeHint: 'غيّر المساحة، دلوقتي {name}',
+  opening: 'بنفتح',
+  stay: 'خليك في {name}',
+  nowIn: 'إنت دلوقتي في {name}',
+  undo: 'رجّعني',
   toDark: 'شغّل المظهر الغامق',
   toLight: 'شغّل المظهر الفاتح',
   toArabic: 'English',
@@ -222,6 +236,12 @@ const ar: DeckCopy = {
   waitingIn: 'مستني دلوقتي',
   nothingWaiting: 'مفيش حاجة مستنية في أي مساحة.',
   countsFailed: 'اللي مستني قرارك ما اتحمّلش.',
+  switchTo: 'روح لـ',
+  gRegistration: 'التسجيل',
+  gCoaches: 'المدربين',
+  waitingYou: '{n} مستنيينك',
+  withCoaches: '{n} عند المدربين',
+  cantOpen: '{name} موقوفة. كلّم LIFTER عشان ترجع تشتغل.',
 };
 
 export const deckCopy = (locale: Locale): DeckCopy =>

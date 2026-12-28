@@ -47,8 +47,8 @@ export function contrastRatio(a: Hex, b: Hex): number {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 
-type Oklch = { l: number; c: number; h: number };
-function toOklch(hex: Hex): Oklch {
+export type Oklch = { l: number; c: number; h: number };
+export function toOklch(hex: Hex): Oklch {
   const [r, g, b] = rgb(hex);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
@@ -63,7 +63,7 @@ function toOklch(hex: Hex): Oklch {
 }
 
 // Preserve OKLCH hue/chroma while searching L; clip out-of-gamut sRGB channels.
-function fromOklch({ l, c, h }: Oklch): Hex {
+export function fromOklch({ l, c, h }: Oklch): Hex {
   const a = c * Math.cos(h),
     b = c * Math.sin(h);
   const ll = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
@@ -83,7 +83,7 @@ function fromOklch({ l, c, h }: Oklch): Hex {
     .toUpperCase()}`;
 }
 
-function nearest(
+export function nearest(
   source: Hex,
   passes: (hex: Hex) => boolean,
 ): { hex: Hex; delta: number } {
