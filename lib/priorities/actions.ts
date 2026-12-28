@@ -14,6 +14,8 @@ export type PrioritiesSummary = {
   unreadCount: number;
   kindCounts: Record<string, number>;
   unreadKindCounts?: Record<string, number>;
+  /** Only what waits for the owner personally, by the same kinds. Null when the database does not say. */
+  ownerKindCounts?: Record<string, number> | null;
 };
 
 export async function readPrioritiesSummaryAction(input: {
@@ -43,6 +45,7 @@ export async function readPrioritiesSummaryAction(input: {
       unread_count?: unknown;
       kind_counts?: unknown;
       unread_kind_counts?: unknown;
+      owner_kind_counts?: unknown;
     };
     if (payload.status === 'not_permitted') return { status: 'not_permitted' };
     if (payload.status === 'invalid_input') return { status: 'invalid_input' };
@@ -64,6 +67,9 @@ export async function readPrioritiesSummaryAction(input: {
         unreadCount: Number(payload.unread_count ?? 0),
         kindCounts: parseMap(payload.kind_counts),
         unreadKindCounts: parseMap(payload.unread_kind_counts),
+        ownerKindCounts: payload.owner_kind_counts
+          ? parseMap(payload.owner_kind_counts)
+          : null,
       },
     };
   } catch {

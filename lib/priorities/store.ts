@@ -44,6 +44,8 @@ export type PrioritiesState = {
   query: PriorityQuery;
   /** Exact server counts per event kind across the whole feed. */
   kindCounts: Record<string, number>;
+  /** What waits for the owner personally; null when the database does not say. */
+  ownerKindCounts: Record<string, number> | null;
   /** Exact server unread counts per event kind across the whole feed. */
   unreadKindCounts: Record<string, number>;
   /** The last question for the counts alone went unanswered; what is shown is older, or nothing. */
@@ -79,6 +81,7 @@ const INITIAL: PrioritiesState = {
   matchedCount: null,
   query: {},
   kindCounts: {},
+  ownerKindCounts: null,
   unreadKindCounts: {},
   countsFailed: false,
   nextCursor: null,
@@ -126,15 +129,39 @@ function nextSeq(workspaceId: string) {
   return value;
 }
 
+/* Several views ask on the same load (the frame, the page, a focus that comes with it). One question answers them all;
+   anything that may have changed the numbers asks again. */
+const REUSE_MS = 3_000;
+const asked = new Map<
+  string,
+  { at: number; answer: ReturnType<typeof readPrioritiesSummaryAction> }
+>();
+function askSummary(workspaceId: string, reuse?: boolean) {
+  const had = asked.get(workspaceId);
+  if (reuse && had && Date.now() - had.at < REUSE_MS) return had.answer;
+  const answer = Promise.resolve(readPrioritiesSummaryAction({ workspaceId }));
+  const mine = { at: Date.now(), answer };
+  asked.set(workspaceId, mine);
+  const forget = () => {
+    if (asked.get(workspaceId) === mine) asked.delete(workspaceId);
+  };
+  /* Only a good answer is worth keeping. */
+  answer.then((r?: { status: string }) => {
+    if (r?.status !== 'ok') forget();
+  }, forget);
+  return answer;
+}
+
 /** Fetches only exact unread/total/kind counts (<300 B) for the closed notification bell. */
 export async function loadPrioritiesSummary(
   workspaceId: string,
+  options: { reuse?: boolean } = {},
 ): Promise<void> {
   if (mutating(workspaceId)) return;
   const seq = (summarySeqs.get(workspaceId) ?? 0) + 1;
   summarySeqs.set(workspaceId, seq);
   try {
-    const result = await readPrioritiesSummaryAction({ workspaceId });
+    const result = await askSummary(workspaceId, options.reuse);
     if (seq !== summarySeqs.get(workspaceId) || mutating(workspaceId)) return;
     if (result.status !== 'ok') throw new Error(result.status);
     set(workspaceId, (prev) => ({
@@ -144,6 +171,7 @@ export async function loadPrioritiesSummary(
       totalCount: result.summary.totalCount,
       unreadCount: result.summary.unreadCount,
       kindCounts: result.summary.kindCounts,
+      ownerKindCounts: result.summary.ownerKindCounts ?? null,
       unreadKindCounts:
         result.summary.unreadKindCounts ?? prev.unreadKindCounts,
     }));
@@ -157,7 +185,7 @@ export async function loadPrioritiesSummary(
 /** Fetches the first page (50 items) for the active query without auto-draining the entire workspace feed. */
 export async function loadPriorities(
   workspaceId: string,
-  options: { silent?: boolean; query?: PriorityQuery } = {},
+  options: { silent?: boolean; query?: PriorityQuery; reuse?: boolean } = {},
 ): Promise<void> {
   const seq = nextSeq(workspaceId);
   const previous = get(workspaceId);
@@ -182,7 +210,7 @@ export async function loadPriorities(
       }),
       (async () => {
         try {
-          return await readPrioritiesSummaryAction({ workspaceId });
+          return await askSummary(workspaceId, options.reuse);
         } catch {
           return null;
         }
@@ -203,6 +231,7 @@ export async function loadPriorities(
         ...prev,
         countsFailed: false,
         kindCounts: summaryRes.summary.kindCounts,
+        ownerKindCounts: summaryRes.summary.ownerKindCounts ?? null,
         unreadKindCounts:
           summaryRes.summary.unreadKindCounts ?? prev.unreadKindCounts,
       }));
@@ -452,19 +481,21 @@ export function usePriorities(
     map.set(workspaceId, (map.get(workspaceId) ?? 0) + 1);
     const loadNow = () => {
       if (mode === 'count') {
-        void loadPrioritiesSummary(workspaceId);
+        void loadPrioritiesSummary(workspaceId, { reuse: true });
       } else {
         const existing = get(workspaceId);
         void loadPriorities(workspaceId, {
           silent: existing.status === 'ready' && existing.items.length > 0,
+          reuse: true,
         });
       }
     };
     loadNow();
     const revalidate = () => {
       if (document.visibilityState !== 'visible') return;
-      if (mode === 'count') void loadPrioritiesSummary(workspaceId);
-      else void loadPriorities(workspaceId, { silent: true });
+      if (mode === 'count')
+        void loadPrioritiesSummary(workspaceId, { reuse: true });
+      else void loadPriorities(workspaceId, { silent: true, reuse: true });
     };
     window.addEventListener('focus', revalidate);
     document.addEventListener('visibilitychange', revalidate);
@@ -478,6 +509,7 @@ export function usePriorities(
         (summaryRefs.get(workspaceId) ?? 0) + (fullRefs.get(workspaceId) ?? 0);
       if (totalLeft <= 0) {
         entries.delete(workspaceId);
+        asked.delete(workspaceId);
         seqs.set(workspaceId, (seqs.get(workspaceId) ?? 0) + 1);
         summarySeqs.set(workspaceId, (summarySeqs.get(workspaceId) ?? 0) + 1);
         emit();
