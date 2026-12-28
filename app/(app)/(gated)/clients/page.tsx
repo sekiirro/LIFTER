@@ -14,6 +14,7 @@ import type { DirectoryFilters } from '../../../../lib/client-directory/director
 import {
   EMPTY_FILTERS,
   toRequestFilters,
+  type FilterState,
   TRAINER_UNASSIGNED,
 } from '../../../../lib/client-directory/table-filters';
 import { clientsTableCopy } from '../../../../lib/client-directory/table-copy';
@@ -23,7 +24,10 @@ import { roleHasCapability } from '../../../../lib/auth/capabilities';
 import { canReadDirectory } from '../../../../lib/client-directory/query';
 import { loadClientDirectoryV2 } from '../../../../lib/client-directory/service';
 import { getClientTablePreferences } from '../../../../lib/client-directory/preferences';
-import { loadClientFilterOptions } from '../../../../lib/client-directory/filter-options';
+import {
+  loadClientFilterOptions,
+  packageOptions,
+} from '../../../../lib/client-directory/filter-options';
 import { loadClientTrainerFacets } from '../../../../lib/client-directory/trainer-facets';
 import { isUuid } from '../../../../lib/client-access/portal-projection';
 import { createSessionClient } from '../../../../lib/supabase/server';
@@ -136,6 +140,21 @@ export default async function ClientDirectoryPage({
       : undefined;
   const initialStatusExpiring =
     !trainerView && params.status === 'expiring';
+  /* Home counts the active clients of a package, whatever its versions are called; the list opens on exactly those. */
+  const packs =
+    !trainerView && typeof params.package === 'string' && isUuid(params.package)
+      ? ((await packageOptions(client, workspaceId, params.package)) ?? [])
+      : [];
+  const asked: FilterState = {
+    ...EMPTY_FILTERS,
+    trainerIds: trainerId ? [trainerId] : [],
+    packageIds: packs.map((p) => p.key),
+    status: initialStatusExpiring
+      ? ['expiring']
+      : packs.length
+        ? ['active', 'expiring']
+        : [],
+  };
   const load = (filters: DirectoryFilters) =>
     loadClientDirectoryV2(client, actor, {
       workspaceId,
@@ -147,10 +166,10 @@ export default async function ClientDirectoryPage({
   // Trainers open on "My clients"; with nothing assigned (or ?scope=all) they open on the whole workspace.
   let initialMine = trainerView !== null && params.scope !== 'all';
   const ownerInitialFilters: DirectoryFilters = {
-    ...(trainerId
-      ? toRequestFilters({ ...EMPTY_FILTERS, trainerIds: [trainerId] })
-      : {}),
-    ...(initialStatusExpiring ? { status: ['expiring'] } : {}),
+    ...toRequestFilters(
+      asked,
+      Object.fromEntries(packs.map((p) => [p.key, p.versionIds])),
+    ),
     ...(expiringHours !== undefined ? { expiringHours } : {}),
   };
   let loaded = await load(
@@ -217,7 +236,7 @@ export default async function ClientDirectoryPage({
       {loaded.rows.length === 0 &&
       !trainerId &&
       !initialMine &&
-      !initialStatusExpiring ? (
+      !asked.status.length ? (
         // C10: an empty directory keeps the table shape and offers Add Client + CSV Import.
         <ClientsEmptyState
           locale={locale}
@@ -226,9 +245,10 @@ export default async function ClientDirectoryPage({
         />
       ) : (
         <ClientsTable
-          key={`${workspaceId}:${trainerId ?? ''}:${initialStatusExpiring ? 'exp' : ''}:${expiringHours ?? ''}`}
+          key={`${workspaceId}:${trainerId ?? ''}:${initialStatusExpiring ? 'exp' : ''}:${expiringHours ?? ''}:${asked.packageIds.join()}`}
           initialTrainerId={trainerId}
-          initialStatus={initialStatusExpiring ? ['expiring'] : undefined}
+          initialStatus={asked.status}
+          initialPackageIds={asked.packageIds}
           expiringHours={expiringHours}
           viewer={trainerView}
           initialMine={initialMine}

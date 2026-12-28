@@ -260,6 +260,11 @@
     color: var(--pr-bad-ink);
     background: var(--pr-bad-soft);
   }
+  /* The last 72 hours before an end: the same red and the same clock as on Home (Urgent.tsx). */
+  & .st.urgent {
+    color: var(--pr-bad-ink);
+    background: var(--pr-bad-soft);
+  }
   & .st.soon {
     color: var(--pr-warn-ink);
     background: var(--pr-warn-soft);
@@ -1221,6 +1226,12 @@
   & .meter .mh b {
     color: var(--pr-warn-ink);
     font-weight: 650;
+  }
+  & .meter[data-urgent] .mh b {
+    color: var(--pr-bad-ink);
+  }
+  & .meter[data-urgent] .mbar i {
+    background: var(--pr-bad);
   }
   & .meter .mbar {
     height: 6px;

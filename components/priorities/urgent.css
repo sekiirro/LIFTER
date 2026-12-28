@@ -1,0 +1,11 @@
+.urgent-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--sys-red-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.urgent-mark > svg {
+  flex: none;
+}

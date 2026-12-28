@@ -874,14 +874,20 @@ export function Pager({ queue, size }: { queue: Queue; size: number }) {
 export function Month({
   value,
   signup,
+  mark,
+  today = todayIso(),
   onPick,
 }: {
   value: string | null;
+  /** The day that is marked: when they signed up, or whatever `mark` calls it. */
   signup: string;
+  mark?: string;
+  /** Later days can't be chosen. */
+  today?: string;
   onPick: (iso: string) => void;
 }) {
   const { t, locale, rtl } = useWords();
-  const today = todayIso();
+  const says = mark ?? t.signupMark;
   const [at, setAt] = useState(value ?? today);
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
@@ -975,7 +981,7 @@ export function Month({
             aria-pressed={iso === value}
             aria-current={iso === today ? 'date' : undefined}
             data-signup={iso === signup || undefined}
-            aria-label={`${fullDay(iso, locale)}${iso === signup ? `, ${t.signupMark}` : ''}`}
+            aria-label={`${fullDay(iso, locale)}${iso === signup ? `, ${says}` : ''}`}
             onClick={() => onPick(iso)}
           >
             {i + 1}
@@ -985,7 +991,7 @@ export function Month({
       <p className="ap-month-foot">
         <i aria-hidden />
         <span>
-          {t.signupMark} {fullDay(signup, locale, false)}
+          {says} {fullDay(signup, locale, false)}
         </span>
       </p>
     </div>
