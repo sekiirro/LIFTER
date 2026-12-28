@@ -1290,6 +1290,43 @@ describe('T037 remaining workspace and identity contracts', () => {
         if (!present.length) await db.unsafe(guard.definition);
       }
     });
+    // The cutover is an old migration: it also puts its own old functions and
+    // their rights back. Keep today's, and restore every one it changes.
+    const functions = async () =>
+      new Map(
+        (
+          await db<{ identity: string; definition: string; roles: string[] }[]>`
+            select p.oid::regprocedure::text as identity,
+              pg_get_functiondef(p.oid) as definition,
+              array(select coalesce(r.rolname, 'public')
+                from aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+                left join pg_roles r on r.oid = a.grantee
+                where a.privilege_type = 'EXECUTE' order by 1)::text[] as roles
+            from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+            where n.nspname in ('public', 'app_private') and p.prokind = 'f'`
+        ).map((row) => [row.identity, row]),
+      );
+    const before = await functions();
+    const putBackFunctions = async () => {
+      const after = await functions();
+      for (const [identity, was] of before) {
+        const now = after.get(identity);
+        if (now?.definition !== was.definition) await db.unsafe(was.definition);
+        for (const role of now?.roles ?? [])
+          if (!was.roles.includes(role))
+            await db.unsafe(
+              `revoke execute on function ${identity} from ${role}`,
+            );
+        for (const role of was.roles)
+          if (!now?.roles.includes(role))
+            await db.unsafe(`grant execute on function ${identity} to ${role}`);
+      }
+      const restored = await functions();
+      expect([...restored.keys()].sort()).toEqual([...before.keys()].sort());
+      for (const [identity, was] of before)
+        expect(restored.get(identity)).toEqual(was);
+    };
+    onTestFinished(putBackFunctions);
     await db`drop trigger exercise_version_retired_fields_guard on public.exercise_versions`;
     await db`drop trigger exercise_version_retired_fields_guard on public.workspace_exercise_versions`;
     await db.begin(async (tx) => {
@@ -1418,32 +1455,7 @@ describe('T037 remaining workspace and identity contracts', () => {
         pg_catalog.to_regprocedure('public.catalog_transition_variation(uuid,uuid,integer,text,uuid)') as transition`;
     expect(legacyWriters[0]).toEqual({ write: null, transition: null });
 
-    // This test applies the pushed cutover migration directly; replay the
-    // later forward fixes so subsequent tests see the current RPC behavior.
-    const securityFix = await readFile(
-      join(
-        process.cwd(),
-        'supabase/migrations/20261112130012_catalog_search_invoker_security.sql',
-      ),
-      'utf8',
-    );
-    await db.unsafe(securityFix);
-    const effectiveNamesAndPagination = await readFile(
-      join(
-        process.cwd(),
-        'supabase/migrations/20261112130016_catalog_search_effective_names_and_variation_pagination.sql',
-      ),
-      'utf8',
-    );
-    await db.unsafe(effectiveNamesAndPagination);
-    const searchBehaviorFix = await readFile(
-      join(
-        process.cwd(),
-        'supabase/migrations/20261112130020_catalog_exercise_payload_text_cap.sql',
-      ),
-      'utf8',
-    );
-    await db.unsafe(searchBehaviorFix);
+    await putBackFunctions();
     const [searchSecurity] = await db`
       select prosecdef from pg_catalog.pg_proc
       where oid = 'public.catalog_search(text,text,jsonb,text,uuid)'::regprocedure
