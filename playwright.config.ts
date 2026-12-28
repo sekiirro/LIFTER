@@ -118,6 +118,8 @@ if (isFirstEvaluation) {
 export default defineConfig({
   globalTeardown: './tests/e2e/server-log-global-teardown.ts',
   testDir: './tests/e2e',
+  // Tests that draw and scan several full pages take 20 to 30 seconds on a CI runner.
+  timeout: process.env.CI ? 60_000 : 30_000,
   use: {
     baseURL,
   },
