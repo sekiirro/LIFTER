@@ -751,6 +751,7 @@ it('T008 reports partial and full upgrade-backed refunds once with source curren
   }
 });
 
+// A month far away, so that the refunds above, dated from today, never fall into it.
 it('T007 rounds a negative half-minor converted total away from zero', async () => {
   const tieEventId = randomUUID();
   const reversalId = randomUUID();
@@ -764,13 +765,13 @@ it('T007 rounds a negative half-minor converted total away from zero', async () 
       insert into public.payment_events(id,workspace_id,subscription_id,obligation_id,installment_seq,revision,kind,
         amount_minor,currency,commission_minor,collected_on,effective_on,recorded_at,recorded_by,operation_id)
       values(${tieEventId},${f.wsA.id},${subscriptionId},${tieInstallmentId},4,1,'collection',1,'USD',1,
-        '2027-01-31','2027-01-31','2027-01-31T12:00:00Z',
+        '2041-01-31','2041-01-31','2041-01-31T12:00:00Z',
         ${f.po.userId},${randomUUID()})`;
     await tx`
       insert into public.payment_events(id,workspace_id,subscription_id,obligation_id,installment_seq,revision,
         previous_event_id,kind,reverses_event_id,amount_minor,currency,commission_minor,collected_on,effective_on,recorded_at,recorded_by,operation_id)
       values(${reversalId},${f.wsA.id},${subscriptionId},${tieInstallmentId},4,2,${tieEventId},'correction_reversal',
-        ${tieEventId},-1,'USD',-1,null,'2027-02-01','2027-02-01T12:00:00Z',${f.po.userId},${randomUUID()})`;
+        ${tieEventId},-1,'USD',-1,null,'2041-02-01','2041-02-01T12:00:00Z',${f.po.userId},${randomUUID()})`;
   });
   const fx = await admin().rpc('save_package_reporting_fx_snapshot', {
     p_workspace_id: f.wsA.id,
@@ -778,14 +779,14 @@ it('T007 rounds a negative half-minor converted total away from zero', async () 
     p_status: 'ready',
     p_provider_key: 'CBE',
     p_rate: '30.5',
-    p_publication_date: '2027-01-28',
+    p_publication_date: '2041-01-28',
   });
   expect(fx.error).toBeNull();
   expect(fx.data?.status).toBe('ready');
 
   const result = await f.po.client.rpc('po_reporting_aggregate', {
     p_workspace_id: f.wsA.id,
-    p_month_start: '2027-02-01',
+    p_month_start: '2041-02-01',
     p_package_id: f.p.offer.package_id,
   });
   expect(result.error).toBeNull();
