@@ -651,7 +651,7 @@ export function BrandingWorkbench({
       {showBar ? (
         <div
           data-toast-save-bar=""
-          className="pointer-events-none fixed inset-x-4 bottom-24 z-30 flex justify-center md:bottom-4"
+          className="pointer-events-none fixed inset-x-4 bottom-24 z-30 flex justify-center md:start-[calc(var(--sidebar-width,0px)+1rem)] md:bottom-4"
         >
           <ToastSave
             className="pointer-events-auto"
