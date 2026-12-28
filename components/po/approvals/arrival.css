@@ -379,17 +379,18 @@ button.ar-row[aria-expanded='false']:active::before {
   min-block-size: 60px;
   padding-inline-end: calc(var(--side) + 360px);
 }
-/* The seal that came down on the button, now on the record. It has been pressed already, so it only comes over. */
-.ar-seal .hd-seal,
+/* One thing after the other: what was decided steps out, then its record is there. */
+.ar-done :is(.ar-who, .ar-then) {
+  animation: ar-fade 170ms 90ms ease-out backwards;
+}
+/* The seal that came down on the button, now on the record. */
+.ar-seal .hd-seal {
+  animation-delay: 110ms;
+}
 .ar-seal .hd-seal > :last-child {
   animation: none;
 }
-.ar-body[data-folding] .hd-seal {
-  visibility: hidden;
-}
 .ar-seal {
-  position: relative;
-  z-index: 3;
   display: grid;
   place-items: center;
   flex: none;

@@ -903,6 +903,11 @@ export function Month({
   const [at, setAt] = useState(value ?? today);
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  /* Opened by a key, the days are what the keys are for. The panel leaves a focus that is already inside where it is. */
+  useEffect(() => {
+    if (document.activeElement?.matches(':focus-visible'))
+      grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+  }, []);
   const first = `${at.slice(0, 7)}-01`;
   /* Weeks start on Saturday, as they do in Egypt. */
   const lead = (noon(first).getUTCDay() + 1) % 7;

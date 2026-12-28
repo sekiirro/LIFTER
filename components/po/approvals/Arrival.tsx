@@ -11,18 +11,16 @@ import { useSearchParams } from 'next/navigation';
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
-  type RefObject,
 } from 'react';
 import {
   PAGE,
   queryFrom,
   type Item,
 } from '../../../lib/platform-owner/registration-approvals';
-import { comeFrom, PHONE, useFlow, useMedia } from './flow';
+import { PHONE, useFlow, useMedia } from './flow';
 import {
   Amount,
   Bar,
@@ -126,15 +124,9 @@ export function Arrival({ find }: { find: string | null }) {
     setDrafts((d) => (d[id] === day ? d : { ...d, [id]: day }));
   }, []);
   /* What was just decided folds into its own row. */
-  /** Where the seal came down, for the record that carries it on. */
-  const struckRef = useRef<DOMRect | null>(null);
   const settle = useCallback<Queue['settle']>(
     (item, outcome) => {
       busy.current = false;
-      struckRef.current =
-        list.current
-          ?.querySelector('[data-open] .hd[data-won] .hd-seal')
-          ?.getBoundingClientRect() ?? null;
       setLeaving((l) => (item.id === shown ? item.id : l));
       setOpen((o) => (o === item.id ? null : o));
       draft(item.id, null);
@@ -284,7 +276,6 @@ export function Arrival({ find }: { find: string | null }) {
                   {r.outcome ? (
                     <Done
                       row={r}
-                      struckRef={struckRef}
                       next={query.tab === 'pending' ? after(id) : undefined}
                       onNext={(n) => show(n)}
                       onFinish={rows.length === 1 ? release : undefined}
@@ -600,13 +591,11 @@ function Steps({
 /** What happened, in the row it happened to, until you move on. */
 function Done({
   row,
-  struckRef,
   next,
   onNext,
   onFinish,
 }: {
   row: Row;
-  struckRef: RefObject<DOMRect | null>;
   next?: Item;
   onNext: (id: string) => void;
   onFinish?: () => void;
@@ -617,14 +606,6 @@ function Done({
   const { name } = row.item;
   const main = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const seal = useRef<HTMLSpanElement>(null);
-  const still = !!useReducedMotion();
-  useLayoutEffect(() => {
-    const from = struckRef.current;
-    struckRef.current = null;
-    if (from && seal.current && !still) comeFrom(seal.current, from);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when it lands
-  }, []);
   useEffect(() => {
     (button.current ?? main.current)?.focus({ preventScroll: true });
   }, []);
@@ -646,7 +627,6 @@ function Done({
           <Face id={row.item.id} name={name} badge="other" />
         ) : (
           <span
-            ref={seal}
             className="ar-seal"
             data-no={o.kind === 'rejected' || undefined}
             aria-hidden

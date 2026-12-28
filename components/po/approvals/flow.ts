@@ -49,27 +49,6 @@ export function travel(el: HTMLElement, d: number, v = 0, pace = PACE) {
   trips.set(el, { d, curve, run });
 }
 
-/** The very thing that was there is here now: it comes over from where it was last seen. */
-export function comeFrom(el: HTMLElement, from: DOMRect) {
-  const to = el.getBoundingClientRect();
-  if (!to.width) return;
-  const x = from.left + from.width / 2 - to.left - to.width / 2;
-  const y = from.top + from.height / 2 - to.top - to.height / 2;
-  const curve = spring(0.42);
-  const points = Array.from({ length: 31 }, (_, i) =>
-    i === 30 ? 1 : +curve.at((0.56 * i) / 30).toFixed(4),
-  );
-  el.animate(
-    {
-      transform: [
-        `translate(${x}px, ${y}px) scale(${from.width / to.width})`,
-        'none',
-      ],
-    },
-    { duration: 560, easing: CURVES ? `linear(${points.join()})` : SWIFT },
-  );
-}
-
 /**
  * Keeps a list continuous. `anchorRef` is the one that was pressed: the page scrolls by exactly as much as needed to keep it
  * under the finger, and everything else moves around it.

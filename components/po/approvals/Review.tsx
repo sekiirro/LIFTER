@@ -126,6 +126,11 @@ export function Review({
     const line =
       li.querySelector<HTMLElement>(':scope > .ar-line')!.offsetHeight;
     const now = el.offsetHeight;
+    /* The record that takes the line's place may be taller. What was decided leaves from where it stood, not from there. */
+    const shift =
+      folding && won
+        ? (parseFloat(li.style.getPropertyValue('--line')) || line) - line
+        : 0;
     const was = tall.current;
     tall.current = now;
     if (mover.current && was === now && !folding && mover.current.target.b)
@@ -133,10 +138,11 @@ export function Review({
     if (was && was !== now && !folding) calls.current.onGrow();
     mover.current ??= new Mover<Fold>({ b: folding ? now : 0, o: 0 }, ['b']);
     const m = mover.current;
+    if (shift && !still) m.jump({ b: now + shift, o: 1 }, []);
     const to = folding ? { b: 0, o: 0 } : { b: now, o: 1 };
     const from = m.now();
     const whole = line + Math.max(now, from.b);
-    li.style.setProperty('--line', `${line}px`);
+    if (!shift) li.style.setProperty('--line', `${line}px`);
     li.style.setProperty(
       '--more',
       `${Math.max(0, whole - (folding ? line : line + now))}px`,
@@ -151,7 +157,8 @@ export function Review({
       {
         el,
         look: (s: Fold) => ({
-          clipPath: `inset(-80px 0px ${now - s.b}px 0px round 0px 0px ${CORNER}px ${CORNER}px)`,
+          clipPath: `inset(-80px 0px ${now + shift * s.o - s.b}px 0px round 0px 0px ${CORNER}px ${CORNER}px)`,
+          transform: `translateY(${shift * s.o}px)`,
         }),
       },
       {
@@ -173,7 +180,11 @@ export function Review({
       ].map((x) => ({
         el: x,
         look: (s: Fold) => ({
-          opacity: folding ? part(s.o, 0.08, 0.5) : part(s.o, 0.2, 0.8),
+          opacity: !folding
+            ? part(s.o, 0.2, 0.8)
+            : won
+              ? part(s.o, 0.55, 0.96)
+              : part(s.o, 0.08, 0.5),
         }),
       })),
     ];
@@ -184,6 +195,7 @@ export function Review({
         return calls.current.onLeft();
       }
       el.style.clipPath = '';
+      el.style.transform = '';
       /* Nothing left behind: from here the stylesheet decides who steps back. */
       for (const x of el.querySelectorAll<HTMLElement>(
         '[data-late], [data-fold]',
@@ -202,7 +214,7 @@ export function Review({
     void m.go(to, folding ? PACE * 0.86 : PACE, parts).then((there) => {
       if (there && mine === trip.current) rest();
     });
-  }, [shape, folding, still]);
+  }, [shape, folding, still, won]);
   useLayoutEffect(() => {
     const li = box.current!.parentElement!;
     return () => {
