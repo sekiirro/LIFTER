@@ -61,7 +61,8 @@ export function Several({
   const got = list.filter(ended);
   const busy = Object.values(state).includes('busy');
   const over = !busy && !lost.length && !free.length;
-  const chosen = new Set(free.map((i) => days[i.id]));
+  /* The day stays marked while it is sent and after. */
+  const chosen = new Set((free.length ? free : list).map((i) => days[i.id]));
   const one = chosen.size === 1 ? ([...chosen][0] ?? null) : null;
   const sums = (some: readonly Item[]) =>
     Object.entries(
@@ -70,9 +71,18 @@ export function Several({
         return a;
       }, {}),
     );
-  /* While something is still to be sent, that; once it is out, what came in. */
+  /* What the foot adds up: what will be sent, what is out, then what came in. Without an answer it stays, but is not
+     called approved. */
+  const going = list.filter((i) => state[i.id] === 'busy');
+  const paid = list.filter((i) => state[i.id] === 'done');
   const total = sums(
-    ready.length ? ready : list.filter((i) => state[i.id] === 'done'),
+    busy
+      ? [...paid, ...going]
+      : ready.length
+        ? ready
+        : got.length
+          ? paid
+          : lost,
   );
   const close = () => {
     /* The dialog reports its own closing as well, and then there is nothing left to hand over. */
@@ -115,7 +125,7 @@ export function Several({
       <div
         className="hm hm-many ap"
         lang={locale}
-        data-ready={ready.length > 0 || got.length > 0 || undefined}
+        data-ready={ready.length > 0 || busy || got.length > 0 || undefined}
       >
         <header>
           <i aria-hidden>
@@ -220,11 +230,15 @@ export function Several({
         <footer>
           <p aria-live="polite">
             <small>
-              {ready.length
-                ? t.picked(ready.length, free.length)
-                : got.length
-                  ? t.ended(got.length, list.length)
-                  : t.nonePicked}
+              {busy
+                ? t.sending(going.length)
+                : ready.length
+                  ? t.picked(ready.length, free.length)
+                  : got.length
+                    ? t.ended(got.length, list.length)
+                    : lost.length
+                      ? t.unheard(lost.length)
+                      : t.nonePicked}
             </small>
             <span dir="ltr">
               {total.length ? (

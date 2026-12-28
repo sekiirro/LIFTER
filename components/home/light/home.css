@@ -252,7 +252,7 @@
 .hm-sum b {
   font: var(--t-name);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 .hm-who {
   display: grid;
@@ -276,9 +276,7 @@
 }
 .hm-who small > bdi {
   flex-basis: 100%;
-}
-.hm:dir(rtl) .hm-who small > bdi {
-  text-align: right;
+  text-align: match-parent;
 }
 .hm-who [data-late] {
   display: inline-flex;
@@ -471,14 +469,22 @@
     display: flow-root;
   }
   .hm-grid > :is(.hm-queue, .hm-calm, .hm-week) {
-    float: right;
-    clear: right;
+    float: inline-end;
+    clear: inline-end;
     inline-size: var(--side);
     margin-block-end: 20px;
   }
   .hm-grid > :is(.hm-mo, .hm-team, .hm-packs) {
-    margin-right: calc(var(--side) + var(--col));
     margin-block-end: 20px;
+    margin-inline-end: calc(var(--side) + var(--col));
+  }
+  /* What needs the owner keeps the same side in both languages. */
+  .hm:dir(rtl) .hm-grid > :is(.hm-queue, .hm-calm, .hm-week) {
+    float: inline-start;
+    clear: inline-start;
+  }
+  .hm:dir(rtl) .hm-grid > :is(.hm-mo, .hm-team, .hm-packs) {
+    margin-inline: calc(var(--side) + var(--col)) 0;
   }
   .hm-grid > .hm-calm {
     block-size: 486px;
@@ -1138,8 +1144,9 @@ p.hm-got {
   white-space: nowrap;
   pointer-events: none;
 }
+/* Time runs left to right in both languages, so what stands on the chart is placed on the picture, not by the language. */
 .hm-y {
-  left: 0;
+  inset: auto auto auto 0;
   translate: 0 -100%;
   font-variant-numeric: tabular-nums;
 }
@@ -1148,7 +1155,7 @@ p.hm-got {
 }
 /* The end of last month's line, with its amount. */
 .hm-total {
-  right: 0;
+  inset: auto 0 auto auto;
   display: grid;
   justify-items: end;
 }
@@ -1176,8 +1183,7 @@ p.hm-got {
 }
 :is(.hm-hair, .hm-dot, .hm-halo) {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0 auto auto 0;
   pointer-events: none;
 }
 .hm-hair {
@@ -1241,8 +1247,7 @@ p.hm-got {
 }
 .hm-flag::before {
   position: absolute;
-  bottom: 3px;
-  left: -0.75px;
+  inset: auto auto 3px -0.75px;
   inline-size: 1.5px;
   block-size: 18px;
   background: var(--gym-lit);
@@ -1250,8 +1255,7 @@ p.hm-got {
 }
 .hm-flag button {
   position: absolute;
-  bottom: 14px;
-  left: -18px;
+  inset: auto auto 14px -18px;
   display: grid;
   place-items: center;
   inline-size: 36px;
@@ -1284,8 +1288,7 @@ p.hm-got {
 }
 .hm-flag > span {
   position: absolute;
-  right: 24px;
-  bottom: 14px;
+  inset: auto 24px 14px auto;
   inline-size: 236px;
   padding: 10px 14px;
   font: var(--t-small);
@@ -1304,8 +1307,7 @@ p.hm-got {
   block-size: 12px;
 }
 .hm-flag[data-said] > span {
-  right: -5px;
-  bottom: 14px;
+  inset: auto -5px 14px auto;
   inline-size: max-content;
   padding: 0;
   color: var(--strong);
@@ -1649,11 +1651,8 @@ p.hm-got {
   min-inline-size: 0;
   font: var(--t-name);
 }
-.hm-work h3 > bdi:dir(ltr) {
-  text-align: left;
-}
-.hm:dir(rtl) .hm-work h3 > bdi {
-  text-align: right;
+.hm-work h3 > bdi {
+  text-align: match-parent;
 }
 .hm-more {
   display: flex;

@@ -136,6 +136,10 @@ const AR = {
   leaveOut: (who: string) => `سيب ${iso(who)} مستني`,
   picked: (n: number, of: number) => `هتوافق على ${f(n)} من ${f(of)}`,
   nonePicked: 'لسه مااخترتش حد',
+  sending: (n: number) =>
+    `بنوافق على ${ar(n, 'تسجيل واحد', 'تسجيلين', 'تسجيلات', 'تسجيل')}`,
+  unheard: (n: number) =>
+    n === 1 ? 'واحد لسه ماجاش رد عليه' : `${f(n)} لسه ماجاش رد عليهم`,
   ended: (n: number, of: number) => `${f(n)} من ${f(of)} اتوافق عليهم`,
   checkMany: (n: number) =>
     n === 1 ? 'اتأكد من اللي ماردش' : `اتأكد من ${f(n)} ماردّوش`,
@@ -348,6 +352,8 @@ const EN: LightWords = {
   leaveOut: (who) => `Leave ${iso(who)} waiting`,
   picked: (n, of) => `${f(n)} of ${f(of)} will be approved`,
   nonePicked: 'Nobody chosen yet',
+  sending: (n) => `Approving ${en(n, 'registration', 'registrations')}`,
+  unheard: (n) => (n === 1 ? 'One has no answer yet' : `${f(n)} have no answer yet`),
   ended: (n, of) => `${f(n)} of ${f(of)} approved`,
   checkMany: (n) =>
     n === 1

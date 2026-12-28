@@ -56,8 +56,8 @@ vi.mock('../../lib/client-directory/filter-options', () => ({
 vi.mock('../../lib/client-directory/trainer-facets', () => ({
   loadClientTrainerFacets: mocks.loadClientTrainerFacets,
 }));
-vi.mock('../../components/home/OwnerHome', () => ({
-  OwnerHome: ({ actor }: { actor: Actor }) =>
+vi.mock('../../components/home/OwnerDay', () => ({
+  OwnerDay: ({ actor }: { actor: Actor }) =>
     createElement('div', {
       'data-testid': 'owner-home',
       'data-role': actor.role,
@@ -141,7 +141,7 @@ async function platformList(params: Record<string, string>) {
 }
 
 describe('S93-PO-16 WO Portal PO route gates', () => {
-  it('renders the Command center on / for PO (prompt3 P4-1), OwnerHome for WO, and keeps Trainer on non-WO home', async () => {
+  it('renders the Command center on / for PO (prompt3 P4-1), Home for WO, and keeps Trainer on non-WO home', async () => {
     mocks.actor.mockResolvedValue(po);
     const dashboard = renderToStaticMarkup(await HomePage());
     expect(dashboard).toContain('data-testid="dashboard"');
