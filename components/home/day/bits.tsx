@@ -36,25 +36,21 @@ export function Fill({
 export const money = (minor: string, currency = 'EGP') =>
   amountText(minor, currency);
 
-export function useWhen(d: Day, locale: Locale) {
-  return useMemo(
-    () => ({
-      day: dayText(d.asOf.slice(0, 10), locale, {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-      }),
-      time: new Intl.DateTimeFormat(
-        locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
-        {
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true,
-          timeZone: 'Africa/Cairo',
-        },
-      ).format(new Date(d.asOf)),
-    }),
-    [d.asOf, locale],
-  );
+/** Cairo's day, never cut out of the moment: that is still yesterday's until two or three in the morning. */
+export const whenOf = (d: Pick<Day, 'today' | 'asOf'>, locale: Locale) => ({
+  day: dayText(d.today, locale, {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }),
+  time: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Africa/Cairo',
+  }).format(new Date(d.asOf)),
+});
+export function useWhen({ today, asOf }: Day, locale: Locale) {
+  return useMemo(() => whenOf({ today, asOf }, locale), [today, asOf, locale]);
 }
 export { initialsOf };

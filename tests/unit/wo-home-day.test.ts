@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 import { empty, quiet, sure, yours } from '../../components/home/day/model';
+import { whenOf } from '../../components/home/day/bits';
 import { forget, recall, wish } from '../../components/home/day/memory';
 import {
   DAY_CASES,
@@ -14,6 +15,14 @@ import { lightWords } from '../../components/home/light/words';
 const pay = () => sample('busy').you!.items.find((x) => x.kind === 'payment')!;
 
 describe('the day of one gym', () => {
+  it('names Cairo’s day in the first hours after midnight', () => {
+    const at = { today: '2026-12-29', asOf: '2026-12-28T22:23:00.000Z' };
+    expect(whenOf(at, 'en')).toEqual({
+      day: 'Tuesday 29 December',
+      time: '12:23 am',
+    });
+    expect(whenOf(at, 'ar').day).toContain('29');
+  });
   it.each(DAY_CASES)('%s never contradicts itself', (kind) => {
     const d = sample(kind);
     for (const c of d.team?.list ?? []) {
