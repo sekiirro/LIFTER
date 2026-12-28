@@ -1,0 +1,11 @@
+# LIFTER • T3 Code local pilot
+
+Use RC2 in the assigned LIFTER Lab only. Verify the actual worktree, branch, isolated stack and synthetic data before proceeding. Keep main clean. Read AGENTS and DESIGN from the extracted kit. Run design:validate and npm test inside the extracted directory on Windows. If validation fails, report the exact failure. Never copy package.json over LIFTER. Follow the skill install / verify / MCQ rule in resources/availability.md. Do not install anything during a read-only review.
+
+Run three independent design trials, one responsible designer per portal. Brief one task at a time. Use Full Redesign, save two original concepts before seeing old visual solutions, then reconcile functions and shell. Treat the described probes as success criteria, never a predetermined layout. Check current UI rules and record active policy conflicts. Do not silently weaken access or change business logic.
+
+1. Forms Studio — full tp role=trainer editor drag prototype. Edit a long Arabic question at 1366×768 and on a phone. Change order with dependency checks, recover from a failed save, then switch language and find the same question. Verify visible controls and no lost input.
+2. Clients Directory — full wo role=owner table bulk shared. Locate two similarly named clients and compare their balances, filter and return. Simulate 31 of 40 successes, switch tenant during a request, then recover only the remaining nine in the correct workspace. No real writes or messages.
+3. Client Meal Experience — full cp role=client carousel swap motion prototype. Select a meal without an image, interpret mixed quantities, swap an ingredient, recover from missing confirmation and return to the same meal. Verify one-handed, keyboard, RTL and reduced motion paths.
+
+Measure task completion, steps, time, lost state and manual corrections to first useful output. Inspect 12 baseline captures per redesigned page plus reflow. Obtain fresh independent evidence and the first five-second impression. Use the scorecard and verdict before points. Compare across pages for coherence after individual verdicts. Report aesthetic quality and concrete friction separately. No commit, push, hosted changes or deployment. Return evidence, remaining gaps and recommended changes to instructions.

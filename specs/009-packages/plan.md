@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Implementation Plan: Packages & Package Versions (P1-F9)
 
 **Branch**: `speckit-009-markets` | **Created**: 2026-10-27 | **S31 Update**: 2026-11-04 | **S36 Update**: 2026-11-08 | **Spec**: [spec.md](spec.md)

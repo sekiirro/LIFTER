@@ -1,5 +1,9 @@
 # Feature Specification: F16 Exercise & Food Catalogs
 
+> **Read with its addenda.** Where they differ, the addendum is the rule:
+>
+> - `addendum-exercise-videos-v5.md`: replaces every rule about "video variations".
+
 **Feature Branch**: `016-exercise-food-catalogs`
 **Status**: S38 round 7 spec-only reconciliation of the Sol Medium critique approved by S37-PO-11 (run `C:/Users/NEW LAP/.lifter/runs/s37-sol-f16-critique`; findings dispositioned in `critique-response.md` §7). No code, SQL, migrations, tests or fixtures are part of this round. A7 is dispositioned by this round under S37-PO-11. F16-MCQ-O, -Q, -P, -F-R and -G-R are answered; F16-MCQ-D-R is out of F16 scope; its F11/F12 follow-up is pending, because F11 and F12 exclude client deletion. Historical metadata remains available through its immutable version reference.
 **Phase**: P3 Catalogs + planners (roadmap), first P3 feature

@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Production registration hero — implementation plan (chunk 1)
 
 ## Spec and PO traceability
@@ -18,15 +20,15 @@ S30-PO-2 (verbatim: "1a Dense form + tint (Recommended)") and S30-PO-6 (verbatim
 
 ## Prototype-to-production map
 
-| Approved prototype (`97debaf`) | Production destination | Treatment |
-| --- | --- | --- |
-| `app/(dev)/showcase/f14-hero-glass/HeroStage.tsx` | `components/branding/RegistrationHero.tsx` | Port stage, published-banner sampling, resize handling, and CSS variables. |
-| `app/(dev)/showcase/f14-hero-glass/HeroGlassCard.tsx` | `components/branding/RegistrationHero.tsx` | Port the physical-right desktop glass card and centered no-banner card. |
-| `app/(dev)/showcase/f14-hero-glass/liquid-glass.module.css` | `components/branding/liquid-glass.module.css` | Keep the exact three-class API: `.liquidGlass`, `.liquidGlassStrong`, `.liquidGlassEdge`. |
-| `app/(dev)/showcase/f14-hero-glass/page.module.css` | `components/branding/registration-hero.module.css` | Port approved stage/card/fade/dimming rules; adapt selectors to the real form. |
-| `app/(dev)/showcase/f14-hero-glass/HeroSignupPreview.tsx` | `app/register/[token]/SignupForm.tsx` + `signup.module.css` | Do not copy the preview. Style the real form only; retain native fields and behavior. |
-| `components/branding/RegistrationBrand.tsx` and its CSS module | same production files | Retain the newer locale-name fallback. Let the hero render the published banner once; keep logo/name identity in the card. |
-| prototype `BrandEditor.tsx` and `f14Hero.*` i18n keys | none | Guidance/editor fixture copy remains dev-only and is not required by production. |
+| Approved prototype (`97debaf`)                                 | Production destination                                      | Treatment                                                                                                                  |
+| -------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `app/(dev)/showcase/f14-hero-glass/HeroStage.tsx`              | `components/branding/RegistrationHero.tsx`                  | Port stage, published-banner sampling, resize handling, and CSS variables.                                                 |
+| `app/(dev)/showcase/f14-hero-glass/HeroGlassCard.tsx`          | `components/branding/RegistrationHero.tsx`                  | Port the physical-right desktop glass card and centered no-banner card.                                                    |
+| `app/(dev)/showcase/f14-hero-glass/liquid-glass.module.css`    | `components/branding/liquid-glass.module.css`               | Keep the exact three-class API: `.liquidGlass`, `.liquidGlassStrong`, `.liquidGlassEdge`.                                  |
+| `app/(dev)/showcase/f14-hero-glass/page.module.css`            | `components/branding/registration-hero.module.css`          | Port approved stage/card/fade/dimming rules; adapt selectors to the real form.                                             |
+| `app/(dev)/showcase/f14-hero-glass/HeroSignupPreview.tsx`      | `app/register/[token]/SignupForm.tsx` + `signup.module.css` | Do not copy the preview. Style the real form only; retain native fields and behavior.                                      |
+| `components/branding/RegistrationBrand.tsx` and its CSS module | same production files                                       | Retain the newer locale-name fallback. Let the hero render the published banner once; keep logo/name identity in the card. |
+| prototype `BrandEditor.tsx` and `f14Hero.*` i18n keys          | none                                                        | Guidance/editor fixture copy remains dev-only and is not required by production.                                           |
 
 ## Published art and luminance
 

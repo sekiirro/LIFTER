@@ -1,0 +1,101 @@
+{
+  "provenance": "Owner T3 read-only audit. Verify availability and tool names per session. Pi gateway inferred only.",
+  "connections": [
+    {
+      "id": "st",
+      "use": "component discovery",
+      "probeHint": "find",
+      "limits": "paid account, search worked, creation disabled"
+    },
+    {
+      "id": "screenrove",
+      "use": "real screens and patterns",
+      "probeHint": "search_screens",
+      "limits": "unreported"
+    },
+    {
+      "id": "shadcn",
+      "use": "registry lookup",
+      "probeHint": "search_items_in_registries",
+      "limits": "local, inspect project config first"
+    },
+    {
+      "id": "reui",
+      "use": "enterprise controls",
+      "probeHint": "search",
+      "limits": "free subset"
+    },
+    {
+      "id": "reui-2",
+      "use": "same catalog, second connection",
+      "probeHint": "search",
+      "limits": "free subset, not independent evidence"
+    },
+    {
+      "id": "pixlpin",
+      "use": "app flows",
+      "probeHint": "search_screens",
+      "limits": "unreported"
+    },
+    {
+      "id": "mgd-design",
+      "use": "visual studies",
+      "probeHint": "search_ui_screens",
+      "limits": "unreported"
+    },
+    {
+      "id": "emblematic",
+      "use": "site systems",
+      "probeHint": "search_designs",
+      "limits": "unreported"
+    },
+    {
+      "id": "awwwards",
+      "use": "motion, editorial",
+      "probeHint": "search",
+      "limits": "local index"
+    },
+    {
+      "id": "inspo",
+      "use": "screen structures",
+      "probeHint": "search_screens",
+      "limits": "unreported"
+    },
+    {
+      "id": "arche",
+      "use": "site flows",
+      "probeHint": "search_sites",
+      "limits": "unreported"
+    },
+    {
+      "id": "iconsax",
+      "use": "missing icons",
+      "probeHint": "search_icons",
+      "limits": "unreported"
+    },
+    {
+      "id": "saasframe",
+      "use": "SaaS flows",
+      "probeHint": "search",
+      "limits": "unreported"
+    },
+    {
+      "id": "flownato",
+      "use": "mobile and web",
+      "probeHint": "search_ui_screens",
+      "limits": "reported 10 questions or 20 lookups per UTC day"
+    },
+    {
+      "id": "designlang",
+      "use": "visual extraction",
+      "probeHint": "list_jobs",
+      "limits": "local, requires loaded extraction"
+    },
+    {
+      "id": "open-design",
+      "use": "reference kits",
+      "probeHint": "list_plugins",
+      "limits": "local catalog, no paid generation, isolate projects"
+    }
+  ]
+}

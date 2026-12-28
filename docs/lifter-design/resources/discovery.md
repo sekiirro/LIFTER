@@ -1,0 +1,9 @@
+# Evidence before imitation
+
+Consult [MCP inventory](mcp-registry.json), [component and reference directory](sources.json) and [primary sources](evidence.md). Every source is a lead. Confirm access with a task-relevant read. No subscription required beyond existing access. Exclude Flowscope and paid-only sources. Never assume a connected server implies unlimited or paid features.
+
+1. Describe the operation without a style adjective. Example — add four exercises to two days, change a set, undo the move without losing selection. Choose comparable real SaaS or coaching workflows. Search Screenrove first when appropriate, then complementary flows via Pixlpin, SaaSFrame or other relevant sources. Include mobile or touch evidence when changing mobile.
+2. For high-impact tasks seek diverse alternatives and shortlist up to four useful examples. Prefer an observed interaction to a still. Use direct product docs to verify hidden behavior. Record product, link or stable ID, date, evidence, steps, friction, density, recovery, direction, adopted detail and rejected detail. No filler quota. ReUI endpoints count as one library.
+3. Prototype one coherent concept. Use Open Design, Designlang or Emblematic for targeted comparisons. Use Apple for materials and a real working app for task flow. Avoid borrowing a whole design system or inheriting unrelated YBS context.
+4. For code check shared components first, then shadcn registries, coss, ReUI, Kibo, 21st, Animate UI or a specialist. Check actual components.json, package manager, aliases, Base UI/Radix, icons, import graph, RTL, bundle cost and installed versions. Registry presence never authorizes init, overwrite or purchase. ReUI Grid examples may target TanStack v9 while our pinned project uses v8. Adapt only compatible logic. Do not assume the two installed Motion package names imply duplicate payload.
+5. [Availability and MCQ](availability.md) governs every missing skill or failed tool.

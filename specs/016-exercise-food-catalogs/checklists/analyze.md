@@ -1058,3 +1058,10 @@ A hostile pass found that a pending next-page response could append results afte
 - tasks.md text changed: T098 added (the FR-029 client wrapper, workout side, delivered with F17 T054); traceability gains the T098 rows. Authorized by user message 2026-11-18: 'Own and resolve ALL F22/F23 blockers, including ... F16/F17 client-safe workout projection/export'. No FR, SC, acceptance criteria, plan, data-model or copy text changed: FR-012/FR-029 and the client/plan-workspace video contract already define this wrapper and assign it to the client boundary; F16-MCQ-9 = (a) and S37-PO-1 Q2 = A are applied unchanged.
 - Cross-reference check: task ID and FR/SC tags match; F16 still exposes no client-callable catalog function and grants nothing new; the wrapper reaches the existing plan-authorized resolvers only from a SECURITY DEFINER function that has authorized the plan and derived the workspace from stored relations.
 - Result: 0 open CRITICAL, 0 open HIGH, 0 open MCQs. Analyze is dated after the last tasks edit.
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** The design note, and a pointer to the exercise-video addendum.
+- **Result:** Found: older rules on video variations contradict the addendum, which says that it replaces them: resolved by the pointer. The old tables and functions stay for their contract tests. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

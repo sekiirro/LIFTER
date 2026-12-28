@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # F16 UI gate and handoff (T033 + T036)
 
 Branch: `016-catalog-ui`, baseline `d81b36d70c35ab95d8acca9700b1d4981424ffb0`.

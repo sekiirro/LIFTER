@@ -13,6 +13,7 @@ coverage
 package-lock.json
 vendor/glisse
 components/vendor/**
+public/vendor/**
 DESIGN.md
 lib/staff/display-name-unicode-ranges.ts
 app/design/tokens.css
@@ -21,3 +22,4 @@ app/design/shadcn-theme.css
 app/design/legacy-aliases.css
 design-system/tokens.dtcg.json
 lib/anatomy/geometry.generated.ts
+design-system/skills-lock.json

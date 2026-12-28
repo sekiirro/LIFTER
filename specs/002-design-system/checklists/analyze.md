@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 ## S96 final-tree consistency revalidation (2026-12-16)
 
 Rechecked current feature-local FR/SC/task references and Analyze freshness after the final-tree documentation updates. No additional product scope or decision was introduced.
@@ -155,3 +157,10 @@ Rechecked current feature-local FR/SC/task references and Analyze freshness afte
 - Scope: T046 ticked only after the approved paired TBT gate executed unchanged on Stack B (`scripts/perf/glass-tbt-ab.mjs`, 15 interleaved measured pairs per arm per viewport, 2 warm-ups, approved thresholds only): desktop paired median +5 ms CI95 [-8, +10], mobile -6 ms CI95 [-15, +32], both <= +50 ms; raw samples, medians, load readings and tool versions attached in `specs/002-design-system/tbt-gate-evidence.md`. No FR/SC/acceptance-scenario or plan design text changed; no new product ambiguity introduced.
 - Findings: 0 open CRITICAL, 0 open HIGH. Static re-date per S54-R6 / constitution (task-status + traceability evidence only; no full Analyze required).
 - Verdict: PASS — re-affirmation only.
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** Only the note that design guidance here is historical and `docs/lifter-design-v5/` replaces it. No FR, SC or task changed.
+- **Result:** Consistent. CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

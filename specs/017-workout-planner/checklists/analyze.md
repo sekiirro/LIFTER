@@ -417,3 +417,10 @@ cells are stored as text.
 - PASS: spec FR-021/SC-016, plan, and task T055 agree on per-client bulk workout outcomes and current-published revision behavior.
 - ASSUMPTION (reversible): bulk export uses each client's current published revision. Single-client explicit revision behavior remains unchanged.
 - Reanalysis follows the S91 spec, plan, and task edits. CRITICAL 0; HIGH 0.
+
+## 2026-12-28 Analyze: design system v5 and the Platform Owner redesign
+
+Compared this change with its base commit, line by line, for `spec.md`, `plan.md`, `tasks.md` and the traceability file.
+
+- **Changed:** The design note, pointers to two addenda, and a traceability paragraph for the editor that was rebuilt.
+- **Result:** Found: F17-MCQ-5 lets a template with a private exercise be promoted and then blocked, the addendum doesn't send it: resolved by the pointer. The nine test files named as gone are replaced by those under `tests/unit/workout-lab/`. Open: CRITICAL 0, HIGH 0, MEDIUM 0, LOW 0.

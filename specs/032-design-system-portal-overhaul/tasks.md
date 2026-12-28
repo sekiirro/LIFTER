@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Design guidance and design workflow in this historical document are superseded by `docs/lifter-design-v5/` for the Lab. Functional, backend, security and business requirements remain in force.
+
 # Tasks: 032 — P9 DSPEO
 
 Phases 0–1 are fully specified. Phases 2–7 are listed at their gate level. Phases 8–10 are generated in Phase 7 from the approved mockups (no implementation tasks exist before then). `[P]` marks tasks that can run in parallel.

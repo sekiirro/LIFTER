@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # F14 / Hero / F14b Traceability
 
 **F14 analysed commit:** `da56320af3cc8bba73a2e4f09258b7339a8a9504`  

@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Skill review: better-* suite (jakubkrehel/skills @ 672ae44ace6aaed65b86cbb1e2fd6fbea0e79578, MIT)
 
 Read by architect 2026-11-30 in full: better-interface (+ review-format.md), better-accessibility, better-layout, better-colors, better-writing, better-typography, better-ui, better-motion, interface-review. Not adopted/not read in depth: afk, break, build-design, explain-interface, state-machine, upskill, variant (out of P9 roles).

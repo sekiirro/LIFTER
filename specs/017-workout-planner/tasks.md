@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # F17 Implementation Tasks
 
 **Planning only — no task is authorized.** This is an updated spec-only draft (S43, 2026-11-10). Every task is a 30–60 minute unit that starts with its negative or contract test, captures RED, makes the smallest change, captures GREEN, and runs its listed mutation checks before being marked complete. No task may start until the Analyze gate is current, the PO answers the MCQs that block its scope, and (for DB work) a stack and migration version are allocated by the architect.

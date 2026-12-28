@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Research: F12 — Registration approval and payments
 
 **Date**: 2026-10-29 | **Status**: Proposed design, pending architect/PO plan approval. Repository inspection only; no database or runtime feasibility claim.

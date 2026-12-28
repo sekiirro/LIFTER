@@ -1,0 +1,197 @@
+{
+  "read": "Suggestions only. design-system/skills-lock.json decides what is approved and installed. An entry absent from the lock needs owner approval. No install authority from this list.",
+  "stages": {
+    "lead": "Shapes taste. At most one per assignment.",
+    "craft": "Specialist help when relevant.",
+    "build": "Engineering help while coding.",
+    "review": "After the design exists. Never during ideation.",
+    "off": "Not used for LIFTER unless the owner names it."
+  },
+  "skills": [
+    {
+      "name": "frontend-design",
+      "stage": "lead",
+      "source": "anthropics/skills"
+    },
+    {
+      "name": "interface-design",
+      "stage": "lead",
+      "source": "Dammyjay93/interface-design"
+    },
+    {
+      "name": "prototype",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "ui-research",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "apple-design",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "emil-design-eng",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "animate",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "gestures",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "mobile-native",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "shadcn",
+      "stage": "build",
+      "source": "shadcn/ui"
+    },
+    {
+      "name": "vercel-composition-patterns",
+      "stage": "build",
+      "source": "vercel-labs/agent-skills"
+    },
+    {
+      "name": "vercel-react-best-practices",
+      "stage": "build",
+      "source": "vercel-labs/agent-skills"
+    },
+    {
+      "name": "agent-browser",
+      "stage": "build",
+      "source": "vercel-labs/agent-browser"
+    },
+    {
+      "name": "web-design-guidelines",
+      "stage": "review",
+      "source": "vercel-labs/agent-skills"
+    },
+    {
+      "name": "break-ui",
+      "stage": "review",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "review-animations",
+      "stage": "review",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "better-accessibility",
+      "stage": "review",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "core-web-vitals",
+      "stage": "review",
+      "source": "addyosmani/web-quality-skills"
+    },
+    {
+      "name": "impeccable",
+      "stage": "review",
+      "source": "pbakaus/impeccable"
+    },
+    {
+      "name": "learn-taste",
+      "stage": "review",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "baseline-ui",
+      "stage": "review",
+      "source": "ibelick/ui-skills"
+    },
+    {
+      "name": "better-ui",
+      "stage": "craft",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "better-interface",
+      "stage": "off",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "interface-review",
+      "stage": "review",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "hallmark",
+      "stage": "review",
+      "source": "Nutlope/hallmark"
+    },
+    {
+      "name": "design-taste-frontend",
+      "stage": "review",
+      "source": "Leonxlnx/taste-skill"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "stage": "off",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill"
+    },
+    {
+      "name": "better-layout",
+      "stage": "craft",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "better-typography",
+      "stage": "craft",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "better-colors",
+      "stage": "craft",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "better-motion",
+      "stage": "craft",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "better-writing",
+      "stage": "craft",
+      "source": "jakubkrehel/skills"
+    },
+    {
+      "name": "improve-animations",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "animation-performance",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "find-animation-opportunities",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "animation-vocabulary",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    },
+    {
+      "name": "choreograph",
+      "stage": "craft",
+      "source": "emilkowalski/skills"
+    }
+  ]
+}

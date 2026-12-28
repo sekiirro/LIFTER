@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Skill review: baseline-ui (ibelick/ui-skills @ 8185e64690b8f5e4e7a18df600ea2e67cf3a7128, MIT)
 
 Read by architect 2026-11-30: skills/baseline-ui/SKILL.md (85 l) in full (single file).

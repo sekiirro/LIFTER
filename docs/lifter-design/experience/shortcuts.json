@@ -1,0 +1,921 @@
+{
+  "status": "proposed bindings, not live",
+  "mod": "Meta on macOS, Ctrl on Windows",
+  "hintMs": 300,
+  "timeoutMs": 1200,
+  "exclusive": [
+    "workout",
+    "nutrition",
+    "forms"
+  ],
+  "commands": [
+    {
+      "id": "global.commands",
+      "scope": "global",
+      "keys": "Mod+K",
+      "en": "Commands",
+      "ar": "الأوامر",
+      "when": "allowed actions exist",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp",
+        "public"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Commands",
+        "الأوامر"
+      ],
+      "description": "allowed actions exist",
+      "focus": "eligible layer",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Commands",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "global.shortcuts",
+      "scope": "global",
+      "keys": "?",
+      "en": "Shortcuts",
+      "ar": "الاختصارات",
+      "when": "outside typing",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp",
+        "public"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Shortcuts",
+        "الاختصارات"
+      ],
+      "description": "outside typing",
+      "focus": "eligible layer",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Shortcuts",
+      "match": "key",
+      "aliases": [
+        "؟"
+      ]
+    },
+    {
+      "id": "global.search",
+      "scope": "global",
+      "keys": "/",
+      "en": "Search",
+      "ar": "بحث",
+      "when": "search present",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp",
+        "public"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Search",
+        "بحث"
+      ],
+      "description": "search present",
+      "focus": "eligible layer",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Search",
+      "match": "key",
+      "aliases": []
+    },
+    {
+      "id": "global.dismiss",
+      "scope": "global",
+      "keys": "Escape",
+      "en": "Dismiss",
+      "ar": "إغلاق",
+      "when": "topmost eligible layer or sequence",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp",
+        "public"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Dismiss",
+        "إغلاق"
+      ],
+      "description": "topmost eligible layer or sequence",
+      "focus": "eligible layer",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Dismiss",
+      "match": "key",
+      "aliases": []
+    },
+    {
+      "id": "tp.home",
+      "scope": "tp",
+      "keys": "G H",
+      "en": "Home",
+      "ar": "الرئيسية",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Home",
+        "الرئيسية"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Home",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.clients",
+      "scope": "tp",
+      "keys": "G C",
+      "en": "Clients",
+      "ar": "العملاء",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Clients",
+        "العملاء"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Clients",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.priorities",
+      "scope": "tp",
+      "keys": "G P",
+      "en": "Priorities",
+      "ar": "الأولويات",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Priorities",
+        "الأولويات"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Priorities",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.check-ins",
+      "scope": "tp",
+      "keys": "G K",
+      "en": "Check-ins",
+      "ar": "المتابعات",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Check-ins",
+        "المتابعات"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Check-ins",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.workout",
+      "scope": "tp",
+      "keys": "G W",
+      "en": "Workout",
+      "ar": "التمرين",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Workout",
+        "التمرين"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Workout",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.nutrition",
+      "scope": "tp",
+      "keys": "G N",
+      "en": "Nutrition",
+      "ar": "التغذية",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Nutrition",
+        "التغذية"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Nutrition",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.forms",
+      "scope": "tp",
+      "keys": "G F",
+      "en": "Forms",
+      "ar": "الاستمارات",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Forms",
+        "الاستمارات"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Forms",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.requests",
+      "scope": "tp",
+      "keys": "G R",
+      "en": "Requests",
+      "ar": "الطلبات",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Requests",
+        "الطلبات"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Requests",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.settings",
+      "scope": "tp",
+      "keys": "G S",
+      "en": "Settings",
+      "ar": "الإعدادات",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Settings",
+        "الإعدادات"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Settings",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "tp.my-work",
+      "scope": "tp",
+      "keys": "G M",
+      "en": "My-work",
+      "ar": "شغلي",
+      "when": "trainer navigation available",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "tp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "My-work",
+        "شغلي"
+      ],
+      "description": "trainer navigation available",
+      "focus": "active tp",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "My-work",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "editor.save",
+      "scope": "editor",
+      "keys": "Mod+S",
+      "en": "Save",
+      "ar": "حفظ",
+      "when": "active editable draft, explicit save supported",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Save",
+        "حفظ"
+      ],
+      "description": "active editable draft, explicit save supported",
+      "focus": "active editor",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "save-draft",
+      "undo": "only when supported",
+      "visibleAlternative": "Save",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "editor.undo",
+      "scope": "editor",
+      "keys": "Mod+Z",
+      "en": "Undo",
+      "ar": "تراجع",
+      "when": "local history available",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Undo",
+        "تراجع"
+      ],
+      "description": "local history available",
+      "focus": "active editor",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Undo",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "editor.redo",
+      "scope": "editor",
+      "keys": "Mod+Shift+Z",
+      "en": "Redo",
+      "ar": "إعادة",
+      "when": "local redo available",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Redo",
+        "إعادة"
+      ],
+      "description": "local redo available",
+      "focus": "active editor",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Redo",
+      "match": "key-or-code",
+      "aliases": [
+        "Ctrl+Y"
+      ]
+    },
+    {
+      "id": "editor.copy",
+      "scope": "editor",
+      "keys": "Mod+C",
+      "en": "Copy",
+      "ar": "نسخ",
+      "when": "valid selection and supported operation",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Copy",
+        "نسخ"
+      ],
+      "description": "valid selection and supported operation",
+      "focus": "active editor",
+      "selection": "required",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Copy",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "editor.paste",
+      "scope": "editor",
+      "keys": "Mod+V",
+      "en": "Paste",
+      "ar": "لصق",
+      "when": "permitted compatible content and target",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Paste",
+        "لصق"
+      ],
+      "description": "permitted compatible content and target",
+      "focus": "active editor",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Paste",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "editor.cut",
+      "scope": "editor",
+      "keys": "Mod+X",
+      "en": "Cut",
+      "ar": "قص",
+      "when": "valid selection and supported operation",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Cut",
+        "قص"
+      ],
+      "description": "valid selection and supported operation",
+      "focus": "active editor",
+      "selection": "required",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Cut",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "editor.duplicate",
+      "scope": "editor",
+      "keys": "Shift+D",
+      "en": "Duplicate",
+      "ar": "تكرار",
+      "when": "valid selection and supported operation",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Duplicate",
+        "تكرار"
+      ],
+      "description": "valid selection and supported operation",
+      "focus": "active editor",
+      "selection": "required",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Duplicate",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "editor.remove",
+      "scope": "editor",
+      "keys": "Delete",
+      "en": "Remove",
+      "ar": "إزالة",
+      "when": "selected, reversible remove or open confirmation",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Remove",
+        "إزالة"
+      ],
+      "description": "selected, reversible remove or open confirmation",
+      "focus": "active editor",
+      "selection": "required",
+      "confirmation": "confirm or reversible",
+      "effect": "open",
+      "undo": "only when supported",
+      "visibleAlternative": "Remove",
+      "match": "key",
+      "aliases": []
+    },
+    {
+      "id": "editor.up",
+      "scope": "editor",
+      "keys": "Alt+ArrowUp",
+      "en": "Up",
+      "ar": "لأعلى",
+      "when": "valid selection and supported operation",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Up",
+        "لأعلى"
+      ],
+      "description": "valid selection and supported operation",
+      "focus": "active editor",
+      "selection": "required",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Up",
+      "match": "key",
+      "aliases": []
+    },
+    {
+      "id": "editor.down",
+      "scope": "editor",
+      "keys": "Alt+ArrowDown",
+      "en": "Down",
+      "ar": "لأسفل",
+      "when": "valid selection and supported operation",
+      "character": false,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Down",
+        "لأسفل"
+      ],
+      "description": "valid selection and supported operation",
+      "focus": "active editor",
+      "selection": "required",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Down",
+      "match": "key",
+      "aliases": []
+    },
+    {
+      "id": "workout.exercise",
+      "scope": "workout",
+      "keys": "A",
+      "en": "Exercise",
+      "ar": "إضافة تمرين",
+      "when": "editable workout canvas active",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Exercise",
+        "إضافة تمرين"
+      ],
+      "description": "editable workout canvas active",
+      "focus": "active workout",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Exercise",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "workout.day",
+      "scope": "workout",
+      "keys": "Shift+A",
+      "en": "Day",
+      "ar": "إضافة يوم",
+      "when": "editable workout canvas active",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Day",
+        "إضافة يوم"
+      ],
+      "description": "editable workout canvas active",
+      "focus": "active workout",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Day",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "workout.set",
+      "scope": "workout",
+      "keys": "S",
+      "en": "Set",
+      "ar": "إضافة مجموعة",
+      "when": "exercise selected",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Set",
+        "إضافة مجموعة"
+      ],
+      "description": "exercise selected",
+      "focus": "active workout",
+      "selection": "required",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Set",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "nutrition.ingredient",
+      "scope": "nutrition",
+      "keys": "A",
+      "en": "Ingredient",
+      "ar": "إضافة مكون",
+      "when": "editable nutrition canvas active",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Ingredient",
+        "إضافة مكون"
+      ],
+      "description": "editable nutrition canvas active",
+      "focus": "active nutrition",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Ingredient",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "nutrition.meal",
+      "scope": "nutrition",
+      "keys": "Shift+A",
+      "en": "Meal",
+      "ar": "إضافة وجبة",
+      "when": "editable nutrition canvas active",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Meal",
+        "إضافة وجبة"
+      ],
+      "description": "editable nutrition canvas active",
+      "focus": "active nutrition",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Meal",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "forms.question",
+      "scope": "forms",
+      "keys": "A",
+      "en": "Question",
+      "ar": "إضافة سؤال",
+      "when": "editable forms canvas active",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Question",
+        "إضافة سؤال"
+      ],
+      "description": "editable forms canvas active",
+      "focus": "active forms",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Question",
+      "match": "key-or-code",
+      "aliases": []
+    },
+    {
+      "id": "forms.section",
+      "scope": "forms",
+      "keys": "Shift+A",
+      "en": "Section",
+      "ar": "إضافة قسم",
+      "when": "editable forms canvas active",
+      "character": true,
+      "repeat": false,
+      "portals": [
+        "po",
+        "wo",
+        "tp",
+        "cp"
+      ],
+      "rolePolicy": "authorized current role only",
+      "keywords": [
+        "Section",
+        "إضافة قسم"
+      ],
+      "description": "editable forms canvas active",
+      "focus": "active forms",
+      "selection": "context",
+      "confirmation": "preserve business gates",
+      "effect": "local",
+      "undo": "only when supported",
+      "visibleAlternative": "Section",
+      "match": "key-or-code",
+      "aliases": []
+    }
+  ]
+}

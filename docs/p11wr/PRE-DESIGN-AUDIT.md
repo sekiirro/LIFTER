@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # PRE-DESIGN AUDIT: P11W-R WO Forms Sending-Rules tab + nested-condition / derived-option builder (`/forms`), W9, G-AUD
 
 Governance v3.0.0 @ fe7306f. Written from spec `specs/015-forms-intake` (US9, FR-007, FR-037, FR-042, SC-032, BE-13/BE-15 clarifications), `lib/forms/{sending-rules-reader,types,validation,progression,builder-model,staff-contracts}.ts`, migrations `20270108130000..130100` (read seam) and `20270108150100..150500` (nested rules), `app/(app)/forms/{page,actions}.ts(x)`, architect rulings AR-P11W-2..4, S93-PO-16 (SOL-07 = FR-037 approved scope), INVENTORY.md `/forms`. Existing design (layout, styling, current markup of the rules tab or condition editor) was not audited or carried over. Branch `s93-p11wr`, base BE-13/BE-15 `baf137e9` + s91-ui `63c69e92`. This file is the first commit of the branch.

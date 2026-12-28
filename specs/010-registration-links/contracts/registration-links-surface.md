@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Contract: Registration Links surface (P1-F10)
 
 Normative sources: [spec](../spec.md), [data model](../data-model.md). Existing auth, locale, theme and Design System contracts remain. All paths below are future implementation, not files changed in this artifact run.
@@ -34,11 +36,11 @@ Initial copy direction: English “This registration link is valid.” / “This
 
 All functions SECURITY DEFINER, postgres owner, empty search_path and fully qualified references. REVOKE default EXECUTE first; only specified grants below. SQL transaction details and guard definitions are in the data model.
 
-| RPC                               | Named input                                                                                    | Success                          | Grants                               |
-| --------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------ |
-| issue_registration_link           | `{workspace_id:uuid,package_version_id:uuid,token_hash:lowercase-hex-string,installments:array or null}`                           | Link UUID only                       | authenticated |
-| registration_link_open            | `{token:text}`                                                                                 | Exact valid/invalid JSON above   | anon, authenticated                  |
-| get_registration_link_commissions | `{workspace_id:uuid}`                                                                          | `{link_id,commission_rate_bp}[]` | authenticated, internally PO/WO only |
+| RPC                               | Named input                                                                                              | Success                          | Grants                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------- | ------------------------------------ |
+| issue_registration_link           | `{workspace_id:uuid,package_version_id:uuid,token_hash:lowercase-hex-string,installments:array or null}` | Link UUID only                   | authenticated                        |
+| registration_link_open            | `{token:text}`                                                                                           | Exact valid/invalid JSON above   | anon, authenticated                  |
+| get_registration_link_commissions | `{workspace_id:uuid}`                                                                                    | `{link_id,commission_rate_bp}[]` | authenticated, internally PO/WO only |
 
 Installment JSON when present is a nonempty array:
 

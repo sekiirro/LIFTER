@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # P11W component use and deltas (G-CF / G-AUD)
 
 All components below are reused from the approved manifest or the pending addition C55. No vendor `commit-a` files were modified.

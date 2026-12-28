@@ -1,0 +1,1987 @@
+{
+  "status": "Lab candidate",
+  "unit": "reference px, base 16",
+  "profiles": ["desktop", "mobile"],
+  "roles": {
+    "display": {
+      "label": "Display title",
+      "use": "Hero / marketing headline inside the product",
+      "group": "Page hierarchy",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 36,
+          "leading": 40,
+          "weight": 750,
+          "tracking": -0.4
+        },
+        "ar": {
+          "size": 38,
+          "leading": 50,
+          "weight": 750,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 32,
+          "leading": 36,
+          "weight": 750,
+          "tracking": -0.4
+        },
+        "ar": {
+          "size": 34,
+          "leading": 45,
+          "weight": 750,
+          "tracking": 0
+        }
+      }
+    },
+    "pageTitle": {
+      "label": "Page title",
+      "use": "Main heading of a workspace screen",
+      "group": "Page hierarchy",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 30,
+          "leading": 36,
+          "weight": 700,
+          "tracking": -0.4
+        },
+        "ar": {
+          "size": 32,
+          "leading": 44,
+          "weight": 700,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 26,
+          "leading": 32,
+          "weight": 700,
+          "tracking": -0.4
+        },
+        "ar": {
+          "size": 28,
+          "leading": 40,
+          "weight": 700,
+          "tracking": 0
+        }
+      }
+    },
+    "pageSubtitle": {
+      "label": "Page subtitle",
+      "use": "Supporting line under the page title",
+      "group": "Page hierarchy",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 16,
+          "leading": 23,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 29,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 23,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 29,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "sectionTitle": {
+      "label": "Section title",
+      "use": "Major section heading",
+      "group": "Page hierarchy",
+      "interactive": false,
+      "relatedMuseStyle": "title2",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 20,
+          "leading": 26,
+          "weight": 650,
+          "tracking": -0.25
+        },
+        "ar": {
+          "size": 22,
+          "leading": 32,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 19,
+          "leading": 26,
+          "weight": 650,
+          "tracking": -0.25
+        },
+        "ar": {
+          "size": 21,
+          "leading": 32,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "subsectionTitle": {
+      "label": "Subsection title",
+      "use": "Secondary heading inside a section",
+      "group": "Page hierarchy",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 17,
+          "leading": 22,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 19,
+          "leading": 29,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 21,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 27,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "panelTitle": {
+      "label": "Panel title",
+      "use": "Inspector / side panel heading",
+      "group": "Page hierarchy",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 17,
+          "leading": 22,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 19,
+          "leading": 29,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 21,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 27,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "cardTitle": {
+      "label": "Card title",
+      "use": "Title inside a card or list group",
+      "group": "Page hierarchy",
+      "interactive": false,
+      "relatedMuseStyle": "headline",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 16,
+          "leading": 21,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 27,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 21,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 27,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "kpiValue": {
+      "label": "KPI value",
+      "use": "Large metric number",
+      "group": "Data",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": true,
+      "desktop": {
+        "en": {
+          "size": 30,
+          "leading": 34,
+          "weight": 700,
+          "tracking": -0.4
+        },
+        "ar": {
+          "size": 31,
+          "leading": 40,
+          "weight": 700,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 26,
+          "leading": 29,
+          "weight": 700,
+          "tracking": -0.4
+        },
+        "ar": {
+          "size": 27,
+          "leading": 35,
+          "weight": 700,
+          "tracking": 0
+        }
+      }
+    },
+    "kpiLabel": {
+      "label": "KPI label",
+      "use": "Metric name above the value",
+      "group": "Data",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15,
+          "leading": 23,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15,
+          "leading": 23,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    },
+    "kpiSupport": {
+      "label": "KPI supporting info",
+      "use": "Delta / context under a metric",
+      "group": "Data",
+      "interactive": false,
+      "relatedMuseStyle": "metadata",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "tableHeader": {
+      "label": "Table column header",
+      "use": "Column heading in data tables",
+      "group": "Data",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15,
+          "leading": 23,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15,
+          "leading": 23,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    },
+    "tablePrimary": {
+      "label": "Table primary content",
+      "use": "Main cell text, e.g. client name",
+      "group": "Data",
+      "interactive": false,
+      "relatedMuseStyle": "body",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14.5,
+          "leading": 20,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16.5,
+          "leading": 26,
+          "weight": 500,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14.5,
+          "leading": 20,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16.5,
+          "leading": 26,
+          "weight": 500,
+          "tracking": 0
+        }
+      }
+    },
+    "tableSecondary": {
+      "label": "Table secondary content",
+      "use": "Email / sub-detail inside a cell",
+      "group": "Data",
+      "interactive": false,
+      "relatedMuseStyle": "metadata",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "tableNumeric": {
+      "label": "Table numeric content",
+      "use": "Money, dates, counts (tabular)",
+      "group": "Data",
+      "interactive": false,
+      "relatedMuseStyle": "body",
+      "tabular": true,
+      "desktop": {
+        "en": {
+          "size": 14.5,
+          "leading": 20,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15.5,
+          "leading": 24,
+          "weight": 500,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14.5,
+          "leading": 20,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15.5,
+          "leading": 24,
+          "weight": 500,
+          "tracking": 0
+        }
+      }
+    },
+    "tableAction": {
+      "label": "Table action",
+      "use": "Row action link / button",
+      "group": "Data",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    },
+    "pagination": {
+      "label": "Pagination",
+      "use": "Page numbers and range text",
+      "group": "Data",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": true,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 500,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 500,
+          "tracking": 0
+        }
+      }
+    },
+    "navPrimary": {
+      "label": "Primary navigation",
+      "use": "Top-level app navigation",
+      "group": "Navigation",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15,
+          "leading": 20,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 26,
+          "weight": 550,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 15,
+          "leading": 20,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 26,
+          "weight": 550,
+          "tracking": 0
+        }
+      }
+    },
+    "navSecondary": {
+      "label": "Secondary navigation",
+      "use": "Sub-navigation links",
+      "group": "Navigation",
+      "interactive": true,
+      "relatedMuseStyle": "sidebarItem",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 500,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 500,
+          "tracking": 0
+        }
+      }
+    },
+    "sidebarItem": {
+      "label": "Sidebar item",
+      "use": "Sidebar / outline-adjacent nav row",
+      "group": "Navigation",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 500,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 500,
+          "tracking": 0
+        }
+      }
+    },
+    "navGroup": {
+      "label": "Navigation group label",
+      "use": "Group heading in a sidebar",
+      "group": "Navigation",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 700,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 700,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 700,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 700,
+          "tracking": 0
+        }
+      }
+    },
+    "tabs": {
+      "label": "Tabs",
+      "use": "Tab labels",
+      "group": "Navigation",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15,
+          "leading": 20,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 26,
+          "weight": 550,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 15,
+          "leading": 20,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 26,
+          "weight": 550,
+          "tracking": 0
+        }
+      }
+    },
+    "breadcrumbs": {
+      "label": "Breadcrumbs",
+      "use": "Breadcrumb trail",
+      "group": "Navigation",
+      "interactive": true,
+      "relatedMuseStyle": "metadata",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 20,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 26,
+          "weight": 500,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 20,
+          "weight": 500,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 26,
+          "weight": 500,
+          "tracking": 0
+        }
+      }
+    },
+    "dropdownItem": {
+      "label": "Dropdown menu item",
+      "use": "Options inside dropdown menus",
+      "group": "Navigation",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15,
+          "leading": 22,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 26,
+          "weight": 450,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 24,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 450,
+          "tracking": 0
+        }
+      }
+    },
+    "contextItem": {
+      "label": "Context menu item",
+      "use": "Row / overflow menu actions",
+      "group": "Navigation",
+      "interactive": true,
+      "relatedMuseStyle": "dropdownItem",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15,
+          "leading": 22,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 26,
+          "weight": 450,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 24,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 450,
+          "tracking": 0
+        }
+      }
+    },
+    "segmented": {
+      "label": "Segmented control",
+      "use": "Segment labels",
+      "group": "Navigation",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 550,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 550,
+          "tracking": 0
+        }
+      }
+    },
+    "bodyLarge": {
+      "label": "Large body",
+      "use": "Lead paragraphs, client instructions",
+      "group": "Content",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 17,
+          "leading": 26,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 19,
+          "leading": 32,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 17,
+          "leading": 26,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 19,
+          "leading": 32,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "body": {
+      "label": "Default body",
+      "use": "Standard reading text",
+      "group": "Content",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15,
+          "leading": 22,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 28,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 24,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "bodyCompact": {
+      "label": "Compact body",
+      "use": "Dense panels and lists",
+      "group": "Content",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 20,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 24,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 20,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 24,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "description": {
+      "label": "Supporting description",
+      "use": "Explanations under headings/fields",
+      "group": "Content",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 21,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 27,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 21,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 27,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "metadata": {
+      "label": "Metadata",
+      "use": "Timestamps, counts, secondary facts",
+      "group": "Content",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "caption": {
+      "label": "Caption",
+      "use": "Chart / figure captions",
+      "group": "Content",
+      "interactive": false,
+      "relatedMuseStyle": "metadata",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 23,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 23,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "timestamp": {
+      "label": "Date & timestamp",
+      "use": "Dates and times (tabular)",
+      "group": "Content",
+      "interactive": false,
+      "relatedMuseStyle": "metadata",
+      "tabular": true,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 23,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 23,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "link": {
+      "label": "Link",
+      "use": "Inline text links",
+      "group": "Content",
+      "interactive": true,
+      "relatedMuseStyle": "body",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15,
+          "leading": 22,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 28,
+          "weight": 550,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 24,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 550,
+          "tracking": 0
+        }
+      }
+    },
+    "formSection": {
+      "label": "Form section title",
+      "use": "Heading inside a form",
+      "group": "Forms & controls",
+      "interactive": false,
+      "relatedMuseStyle": "cardTitle",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 16,
+          "leading": 21,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 27,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 21,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 27,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "formLabel": {
+      "label": "Form label",
+      "use": "Label above an input",
+      "group": "Forms & controls",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    },
+    "input": {
+      "label": "Input value",
+      "use": "Text typed into fields",
+      "group": "Forms & controls",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 16,
+          "leading": 24,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 24,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "placeholder": {
+      "label": "Placeholder",
+      "use": "Placeholder text in fields",
+      "group": "Forms & controls",
+      "interactive": false,
+      "relatedMuseStyle": "input",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 16,
+          "leading": 24,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 24,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "helper": {
+      "label": "Helper text",
+      "use": "Guidance under a field",
+      "group": "Forms & controls",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15,
+          "leading": 25,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15,
+          "leading": 25,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "error": {
+      "label": "Validation error",
+      "use": "Error message under a field",
+      "group": "Forms & controls",
+      "interactive": false,
+      "relatedMuseStyle": "helper",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15,
+          "leading": 25,
+          "weight": 550,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 19,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15,
+          "leading": 25,
+          "weight": 550,
+          "tracking": 0
+        }
+      }
+    },
+    "checkboxLabel": {
+      "label": "Checkbox label",
+      "use": "Text beside a checkbox",
+      "group": "Forms & controls",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14.5,
+          "leading": 21,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16.5,
+          "leading": 27,
+          "weight": 450,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14.5,
+          "leading": 21,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16.5,
+          "leading": 27,
+          "weight": 450,
+          "tracking": 0
+        }
+      }
+    },
+    "radioOption": {
+      "label": "Radio option",
+      "use": "Text beside a radio button",
+      "group": "Forms & controls",
+      "interactive": true,
+      "relatedMuseStyle": "checkboxLabel",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14.5,
+          "leading": 21,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16.5,
+          "leading": 27,
+          "weight": 450,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14.5,
+          "leading": 21,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16.5,
+          "leading": 27,
+          "weight": 450,
+          "tracking": 0
+        }
+      }
+    },
+    "buttonPrimary": {
+      "label": "Primary button",
+      "use": "Main call to action",
+      "group": "Forms & controls",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15,
+          "leading": 20,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 26,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 22,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    },
+    "buttonSecondary": {
+      "label": "Secondary button",
+      "use": "Secondary actions",
+      "group": "Forms & controls",
+      "interactive": true,
+      "relatedMuseStyle": "buttonPrimary",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15,
+          "leading": 20,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17,
+          "leading": 26,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16,
+          "leading": 22,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18,
+          "leading": 28,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    },
+    "buttonSmall": {
+      "label": "Small action button",
+      "use": "Compact toolbar actions",
+      "group": "Forms & controls",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    },
+    "badge": {
+      "label": "Badge & status",
+      "use": "Status pills",
+      "group": "Forms & controls",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 13,
+          "leading": 18,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 14,
+          "leading": 22,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "qSection": {
+      "label": "Questionnaire section heading",
+      "use": "Section heading in Forms Studio outline",
+      "group": "LIFTER components",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 700,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 700,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 700,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 700,
+          "tracking": 0
+        }
+      }
+    },
+    "qOutline": {
+      "label": "Questionnaire outline item",
+      "use": "Question row in Forms Studio outline",
+      "group": "LIFTER components",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 20,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 26,
+          "weight": 450,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 20,
+          "weight": 450,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 26,
+          "weight": 450,
+          "tracking": 0
+        }
+      }
+    },
+    "qMain": {
+      "label": "Questionnaire main question",
+      "use": "The question a client answers",
+      "group": "LIFTER components",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 26,
+          "leading": 34,
+          "weight": 650,
+          "tracking": -0.4
+        },
+        "ar": {
+          "size": 28,
+          "leading": 42,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 24,
+          "leading": 32,
+          "weight": 650,
+          "tracking": -0.25
+        },
+        "ar": {
+          "size": 26,
+          "leading": 40,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "qExplain": {
+      "label": "Questionnaire explanation",
+      "use": "Supporting text under a question",
+      "group": "LIFTER components",
+      "interactive": false,
+      "relatedMuseStyle": "description",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 15.5,
+          "leading": 23,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17.5,
+          "leading": 30,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 15.5,
+          "leading": 23,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 17.5,
+          "leading": 30,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "mealTitle": {
+      "label": "Meal title",
+      "use": "Meal name in the daily plan",
+      "group": "LIFTER components",
+      "interactive": false,
+      "relatedMuseStyle": "cardTitle",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 17,
+          "leading": 22,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 19,
+          "leading": 29,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 17,
+          "leading": 22,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 19,
+          "leading": 29,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "exerciseTitle": {
+      "label": "Exercise title",
+      "use": "Exercise name in the workout",
+      "group": "LIFTER components",
+      "interactive": false,
+      "relatedMuseStyle": "cardTitle",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 16.5,
+          "leading": 21,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18.5,
+          "leading": 28,
+          "weight": 650,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 16.5,
+          "leading": 21,
+          "weight": 650,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 18.5,
+          "leading": 28,
+          "weight": 650,
+          "tracking": 0
+        }
+      }
+    },
+    "nutritionQty": {
+      "label": "Nutrition quantity",
+      "use": "Ingredient amounts (tabular)",
+      "group": "LIFTER components",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": true,
+      "desktop": {
+        "en": {
+          "size": 14.5,
+          "leading": 20,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15.5,
+          "leading": 25,
+          "weight": 550,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14.5,
+          "leading": 20,
+          "weight": 550,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15.5,
+          "leading": 25,
+          "weight": 550,
+          "tracking": 0
+        }
+      }
+    },
+    "workoutMetric": {
+      "label": "Workout metrics",
+      "use": "Sets × reps, rest (tabular)",
+      "group": "LIFTER components",
+      "interactive": false,
+      "relatedMuseStyle": null,
+      "tabular": true,
+      "desktop": {
+        "en": {
+          "size": 14.5,
+          "leading": 20,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15.5,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14.5,
+          "leading": 20,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 15.5,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    },
+    "instruction": {
+      "label": "Client instructional text",
+      "use": "Preparation / coaching notes",
+      "group": "LIFTER components",
+      "interactive": false,
+      "relatedMuseStyle": "body",
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 17,
+          "leading": 26,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 19,
+          "leading": 32,
+          "weight": 400,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 17,
+          "leading": 26,
+          "weight": 400,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 19,
+          "leading": 32,
+          "weight": 400,
+          "tracking": 0
+        }
+      }
+    },
+    "tableHeaderSortable": {
+      "label": "Sortable column heading",
+      "use": "Interactive sort header",
+      "group": "Data",
+      "interactive": true,
+      "relatedMuseStyle": null,
+      "tabular": false,
+      "desktop": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      },
+      "mobile": {
+        "en": {
+          "size": 14,
+          "leading": 19,
+          "weight": 600,
+          "tracking": 0
+        },
+        "ar": {
+          "size": 16,
+          "leading": 25,
+          "weight": 600,
+          "tracking": 0
+        }
+      }
+    }
+  }
+}

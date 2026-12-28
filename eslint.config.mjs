@@ -43,6 +43,7 @@ export default defineConfig([
   },
   globalIgnores([
     'components/vendor/**',
+    'public/vendor/**',
     '.next/**',
     '.open-next/**',
     '.wrangler/**',
@@ -63,6 +64,7 @@ export default defineConfig([
     '.agents/skills/interface-review/**',
     'vendor/glisse/**',
     'components/vendor/**',
+    'docs/lifter-design/**',
     'coverage/**',
     'test-results/**',
     'playwright-report/**',

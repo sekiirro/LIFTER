@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # F10 Addendum: F12 flexible installments (PO, 2026-10-29)
 
 This is an additive reconciliation note, not a rewrite of F10's historical spec or a migration. The final [F12 decision record](../012-registration-approval/spec.md#final-po-decision-record-2026-10-29) governs this extension; [F12 plan](../012-registration-approval/plan.md), [model](../012-registration-approval/data-model.md) and [contract](../012-registration-approval/contracts/registration-approval-surface.md) own the future work.

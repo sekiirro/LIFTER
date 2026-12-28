@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Contract: F12 staff operations and client status
 
 **Status**: Proposed, 2026-10-29. [Model](../data-model.md), [plan](../plan.md) final PO decision mapping and [handoffs](feature-handoffs.md) govern behavior and Architect refinements. Names are proposed public API contracts for implementation review, not existing functions.

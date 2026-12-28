@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Tool + skill review: agent-browser (vercel-labs/agent-browser @ 3f43a2affd9944298104b7bb39d5f241aef85e91, Apache-2.0; npm agent-browser@0.45.0)
 
 Read by architect 2026-11-30: skill-data/core/SKILL.md (272 l) in full; references/trust-boundaries.md in full; references/commands.md (viewport/media/device/a11y/vitals sections); skill-data/dogfood/SKILL.md (workflow part).

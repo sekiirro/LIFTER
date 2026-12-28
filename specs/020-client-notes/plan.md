@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Implementation Plan: F20 Client Notes
 
 CN-MCQ-26..30 are resolved by S51-PO-1 and S51-PO-3 plus the verified author-source audit. Staff display-name data-model work is assigned to separate feature 021-staff-display-names; F20 keeps the approved unavailable-author fallback until 021 ships.

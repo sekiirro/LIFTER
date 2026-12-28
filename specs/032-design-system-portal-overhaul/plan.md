@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Design guidance and design workflow in this historical document are superseded by `docs/lifter-design-v5/` for the Lab. Functional, backend, security and business requirements remain in force.
+
 # Implementation Plan: 032 — P9 DSPEO
 
 **Spec**: `spec.md` | **Authority**: S79-PO-12, S78-R121 | **Date**: 2026-11-30

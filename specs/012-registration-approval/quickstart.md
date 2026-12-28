@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Quickstart / Validation: F12 registration approval and payments
 
 **Status**: Future verification instructions, 2026-10-29. No application tests, DB probes, Docker/Supabase commands, migrations or mutation experiments were executed in the plan/tasks unit. All scenarios below remain pending implementation and authorization. [Tasks](tasks.md) assigns each proof to a unit; [plan](plan.md) owns PO/dependency blockers.

@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Skill review: taste-skill / design-taste-frontend (Leonxlnx/taste-skill @ 952435f63acece7d2fcb4b4d3c1786c1c43603e0, MIT, v2.5.1)
 
 Read by architect 2026-11-30: SKILL.md (381 l) in full, incl. frontmatter hooks.

@@ -1,0 +1,361 @@
+{
+  "modes": [
+    "full",
+    "targeted",
+    "polish",
+    "repair"
+  ],
+  "portals": [
+    "po",
+    "wo",
+    "tp",
+    "cp",
+    "public"
+  ],
+  "base": [
+    "AGENTS.md",
+    "DESIGN.md",
+    "quality/frontend-gate.md",
+    "quality/accessibility.md",
+    "resources/skills.md",
+    "resources/routing.md",
+    "foundations/visual.md",
+    "foundations/language.md",
+    "experience/ux-states.md",
+    "experience/commands-keyboard.md",
+    "resources/availability.md"
+  ],
+  "groups": {
+    "full": {
+      "requires": [
+        "layout",
+        "research",
+        "shared",
+        "motion",
+        "commands",
+        "states",
+        "review",
+        "type",
+        "handoff",
+        "permissions",
+        "prototype"
+      ],
+      "checks": [
+        "Anthropic concept before old visuals",
+        "capability parity",
+        "12 baseline captures"
+      ],
+      "files": [
+        "patterns/workflows.md"
+      ]
+    },
+    "targeted": {
+      "requires": [
+        "layout",
+        "states",
+        "review"
+      ],
+      "checks": [
+        "affected path and sibling"
+      ],
+      "files": [
+        "patterns/workflows.md"
+      ]
+    },
+    "polish": {
+      "requires": [
+        "review",
+        "type",
+        "layout"
+      ],
+      "checks": [
+        "matched state comparison"
+      ]
+    },
+    "type": {
+      "files": [
+        "foundations/typography.json",
+        "foundations/token-reference.json",
+        "foundations/visual.md"
+      ],
+      "checks": [
+        "computed fonts and sizes",
+        "text spacing and zoom"
+      ]
+    },
+    "layout": {
+      "files": [
+        "foundations/layout.md"
+      ],
+      "requires": [
+        "type"
+      ],
+      "checks": [
+        "first unintended width constraint",
+        "short viewport"
+      ]
+    },
+    "research": {
+      "files": [
+        "resources/discovery.md",
+        "resources/mcp-registry.json",
+        "resources/sources.json",
+        "resources/skills-registry.json",
+        "templates/REFERENCES.md",
+        "resources/evidence.md",
+        "patterns/workflows.md"
+      ],
+      "checks": [
+        "MCQ on needed tool failure"
+      ]
+    },
+    "shared": {
+      "files": [
+        "patterns/controls.md",
+        "patterns/variants.md",
+        "patterns/component-registry.json",
+        "templates/IMPACT.md"
+      ],
+      "checks": [
+        "real consumer graph and unaffected sibling"
+      ],
+      "requires": [
+        "layout",
+        "commands",
+        "states",
+        "motion"
+      ]
+    },
+    "motion": {
+      "files": [
+        "experience/motion.md",
+        "foundations/motion.json",
+        "patterns/workflows.md"
+      ],
+      "checks": [
+        "interrupt, reverse and reduced motion",
+        "explicit review-animations"
+      ]
+    },
+    "states": {
+      "files": [
+        "experience/ux-state-matrix.json",
+        "experience/interaction-index.md",
+        "patterns/controls.md"
+      ],
+      "checks": [
+        "state applicability, stale response and recovery"
+      ]
+    },
+    "commands": {
+      "files": [
+        "experience/shortcuts.json"
+      ],
+      "checks": [
+        "focus, IME and visible alternative"
+      ],
+      "requires": [
+        "permissions"
+      ]
+    },
+    "table": {
+      "requires": [
+        "layout",
+        "shared",
+        "commands",
+        "states"
+      ],
+      "checks": [
+        "comparison, sorting and pagination"
+      ]
+    },
+    "bulk": {
+      "requires": [
+        "table",
+        "permissions",
+        "confirmation"
+      ],
+      "checks": [
+        "selection across pages and partial result"
+      ],
+      "files": [
+        "experience/bulk.md"
+      ]
+    },
+    "permissions": {
+      "requires": [
+        "states"
+      ],
+      "checks": [
+        "recheck authorization and workspace switch"
+      ]
+    },
+    "confirmation": {
+      "requires": [
+        "commands",
+        "states",
+        "permissions"
+      ],
+      "checks": [
+        "cancel, duplicate activation and focus return"
+      ]
+    },
+    "editor": {
+      "requires": [
+        "layout",
+        "commands",
+        "states",
+        "shared",
+        "permissions",
+        "confirmation"
+      ],
+      "checks": [
+        "dirty draft and retry races"
+      ],
+      "files": [
+        "templates/BACKEND-GAP.md"
+      ]
+    },
+    "drag": {
+      "requires": [
+        "motion",
+        "commands",
+        "shared"
+      ],
+      "checks": [
+        "keyboard and click alternatives"
+      ]
+    },
+    "auth": {
+      "requires": [
+        "permissions",
+        "states",
+        "type"
+      ],
+      "checks": [
+        "locale, paste and real route contract"
+      ]
+    },
+    "prototype": {
+      "files": [
+        "templates/BACKEND-GAP.md"
+      ],
+      "checks": [
+        "mock isolation and shipping exclusion"
+      ]
+    },
+    "review": {
+      "files": [
+        "quality/review-rubric.md",
+        "quality/reviewer-routing.md",
+        "templates/REVIEW.md",
+        "templates/EVIDENCE.csv",
+        "templates/SCREEN-REVIEW.md",
+        "quality/probes.md"
+      ],
+      "checks": [
+        "scope independent review to changed page, affected boundaries and completed journeys",
+        "explicit Hallmark audit on changed design"
+      ]
+    },
+    "handoff": {
+      "files": [
+        "templates/TASK-STATE.md"
+      ],
+      "checks": [
+        "reconcile working diff on resume"
+      ]
+    },
+    "repair": {
+      "checks": [
+        "reproduce defect, show matched before/after and verify unaffected neighbor"
+      ]
+    }
+  },
+  "patterns": [
+    [
+      "(?:^|[^a-z0-9])(?:ui|ds|shared|variant|variants|dropdown|menu|select|picker|sheet|sort|sortable|carousel|shell)(?=$|[^a-z0-9])",
+      "shared"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:type|typography|font|fonts|tokens|css|rtl|text|copy|label)(?=$|[^a-z0-9])",
+      "type"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:rail|layout|shell|css|container|width|spacing)(?=$|[^a-z0-9])",
+      "layout"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:grid|table|directory|search|filter|filters|sort|sortable|pagination)(?=$|[^a-z0-9])",
+      "table"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:bulk|batch|selection)(?=$|[^a-z0-9])",
+      "bulk"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:editor|workout|exercise|nutrition|forms|form|studio|builder|autosave|editable|meal|swap)(?=$|[^a-z0-9])",
+      "editor"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:keyboard|shortcuts|shortcut|keys|palette|command|commands)(?=$|[^a-z0-9])",
+      "commands"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:login|auth|register|registration|recovery|password|intake|questionnaire)(?=$|[^a-z0-9])",
+      "auth"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:motion|animation|animate|transition|transitions|carousel|glass|sheet|meal|swap)(?=$|[^a-z0-9])",
+      "motion"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:toast|error|empty|retry|loading|feedback|refresh|copy|phone)(?=$|[^a-z0-9])",
+      "states"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:drag|reorder)(?=$|[^a-z0-9])",
+      "drag"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:publish|delete|refund|payment|money)(?=$|[^a-z0-9])",
+      "confirmation"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:role|permissions|permission|workspace|tenant|sensitive)(?=$|[^a-z0-9])",
+      "permissions"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:mock|prototype)(?=$|[^a-z0-9])",
+      "prototype"
+    ],
+    [
+      "(?:^|[^a-z0-9])(?:research|inspiration)(?=$|[^a-z0-9])",
+      "research"
+    ]
+  ],
+  "roles": {
+    "owner": [
+      "permissions",
+      "confirmation"
+    ],
+    "trainer": [
+      "commands",
+      "permissions"
+    ],
+    "client": [
+      "states",
+      "motion"
+    ],
+    "guest": [
+      "auth"
+    ],
+    "staff": [
+      "permissions",
+      "commands"
+    ],
+    "reviewer": [
+      "review"
+    ]
+  }
+}

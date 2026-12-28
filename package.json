@@ -18,6 +18,15 @@
     "format:check": "prettier --check .",
     "check:secrets": "node scripts/check-client-secrets.mjs",
     "check:design-tokens": "node scripts/check-design-tokens.mjs --baseline scripts/design-tokens-baseline.json",
+    "design:validate": "node docs/lifter-design/scripts/validate.mjs",
+    "design:context": "node scripts/design-context.mjs",
+    "design:type": "node docs/lifter-design/scripts/type.mjs",
+    "design:contrast": "node docs/lifter-design/scripts/contrast.mjs",
+    "design:test": "node docs/lifter-design/scripts/test.mjs",
+    "design:value": "node scripts/design-value.mjs",
+    "design:tokens-diff": "node scripts/design-tokens-diff.mjs",
+    "design:skills:check": "node scripts/design-skills.mjs check",
+    "design:skills:update": "node scripts/design-skills.mjs update",
     "ci:local": "node scripts/ci-local.mjs",
     "test": "vitest run",
     "test:unit": "vitest run",
@@ -36,7 +45,9 @@
     "free-tier:probe": "node scripts/free-tier/http-probe.mjs",
     "free-tier:tail": "node scripts/free-tier/parse-tail.mjs",
     "free-tier:project": "node scripts/free-tier/project.mjs",
-    "auth:templates": "node scripts/auth/deploy-email-templates.mjs"
+    "auth:templates": "node scripts/auth/deploy-email-templates.mjs",
+    "tours:capture": "node scripts/product-tours/tours.mjs capture",
+    "tours:check": "node scripts/product-tours/tours.mjs check"
   },
   "dependencies": {
     "@animate-ui/react": "2.4.6",

@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Implementation Plan: F21 Staff Display Names
 
 **Spec**: [spec.md](spec.md) | **Status**: Proposed. NAME-1..NAME-20 are resolved by S51-PO-4, S51-PO-7, S51-PO-8 and S52-PO-2. The write-API request and rejection shapes, the request-key record contents and the exact allowed-character rule are fixed by those decisions, and the post-purge retry behavior is fixed by architect ruling S52-R10. No implementation is authorized by this spec-only change.

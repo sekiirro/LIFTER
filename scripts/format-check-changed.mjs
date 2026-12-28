@@ -77,7 +77,8 @@ function isNormalizedVendoredPath(file) {
   if (typeof file !== 'string' || file.includes('\\')) return false;
   const segments = file.split('/');
   return (
-    file.startsWith('.agents/skills/') &&
+    (file.startsWith('.agents/skills/') ||
+      file.startsWith('.claude/skills/')) &&
     segments.length >= 4 &&
     segments.every((segment) => segment && segment !== '.' && segment !== '..')
   );
@@ -120,6 +121,26 @@ export function shouldSkipVendoredFile(file, currentSha256, manifest) {
   return manifest.get(file) === currentSha256;
 }
 
+const LOCKED_PACKAGE = 'docs/lifter-design/';
+
+/** Reads a package's own SHA256SUMS; a row that is not `<sha256>  <path>` makes the whole list invalid. */
+export function parsePackageSums(text) {
+  const files = new Map();
+  for (const row of String(text).trim().split(/\r?\n/)) {
+    const match = /^([a-f0-9]{64}) [ *](\S.*)$/.exec(row);
+    if (!match || match[2].split('/').includes('..') || files.has(match[2]))
+      return null;
+    files.set(match[2], match[1]);
+  }
+  return files;
+}
+
+/** The locked RC2 design package: skip only a listed file whose bytes are the listed ones. */
+export function shouldSkipLockedPackageFile(file, currentSha256, sums) {
+  if (!(sums instanceof Map) || !file.startsWith(LOCKED_PACKAGE)) return false;
+  return sums.get(file.slice(LOCKED_PACKAGE.length)) === currentSha256;
+}
+
 /** Checks changed Markdown, YAML, and JSON files without honoring broad ignore rules. */
 async function main() {
   const repo = process.cwd();
@@ -158,6 +179,15 @@ async function main() {
   } catch {
     // Missing or unreadable manifests never grant exemptions.
   }
+  let lockedSkipped = 0;
+  let lockedSums = null;
+  try {
+    lockedSums = parsePackageSums(
+      readFileSync(`${LOCKED_PACKAGE}SHA256SUMS`, 'utf8'),
+    );
+  } catch {
+    // Without the list nothing in the package is exempt.
+  }
   let commitASkipped = 0;
   for (const file of candidates) {
     if (isVendorCommitAPath(file)) {
@@ -174,6 +204,10 @@ async function main() {
       upstreamPayloadsSkipped++;
       continue;
     }
+    if (shouldSkipLockedPackageFile(file, currentSha256, lockedSums)) {
+      lockedSkipped++;
+      continue;
+    }
     const text = bytes.toString('utf8');
     const options = (await prettier.resolveConfig(file)) ?? {};
     if (!(await prettier.check(text, { ...options, filepath: file })))
@@ -187,6 +221,9 @@ async function main() {
   );
   console.log(
     `format-check-changed: ${upstreamPayloadsSkipped} upstream metadata files skipped (pinned SHA-256 match)`,
+  );
+  console.log(
+    `format-check-changed: ${lockedSkipped} locked design package files skipped (SHA256SUMS match)`,
   );
   if (failures.length) {
     console.error(

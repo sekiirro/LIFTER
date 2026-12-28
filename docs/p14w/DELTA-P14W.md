@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # P14W Component Provenance & Delta Table (SOL-05 / AR-P14W-4)
 
 Reconciles every component actually placed in P14W (`/team`, `/workforce/check-ins`, `/check-ins`). Only components with a verified byte-identical `components/vendor/<slug>/commit-a/` tree and working `/dev/vendor/<slug>` demo are claimed as approved/21st components. Shared R01 foundation primitives without a vendored upstream tree are labeled honestly as R01/DS foundation (custom), never as C45/C46/C49/C50.

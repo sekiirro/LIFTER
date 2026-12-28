@@ -6,7 +6,7 @@
 **Audience:** Claude acting as independent product strategist, principal engineer, security reviewer and delivery planner.  
 **Language of product:** Arabic and English; this handoff is written in English for precise technical review.
 
-> **Authority / provenance:** This is a consolidated statement of the decisions recorded across 44 discovery rounds, not a verbatim transcript of every question and answer. Explicitly decided requirements are binding. Some low-level parameters were settled in earlier discussions but their exact numerical values are not reliably available in this consolidated handoff; these are identified for *source verification*, not filled in by guesswork. **Do not import behavior from the existing YBS system unless LIFTER explicitly adopts it.**
+> **Authority / provenance:** This is a consolidated statement of the decisions recorded across 44 discovery rounds, not a verbatim transcript of every question and answer. Explicitly decided requirements are binding. Some low-level parameters were settled in earlier discussions but their exact numerical values are not reliably available in this consolidated handoff; these are identified for _source verification_, not filled in by guesswork. **Do not import behavior from the existing YBS system unless LIFTER explicitly adopts it.**
 
 ---
 
@@ -19,6 +19,7 @@ LIFTER is a multi-tenant, branded coaching operating system for a platform opera
 The service is **not** an open consumer marketplace, public storefront, CRM or in-app payment processor. A customer pays the relevant workspace **outside LIFTER**, receives a package-specific one-time account-registration link, is approved after payment confirmation, completes mandatory intake, and receives their plans. Coach-client conversations, sales, support and mass announcements occur on Telegram or other external channels rather than a built-in messenger.
 
 ### Outcomes
+
 - Reliable, workspace-isolated onboarding, subscriptions, coaching-plan delivery and renewal operations.
 - Efficient, auditable trainer workflows with clear accountability, KPIs and centrally governed compensation.
 - Transparent financial reporting for each workspace and aggregate reporting for the Platform Owner.
@@ -26,9 +27,10 @@ The service is **not** an open consumer marketplace, public storefront, CRM or i
 - Shared Telegram bot access to selected client/staff information, without replacing the web application.
 
 ### Business invariants
+
 1. **Strict workspace isolation:** no cross-workspace leakage in queries, exports, bot messages, media, notifications, logs or authorization checks.
 2. **Platform Owner is the governance authority:** creates workspaces, manages staff access and permissions, determines packages, prices, commission and salary/incentive decisions.
-3. **External collection:** workspaces receive client payments directly. LIFTER calculates its *earned/owed* commission, **not** cash physically received.
+3. **External collection:** workspaces receive client payments directly. LIFTER calculates its _earned/owed_ commission, **not** cash physically received.
 4. **Historical financial truth:** purchase-time prices, tier and commission snapshots and immutable payment/refund ledger events must not be rewritten by later settings changes.
 5. **Registration is post-sale only:** client registration remains invitation-only; no checkout, pre-sales CRM or self-service purchase inside LIFTER. A public premium marketing Landing Page for prospective Workspace Owners (services overview; Login, Work With Us and Apply CTAs) is approved as a **deferred feature after core platform completion** (PO, session 14, 2026-10-30).
 6. **Activation of a first subscription requires delivery of both initial plans**, not merely account creation or payment.
@@ -37,6 +39,7 @@ The service is **not** an open consumer marketplace, public storefront, CRM or i
 ## BRD-02. Organizational model and permissions
 
 ### Actors
+
 - **Platform Owner:** full platform-level authority, aggregate and workspace-specific financial and operational visibility; only actor who creates workspaces, manages all staff membership/permissions, controls workspace package availability, prices, commissions, platform-wide exports, manual password-reset links, salaries, incentives and final enforcement decisions. Can also perform all trainer tasks.
 - **Workspace Owner:** sees and operates their own workspace, views its revenue, workspace share and LIFTER commission, manages its branding and published content, and can perform all trainer/coaching tasks. Cannot see other workspaces, change platform-governed permissions/prices/commissions, or see other coaches' salaries.
 - **Trainer:** plans and follows up on clients in authorized workspace(s), manages notes, forms and substitutions, and can work on any client in those authorized workspaces regardless of accountability assignment. Views own compensation/KPIs, not others'.
@@ -46,7 +49,10 @@ The service is **not** an open consumer marketplace, public storefront, CRM or i
 A staff member may use one login across multiple authorized workspaces, but their **professional role is consistent** across those workspaces. Authorization is based on actual workspace membership; the UI alone is not a security boundary. Platform/Workspace Owners can carry out coaching work without being reassigned as trainers.
 
 ### Workspace branding
+
 Workspace Owner can edit logo, color theme, visual identity, hero/branding elements and relevant text, preview changes and publish without Platform Owner approval. This never changes financial rules or security boundaries. Product visual direction is dark/monochrome with lime-green accents where appropriate, Arabic-first usability, clear loading states and responsive layouts.
+
+> Lab adoption note (2026-12-22): the visual direction above (dark/monochrome with lime-green accents) is superseded in this Lab by `docs/lifter-design-v5/`. Workspace branding, Arabic-first usability and all business requirements stay in force.
 
 ## BRD-03. Commercial and revenue policies
 
@@ -99,19 +105,23 @@ Workspace Owner can edit logo, color theme, visual identity, hero/branding eleme
 ## PRD-01. Core product surfaces
 
 ### Platform Owner console
+
 - Workspace creation and lifecycle; package availability, pricing and commission configuration; workspace memberships/roles and staff access; all-workspace revenue/client/subscription summary and workspace drill-down.
 - Client registration/payment and refund administration within authorized boundaries; staff KPI targets, attribution overrides, salary and manually assigned incentive review, payroll approval-after-payment, disciplinary decisions.
 - Read complete audit history across workspaces; global client-data export; manual password-reset link generation; global shared exercise/food/form/template governance as decided.
 
 ### Workspace Owner console
+
 - Workspace-specific dashboard, finance and operational reporting, clients, plans, forms, notifications and branding preview/publish.
 - All coaching actions allowed, but no platform-only access/financial/salary changes. Audit history restricted to their workspace.
 
 ### Trainer workspace
+
 - Search/filter client directory; work on any client in assigned workspace(s); assigned-accountability indicators; intake answers, measurements, trainer notes, workout and nutrition planning, check-ins and replacement requests.
 - Own KPIs and salary visibility. No access to others' salaries, platform-wide exports or unrelated workspaces.
 
 ### Client portal (web)
+
 - Minimal dashboard highlighting workout and nutrition; other information in dedicated tabs.
 - View published workout plans; **no workout set/repetition logging, workout timers or exercise session recording on web**. Such activity tracking belongs to a possible future mobile app.
 - View published nutrition plans and select approved food alternatives; **no daily meal checkboxes, food-consumption log or calorie diary on web**. Adherence is evaluated via weekly forms.
@@ -122,6 +132,7 @@ Workspace Owner can edit logo, color theme, visual identity, hero/branding eleme
 ## PRD-02. Registration and authentication
 
 **Required**
+
 - One-time, package-bound, workspace-bound post-payment registration tokens, 24-hour validity and 30-minute in-progress grace.
 - Token replay prevention, safe concurrent signup behavior and no accidental token consumption on failed form submission.
 - Branded bilingual **registration form only**, with no public marketing pages in the client registration flow, pre-sale chat button or checkout. A public premium marketing Landing Page for prospective Workspace Owners (services overview; Login, Work With Us and Apply CTAs) is approved as a **deferred feature after core platform completion** (PO, session 14, 2026-10-30); invitation-only client registration remains unchanged.
@@ -131,6 +142,7 @@ Workspace Owner can edit logo, color theme, visual identity, hero/branding eleme
 - Staff authorization enforced server-side for every sensitive operation; roles consistent across authorized workspaces.
 
 **Acceptance checks**
+
 - Token cannot register a second client, cannot be switched to a different package/workspace, and does not fail simply because another customer shares an IP.
 - A signup started before expiry can finish inside the agreed grace; a brand-new start after expiry is refused.
 - An unauthorized workspace member cannot query another workspace by changing URLs, identifiers, exports or bot commands.
@@ -145,6 +157,7 @@ Workspace Owner can edit logo, color theme, visual identity, hero/branding eleme
 - Client intake uses visual body-fat image cards (F15, PO, session 14, 2026-10-30); Trainer-facing body-fat display remains a numerical percentage.
 
 **Acceptance checks**
+
 - Initial form autosave survives navigation; conditional questions render correctly; correcting answers does not reset first-delivery SLA.
 - Historical submitted form remains readable after template updates.
 - A frozen client does not receive inappropriate active-cycle check-in prompts.
@@ -161,6 +174,7 @@ Workspace Owner can edit logo, color theme, visual identity, hero/branding eleme
 - No AI-generated exercise alternatives; use approved manual alternatives and coach control.
 
 **Acceptance checks**
+
 - Global exercise canonical identity is not lost when a workspace uses its own video.
 - Reordering or copying exercises does not corrupt set parameters or client plan versions.
 - Export represents the selected plan/version correctly; no Hevy workflow appears.
@@ -178,6 +192,7 @@ Workspace Owner can edit logo, color theme, visual identity, hero/branding eleme
 - Web portal **does not** track meal consumption or calories eaten. PDF and Excel plan export supported.
 
 **Acceptance checks**
+
 - Portions and alternatives compute nutrition consistently, including units; invalid gram-based swaps do not silently alter macro values.
 - Multiple nutrition plans stay visible without a one-active-plan constraint.
 - Trainer addition of global food is immediate but duplicate/invalid nutrition entries are controlled.
@@ -239,6 +254,7 @@ Workspace Owner can edit logo, color theme, visual identity, hero/branding eleme
 ## PRD-12. Explicit exclusions and deferred scope
 
 **Do not implement or plan as approved scope:**
+
 - Public marketing/landing pages per workspace, price pages, testimonials, FAQ or pre-sale lead CRM in LIFTER remain excluded. A public premium marketing Landing Page introducing LIFTER to prospective Workspace Owners (services overview; Login, Work With Us and Apply CTAs) is approved only as a **deferred feature after core platform completion** (PO, session 14, 2026-10-30); invitation-only client registration remains unchanged.
 - Integrated payment gateway or platform collection of customer payments.
 - Tracking cash settlements/transfers of LIFTER commissions from workspaces.
@@ -288,27 +304,27 @@ Workspace Owner can edit logo, color theme, visual identity, hero/branding eleme
 
 ## DR-01. Decisions locked by discovery
 
-| Area | Binding choice |
-|---|---|
+| Area              | Binding choice                                                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Public experience | Invitation-only post-payment branded bilingual client registration; public premium marketing Landing Page for prospective Workspace Owners is approved as deferred until after core platform completion (PO, session 14, 2026-10-30) |
-| Sales & renewals | Payment and customer communication external; no payment gateway or in-app renewal request |
-| Registration | One-time 24h link, +30min grace for started forms, package/workspace bound |
-| Activation | First subscription starts when both initial plans are delivered |
-| Workspace | Strict isolation, Platform Owner central control; Workspace Owner branding control |
-| Staff | Consistent role across authorized workspaces; trainers collaborate across clients within workspace |
-| Form engine | Mandatory 3-section intake; conditional autosave; weekly check-ins and versioning |
-| Workout | Shared + workspace templates; canonical global exercises; no web logging; PDF/Excel |
-| Nutrition | Global templates; trainers add global foods; manual alternatives; multiple published plans |
-| Telegram | One shared bot; client plan/forms links; staff code lookup; optional client linking |
-| Client experience | Minimal dashboard; bilingual; manual measurements; Telegram-only progress photos |
-| Client account | Self-edit display name/photo only; email/phone admin; self + owner reset links |
-| Operations | No bulk client actions; no built-in chat, helpdesk or mass announcements |
-| Financial | Workspace receives payment; owed commission only, no interparty settlement ledger |
-| Payroll | Fixed salary, manual incentive, approval means paid; KPI and strike human review |
-| Export | Platform Owner only for comprehensive client data; PDF/Excel plans allowed |
-| Security UX | Email/password; no mandatory 2FA or device-management UI; owner/workspace audit scopes |
-| YBS relation | Independent systems; possible selective future transfer, no live sync |
-| Closure | Account closure requested and reviewed outside platform |
+| Sales & renewals  | Payment and customer communication external; no payment gateway or in-app renewal request                                                                                                                                            |
+| Registration      | One-time 24h link, +30min grace for started forms, package/workspace bound                                                                                                                                                           |
+| Activation        | First subscription starts when both initial plans are delivered                                                                                                                                                                      |
+| Workspace         | Strict isolation, Platform Owner central control; Workspace Owner branding control                                                                                                                                                   |
+| Staff             | Consistent role across authorized workspaces; trainers collaborate across clients within workspace                                                                                                                                   |
+| Form engine       | Mandatory 3-section intake; conditional autosave; weekly check-ins and versioning                                                                                                                                                    |
+| Workout           | Shared + workspace templates; canonical global exercises; no web logging; PDF/Excel                                                                                                                                                  |
+| Nutrition         | Global templates; trainers add global foods; manual alternatives; multiple published plans                                                                                                                                           |
+| Telegram          | One shared bot; client plan/forms links; staff code lookup; optional client linking                                                                                                                                                  |
+| Client experience | Minimal dashboard; bilingual; manual measurements; Telegram-only progress photos                                                                                                                                                     |
+| Client account    | Self-edit display name/photo only; email/phone admin; self + owner reset links                                                                                                                                                       |
+| Operations        | No bulk client actions; no built-in chat, helpdesk or mass announcements                                                                                                                                                             |
+| Financial         | Workspace receives payment; owed commission only, no interparty settlement ledger                                                                                                                                                    |
+| Payroll           | Fixed salary, manual incentive, approval means paid; KPI and strike human review                                                                                                                                                     |
+| Export            | Platform Owner only for comprehensive client data; PDF/Excel plans allowed                                                                                                                                                           |
+| Security UX       | Email/password; no mandatory 2FA or device-management UI; owner/workspace audit scopes                                                                                                                                               |
+| YBS relation      | Independent systems; possible selective future transfer, no live sync                                                                                                                                                                |
+| Closure           | Account closure requested and reviewed outside platform                                                                                                                                                                              |
 
 ## DR-02. Items to verify, not invent
 

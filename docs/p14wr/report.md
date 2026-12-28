@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # P14W-R report (WO Team period aggregates + check-in review)
 
 Base 06ed5926. Governance v3.0.0 @ fe7306f. Audit addendum f9cc084f predates UI commits. Evidence: C:/Users/NEW LAP/.lifter/p9/s91/evidence/P14WR/.

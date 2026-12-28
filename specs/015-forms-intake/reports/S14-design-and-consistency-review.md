@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # S14 Design Gate and Spec/Plan/Tasks Consistency Review
 
 **Scope:** documentation/specification and approved reference assets only. No rendered UI, application code, database, Docker, Supabase, tests, or `.env*` files were accessed or changed. The local skills catalog was consulted as advisory. Authority order is DESIGN.md -> design-system artifacts/tokens/components -> feature specs/decisions -> advisory skills. No skill overrides the Design System.

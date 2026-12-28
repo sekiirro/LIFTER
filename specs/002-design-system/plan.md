@@ -1,3 +1,5 @@
+HISTORICAL — superseded for design by docs/lifter-design-v5/. Do not use as design guidance.
+
 # Implementation Plan: Design System Foundation (P0-F2)
 
 **Branch**: `002-design-system` | **Date**: 2026-10-27 | **Spec**: [spec.md](spec.md)

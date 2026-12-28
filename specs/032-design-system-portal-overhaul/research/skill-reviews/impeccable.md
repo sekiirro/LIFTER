@@ -1,3 +1,5 @@
+> Lab adoption note (2026-12-22): Historical design guidance in this document is superseded by `docs/lifter-design-v5/` for Lab design work. Functional behavior, tenant customization, backend, security, business requirements and historical evidence remain in force; this note does not change deployed defaults.
+
 # Skill review: impeccable (pbakaus/impeccable @ 89dd7ea1627fa5a68fc528212293fa9e46ee8972, Apache-2.0, v4.12.0)
 
 Read by architect 2026-11-30: SKILL.md (89 l), reference/audit.md, critique.md, craft-floor.md, operate.md in full; launcher download/verification path; account crate endpoints.
