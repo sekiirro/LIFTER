@@ -12,6 +12,15 @@
 .hd.ap-go[data-ink='dark'] {
   --full: var(--gym-lit, color-mix(in oklab, var(--tint-fill) 70%, white));
 }
+/* Under way: light passes over it. Under dark words it is light as well, never a shadow. */
+.hd.ap-go[data-ink='dark'][data-busy]::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, white 42%, transparent),
+    transparent
+  );
+}
 .hd.ap-stop {
   --full: color-mix(in oklab, var(--sys-red-text) 75%, var(--label));
 }
