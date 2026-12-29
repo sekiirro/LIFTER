@@ -393,23 +393,29 @@ export function Directory({
             </ul>
           ) : null}
           {/* An empty gym is offered it once, in the middle of the page. */}
-          {ws && !(start && nobody) && (
-            <Link
+          {!ws || (start && nobody) ? null : adding ? (
+            /* It opens over this page. A link would be asked about unsaved work each time somebody comes back to it. */
+            <button
+              type="button"
               className="cx-go cx-add"
-              href={`/clients/add?workspace=${ws.id}`}
-              data-add
-              onPointerEnter={() => adding?.near?.()}
-              onClick={(e) => {
-                if (!adding || e.button || e.ctrlKey || e.metaKey || e.shiftKey)
-                  return;
-                e.preventDefault();
-                adding.open(undefined, e.currentTarget, !e.detail);
-              }}
+              aria-haspopup="dialog"
+              onPointerEnter={adding.near}
+              onClick={(e) =>
+                adding.open(undefined, e.currentTarget, !e.detail)
+              }
             >
               <Plus size={17} aria-hidden />
               <span data-words>
-                {adding?.resume ?? t('Add client', 'ضيف عميل')}
+                {adding.resume ?? t('Add client', 'ضيف عميل')}
               </span>
+            </button>
+          ) : (
+            <Link
+              className="cx-go cx-add"
+              href={`/clients/add?workspace=${ws.id}`}
+            >
+              <Plus size={17} aria-hidden />
+              {t('Add client', 'ضيف عميل')}
             </Link>
           )}
           <KeysSheet where="list" exports={port.can.data} />

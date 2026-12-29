@@ -91,6 +91,8 @@ export function AddPeople({
   const stands = useRef(false);
   /** Steps back this modal asked for itself, still on their way. */
   const own = useRef(0);
+  /** This has a step of its own in the browser's history. */
+  const step = useRef(false);
   const now = useRef({ open, method, person, link, sheet });
   useEffect(() => {
     now.current = { open, method, person, link, sheet };
@@ -100,7 +102,14 @@ export function AddPeople({
     link: link.some,
     sheet: sheet.some,
   };
-  useReportUnsaved(some.client || some.sheet);
+  /* Going back and forth between the list and this loses nothing: only leaving the page does. The shell asks in the middle
+     of the browser's step, when the address has moved and this has not yet. */
+  useReportUnsaved(
+    () =>
+      (now.current.person.name !== null || now.current.sheet.some) &&
+      !own.current &&
+      ours() === step.current,
+  );
 
   const show = useCallback(
     (to: Method = 'client', from: HTMLElement | null = null, key = false) => {
@@ -125,6 +134,7 @@ export function AddPeople({
           '',
           address(to),
         );
+      step.current = ours();
       unfold(el, from, 'in', key || times.current++ > 0);
       const first = el.querySelector<HTMLElement>(
         '.ad-method:not([hidden]) [data-start]',
@@ -176,9 +186,13 @@ export function AddPeople({
     },
     [away],
   );
+  /** One listener for as long as the page stands: one that is replaced while the browser tells its listeners is not told. */
+  const does = useRef({ show, ask });
+  useEffect(() => {
+    does.current = { show, ask };
+  });
   /* The browser's Back: a step back, then out. */
   useEffect(() => {
-    let at = ours();
     /* A moment later: a step added while the browser is still going back is taken back with it. */
     const push = () =>
       setTimeout(() => {
@@ -189,36 +203,42 @@ export function AddPeople({
           '',
           address(now.current.method),
         );
-        at = true;
+        step.current = true;
       }, 60);
     const onPop = () => {
       if (own.current) {
         own.current--;
-        at = ours();
+        step.current = ours();
         /* Opened again before the step was over: it stands, so it has its step again. */
         if (stands.current && !leaving.current) push();
         return;
       }
-      const was = at || now.current.open;
-      at = ours();
-      if (!was || at || !now.current.open || leaving.current) return;
+      const at = ours();
+      step.current = at;
+      /* Forward again, to where this was open. */
+      if (at && !stands.current) {
+        const to = new URLSearchParams(location.search).get('add') as Method;
+        does.current.show(METHODS.includes(to) ? to : 'client', button.current);
+        return;
+      }
+      if (at || !stands.current || leaving.current) return;
       const { method: m, person: p, link: k } = now.current;
       const back = m === 'client' ? p.back : m === 'link' ? k.back : null;
       if (back) {
         back();
         push();
-      } else if (!ask(true)) push();
+      } else if (!does.current.ask(true)) push();
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, [ask]);
+  }, []);
   /* Asked for by the address itself. */
   useEffect(() => {
     const to = new URLSearchParams(location.search).get('add') as Method | null;
     if (!to || !METHODS.includes(to)) return;
-    const id = requestAnimationFrame(() => show(to));
+    const id = requestAnimationFrame(() => does.current.show(to));
     return () => cancelAnimationFrame(id);
-  }, [show]);
+  }, []);
   /* A phone's keyboard makes the modal shorter: the way on stays above it. */
   useEffect(() => {
     const v = window.visualViewport,
