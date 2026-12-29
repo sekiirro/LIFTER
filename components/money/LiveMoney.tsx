@@ -57,6 +57,10 @@ export function scaleOf(m: Month, read: readonly Month[]) {
   const most = Math.max(m.scale, ...read.map((x) => x.scale));
   return paid > 0 ? Math.min(most, paid / 0.4) : most;
 }
+const totalsOf = (
+  all: { month: string; net: number; paid: number }[],
+): Totals =>
+  Object.fromEntries(all.map(({ month, net, paid }) => [month, { net, paid }]));
 const nothing = (m: Month, o: Open) =>
   !m.before &&
   !m.cells.length &&
@@ -108,24 +112,35 @@ export function LiveMoney({
     void readMonth(asked);
   }, [got, asked, months, failed, readMonth]);
 
+  /**
+   * After something was recorded, or when the browser brings the page back. A payment may carry a day of an earlier month, so
+   * every month that was read is forgotten: the one on the screen is asked again, the others when somebody goes there.
+   */
   const refresh = useCallback(async () => {
-    const x = await readMoneyAction(who, ws, now || cairoMonth(), true).catch(
-      () => null,
-    );
+    const today = now || cairoMonth();
+    const [x, here, all] = await Promise.all([
+      readMoneyAction(who, ws, today, true).catch(() => null),
+      asked && asked !== today
+        ? readMoneyAction(who, ws, asked, false).catch(() => null)
+        : null,
+      totals ? readMonthsAction(who, ws).catch(() => null) : null,
+    ]);
     if (x?.open) {
-      const { today, month, open } = x;
-      setGot({ today, month, open });
-      setMonths((m) => ({ ...m, [month.month]: month }));
-      setTotals((t) => {
-        if (!t) return t;
-        const s = sumsOf(month);
-        return { ...t, [month.month]: { net: s.net, paid: s.paid } };
-      });
+      setGot({ today: x.today, month: x.month, open: x.open });
+      setMonths((m) => ({
+        [x.month.month]: x.month,
+        ...(here
+          ? { [here.month.month]: here.month }
+          : m[asked] && asked !== x.month.month
+            ? { [asked]: m[asked] }
+            : {}),
+      }));
+      if (all) setTotals(totalsOf(all));
       setFailed(null);
     }
     setTurn((n) => n + 1);
     return !!x?.open;
-  }, [who, ws, now]);
+  }, [who, ws, now, asked, totals]);
 
   /* The other months: when somebody opens the list of them. */
   const [none, setNone] = useState(false);
@@ -136,12 +151,7 @@ export function LiveMoney({
     setNone(false);
     const all = await readMonthsAction(who, ws).catch(() => null);
     asking.current = false;
-    if (all)
-      setTotals(
-        Object.fromEntries(
-          all.map(({ month, net, paid }) => [month, { net, paid }]),
-        ),
-      );
+    if (all) setTotals(totalsOf(all));
     else setNone(true);
   }, [who, ws, totals]);
   const others = useMemo(
