@@ -1,0 +1,333 @@
+/* One client inside one gym: the drawings wear that gym's family (W02-A-frame, CONTRACT v3.0, sections 5 and 5b).
+   Only where the reader stands in a single gym (`data-one`). The Platform Owner's page has no --gym-* and is not touched.
+   A state keeps its own colour and always has a word and a shape: ice is frozen, violet has not begun, grey is over, red is late. */
+.cx[data-one] {
+  --aqua: var(--gym-wash);
+  /* --tint-text of an orange gym is 3.95:1 on the page's grey; the family's own word colour is 4.5:1 there. */
+  --tint-text: var(--gym-text);
+  --sky: var(--gym-data);
+  --sea: var(--gym-data);
+  --deep: var(--gym-text);
+  --half-a: var(--gym-ramp-2);
+  --half-b: var(--gym-ramp-4);
+}
+[data-theme='dark'] .cx[data-one] {
+  --half-a: var(--gym-ramp-5);
+  --half-b: var(--gym-ramp-3);
+}
+/* The drawings are about one thing each, told apart by name and by mark, not by a hue. */
+.cx[data-one] :is([data-m], .ans [data-k]) {
+  --m: var(--gym-data);
+  --m-ink: var(--gym-text);
+  --dl: var(--gym-data);
+}
+.cx[data-one] .who-goal svg {
+  color: var(--gym-text);
+}
+.cx[data-one] .cx-tabs button[data-k] {
+  --tab: var(--label-2-solid);
+}
+.cx[data-one] .cx-tabs button[aria-current] {
+  --tab: var(--gym-text);
+}
+.cx[data-one] .who:is([data-air='active']) .who-face > i {
+  background: linear-gradient(
+    155deg,
+    var(--gym-lit),
+    var(--gym-mid) 45%,
+    var(--gym-deep)
+  );
+  color: var(--gym-ink);
+  box-shadow: var(--gym-lift);
+}
+
+/* ---- the sky. A running subscription is a day in the gym's light, its last days are dusk, and when it is over the light is out.
+   So an orange or a red gym's ordinary client never looks like a warning. */
+.cx[data-one] .sky:not(.pass, [data-air='frozen'], [data-air='waiting']) {
+  --a: var(--gym-wash);
+  --b: var(--gym-wash-strong);
+  --c: var(--gym-ramp-2);
+  --d: var(--gym-ramp-1);
+  --on: var(--label);
+  --on2: color-mix(in srgb, var(--label) 78%, transparent);
+  --glass: color-mix(in srgb, var(--label) 8%, transparent);
+  --ray: var(--gym-ramp-4);
+  --disc-a: var(--gym-ramp-2);
+  --disc-b: var(--gym-ramp-4);
+  --disc-c: color-mix(in srgb, var(--label) 42%, transparent);
+  --disc-now: var(--gym-ramp-4);
+  --now: #fff;
+  --disc-w: var(--sys-orange-text);
+  --c24: var(--sys-orange-text);
+  --late: var(--sys-red-text);
+  box-shadow: none;
+}
+[data-theme='dark']
+  .cx[data-one]
+  .sky:not(.pass, [data-air='frozen'], [data-air='waiting']) {
+  --a: var(--gym-wash);
+  --b: var(--gym-ramp-1);
+  --c: var(--gym-ramp-3);
+  --d: var(--gym-ramp-4);
+  --on: #fff;
+  --on2: rgb(255 255 255 / 0.86);
+  --glass: rgb(255 255 255 / 0.12);
+  --ray: var(--gym-ramp-5);
+  --disc-a: var(--gym-ramp-5);
+  --disc-b: var(--gym-ramp-4);
+  --disc-c: rgb(255 255 255 / 0.5);
+  --disc-now: var(--gym-ramp-5);
+  --now: #1d1d1f;
+  --disc-w: #ffc37d;
+  --c24: #ffc37d;
+  --late: #ff8b8f;
+}
+.cx[data-one] .sky:not(.pass) .c24[data-late] .c24-run,
+.cx[data-one] .sky:not(.pass) .disc[data-s='late'] .disc-wait {
+  --c24: var(--late);
+  --disc-w: var(--late);
+}
+.cx[data-one] .sky-also[data-late] > i {
+  background: none;
+  box-shadow: inset 0 0 0 2.5px var(--late, #ff8b8f);
+}
+.cx[data-one] .sky .hz[data-m] {
+  --ray: inherit;
+}
+/* Ending: the day has nearly gone. The surface goes quiet and what light is left stands at the last day. */
+.cx[data-one] .sky[data-air='expiring']:not(.pass) {
+  --on: #fff !important;
+  --on2: rgb(255 255 255 / 0.88) !important;
+  --glass: rgb(255 255 255 / 0.13) !important;
+  --disc-c: rgb(255 255 255 / 0.5) !important;
+  --now: #1d1d1f !important;
+  --disc-w: #ffc37d !important;
+  --c24: #ffc37d;
+  --late: #ff9a9d !important;
+  --ray: var(--gym-wash-strong) !important;
+  --disc-a: var(--gym-wash-strong) !important;
+  --disc-b: var(--gym-ramp-2) !important;
+  --disc-now: var(--gym-wash-strong) !important;
+  --a: color-mix(in oklab, var(--gym-ramp-5) 34%, #29292c) !important;
+  --b: color-mix(in oklab, var(--gym-ramp-5) 40%, #3d3d41) !important;
+}
+[data-theme='dark'] .cx[data-one] .sky[data-air='expiring']:not(.pass) {
+  --ray: var(--gym-ramp-5) !important;
+  --disc-a: var(--gym-ramp-5) !important;
+  --disc-b: var(--gym-ramp-4) !important;
+  --disc-now: var(--gym-ramp-5) !important;
+  --a: color-mix(in oklab, var(--gym-wash) 50%, #161617) !important;
+  --b: color-mix(in oklab, var(--gym-ramp-1) 34%, #28282a) !important;
+}
+.cx .sky[data-air='expiring']:not(.pass) .sky-sun {
+  inline-size: 560px;
+}
+.cx .sky[data-air='expiring']:not(.pass) .sky-far {
+  inline-size: 240px;
+}
+.cx[data-one] .sky[data-air='expired']:not(.pass) {
+  --on: #fff !important;
+  --on2: rgb(255 255 255 / 0.88) !important;
+  --glass: rgb(255 255 255 / 0.13) !important;
+  --disc-c: rgb(255 255 255 / 0.5) !important;
+  --now: #1d1d1f !important;
+  --disc-w: #ffc37d !important;
+  --c24: #ffc37d;
+  --late: #ff9a9d !important;
+  --a: #3a3a3d !important;
+  --b: #59595e !important;
+  --c: #8e8e94 !important;
+  --d: #c6c6cb !important;
+  --ray: #f0f0f2 !important;
+  --disc-a: #f0f0f2 !important;
+  --disc-b: #b9b9bf !important;
+}
+[data-theme='dark'] .cx[data-one] .sky[data-air='expired']:not(.pass) {
+  --a: #1c1c1e !important;
+  --b: #3a3a3d !important;
+  --c: #6a6a70 !important;
+}
+.cx[data-one] .sky-go {
+  color: #1d1d1f;
+}
+.cx[data-one] .sky-go:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.88);
+}
+
+:root:not([data-theme='dark'])
+  .cx[data-one]
+  .sky[data-air='active']:not(.pass)
+  .sky-go {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  box-shadow: none;
+}
+:root:not([data-theme='dark'])
+  .cx[data-one]
+  .sky[data-air='active']:not(.pass)
+  .sky-go:hover:not(:disabled) {
+  background: var(--tint-fill-hover);
+}
+
+/* ---- the subscription's own surface */
+.cx[data-one] .sky.pass:not([data-air='frozen']) {
+  --a: var(--card);
+  --b: var(--gym-wash);
+  --on: var(--label);
+  --on2: var(--label-2-solid);
+  --glass: color-mix(in srgb, var(--label) 8%, transparent);
+  --c: var(--gym-ramp-2);
+  --d: var(--gym-ramp-4);
+  --now: #fff;
+  box-shadow: var(--lift);
+}
+[data-theme='dark'] .cx[data-one] .sky.pass:not([data-air='frozen']) {
+  --on2: var(--label-2);
+  --c: var(--gym-ramp-2);
+  --d: var(--gym-ramp-4);
+  --now: #1d1d1f;
+}
+.cx[data-one] .sky.pass[data-air='expired'] {
+  --b: color-mix(in srgb, var(--label) 6%, var(--card)) !important;
+  --c: color-mix(in srgb, var(--label) 28%, var(--card)) !important;
+  --d: color-mix(in srgb, var(--label) 48%, var(--card)) !important;
+}
+.cx[data-one] .sky.pass[data-air='expiring'] {
+  --b: color-mix(in srgb, var(--label) 5%, var(--card)) !important;
+  --c: color-mix(in srgb, var(--label) 16%, var(--card)) !important;
+  --d: var(--gym-ramp-4) !important;
+  --glass: color-mix(in srgb, var(--label) 8%, transparent) !important;
+}
+.cx[data-one] .sky.pass:not([data-air='frozen']) .sky-go:not(:disabled) {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.cx[data-one] .sky.pass:not([data-air='frozen']) .sky-go:hover:not(:disabled) {
+  background: var(--tint-fill-hover);
+}
+.cx[data-one] :is(.jr-term, .in2 > header) {
+  --t0: var(--gym-mid);
+  --t1: var(--gym-deep);
+  --tx: var(--gym-ink);
+}
+.cx[data-one] :is(.jr-term, .in2 > header)[data-tier='1'] {
+  --t0: var(--gym-wash);
+  --t1: var(--gym-wash-strong);
+  --tx: var(--gym-text);
+}
+[data-theme='dark'] .cx .in2 > div .sb-out {
+  color: var(--tint-text) !important;
+}
+
+/* ---- what they bring, what the coach gives */
+.cx[data-one] .hv-top {
+  background: linear-gradient(180deg, var(--gym-wash), var(--card));
+}
+[data-theme='dark'] .cx[data-one] .hv-top {
+  background:
+    radial-gradient(60% 90% at 50% 0, var(--gym-wash), transparent 76%),
+    var(--card);
+}
+.cx[data-one] .hv-low {
+  --k: var(--gym-ramp-1);
+  background: var(--gym-ramp-5);
+}
+[data-theme='dark'] .cx[data-one] .hv-low {
+  --k: var(--gym-ramp-5);
+  background: linear-gradient(180deg, var(--gym-ramp-1), var(--gym-wash));
+}
+.cx[data-one] .day24-line i {
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--gym-ramp-5);
+}
+[data-theme='dark'] .cx[data-one] .day24-line i {
+  background: var(--gym-ramp-5);
+  box-shadow: 0 0 0 1.5px var(--gym-ramp-1);
+}
+.cx[data-one] .day24-line i[data-wait] {
+  background: transparent;
+  box-shadow: inset 0 0 0 4px #fff;
+}
+
+/* ---- the weeks */
+.cx[data-one] :is(.rv, .wk) .disc-top,
+.cx[data-one] .ck-void .disc-top,
+.cx[data-one] .ck-none .disc-top {
+  fill: var(--half-a);
+}
+.cx[data-one] :is(.rv, .wk) .disc-low {
+  fill: var(--half-b);
+}
+.cx[data-one] :is(.rv, .wk, .ck-void, .ck-none) .disc-open[data-now] {
+  stroke: var(--half-a);
+}
+.cx[data-one] .ck-key [data-k='top'] i,
+.cx[data-one]
+  .rv-map
+  :is([data-s='answered'], [data-s='waiting'], [data-s='late'])
+  u:first-child {
+  background: var(--half-a);
+}
+.cx[data-one] .ck-key [data-k='low'] i,
+.cx[data-one] .rv-map [data-s='answered'] u:last-child {
+  background: var(--half-b);
+}
+.cx[data-one] .ck-top {
+  background: linear-gradient(180deg, var(--card) 40%, var(--gym-wash));
+}
+[data-theme='dark'] .cx[data-one] .ck-top {
+  background: var(--card);
+}
+.cx[data-one] .rv-on {
+  background: var(--gym-wash-strong);
+  box-shadow: none;
+}
+.cx[data-one] .ck-sent {
+  background: linear-gradient(170deg, var(--gym-wash), var(--card) 46%);
+}
+[data-theme='dark'] .cx[data-one] .ck-sent {
+  background: var(--card);
+}
+.cx[data-one] .ck-sent blockquote svg {
+  color: var(--gym-data);
+}
+.cx[data-one] .ck-seen:not([data-s='late']) {
+  background: linear-gradient(180deg, var(--gym-ramp-4), var(--gym-ramp-5));
+}
+[data-theme='dark'] .cx[data-one] .ck-seen:not([data-s='late']) {
+  background: linear-gradient(180deg, var(--gym-ramp-1), var(--gym-wash));
+}
+.cx[data-one] .ck-seen[data-s='answered'] .c24-run {
+  --c24: #fff;
+}
+[data-theme='dark'] .cx[data-one] .intake2 > i {
+  color: var(--gym-text);
+}
+.cx[data-one] .intake2 > i {
+  background: var(--gym-wash);
+}
+.cx[data-one] .nudge button {
+  --k: var(--gym-data);
+}
+.cx[data-one] .nudge [data-tone='orange'] {
+  --k: var(--sys-orange);
+}
+.cx[data-one] .nudge [data-tone='red'] {
+  --k: var(--sys-red);
+}
+[data-theme='dark'] .cx[data-one] .sky :is(.hz-end, .rb-ends small)[data-now] {
+  color: #1d1d1f !important;
+}
+/* On paper-light ground the fill under the line is a tint, not a shadow. */
+:root:not([data-theme='dark'])
+  .cx[data-one]
+  .sky[data-air='active']
+  .hz-draw
+  path[fill^='url'] {
+  opacity: 0.45;
+}
+/* Chosen, not a second main button beside "Add reading". */
+.cx[data-one] .pg-tool[aria-pressed='true'] {
+  background: var(--gym-wash-strong) !important;
+  color: var(--gym-text) !important;
+}

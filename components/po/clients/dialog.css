@@ -208,6 +208,28 @@
     rotate: 1turn;
   }
 }
+/* However long a window of the client file is, the way to finish it stays on the screen. */
+.cx-ask {
+  display: flex;
+  flex-direction: column;
+}
+.cx-ask:has(> footer) {
+  padding-block-end: 0;
+}
+.cx-ask > * {
+  flex: none;
+}
+.cx-ask > footer {
+  position: sticky;
+  z-index: 2;
+  inset-block-end: 0;
+  margin: -12px -24px 0;
+  padding: 12px 24px 24px;
+  background: var(--bg-grouped-secondary);
+}
+.cx-ask > .cd-bad {
+  scroll-margin-block-end: 96px;
+}
 @media (max-width: 767px) {
   .cd {
     inset: auto auto auto 0;
@@ -221,6 +243,15 @@
   }
   .cd footer > * {
     flex: 1;
+  }
+  /* The keyboard pushes the sheet up. */
+  .cx-ask {
+    inset-block-end: var(--kb, 0px);
+    max-block-size: calc(100dvh - 48px - var(--kb, 0px));
+  }
+  .cx-ask > footer {
+    margin: -12px -16px 0;
+    padding: 12px 16px calc(20px + env(safe-area-inset-bottom));
   }
   @keyframes cd-rise {
     from {

@@ -120,7 +120,8 @@ export function Phone() {
   const lab = useLabStore();
   const t = useT();
   const router = useRouter();
-  const { locale, base, clientId, clientName, workspaceId } = lab.get().init;
+  const { locale, base, home, clientId, clientName, workspaceId } =
+    lab.get().init;
   const template = useIsTemplate();
   const save = useLab((s) => s.save);
   const [page, setPage] = useState<Page>(null);
@@ -261,7 +262,8 @@ export function Phone() {
               router.push(
                 template
                   ? base
-                  : `/clients/${clientId}?workspace=${encodeURIComponent(workspaceId)}`,
+                  : (home ??
+                      `/clients/${clientId}?workspace=${encodeURIComponent(workspaceId)}`),
               );
             }}
           >
