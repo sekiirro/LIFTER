@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { housed, refused, trialOf } from '../../../lib/forms-studio/check';
+import {
+  housed,
+  lostIn,
+  refused,
+  trialOf,
+} from '../../../lib/forms-studio/check';
 import type { StaffFormDraft } from '../../../lib/forms/staff-contracts';
 
 const draft = (questions: StaffFormDraft['questions']): StaffFormDraft => ({
@@ -81,6 +86,7 @@ describe('a published form that a client cannot open', () => {
   it('is recognised, and a sound one is not', () => {
     expect(refused(draft([words('a')]))).toBe(false);
     expect(refused(draft([words('a'), astray]))).toBe(true);
+    expect(lostIn(draft([words('a'), astray]))).toBe(1);
   });
   it('gets its lost questions back into sight, ready to be published again', () => {
     const mended = housed(draft([words('a'), astray]));

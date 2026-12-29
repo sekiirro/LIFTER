@@ -255,7 +255,9 @@ function Look({
             ? 'أول مرة تتنشر'
             : 'Its first time out'}
       </h3>
-      <Diff form={form} changes={changes} />
+      {form.shut && !changes.length ? null : (
+        <Diff form={form} changes={changes} />
+      )}
       {form.live ? (
         changes.length ? (
           <ul className="fr-pb-changes">

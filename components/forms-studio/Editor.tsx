@@ -246,8 +246,8 @@ export function Editor({ form }: { form: StudioForm }) {
           {form.shut ? (
             <p className="fr-shut" role="status">
               {ar
-                ? 'العملاء مش قادرين يفتحوا اللي منشور. راجعها وانشرها تاني.'
-                : 'Clients cannot open the published form. Check it and publish it again.'}
+                ? `العملاء مش قادرين يفتحوها${form.lost ? `، عشان ${questionsCount(form.lost, lang)} من غير قسم` : ''}. راجعها وانشرها تاني.`
+                : `Clients cannot open it${form.lost ? `: ${questionsCount(form.lost, lang)} had no section` : ''}. Check it and publish it again.`}
             </p>
           ) : null}
         </div>

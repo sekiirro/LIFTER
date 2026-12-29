@@ -244,7 +244,9 @@ function Run({
               : 'That is the end. Nothing was sent'
             : trial.left
               ? ar
-                ? `من غير ${questionsCount(trial.left, lang)} لسه في الكتابة`
+                ? trial.left === 1
+                  ? 'السؤال اللي لسه ناقص مش باين هنا'
+                  : `الأسئلة الناقصة مش باينة هنا: ${trial.left}`
                 : `${questionsCount(trial.left, lang)} not finished yet, left out here`
               : ar
                 ? phone

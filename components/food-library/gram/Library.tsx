@@ -1165,12 +1165,14 @@ const foodsOf = (s: State) => s.foods;
 const statusOf = (s: State) => s.status;
 const deskFailedOf = (s: State) => s.deskFailed;
 /** The numbers under the title are the way into each part of the library. */
+const isCoach = (s: State) => s.setup.role === 'trainer';
 function Facts({ onPick }: { onPick: () => void }) {
   const store = useStore();
   const t = useT();
   const foods = useFl(foodsOf);
   const shelf = useFl(shelfOf);
   const owner = useFl(isOwner);
+  const coach = useFl(isCoach);
   const status = useFl(statusOf);
   const deskFailed = useFl(deskFailedOf);
   if (status !== 'ready') return <p className="gm-facts">&nbsp;</p>;
@@ -1185,8 +1187,8 @@ function Facts({ onPick }: { onPick: () => void }) {
         ] as [Shelf, number, string, string][])
       : ([
           ['ours', n.ours, 'من الجيم ده', 'from this gym'],
-          // Said apart only when somebody else in the gym added some too.
-          ...(n.mine < n.ours
+          // A coach works with their own foods. The gym's owner asks what the gym has, whoever typed it.
+          ...(coach && n.mine < n.ours
             ? [['mine', n.mine, 'ضفتها إنت', 'added by you']]
             : []),
         ] as [Shelf, number, string, string][])),

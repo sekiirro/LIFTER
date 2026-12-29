@@ -85,6 +85,12 @@ export const refused = (form: StaffFormDraft): boolean =>
     }),
   ).length > 0;
 
+/** Questions that stand in no section of their form. */
+export const lostIn = (form: StaffFormDraft): number => {
+  const known = new Set(form.sections.map((s) => s.id));
+  return form.questions.filter((q) => !known.has(q.sectionId)).length;
+};
+
 /** A question in no section stands nowhere in the editor either: it joins the last one, where it can be seen and kept or removed. */
 export function housed(form: StaffFormDraft): StaffFormDraft {
   const known = new Set(form.sections.map((s) => s.id));
