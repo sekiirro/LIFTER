@@ -229,7 +229,7 @@ async function assertTermsMatchF13(
   sid: string,
   ws = f.wsA.id,
 ) {
-  const file = await ask<ClientFile>('po_client_file', {
+  const file = await ask<ClientFile>('owner_client_file', {
     p_workspace_id: ws,
     p_client_id: clientId,
   });
@@ -395,11 +395,11 @@ describe('1. who may ask', () => {
       ['po_client_place', { p_query: dirQuery(), p_client: awaitingClientId }],
       ['po_client_rows', { p_ids: [awaitingClientId] }],
       [
-        'po_client_file',
+        'owner_client_file',
         { p_workspace_id: f.wsA.id, p_client_id: awaitingClientId },
       ],
       [
-        'po_client_answers',
+        'owner_client_answers',
         {
           p_workspace_id: f.wsA.id,
           p_client_id: awaitingClientId,
@@ -559,7 +559,7 @@ describe('2. record_client_measurement & corrections', () => {
     }
   });
 
-  it('handles duplicate same-day writes (taken vs same-actor idempotent replay) and surfaces corrections in po_client_file', async () => {
+  it('handles duplicate same-day writes (taken vs same-actor idempotent replay) and surfaces corrections in owner_client_file', async () => {
     const c = await makeClient({ activateAt: 'now' });
 
     const first = await ask<{ status: string; measurement_id: string }>(
@@ -632,7 +632,7 @@ describe('2. record_client_measurement & corrections', () => {
     `;
     expect(unchanged!.value).toBe(84);
 
-    // Correct via correct_progress_measurement -> po_client_file readings[].was shows old value, who, when.
+    // Correct via correct_progress_measurement -> owner_client_file readings[].was shows old value, who, when.
     const corrected = await ask<{ status: string }>(
       'correct_progress_measurement',
       {
@@ -645,7 +645,7 @@ describe('2. record_client_measurement & corrections', () => {
     );
     expect(corrected.status).toBe('corrected');
 
-    const file = await ask<ClientFile>('po_client_file', {
+    const file = await ask<ClientFile>('owner_client_file', {
       p_workspace_id: f.wsA.id,
       p_client_id: c.clientId,
     });
@@ -694,7 +694,7 @@ describe('2. record_client_measurement & corrections', () => {
       );
       expect(offRes.status).toBe('off');
 
-      const fileOff = await ask<ClientFile>('po_client_file', {
+      const fileOff = await ask<ClientFile>('owner_client_file', {
         p_workspace_id: f.wsA.id,
         p_client_id: active.clientId,
       });
@@ -708,10 +708,10 @@ describe('2. record_client_measurement & corrections', () => {
   });
 });
 
-describe('3. app_private.client_terms through po_client_file', () => {
+describe('3. app_private.client_terms through owner_client_file', () => {
   it('handles clients without subscription, awaiting activation, and first term across Cairo midnight', async () => {
     // Pending client without subscription.
-    const pendingFile = await ask<ClientFile>('po_client_file', {
+    const pendingFile = await ask<ClientFile>('owner_client_file', {
       p_workspace_id: f.wsA.id,
       p_client_id: pendingClientId,
     });
@@ -719,7 +719,7 @@ describe('3. app_private.client_terms through po_client_file', () => {
     expect(pendingFile.terms).toEqual([]);
 
     // Awaiting activation.
-    const awaitFile = await ask<ClientFile>('po_client_file', {
+    const awaitFile = await ask<ClientFile>('owner_client_file', {
       p_workspace_id: f.wsA.id,
       p_client_id: awaitingClientId,
     });
@@ -1179,7 +1179,7 @@ describe('3. app_private.client_terms through po_client_file', () => {
     expect(file.terms[0]).toMatchObject({ start: newStart, end: today });
   });
 
-  it('handles a refund in po_client_file and f13', async () => {
+  it('handles a refund in owner_client_file and f13', async () => {
     const c = await makeClient({ activateAt: 'now', amounts: ['1000'] });
     const ref = await ask<{ status: string }>('record_refund', {
       request: {
@@ -1650,7 +1650,7 @@ describe('8. po_client_answers', () => {
       status: string;
       answers: Record<string, { form: string; said: Raw }>;
       forms: Record<string, { questions: unknown[] }>;
-    }>('po_client_answers', {
+    }>('owner_client_answers', {
       p_workspace_id: f.wsA.id,
       p_client_id: c1.clientId,
       p_ids: [a1!.id],
@@ -1664,7 +1664,7 @@ describe('8. po_client_answers', () => {
       status: string;
       answers: Raw;
       forms: Raw;
-    }>('po_client_answers', {
+    }>('owner_client_answers', {
       p_workspace_id: f.wsA.id,
       p_client_id: c2.clientId,
       p_ids: [a1!.id],
@@ -1674,7 +1674,7 @@ describe('8. po_client_answers', () => {
     expect(foreign.forms).toEqual({});
 
     // Empty p_ids refused.
-    const empty = await ask<{ status: string }>('po_client_answers', {
+    const empty = await ask<{ status: string }>('owner_client_answers', {
       p_workspace_id: f.wsA.id,
       p_client_id: c1.clientId,
       p_ids: [],

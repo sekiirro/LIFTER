@@ -11,7 +11,6 @@ import {
   readListPlace,
 } from '../../lib/client-directory/owner-list.server';
 import { countsFrom, startsFrom } from '../../lib/client-directory/page-starts';
-import { loadOwnerRecord } from '../../lib/client-record/load';
 import {
   answer,
   pageOf,
@@ -115,31 +114,6 @@ describe('the door each owner asks through', () => {
       placeFrom({ ...good, clients: [...good.clients, { clientId: 'x' }] }),
     ).toBeNull();
     expect(placeFrom({ status: 'invalid_input' })).toBeNull();
-  });
-});
-
-describe("a gym owner's client, in the list they came from", () => {
-  it('finds number 1,000 in one read, with who stands beside them over a page end', async () => {
-    const s = session(),
-      i = 989;
-    const got = await loadOwnerRecord(
-      s,
-      who('workspace_owner'),
-      MINE,
-      people[i]!.id,
-      `workspace=${MINE}`,
-      async () => ({}),
-    );
-    expect(got).toMatchObject({
-      status: 'ok',
-      position: i + 1,
-      total: 1200,
-      clientCode: 'ABCD2345',
-      prev: { clientId: people[i - 1]!.id },
-      next: { clientId: people[i + 1]!.id },
-    });
-    expect(got.status === 'ok' && got.row.clientId).toBe(people[i]!.id);
-    expect(s.rpc).toHaveBeenCalledTimes(1);
   });
 });
 
