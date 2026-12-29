@@ -1624,8 +1624,7 @@ export const en: Record<keyof typeof ar, string> = {
     'Something went wrong. Please try again.',
   'staff.notifications.retry': 'Retry',
   'staff.notifications.markRead': 'Mark as read',
-  'staff.notices.expiryT3':
-    "{clientName}'s subscription ends on {expiryDate}",
+  'staff.notices.expiryT3': "{clientName}'s subscription ends on {expiryDate}",
   'staff.notices.expiryT3ShortLead':
     "{clientName}'s subscription expires soon ({expiryDate})",
   'staff.notices.clientAssigned': '{clientName} is now your client',
