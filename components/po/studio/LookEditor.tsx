@@ -484,9 +484,11 @@ export function LookEditor() {
       if (!look || !stage) return;
       const top = look.getBoundingClientRect().top;
       /* The picture gives up height as the bar comes. What was pressed stays below it, with its name. */
-      const at = document.activeElement?.closest(
+      const pressed = document.activeElement?.closest(
         '.st-look-side > :is(section, fieldset)',
       );
+      const over = pressed?.previousElementSibling;
+      const at = over?.matches('.st-seg') ? over : pressed;
       const under =
         at && getComputedStyle(stage).position === 'sticky'
           ? at.getBoundingClientRect().top -

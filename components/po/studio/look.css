@@ -1,30 +1,5 @@
 /* Appearance. The stage leads: a client's own screen, at real size and scaled to fit.
-   The look's own values are typed, so a new look flows through every part of the screen as one change. */
-@property --st-b {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #0071e3;
-}
-@property --st-on-b {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fff;
-}
-@property --st-b-text {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #0071e3;
-}
-@property --st-app {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #fff;
-}
-@property --st-r {
-  syntax: '<length>';
-  inherits: true;
-  initial-value: 12px;
-}
+   Only what wears the look moves when it changes. Moving the look's own values would work out the whole screen at every frame. */
 .st-look {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
@@ -147,12 +122,26 @@
   font: 400 17px/24px var(--font-sans);
   transform-origin: 50% 0;
   transition:
-    --st-b 260ms var(--in),
-    --st-on-b 260ms var(--in),
-    --st-b-text 260ms var(--in),
-    --st-app 260ms var(--in),
-    --st-r 260ms var(--in),
+    background-color 260ms var(--in),
     translate 300ms var(--in);
+}
+.st-app
+  :is(
+    em,
+    .st-app-top > i,
+    .st-app-tabs span,
+    .st-app-form small,
+    .st-app-waits li i,
+    .st-app-people p > i
+  ) {
+  transition:
+    background-color 260ms var(--in),
+    color 260ms var(--in),
+    border-radius 260ms var(--in);
+}
+.st-app
+  :is(.st-app-wait, .st-app-plan, .st-app-food, .st-app-lead, .st-app-people) {
+  transition: border-radius 260ms var(--in);
 }
 .st-app-screen {
   position: absolute;

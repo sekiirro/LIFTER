@@ -202,6 +202,14 @@ html:has(main.ps) {
   max-inline-size: none;
   padding: 0;
 }
+/* Coloured words stand on the workspace's own tinted page here: the frame's words for that (CONTRACT v3.0, 5). */
+.ps[data-first='look'] {
+  --tint-text: var(--gym-text, #0071e3);
+}
+/* Light enough for them, in every colour. */
+.ps[data-first='look'] .ps-jump {
+  background: var(--gym-wash, transparent);
+}
 /* The scene of day and night in the workspace's own light. Without a frame that has one it stays Riptide. */
 .ps[data-first='look'] {
   --rt-ice: color-mix(in oklab, var(--gym-lit, #3ea3e1) 20%, white);

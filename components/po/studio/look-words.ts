@@ -45,12 +45,13 @@ const reach = (l: Locale, all: string) => (name: string, parts: string[]) => {
 const reachShort = (l: Locale, all: string) => (parts: string[]) => {
   const on = new Set(parts.flatMap(reaches));
   if (on.size >= 4) return all;
-  return list(
+  const said = list(
     l,
     (Object.keys(PLACES[l]) as Place[])
       .filter((p) => on.has(p))
       .map((p) => PLACES[l][p]),
   );
+  return said.charAt(0).toUpperCase() + said.slice(1);
 };
 
 const EN: Record<string, string> = {
@@ -111,7 +112,7 @@ const en = {
     'LIFTER sets the corners, the background, the sign-in page and the waiting pictures.',
   by: (who: string, when: string) => `Published by ${iso(who)}, ${when}`,
   reach: reach('en', 'its team and clients'),
-  reachShort: reachShort('en', 'its team and clients'),
+  reachShort: reachShort('en', 'Team and clients'),
   /** After ours is out: what somebody else published meanwhile is still there. */
   kept: (who: string, parts: string[]) =>
     `Published. ${iso(who)} also changed the ${list('en', parts.map(enPart))} while this was open, and that is live too.`,
