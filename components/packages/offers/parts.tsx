@@ -253,7 +253,9 @@ export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
             {p && x ? block('p', own(gx), x, name(p)) : null}
             {q && y ? block('q', own(gy), y, name(q)) : null}
           </div>
-          {x ? block('same', same, x, t.inBoth) : null}
+          {x && same.length ? (
+            <div className="of-both">{block('same', same, x, t.inBoth)}</div>
+          ) : null}
         </>
       )}
     </section>

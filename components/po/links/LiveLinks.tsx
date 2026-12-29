@@ -1,7 +1,7 @@
 'use client';
 
 import type { LinksFirst } from '../../../lib/platform-owner/registration-links';
-import { RegistrationLinks } from './RegistrationLinks';
+import { RegistrationLinks, type Over } from './RegistrationLinks';
 import { LinksProvider } from './store';
 import './base.css';
 import './links.css';
@@ -13,19 +13,19 @@ export function LiveLinks({
   ws,
   first,
   start,
-  onLeave,
+  over,
 }: {
   ws: string;
   /** Streamed by the page, so the list is on its way before this code has loaded. */
   first: Promise<LinksFirst | null>;
   /** A package chosen on another page: a link for it is begun as soon as the page is ready. */
   start?: string;
-  /** Where to go when that link isn't made after all. */
-  onLeave?: () => void;
+  /** Only its maker, over the page that asks. */
+  over?: Over;
 }) {
   return (
     <LinksProvider key={ws} ws={ws} first={first}>
-      <RegistrationLinks start={start} onLeave={onLeave} />
+      <RegistrationLinks start={start} over={over} />
     </LinksProvider>
   );
 }

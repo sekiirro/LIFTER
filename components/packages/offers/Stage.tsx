@@ -10,7 +10,7 @@ import { monthly, twinOf, type Locale, type Offer } from './model';
 import type { Desk } from './shelf';
 import { alone, Money, money, num, spoken, wordsFor } from './words';
 
-const GO = { type: 'spring', visualDuration: 0.42, bounce: 0.14 } as const;
+const GO = { type: 'spring', visualDuration: 0.36, bounce: 0.1 } as const;
 
 function Place({
   desk,
@@ -58,7 +58,7 @@ function Place({
           </h2>
           <p>
             {hand ? t.linkIs : t.heldTo}
-            {o.name !== level && !o.season ? `${t.comma} ${o.name}` : null}
+            {o.name !== level ? `${t.comma} ${o.name}` : null}
           </p>
         </div>
       </header>
@@ -88,6 +88,17 @@ function Place({
           </p>
         ) : null}
       </div>
+      {/* On a phone the other one is a line, and its second price a line under it. */}
+      {twin && !hand ? (
+        <p className="of-also">
+          <Tag size={13} aria-hidden />
+          {twin.season ? t.offerPrice : t.regular}{' '}
+          <b dir="ltr">{num(twin.minor)}</b>
+          {twin.season ? (
+            <span>{t.lastDay(twin.season.last, today)}</span>
+          ) : null}
+        </p>
+      ) : null}
       {prices ? (
         <div
           className="of-prices"

@@ -48,7 +48,6 @@ function Place({
   children: ReactNode;
 }) {
   const path = usePathname();
-  const router = useRouter();
   const q = useSearchParams();
   const ws = useDeckContext()?.ws?.id;
   if (/\/registration-links$/.test(path))
@@ -57,7 +56,6 @@ function Place({
         key={ws}
         scene="full"
         start={q.get('package') ?? undefined}
-        onLeave={() => router.back()}
       />
     );
   return /\/packages$/.test(path) ? (
@@ -84,10 +82,9 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
   const desk = useShelf(shelf, kept);
   const l = deck.locale;
   const t = wordsFor(l);
-  const link = (o: Offer) =>
-    router.push(
-      `/showcase/wo-offers/${look}/${kind}/registration-links?workspace=${deck.ws?.id}&package=${o.id}`,
-    );
+  /* The link is made over this page: the call goes on where it was. */
+  const [asked, setAsked] = useState<string | null>(null);
+  const link = (o: Offer) => setAsked(o.id);
   useOfferKeys(desk, t, link);
   if (!desk.a)
     return (
@@ -97,15 +94,30 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
       </main>
     );
   return (
-    <main className="of">
-      <Head desk={desk} t={t}>
-        <Share desk={desk} l={l} />
-      </Head>
-      <Stage desk={desk} l={l} onLink={link} />
-      <div className="of-below">
-        <Chooser desk={desk} l={l} />
-        <Gets desk={desk} l={l} />
-      </div>
-    </main>
+    <>
+      <main className="of">
+        <Head desk={desk} t={t}>
+          <Share desk={desk} l={l} />
+        </Head>
+        <Stage desk={desk} l={l} onLink={link} />
+        <div className="of-below">
+          <Chooser desk={desk} l={l} />
+          <Gets desk={desk} l={l} />
+        </div>
+      </main>
+      {asked ? (
+        <SampleLinks
+          scene="full"
+          start={asked}
+          over={{
+            done: () => setAsked(null),
+            stuck: () =>
+              router.push(
+                `/showcase/wo-offers/${look}/${kind}/registration-links?workspace=${deck.ws?.id}`,
+              ),
+          }}
+        />
+      ) : null}
+    </>
   );
 }

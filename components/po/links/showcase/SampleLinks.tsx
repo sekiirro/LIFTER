@@ -3,6 +3,7 @@
 /** Registration links on invented records. Development only. */
 import { useState } from 'react';
 import { LiveLinks } from '../LiveLinks';
+import type { Over } from '../RegistrationLinks';
 import { firstFor, pageFor } from './samples';
 import type { LinksQuery } from '../../../../lib/platform-owner/registration-links';
 
@@ -24,17 +25,15 @@ function answer(scene: string) {
 export function SampleLinks({
   scene,
   start,
-  onLeave,
+  over,
 }: {
   scene: string;
   start?: string;
-  onLeave?: () => void;
+  over?: Over;
 }) {
   const [first] = useState(() => {
     if (typeof window !== 'undefined') answer(scene);
     return Promise.resolve(firstFor(scene));
   });
-  return (
-    <LiveLinks ws="ws-nile" first={first} start={start} onLeave={onLeave} />
-  );
+  return <LiveLinks ws="ws-nile" first={first} start={start} over={over} />;
 }

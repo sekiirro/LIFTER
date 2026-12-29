@@ -1746,3 +1746,10 @@
 .rx[data-coming] > :not(dialog) {
   visibility: hidden;
 }
+/* Over another page there is its maker and nothing else. */
+.rx[data-over] {
+  display: contents;
+}
+.rx[data-over] > :not(dialog, .sr-only) {
+  display: none;
+}

@@ -72,7 +72,7 @@ const ar = {
   more: 'اقرا الباقي',
   less: 'اقفل',
   share: 'نصيب LIFTER',
-  shareOwn: 'ليك انت، مش للعميل',
+  shareOwn: 'من السعر، ومش للعميل',
   against: 'قصاد',
   season: (last: string | null, today: string) =>
     !last
@@ -109,7 +109,7 @@ const ar = {
   choose: 'كل الباقات',
   notSold: 'مش متاحة',
   hasOffer: 'عرض',
-  inBoth: 'في الاتنين',
+  inBoth: 'في الباقتين',
   swap: 'خلّي الرابط للتانية',
   close: 'اقفل',
   shareTitle: 'نصيب LIFTER من البيعة',
@@ -134,7 +134,7 @@ const en: typeof ar = {
   more: 'Read the rest',
   less: 'Close',
   share: 'LIFTER’s share',
-  shareOwn: 'For you only, not for the client',
+  shareOwn: 'Part of the price, not for clients',
   against: 'against',
   season: (last, today) =>
     !last

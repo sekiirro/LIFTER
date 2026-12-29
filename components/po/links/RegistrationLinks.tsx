@@ -56,13 +56,20 @@ import { accentOf, PageMark, Price, Tile } from './ui';
 
 type Step = 'pack' | 'terms' | 'ready' | 'message';
 
+/** Only the maker, over the page that asked for one link: that page stays where it is, and is there again afterwards. */
+export type Over = {
+  /** Put away, with or without a link. */
+  done: () => void;
+  /** No link can be made now; this page says why. */
+  stuck: () => void;
+};
+
 export function RegistrationLinks({
   start: asked,
-  onLeave,
+  over,
 }: {
   start?: string;
-  /** Put away without a link: back to where it was asked for. */
-  onLeave?: () => void;
+  over?: Over;
 }) {
   const { t, locale } = useWords();
   const c = copyFor(locale);
@@ -85,7 +92,6 @@ export function RegistrationLinks({
   const [open, setOpen] = useState(false);
   /* Sent here for one package: until its dialog stands, nothing else is shown. */
   const [coming, setComing] = useState(!!asked);
-  const visit = useRef(!!asked && !!onLeave);
   const [step, setStep] = useState<Step>('pack');
   const [made, setMade] = useState<Link | null>(null);
   const [address, setAddress] = useState<string | null>(null);
@@ -126,9 +132,7 @@ export function RegistrationLinks({
     if (tile && made) tile.style.opacity = '0';
     setOpen(false);
     hold(false);
-    if (visit.current && !made) setComing(true);
     if (made) {
-      visit.current = false;
       arrive(made);
       setArrived({
         id: made.id,
@@ -243,6 +247,21 @@ export function RegistrationLinks({
 
   const ready = status !== 'loading';
   const can = !block && ready && !blind;
+  const stuck = !!over && ready && !can && !open;
+  const upTo = useRef(over);
+  useEffect(() => {
+    upTo.current = over;
+  });
+  useEffect(() => {
+    if (stuck) upTo.current?.stuck();
+  }, [stuck]);
+  const goBack = () => {
+    over?.done();
+    /* The step this dialog added for the browser's Back goes with it. */
+    setTimeout(() => {
+      if ((history.state as { lrs?: boolean } | null)?.lrs) history.back();
+    }, 60);
+  };
   /* Once: closing the dialog must not open it again. A package that is not on sale any more leaves the choice open. */
   const awaited = useRef(asked);
   useEffect(() => {
@@ -255,22 +274,22 @@ export function RegistrationLinks({
     );
   }, [can, begin, offers]);
   useEffect(() => {
-    if (!ready || open || showing) return;
+    if (over || !ready || open || showing) return;
     return tellPageKeys(t.title, [
       ...(can ? [[t.newLink, ['N']] as const] : []),
       ...(rows?.length ? [[t.search, ['/']] as const] : []),
     ]);
-  }, [t, ready, can, open, showing, rows?.length]);
+  }, [over, t, ready, can, open, showing, rows?.length]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (open || !can || e.shiftKey || !pageKeyAllowed(e)) return;
+      if (over || open || !can || e.shiftKey || !pageKeyAllowed(e)) return;
       if (e.key.toLowerCase() !== 'n' && e.code !== 'KeyN') return;
       e.preventDefault();
       begin();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, can, begin]);
+  }, [over, open, can, begin]);
 
   const show = useCallback((l: Link, from: HTMLElement | null) => {
     row.current =
@@ -341,9 +360,11 @@ export function RegistrationLinks({
       (next?.id === detail.id ? next : detail))
     : null;
   const comma = locale === 'ar' ? '،' : ',';
+  const Root = over ? 'div' : 'main';
   return (
-    <main
+    <Root
       className="rx lrs"
+      data-over={over ? '' : undefined}
       lang={shell.locale}
       data-coming={(coming && (!ready || can)) || undefined}
     >
@@ -530,10 +551,7 @@ export function RegistrationLinks({
         onGone={() => {
           setAddress(null);
           m.close();
-          if (visit.current) {
-            visit.current = false;
-            return onLeave?.();
-          }
+          if (over) return goBack();
           /* Opened with a key, there was nothing to go back to. */
           const at = document.activeElement;
           if (at === document.body || box.current?.contains(at))
@@ -711,6 +729,6 @@ export function RegistrationLinks({
           <Writer m={m} link={made} address={address} />
         ) : null}
       </Dialog>
-    </main>
+    </Root>
   );
 }
