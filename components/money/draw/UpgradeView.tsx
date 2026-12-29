@@ -209,7 +209,9 @@ export function UpgradeView({
                   <small> {cur}</small>
                 </dd>
               </div>
-              <p>{t.upUntil(date(o.until))}</p>
+              <p>
+                {o.until ? t.upUntil(date(o.until)) : t.upOnceBegun(o.days)}
+              </p>
             </dl>
           ) : null}
           {moved ? (
@@ -344,7 +346,7 @@ function Upgraded({
             <dt>{t.upHas}</dt>
             <dd>
               <bdi dir="ltr">{to.name}</bdi>
-              <small>{t.upEnds(date(to.until))}</small>
+              {to.until ? <small>{t.upEnds(date(to.until))}</small> : null}
             </dd>
           </div>
         </dl>

@@ -96,7 +96,8 @@ export type Offer = {
   price: Minor;
   /** What is still to be paid today, after what they paid already. */
   add: Minor;
-  until: string;
+  /** null: the subscription hasn't started, so nobody knows its last day. */
+  until: string | null;
 };
 /** Why nobody can upgrade it now. */
 export type NoUpgrade =

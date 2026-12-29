@@ -173,6 +173,8 @@ const ar = {
   upPrice: 'سعر الباقة',
   upCredit: 'اللي دفعه قبل كده',
   upUntil: (d: string) => `والاشتراك يبقى لحد ${d}`,
+  upOnceBegun: (n: number) =>
+    `والاشتراك ${count(n, 'يوم واحد', 'يومين', 'أيام', 'يوم')} من أول ما يبدأ`,
   upPick: 'اختار الباقة الأول',
   upHold: (n: string) => `اضغط مطوّل ورقّيه، واستلم \u2066${n}\u2069`,
   upHoldFree: 'اضغط مطوّل ورقّيه',
@@ -385,6 +387,7 @@ const en: typeof ar = {
   upPrice: 'Package price',
   upCredit: 'Already paid',
   upUntil: (d) => `Subscription then runs until ${d}`,
+  upOnceBegun: (n) => `Subscription then runs ${n} days from its start`,
   upPick: 'Choose a package first',
   upHold: (n) => `Hold to upgrade, ${n} received`,
   upHoldFree: 'Hold to upgrade',

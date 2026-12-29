@@ -268,7 +268,7 @@ export const upgradeFrom = safely((x): Upgrade => {
       days: int(o.days),
       price: minor(o.price),
       add: minor(o.add),
-      until: text(o.until),
+      until: maybe(o.until) ?? null,
     })),
   };
 });

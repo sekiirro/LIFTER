@@ -132,7 +132,7 @@ begin
   if not found then return jsonb_build_object('status', 'not_found'); end if;
   got := app_private.upgrade_options(p_workspace, p_subscription);
   return jsonb_strip_nulls(jsonb_build_object('status', 'ok', 'client_id', sub.client_id, 'currency', sub.currency, 'rev', got -> 'rev', 'why', got -> 'why',
-    'owes', (got ->> 'owes'), 'offers', coalesce((select jsonb_agg(jsonb_build_object('id', x.v -> 'id', 'name', x.v -> 'name', 'days', x.v -> 'days',
+    'owes', (got ->> 'owes'), 'offers', coalesce((select jsonb_agg(jsonb_build_object('id', x.v -> 'id', 'name', app_private.wo_pack_label(x.v ->> 'name', (x.v ->> 'days')::integer), 'days', x.v -> 'days',
       'price', x.v ->> 'price', 'credit', x.v ->> 'credit', 'add', x.v ->> 'add', 'until', x.v -> 'until') order by x.i)
       from jsonb_array_elements(got -> 'offers') with ordinality x(v, i)), '[]'::jsonb)));
 end $$;

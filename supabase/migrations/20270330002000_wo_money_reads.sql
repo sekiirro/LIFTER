@@ -12,6 +12,13 @@ returns boolean language sql stable security definer set search_path = '' as $$
     and app_private.f12_u5_authorized(p_workspace, 'record_payment'), false)
 $$;
 
+-- Two offers may carry one name and differ only in length. The length is said unless the name says it already.
+create function app_private.wo_pack_label(p_name text, p_days integer)
+returns text language sql immutable set search_path = '' as $$
+  select case when p_days is null or p_name ~* ('(^|[^0-9])' || p_days || '\s*(d|day|days)([^a-z]|$)') then p_name
+    else p_name || ' · ' || p_days || case when p_days = 1 then ' day' else ' days' end end
+$$;
+
 -- What money is, once: a payment on the day it was recorded, a refund on its effective day, a payment taken back in its own month not at
 -- all. The gym's condition is written into the statement, so that the plan for one gym uses that gym's index.
 create function app_private.money_lines(p_workspace uuid, p_from date, p_to date)
@@ -76,7 +83,8 @@ returns table (id uuid, kind text, subscription_id uuid, obligation_id uuid, sou
   commission_minor bigint, currency text, rate numeric, egp numeric, share_egp numeric, upgrade_id uuid, pack uuid, pack_name text)
 language sql stable security definer set search_path = '' set jit = off as $$
   select l.id, l.kind, l.subscription_id, l.obligation_id, l.source_id, l.day, l.paid_on, l.amount_minor, l.commission_minor, l.currency,
-    l.rate, l.egp, l.share_egp, u.id, v.offer_id, now_v.name_en
+    l.rate, l.egp, l.share_egp, u.id, v.offer_id,
+    app_private.wo_pack_label(now_v.name_en, now_v.duration_days)
   from app_private.money_lines(p_workspace, p_from, p_to) l
   join public.subscriptions s on s.workspace_id = l.workspace_id and s.id = l.subscription_id
   left join public.subscription_upgrades u on u.workspace_id = l.workspace_id
@@ -259,13 +267,16 @@ language sql stable security definer set search_path = '' set jit = off as $$
       where e.workspace_id = i.workspace_id and e.obligation_id = i.id and e.kind = 'collection'
         and not exists (select 1 from public.payment_events r where r.workspace_id = e.workspace_id and r.reverses_event_id = e.id))
   )
-  select x.id, x.client_id, x.subscription_id, coalesce(nullif(btrim(c.name), ''), c.client_code), c.username_normalized, c.client_code, x.pack,
+  select x.id, x.client_id, x.subscription_id, coalesce(nullif(btrim(c.name), ''), c.client_code), c.username_normalized, c.client_code,
+    app_private.wo_pack_label(x.pack, v.duration_days),
     x.amount_minor, x.currency, x.due_on, x.place, x.many, x.payable, x.seq, x.revision, x.tail_id,
     case when x.due_on is null then 'undated' when x.due_on <= (statement_timestamp() at time zone 'Africa/Cairo')::date then 'late' else 'coming' end,
     (s.created_at at time zone 'Africa/Cairo')::date
   from app_private.po_plan_steps(coalesce((select o.subs from owing o), '{}'::uuid[])) x
   join public.clients c on c.workspace_id = p_workspace and c.id = x.client_id
   join public.subscriptions s on s.workspace_id = p_workspace and s.id = x.subscription_id
+  left join public.subscription_renewals r on r.workspace_id = p_workspace and r.id = x.plan and x.plan <> x.subscription_id
+  left join public.package_versions v on v.workspace_id = p_workspace and v.id = coalesce(r.package_version_id, s.package_version_id)
   where x.workspace_id = p_workspace and not x.paid
 $$;
 
@@ -347,7 +358,7 @@ begin
       'payable', case when x.payable then true end, 'revision', x.revision, 'tail', x.tail_id)) order by x.place), '[]'::jsonb)
     into steps from app_private.po_plan_steps(array[sub]) x where x.plan = the_plan;
   -- What was added to move to a bigger package belongs to the first purchase.
-  select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', u.id, 'name', v.name_en, 'minor', u.additional_payment_minor::text, 'fee', u.commission_minor::text,
+  select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', u.id, 'name', app_private.wo_pack_label(v.name_en, v.duration_days), 'minor', u.additional_payment_minor::text, 'fee', u.commission_minor::text,
       'currency', u.currency, 'on', (u.recorded_at at time zone 'Africa/Cairo')::date,
       'back', (select nullif(sum(-a.amount_minor), 0)::text from public.refund_allocation_events a where a.workspace_id = p_workspace and a.source_upgrade_id = u.id)))
       order by u.expected_revision), '[]'::jsonb)
@@ -356,8 +367,8 @@ begin
   state := app_private.f13_project_entitlement(p_workspace, sub, today);
   return jsonb_strip_nulls(jsonb_build_object('status', 'ok', 'today', today, 'sub', sub, 'client_id', c.id,
     'client', coalesce(nullif(btrim(c.name), ''), c.client_code), 'username', c.username_normalized,
-    'pack', coalesce((select v.name_en from public.package_versions v where v.workspace_id = p_workspace and v.id = app_private.subscription_current_version(p_workspace, sub, today)),
-      (select v.name_en from public.package_versions v where v.workspace_id = p_workspace and v.id = s.package_version_id)),
+    'pack', coalesce((select app_private.wo_pack_label(v.name_en, v.duration_days) from public.package_versions v where v.workspace_id = p_workspace and v.id = app_private.subscription_current_version(p_workspace, sub, today)),
+      (select app_private.wo_pack_label(v.name_en, v.duration_days) from public.package_versions v where v.workspace_id = p_workspace and v.id = s.package_version_id)),
     'state', state ->> 'status', 'until', (state ->> 'effective_end_exclusive')::date - 1,
     'began', (s.created_at at time zone 'Africa/Cairo')::date, 'steps', steps, 'ups', ups));
 end $$;
@@ -369,7 +380,7 @@ do $$ declare f text; begin
     execute format('revoke all on function %s from public, anon, service_role', f);
     execute format('grant execute on function %s to authenticated', f);
   end loop;
-  foreach f in array array['app_private.wo_money_allowed(uuid)', 'app_private.money_lines(uuid, date, date)', 'app_private.po_money_lines(date, date)', 'app_private.wo_money_rows(uuid, date, date)', 'app_private.wo_money_needle(text)',
+  foreach f in array array['app_private.wo_money_allowed(uuid)', 'app_private.money_lines(uuid, date, date)', 'app_private.po_money_lines(date, date)', 'app_private.wo_money_rows(uuid, date, date)', 'app_private.wo_money_needle(text)', 'app_private.wo_pack_label(text, integer)',
     'app_private.wo_money_open_rows(uuid)'] loop
     execute format('alter function %s owner to postgres', f);
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
