@@ -158,6 +158,16 @@ export function Progress({ c }: { c: Client }) {
             : 'smooth',
         });
     });
+  /* A reading is corrected where it stands, so the point and its form are brought into view together. */
+  const show3 = () =>
+    requestAnimationFrame(() =>
+      document.querySelector('.pg-chart')?.scrollIntoView({
+        block: matchMedia('(max-width: 767px)').matches ? 'start' : 'nearest',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      }),
+    );
   const fresher = () =>
     m &&
     setDraft({
@@ -548,13 +558,7 @@ export function Progress({ c }: { c: Client }) {
                     )}
                     onClick={() => {
                       setDraft({ id: p.id, on: p.on, text: String(p.value) });
-                      document.querySelector('.pg-main')?.scrollIntoView({
-                        block: 'nearest',
-                        behavior: matchMedia('(prefers-reduced-motion: reduce)')
-                          .matches
-                          ? 'auto'
-                          : 'smooth',
-                      });
+                      show3();
                     }}
                   >
                     <Pencil size={15} aria-hidden />

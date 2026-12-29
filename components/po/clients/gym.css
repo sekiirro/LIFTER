@@ -326,3 +326,8 @@
   path[fill^='url'] {
   opacity: 0.45;
 }
+/* Chosen, not a second main button beside "Add reading". */
+.cx[data-one] .pg-tool[aria-pressed='true'] {
+  background: var(--gym-wash-strong) !important;
+  color: var(--gym-text) !important;
+}

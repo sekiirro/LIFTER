@@ -104,6 +104,9 @@
 .cx .ck-sent:has(> .ck-said:last-child) {
   padding-block-end: 26px;
 }
+.pg-chart {
+  scroll-margin-block-start: 112px;
+}
 .pg-num label > i {
   color: color-mix(in srgb, var(--label) 74%, transparent) !important;
 }
