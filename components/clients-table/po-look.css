@@ -930,9 +930,6 @@
 .ct-po .ct-state {
   border: 0;
 }
-.ct-bar-short {
-  display: none;
-}
 /* A row of the filter menu is a row, not one more toolbar button. */
 .ct-po .ct-toolbar-actions [role^='menuitem'][aria-haspopup='menu'] {
   background: none;
@@ -1194,6 +1191,17 @@
     order: 1;
     inline-size: 100%;
     animation: tw-last 200ms var(--ease) backwards;
+  }
+}
+/* A longer reason never runs into the state beside it. */
+@media (min-width: 768px) {
+  .ct-po .ct-body [data-col='urgency'] .tw-two {
+    overflow: hidden;
+  }
+  .ct-po .ct-body [data-col='urgency'] small {
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
   }
 }
 /* No room beside the days: the day itself comes first, then the package. */

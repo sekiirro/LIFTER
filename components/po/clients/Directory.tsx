@@ -33,6 +33,8 @@ import { arrive, travel } from './travel';
 import { Face, isImeKey, useKeys } from './vis';
 import './cx.css';
 import './tide.css';
+/* Last: the owners' reading of the table is written over the table and over both of these. */
+import '../../clients-table/po-look.css';
 
 export type ListStart = {
   rows: ClientDirectoryRow[];

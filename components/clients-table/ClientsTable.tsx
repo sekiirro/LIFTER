@@ -138,7 +138,6 @@ import { Pager } from './Pager';
 import { SearchWords } from './SearchWords';
 import { PhoneTools } from './PhoneTools';
 import './clients-table.css';
-import './po-look.css';
 
 type Sort = { field: DirectorySort; direction: SortDirection };
 

@@ -412,7 +412,7 @@ export function PoUrgency({
             : client
               ? ar
                 ? 'العميل لسه هيبعت'
-                : 'For the client to send'
+                : 'Client to send'
               : ar
                 ? 'متابعة للمراجعة'
                 : 'Check-in to review'}

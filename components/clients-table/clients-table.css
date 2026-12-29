@@ -1032,6 +1032,10 @@ a.ct-client-ws:hover {
     padding: var(--space-2) var(--space-3);
   }
 }
+/* The short words are the owners' list's own (po-look.css). */
+.ct-bar-short {
+  display: none;
+}
 .ct-bar-count {
   font-size: var(--type-footnote-size);
   font-weight: 600;
