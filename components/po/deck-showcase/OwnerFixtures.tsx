@@ -132,13 +132,16 @@ function answerNews() {
   window.fetch = sample as typeof window.fetch;
 }
 
-function fixtures(kind: OwnerCase): { boot: DeckBoot; port: DeckPort } {
+function fixtures(
+  kind: OwnerCase,
+  quiet = false,
+): { boot: DeckBoot; port: DeckPort } {
   const all = gymsFor(kind).map((w) => ({
     ...w,
     finish: w.finish ?? finishOf(w.id),
   }));
   const failed = kind === 'failed' || kind === 'trap';
-  let items = kind === 'empty' ? [] : all.flatMap(itemsOf);
+  let items = kind === 'empty' || quiet ? [] : all.flatMap(itemsOf);
   const decisions = () => ({
     items: items as unknown as PoPriority[],
     unread: items.filter((d) => !d.read).length,
@@ -194,13 +197,16 @@ function fixtures(kind: OwnerCase): { boot: DeckBoot; port: DeckPort } {
 export function OwnerFixtures({
   kind,
   base,
+  quiet,
   children,
 }: {
+  /** Nothing waits anywhere, so the menu says so too. */
+  quiet?: boolean;
   kind: OwnerCase;
   base: string;
   children: ReactNode;
 }) {
-  const { boot, port } = useMemo(() => fixtures(kind), [kind]);
+  const { boot, port } = useMemo(() => fixtures(kind, quiet), [kind, quiet]);
   if (typeof window !== 'undefined') answerNews();
   return (
     <OwnerDeck boot={boot} port={port} base={base}>

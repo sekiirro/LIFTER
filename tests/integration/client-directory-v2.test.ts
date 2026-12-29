@@ -108,9 +108,9 @@ afterAll(async () => p?.close());
 describe('S91 staff directory projection', () => {
   it('matches the live pg_get_functiondef to the superseding migration', async () => {
     // The package they are on today, also after an upgrade, a renewal or a smaller package. The rest is as
-    // 20270224000000 left it, with the 1,000-row ceiling read_priorities needs.
+    // 20270224000000 left it, with the 1,000-row ceiling read_priorities needs. A sent check-in comes before an unsent one.
     const migration = await readFile(
-      'supabase/migrations/20270330001000_ending_soon_7_days.sql',
+      'supabase/migrations/20270330005100_sent_checkin_first.sql',
       'utf8',
     );
     const match = migration.match(

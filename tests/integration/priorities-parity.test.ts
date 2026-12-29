@@ -42,16 +42,17 @@ it('T005 matches the legacy Cairo approval, payment, directory and alert sources
         and s.role::text='workspace_owner'
       order by s.user_id limit 1`;
     expect(actor?.user_id).toBeTruthy();
+    /* The source of every reader, one function since 20270329001000. */
+    const [readerDefinition] = await tx`
+      select pg_get_functiondef('app_private.wo_priorities_feed(uuid,uuid,boolean)'::regprocedure) as body`;
     await tx`select set_config('request.jwt.claims',${JSON.stringify({ sub: actor!.user_id, role: 'authenticated' })},true)`;
     await tx`set local role authenticated`;
 
-    const [readerDefinition] = await tx`
-      select pg_get_functiondef('public.read_priorities(uuid,jsonb,integer)'::regprocedure) as body`;
     expect(readerDefinition!.body).toContain(
-      "'/payments/'||p.subscription_id::text",
+      "'/payments/' || p.subscription_id::text",
     );
     expect(readerDefinition!.body).toContain(
-      "'?workspace='||p_workspace_id::text||'&client='||p.client_id::text",
+      "'?workspace=' || p_workspace_id::text || '&client=' || p.client_id::text",
     );
     for (const stage of [
       'client_owners_immediate',

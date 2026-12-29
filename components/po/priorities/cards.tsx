@@ -48,7 +48,13 @@ type Of<K extends Item['kind']> = K extends 'registration' | 'overdue'
 /* ------------------------------------------------------------- shared */
 
 /** What scrolls, and what stays. The part that acts is never inside the part that moves. */
-function Frame({ children, foot }: { children: ReactNode; foot: ReactNode }) {
+export function Frame({
+  children,
+  foot,
+}: {
+  children: ReactNode;
+  foot: ReactNode;
+}) {
   return (
     <>
       <div className="ln-scroll">
@@ -154,7 +160,7 @@ function usePicks(item: Item & { rows: Row[] }) {
       if (!picked.length) return setNudge(true);
       running.current = true;
       setBusy(true);
-      await page.settle(
+      await page.settle?.(
         item,
         picked.map((r) => r.id),
         on,
@@ -440,7 +446,7 @@ function RowsFailed({ item }: { item: Item }) {
     >
       <p className="ln-missing" role="status" data-flip>
         <AlertTriangle size={18} aria-hidden />
-        {'rows' in item ? t.rowsFail : t.factsFail}
+        {'rows' in item || 'people' in item ? t.rowsFail : t.factsFail}
       </p>
       <ul className="ln-rows" aria-hidden data-busy={busy || undefined}>
         {Array.from({ length: Math.min(3, countOf(item)) }, (_, i) => (
@@ -552,7 +558,7 @@ function MakeRoom({
           onClick={async () => {
             if (busy) return;
             setBusy(true);
-            await page.seats(room, seat.kind, seat.limit + add);
+            await page.seats?.(room, seat.kind, seat.limit + add);
             setBusy(false);
           }}
         >
@@ -753,7 +759,7 @@ function SeatForm({
             onClick={async () => {
               if (busy) return;
               setBusy(true);
-              await page.seats(item, seat.kind, next);
+              await page.seats?.(item, seat.kind, next);
               setBusy(false);
             }}
           >
@@ -1202,6 +1208,8 @@ function Smaller({ item }: { item: Of<'smaller'> }) {
 export function Card({ item }: { item: Item }) {
   const page = usePriorities();
   if (page.rowsFailed(item.key)) return <RowsFailed item={item} />;
+  const Own = page.plan.Card;
+  if (Own) return <Own item={item} />;
   switch (item.kind) {
     case 'registration':
       return <Registration item={item} />;
@@ -1215,7 +1223,9 @@ export function Card({ item }: { item: Item }) {
       return <Smaller item={item} />;
     case 'fx_pending':
       return <Rate item={item} />;
-    default:
+    case 'release':
       return <Release item={item} />;
+    default:
+      return null;
   }
 }
