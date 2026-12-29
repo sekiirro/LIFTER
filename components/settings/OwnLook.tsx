@@ -20,7 +20,9 @@ import '../po/studio/look.css';
 export type OwnReading = { now: number; look: Look; kept: Kept };
 export type OwnLookPort = LookPort & { read(): Promise<OwnReading | null> };
 
-const mark = (r: OwnReading | null) => JSON.stringify(r?.look.rev ?? null);
+/** Readings that were already shown once. */
+const spent = new WeakSet<Promise<OwnReading | null>>();
+const mark = (r: OwnReading | null) => JSON.stringify(r?.look ?? null);
 const can = (part: string) => OWN_PARTS.has(part);
 
 export function OwnLook({
@@ -56,7 +58,13 @@ export function OwnLook({
   /* The newest question wins. An answer that comes after this workspace was left is dropped with it. */
   const take = useCallback(async (from: Promise<OwnReading | null>) => {
     const n = ++asked.current;
-    const next = await from.catch(() => null);
+    let next: OwnReading | null = null;
+    try {
+      /* Only awaited: what the server streams is a thenable without the rest of a promise. */
+      next = await from;
+    } catch {
+      // Unanswered. The last good answer stays.
+    }
     if (n !== asked.current) return true;
     if (!next) {
       if (!known.current) setStatus('failed');
@@ -69,12 +77,14 @@ export function OwnLook({
     return true;
   }, []);
   useEffect(() => {
-    const open = () => void take(first);
+    /* Back to a page the browser kept: what it was sent with is from before, so it is asked for again. */
+    const open = () => void take(spent.has(first) ? port.read() : first);
     open();
+    spent.add(first);
     return () => {
       asked.current += 1;
     };
-  }, [first, take]);
+  }, [first, port, take]);
 
   /* Back on the page: show what is true now, never while something here is being changed. */
   useEffect(() => {
