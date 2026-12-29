@@ -45,6 +45,7 @@ export default async function Page({
         locale: parseLocale(store.get(LOCALE_COOKIE)?.value),
         role: actor.role,
         workspaceId: workspaceId ?? null,
+        user: actor.userId,
         person: createHash('sha256')
           .update(actor.userId)
           .digest('hex')

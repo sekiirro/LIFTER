@@ -50,6 +50,7 @@ export function Templates({
   library,
   unreadable,
   me,
+  person,
   now,
   locale: initial,
   sharing = false,
@@ -62,6 +63,7 @@ export function Templates({
   unreadable: number;
   /** The signed-in person's own name, for what they save from here. */ me:
     string | null;
+  /** Their id: what is kept in this browser is theirs alone. */ person: string;
   now: number;
   locale: Locale;
   /** Only the platform owner sends templates to other workspaces. */ sharing?: boolean;
@@ -295,6 +297,8 @@ export function Templates({
       api={api}
       retry={() => router.refresh()}
       sendFrom={sharing ? workspaceId : undefined}
+      person={person}
+      gym={workspaceId}
     />
   );
 }

@@ -8,5 +8,5 @@ import { LiveStudio } from './LiveStudio';
 export function OpeningStudio() {
   if (useSearchParams().get('tab') === 'master') return <MasterIntakeOpening />;
   // The Platform Owner is asked for a workspace first; there is no studio to wait for.
-  return <LiveStudio workspaceId="" role="wo" first={null} />;
+  return <LiveStudio workspaceId="" person="" role="wo" first={null} />;
 }

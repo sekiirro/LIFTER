@@ -555,6 +555,9 @@ export default async function ClientDetailsPage({
           target={clientContext}
           kind={tab}
           selected={typeof query?.plan === 'string' ? query.plan : undefined}
+          request={
+            typeof query?.request === 'string' ? query.request : undefined
+          }
           locale={locale}
           clientName={
             [row?.firstName, row?.lastName].filter(Boolean).join(' ') ||

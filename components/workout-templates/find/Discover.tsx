@@ -19,6 +19,7 @@ import {
 import { EXERCISES, INDEX } from '../../workout-lab/data/library';
 import { useDeckContext } from '../../po/deck/context';
 import { DeckDialog, Kbd } from '../../po/deck/shared';
+import { keptFor, readNote, writeNote } from '../../../lib/device/kept';
 import type { Api } from './api';
 import { Assign } from './Assign';
 import { Share } from './Share';
@@ -65,8 +66,7 @@ function Sign() {
 }
 type Note = { text: string; bad?: boolean; undo?: () => void } | null;
 const OURS = ['c', 'q', 'selected', 'with', 'day'];
-const KEPT = 'lifter.wt.place',
-  RECENT = 'lifter.wt.recent';
+const KEPT = 'lifter.wt.place';
 const ROW = 78,
   PAGE = 60;
 const store = {
@@ -163,6 +163,8 @@ export function Discover({
   said,
   unread = 0,
   sendFrom,
+  person = '',
+  gym = '',
 }: {
   /** null while they are on their way. */ records: Rec[] | null;
   failed?: boolean;
@@ -180,7 +182,11 @@ export function Discover({
   said?: string;
   /** Saved, and in a form this version cannot open. */ unread?: number;
   /** The workspace whose templates may be sent to others. Only the platform owner sends. */ sendFrom?: string;
+  /** Who is signed in, and where: their last searches are kept for them alone. Without a person nothing is kept. */
+  person?: string;
+  gym?: string;
 }) {
+  const recent = `program-searches:${gym}`;
   const t = sayOf(l),
     w = wordsOf(l);
   const [all, indexed] = useFacts(records, l);
@@ -265,13 +271,14 @@ export function Discover({
       kept && (use !== window.location.search || kept.search === use)
         ? kept.top
         : 0;
-    setRecents(JSON.parse(store.get(RECENT, localStorage) ?? '[]') as string[]);
+    keptFor(person);
+    setRecents(JSON.parse(readNote(person, recent) ?? '[]') as string[]);
     known.current = true;
     root.current!.dataset.ready = '';
     const back = () => readAddress(window.location.search);
     window.addEventListener('popstate', back);
     return () => window.removeEventListener('popstate', back);
-  }, [readAddress]);
+  }, [readAddress, person, recent]);
   useEffect(() => {
     if (!known.current) return;
     const at = setTimeout(() => {
@@ -394,11 +401,11 @@ export function Discover({
       if (got.length > 1 || said.length > 8)
         setRecents((r) => {
           const next = [said, ...r.filter((x) => x !== said)].slice(0, 5);
-          store.set(RECENT, JSON.stringify(next), localStorage);
+          writeNote(person, recent, JSON.stringify(next));
           return next;
         });
     },
-    [lex, conds, change],
+    [lex, conds, change, person, recent],
   );
   const askFor = useCallback(
     (c: Cond, on: boolean) => {
@@ -716,10 +723,7 @@ export function Discover({
               people,
             }}
             left={found.length}
-            forget={() => (
-              setRecents([]),
-              store.set(RECENT, '[]', localStorage)
-            )}
+            forget={() => (setRecents([]), writeNote(person, recent, '[]'))}
             onPreview={setPreview}
             onOpen={(id) => {
               if (!found.some((x) => x.f.p.id === id)) change([]);

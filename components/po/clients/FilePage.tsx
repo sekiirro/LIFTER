@@ -129,6 +129,9 @@ export async function FilePage({
               target={{ workspaceId: ws, clientId: id }}
               kind={tab}
               selected={typeof query.plan === 'string' ? query.plan : undefined}
+              request={
+                typeof query.request === 'string' ? query.request : undefined
+              }
               locale={locale}
               clientName={name}
               carry={`${list ? `&list=${encodeURIComponent(list)}` : ''}${from ? `&from=${from}` : ''}`}

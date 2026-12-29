@@ -53,7 +53,7 @@ export async function loadLabResources(workspaceId: string, known?: string) {
     readCoachSettings(workspaceId),
     readCoachPresets(),
   ]);
-  return { catalogue, memory, settings, presets };
+  return { person: ok.actor.userId, catalogue, memory, settings, presets };
 }
 
 /** One recorded read of the client's answers. */

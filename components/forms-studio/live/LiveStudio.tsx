@@ -72,11 +72,13 @@ export function readyToPublish(form: StudioForm): StaffFormDraft {
 
 export function LiveStudio({
   workspaceId,
+  person,
   role,
   first,
   phoneStyle,
 }: {
   workspaceId: string;
+  person: string;
   role: StudioRole;
   /** Null while the page is still opening. */
   first: StudioFirst | null;
@@ -86,6 +88,7 @@ export function LiveStudio({
     <LiveScope
       key={workspaceId}
       workspaceId={workspaceId}
+      person={person}
       role={role}
       first={first}
       phoneStyle={phoneStyle}
@@ -97,6 +100,7 @@ export function LiveStudio({
 
 function LiveScope({
   workspaceId,
+  person,
   role,
   first,
   phoneStyle,
@@ -1025,6 +1029,7 @@ function LiveScope({
     masterIntake:
       role === 'po' ? `/forms?workspace=${workspaceId}&tab=master` : null,
     markSeen,
+    person,
     preview: `/form-preview/${workspaceId}`,
     phoneStyle,
   };

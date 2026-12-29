@@ -291,6 +291,7 @@ export function SampleStudio({
     asleep: () => false,
     masterIntake: null,
     markSeen,
+    person: 'sample',
     preview: PREVIEW,
   };
   return (
