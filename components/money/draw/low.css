@@ -87,7 +87,8 @@
 }
 .lo-two > div {
   display: grid;
-  grid-template: 'label amount' auto 'bar bar' auto / 1fr auto;
+  grid-template: 'label amount' auto 'bar bar' auto / minmax(0, 1fr) auto;
+  column-gap: 8px;
   align-items: baseline;
 }
 .lo-two dt {
@@ -120,8 +121,8 @@
   inline-size: calc(var(--in) * var(--day));
   background: repeating-linear-gradient(
     90deg,
-    color-mix(in srgb, var(--label) 72%, transparent) 0 3px,
-    transparent 3px var(--day)
+    color-mix(in srgb, var(--label) 72%, transparent) 0 calc(var(--day) * 0.6),
+    transparent calc(var(--day) * 0.6) var(--day)
   );
   content: '';
 }
@@ -390,20 +391,29 @@
   margin-inline: -8px;
 }
 .mn[data-room~='620'] .lo-steps button[data-row] {
-  grid-template: 'name sum go' 26px 'track track track' 18px / 1fr auto 15px;
-  gap: 0 12px;
+  grid-template: 'name sum go' 26px 'track track track' 18px / minmax(
+      0,
+      1fr
+    ) auto 15px;
+  gap: 0 8px;
   min-block-size: 54px;
   padding: 6px 8px;
 }
 .mn[data-room~='620'] .lo-steps button[data-row] > bdi {
   grid-area: name;
+  /* A Latin name at its own size in both languages; one too long for the row ends in dots, not under the amount. */
+  max-inline-size: 100%;
+  font-size: 13px;
+  letter-spacing: 0;
   background: var(--card);
   justify-self: start;
-  padding-inline-end: 6px;
+  padding-inline-end: 4px;
   z-index: 1;
 }
 .mn[data-room~='620'] .lo-steps button[data-row] > b {
   grid-area: sum;
+  font-size: 16px;
+  letter-spacing: 0;
   z-index: 1;
   padding-inline-start: 6px;
   background: var(--card);
@@ -499,7 +509,12 @@
 }
 
 .mn[data-room~='620'] .lo-ruler {
-  --day: 3.4px;
+  --day: 2.6px;
+}
+@media (max-width: 379px) {
+  .mn[data-room~='620'] .lo-ruler {
+    display: none;
+  }
 }
 /* The payments fill the card: every row has the same share of its height. */
 .lo-more .pa {
