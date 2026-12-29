@@ -1717,8 +1717,8 @@
   outline: var(--focus-width) solid var(--ring);
   outline-offset: 2px;
 }
-.wd-pick [data-none],
-.wd-pick [data-none] small {
+.wd-pick [data-none]:not([aria-pressed='true']),
+.wd-pick [data-none]:not([aria-pressed='true']) small {
   color: var(--quiet);
 }
 .wd-pick [data-none] :is(span),

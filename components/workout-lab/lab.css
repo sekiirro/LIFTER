@@ -3344,16 +3344,14 @@ html[dir='rtl']::view-transition-new(ec-sheet) {
 ::view-transition-new(ec-sheet) {
   animation: none;
 }
+/* The page as it was stays whole under the new one, which comes in over it: the desk is never seen empty. */
 html[data-ec-morph]::view-transition-old(root) {
-  animation: ec-morph-out 130ms ease both;
+  animation: none;
+  mix-blend-mode: normal;
 }
 html[data-ec-morph]::view-transition-new(root) {
-  animation: ec-morph-in 220ms ease 60ms both;
-}
-@keyframes ec-morph-out {
-  to {
-    opacity: 0;
-  }
+  animation: ec-morph-in 200ms ease both;
+  mix-blend-mode: normal;
 }
 @keyframes ec-morph-in {
   from {

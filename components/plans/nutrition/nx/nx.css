@@ -227,11 +227,14 @@ html[dir='rtl']::view-transition-new(nx-sheet) {
 ::view-transition-new(nx-solo) {
   animation: nx-drop 260ms var(--ease, ease) 80ms both;
 }
+/* The page as it was stays whole under the new one, which comes in over it: the desk is never seen empty. */
 html[data-nx-morph]::view-transition-old(root) {
-  animation: nx-out 130ms ease both;
+  animation: none;
+  mix-blend-mode: normal;
 }
 html[data-nx-morph]::view-transition-new(root) {
-  animation: nx-in 220ms ease 60ms both;
+  animation: nx-in 200ms ease both;
+  mix-blend-mode: normal;
 }
 @keyframes nx-out {
   to {
