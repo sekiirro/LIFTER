@@ -10,6 +10,10 @@ const KEPT = 'lifter.kept:';
 const HERE = 'lifter.kept-for';
 /** Names from before anything was kept under a person. */
 const OLD = ['fs-questions', 'lifter.wt.recent'];
+/** Written by other pages, and only a convenience: clients a coach opened last (names), each under a person's id. */
+const RECENT = 'lifter.tp.recent.';
+/** The clients ticked in the list, in this tab. It does not say whose they are. */
+const TICKED = 'clients:ticked';
 
 /** Whom this tab opened for. A tab left open by someone who signed out does not become theirs again by itself. */
 let opened: string | null = null;
@@ -48,12 +52,19 @@ function dropLists(goes: (key: string) => boolean): Promise<void> {
   });
 }
 
-function dropNotes(goes: (key: string) => boolean) {
+function dropNotes(goes: (person: string) => boolean) {
   const keys = attempt(() => Object.keys(window.localStorage)) ?? [];
   for (const key of keys)
-    if (OLD.includes(key) || (key.startsWith(KEPT) && goes(key)))
+    if (
+      OLD.includes(key) ||
+      (key.startsWith(KEPT) && goes(key.slice(KEPT.length).split(':')[0]!)) ||
+      (key.startsWith(RECENT) && goes(key.slice(RECENT.length).split('.')[0]!))
+    )
       attempt(() => window.localStorage.removeItem(key));
 }
+
+const dropTicked = () =>
+  attempt(() => window.sessionStorage.removeItem(TICKED));
 
 const under = (person: string) => `${person}:`;
 
@@ -71,8 +82,10 @@ export function keptFor(person: string): void {
   if (typeof window === 'undefined' || !person) return;
   if (opened !== person) {
     opened = person;
+    const before = attempt(() => window.localStorage.getItem(HERE));
+    if (before && before !== person) dropTicked();
     attempt(() => window.localStorage.setItem(HERE, person));
-    dropNotes((key) => !key.startsWith(KEPT + under(person)));
+    dropNotes((whose) => whose !== person);
     void dropLists((key) => !key.startsWith(under(person)));
   }
 }
@@ -96,5 +109,6 @@ export function forgetKept(): Promise<void> {
   opened = null;
   attempt(() => window.localStorage.removeItem(HERE));
   dropNotes(() => true);
+  dropTicked();
   return dropLists(() => true);
 }
