@@ -5,7 +5,9 @@
   --side: 20px;
   --round: var(--radius-3xl);
   /* A gym in its own frame is lit in its own colour. On the platform a row brings one of LIFTER's finishes. */
-  --ws-glow: var(--gym-glow, var(--tint-fill));
+  /* Warm colours turn brown on a dark card, so a gym's light is quieter: the money carries it, the card stays neutral. */
+  --gym-lamp: color-mix(in oklab, var(--gym-glow) 55%, var(--card));
+  --ws-glow: var(--gym-lamp, var(--tint-fill));
   --ws-accent: var(--gym-data, var(--tint-fill));
 }
 .ar-mark {
@@ -342,6 +344,11 @@ button.ar-row[aria-expanded='false']:active::before {
 .ar-steps {
   animation: ar-fade 160ms 90ms ease-out backwards;
 }
+@keyframes ar-noted {
+  from {
+    opacity: 0.4;
+  }
+}
 @keyframes ar-fade {
   from {
     opacity: 0;
@@ -386,7 +393,7 @@ button.ar-row[aria-expanded='false']:active::before {
 }
 /* The record is on its way in as soon as what was decided leaves, so the card is never empty between them. */
 .ar-done :is(.ar-who, .ar-then) {
-  animation: ar-fade 150ms ease-out backwards;
+  animation: ar-noted 150ms ease-out backwards;
 }
 /* The seal that came down on the button, now on the record. */
 .ar-seal .hd-seal {
@@ -459,7 +466,8 @@ button.ar-row[aria-expanded='false']:active::before {
 /* One card, one light. It has the workspace's own colour and the money carries it, so where it glows is where to look. */
 .ar-amb {
   position: absolute;
-  inset-block: calc(-1 * var(--line, 52px)) 0;
+  /* While the card still closes on something shorter, the light reaches as far as the card does. */
+  inset-block: calc(-1 * var(--line, 52px)) calc(-1 * var(--more, 0px));
   inset-inline: 0;
   z-index: -1;
   overflow: hidden;
