@@ -45,6 +45,12 @@ export function Pop({
     const el = ref.current,
       a = at.current;
     if (!open || !el || !a) return;
+    /* Longer than its place: the last visible one fades, until the end is reached. */
+    const more = () =>
+      el.toggleAttribute(
+        'data-more',
+        el.scrollHeight - el.clientHeight - el.scrollTop > 8,
+      );
     const place = () => {
       const r = a.getBoundingClientRect(),
         w = Math.min(Math.max(r.width, wide), innerWidth - 16),
@@ -68,6 +74,7 @@ export function Pop({
       el.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, out ? other : first))}px`;
       el.style.top = up ? 'auto' : `${r.bottom + 6}px`;
       el.style.bottom = up ? `${innerHeight - r.top + 6}px` : 'auto';
+      more();
       return up;
     };
     el.showPopover();
@@ -103,9 +110,11 @@ export function Pop({
     };
     el.addEventListener('beforetoggle', gone);
     window.addEventListener('resize', place);
+    el.addEventListener('scroll', more);
     return () => {
       el.removeEventListener('beforetoggle', gone);
       window.removeEventListener('resize', place);
+      el.removeEventListener('scroll', more);
       const mine = el.contains(document.activeElement);
       if (el.matches(':popover-open')) el.hidePopover();
       if (mine) a.focus({ preventScroll: true });

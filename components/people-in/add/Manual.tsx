@@ -670,6 +670,27 @@ export function Manual({
     </div>
   );
 
+  /* On a phone what has happened comes first once it is saved: everything goes to its new place instead of jumping. */
+  const review = useRef<HTMLDivElement>(null);
+  const stood = useRef<number[]>([]);
+  useLayoutEffect(() => {
+    const all = [...(review.current?.children ?? [])] as HTMLElement[];
+    const now = all.map((el) => el.offsetTop);
+    if (saved && !calm() && stood.current.length === all.length) {
+      review.current!.closest('.ad-scroll')?.scrollTo({ top: 0 });
+      all.forEach((el, i) => {
+        const by = stood.current[i]! - now[i]!;
+        if (Math.abs(by) > 2)
+          play(
+            el,
+            [{ transform: `translateY(${by}px)` }, { transform: 'none' }],
+            { duration: 460, easing: GLIDE },
+          );
+      });
+    }
+    stood.current = now;
+  }, [saved, step]);
+
   const parts = draft.plan.parts;
   const o = draft.offer;
   const two = (
@@ -718,7 +739,7 @@ export function Manual({
     </div>
   );
   const three = o ? (
-    <div className="ad-review">
+    <div ref={review} className="ad-review" data-saved={saved || undefined}>
       <section aria-labelledby={`${uid}a`}>
         <header>
           <h3 id={`${uid}a`}>{t.m.client}</h3>

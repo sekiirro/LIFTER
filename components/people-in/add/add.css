@@ -545,6 +545,7 @@ html:has(dialog.ad[open]) {
 }
 .ad-seal .ad-tick {
   margin: 0;
+  color: inherit;
   opacity: 1;
 }
 .ad-seal .ad-tick path {
@@ -745,6 +746,16 @@ html:has(dialog.ad[open]) {
   background: var(--over);
   color: var(--label);
   font: var(--t-body);
+}
+.ad-pop[data-more]::after {
+  content: '';
+  position: sticky;
+  inset-block-end: -6px;
+  display: block;
+  block-size: 36px;
+  margin: -36px -6px -6px;
+  background: linear-gradient(to top, var(--over), transparent);
+  pointer-events: none;
 }
 .ad-find {
   position: sticky;
@@ -2063,6 +2074,9 @@ html:has(dialog.ad[open]) {
     gap: 14px;
   }
   .ad-lit {
+    order: -1;
+  }
+  .ad-review[data-saved] .ad-moments {
     order: -1;
   }
   .ad-moments {

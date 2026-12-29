@@ -264,7 +264,7 @@ export function unfold(
     into ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }],
     {
       /* The colour belongs to the button: it is gone before the surface is large, and back only when it is small again. */
-      duration: ms * (into ? 0.42 : 0.45),
+      duration: ms * (into ? 0.34 : 0.45),
       delay: into ? 0 : 50 + ms * 0.3,
       easing: into ? 'ease-out' : 'ease-in',
       fill: 'both',
