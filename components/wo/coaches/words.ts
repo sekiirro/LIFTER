@@ -97,7 +97,7 @@ const AR = {
   person: (name: string) => ([...name].length === 1 ? `العميل ${name}` : name),
   carry: (n: number, h: number) =>
     `${ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')}، أقدمها من ${AR.wait(h)}`,
-  free: 'مخلّص كل اللي عنده',
+  free: 'مفيش حاجة مستنية',
   count: (n: number) =>
     n ? ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة') : 'مفيش',
   calmAll: 'مفيش حاجة مستنية عند المدربين',
@@ -129,8 +129,7 @@ const AR = {
   file: 'افتح ملف العميل',
   done: (n: number) =>
     `${ar(n, 'متابعة واحدة', 'متابعتين', 'متابعات', 'متابعة')} اتراجعت`,
-  clear: (n: number) =>
-    `كل المتابعات اللي وصلت اتراجعت. ${n ? `${ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} لسه ماجاش ميعادهم.` : ''}`,
+  clear: 'مفيش متابعات مستنية مراجعة',
   last: 'آخر مركز في الشهر ده',
   outT: 'برّه الترتيب',
   outWhy: {
@@ -297,8 +296,7 @@ const EN: Words = {
   back: (who) => `Back to ${iso(who)} in Team`,
   file: 'Open client file',
   done: (n) => `${n} reviewed`,
-  clear: (n) =>
-    `Every check-in that arrived has been reviewed. ${n ? `${en(n, 'client is', 'clients are')} not due yet.` : ''}`,
+  clear: 'No check-ins are waiting for review',
   last: 'The last place of this month',
   outT: 'Not ranked',
   outWhy: {

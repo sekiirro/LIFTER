@@ -323,7 +323,7 @@ export function Lanes() {
           ) : null
         }
       >
-        {work.unsent || !all.n ? <span>{t.unsent(work.unsent)}</span> : null}
+        {work.unsent ? <span>{t.unsent(work.unsent)}</span> : null}
         {reviewed ? <span>{t.done(reviewed)}</span> : null}
       </Head>
       {told ? (
@@ -372,7 +372,7 @@ export function Lanes() {
           {all.n ? (
             <Ratio n={all.n} late={all.late} />
           ) : (
-            <p className="gla-clear">{t.clear(work.unsent)}</p>
+            <p className="gla-clear">{t.clear}</p>
           )}
           <nav
             ref={strip}
