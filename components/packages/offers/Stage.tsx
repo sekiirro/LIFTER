@@ -57,7 +57,17 @@ function Place({
             <bdi>{level}</bdi> {length}
           </h2>
           <p>
-            {hand ? t.linkIs : t.heldTo}
+            {hand ? (
+              t.linkIs
+            ) : (
+              <>
+                <span className="of-role">{t.heldTo}</span>
+                {/* On a phone the whole line is the button, so the line says what it does. */}
+                <span className="of-do" aria-hidden>
+                  {t.makeIt}
+                </span>
+              </>
+            )}
             {o.name !== level ? `${t.comma} ${o.name}` : null}
           </p>
         </div>

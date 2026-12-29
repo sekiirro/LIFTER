@@ -321,7 +321,8 @@
   font: var(--t-link);
 }
 
-.of-also {
+.of-also,
+.of-do {
   display: none;
 }
 /* ---- a package with two prices: both stand here, the lit one goes into the link */
@@ -1256,5 +1257,15 @@
   /* The private card stands where the sentence was, so none of it shows around the corners. */
   .of-head:has(.of-secret) ~ .of-talk .of-say {
     opacity: 0;
+  }
+}
+@media (max-width: 799px) {
+  .of-role {
+    display: none;
+  }
+  .of-do {
+    display: inline;
+    color: var(--label);
+    font-weight: 600;
   }
 }
