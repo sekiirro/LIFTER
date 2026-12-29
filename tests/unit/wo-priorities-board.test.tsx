@@ -223,8 +223,11 @@ const board = (names: string[], more: Partial<Board> = {}): Board => ({
   ...more,
 });
 const seen = { page: null as unknown as Priorities };
+const keep = (now: Priorities) => {
+  seen.page = now;
+};
 const Look = () => {
-  seen.page = usePriorities();
+  keep(usePriorities());
   return null;
 };
 const names = () =>
