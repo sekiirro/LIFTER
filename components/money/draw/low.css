@@ -17,6 +17,7 @@
 }
 .lo-said {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 2px;
 }
@@ -519,4 +520,7 @@
 }
 .mn[data-room~='760'] .lo-more .pa-list {
   grid-auto-rows: auto;
+}
+.mn[data-room~='300'] .lo-ruler {
+  display: none;
 }

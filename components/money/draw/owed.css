@@ -135,8 +135,8 @@
 }
 /* The chosen part stands on the list it opens. */
 .ow-tabs [aria-selected='true'] {
-  background: color-mix(in srgb, var(--label) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 26%, transparent);
+  background: color-mix(in srgb, var(--label) 3%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 34%, transparent);
 }
 .ow-tabs button:not([aria-selected='true'], [data-on]) b {
   opacity: 0.72;
