@@ -1,6 +1,21 @@
 /* Adding people, over the Clients list. Type: LIFTER v5 roles (RC2 candidates) as local properties. Light and movement are Frame's
    family for a gym; under the Platform Owner, where it isn't published, the tint stands in. */
 dialog.ad {
+  /* A name in the other script is drawn in the same family. */
+  --font-latin:
+    'SF Pro', 'SF Arabic', 'SF Pro Fallback', -apple-system, system-ui,
+    'Segoe UI', sans-serif;
+  --font-sans: var(--font-latin);
+  --t-lead: 400 17px/26px var(--font-sans);
+  --t-row: 500 14.5px/20px var(--font-sans);
+  --t-seg: 550 14px/19px var(--font-sans);
+  --t-err: 550 13px/19px var(--font-sans);
+  --t-kpi: 700 30px/34px var(--font-sans);
+  --raised: light-dark(
+    var(--bg-grouped-secondary),
+    color-mix(in srgb, var(--label) 9%, var(--bg-grouped-secondary))
+  );
+  --dir: 1;
   --t-tab: 550 14px/19px var(--font-sans);
   --t-label: 600 14px/19px var(--font-sans);
   --t-help: 400 14px/20px var(--font-sans);
@@ -57,12 +72,12 @@ dialog.ad {
   --pad: 32px;
   position: fixed;
   /* Held by its top edge: what changes below never moves what is above. */
-  inset: max(24px, calc(50dvh - 350px)) 0 auto;
+  inset: max(24px, calc(50dvh - 390px)) 0 auto;
   display: none;
   grid-template-rows: auto minmax(0, 1fr);
   inline-size: min(720px, 100vw - 48px);
   block-size: fit-content;
-  max-block-size: calc(100dvh - max(24px, calc(50dvh - 350px)) - 24px);
+  max-block-size: calc(100dvh - max(24px, calc(50dvh - 390px)) - 24px);
   max-inline-size: none;
   margin: 0 auto;
   padding: 0;
@@ -78,6 +93,13 @@ dialog.ad {
   overscroll-behavior: contain;
 }
 dialog.ad:lang(ar) {
+  --font-sans: var(--font-arabic);
+  --t-lead: 400 19px/32px var(--font-sans);
+  --t-row: 500 16.5px/26px var(--font-sans);
+  --t-seg: 550 16px/25px var(--font-sans);
+  --t-err: 550 15px/25px var(--font-sans);
+  --t-kpi: 700 31px/40px var(--font-sans);
+  --dir: -1;
   --t-tab: 550 16px/25px var(--font-sans);
   --t-label: 600 15px/23px var(--font-sans);
   --t-help: 400 15px/23px var(--font-sans);
@@ -150,14 +172,15 @@ html:has(dialog.ad[open]) {
   overflow: hidden;
 }
 
-.ad :where(h1, h2, h3, p, ul, ol, li, dl, dd, dt, small, header, footer) {
+:where(.ad)
+  :where(h1, h2, h3, p, ul, ol, li, dl, dd, dt, small, header, footer) {
   min-inline-size: 0;
   margin: 0;
   padding: 0;
   list-style: none;
   font: inherit;
 }
-.ad :where(button, input, a) {
+:where(.ad) :where(button, input, a) {
   border: 0;
   outline: none;
   background: none;
@@ -166,7 +189,7 @@ html:has(dialog.ad[open]) {
   text-align: start;
   text-decoration: none;
 }
-.ad :where(button, a, label) {
+:where(.ad) :where(button, a, label) {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -175,13 +198,17 @@ html:has(dialog.ad[open]) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-.ad :where(input[type='radio']) {
+:where(.ad) :where(input[type='radio']) {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
-.ad :where(svg) {
+:where(.ad) :where(svg) {
   flex: none;
+}
+/* The box around it shows where the writing goes. */
+.ad :is(.ad-in, .ad-find) input:focus-visible {
+  outline: none;
 }
 .ad ::placeholder {
   color: color-mix(in srgb, var(--label) 52%, var(--card));
@@ -192,6 +219,15 @@ html:has(dialog.ad[open]) {
 }
 .ad :where(bdi, [dir='ltr']) {
   font-variant-numeric: tabular-nums;
+}
+/* A name keeps its own direction and stands where the page begins. */
+.ad :where(bdi, b, strong, input)[dir='auto'],
+.ad-row bdi {
+  text-align: left;
+}
+.ad:lang(ar) :where(bdi, b, strong, input)[dir='auto'],
+.ad:lang(ar) .ad-row bdi {
+  text-align: right;
 }
 .ad-fly {
   position: fixed;
@@ -373,7 +409,7 @@ html:has(dialog.ad[open]) {
   gap: 14px;
 }
 .ad-rail li:not(:first-child) {
-  flex: 1;
+  flex: 1 1 auto;
 }
 /* The line to a step is drawn when the step is reached. */
 .ad-rail li:not(:first-child)::before {
@@ -490,7 +526,7 @@ html:has(dialog.ad[open]) {
 .ad-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 25px 18px;
+  gap: 29px 18px;
 }
 .ad-field {
   position: relative;
