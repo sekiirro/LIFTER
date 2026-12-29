@@ -77,7 +77,9 @@ export function LiveClient({
     now.current = c;
   });
   const { ws, id } = first,
-    keys = useRef(new Map<string, string>());
+    keys = useRef(new Map<string, string>()),
+    /* A renewal nobody answered for. Until there is an answer every press goes out as that one did: the server gives back the first receipt, or says it is stale. */
+    held = useRef<{ subscription: string; revision: number } | null>(null);
 
   const port = useMemo<Port>(() => {
     const t = { ws, id };
@@ -96,7 +98,9 @@ export function LiveClient({
         ? freezeClientAction(t, what, {
             subscription: s.id,
             revision: s.freezeRev,
-            key: key(`${what}:${more.days ?? more.freeze}:${s.freezeRev}`),
+            key: key(
+              `${what}:${s.id}:${more.days ?? more.freeze}:${s.freezeRev}`,
+            ),
             ...more,
           })
         : Promise.resolve<Done>({ ok: false, why: 'refused' });
@@ -109,16 +113,24 @@ export function LiveClient({
       freeze: (days) => freeze('apply', { days }),
       stopFreeze: (f) => freeze('stop', { freeze: f }),
       undoFreeze: (f) => freeze('remove', { freeze: f }),
-      renew: (offer) => {
+      renew: async (offer) => {
         const s = now.current.sub;
-        return s?.known
-          ? renewClientAction(t, {
-              subscription: s.id,
-              revision: s.renewRev,
-              key: key(`renew:${offer}:${s.renewRev}`),
-              offer,
-            })
-          : Promise.resolve<Done>({ ok: false, why: 'refused' });
+        if (!s?.known) return { ok: false, why: 'refused' };
+        const at =
+          held.current?.subscription === s.id
+            ? held.current
+            : { subscription: s.id, revision: s.renewRev };
+        held.current = at;
+        const done = await renewClientAction(t, {
+          subscription: at.subscription,
+          revision: at.revision,
+          key: key(`renew:${s.id}:${offer}:${at.revision}`),
+          offer,
+        });
+        /* `failed` also stands for a database that did not answer, so it settles nothing. */
+        if (done.ok || !['unsure', 'failed'].includes(done.why))
+          held.current = null;
+        return done;
       },
       smaller: (on) => {
         const s = now.current.sub;
@@ -131,6 +143,7 @@ export function LiveClient({
         if (!s?.known) return { ok: false, why: 'refused' };
         const intent = JSON.stringify([
             'smaller',
+            s.id,
             o.id,
             o.minor,
             s.renewRev,
@@ -192,6 +205,7 @@ export function LiveClient({
   }, [port]);
   const act = useCallback(
     async (what: () => Promise<Done>): Promise<Done> => {
+      sessionStorage.setItem(`clients:pressed:${id}`, `${now.current.now}`);
       const done = await what().catch((): Done => ({
         ok: false,
         why: 'unsure',
@@ -206,8 +220,13 @@ export function LiveClient({
       }
       return done;
     },
-    [again],
+    [again, id],
   );
+  /* The browser's Back can bring the page as it was before something was pressed here. Then it is read again at once. Both times are the server's. */
+  useEffect(() => {
+    const pressed = Number(sessionStorage.getItem(`clients:pressed:${id}`));
+    if (pressed && first.now <= pressed) void again();
+  }, [again, first.now, id]);
   const seen = useRef(0);
   /* Time goes on while the page is open: a review clock that stood still would lie. */
   useEffect(() => {
