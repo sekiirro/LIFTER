@@ -2,15 +2,14 @@ import { Wallet } from 'lucide-react';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { requireActor } from '../../../../../lib/auth/actor';
 import { roleHasCapability } from '../../../../../lib/auth/capabilities';
 import { createSessionClient } from '../../../../../lib/supabase/server';
 import { ensureRequestedWorkspace } from '../../../../../lib/workspaces/switcher';
-import {
-  readWorkspacePaymentQueue,
-  readWorkspacePaymentsLedgerPage,
-} from '../../../../../lib/registration-approval/read';
-import { PaymentsBoard } from '../../../../../components/payments-wo/PaymentsBoard';
+import { readWorkspacePaymentQueue } from '../../../../../lib/registration-approval/read';
+import { MoneyWaiting } from '../../../../../components/money/draw/States';
+import { OwnerMoney } from '../../../../../components/money/OwnerMoney';
 import {
   LOCALE_COOKIE,
   parseLocale,
@@ -33,11 +32,6 @@ const mainClass =
 const link =
   'inline-flex min-h-11 items-center text-subheadline font-medium text-[var(--tint-text)]';
 
-/** Shared route-eligibility predicate for /revenue (AR-P13W-6; matches app/(app)/revenue/page.tsx). */
-function canAccessRevenue(role: string | null | undefined): boolean {
-  return role === 'workspace_owner';
-}
-
 const VALID_FILTERS = new Set<PaymentQueueFilter>([
   'all',
   'installment',
@@ -46,7 +40,7 @@ const VALID_FILTERS = new Set<PaymentQueueFilter>([
   'notApproved',
 ]);
 
-/** Payments: a workspace owner's ledger and the queue for Sales. Trainer is denied by FR-031. */
+/** Payments: a gym owner's own page and the queue for Sales. Trainer is denied by FR-031. */
 export default async function PaymentsPage({
   searchParams,
 }: {
@@ -61,7 +55,12 @@ export default async function PaymentsPage({
     notFound();
   /* The layout draws Payments for the platform owner. */
   if (actor.role === 'platform_owner') return null;
-  const canOpenRevenue = canAccessRevenue(actor.role);
+  if (actor.role === 'workspace_owner')
+    return (
+      <Suspense fallback={<MoneyWaiting page="payments" />}>
+        <OwnerMoney actor={actor} query={await searchParams} page="payments" />
+      </Suspense>
+    );
   const store = await cookies();
   const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
   const m = getMessages(locale);
@@ -72,32 +71,17 @@ export default async function PaymentsPage({
     actor,
     requested,
   );
-  const selected = requested;
   const main = (children: React.ReactNode, actions?: React.ReactNode) => (
     <main className={mainClass}>
       <PageHeader
         icon={<Wallet />}
         title={m['s93.pay.title']}
         subtitle={m['s93.pay.subtitle']}
-        actions={
-          <>
-            {canOpenRevenue && (
-              <Link
-                className={link}
-                href={`/revenue${typeof selected === 'string' ? `?workspace=${encodeURIComponent(selected)}` : ''}`}
-              >
-                {m['wo.revenue']}
-              </Link>
-            )}
-            {actions}
-          </>
-        }
+        actions={<>{actions}</>}
       />
       {children}
     </main>
   );
-  if (!workspaces && actor.role === 'workspace_owner')
-    throw new Error('payment_queue_unavailable');
   if (!workspaces)
     return main(
       <Alert tone="error" title={m['registrationApproval.unavailable']} />,
@@ -118,31 +102,6 @@ export default async function PaymentsPage({
     VALID_FILTERS.has(query.status as PaymentQueueFilter)
       ? (query.status as PaymentQueueFilter)
       : 'all';
-  // Workspace Owner: server-paginated ledger (<30 KiB initial RSC payload; F16 optimization).
-  if (actor.role === 'workspace_owner') {
-    const overdueOnly = query.status === 'overdue';
-    const initialPage = await readWorkspacePaymentsLedgerPage({
-      workspaceId,
-      tab: initialFilter,
-      quick: overdueOnly ? 'overdue' : null,
-      page: 1,
-      pageSize: 20,
-    });
-    if (!initialPage) throw new Error('payment_queue_unavailable');
-    return (
-      <PaymentsBoard
-        key={`${workspaceId}:${overdueOnly}`}
-        today={initialPage.today}
-        rows={initialPage.rows}
-        initialPage={initialPage}
-        workspaces={workspaces}
-        workspaceId={workspaceId}
-        initialTab={initialFilter}
-        overdueOnly={overdueOnly}
-        locale={locale}
-      />
-    );
-  }
   const result = await readWorkspacePaymentQueue({
     workspaceId,
     cursorId: cursor ?? null,
@@ -174,7 +133,7 @@ export default async function PaymentsPage({
         workspaceId={workspaceId}
         messages={m}
         locale={locale}
-        canOpenRevenue={canOpenRevenue}
+        canOpenRevenue={false}
         initialFilter={initialFilter}
       />
       {(cursor || nextCursor) && (

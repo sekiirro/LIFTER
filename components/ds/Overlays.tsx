@@ -22,6 +22,9 @@ const MenuDirContext = createContext<'ltr' | 'rtl' | undefined>(undefined);
 /* Popover / menu surface: solid, one floating shadow, hairline ring. No blur, no glass. */
 export const Popover = RadixPopover.Root;
 export const PopoverTrigger = RadixPopover.Trigger;
+/** Inside a modal dialog a popover has to belong to it, or it opens behind it. Without a host it goes to the page, as before. */
+const PopoverHostContext = createContext<HTMLElement | null>(null);
+export const PopoverHost = PopoverHostContext.Provider;
 
 type AccessibleLabelProps =
   | { 'aria-label': string; 'aria-labelledby'?: string }
@@ -36,8 +39,9 @@ export function PopoverContent({
 }: ComponentProps<typeof RadixPopover.Content> & AccessibleLabelProps) {
   const { locale } = useLocaleMessages();
   const resolvedDir = dir ?? (locale === 'ar' ? 'rtl' : 'ltr');
+  const host = useContext(PopoverHostContext);
   return (
-    <RadixPopover.Portal>
+    <RadixPopover.Portal container={host ?? undefined}>
       <RadixPopover.Content
         sideOffset={sideOffset}
         dir={resolvedDir}

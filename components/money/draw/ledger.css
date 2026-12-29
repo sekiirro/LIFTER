@@ -1,0 +1,386 @@
+/* ---- the page of all payments */
+.le-sub {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.le-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  align-items: start;
+  gap: 18px;
+  padding: 22px 28px 16px;
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.le-sum {
+  display: grid;
+  justify-items: start;
+}
+.le-sum span {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.le-sum b {
+  font: 700 52px/60px var(--font-sans);
+  letter-spacing: -1px;
+}
+.le-sum small {
+  font: 600 18px/1 var(--font-sans);
+  letter-spacing: 0;
+}
+.le-top .ow-bar {
+  block-size: 58px;
+}
+.le-top .ow-tabs b {
+  font-size: 24px;
+}
+.le-two {
+  position: absolute;
+  inset-block-start: 20px;
+  inset-inline-end: 24px;
+}
+/* What came in has the body and the light of the Money page. */
+.le-came-bar {
+  display: flex;
+  gap: 5px;
+}
+.le-came-bar i {
+  flex: 1 1 0;
+  min-inline-size: 3px;
+  block-size: 58px;
+  border-radius: 3px;
+}
+.le-came-bar i:first-child {
+  border-start-start-radius: 8px;
+  border-end-start-radius: 8px;
+}
+.le-came-bar i:last-child {
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+}
+.le-came [data-k='gym'] {
+  background: var(--gym-surface);
+}
+.le-came [data-k='fee'] {
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--label) 46%, var(--card)) 0 2px,
+    color-mix(in srgb, var(--label) 24%, var(--card)) 2px 5px
+  );
+}
+.le-came [data-k='back'] {
+  background: color-mix(in srgb, var(--label) 72%, var(--card));
+}
+.le-came dl {
+  display: flex;
+  gap: 8px 44px;
+  margin: 14px 0 0;
+}
+.le-came dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--soft);
+  font: var(--t-small);
+  white-space: nowrap;
+}
+.le-came dt i {
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 3px;
+}
+.le-came dd {
+  margin: 0;
+  font: 700 24px/30px var(--font-sans);
+  text-align: start;
+}
+:root[dir='rtl'] .le-came dd {
+  text-align: end;
+}
+.mn[data-room~='760'] .le-came dl {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mn[data-room~='760'] .le-came dd {
+  font: 700 20px/26px var(--font-sans);
+}
+.mn[data-room~='300'] .le-came dd {
+  font-size: 17px;
+}
+.mn[data-room~='300'] .le-came dt {
+  gap: 5px;
+  font-size: 12px;
+}
+.le-next {
+  font: var(--t-h);
+}
+.le-list {
+  display: grid;
+  gap: 14px;
+}
+.le-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.le-tools label {
+  display: flex;
+  flex: 0 1 380px;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 46px;
+  padding-inline: 16px 6px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
+  color: var(--soft);
+}
+.le-tools label:focus-within {
+  outline: 2px solid var(--ring);
+}
+.le-tools input {
+  flex: 1;
+  min-inline-size: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--label);
+  font: 400 max(16px, 1em) / 24px var(--font-sans);
+}
+.le-tools input::placeholder {
+  color: var(--soft);
+}
+.le-tools label button {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+}
+.le-tools p {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  color: var(--soft);
+}
+.le-tools p b {
+  color: var(--label);
+  font: 700 22px/28px var(--font-sans);
+}
+.le-list[aria-busy] :is(.le-day, .le-more) {
+  opacity: 0.5;
+}
+.le-day {
+  display: grid;
+  gap: 4px;
+}
+.le-day h2 {
+  padding-block: 10px 6px;
+  color: var(--soft);
+  font: var(--t-link);
+}
+.le-rows,
+.le-wait,
+.le-day .pa-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 6px;
+  border-radius: var(--radius-3xl);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.le-rows li + li,
+.le-day .pa-list li + li {
+  border-block-start: 1px solid var(--hair);
+}
+.le-rows .ow-one > button {
+  grid-template-columns:
+    44px minmax(180px, 1.1fr) minmax(200px, 1fr) 110px
+    74px;
+  column-gap: 20px;
+  min-block-size: 62px;
+  padding: 6px 14px;
+}
+.ow-pack {
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[dir='rtl'] .ow-pack {
+  text-align: end;
+}
+.le-rows .ow-sum {
+  text-align: end;
+}
+.pa-part i[data-is='now'] {
+  border: 1.5px solid var(--gym-data);
+  background: none;
+}
+.le-day .pa-list > li {
+  max-inline-size: none;
+}
+.le-day .pa-slip {
+  max-inline-size: 460px;
+}
+.le-more {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--soft);
+}
+.le-none {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-block: 34px;
+}
+.le-none b {
+  font: var(--t-h);
+}
+.le-none p {
+  color: var(--soft);
+}
+/* ---- months */
+.mn-pickm {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-block-size: 30px;
+  padding-inline: 8px;
+  border-radius: var(--radius-capsule);
+  color: var(--soft);
+  font: var(--t-small);
+}
+.mn-pickm:is(:hover, [aria-expanded='true']) {
+  background: var(--quiet);
+  color: var(--label);
+}
+.dk-pop.mn-pop {
+  inline-size: 400px;
+  max-block-size: min(620px, 76dvh);
+  overflow-y: auto;
+  padding: 0;
+}
+.mn.mn-months {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+}
+.mn-months h3 {
+  padding-inline: 10px;
+  color: var(--soft);
+  font: var(--t-link);
+}
+.mn-months button {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 96px;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding-inline: 10px;
+  border-radius: var(--radius-lg);
+  text-align: start;
+}
+.mn-months button:hover {
+  background: var(--quiet);
+}
+.mn-months i {
+  inline-size: calc(var(--v) * 100%);
+  block-size: 14px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--label) 30%, var(--card));
+}
+.mn-months button:hover i {
+  background: color-mix(in srgb, var(--gym-data) 60%, var(--card));
+}
+.mn-months [aria-current] {
+  background: var(--gym-wash);
+}
+.mn-months [aria-current] i {
+  background: var(--gym-data);
+}
+.mn-nomonths {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 10px 12px;
+  font: var(--t-small);
+}
+.mn-months b.mn-wait {
+  block-size: 14px;
+  padding: 0;
+}
+.mn-months b.mn-wait::before {
+  content: none;
+}
+.mn-months b {
+  font: 650 16px/22px var(--font-sans);
+  text-align: end;
+}
+.mn[data-room~='760'] .le-top {
+  gap: 14px;
+  padding: 18px;
+}
+.mn[data-room~='760'] .le-two {
+  position: relative;
+  inset: auto;
+  margin: 0;
+}
+.mn[data-room~='760'] .le-two button {
+  flex: 1;
+}
+.mn[data-room~='760'] .le-rows .ow-one > button {
+  grid-template:
+    'when who sum act' auto 'when pack sum act' auto / 44px
+    minmax(0, 1fr) auto 62px;
+  column-gap: 12px;
+  padding-inline: 8px;
+}
+.mn[data-room~='760'] .le-rows .ow-when {
+  grid-area: when;
+}
+.mn[data-room~='760'] .le-rows .ow-who {
+  grid-area: who;
+}
+.mn[data-room~='760'] .le-rows .ow-pack {
+  grid-area: pack;
+  font: var(--t-meta);
+}
+.mn[data-room~='760'] .le-rows .ow-sum {
+  grid-area: sum;
+}
+.mn[data-room~='760'] .le-rows .ow-act {
+  grid-area: act;
+}
+.mn[data-room~='760'] .le-sum b {
+  font-size: 40px;
+  line-height: 48px;
+}
+.mn[data-room~='760'] .le-tools label {
+  flex-basis: 100%;
+}
+
+@media (max-width: 799px) {
+  .mn.mn-months {
+    padding: 4px 10px 24px;
+  }
+}
+.mn:not([data-room~='760']) .ow-parts[data-wide] .ow-tabs {
+  grid-template-columns: 18% 1fr 23%;
+}
+
+/* On a phone the whole package name is worth a second line: its end is the length. */
+.mn[data-room~='760'] .le-rows .ow-pack {
+  overflow: visible;
+  line-height: 17px;
+  text-wrap: balance;
+  white-space: normal;
+}
