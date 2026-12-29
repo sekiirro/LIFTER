@@ -71,12 +71,7 @@ export function Stair() {
         </ol>
       </section>
       <div className="ha-rest">
-        <Standings
-          rows={rows}
-          from={up.filter((r) => r.name).length}
-          on={me.key}
-          pick={pick}
-        />
+        <Standings rows={rows} from={up.length} on={me.key} pick={pick} />
         <Out m={on} />
       </div>
     </>

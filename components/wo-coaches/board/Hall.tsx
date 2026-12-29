@@ -134,7 +134,7 @@ export function Hall() {
       <div className="ha-rest">
         <Standings
           rows={rows}
-          from={rows.slice(0, 3 + crowd.length).filter((r) => r.name).length}
+          from={3 + crowd.length}
           on={me?.key}
           pick={pick}
         />

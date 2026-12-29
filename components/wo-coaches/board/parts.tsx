@@ -68,7 +68,7 @@ export function Top({
     </Head>
   );
 }
-/** From the fourth place to the last one. */
+/** Every line after the ones that stand on the stage, to the last one. */
 export function Standings({
   rows,
   from = 3,
@@ -84,16 +84,10 @@ export function Standings({
 }) {
   const { t } = useDesk();
   const settle = useSettle();
-  /* The third named place can stand behind a nameless one, so count names and not lines. */
-  const start = rows.findIndex((r) => r.n === from + 1);
-  const cut =
-    start < 0
-      ? rows.length
-      : rows.slice(0, start).findLastIndex((r) => r.n === from) + 1;
-  const list = rows.slice(cut);
+  const list = rows.slice(from);
   if (!list.length) return null;
   return (
-    <ol className="lb-rows" start={from + 1}>
+    <ol className="lb-rows">
       {list.map((r) => {
         const tied = r.how && r.how !== 'score';
         return (
@@ -129,9 +123,11 @@ export function Out({ m }: { m: Month }) {
   if (!n && !m.hidden) return null;
   return (
     <section className="lo-out">
-      <h2>
-        {t.outT} <span className="ec-num">{n}</span>
-      </h2>
+      {n ? (
+        <h2>
+          {t.outT} <span className="ec-num">{n}</span>
+        </h2>
+      ) : null}
       <ul>
         {m.out.map((x) => {
           const shown = open === x.why;

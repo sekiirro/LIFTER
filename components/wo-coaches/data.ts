@@ -5,6 +5,7 @@ export const CASES = [
   'busy',
   'equal',
   'swapped',
+  'small',
   'quiet',
   'first',
   'twin',
@@ -272,6 +273,24 @@ export function worldOf(kind: Case, small = false): World {
       months: HISTORY.slice(0, 2),
     };
   }
+  /* One check-in, one plan, one quiet coach; one winner, then two, then a stage where a place keeps its owner's name back. */
+  if (kind === 'small')
+    return {
+      coaches: TEAM.slice(0, 3),
+      items: work({ yasmin: 'p1', mohamed: 'c2' }),
+      unsent: 1,
+      months: [
+        month(
+          '2026-11',
+          [0],
+          {},
+          [{ why: 'days', count: 2, names: ['hussein.a', 'menna_e'] }],
+          0,
+        ),
+        month('2026-10', [3, 1], { 0: 'registration' }, [], 0),
+        month('2026-09', [2, null, 4, 5, 8], { 2: 'adherence' }, [], 1),
+      ],
+    };
   return {
     coaches: TEAM,
     items: work({

@@ -140,8 +140,9 @@ export function Lanes() {
         className="la"
         style={
           {
+            '--n': order.length,
             '--cols': order
-              .map((id) => `minmax(0, ${read[id] ? 1.9 : 1}fr)`)
+              .map((id) => `minmax(0, ${read[id] ? 1.5 : 1}fr)`)
               .join(' '),
           } as CSSProperties
         }

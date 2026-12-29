@@ -5,7 +5,7 @@
  * middle: whoever is one place ahead stands one step above, whoever is one place behind one step below, and what decided it
  * is written where they meet. One place is always one step, never a distance: how far apart they are is not known here.
  */
-import { ArrowRight, ChevronRight, RotateCcw } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useDesk, useKeys, useSettle } from '../kit';
@@ -32,9 +32,8 @@ export function Arena() {
   const me = at < 0 ? null : rows[at]!;
   const [chapter, setChapter] = useState<'why' | 'weight'>('why');
   const [glad, setGlad] = useState<string | null>(null);
-  /** How often the tie was asked to be shown again. */
+  /** How often the person in the middle was pressed again: a tie is then shown once more. */
   const [turn, setTurn] = useState(0);
-  const tie = (r?: Row) => !!r?.how && r.how !== 'score';
   const weight = concept && chapter === 'weight' && !!me?.name;
   const step = (by: number) => {
     const to =
@@ -68,13 +67,15 @@ export function Arena() {
     }
     /* Back to the podium puts the finger where it came from: that person, wherever they stand. */
     if (!back.current) return;
-    document
-      .querySelector<HTMLElement>(
-        `[data-row='${back.current}'], [data-who='${back.current}']`,
-      )
-      ?.focus({ preventScroll: true });
+    /* Their row first: on the stage the same person may only be on the way out. */
+    const find = (as: string) =>
+      document.querySelector<HTMLElement>(`[data-${as}='${back.current}']`);
+    const row = find('row') ?? find('who');
+    row?.focus({ preventScroll: true });
     if (from.current !== null)
       scrollTo({ top: from.current, behavior: smooth });
+    else if (row?.dataset.row)
+      row.scrollIntoView({ block: 'nearest', behavior: smooth });
     back.current = from.current = null;
   }, [key, calm]);
   useEffect(() => {
@@ -100,6 +101,7 @@ export function Arena() {
             weight={weight}
             glad={glad}
             turn={turn}
+            again={() => setTurn((x) => x + 1)}
             setGlad={setGlad}
             pick={pick}
           >
@@ -126,16 +128,6 @@ export function Arena() {
                       </button>
                     ))}
                   </span>
-                ) : null}
-                {!weight && (tie(me) || tie(rows[at - 1])) ? (
-                  <button
-                    type="button"
-                    className="ar-again"
-                    onClick={() => setTurn((x) => x + 1)}
-                  >
-                    <RotateCcw size={16} aria-hidden />
-                    <span>{t.replay}</span>
-                  </button>
                 ) : null}
                 <span className="ar-step">
                   <button
@@ -263,6 +255,7 @@ function Floor({
   weight,
   glad,
   turn,
+  again,
   setGlad,
   pick,
   children,
@@ -273,6 +266,7 @@ function Floor({
   weight: boolean;
   glad: string | null;
   turn: number;
+  again: () => void;
   setGlad: (k: string | null) => void;
   pick: (r: Row) => void;
   children: React.ReactNode;
@@ -289,7 +283,9 @@ function Floor({
     o.observe(el);
     return () => o.disconnect();
   }, []);
-  const [fresh] = useState(() => !seen.has(id) && at < 0);
+  const [fresh, setFresh] = useState(() => !seen.has(id) && at < 0);
+  /* The entrance is over the moment somebody is pressed. */
+  if (fresh && at >= 0) setFresh(false);
   useEffect(() => {
     seen.add(id);
   }, [id]);
@@ -312,9 +308,11 @@ function Floor({
   const [w, h] = size ?? [0, 0];
   const phone = w < 560;
   const small = phone && weight;
-  const bw = small ? 92 : Math.min(phone ? 128 : 260, w * 0.31);
+  const bw = small
+    ? 92
+    : Math.min(phone ? 128 : 260, w * (phone ? 0.31 : 0.225));
   const one = Math.round(h * (phone ? 0.115 : 0.125));
-  const base = Math.round(h * (phone ? 0.34 : 0.27));
+  const base = Math.round(h * 0.34);
   const spots = spotsOf(rows, at, weight);
   return (
     <section
@@ -357,12 +355,16 @@ function Floor({
                 animate={{
                   x,
                   y: h - up,
-                  transition: { ...settle, delay: fresh && at < 0 ? order : 0 },
+                  /* Whoever leaves goes first, so nobody walks through anybody. */
+                  transition: {
+                    ...settle,
+                    delay: still ? 0 : fresh && at < 0 ? order : 0.05,
+                  },
                 }}
                 exit={{
                   y: h + bw * 1.3,
                   transition: {
-                    duration: still ? 0 : 0.26,
+                    duration: still ? 0 : 0.17,
                     ease: [0.4, 0, 1, 1],
                   },
                 }}
@@ -374,7 +376,7 @@ function Floor({
                     row.name ? `${t.place(row.n!)}، ${row.name}` : t.hiddenRow
                   }
                   aria-pressed={part === 'me'}
-                  onClick={() => pick(row)}
+                  onClick={() => (part === 'me' ? again() : pick(row))}
                   onPointerEnter={() => setGlad(row.key)}
                   onPointerLeave={() => setGlad(null)}
                   onFocus={() => setGlad(row.key)}
@@ -429,7 +431,11 @@ function Floor({
                     ) : null}
                     <span>
                       {row.how === 'score' ? null : <b>{t.same}</b>}
-                      {t.won[row.how!]}
+                      <span
+                        data-wait={(even && row.how !== 'score') || undefined}
+                      >
+                        {t.won[row.how!]}
+                      </span>
                     </span>
                   </p>
                 ) : null}

@@ -86,12 +86,15 @@
 .la-heads {
   display: none;
 }
+.la-lane:not(:has(li)) > header {
+  padding-block-end: 6px;
+}
 .la-lane li {
   scroll-margin-block: 90px 24px;
 }
 .la {
   display: grid;
-  grid-template-columns: var(--cols);
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: 16px;
   align-items: start;
   transition: grid-template-columns var(--gym-move) var(--gym-settle);
@@ -356,8 +359,33 @@
   color: var(--soft);
 }
 
+/* Where a lane is too narrow to read in, the one that is open takes more. */
 @container ec (max-width: 1240px) {
+  .la-lane {
+    padding-inline: 6px;
+  }
+  .la-lane > header {
+    align-items: start;
+    gap: 8px;
+    padding-inline: 6px;
+  }
+  .la-lane > header .ec-face {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+  .la-lane li > div > button {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .la-lane small {
+    overflow-wrap: anywhere;
+  }
+  .la-in {
+    padding-inline: 12px;
+  }
   .la {
+    grid-template-columns: var(--cols);
     gap: 12px;
   }
   .be {
@@ -365,31 +393,19 @@
     gap: 24px;
   }
 }
-@media (max-width: 767px) {
-  .ec-side:has(.la-find),
-  .la-find {
-    inline-size: 100%;
-  }
-  .la-ratio {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: 12px;
-    font: var(--t-small);
-  }
-  .la-ratio b {
-    display: block;
-    font-size: 26px;
-  }
+/* No room for all of them beside each other: one lane at a time, everybody's face and count above it. */
+@container ec (max-width: 880px) {
   .la-heads {
     position: sticky;
     z-index: 5;
-    inset-block-start: 58px;
+    inset-block-start: 56px;
     display: grid;
     grid-auto-columns: minmax(76px, 1fr);
     grid-auto-flow: column;
     margin-inline: -16px;
     padding: 6px 12px;
     overflow-x: auto;
-    background: var(--bg-grouped);
+    background: color-mix(in srgb, var(--label) 4%, var(--bg-grouped));
     scrollbar-width: none;
   }
   .la-heads button {
@@ -408,12 +424,31 @@
   .la-lane {
     scroll-margin-block-start: 190px;
   }
+  .la-lane:not(:has(li)),
   .la-lane:not([data-shown]),
   .la-lane > header {
     display: none;
   }
   .la-lane li {
     scroll-margin-block: 190px 90px;
+  }
+}
+@media (max-width: 767px) {
+  .ec-side:has(.la-find),
+  .la-find {
+    inline-size: 100%;
+  }
+  .la-ratio {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 12px;
+    font: var(--t-small);
+  }
+  .la-ratio b {
+    display: block;
+    font-size: 26px;
+  }
+  .la-clear {
+    font: var(--t-h);
   }
   .ba section,
   .be {
@@ -441,4 +476,9 @@
     inline-size: auto;
     flex: none;
   }
+}
+/* A name in the other script still starts where its line starts. */
+.la-lane bdi {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
 }

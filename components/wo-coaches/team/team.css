@@ -1,3 +1,7 @@
+.ec:has(.tl) {
+  /* The light may fade past the last coach, never over the menu. */
+  overflow-x: clip;
+}
 /* One figure from the head to the work: the person stands behind the panel, their name is written on it, and the light around
    them falls over its edge. There is no plate, no line and no box between the three. */
 .tl {
@@ -5,7 +9,7 @@
   isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
-  grid-template-rows: auto auto minmax(250px, auto);
+  grid-template-rows: auto auto 1fr;
 }
 .tl-panel {
   z-index: -2;
@@ -87,10 +91,10 @@
   display: grid;
   align-content: start;
   justify-items: center;
-  padding: 14px 8px 18px;
+  padding: 14px 0 18px;
 }
 .tl-name b {
-  padding-inline: 14px;
+  padding-inline: 8px;
   border-radius: var(--radius-capsule);
   font: var(--t-name);
 }
@@ -186,7 +190,15 @@
   padding: 6px 20px 20px 24px;
 }
 .tl-list h3 {
-  display: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 8px;
+  font: var(--t-name);
+}
+.tl-list h3 .ec-face {
+  inline-size: 34px;
+  block-size: 34px;
 }
 .tl-list ul {
   display: grid;
@@ -249,8 +261,17 @@
 .tl-more[aria-expanded='true'] svg {
   rotate: 180deg;
 }
-.tl-calm {
-  grid-area: 3 / 1 / 4 / -1;
+/* Nobody waits: the names close the panel, there is no empty table under them. */
+@container ec (min-width: 881px) {
+  .tl[data-calm] {
+    grid-template-rows: auto auto 0;
+  }
+}
+.ec .tl-say h2.tl-quiet {
+  display: block;
+  margin: 0;
+  font: var(--t-big);
+  text-wrap: balance;
 }
 
 .tl-groups {
@@ -271,10 +292,42 @@
   font: 700 30px/36px var(--font-sans);
 }
 
-@container ec (max-width: 1180px) {
+@container ec (max-width: 1240px) {
+  .tl {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+  }
+  .tl-say h2 bdi {
+    font: 700 30px/38px var(--font-sans);
+  }
+  .ec:lang(ar) .tl-say h2 bdi {
+    line-height: 44px;
+  }
+  .tl-body {
+    inline-size: min(190px, 100%);
+  }
+  .tl-kinds {
+    padding: 16px 12px;
+  }
+  .tl-kinds button {
+    min-block-size: 62px;
+    gap: 12px;
+    padding-inline: 14px;
+  }
+  .tl-list {
+    padding-inline: 12px;
+  }
+  .tl-list ul {
+    column-gap: 6px;
+  }
+  .tl li button {
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+    padding-inline: 10px;
+  }
+}
+@container ec (max-width: 880px) {
   .tl {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto minmax(200px, auto);
+    grid-template-rows: auto auto auto auto auto;
   }
   .tl-panel {
     grid-area: 3 / 1 / 6 / 2;
@@ -332,6 +385,9 @@
   .tl-say .ec-do {
     inline-size: 100%;
   }
+  .ec .tl-say h2.tl-quiet {
+    font: var(--t-h);
+  }
   .tl-name {
     padding: 9px 0 14px;
   }
@@ -348,6 +404,9 @@
   .tl-name strong,
   .tl-people button[aria-pressed='true'] strong {
     font: var(--t-meta);
+  }
+  .tl-kinds:not(:has(button + button)) {
+    display: none;
   }
   .tl-kinds {
     padding: 0 10px 8px;
@@ -402,4 +461,9 @@
   .tl-body i {
     transition: none;
   }
+}
+/* A name in the other script still starts where its line starts. */
+.tl :is(.tl-say, li) bdi {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
 }

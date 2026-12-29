@@ -49,6 +49,7 @@ export function LineUp({ groups }: { groups?: boolean }) {
       <section
         className="tl"
         data-groups={groups || undefined}
+        data-calm={!on.items.length || undefined}
         style={{ '--seats': seats.length } as CSSProperties}
       >
         <i className="tl-panel" aria-hidden />
@@ -97,9 +98,7 @@ export function LineUp({ groups }: { groups?: boolean }) {
               </button>
             </>
           ) : (
-            <h2>
-              <bdi>{t.calm(first)}</bdi>
-            </h2>
+            <h2 className="tl-quiet">{t.calm(first)}</h2>
           )}
         </div>
         {on.items.length ? (
@@ -108,9 +107,7 @@ export function LineUp({ groups }: { groups?: boolean }) {
           ) : (
             <Oldest key={on.c.id} s={on} open={open} />
           )
-        ) : (
-          <p className="tl-calm">{d.open.length ? '' : t.calmAll}</p>
-        )}
+        ) : null}
       </section>
     </>
   );
@@ -138,7 +135,7 @@ function Line({
       animate={{ opacity: 1, y: 0 }}
       transition={{
         ...settle,
-        delay: settle.duration === 0 ? 0 : Math.min(n, 10) * 0.014,
+        delay: settle.duration === 0 ? 0 : Math.min(n, 10) * 0.008,
       }}
     >
       <button type="button" onClick={() => open(i)}>

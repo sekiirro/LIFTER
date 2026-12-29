@@ -251,8 +251,13 @@
 .ar-why b {
   display: block;
 }
-.ar-again {
-  padding-inline: 14px;
+.ar-why span > span {
+  display: block;
+  transition: opacity 200ms var(--gym-ease);
+}
+.ar-why [data-wait] {
+  opacity: 0;
+  transition: none;
 }
 .ar-weight {
   position: absolute;
@@ -342,6 +347,11 @@
   font: var(--t-h);
 }
 
+/* Everybody stands on the stage already: it takes the whole width. */
+.ar:not(:has(.ar-list > *)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* ---- the order */
 .ar-list {
   display: grid;
@@ -354,6 +364,7 @@
   position: relative;
 }
 .lb-rows li button {
+  scroll-margin-block: 80px 24px;
   position: relative;
   display: grid;
   grid-template-columns: 30px 46px minmax(0, 1fr);
@@ -413,8 +424,8 @@
   inset-inline-end: 14px;
   padding-inline: 8px;
   border-radius: var(--radius-capsule);
-  background: var(--gym-wash-strong);
-  color: var(--gym-text);
+  background: color-mix(in srgb, var(--label) 14%, var(--card));
+  color: var(--label);
   pointer-events: none;
 }
 .lo-out {
@@ -519,12 +530,8 @@
     inline-size: auto;
     padding: 12px 14px 0;
   }
-  .ar-say:not(:has(p)),
-  .ar-again > span {
+  .ar-say:not(:has(p)) {
     display: none;
-  }
-  .ar-again {
-    padding-inline: 0;
   }
   .ar-bar {
     gap: 6px;

@@ -186,7 +186,6 @@ const AR = {
   notSaid: 'السبب مش متاح هنا',
   noOne: 'مفيش مركز بعده',
   topOne: 'أول الشهر',
-  replay: 'شغّلها تاني',
   weight: 'الوزن',
   trial: 'تجريبي',
   notReason: 'أرقام متخيّلة لتجربة الفكرة. الوزن مش سبب المركز.',
@@ -338,7 +337,6 @@ const EN: Words = {
   notSaid: 'The reason isn’t available here',
   noOne: 'No place after this one',
   topOne: 'First this month',
-  replay: 'Play again',
   weight: 'Weight',
   trial: 'Trial',
   notReason:
