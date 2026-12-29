@@ -1560,6 +1560,7 @@ export function ClientsTable({
       }
     }
   }, [
+    ar,
     copy.grid.resultsUpdated,
     discoverPages,
     fmt,

@@ -1010,3 +1010,12 @@
     margin-inline-start: auto;
   }
 }
+/* On a narrow phone a username goes on in a second line: its end may be what tells two people apart. */
+@media (max-width: 767px) {
+  .ct-po .ct-body .ct-username,
+  .ct-po .ct-body .ct-username span:not(.sr-only) {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
