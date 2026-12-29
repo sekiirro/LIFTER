@@ -8,6 +8,9 @@ import { createContext, useContext, useSyncExternalStore } from 'react';
 import { writeNutritionLab } from '../nutrition-lab-actions';
 import {
   buildFoodIndex,
+  foldedNames,
+  foldingNames,
+  foodIndexing,
   foodKey,
   foodsFromEntries,
   type FoodIndex,
@@ -19,6 +22,7 @@ import {
   undo as undoStep,
   type History,
 } from '../../../../lib/nutrition-lab/history';
+import { have, listOf } from '../../../../lib/nutrition-lab/food-parts';
 import { mergeDocs, type Conflict } from '../../../../lib/nutrition-lab/merge';
 import {
   days,
@@ -30,12 +34,13 @@ import {
   type ScaleChange,
 } from '../../../../lib/nutrition-lab/ops';
 import {
-  buildSearchIndex,
+  indexing,
   memoryMap,
   type SearchContext,
   type SearchIndex,
 } from '../../../../lib/nutrition-lab/search';
 import { same } from '../../../../lib/nutrition-lab/same';
+import { atOnce, inTurns } from '../../../../lib/nutrition-lab/turns';
 import { normalizeName } from '../../../../lib/nutrition-lab/text';
 import {
   computeTotals,
@@ -44,7 +49,6 @@ import {
 import type {
   ClientNutritionProfile,
   CoachNutritionSettings,
-  LabCatalogue,
   LabFood,
   LabMemory,
 } from '../../../../lib/nutrition-lab/types';
@@ -69,6 +73,7 @@ import {
   loadClientProfile,
   loadDraft,
   loadLabResources,
+  loadMoreFoods,
   loadRevision,
   loadRevisions,
   loadTemplate,
@@ -78,7 +83,7 @@ import {
   type RevisionRow,
 } from './actions';
 import { keptFor } from '../../../../lib/device/kept';
-import { readCachedCatalogue, writeCachedCatalogue } from './cache';
+import { foodNews, readFoods } from './cache';
 import {
   LINES,
   startCalc,
@@ -1100,8 +1105,10 @@ export function createLab(given: LabInit) {
   }
 
   /* ---- Foods, memory, client ----------------------------------------------------------------- */
+  /** The list's own index, made once for a list. Foods of the plan and foods met on the way are laid over it. */
+  let listed: FoodIndex | undefined;
   function reindex() {
-    const next = buildFoodIndex(catalogueFoods, extraFoods);
+    const next = atOnce(foodIndexing([], extraFoods, listed));
     show(state.doc, { index: next });
   }
   function learn(foods: readonly LabFood[]) {
@@ -1124,10 +1131,7 @@ export function createLab(given: LabInit) {
       const text = normalizeName(tag.label);
       if (text.length > 2)
         for (const food of catalogueFoods)
-          if (
-            normalizeName(food.names.ar).includes(text) ||
-            normalizeName(food.names.en).includes(text)
-          )
+          if (foldedNames(food).some((name) => name.includes(text)))
             disliked.add(food.id);
     }
     const weighing = state.profile?.weighing?.value ?? '';
@@ -1146,35 +1150,47 @@ export function createLab(given: LabInit) {
     });
   }
 
-  function takeCatalogue(catalogue: LabCatalogue) {
-    catalogueFoods = catalogue.foods;
-    set({
-      search: buildSearchIndex(catalogue.foods),
-      catalogue: 'ready',
-    });
+  let taking = 0;
+  /** A new list of foods. It is made ready beside the page, in short turns, and shown when all of it is. */
+  async function takeFoods(foods: LabFood[]) {
+    const mine = ++taking;
+    const wanted = () => alive && mine === taking;
+    const search = await inTurns(indexing(foods), wanted);
+    const index = search && (await inTurns(foodIndexing(foods), wanted));
+    if (!index || !(await inTurns(foldingNames(foods), wanted))) return;
+    if (!wanted()) return;
+    catalogueFoods = foods;
+    listed = index;
+    set({ search, catalogue: 'ready' });
     reindex();
     refreshContext();
   }
 
   async function loadResources() {
-    const key = `lab:${init.workspaceId}`;
     keptFor(init.userId);
-    const cached = await readCachedCatalogue(init.userId, key);
-    if (cached && alive) takeCatalogue(cached);
-    const answer = await loadLabResources(
-      init.workspaceId,
-      cached?.version,
-    ).catch(() => null);
+    const kept = await readFoods(init.userId);
+    if (!alive) return;
+    const asked = loadLabResources(init.workspaceId, have(kept)).catch(
+      () => null,
+    );
+    // What this device has is there at once, whatever becomes of the question.
+    const old = listOf(kept);
+    if (old) void takeFoods(old);
+    const answer = await asked;
     if (!alive) return;
     // Somebody else signed in from another tab: the answer is theirs, this lab is not.
     const loaded = answer?.person === init.userId ? answer : null;
-    if (!loaded || loaded.catalogue.status !== 'ok') {
-      if (!cached) set({ catalogue: 'failed' });
-    } else if ('catalogue' in loaded.catalogue) {
-      takeCatalogue(loaded.catalogue.catalogue);
-      void writeCachedCatalogue(init.userId, key, loaded.catalogue.catalogue);
-    }
-    if (!loaded) return;
+    if (loaded) takeResources(loaded);
+    const news = loaded?.foods
+      ? await foodNews(init.userId, kept, loaded.foods, loadMoreFoods)
+      : null;
+    if (!alive) return;
+    if (news?.status === 'new') await takeFoods(news.foods);
+    else if (!old) set({ catalogue: 'failed' });
+  }
+  function takeResources(
+    loaded: NonNullable<Awaited<ReturnType<typeof loadLabResources>>>,
+  ) {
     const patch: Partial<State> = { memory: loaded.memory };
     if (loaded.settings.status === 'ok') {
       const fresh = loaded.settings.version === 0;

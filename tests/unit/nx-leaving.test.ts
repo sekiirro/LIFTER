@@ -29,6 +29,7 @@ vi.mock('../../components/plans/nutrition/nx/actions', () => ({
   })),
   loadClientProfile: vi.fn(async () => null),
   loadLabResources: vi.fn(async () => Promise.reject(new Error('offline'))),
+  loadMoreFoods: vi.fn(async () => null),
 }));
 
 import { hasUnsaved } from '../../components/po/deck/unsaved';

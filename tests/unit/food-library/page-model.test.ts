@@ -312,3 +312,24 @@ describe('what each person is given', () => {
     expect(gather([food()], null)).toHaveLength(1);
   });
 });
+
+describe('a whole list made ready in short turns', () => {
+  it('is the same as one made at once', async () => {
+    const at = store();
+    const turned = store([]);
+    expect(await turned.fillInTurns(at.get().foods)).toBe(true);
+    expect(turned.get().index).toEqual(at.get().index);
+    expect(turned.get().foods).toEqual(at.get().foods);
+  });
+  it('gives way to a food that was changed meanwhile', async () => {
+    const at = store();
+    const many = Array.from({ length: 3000 }, (_, i) =>
+      food({ id: `${ID}${i}`, names: { ar: `عيش ${i}`, en: `Bread ${i}` } }),
+    );
+    const filling = at.fillInTurns(many);
+    at.put(food({ version: 4 }));
+    expect(await filling).toBe(false);
+    expect(at.get().foods).toHaveLength(2);
+    expect(at.get().byId.get(ID)!.version).toBe(4);
+  });
+});

@@ -32,10 +32,9 @@ import type {
   Written,
 } from '../../../lib/food-library/record';
 import { useLate } from '../../../lib/nutrition-lab/use-late';
-import {
-  readCachedCatalogue,
-  writeCachedCatalogue,
-} from '../../plans/nutrition/nx/cache';
+import { have, listOf, type Have } from '../../../lib/nutrition-lab/food-parts';
+import { loadMoreFoods } from '../../plans/nutrition/nx/actions';
+import { foodNews, readFoods } from '../../plans/nutrition/nx/cache';
 import { keptFor } from '../../../lib/device/kept';
 import { ToastProvider, useToast } from '../../ui/Toast';
 import { LeaveDialog, RemoveDialog, SameDialog } from './Dialogs';
@@ -84,7 +83,7 @@ import { Write } from './Write';
 import './gram.css';
 
 type Give = (
-  known?: string,
+  have?: Have,
   workspaceId?: string | null,
 ) => ReturnType<typeof loadLibrary>;
 
@@ -218,41 +217,45 @@ function Page({ give }: { give: Give }) {
 
   /* ---- Reading ------------------------------------------------------------------------------- */
 
-  const read = useCallback(async () => {
-    const setupNow = store.get().setup;
-    const key = `library:${setupNow.role}:${setupNow.workspaceId ?? 'all'}`;
+  /** False when a food was changed here while the list was being made ready: what was read is then older than the page. */
+  const readOnce = useCallback(async () => {
+    const { user, role, workspaceId } = store.get().setup;
+    const gym = role !== 'platform_owner';
     store.set({ status: store.get().foods.length ? 'ready' : 'loading' });
-    keptFor(setupNow.user);
-    const kept = await readCachedCatalogue(setupNow.user, key).catch(
-      () => null,
-    );
-    // The list this device already has is shown at once; what changed since then replaces it.
-    const gym = setupNow.role !== 'platform_owner';
-    if (kept && !store.get().foods.length)
-      store.fill(gather(kept.foods, null, gym));
-    const answer = await give(kept?.version, setupNow.workspaceId).catch(
-      () => null,
-    );
+    keptFor(user);
+    const kept = await readFoods(user);
+    const asked = give(have(kept), workspaceId).catch(() => null);
+    // The list this device already has is shown at once, however long the answer takes; what changed replaces it.
+    const old = listOf(kept);
+    if (old && !store.get().foods.length)
+      await store.fillInTurns(gather(old, null, gym));
+    const answer = await asked;
     // Somebody else signed in from another tab: the answer is theirs, this page is not.
-    const found = answer?.person === setupNow.user ? answer : null;
-    if (!found || found.catalogue.status !== 'ok') {
+    const found = answer?.person === user ? answer : null;
+    const news = found?.foods
+      ? await foodNews(user, kept, found.foods, loadMoreFoods)
+      : null;
+    const foods = news?.status === 'new' ? news.foods : old;
+    if (!found || !news || news.status === 'failed' || !foods) {
       // What this device kept is still worth reading, as long as it says that it may be old.
       if (store.get().foods.length) setOld(true);
       else store.set({ status: 'failed' });
-      return;
+      return true;
     }
-    const catalogue =
-      'unchanged' in found.catalogue ? kept : found.catalogue.catalogue;
-    if (!catalogue) return store.set({ status: 'failed' });
-    if (!('unchanged' in found.catalogue))
-      void writeCachedCatalogue(setupNow.user, key, catalogue);
     const was = store.get().open;
-    store.fill(gather(catalogue.foods, found.desk, gym), found.desk === null);
+    const whole = gather(foods, found.desk, gym);
+    if (!(await store.fillInTurns(whole, found.desk === null))) return false;
     if (was && !store.get().open && store.get().mode === 'read')
       setMissing(true);
     setFresh(true);
     setOld(false);
+    return true;
   }, [give, store]);
+  const reads = useRef(0);
+  const read = useCallback(async () => {
+    const mine = ++reads.current;
+    while (!(await readOnce()) && mine === reads.current);
+  }, [readOnce]);
 
   const settle = useCallback(
     (address: Address) => {
