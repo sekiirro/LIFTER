@@ -1252,3 +1252,9 @@
     inset-inline-end: 0;
   }
 }
+@media (max-width: 799px) {
+  /* The private card stands where the sentence was, so none of it shows around the corners. */
+  .of-head:has(.of-secret) ~ .of-talk .of-say {
+    opacity: 0;
+  }
+}
