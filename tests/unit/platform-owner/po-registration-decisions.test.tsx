@@ -221,6 +221,31 @@ describe('a decision on its way', () => {
     expect(w.sent[1]!.key).not.toBe(w.sent[0]!.key);
   });
 
+  it('asks for the day again when the page reads another amount, and changes nothing about an open request', async () => {
+    w = world();
+    const dearer = story({
+      total: '900',
+      parts: [{ seq: 1, minor: '900', offset: 0 }],
+    });
+    const { seen } = await w.open();
+    await act(async () => seen.now.take(story()));
+    expect(seen.now).toMatchObject({ day: DAY, was: null });
+    await act(async () => void seen.now.approve());
+    await act(async () => seen.now.take(dearer));
+    expect(seen.now.due.minor).toBe('1000');
+    await act(async () => w.answers[0]!(new Error('no_answer')));
+    await act(async () => seen.now.take(dearer));
+    expect(seen.now).toMatchObject({ due: { minor: '1000' }, day: DAY });
+    w = world();
+    const other = await w.open();
+    await act(async () => other.seen.now.take(dearer));
+    expect(other.seen.now).toMatchObject({
+      due: { minor: '900' },
+      was: { minor: '1000' },
+      day: null,
+    });
+  });
+
   it('sends the amount that is on the screen', async () => {
     w = world();
     w.stories.learn([

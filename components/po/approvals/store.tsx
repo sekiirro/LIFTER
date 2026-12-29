@@ -400,6 +400,13 @@ export function useReview(
     null,
   );
   const renew = useRef(false);
+  const price = (d: Detail) => {
+    const now = { minor: d.parts[0]!.minor, currency: d.currency };
+    if (now.minor === due.minor && now.currency === due.currency) return false;
+    setWas(due);
+    setDue(now);
+    return true;
+  };
   const [day, put] = useState<string | null>(() => {
     const f = stories.flights.get(item.id);
     return f?.from === item.tab && f.day ? f.day : draft;
@@ -449,11 +456,7 @@ export function useReview(
       if (d) setDetail((was) => (same(was, d) ? was : d));
       if (d && renew.current) {
         renew.current = false;
-        const now = { minor: d.parts[0]!.minor, currency: d.currency };
-        if (now.minor !== due.minor || now.currency !== due.currency) {
-          setWas(due);
-          setDue(now);
-        }
+        price(d);
       }
       setLost(!d && !known);
     });
@@ -620,6 +623,12 @@ export function useReview(
     lost,
     due,
     was,
+    /** They were read again elsewhere on the page. Another amount is said, and the day is asked for again. */
+    take: (d: Detail) => {
+      if (sending.current || locked || !price(d)) return;
+      setDetail(d);
+      pick(null);
+    },
     /** What was sent and never answered. It stays so until an answer comes, however often it is asked for. */
     unsure,
     checking,

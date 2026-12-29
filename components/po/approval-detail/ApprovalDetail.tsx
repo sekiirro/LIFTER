@@ -448,7 +448,7 @@ function Person({
       const next: Detail =
         o.kind === 'approved'
           ? {
-              ...first,
+              ...now,
               tab: 'approved',
               receipt: o.receipt.day,
               decided: today,
@@ -456,13 +456,13 @@ function Person({
                 o.receipt.subscription ?? first.subscription ?? 'new',
               dues: null,
             }
-          : { ...first, tab: 'rejected', decided: today };
+          : { ...now, tab: 'rejected', decided: today };
       setNow(next);
       /* What was just recorded is known, even if the person cannot be read again. */
       stories.learn([next]);
       void stories.read(item.id).then((d) => d && setNow(d));
     },
-    [stories, tell, first],
+    [stories, tell, now],
   );
   /* The answer belongs to who they were when the page asked for it. */
   const [item] = useState(() => itemOf(first, t.noName));
@@ -556,6 +556,7 @@ function Person({
           list={list}
           fromList={fromList}
           reopened={reopened}
+          onRead={setNow}
           onAgain={(d) => onAgain(d ?? now, !d)}
         />
         {tab === 'approved' ? null : (
@@ -757,6 +758,7 @@ function Line({
 
 function Sheet({
   reopened,
+  onRead,
   onAgain,
   item,
   now,
@@ -771,6 +773,7 @@ function Sheet({
 }: {
   reopened: boolean;
   /** With nobody: take back the rejection just made here. */
+  onRead: (now: Detail) => void;
   onAgain: (now?: Detail) => void;
   item: Item;
   now: Detail;
@@ -806,7 +809,16 @@ function Sheet({
     still ? 200 : 620,
   );
   const { day, asking, busy, trouble, won, locked, reconsider } = review;
-  const { unsure, checking, due } = review;
+  const { unsure, checking, due, detail } = review;
+  /* The plan beside this and the amount in it are always of one reading, whoever read last. */
+  useEffect(() => {
+    if (detail && !outcome) onRead(detail);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when it was read, not when it was decided
+  }, [detail]);
+  useEffect(() => {
+    if (!outcome && now.tab === item.tab) review.take(now);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when the page read them again
+  }, [now]);
   const sheet = useRef<HTMLElement>(null);
   const light = useRef<HTMLSpanElement>(null);
   const hold = useRef<HoldHandle>(null);
