@@ -77,6 +77,8 @@ export type StoredReply = {
 /** How many clients stand where, on one form. Counted by the database, never from what was sent. */
 export type Tally = { total: number } & Record<EntryState, number>;
 export type StudioReplies = {
+  /** Who replied and when, without what they wrote. */
+  bare?: true;
   replies: StoredReply[];
   /** The names that belong to these replies. */
   people: Record<string, string>;

@@ -693,7 +693,7 @@ describe('forms and their history', () => {
 describe('replies', () => {
   it('audits inside the statement that reads the answers, without copying an answer into the log', async () => {
     const [reader] =
-      await db`select prosrc as body from pg_catalog.pg_proc where oid = 'public.read_form_replies(uuid,uuid,uuid,integer)'::regprocedure`;
+      await db`select prosrc as body from pg_catalog.pg_proc where oid = 'public.read_form_replies(uuid,uuid,uuid,integer,boolean)'::regprocedure`;
     const body = reader!.body as string;
     const audit = body.slice(
       body.indexOf('insert into public.audit_events'),
@@ -790,6 +790,92 @@ describe('replies', () => {
         ),
         '22023',
       );
+    });
+  });
+
+  it('says who replied without what they wrote, and then writes nothing into the log', async () => {
+    await withFormsPolicyF13Fixtures(async (tx, f, scenarios) => {
+      const formId = await form(tx, f.wsA.id, await terms(tx));
+      const clients = [
+        scenarios.recurringActive.clientId,
+        scenarios.missedRenewal.clientId,
+      ];
+      await sending(
+        tx,
+        f.woA.userId,
+        f.wsA.id,
+        formId,
+        'manual',
+        { client_deadline_days: 3 },
+        { clients },
+      );
+      // Two rounds: the last reply, the one before it, and one that is still waiting.
+      for (const word of ['Zanzibar one', 'Zanzibar two']) {
+        await call(tx, f.woA.userId, 'send_form_now', f.wsA.id, formId);
+        const [open] =
+          await tx`select a.id from public.form_assignments a where a.form_id = ${formId} and a.client_id = ${clients[0]!}
+            and not exists (select 1 from app_private.form_submissions s where s.assignment_id = a.id) order by a.created_at desc limit 1`;
+        await answer(tx, f, clients[0]!, open!.id as string, { q1: word });
+      }
+      type Reply = Record<string, unknown> & { answers: object };
+      type Read = Record<string, unknown> & { replies: Reply[] };
+      const lines = async () =>
+        (
+          await tx`select count(*)::int as n from public.audit_events where action = 'form.answer_viewed'`
+        )[0]!.n as number;
+      const ask = (who: string, at: (string | null)[], answers?: boolean) =>
+        as(tx, who, async (sp) => {
+          const [row] =
+            answers === undefined
+              ? await sp`select public.read_form_replies(${at[0]!}, ${at[1]!}, ${at[2]!}, 0) as result`
+              : await sp`select public.read_form_replies(${at[0]!}, ${at[1]!}, ${at[2]!}, 0, ${answers}) as result`;
+          return row!.result as Read;
+        });
+      /** What may be told of a reply without reading it. */
+      const outside = (read: Read) => ({
+        ...read,
+        versions: null,
+        replies: read.replies.map(
+          ({ answers: _a, age: _b, brief: _c, ...rest }) => {
+            void [_a, _b, _c];
+            return rest;
+          },
+        ),
+      });
+      for (const who of [
+        f.po.userId,
+        f.woA.userId,
+        f.trainerA.userId,
+      ] as string[])
+        for (const at of [
+          [f.wsA.id, null, null],
+          [f.wsA.id, formId, null],
+          [f.wsA.id, formId, clients[0]!],
+        ]) {
+          const start = await lines();
+          const bare = await ask(who, at, false);
+          expect(await lines()).toBe(start);
+          expect(JSON.stringify(bare)).not.toMatch(/Zanzibar/u);
+          expect(bare.versions).toEqual([]);
+          for (const reply of bare.replies) {
+            expect(reply.answers).toEqual({});
+            expect(reply).not.toHaveProperty('age');
+            expect(reply.brief).toBe(reply.answeredOn ? true : undefined);
+          }
+          const whole = await ask(who, at, true);
+          const delivered = whole.replies.filter(
+            (reply) => Object.keys(reply.answers).length,
+          ).length;
+          expect(delivered).toBeGreaterThan(0);
+          expect(await lines()).toBe(start + delivered);
+          expect(outside(bare)).toEqual(outside(whole));
+          // An app that does not know the choice is answered, and logged, as before.
+          expect(await ask(who, at)).toEqual(whole);
+          expect(await lines()).toBe(start + 2 * delivered);
+        }
+      expect(
+        await ask(f.trainerB.userId, [f.wsA.id, formId, null], false),
+      ).toEqual({ status: 'not_found' });
     });
   });
 

@@ -40,23 +40,28 @@ export async function readClients(
     : null;
 }
 
-/** Without a form: what is new to this person. With one: a page of its clients, or one client's own story. */
+/**
+ * Without a form: what is new to this person. With one: a page of its clients, or one client's own story. Every answer
+ * that comes along is written down as looked at, so a screen that does not show answers asks with `answers: false`.
+ */
 export async function readReplies(
   client: SupabaseClient,
   workspaceId: string,
   formId: string | null,
-  at: { clientId?: string | null; from?: number } = {},
+  at: { clientId?: string | null; from?: number; answers?: boolean } = {},
 ): Promise<StudioReplies | null> {
   const { data, error } = await client.rpc('read_form_replies', {
     p_workspace_id: workspaceId,
     p_form_id: formId,
     p_client_id: at.clientId ?? null,
     p_offset: at.from ?? 0,
+    p_answers: at.answers ?? true,
   });
   const answer = data as ({ status?: string } & StudioReplies) | null;
   if (error || answer?.status !== 'ok' || !Array.isArray(answer.replies))
     return null;
   return {
+    ...(at.answers === false ? { bare: true as const } : {}),
     replies: answer.replies,
     versions: answer.versions ?? [],
     people: answer.people ?? {},

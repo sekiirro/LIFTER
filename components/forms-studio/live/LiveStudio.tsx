@@ -22,6 +22,7 @@ import { copyOf, freshForm } from '../../../lib/forms-studio/make';
 import type { StudioForm } from '../../../lib/forms-studio/model';
 import { standingOf, type Entry } from '../../../lib/forms-studio/review';
 import { same } from '../../../lib/forms-studio/same';
+import { pageOf } from '../../../lib/forms-studio/pages';
 import { createSaver } from '../../../lib/forms-studio/saver';
 import {
   clientOf,
@@ -42,7 +43,6 @@ import {
   useToast,
   type Asked,
   type Load,
-  type Page,
   type SaveState,
   type Studio,
 } from '../shared/studio';
@@ -55,7 +55,6 @@ export type StudioFirst = {
   replies: StudioReplies | null;
 };
 export type StudioRole = 'po' | 'wo' | 'trainer';
-const VIEWS: readonly string[] = ['edit', 'answers', 'send'];
 
 /** The version sent to the server when a form goes live: nothing a client would never see, and one meaning for each id. */
 export function readyToPublish(form: StudioForm): StaffFormDraft {
@@ -110,9 +109,7 @@ function LiveScope({
   const lang = locale as Lang;
   const ar = lang === 'ar';
   const params = useSearchParams();
-  const asked = params.get('view');
-  const page: Page =
-    asked && VIEWS.includes(asked) ? (asked as Page) : 'library';
+  const page = pageOf(params.get('view'));
   const formId = params.get('form');
   const clientId = params.get('client');
   const go = useGoTo();
@@ -743,6 +740,8 @@ function LiveScope({
   const [versions, setVersions] = useState<ReadonlyMap<string, Asked>>(() =>
     versionsOf(first?.replies ?? null),
   );
+  /** Forms whose answers are here. Until then Replies waits: a reply that is only named has nothing to show. */
+  const [whole, setWhole] = useState<ReadonlySet<string>>(new Set());
   const [trouble, setTrouble] = useState<string | null>(null);
   /** What was marked here. An answer that was already on its way knows nothing of it. */
   const marked = useRef(new Map<string, Entry['state']>());
@@ -750,11 +749,11 @@ function LiveScope({
   const listen = useCallback(
     async (
       asked: string | null,
-      page: { clientId?: string; from?: number } = {},
+      page: { clientId?: string; from?: number; answers?: boolean } = {},
     ) => {
       const read = async (
         id: string | null,
-        at: { clientId?: string; from?: number } = {},
+        at: { clientId?: string; from?: number; answers?: boolean } = {},
       ): Promise<void> => {
         const turn = marks.current;
         const answer = await (
@@ -773,9 +772,12 @@ function LiveScope({
             });
         heardNow.current = next;
         setHeard(next);
+        if (id !== null && !at.clientId && at.answers !== false)
+          setWhole((all) => (all.has(id) ? all : new Set(all).add(id)));
         if (turn !== marks.current) {
           // The counts are from before the last reply was marked: asked again rather than shown wrong.
-          if (answer.fresh || answer.tally) await read(id);
+          if (answer.fresh || answer.tally)
+            await read(id, { answers: at.answers });
           return;
         }
         if (answer.fresh)
@@ -799,7 +801,14 @@ function LiveScope({
     [workspaceId],
   );
   const open = forms.find((f) => f.draft.id === formId) ?? null;
-  const reading = open?.live && page !== 'library' ? open.draft.id : null;
+  /* A form nobody can open any more, because the terms changed since it was published, still has the replies it got. They
+     are asked for when Replies is opened, and stay once they are here. */
+  const waits =
+    page === 'answers' &&
+    open !== null &&
+    ((fresh[open.draft.id] ?? 0) > 0 || whole.has(open.draft.id));
+  const reading =
+    open && page !== 'library' && (open.live || waits) ? open.draft.id : null;
   const fetched = useRef(new Set<string>());
   const hearForm = useCallback(
     (id: string) => {
@@ -811,9 +820,27 @@ function LiveScope({
     },
     [listen],
   );
+  /* An answer that comes along counts as looked at. So a form's questions and its sending ask only who replied, and the
+     answers are asked for once Replies is opened. */
   useEffect(() => {
-    if (reading && !fetched.current.has(reading)) hearForm(reading);
-  }, [hearForm, reading]);
+    if (!reading || fetched.current.has(reading)) return;
+    if (page === 'answers') return hearForm(reading);
+    const key = `${reading}/who`;
+    if (fetched.current.has(key)) return;
+    fetched.current.add(key);
+    listen(reading, { answers: false }).catch(() =>
+      fetched.current.delete(key),
+    );
+  }, [hearForm, listen, page, reading]);
+  // The first screen says what stands out. Opened from inside a form, it does not know that yet.
+  const told = useRef(Boolean(first?.replies && !first.replies.bare));
+  useEffect(() => {
+    if (page !== 'library' || !first || told.current) return;
+    told.current = true;
+    listen(null).catch(() => {
+      told.current = false;
+    });
+  }, [first, listen, page]);
   // One client opened: the replies before the last two follow, for the line that is drawn through them.
   useEffect(() => {
     if (!reading || !clientId || page !== 'answers') return;
@@ -842,12 +869,20 @@ function LiveScope({
       if (document.visibilityState !== 'visible' || Date.now() - last < 60_000)
         return;
       last = Date.now();
-      void listen(null).catch(() => {});
-      if (reading) void listen(reading).catch(() => {});
+      const news = () => listen(null, { answers: page === 'library' });
+      // Replies first: somebody new must not stand there with nothing written.
+      void (
+        reading && page === 'answers'
+          ? listen(reading).then(news)
+          : Promise.all([
+              news(),
+              reading ? listen(reading, { answers: false }) : null,
+            ])
+      ).catch(() => {});
     };
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
-  }, [listen, reading]);
+  }, [listen, page, reading]);
   const entries = useMemo(() => [...heard.values()], [heard]);
   const unread = useCallback<Studio['unread']>(
     (id) =>
@@ -987,7 +1022,7 @@ function LiveScope({
     },
     replies: !reading
       ? 'ready'
-      : standing.has(reading)
+      : whole.has(reading)
         ? 'ready'
         : trouble === reading
           ? 'error'

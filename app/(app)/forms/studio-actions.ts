@@ -56,19 +56,20 @@ export async function studioClients(
 export async function studioReplies(
   workspaceId: string,
   formId: string | null,
-  at: { clientId?: string | null; from?: number } = {},
+  at: { clientId?: string | null; from?: number; answers?: boolean } = {},
 ): Promise<StudioReplies | null> {
-  const { clientId = null, from = 0 } = at ?? {};
+  const { clientId = null, from = 0, answers = true } = at ?? {};
   if (
     (formId !== null && !isUuid(formId)) ||
     (clientId !== null && (formId === null || !isUuid(clientId))) ||
     !Number.isSafeInteger(from) ||
-    from < 0
+    from < 0 ||
+    typeof answers !== 'boolean'
   )
     return null;
   const client = await author(workspaceId);
   return client
-    ? readReplies(client, workspaceId, formId, { clientId, from })
+    ? readReplies(client, workspaceId, formId, { clientId, from, answers })
     : null;
 }
 

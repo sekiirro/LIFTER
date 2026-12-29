@@ -16,6 +16,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import type { Page } from '../../../lib/forms-studio/pages';
 import type { StaffFormDraft } from '../../../lib/forms/staff-contracts';
 import type { Day, Lang } from '../../../lib/forms-studio/dates';
 import type {
@@ -31,7 +32,7 @@ import {
   type SuggestionSearch,
 } from '../../forms/intake-controls/TagPreferenceInput';
 
-export type Page = 'library' | 'edit' | 'answers' | 'send';
+export type { Page };
 export type Toast = {
   id: number;
   text: string;

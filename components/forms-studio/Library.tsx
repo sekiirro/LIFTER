@@ -65,7 +65,11 @@ export function Library() {
   const [finding, setFinding] = useState(false);
   const live = forms.filter((f) => f.live && !f.archived).length;
   const news = entries.filter(
-    (e) => e.state === 'new' && forms.some((f) => f.draft.id === e.formId),
+    // One that is only named has nothing to say yet.
+    (e) =>
+      e.state === 'new' &&
+      !e.brief &&
+      forms.some((f) => f.draft.id === e.formId),
   );
   // The database counts them; what is listed here is only the newest.
   const waiting = unread();
@@ -259,6 +263,7 @@ function Arrived({ news, all: total }: { news: Entry[]; all: number }) {
             x.formId === e.formId &&
             x.clientId === e.clientId &&
             x.answeredOn &&
+            !x.brief &&
             x.sentOn < e.sentOn,
         )
         .sort((a, b) => b.sentOn.localeCompare(a.sentOn))[0];

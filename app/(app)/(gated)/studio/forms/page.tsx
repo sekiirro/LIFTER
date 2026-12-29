@@ -6,9 +6,13 @@ import { loadFormsStudio } from '../../../forms/loadFormsStudio';
 export default async function TrainerFormsStudioPage({
   searchParams,
 }: {
-  searchParams: Promise<{ workspace?: string | string[] }>;
+  searchParams: Promise<{
+    workspace?: string | string[];
+    view?: string | string[];
+  }>;
 }) {
   const actor = await requireCachedActor();
   if (actor.role !== 'trainer') notFound();
-  return loadFormsStudio(actor, (await searchParams).workspace);
+  const { workspace, view } = await searchParams;
+  return loadFormsStudio(actor, workspace, undefined, view);
 }
