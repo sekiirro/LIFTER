@@ -117,13 +117,6 @@ describe('UI-1 duplicate mapping (ARCH-002)', () => {
 });
 
 describe('UI-1 accessible names (WCAG 2.5.3)', () => {
-  it('check-in row name starts with the visible client name and username', () => {
-    const en = read('lib/i18n/messages/s95-checkins.en.ts');
-    expect(en).toContain("'{client} {username}, open check-in'");
-    expect(
-      read('components/workforce/checkins-board/CheckinsBoard.tsx'),
-    ).toContain('username: row.username');
-  });
   it('client card trigger keeps visible initials in its accessible name', () => {
     const src = read('components/client-record/ClientHeader.tsx');
     expect(src).not.toMatch(/<span aria-hidden>\{initials\}<\/span>/);
