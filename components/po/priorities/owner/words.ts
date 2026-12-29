@@ -20,8 +20,6 @@ const enSay: Say = {
   plan: (n) =>
     e(n, 'client waiting for a first plan', 'clients waiting for a first plan'),
   swap: (n) => e(n, 'food swap requested', 'food swaps requested'),
-  unsent: (n) =>
-    e(n, 'client hasn’t sent a check-in', 'clients haven’t sent a check-in'),
   ending: (n) =>
     e(n, 'subscription ends this week', 'subscriptions end this week'),
   ended: (n) => e(n, 'subscription ended', 'subscriptions ended'),
@@ -36,8 +34,6 @@ const arSay: Say = {
   plan: (n) =>
     `${c(n, 'عميل واحد مستني', 'عميلين مستنيين', 'عملاء مستنيين', 'عميل مستنيين')} أول خطة`,
   swap: (n) => `${c(n, 'طلب واحد', 'طلبين', 'طلبات', 'طلب')} تغيير أكل`,
-  unsent: (n) =>
-    `${c(n, 'عميل واحد لسه ما بعتش', 'عميلين لسه ما بعتوش', 'عملاء لسه ما بعتوش', 'عميل لسه ما بعتوش')} المتابعة`,
   ending: (n) =>
     `${c(n, 'اشتراك واحد بيخلص', 'اشتراكين بيخلصوا', 'اشتراكات بتخلص', 'اشتراك بيخلصوا')} خلال 7 أيام`,
   ended: (n) =>
@@ -51,7 +47,6 @@ const DONE_EN: Partial<Record<Kind, string>> = {
   checkin: 'check-in is answered',
   plan: 'first plan is delivered',
   swap: 'food swap is settled',
-  unsent: 'check-in is in',
   ending: 'subscription has changed',
   ended: 'subscription has changed',
 };
@@ -61,7 +56,6 @@ const DONE_AR: Partial<Record<Kind, readonly [string, string]>> = {
   checkin: ['متابعة', 'اترد عليها'],
   plan: ['أول خطة لـ', 'اتسلّمت'],
   swap: ['طلب', 'خلص'],
-  unsent: ['متابعة', 'اتبعتت'],
   ending: ['اشتراك', 'اتغيّر'],
   ended: ['اشتراك', 'اتغيّر'],
 };
@@ -91,7 +85,6 @@ const more = {
       swap: (who: string) => `${who} asks`,
     },
     sent: (d: string) => `Sent ${d}`,
-    due: (d: string) => `Due ${d}`,
     asked: (d: string) => `Asked ${d}`,
     signed: (d: string) => `Signed up ${d}`,
     halves: { workout: 'Workout', nutrition: 'Nutrition' },
@@ -99,8 +92,6 @@ const more = {
       `\u2068${who}\u2069’s ${DONE_EN[kind] ?? 'work is settled'}`,
     out: 'delivered',
     not: 'not yet',
-    unsentWhy:
-      'It’s their turn: these clients haven’t sent this week’s check-in.',
     endsOn: (d: string) => `Last day ${d}`,
     endedOn: (d: string) => `Ended ${d}`,
     hot: 'Last 72 hours',
@@ -168,7 +159,6 @@ const more = {
       swap: (who: string) => `${who} طلب`,
     },
     sent: (d: string) => `اتبعتت ${d}`,
-    due: (d: string) => `ميعادها ${d}`,
     asked: (d: string) => `اتطلب ${d}`,
     signed: (d: string) => `سجّل ${d}`,
     halves: { workout: 'التمرين', nutrition: 'الأكل' },
@@ -178,7 +168,6 @@ const more = {
     },
     out: 'اتسلّم',
     not: 'لسه',
-    unsentWhy: 'الدور على العملاء: لسه ما بعتوش متابعة الأسبوع ده.',
     endsOn: (d: string) => `آخر يوم ${d}`,
     endedOn: (d: string) => `خلص ${d}`,
     hot: 'آخر 72 ساعة',
@@ -263,7 +252,6 @@ const words: Record<'en' | 'ar', LineCopy> = {
       checkin: 'Check-ins',
       plan: 'First plans',
       swap: 'Food swaps',
-      unsent: 'Check-ins not sent',
       ending: 'Ending soon',
       ended: 'Ended',
     } as LineCopy['kinds'],
@@ -277,7 +265,6 @@ const words: Record<'en' | 'ar', LineCopy> = {
       checkin: 'Every check-in is answered',
       plan: 'Every first plan is delivered',
       swap: 'No food swaps to answer',
-      unsent: '',
       ending: 'Nobody’s subscription ends this week',
       ended: '',
     } as LineCopy['clear'],
@@ -287,7 +274,6 @@ const words: Record<'en' | 'ar', LineCopy> = {
       checkin: 'Open follow-ups',
       plan: 'Open clients',
       swap: 'Open clients',
-      unsent: 'Open follow-ups',
       ending: 'Open clients',
       ended: 'Open clients',
     } as LineCopy['goTo'],
@@ -308,7 +294,6 @@ const words: Record<'en' | 'ar', LineCopy> = {
       checkin: 'المتابعات',
       plan: 'أول خطة',
       swap: 'تغيير الأكل',
-      unsent: 'متابعات ما اتبعتتش',
       ending: 'بتخلص قريب',
       ended: 'خلصت',
     } as LineCopy['kinds'],
@@ -322,7 +307,6 @@ const words: Record<'en' | 'ar', LineCopy> = {
       checkin: 'كل المتابعات اترد عليها',
       plan: 'كل العملاء استلموا أول خطة',
       swap: 'مفيش طلبات تغيير أكل',
-      unsent: '',
       ending: 'مفيش اشتراكات بتخلص الأسبوع ده',
       ended: '',
     } as LineCopy['clear'],
@@ -332,7 +316,6 @@ const words: Record<'en' | 'ar', LineCopy> = {
       checkin: 'صفحة المتابعات',
       plan: 'صفحة العملاء',
       swap: 'صفحة العملاء',
-      unsent: 'صفحة المتابعات',
       ending: 'صفحة العملاء',
       ended: 'صفحة العملاء',
     } as LineCopy['goTo'],

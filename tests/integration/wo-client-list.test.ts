@@ -54,6 +54,24 @@ async function copies(tx: Tx, ws: string, many: number) {
   await tx`set local session_replication_role = origin`;
   return made;
 }
+/** A third of them missed two weeks, a third missed them and sent this one, the rest owe nothing: both reads say the same. */
+async function weeks(tx: Tx, clients: string[]) {
+  await tx`set local session_replication_role = replica`;
+  const some = clients.filter((_, i) => i % 3 < 2),
+    sent = clients.filter((_, i) => i % 3 === 1);
+  await tx`
+    insert into public.form_assignments (workspace_id, client_id, form_id, version_number, terms_policy_version, version_snapshot,
+      occurrence_key, client_deadline_at, policy_id, configured_by)
+    select p.workspace_id, c.id, p.form_id, p.version_number, 'test', '{}'::jsonb,
+      'weekly_checkin:' || to_char(now() - n * interval '7 days', 'YYYY-MM-DD'), now() + interval '1 day' - n * interval '7 days', p.id, p.configured_by
+    from app_private.form_assignment_policies p cross join unnest(${some}::uuid[]) c(id) cross join generate_series(0, 2) n
+    where p.workspace_id = ${WS_CAIRO}::uuid and p.trigger_kind = 'weekly_checkin' and (n > 0 or c.id = any(${sent}::uuid[]))`;
+  await tx`
+    insert into app_private.form_submissions (workspace_id, assignment_id, revision, submitted_at)
+    select a.workspace_id, a.id, 1, now() - interval '2 hours' from public.form_assignments a
+    where a.client_id = any(${sent}::uuid[]) and a.occurrence_key = 'weekly_checkin:' || to_char(now(), 'YYYY-MM-DD')`;
+  await tx`set local session_replication_role = origin`;
+}
 /** The refusal, without ending the transaction it happened in. */
 async function refused(tx: Tx, ask: (t: Tx) => Promise<unknown>) {
   let code = '';
@@ -89,7 +107,11 @@ describe("the gym owner's client list (20270330004000)", () => {
   it('turns every page both ways: everybody once, in the order the paged read gives', async () => {
     await inRollback(async (tx) => {
       /* Thirty people who wait equally long: only their ids keep them apart. */
-      await copies(tx, WS_CAIRO, 30);
+      const made = await copies(tx, WS_CAIRO, 30);
+      await weeks(
+        tx,
+        made.map((c) => c.id as string),
+      );
       await as(tx, WO_UID);
       for (const field of ['urgency', 'expiry', 'status', 'package'])
         for (const direction of ['asc', 'desc']) {

@@ -4,7 +4,7 @@ import 'server-only';
  *  - staff_client_directory_v2 (coaching_work): plan deadlines (`urgencyKind === 'plan'`, D-03 due),
  *    client names, and "mine" via the trainerIds filter (TP-BG-01 interim for is_assigned_to_me);
  *  - get_trainer_checkins: weekly follow-ups (Pending/Late with followup_due_at) and check-ins
- *    still waiting on the client (information only — never the trainer's fault);
+ *    the client can still send (information only — never the trainer's fault);
  *  - food_replacement_requests (RLS coaching_work): open requests.
  * Trainer names of other trainers are never returned (responsibleTrainerName is dropped here).
  * Any source that fails marks the result `partial` instead of hiding the page.
@@ -159,9 +159,9 @@ export async function loadTrainerToday(
           href: `/trainer-check-ins?workspace=${workspaceId}&assignment=${row.assignment_id}`,
         });
       else if (
+        /* Once its deadline has passed ('Client Overdue') a week nobody sent is history, not something to wait for. */
         isMine &&
-        (row.form_status === 'Awaiting Client' ||
-          row.form_status === 'Client Overdue') &&
+        row.form_status === 'Awaiting Client' &&
         Date.parse(row.scheduled_at) <= now
       )
         items.push({

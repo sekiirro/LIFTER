@@ -78,7 +78,6 @@ describe('what the database answers, as a board', () => {
       line('registration', 'you', {}, {}),
       line('overdue', 'you', {}, { subscription_id: 'sub-1' }),
       line('checkin', 'coach', {}, {}),
-      line('unsent', 'client', {}, {}),
       line('plan', 'coach', {}, { workout: false, nutrition: false }),
       line('plan', 'coach', {}, { workout: true, nutrition: false }),
       line('swap', 'you', {}, { says: 'Eggs?' }),
@@ -88,7 +87,6 @@ describe('what the database answers, as a board', () => {
     expect(links).toEqual([
       '/registration-approvals/client-1?workspace=WS&from=priority',
       '/payments/sub-1?workspace=WS&client=client-1&from=priority',
-      '/clients/client-1?workspace=WS&tab=checkins&checkin=ref-1&from=priority',
       '/clients/client-1?workspace=WS&tab=checkins&checkin=ref-1&from=priority',
       '/clients/client-1?workspace=WS&tab=workout&from=priority',
       '/clients/client-1?workspace=WS&tab=nutrition&from=priority',
