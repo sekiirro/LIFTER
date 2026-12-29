@@ -462,7 +462,8 @@
     color-mix(in oklab, var(--b) 82%, var(--a))
   );
   color: var(--on);
-  overflow: hidden;
+  /* Clip, not hidden: a hidden box still scrolls when the keyboard lands on something in it, and then cuts its own words. */
+  overflow: clip;
   box-shadow: 0 18px 30px -28px var(--b);
   view-transition-name: cx-sky;
 }

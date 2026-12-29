@@ -191,7 +191,8 @@ export function Subscription({ c }: { c: Client }) {
   }
   if (!now) return null;
   const fresh = c.terms.length > had;
-  const left = end ? between(TODAY, end) : null;
+  const left = end ? between(TODAY, end) : null,
+    usable = usableDays(c);
   /* A freeze stopped on its first day still counts as one. An undone one gives nothing, and never ends a day that has begun. */
   const used = ice ? Math.max(1, between(ice.on, TODAY)) : 0,
     ifStopped = ice && end ? add(end, used - ice.held) : null,
@@ -250,14 +251,16 @@ export function Subscription({ c }: { c: Client }) {
                       ? t('days since it ended', 'يوم من ساعة ما خلص')
                       : ice
                         ? t(
-                            left === 1
+                            usable === 1
                               ? 'day left when it returns'
                               : 'days left when it returns',
                             'يوم فاضل لما يرجع',
                           )
                         : cool !== null
                           ? t(
-                              'days left, none of them lost',
+                              usable === 1
+                                ? 'day left, and it is not lost'
+                                : 'days left, none of them lost',
                               'يوم فاضل، مفيش يوم هيضيع',
                             )
                           : left === 1
@@ -1386,6 +1389,14 @@ function RenewAsk({ c, close }: { c: Client; close: () => void }) {
                 'التجديد هياخد مكانه ويلغيه.',
               )
             : stateLine(planned, t, money)}
+        </p>
+      )}
+      {agreed && p !== agreed && (
+        <p className="cd-note">
+          {t(
+            `${agreed.name}, ${unit(agreed.days, 'day')}, was agreed for this renewal. This one takes its place.`,
+            `المتفق عليه للتجديد ده ${agreed.name}، ${unit(agreed.days, 'day')}. دي هتاخد مكانها.`,
+          )}
         </p>
       )}
       <p>

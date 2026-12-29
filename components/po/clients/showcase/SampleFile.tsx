@@ -3,7 +3,7 @@
 
 /** The real client file on an invented client, for both owners. The page, its port and what follows a lost answer are the product's; only the records are made up. */
 import { useSearchParams } from 'next/navigation';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { PlaceInList } from '../../../../lib/platform-owner/clients.server';
 import { useShellCopy } from '../../../shell/wo/hooks';
 import { ClientFile } from '../ClientFile';
@@ -100,7 +100,10 @@ export function samplePort(
           }
         : {
             /* Stands for the shared upgrade, which is W02-D-money's. */
-            upgrade: () => log.push('upgrade'),
+            upgrade: () => {
+              log.push('upgrade');
+              window.dispatchEvent(new Event('sample:upgrade'));
+            },
             mayEdit: (x: Client['notes'][number]) => x.by === ME.owner,
           }),
       addReading: (t, v, on) => run('reading', () => db.reading(k, t, v, on)),
@@ -183,6 +186,47 @@ export function SampleFile({
       </main>
     );
   return (
-    <ClientFile make={make} first={first} said={{}} place={place} list={list} />
+    <>
+      <ClientFile
+        make={make}
+        first={first}
+        said={{}}
+        place={place}
+        list={list}
+      />
+      <UpgradeStand ar={locale === 'ar'} />
+    </>
+  );
+}
+/** Only here: says what opens in the finished page, so the button is never mistaken for a dead one. */
+function UpgradeStand({ ar }: { ar: boolean }) {
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const open = () => box.current?.showModal();
+    window.addEventListener('sample:upgrade', open);
+    return () => window.removeEventListener('sample:upgrade', open);
+  }, []);
+  return (
+    <dialog
+      ref={box}
+      style={{
+        margin: 'auto',
+        maxInlineSize: 380,
+        padding: 28,
+        border: 0,
+        borderRadius: 24,
+        background: 'var(--surface)',
+        color: 'var(--label)',
+      }}
+    >
+      <p>
+        {ar
+          ? 'هنا بتفتح ترقية الباقة. الشاشة دي بتتصمم مع الفلوس.'
+          : 'The upgrade opens here. That window is being designed with Money.'}
+      </p>
+      <form method="dialog" style={{ marginBlockStart: 20 }}>
+        <button className="cx-soft">{ar ? 'اقفل' : 'Close'}</button>
+      </form>
+    </dialog>
   );
 }
