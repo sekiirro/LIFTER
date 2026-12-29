@@ -29,7 +29,10 @@ import {
   freezeOperation,
   type SubscriptionActionResult,
 } from '../../lib/subscriptions/staff-operations';
-import { confirmCheckinFollowups } from '../../lib/workforce/checkins';
+import {
+  confirmCheckinFollowups,
+  confirmTrainerCheckinFollowup,
+} from '../../lib/workforce/checkins';
 import type { Client } from '../../components/po/clients/model';
 import type { Done, Why } from '../../components/po/clients/port';
 
@@ -195,8 +198,16 @@ export async function reviewCheckinAction(
   checkin: string,
 ): Promise<Done> {
   if (!good(t) || !isUuid(checkin)) return no('refused');
-  if (!(await fileReader())) return no('denied');
-  const said = await confirmCheckinFollowups(t.ws, [checkin]);
+  const owner = await fileReader();
+  if (!owner) return no('denied');
+  /* The Platform Owner's yes also closes the question of a deduction. A gym's owner says that the check-in was followed up. */
+  const said =
+    owner.actor.role === 'platform_owner'
+      ? await confirmCheckinFollowups(t.ws, [checkin])
+      : await confirmTrainerCheckinFollowup({
+          workspaceId: t.ws,
+          assignmentId: checkin,
+        });
   return said.status === 'ok'
     ? OK
     : no(

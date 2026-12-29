@@ -16,11 +16,7 @@ export function room(): { top: number; bottom: number } {
       (q) => box(q)?.bottom ?? 0,
     ),
     /* The tabs, and for the Platform Owner the gym's card standing on them. */
-    low = [
-      ...document.querySelectorAll(
-        '.dk-ph-bottom :is(.dk-ph-tabs, .dk-card-in)',
-      ),
-    ]
+    low = [...document.querySelectorAll('.dk-ph-tabs, .dk-sel .dk-card-in')]
       .map((x) => x.getBoundingClientRect())
       .filter((r) => r.height > 0 && r.top > seen / 3 && r.top < seen)
       .map((r) => r.top);
