@@ -11,6 +11,9 @@ import {
   loadClientDirectory,
 } from '../client-directory/service';
 import { parseDirectoryQuery } from '../client-directory/query';
+import { readListAddress } from '../client-directory/list-address';
+import { readListPlace } from '../client-directory/owner-list.server';
+import { toRequestFilters } from '../client-directory/table-filters';
 
 type Rpc = Parameters<typeof loadClientDirectory>[0];
 
@@ -20,8 +23,8 @@ export type ClientRecordResult =
       row: ClientDirectoryRow;
       clientCode: string | null;
       /** Neighbours in the directory order, from the same read. */
-      prev: ClientDirectoryRow | null;
-      next: ClientDirectoryRow | null;
+      prev: { clientId: string } | null;
+      next: { clientId: string } | null;
       /** 1-based index and loaded count for position cue. */
       position: number;
       total: number;
@@ -92,6 +95,63 @@ export async function loadClientRecord(
     total: seen.length,
     hasMoreTotal: more,
     sort,
+  };
+}
+
+/**
+ * The same for a gym's owner, in the list they came from: one read finds the client, who stands beside them and where, however
+ * many there are. Somebody who left that list meanwhile is found in the whole gym; then nobody stands beside them.
+ */
+export async function loadOwnerRecord(
+  client: Rpc,
+  actor: Actor,
+  workspaceId: string,
+  clientId: string,
+  list: string,
+  versions: () => Promise<Record<string, string[]>>,
+): Promise<ClientRecordResult> {
+  const query: Record<string, string[]> = {};
+  for (const [k, v] of new URLSearchParams(list)) (query[k] ??= []).push(v);
+  const at = readListAddress(query),
+    ask = (whole: boolean) =>
+      readListPlace(
+        client,
+        actor,
+        workspaceId,
+        {
+          searchTokens: whole ? [] : at.tokens,
+          filters: whole ? {} : filters,
+          sort: at.sort,
+        },
+        clientId,
+        0,
+      ),
+    filters = {
+      ...toRequestFilters(
+        at.filters,
+        at.filters.packageIds.length ? await versions() : {},
+      ),
+      ...(at.within ? { expiringHours: at.within } : {}),
+    };
+  const mine = await ask(false),
+    here = mine?.position ? mine : mine && (await ask(true)),
+    row = here?.position
+      ? here.opened?.rows.find((r) => r.clientId === clientId)
+      : undefined;
+  if (!here) return { status: 'unavailable' };
+  if (!row) return { status: 'not_found' };
+  const beside = (x: { id: string } | null | undefined) =>
+    mine?.position && x ? { clientId: x.id } : null;
+  return {
+    status: 'ok',
+    row,
+    clientCode: here.me?.code ?? null,
+    prev: beside(mine?.prev),
+    next: beside(mine?.next),
+    position: here.position!,
+    total: here.total,
+    hasMoreTotal: false,
+    sort: at.sort,
   };
 }
 

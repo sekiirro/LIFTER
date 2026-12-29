@@ -5,7 +5,6 @@
  * permission check and history; here it is only asked for once per press and answered in the page's own words.
  */
 import { requireActor } from '../../lib/auth/actor';
-import { CLIENTS_PAGE_SIZE } from '../../lib/client-directory/table-columns';
 import { isUuid } from '../../lib/client-notes/validation';
 import {
   createClientNote,
@@ -23,7 +22,6 @@ import {
   noteFrom,
   readClientAnswers,
   readClientFile,
-  readClientRows,
   readPlace,
 } from '../../lib/platform-owner/clients.server';
 import { smallerFrom, type Smaller } from '../../lib/platform-owner/downgrade';
@@ -49,9 +47,6 @@ export async function readClientAction(t: Target): Promise<Client | null> {
 export async function clientAnswersAction(t: Target, ids: string[]) {
   return readClientAnswers(t.ws, t.id, Array.isArray(ids) ? ids : []);
 }
-export async function clientRowsAction(ids: string[]) {
-  return Array.isArray(ids) && ids.every(isUuid) ? readClientRows(ids) : null;
-}
 
 /* ---- the list: how many, and the file */
 type Asked = { searchTokens: unknown; filters: unknown; sort: unknown };
@@ -61,18 +56,17 @@ const question = (q: Asked) => ({
   sort: q?.sort ?? {},
   page: { limit: 50, cursor: null },
 });
-/** How many the question finds, and where every page of the answer begins. */
-export async function placeClientsAction(
-  q: Asked,
-): Promise<{ total: number; cursors: string[] } | null> {
-  const place = await readPlace({
-    ...question(q),
-    page: { limit: CLIENTS_PAGE_SIZE, cursor: null },
-  });
-  return place && { total: place.total, cursors: place.cursors };
-}
 export async function countClientsAction(q: Asked): Promise<number | null> {
-  return (await readPlace(question(q)))?.total ?? null;
+  return (
+    (
+      await readPlace({
+        searchTokens: q?.searchTokens,
+        filters: (q?.filters ?? {}) as Record<string, unknown>,
+        sort: q?.sort,
+        limit: 50,
+      })
+    )?.total ?? null
+  );
 }
 export async function clientsCsvAction(
   q: Asked,

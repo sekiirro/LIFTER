@@ -255,11 +255,15 @@ describe('S92 authorized directory Trainer facet (T074)', () => {
             'public.staff_client_trainer_facets(uuid)'::regprocedure
           ) as definition`;
         const definition = String(functionRow!.definition);
-        const mutant = definition.replace(
-          'where c.workspace_id=p_workspace_id',
-          'where true',
-        );
-        expect(mutant).not.toBe(definition);
+        // Both walls go: who is coached, and whose clients they are.
+        const walls = [
+          'where a.workspace_id = p_workspace_id and ',
+          'on c.workspace_id = p_workspace_id and ',
+        ];
+        for (const wall of walls) expect(definition).toContain(wall);
+        const mutant = definition
+          .replace(walls[0]!, 'where ')
+          .replace(walls[1]!, 'on ');
         await tx.unsafe(mutant);
         const [result] = await asUser(
           tx,

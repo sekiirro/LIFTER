@@ -2,6 +2,7 @@
 /** The Platform Owner's cells. Each one draws the one thing its column is about, and says it in words beside it. */
 import {
   AlarmClock,
+  ChevronDown,
   CircleCheck,
   CircleDashed,
   CirclePause,
@@ -11,12 +12,14 @@ import {
   Undo2,
 } from 'lucide-react';
 import Link from 'next/link';
+import { Fragment, useId, useState } from 'react';
 import type { ClientDirectoryRow } from '../../lib/client-directory/directory-v2';
 import type { Locale } from '../../lib/design/preferences';
 import { numberingLocale } from '../../lib/i18n/format';
 import { Disc } from '../po/clients/Disc';
 import { scaleOf } from '../po/clients/model';
 import { curve } from '../po/clients/vis';
+import { displayName } from '../../lib/client-directory/table-model';
 import { useListLook } from './list-look';
 
 const DAY = 86_400;
@@ -129,6 +132,8 @@ export function PoWorkspace({
     </span>
   );
 }
+/** On a phone the exact last day unfolds in the row. Whose is open outlives the list, so the way back finds every row as tall as it was. */
+const unfolded = new Set<string>();
 /** The term in one glance: the body above, the weeks below, what is left in words. */
 export function PoTerm({
   row,
@@ -139,6 +144,8 @@ export function PoTerm({
 }) {
   const ar = locale === 'ar',
     lang = ar ? 'ar' : 'en',
+    lastId = useId(),
+    [open, setOpen] = useState(() => unfolded.has(row.clientId)),
     got = useListLook().picture?.(row.clientId),
     pic = got ?? null,
     n = (v: number) => NUMBER[lang].format(v);
@@ -224,14 +231,24 @@ export function PoTerm({
           </>
         ) : (
           w.map((k, i) => (
-            <Disc
-              key={i}
-              s={k.s}
-              part={k.part}
-              size={size}
-              x={step * (i + 0.5)}
-              y={H - 9.5}
-            />
+            <Fragment key={i}>
+              {/* Late is a ring here as on the clock beside it: a shape, since a gym's own colour can be close to red. */}
+              {k.s === 'late' ? (
+                <circle
+                  cx={step * (i + 0.5)}
+                  cy={H - 9.5}
+                  r={size / 2 + 2.6}
+                  className="tw-late"
+                />
+              ) : null}
+              <Disc
+                s={k.s}
+                part={k.part}
+                size={size}
+                x={step * (i + 0.5)}
+                y={H - 9.5}
+              />
+            </Fragment>
           ))
         )}
       </svg>
@@ -242,28 +259,54 @@ export function PoTerm({
           <b data-quiet>—</b>
         ) : (
           <>
-            <b
-              data-tone={
-                over
-                  ? 'red'
-                  : row.lifecycleState === 'expiring'
-                    ? 'orange'
-                    : undefined
-              }
-            >
-              {over
-                ? ar
-                  ? `خلص من ${span(Math.max(1, -left) * DAY, locale)}`
-                  : `Ended ${span(Math.max(1, -left) * DAY, locale)} ago`
-                : !back && left <= 1
+            <span className="tw-lead">
+              <b
+                data-tone={
+                  over
+                    ? 'red'
+                    : row.lifecycleState === 'expiring'
+                      ? 'orange'
+                      : undefined
+                }
+              >
+                {over
                   ? ar
-                    ? 'النهارده آخر يوم'
-                    : 'Last day today'
-                  : ar
-                    ? `فاضل ${span(left * DAY, locale)}`
-                    : `${span(left * DAY, locale)} left`}
-            </b>
-            <small>
+                    ? `خلص من ${span(Math.max(1, -left) * DAY, locale)}`
+                    : `Ended ${span(Math.max(1, -left) * DAY, locale)} ago`
+                  : !back && left <= 1
+                    ? ar
+                      ? 'النهارده آخر يوم'
+                      : 'Last day today'
+                    : ar
+                      ? `فاضل ${span(left * DAY, locale)}`
+                      : `${span(left * DAY, locale)} left`}
+              </b>
+              {!back && (
+                <button
+                  type="button"
+                  className="tw-when"
+                  aria-expanded={open}
+                  aria-controls={lastId}
+                  aria-label={
+                    ar
+                      ? `آخر يوم لـ ${displayName(row)}`
+                      : `Last day, ${displayName(row)}`
+                  }
+                  onClick={() => {
+                    if (open) unfolded.delete(row.clientId);
+                    else unfolded.add(row.clientId);
+                    setOpen(!open);
+                  }}
+                >
+                  <ChevronDown size={16} aria-hidden />
+                </button>
+              )}
+            </span>
+            <small
+              id={lastId}
+              data-last={back ? undefined : ''}
+              data-open={open || undefined}
+            >
               {back
                 ? ar
                   ? `يرجع ${date(back)}، آخر يوم ${date(last)}`
@@ -289,7 +332,7 @@ export function PoPackage({
   tier: number | null;
 }) {
   return (
-    <span className="tw-pack" data-tier={tier ?? 0}>
+    <span className="tw-pack" data-tier={tier ?? 0} title={name}>
       <bdi>{name}</bdi>
     </span>
   );
@@ -369,10 +412,19 @@ export function PoUrgency({
             : client
               ? ar
                 ? 'العميل لسه هيبعت'
-                : 'For the client to send'
+                : 'Client to send'
               : ar
                 ? 'متابعة للمراجعة'
                 : 'Check-in to review'}
+          {client ? null : (
+            <span className="tw-who">
+              {' · '}
+              <bdi>
+                {row.responsibleTrainerName ??
+                  (ar ? 'من غير مدرب' : 'No coach')}
+              </bdi>
+            </span>
+          )}
         </small>
       </span>
     </span>

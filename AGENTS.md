@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Loading data (binding, owner decision 2026-12-28)
+
+- New and changed pages in every portal follow `docs/DATA-LOADING-STANDARD.md`: bounded server reads, search, filters and pages on the server, one small call on load, no loops over all pages.
+
 ## Product-tour anchors (PC-TOUR-1, approved by the PO 2026-12-15)
 
 - Any element a product tour may point at carries `data-tour="<area>-<thing>"`: lowercase, dash-separated, matching `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` (e.g. `tab-workout`, `po-search`, `wl-add-exercise`).

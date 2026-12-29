@@ -301,7 +301,7 @@ const ar: ClientsActionsCopy = {
   empty: {
     title: 'مفيش عملاء لسه',
     description: 'ضيف أول عميل بإيدك، أو استورد العملاء اللي عندك من ملف CSV.',
-    add: 'إضافة عميل',
+    add: 'ضيف عميل',
     import: 'استيراد CSV',
   },
   trainer: {
