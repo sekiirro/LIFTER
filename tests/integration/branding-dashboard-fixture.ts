@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { admin, anonClient, checked, createStaff, sql } from './harness';
 import { testStaffDisplayName } from '../helpers/staff-display-name';
+import { publishDraft } from './publish-draft';
 
 async function createWorkspaceOwner(label: string, workspaceCount: number) {
   const email = `f14-dashboard-${label}-${randomUUID()}@example.test`;
@@ -61,12 +62,7 @@ async function createWorkspaceOwner(label: string, workspaceCount: number) {
         },
       }),
     ) as number;
-    checked(
-      await client.rpc('branding_publish', {
-        workspace_id: workspace.id,
-        expected_revision: revision,
-      }),
-    );
+    checked(await publishDraft(client, workspace.id));
   }
   return { email, password, session: signedIn.data.session, workspaces };
 }

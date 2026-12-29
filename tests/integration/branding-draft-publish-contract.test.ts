@@ -1,7 +1,9 @@
 import { afterAll, beforeEach, expect, it } from 'vitest';
 import { sql, twoWorkspaceFixture } from './harness';
+import { publishing } from './publish-draft';
 
 const db = sql();
+const publish = publishing(db);
 let fixture: Awaited<ReturnType<typeof twoWorkspaceFixture>>;
 
 function fields(name: string, color: string) {
@@ -146,35 +148,23 @@ it('publishes immutable per-workspace sequences and makes unchanged publication 
   expect(drafts.map((draft) => draft.error)).toEqual([null, null]);
 
   const [aFirst, bFirst] = await Promise.all([
-    fixture.po.client.rpc('branding_publish', {
-      workspace_id: fixture.wsA.id,
-      expected_revision: 1,
-    }),
-    fixture.po.client.rpc('branding_publish', {
-      workspace_id: fixture.wsB.id,
-      expected_revision: 1,
-    }),
+    publish(fixture.po.client, fixture.wsA.id),
+    publish(fixture.po.client, fixture.wsB.id),
   ]);
   expect(aFirst.error).toBeNull();
   expect(bFirst.error).toBeNull();
 
-  const unchanged = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 1,
-  });
+  const unchanged = await publish(fixture.po.client, fixture.wsA.id);
   expect(unchanged.error).toBeNull();
   expect(unchanged.data).toBe(aFirst.data);
 
   const changedDraft = await fixture.po.client.rpc('branding_draft_save', {
     workspace_id: fixture.wsA.id,
-    expected_revision: 1,
+    expected_revision: unchanged.revision,
     fields: fields('Workspace A changed', '#abcdef'),
   });
   expect(changedDraft.error).toBeNull();
-  const aSecond = await fixture.po.client.rpc('branding_publish', {
-    workspace_id: fixture.wsA.id,
-    expected_revision: 2,
-  });
+  const aSecond = await publish(fixture.po.client, fixture.wsA.id);
   expect(aSecond.error).toBeNull();
   expect(aSecond.data).not.toBe(aFirst.data);
 
