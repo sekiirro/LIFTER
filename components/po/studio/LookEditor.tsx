@@ -750,7 +750,9 @@ export function LookEditor() {
               {news}
             </p>
           </footer>
-        ) : (screen === 'signin' || screen === 'wait') && !can('signin') ? (
+        ) : (screen === 'signin' || screen === 'wait') &&
+          !wide &&
+          !can('signin') ? (
           /* The two pages whose pictures are not this person's to choose. */
           <footer>
             <p data-note>{x.lifterHere}</p>
