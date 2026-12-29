@@ -30,8 +30,13 @@ import { useReach } from './reach';
 import { Face, isImeKey, SPRING, useKeys, useWide } from './vis';
 
 const MAX = 5000;
+/** A note has the colour of its writer's portrait. Without a portrait it is the gym's own, and LIFTER's blue where no gym has one. */
 const hue = (p: Pick<Person, 'look'> | null) =>
-  ({ '--h': p?.look ? hueOf(p.look, 'hues') : 250 }) as CSSProperties;
+  ({
+    '--hc': p?.look
+      ? `oklch(0.7 0.14 ${hueOf(p.look, 'hues')})`
+      : 'var(--gym-mid, oklch(0.7 0.14 250))',
+  }) as CSSProperties;
 export function Notes({ c }: { c: Client }) {
   const { t, n, date, why } = useSay(),
     { port, act, drafts, draft } = useFile(),
