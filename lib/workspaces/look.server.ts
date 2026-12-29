@@ -19,22 +19,10 @@ export const loadWorkspaceBrand = cache(async function loadWorkspaceBrand(
   if (workspaceId) {
     const client = await createSessionClient();
     if (client) {
-      const [{ data, error }, { data: themeData, error: themeError }] =
-        await Promise.all([
-          client.rpc('branding_current_read', { workspace_id: workspaceId }),
-          client.rpc('workspace_theme_current_read', {
-            workspace_id: workspaceId,
-          }),
-        ]);
-      if (
-        !error &&
-        data &&
-        typeof data === 'object' &&
-        'color' in data &&
-        typeof data.color === 'string'
-      ) {
-        color = data.color;
-      }
+      const { data: themeData, error: themeError } = await client.rpc(
+        'workspace_theme_current_read',
+        { workspace_id: workspaceId },
+      );
       if (
         !themeError &&
         themeData &&

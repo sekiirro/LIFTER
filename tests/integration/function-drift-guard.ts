@@ -223,7 +223,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.workspace_theme_current_read(uuid)',
-    migration: '20270126080000_po_client_theme_and_wall_regression.sql',
+    migration: '20270330010300_one_answer_for_the_colour_of_a_workspace.sql',
     name: 'public.workspace_theme_current_read',
   },
   {
