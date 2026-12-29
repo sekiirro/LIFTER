@@ -12,7 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../../ds/Overlays';
 import { useShellCopy } from '../../shell/wo/hooks';
 import {
   markTrainerNoticeReadAction,
-  readTrainerNoticesAction,
+  type TrainerNoticesResult,
 } from '../../../app/(app)/trainer-actions';
 import { type StaffNotice } from '../../../lib/progress-coaching/food-replacement/notice-projection';
 import { noticeHref, noticeText } from '../../../lib/trainer-portal/notices';
@@ -36,6 +36,17 @@ const bellCopy = {
     hint: 'قراية الإشعار مش بتقفل المهمة اللي وراه.',
   },
 } as const;
+
+/** Not the server action itself: the page would not come to life until its answer is there. See the route. */
+async function readNotices(
+  workspaceId?: string,
+): Promise<TrainerNoticesResult> {
+  const answer = await fetch(
+    `/api/trainer-notices?workspace=${encodeURIComponent(workspaceId ?? '')}`,
+    { cache: 'no-store', signal: AbortSignal.timeout(30_000) },
+  );
+  return answer.json();
+}
 
 export function TrainerBell({
   size,
@@ -70,7 +81,7 @@ export function TrainerBell({
 
   const fetchNotices = useCallback(() => {
     if (preview) return;
-    readTrainerNoticesAction(workspaceId)
+    readNotices(workspaceId)
       .then((result) =>
         setState(
           result.status === 'ok'
