@@ -128,14 +128,15 @@ describe('Priorities of one gym as a board (20270330005000)', () => {
     ] as const)
       await inRollback(async (tx) => {
         await as(tx, who);
-        const b = await board(tx, null, false, null, gym);
-        expect(b).toEqual({ status: 'not_permitted' });
-        expect(await read(tx, ['approval:x'], gym)).toEqual({
-          status: 'not_permitted',
-        });
-        const [p] =
-          await tx`select public.read_priorities_people(${gym}::uuid, 'registration:you') as v`;
-        expect(p!.v).toEqual({ status: 'not_permitted' });
+        for (const ask of [
+          (at: Tx) => board(at, null, false, null, gym),
+          (at: Tx) => read(at, ['approval:x'], gym),
+          (at: Tx) =>
+            at`select public.read_priorities_people(${gym}::uuid, 'registration:you') as v`,
+        ])
+          await expect(
+            tx.savepoint((inner) => ask(inner as unknown as Tx)),
+          ).rejects.toMatchObject({ code: '42501', message: 'not_permitted' });
       });
     await inRollback(async (tx) => {
       await tx.unsafe('set local role anon');

@@ -326,7 +326,7 @@ begin
   if actor is null or app_private.current_staff_role() is distinct from 'workspace_owner'::public.staff_role
     or p_workspace_id is null
     or not app_private.has_workspace_access(p_workspace_id, 'coaching_work') then
-    return jsonb_build_object('status', 'not_permitted');
+    raise exception 'not_permitted' using errcode = '42501';
   end if;
   if char_length(p_search) > 80 or char_length(p_item) > 256 then
     return jsonb_build_object('status', 'invalid_input');
@@ -395,7 +395,7 @@ begin
   ) into result;
   return result;
 exception when others then
-  if sqlstate = '42501' then return jsonb_build_object('status', 'not_permitted'); end if;
+  if sqlstate = '42501' then raise exception 'not_permitted' using errcode = '42501'; end if;
   raise exception 'priority_source_unavailable' using errcode = 'P0001';
 end $function$;
 
@@ -421,7 +421,7 @@ begin
   if actor is null or app_private.current_staff_role() is distinct from 'workspace_owner'::public.staff_role
     or p_workspace_id is null
     or not app_private.has_workspace_access(p_workspace_id, 'coaching_work') then
-    return jsonb_build_object('status', 'not_permitted');
+    raise exception 'not_permitted' using errcode = '42501';
   end if;
   if p_row is null or char_length(p_row) > 80 or p_skip is null or p_skip not between 0 and 100000
     or char_length(p_search) > 80
@@ -450,7 +450,7 @@ begin
   from shown r;
   return result;
 exception when others then
-  if sqlstate = '42501' then return jsonb_build_object('status', 'not_permitted'); end if;
+  if sqlstate = '42501' then raise exception 'not_permitted' using errcode = '42501'; end if;
   raise exception 'priority_source_unavailable' using errcode = 'P0001';
 end $function$;
 
@@ -473,7 +473,7 @@ begin
   if actor is null or app_private.current_staff_role() is distinct from 'workspace_owner'::public.staff_role
     or p_workspace_id is null
     or not app_private.has_workspace_access(p_workspace_id, 'coaching_work') then
-    return jsonb_build_object('status', 'not_permitted');
+    raise exception 'not_permitted' using errcode = '42501';
   end if;
   if coalesce(cardinality(p_event_keys), 0) not between 1 and 100 then
     return jsonb_build_object('status', 'invalid_input');
@@ -501,7 +501,7 @@ begin
   select (select count(distinct event_key) from notices) + (select count(*) from states) into marked;
   return jsonb_build_object('status', 'ok', 'marked', marked);
 exception when others then
-  if sqlstate = '42501' then return jsonb_build_object('status', 'not_permitted'); end if;
+  if sqlstate = '42501' then raise exception 'not_permitted' using errcode = '42501'; end if;
   raise exception 'priority_state_unavailable' using errcode = 'P0001';
 end $function$;
 
