@@ -44,13 +44,13 @@ export const stateWords: Record<Locale, StateWords> = {
       title: 'مفيش صفحة على اللينك ده',
       body: 'ممكن يكون قديم أو ناقص.',
       act: 'كل العملاء',
-      other: 'ارجع',
+      other: 'الرئيسية',
     },
     denied: {
       title: 'صفحة المرتبات مش متاحة لحسابك',
       body: 'المرتبات بتديرها LIFTER. مدربينك ومتابعتهم في صفحة الفريق.',
       act: 'افتح الفريق',
-      other: 'ارجع',
+      other: 'الرئيسية',
     },
     failed: {
       title: 'الصفحة مافتحتش',
@@ -100,7 +100,7 @@ export const stateWords: Record<Locale, StateWords> = {
     home: 'الرئيسية',
     goBack: 'ارجع',
     part: 'الجزء ده ماظهرش',
-    kept: 'باقي الصفحة زي ما هي.',
+    kept: 'باقي الصفحة شغّال.',
     signedIn: 'داخل باسم',
   },
   en: {
@@ -108,13 +108,13 @@ export const stateWords: Record<Locale, StateWords> = {
       title: 'There’s no page at this link',
       body: 'It may be old or incomplete.',
       act: 'All clients',
-      other: 'Go back',
+      other: 'Home',
     },
     denied: {
       title: 'Salaries aren’t open to your account',
       body: 'LIFTER’s team runs salaries. Your coaches and their follow-ups are in Team.',
       act: 'Open Team',
-      other: 'Go back',
+      other: 'Home',
     },
     failed: {
       title: 'This page didn’t load',
@@ -164,7 +164,7 @@ export const stateWords: Record<Locale, StateWords> = {
     home: 'Home',
     goBack: 'Go back',
     part: 'This part didn’t load',
-    kept: 'The rest of the page is fine.',
+    kept: 'The rest of the page works.',
     signedIn: 'Signed in as',
   },
 };

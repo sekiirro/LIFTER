@@ -2,14 +2,14 @@ import { cubicBezier } from 'framer-motion';
 
 /**
  * The page is there again. It stands ready and usable from its first frame; what was here before lies over it as a copy
- * and gives way. The door rolls up and the page is seen through it; then one goes in: the copy comes nearer, round the
- * door, and is gone. Nothing of the page itself is moved, cut or covered by a frame of its own.
+ * and gives way. The door rolls up and there is light behind it (or the pass's empty place is filled); then one goes in:
+ * the copy comes nearer, round the door, and is gone. The page itself is never moved, cut or shown in small.
  */
 const ROLL = cubicBezier(0.4, 0, 0.2, 1);
 const NEAR = cubicBezier(0.5, 0, 0.3, 1);
 
 export type Way = 'door' | 'strip' | 'plain';
-const MS: Record<Way, number> = { door: 860, strip: 620, plain: 200 };
+const MS: Record<Way, number> = { door: 880, strip: 700, plain: 200 };
 const HOLE = { door: '[data-inside]', strip: '[data-strip]' } as const;
 export type Opening = {
   way: Way;
@@ -88,22 +88,18 @@ export function open({ way, copy, box, hole }: Opening) {
   const words = [
     ...copy.querySelectorAll<HTMLElement>('.sy-stack > :not(.sy-art), .sy-top'),
   ];
+  const strip =
+    way === 'strip' ? copy.querySelector<SVGElement>(HOLE.strip) : null;
   const at = (t: number) => {
     if (!hole) return void (copy.style.opacity = String(1 - t));
     const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.5))) : 0;
     roll?.setAttribute('transform', `translate(0 ${-rolled})`);
-    /* Through the door only as far as it is up. */
-    const lift =
-      way === 'door' ? Math.min(1, rolled / (full - 4)) : part(t, 0, 0.3);
-    const l = hole.left - box.left;
-    const b = hole.bottom - box.top;
-    copy.style.clipPath = `path(evenodd, "M0 0H${box.width}V${box.height}H0ZM${l} ${b - hole.height * lift}H${l + hole.width}V${b}H${l}Z")`;
-    /* The old words are gone before anything of the page shows beside them. */
-    const said = String(1 - part(t, way === 'door' ? 0.14 : 0, 0.4));
+    if (strip) strip.style.opacity = String(ROLL(part(t, 0, 0.34)));
+    const said = String(1 - part(t, 0.26, 0.5));
     for (const x of words) x.style.opacity = said;
-    const p = part(t, way === 'door' ? 0.4 : 0.32, 1);
-    copy.style.transform = `scale(${1 + 1.6 * NEAR(p)})`;
-    copy.style.opacity = String(1 - ROLL(part(p, 0.1, 0.9)));
+    const p = part(t, 0.36, 1);
+    copy.style.transform = `scale(${1 + 2.6 * NEAR(p)})`;
+    copy.style.opacity = String(1 - ROLL(part(p, 0.12, 0.86)));
   };
   at(0);
   /* Building the page takes the time it takes. The movement begins with the first frame after that. */

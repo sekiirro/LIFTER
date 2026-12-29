@@ -264,7 +264,8 @@ export function Sheet({
     >
       {(tint) => (
         <>
-          <circle cx="102" cy="20" r="4" className="sy-b sy-o" />
+          <circle cx="102" cy="20" r="4.2" className="sy-b sy-o" />
+          <circle cx="102" cy="20" r="1.5" className="sy-ink" />
           {/* First seen: it hangs straight for a moment, then lets go. That is what happened. */}
           <g className="sy-lets-go">
             <g ref={ref} transform={`rotate(${LOOSE} 38 20)`}>
@@ -723,7 +724,7 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
       height={116}
       name="drawers"
       onTap={() => {
-        if (!still) animate(shake, [0, 2, -2, 1.5, -1, 0], { duration: 0.32 });
+        if (!still) animate(shake, [0, 4, -4, 3, -2, 0], { duration: 0.36 });
       }}
     >
       {(tint) => (
