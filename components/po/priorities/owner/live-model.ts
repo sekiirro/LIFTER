@@ -45,7 +45,6 @@ const KINDS = [
   'checkin',
   'plan',
   'swap',
-  'unsent',
   'ended',
   'ending',
 ] as const;
@@ -67,7 +66,6 @@ export function hrefFor(kind: Kind, p: Raw, ws: string): string {
     case 'overdue':
       return at(`/payments/${text(p.subscription_id)}`, { client: id });
     case 'checkin':
-    case 'unsent':
       return client({ tab: 'checkins', checkin: ref });
     case 'plan':
       /* The half that is missing; with both missing, the workout first. */
@@ -86,18 +84,12 @@ const handleOf = (x: unknown) => {
   return name ? { handle: name.startsWith('@') ? name : `@${name}` } : {};
 };
 
-export function personFrom(
-  kind: Kind,
-  p: Raw,
-  { ws, locale }: Asked,
-  coaches?: ReadonlyMap<string, Coach>,
-): Person {
+export function personFrom(kind: Kind, p: Raw, { ws, locale }: Asked): Person {
   const food = object(p.food)
     ? (maybe(p.food[locale]) ?? maybe(p.food.en) ?? maybe(p.food.ar))
     : undefined;
   const pack = maybe(p.pack);
   const says = maybe(p.says);
-  const coach = maybe(p.coach_id);
   return {
     /* One client may owe two instalments: each is a line of its own. */
     id: kind === 'overdue' ? text(p.ref) : text(p.id),
@@ -114,9 +106,6 @@ export function personFrom(
     ...(maybe(p.currency) && maybe(p.minor)
       ? { currency: text(p.currency), minor: text(p.minor) }
       : {}),
-    ...(coach && coaches?.has(coach)
-      ? { coach: coaches.get(coach)!.name }
-      : {}),
   };
 }
 
@@ -130,13 +119,7 @@ function weekFrom(raw: unknown, today: string): LastDay[] {
   });
 }
 
-function itemFrom(
-  x: Raw,
-  asked: Asked,
-  now: number,
-  today: string,
-  coaches: ReadonlyMap<string, Coach>,
-): Item {
+function itemFrom(x: Raw, asked: Asked, now: number, today: string): Item {
   const kind = one(KINDS, x.kind);
   const hands = one(HANDS, x.hands);
   const base = {
@@ -161,7 +144,7 @@ function itemFrom(
               minor: text(o.minor),
             })),
     };
-  const list = people.map((p) => personFrom(kind, p, asked, coaches));
+  const list = people.map((p) => personFrom(kind, p, asked));
   if (kind === 'ending')
     return {
       ...base,
@@ -195,13 +178,12 @@ export function boardFrom(raw: unknown, asked: Asked): Board | null {
         figure: parseLook(c.look) ?? figureFor(id, i),
       };
     });
-    const by = new Map(coaches.map((c) => [c.id, c]));
     const named = raw.asked;
     return {
       asOf,
       coaches,
       fresh: count(raw.unread),
-      rows: rows(raw.rows).map((x) => itemFrom(x, asked, asOf, today, by)),
+      rows: rows(raw.rows).map((x) => itemFrom(x, asked, asOf, today)),
       ...(named === undefined || named === null
         ? {}
         : {
@@ -211,7 +193,6 @@ export function boardFrom(raw: unknown, asked: Asked): Board | null {
                 one(KINDS, text(row(named).key).split(':')[0]),
                 row(row(named).person),
                 asked,
-                by,
               ),
             },
           }),
@@ -250,7 +231,6 @@ export function listHref(item: Item, ws: string): string {
     case 'overdue':
       return at('/payments');
     case 'checkin':
-    case 'unsent':
       return at('/trainer-check-ins', by ? { trainer: by } : {});
     case 'ending':
       return at('/clients', { is: 'expiring', within: '168' });

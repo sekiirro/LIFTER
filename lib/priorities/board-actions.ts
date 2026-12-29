@@ -17,7 +17,7 @@ const UUID =
 const EVENT =
   /^(approval|payment|plan|review|replacement|notice):[a-z0-9:_-]{1,220}$/i;
 const ROW =
-  /^(registration|overdue|checkin|plan|swap|unsent|ended|ending):[a-z0-9-]{2,40}$/i;
+  /^(registration|overdue|checkin|plan|swap|ended|ending):[a-z0-9-]{2,40}$/i;
 const PART = /^(all|z[0-3]|d\d{4}-\d{2}-\d{2})$/;
 
 /** The session of the owner of this gym, or null. */

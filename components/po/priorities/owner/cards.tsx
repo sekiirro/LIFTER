@@ -491,11 +491,6 @@ function Work({ item }: { item: Group }) {
   return (
     <Frame foot={<Foot item={item} first={people.list[0]} part={part} />}>
       <Settled item={item} />
-      {item.kind === 'unsent' ? (
-        <p className="ln-says" data-flip>
-          {w.unsentWhy}
-        </p>
-      ) : null}
       {item.kind === 'checkin' && item.spread && item.n >= 5 ? (
         <Spread of={item.spread} zone={zone} onZone={setZone} />
       ) : null}
@@ -510,18 +505,9 @@ function Work({ item }: { item: Group }) {
                 ? item.hands === 'you'
                   ? `${w.sent(day(p.at))} · ${w.noCoach}`
                   : w.sent(day(p.at))
-                : item.kind === 'unsent'
-                  ? (p.coach ?? w.noCoach)
-                  : p.pack
+                : p.pack
             }
-            end={
-              <>
-                <bdi>{item.kind === 'ended' ? day(p.at) : ago(p.at)}</bdi>
-                {item.kind === 'unsent' && p.at !== null ? (
-                  <span>{w.due(day(p.at))}</span>
-                ) : null}
-              </>
-            }
+            end={<bdi>{item.kind === 'ended' ? day(p.at) : ago(p.at)}</bdi>}
           />
         )}
       </List>
@@ -711,11 +697,7 @@ export function WorkCard({ item }: { item: Item }) {
   if (item.kind === 'ending') return <Ending item={item} />;
   if (item.kind === 'plan') return <Plans item={item as Group} />;
   if (item.kind === 'swap') return <Swaps item={item as Group} />;
-  if (
-    item.kind === 'checkin' ||
-    item.kind === 'unsent' ||
-    item.kind === 'ended'
-  )
+  if (item.kind === 'checkin' || item.kind === 'ended')
     return <Work item={item as Group} />;
   return null;
 }
