@@ -107,7 +107,7 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
           {pair.map((o, i) =>
             o ? (
               <i
-                key={i}
+                key={`${i}${o.level}${lengthOf(o)}`}
                 className="of-spot"
                 data-hand={i === hand || undefined}
                 style={

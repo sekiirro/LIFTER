@@ -4,7 +4,6 @@
  * LIFTER's own words, the ones a client reads when registering, as a part of the comparison: what only one text says stands on the
  * side of its package, what both say stands where the two meet. Nothing written, nothing here. Nothing is read into the words.
  */
-import { motion, useReducedMotion } from 'framer-motion';
 import { useId, useState, type ReactNode } from 'react';
 import {
   lengthOf,
@@ -16,8 +15,6 @@ import {
 } from './model';
 import type { Desk } from './shelf';
 import { wordsFor, type Words } from './words';
-
-const SLIDE = { type: 'spring', visualDuration: 0.36, bounce: 0.08 } as const;
 
 /** Two rings: nearly one when the two texts are the same, meeting when they share some, apart when they share none. */
 const Rings = ({ as }: { as: 'one' | 'meet' | 'apart' }) => (
@@ -85,7 +82,6 @@ function Lines({
 
 export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
   const t = wordsFor(l);
-  const calm = useReducedMotion();
   const [p, q] = desk.pair;
   const [x, y] = [p ? textOf(p, l) : null, q ? textOf(q, l) : null];
   if (!x && !y) return null;
@@ -137,9 +133,7 @@ export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
     );
   const pan = (side: 'p' | 'q', o: Offer | null) =>
     o ? (
-      <motion.i
-        layout={!calm}
-        transition={SLIDE}
+      <i
         className="of-pan"
         data-side={side}
         data-hand={o === desk.a || undefined}

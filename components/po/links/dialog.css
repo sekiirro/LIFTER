@@ -1740,6 +1740,14 @@ dialog.rx-dialog[open] {
   font: var(--t-help);
   font-weight: 600;
 }
+@media (max-width: 799px) {
+  /* Behind a sheet the page is only dimmed: blurring all of it holds up the first frames on a phone. */
+  .rx[data-over] .rx-dialog::backdrop {
+    background: color-mix(in srgb, var(--overlay) 86%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 @media (max-width: 430px) {
   /* An address that isn't being read needs no more than its end. */
   .rx-url-says[data-hidden] {
