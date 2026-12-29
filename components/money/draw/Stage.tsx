@@ -12,9 +12,9 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import { openTotal, sumsOf, type Money, type Owed } from '../model';
+import { sumsOf, type Money, type Owed } from '../model';
 import { amount, whole, type Words } from '../words';
-import { Outstanding } from './Owed';
+import { Besides, Outstanding, Owing } from './Owed';
 import { Marker, Sign, useIso, useWidth } from './bits';
 import {
   Bodies,
@@ -90,9 +90,9 @@ function Waiting({ w, money, cut }: Pick<Props, 'w' | 'money' | 'cut'>) {
           <header>
             <Sign icon={Hourglass}>{t.out}</Sign>
             <b className="ow-total" dir="ltr">
-              {whole(openTotal(money.open))}
-              <small> EGP</small>
+              <Owing o={money.open} />
             </b>
+            <Besides w={w} o={money.open} />
           </header>
         </section>
       </div>

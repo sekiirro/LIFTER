@@ -17,18 +17,30 @@ import {
 import type { Answer } from '../home/day/model';
 import type {
   Money,
+  Offer,
   OpenKind,
   OpenPage,
-  Owed,
   Pay,
   Plan,
+  Step,
   Upgrade,
 } from './model';
 
 export type Keep = { day?: number; pack?: string };
-export type PayPage = { rows: Pay[]; count: number; minor: number };
+/** `count` and `minor` are the payments that match; `lines` also counts what went back. */
+export type PayPage = {
+  rows: Pay[];
+  count: number;
+  minor: number;
+  lines: number;
+};
 export type MoneyPort = {
-  records(month: string, keep: Keep): Promise<Pay[] | null>;
+  /** The first few behind a day or a package. `asked` is among them, wherever it stands. */
+  records(
+    month: string,
+    keep: Keep,
+    asked?: string | null,
+  ): Promise<PayPage | null>;
   list(
     month: string,
     keep: Keep,
@@ -38,27 +50,46 @@ export type MoneyPort = {
   open(kind: OpenKind, q: string, size: number): Promise<OpenPage | null>;
   plan(id: string): Promise<Plan | null>;
   upgrades(plan: Plan): Promise<Upgrade | null>;
-  record(owed: Owed, on: string, key: string): Promise<Answer>;
+  record(plan: Plan, step: Step, on: string, key: string): Promise<Answer>;
   /** Says no with `changed` when the price isn't the one that was shown. */
-  upgrade(plan: Plan, offer: string, add: number, key: string): Promise<Answer>;
+  upgrade(plan: Plan, offer: Offer, rev: number, key: string): Promise<Answer>;
 };
 type Kept = { port: MoneyPort; got: Map<string, unknown> };
-type Book = { money: Money; port: MoneyPort; kept: Kept };
+type Book = {
+  money: Money;
+  port: MoneyPort;
+  kept: Kept;
+  /** Another month was asked for and isn't here yet; the one on the screen is still the one it says. */
+  waiting?: boolean;
+  /** It could not be read: ask again. */
+  failed?: () => void;
+  /** What was collected in the other months: asked when somebody wants to choose one. */
+  months?: { failed: boolean; ask: () => void };
+};
 const Ctx = createContext<Book | null>(null);
 export const useBook = () => useContext(Ctx)!;
 
 export function BookProvider({
   money,
   port,
+  waiting,
+  failed,
+  months,
   children,
 }: {
   money: Money;
   /** Another object once something was recorded: what had been read is asked again. */
   port: MoneyPort;
+  waiting?: boolean;
+  failed?: () => void;
+  months?: Book['months'];
   children: ReactNode;
 }) {
   const kept = useMemo(() => ({ port, got: new Map() }), [port]);
-  const book = useMemo(() => ({ money, port, kept }), [money, port, kept]);
+  const book = useMemo(
+    () => ({ money, port, kept, waiting, failed, months }),
+    [money, port, kept, waiting, failed, months],
+  );
   return <Ctx.Provider value={book}>{children}</Ctx.Provider>;
 }
 

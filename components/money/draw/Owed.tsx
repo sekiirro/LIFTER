@@ -19,12 +19,46 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from 'react';
-import { openTotal, type Money, type OpenKind, type Owed } from '../model';
-import { whole, type Words } from '../words';
+import {
+  openOthers,
+  openTotal,
+  type Money,
+  type Open,
+  type OpenKind,
+  type Others,
+  type Owed,
+} from '../model';
+import { sum, whole, type Words } from '../words';
 import { Sign } from './bits';
 import './owed.css';
 
 export const KINDS = ['late', 'coming', 'undated'] as const;
+/** Pounds first; without any, the other currency stands alone. Two currencies are never one number. */
+export const sumsText = (minor: number, others: Others) =>
+  minor || !others.length
+    ? whole(minor)
+    : others.map((x) => sum(x.minor, x.cur)).join(' + ');
+/** The one large figure of what is open. */
+export function Owing({ o }: { o: Open }) {
+  const all = openTotal(o);
+  const one = all ? undefined : openOthers(o)[0];
+  return (
+    <>
+      {whole(one?.minor ?? all)}
+      <small> {one?.cur ?? 'EGP'}</small>
+    </>
+  );
+}
+/** What else is open, in another currency. */
+export function Besides({ w, o }: { w: Words; o: Open }) {
+  const all = openOthers(o).slice(openTotal(o) ? 0 : 1);
+  return all.length ? (
+    <p className="ow-also">
+      {w.t.andAlso}{' '}
+      <bdi dir="ltr">{all.map((x) => sum(x.minor, x.cur)).join(' + ')}</bdi>
+    </p>
+  ) : null;
+}
 /** How much of it is due within a week, of what is coming. */
 export function weekOf(money: Money) {
   const first = money.open.coming.days.slice(0, 7);
@@ -47,7 +81,7 @@ export function Parts({
 }) {
   const { t } = w;
   const { open } = money;
-  const all = openTotal(open);
+  const all = openTotal(open) || 1;
   const box = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState<OpenKind | null>(null);
   const kinds = KINDS.filter((k) => open[k].count);
@@ -116,7 +150,10 @@ export function Parts({
               <i aria-hidden />
               {t[k]}
             </span>
-            <b dir="ltr">{whole(open[k].minor)}</b>
+            <b dir="ltr">{sumsText(open[k].minor, open[k].others)}</b>
+            {open[k].minor && open[k].others.length ? (
+              <small dir="ltr">+ {sumsText(0, open[k].others)}</small>
+            ) : null}
             <small>{t.payN(open[k].count)}</small>
           </button>
         ))}
@@ -227,7 +264,7 @@ export function Entry({
           </>
         ) : null}
         <span className="ow-sum" dir="ltr">
-          <b>{whole(o.minor)}</b>
+          <b>{sum(o.minor, o.cur)}</b>
         </span>
         <span className="ow-act">{t.record}</span>
       </button>
@@ -279,9 +316,9 @@ export function Outstanding({
       <header>
         <Sign icon={Hourglass}>{t.out}</Sign>
         <b className="ow-total" dir="ltr">
-          {whole(openTotal(o))}
-          <small> EGP</small>
+          <Owing o={o} />
         </b>
+        <Besides w={w} o={o} />
       </header>
       <Parts w={w} money={money} at={kind} choose={setAt} />
       <div

@@ -3,7 +3,7 @@
 /** The whole page, when there is nothing to show yet or it could not be read. It keeps the shape of the month. */
 import { RotateCw } from 'lucide-react';
 import Link from 'next/link';
-import type { Words } from '../words';
+import { useWords, type Words } from '../words';
 import { Mark } from './bits';
 
 export function Blank({
@@ -55,6 +55,31 @@ export function Blank({
           </div>
         )}
       </section>
+    </main>
+  );
+}
+
+/** Before the first answer: the places the figures will stand in, and nothing that looks like one. */
+export function MoneyWaiting({ page }: { page: 'money' | 'payments' }) {
+  const w = useWords();
+  return (
+    <main className="mn" aria-busy>
+      <header className="mn-head">
+        <Mark />
+        <div className="mn-name">
+          <h1 tabIndex={-1}>{page === 'money' ? w.t.money : w.t.pays3}</h1>
+        </div>
+      </header>
+      <div className="mn-first" aria-hidden>
+        <div className="mn-first-in" data-page={page}>
+          <div className="mn-first-card" />
+          <div className="mn-out">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="mn-wait" />
+            ))}
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

@@ -2,10 +2,9 @@
 
 /** Payments: everybody who still owes, by when, and what came in. The bar of the Money page is the way in here as well. */
 import { CircleAlert, Search, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBook, useRead, type PayPage } from '../book';
 import {
-  openTotal,
   sumsOf,
   type Sums,
   type OpenKind,
@@ -13,7 +12,7 @@ import {
   type Owed,
 } from '../model';
 import { useWords, whole, type Words } from '../words';
-import { Entry, KINDS, Parts } from './Owed';
+import { Besides, Entry, KINDS, Owing, Parts, sumsText } from './Owed';
 import { Row } from './Pays';
 import { useDesk } from './Desk';
 import { Mark, Marker, useAddress, useRoom } from './bits';
@@ -51,24 +50,44 @@ function Came({ w, s }: { w: Words; s: Sums }) {
   );
 }
 
+/** What somebody typed, once they stop for a moment. An empty field counts at once. */
+function usePause(q: string) {
+  const [said, setSaid] = useState(q);
+  useEffect(() => {
+    const wait = setTimeout(() => setSaid(q), q ? 250 : 0);
+    return () => clearTimeout(wait);
+  }, [q]);
+  return q ? said : '';
+}
+
 const SIZE = 20;
+/** Of what came in, the refunds between the payments are rows too. */
+const total = (p: OpenPage | PayPage) => ('lines' in p ? p.lines : p.count);
 type Show = OpenKind | 'in';
+/** What the address may ask for, and what older links called it. */
+const SHOWS: Readonly<Record<string, Show>> = {
+  late: 'late',
+  coming: 'coming',
+  undated: 'undated',
+  in: 'in',
+  overdue: 'late',
+  installment: 'coming',
+  paid: 'in',
+};
 export function Ledger() {
   const w = useWords();
   const room = useRoom();
   const { t, monthName } = w;
-  const { money } = useBook();
+  const { money, failed } = useBook();
   const { show: openSheet } = useDesk();
   const [params, put] = useAddress();
-  const asked = params.get('show') as Show | null;
-  const show: Show =
-    asked === 'in' || (asked && KINDS.includes(asked))
-      ? asked
-      : (KINDS.find((k) => money.open[k].count) ?? 'in');
+  const asked = SHOWS[params.get('show') ?? params.get('status') ?? ''];
+  const show: Show = asked ?? KINDS.find((k) => money.open[k].count) ?? 'in';
   const [q, setQ] = useState('');
-  const term = useDeferredValue(q);
+  const term = usePause(q);
   const [size, setSize] = useState(SIZE);
-  const month = params.get('month') ?? money.month.month;
+  /* The month the figures above are of, also while another one is on its way. */
+  const month = money.month.month;
   const day = Number(params.get('day')) || undefined;
   const pack = params.get('pack') ?? undefined;
   const key = `list|${show}|${month}|${day ?? ''}|${pack ?? ''}|${term}|${size}`;
@@ -92,6 +111,7 @@ export function Ledger() {
     put(
       {
         show: k,
+        status: null,
         month: k === 'in' ? month : null,
         day: null,
         pack: null,
@@ -159,6 +179,18 @@ export function Ledger() {
           <p className="le-sub">{show === 'in' ? <bdi>{what}</bdi> : t.out}</p>
         </div>
       </header>
+      {failed ? (
+        <div className="mn-fail" role="alert">
+          <CircleAlert size={20} aria-hidden />
+          <p>
+            <b>{t.noMonth}</b>
+            <span>{t.noListSay}</span>
+          </p>
+          <button type="button" className="mn-do" onClick={failed}>
+            {t.retry}
+          </button>
+        </div>
+      ) : null}
       <section className="le-top" data-in={show === 'in' || undefined}>
         <div className="mn-cuts le-two" role="group" aria-label={t.pays3}>
           <Marker at={show === 'in' ? 'in' : 'out'} />
@@ -183,9 +215,16 @@ export function Ledger() {
         <div className="le-sum">
           <span>{show === 'in' ? <bdi>{what}</bdi> : t.out}</span>
           <b dir="ltr">
-            {whole(show === 'in' ? came.net : openTotal(money.open))}
-            <small> EGP</small>
+            {show === 'in' ? (
+              <>
+                {whole(came.net)}
+                <small> EGP</small>
+              </>
+            ) : (
+              <Owing o={money.open} />
+            )}
           </b>
+          {show === 'in' ? null : <Besides w={w} o={money.open} />}
         </div>
         {show === 'in' ? (
           <Came w={w} s={came} />
@@ -220,7 +259,11 @@ export function Ledger() {
           {page ? (
             <p aria-live="polite">
               {t.payN(page.count)}
-              <b dir="ltr">{whole(page.minor)}</b>
+              <b dir="ltr">
+                {'others' in page
+                  ? sumsText(page.minor, page.others)
+                  : whole(page.minor)}
+              </b>
             </p>
           ) : null}
         </div>
@@ -241,7 +284,7 @@ export function Ledger() {
               <li key={i} className="mn-wait" />
             ))}
           </ul>
-        ) : !page.count ? (
+        ) : !page.rows.length ? (
           <div className="le-none">
             <b>{q ? t.noFind(q) : t.emptyPart}</b>
             {q ? <p>{t.noFindSay}</p> : null}
@@ -271,7 +314,7 @@ export function Ledger() {
                         key={x.id}
                         w={w}
                         o={x}
-                        pack={name.get(x.pack)}
+                        pack={x.packName}
                         open={open}
                         line
                         first={x === page.rows[0] && show === 'late'}
@@ -281,7 +324,7 @@ export function Ledger() {
                         key={x.id}
                         w={w}
                         p={x}
-                        sub={name.get(x.pack)!}
+                        sub={x.packName}
                         month={month}
                         open={payId === x.id}
                         toggle={() =>
@@ -293,16 +336,16 @@ export function Ledger() {
                 </ul>
               </section>
             ))}
-            {page.rows.length < page.count ? (
+            {page.rows.length < total(page) ? (
               <p className="le-more">
                 <button
                   type="button"
                   className="mn-chip"
                   onClick={() => setSize((n) => n + SIZE)}
                 >
-                  {t.moreRows(Math.min(SIZE, page.count - page.rows.length))}
+                  {t.moreRows(Math.min(SIZE, total(page) - page.rows.length))}
                 </button>
-                <span>{t.shown(page.rows.length, String(page.count))}</span>
+                <span>{t.shown(page.rows.length, String(total(page)))}</span>
               </p>
             ) : null}
           </>
@@ -326,7 +369,7 @@ export function Ledger() {
                 key={o.id}
                 w={w}
                 o={o}
-                pack={name.get(o.pack)}
+                pack={o.packName}
                 open={open}
                 line
               />

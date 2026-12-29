@@ -373,3 +373,19 @@
 .mn[data-room~='300'] .ow-tabs b {
   font-size: 17px;
 }
+/* Another currency stands under the pounds and is never part of them. */
+.ow-also {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.ow-also bdi {
+  color: var(--label);
+  font-weight: 650;
+}
+[data-small] .ow > header {
+  flex-wrap: wrap;
+}
+[data-small] .ow-also {
+  flex-basis: 100%;
+  text-align: end;
+}

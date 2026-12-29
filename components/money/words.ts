@@ -198,7 +198,22 @@ const ar = {
     owes: 'لازم يخلّص الدفعات اللي عليه الأول.',
     expired: 'الاشتراك خلص. سجّله من جديد بدل الترقية.',
     none: 'هو على أعلى باقة عندك.',
+    frozen: 'الاشتراك متجمّد. الترقية تتعمل بعد ما يرجع.',
+    waiting: 'الاشتراك لسه ما بدأش. الترقية تتعمل بعد ما يبدأ.',
+    closed: 'الاشتراك ده اتقفل، ومش هينفع يترقّى.',
   },
+  notYet: 'الدفعة دي تتسجّل بعد ما الاشتراك يبدأ.',
+  upStep: 'ترقية',
+  wentBack: (n: string) => `رجعله \u2066${n}\u2069`,
+  undone: 'اتصلّحت',
+  andAlso: 'وكمان',
+  noMonth: 'ما قدرناش نفتح الشهر ده',
+  noMonths: 'ما قدرناش نجيب الشهور',
+  noRateRow: 'مستنية سعر الصرف',
+  upLost: 'النت قطع قبل ما الرد يوصل. ممكن تكون الباقة اترقّت.',
+  upLostSay: 'اتأكد الأول. مش هتترقّى مرتين.',
+  upCheck: 'اتأكد اترقّت ولا لأ',
+  upDenied: 'حسابك مش مسموح له بالترقية دلوقتي. ماتغيّرش حاجة.',
   upMoved: 'السعر اتغيّر وانت فاتح الصفحة. راجع الرقم الجديد.',
   /* list */
   pays3: 'المدفوعات',
@@ -395,7 +410,23 @@ const en: typeof ar = {
     owes: 'The open payments have to be paid first.',
     expired: 'The subscription has ended. Register it again instead.',
     none: 'Already on your highest package.',
+    frozen: 'The subscription is frozen. Upgrade it once it is running again.',
+    waiting: 'The subscription hasn’t started. Upgrade it once it has.',
+    closed: 'This subscription is closed and can’t be upgraded.',
   },
+  notYet: 'This payment opens once the subscription has started.',
+  upStep: 'Upgrade',
+  wentBack: (n) => `${n} returned`,
+  undone: 'Corrected',
+  andAlso: 'and',
+  noMonth: 'This month didn’t open',
+  noMonths: 'The months didn’t load',
+  noRateRow: 'waiting for an exchange rate',
+  upLost:
+    'The connection dropped before the answer came. It may have been upgraded.',
+  upLostSay: 'Check first. It can’t be upgraded twice.',
+  upCheck: 'Check if it was upgraded',
+  upDenied: 'Your account can’t upgrade right now. Nothing changed.',
   upMoved: 'The price changed while this was open. Check the new amount.',
   pays3: 'Payments',
   cameIn: 'Received',
@@ -430,6 +461,9 @@ export const whole = (minor: number) =>
 /** The number and its currency stay together and never swap places in an Arabic sentence. */
 export const amount = (minor: number, currency = 'EGP') =>
   `\u2066${whole(minor)}\u00a0${currency}\u2069`;
+/** A sum in a column: the pound goes without saying, another currency never does. */
+export const sum = (minor: number, cur?: string) =>
+  cur ? `${whole(minor)}\u00a0${cur}` : whole(minor);
 export const percent = (part: number, all: number) =>
   all ? String(Math.round((part / all) * 1000) / 10) : '0';
 
@@ -454,6 +488,3 @@ export function useWords() {
   };
 }
 export type Words = ReturnType<typeof useWords>;
-/** "Level 2" and "60 days" stay together: a package name breaks between its parts, never inside one. */
-export const unbroken = (name: string) =>
-  name.replace(/ (?=[\d·])|(?<=\d) /g, '\u00a0');

@@ -180,10 +180,12 @@ export function Low({
     };
   })();
 
-  /* The payments of the largest piece are there before somebody asks for them. */
+  /* The payments of the largest piece are asked for when somebody reaches for the other cuts, so opening them doesn't wait. */
   const ahead = useAhead();
   useEffect(() => {
-    const wait = setTimeout(() => {
+    const reach = (e: Event) => {
+      if (!(e.target as Element | null)?.closest?.('.mn-cuts')) return;
+      stop();
       const pack = byPack(month)[0]?.id;
       const day = byDay(month).reduce((a, b) =>
         b.sums.net > a.sums.net ? b : a,
@@ -191,8 +193,12 @@ export function Low({
       for (const k of [{ pack }, { day }])
         if (k.pack || k.day)
           ahead(recordsKey(month.month, k), (p) => p.records(month.month, k));
-    }, 900);
-    return () => clearTimeout(wait);
+    };
+    const how = ['pointerover', 'focusin'] as const;
+    const stop = () =>
+      how.forEach((x) => document.removeEventListener(x, reach));
+    how.forEach((x) => document.addEventListener(x, reach));
+    return stop;
   }, [month, ahead]);
 
   const still = !!useReducedMotion();
@@ -220,16 +226,16 @@ export function Low({
             animate="in"
             exit="gone"
           >
-            {cut !== 'whole' ? (
+            {cut !== 'whole' || !before ? (
               <Payments
                 w={w}
                 money={money}
                 cut={cut}
-                at={at!}
+                at={at ?? ''}
                 open={pay}
                 setOpen={setPay}
               />
-            ) : before ? (
+            ) : (
               <Steps
                 w={w}
                 list={changes}
@@ -241,7 +247,7 @@ export function Low({
                 pick={pick}
                 go={goPack}
               />
-            ) : null}
+            )}
           </motion.div>
         </AnimatePresence>
       </div>

@@ -4,6 +4,7 @@
 import { ChevronDown } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { Panel } from '../../po/deck/shared';
+import { useBook } from '../book';
 import type { Money } from '../model';
 import { whole, type Words } from '../words';
 
@@ -19,13 +20,17 @@ export function MonthPick({
   go: (m: string) => void;
 }) {
   const { t, monthName } = w;
+  const { months } = useBook();
   const [open, setOpen] = useState(false);
-  const top = Math.max(1, ...Object.values(money.totals));
+  const top = Math.max(1, ...Object.values(money.totals ?? {}));
   const years = [...new Set(money.months.map((m) => m.slice(0, 4)))];
   return (
     <Panel
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={(on) => {
+        if (on) months?.ask();
+        setOpen(on);
+      }}
       align="start"
       label={t.pickMonth}
       className="mn-pop"
@@ -37,6 +42,14 @@ export function MonthPick({
       }
     >
       <div className="mn mn-months" lang={w.locale}>
+        {months?.failed ? (
+          <p className="mn-nomonths" role="alert">
+            {t.noMonths}
+            <button type="button" className="mn-chip" onClick={months.ask}>
+              {t.retry}
+            </button>
+          </p>
+        ) : null}
         {years.map((y) => (
           <section key={y}>
             <h3>{y}</h3>
@@ -49,7 +62,9 @@ export function MonthPick({
                       type="button"
                       aria-current={m === money.month.month || undefined}
                       style={
-                        { '--v': (money.totals[m] ?? 0) / top } as CSSProperties
+                        {
+                          '--v': Math.max(0, money.totals?.[m] ?? 0) / top,
+                        } as CSSProperties
                       }
                       onClick={() => {
                         setOpen(false);
@@ -58,7 +73,11 @@ export function MonthPick({
                     >
                       <span>{monthName(m)}</span>
                       <i aria-hidden />
-                      <b dir="ltr">{whole(money.totals[m] ?? 0)}</b>
+                      {money.totals ? (
+                        <b dir="ltr">{whole(money.totals[m] ?? 0)}</b>
+                      ) : (
+                        <b className="mn-wait" aria-hidden />
+                      )}
                     </button>
                   </li>
                 ))}

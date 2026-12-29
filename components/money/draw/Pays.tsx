@@ -8,7 +8,7 @@ import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { GYM_SETTLE } from '../../../lib/design/gym-light';
 import { recordsKey, useRead } from '../book';
 import type { Money, Pay } from '../model';
-import { whole, type Words } from '../words';
+import { sum, whole, type Words } from '../words';
 import { useDesk } from './Desk';
 
 const SHOWN = 6;
@@ -22,7 +22,8 @@ export function Payments({
 }: {
   w: Words;
   money: Money;
-  cut: 'packs' | 'days';
+  /** `whole`: the latest of the month, whatever they were for. */
+  cut: 'whole' | 'packs' | 'days';
   at: string;
   open: string | null;
   setOpen: (id: string | null) => void;
@@ -30,35 +31,26 @@ export function Payments({
   const { t, date, to } = w;
   const { month } = money;
   const day = cut === 'days' ? Number(at) : null;
-  const keep = day ? { day } : { pack: at };
-  const [list, again] = useRead(recordsKey(month.month, keep), (p) =>
-    p.records(month.month, keep),
+  const keep = day ? { day } : cut === 'packs' ? { pack: at } : {};
+  const [got, again] = useRead(recordsKey(month.month, keep), (p) =>
+    p.records(month.month, keep, open),
   );
   const self = useRef<HTMLDivElement>(null);
   /* Another day in the same cut is only another answer: it doesn't make an entrance. */
   const [first] = useState(at);
   const iso = (d: number) => `${month.month}-${String(d).padStart(2, '0')}`;
-  const name = useMemo(
-    () => new Map(month.packs.map((p) => [p.id, p.name])),
-    [month],
-  );
-  const backs = month.backs.filter((b) =>
-    day ? b.day === day : b.pack === at,
-  );
-  /* The newest first for a package; a day keeps the order things came in. */
   const shown = useMemo(() => {
-    const all = list ? (day ? list : list.slice().reverse()) : [];
-    const first = all.slice(0, SHOWN - Math.min(2, backs.length));
+    const rows = got?.rows.slice(0, SHOWN) ?? [];
     /* Somebody came back to a payment that isn't among the first ones: it is still there. */
-    const asked = open ? all.find((p) => p.id === open) : undefined;
-    return asked && !first.includes(asked)
-      ? [asked, ...first.slice(0, -1)]
-      : first;
-  }, [list, day, backs.length, open]);
-  const all = `/payments?show=in&month=${month.month}&${day ? `day=${day}` : `pack=${at}`}`;
+    const asked = open ? got?.rows.find((p) => p.id === open) : undefined;
+    return asked && !rows.includes(asked)
+      ? [asked, ...rows.slice(0, -1)]
+      : rows;
+  }, [got, open]);
+  const all = `/payments?show=in&month=${month.month}${day ? `&day=${day}` : cut === 'packs' ? `&pack=${at}` : ''}`;
   return (
     <div className="pa" ref={self} tabIndex={-1}>
-      {list === null ? (
+      {got === null ? (
         <div className="mn-fail" role="alert">
           <CircleAlert size={20} aria-hidden />
           <p>
@@ -81,37 +73,12 @@ export function Payments({
         <ul
           className="pa-list"
           key={at}
-          aria-busy={list === undefined}
+          aria-busy={got === undefined}
           data-same={at !== first || undefined}
         >
-          {list === undefined
+          {got === undefined
             ? Array.from({ length: SHOWN }, (_, i) => (
                 <li key={i} className="mn-wait" aria-hidden />
-              ))
-            : null}
-          {list
-            ? backs.slice(0, 2).map((b) => (
-                <li key={b.id} data-back>
-                  <span className="pa-row">
-                    <span className="pa-who">
-                      <b>
-                        <bdi>{b.client}</bdi>
-                      </b>
-                      <small>
-                        <Undo2
-                          size={13}
-                          strokeWidth={2.2}
-                          className="dk-flip"
-                          aria-hidden
-                        />
-                        {t.back}
-                      </small>
-                    </span>
-                    <span className="pa-sum" dir="ltr">
-                      <b>−{whole(b.minor)}</b>
-                    </span>
-                  </span>
-                </li>
               ))
             : null}
           {shown.map((p) => (
@@ -119,7 +86,7 @@ export function Payments({
               key={p.id}
               w={w}
               p={p}
-              sub={day ? name.get(p.pack)! : date(iso(p.day))}
+              sub={cut === 'packs' ? date(iso(p.day)) : p.packName}
               month={month.month}
               open={open === p.id}
               toggle={() => setOpen(open === p.id ? null : p.id)}
@@ -127,9 +94,9 @@ export function Payments({
           ))}
         </ul>
       )}
-      {list && list.length > SHOWN ? (
+      {got && got.lines > SHOWN ? (
         <Link className="mn-link pa-all" href={to(all)} prefetch={false}>
-          {t.all(whole(list.length * 100))}
+          {t.all(whole(got.lines * 100))}
           <ChevronLeft size={16} className="mn-back" aria-hidden />
         </Link>
       ) : null}
@@ -157,6 +124,30 @@ export function Row({
   const { show } = useDesk();
   const still = !!useReducedMotion();
   const on = date(`${month}-${String(p.day).padStart(2, '0')}`);
+  if (p.kind)
+    return (
+      <li data-back>
+        <span className="pa-row">
+          <span className="pa-who">
+            <b>
+              <bdi>{p.client}</bdi>
+            </b>
+            <small>
+              <Undo2
+                size={13}
+                strokeWidth={2.2}
+                className="dk-flip"
+                aria-hidden
+              />
+              {p.kind === 'back' ? t.back : t.undone}
+            </small>
+          </span>
+          <span className="pa-sum" dir="ltr">
+            <b>−{sum(p.minor, p.cur)}</b>
+          </span>
+        </span>
+      </li>
+    );
   return (
     <li
       data-open={open || undefined}
@@ -176,10 +167,11 @@ export function Row({
           <small>
             <bdi>{sub}</bdi>
             {p.received ? <span>{t.received(date(p.received))}</span> : null}
+            {p.unrated ? <span>{t.noRateRow}</span> : null}
           </small>
         </span>
         <span className="pa-sum" dir="ltr">
-          <b>{whole(p.minor)}</b>
+          <b>{sum(p.minor, p.cur)}</b>
         </span>
       </button>
       <AnimatePresence initial={false}>
@@ -197,12 +189,12 @@ export function Row({
                 <p data-k="gym">
                   <i aria-hidden />
                   <span>{t.gymHead}</span>
-                  <b dir="ltr">{whole(p.minor - p.fee)}</b>
+                  <b dir="ltr">{sum(p.minor - p.fee, p.cur)}</b>
                 </p>
                 <p data-k="fee">
                   <i aria-hidden />
                   <span>{t.fee}</span>
-                  <b dir="ltr">{whole(p.fee)}</b>
+                  <b dir="ltr">{sum(p.fee, p.cur)}</b>
                 </p>
               </div>
               <dl>
@@ -243,7 +235,7 @@ export function Row({
               <button
                 type="button"
                 className="mn-chip pa-plan"
-                onClick={() => show({ who: `${month}~${p.id}` })}
+                onClick={() => show({ who: p.who })}
               >
                 {t.plan}
                 <ChevronLeft size={16} className="mn-back" aria-hidden />

@@ -18,10 +18,10 @@ import { Blank } from '../draw/States';
 import type { Pay } from '../model';
 import {
   GYMS,
-  inPage,
+  lines,
   openPage,
+  packName,
   planOf,
-  records,
   sample,
   upgradeOf,
   type Added,
@@ -165,7 +165,7 @@ function Place({
   const port = useMemo(
     (): MoneyPort => ({
       ...reader(kind, gym, added, seen),
-      record: async (owed, on, key) => {
+      record: async (plan, step, on, key) => {
         await wait(620);
         const known = tries.current.get(key);
         const say = (a: Answer) => {
@@ -176,26 +176,28 @@ function Place({
         if (!known && kind === 'answers')
           return say(others[tries.current.size % others.length]!);
         const pay: Pay = {
-          id: `new-${owed.id}`,
+          id: `new-${plan.id}`,
+          who: plan.id,
           day: 28,
-          pack: owed.pack,
-          minor: owed.minor,
-          fee: owed.minor / 10,
-          client: owed.client,
-          part: owed.part,
+          pack: plan.sub,
+          packName: plan.packName,
+          minor: step.minor,
+          fee: step.fee,
+          client: plan.client,
+          part: [step.n, step.of],
           ...(on === '2026-12-28' ? {} : { received: on }),
         };
         setTimeout(
           () =>
             setAll((s) => ({
               ...s,
-              [gym]: [...(s[gym] ?? NONE), { pay, from: owed }],
+              [gym]: [...(s[gym] ?? NONE), { pay, from: { id: plan.id } }],
             })),
           900,
         );
         return say('done');
       },
-      upgrade: async (plan, offer, add) => {
+      upgrade: async (plan, { id: offer, add }) => {
         await wait(620);
         const o = upgradeOf(plan).offers.find((x) => x.id === offer);
         if (o?.add !== add) {
@@ -203,17 +205,18 @@ function Place({
           return 'changed';
         }
         const id = `up-${plan.id}`;
-        const part = [1, 1] as const;
         const pay: Pay = {
           id,
+          who: plan.id,
+          up: true,
           day: 28,
           pack: offer,
+          packName: packName(offer),
           minor: add,
           fee: add / 10,
           client: plan.client,
-          part,
         };
-        const from = { ...pay, late: 0, due: null, part };
+        const from = { id };
         setAll((s) => ({ ...s, [gym]: [...(s[gym] ?? NONE), { pay, from }] }));
         return 'done';
       },
@@ -253,12 +256,12 @@ function reader(
     return x();
   };
   return {
-    records: (month, keep) =>
+    records: (month, keep, asked) =>
       answer(JSON.stringify([month, keep]), () =>
-        records(gym, month, keep, added),
+        lines(gym, month, keep, '', 6, added, asked),
       ),
     list: (month, keep, q, size) =>
-      answer(`list${month}`, () => inPage(gym, month, keep, q, size, added)),
+      answer(`list${month}`, () => lines(gym, month, keep, q, size, added)),
     open: (k, q, size) =>
       answer(`open${k}`, () => openPage(gym, k, q, size, added)),
     plan: (id) => answer(`plan${id}`, () => planOf(gym, id, added), 140),

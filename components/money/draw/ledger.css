@@ -306,6 +306,21 @@
 .mn-months [aria-current] i {
   background: var(--gym-data);
 }
+.mn-nomonths {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 10px 12px;
+  font: var(--t-small);
+}
+.mn-months b.mn-wait {
+  block-size: 14px;
+  padding: 0;
+}
+.mn-months b.mn-wait::before {
+  content: none;
+}
 .mn-months b {
   font: 650 16px/22px var(--font-sans);
   text-align: right;

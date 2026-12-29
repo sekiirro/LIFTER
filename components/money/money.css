@@ -242,6 +242,12 @@
   grid-template-columns: minmax(0, 1fr) min(372px, 25cqi);
   gap: 28px;
 }
+.mn-first-in[data-page='payments'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mn-first-in[data-page='payments'] .mn-first-card {
+  block-size: 232px;
+}
 .mn-first-card {
   position: relative;
   block-size: 486px;

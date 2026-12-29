@@ -38,29 +38,38 @@ export function UpgradeView({
   /* The amount that was on the screen when the price moved: it stays beside the new one. */
   const [moved, setMoved] = useState<{ id: string; add: number } | null>(null);
   const said = useRef<HTMLParagraphElement>(null);
-  const [lost, setLost] = useState(false);
+  const [lost, setLost] = useState<'lost' | 'denied' | null>(null);
   /* On a phone the new amount and the button may stand below the edge. */
   useEffect(() => {
     if (moved && got) said.current?.scrollIntoView({ block: 'center' });
   }, [moved, got]);
-  const paid = plan.steps.reduce((a, s) => a + (s.paid ? s.minor : 0), 0);
+  const cur = plan.cur ?? 'EGP';
+  const paid = [...plan.steps.filter((s) => s.paid), ...plan.ups].reduce(
+    (a, s) => a + s.minor - (s.back ?? 0),
+    0,
+  );
+  /* The same wish keeps its key: sent again after a lost answer, it can't count twice. */
+  const keys = useRef(new Map<string, string>());
   const o = got?.offers.find((x) => x.id === pick) ?? null;
   const top = Math.max(1, ...(got?.offers.map((x) => x.price) ?? []));
   const send = async () => {
     if (!o) return;
     setBusy(true);
-    setLost(false);
+    setLost(null);
+    const wish = `${o.id}|${o.add}|${got!.rev}`;
+    const key = keys.current.get(wish) ?? crypto.randomUUID();
+    keys.current.set(wish, key);
     const a = await port
-      .upgrade(plan, o.id, o.add, `${plan.id}|${o.id}|${o.add}`)
+      .upgrade(plan, o, got!.rev, key)
       .catch(() => 'lost' as const);
     setBusy(false);
     if (a === 'done' || a === 'already') {
-      setDone({ from: pack, until: plan.until, had: paid, to: o });
+      setDone({ from: pack, until: plan.until, had: paid, cur, to: o });
       await new Promise((r) => setTimeout(r, 60));
     } else if (a === 'changed') {
       setMoved({ id: o.id, add: o.add });
       again();
-    } else setLost(true);
+    } else setLost(a === 'denied' ? 'denied' : 'lost');
   };
   return (
     <div className="cl">
@@ -124,7 +133,7 @@ export function UpgradeView({
                 <span>{t.upLeft}</span>
                 <b dir="ltr">
                   {whole(got.owes)}
-                  <small> EGP</small>
+                  <small> {cur}</small>
                 </b>
               </p>
               <Length plan={plan} today={money.today} w={w} bare />
@@ -197,7 +206,7 @@ export function UpgradeView({
                 <dt>{t.upPays}</dt>
                 <dd dir="ltr">
                   {whole(o.add)}
-                  <small> EGP</small>
+                  <small> {cur}</small>
                 </dd>
               </div>
               <p>{t.upUntil(date(o.until))}</p>
@@ -213,15 +222,18 @@ export function UpgradeView({
             <div className="mn-fail" role="alert">
               <CircleAlert size={20} aria-hidden />
               <p>
-                <b>{t.noPlan}</b>
+                <b>{lost === 'lost' ? t.upLost : t.upDenied}</b>
+                {lost === 'lost' ? <span>{t.upLostSay}</span> : null}
               </p>
-              <button
-                type="button"
-                className="mn-do"
-                onClick={() => void send()}
-              >
-                {t.retry}
-              </button>
+              {lost === 'lost' ? (
+                <button
+                  type="button"
+                  className="mn-do"
+                  onClick={() => void send()}
+                >
+                  {t.upCheck}
+                </button>
+              ) : null}
             </div>
           ) : (
             <div className="hm cl-settle">
@@ -264,7 +276,13 @@ export function UpgradeView({
   );
 }
 
-type Moved = { from: string; until: string; had: number; to: Offer };
+type Moved = {
+  from: string;
+  until: string | null;
+  had: number;
+  cur: string;
+  to: Offer;
+};
 /** The receipt of an upgrade: what was added today grows out of what they had paid, and stands over the package it became. */
 function Upgraded({
   w,
@@ -280,7 +298,7 @@ function Upgraded({
   const { close } = useDesk();
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => head.current?.focus({ preventScroll: true }), []);
-  const { to, had } = was;
+  const { to, had, cur } = was;
   return (
     <div className="cl-got">
       <div className="cl-seal">
@@ -293,7 +311,7 @@ function Upgraded({
         {to.add ? (
           <p dir="ltr" className="cl-big">
             +{whole(to.add)}
-            <small> EGP</small>
+            <small> {cur}</small>
           </p>
         ) : null}
         <p>{to.add ? t.upCame : t.upFree}</p>
@@ -310,7 +328,7 @@ function Upgraded({
           <span>{t.paidSoFar}</span>
           <b dir="ltr">
             {whole(had + to.add)}
-            <small> EGP</small>
+            <small> {cur}</small>
           </b>
         </p>
         <u aria-hidden />
@@ -319,7 +337,7 @@ function Upgraded({
             <dt>{t.upHad}</dt>
             <dd>
               <bdi dir="ltr">{was.from}</bdi>
-              <small>{t.upEnds(date(was.until))}</small>
+              {was.until ? <small>{t.upEnds(date(was.until))}</small> : null}
             </dd>
           </div>
           <div data-new>

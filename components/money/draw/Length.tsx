@@ -5,6 +5,7 @@
  * beside it. By package the body comes apart along that same cut; by day it stands up. No piece ever gets larger or smaller, and
  * the card below tells the same piece in words.
  */
+import { CircleAlert } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { useCallback, useMemo, useState } from 'react';
 import { useNumberedOptions } from '../../po/deck/pageKeys';
@@ -36,7 +37,7 @@ export function Length() {
   const room = useRoom();
   const still = useReducedMotion();
   const { t } = w;
-  const { money } = useBook();
+  const { money, waiting, failed } = useBook();
   const { month } = money;
   const { show } = useDesk();
   const [params, put] = useAddress();
@@ -88,7 +89,12 @@ export function Length() {
   );
   const [below, low] = useBelow(now, still ? NEVER : HOLD);
   return (
-    <main className="mn" data-cut={cut} ref={room}>
+    <main
+      className="mn"
+      data-cut={cut}
+      ref={room}
+      aria-busy={waiting || undefined}
+    >
       <Head
         w={w}
         money={money}
@@ -98,6 +104,18 @@ export function Length() {
         }}
         send={() => show({ report: true })}
       />
+      {failed ? (
+        <div className="mn-fail" role="alert">
+          <CircleAlert size={20} aria-hidden />
+          <p>
+            <b>{t.noMonth}</b>
+            <span>{t.noListSay}</span>
+          </p>
+          <button type="button" className="mn-do" onClick={failed}>
+            {t.retry}
+          </button>
+        </div>
+      ) : null}
       <Stage
         w={w}
         money={money}

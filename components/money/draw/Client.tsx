@@ -5,6 +5,7 @@
  * recording. The recording itself is the panel Home uses, with the same day keys, calendar, hold and answers.
  */
 import {
+  ArrowUp,
   ArrowUpCircle,
   Check,
   ChevronLeft,
@@ -29,7 +30,7 @@ import {
 } from '../../home/light/decide';
 import { Settle, type Settling } from '../../home/light/Settle';
 import { useBook, useRead } from '../book';
-import { sumsOf, type Owed, type Plan, type Step } from '../model';
+import { sumsOf, type Plan, type Step } from '../model';
 import { whole, type Words } from '../words';
 import { useDesk } from './Desk';
 import { useAddress } from './bits';
@@ -53,7 +54,6 @@ export function Close({ w }: { w: Words }) {
 
 export function Client({ w, id, up }: { w: Words; id: string; up: boolean }) {
   const { t, date, to } = w;
-  const { money } = useBook();
   const [plan, again] = useRead(`plan|${id}`, (p) => p.plan(id));
   const [, put] = useAddress();
   const [got, setGot] = useState<Got | null>(null);
@@ -61,7 +61,8 @@ export function Client({ w, id, up }: { w: Words; id: string; up: boolean }) {
   const [last, setLast] = useState<Plan | null>(null);
   if (plan && plan !== last) setLast(plan);
   const seen = plan ?? last;
-  if (plan === null)
+  /* What was on the sheet, a receipt above all, isn't taken away because a later read failed. */
+  if (plan === null && !last)
     return (
       <div className="cl">
         <header className="cl-head">
@@ -93,7 +94,7 @@ export function Client({ w, id, up }: { w: Words; id: string; up: boolean }) {
         <span className="cl-wait" data-k="row" />
       </div>
     );
-  const pack = money.month.packs.find((p) => p.id === seen.pack)?.name ?? '';
+  const pack = seen.packName;
   if (up)
     return (
       <UpgradeView
@@ -122,7 +123,7 @@ export function Client({ w, id, up }: { w: Words; id: string; up: boolean }) {
       {got ? (
         <Receipt w={w} plan={seen} got={got} />
       ) : (
-        <Body w={w} plan={seen} pack={pack} finish={setGot} />
+        <Body w={w} plan={seen} pack={pack} finish={setGot} again={again} />
       )}
       {got ? null : (
         <footer className="cl-foot">
@@ -136,13 +137,13 @@ export function Client({ w, id, up }: { w: Words; id: string; up: boolean }) {
           </button>
           <Link
             className="mn-chip"
-            href={to(`/clients/${encodeURIComponent(id)}`)}
+            href={to(`/clients/${encodeURIComponent(seen.clientId)}`)}
             prefetch={false}
           >
             <UserRound size={17} strokeWidth={2.1} aria-hidden />
             {t.openClient}
           </Link>
-          <p>{t.until(date(seen.until))}</p>
+          {seen.until ? <p>{t.until(date(seen.until))}</p> : null}
         </footer>
       )}
     </div>
@@ -164,17 +165,23 @@ export function Length({
   /** Only the length; the words stand elsewhere. */
   bare?: boolean;
 }) {
-  const all = plan.steps.reduce((a, s) => a + s.minor, 0);
-  const paid = plan.steps.reduce((a, s) => a + (s.paid ? s.minor : 0), 0);
+  const more = plan.ups.reduce((a, u) => a + u.minor, 0);
+  const all = plan.steps.reduce((a, s) => a + s.minor, more);
+  const paid = plan.steps.reduce((a, s) => a + (s.paid ? s.minor : 0), more);
+  const back = [...plan.steps, ...plan.ups].reduce(
+    (a, s) => a + (s.back ?? 0),
+    0,
+  );
   return (
     <div className="cl-sum">
       <p hidden={bare}>
         <span>{paid === all ? w.t.allPaid : w.t.paidSoFar}</span>
         <b dir="ltr">
           {whole(paid)}
-          <small> EGP</small>
+          <small> {plan.cur ?? 'EGP'}</small>
         </b>
         {paid < all ? <em>{w.t.ofAll(whole(all))}</em> : null}
+        {back ? <em>{w.t.wentBack(whole(back))}</em> : null}
       </p>
       <div className="cl-bar" aria-hidden>
         {plan.steps.map((s) => (
@@ -185,6 +192,15 @@ export function Length({
             style={{ flexGrow: s.minor } as CSSProperties}
           />
         ))}
+        {plan.ups.map((u) =>
+          u.minor ? (
+            <i
+              key={u.id}
+              data-is="paid"
+              style={{ flexGrow: u.minor } as CSSProperties}
+            />
+          ) : null,
+        )}
       </div>
       {bare ? (
         <ol className="cl-parts">
@@ -215,75 +231,79 @@ function Body({
   plan,
   pack,
   finish,
+  again,
 }: {
   w: Words;
   plan: Plan;
   pack: string;
   finish: (g: Got) => void;
+  again: () => void;
 }) {
   const { t, date } = w;
   const { money, port } = useBook();
   const { hand } = useDesk();
   const { today } = money;
   const light = useLightWords();
-  const next = plan.steps.find((s) => !s.paid);
+  const next = plan.steps.find((s) => s.payable);
+  const shut = !next && plan.steps.some((s) => !s.paid);
   const [open, setOpen] = useState<number | null>(next?.seq ?? null);
-  const step = plan.steps.find((s) => s.seq === open && !s.paid);
-  const owed = useMemo(
-    (): Owed | null =>
-      step
-        ? {
-            id: plan.id,
-            client: plan.client,
-            minor: step.minor,
-            pack: plan.pack,
-            part: [step.n, step.of],
-            late: step.due ? late(step.due, today) : 0,
-            due: step.due,
-          }
-        : null,
-    [step, plan, today],
-  );
+  const step = plan.steps.find((s) => s.seq === open && s.payable);
   const item = useMemo(
     (): Item | null =>
-      owed && step
+      step
         ? {
-            id: `${plan.id}#${step.seq}`,
-            client: plan.id,
+            id: step.id,
+            client: plan.clientId,
             name: plan.client,
             kind: 'payment',
-            days: owed.late,
+            days: step.due ? late(step.due, today) : 0,
             since: step.due ?? plan.from,
             amountMinor: String(step.minor),
-            currency: 'EGP',
+            currency: plan.cur ?? 'EGP',
             pack,
             part: [step.n, step.of],
             pay: {
-              subscription: plan.id,
+              subscription: plan.sub,
               seq: step.seq,
-              revision: 1,
-              event: null,
+              revision: step.revision,
+              event: step.tail,
             },
           }
         : null,
-    [owed, step, plan, pack],
+    [step, plan, pack, today],
   );
   const d = useMemo(
     (): Settling | null =>
-      owed && step
+      step
         ? {
             ...hand,
             port: {
-              record: (_, on, key) => port.record(owed, on, key),
+              record: (_, on, key) => port.record(plan, step, on, key),
               approve: async () => 'denied',
-              look: async (i) => i,
+              /* As it is now: paid means it no longer waits, nothing means nobody could say. */
+              look: async (i) => {
+                const now = await port.plan(plan.id);
+                const s = now?.steps.find((x) => x.id === step.id);
+                if (!now || !s) throw new Error('unknown');
+                return s.paid
+                  ? null
+                  : {
+                      ...i,
+                      amountMinor: String(s.minor),
+                      pay: {
+                        ...i.pay!,
+                        revision: s.revision,
+                        event: s.tail,
+                      },
+                    };
+              },
             },
             finish: (x) =>
               finish({ step, on: x.on, already: x.answer === 'already' }),
-            renew: () => {},
+            renew: again,
           }
         : null,
-    [hand, port, owed, step, finish],
+    [hand, port, step, plan, finish, again],
   );
   return (
     <>
@@ -354,7 +374,27 @@ function Body({
             </li>
           );
         })}
+        {plan.ups.map((u) => (
+          <li key={u.id} data-is="paid">
+            <div className="cl-row">
+              <span className="cl-dot" data-is="paid" aria-hidden>
+                <ArrowUp size={15} strokeWidth={2.8} />
+              </span>
+              <span className="cl-what">
+                <b>{t.upStep}</b>
+                <small>
+                  <bdi dir="ltr">{u.packName}</bdi>{' '}
+                  <span>{t.stepPaid(date(u.on))}</span>
+                </small>
+              </span>
+              <span className="cl-minor" dir="ltr">
+                {whole(u.minor)}
+              </span>
+            </div>
+          </li>
+        ))}
       </ol>
+      {shut ? <p className="cl-warn">{t.notYet}</p> : null}
     </>
   );
 }
@@ -366,7 +406,7 @@ function Receipt({ w, plan, got }: { w: Words; plan: Plan; got: Got }) {
   const { show, close } = useDesk();
   const { step } = got;
   const month = sumsOf(money.month);
-  const next = money.open.late.list.find((o) => o.id !== plan.id);
+  const next = money.open.late.list.find((o) => o.id !== step.id);
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => head.current?.focus({ preventScroll: true }), []);
   const mine: Plan = plan.steps.some((s) => s.seq === step.seq && s.paid)
@@ -390,7 +430,7 @@ function Receipt({ w, plan, got }: { w: Words; plan: Plan; got: Got }) {
         </h3>
         <p dir="ltr" className="cl-big">
           {whole(step.minor)}
-          <small> EGP</small>
+          <small> {plan.cur ?? 'EGP'}</small>
         </p>
         <p>{t.gotSay(date(got.on))}</p>
       </div>
