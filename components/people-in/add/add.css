@@ -752,9 +752,9 @@ html:has(dialog.ad[open]) {
   position: sticky;
   inset-block-end: -6px;
   display: block;
-  block-size: 36px;
-  margin: -36px -6px -6px;
-  background: linear-gradient(to top, var(--over), transparent);
+  block-size: 48px;
+  margin: -48px -6px -6px;
+  background: linear-gradient(to top, var(--over) 40%, transparent);
   pointer-events: none;
 }
 .ad-find {
