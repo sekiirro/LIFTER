@@ -449,5 +449,5 @@ export function useWords() {
 }
 export type Words = ReturnType<typeof useWords>;
 /** "Level 2" and "60 days" stay together: a package name breaks between its parts, never inside one. */
-export const packName = (name: string) =>
+export const unbroken = (name: string) =>
   name.replace(/ (?=\d)|(?<=\d) /g, '\u00a0');
