@@ -450,9 +450,6 @@
   color: var(--label);
   font: var(--t-item);
 }
-.ct-find:dir(rtl) input:placeholder-shown {
-  text-align: right;
-}
 .ct-find input::placeholder {
   color: var(--label-2-solid);
   opacity: 1;
@@ -682,7 +679,7 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0;
-  padding: 4px 6px 4px 16px;
+  padding-block: 4px;
   padding-inline: 16px 6px;
   border-radius: var(--radius-xl);
   background: var(--fill-3);
@@ -901,7 +898,7 @@
   .ct-bar[data-wide] .ct-bar-inner {
     flex-wrap: nowrap;
     justify-content: space-between;
-    padding: 6px 6px 6px 14px;
+    padding-block: 6px;
     padding-inline: 14px 6px;
   }
   .ct-bar[data-wide] .ct-bar-actions {

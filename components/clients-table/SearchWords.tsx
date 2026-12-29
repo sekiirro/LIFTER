@@ -73,7 +73,8 @@ export function SearchWords({
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
-        dir="auto"
+        /* Empty, it reads like the page; with a name in it, like the name. */
+        dir={text ? 'auto' : undefined}
         aria-label={copy.toolbar.searchLabel}
         placeholder={words.length ? undefined : hint}
         value={text}
