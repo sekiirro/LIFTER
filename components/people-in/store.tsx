@@ -140,6 +140,8 @@ export function useNewcomer({
   const [made, setMade] = useState(newPassword);
   const again = useCallback(() => setMade(newPassword()), []);
   const password = mail ? made : '';
+  /** The sign-in was taken along. It can't be seen again. */
+  const [copied, setCopied] = useState(false);
   const whole = useMemo<Person>(
     () => ({
       ...person,
@@ -218,6 +220,7 @@ export function useNewcomer({
     setTaken({});
     setLeft(new Set());
     again();
+    setCopied(false);
     setLanded(null);
     asked.current = { ask: '', mail: '' };
     draft.fresh();
@@ -245,6 +248,12 @@ export function useNewcomer({
     state,
     password,
     again,
+    copied,
+    copy: () =>
+      navigator.clipboard
+        .writeText(`${whole.email}\n${password}`)
+        .then(() => setCopied(true))
+        .catch(() => undefined),
     land,
     pasted,
     landed,

@@ -99,7 +99,8 @@ export function faultOf(p: Person, fact: Fact, code = '20'): Fault | null {
     case 'email':
       return !p.email.trim()
         ? 'missing'
-        : normalizedEmail(p.email.trim()) && /@[^@]+\.[^@.]+$/.test(p.email)
+        : normalizedEmail(p.email.trim()) &&
+            /@[^@]+\.[^@.\s]{2,}$/.test(p.email.trim())
           ? null
           : 'format';
     case 'birth': {

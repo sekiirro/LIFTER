@@ -232,6 +232,8 @@ export function People({
           ) : null}
           {mine ? (
             <span>{t.onlyOne(first)}</span>
+          ) : bad && c !== 'package' ? (
+            <span className="pi-here">{t.fixOne(first)}</span>
           ) : (
             <button
               type="button"
@@ -342,7 +344,7 @@ export function People({
           >
             <i
               style={{
-                inlineSize: `${started ? (ins.size / Math.max(1, good.length)) * 100 : 100}%`,
+                inlineSize: `${(ins.size / Math.max(1, good.length)) * 100}%`,
               }}
             />
             {run.unknown.length ? (

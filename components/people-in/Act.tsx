@@ -106,17 +106,13 @@ export function CopySign({
   phone?: boolean;
 }) {
   const t = wordsFor(l);
-  const [copied, setCopied] = useState(false);
+  const { copied } = who;
   return (
     <button
       type="button"
       className="pi-copy"
       data-phone={phone || undefined}
-      onClick={() => {
-        void navigator.clipboard
-          .writeText(`${who.whole.email}\n${who.password}`)
-          .then(() => setCopied(true));
-      }}
+      onClick={() => void who.copy()}
     >
       {copied ? (
         <Check size={18} aria-hidden />
@@ -133,7 +129,9 @@ export function After({ who, l }: { who: Newcomer; l: Locale }) {
   const t = wordsFor(l);
   const head = useRef<HTMLParagraphElement>(null);
   useEffect(() => head.current?.focus({ preventScroll: true }), []);
+  const [asked, setAsked] = useState(false);
   if (who.state.name !== 'saved') return null;
+  const to = who.port.approval(who.state.id);
   const { offer, plan } = who.draft;
   return (
     <div className="pi-after">
@@ -147,10 +145,38 @@ export function After({ who, l }: { who: Newcomer; l: Locale }) {
             : null}
         </span>
       </p>
-      <a className="pi-go" href={who.port.approval(who.state.id)}>
-        <Check size={20} aria-hidden />
-        <span>{t.approve}</span>
-      </a>
+      {asked ? (
+        <div className="pi-first" role="alert">
+          <p>{t.copyFirst}</p>
+          <button
+            type="button"
+            className="pi-go"
+            onClick={async () => {
+              await who.copy();
+              location.assign(to);
+            }}
+          >
+            <Copy size={20} aria-hidden />
+            <span>{t.copyGo}</span>
+          </button>
+          <a className="pi-more" href={to}>
+            {t.goWithout}
+          </a>
+        </div>
+      ) : (
+        <a
+          className="pi-go"
+          href={to}
+          onClick={(e) => {
+            if (who.copied) return;
+            e.preventDefault();
+            setAsked(true);
+          }}
+        >
+          <Check size={20} aria-hidden />
+          <span>{t.approve}</span>
+        </a>
+      )}
       <CopySign who={who} l={l} phone />
       <button type="button" className="pi-more" onClick={who.fresh}>
         <UserPlus size={18} aria-hidden />

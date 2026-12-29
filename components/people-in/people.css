@@ -914,6 +914,29 @@
   align-items: center;
   gap: 6px;
 }
+.pi-here {
+  color: var(--label);
+}
+/* The one cell that is wrong is the one place to write in. */
+.pi-sheet .pi-line[data-bad] input {
+  padding-inline: 16px;
+  margin-inline-start: -16px;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--sys-red-text);
+  text-decoration: none;
+}
+.pi-sheet .pi-line[data-bad] input:focus {
+  box-shadow: inset 0 0 0 2px var(--ring);
+}
+.pi-first {
+  display: grid;
+  gap: 8px;
+}
+.pi-first p {
+  padding-inline: 4px;
+  font: var(--t-label);
+}
 .pi-col {
   display: inline-flex;
   align-items: center;
@@ -1026,10 +1049,11 @@
   flex: 1 1 0;
   border-radius: 6px;
 }
+/* Ready is only ready: the light is kept for those who are really in. */
 .pi-bar > [data-part='good'] {
   display: flex;
   overflow: clip;
-  background: var(--wash-2);
+  background: color-mix(in oklab, var(--word) 34%, var(--card));
 }
 .pi-bar > [data-part='good'] > i {
   display: block;
@@ -1212,6 +1236,10 @@
   .pi-file {
     position: static;
     max-block-size: none;
+  }
+  /* What the sheet holds, before the person it is read through. */
+  .pi-file {
+    order: -1;
   }
   .pi-ways p > span,
   .pi-ways [data-sample] {
