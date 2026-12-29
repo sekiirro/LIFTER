@@ -5,8 +5,9 @@
  * written over the other one, and it says so until they decide: in the page itself, because a word beside the name is easy
  * to miss and a window would stand between them and their work.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { openPlan } from './plans';
+import { Days } from './Review';
 import { useLab, useLabStore } from './store';
 import { whose } from './whose';
 import { changes } from './words';
@@ -30,6 +31,8 @@ export function Elsewhere() {
   const kept = useLab((s) => s.kept !== false);
   const copying = useLab((s) => Boolean(s.copying));
   const [sure, setSure] = useState(false);
+  const [look, setLook] = useState(false);
+  const list = useId();
   const own = whose(lab);
   useEffect(() => {
     if (!sure) return;
@@ -51,10 +54,12 @@ export function Elsewhere() {
   const at = here ? clock(lab.live()?.leftAt(id)) : '',
     other = here ? lab.live()?.newest(id) : null,
     then = clock(other?.at),
-    /* Named only while they are few enough to be read at a glance. */
+    /* By their names on the screen: this coach's own, or the new name of a day that is only there. Named only while they
+       are few enough to be read at a glance. */
+    names = (other?.differ ?? []).flatMap((d) => (d.was ?? d.now)?.title || []),
     where =
-      other && other.days.length > 0 && other.days.length <= 3
-        ? ` ${t('في', 'in')} ${other.days.map((d) => `\u2068${d}\u2069`).join(t('، ', ', '))}`
+      names.length > 0 && names.length <= 3
+        ? ` ${t('في', 'in')} ${names.map((d) => `\u2068${d}\u2069`).join(t('، ', ', '))}`
         : '',
     differs = other?.changes ? changes(other.changes, locale) + where : '';
   return (
@@ -103,6 +108,19 @@ export function Elsewhere() {
       </p>
       {here ? (
         <div>
+          {other && other.differ.length > 0 && (
+            <button
+              type="button"
+              className="ec-text"
+              aria-expanded={look}
+              aria-controls={list}
+              onClick={() => setLook(!look)}
+            >
+              {look
+                ? t('اخفي الفرق', 'Hide what differs')
+                : t('شوف الفرق', 'See what differs')}
+            </button>
+          )}
           <button
             type="button"
             className="ec-go"
@@ -135,6 +153,20 @@ export function Elsewhere() {
             {t('افتحها', 'Open it')}
           </button>
         </div>
+      )}
+      {here && look && other && (
+        <section
+          id={list}
+          className="ec-elsewhere-list"
+          aria-label={t('الفرق بينهم', 'What differs')}
+        >
+          <small>
+            {t('نسختك الأول، وبعدها الأحدث', 'Yours first, then the newest')}
+          </small>
+          <ol className="ec-rev">
+            <Days list={other.differ} beside />
+          </ol>
+        </section>
       )}
     </div>
   );

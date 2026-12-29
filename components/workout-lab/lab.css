@@ -518,6 +518,42 @@
 .ec-elsewhere > div > button {
   min-block-size: 40px;
 }
+/* What differs, under the line and only when asked. It scrolls by itself: the desk under it keeps its room. */
+.ec-elsewhere > .ec-elsewhere-list {
+  overflow: hidden auto;
+  flex: 1 1 100%;
+  max-block-size: min(38dvh, 320px);
+  padding-block-start: 10px;
+  border-block-start: 0.5px solid var(--hair);
+  overscroll-behavior: contain;
+}
+.ec-elsewhere-list > small {
+  color: color-mix(in srgb, var(--ink) 78%, var(--card));
+  font: var(--t-small);
+}
+.ec-elsewhere-list .ec-rev {
+  display: grid;
+  gap: 14px 28px;
+  padding-block-start: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.ec-elsewhere-list .ec-rev > li + li {
+  margin-block-start: 0;
+}
+.ec-elsewhere-list .ec-rev-note del {
+  text-align: start;
+  text-decoration: none;
+}
+.ec-elsewhere-list .ec-rev h3 {
+  font: var(--t-pane);
+}
+.ec-elsewhere-list .ec-rev :is(small, del, .ec-rev-n) {
+  color: color-mix(in srgb, var(--ink) 78%, var(--card));
+}
+.ec-elsewhere-list .ec-rev li[data-kind='removed'] b {
+  color: inherit;
+  text-decoration: none;
+}
 .ec-elsewhere [data-sure] {
   color: var(--over-ink);
 }

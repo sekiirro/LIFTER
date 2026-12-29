@@ -26,6 +26,7 @@ import {
   changes,
   days as daysText,
   exercises,
+  newDays,
   rangeText,
   restText,
   rirText,
@@ -81,7 +82,16 @@ function value(lab: Lab, i: Item, w: What): string {
       : lab.t('لوحده', 'on its own');
   return '';
 }
-function Line({ c, day }: { c: ItemChange; day: DayChange }) {
+function Line({
+  c,
+  day,
+  beside,
+}: {
+  c: ItemChange;
+  day: DayChange;
+  /** Two versions beside each other, neither of them older: said by whose it is, and nothing to put back. */
+  beside?: boolean;
+}) {
   const lab = useLabStore();
   const t = lab.t;
   const { locale } = lab.get();
@@ -97,7 +107,7 @@ function Line({ c, day }: { c: ItemChange; day: DayChange }) {
       lab.edit((p) => putBack(base, p, c, day.id), { label: 'put-back' });
   };
   const from =
-    c.kind === 'changed' && c.fromDay
+    c.kind === 'changed' && c.fromDay && !beside
       ? lab.get().versions[0]?.program.days.find((d) => d.id === c.fromDay)
       : null;
   return (
@@ -110,8 +120,21 @@ function Line({ c, day }: { c: ItemChange; day: DayChange }) {
             </>
           )}
           <b dir="auto">{exercise(item.ex)[locale]}</b>
-          {c.kind === 'added' && <small>{t('جديد', 'new')}</small>}
-          {c.kind === 'removed' && <small>{t('اتشال', 'removed')}</small>}
+          {c.kind === 'added' && (
+            <small>
+              {beside
+                ? t('في الأحدث بس', 'only in the newest')
+                : t('جديد', 'new')}
+            </small>
+          )}
+          {c.kind === 'removed' && (
+            <small>
+              {beside ? t('عندك بس', 'only in yours') : t('اتشال', 'removed')}
+            </small>
+          )}
+          {beside && c.kind === 'changed' && c.fromDay && (
+            <small>{t('في يوم تاني', 'on another day')}</small>
+          )}
           {from && (
             <small>
               {t(
@@ -156,12 +179,15 @@ function Line({ c, day }: { c: ItemChange; day: DayChange }) {
           <p className="ec-rev-note">
             {c.was.note && <del dir="auto">{c.was.note}</del>}
             <ins dir="auto">
-              {c.now.note || t('الملحوظة اتشالت', 'Note removed')}
+              {c.now.note ||
+                (beside
+                  ? t('من غير ملحوظة في الأحدث', 'No note in the newest')
+                  : t('الملحوظة اتشالت', 'Note removed'))}
             </ins>
           </p>
         )}
       </div>
-      {lab.get().versions.length > 0 && (
+      {!beside && lab.get().versions.length > 0 && (
         <button type="button" onClick={back}>
           <Undo2 size={15} className="ec-turn" aria-hidden />
           {t('رجّعه', 'Put back')}
@@ -169,6 +195,81 @@ function Line({ c, day }: { c: ItemChange; day: DayChange }) {
         </button>
       )}
     </li>
+  );
+}
+/** What differs, day by day. */
+export function Days({
+  list,
+  beside,
+}: {
+  list: readonly DayChange[];
+  beside?: boolean;
+}) {
+  const lab = useLabStore();
+  const t = lab.t;
+  return (
+    <>
+      {list.map((d) => (
+        <li key={d.id} data-kind={d.kind}>
+          <h3>
+            <span dir="auto">
+              {d.now ? dayName(lab, d.now) : d.was!.title || t('يوم', 'Day')}
+            </span>
+            {d.kind === 'added' && (
+              <small>
+                {beside
+                  ? t('في الأحدث بس', 'only in the newest')
+                  : t('يوم جديد', 'new day')}
+              </small>
+            )}
+            {d.kind === 'removed' && (
+              <small>
+                {beside
+                  ? t('عندك بس', 'only in yours')
+                  : t('اليوم اتشال', 'day removed')}
+              </small>
+            )}
+            {d.own.includes('title') && d.was && (
+              <small>
+                {beside ? t('عندك', 'yours is') : t('كان', 'was')}{' '}
+                <del dir="auto">
+                  {d.was.title || t('من غير اسم', 'untitled')}
+                </del>
+              </small>
+            )}
+            {d.own.includes('kind') && (
+              <small>
+                {d.now?.kind === 'rest'
+                  ? beside
+                    ? t('راحة في الأحدث', 'rest in the newest')
+                    : t('بقى راحة', 'now rest')
+                  : beside
+                    ? t('تمرين في الأحدث', 'training in the newest')
+                    : t('بقى يوم تمرين', 'now a training day')}
+              </small>
+            )}
+            {(d.reordered || d.own.includes('order')) && (
+              <small>
+                {d.reordered
+                  ? beside
+                    ? t('ترتيب تاني', 'another order')
+                    : t('الترتيب اتغيّر', 'new order')
+                  : beside
+                    ? t('مكان تاني', 'another place')
+                    : t('اليوم اتنقل', 'day moved')}
+              </small>
+            )}
+          </h3>
+          {d.items.length > 0 && (
+            <ul>
+              {d.items.map((c) => (
+                <Line key={`${c.kind}${c.id}`} c={c} day={d} beside={beside} />
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </>
   );
 }
 function Arrow() {
@@ -191,6 +292,7 @@ export function Review() {
   const name = useLab((s) => s.name),
     whole = wholeChanges(name, program, versions);
   const n = countChanges(list) + whole.length;
+  const fresh = list.filter((d) => d.kind === 'added').length;
   const live = versions[0]?.v ?? 0;
   const all = gates(lab),
     hard = all.filter((g) => g.hard);
@@ -281,7 +383,13 @@ export function Review() {
         </h2>
         <p>
           {live
-            ? changes(n, locale)
+            ? /* A new day counts once, however much is in it, so it is named as what it is. */
+              [
+                fresh && newDays(fresh, locale),
+                n - fresh && changes(n - fresh, locale),
+              ]
+                .filter(Boolean)
+                .join(t(' و', ', '))
             : `${daysText(sessions.length, locale)}${t('، ', ', ')}${exercises(
                 sessions.reduce((a, d) => a + d.items.length, 0),
                 locale,
@@ -326,52 +434,7 @@ export function Review() {
                 </ul>
               </li>
             )}
-            {list.map((d) => (
-              <li key={d.id} data-kind={d.kind}>
-                <h3>
-                  <span dir="auto">
-                    {d.now
-                      ? dayName(lab, d.now)
-                      : d.was!.title || t('يوم', 'Day')}
-                  </span>
-                  {d.kind === 'added' && (
-                    <small>{t('يوم جديد', 'new day')}</small>
-                  )}
-                  {d.kind === 'removed' && (
-                    <small>{t('اليوم اتشال', 'day removed')}</small>
-                  )}
-                  {d.own.includes('title') && d.was && (
-                    <small>
-                      {t('كان', 'was')}{' '}
-                      <del dir="auto">
-                        {d.was.title || t('من غير اسم', 'untitled')}
-                      </del>
-                    </small>
-                  )}
-                  {d.own.includes('kind') && (
-                    <small>
-                      {d.now?.kind === 'rest'
-                        ? t('بقى راحة', 'now rest')
-                        : t('بقى يوم تمرين', 'now a training day')}
-                    </small>
-                  )}
-                  {(d.reordered || d.own.includes('order')) && (
-                    <small>
-                      {d.reordered
-                        ? t('الترتيب اتغيّر', 'new order')
-                        : t('اليوم اتنقل', 'day moved')}
-                    </small>
-                  )}
-                </h3>
-                {d.items.length > 0 && (
-                  <ul>
-                    {d.items.map((c) => (
-                      <Line key={`${c.kind}${c.id}`} c={c} day={d} />
-                    ))}
-                  </ul>
-                )}
-              </li>
-            ))}
+            <Days list={list} />
             {!n && (
               <li>
                 <p className="ec-side-say">

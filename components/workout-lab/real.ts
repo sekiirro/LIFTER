@@ -6,7 +6,11 @@ import { openShelf, type Shelf } from '../../lib/device/drafts';
 import { isSignOut, stillHere } from '../../lib/device/here';
 import { createOwnSync, type Own } from '../../lib/workout-lab/account';
 import type { IntakeFacts } from '../../lib/workout-lab/intake';
-import { countChanges, diffPrograms } from '../../lib/workout-lab/diff';
+import {
+  countChanges,
+  diffPrograms,
+  type DayChange,
+} from '../../lib/workout-lab/diff';
 import { copyDay, settled } from '../../lib/workout-lab/ops';
 import {
   fromStored,
@@ -247,7 +251,10 @@ export function openLive(
   const waiting = new Map<Id, Kept>();
   /** The same, but the plan was changed somewhere else meanwhile: shown as it was left, and never written over the other. */
   const behind = new Map<Id, Kept>();
-  const newest = new Map<Id, { at: number; changes: number; days: string[] }>();
+  const newest = new Map<
+    Id,
+    { at: number; changes: number; differ: DayChange[] }
+  >();
   const plans = [...data.plans]
     .sort(
       (a, b) =>
@@ -285,8 +292,7 @@ export function openLive(
               newest.set(p.id, {
                 at: Date.parse(p.editedAt),
                 changes: countChanges(differ),
-                /* By their names on the screen: this coach's own, or the new name of a day that is only there. */
-                days: differ.flatMap((d) => (d.was ?? d.now)?.title || []),
+                differ,
               });
             }
             program = mine;

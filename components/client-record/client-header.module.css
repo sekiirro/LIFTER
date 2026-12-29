@@ -110,6 +110,10 @@ span.step {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* By the name's own letters, not the page's language: tracking pulls joined letters apart. */
+.name[data-arabic] {
+  letter-spacing: 0;
+}
 .nameRow > :not(.name) {
   flex: none;
 }

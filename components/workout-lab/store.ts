@@ -5,6 +5,7 @@
  * but never saved. The calculators are read from whichever of the two is on screen, so interface and numbers cannot
  * disagree.
  */
+import type { DayChange } from '../../lib/workout-lab/diff';
 import type { PublishStop } from '../../lib/plans/client-contract';
 import { createContext, useContext, useRef, useSyncExternalStore } from 'react';
 import {
@@ -76,7 +77,7 @@ export type Live = {
   /** When the other version was written, and how much differs from this one. Null when only the server knows. */
   newest(
     plan: Id,
-  ): { at: number; changes: number; days: readonly string[] } | null;
+  ): { at: number; changes: number; differ: readonly DayChange[] } | null;
   again(): void;
   print(revision: string): void;
   excel(

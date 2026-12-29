@@ -137,6 +137,7 @@ export function SaveMark() {
   const template = useIsTemplate();
   const version = useLab((s) => s.revisions[0]?.number ?? 0);
   const kept = useLab((s) => s.kept);
+  const barred = useLab((s) => s.barred !== null);
   const here = kept
     ? t('محفوظ على جهازك بس', 'Only on this device')
     : t('ما تقفلش الصفحة', 'Keep the page open');
@@ -161,7 +162,9 @@ export function SaveMark() {
         offline: kept
           ? t('مفيش نت. محفوظة على الجهاز', 'Offline. Kept on this device')
           : t('مفيش نت. ما تقفلش الصفحة', 'Offline. Keep the page open'),
-        failed: t('الحفظ اتأخر. بنجرب تاني', 'Saving is delayed. Trying again'),
+        failed: barred
+          ? t('آخر تعديل ما اتحفظش', 'Your last change is not saved')
+          : t('الحفظ اتأخر. بنجرب تاني', 'Saving is delayed. Trying again'),
         conflict: t(
           'فيه نسخة تانية محتاجة قرارك',
           'Another version needs your decision',
@@ -194,9 +197,11 @@ export function SaveMark() {
         <button
           type="button"
           className="nx-link"
-          onClick={() => void lab.flush()}
+          onClick={() =>
+            barred ? lab.set({ dialog: { kind: 'gone' } }) : void lab.flush()
+          }
         >
-          {t('احفظ دلوقتي', 'Save now')}
+          {barred ? t('اعرف ليه', 'See why') : t('احفظ دلوقتي', 'Save now')}
         </button>
       )}
     </span>
