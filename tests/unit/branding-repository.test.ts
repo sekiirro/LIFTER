@@ -8,15 +8,6 @@ const fields = {
   color: '#059669',
 };
 
-function readResult(sequence: number) {
-  return {
-    workspace_id: 'workspace-a',
-    revision: 3,
-    fields,
-    current_publication: { sequence, fields },
-  };
-}
-
 describe('Supabase branding repository publication result', () => {
   it('restores bilingual banner alt text and authenticated draft preview handles', async () => {
     const workspaceId = 'c671d83a-9870-41cb-82cd-1c93a0484d8d';
