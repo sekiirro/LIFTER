@@ -82,6 +82,11 @@ async function longHistory(tx: Tx) {
     select ev, s.workspace_id, s.id, inst, 100 + n, 1, 'collection', 120000, s.currency, 6000, d, d, s.created_by, d + time '10:00', gen_random_uuid() from rn, public.subscriptions s where s.id = ${c.sub}::uuid`;
   await tx`insert into public.refund_allocation_events(workspace_id, subscription_id, obligation_id, refund_operation_id, source_collection_event_id, amount_minor, commission_minor, currency, effective_on, recorded_by)
     select s.workspace_id, s.id, inst, gen_random_uuid(), ev, -50000, -2500, s.currency, d + 3, s.created_by from rn, public.subscriptions s where s.id = ${c.sub}::uuid and n = 7`;
+  /* Whatever this client still had open is settled: an open payment or an unread check-in would rightly bring the old subscriptions along. */
+  await tx`insert into public.payment_events(workspace_id, subscription_id, obligation_id, installment_seq, revision, kind, amount_minor, currency, commission_minor, collected_on, effective_on, recorded_by, recorded_at, operation_id)
+    select x.workspace_id, x.subscription_id, x.id, x.seq, x.revision + 1, 'collection', x.amount_minor, x.currency, x.commission_minor, current_date - 1230, current_date - 1230, ${OWNER}::uuid, now() - interval '1230 days', gen_random_uuid()
+    from app_private.po_plan_steps(array[${c.sub}]::uuid[]) x where not x.paid`;
+  await tx`delete from app_private.form_submissions s using public.form_assignments a where a.id = s.assignment_id and a.client_id = ${c.id}::uuid and a.occurrence_key like 'weekly_checkin:%'`;
   await tx`delete from public.progress_measurements where client_id = ${c.id}::uuid`;
   await tx`insert into public.progress_measurements(workspace_id, client_id, measurement_type, value, unit_en, unit_ar, recorded_on, source_kind, entered_by, updated_by)
     select ${GYM}::uuid, ${c.id}::uuid, 'bodyWeight', 80 + (g % 9), 'kg', 'كجم', current_date - g * 7, 'manual', ${OWNER}::uuid, ${OWNER}::uuid from generate_series(1, 420) g`;
