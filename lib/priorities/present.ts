@@ -11,7 +11,7 @@ import {
   compareCairoDates,
   daysBetweenCairoDates,
 } from '../time/cairo-calendar';
-import type { PriorityItem, PriorityKind } from './contract';
+import type { PriorityItem } from './contract';
 
 export type PriorityGroup = 'overdue' | 'today' | 'upcoming' | 'open';
 
