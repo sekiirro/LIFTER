@@ -121,6 +121,44 @@ describe('the food list a device keeps', () => {
       listOf({ ...kept, parts: [null, ...kept.parts.slice(1)] }),
     ).toBeNull();
   });
+  it.each<[string, (kept: FoodParts) => FoodParts]>([
+    [
+      'places cut, order kept',
+      (kept) => ({ ...kept, places: kept.places.slice(3) }),
+    ],
+    [
+      'places that name one food twice',
+      (kept) => ({ ...kept, places: kept.places.map(() => 0) }),
+    ],
+    [
+      'a part that lost foods, fingerprint kept',
+      (kept) => ({
+        ...kept,
+        parts: kept.parts.map((part) => part && { ...part, foods: [] }),
+      }),
+    ],
+  ])('heals by itself: %s', async (_, spoil) => {
+    const ask = database(ALL);
+    const spoiled = spoil(keptAfter(ask));
+    // The database sees nothing wrong: by the fingerprints this device has everything.
+    expect(readAnswer(ask(have(spoiled)))).toMatchObject({
+      more: false,
+      parts: [],
+    });
+    const { news } = await load(spoiled, ask);
+    expect(news).toEqual({ status: 'new', foods: ALL });
+  });
+  it('asks from the beginning only once', async () => {
+    const wrong = JSON.stringify({
+      ...JSON.parse(database(ALL, SIZE)(null)),
+      places: [0],
+    });
+    const more = vi.fn(async () => wrong);
+    expect(await foodNews('p', NO_PARTS, wrong, more)).toEqual({
+      status: 'failed',
+    });
+    expect(more).toHaveBeenCalledExactlyOnceWith(null);
+  });
   it('fails, and ends, on answers that are not what was agreed', async () => {
     const more = vi.fn(async () => null as string | null);
     for (const text of ['', 'null', '{"v":2}', '{"v":1,"size":0,"parts":[]}'])

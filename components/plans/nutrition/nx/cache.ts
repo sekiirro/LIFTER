@@ -55,12 +55,17 @@ export async function readFoods(person: string): Promise<FoodParts> {
   try {
     const store = () => db.transaction(LISTS.store).objectStore(LISTS.store);
     const head = await got<Head>(store().get(listKey(person, HEAD)));
-    if (!head || !Array.isArray(head.prints)) return NO_PARTS;
+    if (!Array.isArray(head?.prints) || !Array.isArray(head.places))
+      return NO_PARTS;
     const parts = await Promise.all(
       head.prints.map(async (print, i) => {
         const part = await got<FoodPart>(store().get(partKey(person, i)));
         // Written by another tab in between, or cut off: asked for again.
-        return part && print !== null && part.print === print ? part : null;
+        return print !== null &&
+          part?.print === print &&
+          Array.isArray(part.foods)
+          ? part
+          : null;
       }),
     );
     return { parts, order: head.order, places: head.places };
@@ -123,7 +128,8 @@ export type News =
 
 /**
  * What changed since `kept`. `first` is an answer that is already on its way with other things. Nothing is handed out until
- * the list is whole.
+ * the list is whole. When everything is here and still makes no list, what this device kept is spoiled: the fingerprints
+ * would say "nothing changed" for ever, so it is forgotten and asked for once more from the beginning.
  */
 export async function foodNews(
   person: string,
@@ -134,6 +140,7 @@ export async function foodNews(
   let now = kept;
   let text: string | null = first;
   let changed = false;
+  let afresh = false;
   // Far more pieces than any list has: a list that changes all the time must come to an end too.
   for (let piece = 0; piece < 60; piece++) {
     const answer = text === null ? null : readAnswer(text);
@@ -153,11 +160,10 @@ export async function foodNews(
     }
     if (!answer.more) {
       const foods = listOf(now);
-      return !foods
-        ? { status: 'failed' }
-        : changed
-          ? { status: 'new', foods }
-          : { status: 'same' };
+      if (foods) return changed ? { status: 'new', foods } : { status: 'same' };
+      if (afresh) return { status: 'failed' };
+      afresh = true;
+      now = NO_PARTS;
     }
     text = await more(have(now)).catch(() => null);
   }
