@@ -660,9 +660,89 @@ button.cl-row:hover {
 .up-no p {
   font: var(--t-name);
 }
+.up-no {
+  justify-items: stretch;
+}
+.up-no > .mn-do {
+  justify-self: start;
+}
+.up-left {
+  display: grid;
+  justify-items: start;
+  margin-block-start: 4px;
+}
+.up-no .up-left span {
+  color: var(--soft);
+  font: var(--t-small);
+}
 .up-no b {
   color: var(--sys-red-text);
   font: 700 38px/44px var(--font-sans);
+}
+/* ---- upgraded */
+.up-became {
+  display: grid;
+  gap: 14px;
+}
+.up-became u {
+  display: flex;
+  gap: 4px;
+  block-size: 34px;
+}
+.up-became u::before,
+.up-became u::after {
+  flex: var(--had) 1 0;
+  border-radius: 8px 3px 3px 8px;
+  background: color-mix(in srgb, var(--label) 34%, var(--card));
+  content: '';
+}
+.up-became u::after {
+  flex-grow: calc(1 - var(--had));
+  border-radius: 3px 8px 8px 3px;
+  background: var(--gym-surface);
+  transform-origin: 0 50%;
+  animation: up-grow 620ms 160ms var(--gym-settle) backwards;
+}
+:root[dir='rtl'] .up-became u::before {
+  border-radius: 3px 8px 8px 3px;
+}
+:root[dir='rtl'] .up-became u::after {
+  border-radius: 8px 3px 3px 8px;
+  transform-origin: 100% 50%;
+}
+@keyframes up-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.up-became dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 0;
+}
+.up-became dt {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.up-became dd {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  color: var(--soft);
+  font: var(--t-small);
+  text-wrap: balance;
+}
+.up-became [data-new] dd {
+  color: var(--label);
+  font-weight: 650;
+}
+.up-became small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+:root[dir='rtl'] .up-became dd bdi {
+  text-align: right;
 }
 /* ---- the month on paper */
 .re {
@@ -872,7 +952,8 @@ button.cl-row:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .cl-seal > i {
+  .cl-seal > i,
+  .up-became u::after {
     animation: none;
   }
   .dk-dialog.mn-side {

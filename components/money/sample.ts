@@ -17,6 +17,7 @@ import {
   type Plan,
   type Upgrade,
 } from './model';
+import { packName } from './words';
 
 export const CASES = ['busy', 'normal', 'odd', 'quiet'] as const;
 export type Case = (typeof CASES)[number];
@@ -42,12 +43,12 @@ const at = (by: number) =>
   new Date(Date.parse(TODAY) + by * 864e5).toISOString().slice(0, 10);
 
 const PACKS: Pack[] = [
-  { id: 'k1', name: 'Year-round · Level 3 · 180 days' },
-  { id: 'k0', name: 'Year-round · Level 2 · 90 days' },
-  { id: 'k2', name: 'Egypt · Level 1 · 30 days' },
-  { id: 'k4', name: 'Online · Level 1 · 90 days' },
-  { id: 'k5', name: 'Egypt · Level 2 · 60 days' },
-  { id: 'k3', name: 'Ramadan · Level 2 · 30 days' },
+  { id: 'k1', name: packName('Year-round · Level 3 · 180 days') },
+  { id: 'k0', name: packName('Year-round · Level 2 · 90 days') },
+  { id: 'k2', name: packName('Egypt · Level 1 · 30 days') },
+  { id: 'k4', name: packName('Online · Level 1 · 90 days') },
+  { id: 'k5', name: packName('Egypt · Level 2 · 60 days') },
+  { id: 'k3', name: packName('Ramadan · Level 2 · 30 days') },
 ];
 /** What a payment for each package can be: the amount in pounds, how often, and which payment of how many. */
 const PRICES: [string, number, number, (readonly [number, number])?][] = [

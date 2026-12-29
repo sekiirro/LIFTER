@@ -518,6 +518,11 @@
 .lo-more .pa-list > li {
   border-radius: var(--radius-xl);
 }
+/* One payment open: its neighbours stay level with its name instead of floating in the middle of the taller row. */
+.lo-more .pa-list:has(> [data-open]) > li:not([data-open]) {
+  align-self: start;
+  block-size: 92px;
+}
 .mn[data-room~='760'] .lo-more .pa-list {
   grid-auto-rows: auto;
 }

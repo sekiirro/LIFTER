@@ -185,6 +185,12 @@ const ar = {
   upArmed: 'لسه ماتغيّرش حاجة. اضغط مرة كمان.',
   upTwiceSay: 'ماتغيّرش حاجة. اضغط مرتين عشان ترقّيه.',
   upGot: (c: string) => `اترقّى ${c}`,
+  upCame: 'استلمتها النهارده',
+  upHad: 'كان معاه',
+  upHas: 'بقى معاه',
+  upEnds: (d: string) => `لحد ${d}`,
+  upLeft: 'فاضل عليه',
+  upMistake: `لو رقّيته بالغلط، كلّم ${L} يرجّعها.`,
   upNo: {
     owes: 'لازم يخلّص الدفعات اللي عليه الأول.',
     expired: 'الاشتراك خلص. سجّله من جديد بدل الترقية.',
@@ -373,6 +379,12 @@ const en: typeof ar = {
   upArmed: 'Nothing has changed yet. Press once more.',
   upTwiceSay: 'Nothing changed. Press twice to upgrade.',
   upGot: (c) => `${c} was upgraded`,
+  upCame: 'Received today',
+  upHad: 'Had',
+  upHas: 'Has now',
+  upEnds: (d) => `until ${d}`,
+  upLeft: 'Still owed',
+  upMistake: `Upgraded by mistake? Ask ${L} to put it back.`,
   upNo: {
     owes: 'The open payments have to be paid first.',
     expired: 'The subscription has ended. Register it again instead.',
@@ -436,3 +448,6 @@ export function useWords() {
   };
 }
 export type Words = ReturnType<typeof useWords>;
+/** "Level 2" and "60 days" stay together: a package name breaks between its parts, never inside one. */
+export const packName = (name: string) =>
+  name.replace(/ (?=\d)|(?<=\d) /g, '\u00a0');

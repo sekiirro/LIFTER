@@ -27,18 +27,27 @@ function Came({ w, s }: { w: Words; s: Sums }) {
     ['fee', t.fee, s.fee],
     ['back', t.back, s.back],
   ] as const;
+  const some = parts.filter(([, , n]) => n > 0);
   return (
-    <dl className="le-came">
-      {parts
-        .filter(([, , n]) => n > 0)
-        .map(([k, label, n]) => (
-          <div key={k} data-k={k} style={{ flexGrow: n / (s.paid || 1) }}>
-            <i aria-hidden />
-            <dt>{label}</dt>
+    <div className="le-came">
+      {/* The lengths keep their true share; the words stand under them in their own row, however short a piece is. */}
+      <div className="le-came-bar" aria-hidden>
+        {some.map(([k, , n]) => (
+          <i key={k} data-k={k} style={{ flexGrow: n / (s.paid || 1) }} />
+        ))}
+      </div>
+      <dl>
+        {some.map(([k, label, n]) => (
+          <div key={k}>
+            <dt>
+              <i data-k={k} aria-hidden />
+              {label}
+            </dt>
             <dd dir="ltr">{whole(n)}</dd>
           </div>
         ))}
-    </dl>
+      </dl>
+    </div>
   );
 }
 

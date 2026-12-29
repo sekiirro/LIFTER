@@ -996,6 +996,10 @@ function Days({
                 (day % 5 !== 0 && day !== 1 && day !== month.upTo) || undefined
               }
               data-on={lit || undefined}
+              data-beside={
+                (phone && !lit && !!on && Math.abs(Number(on) - day) <= 2) ||
+                undefined
+              }
               style={{ insetBlockStart: ground + 8 + g.down }}
             >
               {day}

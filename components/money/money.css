@@ -635,7 +635,8 @@ li[data-dim] .mn-row {
 .mn-under[data-on] {
   color: var(--label);
 }
-.mn-under[data-quiet]:not([data-on]) {
+.mn-under[data-quiet]:not([data-on]),
+.mn-under[data-beside] {
   opacity: 0;
 }
 [data-later] {

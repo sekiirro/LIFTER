@@ -150,22 +150,25 @@ export function Client({ w, id, up }: { w: Words; id: string; up: boolean }) {
 }
 
 /** The whole plan as one length: paid is lit, late is red, the rest is only outlined. */
-function Length({
+export function Length({
   plan,
   today,
   w,
   now,
+  bare,
 }: {
   plan: Plan;
   today: string;
   w: Words;
   now?: number;
+  /** Only the length; the words stand elsewhere. */
+  bare?: boolean;
 }) {
   const all = plan.steps.reduce((a, s) => a + s.minor, 0);
   const paid = plan.steps.reduce((a, s) => a + (s.paid ? s.minor : 0), 0);
   return (
     <div className="cl-sum">
-      <p>
+      <p hidden={bare}>
         <span>{paid === all ? w.t.allPaid : w.t.paidSoFar}</span>
         <b dir="ltr">
           {whole(paid)}

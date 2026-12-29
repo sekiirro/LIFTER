@@ -5,14 +5,14 @@
  * only, what they paid counts, open payments first. The server's amount is confirmed as it was shown, or refused.
  */
 import { Check, CircleAlert, ChevronRight } from 'lucide-react';
-import { useId, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Hold, HoldSays, type HoldNote } from '../../po/approvals/Hold';
 import '../../po/approvals/approvals.css';
 import '../../po/approvals/hold.css';
 import { useBook, useRead } from '../book';
-import type { Plan } from '../model';
+import { sumsOf, type Offer, type Plan } from '../model';
 import { whole, type Words } from '../words';
-import { Close } from './Client';
+import { Close, Length } from './Client';
 import { useDesk } from './Desk';
 
 export function UpgradeView({
@@ -27,14 +27,14 @@ export function UpgradeView({
   back: () => void;
 }) {
   const { t, date } = w;
-  const { port } = useBook();
-  const { close } = useDesk();
+  const { port, money } = useBook();
   const id = useId();
   const [got, again] = useRead(`up|${plan.id}`, (p) => p.upgrades(plan));
   const [pick, setPick] = useState<string | null>(null);
   const [note, setNote] = useState<HoldNote>(null);
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  /* What it was before, kept as it was shown: the plan itself is read again at once. */
+  const [done, setDone] = useState<Moved | null>(null);
   const [moved, setMoved] = useState(false);
   const [lost, setLost] = useState(false);
   const paid = plan.steps.reduce((a, s) => a + (s.paid ? s.minor : 0), 0);
@@ -49,7 +49,7 @@ export function UpgradeView({
       .catch(() => 'lost' as const);
     setBusy(false);
     if (a === 'done' || a === 'already') {
-      setDone(true);
+      setDone({ from: pack, until: plan.until, had: paid, to: o });
       await new Promise((r) => setTimeout(r, 60));
     } else if (a === 'changed') {
       setMoved(true);
@@ -80,7 +80,7 @@ export function UpgradeView({
         </div>
         <Close w={w} />
       </header>
-      <div className="up-now" hidden={done}>
+      <div className="up-now" hidden={!!done}>
         <b>
           <bdi dir="ltr">{pack}</bdi>
         </b>
@@ -92,7 +92,9 @@ export function UpgradeView({
           {t.upMoved}
         </p>
       ) : null}
-      {got === undefined ? (
+      {done ? (
+        <Upgraded w={w} plan={plan} was={done} back={back} />
+      ) : got === undefined ? (
         <>
           <span className="cl-wait" data-k="row" />
           <span className="cl-wait" data-k="row" />
@@ -112,35 +114,19 @@ export function UpgradeView({
         <div className="up-no">
           <p>{t.upNo[got.why]}</p>
           {got.owes ? (
-            <b dir="ltr">
-              {whole(got.owes)}
-              <small> EGP</small>
-            </b>
+            <>
+              <p className="up-left">
+                <span>{t.upLeft}</span>
+                <b dir="ltr">
+                  {whole(got.owes)}
+                  <small> EGP</small>
+                </b>
+              </p>
+              <Length plan={plan} today={money.today} w={w} bare />
+            </>
           ) : null}
           <button type="button" className="mn-do" onClick={back}>
             {got.why === 'owes' ? t.plan : t.back2}
-          </button>
-        </div>
-      ) : done && o ? (
-        <div className="cl-seal">
-          <i aria-hidden>
-            <Check size={18} strokeWidth={3.2} />
-          </i>
-          <h3>
-            <bdi>{t.upGot(plan.client)}</bdi>
-          </h3>
-          <p>
-            <bdi dir="ltr">{o.name}</bdi>
-          </p>
-          {o.add ? (
-            <p dir="ltr" className="cl-big">
-              +{whole(o.add)}
-              <small> EGP</small>
-            </p>
-          ) : null}
-          <p>{t.upUntil(date(o.until))}</p>
-          <button type="button" className="mn-do" onClick={close}>
-            {t.done}
           </button>
         </div>
       ) : (
@@ -230,7 +216,7 @@ export function UpgradeView({
                   subject={o ? `${o.id}|${o.add}` : ''}
                   ready={!!o && !busy}
                   busy={busy}
-                  done={done}
+                  done={!!done}
                   words={{
                     blocked: o ? undefined : t.upPick,
                     idle: o?.add ? t.upHold(whole(o.add)) : t.upHoldFree,
@@ -259,6 +245,87 @@ export function UpgradeView({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+type Moved = { from: string; until: string; had: number; to: Offer };
+/** The receipt of an upgrade: what was added today grows out of what they had paid, and stands over the package it became. */
+function Upgraded({
+  w,
+  plan,
+  was,
+  back,
+}: {
+  w: Words;
+  plan: Plan;
+  was: Moved;
+  back: () => void;
+}) {
+  const { t, date, monthName } = w;
+  const { money } = useBook();
+  const { close } = useDesk();
+  const head = useRef<HTMLHeadingElement>(null);
+  useEffect(() => head.current?.focus({ preventScroll: true }), []);
+  const { to, had } = was;
+  return (
+    <div className="cl-got">
+      <div className="cl-seal">
+        <i aria-hidden>
+          <Check size={18} strokeWidth={3.2} />
+        </i>
+        <h3 ref={head} tabIndex={-1}>
+          <bdi>{t.upGot(plan.client)}</bdi>
+        </h3>
+        {to.add ? (
+          <p dir="ltr" className="cl-big">
+            +{whole(to.add)}
+            <small> EGP</small>
+          </p>
+        ) : null}
+        <p>{to.add ? t.upCame : t.upFree}</p>
+      </div>
+      <div
+        className="up-became"
+        style={
+          {
+            '--had': had / (had + to.add || 1),
+          } as CSSProperties
+        }
+      >
+        <u aria-hidden />
+        <dl>
+          <div>
+            <dt>{t.upHad}</dt>
+            <dd>
+              <bdi dir="ltr">{was.from}</bdi>
+              <small>{t.upEnds(date(was.until))}</small>
+            </dd>
+          </div>
+          <div data-new>
+            <dt>{t.upHas}</dt>
+            <dd>
+              <bdi dir="ltr">{to.name}</bdi>
+              <small>{t.upEnds(date(to.until))}</small>
+            </dd>
+          </div>
+        </dl>
+      </div>
+      {to.add && money.month.month === money.today.slice(0, 7) ? (
+        <p className="cl-now">
+          <span>{t.monthNow(monthName(money.month.month))}</span>
+          <b dir="ltr">{whole(sumsOf(money.month).net)}</b>
+        </p>
+      ) : null}
+      <div className="cl-after">
+        <button type="button" className="mn-do" onClick={close}>
+          {t.done}
+        </button>
+        <button type="button" className="mn-chip" onClick={back}>
+          {t.plan}
+        </button>
+      </div>
+      <p className="cl-mistake">{t.upMistake}</p>
     </div>
   );
 }

@@ -41,31 +41,28 @@
   inset-inline-end: 24px;
 }
 /* What came in has the body and the light of the Money page. */
-.le-came {
+.le-came-bar {
   display: flex;
   gap: 5px;
-  margin: 0;
 }
-.le-came > div {
-  display: grid;
+.le-came-bar i {
   flex: 1 1 0;
-  align-content: start;
-  justify-items: start;
-  min-inline-size: 7px;
-  white-space: nowrap;
-}
-.le-came i {
-  justify-self: stretch;
+  min-inline-size: 3px;
   block-size: 58px;
-  margin-block-end: 10px;
   border-radius: 3px;
-  background: var(--gym-surface);
 }
-.le-came [data-k='gym'] i {
+.le-came-bar i:first-child {
   border-start-start-radius: 8px;
   border-end-start-radius: 8px;
 }
-.le-came [data-k='fee'] i {
+.le-came-bar i:last-child {
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+}
+.le-came [data-k='gym'] {
+  background: var(--gym-surface);
+}
+.le-came [data-k='fee'] {
   background: repeating-linear-gradient(
     -45deg,
     color-mix(in srgb, var(--label) 46%, var(--card)) 0 2px,
@@ -73,23 +70,47 @@
   );
 }
 .le-came [data-k='back'] {
-  flex-basis: 110px;
-  flex-grow: 0 !important;
-}
-.le-came [data-k='back'] i {
-  inline-size: 11px;
   background: color-mix(in srgb, var(--label) 72%, var(--card));
 }
-.le-came [data-k='fee'] {
-  min-inline-size: 104px;
+.le-came dl {
+  display: flex;
+  gap: 8px 44px;
+  margin: 14px 0 0;
 }
 .le-came dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   color: var(--soft);
   font: var(--t-small);
+  white-space: nowrap;
+}
+.le-came dt i {
+  inline-size: 11px;
+  block-size: 11px;
+  border-radius: 3px;
 }
 .le-came dd {
   margin: 0;
   font: 700 24px/30px var(--font-sans);
+  text-align: start;
+}
+:root[dir='rtl'] .le-came dd {
+  text-align: right;
+}
+.mn[data-room~='760'] .le-came dl {
+  justify-content: space-between;
+  gap: 8px;
+}
+.mn[data-room~='760'] .le-came dd {
+  font: 700 20px/26px var(--font-sans);
+}
+.mn[data-room~='300'] .le-came dd {
+  font-size: 17px;
+}
+.mn[data-room~='300'] .le-came dt {
+  gap: 5px;
+  font-size: 12px;
 }
 .le-next {
   font: var(--t-h);
