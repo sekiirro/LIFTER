@@ -12,6 +12,7 @@ import { usePreview, useWords } from './shared/studio';
 import { questionsCount } from '../../lib/forms-studio/dates';
 import { about } from './effort';
 import { StudioTile } from './glyphs';
+import { trialOf } from '../../lib/forms-studio/check';
 import { unfold } from './move';
 import { Btn } from './ui';
 
@@ -56,19 +57,22 @@ function Run({
   const frame = useRef<HTMLIFrameElement>(null);
   const shut = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const [trial] = useState(() => trialOf(form));
+  /** Every question is still being written: there is no page to open yet. */
+  const nothing = trial.form.questions.length === 0;
   /** The client's page did not come up: how often it was asked for, and that it is taking too long. */
   const [asked, setAsked] = useState(0);
   const [late, setLate] = useState(false);
   useEffect(() => {
-    if (ready) return;
+    if (ready || nothing) return;
     const timer = setTimeout(() => setLate(true), 12_000);
     return () => clearTimeout(timer);
-  }, [ready, asked]);
+  }, [ready, asked, nothing]);
   // Written before the frame asks for it.
   const [first] = useState(() => {
     window.sessionStorage.setItem(
       RUN_KEY,
-      JSON.stringify({ form, lang, first: welcome }),
+      JSON.stringify({ form: trial.form, lang, first: welcome }),
     );
     const r = document.querySelector('.fr-ph-body')?.getBoundingClientRect();
     return r && r.width && r.bottom > 0 && r.top < innerHeight
@@ -181,13 +185,20 @@ function Run({
         <div
           className="fr-try-wait"
           data-gone={ready || undefined}
-          aria-hidden={!late || ready || undefined}
+          aria-hidden={(!late && !nothing) || ready || undefined}
         >
           <StudioTile />
           <b>{form.title[lang] || form.title.ar || form.title.en}</b>
           <span>
             {questionsCount(form.questions.length, lang)} · {about(form, lang)}
           </span>
+          {nothing ? (
+            <p className="fr-try-late">
+              {ar
+                ? 'كمّل سؤال واحد على الأقل، وبعدين جرّبها.'
+                : 'Finish at least one question, then try it.'}
+            </p>
+          ) : null}
           {late && !ready ? (
             <div role="alert" className="fr-try-late">
               <p>
@@ -207,15 +218,17 @@ function Run({
             </div>
           ) : null}
         </div>
-        <iframe
-          key={asked}
-          ref={frame}
-          title={
-            ar ? 'شكل الاستمارة عند العميل' : 'The form as the client sees it'
-          }
-          src={preview}
-          data-ready={ready || undefined}
-        />
+        {nothing ? null : (
+          <iframe
+            key={asked}
+            ref={frame}
+            title={
+              ar ? 'شكل الاستمارة عند العميل' : 'The form as the client sees it'
+            }
+            src={preview}
+            data-ready={ready || undefined}
+          />
+        )}
       </motion.div>
       <motion.div
         className="fr-try-bar"
@@ -229,9 +242,17 @@ function Run({
             ? ar
               ? 'وصلت للآخر، ومفيش حاجة اتبعتت'
               : 'That is the end. Nothing was sent'
-            : ar
-              ? 'جاوب زي العميل، مفيش حاجة بتتحفظ'
-              : 'Answer as a client. Nothing is saved'}
+            : trial.left
+              ? ar
+                ? `من غير ${questionsCount(trial.left, lang)} لسه في الكتابة`
+                : `${questionsCount(trial.left, lang)} not finished yet, left out here`
+              : ar
+                ? phone
+                  ? 'مفيش حاجة بتتحفظ'
+                  : 'جاوب زي العميل، مفيش حاجة بتتحفظ'
+                : phone
+                  ? 'Nothing is saved'
+                  : 'Answer as a client. Nothing is saved'}
         </p>
         <button type="button" data-on={sent || undefined} onClick={again}>
           <RotateCcw size={16} aria-hidden />

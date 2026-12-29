@@ -76,6 +76,39 @@ export function issuesOf(
   return out;
 }
 
+/**
+ * The part of a draft that a client could answer today. A question that is still being written would make the client's
+ * page refuse the whole form, so it stays out of the trial, with whatever depends on it, and is counted.
+ */
+export function trialOf(form: StaffFormDraft): {
+  form: StaffFormDraft;
+  left: number;
+} {
+  // Read in the order a client meets them: section by section.
+  const place = new Map(form.sections.map((s, i) => [s.id, i]));
+  const at = (q: StaffFormQuestion) => place.get(q.sectionId) ?? place.size;
+  let questions = [...form.questions].sort((a, b) => at(a) - at(b));
+  for (;;) {
+    const broken = new Set(
+      validateFormDefinition(
+        questions.map(({ label: _l, ...q }) => {
+          void _l;
+          return q;
+        }),
+      ).flatMap((i) => i.questionId ?? []),
+    );
+    const next = questions.filter((q) => !broken.has(q.id));
+    if (next.length === questions.length) break;
+    questions = next;
+  }
+  return questions.length === form.questions.length
+    ? { form, left: 0 }
+    : {
+        form: { ...form, questions },
+        left: form.questions.length - questions.length,
+      };
+}
+
 /** Texts that exist in one language only. The server needs both before publishing. */
 export function untranslated(form: StaffFormDraft): Untranslated[] {
   const out: Untranslated[] = [];

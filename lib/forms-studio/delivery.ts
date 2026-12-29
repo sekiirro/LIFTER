@@ -155,7 +155,7 @@ export function sentence(
   lang: Lang,
 ): string {
   const ar = lang === 'ar';
-  if (!rule) return ar ? 'مش بتتبعت لحد دلوقتي' : 'Not being sent now';
+  if (!rule) return ar ? 'مش بتتبعت دلوقتي' : 'Not being sent now';
   const who = whom(rule, clients, lang);
   switch (rule.moment) {
     case 'join':

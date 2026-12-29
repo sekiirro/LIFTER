@@ -672,6 +672,15 @@
   gap: 4px;
   color: var(--tint-text);
 }
+/* On a phone the words are enough, and what is not checked yet keeps its place on the line. */
+@media (max-width: 480px) {
+  .gm-row-sub {
+    gap: 8px;
+  }
+  .gm-row-ours > svg {
+    display: none;
+  }
+}
 .gm-row-check {
   color: var(--tint-text);
 }

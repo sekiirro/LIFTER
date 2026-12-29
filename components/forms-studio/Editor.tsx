@@ -147,6 +147,9 @@ export function Editor({ form }: { form: StudioForm }) {
       onSend={() => turn('send')}
     />
   );
+  const named = draft.title[lang] || draft.title[two];
+  /** Settled when the writing is over, so nothing moves under the finger that types. */
+  const [long, setLong] = useState(() => isLong(named));
   const [more, setMore] = useState(false);
   const act = (f: () => void) => () => {
     setMore(false);
@@ -159,7 +162,7 @@ export function Editor({ form }: { form: StudioForm }) {
   ];
   return (
     <>
-      <header className="fr-head fr-ed-head">
+      <header className="fr-head fr-ed-head" data-long={long || undefined}>
         <Pop
           open={staying}
           onOpenChange={(o) => {
@@ -212,7 +215,7 @@ export function Editor({ form }: { form: StudioForm }) {
           </div>
         </Pop>
         <div className="fr-head-words">
-          <h1 className="sr-only">
+          <h1 className="sr-only" tabIndex={-1}>
             {draft.title[lang] ||
               draft.title[two] ||
               (ar ? 'استمارة جديدة' : 'New form')}
@@ -227,6 +230,7 @@ export function Editor({ form }: { form: StudioForm }) {
               }
               aria-label={ar ? 'اسم الاستمارة' : 'Form name'}
               onChange={(e) => setTitle(lang, e.target.value)}
+              onBlur={() => setLong(isLong(named))}
               onEnter={() => questions.current?.write()}
             />
           </span>
@@ -600,6 +604,9 @@ function Guide({
   );
 }
 
+/** A name that would fill a phone's first screen on its own takes a line of its own, and a smaller one. */
+const isLong = (name: string) => name.length > 36;
+
 /** A form nobody has named yet, with nothing on its way in, begins at its name. */
 function Autofocus({
   n,
@@ -616,7 +623,8 @@ function Autofocus({
     once.current = true;
     if (!title && n === 0)
       window.setTimeout(() => {
-        if (document.activeElement === document.body) box.current?.focus();
+        const at = document.activeElement;
+        if (at === document.body || at?.tagName === 'H1') box.current?.focus();
       }, 120);
   }, [n, title, box]);
   return null;
