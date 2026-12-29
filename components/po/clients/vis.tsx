@@ -38,6 +38,33 @@ export function useWide<T extends HTMLElement>(
   return [ref, w];
 }
 
+/** True once a third of it was on the screen, and from then on. A drawing below the fold waits for its reader. */
+export function useSeen<T extends HTMLElement>(): [
+  RefObject<T | null>,
+  boolean,
+] {
+  const ref = useRef<T>(null),
+    [seen, set] = useState(false);
+  useEffect(() => {
+    if (!ref.current || seen) return;
+    const el = ref.current,
+      o = new IntersectionObserver(
+        ([e]) => {
+          if (
+            e!.isIntersecting &&
+            e!.intersectionRect.height >=
+              Math.min(el.offsetHeight, innerHeight) * 0.3
+          )
+            set(true);
+        },
+        { threshold: [0, 0.1, 0.2, 0.3, 0.5, 1] },
+      );
+    o.observe(el);
+    return () => o.disconnect();
+  }, [seen]);
+  return [ref, seen];
+}
+
 export type P = { x: number; y: number };
 /** Bends between readings and never past one: no peak appears that nobody measured. (Fritsch–Carlson) */
 export function curve(p: P[]): string {

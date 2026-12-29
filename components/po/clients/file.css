@@ -83,6 +83,41 @@
   color: color-mix(in srgb, var(--label) 74%, transparent) !important;
 }
 
+/* A renewal: light comes up where the last day stood. Once, and only for what was recorded while the page was open. */
+.dawn {
+  position: absolute;
+  z-index: -1;
+  inset: auto auto -260px var(--sun, 90%);
+  inline-size: 900px;
+  block-size: 620px;
+  translate: -50%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--c) 62%, transparent),
+    color-mix(in oklab, var(--c) 22%, transparent) 52%,
+    transparent
+  );
+  pointer-events: none;
+  animation: dawn 1100ms cubic-bezier(0.23, 1, 0.32, 1) 120ms both;
+}
+@keyframes dawn {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.hv[data-wait] * {
+  animation-play-state: paused !important;
+}
+
 /* ---- what the last press came to */
 .told:not(:has(button)) {
   position: absolute;
@@ -231,5 +266,13 @@
     flex-direction: column;
     align-items: stretch;
     padding: 12px 16px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dawn {
+    display: none;
+  }
+  .told:has(button) {
+    animation: none;
   }
 }

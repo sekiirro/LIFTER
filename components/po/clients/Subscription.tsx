@@ -66,6 +66,8 @@ export function Subscription({ c }: { c: Client }) {
       null,
     ),
     [cool, setCool] = useState<number | null>(null),
+    /* How many there were when the page opened: one more is a renewal that was just recorded here. */
+    [had] = useState(c.terms.length),
     [busy, setBusy] = useState(false),
     [failed, setFailed] = useState<Extract<Done, { ok: false }> | null>(null);
   const asked = q.get('ask'),
@@ -188,6 +190,7 @@ export function Subscription({ c }: { c: Client }) {
     setFailed(null);
   }
   if (!now) return null;
+  const fresh = c.terms.length > had;
   const left = end ? between(TODAY, end) : null;
   /* A freeze stopped on its first day still counts as one. An undone one gives nothing, and never ends a day that has begun. */
   const used = ice ? Math.max(1, between(ice.on, TODAY)) : 0,
@@ -221,6 +224,7 @@ export function Subscription({ c }: { c: Client }) {
       >
         <i className="sky-sun" aria-hidden />
         <i className="sky-far" aria-hidden />
+        {fresh && <i className="dawn" key={c.terms.length} aria-hidden />}
         <div className="pass-top">
           <div className="pass-n">
             {now.start && left !== null && left > 0 && now.start <= TODAY ? (

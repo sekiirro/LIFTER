@@ -240,7 +240,7 @@ export function Checkins({ c }: { c: Client }) {
           >
             <li data-k="top">
               <i aria-hidden />
-              {who} {t('sent it', 'بعت')}
+              {t('Sent', 'اتبعتت')}
             </li>
             <li data-k="low">
               <i aria-hidden />

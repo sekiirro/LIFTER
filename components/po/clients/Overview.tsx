@@ -41,7 +41,7 @@ import {
 import { firstName, useFile, useSay } from './kit';
 import { airOf, Horizon, skyAt } from './Sky';
 import { calmOf, type Step, type Tab } from './steps';
-import { curve, DAY, Face, Roll, round, runs, SPRING } from './vis';
+import { curve, DAY, Face, Roll, round, runs, SPRING, useSeen } from './vis';
 import { CopyText } from './Record';
 
 export const GOAL = {
@@ -458,8 +458,10 @@ export function Clock24({
       {children ?? (
         <span aria-hidden>
           <b>
-            {late ? '+' : ''}
-            {n(h >= 48 ? Math.floor(h / 24) : h)}
+            <bdi dir="ltr">
+              {late ? '+' : ''}
+              {n(h >= 48 ? Math.floor(h / 24) : h)}
+            </bdi>
           </b>
           <small>{h >= 48 ? t('d', 'ي') : t('h', 'س')}</small>
         </span>
@@ -478,10 +480,13 @@ function Halves({
   change?: () => void;
 }) {
   const { t } = useSay(),
+    [box, seen] = useSeen<HTMLDivElement>(),
     who = firstName(c);
   return (
     <div
       className="hv"
+      ref={box}
+      data-wait={seen ? undefined : ''}
       role="group"
       aria-label={t(
         `What ${who} brings and what the coach gives`,
