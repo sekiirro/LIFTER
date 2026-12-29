@@ -1653,13 +1653,19 @@
   .fr-sd-hold .fr-btn {
     flex: 1;
   }
+  /* The line below takes what it needs, the home bar included, and the client's page ends above it. */
+  .fr-try {
+    grid-template-rows: minmax(0, 1fr) auto;
+    place-items: stretch;
+  }
   .fr-try-phone {
-    inset: 0 0 64px;
+    position: relative;
     border-radius: 0 0 26px 26px;
     box-shadow: none;
   }
   .fr-try-bar {
-    inset: auto 0 0;
+    position: relative;
+    inset: auto;
     justify-content: space-between;
     border-radius: 0;
     padding: 12px 14px calc(12px + env(safe-area-inset-bottom)) !important;
