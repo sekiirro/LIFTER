@@ -203,7 +203,7 @@ describe('deciding', () => {
     rows.map((r) => ({ id: r[id]!, refused: null }));
   const of = (kind: string) => page().items.find((i) => i.kind === kind)!;
   const settle = (kind: string, ids: string[], on = '2026-12-24') =>
-    act(() => page().settle(of(kind), ids, on));
+    act(() => page().settle!(of(kind), ids, on));
 
   beforeEach(async () => {
     (
@@ -273,8 +273,8 @@ describe('deciding', () => {
     api.approveClientsAction.mockReturnValue(new Promise((r) => (done = r)));
     await act(async () => {
       const item = of('registration');
-      const a = page().settle(item, ['a'], '2026-12-24');
-      const b = page().settle(item, ['a'], '2026-12-24');
+      const a = page().settle!(item, ['a'], '2026-12-24');
+      const b = page().settle!(item, ['a'], '2026-12-24');
       done([{ id: 'a', refused: null }]);
       await Promise.all([a, b]);
     });
@@ -302,7 +302,7 @@ describe('deciding', () => {
   it('puts a limit back, and says so when it could not be changed', async () => {
     api.changeSeatsAction.mockResolvedValue(null);
     await act(async () => {
-      expect(await page().seats(of('capacity'), 'clients', 70)).toBe(true);
+      expect(await page().seats!(of('capacity'), 'clients', 70)).toBe(true);
     });
     expect(of('capacity')).toBeUndefined();
     await act(async () => page().last!.undo!());
@@ -316,7 +316,7 @@ describe('deciding', () => {
     expect(page().last).toBeNull();
     api.changeSeatsAction.mockResolvedValue('changed');
     await act(async () => {
-      expect(await page().seats(of('capacity'), 'clients', 70)).toBe(false);
+      expect(await page().seats!(of('capacity'), 'clients', 70)).toBe(false);
     });
     expect(page().last!.missed!.reason).toBe('changed');
     expect(of('capacity')).toBeDefined();

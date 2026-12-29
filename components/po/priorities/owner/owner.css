@@ -1,0 +1,607 @@
+/* What only a workspace owner's Line has: whose turn it is, and the four kinds of work a workspace meets. */
+
+/* A coach's turn: the same cloth without the workspace's colour. */
+:is(.ln, .ln-dialog, .ln-sheet) .ln-skin.ln-skin[data-look='other'] {
+  --ln-on: #fff;
+  --night: #1c1c1e;
+  --far: #48484a;
+  --mid: #58585c;
+  --near: #636367;
+  color: var(--ln-on);
+}
+/* Nobody's turn here: how far back it goes, drawn but not filled. */
+.ln-skin.ln-skin[data-look='note'] {
+  --night: transparent;
+  background: color-mix(in srgb, var(--label) 5%, var(--card));
+  color: var(--label);
+}
+.ln-skin[data-look='note'] .ln-cloth {
+  display: none;
+}
+.ln-fill[data-look='note']::after {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 26%, transparent);
+}
+.ln-fill[data-look='note']::before {
+  background: var(--label);
+}
+.ln-fill[data-look='note'] .ln-layer {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--label) 26%, transparent);
+}
+
+/* a pair of hands */
+.ln-hand {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--soft);
+  font-weight: 650;
+  overflow: hidden;
+}
+.ln-hand[data-you] {
+  background: var(--gym-mid, var(--tint-fill));
+  color: var(--gym-ink, var(--on-tint));
+}
+.ln-hand[data-face] {
+  background: none;
+}
+.ln-hand[data-face] > * {
+  inline-size: 100%;
+  block-size: 100%;
+}
+.ln-skin .ln-hand:not([data-face]) {
+  background: color-mix(in srgb, currentcolor 18%, transparent);
+  color: inherit;
+}
+.ln-fact-who {
+  margin-inline-start: 6px;
+  font-weight: 500;
+}
+.ln-fact-go:has(.ln-fact-who) {
+  border-radius: var(--radius-xl);
+  text-wrap: balance;
+  max-inline-size: 100%;
+  white-space: normal;
+  text-align: start;
+}
+.ln-day-of {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 14px 2px;
+  font: var(--t-button);
+}
+.ln-day-of > span:last-child {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-day-of > .urgent-mark {
+  align-items: baseline;
+}
+.ln-day-of > .urgent-mark > svg {
+  align-self: center;
+}
+.ln-commit-row > .ln-go:only-child {
+  margin-inline-start: auto;
+}
+
+/* The two numbers and the bars they are about wear the same colour. */
+.ln-told {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3em;
+}
+.ln-told > i.ln-skin {
+  align-self: center;
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-end: 3px;
+  border-radius: 5px 2px 2px 5px;
+  background: var(--near);
+}
+.ln-told > b {
+  color: var(--label);
+  font: var(--t-ask);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Somebody else's wait does not wear the workspace's colour. */
+.ln-fact-go.ln-fact-go[data-other] {
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+}
+
+/* The days to come. The dotted line reaches the last one; a day's size is how many end on it. */
+.ln-beads {
+  position: relative;
+  display: block;
+  block-size: 20px;
+}
+.ln-beads::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 9px;
+  inline-size: calc(100% * var(--to));
+  block-size: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--label-3) 0 3px,
+    transparent 3px 8px
+  );
+}
+.ln-beads b {
+  --size: calc(6px + 10px * var(--d));
+  position: absolute;
+  inset-inline-start: calc(100% * var(--at));
+  top: calc(10px - var(--size) / 2);
+  inline-size: var(--size);
+  block-size: var(--size);
+  margin-inline-start: calc(var(--size) / -2);
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: inset 0 0 0 2.5px var(--soft);
+}
+.ln-beads b[data-hot] {
+  background: var(--sys-red-text);
+  box-shadow: 0 0 0 2px var(--card);
+}
+.ln-board[data-enter] .ln-beads {
+  animation: ln-fade 260ms ease-out 420ms backwards;
+}
+.ln-phone-ahead {
+  grid-area: 3 / 1 / 4 / 4;
+  margin-block-start: 6px;
+}
+
+/* ------------------------------------------------------------- lines */
+.ln-lines-of {
+  padding-block: 4px;
+}
+.ln-go-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 62px;
+  margin-inline: -10px;
+  padding: 9px 10px;
+  border-radius: var(--radius-xl);
+  color: inherit;
+  text-decoration: none;
+}
+.ln-go-line > svg {
+  flex: none;
+  color: var(--label-3);
+  transition: translate 180ms var(--in);
+}
+.ln-go-line:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+.ln-go-line:active {
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-go-line:hover {
+    background: color-mix(in srgb, var(--label) 5%, transparent);
+  }
+  .ln-go-line:hover > svg {
+    color: var(--tint-text);
+  }
+}
+.ln-who .ln-handle {
+  justify-self: start;
+}
+.ln-who > .ln-who-is {
+  justify-self: start;
+  overflow-wrap: anywhere;
+  color: inherit;
+  font: inherit;
+}
+.ln-new {
+  display: inline-block;
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline-start: 7px;
+  border-radius: 50%;
+  background: var(--gym-data, var(--tint-fill));
+  vertical-align: 2px;
+}
+/* What they wrote, in their own direction, on a surface of its own. */
+.ln-go-line:has(> .ln-quote) {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.ln-quote {
+  display: grid;
+  flex: 0 0 100%;
+  gap: 1px;
+  padding: 10px 14px;
+  border-radius: 4px var(--radius-xl) var(--radius-xl);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--label);
+  font: var(--t-body);
+  quotes: none;
+}
+.ln-quote:dir(rtl) {
+  border-radius: var(--radius-xl) 4px var(--radius-xl) var(--radius-xl);
+}
+.ln-quote b {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-quote span {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+/* Two columns, one per half. */
+.ln-plan-head,
+.ln-halves {
+  --half: 62px;
+  display: grid;
+  grid-template-columns: repeat(2, var(--half));
+  justify-items: center;
+}
+.ln-plan-head {
+  justify-content: end;
+  /* As far in as the arrow behind each line. */
+  padding: 6px 30px 0 0;
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-plan-head:dir(rtl) {
+  padding: 6px 0 0 30px;
+}
+.ln-half {
+  display: grid;
+  place-items: center;
+  block-size: 32px;
+  color: var(--label);
+}
+.ln-half > span[aria-hidden] {
+  font: var(--t-meta);
+  font-weight: 650;
+}
+.ln-half[data-out] {
+  color: var(--sys-green-text);
+}
+
+/* What it comes to, before who. */
+.ln-owed {
+  display: grid;
+  padding-block-end: 10px;
+}
+.ln-owed h3 {
+  color: var(--soft);
+  font: var(--t-item);
+}
+.ln-owed p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+  font: var(--t-figure);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--track-figure);
+}
+
+/* The bar, opened: everybody at their own day. */
+.ln-spread {
+  display: grid;
+  gap: 0;
+  padding-block: 10px 10px;
+}
+.ln-spread-days {
+  container-type: inline-size;
+  position: relative;
+  block-size: 64px;
+  margin-inline-end: 1px;
+  border-block-end: 1px solid color-mix(in srgb, var(--label) 16%, transparent);
+}
+/* now */
+.ln-spread-days > b {
+  position: absolute;
+  inset-block: 0 -1px;
+  inset-inline-end: -1px;
+  inline-size: 2px;
+  border-radius: 1px;
+  background: var(--label);
+}
+.ln-spread-days > span {
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline-start: calc(100% * var(--x));
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  inline-size: clamp(5px, calc(var(--w) * 300px - 3px), 16px);
+  translate: -50% 0;
+  transition: opacity 160ms ease-out;
+}
+/* The bar opens: everybody leaves now and stops at the day they have waited since. */
+.ln-spread-days > span {
+  animation: ln-out 480ms cubic-bezier(0.22, 1, 0.36, 1) 40ms backwards;
+}
+@keyframes ln-out {
+  from {
+    transform: translateX(calc((1 - var(--x)) * 100cqi));
+    opacity: 0;
+  }
+}
+.ln-spread-days i {
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--soft);
+  transition: background-color 160ms ease-out;
+}
+.ln-spread-days i[data-solid] {
+  block-size: calc(56px * var(--h));
+  border-radius: 3px;
+}
+/* A week is where waiting turns into being forgotten. */
+.ln-spread-days [data-zone='0'] i {
+  background: var(--label);
+}
+.ln-spread-days [data-lit] i {
+  background: var(--gym-data, var(--tint-fill));
+}
+.ln-spread-days [data-dim] {
+  opacity: 0.3;
+}
+.ln-spread-zones {
+  position: relative;
+  display: flex;
+}
+.ln-spread-zones > i {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    0 calc(100% * (1 - var(--to))) 0 calc(100% * var(--from)) round 0 0
+      var(--radius-md) var(--radius-md)
+  );
+  background: var(
+    --gym-wash-strong,
+    color-mix(in srgb, var(--label) 9%, transparent)
+  );
+  opacity: 0;
+  transition:
+    clip-path 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease-out;
+}
+.ln-spread-zones > i:not([data-on]) {
+  /* It goes out where it is, and comes back where it is asked for. */
+  transition:
+    clip-path 0s 160ms,
+    opacity 160ms ease-out;
+}
+.ln-spread-zones > i[data-on] {
+  opacity: 1;
+}
+.ln-spread-zones button {
+  position: relative;
+  display: grid;
+  flex: 0 0 calc(100% * var(--w));
+  align-content: start;
+  min-inline-size: 0;
+  min-block-size: 48px;
+  padding: 5px 6px 6px;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  justify-items: start;
+  transition: background-color 150ms ease-out;
+}
+.ln-spread-zones button + button::before {
+  content: '';
+  position: absolute;
+  inset-block: 0 12px;
+  inset-inline-start: 0;
+  inline-size: 1px;
+  background: color-mix(in srgb, var(--label) 16%, transparent);
+}
+.ln-spread-zones b {
+  font: var(--t-ask);
+  font-variant-numeric: tabular-nums;
+}
+.ln-spread-zones span {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-spread-zones button:disabled {
+  opacity: 0.5;
+}
+.ln-spread-zones button:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-spread-zones button:not(:disabled, [aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--label) 6%, transparent);
+  }
+}
+
+/* the week that comes */
+.ln-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0 4px;
+  padding-block: 2px 10px;
+}
+.ln-week > p {
+  position: relative;
+  grid-column: 1 / span var(--hot);
+  grid-row: 1;
+  display: flex;
+  justify-content: center;
+  padding: 10px 4px 2px;
+  font: var(--t-meta);
+  white-space: nowrap;
+}
+/* The last 72 hours are one place, not three red columns. */
+.ln-week > p::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -100px;
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--sys-red-text) 11%, transparent);
+  pointer-events: none;
+}
+.ln-week {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+}
+.ln-week > p[data-none] {
+  opacity: 0.6;
+}
+.ln-week button {
+  grid-row: 2;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  grid-template-rows: 22px 32px 18px;
+  padding-block: 6px;
+  border-radius: var(--radius-lg);
+  color: var(--label);
+  transition: background-color 150ms ease-out;
+}
+.ln-week button b {
+  font: var(--t-button);
+  font-variant-numeric: tabular-nums;
+}
+.ln-week button i {
+  --size: calc(8px + 18px * var(--d));
+  inline-size: var(--size);
+  block-size: var(--size);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2.5px var(--soft);
+}
+/* The seven marks of the row spread out into seven days. */
+.ln-week button i {
+  animation: ln-days 460ms cubic-bezier(0.22, 1, 0.36, 1) 40ms backwards;
+}
+@keyframes ln-days {
+  from {
+    transform: translateX(calc(var(--k) * (16px - 100cqi / 7)));
+  }
+}
+.ln-week button :is(b, small) {
+  animation: ln-fade 220ms ease-out 220ms backwards;
+}
+.ln-week button[data-hot] i {
+  background: var(--sys-red-text);
+  box-shadow: none;
+}
+.ln-week button:disabled i {
+  --size: 4px;
+  background: var(--label-3);
+  box-shadow: none;
+}
+.ln-week small {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.ln-week button[aria-pressed='true'] {
+  background: var(
+    --gym-wash-strong,
+    color-mix(in srgb, var(--label) 9%, transparent)
+  );
+}
+.ln-week button:focus-visible {
+  outline: var(--focus-width) solid var(--ring);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ln-week button:not(:disabled, [aria-pressed='true']):hover {
+    background: color-mix(in srgb, var(--label) 6%, transparent);
+  }
+}
+
+.ln-note.ln-well {
+  padding: 9px 14px;
+  margin-block-end: 12px;
+  background: color-mix(in srgb, var(--sys-green-text) 10%, transparent);
+  color: var(--label);
+}
+.ln-note.ln-well > svg {
+  color: var(--sys-green-text);
+}
+@media (max-width: 1023px) {
+  /* The words explain the number; the note behind them still opens on a tap. */
+  .ln-fact:has(.ln-told) > svg {
+    display: none;
+  }
+  .ln-told > i.ln-skin {
+    margin-inline-end: 0;
+  }
+  .ln-fact-who {
+    display: block;
+    margin: 0;
+    font: var(--t-meta);
+  }
+}
+
+.ln-remind {
+  margin-inline-start: auto;
+}
+.ln-remind[data-done] svg {
+  color: var(--sys-green-text);
+}
+.ln-second.ln-more .ln-soft {
+  font: var(--t-meta);
+}
+
+/* Somebody who comes back finds the card as it was, and one that is leaving stays as it is. Nothing plays twice. */
+:is([data-there], .ln-was)
+  :is(
+    .ln-spread-days > span,
+    .ln-week button i,
+    .ln-week button :is(b, small)
+  ) {
+  animation: none;
+}
+
+@media (max-width: 1023px) {
+  .ln-commit-row > .ln-remind {
+    padding-inline: 12px;
+  }
+}
+/* Seven Arabic day names beside each other. */
+@media (max-width: 374px) {
+  .ln-week {
+    column-gap: 2px;
+  }
+  .ln-week :is(small, > p) {
+    font-size: 11.5px;
+  }
+}
+
+/* A gym may choose any colour. On a card or on its own tint, small words in it lean towards the text colour until they can be read. */
+.ln-only > .ln-text,
+.ln[data-gym] .ln-fact-go:not([data-other]) {
+  color: color-mix(in oklab, var(--tint-text) 74%, var(--label));
+}
+
+.ln-dialog[data-moving] .ln-go-line:hover {
+  background: none;
+}
+/* Two currencies are two amounts, not one long one. */
+.ln-owed p:has(> bdi + bdi) {
+  font: var(--t-ask);
+  font-weight: 700;
+}
+
+/* The way to the whole list is quieter than the work, and never the colour of an alarm. */
+.ln-text.ln-own {
+  color: var(--label);
+}
+.ln[data-gym] > .ln-lost-board > .ln-cutline {
+  display: none;
+}
+.ln[data-gym] > .ln-lost-board {
+  padding-block: 64px;
+}

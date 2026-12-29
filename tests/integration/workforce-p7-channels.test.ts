@@ -673,6 +673,8 @@ describe('T032 P7 Confidentiality Channels & Audit Protection', () => {
           'po_person_account', 'po_audit_staff_salary',
           -- PO directory uses only check-in transition existence for derived urgency, not P7 facts.
           'po_client_directory_v2',
+          -- The same for a gym: only whether a check-in was followed up, own gym only; no salary, points or pay.
+          'read_priorities_summary', 'wo_home_turns',
           -- The Priorities page: refuses everybody but the platform owner before it reads anything.
           'po_priority_details'
         )

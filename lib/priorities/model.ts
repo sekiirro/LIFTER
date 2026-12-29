@@ -41,16 +41,6 @@ export const GROUP_TONE: Record<GroupId, string> = {
   decide: 'var(--pr-accent)',
   subs: 'var(--pr-warn)',
 };
-/** Chip tone follows the type's home group, not the rows currently in it. */
-export const KIND_TONE_GROUP: Record<VKind, GroupId> = {
-  review: 'late',
-  plan: 'late',
-  approval: 'decide',
-  replacement: 'decide',
-  payment: 'subs',
-  exp_soon: 'subs',
-  expired: 'subs',
-};
 export const FAMILY: Record<VKind, string> = {
   review: 'ci',
   plan: 'plan',
@@ -136,21 +126,6 @@ export const fTime = (ms: number, l: Lang) =>
   format(l, 't', { hour: 'numeric', minute: '2-digit' }, ms);
 export const fDay = (ms: number, l: Lang) =>
   format(l, 'd', { month: 'short', day: 'numeric' }, ms);
-export const fWeekDay = (ms: number, l: Lang) =>
-  format(l, 'wd', { weekday: 'short', month: 'short', day: 'numeric' }, ms);
-export const fFull = (ms: number, l: Lang) =>
-  format(
-    l,
-    'f',
-    {
-      weekday: 'short',
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    },
-    ms,
-  );
 
 /** Calendar days from today (Cairo): negative is past. */
 function dayOffset(ms: number, now: number): number {
@@ -168,21 +143,6 @@ export function fWhen(ms: number, lang: Lang, now: number): string {
   if (d === 0) return fTime(ms, lang);
   if (d === -1) return copyFor(lang).yest;
   return fDay(ms, lang);
-}
-
-/** A moment inside a sentence. */
-export function fOn(ms: number, lang: Lang, now: number): string {
-  const d = dayOffset(ms, now);
-  if (lang === 'ar') {
-    if (d === 0) return 'النهارده';
-    if (d === 1) return 'بكرة';
-    if (d === -1) return 'امبارح';
-    return `يوم ${fWeekDay(ms, lang)}`;
-  }
-  if (d === 0) return 'today';
-  if (d === 1) return 'tomorrow';
-  if (d === -1) return 'yesterday';
-  return `on ${fWeekDay(ms, lang)}`;
 }
 
 export type PriorityRow = {
@@ -350,15 +310,6 @@ export function toRow(
     item,
   };
 }
-
-export const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/\s+/g, ' ')
-    .trim();
 
 export function rowLabel(row: PriorityRow, lang: Lang): string {
   const c = copyFor(lang);

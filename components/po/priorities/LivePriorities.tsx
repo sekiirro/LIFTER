@@ -34,6 +34,7 @@ import {
   type Reason,
 } from './context';
 import { itemsFrom, pageTime, type Feed } from './live-model';
+import { poPlan } from './poPlan';
 import { TheLine } from './TheLine';
 import type { Item } from './model';
 
@@ -140,7 +141,11 @@ function Provider({
   };
   const running = useRef(false);
 
-  const settle: Priorities['settle'] = async (item, ids, on = '') => {
+  const settle: NonNullable<Priorities['settle']> = async (
+    item,
+    ids,
+    on = '',
+  ) => {
     const d = inside.get(item.key);
     if (running.current || !d) return;
     running.current = true;
@@ -179,7 +184,7 @@ function Provider({
     void refresh();
   };
 
-  const seats: Priorities['seats'] = async (item, kind, to) => {
+  const seats: NonNullable<Priorities['seats']> = async (item, kind, to) => {
     if (item.kind !== 'capacity' || !item.ws || running.current) return false;
     const seat = item.seats.find((s) => s.kind === kind);
     if (!seat) return false;
@@ -237,6 +242,7 @@ function Provider({
       ? 'failed'
       : 'loading';
   const page: Priorities = {
+    plan: poPlan,
     now,
     status,
     stale: shell.stale || (insideFailed && !!shown?.details),
