@@ -45,6 +45,11 @@ describe('Home v4 bounded reads & 7-day ending-soon integration (20270329001000.
         from public.subscriptions s
         join public.clients c on c.id = s.client_id and c.workspace_id = s.workspace_id
         where s.workspace_id = ${WS_CAIRO}::uuid and c.approval_state = 'approved'
+          -- Somebody who owes nothing yet: an older unpaid instalment would rightly come before the two below.
+          and not exists (select 1 from app_private.ending_refunds r where r.subscription_id = s.id)
+          and not exists (select 1 from public.subscription_installments i where i.subscription_id = s.id
+            and not exists (select 1 from public.payment_events e where e.obligation_id = i.id and e.kind = 'collection'))
+        order by s.id
         limit 1`;
       const inst1 = randomUUID();
       const inst2 = randomUUID();
