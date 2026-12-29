@@ -86,24 +86,38 @@ export function Report({ w, money }: { w: Words; money: Money }) {
             </div>
           ))}
         </dl>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{t.packCol}</th>
-              <th scope="col">{t.collected}</th>
-              <th scope="col">{t.fee}</th>
-              <th scope="col">{t.gymHead}</th>
+        <table role="table">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">
+                {t.packCol}
+              </th>
+              <th scope="col" role="columnheader">
+                {t.collected}
+              </th>
+              <th scope="col" role="columnheader">
+                {t.fee}
+              </th>
+              <th scope="col" role="columnheader">
+                {t.gymHead}
+              </th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             {packs.map((p) => (
-              <tr key={p.id}>
-                <th scope="row">
+              <tr key={p.id} role="row">
+                <th scope="row" role="rowheader">
                   <bdi dir="ltr">{p.name}</bdi>
                 </th>
-                <td dir="ltr">{whole(p.sums.net)}</td>
-                <td dir="ltr">{whole(p.sums.fee)}</td>
-                <td dir="ltr">{whole(p.sums.gym)}</td>
+                <td dir="ltr" role="cell">
+                  {whole(p.sums.net)}
+                </td>
+                <td dir="ltr" role="cell">
+                  {whole(p.sums.fee)}
+                </td>
+                <td dir="ltr" role="cell">
+                  {whole(p.sums.gym)}
+                </td>
               </tr>
             ))}
           </tbody>
