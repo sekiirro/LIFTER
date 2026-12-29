@@ -22,6 +22,7 @@ export const isScene = (x: string): x is Scene =>
 export const READERS = [
   'po',
   'orange',
+  'ember',
   'blue',
   'plain',
   'green',
@@ -34,6 +35,8 @@ export const isReader = (x: string): x is Reader =>
   (READERS as readonly string[]).includes(x);
 export const COLOUR: Record<Exclude<Reader, 'po'>, string | undefined> = {
   orange: '#E4572E',
+  /* The same orange on the small gym, where every state of a client has its own person. */
+  ember: '#E4572E',
   blue: '#0071E3',
   plain: undefined,
   green: '#1F7A4D',

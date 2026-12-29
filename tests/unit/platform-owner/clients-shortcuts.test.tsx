@@ -122,10 +122,12 @@ const makePort = (): Port => ({
   stopFreeze: vi.fn(async () => ({ ok: true as const })),
   undoFreeze: vi.fn(async () => ({ ok: true as const })),
   renew: vi.fn(async () => ({ ok: true as const })),
-  smaller: vi.fn(async () => null),
-  planDowngrade: vi.fn(async () => ({ ok: true as const })),
-  moveToSmaller: vi.fn(async () => ({ ok: true as const })),
-  dropDowngrade: vi.fn(async () => ({ ok: true as const })),
+  less: {
+    offers: vi.fn(async () => null),
+    plan: vi.fn(async () => ({ ok: true as const })),
+    move: vi.fn(async () => ({ ok: true as const })),
+    drop: vi.fn(async () => ({ ok: true as const })),
+  },
   addReading: vi.fn(async () => ({ ok: true as const })),
   correct: vi.fn(async () => ({ ok: true as const })),
   reviewed: vi.fn(async () => ({ ok: true as const })),
@@ -424,6 +426,10 @@ describe('Clients keyboard shortcuts', () => {
       answers: {},
       unread: new Set(),
       ask: vi.fn(),
+      told: null,
+      tell: vi.fn(),
+      doubt: null,
+      look: vi.fn(async () => null),
       drafts: {},
       draft: vi.fn(),
     };
@@ -518,6 +524,10 @@ describe('Clients keyboard shortcuts', () => {
       answers: {},
       unread: new Set(),
       ask: vi.fn(),
+      told: null,
+      tell: vi.fn(),
+      doubt: null,
+      look: vi.fn(async () => null),
       drafts: { 'c1:note': draftText },
       draft: vi.fn((_k, v) => {
         draftText = v;

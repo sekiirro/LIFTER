@@ -28,6 +28,7 @@ import {
 } from './model';
 import { Disc, stateOf } from './Disc';
 import { Act, Ask, firstName, Pick, useFile, useSay } from './kit';
+import { formed, reviewed } from './proof';
 import { Clock24, Mark } from './Overview';
 import { useQuery } from './Record';
 import { DAY, Face, isImeKey, SPRING, useDrag, useKeys, useWide } from './vis';
@@ -331,7 +332,7 @@ export function Checkins({ c }: { c: Client }) {
           close={() => setAsk(false)}
           go={() => {
             setFresh(x!.id);
-            return act(() => port.reviewed(x!.id));
+            return act(() => port.reviewed(x!.id), reviewed(x!.id));
           }}
         />
       </Ask>
@@ -609,6 +610,7 @@ function One({
 }) {
   const s = useSay(),
     { t, n, date, time, ago, unit, lang } = s,
+    { port } = useFile(),
     who = firstName(c),
     by = coachOf(c),
     NOW = c.now;
@@ -837,10 +839,15 @@ function One({
             : x.mark === 'rejected'
               ? t('Not reviewed', 'ما اتراجعتش')
               : spent > 1
-                ? t(
-                    `Review is ${late(spent, unit)} late`,
-                    `المراجعة متأخرة ${late(spent, unit)}`,
-                  )
+                ? by
+                  ? t(
+                      `${firstName(by)}’s review is ${late(spent, unit)} late`,
+                      `مراجعة ${firstName(by)} متأخرة ${late(spent, unit)}`,
+                    )
+                  : t(
+                      `Review is ${late(spent, unit)} late`,
+                      `المراجعة متأخرة ${late(spent, unit)}`,
+                    )
                 : t(
                     `${unit(Math.max(1, Math.floor(24 - spent * 24)), 'hour')} left to review`,
                     `فاضل ${unit(Math.max(1, Math.floor(24 - spent * 24)), 'hour')} على المراجعة`,
@@ -870,10 +877,15 @@ function One({
         </p>
         {x.mark === 'rejected' && (
           <p className="ck-mark" data-tone="red">
-            {t(
-              'You said this review did not happen',
-              'إنت قلت إن المراجعة دي ما حصلتش',
-            )}
+            {port.judges
+              ? t(
+                  'You said this review did not happen',
+                  'إنت قلت إن المراجعة دي ما حصلتش',
+                )
+              : t(
+                  'LIFTER counted this review as not done',
+                  'LIFTER حسبت إن المراجعة دي ما حصلتش',
+                )}
             {x.why ? (
               <>
                 : <q dir="auto">{x.why}</q>
@@ -883,7 +895,7 @@ function One({
             )}
           </p>
         )}
-        {x.open && (
+        {port.judges && x.open && (
           <p className="ck-mark" data-tone="orange">
             {t(
               'Somebody objected to how this one was counted. It is open in Team.',
@@ -1016,7 +1028,12 @@ function Intake({ close, c }: { close: () => void; c: Client }) {
         label={t('Send this form', 'ابعت الفورم ده')}
         busyLabel={t('Sending', 'بنبعت')}
         close={close}
-        go={() => act(() => port.intake(forms[v]!.id, forms[v]!.version))}
+        go={() =>
+          act(
+            () => port.intake(forms[v]!.id, forms[v]!.version),
+            formed(forms[v]!.title.en),
+          )
+        }
       />
     </Ask>
   );

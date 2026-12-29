@@ -32,7 +32,8 @@ import {
   type Metric,
   type Reading,
 } from './model';
-import type { Done, Why } from './port';
+import type { Done } from './port';
+import { corrected, measured } from './proof';
 import { Disc, stateOf } from './Disc';
 import { firstName, useFile, useSay } from './kit';
 import { Mark } from './Overview';
@@ -217,12 +218,14 @@ export function Progress({ c }: { c: Client }) {
   };
   const save = async (d: Draft, v: number): Promise<Done> => {
     const old = d.id ? m.points.find((p) => p.id === d.id) : null;
-    const done = await act(() =>
-      d.id
-        ? old
-          ? port.correct(d.id, v, old.stamp)
-          : Promise.resolve({ ok: false as const, why: 'changed' as const })
-        : port.addReading(m.type, v, d.on),
+    const done = await act(
+      () =>
+        d.id
+          ? old
+            ? port.correct(d.id, v, old.stamp)
+            : Promise.resolve({ ok: false as const, why: 'changed' as const })
+          : port.addReading(m.type, v, d.on),
+      d.id ? corrected(d.id, v) : measured(m.type, v, d.on),
     );
     if (done.ok) {
       setHover(null);
@@ -1433,7 +1436,7 @@ function Edit({
   const { t, n, date, lang, signed, why } = useSay(),
     id = useId(),
     [busy, setBusy] = useState(false),
-    [bad, setBad] = useState<Why | null>(null),
+    [bad, setBad] = useState<Extract<Done, { ok: false }> | null>(null),
     ref = useRef<HTMLInputElement>(null);
   const v = Number(draft.text.replace(',', '.')),
     lo = may?.min ?? 0,
@@ -1455,14 +1458,13 @@ function Edit({
     };
   }, []);
   const go = async () => {
-    if (wrong || same || taken || busy) return;
+    if (busy || (!bad?.again && (wrong || same || taken))) return;
     setBusy(true);
-    setBad(null);
-    const done = await save(draft, round(v));
-    if (!done.ok) {
-      setBusy(false);
-      setBad(done.why);
-    }
+    const done = await (bad?.again?.() ?? save(draft, round(v)));
+    /* What was looked up and found has to close this window too; a plain save has done that already. */
+    if (done.ok) return setDraft(null);
+    setBusy(false);
+    setBad(done);
   };
   const by = (d: number) =>
     setDraft({
@@ -1610,7 +1612,12 @@ function Edit({
         data-tone={wrong || bad || taken ? 'red' : odd ? 'orange' : undefined}
       >
         {bad
-          ? why(bad, t('Your number is still here.', 'الرقم لسه موجود.'))
+          ? why(
+              bad.why,
+              bad.again
+                ? ''
+                : t('Your number is still here.', 'الرقم لسه موجود.'),
+            )
           : wrong
             ? t(
                 `Type a number between ${n(lo)} and ${n(hi)}.`,
@@ -1641,13 +1648,17 @@ function Edit({
       <button
         type="submit"
         className="pg-save"
-        disabled={wrong || same || taken || busy}
+        disabled={busy || (!bad?.again && (wrong || same || taken))}
       >
-        {busy
-          ? t('Saving', 'بنحفظ')
-          : old
-            ? t('Save correction', 'احفظ التصحيح')
-            : t('Add it', 'ضيفها')}
+        {bad?.again
+          ? busy
+            ? t('Checking', 'بنتأكد')
+            : t('Check what was recorded', 'اتأكد اتسجّل إيه')
+          : busy
+            ? t('Saving', 'بنحفظ')
+            : old
+              ? t('Save correction', 'احفظ التصحيح')
+              : t('Add it', 'ضيفها')}
       </button>
     </motion.form>
   );

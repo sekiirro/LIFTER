@@ -411,6 +411,22 @@ export const iceNow = (c: Client): Freeze | null =>
     .find(
       (f) => f.held > 0 && f.on <= c.today && c.today < add(f.on, f.held),
     ) ?? null;
+/**
+ * How many days are left, today included, once the end is near: the last seven, and the last three are urgent (owner, 2026-12-28).
+ * Null while nothing ends soon, while it is frozen, and when a renewal already follows.
+ */
+export function endingIn(c: Client): number | null {
+  const t = c.terms[c.terms.length - 1];
+  if (
+    !['active', 'expiring'].includes(c.life) ||
+    !t?.end ||
+    !t.start ||
+    t.start > c.today
+  )
+    return null;
+  const left = between(c.today, t.end);
+  return left >= 1 && left <= 7 ? left : null;
+}
 export const lastEnd = (c: Client) => c.terms[c.terms.length - 1]?.end ?? null;
 /** What is left of one subscription alone. */
 export function termLeft(c: Client, t: Term): number {

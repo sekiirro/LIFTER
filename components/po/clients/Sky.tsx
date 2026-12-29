@@ -8,6 +8,7 @@ import {
   add,
   at,
   between,
+  endingIn,
   isLate,
   scaleOf,
   termLeft,
@@ -21,14 +22,16 @@ import { curve, day, DAY, isImeKey, Roll, round, runs, useWide } from './vis';
 
 export type Air = 'active' | 'expiring' | 'expired' | 'frozen' | 'waiting';
 export const airOf = (c: Client): Air =>
-  c.life === 'active' ||
-  c.life === 'expiring' ||
-  c.life === 'expired' ||
-  c.life === 'frozen'
-    ? c.life
-    : c.life === 'refunded' || c.life === 'rejected' || c.life === 'other'
-      ? 'expired'
-      : 'waiting';
+  endingIn(c) !== null
+    ? 'expiring'
+    : c.life === 'active' ||
+        c.life === 'expiring' ||
+        c.life === 'expired' ||
+        c.life === 'frozen'
+      ? c.life
+      : c.life === 'refunded' || c.life === 'rejected' || c.life === 'other'
+        ? 'expired'
+        : 'waiting';
 
 export function Horizon({
   c,

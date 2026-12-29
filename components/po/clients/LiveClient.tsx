@@ -83,49 +83,53 @@ const portFor = (ws: string, id: string) => {
             })
           : Promise.resolve<Done>({ ok: false, why: 'refused' });
       },
-      smaller: (on) => {
-        const s = now().sub;
-        return s?.known
-          ? smallerPackagesAction(t, s.id, on)
-          : Promise.resolve(null);
-      },
-      planDowngrade: async (o, day) => {
-        const s = now().sub;
-        if (!s?.known) return { ok: false, why: 'refused' };
-        const intent = JSON.stringify([
-            'smaller',
-            o.id,
-            o.minor,
-            s.renewRev,
-            day ?? null,
-          ]),
-          done = await planDowngradeAction(t, {
-            subscription: s.id,
-            revision: s.renewRev,
-            key: key(intent),
-            offer: o.id,
-            minor: o.minor,
-            cur: o.cur,
-            ...(day ? { day } : {}),
-          });
-        /* Saved: the same choice after a change of mind is a new one. */
-        if (done.ok) keys.delete(intent);
-        return done;
-      },
-      moveToSmaller: (o, what) => {
-        const s = now().sub;
-        return s?.known
-          ? moveToSmallerAction(t, {
+      judges: true,
+      abroad: true,
+      less: {
+        offers: (on) => {
+          const s = now().sub;
+          return s?.known
+            ? smallerPackagesAction(t, s.id, on)
+            : Promise.resolve(null);
+        },
+        plan: async (o, day) => {
+          const s = now().sub;
+          if (!s?.known) return { ok: false, why: 'refused' };
+          const intent = JSON.stringify([
+              'smaller',
+              o.id,
+              o.minor,
+              s.renewRev,
+              day ?? null,
+            ]),
+            done = await planDowngradeAction(t, {
               subscription: s.id,
-              key: key(JSON.stringify(['move', s.id, o.id, o.minor, what])),
+              revision: s.renewRev,
+              key: key(intent),
               offer: o.id,
-              price: o.minor,
+              minor: o.minor,
               cur: o.cur,
-              ...what,
-            })
-          : Promise.resolve<Done>({ ok: false, why: 'refused' });
+              ...(day ? { day } : {}),
+            });
+          /* Saved: the same choice after a change of mind is a new one. */
+          if (done.ok) keys.delete(intent);
+          return done;
+        },
+        move: (o, what) => {
+          const s = now().sub;
+          return s?.known
+            ? moveToSmallerAction(t, {
+                subscription: s.id,
+                key: key(JSON.stringify(['move', s.id, o.id, o.minor, what])),
+                offer: o.id,
+                price: o.minor,
+                cur: o.cur,
+                ...what,
+              })
+            : Promise.resolve<Done>({ ok: false, why: 'refused' });
+        },
+        drop: (x) => dropDowngradeAction(t, x),
       },
-      dropDowngrade: (x) => dropDowngradeAction(t, x),
       addReading: (type, value, on) => addReadingAction(t, type, value, on),
       correct: (r, value, stamp) => correctReadingAction(t, r, value, stamp),
       reviewed: (x) => reviewCheckinAction(t, x),

@@ -1,12 +1,15 @@
 'use client';
 /* eslint-disable react-hooks/preserve-manual-memoization -- the compiler does not run here; these hold what is heavy to draw */
 import {
+  AlarmClock,
   ArrowUpRight,
   Check,
   ChevronDown,
   Clock,
   Coins,
   Dumbbell,
+  Hourglass,
+  Plus,
   Salad,
   Sparkles,
   Target,
@@ -62,10 +65,12 @@ export function Overview({
 }) {
   const say = useSay(),
     { t, n, date, lang } = say,
-    { answers } = useFile(),
+    { answers, port } = useFile(),
     { today: TODAY, now: NOW } = c,
     term = currentTerm(c),
     first = steps[0],
+    /* The second thing that cannot wait is seen together with the first, not below the picture. */
+    also = steps.slice(1).find((s) => /^(last|ended|pay|late)/.test(s.id)),
     calm = calmOf(c, say);
   const [metric, setMetric] = useState<string | null>(null);
   const has = term?.start
@@ -97,7 +102,7 @@ export function Overview({
   /* A plan that is ahead of its client says so where the plan stands. */
   const rest = steps
     .slice(1)
-    .filter((s) => s.id !== 'nutrition' && s.id !== 'workout');
+    .filter((s) => s !== also && s.id !== 'nutrition' && s.id !== 'workout');
   const spent = x?.sent ? (NOW - Date.parse(x.sent)) / DAY : 0;
   return (
     <div className="ov2">
@@ -111,7 +116,17 @@ export function Overview({
         <i className="sky-far" aria-hidden />
         <div className="sky-top">
           <div className="sky-lead">
-            {x?.sent && <Clock24 part={spent} late={spent > 1} />}
+            {x?.sent ? (
+              <Clock24 part={spent} late={spent > 1} />
+            ) : first?.id === 'last' ? (
+              <span className="sky-mark" aria-hidden>
+                <AlarmClock size={30} strokeWidth={2.25} />
+              </span>
+            ) : first?.id === 'ending' ? (
+              <span className="sky-mark" aria-hidden>
+                <Hourglass size={28} strokeWidth={2} />
+              </span>
+            ) : null}
             <div>
               <h2 id="ov-now">{first ? first.say : calm.say}</h2>
               <p>{first ? first.why : calm.why}</p>
@@ -123,6 +138,29 @@ export function Overview({
                   onClick={() => act(first)}
                 >
                   {first.act.label}
+                </button>
+              )}
+              {also && (
+                <button
+                  type="button"
+                  className="sky-also"
+                  data-late={also.id.startsWith('late') || undefined}
+                  onClick={() => act(also)}
+                >
+                  <i aria-hidden>
+                    {also.id.startsWith('pay') ? (
+                      <Coins size={17} />
+                    ) : also.id === 'last' ? (
+                      <AlarmClock size={17} />
+                    ) : (
+                      <Clock size={17} />
+                    )}
+                  </i>
+                  <span>
+                    <b>{also.say}</b>
+                    <small>{also.why}</small>
+                  </span>
+                  <ArrowUpRight size={16} aria-hidden className="cx-flip" />
                 </button>
               )}
             </div>
@@ -215,7 +253,7 @@ export function Overview({
         </div>
         {term && c.approved && (
           <>
-            {has.length > 0 && (
+            {has.length > 1 && (
               <div
                 className="sky-pick"
                 role="group"
@@ -275,7 +313,7 @@ export function Overview({
                     <Dumbbell size={18} />
                   ) : s.id === 'goal' ? (
                     <Target size={18} />
-                  ) : s.id.startsWith('pay') || s.id.startsWith('ci') ? (
+                  ) : /^(pay|ci|late)/.test(s.id) ? (
                     <Clock size={18} />
                   ) : (
                     <Sparkles size={18} />
@@ -292,7 +330,11 @@ export function Overview({
         </ul>
       )}
       {c.approved && (
-        <Halves c={c} open={open} change={() => setAsk('coach')} />
+        <Halves
+          c={c}
+          open={open}
+          change={port.coach ? () => setAsk('coach') : undefined}
+        />
       )}
       {c.terms.length > 0 && <Money c={c} open={open} />}
       <About c={c} setAsk={setAsk} />
@@ -428,7 +470,7 @@ function Halves({
 }: {
   c: Client;
   open: Open;
-  change: () => void;
+  change?: () => void;
 }) {
   const { t } = useSay(),
     who = firstName(c);
@@ -453,6 +495,8 @@ function Halves({
 /** Every measurement as a hill on the seam, all on one stretch of time. */
 function Body({ c, open }: { c: Client; open: Open }) {
   const { t, n, date, signed, lang } = useSay(),
+    { draft } = useFile(),
+    first = c.approved && !c.closed ? c.asked[0] : undefined,
     { today: TODAY } = c,
     id = useId().replace(/\W/g, '');
   const list = c.metrics.filter((m) => m.points.length),
@@ -496,6 +540,22 @@ function Body({ c, open }: { c: Client; open: Open }) {
             </li>
           ))}
         </ul>
+        {first && (
+          <button
+            type="button"
+            className="cx-soft"
+            onClick={() => {
+              draft(
+                `${c.id}:reading`,
+                JSON.stringify({ id: null, on: TODAY, text: '', m: first.key }),
+              );
+              open('progress', { metric: first.key });
+            }}
+          >
+            <Plus size={16} aria-hidden />
+            {t('Add a reading now', 'ضيف قراءة دلوقتي')}
+          </button>
+        )}
       </section>
     );
   return (
@@ -653,7 +713,7 @@ function Coach({
 }: {
   c: Client;
   open: Open;
-  change: () => void;
+  change?: () => void;
 }) {
   const { t, n, unit, date } = useSay(),
     { now: NOW } = c,
@@ -698,7 +758,7 @@ function Coach({
                   `${who}: المراجعة عادةً في ${unit(usual.hours, 'hour')}`,
                 )}
         </p>
-        {!c.closed && (
+        {!c.closed && change && (
           <button type="button" className="cx-text" onClick={change}>
             {by
               ? t('Change coach', 'غيّر المدرب')

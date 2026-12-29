@@ -274,7 +274,7 @@ export function keptOf(
       id: uid('c', n * 10_000 + 9_999),
       type: 'bodyWeight',
       on: add(today, -1),
-      value: p.weights.at(-1)![1],
+      value: p.weights.at(-1)?.[1] ?? w0,
       unit_en: 'kg',
       unit_ar: 'كجم',
       from: 'manual',

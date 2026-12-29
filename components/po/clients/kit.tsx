@@ -13,13 +13,21 @@ import './dialog.css';
 import type { Said } from './answers';
 import type { Client, Lang } from './model';
 import type { Done, Port, Why } from './port';
+import type { Proof } from './proof';
 
 /* ---- the file that is open, and what can be done with it */
 export type File = {
   c: Client;
   port: Port;
   /** Does it, reads the file again, and answers once the page shows how it is now. */
-  act: (what: () => Promise<Done>) => Promise<Done>;
+  act: (what: () => Promise<Done>, did?: Proof) => Promise<Done>;
+  /** What was done and is worth a line of its own, until the next thing is done. */
+  told: string | null;
+  tell: (line: string | null) => void;
+  /** A press nobody knows the end of. Looks once more; until it is settled no money or days are recorded here. */
+  doubt: (() => Promise<Done>) | null;
+  /** Reads the file again now. Null when it could not be read. */
+  look: () => Promise<Client | null>;
   answers: Record<string, Said>;
   /** Check-ins whose answers could not be read. */
   unread: ReadonlySet<string>;
@@ -158,9 +166,17 @@ function build(lang: Lang) {
         'Too many in a short time. Try again later.',
         'عدد كبير في وقت قصير. جرّب بعد شوية.',
       ],
+      nolink: [
+        'The connection broke before the link came. Make another one.',
+        'النت قطع قبل ما اللينك يوصل. اعمل واحد تاني.',
+      ],
+      lost: [
+        'The connection broke and nothing was recorded. You can press again.',
+        'النت قطع ومفيش حاجة اتسجلت. تقدر تضغط تاني.',
+      ],
       unsure: [
-        'The connection broke, so it may have been saved. You see it as it is now.',
-        'النت قطع، فممكن يكون اتحفظ. اللي قدامك هو الوضع دلوقتي.',
+        'The connection broke before the answer came, so it may be recorded already. Check before you press again.',
+        'النت قطع قبل ما الرد يوصل، فممكن يكون اتسجّل خلاص. اتأكد قبل ما تضغط تاني.',
       ],
     };
     return t(...words[w]) + (kept ? ` ${kept}` : '');
@@ -260,34 +276,50 @@ export function Act({
 }) {
   const { t, why } = useSay();
   const [busy, setBusy] = useState(false),
-    [failed, setFailed] = useState<Why | null>(null);
+    [failed, setFailed] = useState<Extract<Done, { ok: false }> | null>(null);
+  const look = failed?.again,
+    run = async (f: () => Promise<Done>) => {
+      setBusy(true);
+      const done = await f();
+      setBusy(false);
+      if (done.ok) close();
+      else setFailed(done);
+    };
   return (
     <>
-      {failed && (
-        <p role="alert" className="cd-bad">
-          {why(failed)}
-        </p>
-      )}
+      <p
+        role="alert"
+        className="cd-bad"
+        data-ask={look ? '' : undefined}
+        hidden={!failed}
+      >
+        {failed && why(failed.why)}
+      </p>
       <footer>
         <button type="button" className="cd-plain" onClick={close}>
-          {t('Cancel', 'إلغاء')}
+          {look ? t('Close', 'اقفل') : t('Cancel', 'إلغاء')}
         </button>
         <button
           type="button"
           className="cd-main"
-          data-bad={bad || undefined}
-          disabled={disabled || busy}
-          onClick={async () => {
-            if (busy || (ready && !ready())) return;
-            setBusy(true);
+          data-bad={(bad && !look) || undefined}
+          disabled={(disabled && !look) || busy}
+          onClick={() => {
+            if (busy) return;
+            /* Nobody knows whether it was written: from here it can only be looked at, never pressed a second time. */
+            if (look) return void run(look);
+            if (ready && !ready()) return;
             setFailed(null);
-            const done = await go();
-            setBusy(false);
-            if (done.ok) close();
-            else setFailed(done.why);
+            void run(go);
           }}
         >
-          {busy ? busyLabel : label}
+          {look
+            ? busy
+              ? t('Checking', 'بنتأكد')
+              : t('Check what was recorded', 'اتأكد اتسجّل إيه')
+            : busy
+              ? busyLabel
+              : label}
         </button>
       </footer>
     </>

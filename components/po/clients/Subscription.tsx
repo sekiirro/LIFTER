@@ -1,7 +1,15 @@
 'use client';
 /* eslint-disable react-hooks/preserve-manual-memoization -- the compiler does not run here; these hold what is heavy to draw */
 /** What they bought, as a stretch of days. The surface's light is the state it is in; older terms stand on one track of time. */
-import { ArrowUpRight, Check, Clock, Snowflake, Undo2 } from 'lucide-react';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  CalendarClock,
+  Check,
+  Clock,
+  Snowflake,
+  Undo2,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import {
@@ -25,7 +33,8 @@ import {
   type Offer,
   type Term,
 } from './model';
-import type { Why } from './port';
+import type { Done } from './port';
+import { froze, renewed, thawed } from './proof';
 import { Act, Ask, firstName, useFile, useSay } from './kit';
 import { useLife, useQuery } from './Record';
 import { agreedLine, DowngradeAsk, stateLine } from './Downgrade';
@@ -43,7 +52,7 @@ import {
 
 export function Subscription({ c }: { c: Client }) {
   const { t, n, date, unit, ar, why } = useSay(),
-    { port, act } = useFile(),
+    { port, act, doubt } = useFile(),
     { today: TODAY } = c,
     q = useQuery(),
     words = useLife();
@@ -58,7 +67,7 @@ export function Subscription({ c }: { c: Client }) {
     ),
     [cool, setCool] = useState<number | null>(null),
     [busy, setBusy] = useState(false),
-    [failed, setFailed] = useState<Why | null>(null);
+    [failed, setFailed] = useState<Extract<Done, { ok: false }> | null>(null);
   const asked = q.get('ask'),
     wants = asked === 'renew' || asked === 'smaller' ? asked : null;
   useEffect(() => {
@@ -98,32 +107,62 @@ export function Subscription({ c }: { c: Client }) {
             'مقدرناش نقرا وضعه. حدّث الصفحة.',
           )
         : null;
-  const noFreeze = shut
-    ? shut
-    : !now || life === 'pending_approval'
+  const wait = doubt
+    ? t(
+        'First check what the last press recorded.',
+        'الأول اتأكد آخر ضغطة سجّلت إيه.',
+      )
+    : null;
+  const noFreeze =
+    shut || wait
+      ? (shut ?? wait)
+      : !now || life === 'pending_approval'
+        ? t('After the registration is approved.', 'بعد الموافقة على التسجيل.')
+        : !now.start
+          ? t('After the term starts.', 'بعد ما الاشتراك يبدأ.')
+          : life === 'expired'
+            ? t('The term has ended.', 'الاشتراك خلص.')
+            : now.start > TODAY
+              ? t('After the term starts.', 'بعد ما الاشتراك يبدأ.')
+              : null;
+  const noRenew =
+    shut || wait
+      ? (shut ?? wait)
+      : !now || life === 'pending_approval'
+        ? t('After the registration is approved.', 'بعد الموافقة على التسجيل.')
+        : !now.start
+          ? t('After the term starts.', 'بعد ما الاشتراك يبدأ.')
+          : ice
+            ? t('End the freeze first.', 'وقّف التجميد الأول.')
+            : !c.sub?.offers.length
+              ? t(
+                  'No package is on sale in this workspace.',
+                  'مفيش باقات معروضة في المساحة دي.',
+                )
+              : null;
+  const planned = c.sub?.next ?? null,
+    less = !!port.less,
+    owes = c.terms.some((x) => x.payments.some((p) => !p.paid));
+  const noUpgrade =
+    shut ??
+    wait ??
+    (!now || life === 'pending_approval'
       ? t('After the registration is approved.', 'بعد الموافقة على التسجيل.')
-      : !now.start
-        ? t('After the term starts.', 'بعد ما الاشتراك يبدأ.')
-        : life === 'expired'
-          ? t('The term has ended.', 'الاشتراك خلص.')
-          : now.start > TODAY
-            ? t('After the term starts.', 'بعد ما الاشتراك يبدأ.')
-            : null;
-  const noRenew = shut
-    ? shut
-    : !now || life === 'pending_approval'
-      ? t('After the registration is approved.', 'بعد الموافقة على التسجيل.')
-      : !now.start
+      : !now.start || now.start > TODAY
         ? t('After the term starts.', 'بعد ما الاشتراك يبدأ.')
         : ice
           ? t('End the freeze first.', 'وقّف التجميد الأول.')
-          : !c.sub?.offers.length
+          : !end || end <= TODAY
             ? t(
-                'No package is on sale in this workspace.',
-                'مفيش باقات معروضة في المساحة دي.',
+                'The term has ended. Renew it on a bigger package.',
+                'الاشتراك خلص. جدده على باقة أكبر.',
               )
-            : null;
-  const planned = c.sub?.next ?? null;
+            : owes
+              ? t(
+                  'After the open payment is received.',
+                  'بعد ما الدفعة المفتوحة توصل.',
+                )
+              : null);
   const noSmaller = shut
     ? shut
     : !now || life === 'pending_approval'
@@ -143,6 +182,11 @@ export function Subscription({ c }: { c: Client }) {
         ? undefined
         : () => setCool((v) => (v === null ? 7 : null)),
   });
+  /* Somebody froze it meanwhile, or our own freeze went through: there is nothing left to choose here. */
+  if (ice && cool !== null) {
+    setCool(null);
+    setFailed(null);
+  }
   if (!now) return null;
   const left = end ? between(TODAY, end) : null;
   /* A freeze stopped on its first day still counts as one. An undone one gives nothing, and never ends a day that has begun. */
@@ -154,8 +198,10 @@ export function Subscription({ c }: { c: Client }) {
   const freeze = async () => {
     if (busy) return;
     setBusy(true);
-    setFailed(null);
-    const done = await act(() => port.freeze(cool!));
+    if (!failed?.again) setFailed(null);
+    /* After an answer that never came, this button only looks. */
+    const done = await (failed?.again?.() ??
+      act(() => port.freeze(cool!), froze(cool!)));
     setBusy(false);
     if (done.ok) {
       setCool(null);
@@ -163,7 +209,7 @@ export function Subscription({ c }: { c: Client }) {
         () => document.querySelector<HTMLElement>('[data-undo]')?.focus(),
         60,
       );
-    } else setFailed(done.why);
+    } else setFailed(done);
   };
   return (
     <div className="sb2" ref={root}>
@@ -199,7 +245,12 @@ export function Subscription({ c }: { c: Client }) {
                     : left! <= 0
                       ? t('days since it ended', 'يوم من ساعة ما خلص')
                       : ice
-                        ? t('days left when it returns', 'يوم فاضل لما يرجع')
+                        ? t(
+                            left === 1
+                              ? 'day left when it returns'
+                              : 'days left when it returns',
+                            'يوم فاضل لما يرجع',
+                          )
                         : cool !== null
                           ? t(
                               'days left, none of them lost',
@@ -309,7 +360,7 @@ export function Subscription({ c }: { c: Client }) {
             c={c}
             x={now}
             cool={cool}
-            setCool={setCool}
+            setCool={failed?.again ? () => {} : setCool}
             leave={() => {
               setCool(null);
               requestAnimationFrame(() => freezeBtn.current?.focus());
@@ -341,7 +392,7 @@ export function Subscription({ c }: { c: Client }) {
                   <button
                     type="button"
                     aria-label={t('One day less', 'يوم أقل')}
-                    disabled={cool === 1}
+                    disabled={cool === 1 || !!failed?.again}
                     onClick={() => setCool(cool - 1)}
                   >
                     −
@@ -350,7 +401,7 @@ export function Subscription({ c }: { c: Client }) {
                   <button
                     type="button"
                     aria-label={t('One day more', 'يوم أكتر')}
-                    disabled={cool === 30}
+                    disabled={cool === 30 || !!failed?.again}
                     onClick={() => setCool(cool + 1)}
                   >
                     +
@@ -362,13 +413,17 @@ export function Subscription({ c }: { c: Client }) {
                   disabled={busy}
                   onClick={() => void freeze()}
                 >
-                  <Snowflake size={17} aria-hidden />
-                  {busy
-                    ? t('Freezing', 'بنجمّد')
-                    : t(
-                        `Freeze ${unit(cool, 'day')}`,
-                        `جمّد ${unit(cool, 'day')}`,
-                      )}
+                  {!failed?.again && <Snowflake size={17} aria-hidden />}
+                  {failed?.again
+                    ? busy
+                      ? t('Checking', 'بنتأكد')
+                      : t('Check what was recorded', 'اتأكد اتسجّل إيه')
+                    : busy
+                      ? t('Freezing', 'بنجمّد')
+                      : t(
+                          `Freeze ${unit(cool, 'day')}`,
+                          `جمّد ${unit(cool, 'day')}`,
+                        )}
                 </button>
                 <button
                   type="button"
@@ -383,7 +438,7 @@ export function Subscription({ c }: { c: Client }) {
                 </button>
                 <small role={failed ? 'alert' : undefined}>
                   {failed
-                    ? why(failed)
+                    ? why(failed.why)
                     : t(
                         'Plans are closed while frozen, and no check-in is due.',
                         'الخطط بتتقفل وقت التجميد، ومفيش متابعات مطلوبة.',
@@ -408,7 +463,7 @@ export function Subscription({ c }: { c: Client }) {
                   >
                     {t('Record a renewal', 'سجّل تجديد')}
                   </button>
-                  {noRenew && <small id="sb-r">{noRenew}</small>}
+                  {noRenew && !wait && <small id="sb-r">{noRenew}</small>}
                 </span>
                 {ice ? (
                   <>
@@ -446,25 +501,54 @@ export function Subscription({ c }: { c: Client }) {
                       <Snowflake size={16} aria-hidden />
                       {t('Freeze', 'جمّد')}
                     </button>
-                    {noFreeze && <small id="sb-f">{noFreeze}</small>}
+                    {noFreeze && !wait && <small id="sb-f">{noFreeze}</small>}
                   </span>
                 )}
-                <span>
-                  <button
-                    type="button"
-                    className="sky-soft"
-                    disabled={!!noSmaller}
-                    aria-describedby="sb-s"
-                    onClick={() => setAsk('smaller')}
-                  >
-                    {t('Smaller package', 'باقة أصغر')}
-                  </button>
-                  {noSmaller ? (
-                    <small id="sb-s">{noSmaller}</small>
-                  ) : planned ? (
-                    <small id="sb-s">{agreedLine(planned, { t, date })}</small>
-                  ) : null}
-                </span>
+                {port.upgrade && (
+                  <span>
+                    <button
+                      type="button"
+                      className="sky-soft"
+                      disabled={!!noUpgrade}
+                      aria-describedby="sb-u"
+                      onClick={port.upgrade}
+                    >
+                      <ArrowUp size={16} aria-hidden />
+                      {t('Upgrade', 'رقّي الباقة')}
+                    </button>
+                    {noUpgrade && !wait && <small id="sb-u">{noUpgrade}</small>}
+                  </span>
+                )}
+                {!less ? (
+                  planned && (
+                    <p className="pass-plan">
+                      <CalendarClock size={16} aria-hidden />
+                      <span>
+                        {agreedLine(planned, { t, date })}{' '}
+                        {t('LIFTER arranged it.', 'LIFTER هي اللي رتبتها.')}
+                      </span>
+                    </p>
+                  )
+                ) : (
+                  <span>
+                    <button
+                      type="button"
+                      className="sky-soft"
+                      disabled={!!noSmaller}
+                      aria-describedby="sb-s"
+                      onClick={() => setAsk('smaller')}
+                    >
+                      {t('Smaller package', 'باقة أصغر')}
+                    </button>
+                    {noSmaller ? (
+                      <small id="sb-s">{noSmaller}</small>
+                    ) : planned ? (
+                      <small id="sb-s">
+                        {agreedLine(planned, { t, date })}
+                      </small>
+                    ) : null}
+                  </span>
+                )}
               </motion.div>
             )}
           </AnimatePresence>
@@ -522,10 +606,10 @@ export function Subscription({ c }: { c: Client }) {
           <Inside c={c} x={open!} pay={pay} now={open === now} />
         </motion.section>
       </AnimatePresence>
-      {ask === 'renew' && !noRenew && (
+      {ask === 'renew' && (!noRenew || !!doubt) && (
         <RenewAsk c={c} close={() => setAsk(null)} />
       )}
-      {ask === 'smaller' && !noSmaller && (
+      {less && ask === 'smaller' && !noSmaller && (
         <DowngradeAsk c={c} close={() => setAsk(null)} />
       )}
       {ice && (
@@ -545,7 +629,9 @@ export function Subscription({ c }: { c: Client }) {
             label={t('End it today', 'وقّفه النهارده')}
             busyLabel={t('Saving', 'بنحفظ')}
             close={() => setAsk(null)}
-            go={() => act(() => port.stopFreeze(ice.id))}
+            go={() =>
+              act(() => port.stopFreeze(ice.id), thawed(ice.id, 'stop'))
+            }
           />
         </Ask>
       )}
@@ -567,7 +653,9 @@ export function Subscription({ c }: { c: Client }) {
             label={t('Undo the freeze', 'الغي التجميد')}
             busyLabel={t('Saving', 'بنحفظ')}
             close={() => setAsk(null)}
-            go={() => act(() => port.undoFreeze(ice.id))}
+            go={() =>
+              act(() => port.undoFreeze(ice.id), thawed(ice.id, 'undo'))
+            }
           />
         </Ask>
       )}
@@ -655,9 +743,9 @@ function Ribbon({
               <i aria-hidden>
                 {p.paid ? <Check size={12} /> : <Clock size={12} />}
               </i>
-              {(W >= 560 ||
-                !i ||
-                ((a - spot(coins[i - 1]!)) / 100) * W > 92) && (
+              {/* Two sums that would lie on each other: the later one speaks, and the list below has both. */}
+              {(!coins[i + 1] ||
+                ((spot(coins[i + 1]!) - a) / 100) * W > 104) && (
                 <bdi>{money(p.minor, x.cur)}</bdi>
               )}
             </span>
@@ -1229,7 +1317,7 @@ function Out({
 }
 function RenewAsk({ c, close }: { c: Client; close: () => void }) {
   const { t, date, unit, money } = useSay(),
-    { port, act } = useFile(),
+    { port, act, tell, doubt } = useFile(),
     last = c.terms[c.terms.length - 1]!,
     offers = c.sub!.offers,
     same = offers.find((x) => x.id === last.pack.id),
@@ -1264,6 +1352,7 @@ function RenewAsk({ c, close }: { c: Client; close: () => void }) {
               type="radio"
               name="renew"
               checked={p.id === x.id}
+              disabled={!!doubt}
               onChange={() => {
                 setPick(x.id);
                 setGot(false);
@@ -1310,6 +1399,7 @@ function RenewAsk({ c, close }: { c: Client; close: () => void }) {
           ref={box}
           type="checkbox"
           checked={got}
+          disabled={!!doubt}
           aria-invalid={asked && !got}
           aria-describedby="rn-e"
           onChange={(e) => setGot(e.target.checked)}
@@ -1345,7 +1435,19 @@ function RenewAsk({ c, close }: { c: Client; close: () => void }) {
           return false;
         }}
         close={close}
-        go={() => act(() => port.renew(p.id))}
+        go={async () => {
+          const receipt = t(
+              `Renewal recorded: ${p.name}, ${date(start, 'long')} to ${date(add(start, p.days - 1), 'long')}, ${money(p.minor, p.cur)}.`,
+              `التجديد اتسجّل: ${p.name}، من ${date(start, 'long')} لـ ${date(add(start, p.days - 1), 'long')}، ${money(p.minor, p.cur)}.`,
+            ),
+            said = (x: Done): Done => {
+              if (x.ok) tell(receipt);
+              return !x.ok && x.again
+                ? { ...x, again: async () => said(await x.again!()) }
+                : x;
+            };
+          return said(await act(() => port.renew(p.id), renewed(p.id)));
+        }}
       />
     </Ask>
   );

@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable react-hooks/preserve-manual-memoization -- the compiler does not run here */
 
 /** The real client file on an invented client, for both owners. The page, its port and what follows a lost answer are the product's; only the records are made up. */
 import { useSearchParams } from 'next/navigation';
@@ -9,7 +10,7 @@ import { ClientFile } from '../ClientFile';
 import { LabHead } from '../LabHead';
 import type { Client } from '../model';
 import type { Done, Port, Why } from '../port';
-import { answersOf, db, meanwhile, seen, type Kept } from './file';
+import { answersOf, db, ME, meanwhile, seen, type Kept } from './file';
 import { settle, wait } from './Sample';
 import type { Scene } from './scenes';
 
@@ -70,10 +71,38 @@ export function samplePort(
       undoFreeze: (f) => run('undo', () => db.thaw(k, f, 'undo', rev())),
       renew: (o) =>
         run('renew', () => db.renew(k, o, now().sub?.renewRev ?? -1)),
-      smaller: async () => null,
-      planDowngrade: async () => ({ ok: false, why: 'failed' }),
-      moveToSmaller: async () => ({ ok: false, why: 'failed' }),
-      dropDowngrade: async () => ({ ok: false, why: 'failed' }),
+      /* What only the Platform Owner has is not in a gym owner's port at all. */
+      ...(k.eye === 'po'
+        ? {
+            judges: true as const,
+            abroad: true as const,
+            less: {
+              offers: async () => null,
+              plan: async () => ({
+                ok: false as const,
+                why: 'failed' as const,
+              }),
+              move: async () => ({
+                ok: false as const,
+                why: 'failed' as const,
+              }),
+              drop: async () => ({
+                ok: false as const,
+                why: 'failed' as const,
+              }),
+            },
+            dropNote: (x: string) => run('drop', () => db.dropNote(k, x)),
+            coach: (x: string) =>
+              run('coach', () => {
+                k.raw.coach = x;
+                return 'ok';
+              }),
+          }
+        : {
+            /* Stands for the shared upgrade, which is W02-D-money's. */
+            upgrade: () => log.push('upgrade'),
+            mayEdit: (x: Client['notes'][number]) => x.by === ME.owner,
+          }),
       addReading: (t, v, on) => run('reading', () => db.reading(k, t, v, on)),
       correct: (x, v, s) => run('correct', () => db.correct(k, x, v, s)),
       reviewed: (x) => run('review', () => db.review(k, x)),
@@ -87,15 +116,9 @@ export function samplePort(
       },
       editNote: (x, text) => run('edit', () => db.editNote(k, x, text)),
       pinNote: (x, on) => run('pin', () => db.pinNote(k, x, on)),
-      dropNote: (x) => run('drop', () => db.dropNote(k, x)),
       goal: (g) =>
         run('goal', () => {
           k.more = { ...k.more, goal: g };
-          return 'ok';
-        }),
-      coach: (x) =>
-        run('coach', () => {
-          k.raw.coach = x;
           return 'ok';
         }),
       intake: (f) =>

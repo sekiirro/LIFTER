@@ -6,9 +6,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type { Said } from './answers';
-import { FileProvider, LangProvider, type File } from './kit';
+import { FileProvider, LangProvider, sayIn, type File } from './kit';
 import type { Client } from './model';
 import type { Done, Port } from './port';
+import type { Proof } from './proof';
 import { Record as ClientRecord, TABS } from './Record';
 import type { Tab } from './steps';
 
@@ -48,32 +49,65 @@ export function ClientFile({
   useEffect(() => {
     now.current = c;
   });
+  // eslint-disable-next-line react-hooks/refs -- read when something is pressed, never while drawing
   const port = useMemo<Port>(() => make(() => now.current), [make]);
 
+  const [told, setTold] = useState<string | null>(null),
+    [doubt, setDoubt] = useState<(() => Promise<Done>) | null>(null),
+    { t } = sayIn(locale),
+    LATE = t(
+      'It was recorded. Only the answer got lost on the way.',
+      'اتسجّل. الرد بس هو اللي ضاع في السكة.',
+    ),
+    FIRST = t(
+      'Somebody changed this first. You see it as it is now.',
+      'حد غيّر ده قبلك. اللي قدامك هو الوضع دلوقتي.',
+    );
   const reading = useRef(0);
   const again = useCallback(async () => {
     const mine = ++reading.current,
       fresh = await port.read().catch(() => null);
     if (fresh && mine === reading.current) setC(fresh);
-    return !!fresh;
+    return fresh;
   }, [port]);
   const act = useCallback(
-    async (what: () => Promise<Done>): Promise<Done> => {
+    async (what: () => Promise<Done>, did?: Proof): Promise<Done> => {
+      const was = now.current;
+      setTold(null);
       const done = await what().catch((): Done => ({
         ok: false,
         why: 'unsure',
       }));
-      /* It happened, or somebody else was faster, or nobody knows: either way the page has to show how it is. */
-      if (
-        done.ok ||
-        ['changed', 'taken', 'unsure', 'closed'].includes(done.why)
-      ) {
+      if (!done.ok && done.why === 'unsure') {
+        /* No answer. The file knows what happened, so it is asked, and the press is never repeated on a guess. */
+        const look = async (): Promise<Done> => {
+          sessionStorage.setItem('clients:stale', '1');
+          const fresh = await again();
+          /* Without a way to tell it stays unknown, but looking again would not help. */
+          if (!did) return { ok: false, why: 'unsure' };
+          if (!fresh) return { ok: false, why: 'unsure', again: look };
+          return did(fresh, was)
+            ? { ok: true, late: true }
+            : { ok: false, why: 'lost' };
+        };
+        const settle = async (): Promise<Done> => {
+          const known = await look();
+          if (known.ok) setTold(LATE);
+          const open = !known.ok && !!known.again;
+          setDoubt(() => (open ? settle : null));
+          return open ? { ...known, again: settle } : known;
+        };
+        return settle();
+      }
+      if (!done.ok && (done.why === 'changed' || done.why === 'taken'))
+        setTold(FIRST);
+      if (done.ok || ['changed', 'taken', 'closed'].includes(done.why)) {
         sessionStorage.setItem('clients:stale', '1');
         await again();
       }
       return done;
     },
-    [again],
+    [again, LATE, FIRST],
   );
   const seen = useRef(0);
   /* Time goes on while the page is open: a review clock that stood still would lie. */
@@ -150,8 +184,21 @@ export function ClientFile({
     [shelf],
   );
   const file = useMemo<File>(
-    () => ({ c, port, act, answers, unread, ask, drafts, draft }),
-    [act, answers, ask, c, draft, drafts, port, unread],
+    () => ({
+      c,
+      port,
+      act,
+      answers,
+      unread,
+      ask,
+      drafts,
+      draft,
+      told,
+      tell: setTold,
+      look: again,
+      doubt,
+    }),
+    [act, again, answers, ask, c, doubt, draft, drafts, port, told, unread],
   );
   return (
     <LangProvider value={locale}>

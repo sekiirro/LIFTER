@@ -7,6 +7,7 @@ import { CompactClientHeader } from '../../client-record/CompactClientHeader';
 import { StatusPill, type StatusKey } from '../../ds/StatusPill';
 import { useShellCopy } from '../../shell/wo/hooks';
 import { sayIn } from './kit';
+import { LabBar } from './LabBar';
 import type { Life } from './model';
 import { fileHref, lifeWords, sectionNames, TABS } from './Record';
 
@@ -42,34 +43,53 @@ export function LabHead({
     x
       ? { href: fileHref(x.id, x.ws, tab, list), label: `${l}: ${x.name}` }
       : null;
+  const back = {
+      href: backToList(list, ws, id),
+      label: t('Clients', 'العملاء'),
+    },
+    tabs = TABS.map((x) => ({
+      id: x,
+      label: names[x],
+      href: fileHref(id, ws, x, list),
+    })),
+    prev = step(place?.prev, t('Previous', 'السابق')),
+    next = step(place?.next, t('Next', 'التالي'));
   return (
-    <CompactClientHeader
-      rtl={locale === 'ar'}
-      back={{ href: backToList(list, ws, id), label: t('Clients', 'العملاء') }}
-      name={name}
-      status={
-        <StatusPill status={TONE[life] ?? 'awaitingActivation'}>
-          {word}
-        </StatusPill>
-      }
-      tabs={TABS.map((x) => ({
-        id: x,
-        label: names[x],
-        href: fileHref(id, ws, x, list),
-      }))}
-      active={tab}
-      tabsLabel={t('Sections', 'الأقسام')}
-      prev={step(place?.prev, t('Previous', 'السابق'))}
-      next={step(place?.next, t('Next', 'التالي'))}
-      position={
-        place?.position
-          ? t(
-              `${n(place.position)} of ${n(place.total)}`,
-              `${n(place.position)} من ${n(place.total)}`,
-            )
-          : null
-      }
-      orderLabel={t('Clients in this list', 'العملاء اللي في القايمة')}
-    />
+    <>
+      <LabBar
+        rtl={locale === 'ar'}
+        back={back}
+        name={name}
+        tabs={tabs}
+        active={tab}
+        label={t('Section', 'القسم')}
+        prev={prev}
+        next={next}
+      />
+      <CompactClientHeader
+        rtl={locale === 'ar'}
+        back={back}
+        name={name}
+        status={
+          <StatusPill status={TONE[life] ?? 'awaitingActivation'}>
+            {word}
+          </StatusPill>
+        }
+        tabs={tabs}
+        active={tab}
+        tabsLabel={t('Sections', 'الأقسام')}
+        prev={prev}
+        next={next}
+        position={
+          place?.position
+            ? t(
+                `${n(place.position)} of ${n(place.total)}`,
+                `${n(place.position)} من ${n(place.total)}`,
+              )
+            : null
+        }
+        orderLabel={t('Clients in this list', 'العملاء اللي في القايمة')}
+      />
+    </>
   );
 }

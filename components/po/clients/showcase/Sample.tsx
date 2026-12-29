@@ -104,7 +104,7 @@ function shell(
   reader: Reader,
   scene: Scene,
 ): { boot: DeckBoot; port: DeckPort } {
-  const list: DeckWorkspace[] = gymsOf(reader, scene).map((k, i) => ({
+  const list: DeckWorkspace[] = gymsOf(reader, scene).map((k) => ({
     id: GYMS[k].id,
     label: GYMS[k].name,
     finish: finishOf(GYMS[k].id),
@@ -113,7 +113,14 @@ function shell(
     ...(reader === 'po'
       ? {}
       : /* The second gym is the other brand, so changing gym shows whether a colour stays behind. */
-        { look: { color: i ? '#0071E3' : COLOUR[reader] } }),
+        {
+          look: {
+            color:
+              (reader === 'ember') === (GYMS[k].id === GYMS.nile.id)
+                ? COLOUR[reader]
+                : '#0071E3',
+          },
+        }),
   }));
   const none = { items: [], unread: 0 };
   return {

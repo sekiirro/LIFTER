@@ -3,6 +3,7 @@ import {
   Activity,
   CalendarCheck,
   Check,
+  CircleHelp,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -15,6 +16,7 @@ import {
   Target,
   Ticket,
   UsersRound,
+  X,
 } from 'lucide-react';
 import { motion, MotionConfig } from 'motion/react';
 import Link from 'next/link';
@@ -25,6 +27,8 @@ import { clientsTableCopy } from '../../../lib/client-directory/table-copy';
 import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
 import { coachOf, isOwed, type Client, type Life } from './model';
 import { Act, Ask, useFile, useSay, type File, type Say } from './kit';
+import type { Done } from './port';
+import { aimed, coached } from './proof';
 import { stepsOf, type Step, type Tab } from './steps';
 import { Checkins } from './Checkins';
 import { Progress } from './Progress';
@@ -38,6 +42,8 @@ import { Face, useKeys } from './vis';
 import { arrive, travelBack } from './travel';
 import './cx.css';
 import './tide.css';
+import './gym.css';
+import './file.css';
 
 export const TABS: Tab[] = [
   'overview',
@@ -129,7 +135,7 @@ export function Record({
   list: string;
   place: PlaceInList | null;
 }) {
-  const { drafts, act: change, port } = useFile(),
+  const { drafts, act: change, port, told, tell, doubt } = useFile(),
     say = useSay(),
     { t, n, ar } = say,
     life = c.life,
@@ -225,7 +231,7 @@ export function Record({
     o.observe(head.current);
     return () => o.disconnect();
   }, []);
-  const steps = stepsOf(c, say);
+  const steps = stepsOf(c, say, { coach: !!port.coach });
   const [ask, setAsk] = useState<null | 'goal' | 'coach'>(null);
   const act = (s: Step) => {
     if (!s.act) return;
@@ -362,7 +368,12 @@ export function Record({
   );
   return (
     <MotionConfig reducedMotion="user">
-      <main className="cx" data-tab={tab} data-tour="client-record">
+      <main
+        className="cx"
+        data-tab={tab}
+        data-one={port.abroad ? undefined : ''}
+        data-tour="client-record"
+      >
         <div
           className="cx-stick"
           data-on={gone || undefined}
@@ -373,7 +384,7 @@ export function Record({
               <bdi>{c.name}</bdi>
             </b>
             {c.username && <bdi dir="ltr">@{c.username}</bdi>}
-            <bdi>{c.wsName}</bdi>
+            {port.abroad && <bdi>{c.wsName}</bdi>}
           </div>
         </div>
         <div className="cx-top">
@@ -403,16 +414,18 @@ export function Record({
                 <i aria-hidden />
                 {words[life]}
               </span>
-              <Link className="cx-ws" href={`/clients?workspace=${c.ws}`}>
-                <i aria-hidden>
-                  {c.wsName
-                    .split(' ')
-                    .slice(0, 2)
-                    .map((w) => w[0])
-                    .join('')}
-                </i>
-                <bdi>{c.wsName}</bdi>
-              </Link>
+              {port.abroad && (
+                <Link className="cx-ws" href={`/clients?workspace=${c.ws}`}>
+                  <i aria-hidden>
+                    {c.wsName
+                      .split(' ')
+                      .slice(0, 2)
+                      .map((w) => w[0])
+                      .join('')}
+                  </i>
+                  <bdi>{c.wsName}</bdi>
+                </Link>
+              )}
               {c.approved && !c.closed && (
                 <button
                   type="button"
@@ -439,7 +452,11 @@ export function Record({
                   {t('Same name:', 'نفس الاسم:')}{' '}
                   <Link href={fileHref(twin.id, twin.ws, 'overview', '')}>
                     {twin.username && <bdi dir="ltr">@{twin.username}</bdi>}{' '}
-                    {t('in', 'في')} <bdi>{twin.wsName}</bdi>
+                    {twin.ws !== c.ws && (
+                      <>
+                        {t('in', 'في')} <bdi>{twin.wsName}</bdi>
+                      </>
+                    )}
                   </Link>
                   {c.twins.length > 1 &&
                     t(
@@ -487,23 +504,26 @@ export function Record({
                     </small>
                   </span>
                 </DropdownMenu.Item>
-                <DropdownMenu.Item
-                  onSelect={() => setAsk('coach')}
-                  disabled={!c.approved || c.closed}
-                >
-                  <UsersRound size={16} aria-hidden />
-                  <span>
-                    {t('Change coach', 'غيّر المدرب')}
-                    <small>
-                      <bdi>{coach?.name ?? t('None yet', 'لسه مفيش')}</bdi>
-                    </small>
-                  </span>
-                </DropdownMenu.Item>
+                {port.coach && (
+                  <DropdownMenu.Item
+                    onSelect={() => setAsk('coach')}
+                    disabled={!c.approved || c.closed}
+                  >
+                    <UsersRound size={16} aria-hidden />
+                    <span>
+                      {t('Change coach', 'غيّر المدرب')}
+                      <small>
+                        <bdi>{coach?.name ?? t('None yet', 'لسه مفيش')}</bdi>
+                      </small>
+                    </span>
+                  </DropdownMenu.Item>
+                )}
               </DropdownMenu.Content>
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
         </header>
         {nav}
+        <Told line={told} close={() => tell(null)} doubt={doubt} />
         <motion.div
           key={tab}
           className="cx-body"
@@ -586,6 +606,75 @@ export function CopyText({
   );
 }
 
+/** What the last press came to, when that is worth saying. It stays until it is closed or the next thing is done. */
+function Told({
+  line,
+  doubt,
+  close,
+}: {
+  line: string | null;
+  doubt: (() => Promise<Done>) | null;
+  close: () => void;
+}) {
+  const { t } = useSay(),
+    [busy, setBusy] = useState(false),
+    box = useRef<HTMLDivElement>(null);
+  const text = doubt
+    ? t(
+        'We still can’t tell whether your last press was recorded. Don’t do it again yet.',
+        'لسه مش عارفين آخر ضغطة اتسجلت ولا لأ. ما تعملهاش تاني دلوقتي.',
+      )
+    : line;
+  return (
+    <div className="told" ref={box} data-doubt={doubt ? '' : undefined}>
+      <div>
+        <p role="status">
+          {text && (
+            <>
+              {doubt ? (
+                <CircleHelp size={18} aria-hidden />
+              ) : (
+                <Check size={18} aria-hidden />
+              )}
+              <span>{text}</span>
+            </>
+          )}
+        </p>
+        {doubt ? (
+          <button
+            type="button"
+            className="cx-soft"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              await doubt();
+              setBusy(false);
+            }}
+          >
+            {busy
+              ? t('Checking', 'بنتأكد')
+              : t('Check what was recorded', 'اتأكد اتسجّل إيه')}
+          </button>
+        ) : line ? (
+          <button
+            type="button"
+            className="cx-icon"
+            aria-label={t('Close', 'اقفل')}
+            onClick={() => {
+              close();
+              document
+                .querySelector<HTMLElement>('.cx-tabs [aria-current]')
+                ?.focus();
+            }}
+          >
+            <X size={16} aria-hidden />
+          </button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 function Recovery({
   open,
   close,
@@ -645,7 +734,9 @@ function Recovery({
             busyLabel={t('Making it', 'بنعمله')}
             close={() => {}}
             go={async () => {
-              const r = await port.recovery();
+              const r = await port
+                .recovery()
+                .catch(() => ({ ok: false as const, why: 'nolink' as const }));
               if (!r.ok) return r;
               setLink(r.link);
               return { ok: true };
@@ -738,9 +829,12 @@ function Choose({
         disabled={!v || v === was}
         close={close}
         go={() =>
-          change(() =>
-            goal ? port.goal(v as NonNullable<Client['goal']>) : port.coach(v!),
-          )
+          goal
+            ? change(
+                () => port.goal(v as NonNullable<Client['goal']>),
+                aimed(v as Client['goal']),
+              )
+            : change(() => port.coach!(v!), coached(v!))
         }
       />
     </Ask>
