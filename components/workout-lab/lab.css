@@ -158,6 +158,7 @@
     .ec-side-in,
     .ec-mus-in,
     .ec-strip-days,
+    .ec-ph-day,
     .ec-keys-tabs,
     .ec-sheet-in
   )
@@ -3503,6 +3504,9 @@ html[data-ec-morph]::view-transition-new(root) {
   min-block-size: 30px;
   padding-block-start: 4px;
   text-align: start;
+}
+.ec-ph-name:focus-visible {
+  border-radius: 10px;
 }
 .ec-ph-name small {
   color: var(--soft);
