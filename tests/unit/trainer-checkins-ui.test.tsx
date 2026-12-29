@@ -479,9 +479,9 @@ describe('Trainer Check-ins UI (T006 / FR-004, FR-005, FR-017, FR-029)', () => {
   });
 
   describe('TrainerCheckinsPage server authorization', () => {
-    it('allows Workspace Owner (WO) to access the workspace check-in queue', async () => {
+    it('gives a trainer their check-in list (the gym owner has a queue of their own: p14w-checkins-routing)', async () => {
       mocks.actor.mockResolvedValue({
-        role: 'workspace_owner',
+        role: 'trainer',
         activeWorkspaceIds: ['ws-1'],
       });
       mocks.cookies.mockResolvedValue({ get: () => ({ value: 'en' }) });

@@ -118,8 +118,8 @@
 }
 .gar-one {
   position: absolute;
-  inset-block-start: 0;
-  left: 0;
+  /* moved by measured x, so the corner is the same in both languages */
+  inset: 0 auto auto 0;
   z-index: 1;
   will-change: transform;
 }
@@ -571,8 +571,8 @@
 
 .gar-fly {
   position: absolute;
-  inset-block-start: 0;
-  left: 0;
+  /* moved by measured x, so the corner is the same in both languages */
+  inset: 0 auto auto 0;
   z-index: 8;
   pointer-events: none;
   transform-origin: 0 100%;
