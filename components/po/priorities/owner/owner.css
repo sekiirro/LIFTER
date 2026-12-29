@@ -78,6 +78,12 @@
   font: var(--t-meta);
 }
 
+/* Somebody else's wait does not wear the workspace's colour. */
+.ln-fact-go.ln-fact-go[data-other] {
+  background: color-mix(in srgb, var(--label) 8%, transparent);
+  color: var(--label);
+}
+
 /* The days to come. The dotted line reaches the last one; a day's size is how many end on it. */
 .ln-beads {
   position: relative;

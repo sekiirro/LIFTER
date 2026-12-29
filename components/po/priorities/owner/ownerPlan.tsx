@@ -88,12 +88,16 @@ export const planFor = (coaches: ReadonlyMap<string, Coach>): LinePlan => ({
     const who =
       'people' in i ? i.people[0]?.name : 'rows' in i ? i.rows[0]?.name : null;
     const at = i.ws ? coaches.get(i.ws)?.name : undefined;
-    return who
-      ? ownerWords(locale).longestOf(
-          who,
-          hands(i) === 'coach' ? (at ?? null) : null,
-        )
-      : null;
+    if (!who) return null;
+    const w = ownerWords(locale);
+    /* A name of ordinary length is never broken over two lines. */
+    const whole = (x: string) =>
+      x.length <= 24 ? x.replace(/ /g, '\u00a0') : x;
+    return w.longestOf(
+      w.one[i.kind] ?? '',
+      whole(who),
+      hands(i) === 'coach' && at ? whole(at) : null,
+    );
   },
   comes: (i) => (i.kind === 'ending' ? (i.people[0]?.at ?? null) : null),
   ahead: (i) =>

@@ -138,10 +138,20 @@ function without(i: Item, done: ReadonlySet<string>): Item[] {
   if ('people' in i && i.kind !== 'smaller') {
     const people = cut(i.people);
     const n = i.n - (i.people.length - people.length);
+    const band = (p: { at: number | null }) => {
+      const d = (Date.now() - (p.at ?? 0)) / 86_400_000;
+      return d >= 7 ? 0 : d >= 3 ? 1 : d >= 1 ? 2 : 3;
+    };
+    const left = i.people.filter((p) => done.has(p.id)).map(band);
+    const ages =
+      'ages' in i && i.ages
+        ? { ages: i.ages.map((x, k) => x - left.filter((b) => b === k).length) }
+        : {};
     return n
       ? [
           {
             ...i,
+            ...ages,
             people,
             n,
             since: i.kind === 'ending' ? null : (people[0]?.at ?? i.since),

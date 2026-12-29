@@ -410,6 +410,7 @@ export function TheLine() {
               <button
                 type="button"
                 className="ln-fact ln-fact-go"
+                data-other={!plan.mine(oldest.i) || undefined}
                 data-hint={t.openIt}
                 aria-haspopup="dialog"
                 onClick={() => show(oldest.i.key)}

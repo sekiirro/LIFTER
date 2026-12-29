@@ -54,10 +54,15 @@ const more = {
       'They answer these. You can open any of them and see who is waiting.',
     info: 'For your information',
     noCoach: 'No coach',
-    longestOf: (name: string, at: string | null) =>
-      at
-        ? `\u2068${name}\u2069, with \u2068${at}\u2069`
-        : `\u2068${name}\u2069`,
+    longestOf: (what: string, name: string, at: string | null) =>
+      `\u2068${name}\u2069’s ${what}${at ? `, with \u2068${at}\u2069` : ''}`,
+    one: {
+      registration: 'registration',
+      overdue: 'payment',
+      checkin: 'check-in',
+      plan: 'first plan',
+      swap: 'food swap',
+    } as Partial<Record<Kind, string>>,
     find: 'Find a client',
     findNone: 'Nobody by that name is waiting',
     findClear: 'Clear',
@@ -112,8 +117,15 @@ const more = {
       'المدربين هما اللي بيردوا عليها. تقدر تفتح أي واحدة وتشوف مين مستني.',
     info: 'للعلم',
     noCoach: 'من غير مدرب',
-    longestOf: (name: string, at: string | null) =>
-      at ? `\u2068${name}\u2069، عند \u2068${at}\u2069` : `\u2068${name}\u2069`,
+    longestOf: (what: string, name: string, at: string | null) =>
+      `${what} \u2068${name}\u2069${at ? `، عند \u2068${at}\u2069` : ''}`,
+    one: {
+      registration: 'تسجيل',
+      overdue: 'دفعة',
+      checkin: 'متابعة',
+      plan: 'أول خطة لـ',
+      swap: 'تغيير أكل',
+    } as Partial<Record<Kind, string>>,
     find: 'دوّر على عميل',
     findNone: 'مفيش حد بالاسم ده مستني',
     findClear: 'مسح',
