@@ -15,8 +15,12 @@ export function room(): { top: number; bottom: number } {
     heads = ['.dk-ph-top', '.dk-bar', '.cx-stick[data-on] > div'].map(
       (q) => box(q)?.bottom ?? 0,
     ),
-    /* The tabs, and for the Platform Owner the gym's card standing on them. */
-    low = [...document.querySelectorAll('.dk-ph-tabs, .dk-sel .dk-card-in')]
+    /* The phone's tabs, and for the Platform Owner the gym's card standing on them. On a computer that card is at the side. */
+    low = [
+      ...document.querySelectorAll(
+        box('.dk-ph-tabs') ? '.dk-ph-tabs, .dk-sel .dk-card-in' : '.dk-ph-tabs',
+      ),
+    ]
       .map((x) => x.getBoundingClientRect())
       .filter((r) => r.height > 0 && r.top > seen / 3 && r.top < seen)
       .map((r) => r.top);
@@ -65,13 +69,30 @@ export function useReach(ref: RefObject<HTMLElement | null>, on: unknown) {
       late = window.setTimeout(rest, 380);
     };
     /* Whoever scrolls by hand meanwhile has decided where they want to be. */
-    const moved = () => clearTimeout(late);
+    let away = false;
+    const moved = () => {
+      away = true;
+      clearTimeout(late);
+    };
+    /* A note that grows by a line would push its own button out of sight: it is followed by that line. */
+    let tall = ref.current?.offsetHeight ?? 0;
+    const grown =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            const el = ref.current,
+              more = !!el && el.offsetHeight > tall;
+            tall = el?.offsetHeight ?? 0;
+            if (more && !away && el.contains(document.activeElement)) now();
+          });
+    if (ref.current) grown?.observe(ref.current);
     window.addEventListener('wheel', moved, { passive: true });
     window.addEventListener('touchmove', moved, { passive: true });
     window.visualViewport?.addEventListener('resize', typed);
     return () => {
       cancelAnimationFrame(soon);
       clearTimeout(late);
+      grown?.disconnect();
       window.removeEventListener('wheel', moved);
       window.removeEventListener('touchmove', moved);
       window.visualViewport?.removeEventListener('resize', typed);
