@@ -254,7 +254,12 @@ export function unfold(
         y: r.top + r.height / 2,
         size: parseFloat(s.fontSize),
       },
-      home.querySelector<HTMLElement>('.ad-tabs [aria-selected="true"] span'),
+      /* A phone shows the short word. */
+      [
+        ...home.querySelectorAll<HTMLElement>(
+          '.ad-tabs [aria-selected="true"] > span',
+        ),
+      ].find((x) => x.offsetWidth) ?? null,
       ms + 60,
     );
   }

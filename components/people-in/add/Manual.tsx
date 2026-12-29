@@ -156,6 +156,8 @@ function Rail({
     const el = rail.querySelector<HTMLElement>('.ad-seal'),
       from = last.current;
     if (!el || !from || calm()) return;
+    /* Once: what is copied afterwards doesn't say it again. */
+    last.current = null;
     const to = el.getBoundingClientRect();
     play(
       el,
