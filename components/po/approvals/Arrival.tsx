@@ -166,12 +166,14 @@ export function Arrival({ find }: { find: string | null }) {
   };
   useEffect(() => {
     const to = edge.current;
-    if (!to || !data || queue.busy) return;
+    if (!to) return;
+    /* Something else was asked for since. */
+    if (query.page !== to.page) return void (edge.current = null);
+    if (data?.page !== to.page) return;
     edge.current = null;
-    if (data.page !== to.page) return;
     const who = to.first ? data.items[0] : data.items.at(-1);
     if (who) show(who.id);
-  }, [data, queue.busy, show]);
+  }, [data, query.page, show]);
   /* Between closed rows the arrows move focus; a day under the hand keeps its own arrows. */
   const walk = (by: 1 | -1) => {
     if (shown) return step(by);
