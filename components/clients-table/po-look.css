@@ -545,12 +545,12 @@
 }
 /* Under the pointer or the focus a row gets lighter and nothing else: a colour there would read as a state. */
 .ct-po .ct-body .ct-row[data-life]:is(:hover, :focus-within, [data-back]) {
-  background-image: none;
+  background-image: none !important;
 }
 /* Chosen: the tick and an edge in the gym's colour on a quiet surface. A whole row in it could pass for a warning. */
 .ct-po .ct-body .ct-row[data-life][data-selected='true'] {
   --ct-row-bg: color-mix(in srgb, var(--label) 7%, var(--bg-grouped-secondary));
-  background-image: none;
+  background-image: none !important;
   box-shadow: inset 3px 0 0 var(--tint-fill);
 }
 [dir='rtl'] .ct-po .ct-body .ct-row[data-life][data-selected='true'] {

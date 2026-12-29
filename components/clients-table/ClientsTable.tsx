@@ -963,14 +963,7 @@ function Row({
           ? undefined
           : { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
       }
-      layout={look.po && !reduced ? 'position' : false}
-      transition={
-        look.po
-          ? { layout: { type: 'spring', bounce: 0, duration: 0.3 } }
-          : allowRowIntro
-            ? undefined
-            : { duration: 0 }
-      }
+      transition={allowRowIntro ? undefined : { duration: 0 }}
     >
       <div
         role="row"
@@ -1442,6 +1435,9 @@ export function ClientsTable({
     [expiringHours, filters, look, packageGroups, sort, tokens, workspaceId],
   );
 
+  /* The question the rows answer. For a moment after a letter it is still the one before. */
+  const [answered, setAnswered] = useState(() => JSON.stringify(request(null)));
+
   const discoverPages = useCallback(
     async (
       querySeq: number,
@@ -1507,6 +1503,7 @@ export function ClientsTable({
         look === 'po' ? port.place(question).catch(() => null) : null,
       ]);
       if (mine !== seq.current) return;
+      setAnswered(JSON.stringify(question));
       if (result.status !== 'ok') {
         setPhase('error');
         return;
@@ -1536,7 +1533,10 @@ export function ClientsTable({
         void discoverPages(mine, result.nextCursor, nextCursors, nextCounts);
       }
     } catch {
-      if (mine === seq.current) setPhase('error');
+      if (mine === seq.current) {
+        setAnswered(JSON.stringify(request(null)));
+        setPhase('error');
+      }
     }
   }, [
     copy.grid.resultsUpdated,
@@ -1893,7 +1893,7 @@ export function ClientsTable({
       window.history.replaceState(null, '', next);
   }, [address, hold, look, preview]);
   useEffect(() => {
-    if (phase === 'loading' || hold) return;
+    if (phase === 'loading' || hold || answered !== question) return;
     onShown?.({
       failed: phase === 'error',
       address,
@@ -1906,6 +1906,7 @@ export function ClientsTable({
     });
   }, [
     address,
+    answered,
     gone,
     hold,
     onShown,
@@ -1913,6 +1914,7 @@ export function ClientsTable({
     pageCursors,
     pageIndex,
     phase,
+    question,
     rows,
   ]);
   const links = useMemo<ListLook>(() => {
