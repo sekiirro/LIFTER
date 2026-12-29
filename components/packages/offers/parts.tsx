@@ -97,34 +97,21 @@ export function Share({ desk, l }: { desk: Desk; l: Locale }) {
       {on ? (
         <section id={id} className="of-secret" aria-label={t.shareTitle}>
           <header>
-            <h2>{t.shareTitle}</h2>
-            <p>{t.shareOwn}</p>
-            <button
-              type="button"
-              aria-label={t.close}
-              onClick={() => {
-                setOpen('');
-                key.current?.focus();
-              }}
-            >
-              <X size={18} aria-hidden />
-            </button>
+            <LockKeyhole size={18} aria-hidden />
+            <h2>
+              {t.share}
+              <small>{t.shareOwn}</small>
+            </h2>
           </header>
           <dl>
             {desk.pair.map((o, i) =>
               o ? (
                 <div key={i} data-hand={i === desk.hand || undefined}>
                   <dt>
-                    <span>
-                      <bdi>{desk.shelf.levels[o.level]}</bdi> {t.length(o.days)}
-                      {o.season
-                        ? `${l === 'ar' ? '،' : ','} ${t.offerPrice}`
-                        : ''}
-                    </span>
-                    <small>
-                      {t.shareFrom('')}
-                      <Money minor={o.minor} currency={o.currency} />
-                    </small>
+                    <bdi>{desk.shelf.levels[o.level]}</bdi> {t.length(o.days)}
+                    {o.season
+                      ? `${l === 'ar' ? '،' : ','} ${t.offerPrice}`
+                      : null}
                   </dt>
                   <dd>
                     <Money minor={shareOf(o)} currency={o.currency} />
@@ -133,6 +120,16 @@ export function Share({ desk, l }: { desk: Desk; l: Locale }) {
               ) : null,
             )}
           </dl>
+          <button
+            type="button"
+            aria-label={t.close}
+            onClick={() => {
+              setOpen('');
+              key.current?.focus();
+            }}
+          >
+            <X size={18} aria-hidden />
+          </button>
         </section>
       ) : null}
     </div>
@@ -159,7 +156,7 @@ function Lines({
   return (
     <div className="of-lines">
       <h3>
-        {head}
+        <span>{head}</span>
         {only ? <small>{t.only[lang as Locale]}</small> : null}
       </h3>
       <div
@@ -188,15 +185,7 @@ function Lines({
   );
 }
 /** LIFTER's own words, the ones a client reads when registering. What both have is said once; nothing written, nothing here. */
-export function Gets({
-  desk,
-  l,
-  grouped,
-}: {
-  desk: Desk;
-  l: Locale;
-  grouped: boolean;
-}) {
+export function Gets({ desk, l }: { desk: Desk; l: Locale }) {
   const t = wordsFor(l);
   const [p, q] = desk.pair;
   const [x, y] = [p ? textOf(p, l) : null, q ? textOf(q, l) : null];
@@ -211,72 +200,61 @@ export function Gets({
       </>
     );
   };
-  const both =
-    p?.level === q?.level ? (
-      <bdi>{desk.shelf.levels[p!.level]}</bdi>
-    ) : p && q ? (
-      <>
-        {name(p)} {l === 'ar' ? 'و' : 'and '}
-        {name(q)}
-      </>
-    ) : null;
-  const parts: ReactNode[] = [];
   const block = (
     key: string,
     all: string[],
     from: NonNullable<ReturnType<typeof textOf>>,
     head: ReactNode,
   ) =>
-    all.length
-      ? parts.push(
-          <Lines
-            key={key}
-            all={all}
-            lang={from.lang}
-            only={from.only}
-            head={head}
-            t={t}
-          />,
-        )
-      : 0;
-  if (x && y && x.lang === y.lang) {
-    const [gx, gy] = [lines(x.text), lines(y.text)];
-    const same = gx.filter((z) => gy.includes(z));
-    if (same.length === gx.length && same.length === gy.length)
-      block('both', gx, x, both);
-    else if (grouped) {
-      const more = (z: Offer) =>
-        l === 'ar' ? <>في {name(z)}</> : <>In {name(z)}</>;
-      block(
-        'p',
-        gx.filter((z) => !same.includes(z)),
-        x,
-        more(p!),
-      );
-      block(
-        'q',
-        gy.filter((z) => !same.includes(z)),
-        y,
-        more(q!),
-      );
-      block('same', same, x, l === 'ar' ? 'في الاتنين' : 'In both');
-    } else {
-      block('p', gx, x, name(p!));
-      block('q', gy, y, name(q!));
-    }
-  } else {
-    if (x) block('p', lines(x.text), x, name(p!));
-    if (y) block('q', lines(y.text), y, name(q!));
-  }
+    all.length ? (
+      <Lines
+        key={key}
+        all={all}
+        lang={from.lang}
+        only={from.only}
+        head={head}
+        t={t}
+      />
+    ) : null;
+  const [gx, gy] = [x ? lines(x.text) : [], y ? lines(y.text) : []];
+  const twins = !!x && !!y && x.lang === y.lang;
+  const same = twins ? gx.filter((z) => gy.includes(z)) : [];
+  const own = (all: string[]) => all.filter((z) => !same.includes(z));
+  const equal = twins && !own(gx).length && !own(gy).length;
+  /* The names it is true for, said once when it is one level. */
+  const names =
+    p && q && p.level !== q.level ? (
+      <>
+        {name(p)} {l === 'ar' ? 'و' : 'and '}
+        {name(q)}
+      </>
+    ) : p && q && p.days !== q.days ? (
+      <>
+        <bdi>{desk.shelf.levels[p.level]}</bdi> {t.length(p.days)}{' '}
+        {l === 'ar' ? 'و' : 'and '}
+        {t.length(q.days)}
+      </>
+    ) : (
+      <bdi>{desk.shelf.levels[(p ?? q)!.level]}</bdi>
+    );
   return (
-    <section className="of-gets">
+    <section className="of-gets" key={equal ? 'one' : `${p?.id}${q?.id}`}>
       <h2>
         <BookOpenText size={20} aria-hidden />
         {t.gets}
       </h2>
-      <div className="of-texts" data-parts={parts.length}>
-        {parts}
-      </div>
+      {equal ? (
+        <div className="of-one">{block('both', gx, x, names)}</div>
+      ) : (
+        <>
+          {/* Under the half it belongs to: the right one on the right. */}
+          <div className="of-own" data-two={(x && y && true) || undefined}>
+            {p && x ? block('p', own(gx), x, name(p)) : null}
+            {q && y ? block('q', own(gy), y, name(q)) : null}
+          </div>
+          {x ? block('same', same, x, t.inBoth) : null}
+        </>
+      )}
     </section>
   );
 }

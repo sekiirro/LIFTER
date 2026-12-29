@@ -137,17 +137,118 @@
 }
 .of-say {
   min-block-size: 1.4em;
-  font: 600 clamp(20px, 2.35cqi, 34px) / 1.4 var(--font-sans);
-  text-wrap: balance;
+  font: 650 clamp(20px, 2.3cqi, 34px) / 1.4 var(--font-sans);
 }
-.of-say > span {
-  display: block;
-  animation: of-word 320ms var(--gym-ease);
+/* The second thought, one breath later. */
+.of-say i {
+  color: var(--soft);
+  font-style: normal;
+  font-weight: 500;
 }
 .of-say-money {
-  color: var(--gym-text);
+  color: var(--label);
   font-weight: 700;
   white-space: nowrap;
+}
+.of-say > .of-say-money {
+  color: var(--gym-text);
+}
+
+/* ---- the two that are talked about */
+.of-pair {
+  --big: clamp(44px, 6.3cqi, 98px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.of-pair[data-one] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.of-place {
+  --edge: 32px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-content: start;
+  min-inline-size: 0;
+  min-block-size: clamp(348px, 39dvh, 420px);
+  padding: 26px var(--edge) 28px;
+  color: var(--soft);
+}
+.of-place[data-hand] {
+  z-index: 1;
+  color: var(--gym-ink);
+}
+/* The light of a half lies in that half alone, so no amount is ever half in it. It opens from the seal. */
+.of-place::before {
+  --from: calc(100% - var(--edge) - 26px) 52px;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: 28px;
+  background: var(--gym-surface);
+  box-shadow: var(--gym-lift);
+  clip-path: circle(0 at var(--from));
+  opacity: 0;
+  transition:
+    clip-path 0s 180ms,
+    opacity 160ms linear;
+  content: '';
+}
+:root[dir='ltr'] .of-place::before {
+  --from: calc(var(--edge) + 26px) 52px;
+}
+.of-place[data-hand]::before {
+  clip-path: circle(142% at var(--from));
+  opacity: 1;
+  transition:
+    clip-path 520ms cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 60ms linear;
+}
+.of-who {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.of-who h2 {
+  color: var(--label);
+  font: 650 28px/34px var(--font-sans);
+}
+.of-who p {
+  font: var(--t-small);
+}
+.of-place[data-hand] .of-who h2 {
+  color: var(--gym-ink);
+}
+/* Where the seal sits, or could. */
+.of-socket {
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, currentcolor 30%, transparent);
+}
+.of-place[data-hand] .of-socket {
+  background: none;
+}
+.of-seal {
+  display: grid;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  background: var(--gym-ink);
+  color: var(--gym-deep);
+}
+.of-cost {
+  align-self: center;
+  animation: of-word 300ms var(--gym-ease);
 }
 @keyframes of-word {
   from {
@@ -155,114 +256,15 @@
     translate: 0 8px;
   }
 }
-
-/* ---- the two that are talked about */
-.of-pair {
-  --slow: 560ms;
-  --big: clamp(46px, 7.2cqi, 112px);
-  --wide: 58%;
-  position: relative;
-  display: grid;
-  grid-template-columns: calc(100% - var(--wide)) var(--wide);
-  border-radius: 28px;
-  background: var(--card);
-  box-shadow: var(--lift);
-  transition: grid-template-columns var(--slow) var(--gym-settle);
-}
-.of-pair[data-hand='0'] {
-  grid-template-columns: var(--wide) calc(100% - var(--wide));
-}
-.of-pair[data-one] {
-  grid-template-columns: minmax(0, 1fr);
-}
-/* The light of a place lies in that place alone, so no amount is ever half in it. It opens from the button that was pressed. */
-.of-place::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: 28px;
-  background: var(--gym-surface);
-  box-shadow: var(--gym-lift);
-  clip-path: circle(0 at calc(100% - 110px) calc(100% - 56px));
-  opacity: 0;
-  transition:
-    clip-path 0s 260ms,
-    opacity 240ms var(--gym-ease);
-  content: '';
-}
-:root[dir='ltr'] .of-place::before {
-  clip-path: circle(0 at 110px calc(100% - 56px));
-}
-.of-place[data-hand]::before {
-  clip-path: circle(140% at calc(100% - 110px) calc(100% - 56px));
-  opacity: 1;
-  transition:
-    clip-path 620ms cubic-bezier(0.22, 0.8, 0.3, 1),
-    opacity 80ms linear;
-}
-:root[dir='ltr'] .of-place[data-hand]::before {
-  clip-path: circle(140% at 110px calc(100% - 56px));
-}
-.of-place {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-rows: auto auto auto 1fr auto;
-  align-content: start;
-  justify-items: start;
-  min-inline-size: 0;
-  min-block-size: 372px;
-  padding: 26px 32px 28px;
-  color: var(--soft);
-  transition: color var(--slow) var(--gym-ease);
-}
-.of-place[data-hand] {
-  color: var(--gym-ink);
-}
-.of-role {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: var(--t-link);
-}
-.of-who {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin-block-start: 18px;
-  animation: of-word 320ms var(--gym-ease);
-}
-.of-who h2 {
-  color: var(--label);
-  font: 650 26px/36px var(--font-sans);
-}
-.of-place[data-hand] :is(h2, small) {
-  color: var(--gym-ink);
-}
-.of-cost {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0 18px;
-  inline-size: 100%;
-  min-block-size: calc(var(--big) * 1.12);
-  font: var(--t-h);
-  font-weight: 500;
-  animation: of-word 320ms var(--gym-ease);
-}
-.of-cost b {
-  font-variant-numeric: tabular-nums;
-}
 .of-cost .of-money {
-  color: var(--label);
-  font: 700 calc(var(--big) * 0.64) / 1.1 var(--font-sans);
+  display: block;
+  inline-size: fit-content;
+  color: color-mix(in srgb, var(--label) 88%, var(--card));
+  font: 700 var(--big) / 1.12 var(--font-sans);
   letter-spacing: -0.03em;
-  transition: font-size var(--slow) var(--gym-settle);
 }
 .of-place[data-hand] .of-cost .of-money {
   color: var(--gym-ink);
-  font-size: var(--big);
 }
 .of-cost .of-money small {
   color: inherit;
@@ -270,148 +272,105 @@
   letter-spacing: 0;
   opacity: 0.8;
 }
-
-/* ---- its prices */
-.of-prices {
-  z-index: 1;
+.of-cost p {
   display: flex;
-  gap: 4px;
-  align-self: start;
-  margin-block-start: 14px;
-  padding: 4px;
-  border-radius: 18px;
-  background: var(--quiet);
-}
-.of-place[data-hand] .of-prices {
-  background: rgb(0 0 0 / 22%);
-}
-.of .of-prices button {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-content: center;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 10px;
-  min-block-size: 52px;
-  padding: 7px 16px;
-  border-radius: 14px;
-  text-align: start;
-  font: var(--t-small);
-  transition: background-color var(--gym-quick) var(--gym-ease);
+  gap: 0 6px;
+  font: 500 20px/30px var(--font-sans);
 }
-.of .of-prices b {
-  font: var(--t-name);
+.of-cost p b {
   font-variant-numeric: tabular-nums;
 }
-.of .of-prices small {
-  grid-column: 1 / -1;
-  color: inherit;
-}
-.of .of-prices button:hover {
-  background: var(--hair);
-}
-.of .of-prices button[aria-pressed='true'] {
-  background: var(--fill-1, color-mix(in srgb, var(--label) 16%, transparent));
-  color: var(--label);
-}
-.of-place[data-hand] .of-prices button[aria-pressed='true'] {
-  background: var(--gym-ink);
-  color: var(--gym-deep);
-}
 .of-last {
-  align-self: start;
-  margin-block-start: 14px;
-  font: var(--t-small);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: 16px;
+  font: var(--t-link);
 }
 
-/* ---- its button */
-.of .of-go,
-.of .of-turn {
-  grid-row: -2;
-  align-self: end;
+/* ---- its buttons */
+.of-place footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.of .of-place footer button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  min-block-size: 54px;
-  margin-block-start: 18px;
-  padding-inline: 26px;
+  gap: 12px;
+  min-block-size: 56px;
+  padding-inline: 24px;
   border-radius: var(--radius-capsule);
   font: var(--t-name);
   transition:
     scale var(--gym-quick) var(--gym-ease),
     background-color var(--gym-quick) var(--gym-ease);
 }
-.of .of-go {
+.of .of-place footer button:active {
+  scale: 0.97;
+}
+.of .of-place footer b {
+  font-variant-numeric: tabular-nums;
+}
+.of .of-place footer .of-go {
   background: var(--gym-ink);
   color: var(--gym-deep);
 }
-.of .of-go span {
-  font-variant-numeric: tabular-nums;
-}
-.of .of-turn {
+.of .of-place footer .of-turn {
   background: var(--quiet);
   color: var(--label);
 }
-/* The whole place answers a press, not only its words. */
+/* The whole half answers a press, not only its words. */
 .of .of-turn::after {
   position: absolute;
   inset: 0;
   border-radius: 28px;
   content: '';
 }
-.of .of-turn:hover {
+.of .of-place footer .of-turn:hover {
   background: var(--gym-wash-strong);
   color: var(--gym-text);
 }
-.of .of-place:has(.of-turn:active) {
-  scale: 0.99;
+.of-place:has(.of-turn:hover) .of-socket {
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
 }
-.of .of-go:active {
-  scale: 0.97;
+.of .of-place footer .of-offer {
+  position: relative;
+  z-index: 1;
+  padding-inline: 18px 22px;
+  background: transparent;
+  color: var(--gym-text);
+  box-shadow: inset 0 0 0 1.5px
+    color-mix(in srgb, currentcolor 45%, transparent);
+  text-align: start;
 }
-
-/* ---- every month as a block */
-.of-months {
-  --one: min(56px, calc((100% - 11 * 4px) / 12));
-  display: flex;
-  align-items: flex-end;
-  gap: 4px;
-  inline-size: 100%;
-  block-size: 56px;
-  margin-block-start: 14px;
+.of .of-offer span {
+  line-height: 1.25;
 }
-.of-months i {
-  flex: none;
-  inline-size: calc(var(--one) * var(--part));
-  block-size: calc(var(--h) * 100%);
-  border-radius: 8px;
-  background: linear-gradient(
-    color-mix(in srgb, var(--label) 30%, transparent),
-    color-mix(in srgb, var(--label) 12%, transparent)
-  );
-  transition: block-size var(--slow) var(--gym-settle);
+.of .of-offer small {
+  display: block;
+  color: inherit;
+  font: 500 13px/18px var(--font-sans);
 }
-.of-place[data-hand] .of-months i {
-  background: linear-gradient(
-    color-mix(in srgb, var(--gym-ink) 62%, transparent),
-    color-mix(in srgb, var(--gym-ink) 18%, transparent)
-  );
+.of .of-offer:hover {
+  background: color-mix(in srgb, currentcolor 12%, transparent);
 }
-[data-drawing='months'] .of-pair {
-  --wide: 50%;
-  --big: clamp(46px, 6cqi, 92px);
-}
-[data-drawing='months'] .of-place {
-  grid-template-rows: auto auto auto auto 1fr auto;
-  min-block-size: 420px;
+.of .of-place[data-hand] footer .of-offer {
+  color: var(--gym-ink);
 }
 
 /* ---- all of them */
 .of-below {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 24px 56px;
-  padding: 10px 32px 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block-start: 8px;
+}
+.of-below > * {
+  padding-inline: 32px;
 }
 .of-all,
 .of-gets {
@@ -424,6 +383,27 @@
   align-items: center;
   gap: 10px;
   font: var(--t-h);
+}
+.of-all-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+.of-all-head h2 {
+  flex: none;
+}
+.of-all-head p {
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--gym-quick) var(--gym-ease);
+}
+.of-all-head p[data-on] {
+  opacity: 1;
 }
 .of-grid {
   --cell: 58px;
@@ -505,6 +485,9 @@
   font: var(--t-name);
 }
 .of .of-cell small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: var(--gym-text);
   font: 600 13px/16px var(--font-sans);
 }
@@ -523,6 +506,13 @@
 .of .of-cell[data-held='link'] small {
   color: var(--on-tint);
 }
+.of-none {
+  display: grid;
+  place-items: center;
+  color: color-mix(in srgb, var(--label) 48%, var(--card));
+  font: var(--t-meta);
+  white-space: nowrap;
+}
 /* A level is one rail as long as it is sold without a gap; where a length isn't sold the rail stops. */
 .of-run {
   position: absolute;
@@ -538,10 +528,19 @@
 .of-gets h2 svg {
   color: var(--gym-text);
 }
-.of-texts {
+.of-gets {
+  animation: of-word 300ms var(--gym-ease);
+}
+.of-own {
   display: grid;
-  gap: 14px;
-  max-inline-size: 62ch;
+  gap: 16px 32px;
+}
+.of-own[data-two] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.of-one .of-read {
+  max-inline-size: 60ch;
+  font-size: 1.12em;
 }
 .of-lines h3 {
   display: flex;
@@ -589,44 +588,72 @@
   background: var(--quiet);
   color: var(--label);
 }
+/* It opens in the free room of the title's row, out of its own button: nothing is covered and nothing moves. */
 .of-secret {
   position: absolute;
   z-index: 20;
-  inset-block-start: calc(100% + 8px);
+  inset-block-start: 50%;
   inset-inline-end: 0;
-  inline-size: 360px;
-  max-inline-size: calc(100vw - 32px);
-  padding: 18px 20px 12px;
-  border-radius: 22px;
-  background: var(--bg-elevated, var(--card));
-  box-shadow:
-    0 0 0 0.5px var(--hair),
-    0 24px 60px -12px rgb(0 0 0 / 55%);
-  transform-origin: 80% 0;
-  animation: of-open 220ms var(--gym-ease);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  inline-size: max-content;
+  padding: 10px 20px;
+  padding-inline-end: 8px;
+  border-radius: 24px;
+  translate: 0 -50%;
+  background: color-mix(in srgb, var(--label) 8%, var(--card));
+  box-shadow: 0 12px 40px -16px rgb(0 0 0 / 60%);
+  animation: of-reveal 360ms cubic-bezier(0.22, 0.8, 0.3, 1);
 }
-@keyframes of-open {
+@keyframes of-reveal {
   from {
-    opacity: 0;
-    scale: 0.94;
-    translate: 0 -6px;
+    clip-path: inset(0 calc(100% - 150px) 0 0 round 24px);
+    opacity: 0.5;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 24px);
+  }
+}
+:root[dir='ltr'] .of-secret {
+  animation-name: of-reveal-ltr;
+}
+@keyframes of-reveal-ltr {
+  from {
+    clip-path: inset(0 0 0 calc(100% - 150px) round 24px);
+    opacity: 0.5;
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 24px);
   }
 }
 .of-secret header {
-  position: relative;
-  padding-inline-end: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 .of-secret h2 {
-  font: var(--t-name);
+  display: grid;
+  font: var(--t-link);
 }
-.of-secret header p {
+.of-secret dl {
+  display: flex;
+  gap: 32px;
+  margin: 0;
+}
+.of-secret dt {
   color: var(--soft);
   font: var(--t-meta);
 }
-.of .of-secret header button {
-  position: absolute;
-  inset-block-start: -8px;
-  inset-inline-end: -10px;
+.of-secret dd {
+  margin: 0;
+  font: 650 21px/26px var(--font-sans);
+}
+.of-secret dd .of-money {
+  display: block;
+  inline-size: fit-content;
+}
+.of .of-secret > button {
   display: grid;
   place-items: center;
   inline-size: 44px;
@@ -634,26 +661,9 @@
   border-radius: 50%;
   color: var(--soft);
 }
-.of-secret dl {
-  margin: 10px 0 0;
-}
-.of-secret dl > div {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 10px;
-}
-.of-secret dt {
-  display: grid;
-  font: var(--t-link);
-}
-.of-secret dd {
-  margin: 0;
-  font: 650 22px/30px var(--font-sans);
-}
-.of-secret small .of-money small {
-  font-size: 1em;
+.of .of-secret > button:hover {
+  background: var(--quiet);
+  color: var(--label);
 }
 .of-empty {
   display: grid;
@@ -712,48 +722,126 @@
     gap: 12px;
   }
   .of-pair,
-  .of-pair[data-hand] {
+  .of-pair[data-one] {
     --big: 52px;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto;
     border-radius: 24px;
   }
-  .of-place,
-  [data-drawing='months'] .of-place {
+  .of-place {
+    --edge: 16px;
     min-block-size: 0;
-    padding: 14px 18px;
-    border-radius: 24px;
-  }
-  .of-place[data-hand] {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    padding-block: 12px 16px;
-  }
-  .of-who {
-    margin-block-start: 0;
-  }
-  .of-place[data-hand] .of-role {
-    grid-area: 1 / 2;
-    justify-self: end;
-    font: var(--t-meta);
-    font-weight: 600;
-  }
-  .of-place[data-hand] .of-who {
-    grid-area: 1 / 1;
-  }
-  .of-place[data-hand] > :not(.of-role, .of-who) {
-    grid-column: 1 / -1;
+    padding: 12px var(--edge) 14px;
   }
   .of-place::before {
+    --from: calc(100% - var(--edge) - 20px) 32px;
     border-radius: 24px;
   }
-  .of-place,
+  :root[dir='ltr'] .of-place::before {
+    --from: calc(var(--edge) + 20px) 32px;
+  }
+  .of-who {
+    gap: 10px;
+  }
+  .of-who h2 {
+    font: 650 19px/25px var(--font-sans);
+  }
+  .of-who p {
+    font: var(--t-meta);
+    line-height: 18px;
+  }
+  .of-socket,
+  .of-seal {
+    inline-size: 40px;
+    block-size: 40px;
+  }
+  .of-cost {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .of-place:not([data-hand]) .of-cost {
+    display: block;
+  }
+  .of-cost p {
+    font: 500 17px/25px var(--font-sans);
+  }
+  .of-place[data-hand] .of-cost p:has(.of-last) {
+    inline-size: 100%;
+  }
+  .of-place:not([data-hand]) .of-cost .of-money {
+    margin-inline-start: auto;
+  }
+  .of .of-place footer {
+    margin-block-start: 10px;
+    gap: 8px;
+  }
+  .of .of-place footer button {
+    min-block-size: 50px;
+    padding-inline: 16px;
+    gap: 8px;
+  }
+  .of .of-place footer .of-go {
+    flex: 1 1 auto;
+  }
+  .of .of-place footer .of-offer {
+    flex: 1 1 auto;
+    padding-inline: 12px 14px;
+  }
+  .of .of-offer svg {
+    display: none;
+  }
+  .of-last {
+    margin-inline-start: 0;
+    inline-size: 100%;
+  }
+  /* The other one is a line: enough to read out, and one press from the link. */
+  .of-place:not([data-hand]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto;
+    align-items: center;
+    padding-block: 10px;
+  }
+  .of-place:not([data-hand]) .of-cost {
+    text-align: end;
+  }
+  .of-place:not([data-hand]) .of-cost .of-money {
+    font-size: 25px;
+    line-height: 30px;
+  }
+  .of-place:not([data-hand]) .of-cost p {
+    justify-content: flex-end;
+    font: var(--t-meta);
+    line-height: 18px;
+  }
+  .of-place:not([data-hand]) :is(.of-offer, .of-last) {
+    display: none;
+  }
+  .of .of-place:not([data-hand]) footer {
+    display: contents;
+  }
+  .of .of-place footer .of-turn {
+    position: absolute;
+    inset: 0;
+    min-block-size: 0;
+    background: none;
+    font-size: 0;
+  }
+  .of-place:not([data-hand]) .of-who p::after {
+    content: '';
+  }
   .of .of-turn::after {
     border-radius: 24px;
   }
   .of-say {
-    font-size: 19px;
+    font-size: 20px;
     text-wrap: pretty;
+  }
+  .of-below > * {
+    padding-inline: 0;
+  }
+  .of-all-head p {
+    display: none;
   }
   .of-all h2 {
     position: absolute;
@@ -767,91 +855,65 @@
     line-height: 20px;
   }
   .of .of-cell small {
+    gap: 3px;
     font-size: 12px;
     line-height: 14px;
     white-space: nowrap;
   }
-  .of-who h2 {
-    font-size: 20px;
-    line-height: 30px;
-  }
-  .of-place:not([data-hand]) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-  }
-  .of-place:not([data-hand]) .of-cost {
-    grid-area: 2 / 2;
-    inline-size: auto;
-    min-block-size: 0;
-  }
-  .of-place:not([data-hand]) :is(.of-cost > span, .of-prices, .of-last) {
-    display: none;
-  }
-  .of-place:not([data-hand]) .of-cost .of-money {
-    font-size: 26px;
-  }
-  .of .of-turn {
-    grid-area: 1 / 2;
-    min-block-size: 32px;
-    margin: 0;
-    padding-inline: 14px;
-    justify-self: end;
-    font: var(--t-meta);
-    font-weight: 600;
-  }
-  .of .of-go {
-    inline-size: 100%;
-    min-block-size: 50px;
-    margin-block-start: 10px;
-  }
-  .of-prices {
-    inline-size: 100%;
-    margin-block-start: 4px;
-  }
-  .of .of-prices button {
-    flex: 1 1 auto;
-    grid-template-columns: auto 1fr;
-    padding: 4px 11px;
-    gap: 0 7px;
-  }
-  .of .of-prices button span {
-    font: var(--t-meta);
-  }
-  .of .of-prices b {
-    justify-self: start;
-  }
-  .of-cost {
-    font: var(--t-name);
-    font-weight: 500;
-  }
-  .of-months {
-    block-size: 36px;
-  }
-  .of-below {
-    padding-inline: 0;
+  .of-none {
+    font-size: 12px;
   }
   .of-grid {
     --cell: 50px;
-    grid-template-columns: 68px minmax(0, 1fr);
+    margin-inline: -4px;
+    grid-template-columns: 76px minmax(0, 1fr);
   }
   .of-names {
     font: var(--t-link);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .of
-    :is(
-      .of-pair,
-      .of-place::before,
-      .of-place,
-      .of-money,
-      .of-spot,
-      .of-spot::before,
-      .of-months i
-    ) {
+  .of :is(.of-place::before, .of-spot, .of-spot::before) {
     transition: none;
   }
-  .of :is(.of-say > span, .of-who, .of-cost, .of-secret) {
+  .of :is(.of-gets, .of-cost, .of-secret) {
     animation: none;
+  }
+}
+/* No room beside the title: a card under its button. */
+@media (max-width: 1239px) {
+  .of-secret {
+    inset-block-start: calc(100% + 8px);
+    display: grid;
+    gap: 14px;
+    inline-size: 300px;
+    padding: 16px 18px;
+    translate: none;
+    animation-name: of-word;
+  }
+  :root[dir='ltr'] .of-secret {
+    animation-name: of-word;
+  }
+  .of-secret dl {
+    display: grid;
+    gap: 12px;
+  }
+  .of-secret dl > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .of .of-secret > button {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-end: 8px;
+  }
+}
+@media (max-width: 799px) {
+  .of-share {
+    position: static;
+  }
+  .of-head {
+    position: relative;
   }
 }

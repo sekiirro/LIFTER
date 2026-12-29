@@ -9,12 +9,14 @@ import { SampleLinks } from '../../../po/links/showcase/SampleLinks';
 import { Chooser } from '../Chooser';
 import { Empty, Gets, Head, Share } from '../parts';
 import { shelfFor, type Case } from '../sample';
+import { useOfferKeys } from '../keys';
+import type { Offer } from '../model';
 import { useShelf } from '../shelf';
-import { Stage, type Drawing } from '../Stage';
+import { Stage } from '../Stage';
 import { wordsFor } from '../words';
 import '../offers.css';
 
-export type Look = Drawing;
+export type Look = 'talk';
 
 export function SampleOffers({
   look,
@@ -66,9 +68,20 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
   const deck = useDeckContext()!;
   const router = useRouter();
   const [shelf] = useState(() => shelfFor(kind));
-  const desk = useShelf(shelf);
+  const q = useSearchParams();
+  const [kept] = useState(() => ({
+    link: q.get('link') ?? undefined,
+    with: q.get('with') ?? undefined,
+    at: q.get('at') ?? undefined,
+  }));
+  const desk = useShelf(shelf, kept);
   const l = deck.locale;
   const t = wordsFor(l);
+  const link = (o: Offer) =>
+    router.push(
+      `/showcase/wo-offers/${look}/${kind}/registration-links?workspace=${deck.ws?.id}&package=${o.id}`,
+    );
+  useOfferKeys(desk, t, link);
   if (!desk.a)
     return (
       <main className="of">
@@ -81,19 +94,10 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
       <Head desk={desk} t={t}>
         <Share desk={desk} l={l} />
       </Head>
-      <Stage
-        desk={desk}
-        l={l}
-        drawing={look}
-        onLink={(o) =>
-          router.push(
-            `/showcase/wo-offers/${look}/${kind}/registration-links?workspace=${deck.ws?.id}&package=${o.id}`,
-          )
-        }
-      />
+      <Stage desk={desk} l={l} onLink={link} />
       <div className="of-below">
         <Chooser desk={desk} l={l} />
-        <Gets desk={desk} l={l} grouped={look === 'seam'} />
+        <Gets desk={desk} l={l} />
       </div>
     </main>
   );

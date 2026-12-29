@@ -76,6 +76,8 @@ export function RegistrationLinks({ start: asked }: { start?: string }) {
   } = useData();
   const rows = find.data?.items;
   const [open, setOpen] = useState(false);
+  /* Sent here for one package: until its dialog stands, nothing else is shown. */
+  const [coming, setComing] = useState(!!asked);
   const [step, setStep] = useState<Step>('pack');
   const [made, setMade] = useState<Link | null>(null);
   const [address, setAddress] = useState<string | null>(null);
@@ -149,6 +151,7 @@ export function RegistrationLinks({ start: asked }: { start?: string }) {
       setStep(same || (!from && chosen) ? 'terms' : 'pack');
       setShowing(false);
       setOpen(true);
+      setComing(false);
     },
     [clear, another, hold, like, fresh, offers],
   );
@@ -321,7 +324,11 @@ export function RegistrationLinks({ start: asked }: { start?: string }) {
     : null;
   const comma = locale === 'ar' ? '،' : ',';
   return (
-    <main className="rx lrs" lang={shell.locale}>
+    <main
+      className="rx lrs"
+      lang={shell.locale}
+      data-coming={(coming && (!ready || can)) || undefined}
+    >
       {region}
       <header className="rx-top">
         <PageMark life={next ? Math.max(0.06, lifeOf(next, now)) : 0} />

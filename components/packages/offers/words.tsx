@@ -72,7 +72,7 @@ const ar = {
   more: 'اقرا الباقي',
   less: 'اقفل',
   share: 'نصيب LIFTER',
-  shareOwn: 'ليك انت بس، مش للعميل',
+  shareOwn: 'ليك انت، مش للعميل',
   against: 'قصاد',
   season: (last: string | null, today: string) =>
     !last
@@ -89,7 +89,9 @@ const ar = {
   linkIs: 'الرابط للباقة دي',
   heldTo: 'بتقارنها بـ',
   makeIt: 'خلّي الرابط ليها',
-  regular: 'السعر العادي',
+  forMonth: 'لشهر واحد',
+  apply: 'طبّق العرض',
+  backTo: 'ارجع للسعر العادي',
   offerPrice: 'سعر العرض',
   lastDay: (last: string | null, today: string): string =>
     !last
@@ -100,8 +102,8 @@ const ar = {
   choose: 'كل الباقات',
   notSold: 'مش متاحة',
   hasOffer: 'عرض',
-  writtenBoth: 'للاتنين',
-  writtenFor: (n: string) => n,
+  inBoth: 'في الاتنين',
+  swap: 'خلّي الرابط للتانية',
   close: 'اقفل',
   shareTitle: 'نصيب LIFTER من البيعة',
   shareFrom: (p: string) => `من ${p}`,
@@ -146,7 +148,9 @@ const en: typeof ar = {
   linkIs: 'The link is for this one',
   heldTo: 'Compared with',
   makeIt: 'Link this one instead',
-  regular: 'Regular price',
+  forMonth: 'for one month',
+  apply: 'Apply the offer',
+  backTo: 'Back to the regular price',
   offerPrice: 'Offer price',
   lastDay: (last, today) =>
     !last
@@ -157,8 +161,8 @@ const en: typeof ar = {
   choose: 'All packages',
   notSold: 'Not sold',
   hasOffer: 'offer',
-  writtenBoth: 'Both',
-  writtenFor: (n) => n,
+  inBoth: 'In both',
+  swap: 'Link the other one',
   close: 'Close',
   shareTitle: 'LIFTER’s share of the sale',
   shareFrom: (p) => `of ${p}`,
@@ -210,7 +214,7 @@ export function spoken(
             'للشهر.'
           ) : (
             <>
-              في {t.the(of.days)}، يعني {m(d.month)} كل شهر.
+              في {t.the(of.days)}، <i>يعني {m(d.month)} كل شهر.</i>
             </>
           )}
         </>
@@ -240,11 +244,11 @@ export function spoken(
     );
     return d.total ? (
       <>
-        {who} {way(d.total)} من {from} بـ {m(d.total)} على بعضها، {month}
+        {who} {way(d.total)} من {from} بـ {m(d.total)} على بعضها، <i>{month}</i>
       </>
     ) : (
       <>
-        {who} و{from} بنفس السعر على بعضهم، {month}
+        {who} و{from} بنفس السعر على بعضهم، <i>{month}</i>
       </>
     );
   }
@@ -269,7 +273,7 @@ export function spoken(
           'a month.'
         ) : (
           <>
-            for {t.length(of.days)}, that is {m(d.month)} a month.
+            for {t.length(of.days)}, <i>that is {m(d.month)} a month.</i>
           </>
         )}
       </>
@@ -300,15 +304,17 @@ export function spoken(
       ) : (
         <>the same as {from}</>
       )}{' '}
-      in total
-      {!d.month ? (
-        ', and the same each month.'
-      ) : (
-        <>
-          , {d.total > 0 === d.month > 0 ? 'and' : 'but'} {m(d.month)}{' '}
-          {way(d.month)} each month.
-        </>
-      )}
+      in total,{' '}
+      <i>
+        {d.month ? (
+          <>
+            {d.total > 0 === d.month > 0 ? 'and' : 'but'} {m(d.month)}{' '}
+            {way(d.month)} each month.
+          </>
+        ) : (
+          'and the same each month.'
+        )}
+      </i>
     </>
   );
 }
@@ -323,12 +329,24 @@ export function alone(
   return l === 'ar' ? (
     <>
       <bdi>{levels[o.level]}</bdi> {t.length(o.days)} بـ {m(o.minor)}
-      {o.days === 30 ? '.' : <>، يعني {m(monthly(o))} كل شهر.</>}
+      {o.days === 30 ? (
+        '.'
+      ) : (
+        <>
+          ، <i>يعني {m(monthly(o))} كل شهر.</i>
+        </>
+      )}
     </>
   ) : (
     <>
       <bdi>{levels[o.level]}</bdi>, {t.length(o.days)}: {m(o.minor)}
-      {o.days === 30 ? '.' : <>, that is {m(monthly(o))} a month.</>}
+      {o.days === 30 ? (
+        '.'
+      ) : (
+        <>
+          , <i>that is {m(monthly(o))} a month.</i>
+        </>
+      )}
     </>
   );
 }

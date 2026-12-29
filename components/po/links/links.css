@@ -66,32 +66,32 @@
   --thumb: color-mix(in srgb, var(--label) 22%, var(--card));
 }
 [data-accent='blue'] {
-  --ac: var(--sys-blue);
-  --act: var(--sys-blue-text);
+  --ac: var(--gym-data, var(--sys-blue));
+  --act: var(--gym-text, var(--sys-blue-text));
 }
 [data-accent='purple'] {
-  --ac: var(--sys-purple);
-  --act: var(--sys-purple-text);
+  --ac: var(--gym-data, var(--sys-purple));
+  --act: var(--gym-text, var(--sys-purple-text));
 }
 [data-accent='teal'] {
-  --ac: var(--sys-teal);
-  --act: var(--sys-teal-text);
+  --ac: var(--gym-data, var(--sys-teal));
+  --act: var(--gym-text, var(--sys-teal-text));
 }
 [data-accent='pink'] {
-  --ac: var(--sys-pink);
-  --act: var(--sys-pink-text);
+  --ac: var(--gym-data, var(--sys-pink));
+  --act: var(--gym-text, var(--sys-pink-text));
 }
 [data-accent='indigo'] {
-  --ac: var(--sys-indigo);
-  --act: var(--sys-indigo-text);
+  --ac: var(--gym-data, var(--sys-indigo));
+  --act: var(--gym-text, var(--sys-indigo-text));
 }
 [data-accent='green'] {
-  --ac: var(--sys-green);
-  --act: var(--sys-green-text);
+  --ac: var(--gym-data, var(--sys-green));
+  --act: var(--gym-text, var(--sys-green-text));
 }
 [data-accent='orange'] {
-  --ac: var(--sys-orange);
-  --act: var(--sys-orange-text);
+  --ac: var(--gym-data, var(--sys-orange));
+  --act: var(--gym-text, var(--sys-orange-text));
 }
 
 /* This page scrolls with the window only. The shell's page area is a scroller of its own, and a row on its way in, hanging
@@ -1740,4 +1740,9 @@
 .rx-card[data-busy] > .rx-list {
   opacity: 0.55;
   transition-delay: 260ms;
+}
+
+/* Come here to make one link: its dialog is the first thing that is seen, the list is there once it is put away. */
+.rx[data-coming] > :not(dialog) {
+  visibility: hidden;
 }

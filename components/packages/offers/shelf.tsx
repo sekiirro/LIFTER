@@ -1,7 +1,7 @@
 'use client';
 
 /** What is being talked about: a price list, two places with an offer in each, and the one the link is for. */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   LEVELS,
   differ,
@@ -15,13 +15,44 @@ import {
 
 type Places = { ids: [string, string | null]; hand: 0 | 1 };
 
-export function useShelf(shelf: Shelf) {
+/** Which two were talked about is part of the address, so Back and a reload find them again. */
+function keep(p: Places | null) {
+  const url = new URL(window.location.href);
+  for (const [name, id] of [
+    ['link', p?.ids[p.hand]],
+    ['with', p?.ids[p.hand ? 0 : 1]],
+  ] as const)
+    if (id) url.searchParams.set(name, id);
+    else url.searchParams.delete(name);
+  if (p?.hand === 0) url.searchParams.set('at', '0');
+  else url.searchParams.delete('at');
+  if (url.href !== window.location.href)
+    window.history.replaceState(window.history.state, '', url);
+}
+export type Kept = { link?: string; with?: string; at?: string };
+
+export function useShelf(shelf: Shelf, kept: Kept = {}) {
   const sold = useMemo(
     () => shelf.offers.filter((o) => onSale(o, shelf.today)),
     [shelf],
   );
   const lists = useMemo(() => listsOf(sold), [sold]);
-  const [key, setKey] = useState(lists[0]?.key ?? '');
+  /* An address with something that isn't sold any more, or two price lists, opens as if it were new. */
+  const [was] = useState(() => {
+    const [x, y] = [kept.link, kept.with].map(
+      (id) => sold.find((o) => o.id === id) ?? null,
+    );
+    if (!x || (kept.with && (!y || listKey(y) !== listKey(x)))) return null;
+    const hand = kept.at === '0' || !y ? 0 : 1;
+    return {
+      key: listKey(x),
+      places: {
+        ids: hand ? [y!.id, x.id] : [x.id, y?.id ?? null],
+        hand,
+      } as Places,
+    };
+  });
+  const [key, setKey] = useState(was?.key ?? lists[0]?.key ?? '');
   const offers = useMemo(
     () => sold.filter((o) => listKey(o) === key),
     [sold, key],
@@ -32,7 +63,8 @@ export function useShelf(shelf: Shelf) {
       ? { ids: [first[0].id, first[1]?.id ?? null], hand: first[1] ? 1 : 0 }
       : null;
   }, [offers]);
-  const [moved, setMoved] = useState<Places | null>(null);
+  const [moved, setMoved] = useState<Places | null>(was?.places ?? null);
+  useEffect(() => keep(moved), [moved]);
   const places = moved ?? begin;
   const pair = [0, 1].map(
     (i) => offers.find((o) => o.id === places?.ids[i]) ?? null,
