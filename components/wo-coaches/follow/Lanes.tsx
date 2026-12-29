@@ -67,7 +67,12 @@ export function Lanes() {
       .map((c) => c.id),
   );
   const [read, setRead] = useState<Record<string, string>>(() =>
-    on ? { [on.coach]: on.id } : {},
+    on
+      ? { [on.coach]: on.id }
+      : /* With one coach there is room to have the oldest one open. */
+        order.length === 1 && all[0]
+        ? { [order[0]!]: all[0].id }
+        : {},
   );
   /** Lanes that show everybody, not only the first few. */
   const [whole, setWhole] = useState<Record<string, boolean>>({});

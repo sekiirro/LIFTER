@@ -292,12 +292,34 @@
   color: var(--soft);
 }
 
-/* One coach: the lane is the page, and an answer has room for its four facts in a row. */
-.la[data-one] {
-  max-inline-size: 920px;
-}
-.la[data-one] .ec-answer dl {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* One coach: nobody to stand beside, so the open answer does. The list keeps its place while one reads. */
+@container ec (min-width: 881px) {
+  .la[data-one] ul {
+    position: relative;
+    min-block-size: 400px;
+    padding-inline-end: calc(64% + 20px);
+  }
+  .la[data-one] li .la-open {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 64%;
+    border-radius: var(--radius-2xl);
+    background: color-mix(in srgb, var(--label) 8%, var(--card));
+  }
+  .la[data-one] .la-past ul {
+    min-block-size: 0;
+    padding: 0;
+  }
+  .la[data-one] .la-in {
+    padding: 22px 26px 26px;
+  }
+  .la[data-one] li[data-last] > div {
+    box-shadow: none;
+  }
+  .la[data-one] .ec-answer dl {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 /* More than four: rows of four lanes, and everybody's face stays above them. */
 .la[data-many] {
@@ -523,6 +545,9 @@
   }
   .la {
     grid-template-columns: var(--cols);
+  }
+  .la[data-many] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
   .be {
@@ -555,7 +580,8 @@
   .la-heads button[aria-pressed='true'] {
     background: var(--gym-wash-strong);
   }
-  .la {
+  .la,
+  .la[data-many] {
     grid-template-columns: minmax(0, 1fr);
   }
   .la-lane {
@@ -618,4 +644,14 @@
 .la-lane bdi {
   text-align: -webkit-match-parent;
   text-align: match-parent;
+}
+/* One coach needs no choice of coaches: the lane says whose it is. */
+.la-heads:not(:has(button + button)) {
+  display: none;
+}
+@container ec (max-width: 880px) {
+  .la[data-one] .la-lane > header {
+    position: static;
+    display: flex;
+  }
 }

@@ -407,6 +407,7 @@ function Floor({
       data-scene={at < 0 ? 'podium' : weight ? 'weight' : 'why'}
       data-plates={!drawn || undefined}
       data-won={won || undefined}
+      data-low={(!phone && h < 640) || undefined}
       aria-label={t.stage}
     >
       <i className="ar-light" aria-hidden />

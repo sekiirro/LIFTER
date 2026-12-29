@@ -396,6 +396,9 @@
 .lb-rows li {
   position: relative;
 }
+.lb-rows li[data-tied] {
+  margin-block-end: 6px;
+}
 .lb-rows li button {
   position: relative;
   display: grid;
@@ -499,7 +502,7 @@
 .lb-rows li > small {
   position: absolute;
   z-index: 1;
-  inset-block-end: -11px;
+  inset-block-end: -14px;
   inset-inline-end: 52px;
   padding-inline: 10px;
   border-radius: var(--radius-capsule);
@@ -681,6 +684,17 @@
   inset-block-start: 104px;
 }
 
+/* A low window: the same block with smaller words, so the reason is never cut. */
+.ar-stage[data-low] .ar-block {
+  padding-block-start: 14px;
+}
+.ar-stage[data-low] .ar-block strong {
+  min-block-size: 56px;
+  font: 700 50px/56px var(--font-sans);
+}
+.ar-stage[data-low]:not([data-plates]) .ar-why {
+  inset-block-start: 108px;
+}
 .ar-hint {
   position: absolute;
   z-index: 3;
@@ -718,8 +732,18 @@
 
 @container ec (max-width: 1240px) {
   .ar {
-    grid-template-columns: minmax(0, 1fr) 310px;
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 16px;
+  }
+  .lb-rows bdi {
+    font-size: 16px;
+  }
+  .lb-rows li button {
+    gap: 10px;
+  }
+  .lb-ask {
+    position: absolute !important;
+    inset-inline-end: 14px;
   }
 }
 @media (max-width: 767px) {
