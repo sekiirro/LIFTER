@@ -2,10 +2,10 @@
 -- Two functions change, one line each: wo_priorities_feed (Priorities) and staff_client_directory_v2 (Clients of a gym owner's
 -- older reads, trainer's list and Today). They put sent check-ins first, as po_client_list already does.
 --
--- Which unsent check-ins still wait for the client is said in ONE place now: app_private.unsent_checkins.
+-- Which unsent check-ins still wait for the client is said in ONE place now: app_private.wo_priorities_unsent.
 -- Today it is what it always was: every one, however old. If the owner decides that a week gone by is history, only that function changes.
 
-CREATE FUNCTION app_private.unsent_checkins(p_workspace_id uuid, p_at timestamptz)
+CREATE FUNCTION app_private.wo_priorities_unsent(p_workspace_id uuid, p_at timestamptz)
 RETURNS TABLE(client_id uuid, assignment_id uuid, due_at timestamptz)
 LANGUAGE sql
 STABLE SECURITY DEFINER
@@ -19,7 +19,7 @@ AS $function$
     and not exists (select 1 from app_private.form_submissions s
       where s.workspace_id = a.workspace_id and s.assignment_id = a.id)
 $function$;
-REVOKE ALL ON FUNCTION app_private.unsent_checkins(uuid, timestamptz) FROM PUBLIC, anon, authenticated, service_role;
+REVOKE ALL ON FUNCTION app_private.wo_priorities_unsent(uuid, timestamptz) FROM PUBLIC, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION app_private.wo_priorities_feed(p_workspace_id uuid, p_actor uuid, p_include_activities boolean DEFAULT false)
  RETURNS TABLE(event_key text, kind text, vkind text, client_id uuid, source_ref text, created_at timestamp with time zone, due_at text, read_at timestamp with time zone, activities jsonb, display_name text, display_href text)
@@ -75,7 +75,7 @@ begin
     select distinct on (d.client_id) d.client_id, d.due_at, d.assignment_id, d.revision
     from (
       select u.client_id, u.due_at, u.assignment_id, null::integer as revision
-      from app_private.unsent_checkins(p_workspace_id, sampled) u
+      from app_private.wo_priorities_unsent(p_workspace_id, sampled) u
       union all
       select w.client_id, w.submitted_at + interval '24 hours' as due_at, w.id as assignment_id, w.revision
       from weekly w
@@ -470,7 +470,7 @@ begin
     select distinct on (d.workspace_id, d.client_id) d.workspace_id, d.client_id, d.due_at, d.assignment_id, d.revision
     from (
       select p_workspace_id as workspace_id, u.client_id, u.due_at, u.assignment_id, null::integer as revision
-      from app_private.unsent_checkins(p_workspace_id, sampled) u
+      from app_private.wo_priorities_unsent(p_workspace_id, sampled) u
       union all
       select w.workspace_id, w.client_id, w.submitted_at + interval '24 hours' as due_at, w.id as assignment_id, w.revision
       from weekly w

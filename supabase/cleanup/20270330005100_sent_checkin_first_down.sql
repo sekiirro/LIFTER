@@ -667,7 +667,7 @@ begin
   return jsonb_build_object('status', 'ok', 'clients', result_clients, 'next_cursor', next_cursor);
 end $function$;
 
-DROP FUNCTION IF EXISTS app_private.unsent_checkins(uuid, timestamptz);
+DROP FUNCTION IF EXISTS app_private.wo_priorities_unsent(uuid, timestamptz);
 DELETE FROM supabase_migrations.schema_migrations WHERE version = '20270330005100';
 COMMIT;
 NOTIFY pgrst, 'reload schema';
