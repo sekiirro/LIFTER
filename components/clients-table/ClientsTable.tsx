@@ -231,7 +231,10 @@ function rowIsMine(row: ClientDirectoryRow): boolean {
 type TrainerMarker = { copy: ClientsTrainerViewCopy; mineScope: boolean };
 
 /** Who was opened, and how high they stood on the screen. */
+/** Writing an address while another page is on its way would call that page off. */
+let leaving = 0;
 function remember(id: string, from: Element) {
+  leaving = Date.now();
   sessionStorage.setItem('clients:last', id);
   sessionStorage.setItem(
     'clients:y',
@@ -1421,6 +1424,10 @@ export function ClientsTable({
     };
   }, [port, preview, trainerState.status, workspaceId]);
 
+  useEffect(() => {
+    leaving = 0;
+  }, []);
+
   /* One request path for query changes and server page changes; a sequence number drops stale answers. */
   const seq = useRef(0);
   const pageSeq = useRef(0);
@@ -1895,6 +1902,7 @@ export function ClientsTable({
   );
   useEffect(() => {
     if (look !== 'po' || preview || hold) return;
+    if (Date.now() - leaving < 8_000) return;
     const params = writeListAddress(
       new URLSearchParams(window.location.search),
       address,

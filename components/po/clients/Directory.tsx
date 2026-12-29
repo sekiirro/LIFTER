@@ -23,6 +23,7 @@ import { ClientsLoadError } from '../../clients-table/ClientsLoadError';
 import { ClientsTable, type ListShown } from '../../clients-table/ClientsTable';
 import { orderIn } from '../../clients-table/PhoneTools';
 import { useListPort } from '../../clients-table/port';
+import { useDeckPage } from '../deck/context';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type { Gone } from './back';
 import { KeysSheet } from './Keys';
@@ -117,7 +118,8 @@ export function Directory({
     { t, n } = sayIn(locale),
     router = useRouter(),
     q = useSearchParams(),
-    port = useListPort();
+    port = useListPort(),
+    frame = useDeckPage();
   /* The browser's Back brings the answer this page once opened with. What the list showed last is kept here, so it stands there
      again at once: the same page, search and rows. Without it the address is asked again, and the rows wait. */
   const [back] = useState(() =>
@@ -426,7 +428,8 @@ export function Directory({
               onRows={onRows}
               onShown={onShown}
               onSteps={onSteps}
-              hold={old}
+              /* The frame is on its way to another gym: this list no longer speaks for the address. */
+              hold={old || (!!ws && !!frame.ws && frame.ws.id !== ws.id)}
               recheck={!!mine?.changed}
               initialLook={FIRST_LOOK}
               initialPreferences={preferences ?? FIRST_LOOK}
