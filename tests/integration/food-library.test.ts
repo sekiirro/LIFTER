@@ -106,6 +106,16 @@ const judge = async (tx: Tx, id: string, verdict: string) =>
       { r: { food: Entry } }[]
     >`select public.food_library_judge(${id}, ${verdict}, ${randomUUID()}) r`
   )[0]!.r;
+type Desk = {
+  team: { food: Entry; mine: boolean; by: string | null }[];
+  mine: string[];
+  ours: string[];
+  elsewhere: string[];
+};
+const deskOf = async (tx: Tx, workspaceId: string) =>
+  (
+    await tx<{ r: Desk }[]>`select public.food_library_desk(${workspaceId}) r`
+  )[0]!.r;
 const desk = async (tx: Tx) =>
   (
     await tx<
@@ -153,6 +163,104 @@ const importFood = async (tx: Tx, food: object) =>
       select app_private.nutrition_lab_import_food(${tx.json(food as never)}, ${staff.po.userId}) r`
   )[0]!.r;
 
+describe('one person, two gyms', () => {
+  it('keeps the unchecked foods of one gym off the page of the other', async () => {
+    await rolledBack(async (tx) => {
+      const { woA, trainerA, wsA, wsB, po } = staff;
+      await tx`insert into public.workspace_memberships (workspace_id, user_id, granted_by) values (${wsB.id}, ${woA.userId}, ${po.userId})`;
+      const [a, b] = await as(tx, woA.userId, async (t) => [
+        await save(t, { ws: wsA.id, request: request('طبق الجيم الأول') }),
+        await save(t, { ws: wsB.id, request: request('طبق الجيم التاني') }),
+      ]);
+      const inA = await as(tx, woA.userId, (t) => deskOf(t, wsA.id));
+      expect(inA.team.map((x) => x.food.id)).toContain(a!.food_id);
+      expect(inA.team.map((x) => x.food.id)).not.toContain(b!.food_id);
+      expect(inA.ours).toEqual(expect.arrayContaining([a!.food_id]));
+      expect(inA.mine).not.toContain(b!.food_id);
+      expect(inA.elsewhere).toContain(b!.food_id);
+      const inB = await as(tx, woA.userId, (t) => deskOf(t, wsB.id));
+      expect(inB.elsewhere).toContain(a!.food_id);
+      expect(inB.ours).toEqual([b!.food_id]);
+      // A coach of the first gym sees the owner's food as the gym's, not as their own, and cannot open the other gym.
+      const coach = await as(tx, trainerA.userId, (t) => deskOf(t, wsA.id));
+      expect(coach.ours).toContain(a!.food_id);
+      expect(coach.mine).not.toContain(a!.food_id);
+      expect(coach.team.every((x) => x.by === null)).toBe(true);
+      expect(
+        await as(tx, trainerA.userId, (t) =>
+          refused(t, (inner) => deskOf(inner, wsB.id)),
+        ),
+      ).toMatchObject({ code: '42501' });
+      // Checked, it belongs to everybody, and the gym still finds what it added.
+      await as(tx, po.userId, (t) => judge(t, a!.food_id, 'check'));
+      const after = await as(tx, woA.userId, (t) => deskOf(t, wsA.id));
+      expect(after.team.map((x) => x.food.id)).not.toContain(a!.food_id);
+      expect(after.ours).toContain(a!.food_id);
+    });
+  });
+});
+
+describe('who works in which gym', () => {
+  it('a coach of two gyms sees both without an open gym, each food with its gym, and one at a time with it', async () => {
+    await rolledBack(async (tx) => {
+      const { woA, trainerA, trainerB, wsA, wsB, po } = staff;
+      const a = await as(tx, woA.userId, (t) =>
+        save(t, { ws: wsA.id, request: request('أكلة من الأول') }),
+      );
+      const b = await as(tx, trainerB.userId, (t) =>
+        save(t, { ws: wsB.id, request: request('أكلة من التاني') }),
+      );
+      const seen = async () => {
+        const all = await as(tx, trainerA.userId, desk);
+        return all.team
+          .filter((x) => [a.food_id, b.food_id].includes(x.food.id))
+          .map((x) => [x.food.id, x.workspace, x.by]);
+      };
+      const [nameA, nameB] = await Promise.all(
+        [wsA, wsB].map(
+          async (w) =>
+            (
+              await tx<
+                { name: string }[]
+              >`select name from public.workspaces where id = ${w.id}`
+            )[0]!.name,
+        ),
+      );
+      // One of two gyms: nothing of the other, by name or by number.
+      expect(await seen()).toEqual([[a.food_id, nameA, null]]);
+      await tx`insert into public.workspace_memberships (workspace_id, user_id, granted_by) values (${wsB.id}, ${trainerA.userId}, ${po.userId})`;
+      expect(new Set((await seen()).map(String))).toEqual(
+        new Set([
+          [a.food_id, nameA, null].map((x) => x ?? '').join(),
+          [b.food_id, nameB, null].map((x) => x ?? '').join(),
+        ]),
+      );
+      const inB = await as(tx, trainerA.userId, (t) => deskOf(t, wsB.id));
+      expect(inB.ours).toContain(b.food_id);
+      expect(inB.ours).not.toContain(a.food_id);
+      expect(inB.elsewhere).toContain(a.food_id);
+      // What they typed there stays behind when their access to that gym is taken away.
+      const own = await as(tx, trainerA.userId, (t) =>
+        save(t, { ws: wsB.id, request: request('كتبها وبعدين مشي') }),
+      );
+      await tx`select set_config('request.jwt.claims', '', true)`;
+      await tx`update public.workspace_memberships set revoked_at = now(), revoked_by = ${po.userId} where workspace_id = ${wsB.id} and user_id = ${trainerA.userId}`;
+      expect(await seen()).toEqual([[a.food_id, nameA, null]]);
+      const left = await as(tx, trainerA.userId, desk);
+      expect(left.team.map((x) => x.food.id)).not.toContain(own.food_id);
+      expect(left.mine).not.toContain(own.food_id);
+      expect(
+        (await as(tx, trainerA.userId, (t) => deskOf(t, wsA.id))).elsewhere,
+      ).toContain(own.food_id);
+      expect(
+        await as(tx, trainerA.userId, (t) =>
+          refused(t, (inner) => deskOf(inner, wsB.id)),
+        ),
+      ).toMatchObject({ code: '42501' });
+    });
+  });
+});
+
 describe('food library', () => {
   it('a coach adds a food, sees it as unchecked, and cannot decide about it', () =>
     rolledBack(async (tx) => {
@@ -168,7 +276,8 @@ describe('food library', () => {
       expect(mine.hidden).toEqual([]);
       expect(
         mine.team.find((row) => row.food.id === made.food_id),
-      ).toMatchObject({ mine: true, by: null, workspace: null });
+        // Without an open gym it says which of their own gyms it is from, and never who else typed what.
+      ).toMatchObject({ mine: true, by: null, workspace: 'Fixture a' });
       for (const verdict of ['check', 'hide', 'show'])
         expect(
           await refused(tx, (t) =>

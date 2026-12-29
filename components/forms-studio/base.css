@@ -34,7 +34,13 @@
     inset 0 1px 2px color-mix(in srgb, var(--cast) 5%, transparent);
   --hair: color-mix(in srgb, var(--label) 8%, transparent);
   --well: color-mix(in srgb, var(--label) 5%, var(--card));
-  --deep: color-mix(in oklab, var(--tint-fill) 76%, var(--shade));
+  /* The deep end of a pressed or chosen thing. Under white words it goes to black, as before; a gym whose colour carries
+     dark words keeps enough light for them. */
+  --deep: color-mix(
+    in oklab,
+    var(--tint-fill) 76%,
+    oklch(from var(--on-tint) calc(0.55 * (1 - l)) 0 0)
+  );
   --cloth: linear-gradient(165deg in oklab, var(--tint-fill), var(--deep));
   --out: cubic-bezier(0.23, 1, 0.32, 1);
   --pop: cubic-bezier(0.34, 1.4, 0.5, 1);
@@ -543,7 +549,7 @@
   color: var(--sys-red-text, var(--sys-red));
 }
 .fr-main {
-  color: #fff;
+  color: var(--on-tint);
   background: var(--cloth);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.24),
@@ -806,7 +812,7 @@
   inline-size: 56px;
   block-size: 56px;
   border-radius: var(--radius-2xl);
-  color: #fff;
+  color: var(--on-tint);
   background: var(--cloth);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.28),
@@ -824,6 +830,50 @@
 .fr-head p {
   color: var(--soft);
   font: var(--t-body);
+}
+
+/* What people typed can be Arabic inside an English page: any tracking pulls its joined letters apart. */
+.fr-studio :is(bdi, .fr-face, [dir='auto'], .fr-ev, .fr-sm, .fr-bg) {
+  letter-spacing: 0;
+}
+/* The mark that travels between choices passes under every word on its way, the one it leaves included. */
+:is(
+  .fr-ed-tabs,
+  .fr-choice,
+  .fr-pt,
+  .fr-sh nav,
+  .fr-an-people,
+  .fr-up-run,
+  .fr-tl-time [role='radiogroup']
+) {
+  isolation: isolate;
+}
+:is(
+    .fr-ed-tabs,
+    .fr-choice,
+    .fr-pt,
+    .fr-sh nav,
+    .fr-an-people,
+    .fr-up-run,
+    .fr-tl-time [role='radiogroup']
+  )
+  button
+  > :not(
+    .fr-ed-tab-on,
+    .fr-choice-on,
+    .fr-pt-on,
+    .fr-sh-on,
+    .fr-an-on,
+    .fr-up-on,
+    i[aria-hidden]
+  ) {
+  position: relative;
+  z-index: 1;
+}
+
+.fr-studio .fr-shut {
+  font-weight: 600;
+  color: var(--sys-red-text, var(--sys-red));
 }
 
 /* ── a form as a string ── */
@@ -884,6 +934,7 @@
 }
 .fr-st-rest {
   align-self: center;
+  margin-inline-start: 6px;
   font: var(--t-num);
   font-style: normal;
   color: var(--soft);

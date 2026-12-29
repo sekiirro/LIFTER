@@ -37,6 +37,8 @@ export type LibraryFood = LabFood & {
   hidden?: true;
   /** This person may change it. */
   mine?: true;
+  /** Put into the library by the gym that is open. */
+  ours?: true;
 };
 
 /** What a row answers when no amount was written. */

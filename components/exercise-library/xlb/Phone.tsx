@@ -287,7 +287,33 @@ export function BodySheet({
   const { t, locale, open } = useLibrary();
   const sheet = useRef<HTMLDivElement>(null);
   const from = useRef<{ y: number; dy: number; at: number } | null>(null);
-  useLayer(onClose);
+  const veil = useRef<HTMLDivElement>(null);
+  const leaving = useRef(false);
+  /** It leaves the way it came, from wherever the finger let go of it. */
+  const leave = () => {
+    const el = sheet.current;
+    if (leaving.current) return;
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches)
+      return onClose();
+    leaving.current = true;
+    const at = el.style.transform || 'none';
+    veil.current?.animate([{}, { opacity: 0 }], {
+      duration: 200,
+      easing: 'ease-out',
+      fill: 'forwards',
+    });
+    const out = el.animate(
+      [{ transform: at }, { transform: 'translateY(100%)' }],
+      {
+        duration: 220,
+        easing: 'cubic-bezier(0.32, 0.72, 0, 1)',
+        fill: 'forwards',
+      },
+    );
+    out.onfinish = onClose;
+    out.oncancel = onClose;
+  };
+  useLayer(leave);
   useEffect(() => sheet.current?.focus({ preventScroll: true }), []);
   const move = (y: number) => {
     if (!from.current || !sheet.current) return;
@@ -302,7 +328,7 @@ export function BodySheet({
       f.dy > 110 ||
       (f.dy > 30 && f.dy / Math.max(1, Date.now() - f.at) > 0.5)
     )
-      return onClose();
+      return leave();
     const was = sheet.current.style.transform;
     sheet.current.style.transform = '';
     sheet.current.animate([{ transform: was }, { transform: 'none' }], {
@@ -312,7 +338,7 @@ export function BodySheet({
   };
   return createPortal(
     <div className="xlb" lang={locale}>
-      <div className="xlb-veil" onClick={onClose} />
+      <div ref={veil} className="xlb-veil" onClick={leave} />
       <div
         ref={sheet}
         className="xlb-sheet"
@@ -340,7 +366,7 @@ export function BodySheet({
             type="button"
             className={borrowed ? 'xlb-go' : 'xlb-round'}
             aria-label={borrowed ? undefined : t.close}
-            onClick={onClose}
+            onClick={leave}
           >
             {borrowed ? t.doneMuscles : <X aria-hidden size={18} />}
           </button>
@@ -378,7 +404,8 @@ export function BodySheet({
                 {MUSCLE_NAMES[m][locale]}
                 {state && (
                   <span className="xlb-sr">
-                    , {state === 'main' ? t.main : t.helping}
+                    {t.comma}
+                    {state === 'main' ? t.main : t.helping}
                   </span>
                 )}
               </button>

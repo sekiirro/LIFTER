@@ -82,7 +82,10 @@ import type { Draft } from './draft';
 import { Write } from './Write';
 import './gram.css';
 
-type Give = (known?: string) => ReturnType<typeof loadLibrary>;
+type Give = (
+  known?: string,
+  workspaceId?: string | null,
+) => ReturnType<typeof loadLibrary>;
 
 export function FoodLibrary({
   setup,
@@ -121,6 +124,27 @@ function readRecent(s: State): string[] {
   } catch {
     return [];
   }
+}
+
+/** A press whose answer got lost goes out again under its own number: the database then says what it already did. */
+function useNumbered() {
+  const numbers = useRef(new Map<string, string>());
+  return useCallback(
+    async <T extends { status: string }>(
+      what: unknown,
+      ask: (key: string) => Promise<T>,
+    ): Promise<T | { status: 'unavailable' }> => {
+      const of = JSON.stringify(what);
+      const key = numbers.current.get(of) ?? crypto.randomUUID();
+      numbers.current.set(of, key);
+      const result = await ask(key).catch(() => ({
+        status: 'unavailable' as const,
+      }));
+      if (result.status !== 'unavailable') numbers.current.delete(of);
+      return result;
+    },
+    [],
+  );
 }
 
 function Page({ give }: { give: Give }) {
@@ -199,8 +223,12 @@ function Page({ give }: { give: Give }) {
     store.set({ status: store.get().foods.length ? 'ready' : 'loading' });
     const kept = await readCachedCatalogue(key).catch(() => null);
     // The list this device already has is shown at once; what changed since then replaces it.
-    if (kept && !store.get().foods.length) store.fill(gather(kept.foods, null));
-    const found = await give(kept?.version).catch(() => null);
+    const gym = setupNow.role !== 'platform_owner';
+    if (kept && !store.get().foods.length)
+      store.fill(gather(kept.foods, null, gym));
+    const found = await give(kept?.version, setupNow.workspaceId).catch(
+      () => null,
+    );
     if (!found || found.catalogue.status !== 'ok') {
       // What this device kept is still worth reading, as long as it says that it may be old.
       if (store.get().foods.length) setOld(true);
@@ -213,7 +241,7 @@ function Page({ give }: { give: Give }) {
     if (!('unchanged' in found.catalogue))
       void writeCachedCatalogue(key, catalogue);
     const was = store.get().open;
-    store.fill(gather(catalogue.foods, found.desk), found.desk === null);
+    store.fill(gather(catalogue.foods, found.desk, gym), found.desk === null);
     if (was && !store.get().open && store.get().mode === 'read')
       setMissing(true);
     setFresh(true);
@@ -246,7 +274,7 @@ function Page({ give }: { give: Give }) {
       setSheet(Boolean(food) || address.mode === 'new');
       return address.mode === 'edit' ? food : undefined;
     },
-    [store],
+    [setSheet, store],
   );
 
   useEffect(() => {
@@ -281,7 +309,7 @@ function Page({ give }: { give: Give }) {
       store.set({ mode: 'edit', open: food.id, beside: null });
       setSheet(true);
     },
-    [store, t, toast],
+    [setSheet, store, t, toast],
   );
 
   const ready = s.status === 'ready';
@@ -433,10 +461,13 @@ function Page({ give }: { give: Give }) {
   }, [settle, store]);
 
   /** Leaves the form first when something in it would be lost. */
-  const safely = useCallback((run: () => void) => {
-    if (guardRef.current?.()) setLeaving({ run });
-    else run();
-  }, []);
+  const safely = useCallback(
+    (run: () => void) => {
+      if (guardRef.current?.()) setLeaving({ run });
+      else run();
+    },
+    [setLeaving],
+  );
 
   /* ---- What a press does ------------------------------------------------------------------------ */
 
@@ -472,7 +503,7 @@ function Page({ give }: { give: Give }) {
         if (phone) pushNext.current = !sheet;
         setSheet(true);
       }),
-    [phone, sheet, safely, store, t, toast],
+    [setSheet, phone, sheet, safely, store, t, toast],
   );
   const closeBeside = useCallback(() => {
     store.set((now) =>
@@ -489,7 +520,7 @@ function Page({ give }: { give: Give }) {
           if (fresh) setSheet(false);
         } else window.requestAnimationFrame(() => field.current?.focus());
       }),
-    [safely, store, phone],
+    [setSheet, safely, store, phone],
   );
   const beginNew = useCallback(
     () =>
@@ -507,7 +538,7 @@ function Page({ give }: { give: Give }) {
         });
         setSheet(true);
       }),
-    [safely, store, foodsIn],
+    [setSheet, safely, store, foodsIn],
   );
 
   const actions: StageActions = {
@@ -593,15 +624,12 @@ function Page({ give }: { give: Give }) {
     const at = foodsIn.findIndex((one) => one.row.food.id === id);
     return (foodsIn[at + 1] ?? foodsIn[at - 1])?.row.food.id ?? null;
   };
+  const numbered = useNumbered();
   async function judge(food: LibraryFood, verdict: Verdict) {
     setBusy(true);
-    const result = await judgeFood({
-      id: food.id,
-      verdict,
-      key: crypto.randomUUID(),
-    }).catch(() => ({
-      status: 'unavailable' as const,
-    }));
+    const result = await numbered(['judge', food.id, verdict], (key) =>
+      judgeFood({ id: food.id, verdict, key }),
+    );
     setBusy(false);
     if (result.status !== 'ok') {
       toast.warning(t('ماتمتش. جرّب تاني.', 'It did not work. Try again.'));
@@ -637,12 +665,14 @@ function Page({ give }: { give: Give }) {
     setFailed(false);
     const found = await recordOf(food);
     const result = found
-      ? await removeFood({
-          id: food.id,
-          revision: found.revision,
-          ...(same ? { same } : {}),
-          key: crypto.randomUUID(),
-        }).catch(() => ({ status: 'unavailable' as const }))
+      ? await numbered(['away', food.id, found.revision, same ?? null], (key) =>
+          removeFood({
+            id: food.id,
+            revision: found.revision,
+            ...(same ? { same } : {}),
+            key,
+          }),
+        )
       : { status: 'unavailable' as const };
     setBusy(false);
     if (result.status !== 'ok') return setFailed(true);
@@ -683,7 +713,8 @@ function Page({ give }: { give: Give }) {
         ...result.food,
         ...(old?.team ? { team: old.team } : {}),
         ...(old?.hidden ? { hidden: true as const } : {}),
-        ...(!owner ? { mine: true as const } : {}),
+        ...(!owner && (!edit || old?.mine) ? { mine: true as const } : {}),
+        ...((!owner && !edit) || old?.ours ? { ours: true as const } : {}),
         ...(!edit && !owner
           ? {
               team: {
@@ -982,11 +1013,14 @@ function Page({ give }: { give: Give }) {
       <div className="gm-desk">
         <div className="gm-side">
           {mode === 'new' ? (
-            <p className="gm-side-word">
-              {t(
-                'الموجود قريب من الاسم ده',
-                'Already here with a name like that',
-              )}
+            <p className="gm-side-word" role="status">
+              {/* Said when there is one, never over an empty column. */}
+              {s.draftName.trim() && lines.length
+                ? t(
+                    'الموجود قريب من الاسم ده',
+                    'Already here with a name like that',
+                  )
+                : null}
             </p>
           ) : (
             <>
@@ -1131,12 +1165,14 @@ const foodsOf = (s: State) => s.foods;
 const statusOf = (s: State) => s.status;
 const deskFailedOf = (s: State) => s.deskFailed;
 /** The numbers under the title are the way into each part of the library. */
+const isCoach = (s: State) => s.setup.role === 'trainer';
 function Facts({ onPick }: { onPick: () => void }) {
   const store = useStore();
   const t = useT();
   const foods = useFl(foodsOf);
   const shelf = useFl(shelfOf);
   const owner = useFl(isOwner);
+  const coach = useFl(isCoach);
   const status = useFl(statusOf);
   const deskFailed = useFl(deskFailedOf);
   if (status !== 'ready') return <p className="gm-facts">&nbsp;</p>;
@@ -1149,12 +1185,13 @@ function Facts({ onPick }: { onPick: () => void }) {
           ['team', n.team, 'للمراجعة', 'to check'],
           ['hidden', n.hidden, 'مخفية', 'hidden'],
         ] as [Shelf, number, string, string][])
-      : ([['mine', n.mine, 'ضفتها إنت', 'added by you']] as [
-          Shelf,
-          number,
-          string,
-          string,
-        ][])),
+      : ([
+          ['ours', n.ours, 'من الجيم ده', 'from this gym'],
+          // A coach works with their own foods. The gym's owner asks what the gym has, whoever typed it.
+          ...(coach && n.mine < n.ours
+            ? [['mine', n.mine, 'ضفتها إنت', 'added by you']]
+            : []),
+        ] as [Shelf, number, string, string][])),
   ];
   return (
     <div
