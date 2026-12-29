@@ -69,6 +69,9 @@
 .sy-two {
   display: grid;
 }
+.sy-two svg {
+  flex: none;
+}
 .sy-two > span {
   grid-area: 1/1;
   display: inline-flex;

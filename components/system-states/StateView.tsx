@@ -200,8 +200,15 @@ export function StateView({
               {/* Both words hold the place: the button keeps its width under the finger. */}
               <span className="sy-two" data-on={busy ? 'b' : 'a'}>
                 <span>
-                  {say.act}
-                  {name && kind === 'other' ? <bdi>{name}</bdi> : null}
+                  <span>
+                    {say.act}
+                    {name && kind === 'other' ? (
+                      <>
+                        {' '}
+                        <bdi>{name}</bdi>
+                      </>
+                    ) : null}
+                  </span>
                   {way ? null : <Fwd size={18} aria-hidden />}
                 </span>
                 {way ? <span aria-hidden={!busy}>{doing}</span> : null}

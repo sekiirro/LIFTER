@@ -109,6 +109,10 @@ export function open({ way, box, art, host }: Opening) {
     [{ clipPath: from }, { clipPath: till }],
     { duration: MS, easing: EASE },
   );
+  /* One clock: the edge of the page and the edge of the mark are the same edge. */
+  const now = document.timeline.currentTime;
+  for (const a of [show, ...frame.getAnimations({ subtree: true })])
+    if (!(a instanceof CSSTransition)) a.startTime = now;
   const end = () => frame.remove();
   show.finished.then(end, end);
 }

@@ -191,7 +191,7 @@ export function Ring({ state }: { state: 'open' | 'trying' | 'dark' }) {
       });
       return () => {
         /* Where it is now is where the next movement begins. */
-        run.commitStyles();
+        if (el.isConnected) run.commitStyles();
         run.cancel();
       };
     }
