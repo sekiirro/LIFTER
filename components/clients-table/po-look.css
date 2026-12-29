@@ -1078,6 +1078,22 @@
   .ct-po .ct-head .ct-cell-actions {
     background: var(--bg-grouped-secondary);
   }
+  /* What goes under them fades out instead of being cut through a letter. */
+  .ct-po .ct-cell-actions::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    inline-size: 24px;
+    background: inherit;
+    mask-image: linear-gradient(to left, black, transparent);
+    pointer-events: none;
+    content: '';
+  }
+  [dir='rtl'] .ct-po .ct-cell-actions::before,
+  .ct-po[dir='rtl'] .ct-cell-actions::before,
+  .ct-po [dir='rtl'] .ct-cell-actions::before {
+    mask-image: linear-gradient(to right, black, transparent);
+  }
 }
 @media (min-width: 768px) {
   @container clients (max-width: 1140px) {
@@ -1197,6 +1213,15 @@
     inline-size: 1px;
     block-size: 1px;
     clip-path: inset(50%);
+  }
+}
+/* Beside the side menu: in the middle of the list, not of the window. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .dk-shell .ct-bar[data-wide] {
+    inset-inline-start: calc(50% + var(--side) / 2);
+  }
+  .dk-shell[data-rail] .ct-bar[data-wide] {
+    inset-inline-start: calc(50% + var(--rail) / 2);
   }
 }
 @keyframes tw-last {

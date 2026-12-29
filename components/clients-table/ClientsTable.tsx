@@ -397,7 +397,11 @@ function ClientCell({
               <Flip
                 /* The username tells two people of one name apart: here it only turns when somebody asks it to. */
                 active={look.po ? flip.pinned : flip.active}
-                front={<span dir="ltr">{username}</span>}
+                front={
+                  <span dir="ltr">
+                    {look.po ? inParts(username) : username}
+                  </span>
+                }
                 back={
                   telegram ? (
                     <span dir="ltr">@{telegram.replace(/^@/, '')}</span>
@@ -465,6 +469,15 @@ function ClientCell({
     </div>
   );
 }
+
+/** On a narrow phone a username goes on in a second line after a dot or a dash, not in the middle of a word. */
+const inParts = (name: string) =>
+  name.split(/(?<=[._-])/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
 
 function WorkspaceCell({
   row,
