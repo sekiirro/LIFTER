@@ -84,7 +84,11 @@ export function CompactClientHeader({
       >
         <Back aria-hidden size={18} />
       </Link>
-      <h1 className={styles.name} title={name}>
+      <h1
+        className={styles.name}
+        title={name}
+        data-arabic={/[\u0600-\u06ff]/.test(name) || undefined}
+      >
         <bdi>{name}</bdi>
       </h1>
       <span className={styles.status}>{status}</span>
