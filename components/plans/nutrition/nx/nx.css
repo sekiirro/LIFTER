@@ -2390,3 +2390,7 @@ html[data-nx-phone] {
 .nx-notice-area ~ [data-placement='middle'] {
   transition-property: opacity, transform, translate;
 }
+/* Names and titles people wrote may be Arabic on an English page, and Latin tracking pulls joined letters apart. */
+.nx :is(bdi:not([dir='ltr']), [dir='auto']) {
+  letter-spacing: 0;
+}

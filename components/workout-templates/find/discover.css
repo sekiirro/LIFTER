@@ -2504,3 +2504,7 @@ dialog.wd-keys {
     forced-color-adjust: none;
   }
 }
+/* Names and titles people wrote may be Arabic on an English page, and Latin tracking pulls joined letters apart. */
+.wd :is(bdi:not([dir='ltr']), [dir='auto']) {
+  letter-spacing: 0;
+}

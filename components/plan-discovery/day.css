@@ -1904,3 +1904,7 @@ html[dir='rtl'] .d3-own[dir='ltr'] {
 .d3-lid[data-takes] {
   cursor: pointer;
 }
+/* Names and titles people wrote may be Arabic on an English page, and Latin tracking pulls joined letters apart. */
+.d3 :is(bdi:not([dir='ltr']), [dir='auto']) {
+  letter-spacing: 0;
+}

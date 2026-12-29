@@ -6343,3 +6343,7 @@ li[data-asking] .ec-key em {
   gap: 8px;
   padding: 0 20px 20px;
 }
+/* Names and titles people wrote may be Arabic on an English page, and Latin tracking pulls joined letters apart. */
+.ec :is(bdi:not([dir='ltr']), [dir='auto']) {
+  letter-spacing: 0;
+}
