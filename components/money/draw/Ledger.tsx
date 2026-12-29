@@ -105,7 +105,12 @@ export function Ledger() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- keeps the last answer that arrived
     if (got) setLast({ show, page: got });
   }, [got, show]);
-  const page = got ?? (last?.show === show ? last.page : undefined);
+  /* The first of a list came with the page: they stand there at once and the rest joins them below. */
+  const first: OpenPage | undefined =
+    show !== 'in' && !term && money.open[show].count
+      ? { ...money.open[show], rows: money.open[show].list }
+      : undefined;
+  const page = got ?? (last?.show === show ? last.page : undefined) ?? first;
   const choose = (k: Show) => {
     setSize(SIZE);
     put(
@@ -336,7 +341,7 @@ export function Ledger() {
                 </ul>
               </section>
             ))}
-            {page.rows.length < total(page) ? (
+            {(got || last) && page.rows.length < total(page) ? (
               <p className="le-more">
                 <button
                   type="button"
