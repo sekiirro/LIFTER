@@ -1,4 +1,3 @@
-import { p08wPrioritiesAr } from './p08w-priorities.ar';
 import { s92RecordAr } from './s92-record.ar';
 import { s92LabAr } from './s92-lab.ar';
 import { s92WlabAr } from './s92-wlab.ar';
@@ -1585,8 +1584,7 @@ export const ar = {
   'staff.notifications.errorDescription': 'حدث خطأ. يرجى المحاولة مرة أخرى.',
   'staff.notifications.retry': 'إعادة المحاولة',
   'staff.notifications.markRead': 'اعتبره مقروء',
-  'staff.notices.expiryT3':
-    'اشتراك {clientName} هينتهي يوم {expiryDate}',
+  'staff.notices.expiryT3': 'اشتراك {clientName} هينتهي يوم {expiryDate}',
   'staff.notices.expiryT3ShortLead':
     'اشتراك {clientName} قرب ينتهي ({expiryDate})',
   'staff.notices.clientAssigned': '{clientName} بقى من عملائك',
@@ -1740,7 +1738,6 @@ export const ar = {
   ...s92RecordAr,
   ...s92LabAr,
   ...s92WlabAr,
-  ...p08wPrioritiesAr,
   ...s93ApprAr,
   ...s93FormsAr,
   ...s93ApprwAr,

@@ -207,6 +207,9 @@ const f23Private = [
   'f23_subscription_expiry_notices_run',
   'f23_subscription_expiry_schedule_drain',
   'wo_priorities_feed',
+  'wo_priorities_person',
+  'wo_priorities_rows',
+  'wo_priorities_unsent',
   'f23_subscription_expiry_cairo_hour_due',
   'f23_subscription_expiry_schedule_run',
   'f23_subscription_expiry_schedule_activate',
@@ -1391,7 +1394,7 @@ describe('tenancy security catalog (T007)', () => {
       ) {
         expect(row.service_role_execute, row.proname).toBe(true);
       }
-      if (row.proname === 'wo_priorities_feed') {
+      if (row.proname.startsWith('wo_priorities_')) {
         expect(row.authenticated_execute, row.proname).toBe(false);
         continue;
       }

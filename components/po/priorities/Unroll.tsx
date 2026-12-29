@@ -15,7 +15,9 @@ import {
   type ReactNode,
 } from 'react';
 import { useParts } from './parts';
+import { usePriorities } from './context';
 import type { Item } from './model';
+import type { Look } from './plan';
 import { useLine } from './use';
 import { fadeIn, mix, Mover, part, useScrollKeys } from './glide';
 
@@ -31,6 +33,8 @@ const WIDTH: Partial<Record<Item['kind'], number>> = {
   fx_pending: 520,
   release: 480,
   payroll: 660,
+  ending: 560,
+  swap: 560,
 };
 
 /** The window: its top on screen, both sides on screen, its height, its corners, and how far open it is. */
@@ -103,6 +107,7 @@ export function Unroll({
   onAim,
   first,
   last,
+  there,
   children,
 }: {
   item: Item;
@@ -128,12 +133,16 @@ export function Unroll({
   onAim: (x: number, y: number) => void;
   first: boolean;
   last: boolean;
+  /** The reader comes back to it: it is simply there, as they left it. */
+  there?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLine();
   const { shell } = useParts();
+  const look = usePriorities().plan.look(item);
   const rtl = shell.dir === 'rtl';
   const still = !!useReducedMotion();
+  const atOnce = useRef(there);
   const dialog = useRef<HTMLDialogElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
@@ -345,10 +354,25 @@ export function Unroll({
     const { open, shut } = settle(item.key, item.kind);
     lift(origin(item.key)?.closest<HTMLElement>('[data-key]') ?? null);
     mover.current ??= new Mover<Window>(shut, ['y', 'l', 'r', 'h']);
-    if (still) mover.current.jump(open, parts());
+    if (still || (atOnce.current && !step)) mover.current.jump(open, parts());
     else {
-      if (step) fadeIn(panel.current!, 200);
-      void mover.current.go(open, step ? MOVE : OPEN, parts());
+      /* A pointer that only happens to be in the way chooses nothing. */
+      const d = dialog.current!;
+      d.dataset.moving = '';
+      void mover.current
+        .go(open, step ? MOVE : OPEN, parts())
+        .then((arrived) => arrived && delete d.dataset.moving);
+      /* One set of words at a time, on a surface that stays: the old ones are gone before the new ones come.
+         Asked for last, so it is on top of what the movement itself says about them. */
+      if (step)
+        for (const words of [
+          ...head.current!.children,
+          ...[...panel.current!.children].slice(1),
+        ])
+          words.animate(
+            { opacity: [0, 0, 1] },
+            { duration: 200, easing: 'ease-out' },
+          );
     }
   }, [item.key, item.kind, settle, lift, origin, reveal, parts, still]);
   useEffect(
@@ -482,7 +506,7 @@ export function Unroll({
       if (s) s.scrollTop = scroll;
       copy.animate(
         { opacity: [1, 0] },
-        { duration: 140, easing: 'ease-out', fill: 'forwards' },
+        { duration: 100, easing: 'ease-out', fill: 'forwards' },
       ).onfinish = () => copy.remove();
     }
     onStep(by);
@@ -492,6 +516,7 @@ export function Unroll({
     <dialog
       ref={dialog}
       className="ln-dialog"
+      data-there={there || undefined}
       aria-labelledby="ln-title"
       /* The browser lets a page keep a dialog open on Escape only once, so the key is answered before it gets there. */
       onKeyDown={(e) => {
@@ -522,14 +547,14 @@ export function Unroll({
         ref={host}
         className="ln-surface"
         dir="ltr"
-        data-kind={item.kind}
+        data-look={look}
         style={{ '--past': `${past}px` } as React.CSSProperties}
       >
         <div
           ref={skin}
           className="ln-strip-skin ln-skin"
-          data-kind={item.kind}
-          data-scope-theme={bright(item) ? 'light' : undefined}
+          data-look={look}
+          data-scope-theme={bright(look) ? 'light' : undefined}
         >
           <i ref={cloth} className="ln-cloth" />
         </div>
@@ -543,8 +568,8 @@ export function Unroll({
           <header
             ref={head}
             className="ln-strip ln-skin"
-            data-kind={item.kind}
-            data-scope-theme={bright(item) ? 'light' : undefined}
+            data-look={look}
+            data-scope-theme={bright(look) ? 'light' : undefined}
           >
             <span className="ln-lead-tile" data-extra>
               {done ? (
@@ -609,6 +634,5 @@ export function Unroll({
     </dialog>
   );
 }
-/** Headings cut from the blue cloth carry light-on-blue text in both themes. */
-export const bright = (i: Item) =>
-  i.kind === 'registration' || i.kind === 'overdue' || i.kind === 'payroll';
+/** Headings cut from the cloth carry light text in both themes. */
+export const bright = (look: Look) => look === 'cloth' || look === 'other';

@@ -8,22 +8,14 @@ import { pageKeyAllowed, tellPageKeys } from '../deck/pageKeys';
  */
 import {
   AlertTriangle,
-  Building2,
-  CalendarClock,
   ChevronRight,
   CircleCheck,
-  Coins,
   Hourglass,
   Info,
   ListOrdered,
-  PackageMinus,
-  ReceiptText,
-  UserRoundPlus,
   UsersRound,
-  Wallet,
   X,
   Undo2,
-  type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useSearchParams } from 'next/navigation';
@@ -41,25 +33,19 @@ import {
 } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
 import { useCompactViewport } from '../../shell/wo/hooks';
-import { PRIORITY_GROUPS } from '../../../lib/platform-owner/priority-rows';
 import { When, type AxisHandle } from './Axis';
 import { Card } from './cards';
 import { usePriorities } from './context';
-import { lineCopy } from './copy';
+import type { LineCopy } from './copy';
+import { Find } from './Find';
 import { Fresh } from './Fresh';
 import { useGlide } from './glide';
 import { Hints } from './Hints';
 import { Mark } from './Mark';
-import {
-  countOf,
-  DAY,
-  heldUp,
-  isDecision,
-  type Item,
-  type Kind,
-} from './model';
-import { CATEGORIES, gather, ORDER, type By, type Group } from './order';
+import { countOf, DAY, heldUp, type Item, type Kind } from './model';
+import { gather, type By, type Group } from './order';
 import { days, dayText, dueDay, timeText, useParts } from './parts';
+import type { Bead, LinePlan, Look } from './plan';
 import { Name, Tile } from './Place';
 import { Segments } from './Segments';
 import { Sheet } from './Sheet';
@@ -72,19 +58,11 @@ const FAR = 30;
 const at = (d: number) => 1 - Math.sqrt(Math.min(d, FAR) / FAR);
 const TICKS = [30, 14, 7, 3, 1];
 const PER_GROUP = 6;
-export const ICON: Record<Kind, LucideIcon> = {
-  registration: UserRoundPlus,
-  overdue: ReceiptText,
-  smaller: PackageMinus,
-  capacity: UsersRound,
-  payroll: Wallet,
-  fx_pending: Coins,
-  release: CalendarClock,
-};
-
-const forget = (name: string) => {
+const forget = (name: string) => keep(name, null);
+const keep = (name: string, value: string | null) => {
   const url = new URL(location.href);
-  url.searchParams.delete(name);
+  if (value) url.searchParams.set(name, value);
+  else url.searchParams.delete(name);
   window.history.replaceState(null, '', url);
 };
 
@@ -92,9 +70,16 @@ const forget = (name: string) => {
 const needs = (text: string, wait: string) =>
   text.length * 8.4 + wait.length * 7.4 + 64;
 
-function waitText(i: Item, now: number, l: Locale) {
-  const t = lineCopy(l);
+function waitText(
+  i: Item,
+  now: number,
+  l: Locale,
+  t: LineCopy,
+  plan: LinePlan,
+) {
   const d = days(i, now);
+  const aside = plan.aside?.(i, now, l);
+  if (aside) return aside;
   if (i.kind === 'release')
     return `${dueDay(i.at, now, l)} ${timeText(i.at, l)}`;
   return d === null ? t.full : t.waited(d);
@@ -104,19 +89,38 @@ export function TheLine() {
   const { shell, locale } = useParts();
   const { t } = useLine();
   const data = usePriorities();
-  const { items, now } = data;
+  const { items, now, plan } = data;
   const compact = useCompactViewport();
   const still = !!useReducedMotion();
   const params = useSearchParams();
-  const asked = params.get('item');
+  const named = params.get('item');
+  const asked = named && data.placeOf ? data.placeOf(named) : named;
   const group = params.get('group');
 
-  const [only, setOnly] = useState<Kind | 'all'>('all');
-  const [by, setBy] = useState<By>('kind');
+  const { remember } = data;
+  const [only, keepOnly] = useState<Kind | 'all'>(
+    () => (remember && (params.get('kind') as Kind | null)) || 'all',
+  );
+  const [by, keepBy] = useState<By>(() => {
+    const had = remember && params.get('by');
+    return had === 'kind' || had === 'place' ? had : plan.by;
+  });
+  const setOnly = (next: Kind | 'all') => {
+    keepOnly(next);
+    if (remember) keep('kind', next === 'all' ? null : next);
+  };
+  const setBy = (next: By) => {
+    keepBy(next);
+    if (remember) keep('by', next === plan.by ? null : next);
+  };
   const [wide, setWide] = useState<ReadonlySet<string>>(new Set());
-  const [open, setOpen] = useState<string | null>(asked);
+  const [open, setOpen] = useState<string | null>(
+    asked ?? data.back?.key ?? null,
+  );
   const [seen, setSeen] = useState(asked);
   const [closing, setClosing] = useState(false);
+  /* The card the reader left through, until it is closed or another one is chosen. */
+  const [there, setThere] = useState(() => data.back?.key ?? null);
   if (seen !== asked) {
     setSeen(asked);
     setOpen(asked);
@@ -151,14 +155,14 @@ export function TheLine() {
     return () => seen.disconnect();
   }, [ready, compact]);
   /* The bars grow out of now once, when the page first has them. */
-  const [entering, setEntering] = useState(!asked);
+  const [entering, setEntering] = useState(!open);
   useEffect(() => {
     if (!ready || !entering) return;
     const id = setTimeout(() => setEntering(false), 1000);
     return () => clearTimeout(id);
   }, [ready, entering]);
 
-  const kinds = CATEGORIES.filter((k) => view.some((i) => i.kind === k));
+  const kinds = plan.chips.filter((k) => view.some((i) => i.kind === k));
   const filter =
     only !== 'all' && (kinds as Kind[]).includes(only) ? only : 'all';
   const groups = useMemo(
@@ -166,8 +170,9 @@ export function TheLine() {
       gather(
         view.filter((i) => filter === 'all' || i.kind === filter),
         by,
+        plan,
       ),
-    [view, filter, by],
+    [view, filter, by, plan],
   );
   const cut = (g: Group) =>
     wide.has(g.key) || g.items.length <= PER_GROUP + 1
@@ -177,18 +182,34 @@ export function TheLine() {
   const place = line.findIndex((i) => i.key === open);
   /* With little or nothing waiting, the line also says what was checked and is fine. */
   const calm =
-    filter === 'all' && line.filter((i) => i.kind !== 'release').length <= 3
-      ? CATEGORIES.filter((k) => !view.some((i) => i.kind === k))
+    filter === 'all' && line.filter((i) => plan.look(i) !== 'ahead').length <= 3
+      ? plan.chips.filter((k) => !view.some((i) => i.kind === k))
       : [];
   const [told, setTold] = useState(0);
+  /* While somebody types, the board answers instead of travelling. */
+  const sought = useRef(-Infinity);
+  const search = `${data.find?.text ?? ''}|${data.news?.on ?? ''}`;
+  const searched = useRef(search);
+  useLayoutEffect(() => {
+    if (searched.current === search) return;
+    searched.current = search;
+    sought.current = performance.now();
+  }, [search]);
   useGlide(
     board,
     'data-glide',
     still,
     [line.map((i) => i.key).join(), by, wide, ready, compact, calm.join()],
     ground,
+    () => (performance.now() - sought.current < 3000 ? 0.2 : 0.36),
   );
-  useGlide(page, 'data-slide', still, [told, ready, compact, kinds.length > 1]);
+  useGlide(page, 'data-slide', still, [
+    told,
+    ready,
+    compact,
+    kinds.length > 1,
+    !!data.all && items.length > 0,
+  ]);
 
   const origin = useCallback(
     (key: string) =>
@@ -238,9 +259,10 @@ export function TheLine() {
       window.addEventListener('pointermove', moved);
     }
     setOpen(null);
+    setThere(null);
     setClosing(false);
     /* The address no longer names what is closed, so the same item can be asked for again. */
-    if (asked) forget('item');
+    if (named) forget('item');
     to?.focus({ preventScroll: true });
   };
   const { seen: look } = data;
@@ -255,13 +277,13 @@ export function TheLine() {
     if (!group || !ready || !past) return;
     const to = [
       ...(board.current?.querySelectorAll<HTMLElement>('[data-key]') ?? []),
-    ].find((b) => PRIORITY_GROUPS[b.dataset.kind as Kind] === group);
+    ].find((b) => plan.bell(b.dataset.what as Kind) === group);
     forget('group');
     if (!to) return;
     const top = (to.closest('.ln-group') ?? to).getBoundingClientRect().top;
     window.scrollBy({ top: Math.max(0, top - 112), behavior: 'instant' });
     to.focus({ preventScroll: true });
-  }, [group, ready, past]);
+  }, [group, ready, past, plan]);
   /* A finished decision shows its result for a moment, then folds itself away. */
   useEffect(() => {
     if (!finished || closing) return;
@@ -273,7 +295,7 @@ export function TheLine() {
   const point = (e: SyntheticEvent) => {
     const row = (e.target as Element).closest<HTMLElement>('[data-row]');
     const i = row && items.find((x) => x.key === row.dataset.row);
-    const d = i && i.kind !== 'capacity' ? days(i, now) : null;
+    const d = i && plan.look(i) !== 'pin' ? days(i, now) : null;
     const bar = i && origin(i.key);
     if (!i || d === null || !bar || !lines || compact)
       return axis.current?.leave();
@@ -299,19 +321,35 @@ export function TheLine() {
     bars[bars.indexOf(el) + (down ? 1 : -1)]?.focus();
   };
 
+  const field = useRef<HTMLInputElement>(null);
+  const finds = !!data.find;
+  const chips = kinds.length > 1 ? kinds.length + 1 : 0;
+  const pick = useRef<(n: number) => void>(() => {});
   useEffect(() => {
-    if (!ready || open || closing || !view.length) return;
+    pick.current = (n) => setOnly(n ? kinds[n - 1]! : 'all');
+  });
+  useEffect(() => {
+    if (!ready || open || closing || !(view.length || finds)) return;
     const clear = tellPageKeys(t.title, [
       [t.next, ['J']],
       [t.prev, ['K']],
+      ...(chips ? ([[t.filter, ['1', String(chips)]]] as const) : []),
+      ...(finds ? ([[t.find, ['/']]] as const) : []),
     ]);
     const walk = (e: globalThis.KeyboardEvent) => {
-      if (
-        e.shiftKey ||
-        !['KeyJ', 'KeyK'].includes(e.code) ||
-        !pageKeyAllowed(e)
-      )
+      if (e.shiftKey || !pageKeyAllowed(e)) return;
+      if (finds && (e.code === 'Slash' || e.key === '/')) {
+        e.preventDefault();
+        field.current?.focus();
         return;
+      }
+      const digit = /^Digit([1-9])$/.exec(e.code);
+      if (digit && +digit[1]! <= chips) {
+        e.preventDefault();
+        pick.current(+digit[1]! - 1);
+        return;
+      }
+      if (!['KeyJ', 'KeyK'].includes(e.code)) return;
       const rows = Array.from(
         board.current?.querySelectorAll<HTMLElement>('.ln-row [data-key]') ??
           [],
@@ -328,18 +366,27 @@ export function TheLine() {
       clear();
       document.removeEventListener('keydown', walk);
     };
-  }, [ready, open, closing, view.length, t]);
+  }, [ready, open, closing, view.length, t, chips, finds]);
 
   if (data.status === 'failed') return <Lost />;
-  if (data.status === 'loading') return <Bones />;
+  if (data.status === 'loading') return <Bones plan={plan} />;
 
-  const decisions = items.filter(isDecision);
-  const waits = decisions
+  const sum = (list: readonly Item[]) =>
+    list.reduce((n, i) => n + plan.size(i), 0);
+  const whole = data.all ?? items;
+  const mine = whole.filter(plan.mine);
+  /* The first number is the reader's; the longest wait is anybody's, and says whose. */
+  const waits = whole
+    .filter((i) => plan.size(i))
     .map((i) => ({ i, d: days(i, now) }))
     .filter((x): x is { i: Item; d: number } => x.d !== null)
     .sort((a, b) => b.d - a.d);
   const oldest = waits[0];
-  const hasNext = view.some((i) => i.kind === 'release') && filter === 'all';
+  const others = plan.others?.(whole, locale);
+  const whose = oldest && plan.names?.(oldest.i, locale);
+  const hasNext =
+    view.some((i) => plan.look(i) === 'ahead') &&
+    (filter === 'all' || filter === view.find((i) => i.kind === filter)?.kind);
   const ticks = TICKS.map((d, n) => ({
     x: at(d),
     text: t.ticks[4 - n]!,
@@ -350,7 +397,7 @@ export function TheLine() {
 
   const heading = (g: Group) => {
     const i = g.items[0]!;
-    const Icon = ICON[i.kind];
+    const Icon = plan.icons[i.kind]!;
     return (
       <h2
         className="ln-group-name"
@@ -374,13 +421,16 @@ export function TheLine() {
   const said =
     finished && data.last?.n && data.last.item.key === opened?.key
       ? t.done(data.last.item.kind, data.last.n)
-      : null;
+      : finished && !data.settle
+        ? t.done(opened.kind, 0)
+        : null;
   let n = 0;
 
   return (
     <main
       ref={page}
       className="ln"
+      data-gym={data.remember || undefined}
       style={{ '--past': `${past}px` } as CSSProperties}
       data-ready={past > 0 || undefined}
     >
@@ -389,23 +439,37 @@ export function TheLine() {
         <div className="ln-head-says">
           <h1>{t.title}</h1>
           <div className="ln-facts-row">
-            {decisions.length ? (
+            {sum(mine) ? (
               <button
                 type="button"
                 className="ln-fact"
                 data-hint={t.counted}
                 data-hint-tap
               >
-                {t.toDecide(decisions.length)}
+                <Told look={others ? 'cloth' : null}>
+                  {t.toDecide(sum(mine))}
+                </Told>
                 <Info size={15} aria-hidden />
               </button>
             ) : (
               <p>{t.allClear}</p>
             )}
+            {others ? (
+              <button
+                type="button"
+                className="ln-fact"
+                data-hint={others.hint}
+                data-hint-tap
+              >
+                <Told look="other">{others.text}</Told>
+                <Info size={15} aria-hidden />
+              </button>
+            ) : null}
             {oldest ? (
               <button
                 type="button"
                 className="ln-fact ln-fact-go"
+                data-other={!plan.mine(oldest.i) || undefined}
                 data-hint={t.openIt}
                 aria-haspopup="dialog"
                 onClick={() => show(oldest.i.key)}
@@ -413,6 +477,15 @@ export function TheLine() {
                 <Hourglass size={15} aria-hidden />
                 <span>
                   {t.longest} <b>{t.waited(oldest.d)}</b>
+                  {whose ? (
+                    /* A sentence of the reader's language, even when it begins with a name of the other one. */
+                    <bdi
+                      dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                      className="ln-fact-who"
+                    >
+                      {whose}
+                    </bdi>
+                  ) : null}
                 </span>
                 <ChevronRight size={15} className="dk-flip" aria-hidden />
               </button>
@@ -421,54 +494,72 @@ export function TheLine() {
         </div>
         <Fresh onGone={() => setTold((x) => x + 1)} />
       </header>
-      {kinds.length > 1 ? (
+      {kinds.length > 1 || data.find ? (
         <div className="ln-controls" data-slide="controls">
-          <Segments<Kind | 'all'>
-            label={t.filter}
-            value={filter}
-            onChange={setOnly}
-            options={[
-              {
-                value: 'all',
-                label: t.all,
-                count: decisions.length,
-                hint: t.counted,
-              },
-              ...kinds.map((k) => {
-                const mine = items.filter((i) => i.kind === k);
-                const people = mine.reduce((n, i) => n + countOf(i), 0);
-                return {
-                  value: k,
-                  label: t.kinds[k],
-                  /* Only decisions are counted, so these add up to All. */
-                  count: k === 'fx_pending' ? undefined : mine.length,
-                  hint: t.inside[k](people, mine.length),
-                };
-              }),
-            ]}
-          />
-          <Segments<By>
-            quiet
-            label={t.by}
-            value={by}
-            onChange={setBy}
-            options={[
-              {
-                value: 'kind',
-                label: t.byKind,
-                hint: t.byKind,
-                icon: <ListOrdered size={18} aria-hidden />,
-              },
-              {
-                value: 'place',
-                label: t.byPlace,
-                hint: t.byPlace,
-                icon: <Building2 size={18} aria-hidden />,
-              },
-            ]}
-          />
+          {kinds.length > 1 ? (
+            <Segments<Kind | 'all'>
+              label={t.filter}
+              value={filter}
+              onChange={setOnly}
+              options={[
+                {
+                  value: 'all',
+                  label: t.all,
+                  count: plan.sums ? sum(items) : undefined,
+                  hint: t.counted,
+                },
+                ...kinds.map((k) => {
+                  const some = items.filter((i) => i.kind === k);
+                  const people = some.reduce((n, i) => n + countOf(i), 0);
+                  return {
+                    value: k,
+                    label: t.kinds[k],
+                    /* Only decisions are counted, so these add up to All. */
+                    count: sum(some) || undefined,
+                    hint: t.inside[k]?.(people, some.length),
+                  };
+                }),
+              ]}
+            />
+          ) : (
+            <span />
+          )}
+          {data.find ? (
+            <Find
+              field={field}
+              onDown={() =>
+                board.current
+                  ?.querySelector<HTMLElement>('.ln-row [data-key]')
+                  ?.focus()
+              }
+            />
+          ) : null}
+          {/* One kind has nothing to be gathered by. */}
+          {kinds.length > 1 ? (
+            <Segments<By>
+              quiet
+              label={t.by}
+              value={by}
+              onChange={setBy}
+              options={[
+                {
+                  value: 'kind',
+                  label: t.byKind,
+                  hint: t.byKind,
+                  icon: <ListOrdered size={18} aria-hidden />,
+                },
+                {
+                  value: 'place',
+                  label: t.byPlace,
+                  hint: t.byPlace,
+                  icon: <plan.byIcon size={18} aria-hidden />,
+                },
+              ]}
+            />
+          ) : null}
         </div>
       ) : null}
+      <Only />
       <div
         ref={board}
         className="ln-board"
@@ -507,6 +598,9 @@ export function TheLine() {
           ))}
           <b />
         </div>
+        {!view.length && data.find && (data.find.text || data.news?.on) ? (
+          <Nobody />
+        ) : null}
         {groups.map((g) => {
           const shown = cut(g);
           const rest = g.items.length - shown.length;
@@ -544,7 +638,9 @@ export function TheLine() {
             </section>
           );
         })}
-        {calm.length ? (
+        {!whole.length && plan.Empty ? (
+          <plan.Empty />
+        ) : calm.length && !data.all ? (
           <ul className="ln-calm">
             {calm.map((k, n) => (
               <li
@@ -572,7 +668,7 @@ export function TheLine() {
           tile={<Tile item={opened} size={36} />}
           place={<Name item={opened} />}
           label={t.short(opened)}
-          wait={waitText(opened, now, locale)}
+          wait={waitText(opened, now, locale, t, plan)}
           done={said}
           closing={closing}
           onClose={close}
@@ -589,7 +685,12 @@ export function TheLine() {
             });
             if (row) show(row.dataset.row!);
           }}
-          onStep={(n) => line[place + n] && show(line[place + n]!.key)}
+          onStep={(n) => {
+            if (!line[place + n]) return;
+            setThere(null);
+            show(line[place + n]!.key);
+          }}
+          there={there === opened.key}
         >
           <Card item={opened} />
         </Unroll>
@@ -597,6 +698,7 @@ export function TheLine() {
       {compact && opened ? (
         <Sheet
           id={opened.key}
+          there={there === opened.key}
           label={t.short(opened)}
           closing={closing}
           onClose={close}
@@ -604,8 +706,8 @@ export function TheLine() {
           head={
             <header
               className="ln-sheet-head ln-skin"
-              data-kind={opened.kind}
-              data-scope-theme={bright(opened) ? 'light' : undefined}
+              data-look={plan.look(opened)}
+              data-scope-theme={bright(plan.look(opened)) ? 'light' : undefined}
             >
               <i className="ln-cloth" />
               <i className="ln-grab" aria-hidden />
@@ -626,7 +728,7 @@ export function TheLine() {
                   <Name item={opened} />
                   {said ? null : (
                     <bdi className="ln-strip-wait">
-                      {waitText(opened, now, locale)}
+                      {waitText(opened, now, locale, t, plan)}
                     </bdi>
                   )}
                 </span>
@@ -651,6 +753,25 @@ export function TheLine() {
   );
 }
 
+/** A number that has bars of its own on the board wears their colour, and stands out from its words. */
+function Told({ look, children }: { look: Look | null; children: string }) {
+  if (!look) return children;
+  const [, n, rest] = /^([\d,]+)(.*)$/.exec(children) ?? [];
+  return (
+    <span className="ln-told">
+      <i className="ln-skin" data-look={look} aria-hidden />
+      {n ? (
+        <>
+          <b>{n}</b>
+          {rest}
+        </>
+      ) : (
+        children
+      )}
+    </span>
+  );
+}
+
 /** One thing waiting. It draws itself again only when it changes itself. */
 const RowOf = memo(function RowOf({
   item: i,
@@ -671,11 +792,14 @@ const RowOf = memo(function RowOf({
 }) {
   const { shell, locale } = useParts();
   const { t } = useLine();
+  const { plan } = usePriorities();
+  const look = plan.look(i);
+  const ahead = plan.ahead(i, now);
   const d = days(i, now);
   const label = t.short(i);
-  const wait = waitText(i, now, locale);
+  const wait = waitText(i, now, locale, t, plan);
   /* A full workspace is a pin at now. Since when, where that is recorded, is said in words. */
-  const bar = i.kind === 'capacity' ? null : d;
+  const bar = look === 'pin' ? null : d;
   const size = bar === null ? 0 : Math.max((1 - at(bar)) * past, 22);
   const words = needs(label, wait);
   /* Where time is narrow the seats note keeps its icon, then leaves: the card says it in full. */
@@ -688,7 +812,7 @@ const RowOf = memo(function RowOf({
   const room = words + note;
   /* Inside when it fits. Beside the bar when that fits. When neither quite does, wherever there is more room. */
   const inside = room < size || (room > past - size && size > past / 2);
-  const Icon = ICON[i.kind];
+  const Icon = plan.icons[i.kind]!;
   const name = (
     <span className="ln-name" aria-hidden={!compact || undefined}>
       {by === 'kind' ? (
@@ -698,6 +822,7 @@ const RowOf = memo(function RowOf({
           <Icon size={17} />
         </span>
       )}
+      {i.fresh ? <i className="ln-fresh-dot" aria-hidden /> : null}
       {by === 'kind' ? <Name item={i} hint /> : <span>{t.kinds[i.kind]}</span>}
     </span>
   );
@@ -717,7 +842,8 @@ const RowOf = memo(function RowOf({
   const common = {
     type: 'button' as const,
     'data-key': i.key,
-    'data-kind': i.kind,
+    'data-look': look,
+    'data-what': i.kind,
     'aria-haspopup': 'dialog' as const,
   };
   const seat = i.kind === 'capacity' ? i.seats[0] : undefined;
@@ -758,12 +884,17 @@ const RowOf = memo(function RowOf({
             {chip}
           </span>
           {cap ?? <bdi className="ln-wait">{wait}</bdi>}
+          {ahead.some((b) => b.n) ? (
+            <span className="ln-phone-ahead" dir="ltr" aria-hidden>
+              <Beads of={ahead} />
+            </span>
+          ) : null}
           {bar === null ? null : (
             <span className="ln-phone-track" dir="ltr" aria-hidden>
               <i
                 className="ln-fill ln-skin"
-                data-kind={i.kind}
-                data-scope-theme={bright(i) ? 'light' : undefined}
+                data-look={look}
+                data-scope-theme={bright(look) ? 'light' : undefined}
                 style={{ inlineSize: `${Math.max(3, (1 - at(bar)) * 100)}%` }}
               >
                 <i
@@ -787,8 +918,8 @@ const RowOf = memo(function RowOf({
                   <span
                     className="ln-fill ln-skin"
                     data-from
-                    data-kind={i.kind}
-                    data-scope-theme={bright(i) ? 'light' : undefined}
+                    data-look={look}
+                    data-scope-theme={bright(look) ? 'light' : undefined}
                     data-over={bar > FAR || undefined}
                     style={{ inlineSize: size }}
                   >
@@ -799,25 +930,46 @@ const RowOf = memo(function RowOf({
                 ))}
               <span className="sr-only" dir={shell.dir}>
                 <Name item={i} />
+                {i.fresh ? `. ${t.news(i.fresh)}` : null}
               </span>
             </button>
           </span>
           <span className="ln-future" dir="ltr" aria-hidden>
-            {i.kind === 'release' ? (
-              <i
-                style={
-                  {
-                    '--to': Math.min(0.9, (i.at - now) / DAY / 3),
-                  } as CSSProperties
-                }
-              />
-            ) : null}
+            <Beads of={ahead} />
           </span>
         </>
       )}
     </li>
   );
 });
+
+/** What is still to come, on the far side of now. Never a bar: nothing there has waited. */
+function Beads({ of }: { of: readonly Bead[] }) {
+  if (of.every((b) => b.n === undefined))
+    return of.map((b) => (
+      <i key={b.to} style={{ '--to': b.to } as CSSProperties} />
+    ));
+  const most = Math.max(...of.map((b) => b.n ?? 0));
+  const last = of.findLast((b) => b.n);
+  return (
+    <span
+      className="ln-beads"
+      style={{ '--to': last?.to ?? 0 } as CSSProperties}
+    >
+      {of.map((b) =>
+        b.n ? (
+          <b
+            key={b.to}
+            data-hot={b.hot || undefined}
+            style={
+              { '--at': b.to, '--d': Math.sqrt(b.n / most) } as CSSProperties
+            }
+          />
+        ) : null,
+      )}
+    </span>
+  );
+}
 
 /**
  * Inside a bar, each later arrival lies over the ones before it, like cards on a deck. You can see whether three
@@ -832,9 +984,20 @@ function Arrivals({
   past: number;
   size: number;
 }) {
-  if (!('rows' in item) || item.kind === 'payroll') return null;
+  const { now } = usePriorities();
+  const each =
+    'rows' in item
+      ? item.kind === 'payroll'
+        ? []
+        : item.rows.map((r) => r.days)
+      : 'spread' in item && item.spread
+        ? /* Everybody in it, not only the first few who came along. */
+          item.spread.flatMap((n, d) => (n ? [d + 0.5] : []))
+        : 'people' in item && item.kind !== 'smaller' && item.kind !== 'ending'
+          ? item.people.map((p) => (now - (p.at ?? now)) / DAY)
+          : [];
   /* The first to arrive is the bar itself. */
-  const all = [...new Set(item.rows.map((r) => r.days))]
+  const all = [...new Set(each)]
     .sort((a, b) => b - a)
     .slice(1)
     .map((d) => Math.round((1 - at(d)) * past));
@@ -848,6 +1011,53 @@ function Arrivals({
           <i key={x} className="ln-layer" style={{ width: x }} />
         ))}
     </>
+  );
+}
+
+/** The board shows a part of what waits: which part, how many, and everything again in one press. */
+function Only() {
+  const { t } = useLine();
+  const { find, news, items, all } = usePriorities();
+  const n = items.reduce((x, i) => x + countOf(i), 0);
+  if (!all || !find || find.failed || !n) return null;
+  return (
+    <p className="ln-only" role="status" data-slide="only">
+      {find.busy ? null : <span>{t.only(find.text, !!news?.on, n)}</span>}
+      <button
+        type="button"
+        className="ln-text"
+        onClick={() => {
+          find.set('');
+          news?.set(false);
+        }}
+      >
+        {t.showAll}
+      </button>
+    </p>
+  );
+}
+
+/** Looked for and not found. It says so on the board, and the way back is under it. */
+function Nobody() {
+  const { t } = useLine();
+  const { find, news } = usePriorities();
+  return (
+    <div className="ln-nobody" role="status">
+      <p>
+        {find?.failed ? t.findFailed : find?.text ? t.findNone : t.newsNone}
+      </p>
+      <button
+        type="button"
+        className="ln-second"
+        onClick={() => {
+          if (find?.failed) return find.set(find.text);
+          find?.set('');
+          news?.set(false);
+        }}
+      >
+        <span>{find?.failed ? t.retry : t.showAll}</span>
+      </button>
+    </div>
   );
 }
 
@@ -895,10 +1105,12 @@ function Snack({ onSeats }: { onSeats: (key: string) => void }) {
                 </bdi>
               ) : (
                 <>
-                  <b>{t.done(last.item.kind, last.n)}</b>{' '}
-                  <span>
-                    <Name item={last.item} />
-                  </span>
+                  <b>{last.says ?? t.done(last.item.kind, last.n)}</b>{' '}
+                  {last.alone ? null : (
+                    <span>
+                      <Name item={last.item} />
+                    </span>
+                  )}
                 </>
               )}
             </p>
@@ -930,8 +1142,9 @@ function Snack({ onSeats }: { onSeats: (key: string) => void }) {
 
 /* ------------------------------------------------------- quiet states */
 
-export function Bones() {
-  const { t } = useLine();
+/** Also drawn before there is any data, so it is told whose board it is. */
+export function Bones({ plan }: { plan: LinePlan }) {
+  const t = plan.words(useParts().locale);
   return (
     <main className="ln" aria-busy>
       <p className="sr-only" role="status">
@@ -951,7 +1164,7 @@ export function Bones() {
         <div className="ln-lines" aria-hidden dir="ltr">
           <b />
         </div>
-        {ORDER.slice(0, 5).map((k, n) => (
+        {plan.order.slice(0, 5).map((k, n) => (
           <div key={k} className="ln-group">
             <h2 className="ln-group-name">{t.kinds[k]}</h2>
             {Array.from({ length: n < 2 ? 2 : 1 }, (_, i) => (
@@ -980,9 +1193,9 @@ export function Bones() {
 /** The line is cut: we cannot see what is waiting. Says what is safe before asking for anything. */
 function Lost() {
   const { t } = useLine();
-  const { busy, retry } = usePriorities();
+  const { busy, retry, remember } = usePriorities();
   return (
-    <main className="ln">
+    <main className="ln" data-gym={remember || undefined}>
       <header className="ln-head">
         <Mark waits={[0.4, 0.4, 0.4]} />
         <div>
