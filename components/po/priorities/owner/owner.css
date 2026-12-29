@@ -554,3 +554,36 @@
 .ln-second.ln-more .ln-soft {
   font: var(--t-meta);
 }
+
+/* Somebody who comes back finds the card as it was. Nothing plays twice. */
+[data-there]
+  :is(
+    .ln-spread-days > span,
+    .ln-week button i,
+    .ln-week button :is(b, small)
+  ) {
+  animation: none;
+}
+
+@media (max-width: 1023px) {
+  .ln-commit-row > .ln-remind {
+    padding-inline: 12px;
+  }
+}
+/* Seven Arabic day names beside each other. */
+@media (max-width: 400px) {
+  .ln-week {
+    column-gap: 2px;
+  }
+  .ln-week :is(small, > p) {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+
+/* A gym may choose any colour. On a card or on its own tint, small words in it lean towards the text colour until they can be read. */
+.ln-text.ln-own,
+.ln-only > .ln-text,
+.ln[data-gym] .ln-fact-go:not([data-other]) {
+  color: color-mix(in oklab, var(--tint-text) 74%, var(--label));
+}

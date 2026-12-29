@@ -352,7 +352,11 @@ function Foot({
   return (
     <div className="ln-commit-row" data-flip>
       {n > 1 ? (
-        <Link href={hrefOf(item)} prefetch={false} className="ln-text ln-open">
+        <Link
+          href={hrefOf(item)}
+          prefetch={false}
+          className="ln-text ln-open ln-own"
+        >
           {t.goTo[item.kind]}
         </Link>
       ) : null}

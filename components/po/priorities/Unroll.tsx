@@ -107,6 +107,7 @@ export function Unroll({
   onAim,
   first,
   last,
+  there,
   children,
 }: {
   item: Item;
@@ -132,6 +133,8 @@ export function Unroll({
   onAim: (x: number, y: number) => void;
   first: boolean;
   last: boolean;
+  /** The reader comes back to it: it is simply there, as they left it. */
+  there?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLine();
@@ -139,6 +142,7 @@ export function Unroll({
   const look = usePriorities().plan.look(item);
   const rtl = shell.dir === 'rtl';
   const still = !!useReducedMotion();
+  const atOnce = useRef(there);
   const dialog = useRef<HTMLDialogElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
@@ -350,7 +354,7 @@ export function Unroll({
     const { open, shut } = settle(item.key, item.kind);
     lift(origin(item.key)?.closest<HTMLElement>('[data-key]') ?? null);
     mover.current ??= new Mover<Window>(shut, ['y', 'l', 'r', 'h']);
-    if (still) mover.current.jump(open, parts());
+    if (still || (atOnce.current && !step)) mover.current.jump(open, parts());
     else {
       if (step) fadeIn(panel.current!, 200);
       void mover.current.go(open, step ? MOVE : OPEN, parts());
@@ -497,6 +501,7 @@ export function Unroll({
     <dialog
       ref={dialog}
       className="ln-dialog"
+      data-there={there || undefined}
       aria-labelledby="ln-title"
       /* The browser lets a page keep a dialog open on Escape only once, so the key is answered before it gets there. */
       onKeyDown={(e) => {

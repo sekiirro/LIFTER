@@ -2418,7 +2418,7 @@
   appearance: none;
 }
 .ln-field input::placeholder {
-  color: var(--soft);
+  color: color-mix(in srgb, var(--label) 74%, transparent);
   opacity: 1;
 }
 .ln-field input::-webkit-search-cancel-button {
@@ -2471,7 +2471,7 @@
   padding-inline: 14px;
   border-radius: 14px;
   background: color-mix(in srgb, var(--label) 7%, transparent);
-  color: var(--soft);
+  color: color-mix(in srgb, var(--label) 74%, transparent);
   font: var(--t-button);
   white-space: nowrap;
   transition:
@@ -2528,9 +2528,15 @@
     color: var(--label);
   }
 }
-@media (max-width: 1240px) {
+@media (max-width: 1500px) {
   .ln-controls:has(> .ln-find) {
     flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  /* Beside the way of gathering, on one line: the kinds scroll when they do not fit. */
+  .ln-controls:has(> .ln-find) > .ln-seg:first-child {
+    flex: 1 1 0;
+    max-inline-size: max-content;
   }
   .ln-controls > .ln-find {
     order: -1;

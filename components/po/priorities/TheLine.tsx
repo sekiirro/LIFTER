@@ -119,6 +119,8 @@ export function TheLine() {
   );
   const [seen, setSeen] = useState(asked);
   const [closing, setClosing] = useState(false);
+  /* The card the reader left through, until it is closed or another one is chosen. */
+  const [there, setThere] = useState(() => data.back?.key ?? null);
   if (seen !== asked) {
     setSeen(asked);
     setOpen(asked);
@@ -257,6 +259,7 @@ export function TheLine() {
       window.addEventListener('pointermove', moved);
     }
     setOpen(null);
+    setThere(null);
     setClosing(false);
     /* The address no longer names what is closed, so the same item can be asked for again. */
     if (named) forget('item');
@@ -427,6 +430,7 @@ export function TheLine() {
     <main
       ref={page}
       className="ln"
+      data-gym={data.remember || undefined}
       style={{ '--past': `${past}px` } as CSSProperties}
       data-ready={past > 0 || undefined}
     >
@@ -678,7 +682,12 @@ export function TheLine() {
             });
             if (row) show(row.dataset.row!);
           }}
-          onStep={(n) => line[place + n] && show(line[place + n]!.key)}
+          onStep={(n) => {
+            if (!line[place + n]) return;
+            setThere(null);
+            show(line[place + n]!.key);
+          }}
+          there={there === opened.key}
         >
           <Card item={opened} />
         </Unroll>
@@ -686,6 +695,7 @@ export function TheLine() {
       {compact && opened ? (
         <Sheet
           id={opened.key}
+          there={there === opened.key}
           label={t.short(opened)}
           closing={closing}
           onClose={close}

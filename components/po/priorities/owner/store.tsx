@@ -84,6 +84,27 @@ export const forgetPlaces = () => stood.clear();
 
 const peopleIn = (i: Item): readonly { id: string; name: string }[] =>
   'rows' in i ? i.rows : 'people' in i && i.kind !== 'smaller' ? i.people : [];
+/**
+ * What came with the page may already lack the person: one of the first few leaves them only by being settled. Then it is
+ * said with the first picture, and nothing moves later. Further down only a new answer can tell.
+ */
+function doneIn(
+  first: Board | null | undefined,
+  from: Stood,
+): Priorities['back'] {
+  const row = first?.rows.find((r) => r.key === from.key);
+  if (!row) return null;
+  const here = new Set(peopleIn(row).map((p) => p.id));
+  const at = from.order.indexOf(from.id);
+  if (here.has(from.id) || at >= FIRST || at < 0) return null;
+  return {
+    key: row.key,
+    id:
+      from.order.slice(at + 1).find((id) => here.has(id)) ??
+      from.order.slice(0, at).findLast((id) => here.has(id)),
+    settled: from.name,
+  };
+}
 /** Everybody of a row who is here, as they stand in its card. */
 function inOrder(row: Item, shelf: Shelf) {
   const all = new Map<string, { id: string; at?: number | null }>();
@@ -149,8 +170,8 @@ export function OwnerBoard({
   );
   const [stale, setStale] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [back, setBack] = useState<Priorities['back']>(
-    place ? { key: place.key, id: place.id } : null,
+  const [back, setBack] = useState<Priorities['back']>(() =>
+    place ? (doneIn(first, place) ?? { key: place.key, id: place.id }) : null,
   );
   const [last, setLast] = useState<Done | null>(null);
   /* Everything past the first few, by row and part. Emptied with every new question. */
