@@ -440,7 +440,6 @@ export function Facts({
             </button>
           ) : null}
         </div>
-        {solid ? <small className="pi-once">{t.onceOnly}</small> : null}
       </div>
     </div>
   );

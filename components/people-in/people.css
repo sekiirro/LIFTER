@@ -809,12 +809,6 @@
   color: var(--word);
   font: var(--t-label);
 }
-.pi-once {
-  grid-column: 2 / -1;
-  margin-block: -12px 12px;
-  color: var(--soft);
-  font: var(--t-help);
-}
 .pi-more {
   display: inline-flex;
   align-items: center;
@@ -1481,10 +1475,6 @@
   }
   .pi-after {
     padding-block-end: 28px;
-  }
-  .pi-once {
-    grid-column: 1 / -1;
-    margin-block: 0 6px;
   }
   .pi-file {
     padding: 18px 18px 0;
