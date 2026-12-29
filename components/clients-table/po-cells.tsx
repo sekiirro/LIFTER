@@ -11,6 +11,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import Link from 'next/link';
+import { Fragment } from 'react';
 import type { ClientDirectoryRow } from '../../lib/client-directory/directory-v2';
 import type { Locale } from '../../lib/design/preferences';
 import { numberingLocale } from '../../lib/i18n/format';
@@ -224,14 +225,24 @@ export function PoTerm({
           </>
         ) : (
           w.map((k, i) => (
-            <Disc
-              key={i}
-              s={k.s}
-              part={k.part}
-              size={size}
-              x={step * (i + 0.5)}
-              y={H - 9.5}
-            />
+            <Fragment key={i}>
+              {/* Late is a ring here as on the clock beside it: a shape, since a gym's own colour can be close to red. */}
+              {k.s === 'late' ? (
+                <circle
+                  cx={step * (i + 0.5)}
+                  cy={H - 9.5}
+                  r={size / 2 + 2.6}
+                  className="tw-late"
+                />
+              ) : null}
+              <Disc
+                s={k.s}
+                part={k.part}
+                size={size}
+                x={step * (i + 0.5)}
+                y={H - 9.5}
+              />
+            </Fragment>
           ))
         )}
       </svg>

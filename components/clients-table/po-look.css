@@ -543,14 +543,23 @@
 .cx-title .tw-key [data-k='low'] i {
   background: var(--disc-b);
 }
-/* Chosen is the gym's colour, whatever state the person is in. */
-.ct-po .ct-body .ct-row[data-life][data-selected='true'] {
+/* Under the pointer or the focus a row gets lighter and nothing else: a colour there would read as a state. */
+.ct-po .ct-body .ct-row[data-life]:is(:hover, :focus-within, [data-back]) {
   background-image: none;
-  --ct-row-bg: color-mix(
-    in srgb,
-    var(--tint-fill) 13%,
-    var(--bg-grouped-secondary)
-  );
+}
+/* Chosen: the tick and an edge in the gym's colour on a quiet surface. A whole row in it could pass for a warning. */
+.ct-po .ct-body .ct-row[data-life][data-selected='true'] {
+  --ct-row-bg: color-mix(in srgb, var(--label) 7%, var(--bg-grouped-secondary));
+  background-image: none;
+  box-shadow: inset 3px 0 0 var(--tint-fill);
+}
+[dir='rtl'] .ct-po .ct-body .ct-row[data-life][data-selected='true'] {
+  box-shadow: inset -3px 0 0 var(--tint-fill);
+}
+.tw-late {
+  fill: none;
+  stroke: var(--sys-red);
+  stroke-width: 1.75;
 }
 .ct-po .ct-chip-x:hover {
   background: color-mix(in srgb, var(--tint-fill) 18%, transparent);
@@ -699,8 +708,8 @@
   color: var(--label-2-solid);
   cursor: pointer;
 }
-.cx-order {
-  display: none;
+.cx-order::before {
+  content: '· ';
 }
 .cx-title > span {
   background: linear-gradient(
@@ -732,6 +741,9 @@
   }
   .cx-order {
     display: block;
+  }
+  .cx-order::before {
+    content: none;
   }
   .cx-title p {
     min-block-size: 2lh;

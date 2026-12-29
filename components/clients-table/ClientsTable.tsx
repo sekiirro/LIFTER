@@ -966,7 +966,7 @@ function Row({
       layout={look.po && !reduced ? 'position' : false}
       transition={
         look.po
-          ? { layout: { type: 'spring', bounce: 0, duration: 0.45 } }
+          ? { layout: { type: 'spring', bounce: 0, duration: 0.3 } }
           : allowRowIntro
             ? undefined
             : { duration: 0 }
@@ -1236,7 +1236,9 @@ export function ClientsTable({
       typeof window !== 'undefined' &&
       !!sessionStorage.getItem('clients:last'),
   );
-  const allowRowIntro = hydrated && reducedMotion === false && !returning;
+  /* The owners' list is opened all day long: its rows are simply there. */
+  const allowRowIntro =
+    look !== 'po' && hydrated && reducedMotion === false && !returning;
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
   const [rows, setRows] = useState(initialRows);
   useEffect(() => {
@@ -2496,6 +2498,7 @@ export function ClientsTable({
           />
           <SelectionBar
             wide={look === 'po'}
+            allLabel={fmt(displayTotal)}
             plansLabel={
               look === 'po'
                 ? locale === 'ar'

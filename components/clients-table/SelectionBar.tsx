@@ -27,6 +27,7 @@ export function SelectionBar({
   plansLabel,
   selectingAll,
   wide = false,
+  allLabel = '',
   onSelectAll,
   onClear,
   onExport,
@@ -43,6 +44,8 @@ export function SelectionBar({
   selectingAll: boolean;
   /** One row over the whole width of a phone, above whatever the frame keeps at the bottom. */
   wide?: boolean;
+  /** How many "all" are. */
+  allLabel?: string;
   onSelectAll: () => void;
   onClear: () => void;
   onExport: (kind: ExportKind, format: ExportFormat) => void;
@@ -99,7 +102,9 @@ export function SelectionBar({
                         {copy.bar.selectAllMatching}
                       </span>
                       <span className="ct-bar-short" aria-hidden="true">
-                        {dir === 'rtl' ? 'اختار الكل' : 'Select all'}
+                        {dir === 'rtl'
+                          ? `اختار الـ${allLabel}`
+                          : `Select all ${allLabel}`}
                       </span>
                     </>
                   ) : (

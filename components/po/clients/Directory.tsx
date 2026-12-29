@@ -56,9 +56,9 @@ export const FIRST_LOOK: ClientTablePreferencesShape = {
   columns: (
     [
       ['name', 306],
+      ['urgency', 216],
       ['status', 172],
       ['expiry', 480],
-      ['urgency', 200],
       ['trainer', 210],
       ['package', 200],
       ['workspace', 168],
