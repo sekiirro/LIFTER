@@ -19,7 +19,7 @@ function phone(kb = 0, card = false) {
     }),
   });
   vi.spyOn(document, 'querySelector').mockImplementation(
-    (q) => (q === '.dk-ph-top' ? el(q) : null) as never,
+    (q) => (q === '.dk-ph-top' || q === '.dk-ph-tabs' ? el(q) : null) as never,
   );
   vi.spyOn(document, 'querySelectorAll').mockImplementation(
     () =>
@@ -65,7 +65,18 @@ describe('what was opened on a phone stays in reach', () => {
     expect(moved(-12, 388)).toBe(0);
   });
   /* A form whose end is under the edge: a computer, a tablet, a phone, all the same. */
+  let grow = () => {};
   const opened = () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(told: () => void) {
+          grow = told;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
     const at = { top: 500, bottom: 700 },
       by = vi.fn((x: { top: number }) => {
         at.top -= x.top;
@@ -76,6 +87,9 @@ describe('what was opened on a phone stays in reach', () => {
       current: {
         getBoundingClientRect: () => ({ ...at }),
         contains: () => true,
+        get offsetHeight() {
+          return at.bottom - at.top;
+        },
       } as unknown as HTMLElement,
     };
     return { at, by, ref };
@@ -100,17 +114,26 @@ describe('what was opened on a phone stays in reach', () => {
     cleanup();
     vi.useRealTimers();
   });
-  it('leaves the page to whoever scrolls by hand', () => {
+  it('follows a note that grows, and leaves the page to whoever scrolls by hand', () => {
     vi.useFakeTimers();
     phone();
     const { at, by, ref } = opened();
     renderHook(() => useReach(ref, true));
     vi.advanceTimersByTime(50);
     expect(by).toHaveBeenCalledTimes(1);
+    /* The note grew by a line: exactly that line. */
+    at.bottom += 26;
+    grow();
+    expect(by).toHaveBeenCalledTimes(2);
+    expect(by.mock.calls[1]![0].top).toBe(26);
+    /* The same height again is no growth. */
+    grow();
+    expect(by).toHaveBeenCalledTimes(2);
     window.dispatchEvent(new Event('wheel'));
-    at.bottom = 900;
+    at.bottom += 200;
+    grow();
     vi.advanceTimersByTime(1000);
-    expect(by).toHaveBeenCalledTimes(1);
+    expect(by).toHaveBeenCalledTimes(2);
     cleanup();
     vi.useRealTimers();
   });
