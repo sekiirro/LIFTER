@@ -73,6 +73,12 @@ const more = {
     asked: (d: string) => `Asked ${d}`,
     signed: (d: string) => `Signed up ${d}`,
     halves: { workout: 'Workout', nutrition: 'Nutrition' },
+    missing: {
+      both: 'Both are missing',
+      workout: 'Workout is missing',
+      nutrition: 'Nutrition is missing',
+    },
+    settled: (who: string) => `\u2068${who}\u2069 is settled`,
     out: 'delivered',
     not: 'missing',
     unsentWhy:
@@ -121,6 +127,12 @@ const more = {
     asked: (d: string) => `اتطلب ${d}`,
     signed: (d: string) => `سجّل ${d}`,
     halves: { workout: 'التمرين', nutrition: 'الأكل' },
+    missing: {
+      both: 'الاتنين لسه',
+      workout: 'التمرين لسه',
+      nutrition: 'الأكل لسه',
+    },
+    settled: (who: string) => `\u2068${who}\u2069 خلصت من القايمة`,
     out: 'اتسلّم',
     not: 'لسه',
     unsentWhy: 'الدور على العملاء: لسه ما بعتوش متابعة الأسبوع ده.',

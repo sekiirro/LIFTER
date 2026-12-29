@@ -96,7 +96,9 @@ export function TheLine() {
   const [only, setOnly] = useState<Kind | 'all'>('all');
   const [by, setBy] = useState<By>(plan.by);
   const [wide, setWide] = useState<ReadonlySet<string>>(new Set());
-  const [open, setOpen] = useState<string | null>(asked);
+  const [open, setOpen] = useState<string | null>(
+    asked ?? data.back?.key ?? null,
+  );
   const [seen, setSeen] = useState(asked);
   const [closing, setClosing] = useState(false);
   if (seen !== asked) {
@@ -133,7 +135,7 @@ export function TheLine() {
     return () => seen.disconnect();
   }, [ready, compact]);
   /* The bars grow out of now once, when the page first has them. */
-  const [entering, setEntering] = useState(!asked);
+  const [entering, setEntering] = useState(!open);
   useEffect(() => {
     if (!ready || !entering) return;
     const id = setTimeout(() => setEntering(false), 1000);
@@ -676,6 +678,7 @@ const RowOf = memo(function RowOf({
   const { t } = useLine();
   const { plan } = usePriorities();
   const look = plan.look(i);
+  const ahead = plan.ahead(i, now);
   const d = days(i, now);
   const label = t.short(i);
   const wait = waitText(i, now, locale, t, plan);
@@ -764,9 +767,9 @@ const RowOf = memo(function RowOf({
             {chip}
           </span>
           {cap ?? <bdi className="ln-wait">{wait}</bdi>}
-          {look === 'ahead' ? (
+          {ahead.some((b) => b.n) ? (
             <span className="ln-phone-ahead" dir="ltr" aria-hidden>
-              <Beads of={plan.ahead(i, now)} />
+              <Beads of={ahead} />
             </span>
           ) : null}
           {bar === null ? null : (
@@ -814,7 +817,7 @@ const RowOf = memo(function RowOf({
             </button>
           </span>
           <span className="ln-future" dir="ltr" aria-hidden>
-            <Beads of={plan.ahead(i, now)} />
+            <Beads of={ahead} />
           </span>
         </>
       )}
@@ -934,7 +937,7 @@ function Snack({ onSeats }: { onSeats: (key: string) => void }) {
                 </bdi>
               ) : (
                 <>
-                  <b>{t.done(last.item.kind, last.n)}</b>{' '}
+                  <b>{last.says ?? t.done(last.item.kind, last.n)}</b>{' '}
                   <span>
                     <Name item={last.item} />
                   </span>

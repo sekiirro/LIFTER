@@ -29,6 +29,8 @@ export type Done = {
   /** Only a seat limit can really be put back. */
   undo?: () => void;
   missed?: Missed;
+  /** In place of the usual words, for something that was settled elsewhere. */
+  says?: string;
 };
 export type Priorities = {
   plan: LinePlan;
@@ -52,6 +54,10 @@ export type Priorities = {
   /** The owner has looked at it. */
   seen: (key: string) => void;
   hrefOf: (item: Item) => string;
+  /** Somebody goes to a record from here. The place is kept for the way back. */
+  leave?: (item: Item, person: { id: string; name: string }) => void;
+  /** Where the reader stood before a record took them away. */
+  back?: { key: string; id?: string } | null;
   /** Finds a person in everything that waits. Left out where there is nothing to find. */
   find?: { text: string; set: (text: string) => void; busy: boolean };
 };

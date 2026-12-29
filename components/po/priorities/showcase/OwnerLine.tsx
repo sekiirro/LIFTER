@@ -1,12 +1,17 @@
 'use client';
 
 /** The Line of a workspace owner as the product runs it, on invented data. */
+import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useDeckPage } from '../../deck/context';
 import { PrioritiesContext, type Priorities } from '../context';
 import { planFor } from '../owner/ownerPlan';
 import { TheLine } from '../TheLine';
+import { TreatmentContext } from '../owner/cards';
+import { ownerWords } from '../owner/words';
+import { countOf, type Item } from '../model';
 import { sampleFor, type Scene } from './ownerSamples';
+import { kept } from './place';
 
 export function OwnerLine({ scene, base }: { scene: Scene; base: string }) {
   const { ws } = useDeckPage();
@@ -28,10 +33,39 @@ function Board({
   );
   const [bad, setBad] = useState(scene === 'part');
   const [busy, setBusy] = useState(false);
-  const { items, coaches } = useMemo(
-    () => sampleFor(ws, scene, now, base),
-    [ws, scene, now, base],
-  );
+  const { locale } = useDeckPage();
+  const treatment = useSearchParams().get('cards');
+  const [sample] = useState(() => {
+    const all = sampleFor(ws, scene, now, base);
+    const { done, stood } = kept(ws);
+    kept(ws).stood = null;
+    const items = all.items.flatMap((i) => without(i, done));
+    /* Whoever stood on somebody who is settled now stands on the next one in that row. */
+    const row = stood && items.find((i) => i.key === stood.key);
+    const list = row ? peopleOf(row) : [];
+    const same = list.find((p) => p.id === stood?.id);
+    const back = row
+      ? {
+          key: row.key,
+          id: (same ?? list[Math.min(stood.at, list.length - 1)])?.id,
+        }
+      : null;
+    return {
+      ...all,
+      items,
+      back,
+      gone: stood && !same ? stood : null,
+      was: all.items,
+    };
+  });
+  const { items, coaches, back } = sample;
+  const [last, setLast] = useState<Priorities['last']>(() => {
+    const { gone } = sample;
+    const item = gone && sample.was.find((i) => i.key === gone.key);
+    return item
+      ? { id: 1, item, n: 1, says: ownerWords(locale).settled(gone.name) }
+      : null;
+  });
   const plan = useMemo(() => planFor(coaches), [coaches]);
   const again = async () => {
     setBusy(true);
@@ -47,8 +81,18 @@ function Board({
     stale,
     busy,
     items,
-    last: null,
-    dismiss: () => {},
+    last,
+    back,
+    leave: (item, p) => {
+      const list = peopleOf(item);
+      kept(ws).stood = {
+        key: item.key,
+        id: p.id,
+        name: p.name,
+        at: list.findIndex((x) => x.id === p.id),
+      };
+    },
+    dismiss: () => setLast(null),
     retry: () => void again(),
     rowsFailed: (key) => bad && key === 'checkin:c0',
     retryRows: async () => {
@@ -59,8 +103,53 @@ function Board({
     hrefOf: (i) => `${base}/list?workspace=${ws}&kind=${i.kind}&who=${i.ws}`,
   };
   return (
-    <PrioritiesContext value={page}>
-      <TheLine />
-    </PrioritiesContext>
+    <TreatmentContext
+      value={treatment === 'b' || treatment === 'c' ? treatment : 'a'}
+    >
+      <PrioritiesContext value={page}>
+        <TheLine />
+      </PrioritiesContext>
+    </TreatmentContext>
   );
 }
+
+function without(i: Item, done: ReadonlySet<string>): Item[] {
+  const cut = <T extends { id: string }>(list: T[]) =>
+    list.filter((p) => !done.has(p.id));
+  if ('rows' in i) {
+    const rows = cut(i.rows);
+    const n = countOf(i) - (i.rows.length - rows.length);
+    return n
+      ? [
+          {
+            ...i,
+            rows,
+            n,
+            since: Date.now() - (rows[0]?.days ?? 0) * 86_400_000,
+          },
+        ]
+      : [];
+  }
+  if ('people' in i && i.kind !== 'smaller') {
+    const people = cut(i.people);
+    const n = i.n - (i.people.length - people.length);
+    return n
+      ? [
+          {
+            ...i,
+            people,
+            n,
+            since: i.kind === 'ending' ? null : (people[0]?.at ?? i.since),
+          } as Item,
+        ]
+      : [];
+  }
+  return [i];
+}
+
+const peopleOf = (i: Item): readonly { id: string; name: string }[] =>
+  'rows' in i
+    ? i.rows
+    : 'people' in i && i.kind !== 'smaller'
+      ? i.people
+      : [];
