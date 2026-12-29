@@ -123,6 +123,11 @@ test('opening a card reads it, settles nothing, and the bell agrees', async ({
   await row.click();
   const shown = await people(page).count();
   expect(shown).toBeGreaterThan(0);
+  /* One spelling of an amount and one of a person, here and in the frame. */
+  expect(await card(page).innerText()).not.toMatch(/\d\.00\b/);
+  expect(await line(page).locator('[data-you]').first().textContent()).toBe(
+    await page.locator('.dk-avatar').first().textContent(),
+  );
   await expect.poll(() => unread(page)).toBeLessThan(before);
   await page.keyboard.press('Escape');
   await expect(card(page)).toHaveCount(0);
