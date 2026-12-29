@@ -210,7 +210,7 @@ function makePort(boot: Boot, person: string) {
     if (Object.keys(back).length) set({ kept: back, rows });
   };
   if (boot && shelf.waits())
-    void shelf.ready(8_000).then((open) => open && bringBack());
+    void shelf.ready().then((open) => open && bringBack());
 
   const shelter = (r: Row) =>
     shelf.write(r.id, { ...r, revision: base.get(r.id) ?? 0 });

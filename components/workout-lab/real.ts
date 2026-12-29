@@ -450,6 +450,7 @@ export function openLive(
         });
     },
     async publish() {
+      if (!stillHere()) return { why: 'permission' };
       const plan = lab.get().planId;
       const saved = await sync.flush();
       const id = sync.realOf(plan),
@@ -486,6 +487,7 @@ export function openLive(
       };
     },
     keepMine() {
+      if (!stillHere()) return;
       const s = lab.get(),
         id = `p-${Date.now()}`;
       tongues.set(id, speaks(s.planId));

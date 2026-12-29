@@ -3,7 +3,7 @@
  * go. A place they may no longer work in, or that is gone, has nothing to give back: that copy goes too.
  */
 import { openShelf, type DraftPlace } from './drafts';
-import { attempt, oldCopiesOf } from './here';
+import { attempt, isHere, oldCopiesOf } from './here';
 
 type Found = { place: DraftPlace; id: string };
 /** Null: not theirs any more. Undefined: nobody answered, so it is asked again next time. */
@@ -62,13 +62,17 @@ export async function protectOldCopies(person: string) {
     const text = attempt(() => window.localStorage.getItem(key));
     const value = text ? attempt(() => JSON.parse(text) as unknown) : null;
     const found = value ? await placeOf(person, key) : null;
+    // Signed out while it was asked: what is readable is gone already, and the browser is somebody else's.
+    if (!isHere(person)) return;
     if (found === undefined) continue;
     if (found) {
       const shelf = openShelf(person, found.place);
       const open = await shelf.ready(12_000);
       // Written again meanwhile by a tab with the page of before: the next load takes that one.
       const same = attempt(() => window.localStorage.getItem(key)) === text;
-      const safe = open && same && shelf.write(found.id, value);
+      // An encrypted copy of the same thing is always newer than a readable one.
+      const safe =
+        open && same && (shelf.waits(found.id) || shelf.write(found.id, value));
       const denied = !open && shelf.denied();
       shelf.close();
       if (!safe && !denied) continue;

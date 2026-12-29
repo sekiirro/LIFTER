@@ -242,6 +242,7 @@ export function openTemplate(
       return { v: r.version, id: `${r.id}:${r.version}` };
     },
     keepMine() {
+      if (!stillHere()) return;
       const s = lab.get();
       void writeWorkoutLabTemplate({
         workspaceId,

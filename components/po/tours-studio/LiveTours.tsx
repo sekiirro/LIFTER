@@ -25,7 +25,7 @@ function ownShelf(person: string): Keeping {
   const seen = new Set<string>();
   return {
     open: !shelf.waits(),
-    ready: shelf.ready(8_000),
+    ready: shelf.ready(),
     read: () => {
       const kept: Kept = {};
       for (const id of shelf.ids()) {

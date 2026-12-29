@@ -1567,7 +1567,7 @@ export function createLab(given: LabInit) {
       }
     };
     if (place && own.waits(place))
-      void own.ready(8_000).then((open) => {
+      void own.ready().then((open) => {
         if (open && alive && shelf === own) bringBack();
       });
     const online = () => {

@@ -857,8 +857,9 @@ export function ExerciseLab({
         made.lab.restore();
         setLab(made.lab);
       };
-      /* Unsaved work of before is locked, and its key takes a moment. Nothing else waits for that. */
-      if (shelf.waits()) void shelf.ready(5_000).then(open);
+      /* Unsaved work of before is locked, and its key takes a moment. Opened without it, the coach would write over the
+         older version. Nothing else waits for that. */
+      if (shelf.waits()) void shelf.ready(20_000).then(open);
       else open();
       return () => {
         left = true;

@@ -20,6 +20,16 @@ async function tab() {
   open.push(here.depart);
   return { ...here, ...drafts };
 }
+/** A tab that leaves stops every question of the page for good. Here the page is shared by all tests. */
+const leavesQuietly = () => {
+  const add = window.addEventListener.bind(window);
+  vi.spyOn(window, 'addEventListener').mockImplementation(((
+    type: string,
+    ...rest: [EventListener]
+  ) => {
+    if (type !== 'beforeunload') add(type, ...rest);
+  }) as typeof window.addEventListener);
+};
 const gives = (n: number) => async () => key(n);
 const everything = () =>
   Object.entries({ ...window.localStorage })
@@ -267,6 +277,58 @@ describe('who the browser belongs to', () => {
     other.arrive(A);
     other.depart();
     expect(stillHere()).toBe(false);
+  });
+
+  it('clears the other tab as well when one tab signs out', async () => {
+    leavesQuietly();
+    const one = await tab();
+    one.arrive(A);
+    const ss = window.sessionStorage;
+    ss.setItem(`clients:drafts:${A}`, '{"n":"half a note"}');
+    ss.setItem('lifter-client-notes-pending-create:v1:w:c', '{"text":"x"}');
+    // As the other tab writes it, and the browser tells this one.
+    window.localStorage.setItem('lifter.drafts.here', '-');
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'lifter.drafts.here' }),
+    );
+    expect(Object.keys(ss)).toEqual(['lifter.drafts.tab']);
+    expect(one.stillHere()).toBe(false);
+  });
+
+  it('hears of it without storage too', async () => {
+    leavesQuietly();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('off', 'SecurityError');
+    });
+    const one = await tab();
+    const two = await tab();
+    one.arrive(A);
+    two.arrive(A);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(one.stillHere()).toBe(true);
+    two.depart();
+    await vi.waitFor(() => expect(one.stillHere()).toBe(false));
+  });
+
+  it('does not take the browser back for somebody who left while an old copy was being encrypted', async () => {
+    window.localStorage.setItem(`lifter.nx.backup.${A}.p1`, '{"mine":1}');
+    const one = await tab();
+    const old = await import('../../lib/device/old-drafts');
+    one.arrive(A);
+    let answer: (r: Response) => void = () => undefined;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>((r) => (answer = r))),
+    );
+    const busy = old.protectOldCopies(A);
+    one.depart();
+    one.arrive(B);
+    answer(Response.json({ place: { ...PLACE } }));
+    await busy;
+    expect(window.localStorage.getItem('lifter.drafts.here')).toBe(B);
+    expect(one.stillHere()).toBe(true);
+    expect(copies()).toHaveLength(0);
+    vi.unstubAllGlobals();
   });
 
   it('goes on when the browser keeps nothing at all', async () => {

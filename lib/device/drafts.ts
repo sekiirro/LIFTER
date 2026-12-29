@@ -150,7 +150,10 @@ export function openShelf(
     clearTimeout(timer);
     if (closed || key || refused) return;
     const got = await ask(place);
-    if (closed) return;
+    if (closed) {
+      if (got instanceof Uint8Array) got.fill(0);
+      return;
+    }
     if (got === 'refused') {
       refused = true;
       tell(false);
@@ -193,12 +196,14 @@ export function openShelf(
     /** Something kept here, for one item or for any. It says nothing about whether it can be opened. */
     waits: (id?: string) =>
       !closed && inStore(id === undefined ? base : of(id)).length > 0,
-    /** Resolves when the key is here or will not come. After `ms` the page goes on without it. */
-    ready: (ms: number) =>
-      Promise.race([
-        opened,
-        new Promise<boolean>((resolve) => setTimeout(resolve, ms, false)),
-      ]),
+    /** Resolves when the key is here or will not come. With `ms` the page goes on without it after that long. */
+    ready: (ms?: number) =>
+      ms === undefined
+        ? opened
+        : Promise.race([
+            opened,
+            new Promise<boolean>((resolve) => setTimeout(resolve, ms, false)),
+          ]),
     ids: () => [
       ...new Set(
         inStore(base).map((name) =>

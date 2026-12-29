@@ -14,10 +14,11 @@ const CHANNEL = 'lifter.drafts';
 /** Older copies anyone could read. The first group says whose they are, the second does not. */
 const OLD_OWN = ['lifter.nx.backup.', 'lifter.ec.kept.', 'lifter.ec.template.'];
 const OLD_NOBODY = ['lifter:releases:kept', 'lifter.tours.unsent'];
-/** In this tab only. The first two stand under a person's id, the last under nobody's. */
+/** In this tab only. The first two stand under a person's id, the others do not. */
 const NOTES = 'clients:drafts:';
 const CALC = 'lifter.nx.calc.';
 const HELD = 'lifter.workspaces.held';
+const PENDING_NOTES = 'lifter-client-notes-pending-create:v1:';
 
 export const attempt = <T>(run: () => T): T | null => {
   try {
@@ -49,6 +50,9 @@ export const watch = (ask: () => Standing) => {
   return () => void watchers.delete(ask);
 };
 
+/** Whether this person is still the one here, after something that took a while. */
+export const isHere = (id: string) => person === id && stillHere();
+
 const here = () => attempt(() => window.localStorage.getItem(HERE));
 /** False once somebody else is signed in, or nobody. Then nothing of this tab may be kept or saved any more. */
 export function stillHere(): boolean {
@@ -69,6 +73,7 @@ function lost() {
   if (gone || !person) return;
   gone = true;
   closeAll();
+  dropTab(() => true, true);
   window.addEventListener(
     'beforeunload',
     (event) => event.stopImmediatePropagation(),
@@ -78,12 +83,13 @@ function lost() {
   window.location.replace('/');
 }
 
-function dropTab(whose: (id: string) => boolean, held: boolean) {
+/** `rest`: also what does not say whose it is. */
+function dropTab(whose: (id: string) => boolean, rest: boolean) {
   for (const key of names(window.sessionStorage))
     if (
       (key.startsWith(NOTES) && whose(key.slice(NOTES.length))) ||
       (key.startsWith(CALC) && whose(key.slice(CALC.length).split('.')[0]!)) ||
-      (key === HELD && held)
+      ((key === HELD || key.startsWith(PENDING_NOTES)) && rest)
     )
       attempt(() => window.sessionStorage.removeItem(key));
 }
@@ -101,6 +107,15 @@ function dropOld(whose: (id: string) => boolean) {
       attempt(() => window.localStorage.removeItem(key));
   }
 }
+
+/** Says it to the other tabs directly too: a browser that stores nothing sends no word of a change. */
+const me = Math.random().toString(36).slice(2);
+const tellTabs = (news: { left: string } | { came: string }) =>
+  attempt(() => {
+    const channel = new BroadcastChannel(CHANNEL);
+    channel.postMessage({ ...news, from: me });
+    channel.close();
+  });
 
 /** Another tab asks whether a sign-out would lose something here. */
 function answer(channel: BroadcastChannel, id: unknown) {
@@ -120,7 +135,9 @@ function listen() {
   attempt(() => {
     const channel = new BroadcastChannel(CHANNEL);
     channel.onmessage = ({ data }) => {
-      if (data?.ask && data.who === person) answer(channel, data.ask);
+      if (!person || !data || data.from === me) return;
+      if (data.ask && data.who === person) answer(channel, data.ask);
+      if (data.left === person || (data.came && data.came !== person)) lost();
     };
   });
 }
@@ -146,6 +163,7 @@ export function arrive(id: string): boolean {
     tab ? tab !== id : before !== null && before !== id && before !== NOBODY,
   );
   dropOld((whose) => whose !== id);
+  tellTabs({ came: id });
   return true;
 }
 
@@ -153,6 +171,7 @@ export function arrive(id: string): boolean {
 export function depart() {
   if (typeof window === 'undefined') return;
   closeAll();
+  if (person) tellTabs({ left: person });
   person = null;
   attempt(() => window.localStorage.setItem(HERE, NOBODY));
   attempt(() => window.sessionStorage.removeItem(TAB));
