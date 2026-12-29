@@ -392,7 +392,7 @@
   min-block-size: 48px;
   padding: 5px 6px 6px;
   border-radius: 0 0 var(--radius-md) var(--radius-md);
-  text-align: left;
+  justify-items: start;
   transition: background-color 150ms ease-out;
 }
 .ln-spread-zones button + button::before {
@@ -410,7 +410,6 @@
 .ln-spread-zones span {
   color: var(--soft);
   font: var(--t-meta);
-  text-align: left;
 }
 .ln-spread-zones button:disabled {
   opacity: 0.5;
