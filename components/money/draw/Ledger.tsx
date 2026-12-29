@@ -16,7 +16,7 @@ import { Besides, Entry, KINDS, Owing, Parts, sumsText } from './Owed';
 import { Row } from './Pays';
 import { useDesk } from './Desk';
 import { Mark, Marker, useAddress, useRoom } from './bits';
-import './ledger.css';
+import '../css';
 
 /** What came in, cut the way the month is. */
 function Came({ w, s }: { w: Words; s: Sums }) {

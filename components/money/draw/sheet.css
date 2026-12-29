@@ -493,6 +493,9 @@ button.cl-row:hover {
   border-radius: var(--radius-xl);
   background: var(--quiet);
 }
+.cl-now[data-out] {
+  color: var(--soft);
+}
 .cl-now b {
   font: 700 22px/28px var(--font-sans);
 }

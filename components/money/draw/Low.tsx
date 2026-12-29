@@ -26,7 +26,7 @@ import { percent, whole, type Words } from '../words';
 import { Sign } from './bits';
 import { Payments } from './Pays';
 import type { Cut } from './pieces';
-import './low.css';
+import '../css';
 
 const ORDER: Record<Cut, number> = { whole: 0, packs: 1, days: 2 };
 const signed = (n: number) =>

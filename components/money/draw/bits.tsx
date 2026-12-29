@@ -16,9 +16,9 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { Money } from '../model';
-import type { Words } from '../words';
-import '../money.css';
+import { sumsOf, type Money, type Month } from '../model';
+import { whole, type Words } from '../words';
+import '../css';
 import { MonthPick } from './MonthPick';
 
 export const useIso =
@@ -251,4 +251,31 @@ export function useBelow<T extends { cut: string }>(
     return () => clearTimeout(wait);
   }, [now, ms]);
   return [ref, seen && same ? now : late] as const;
+}
+
+/** What the month stands at after this money. Money without an exchange rate isn't in the month's figure yet, and says so. */
+export function MonthNow({
+  cur,
+  month,
+  today,
+  w,
+}: {
+  cur: string | undefined;
+  month: Month;
+  today: string;
+  w: Words;
+}) {
+  if (month.month !== today.slice(0, 7)) return null;
+  if (cur && cur !== 'EGP')
+    return (
+      <p className="cl-now" data-out>
+        {w.t.monthNotYet(w.monthName(month.month))}
+      </p>
+    );
+  return (
+    <p className="cl-now">
+      <span>{w.t.monthNow(w.monthName(month.month))}</span>
+      <b dir="ltr">{whole(sumsOf(month).net)}</b>
+    </p>
+  );
 }

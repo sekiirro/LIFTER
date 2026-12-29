@@ -30,7 +30,7 @@ import {
 } from '../model';
 import { sum, whole, type Words } from '../words';
 import { Sign } from './bits';
-import './owed.css';
+import '../css';
 
 export const KINDS = ['late', 'coming', 'undated'] as const;
 /** Pounds first; without any, the other currency stands alone. Two currencies are never one number. */

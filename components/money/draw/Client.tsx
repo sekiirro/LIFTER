@@ -22,7 +22,7 @@ import {
   useState,
   type CSSProperties,
 } from 'react';
-import '../../home/light/home.css';
+import '../css';
 import type { Item } from '../../home/day/model';
 import {
   LightContext,
@@ -30,10 +30,10 @@ import {
 } from '../../home/light/decide';
 import { Settle, type Settling } from '../../home/light/Settle';
 import { useBook, useRead } from '../book';
-import { sumsOf, type Plan, type Step } from '../model';
+import type { Plan, Step } from '../model';
 import { whole, type Words } from '../words';
 import { useDesk } from './Desk';
-import { useAddress } from './bits';
+import { MonthNow, useAddress } from './bits';
 import { UpgradeView } from './UpgradeView';
 
 type Got = { step: Step; on: string; already: boolean };
@@ -401,11 +401,10 @@ function Body({
 
 /** What was recorded, where the money went, and who is next. The figures are read again, never added up here. */
 function Receipt({ w, plan, got }: { w: Words; plan: Plan; got: Got }) {
-  const { t, date, monthName } = w;
+  const { t, date } = w;
   const { money } = useBook();
   const { show, close } = useDesk();
   const { step } = got;
-  const month = sumsOf(money.month);
   const next = money.open.late.list.find((o) => o.id !== step.id);
   const head = useRef<HTMLHeadingElement>(null);
   useEffect(() => head.current?.focus({ preventScroll: true }), []);
@@ -450,12 +449,7 @@ function Receipt({ w, plan, got }: { w: Words; plan: Plan; got: Got }) {
           <b dir="ltr">{whole(step.fee)}</b>
         </p>
       </div>
-      {money.month.month === money.today.slice(0, 7) ? (
-        <p className="cl-now">
-          <span>{t.monthNow(monthName(money.month.month))}</span>
-          <b dir="ltr">{whole(month.net)}</b>
-        </p>
-      ) : null}
+      <MonthNow cur={plan.cur} month={money.month} today={money.today} w={w} />
       <div className="cl-after">
         {next ? (
           <button

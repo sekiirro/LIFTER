@@ -7,13 +7,13 @@
 import { Check, CircleAlert, ChevronRight } from 'lucide-react';
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Hold, HoldSays, type HoldNote } from '../../po/approvals/Hold';
-import '../../po/approvals/approvals.css';
-import '../../po/approvals/hold.css';
+import '../css';
 import { useBook, useRead } from '../book';
-import { sumsOf, type Offer, type Plan } from '../model';
+import type { Offer, Plan } from '../model';
 import { whole, type Words } from '../words';
 import { Close, Length } from './Client';
 import { useDesk } from './Desk';
+import { MonthNow } from './bits';
 
 export function UpgradeView({
   w,
@@ -295,7 +295,7 @@ function Upgraded({
   was: Moved;
   back: () => void;
 }) {
-  const { t, date, monthName } = w;
+  const { t, date } = w;
   const { money } = useBook();
   const { close } = useDesk();
   const head = useRef<HTMLHeadingElement>(null);
@@ -351,11 +351,8 @@ function Upgraded({
           </div>
         </dl>
       </div>
-      {to.add && money.month.month === money.today.slice(0, 7) ? (
-        <p className="cl-now">
-          <span>{t.monthNow(monthName(money.month.month))}</span>
-          <b dir="ltr">{whole(sumsOf(money.month).net)}</b>
-        </p>
+      {to.add ? (
+        <MonthNow cur={cur} month={money.month} today={money.today} w={w} />
       ) : null}
       <div className="cl-after">
         <button type="button" className="mn-do" onClick={close}>

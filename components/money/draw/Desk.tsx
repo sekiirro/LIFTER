@@ -23,7 +23,7 @@ import { useWords } from '../words';
 import { Client } from './Client';
 import { Report } from './Report';
 import { useAddress } from './bits';
-import './sheet.css';
+import '../css';
 
 type Opened = { who?: string; report?: true };
 type Desk = {
