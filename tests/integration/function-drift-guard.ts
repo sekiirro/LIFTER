@@ -506,7 +506,7 @@ export const guardedFunctions = [
   },
   {
     identity: 'public.staff_client_directory_v2(uuid,jsonb)',
-    migration: '20270330001000_ending_soon_7_days.sql',
+    migration: '20270330005100_sent_checkin_first.sql',
     name: 'public.staff_client_directory_v2',
   },
   {

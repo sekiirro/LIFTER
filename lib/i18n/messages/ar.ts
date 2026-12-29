@@ -1,4 +1,3 @@
-import { p08wPrioritiesAr } from './p08w-priorities.ar';
 import { s92RecordAr } from './s92-record.ar';
 import { s92LabAr } from './s92-lab.ar';
 import { s92WlabAr } from './s92-wlab.ar';
@@ -1710,7 +1709,6 @@ export const ar = {
   ...s92RecordAr,
   ...s92LabAr,
   ...s92WlabAr,
-  ...p08wPrioritiesAr,
   ...s93ApprAr,
   ...s93FormsAr,
   ...s93ApprwAr,

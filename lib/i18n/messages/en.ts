@@ -1,4 +1,3 @@
-import { p08wPrioritiesEn } from './p08w-priorities.en';
 import { s92RecordEn } from './s92-record.en';
 import { s92LabEn } from './s92-lab.en';
 import { s92WlabEn } from './s92-wlab.en';
@@ -1764,7 +1763,6 @@ export const en: Record<keyof typeof ar, string> = {
   ...s92RecordEn,
   ...s92LabEn,
   ...s92WlabEn,
-  ...p08wPrioritiesEn,
   ...s93ApprEn,
   ...s93FormsEn,
   ...s93ApprwEn,
