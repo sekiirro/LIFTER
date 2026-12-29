@@ -175,6 +175,7 @@
 
 /* ── what came back ── */
 .fr-ar-in {
+  --f: var(--tint);
   position: relative;
   padding: 14px 10px 10px;
   border-radius: 24px;
@@ -209,7 +210,7 @@
 }
 .fr-ar-in li button {
   display: grid;
-  grid-template-columns: 36px auto minmax(0, 1fr) auto;
+  grid-template-columns: 36px minmax(0, 14rem) minmax(0, 1fr) auto;
   align-items: center;
   gap: 4px 14px;
   inline-size: 100%;
@@ -221,16 +222,10 @@
 }
 .fr-ar-in li b {
   font: var(--t-name);
-  color: var(--fi);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.fr-ar-in li b[data-quote] {
-  grid-column: 2 / 4;
-  font: var(--t-ask);
   color: var(--label);
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .fr-ar-in li small {
   font: var(--t-body);
@@ -239,19 +234,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.fr-ar-who {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+.fr-ar-in li time {
   font: var(--t-small);
-  white-space: nowrap;
-}
-.fr-ar-who bdi {
-  font-weight: 550;
-}
-.fr-ar-who time {
   color: var(--soft);
-  min-inline-size: 58px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .fr-ar-rest {
   min-block-size: 36px;
@@ -528,27 +515,16 @@
     padding: 10px 4px 6px;
   }
   .fr-ar-in li button {
-    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
     padding: 9px 10px;
   }
-  .fr-ar-in li b,
-  .fr-ar-in li b[data-quote] {
-    grid-column: 2;
-    white-space: normal;
+  .fr-ar-in li .fr-face {
+    grid-row: 1 / 3;
   }
   .fr-ar-in li small {
     grid-column: 2 / 4;
-    grid-row: 2;
-    white-space: normal;
   }
-  .fr-ar-in .fr-gl {
-    align-self: start;
-  }
-  .fr-ar-who time,
-  .fr-ar-who bdi {
-    display: none;
-  }
-  .fr-ar-who {
+  .fr-ar-in li time {
     grid-column: 3;
     grid-row: 1;
   }

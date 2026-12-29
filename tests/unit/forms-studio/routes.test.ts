@@ -134,20 +134,14 @@ describe('forms routes', () => {
     expect(props).not.toHaveProperty('workspaces');
   });
 
-  it.each([
-    [undefined, true],
-    ['anything', true],
-    ['edit', false],
-    ['send', false],
-    ['answers', false],
-  ])(
-    'asks what clients wrote only for the screen that shows it: view %s',
-    async (view, answers) => {
+  it.each([undefined, 'anything', 'edit', 'send', 'answers'])(
+    'never asks on opening what clients wrote: view %s',
+    async (view) => {
       for (const role of ['platform_owner', 'workspace_owner', 'trainer']) {
         as(role);
         await (role === 'trainer' ? trainer : owners)({ workspace: B, view });
       }
-      expect(mocks.answers).toEqual([answers, answers, answers]);
+      expect(mocks.answers).toEqual([false, false, false]);
     },
   );
 

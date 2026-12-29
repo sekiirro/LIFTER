@@ -740,9 +740,11 @@ function LiveScope({
   const [versions, setVersions] = useState<ReadonlyMap<string, Asked>>(() =>
     versionsOf(first?.replies ?? null),
   );
-  /** Forms whose answers are here. Until then Replies waits: a reply that is only named has nothing to show. */
+  /** Forms of which it is known who stands where, and of those the ones whose latest answers are here as well. */
+  const [known, setKnown] = useState<ReadonlySet<string>>(new Set());
   const [whole, setWhole] = useState<ReadonlySet<string>>(new Set());
-  const [trouble, setTrouble] = useState<string | null>(null);
+  /** What could not be read: a form, or one client on it as `form/client`. */
+  const [trouble, setTrouble] = useState<ReadonlySet<string>>(new Set());
   /** What was marked here. An answer that was already on its way knows nothing of it. */
   const marked = useRef(new Map<string, Entry['state']>());
   const marks = useRef(0);
@@ -763,17 +765,24 @@ function LiveScope({
         setVersions((v) => new Map([...v, ...versionsOf(answer)]));
         setNames((n) => new Map([...n, ...Object.entries(answer.people)]));
         const next = new Map(heardNow.current);
-        for (const e of answer.replies)
+        for (const e of answer.replies) {
+          const had = next.get(e.id);
+          const state = marked.current.get(e.id) ?? e.state;
           // One that is only named never takes the place of the whole one.
-          if (!e.brief || !next.has(e.id))
-            next.set(e.id, {
-              ...e,
-              state: marked.current.get(e.id) ?? e.state,
-            });
+          next.set(
+            e.id,
+            e.brief && had?.answeredOn && !had.brief
+              ? { ...had, state }
+              : { ...e, state },
+          );
+        }
         heardNow.current = next;
         setHeard(next);
-        if (id !== null && !at.clientId && at.answers !== false)
-          setWhole((all) => (all.has(id) ? all : new Set(all).add(id)));
+        if (id !== null && !at.clientId) {
+          setKnown((all) => (all.has(id) ? all : new Set(all).add(id)));
+          if (at.answers !== false)
+            setWhole((all) => (all.has(id) ? all : new Set(all).add(id)));
+        }
         if (turn !== marks.current) {
           // The counts are from before the last reply was marked: asked again rather than shown wrong.
           if (answer.fresh || answer.tally)
@@ -806,62 +815,77 @@ function LiveScope({
   const waits =
     page === 'answers' &&
     open !== null &&
-    ((fresh[open.draft.id] ?? 0) > 0 || whole.has(open.draft.id));
+    ((fresh[open.draft.id] ?? 0) > 0 || known.has(open.draft.id));
   const reading =
     open && page !== 'library' && (open.live || waits) ? open.draft.id : null;
   const fetched = useRef(new Set<string>());
-  const hearForm = useCallback(
-    (id: string) => {
-      fetched.current.add(id);
-      listen(id).catch(() => {
-        fetched.current.delete(id);
-        setTrouble(id);
+  /** Asks once for one thing, and lets it be asked again when nothing came. */
+  const ask = useCallback(
+    (
+      key: string,
+      form: string | null,
+      at: { clientId?: string; answers?: boolean },
+    ) => {
+      if (fetched.current.has(key)) return;
+      fetched.current.add(key);
+      setTrouble((all) => {
+        if (!all.has(key)) return all;
+        const rest = new Set(all);
+        rest.delete(key);
+        return rest;
+      });
+      listen(form, at).catch(() => {
+        fetched.current.delete(key);
+        setTrouble((all) => new Set(all).add(key));
       });
     },
     [listen],
   );
-  /* An answer that comes along counts as looked at. So a form's questions and its sending ask only who replied, and the
-     answers are asked for once Replies is opened. */
+  /* An answer that comes along counts as looked at. So everything here asks only who replied, and what they wrote is asked
+     for when it is opened: of everybody listed where all are shown together, of one client where one is read. */
+  const story =
+    reading && page === 'answers' && clientId ? `${reading}/${clientId}` : null;
+  const all = reading && page === 'answers' && !clientId ? reading : null;
+  const hear = useCallback(() => {
+    if (all) ask(all, all, {});
+    else if (reading && !fetched.current.has(reading))
+      ask(`${reading}/who`, reading, { answers: false });
+    if (story && clientId) ask(story, reading, { clientId });
+  }, [all, ask, clientId, reading, story]);
+  useEffect(() => hear(), [hear]);
+  /** Clients who replied while the page was open: what is on the page now needs theirs, the others wait to be opened. */
+  const [late, setLate] = useState<readonly string[]>([]);
   useEffect(() => {
-    if (!reading || fetched.current.has(reading)) return;
-    if (page === 'answers') return hearForm(reading);
-    const key = `${reading}/who`;
-    if (fetched.current.has(key)) return;
-    fetched.current.add(key);
-    listen(reading, { answers: false }).catch(() =>
-      fetched.current.delete(key),
+    const now = late.filter((id) =>
+      all ? whole.has(all) : story !== null && id === clientId,
     );
-  }, [hearForm, listen, page, reading]);
-  // The first screen says what stands out. Opened from inside a form, it does not know that yet.
-  const told = useRef(Boolean(first?.replies && !first.replies.bare));
+    if (!now.length || !reading) return;
+    for (const id of now)
+      void listen(reading, { clientId: id }).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- asked for: they are no longer late
+    setLate((was) => was.filter((id) => !now.includes(id)));
+  }, [all, clientId, late, listen, reading, story, whole]);
+  // Back on the first screen after reading: who waits longest now is somebody else.
+  const told = useRef(0);
   useEffect(() => {
-    if (page !== 'library' || !first || told.current) return;
-    told.current = true;
-    listen(null).catch(() => {
-      told.current = false;
-    });
-  }, [first, listen, page]);
-  // One client opened: the replies before the last two follow, for the line that is drawn through them.
-  useEffect(() => {
-    if (!reading || !clientId || page !== 'answers') return;
-    const key = `${reading}/${clientId}`;
-    if (fetched.current.has(key)) return;
-    fetched.current.add(key);
-    listen(reading, { clientId }).catch(() => fetched.current.delete(key));
-  }, [clientId, listen, page, reading]);
+    if (page !== 'library' || told.current === marks.current) return;
+    told.current = marks.current;
+    void listen(null).catch(() => undefined);
+  }, [listen, page]);
   const [turning, setTurning] = useState<Load>('ready');
   const moreOf = reading ? (standing.get(reading)?.next ?? null) : null;
   const loadMore = useCallback(() => {
     if (!reading || moreOf === null || turning === 'loading') return;
     setTurning('loading');
     // Whoever was read here moved to the end of the line, and the others moved up: the front is asked again first.
-    (marks.current ? listen(reading) : Promise.resolve())
-      .then(() => listen(reading, { from: moreOf }))
+    const answers = whole.has(reading);
+    (marks.current ? listen(reading, { answers }) : Promise.resolve())
+      .then(() => listen(reading, { from: moreOf, answers }))
       .then(
         () => setTurning('ready'),
         () => setTurning('error'),
       );
-  }, [listen, moreOf, reading, turning]);
+  }, [listen, moreOf, reading, turning, whole]);
   // Coming back to the page after a while: new replies are there without a reload.
   useEffect(() => {
     let last = Date.now();
@@ -869,20 +893,27 @@ function LiveScope({
       if (document.visibilityState !== 'visible' || Date.now() - last < 60_000)
         return;
       last = Date.now();
-      const news = () => listen(null, { answers: page === 'library' });
-      // Replies first: somebody new must not stand there with nothing written.
-      void (
-        reading && page === 'answers'
-          ? listen(reading).then(news)
-          : Promise.all([
-              news(),
-              reading ? listen(reading, { answers: false }) : null,
-            ])
-      ).catch(() => {});
+      void listen(null).catch(() => undefined);
+      if (!reading) return;
+      const had = heardNow.current;
+      void listen(reading, { answers: false })
+        .then(() => {
+          const came = [...heardNow.current.values()].filter(
+            (e) =>
+              e.formId === reading && e.brief && !had.get(e.id)?.answeredOn,
+          );
+          for (const e of came)
+            fetched.current.delete(`${reading}/${e.clientId}`);
+          if (came.length)
+            setLate((was) => [
+              ...new Set([...was, ...came.map((e) => e.clientId)]),
+            ]);
+        })
+        .catch(() => undefined);
     };
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
-  }, [listen, page, reading]);
+  }, [listen, reading]);
   const entries = useMemo(() => [...heard.values()], [heard]);
   const unread = useCallback<Studio['unread']>(
     (id) =>
@@ -1018,20 +1049,21 @@ function LiveScope({
     tally: (reading && standing.get(reading)?.tally) || null,
     more: moreOf === null ? null : { load: loadMore, state: turning },
     moreUnread: () => {
-      if (reading) void listen(reading).catch(() => {});
+      if (reading)
+        void listen(reading, { answers: whole.has(reading) }).catch(
+          () => undefined,
+        );
     },
     replies: !reading
       ? 'ready'
-      : whole.has(reading)
+      : (story ? known : whole).has(reading)
         ? 'ready'
-        : trouble === reading
+        : trouble.has(reading) || trouble.has(`${reading}/who`)
           ? 'error'
           : 'loading',
-    retryReplies: () => {
-      if (!reading) return;
-      setTrouble(null);
-      hearForm(reading);
-    },
+    retryReplies: hear,
+    story: story && trouble.has(story) ? 'error' : 'loading',
+    retryStory: hear,
     askedIn,
     go,
     say,
