@@ -95,6 +95,8 @@ export function People({
         col ? `[data-col="${col}"] input` : '[data-col="name"] :is(h2, input)',
       );
       el?.focus({ preventScroll: true });
+      /* What is typed takes the place of what is wrong. */
+      if (el instanceof HTMLInputElement) el.select();
       if (matchMedia('(max-width: 1239px)').matches)
         el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     });

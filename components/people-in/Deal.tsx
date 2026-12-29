@@ -77,7 +77,8 @@ export function Deal({
     if (!a || !from || !to) return;
     /* On a phone the page moves instead, so the price keeps its height on the screen. */
     const page = el.closest<HTMLElement>('.pi')!;
-    if (page.scrollHeight > page.clientHeight + 40) {
+    const scrolls = page.scrollHeight > page.clientHeight + 40;
+    if (scrolls) {
       const b = to.getBoundingClientRect();
       page.scrollTop += b.top + b.height / 2 - (a.top + a.height / 2);
     }
@@ -120,6 +121,11 @@ export function Deal({
     for (const n of old.querySelectorAll('[id]')) n.removeAttribute('id');
     const mine = old.querySelector<HTMLElement>(`[data-price="${id}"]`)!;
     if (lit) mine.setAttribute('data-gone', '');
+    /* What is leaving may not make the page longer: the page would jump when it is gone. */
+    if (scrolls && lit) {
+      old.style.blockSize = `${home.height}px`;
+      old.style.overflow = 'clip';
+    }
     el.append(old);
     if (!lit) {
       /* On the way back the amount stays inside its own tile while that shrinks into the list. */
@@ -134,6 +140,8 @@ export function Deal({
         { ...timing, fill: 'forwards' },
       );
     }
+    /* A cut is measured in the box it is made in: the leaving one, which is shorter than the list. */
+    const own = old.getBoundingClientRect();
     const cut = (r: DOMRect, c: DOMRect) =>
       `inset(${r.top - c.top}px ${c.right - r.right}px ${c.bottom - r.bottom}px ${r.left - c.left}px round 14px)`;
     const run = lit
@@ -144,7 +152,7 @@ export function Deal({
           fill: 'forwards',
         })
       : old.animate(
-          [{ clipPath: cut(from, home) }, { clipPath: cut(frame(to), home) }],
+          [{ clipPath: cut(from, own) }, { clipPath: cut(frame(to), own) }],
           { ...timing, fill: 'forwards' },
         );
     run.onfinish = run.oncancel = () => old.remove();
