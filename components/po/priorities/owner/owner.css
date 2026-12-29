@@ -253,6 +253,7 @@
   font-variant-numeric: tabular-nums;
 }
 .ln-ages span {
+  text-align: left;
   color: var(--soft);
   font: var(--t-meta);
   white-space: nowrap;
@@ -376,5 +377,6 @@
   .ln-fact-who {
     display: block;
     margin: 0;
+    font: var(--t-meta);
   }
 }

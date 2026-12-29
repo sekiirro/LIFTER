@@ -216,7 +216,8 @@ function Ages({ of }: { of: readonly number[] }) {
         n ? (
           <li key={k} data-k={k} style={{ '--n': n } as CSSProperties}>
             <b>{n.toLocaleString('en')}</b>
-            <span>{w.ages[k]}</span>
+            {/* The strip runs left to right like time; its words read as their language does. */}
+            <span dir="auto">{w.ages[k]}</span>
           </li>
         ) : null,
       )}
