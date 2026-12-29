@@ -237,6 +237,22 @@ describe('one client file for both owners (20270330006000)', () => {
     });
   });
 
+  it('asks whose gym it is once for each gym, not for every client of it', async () => {
+    await inRollback(async (tx) => {
+      const { id } = await somebody(tx);
+      await tx`set local session_replication_role = replica`;
+      /* A gym of 2,000 people: asked for each of them, this read took seconds. */
+      await tx`insert into public.clients select (jsonb_populate_record(null::public.clients, to_jsonb(c) || jsonb_build_object('id', gen_random_uuid(), 'name', 'Person ' || g, 'telegram_username', null,
+        'auth_user_id', gen_random_uuid(), 'registration_link_id', gen_random_uuid(), 'email_normalized', gen_random_uuid() || '@example.test', 'username_normalized', 'p' || g || substr(md5(random()::text), 1, 8),
+        'client_code', translate(upper(substr(md5(g::text || random()), 1, 8)), '01', 'YZ'), 'phone_e164', '+2011' || (30000000 + g)))).* from public.clients c, generate_series(1, 2000) g where c.id = ${id}::uuid`;
+      await as(tx, OWNER);
+      await file(tx, GYM, id);
+      const from = performance.now();
+      expect((await file(tx, GYM, id)).status).toBe('ok');
+      expect(performance.now() - from).toBeLessThan(600);
+    });
+  });
+
   it('refuses a gym owner what belongs to the Platform Owner or to a colleague, however it is sent', async () => {
     await inRollback(async (tx) => {
       const { id, sub } = await somebody(tx);

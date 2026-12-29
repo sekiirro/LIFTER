@@ -275,11 +275,14 @@ begin
       where p.user_id = auth.uid() or p.user_id = coach or exists (select 1 from public.workspace_memberships m where m.workspace_id = p_workspace_id and m.user_id = p.user_id)
         or exists (select 1 from public.client_notes z where z.workspace_id = p_workspace_id and z.client_id = p_client_id and z.author_user_id = p.user_id)
         or exists (select 1 from jsonb_array_elements(weeks) w where w->>'by' = p.user_id::text)), '{}'::jsonb),
-    -- Somebody with the same name. An owner hears of one only in a gym that is theirs today.
-    'twins', case when c.name is null then '[]'::jsonb else coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'ws', x.workspace_id, 'ws_name', x.ws_name, 'username', x.username_normalized)) from (
-      select o.id, o.workspace_id, w.name as ws_name, o.username_normalized from public.clients o join public.workspaces w on w.id = o.workspace_id
-      where o.id <> c.id and o.deletion_state = 'active' and app_private.registration_name_key(o.name) = app_private.registration_name_key(c.name)
-        and (everything or app_private.has_workspace_access(o.workspace_id, 'coaching_work')) order by o.workspace_id = c.workspace_id desc, o.created_at desc, o.id limit 5) x), '[]'::jsonb) end);
+    -- Somebody with the same name. An owner hears of one only in a gym that is theirs today; that is asked once for each gym, never for each client.
+    'twins', case when c.name is null then '[]'::jsonb else coalesce((with theirs as materialized (
+      select w.id, w.name from public.workspaces w where everything or app_private.has_workspace_access(w.id, 'coaching_work')
+    ), same as materialized (select app_private.registration_name_key(c.name) as key)
+    select jsonb_agg(jsonb_build_object('id', x.id, 'ws', x.workspace_id, 'ws_name', x.ws_name, 'username', x.username_normalized)) from (
+      select o.id, o.workspace_id, w.name as ws_name, o.username_normalized from public.clients o join theirs w on w.id = o.workspace_id
+      where o.id <> c.id and o.deletion_state = 'active' and app_private.registration_name_key(o.name) = (select key from same)
+      order by o.workspace_id = c.workspace_id desc, o.created_at desc, o.id limit 5) x), '[]'::jsonb) end);
 end $$;
 revoke all on function app_private.client_file_core(uuid, uuid, boolean) from public, anon, authenticated, service_role;
 

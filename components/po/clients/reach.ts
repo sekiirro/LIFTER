@@ -49,12 +49,15 @@ export function useReach(ref: RefObject<HTMLElement | null>, on: unknown) {
   useEffect(() => {
     if (!on || !matchMedia('(max-width: 767px)').matches) return;
     const now = () => bring(ref.current),
-      soon = requestAnimationFrame(now),
-      /* Once more when the opening has come to rest. */
-      late = window.setTimeout(now, 380),
-      typed = () => {
-        if (ref.current?.contains(document.activeElement)) now();
-      };
+      soon = requestAnimationFrame(now);
+    /* Once more when what was opened, and the frame's own bars, have come to rest. */
+    let late = window.setTimeout(now, 380);
+    const typed = () => {
+      if (!ref.current?.contains(document.activeElement)) return;
+      now();
+      clearTimeout(late);
+      late = window.setTimeout(now, 380);
+    };
     window.visualViewport?.addEventListener('resize', typed);
     return () => {
       cancelAnimationFrame(soon);
