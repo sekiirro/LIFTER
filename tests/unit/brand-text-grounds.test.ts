@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  PAGES,
   brandTextGrounds,
   contrastRatio,
   deriveBrand,
   type Hex,
 } from '../../lib/design/color';
-import { THEME_PRESETS } from '../../lib/platform-owner/themes';
+import { SURFACE_TINT, THEME_PRESETS } from '../../lib/platform-owner/themes';
 
 /* Fourteen steps of red, green and blue: 2,744 colours, the corners and the greys among them. */
 const steps = Array.from({ length: 14 }, (_, i) =>
@@ -47,6 +48,12 @@ describe("words in a gym's own colour", () => {
   it('so does every colour a gym can choose', () => {
     expect(range.filter((color) => weakest(color) < 4.5)).toEqual([]);
   }, 60_000);
+
+  it('knows every tone a page can have', () => {
+    const { warm, cool } = SURFACE_TINT;
+    expect(PAGES.light.slice(1)).toEqual([warm.light, cool.light]);
+    expect(PAGES.dark.slice(1)).toEqual([warm.dark, cool.dark]);
+  });
 
   it('moves only as far as it has to', () => {
     // Yellow is already easy to read at night, near-black by day.

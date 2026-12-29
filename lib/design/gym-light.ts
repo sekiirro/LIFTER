@@ -1,5 +1,7 @@
 import {
+  brandTextGrounds,
   contrastRatio,
+  deriveBrand,
   DEFAULT_BRAND,
   fromOklch,
   nearest,
@@ -61,7 +63,7 @@ function shown(l: number, c: number, h: number): Hex {
 }
 
 export type GymMode = {
-  /** Words in the colour, also on both washes. */
+  /** Words in the colour, also on both washes, on every page tone and on the gym's own chips. */
   text: Hex;
   /** Barely there: a selected or lit surface. */
   wash: Hex;
@@ -85,6 +87,7 @@ export function deriveGymLight(input: string | null | undefined): GymLight {
   const source =
     (typeof input === 'string' ? parseHex(input) : null) ?? DEFAULT_BRAND;
   const lch = toOklch(source);
+  const brand = deriveBrand(source);
   const h = deg(lch.h);
   /* Black, white and grey have no hue worth turning. */
   const plain = lch.c < 0.035;
@@ -124,6 +127,8 @@ export function deriveGymLight(input: string | null | undefined): GymLight {
     const day = mode === 'light';
     const { bg, card } = modes[mode];
     const wash = day ? at(0.967, 0.13) : at(0.258, 0.22);
+    /* The chips the shared pages make of the gym's fill, on every tone of page. */
+    const chips = brandTextGrounds(brand[mode].fill, mode);
     const washStrong = day ? at(0.93, 0.3) : at(0.32, 0.4);
     const over = (x: Hex, on: readonly Hex[], min: number) =>
       on.every((s) => contrastRatio(x, s) >= min);
@@ -135,7 +140,8 @@ export function deriveGymLight(input: string | null | undefined): GymLight {
       line: day ? at(0.86, 0.5) : at(0.42, 0.55),
       text: nearest(
         day ? at(Math.min(0.5, lch.l)) : at(Math.max(0.78, lch.l)),
-        (x) => over(x, [bg, card, wash, washStrong], 4.6),
+        (x) =>
+          over(x, [bg, card, wash, washStrong], 4.6) && over(x, chips, 4.5),
       ).hex,
       data: nearest(source, (x) => over(x, [bg, card], 3.05)).hex,
       ramp: day
