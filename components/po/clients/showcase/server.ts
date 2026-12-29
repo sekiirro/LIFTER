@@ -7,8 +7,8 @@ import type {
 import { CLIENTS_PAGE_SIZE } from '../../../../lib/client-directory/table-columns';
 import type { PlaceInList } from '../../../../lib/platform-owner/clients.server';
 import { displayName } from '../../../../lib/client-directory/table-model';
-import { clientFrom, type Raw } from '../live';
-import { dayOf, type Client } from '../model';
+import type { Raw } from '../live';
+import { dayOf } from '../model';
 import { rowsFrom, type RowFacts } from '../rows';
 import {
   COACHES,
@@ -194,94 +194,4 @@ export function factsOf(
         : [];
     }),
   });
-}
-export function fileOf(
-  gyms: readonly GymKey[],
-  cid: string,
-  done: Settled,
-  /** The other gyms' people may be named only to somebody who owns them. */
-  wide: boolean,
-): Client | null {
-  const p = find(gyms, cid, done);
-  if (!p) return null;
-  const now = Date.now(),
-    name = displayName(p.row);
-  const twins = gyms
-    .filter((g) => wide || g === p.gym)
-    .flatMap((g) => peopleOf(g, now).slice(0, 6))
-    .filter((x) => x.id !== p.id && displayName(x.row) === name);
-  return clientFrom(
-    {
-      status: 'ok',
-      now: new Date(now).toISOString(),
-      today: dayOf(now),
-      life: p.row.lifecycleState,
-      coach: p.coach === null ? null : COACHES[p.coach]!.id,
-      from: p.term.start,
-      client: {
-        id: p.id,
-        ws: GYMS[p.gym].id,
-        ws_name: GYMS[p.gym].name,
-        name,
-        username: p.row.platformUsername,
-        telegram: p.row.telegramUsername,
-        code: p.id.slice(-8).toUpperCase(),
-        joined: p.row.joinedAt.slice(0, 10),
-        approval:
-          p.row.lifecycleState === 'pending_approval'
-            ? 'pending-approval'
-            : 'approved',
-      },
-      people: Object.fromEntries(
-        COACHES.map((x) => [
-          x.id,
-          { name: x.name, role: 'trainer', look: x.look, here: true },
-        ]),
-      ),
-      terms: [p.term],
-      weeks: p.weeks,
-      readings: p.weights.map(([on, value], i) => ({
-        id: `${p.id.slice(0, 28)}${String(i).padStart(8, '0')}`,
-        type: 'bodyWeight',
-        on,
-        value,
-        unit_en: 'kg',
-        unit_ar: 'كجم',
-        from: 'checkin',
-        by: null,
-        stamp: `${on}T10:00:00Z`,
-        was: [],
-      })),
-      asked: [
-        {
-          type: 'bodyWeight',
-          unit_en: 'kg',
-          unit_ar: 'كجم',
-          min: 30,
-          max: 250,
-        },
-      ],
-      twins: twins.map((x) => ({
-        id: x.id,
-        ws: GYMS[x.gym].id,
-        ws_name: GYMS[x.gym].name,
-        username: x.row.platformUsername,
-      })),
-      refund: null,
-    },
-    'me',
-    {
-      goal: 'fat_loss',
-      near: null,
-      notes: [],
-      moreNotes: false,
-      notesFailed: false,
-      workout: null,
-      nutrition: null,
-      plansFailed: false,
-      intake: { state: 'sent', form: null, choices: [], failed: false },
-      events: [],
-      sub: null,
-    },
-  );
 }

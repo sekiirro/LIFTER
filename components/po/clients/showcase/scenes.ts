@@ -1,7 +1,19 @@
-export const SCENES = ['day', 'slow', 'failed', 'flaky', 'empty'] as const;
+export const SCENES = [
+  'day',
+  'slow',
+  'failed',
+  'flaky',
+  'empty',
+  'lost',
+  'lostno',
+  'blind',
+  'meanwhile',
+  'refused',
+] as const;
 /**
  * day: the usual one. slow: every answer takes 2.5 s. failed: the list can't be read. flaky: the first page is there and later
- * answers fail until Retry. empty: a gym opened yesterday.
+ * answers fail until Retry. empty: a gym opened yesterday. For a client's file: lost = it was done and the answer never came, lostno = it
+ * never arrived, blind = done, no answer, and the next look fails too, meanwhile = a colleague was faster, refused = the server fails.
  */
 export type Scene = (typeof SCENES)[number];
 export const isScene = (x: string): x is Scene =>

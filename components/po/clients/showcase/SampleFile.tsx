@@ -1,83 +1,165 @@
 'use client';
-/* eslint-disable react-hooks/preserve-manual-memoization -- the compiler does not run here */
 
-/** The real client file on an invented client, so the list can be left and come back to. Only the review of a check-in is kept. */
+/** The real client file on an invented client, for both owners. The page, its port and what follows a lost answer are the product's; only the records are made up. */
 import { useSearchParams } from 'next/navigation';
-import { useMemo, useState } from 'react';
-import { useShellCopy } from '../../../shell/wo/hooks';
+import { useMemo } from 'react';
 import type { PlaceInList } from '../../../../lib/platform-owner/clients.server';
-import { FileProvider, LangProvider, type File } from '../kit';
+import { useShellCopy } from '../../../shell/wo/hooks';
+import { ClientFile } from '../ClientFile';
+import { LabHead } from '../LabHead';
 import type { Client } from '../model';
-import type { Done, Port } from '../port';
-import { Record as ClientRecord, TABS } from '../Record';
-import type { Tab } from '../steps';
+import type { Done, Port, Why } from '../port';
+import { answersOf, db, meanwhile, seen, type Kept } from './file';
 import { settle, wait } from './Sample';
+import type { Scene } from './scenes';
+
+const LAG = 350;
+export function samplePort(
+  kept: Kept,
+  scene: Scene,
+  ar: boolean,
+  id: string,
+): (now: () => Client) => Port {
+  const k = kept;
+  let blind = 0,
+    met = false,
+    fails = scene === 'flaky' ? 1 : 0;
+  const pause = () => wait(scene === 'slow' ? 2500 : LAG);
+  const log: string[] = [];
+  /* One key for one intent, as in the product. */
+  const keys = new Map<string, string>();
+  return (now) => {
+    const run = async (what: string, f: () => string): Promise<Done> => {
+      log.push(what);
+      (window as unknown as { __did: string[] }).__did = log;
+      await pause();
+      if (scene === 'refused') return { ok: false, why: 'failed' };
+      if (scene === 'lostno') throw new Error('no line');
+      if (scene === 'meanwhile' && !met) {
+        met = true;
+        meanwhile(k);
+      }
+      const said = f();
+      log.push(`${what}=${said}`);
+      if (said === 'ok' && what === 'review') settle(id);
+      if (scene === 'lost' || scene === 'blind') {
+        if (scene === 'blind') blind = 1;
+        throw new Error('no answer');
+      }
+      return said === 'ok' ? { ok: true } : { ok: false, why: said as Why };
+    };
+    const rev = () => now().sub?.freezeRev ?? -1;
+    return {
+      read: async () => {
+        await pause();
+        if (blind-- > 0) return null;
+        return seen({ ...k, raw: { ...k.raw, now: new Date().toISOString() } });
+      },
+      answers: async (ids) => {
+        await pause();
+        if (fails-- > 0) return null;
+        return answersOf(k, ids, ar);
+      },
+      searchNotes: async (w) => {
+        await pause();
+        return k.more.notes.filter((x) => x.text.toLowerCase().includes(w));
+      },
+      olderNotes: async () => null,
+      freeze: (d) => run('freeze', () => db.freeze(k, d, rev())),
+      stopFreeze: (f) => run('stop', () => db.thaw(k, f, 'stop', rev())),
+      undoFreeze: (f) => run('undo', () => db.thaw(k, f, 'undo', rev())),
+      renew: (o) =>
+        run('renew', () => db.renew(k, o, now().sub?.renewRev ?? -1)),
+      smaller: async () => null,
+      planDowngrade: async () => ({ ok: false, why: 'failed' }),
+      moveToSmaller: async () => ({ ok: false, why: 'failed' }),
+      dropDowngrade: async () => ({ ok: false, why: 'failed' }),
+      addReading: (t, v, on) => run('reading', () => db.reading(k, t, v, on)),
+      correct: (x, v, s) => run('correct', () => db.correct(k, x, v, s)),
+      reviewed: (x) => run('review', () => db.review(k, x)),
+      addNote: async (text, pin) => {
+        const intent = text.trim(),
+          key = keys.get(intent) ?? crypto.randomUUID();
+        keys.set(intent, key);
+        const done = await run('note', () => db.addNote(k, text, pin, key));
+        if (done.ok) keys.delete(intent);
+        return done.ok ? { ok: true, id: `d${key.slice(1)}` } : done;
+      },
+      editNote: (x, text) => run('edit', () => db.editNote(k, x, text)),
+      pinNote: (x, on) => run('pin', () => db.pinNote(k, x, on)),
+      dropNote: (x) => run('drop', () => db.dropNote(k, x)),
+      goal: (g) =>
+        run('goal', () => {
+          k.more = { ...k.more, goal: g };
+          return 'ok';
+        }),
+      coach: (x) =>
+        run('coach', () => {
+          k.raw.coach = x;
+          return 'ok';
+        }),
+      intake: (f) =>
+        run('intake', () => {
+          k.more = {
+            ...k.more,
+            intake: {
+              ...k.more.intake,
+              state: 'assigned',
+              form: k.more.intake.choices.find((x) => x.id === f)!.title,
+            },
+          };
+          return 'ok';
+        }),
+      recovery: async () => {
+        await pause();
+        if (scene === 'lost' || scene === 'lostno' || scene === 'blind')
+          throw new Error('no answer');
+        if (scene === 'refused') return { ok: false, why: 'limited' };
+        return {
+          ok: true,
+          link: 'https://lifter.example/recover/8f1c-sample-only',
+        };
+      },
+    };
+  };
+}
 
 export function SampleFile({
-  first,
+  kept,
   place,
   list,
+  scene,
 }: {
-  first: Client;
+  kept: Kept;
   place: PlaceInList;
   list: string;
+  scene: Scene;
 }) {
   const { locale } = useShellCopy(),
-    raw = useSearchParams().get('tab');
-  const [c, setC] = useState(first),
-    [drafts, setDrafts] = useState<Record<string, string>>({});
-  const tab = (TABS.includes(raw as Tab) ? raw : 'overview') as Tab;
-  const file = useMemo<File>(() => {
-    const no = async (): Promise<Done> => ({ ok: false, why: 'failed' }),
-      port = new Proxy(
-        {
-          read: async () => c,
-          answers: async () => ({}),
-          searchNotes: async () => [],
-          olderNotes: async () => null,
-          smaller: async () => null,
-          reviewed: async () => {
-            await wait(300);
-            settle(c.id);
-            sessionStorage.setItem('clients:stale', '1');
-            const now = new Date().toISOString(),
-              seen = <T extends { sent: string | null; seen: string | null }>(
-                x: T,
-              ): T => (x.sent && !x.seen ? { ...x, seen: now } : x);
-            setC((o) => ({
-              ...o,
-              weeks: o.weeks.map(seen),
-              terms: o.terms.map((t) => ({
-                ...t,
-                checkins: t.checkins.map(seen),
-                cells: t.cells.map((k) =>
-                  k.type === 'week' && k.x && k.x.sent && !k.x.seen
-                    ? { ...k, state: 'answered', x: seen(k.x) }
-                    : k,
-                ),
-              })),
-            }));
-            return { ok: true };
-          },
-        } as Partial<Port>,
-        { get: (o, k) => o[k as keyof Port] ?? no },
-      ) as Port;
-    return {
-      c,
-      port,
-      act: (what) => what(),
-      answers: {},
-      unread: new Set(),
-      ask: () => {},
-      drafts,
-      draft: (k, text) => setDrafts((d) => ({ ...d, [k]: text })),
-    };
-  }, [c, drafts]);
+    tab = useSearchParams().get('tab'),
+    first = useMemo(() => seen(kept), [kept]),
+    make = useMemo(
+      () => samplePort({ ...kept }, scene, locale === 'ar', first.id),
+      [first.id, kept, locale, scene],
+    );
+  if (tab === 'nutrition' || tab === 'workout')
+    return (
+      <main data-client-record={first.id}>
+        <LabHead
+          id={first.id}
+          ws={first.ws}
+          name={first.name}
+          life={first.life}
+          tab={tab}
+          list={list}
+          place={place}
+        />
+        <p style={{ padding: 40, color: 'var(--label-2-solid)' }}>
+          {locale === 'ar' ? 'هنا المعمل نفسه.' : 'The Lab itself stands here.'}
+        </p>
+      </main>
+    );
   return (
-    <LangProvider value={locale}>
-      <FileProvider value={file}>
-        <ClientRecord c={c} tab={tab} list={list} place={place} />
-      </FileProvider>
-    </LangProvider>
+    <ClientFile make={make} first={first} said={{}} place={place} list={list} />
   );
 }

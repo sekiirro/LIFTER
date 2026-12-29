@@ -7,12 +7,13 @@ import { CLIENTS_PAGE_SIZE } from '../../../../lib/client-directory/table-column
 import { toRequestFilters } from '../../../../lib/client-directory/table-filters';
 import type { ListOptions, ListStart } from '../Directory';
 import { goneFrom, pageFor } from '../back';
-import { COACHES, GYMS, PACKS, type GymKey } from './people';
+import { displayName } from '../../../../lib/client-directory/table-model';
+import { keptOf } from './file';
+import { COACHES, GYMS, PACKS, peopleOf, type GymKey } from './people';
 import type { Reader, Scene } from './scenes';
 import {
   answer,
   factsOf,
-  fileOf,
   findPerson,
   pageOf,
   placeOf,
@@ -115,17 +116,24 @@ export function readSampleFile(
   id: string,
   query: Query,
   done: Settled,
+  ar: boolean,
 ) {
   const gyms = gymsOf(reader, scene),
-    first = fileOf(gyms, id, done, reader === 'po'),
+    me = findPerson(gyms, id, done),
     list = typeof query.list === 'string' ? query.list : '';
-  if (!first) return null;
+  if (!me) return null;
+  /* Somebody with the same name in a gym this reader owns. */
+  const twins = gyms
+      .flatMap((g) => peopleOf(g, Date.now()).slice(0, 6))
+      .filter((x) => x.id !== id && displayName(x.row) === displayName(me.row)),
+    kept = keptOf(me, reader === 'po' ? 'po' : 'owner', ar, twins);
   const from: Record<string, string[]> = {};
   for (const [k, v] of new URLSearchParams(list)) (from[k] ??= []).push(v);
   const a = readListAddress(from),
-    ws = list ? (from.workspace?.[0] ?? null) : first.ws;
+    ws = list ? (from.workspace?.[0] ?? null) : GYMS[me.gym].id;
   return {
-    first,
+    kept,
+    scene,
     list,
     place: placeOf(answer(gyms, askOf(a, ws), done), a.sort.field, id, () =>
       findPerson(gyms, id, done),
