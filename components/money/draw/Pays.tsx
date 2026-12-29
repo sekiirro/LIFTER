@@ -168,7 +168,6 @@ export function Row({
         </span>
         <span className="pa-sum" dir="ltr">
           <b>{whole(p.minor)}</b>
-          <i aria-hidden />
         </span>
       </button>
       <AnimatePresence initial={false}>

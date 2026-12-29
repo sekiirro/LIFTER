@@ -28,9 +28,11 @@ import {
 
 const CUTS = ['whole', 'packs', 'days'] as const;
 /** Speed of the pieces: on the way somewhere, and arriving. And the time between the first and the last one to leave. */
-const PASS = 21;
-const PULL = 11.5;
-const WAVE = 0.2;
+const PASS = 27;
+/** Where the body is divided anew it has to lie there wholly, so it hurries. */
+const HOME = 36;
+const PULL = 14;
+const WAVE = 0.13;
 
 type Props = {
   w: Words;
@@ -324,7 +326,7 @@ function Drawing({
       first,
       pull: PASS,
       wave: 0,
-      near: 14,
+      near: 36,
     });
     const end = (plan: Plan, first?: Plan): Leg => ({
       plan,
@@ -340,8 +342,8 @@ function Drawing({
       from === 'whole' && legs.current.length < 2 && b.near(1)
         ? []
         : from !== 'whole' && b.by === 'days'
-          ? [pass(p.lid), pass(lying)]
-          : [pass(lying)];
+          ? [pass(p.lid), { ...pass(lying), pull: HOME }]
+          : [{ ...pass(lying), pull: HOME }];
     legs.current =
       cut === 'packs'
         ? b.by === 'packs'
@@ -467,6 +469,7 @@ function Drawing({
             aria-label={t.cut}
             data-tour="wo-reports-tabs"
           >
+            <Marker at={cut} />
             {CUTS.map((c) => (
               <button
                 key={c}
@@ -770,6 +773,31 @@ function Drawing({
       <Outstanding w={w} money={money} size={size} open={owes} />
     </div>
   );
+}
+
+/** The lit ground under the chosen cut. It travels there, at the pace of the pieces. */
+function Marker({ at }: { at: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useIso(() => {
+    const el = ref.current!;
+    const box = el.parentElement!;
+    const read = () => {
+      const b = box.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!b) return;
+      el.style.transform = `translateX(${b.offsetLeft}px)`;
+      el.style.inlineSize = `${b.offsetWidth}px`;
+    };
+    read();
+    /* From now on it moves; the first place it only has. */
+    const x = requestAnimationFrame(() => (el.dataset.ready = ''));
+    const watch = new ResizeObserver(read);
+    watch.observe(box);
+    return () => {
+      cancelAnimationFrame(x);
+      watch.disconnect();
+    };
+  }, [at]);
+  return <i className="mn-marker" ref={ref} aria-hidden />;
 }
 
 /** How the month stands against the whole of the last one, in the words of the first page. The amounts are under the drawing. */

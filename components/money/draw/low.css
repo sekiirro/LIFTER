@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: 360px minmax(0, 1fr);
   gap: 0 56px;
-  min-block-size: 252px;
+  min-block-size: 290px;
   padding: 20px 28px 20px 20px;
   overflow: clip;
   border-radius: var(--radius-3xl);
@@ -32,6 +32,9 @@
 }
 .lo-said .mn-sign bdi {
   font-size: 19px;
+}
+.lo-turn {
+  position: relative;
 }
 .lo-words {
   display: grid;
@@ -77,6 +80,35 @@
 .lo-two dt {
   color: var(--soft);
   font: var(--t-meta);
+}
+.lo-two dt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+/* One tick for each day, 5 pixels apart, on both months. */
+.lo-ruler {
+  --day: 5px;
+  position: relative;
+  inline-size: calc(var(--all) * var(--day));
+  block-size: 9px;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--label) 26%, transparent) 0 1px,
+    transparent 1px var(--day)
+  );
+}
+.lo-ruler::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--in) * var(--day));
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--label) 72%, transparent) 0 3px,
+    transparent 3px var(--day)
+  );
+  content: '';
 }
 .lo-two dd {
   margin: 0;
@@ -163,6 +195,16 @@
   border-inline-start: 1px solid var(--line);
   content: '';
 }
+.lo-ends [data-k='now']::before {
+  position: absolute;
+  inset-block-end: -4px;
+  inset-inline-end: -4px;
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--gym-data);
+  content: '';
+}
 .lo-ends [data-k='now']::after {
   inset-inline: auto 0;
   border-color: var(--gym-data);
@@ -212,16 +254,32 @@
   inline-size: max(3px, calc(var(--v) * 100%));
   border-radius: 3px;
   background: var(--gym-data);
+  transform-origin: 0 50%;
+  /* Each starts where the one before it ended, so the way from one month to the other is walked once. */
+  animation: lo-walk 300ms calc(90ms + var(--i) * 46ms) var(--ease) backwards;
   transition:
     inset-block 220ms var(--ease),
     background-color var(--gym-quick) var(--gym-ease);
+}
+@keyframes lo-walk {
+  from {
+    transform: scaleX(0);
+  }
+}
+:root[dir='rtl'] .lo-track i,
+.lo-steps [data-less] .lo-track i {
+  transform-origin: 100% 50%;
+}
+:root[dir='rtl'] .lo-steps [data-less] .lo-track i {
+  transform-origin: 0 50%;
 }
 /* The next step starts where this one ended. */
 .lo-steps li:not(:last-child) .lo-track::after {
   position: absolute;
   inset-block: calc(100% - 9px) -9px;
   inset-inline-start: calc(var(--next) * 100%);
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1.5px solid
+    color-mix(in srgb, var(--label) 52%, transparent);
   content: '';
 }
 .lo-steps [data-less] .lo-track i {
@@ -357,6 +415,7 @@
   .lo-two u,
   .lo-track i,
   .lo-track em {
+    animation: none;
     transition: none;
   }
 }

@@ -6,11 +6,10 @@
  * or the payments behind the piece.
  */
 import { CalendarDays, Package, TrendingDown, TrendingUp } from 'lucide-react';
-import { useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   useEffect,
   useMemo,
-  useRef,
   useState,
   type CSSProperties,
   type ReactNode,
@@ -18,7 +17,7 @@ import {
 import { recordsKey, useAhead } from '../book';
 import { byDay, byPack, sumsOf, type Money, type Month } from '../model';
 import { percent, whole, type Words } from '../words';
-import { Sign, useIso } from './bits';
+import { Sign } from './bits';
 import { Payments } from './Pays';
 import type { Cut } from './pieces';
 import './low.css';
@@ -59,8 +58,9 @@ type Said = {
   lead: string;
   tone?: 'plain';
   say: ReactNode;
-  a: { label: string; n: number };
-  b: { label: string; n: number } | null;
+  /** `days`: how many of how many are in. */
+  a: { label: string; n: number; days?: readonly [number, number] };
+  b: { label: string; n: number; days?: readonly [number, number] } | null;
 };
 
 export function Low({
@@ -132,9 +132,14 @@ export function Low({
               ? t.soFar(month.upTo, now)
               : t.whole30(now),
           n: one ? one.now : total,
+          days: [month.upTo, month.length],
         },
         b: before
-          ? { label: t.whole30(was), n: one ? one.was : before.total }
+          ? {
+              label: t.whole30(was),
+              n: one ? one.was : before.total,
+              days: [before.days.length, before.days.length],
+            }
           : null,
       };
     }
@@ -184,57 +189,110 @@ export function Low({
     return () => clearTimeout(wait);
   }, [month, ahead]);
 
-  const come = useTurn(cut);
+  const still = !!useReducedMotion();
+  /* The card turns the way the choice above moved: on is towards the end of the page, back towards its start. */
+  const [turn, setTurn] = useState<{ cut: Cut; by: number }>({ cut, by: 0 });
+  if (turn.cut !== cut)
+    setTurn({
+      cut,
+      by: (ORDER[cut] > ORDER[turn.cut] ? 1 : -1) * (w.rtl ? -1 : 1),
+    });
+  const by = still ? 0 : turn.by;
+  const key = `${cut}|${cut === 'whole' ? '' : at}|${month.month}`;
   return (
-    <section
-      className="lo"
-      data-cut={cut}
-      data-tour="wo-reports-table"
-      ref={come}
-    >
-      <Statement said={said} soft={cut === 'whole' && !!one} />
-      <div className="lo-more" key={cut}>
-        {cut !== 'whole' ? (
-          <Payments
-            w={w}
-            money={money}
-            cut={cut}
-            at={at!}
-            open={pay}
-            setOpen={setPay}
-          />
-        ) : before ? (
-          <Steps
-            w={w}
-            list={changes}
-            was={was}
-            now={now}
-            on={over ?? at}
-            picked={at}
-            setOver={setOver}
-            pick={pick}
-            go={goPack}
-          />
-        ) : null}
-      </div>
+    <section className="lo" data-cut={cut} data-tour="wo-reports-table">
+      <Statement said={said} soft={cut === 'whole' && !!one} id={key} by={by} />
+      <AnimatePresence initial={false} mode="popLayout" custom={by}>
+        <motion.div
+          className="lo-more"
+          key={`${cut}|${month.month}`}
+          custom={by}
+          variants={SIDE}
+          initial="out"
+          animate="in"
+          exit="gone"
+        >
+          {cut !== 'whole' ? (
+            <Payments
+              w={w}
+              money={money}
+              cut={cut}
+              at={at!}
+              open={pay}
+              setOpen={setPay}
+            />
+          ) : before ? (
+            <Steps
+              w={w}
+              list={changes}
+              was={was}
+              now={now}
+              on={over ?? at}
+              picked={at}
+              setOver={setOver}
+              pick={pick}
+              go={goPack}
+            />
+          ) : null}
+        </motion.div>
+      </AnimatePresence>
     </section>
   );
 }
 
-/** The card turns the way the choice above moved. The attribute only says from which side; the movement is in the styles. */
-function useTurn(cut: Cut) {
-  const ref = useRef<HTMLElement>(null);
-  const was = useRef(cut);
-  useIso(() => {
-    if (was.current === cut) return;
-    ref.current!.dataset.turn = ORDER[cut] > ORDER[was.current] ? 'on' : 'back';
-    was.current = cut;
-  }, [cut]);
-  return ref;
-}
+/* What leaves goes first and not far; what comes follows the pieces above, from the side the choice moved to. */
+const COME = { type: 'spring', visualDuration: 0.34, bounce: 0 } as const;
+const SIDE = {
+  out: (by: number) => ({ x: by * 56, opacity: 0 }),
+  in: {
+    x: 0,
+    opacity: 1,
+    transition: { x: COME, opacity: { duration: 0.2, delay: 0.05 } },
+  },
+  gone: (by: number) => ({
+    x: by * -28,
+    opacity: 0,
+    transition: { duration: 0.13, ease: 'easeOut' as const },
+  }),
+};
+const WORD = {
+  out: (by: number) => ({ x: by * 34, opacity: 0 }),
+  in: {
+    x: 0,
+    opacity: 1,
+    transition: { x: COME, opacity: { duration: 0.16 } },
+  },
+  gone: (by: number) => ({
+    x: by * -18,
+    opacity: 0,
+    transition: { duration: 0.1, ease: 'easeOut' as const },
+  }),
+};
+
+/** The days of a month, those still to come left open: two months are only compared fairly with this in sight. */
+const Ruler = ({ days }: { days?: readonly [number, number] }) =>
+  days ? (
+    <span
+      className="lo-ruler"
+      aria-hidden
+      style={{ '--in': days[0], '--all': days[1] } as CSSProperties}
+    />
+  ) : null;
 
 /** Two lengths from one edge, on a scale of their own. What one has more than the other is the lit end. */
-function Statement({ said, soft }: { said: Said; soft: boolean }) {
+function Statement({
+  said,
+  soft,
+  id,
+  by,
+}: {
+  said: Said;
+  /** Somebody only points at it: the words change at once. */
+  soft: boolean;
+  /** What is chosen. Another one comes in; the lengths under it stay and change. */
+  id: string;
+  by: number;
+}) {
   const { icon: Icon, a, b } = said;
   const most = Math.max(a.n, b?.n ?? 0, 1);
   /* While somebody points along the list, a package is drawn on the month's own scale. */
@@ -242,27 +300,38 @@ function Statement({ said, soft }: { said: Said; soft: boolean }) {
   if (!soft && scale !== most) setScale(most);
   const part = (n: number) => Math.max(0, n) / scale;
   const both = Math.min(a.n, b?.n ?? a.n);
-  const key = `${said.title}|${said.lead}|${a.label}`;
   return (
     <div className="lo-said" aria-live="polite">
-      <Sign icon={Icon}>
-        {said.name ? (
-          <>
-            <em>{said.title}</em>
-            {said.name}
-          </>
-        ) : (
-          said.title
-        )}
-      </Sign>
-      <div className="lo-words" key={soft ? 'soft' : key}>
-        <p className="lo-lead" data-tone={said.tone}>
-          <b dir="ltr">
-            {said.lead}
-            <small> EGP</small>
-          </b>
-        </p>
-        <p className="lo-say">{said.say}</p>
+      <div className="lo-turn">
+        <AnimatePresence initial={false} mode="popLayout" custom={by}>
+          <motion.div
+            key={id}
+            className="lo-words"
+            custom={by}
+            variants={WORD}
+            initial="out"
+            animate="in"
+            exit="gone"
+          >
+            <Sign icon={Icon}>
+              {said.name ? (
+                <>
+                  <em>{said.title}</em>
+                  {said.name}
+                </>
+              ) : (
+                said.title
+              )}
+            </Sign>
+            <p className="lo-lead" data-tone={said.tone}>
+              <b dir="ltr">
+                {said.lead}
+                <small> EGP</small>
+              </b>
+            </p>
+            <p className="lo-say">{said.say}</p>
+          </motion.div>
+        </AnimatePresence>
       </div>
       <dl
         className="lo-two"
@@ -275,7 +344,10 @@ function Statement({ said, soft }: { said: Said; soft: boolean }) {
         }
       >
         <div data-k="a">
-          <dt>{a.label}</dt>
+          <dt>
+            {a.label}
+            <Ruler days={a.days} />
+          </dt>
           <dd dir="ltr">{whole(a.n)}</dd>
           <i aria-hidden>
             <u />
@@ -283,7 +355,10 @@ function Statement({ said, soft }: { said: Said; soft: boolean }) {
         </div>
         {b ? (
           <div data-k="b">
-            <dt>{b.label}</dt>
+            <dt>
+              {b.label}
+              <Ruler days={b.days} />
+            </dt>
             <dd dir="ltr">{whole(b.n)}</dd>
             <i aria-hidden />
           </div>

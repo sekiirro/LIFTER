@@ -84,7 +84,7 @@ export function Parts({
             onPointerEnter={(e) => e.pointerType === 'mouse' && setNear(k)}
             onClick={() => choose(k)}
           >
-            {k === 'coming' && soon ? (
+            {k === 'coming' && soon && at === k ? (
               <i
                 style={{ inlineSize: `${(soon / open.coming.minor) * 100}%` }}
               />
@@ -112,7 +112,10 @@ export function Parts({
             onPointerEnter={(e) => e.pointerType === 'mouse' && setNear(k)}
             onClick={() => choose(k)}
           >
-            <span>{t[k]}</span>
+            <span>
+              <i aria-hidden />
+              {t[k]}
+            </span>
             <b dir="ltr">{whole(open[k].minor)}</b>
             <small>{t.payN(open[k].count)}</small>
           </button>
@@ -172,6 +175,7 @@ export function Entry({
   pack,
   first,
   open,
+  line,
 }: {
   w: Words;
   o: Owed;
@@ -179,6 +183,8 @@ export function Entry({
   /** The next one to deal with has the one filled button. */
   first?: boolean;
   open: (o: Owed) => void;
+  /** In the long list everything has a column of its own. */
+  line?: boolean;
 }) {
   const { t } = w;
   return (
@@ -191,10 +197,33 @@ export function Entry({
           </b>
           <small>
             <span>{t.part(...o.part)}</span>
-            {pack ? <bdi dir="ltr">{pack}</bdi> : null}
+            {pack && !line ? <bdi dir="ltr">{pack}</bdi> : null}
           </small>
           <span className="mn-sr">{whenSaid(w, o)}</span>
         </span>
+        {line ? (
+          <>
+            <bdi className="ow-pack" dir="ltr">
+              {pack}
+            </bdi>
+            <span className="pa-part ow-far" aria-hidden>
+              <span>
+                {Array.from({ length: o.part[1] }, (_, i) => (
+                  <i
+                    key={i}
+                    data-is={
+                      i + 1 < o.part[0]
+                        ? 'paid'
+                        : i + 1 === o.part[0]
+                          ? 'now'
+                          : undefined
+                    }
+                  />
+                ))}
+              </span>
+            </span>
+          </>
+        ) : null}
         <span className="ow-sum" dir="ltr">
           <b>{whole(o.minor)}</b>
         </span>

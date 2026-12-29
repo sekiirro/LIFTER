@@ -344,13 +344,13 @@ export class Bodies {
     for (const b of this.list) {
       if (b.next) {
         b.wait -= dt;
-        if (b.wait > 0) {
-          busy = true;
-          continue;
+        /* Until it is its turn it goes on to where it was going. Standing still in the middle of a movement is seen as a hitch. */
+        if (b.wait > 0) busy = true;
+        else {
+          b.to = b.next;
+          b.r = b.next.r;
+          b.next = null;
         }
-        b.to = b.next;
-        b.r = b.next.r;
-        b.next = null;
       }
       settle(b.x, b.to.x, pull, dt);
       settle(b.w, b.to.w, pull, dt);

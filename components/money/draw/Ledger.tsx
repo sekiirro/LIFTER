@@ -262,6 +262,7 @@ export function Ledger() {
                         o={x}
                         pack={name.get(x.pack)}
                         open={open}
+                        line
                         first={x === page.rows[0] && show === 'late'}
                       />
                     ) : (
@@ -316,6 +317,7 @@ export function Ledger() {
                 o={o}
                 pack={name.get(o.pack)}
                 open={open}
+                line
               />
             ))}
           </ul>

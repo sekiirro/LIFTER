@@ -163,6 +163,7 @@
   font: var(--t-link);
 }
 .mn-cuts {
+  position: relative;
   display: flex;
   gap: 2px;
   margin-inline-start: auto;
@@ -183,9 +184,29 @@
 .mn-cuts button:hover {
   color: var(--label);
 }
+.mn-cuts button {
+  position: relative;
+}
 .mn-cuts button[aria-pressed='true'] {
-  background: var(--gym-wash-strong);
   color: var(--gym-text);
+}
+.mn-cuts:not(:has(.mn-marker)) button[aria-pressed='true'] {
+  background: var(--gym-wash-strong);
+}
+.mn-cuts button:active {
+  scale: 0.97;
+}
+.mn-marker {
+  position: absolute;
+  inset-block: 3px;
+  left: 0;
+  border-radius: var(--radius-capsule);
+  background: var(--gym-wash-strong);
+}
+.mn-marker[data-ready] {
+  transition:
+    transform 420ms var(--gym-settle),
+    inline-size 420ms var(--gym-settle);
 }
 
 /* ---- the length */
@@ -312,7 +333,7 @@
   justify-items: start;
   white-space: nowrap;
   pointer-events: none;
-  transition: transform 620ms var(--gym-settle);
+  transition: transform 520ms var(--gym-settle);
 }
 .mn-say > span {
   color: var(--soft);
@@ -329,7 +350,7 @@
   font: var(--t-hero);
   letter-spacing: -1.5px;
   transform-origin: 0 0;
-  transition: scale 620ms var(--gym-settle);
+  transition: scale 520ms var(--gym-settle);
 }
 :root[dir='rtl'] .mn-say[data-k='gym'] > b {
   transform-origin: 100% 0;
@@ -345,7 +366,7 @@
 }
 /* The figure shrinks to its smaller size; the line under it follows. */
 .mn-say > em {
-  transition: translate 620ms var(--gym-settle);
+  transition: translate 520ms var(--gym-settle);
 }
 .mn:not([data-cut='whole']) .mn-say > em {
   translate: 0 -54px;
@@ -416,7 +437,10 @@
 }
 /* The names wait for the pieces, but not when somebody comes back and the pieces are already there. */
 [data-moved] .mn-groups {
-  animation: mn-in 260ms 260ms var(--gym-ease) backwards;
+  animation: mn-in 240ms 300ms var(--gym-ease) backwards;
+}
+[data-moved] .mn-groups[data-cut='days'] {
+  animation-delay: 480ms;
 }
 @keyframes mn-in {
   from {
@@ -830,7 +854,7 @@ li[data-dim] .mn-row {
 /* The large figure shrinks out of their way first. */
 [data-small] .mn-say:not([data-k='gym'], [data-hide]) {
   transition:
-    transform 620ms var(--gym-settle),
+    transform 520ms var(--gym-settle),
     opacity 220ms var(--gym-ease) 280ms;
 }
 [data-small] .mn-row b {
@@ -925,6 +949,7 @@ li[data-dim] .mn-row {
 @media (prefers-reduced-motion: reduce) {
   .mn-say,
   .mn-say > b,
+  .mn-marker[data-ready],
   .mn-glow {
     transition: none;
   }

@@ -39,6 +39,7 @@ export function UpgradeView({
   const [lost, setLost] = useState(false);
   const paid = plan.steps.reduce((a, s) => a + (s.paid ? s.minor : 0), 0);
   const o = got?.offers.find((x) => x.id === pick) ?? null;
+  const top = Math.max(1, ...(got?.offers.map((x) => x.price) ?? []));
   const send = async () => {
     if (!o) return;
     setBusy(true);
@@ -158,12 +159,12 @@ export function UpgradeView({
                 </i>
                 <span>
                   <bdi dir="ltr">{x.name}</bdi>
-                  {/* The price, with what they already paid laid into it: what stays open is what they pay now. */}
                   <u
                     aria-hidden
                     style={
                       {
-                        '--had': Math.min(1, (x.price - x.add) / x.price),
+                        '--had': (x.price - x.add) / top,
+                        '--add': x.add / top,
                       } as CSSProperties
                     }
                   />

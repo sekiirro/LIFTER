@@ -59,29 +59,6 @@ button.pa-row:hover {
 [data-back] .pa-sum b {
   color: var(--soft);
 }
-.pa-sum i {
-  display: grid;
-  grid-template-columns: calc(var(--fee) * 100%) 1fr;
-  gap: 2px;
-  inline-size: 76px;
-  block-size: 6px;
-  transition: opacity 120ms var(--gym-ease);
-}
-:root[dir='ltr'] .pa-sum i {
-  scale: -1 1;
-}
-.pa-sum i::before,
-.pa-sum i::after {
-  border-radius: 1px;
-  background: color-mix(in srgb, var(--label) 46%, var(--card));
-  content: '';
-}
-.pa-sum i::after {
-  background: var(--gym-data);
-}
-[data-open] > .pa-row .pa-sum i {
-  opacity: 0;
-}
 .pa-slip {
   overflow: hidden;
 }
@@ -609,19 +586,21 @@ button.cl-row:hover {
   text-align: right;
 }
 .up-list u {
-  position: relative;
-  block-size: 6px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--gym-data) 22%, transparent);
+  display: flex;
+  gap: 3px;
+  block-size: 12px;
 }
-.up-list u::before {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
+/* One scale for all of them: what was paid is the same length everywhere, what is added grows out of it. */
+.up-list u::before,
+.up-list u::after {
   inline-size: calc(var(--had) * 100%);
-  background: var(--gym-data);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--label) 34%, var(--card));
   content: '';
+}
+.up-list u::after {
+  inline-size: calc(var(--add) * 100%);
+  background: var(--gym-data);
 }
 .up-list label > b {
   display: grid;

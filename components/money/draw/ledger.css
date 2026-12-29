@@ -160,27 +160,50 @@
   font: var(--t-link);
 }
 .le-rows,
-.le-wait {
+.le-wait,
+.le-day .pa-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
-  gap: 6px 14px;
-}
-.le-rows .ow-one > button {
-  min-block-size: 72px;
-  padding: 10px 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 6px;
+  border-radius: var(--radius-3xl);
   background: var(--card);
   box-shadow: var(--lift);
 }
-.le-rows .ow-one > button:hover {
-  background: color-mix(in srgb, var(--label) 5%, var(--card));
+.le-rows li + li,
+.le-day .pa-list li + li {
+  border-block-start: 1px solid var(--hair);
 }
-.le-day .pa-list {
-  gap: 6px 14px;
+.le-rows .ow-one > button {
+  grid-template-columns:
+    44px minmax(180px, 1.1fr) minmax(200px, 1fr) 110px 110px
+    74px;
+  column-gap: 20px;
+  min-block-size: 62px;
+  padding: 6px 14px;
+}
+.ow-pack {
+  overflow: hidden;
+  color: var(--soft);
+  font: var(--t-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[dir='rtl'] .ow-pack {
+  text-align: right;
+}
+.le-rows .ow-sum {
+  text-align: right;
+}
+.pa-part i[data-is='now'] {
+  border: 1.5px solid var(--gym-data);
+  background: none;
 }
 .le-day .pa-list > li {
   max-inline-size: none;
-  background: var(--card);
-  box-shadow: var(--lift);
+}
+.le-day .pa-slip {
+  max-inline-size: 460px;
 }
 .le-more {
   display: flex;
@@ -276,11 +299,31 @@
   .le-two button {
     flex: 1;
   }
-  .le-rows .ow-who small bdi {
-    overflow: hidden;
-    max-inline-size: 100%;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .le-rows .ow-one > button {
+    grid-template:
+      'when who sum act' auto 'when pack sum act' auto / 44px
+      minmax(0, 1fr) auto 62px;
+    column-gap: 12px;
+    padding-inline: 8px;
+  }
+  .le-rows .ow-when {
+    grid-area: when;
+  }
+  .le-rows .ow-who {
+    grid-area: who;
+  }
+  .le-rows .ow-pack {
+    grid-area: pack;
+    font: var(--t-meta);
+  }
+  .le-rows .ow-far {
+    display: none;
+  }
+  .le-rows .ow-sum {
+    grid-area: sum;
+  }
+  .le-rows .ow-act {
+    grid-area: act;
   }
   .le-sum b {
     font-size: 40px;
