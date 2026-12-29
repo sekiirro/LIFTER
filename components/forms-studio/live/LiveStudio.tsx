@@ -20,7 +20,7 @@ import type { Lang } from '../../../lib/forms-studio/dates';
 import type { DeliveryClient } from '../../../lib/forms-studio/delivery';
 import { copyOf, freshForm } from '../../../lib/forms-studio/make';
 import type { StudioForm } from '../../../lib/forms-studio/model';
-import type { Entry } from '../../../lib/forms-studio/review';
+import { standingOf, type Entry } from '../../../lib/forms-studio/review';
 import { same } from '../../../lib/forms-studio/same';
 import { createSaver } from '../../../lib/forms-studio/saver';
 import {
@@ -31,6 +31,7 @@ import {
   storedRule,
   type StudioFacts,
   type StudioReplies,
+  type Tally,
 } from '../../../lib/forms-studio/wire';
 import { useShellCopy } from '../../shell/wo/hooks';
 import { Room } from '../Room';
@@ -54,7 +55,6 @@ export type StudioFirst = {
   replies: StudioReplies | null;
 };
 export type StudioRole = 'po' | 'wo' | 'trainer';
-const NEWS = 'news';
 const VIEWS: readonly string[] = ['edit', 'answers', 'send'];
 
 /** The version sent to the server when a form goes live: nothing a client would never see, and one meaning for each id. */
@@ -120,12 +120,23 @@ function LiveScope({
   );
 
   /* ── the workspace ── */
-  const [facts, setFacts] = useState<Omit<StudioFacts, 'forms' | 'clients'>>(
+  const [facts, setFacts] = useState<Omit<StudioFacts, 'forms'>>(
     () => first?.facts ?? BLANK,
   );
-  const [clients, setClients] = useState<DeliveryClient[]>(
-    () => first?.facts?.clients.map(clientOf) ?? [],
-  );
+  const [clients, setClients] = useState<DeliveryClient[]>([]);
+  const [clientsLoad, setClientsLoad] = useState<Load>('loading');
+  /** The clients come after the page: their number grows with the gym, and the forms are what is looked for. */
+  const readClients = useCallback(async () => {
+    const list = await actions()
+      .then((server) => server.studioClients(workspaceId))
+      .catch(() => null);
+    if (list) setClients(list.map(clientOf));
+    setClientsLoad(list ? 'ready' : 'error');
+  }, [workspaceId]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the first read of an outside source
+    void readClients();
+  }, [readClients]);
   const [forms, setForms] = useState<StudioForm[]>(() =>
     first?.facts ? first.facts.forms.map((f) => formOf(f, first.facts!)) : [],
   );
@@ -202,7 +213,6 @@ function LiveScope({
     const now = await (await actions()).studioRead(workspaceId);
     if (!now) return false;
     setFacts(now);
-    setClients(now.clients.map(clientOf));
     const read = now.forms.map((f) => formOf(f, now));
     const known = new Map(latest.current.map((f) => [f.draft.id, f]));
     latest.current = [
@@ -304,6 +314,22 @@ function LiveScope({
 
   /* ── sending ── */
   const [sending, setSending] = useState(false);
+  /**
+   * One request number for one thing asked. A press whose answer got lost is asked again under the same number, and the
+   * database then answers what it did the first time. Forgotten only once an answer arrived.
+   */
+  const numbers = useRef(new Map<string, string>());
+  const numbered = useCallback(
+    async <T,>(what: unknown, ask: (id: string) => Promise<T>): Promise<T> => {
+      const key = JSON.stringify(what);
+      const id = numbers.current.get(key) ?? globalThis.crypto.randomUUID();
+      numbers.current.set(key, id);
+      const answer = await ask(id);
+      if (answer) numbers.current.delete(key);
+      return answer;
+    },
+    [],
+  );
   /** The rule the server confirmed, to go back to. */
   const kept = useRef(new Map<string, StudioForm>());
   /** The form that gave its place as the first form or the weekly check-in, by the form that took it. */
@@ -515,9 +541,13 @@ function LiveScope({
             change(id, (f) => ({ ...f, behind: false }));
             if (!(await inTurn(id, () => sendRule(id)))) return;
           }
-          const answer = await (
-            await actions()
-          ).studioSendNow(workspaceId, id, globalThis.crypto.randomUUID());
+          const server = await actions();
+          const now = formNow(id);
+          // Another version or other people is another thing asked.
+          const answer = await numbered(
+            ['send', id, now?.live?.revision, now?.rule],
+            (n) => server.studioSendNow(workspaceId, id, n),
+          );
           if (answer) say(sentTo(answer.count, answer.open, lang));
           else tell(SAY.noSend);
         } catch {
@@ -532,6 +562,7 @@ function LiveScope({
       formNow,
       inTurn,
       lang,
+      numbered,
       say,
       sendRule,
       sending,
@@ -548,6 +579,10 @@ function LiveScope({
       const form = formNow(id);
       if (!form) return false;
       const ready = readyToPublish(form);
+      if (form.shut) {
+        // What the server holds is not what is on the screen: its lost questions stand in a section only here.
+        saver.whole(ready);
+      }
       if (ready !== form.draft) {
         change(id, (f) => ({ ...f, draft: ready }));
         saver.write(ready, 0);
@@ -578,6 +613,7 @@ function LiveScope({
         change(id, (f) => ({
           ...f,
           live,
+          shut: false,
           publishedOn: today,
           removable: false,
           sends,
@@ -618,17 +654,15 @@ function LiveScope({
       void inTurn(id, async () => {
         const revision =
           (await saver.flush(id).catch(() => false)) &&
-          (await (
-            await actions()
-          )
-            .studioArchive(workspaceId, id, globalThis.crypto.randomUUID())
-            .catch(() => null));
+          (await numbered(['archive', id], async (n) =>
+            (await actions()).studioArchive(workspaceId, id, n),
+          ).catch(() => null));
         if (revision) return saver.moved(before.draft, revision);
         change(id, () => before);
         tell(SAY.noArchive);
       });
     },
-    [change, formNow, inTurn, saver, tell, workspaceId],
+    [change, formNow, inTurn, numbered, saver, tell, workspaceId],
   );
   const restore = useCallback<Studio['restore']>(
     (id, rule = null) => {
@@ -636,11 +670,9 @@ function LiveScope({
       if (!before) return;
       change(id, (f) => ({ ...f, archived: false }));
       void inTurn(id, async () => {
-        const revision = await (
-          await actions()
-        )
-          .studioRestore(workspaceId, id, globalThis.crypto.randomUUID())
-          .catch(() => null);
+        const revision = await numbered(['restore', id], async (n) =>
+          (await actions()).studioRestore(workspaceId, id, n),
+        ).catch(() => null);
         if (!revision) {
           change(id, () => before);
           tell(SAY.noRestore);
@@ -651,7 +683,7 @@ function LiveScope({
         if (rule) setRule(id, rule);
       });
     },
-    [change, formNow, inTurn, saver, setRule, tell, workspaceId],
+    [change, formNow, inTurn, numbered, saver, setRule, tell, workspaceId],
   );
 
   const erasing = useRef(new Set<string>());
@@ -690,19 +722,75 @@ function LiveScope({
   );
 
   /* ── replies ── */
-  const [heard, setHeard] = useState<ReadonlyMap<string, Entry[]>>(
-    () => new Map(first?.replies ? [[NEWS, first.replies.replies]] : []),
+  const [heard, setHeard] = useState<ReadonlyMap<string, Entry>>(
+    () => new Map(first?.replies?.replies.map((e) => [e.id, e])),
   );
+  const heardNow = useRef(heard);
+  const [names, setNames] = useState<ReadonlyMap<string, string>>(
+    () => new Map(Object.entries(first?.replies?.people ?? {})),
+  );
+  const [fresh, setFresh] = useState<Readonly<Record<string, number>>>(
+    () => first?.replies?.fresh ?? {},
+  );
+  /** Of each form that was opened: who stands where, and where the next page of clients starts. */
+  const [standing, setStanding] = useState<
+    ReadonlyMap<string, { tally: Tally; next: number | null }>
+  >(new Map());
   const [versions, setVersions] = useState<ReadonlyMap<string, Asked>>(() =>
     versionsOf(first?.replies ?? null),
   );
   const [trouble, setTrouble] = useState<string | null>(null);
+  /** What was marked here. An answer that was already on its way knows nothing of it. */
+  const marked = useRef(new Map<string, Entry['state']>());
+  const marks = useRef(0);
   const listen = useCallback(
-    async (id: string | null) => {
-      const answer = await (await actions()).studioReplies(workspaceId, id);
-      if (!answer) throw new Error('forms_replies_unavailable');
-      setVersions((v) => new Map([...v, ...versionsOf(answer)]));
-      setHeard((h) => new Map(h).set(id ?? NEWS, answer.replies));
+    async (
+      asked: string | null,
+      page: { clientId?: string; from?: number } = {},
+    ) => {
+      const read = async (
+        id: string | null,
+        at: { clientId?: string; from?: number } = {},
+      ): Promise<void> => {
+        const turn = marks.current;
+        const answer = await (
+          await actions()
+        ).studioReplies(workspaceId, id, at);
+        if (!answer) throw new Error('forms_replies_unavailable');
+        setVersions((v) => new Map([...v, ...versionsOf(answer)]));
+        setNames((n) => new Map([...n, ...Object.entries(answer.people)]));
+        const next = new Map(heardNow.current);
+        for (const e of answer.replies)
+          // One that is only named never takes the place of the whole one.
+          if (!e.brief || !next.has(e.id))
+            next.set(e.id, {
+              ...e,
+              state: marked.current.get(e.id) ?? e.state,
+            });
+        heardNow.current = next;
+        setHeard(next);
+        if (turn !== marks.current) {
+          // The counts are from before the last reply was marked: asked again rather than shown wrong.
+          if (answer.fresh || answer.tally) await read(id);
+          return;
+        }
+        if (answer.fresh)
+          setFresh((f) =>
+            id === null
+              ? answer.fresh!
+              : { ...f, [id]: answer.fresh![id] ?? 0 },
+          );
+        if (id !== null && answer.tally)
+          setStanding((all) => {
+            const was = all.get(id);
+            return new Map(all).set(id, {
+              tally: answer.tally!,
+              // Reading the first page again does not forget the pages after it.
+              next: was && !at.from ? was.next : (answer.next ?? null),
+            });
+          });
+      };
+      await read(asked, page);
     },
     [workspaceId],
   );
@@ -711,7 +799,7 @@ function LiveScope({
   const fetched = useRef(new Set<string>());
   const hearForm = useCallback(
     (id: string) => {
-      setTrouble(null);
+      fetched.current.add(id);
       listen(id).catch(() => {
         fetched.current.delete(id);
         setTrouble(id);
@@ -720,13 +808,29 @@ function LiveScope({
     [listen],
   );
   useEffect(() => {
-    if (!reading || fetched.current.has(reading)) return;
-    fetched.current.add(reading);
-    void listen(reading).catch(() => {
-      fetched.current.delete(reading);
-      setTrouble(reading);
-    });
-  }, [listen, reading]);
+    if (reading && !fetched.current.has(reading)) hearForm(reading);
+  }, [hearForm, reading]);
+  // One client opened: the replies before the last two follow, for the line that is drawn through them.
+  useEffect(() => {
+    if (!reading || !clientId || page !== 'answers') return;
+    const key = `${reading}/${clientId}`;
+    if (fetched.current.has(key)) return;
+    fetched.current.add(key);
+    listen(reading, { clientId }).catch(() => fetched.current.delete(key));
+  }, [clientId, listen, page, reading]);
+  const [turning, setTurning] = useState<Load>('ready');
+  const moreOf = reading ? (standing.get(reading)?.next ?? null) : null;
+  const loadMore = useCallback(() => {
+    if (!reading || moreOf === null || turning === 'loading') return;
+    setTurning('loading');
+    // Whoever was read here moved to the end of the line, and the others moved up: the front is asked again first.
+    (marks.current ? listen(reading) : Promise.resolve())
+      .then(() => listen(reading, { from: moreOf }))
+      .then(
+        () => setTurning('ready'),
+        () => setTurning('error'),
+      );
+  }, [listen, moreOf, reading, turning]);
   // Coming back to the page after a while: new replies are there without a reload.
   useEffect(() => {
     let last = Date.now();
@@ -740,37 +844,90 @@ function LiveScope({
     document.addEventListener('visibilitychange', back);
     return () => document.removeEventListener('visibilitychange', back);
   }, [listen, reading]);
-  const entries = useMemo(() => {
-    const known = new Set(clients.map((c) => c.id));
-    const whole = [...heard].filter(([id]) => id !== NEWS);
-    const news = (heard.get(NEWS) ?? []).filter(
-      (e) => !whole.some(([id]) => id === e.formId),
-    );
-    return [...news, ...whole.flatMap(([, list]) => list)].filter((e) =>
-      known.has(e.clientId),
-    );
-  }, [clients, heard]);
+  const entries = useMemo(() => [...heard.values()], [heard]);
+  const unread = useCallback<Studio['unread']>(
+    (id) =>
+      id
+        ? (fresh[id] ?? 0)
+        : forms.reduce((n, f) => n + (fresh[f.draft.id] ?? 0), 0),
+    [fresh, forms],
+  );
   const markSeen = useCallback<Studio['markSeen']>(
-    (id, seen = true) => {
-      const put = (state: Entry['state']) =>
-        setHeard(
-          (h) =>
-            new Map(
-              [...h].map(([key, list]) => [
-                key,
-                list.map((e) => (e.id === id ? { ...e, state } : e)),
-              ]),
-            ),
-        );
+    (ids, seen = true) => {
+      const put = (to: 'seen' | 'new') => {
+        const before = heardNow.current;
+        const moved = ids.flatMap((id) => {
+          const e = before.get(id);
+          return e && e.answeredOn && e.state !== to ? [e] : [];
+        });
+        if (!moved.length) return;
+        marks.current += 1;
+        const after = new Map(before);
+        for (const e of moved) {
+          marked.current.set(e.id, to);
+          after.set(e.id, { ...e, state: to });
+        }
+        heardNow.current = after;
+        setHeard(after);
+        const by = to === 'seen' ? -1 : 1;
+        setFresh((f) => {
+          const next = { ...f };
+          for (const e of moved)
+            next[e.formId] = Math.max(0, (next[e.formId] ?? 0) + by);
+          return next;
+        });
+        setStanding((all) => {
+          const next = new Map(all);
+          for (const key of new Set(
+            moved.map((e) => `${e.formId}/${e.clientId}`),
+          )) {
+            const [form, client] = key.split('/') as [string, string];
+            const was = next.get(form);
+            if (!was) continue;
+            const story = (from: ReadonlyMap<string, Entry>) =>
+              standingOf(
+                [...from.values()]
+                  .filter((e) => e.formId === form && e.clientId === client)
+                  .sort((x, y) => x.sentOn.localeCompare(y.sentOn)),
+              );
+            const from = story(before);
+            const now = story(after);
+            if (from === now) continue;
+            next.set(form, {
+              ...was,
+              tally: {
+                ...was.tally,
+                [from]: Math.max(0, was.tally[from] - 1),
+                [now]: was.tally[now] + 1,
+              },
+            });
+          }
+          return next;
+        });
+      };
       put(seen ? 'seen' : 'new');
       void actions()
-        .then((server) => server.studioMarkRead(workspaceId, [id], seen))
+        .then((server) => server.studioMarkRead(workspaceId, [...ids], seen))
         .catch(() => false)
         .then((ok) => {
           if (!ok) put(seen ? 'new' : 'seen');
         });
     },
     [workspaceId],
+  );
+  const people = useMemo(
+    () => new Map(clients.map((c) => [c.id, c])),
+    [clients],
+  );
+  const personOf = useCallback<Studio['personOf']>(
+    (id) => {
+      const name = names.get(id);
+      return (
+        people.get(id) ??
+        (name === undefined ? null : { id, name: { ar: name, en: name } })
+      );
+    },
+    [names, people],
   );
   const askedIn = useCallback<Studio['askedIn']>(
     (e) => versions.get(`${e.formId}@${e.version}`) ?? null,
@@ -812,16 +969,28 @@ function LiveScope({
     form: open,
     clients,
     entries,
+    clientsLoad,
+    retryClients: () => {
+      setClientsLoad('loading');
+      void readClients();
+    },
+    personOf,
+    unread,
+    tally: (reading && standing.get(reading)?.tally) || null,
+    more: moreOf === null ? null : { load: loadMore, state: turning },
+    moreUnread: () => {
+      if (reading) void listen(reading).catch(() => {});
+    },
     replies: !reading
       ? 'ready'
-      : heard.has(reading)
+      : standing.has(reading)
         ? 'ready'
         : trouble === reading
           ? 'error'
           : 'loading',
     retryReplies: () => {
       if (!reading) return;
-      fetched.current.add(reading);
+      setTrouble(null);
       hearForm(reading);
     },
     askedIn,
@@ -866,7 +1035,7 @@ function LiveScope({
   );
 }
 
-const BLANK: Omit<StudioFacts, 'forms' | 'clients'> = {
+const BLANK: Omit<StudioFacts, 'forms'> = {
   today: '2026-01-01',
   firstFormId: null,
   checkins: false,

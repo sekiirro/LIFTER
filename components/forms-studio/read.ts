@@ -5,6 +5,7 @@ import type { FormAnswer } from '../../lib/forms/types';
 import type { Lang } from '../../lib/forms-studio/dates';
 import {
   answerText,
+  plainAnswer,
   standouts,
   type Entry,
   type Standout,
@@ -14,8 +15,9 @@ import { unitOf } from './saying';
 
 export function valueOf(
   q: StaffFormQuestion,
-  v: FormAnswer | undefined,
+  answer: FormAnswer | undefined,
 ): GlyphValue {
+  const v = plainAnswer(answer);
   if (v === undefined || v === '' || (Array.isArray(v) && !v.length))
     return { none: true };
   const kind = kindOf(q).id;
