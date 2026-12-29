@@ -296,7 +296,13 @@ describe('what each person is given', () => {
       id: '11111111-1111-4111-8111-111111111111',
       names: { ar: 'مخفية', en: 'Hidden' },
     });
-    const foods = gather([food()], { hidden: [hidden], team: [], mine: [] });
+    const foods = gather([food()], {
+      hidden: [hidden],
+      team: [],
+      mine: [],
+      ours: [],
+      elsewhere: [],
+    });
     expect(foods.filter((one) => one.hidden)).toHaveLength(1);
     const it = store(foods);
     expect(

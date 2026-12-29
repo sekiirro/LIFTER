@@ -25,6 +25,7 @@ import type {
 } from '../../../lib/forms-studio/delivery';
 import type { StudioForm } from '../../../lib/forms-studio/model';
 import type { Entry } from '../../../lib/forms-studio/review';
+import type { Tally } from '../../../lib/forms-studio/wire';
 import {
   SuggestionSource,
   type SuggestionSearch,
@@ -55,8 +56,21 @@ export type Studio = {
   retryLoad: () => void;
   forms: StudioForm[];
   form: StudioForm | null;
+  /** Everybody the sending rules are counted on. They arrive after the page. */
   clients: DeliveryClient[];
+  clientsLoad: Load;
+  retryClients: () => void;
+  /** Who a reply is from. Known with the reply, before the list of clients is. */
+  personOf: (id: string) => Pick<DeliveryClient, 'id' | 'name'> | null;
   entries: Entry[];
+  /** Unread replies, exactly: of one form, or of all of them. */
+  unread: (formId?: string) => number;
+  /** Everybody on the open form and where they stand, also those not listed yet. */
+  tally: Tally | null;
+  /** More of the open form's clients, when there are more. */
+  more: { load: () => void; state: Load } | null;
+  /** The next unread replies of the open form, once those listed are nearly read. */
+  moreUnread: () => void;
   /** Replies of the open form. The list needs only the new ones and never waits for these. */
   replies: Load;
   retryReplies: () => void;
@@ -94,7 +108,7 @@ export type Studio = {
   asleep: (rule: Rule) => boolean;
   /** Where the platform owner edits the form every new workspace starts with. Null for everybody else. */
   masterIntake: string | null;
-  markSeen: (id: string, seen?: boolean) => void;
+  markSeen: (ids: readonly string[], seen?: boolean) => void;
   /** Where "try it" finds the client's page. */
   preview: string;
   /** Workspace colours for the phone, when the page around it does not carry them. */

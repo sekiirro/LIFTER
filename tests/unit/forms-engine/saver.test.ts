@@ -46,6 +46,17 @@ describe('saving drafts', () => {
     expect(port.send.mock.calls[0]![1]).toBe(4);
     expect(states).toEqual(['saving', 'saved']);
   });
+  it('sends the whole form once when the server holds something else, though nobody wrote', async () => {
+    const { saver, port } = setup(ok);
+    saver.hold(base);
+    expect(await saver.flush(base.id)).toBe(true);
+    expect(port.send).not.toHaveBeenCalled();
+    saver.whole(base);
+    expect(await saver.flush(base.id)).toBe(true);
+    expect(await saver.flush(base.id)).toBe(true);
+    expect(port.send).toHaveBeenCalledTimes(1);
+    expect(port.send.mock.calls[0]![1]).toBe(4);
+  });
   it('does not wait for ever while someone keeps typing', async () => {
     const { saver, port } = setup(ok);
     saver.hold(base);

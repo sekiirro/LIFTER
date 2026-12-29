@@ -666,6 +666,21 @@
 .gm-row[data-on] {
   background: var(--gm-soft);
 }
+.gm-row-ours {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--tint-text);
+}
+/* On a phone the words are enough, and what is not checked yet keeps its place on the line. */
+@media (max-width: 480px) {
+  .gm-row-sub {
+    gap: 8px;
+  }
+  .gm-row-ours > svg {
+    display: none;
+  }
+}
 .gm-row-check {
   color: var(--tint-text);
 }
@@ -1993,6 +2008,15 @@
     grid-template-columns: 20px minmax(0, 1fr) minmax(40px, 64px) 34px 30px;
   }
 }
+/* Narrower still: the figures say it, and a long way of cooking keeps its name instead of a bar over it. */
+@container gm (min-width: 780px) and (max-width: 939px) {
+  .gm .gm-form {
+    grid-template-columns: 20px minmax(0, 1fr) 34px 30px;
+  }
+  .gm .gm-form > .gm-track {
+    display: none;
+  }
+}
 @container gm (max-width: 779px) {
   .gm-desk {
     grid-template-columns: 296px minmax(0, 1fr);
@@ -2566,4 +2590,9 @@
   .gm :is(.gm-word[data-on], [aria-pressed='true']) {
     outline: 2px solid Highlight;
   }
+}
+
+/* What people typed can be Arabic inside an English page: any tracking pulls its joined letters apart. */
+.gm bdi {
+  letter-spacing: 0;
 }

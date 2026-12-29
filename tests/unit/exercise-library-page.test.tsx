@@ -164,7 +164,10 @@ describe('production exercise library route', () => {
 describe('old addresses', () => {
   it('the old library is gone: its address opens this one, with the same gates', async () => {
     m.place.mockResolvedValue({ id: ws, name: 'Fixture workspace' });
-    m.shelf.mockResolvedValue({ status: 'ok', data: null });
+    m.shelf.mockResolvedValue({
+      status: 'ok',
+      data: { catalogue: { exercises: [] } },
+    });
     const html = renderToStaticMarkup(
       await Page({
         searchParams: Promise.resolve({ workspace: ws, view: 'legacy' } as {
