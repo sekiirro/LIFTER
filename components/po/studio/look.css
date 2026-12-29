@@ -1370,7 +1370,7 @@
 @media (max-width: 1023px) and (min-height: 700px) {
   .st-look-stage {
     position: sticky;
-    inset-block-start: 0;
+    inset-block-start: 64px;
     z-index: 5;
   }
 }
@@ -1755,18 +1755,15 @@
   }
 }
 /* On a phone the picture gives way once something is chosen, so the choices stay in reach above the bar. */
-@media (max-width: 1023px) and (min-height: 700px) {
-  .st-look:has(.st-dock)[data-edit='style'] .st-look-stage {
-    inset-block-start: 64px;
-  }
-}
-@media (max-width: 1023px) {
+@media (max-width: 1023px) and (max-height: 819px) {
   .st-look:has(.st-dock) .st-stage-box {
     min-block-size: 158px;
   }
   .st-look:has(.st-dock) .st-device[data-crop] {
     block-size: 154px !important;
   }
+}
+@media (max-width: 1023px) {
   .st-look > .st-dock .st-look-what small {
     display: block;
   }

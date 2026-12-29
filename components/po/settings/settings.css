@@ -1281,6 +1281,10 @@ html:has(main.ps) {
   .ps-wide {
     display: none;
   }
+  /* This frame has only its tabs at the foot, no card above them. */
+  .ps[data-first='look'] {
+    --st-foot: 84px;
+  }
   /* What the keyboard or a link brings into view stops clear of the shell's header and its floating card and tabs. */
   html:has(main.ps) {
     scroll-padding-block: 76px calc(152px + env(safe-area-inset-bottom));

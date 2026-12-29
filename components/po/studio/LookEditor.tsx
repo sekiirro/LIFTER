@@ -468,7 +468,8 @@ export function LookEditor() {
       at?.focus({ preventScroll: true });
     }, 60);
   };
-  /* On a phone the first change brings the picture to the top, so the choices are not under the bar. */
+  /* On a phone the bar arrives with the first change. What was pressed stays in sight between the picture and the bar; when it
+     already is, nothing moves. */
   const changing = n > 0;
   const began = useRef(changing);
   useEffect(() => {
@@ -482,20 +483,28 @@ export function LookEditor() {
       const look = document.querySelector('.st-look');
       const stage = look?.querySelector('.st-look-stage');
       if (!look || !stage) return;
-      const top = look.getBoundingClientRect().top;
-      /* The picture gives up height as the bar comes. What was pressed stays below it, with its name. */
       const pressed = document.activeElement?.closest(
         '.st-look-side > :is(section, fieldset)',
       );
-      const over = pressed?.previousElementSibling;
-      const at = over?.matches('.st-seg') ? over : pressed;
+      const dock = look.querySelector('.st-dock');
+      if (!pressed || !dock) return;
+      const over = pressed.previousElementSibling;
+      const from = (
+        over?.matches('.st-seg') ? over : pressed
+      ).getBoundingClientRect();
       const under =
-        at && getComputedStyle(stage).position === 'sticky'
-          ? at.getBoundingClientRect().top -
-            stage.getBoundingClientRect().bottom -
-            10
-          : 0;
-      const by = top > 76 ? top - 68 : under < 0 ? under : 0;
+        from.top -
+        10 -
+        (getComputedStyle(stage).position === 'sticky'
+          ? stage.getBoundingClientRect().bottom
+          : 60);
+      const swatches = pressed.querySelector('.st-swatches') ?? pressed;
+      const past =
+        swatches.getBoundingClientRect().bottom +
+        12 -
+        dock.getBoundingClientRect().top;
+      const by =
+        under < 0 ? under : past > 0 ? Math.min(past, Math.max(0, under)) : 0;
       if (by)
         window.scrollBy({
           top: by,
@@ -503,7 +512,7 @@ export function LookEditor() {
             ? 'auto'
             : 'smooth',
         });
-    }, 120);
+    }, 300);
     return () => window.clearTimeout(t);
   }, [compact, changing]);
   const asking = clash.length > 0;

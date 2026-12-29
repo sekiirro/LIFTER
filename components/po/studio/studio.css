@@ -1081,7 +1081,7 @@ html:has(main.st) {
   /* Clear of the shell's floating card and tabs, or standing on the keyboard when it is up. */
   .st-dock {
     inset-block-end: max(
-      calc(148px + env(safe-area-inset-bottom)),
+      calc(var(--st-foot, 148px) + env(safe-area-inset-bottom)),
       calc(var(--kb, 0px) + 8px)
     );
     inline-size: 100%;
