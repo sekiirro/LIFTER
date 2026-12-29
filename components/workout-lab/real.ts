@@ -6,6 +6,11 @@ import { openShelf, type Shelf } from '../../lib/device/drafts';
 import { isSignOut, stillHere } from '../../lib/device/here';
 import { createOwnSync, type Own } from '../../lib/workout-lab/account';
 import type { IntakeFacts } from '../../lib/workout-lab/intake';
+import {
+  countChanges,
+  diffPrograms,
+  type DayChange,
+} from '../../lib/workout-lab/diff';
 import { copyDay, settled } from '../../lib/workout-lab/ops';
 import {
   fromStored,
@@ -47,6 +52,7 @@ export type LiveInit = {
   clientName: string;
   userId: string;
   selected?: string;
+  /** The subscription has run out, so nothing can be published. The server decides that again. */ ended?: boolean;
   data: LiveData;
 };
 
@@ -152,8 +158,27 @@ const versionsOf = (p: LivePlan): Version[] =>
     program: opened(r.document),
   }));
 
+/* One word for the next page: which plan was just made of work left behind. */
+const WORD = 'lifter-lab-own-plan';
+const leaveWord = (plan: Id) => {
+  try {
+    sessionStorage.setItem(WORD, plan);
+  } catch {
+    /* the plan is there without the sentence */
+  }
+};
+const hadWord = (plan: Id) => {
+  try {
+    const word = sessionStorage.getItem(WORD);
+    sessionStorage.removeItem(WORD);
+    return word === plan;
+  } catch {
+    return false;
+  }
+};
+
 /* ---- a change that could not be sent waits on this device ---- */
-type Kept = { version: number; document: string; key: string };
+type Kept = { version: number; document: string; key: string; at?: number };
 export const shelfOf = (init: LiveInit) =>
   openShelf(init.userId, {
     kind: 'workout_plan',
@@ -214,16 +239,22 @@ export function openLive(
   locale: Locale,
   shelf: Shelf,
 ): { lab: Lab; close: () => void } {
-  const { workspaceId, clientId, userId, data } = init,
+  const { workspaceId, clientId, userId, data, ended } = init,
     ar = locale === 'ar';
   prepare(data.library, workspaceId);
   const keep = (plan: Id, k: Kept | null) =>
-    k ? shelf.write(plan, k) : shelf.drop(plan);
+    k ? shelf.write(plan, { ...k, at: Date.now() }) : shelf.drop(plan);
 
   /** Every plan speaks one language in the lines the lab adds: the one it already speaks, or this coach's. */
   const tongues = new Map<Id, boolean>();
   const speaks = (id: Id) => tongues.get(id) ?? ar;
   const waiting = new Map<Id, Kept>();
+  /** The same, but the plan was changed somewhere else meanwhile: shown as it was left, and never written over the other. */
+  const behind = new Map<Id, Kept>();
+  const newest = new Map<
+    Id,
+    { at: number; changes: number; differ: DayChange[] }
+  >();
   const plans = [...data.plans]
     .sort(
       (a, b) =>
@@ -240,17 +271,37 @@ export function openLive(
       );
       if (said !== null) tongues.set(p.id, said);
       let program = opened(p.document, true);
-      /* Written here while there was no connection, and nobody has changed the plan since: it goes on from there. */
+      /* Written here while there was no connection: it goes on from there. */
       const k = shelf.read<Kept>(p.id);
-      if (k && k.version === p.version) {
+      if (k) {
         try {
-          program = opened(JSON.parse(k.document) as WorkoutDocumentV1, true);
-          waiting.set(p.id, k);
+          const mine = opened(
+            JSON.parse(k.document) as WorkoutDocumentV1,
+            true,
+          );
+          /* The answer got lost, not the work: the server has the very same text. */
+          const there =
+            k.version !== p.version &&
+            write(settled(mine), speaks(p.id)) ===
+              write(settled(program), speaks(p.id));
+          if (!there) {
+            if (k.version === p.version) waiting.set(p.id, k);
+            else {
+              behind.set(p.id, k);
+              const differ = diffPrograms(settled(mine), settled(program));
+              newest.set(p.id, {
+                at: Date.parse(p.editedAt),
+                changes: countChanges(differ),
+                differ,
+              });
+            }
+            program = mine;
+          }
         } catch {
           /* unreadable: the server's own stands */
         }
       }
-      if (k && !waiting.has(p.id)) keep(p.id, null);
+      if (k && !waiting.has(p.id) && !behind.has(p.id)) keep(p.id, null);
       return {
         id: p.id,
         name: p.name,
@@ -271,7 +322,7 @@ export function openLive(
     name: first?.name ?? '',
     program: first?.program ?? { note: '', days: [] },
     versions: first?.versions ?? [],
-    blocked: [],
+    blocked: ended ? ['subscription'] : [],
     planId: first?.id ?? `p-${Date.now()}`,
     shelf: plans.filter((p) => p !== first).map((p) => p),
   };
@@ -363,6 +414,11 @@ export function openLive(
       },
       pages,
       online: () => navigator.onLine,
+      hold({ planId, ...k }) {
+        const kept = stillHere() && keep(planId, k) === true;
+        isKept();
+        return kept;
+      },
       created: (local, real) => {
         const s = lab.get();
         tongues.set(real, speaks(local));
@@ -380,15 +436,18 @@ export function openLive(
     sync.track(
       page({
         ...now,
-        program: waiting.has(p.id)
-          ? fromStored(p.document, tongueOf(false))
-          : now.program,
+        program:
+          waiting.has(p.id) || behind.has(p.id)
+            ? fromStored(p.document, tongueOf(false))
+            : now.program,
       }),
-      p.version,
+      behind.get(p.id)?.version ?? p.version,
       p.position,
-      waiting.get(p.id),
+      behind.get(p.id) ?? waiting.get(p.id),
+      behind.has(p.id),
     );
   }
+  if (behind.size) lab.set({ save: 'stale' });
 
   let last = lab.get().planId,
     stopped = false;
@@ -429,6 +488,8 @@ export function openLive(
   const own = ownOf(userId, data.own, (v) => lab.showMine(v));
 
   let asked = false;
+  let mine: { from: unknown; text: string; key: string } | null = null;
+  let sending: { what: string; key: string } | null = null;
   const live: Live = {
     who: userId,
     own,
@@ -463,12 +524,17 @@ export function openLive(
               ? 'permission'
               : 'failed',
         };
+      const last = lab.get().versions[0]?.v ?? 0;
+      /* The same text pressed again after an answer that was lost gets its first answer, not a second version. */
+      const what = `${id} ${version} ${last}`;
+      if (sending?.what !== what) sending = { what, key: crypto.randomUUID() };
       const r = await publishWorkoutPlanAction({
         planId: id,
         expectedDraftVersion: version,
-        expectedPublishedRevision: lab.get().versions[0]?.v ?? 0,
-        operationKey: crypto.randomUUID(),
+        expectedPublishedRevision: last,
+        operationKey: sending.key,
       }).catch(() => ({ status: 'unavailable' as const }));
+      if (r.status === 'unavailable') return { why: 'lost' };
       if (r.status === 'ok')
         return { v: r.receipt.revisionNumber, id: r.receipt.revisionId };
       return {
@@ -487,11 +553,18 @@ export function openLive(
       };
     },
     keepMine() {
-      if (!stillHere()) return;
-      const s = lab.get(),
-        id = `p-${Date.now()}`;
+      const s = lab.get();
+      if (s.copying || !stillHere()) return;
+      const text = write(
+        { ...s.program, days: s.program.days.map((d) => copyDay(d)) },
+        speaks(s.planId),
+      );
+      /* An answer that was lost on the way: the same press again must not make a second plan. */
+      if (mine?.from !== s.program)
+        mine = { from: s.program, text, key: crypto.randomUUID() };
+      lab.set({ copying: true });
+      const id = `p-${Date.now()}`;
       tongues.set(id, speaks(s.planId));
-      keep(s.planId, null);
       void createWorkoutLabPlan({
         workspaceId,
         clientId,
@@ -500,41 +573,37 @@ export function openLive(
             0,
             120,
           ),
-        document: JSON.parse(
-          write(
-            { ...s.program, days: s.program.days.map((d) => copyDay(d)) },
-            speaks(s.planId),
-          ),
-        ),
-        key: crypto.randomUUID(),
+        document: JSON.parse(mine.text),
+        key: mine.key,
       })
         .then((r) => {
-          if (r.status !== 'ok' || !r.planId)
-            return lab.say(
-              lab.t(
-                'النسخة ماتعملتش. جرّب تاني',
-                'The copy could not be made. Try again',
-              ),
-            );
+          if (r.status !== 'ok' || !r.planId) throw new Error(r.status);
           const url = new URL(window.location.href);
           url.searchParams.set('plan', r.planId);
+          /* Only now: until there is a copy, what waits here is the only one. */
+          keep(s.planId, null);
           window.removeEventListener('beforeunload', leave);
+          leaveWord(r.planId);
           window.location.assign(url);
         })
-        .catch(() =>
+        .catch(() => {
+          lab.set({ copying: false });
           lab.say(
             lab.t(
               'النسخة ماتعملتش. جرّب تاني',
               'The copy could not be made. Try again',
             ),
-          ),
-        );
+          );
+        });
     },
     openNewest() {
       keep(lab.get().planId, null);
       window.removeEventListener('beforeunload', leave);
       window.location.reload();
     },
+    behind: (plan) => sync.isStale(sync.realOf(plan)),
+    leftAt: (plan) => behind.get(plan)?.at ?? null,
+    newest: (plan) => newest.get(plan) ?? null,
     again: () => void sync.flush(),
     print: (revision) => {
       window.open(
@@ -556,6 +625,13 @@ export function openLive(
     },
   };
   lab.attach(live);
+  if (first && hadWord(first.id))
+    lab.say(
+      lab.t(
+        'بتاعتك بقت خطة لوحدها. التانية لسه في قايمة الخطط',
+        'Yours is its own plan now. The other one is still in the plans menu',
+      ),
+    );
   if (waiting.size) sync.changed();
   /* The address says which plan this is, so a reload or a copied link opens the same one. */
   address();

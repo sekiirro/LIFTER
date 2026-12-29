@@ -195,29 +195,3 @@ export function DaySign() {
     </span>
   );
 }
-export function MapSign() {
-  return (
-    <span className="nt-sign" data-sign="map" aria-hidden>
-      <svg viewBox="0 0 56 56" width="56" height="56">
-        <circle cx="17" cy="37" r="3.6" fill="currentColor" opacity=".45" />
-        <circle cx="18" cy="21" r="2.8" fill="currentColor" opacity=".45" />
-        <circle cx="40" cy="39" r="4.4" fill="currentColor" opacity=".45" />
-        <circle
-          cx="32"
-          cy="24"
-          r="10.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="3"
-        />
-        <circle
-          className="nt-sign-sun"
-          cx="32"
-          cy="24"
-          r="4.4"
-          fill="currentColor"
-        />
-      </svg>
-    </span>
-  );
-}

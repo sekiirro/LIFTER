@@ -27,7 +27,7 @@ import {
   type Item,
   type Range,
 } from '../../lib/workout-lab/types';
-import { giveReps, step as stepRow } from './actions';
+import { giveReps, misread, step as stepRow } from './actions';
 import { byKey, nod, told } from './motion';
 import { useLab, useLabStore, type Lab } from './store';
 import { rangeText, restText, rirShort, rirText } from './words';
@@ -362,6 +362,10 @@ export const Num = memo(function Num({
   };
   const swallow = useRef(false);
 
+  const bad =
+    typed !== null &&
+    typed.trim() !== '' &&
+    !readCell(field, typed, Boolean(item.seconds));
   if (typed !== null)
     return (
       <input
@@ -375,14 +379,13 @@ export const Num = memo(function Num({
         aria-label={name}
         autoComplete="off"
         spellCheck={false}
-        data-bad={
-          typed.trim() !== '' && !readCell(field, typed, Boolean(item.seconds))
-            ? ''
-            : undefined
-        }
+        data-bad={bad ? '' : undefined}
+        aria-invalid={bad || undefined}
         onChange={(e) => setTyped(e.target.value)}
         onBlur={() => {
-          if (!leave(true)) setTyped(null);
+          if (leave(true)) return;
+          misread(lab, typed);
+          setTyped(null);
         }}
         onKeyDown={(e) => {
           e.stopPropagation();

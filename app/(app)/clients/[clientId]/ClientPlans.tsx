@@ -24,6 +24,7 @@ export async function ClientPlans({
   request,
   locale,
   clientName = '',
+  ended = false,
   carry = '',
 }: {
   target: { workspaceId: string; clientId: string };
@@ -33,6 +34,8 @@ export async function ClientPlans({
   request?: string;
   locale: 'en' | 'ar';
   clientName?: string;
+  /** The subscription has run out: the Workout Lab says so before the review. */
+  ended?: boolean;
   /** What an owner's address keeps while they are in a Lab: their list, or that they came from Priorities. Begins with &. */
   carry?: string;
 }) {
@@ -88,6 +91,7 @@ export async function ClientPlans({
           clientName,
           userId: actor.userId,
           selected,
+          ended,
           data,
         }}
       />

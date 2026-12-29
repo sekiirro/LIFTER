@@ -808,6 +808,15 @@
 .d3-lid > span {
   display: grid;
 }
+/* Twenty meals on a phone: a sign wider than its meal would lie over the next one. */
+.d3-row:not([data-open]) .d3-lid {
+  container-type: inline-size;
+}
+@container (max-width: 19px) {
+  .d3-row:not([data-open]) .d3-lid > span {
+    visibility: hidden;
+  }
+}
 .d3-lid > span > svg {
   transition: transform var(--snap);
 }
@@ -1894,4 +1903,8 @@ html[dir='rtl'] .d3-own[dir='ltr'] {
 }
 .d3-lid[data-takes] {
   cursor: pointer;
+}
+/* Names and titles people wrote may be Arabic on an English page, and Latin tracking pulls joined letters apart. */
+.d3 :is(bdi:not([dir='ltr']), [dir='auto']) {
+  letter-spacing: 0;
 }

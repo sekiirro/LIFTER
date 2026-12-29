@@ -37,7 +37,7 @@ export async function writeNutritionLab(input: {
     !isUuid(input.workspaceId) ||
     !authorize(actor, 'coaching_work', input.workspaceId)
   )
-    return { status: 'not_permitted' as const };
+    return { status: 'not_permitted' as const, why: 'access' as const };
   const { id, version, published, operationKey, mode } = input;
   if (
     !isUuid(operationKey) ||
@@ -58,7 +58,14 @@ export async function writeNutritionLab(input: {
       .eq('workspace_id', input.workspaceId)
       .eq('plan_kind', 'nutrition')
       .maybeSingle();
-    if (!root.data || root.error) return { status: 'not_permitted' as const };
+    /* A question that failed is no answer: the page tries again instead of saying the plan is gone. */
+    if (root.error) return { status: 'unavailable' as const };
+    /* Whoever sees every client of the gym would still see the plan, so it was put away. A coach may have lost the client. */
+    if (!root.data)
+      return {
+        status: 'not_permitted' as const,
+        why: actor.role === 'trainer' ? ('either' as const) : ('gone' as const),
+      };
     if (mode === 'publish') {
       const answer = await checkBeforePublish(session, {
         workspaceId: input.workspaceId,

@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 import { performanceAddress } from '../../../../../lib/platform-owner/performance-redirect';
 import { requireActor } from '../../../../../lib/auth/actor';
 import {
@@ -7,7 +8,7 @@ import {
   parseLocale,
 } from '../../../../../lib/design/preferences';
 import { getMessages } from '../../../../../lib/i18n/index';
-import { ownerUrl } from '../../../../../lib/owner-operations/read';
+import { ownerContext } from '../../../../../lib/owner-operations/read';
 import { EmptyState } from '../../../../../components/ui/States';
 import { ToastProvider } from '../../../../../components/ui/Toast';
 import { readTrainerCheckins } from '../../../../../lib/workforce/checkins';
@@ -18,12 +19,10 @@ import {
 } from '../../../workforce/check-ins/actions';
 import { createSessionClient } from '../../../../../lib/supabase/server';
 import { isUuid } from '../../../../../lib/client-access/portal-projection';
-import { PermissionDenied } from '../../../../../components/shell/wo/states';
 import { ensureRequestedWorkspace } from '../../../../../lib/workspaces/switcher';
-import { CheckinsBoard } from '../../../../../components/workforce/checkins-board/CheckinsBoard';
-import { readCheckinBoard } from '../../../../../lib/workforce/checkin-board';
-import { toBoardRow } from '../../../../../lib/workforce/checkin-board-model';
-import { loadCheckinDetailAction } from '../../../workforce/check-ins/detail-actions';
+import { LiveFollowUps } from '../../../../../components/wo/coaches/Live';
+import { Opening } from '../../../../../components/wo/coaches/Opening';
+import { readWork } from '../../../../../lib/team/work.server';
 
 export default async function TrainerCheckinsPage({
   searchParams,
@@ -33,37 +32,43 @@ export default async function TrainerCheckinsPage({
     from?: string | string[];
     to?: string | string[];
     trainer?: string | string[];
+    open?: string | string[];
   }>;
 }) {
   const actor = await requireActor();
   // The Platform Owner answers follow-ups in Team, Performance. The workspace, month and coach of the address go along.
   if (actor.role === 'platform_owner')
     redirect(await performanceAddress('/check-ins', searchParams));
+  // A gym owner's queue, by coach. What follows it belongs to the other roles.
+  if (actor.role === 'workspace_owner') {
+    const query = await searchParams;
+    const { workspace, messages: m } = await ownerContext(
+      query.workspace,
+      actor,
+    );
+    if (!workspace)
+      return (
+        <main className="mx-auto flex w-full max-w-[var(--content-width)] flex-col gap-4 px-4 py-6 md:px-5 md:py-8">
+          <h1 className="m-0 text-title-1 text-label">
+            {m['workforce.checkin.title']}
+          </h1>
+          <EmptyState title={m['wo.noWorkspace']} />
+        </main>
+      );
+    const item = isUuid(query.open) ? query.open : undefined;
+    return (
+      <Suspense key={workspace} fallback={<Opening page="follow" />}>
+        <LiveFollowUps
+          ws={workspace}
+          first={readWork(workspace, { kind: 'checkin', item })}
+        />
+      </Suspense>
+    );
+  }
   const store = await cookies();
   const locale = parseLocale(store.get(LOCALE_COOKIE)?.value);
   const messages = getMessages(locale);
-  // FR-030 (BE-16): the Workspace Owner reads the workspace review queue and completes follow-ups; a reader denial
-  // (e.g. access lost) still shows the honest not-permitted state with workspace-scoped links.
-  const isOwner = actor.role === 'workspace_owner';
-  const makeOwnerDenied = (workspaceId: string) => (
-    <PermissionDenied
-      title={messages['s93.checkins.deniedTitle']}
-      body={messages['s93.checkins.deniedBody']}
-      links={[
-        {
-          href: ownerUrl('/clients', workspaceId),
-          label: messages['s93.checkins.openClients'],
-        },
-        {
-          href: ownerUrl('/forms', workspaceId, { tab: 'rules' }),
-          label: messages['s93.checkins.openRules'],
-        },
-      ]}
-    />
-  );
-
-  // C11 permits Workspace Owners to review and complete workspace check-ins.
-  if (actor.role !== 'trainer' && !isOwner) {
+  if (actor.role !== 'trainer') {
     return (
       <ToastProvider dismissLabel={messages['toast.dismiss']}>
         <TrainerCheckinsView
@@ -79,8 +84,6 @@ export default async function TrainerCheckinsPage({
 
   const client = await createSessionClient();
   if (!client) {
-    // SOL-11: session/transport failure must route to retry error boundary, never PermissionDenied.
-    if (isOwner) throw new Error('checkins_unavailable');
     return (
       <ToastProvider dismissLabel={messages['toast.dismiss']}>
         <TrainerCheckinsView
@@ -96,16 +99,6 @@ export default async function TrainerCheckinsPage({
 
   // Resolve workspace
   if (actor.activeWorkspaceIds.length === 0) {
-    if (isOwner) {
-      return (
-        <main className="mx-auto flex w-full max-w-[var(--content-width)] flex-col gap-4 px-4 py-6 md:px-5 md:py-8">
-          <h1 className="m-0 text-title-1 text-label">
-            {messages['workforce.checkin.title']}
-          </h1>
-          <EmptyState title={messages['wo.noWorkspace']} />
-        </main>
-      );
-    }
     return (
       <ToastProvider dismissLabel={messages['toast.dismiss']}>
         <TrainerCheckinsView
@@ -124,8 +117,6 @@ export default async function TrainerCheckinsPage({
     .order('name')
     .in('id', actor.activeWorkspaceIds);
   if (wsError) {
-    // SOL-11: workspace query transport error -> retry error boundary, not permission denial.
-    if (isOwner) throw new Error('checkins_unavailable');
     return (
       <ToastProvider dismissLabel={messages['toast.dismiss']}>
         <TrainerCheckinsView
@@ -139,16 +130,6 @@ export default async function TrainerCheckinsPage({
     );
   }
   if (!workspaces?.length) {
-    if (isOwner) {
-      return (
-        <main className="mx-auto flex w-full max-w-[var(--content-width)] flex-col gap-4 px-4 py-6 md:px-5 md:py-8">
-          <h1 className="m-0 text-title-1 text-label">
-            {messages['workforce.checkin.title']}
-          </h1>
-          <EmptyState title={messages['wo.noWorkspace']} />
-        </main>
-      );
-    }
     return (
       <ToastProvider dismissLabel={messages['toast.dismiss']}>
         <TrainerCheckinsView
@@ -175,8 +156,6 @@ export default async function TrainerCheckinsPage({
   const matchedWorkspace = requestedWs
     ? resolvedWorkspaces.find((w) => w.id === requestedWs)
     : undefined;
-  // SOL-11: invalid/foreign workspace scope returns not-found (Ghost 404) for the Workspace Owner.
-  if (isOwner && requestedWs !== undefined && !matchedWorkspace) notFound();
   const activeWorkspace = matchedWorkspace ?? resolvedWorkspaces[0]!;
 
   // Resolve Cairo date range (default +/- 30 days)
@@ -200,14 +179,13 @@ export default async function TrainerCheckinsPage({
     (Array.isArray(sp.from) ? sp.from[0] : sp.from) || defaultFromDate;
   const toDate = (Array.isArray(sp.to) ? sp.to[0] : sp.to) || defaultToDate;
 
-  const result = await (isOwner ? readCheckinBoard : readTrainerCheckins)({
+  const result = await readTrainerCheckins({
     workspaceId: activeWorkspace.id,
     from: fromDate,
     to: toDate,
   });
 
   if (result.status === 'denied') {
-    if (isOwner) return makeOwnerDenied(activeWorkspace.id);
     return (
       <ToastProvider dismissLabel={messages['toast.dismiss']}>
         <TrainerCheckinsView
@@ -229,8 +207,6 @@ export default async function TrainerCheckinsPage({
   }
 
   if (result.status === 'error') {
-    // Owner read failure: route error boundary (R01 fetch-error with retry), not the shared trainer view.
-    if (isOwner) throw new Error('checkins_unavailable');
     return (
       <ToastProvider dismissLabel={messages['toast.dismiss']}>
         <TrainerCheckinsView
@@ -253,35 +229,6 @@ export default async function TrainerCheckinsPage({
 
   const trainerId =
     typeof sp.trainer === 'string' && isUuid(sp.trainer) ? sp.trainer : null;
-
-  if (isOwner) {
-    return (
-      <CheckinsBoard
-        key={JSON.stringify([
-          activeWorkspace.id,
-          fromDate,
-          toDate,
-          locale,
-          trainerId,
-        ])}
-        workspaceId={activeWorkspace.id}
-        locale={locale}
-        rows={result.checkins.map(toBoardRow)}
-        nowIso={now.toISOString()}
-        windowFrom={fromDate}
-        windowTo={toDate}
-        today={parts}
-        windowDays={Math.round(
-          (cairoToday.getTime() - new Date(`${fromDate}T00:00:00Z`).getTime()) /
-            86_400_000,
-        )}
-        truncated={'truncated' in result && result.truncated === true}
-        initialTrainerId={trainerId}
-        confirmFollowup={confirmTrainerFollowupAction}
-        loadDetail={loadCheckinDetailAction}
-      />
-    );
-  }
 
   return (
     <ToastProvider dismissLabel={messages['toast.dismiss']}>

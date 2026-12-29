@@ -63,6 +63,7 @@ import {
   giveUsual,
   habitOf,
   keepPreset,
+  misread,
   moveTo,
   note,
   notFor,
@@ -512,6 +513,22 @@ function Replace({ item }: { item: Item }) {
   );
 }
 
+/** Enter goes on through the sets, line after line, and from the last one back to the exercise. What was written may
+ *  redraw the fields, so the next one is found by its place. */
+function onward(from: HTMLInputElement) {
+  const strip = from.closest('.ec-strip'),
+    fields = () => [
+      ...(strip?.querySelectorAll<HTMLInputElement>('input') ?? []),
+    ];
+  const next = fields().indexOf(from) + 1,
+    row = from.closest('[data-row]');
+  from.blur();
+  requestAnimationFrame(() =>
+    (fields()[next] ?? row?.querySelector<HTMLElement>('.ec-marks-hit'))?.focus(
+      { preventScroll: next < fields().length ? false : true },
+    ),
+  );
+}
 /** Every set on its own, under its own mark: weight, reps, and how much is left. */
 export function SetStrip({ item }: { item: Item }) {
   const lab = useLabStore();
@@ -560,15 +577,21 @@ export function SetStrip({ item }: { item: Item }) {
       onFocus={(e) => e.target.select()}
       onKeyDown={(e) => {
         e.stopPropagation();
-        if (e.key === 'Enter') e.currentTarget.blur();
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          onward(e.currentTarget);
+        }
         if (e.key === 'Escape') {
           e.currentTarget.value = value;
           e.currentTarget.blur();
         }
       }}
       onBlur={(e) => {
-        if (e.target.value !== value && !save(e.target.value))
-          e.target.value = value;
+        const typed = e.target.value;
+        if (typed === value) return;
+        /* What stands here is what is saved. A new value draws the field again. */
+        e.target.value = value;
+        if (!save(typed)) misread(lab, typed);
       }}
     />
   );
@@ -614,7 +637,6 @@ export function SetStrip({ item }: { item: Item }) {
               key={s.id}
               item={item}
               set={s}
-              next={item.sets[i + 1]}
               label={t(
                 `وزن ${name(s, i)}`,
                 `Weight, ${name(s, i).toLowerCase()}`,
@@ -664,9 +686,10 @@ export function SetStrip({ item }: { item: Item }) {
                       ? ((r.value as number | null) ?? rirAt(item, 0) ?? 0)
                       : (rirAt(item, k) ?? (r.value as number) ?? 0),
                   );
-                  return lab.edit((p) => setField(p, only, 'rir', list), {
+                  lab.edit((p) => setField(p, only, 'rir', list), {
                     label: 'rir',
                   });
+                  return true;
                 },
                 `i${s.id}`,
               )
@@ -713,28 +736,28 @@ export function SetStrip({ item }: { item: Item }) {
 function Weight({
   item,
   set,
-  next,
   label,
 }: {
   item: Item;
   set: SetRow;
-  next?: SetRow;
   label: string;
 }) {
   const lab = useLabStore();
   const value = set.load.mode === 'bodyweight' ? '' : set.load.value;
   const mode = set.load.mode;
-  const save = (text: string) => {
-    const s = plain(text).trim().replace(',', '.');
-    const m = /^(\d{1,3}(?:\.\d{1,2})?)\s*(kg|lb|كجم|كيلو|باوند)?$/.exec(s);
-    if (!s)
-      return void (
-        mode !== 'bodyweight' &&
+  /** False when it is not a weight. */
+  const save = (text: string): boolean => {
+    const s = plain(text).trim().toLowerCase().replace(',', '.');
+    const m =
+      /^(\d{1,3}(?:\.\d{1,2})?)\s*(kgs?|lbs?|كجم|كج|كيلو|باوند|رطل)?$/.exec(s);
+    if (!s) {
+      if (mode !== 'bodyweight')
         lab.edit((p) => setLoad(p, item.id, set.id, { mode: 'bodyweight' }), {
           label: 'load',
-        })
-      );
-    if (!m || !(Number(m[1]) > 0)) return;
+        });
+      return true;
+    }
+    if (!m || !(Number(m[1]) > 0)) return false;
     const other = item.sets.find((x) => x.load.mode !== 'bodyweight')?.load;
     const like =
       set.load.mode !== 'bodyweight'
@@ -746,7 +769,7 @@ function Weight({
       mode: like?.mode ?? ('added_weight' as const),
       value: String(Number(m[1])),
       unit: m[2]
-        ? /lb|باوند/.test(m[2])
+        ? /lb|باوند|رطل/.test(m[2])
           ? ('lb' as const)
           : ('kg' as const)
         : (like?.unit ?? 'kg'),
@@ -767,6 +790,7 @@ function Weight({
       },
       { label: 'load' },
     );
+    return true;
   };
   return (
     <input
@@ -776,20 +800,12 @@ function Weight({
       inputMode="decimal"
       placeholder="–"
       aria-label={label}
-      data-weight={set.id}
       autoComplete="off"
       onKeyDown={(e) => {
         e.stopPropagation();
         if (e.key === 'Enter') {
           e.preventDefault();
-          const to = next?.id;
-          e.currentTarget.blur();
-          if (to)
-            requestAnimationFrame(() =>
-              document
-                .querySelector<HTMLInputElement>(`[data-weight="${to}"]`)
-                ?.focus(),
-            );
+          onward(e.currentTarget);
         }
         if (e.key === 'Escape') {
           e.currentTarget.value = value;
@@ -798,7 +814,15 @@ function Weight({
       }}
       onFocus={(e) => e.target.select()}
       onBlur={(e) => {
-        if (e.target.value !== value) save(e.target.value);
+        const typed = e.target.value;
+        if (typed === value) return;
+        const read = save(typed);
+        /* What stands here is what is saved: 60.0 and 60 kg are written as 60. */
+        const now = lab
+          .itemOf(item.id)
+          ?.sets.find((x) => x.id === set.id)?.load;
+        e.target.value = now && now.mode !== 'bodyweight' ? now.value : '';
+        if (!read) misread(lab, typed);
       }}
     />
   );
@@ -860,8 +884,10 @@ export function Pace({ item }: { item: Item }) {
         )}
         onFocus={(e) => e.target.select()}
         onBlur={(e) => {
-          if (e.target.value !== said && !save(e.target.value))
-            e.target.value = said;
+          const typed = e.target.value;
+          if (typed === said || save(typed)) return;
+          e.target.value = said;
+          misread(lab, typed);
         }}
         onKeyDown={(e) => {
           e.stopPropagation();

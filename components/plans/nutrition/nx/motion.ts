@@ -5,9 +5,7 @@
 import { flushSync } from 'react-dom';
 
 export const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
-export const FAST = 150;
 export const BASE = 250;
-export const SLOW = 350;
 
 /** From here on the browser may leave the foods of far meals undrawn until they come near (`data-heavy` in the styles). */
 const HEAVY = 45;
@@ -183,16 +181,19 @@ export function playFlip(area: HTMLElement | null) {
 }
 
 /** Large, rare changes of the whole frame, such as focus mode. Falls back to an instant change. */
+let morphs = 0;
 export function morph(change: () => void) {
   const doc = document as Document & {
     startViewTransition?: (run: () => void) => { finished: Promise<void> };
   };
   if (!doc.startViewTransition || reduced()) return change();
+  /* Pressed again halfway, the first run ends and the second one keeps the names. */
+  const mine = ++morphs;
   document.documentElement.dataset.nxMorph = '';
   doc
     .startViewTransition(() => flushSync(change))
     .finished.finally(() => {
-      delete document.documentElement.dataset.nxMorph;
+      if (mine === morphs) delete document.documentElement.dataset.nxMorph;
     })
     .catch(() => undefined);
 }

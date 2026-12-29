@@ -81,6 +81,14 @@
   font-size: var(--t-small);
   line-height: 1.4;
 }
+.nx-whose {
+  overflow: hidden;
+  min-inline-size: 0;
+  color: var(--nx-ink);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .nx-save {
   display: inline-flex;
   align-items: center;
@@ -1588,6 +1596,14 @@ html[data-nx-dragging] .nx-quick {
     grid-column: n;
     grid-row: 1;
     padding-inline-start: 5px;
+  }
+  .nx-name > span:first-child:has(+ .nx-est) {
+    margin-inline-end: 28px;
+  }
+  .nx-name > .nx-est {
+    grid-column: n;
+    grid-row: 1;
+    justify-self: end;
   }
   .nx-name > small,
   .nx-name > .nx-dots {

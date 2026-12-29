@@ -9,7 +9,10 @@ function localized(value: unknown, locale: Locale): string | null {
   return null;
 }
 
-/** Answers in the order of the published form, labelled from the version snapshot the client answered. */
+/**
+ * Answers in the order of the published form, labelled from the version snapshot the client answered. `unit` is the form's
+ * own, only beside an answer; whoever shows the answers decides whether to say it.
+ */
 export function labelledAnswers(
   answers: Record<string, unknown>,
   snapshot: unknown,
@@ -35,19 +38,25 @@ export function labelledAnswers(
     return typeof value === 'object' ? JSON.stringify(value) : String(value);
   };
   const known = new Set(questions.map((q) => q.id as string));
-  return [
-    ...questions.map((q) => ({
-      label:
-        localized(q.label, locale) ??
-        localized(q.title, locale) ??
-        String(q.id),
-      value: text(
+  const lines: { label: string; value: string; unit?: string }[] = [
+    ...questions.map((q) => {
+      const value = text(
         answers[q.id as string],
         Array.isArray(q.options) ? q.options : [],
-      ),
-    })),
+      );
+      const unit = value ? localized(q.unit, locale) : null;
+      return {
+        label:
+          localized(q.label, locale) ??
+          localized(q.title, locale) ??
+          String(q.id),
+        value,
+        ...(unit ? { unit } : {}),
+      };
+    }),
     ...Object.entries(answers)
       .filter(([id]) => !known.has(id))
       .map(([id, value]) => ({ label: id, value: text(value, []) })),
   ];
+  return lines;
 }

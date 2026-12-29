@@ -147,6 +147,28 @@ const BLOCK: Record<PublishBlocker, [string, string]> = {
   ],
 };
 
+/** Why the client cannot get it, and where that is settled. */
+function Why({ blocker }: { blocker: PublishBlocker }) {
+  const t = useT();
+  const { clientId, workspaceId } = useLabStore().get().init;
+  return (
+    <span>
+      {t(...BLOCK[blocker])}
+      {blocker === 'no_subscription' && (
+        <>
+          {' '}
+          <a
+            className="nx-link"
+            href={`/clients/${clientId}?tab=subscription&workspace=${encodeURIComponent(workspaceId)}`}
+          >
+            {t('افتح الاشتراك', 'Open the subscription')}
+          </a>
+        </>
+      )}
+    </span>
+  );
+}
+
 type Words = (ar: string, en: string) => string;
 const UNCHECKED: Record<Safety['unchecked'][number], [string, string]> = {
   age: ['السن', 'age'],
@@ -418,10 +440,15 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                   'تنبيهات السلامة اتغيرت. اقفل وافتح المراجعة تاني.',
                   'The safety warnings changed. Close and review again.',
                 )
-              : t(
-                  'النشر ما كملش، والعميل لسه عنده النسخة القديمة. جرّب تاني.',
-                  'Publishing did not finish. The client still has the old version. Try again.',
-                ),
+              : result === 'unavailable'
+                ? t(
+                    'الرد ما وصلش، فمش معروف الخطة اتنشرت ولا لأ. جرّب تاني، ومش هتتنشر مرتين.',
+                    'No answer came back, so it is not known whether the plan went out. Try again. It will not go out twice.',
+                  )
+                : t(
+                    'النشر ما كملش. جرّب تاني.',
+                    'Publishing did not finish. Try again.',
+                  ),
     );
     setState('failed');
   };
@@ -454,7 +481,14 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
       footer={
         done ? undefined : (
           <>
-            <span className="nx-quiet" role="status">
+            <span
+              className="nx-quiet"
+              data-refused={state === 'failed' || undefined}
+              role="status"
+            >
+              {state === 'failed' && (
+                <TriangleAlert size={16} strokeWidth={2.2} aria-hidden />
+              )}
               {state === 'failed'
                 ? problem
                 : published
@@ -529,7 +563,7 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                   role="alert"
                 >
                   <TriangleAlert size={16} aria-hidden />
-                  <span>{t(...BLOCK[blocker])}</span>
+                  <Why blocker={blocker} />
                 </p>
               ))}
               {blockers === null && (
@@ -613,10 +647,15 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                 <p className="nx-guard" data-level="stop">
                   <TriangleAlert size={16} aria-hidden />
                   <span>
-                    {t(
-                      'الخطة مش هتتبعت طول ما فيه تنبيه خطير. عدّل الخطة، أو صحّح بيانات العميل في الحاسبة لو غلط.',
-                      'The plan cannot be sent while a critical warning is there. Change the plan, or correct the client’s details in the calculator if they are wrong.',
-                    )}
+                    {gate.stops.every((code) => code === 'below-800')
+                      ? t(
+                          'الخطة مش هتتبعت طول ما فيه يوم تحت 800 سعرة. زوّد أكل اليوم ده.',
+                          'The plan cannot be sent while a day is under 800 kcal. Add food to that day.',
+                        )
+                      : t(
+                          'الخطة مش هتتبعت طول ما فيه تنبيه خطير. عدّل الخطة، أو صحّح بيانات العميل في الحاسبة لو غلط.',
+                          'The plan cannot be sent while a critical warning is there. Change the plan, or correct the client’s details in the calculator if they are wrong.',
+                        )}
                   </span>
                 </p>
               )}
@@ -675,7 +714,7 @@ export function PublishWindow({ sheet }: { sheet?: boolean }) {
                   role="alert"
                 >
                   <TriangleAlert size={16} aria-hidden />
-                  <span>{t(...BLOCK[blocker])}</span>
+                  <Why blocker={blocker} />
                 </p>
               ))}
           </aside>

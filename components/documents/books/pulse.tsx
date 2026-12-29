@@ -366,7 +366,13 @@ export const pulse: Family = {
           </To>
         ))
       : c.day.meals.map((m) => (
-          <To key={m.id} place={`${c.id}-${m.id}`} className="pu-in pu-ate">
+          /* Five meals and more stand closer: a day's meals are read on one page, not two here and four on the next. */
+          <To
+            key={m.id}
+            place={`${c.id}-${m.id}`}
+            className="pu-in pu-ate"
+            many={c.day.meals.length > 4}
+          >
             <b>
               {hasMacros(m.totals) ? <Num>{int(m.totals.kcal)}</Num> : null}
             </b>

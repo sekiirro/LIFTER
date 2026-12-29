@@ -186,7 +186,12 @@ export function ClientHeader({
           </MorphingPopover>
           <div className={styles.who} key={name}>
             <div className={styles.nameRow}>
-              <h1 className={styles.name} title={name}>
+              <h1
+                className={styles.name}
+                title={name}
+                data-arabic={/[\u0600-\u06ff]/.test(name) || undefined}
+                dir={/[\u0600-\u06ff]/.test(name) ? 'rtl' : 'ltr'}
+              >
                 <bdi>{name}</bdi>
               </h1>
               {status}

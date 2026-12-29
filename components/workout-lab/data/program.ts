@@ -1,6 +1,5 @@
 /* Sample programs, written the way a coach would dictate them, with exercises that are in the Exercise Library. All
    people and plans are invented. */
-import { exerciseNamed } from './library';
 
 type Two = { ar: string; en: string };
 /** name, warm-up sets, working sets, reps, rest seconds, RIR (one, or one for each set), note, alternatives */
@@ -224,43 +223,3 @@ export const FULL_BODY: DayPlan[] = [
   null,
   null,
 ];
-
-/** Stored-document shape (schema v1) for the previous Lab, which keeps one RIR for all sets. */
-export function storedDocument(days: DayPlan[], locale: 'ar' | 'en') {
-  const ref = (name: string) => ({
-    source: 'global' as const,
-    identity_id: exerciseNamed(name).id,
-    version: 1,
-  });
-  return {
-    schema_version: 1 as const,
-    days: days.map((day) => ({
-      id: crypto.randomUUID(),
-      kind: day ? ('session' as const) : ('rest' as const),
-      ...(day ? { title: day[locale] } : {}),
-      items: (day?.lines ?? []).map(
-        ([name, warm, sets, reps, rest, rir, note, alts]) => {
-          const [min, max] = reps.split('-').map(Number);
-          return {
-            id: crypto.randomUUID(),
-            exercise: ref(name),
-            name: exerciseNamed(name)[locale],
-            reps: max ? { min: min!, max } : { value: min! },
-            restSec: rest,
-            rir: typeof rir === 'number' ? rir : rir.at(-1)!,
-            ...(note ? { notes: note[locale] } : {}),
-            alternatives: (alts ?? []).map(ref),
-            sets: [
-              ...Array(warm).fill('warmup'),
-              ...Array(sets).fill('working'),
-            ].map((type) => ({
-              id: crypto.randomUUID(),
-              type,
-              load: { mode: 'bodyweight' as const },
-            })),
-          };
-        },
-      ),
-    })),
-  };
-}
