@@ -1534,3 +1534,11 @@
 .pi:dir(rtl) :is(.pi-menu button > *, .pi-wrong button span) {
   text-align: right;
 }
+@media (max-width: 374px) {
+  .pi-pay {
+    padding-inline: 12px;
+  }
+  .pi-pay .rx-parts[data-many] .lrs-amount {
+    padding-inline: 7px;
+  }
+}
