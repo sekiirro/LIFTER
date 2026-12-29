@@ -5,9 +5,7 @@
 import { flushSync } from 'react-dom';
 
 export const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
-export const FAST = 150;
 export const BASE = 250;
-export const SLOW = 350;
 
 /** From here on the browser may leave the foods of far meals undrawn until they come near (`data-heavy` in the styles). */
 const HEAVY = 45;

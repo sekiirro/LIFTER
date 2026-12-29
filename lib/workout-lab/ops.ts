@@ -458,13 +458,6 @@ export const removeAlternative = (p: Program, id: Id, ex: Id): Program =>
   edit(p, new Set([id]), (i) =>
     i.alts.includes(ex) ? { ...i, alts: i.alts.filter((a) => a !== ex) } : i,
   );
-/** The alternative takes the place and the old exercise becomes the alternative. */
-export const swapWithAlternative = (p: Program, id: Id, ex: Id): Program =>
-  edit(p, new Set([id]), (i) =>
-    i.alts.includes(ex)
-      ? { ...i, ex, alts: i.alts.map((a) => (a === ex ? i.ex : a)) }
-      : i,
-  );
 
 export function groupItems(
   p: Program,
