@@ -250,12 +250,12 @@
   white-space: nowrap;
 }
 :root[dir='rtl'] .lo-steps button[data-row] > bdi {
-  text-align: right;
+  text-align: end;
 }
 .lo-steps button[data-row] > b {
   font: 700 17px/24px var(--font-sans);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
   transition: color var(--gym-quick) var(--gym-ease);
 }
 .lo-steps button[data-row] > svg {

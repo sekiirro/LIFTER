@@ -21,7 +21,6 @@ const mock = vi.hoisted(() => ({
   approvalInbox: vi.fn(),
   approvalReview: vi.fn(),
   paymentQueue: vi.fn(),
-  paymentsLedger: vi.fn(),
   paymentStatus: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
@@ -65,7 +64,6 @@ vi.mock('../../lib/registration-approval/read', () => ({
   readRegistrationApprovalInbox: mock.approvalInbox,
   readRegistrationApprovalReview: mock.approvalReview,
   readWorkspacePaymentQueue: mock.paymentQueue,
-  readWorkspacePaymentsLedgerPage: mock.paymentsLedger,
   readSubscriptionPaymentStatus: mock.paymentStatus,
 }));
 vi.mock('../../components/approvals/inbox/RegistrationInbox', () => ({
@@ -83,20 +81,6 @@ vi.mock('../../components/registration-approval/ApprovalReview', () => ({
       { 'data-testid': 'approval-review' },
       JSON.stringify(props.item),
     ),
-}));
-// P9-2 (prompt3): owners and the Platform Owner get the workspace payments ledger board.
-vi.mock('../../components/payments-wo/PaymentsBoard', () => ({
-  PaymentsBoard: (props: {
-    workspaceId: string;
-    workspaces: unknown[];
-    rows: unknown[];
-  }) =>
-    createElement('div', {
-      'data-testid': 'payments-board',
-      'data-workspace': props.workspaceId,
-      'data-workspaces': String(props.workspaces.length),
-      'data-rows': String(props.rows.length),
-    }),
 }));
 vi.mock('../../components/registration-approval/PaymentQueue', () => ({
   PaymentQueue: (props: { items: unknown[] }) =>
@@ -282,25 +266,10 @@ describe('registration approval and payment pages', () => {
     expect(mock.approvalInbox).toHaveBeenLastCalledWith(defaultQuery);
 
     asPlatformOwner();
-    // The layout draws Payments for the Platform Owner; a Workspace Owner gets the ledger of their own workspace.
+    // The layout draws Payments for the Platform Owner; a gym's owner has their own page (tests/unit/owner-money-page.test.tsx).
     expect(
       await PaymentPage({ searchParams: Promise.resolve({ workspace }) }),
     ).toBeNull();
-    expect(mock.paymentsLedger).not.toHaveBeenCalled();
-    asWorkspaceOwner();
-    mock.paymentsLedger.mockResolvedValue({ today: '2026-12-14', rows: [] });
-    const payments = renderToStaticMarkup(
-      await PaymentPage({ searchParams: Promise.resolve({ workspace }) }),
-    );
-    expect(payments).toContain('data-testid="payments-board"');
-    expect(payments).toContain(`data-workspace="${workspace}"`);
-    expect(mock.paymentsLedger).toHaveBeenCalledWith({
-      workspaceId: workspace,
-      tab: 'all',
-      quick: null,
-      page: 1,
-      pageSize: 20,
-    });
     expect(mock.paymentQueue).not.toHaveBeenCalled();
   });
   it('gives the Platform Owner The Arrival, with its first answer already on the way', async () => {

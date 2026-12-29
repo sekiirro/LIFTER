@@ -597,7 +597,7 @@ button.cl-row:hover {
   text-align: start;
 }
 :root[dir='rtl'] .up-list label > span bdi {
-  text-align: right;
+  text-align: end;
 }
 .up-list u {
   display: flex;
@@ -784,7 +784,7 @@ button.cl-row:hover {
   font: var(--t-meta);
 }
 :root[dir='rtl'] .up-became dd bdi {
-  text-align: right;
+  text-align: end;
 }
 /* ---- the month on paper */
 .re {
@@ -880,10 +880,10 @@ button.cl-row:hover {
   text-align: end;
 }
 .re-paper td {
-  text-align: left;
+  text-align: start;
 }
 :root[dir='ltr'] .re-paper td {
-  text-align: right;
+  text-align: end;
 }
 .re-paper th:first-child {
   padding-inline-start: 0;

@@ -198,7 +198,9 @@
 .mn-marker {
   position: absolute;
   inset-block: 3px;
-  left: 0;
+  /* Placed from the left in both languages: what moves it counts from there. */
+  direction: ltr;
+  inset-inline-start: 0;
   border-radius: var(--radius-capsule);
   background: var(--gym-wash-strong);
 }
@@ -346,7 +348,8 @@
 .mn-glow {
   position: absolute;
   inset-block-start: 0;
-  left: 0;
+  direction: ltr;
+  inset-inline-start: 0;
   inline-size: 660px;
   block-size: 660px;
   background: var(--gym-halo);
@@ -746,7 +749,8 @@ li[data-dim] .mn-row {
 }
 .mn-diff b {
   font: 650 16px/24px var(--font-sans);
-  text-align: right;
+  direction: ltr;
+  text-align: end;
 }
 .mn-link {
   display: inline-flex;

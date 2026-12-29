@@ -158,11 +158,11 @@ describe('New tour', () => {
 
   it('gives up what is typed first, and the question after that', () => {
     const { field, lit, onBack } = open();
-    fireEvent.change(field, { target: { value: 'reports' } });
+    fireEvent.change(field, { target: { value: 'money' } });
     act(() => void fireEvent.keyDown(field, { key: 'Escape' }));
     expect((field as HTMLInputElement).value).toBe('');
     expect(onBack).not.toHaveBeenCalled();
-    expect(lit()).toBe('Reports');
+    expect(lit()).toBe('Money');
     act(() => void fireEvent.keyDown(field, { key: 'Escape' }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });

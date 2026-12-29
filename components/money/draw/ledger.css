@@ -97,7 +97,7 @@
   text-align: start;
 }
 :root[dir='rtl'] .le-came dd {
-  text-align: right;
+  text-align: end;
 }
 .mn[data-room~='760'] .le-came dl {
   flex-wrap: wrap;
@@ -213,10 +213,10 @@
   white-space: nowrap;
 }
 :root[dir='rtl'] .ow-pack {
-  text-align: right;
+  text-align: end;
 }
 .le-rows .ow-sum {
-  text-align: right;
+  text-align: end;
 }
 .pa-part i[data-is='now'] {
   border: 1.5px solid var(--gym-data);
@@ -323,7 +323,7 @@
 }
 .mn-months b {
   font: 650 16px/22px var(--font-sans);
-  text-align: right;
+  text-align: end;
 }
 .mn[data-room~='760'] .le-top {
   gap: 14px;
