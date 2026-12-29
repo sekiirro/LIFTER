@@ -5,7 +5,8 @@
  * "40 بروتين" with foods that give it, and hands a pasted list to the review window.
  */
 import { CornerDownLeft, Heart, Info, Plus, Star } from 'lucide-react';
-import { Popover } from 'radix-ui';
+import { Popper } from 'radix-ui/internal';
+import { createPortal } from 'react-dom';
 import { useId, useMemo, useRef, useState } from 'react';
 import { macrosAt } from '../../../../lib/nutrition-lab/foods';
 import {
@@ -190,8 +191,8 @@ export function AddLine({
 
   const written = parseLine(text);
   return (
-    <Popover.Root open={open}>
-      <Popover.Anchor asChild>
+    <Popper.Root>
+      <Popper.Anchor asChild>
         <div
           className="nx-add"
           data-busy={text ? '' : undefined}
@@ -300,72 +301,78 @@ export function AddLine({
             }}
           />
         </div>
-      </Popover.Anchor>
-      <Popover.Portal>
-        <Popover.Content
-          className="nx nx-offers"
-          dir={locale === 'ar' ? 'rtl' : 'ltr'}
-          align="start"
-          sideOffset={4}
-          collisionPadding={12}
-          onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => event.preventDefault()}
-          onPointerDown={(event) => event.preventDefault()}
-        >
-          <p className="nx-offers-head">
-            {marked?.trust === 'estimated' && marked.note ? (
-              <>
-                <Info size={14} strokeWidth={1.75} aria-hidden />
-                <span>{nameOf(marked.note, locale)}</span>
-              </>
-            ) : catalogue === 'loading' ? (
-              t('بنجهز مكتبة الأكل…', 'Getting the food library ready…')
-            ) : catalogue === 'failed' ? (
-              <NoFoods />
-            ) : numbers ? (
-              t('أكلات بتدي الرقم ده', 'Foods that give this')
-            ) : !text.trim() ? (
-              t('الأقرب ليك', 'Closest to you')
-            ) : near ? (
-              t(
-                'مفيش أكلة بالاسم ده بالظبط. دي الأقرب، اختار منها.',
-                'No exact match. These are the closest, pick one.',
-              )
-            ) : offers.length ? (
-              written.amount !== null && !written.query ? (
+      </Popper.Anchor>
+      {/* The field keeps the focus and closes the list itself. A popover would put its focus guards round the page each
+          time, and with them the browser works out the style of every element again before the first letter. */}
+      {open &&
+        createPortal(
+          <Popper.Content
+            className="nx nx-offers"
+            dir={locale === 'ar' ? 'rtl' : 'ltr'}
+            align="start"
+            sideOffset={4}
+            collisionPadding={12}
+            onPointerDown={(event) => event.preventDefault()}
+          >
+            <p className="nx-offers-head">
+              {marked?.trust === 'estimated' && marked.note ? (
+                <>
+                  <Info size={14} strokeWidth={1.75} aria-hidden />
+                  <span>{nameOf(marked.note, locale)}</span>
+                </>
+              ) : catalogue === 'loading' ? (
+                t('بنجهز مكتبة الأكل…', 'Getting the food library ready…')
+              ) : catalogue === 'failed' ? (
+                <NoFoods />
+              ) : numbers ? (
+                t('أكلات بتدي الرقم ده', 'Foods that give this')
+              ) : !text.trim() ? (
+                t('الأقرب ليك', 'Closest to you')
+              ) : near ? (
                 t(
-                  'اكتب اسم الأكلة بعد الكمية',
-                  'Write the food after the amount',
+                  'مفيش أكلة بالاسم ده بالظبط. دي الأقرب، اختار منها.',
+                  'No exact match. These are the closest, pick one.',
+                )
+              ) : offers.length ? (
+                written.amount !== null && !written.query ? (
+                  t(
+                    'اكتب اسم الأكلة بعد الكمية',
+                    'Write the food after the amount',
+                  )
+                ) : (
+                  t('نتايج البحث', 'Results')
                 )
               ) : (
-                t('نتايج البحث', 'Results')
-              )
-            ) : (
-              t(
-                'مفيش أكلة بالاسم ده. جرّب كلمة أقصر.',
-                'No food by that name. Try a shorter word.',
-              )
-            )}
-          </p>
-          <ul id={list} role="listbox" aria-label={t('نتايج البحث', 'Results')}>
-            {offers.map((offer, i) => (
-              <OfferRow
-                key={offer.food.id}
-                id={`${list}-${i}`}
-                offer={offer}
-                active={i === at}
-                enter={Boolean(text) && i === at}
-                onHover={() => {
-                  setActive(i);
-                  setMoved(true);
-                }}
-                onChoose={() => choose(offer)}
-              />
-            ))}
-          </ul>
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
+                t(
+                  'مفيش أكلة بالاسم ده. جرّب كلمة أقصر.',
+                  'No food by that name. Try a shorter word.',
+                )
+              )}
+            </p>
+            <ul
+              id={list}
+              role="listbox"
+              aria-label={t('نتايج البحث', 'Results')}
+            >
+              {offers.map((offer, i) => (
+                <OfferRow
+                  key={offer.food.id}
+                  id={`${list}-${i}`}
+                  offer={offer}
+                  active={i === at}
+                  enter={Boolean(text) && i === at}
+                  onHover={() => {
+                    setActive(i);
+                    setMoved(true);
+                  }}
+                  onChoose={() => choose(offer)}
+                />
+              ))}
+            </ul>
+          </Popper.Content>,
+          document.body,
+        )}
+    </Popper.Root>
   );
 }
 

@@ -1246,8 +1246,9 @@ export function Sheet() {
   );
   const single = view === 'meal' && day.meals.length > 0;
   const heavy = !single && isHeavy(day.meals);
-  /* About two screens of foods come at once, and the meal that is being gone to. */
-  const soon = heavy ? firstMeals(day.meals, 24) : Infinity;
+  /* About one screen of foods comes at once (two on a very long day, whose far meals stay undrawn), and the meal that is
+     being gone to. The rest follow one by one, so another day answers the press before all of it is there. */
+  const soon = single ? Infinity : firstMeals(day.meals, heavy ? 24 : 11);
   const shown = single ? [day.meals[at]!] : day.meals;
   const [previous, next] = [day.meals[at - 1], day.meals[at + 1]];
   useLayoutEffect(() => {

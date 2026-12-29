@@ -1085,7 +1085,7 @@ bdi + .nx-est[data-still] {
 .nx-offers {
   z-index: 70;
   overflow: hidden;
-  inline-size: max(var(--radix-popover-trigger-width), 520px);
+  inline-size: max(var(--radix-popper-anchor-width), 520px);
   max-inline-size: min(720px, calc(100vw - 24px));
   padding: 6px;
   border-radius: 14px;
@@ -1566,6 +1566,14 @@ html[data-nx-dragging] * {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* The app makes every transition 0.01 ms. On this page that still starts one for each of 750 elements when the panels
+     come and go, and the browser needed most of a second for them. Nothing here waits for a transition's end. */
+  .nx-root,
+  .nx-root *,
+  .nx-root *::before,
+  .nx-root *::after {
+    transition: none !important;
+  }
   .nx *,
   .nx *::before,
   .nx *::after,

@@ -42,9 +42,6 @@
   --mist: #466077;
   --glass: rgb(255 255 255 / 0.62);
   --glass-2: rgb(255 255 255 / 0.95);
-  --go: linear-gradient(180deg, #1f66b8, #1a5cac);
-  --go-lift: 0 10px 22px -12px rgb(26 92 172 / 0.75);
-  --on-go: white;
   --held: #1a5cac;
   --on-held: white;
   --bar: #6fb4e4;
@@ -99,9 +96,6 @@
   --mist: #a9bccd;
   --glass: rgb(168 212 244 / 0.09);
   --glass-2: rgb(168 212 244 / 0.16);
-  --go: linear-gradient(180deg, #eefcfc, #c3e7f5);
-  --go-lift: 0 10px 26px -14px rgb(62 163 225 / 0.8);
-  --on-go: #07203f;
   --held: #cfeef6;
   --on-held: #07203f;
   --bar: #3f97d6;
@@ -285,7 +279,7 @@
     transform 320ms var(--out);
 }
 .wd-line:focus-within .wd-glass {
-  color: var(--blue);
+  color: var(--tint);
   transform: scale(1.08);
 }
 /* The light under the question: a breath when it is quiet, the full width when it is being asked. */
@@ -328,7 +322,7 @@
   inline-size: 100%;
   block-size: 48px;
   outline: none !important;
-  caret-color: var(--blue);
+  caret-color: var(--tint);
 }
 .wd-field input::placeholder {
   color: color-mix(in srgb, var(--quiet) 88%, transparent);
@@ -928,14 +922,25 @@
     background 180ms,
     transform 160ms var(--out);
 }
+/* What is done with a program wears the gym's colour, like every other action. The water and the body keep their own. */
 .wd-main {
-  background: var(--go);
-  box-shadow: var(--go-lift);
-  color: var(--on-go);
+  background: var(--tint-fill);
+  box-shadow:
+    inset 0 0.5px 0 color-mix(in srgb, var(--on-tint) 34%, transparent),
+    0 10px 22px -12px color-mix(in srgb, var(--tint-fill) 80%, transparent);
+  color: var(--on-tint);
+}
+.wd-main:is([aria-expanded='true'], :active):not(:disabled) {
+  background: var(--tint-fill-hover);
 }
 .wd-main:disabled {
   opacity: 0.45;
   cursor: default;
+}
+@media (hover: hover) {
+  .wd-main:hover:not(:disabled) {
+    background: var(--tint-fill-hover);
+  }
 }
 .wd-glassy {
   background: var(--glass);
@@ -1697,8 +1702,8 @@
 }
 .wd-pick label input:checked + span,
 :is(.wd-gear, .wd-days) [aria-pressed='true'] {
-  background: var(--blue);
-  color: white;
+  background: var(--tint-fill);
+  color: var(--on-tint);
 }
 .wd-gear [data-part][aria-pressed='true'] {
   background: var(--pick-soft);
@@ -1807,7 +1812,7 @@
 .wd-time input::-moz-range-progress {
   block-size: 8px;
   border-radius: 4px;
-  background: var(--blue);
+  background: var(--tint-fill);
 }
 .wd-time input::-webkit-slider-thumb {
   inline-size: 24px;
@@ -1850,7 +1855,7 @@
 .wd-check input {
   inline-size: 20px;
   block-size: 20px;
-  accent-color: var(--blue);
+  accent-color: var(--tint-fill);
 }
 .wd-check small {
   color: var(--quiet);
