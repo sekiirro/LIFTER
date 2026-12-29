@@ -200,3 +200,28 @@ export function useAddress() {
   );
   return [params, put] as const;
 }
+
+/** The lit ground under the chosen cut. It travels there, at the pace of the pieces. */
+export function Marker({ at }: { at: string }) {
+  const ref = useRef<HTMLElement>(null);
+  useIso(() => {
+    const el = ref.current!;
+    const box = el.parentElement!;
+    const read = () => {
+      const b = box.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!b) return;
+      el.style.transform = `translateX(${b.offsetLeft}px)`;
+      el.style.inlineSize = `${b.offsetWidth}px`;
+    };
+    read();
+    /* From now on it moves; the first place it only has. */
+    const x = requestAnimationFrame(() => (el.dataset.ready = ''));
+    const watch = new ResizeObserver(read);
+    watch.observe(box);
+    return () => {
+      cancelAnimationFrame(x);
+      watch.disconnect();
+    };
+  }, [at]);
+  return <i className="mn-marker" ref={ref} aria-hidden />;
+}

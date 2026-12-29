@@ -16,7 +16,7 @@ import { useWords, whole, type Words } from '../words';
 import { Entry, KINDS, Parts } from './Owed';
 import { Row } from './Pays';
 import { useDesk } from './Desk';
-import { Mark, useAddress, useRoom } from './bits';
+import { Mark, Marker, useAddress, useRoom } from './bits';
 import './ledger.css';
 
 /** What came in, cut the way the month is. */
@@ -152,6 +152,7 @@ export function Ledger() {
       </header>
       <section className="le-top" data-in={show === 'in' || undefined}>
         <div className="mn-cuts le-two" role="group" aria-label={t.pays3}>
+          <Marker at={show === 'in' ? 'in' : 'out'} />
           <button
             type="button"
             aria-pressed={show !== 'in'}

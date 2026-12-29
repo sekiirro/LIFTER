@@ -390,6 +390,23 @@
   color: var(--label);
   font-weight: 650;
 }
+.mn-nothing {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1.5px dashed color-mix(in srgb, var(--gym-data) 60%, transparent);
+  border-radius: 8px;
+  color: var(--soft);
+}
+.mn-nothing b {
+  color: var(--label);
+  font: var(--t-num);
+}
+.mn [hidden] {
+  display: none;
+}
 .mn-measures {
   transition: opacity 200ms var(--gym-ease);
 }

@@ -15,7 +15,7 @@ import {
 import { sumsOf, type Money, type Owed } from '../model';
 import { amount, whole, type Words } from '../words';
 import { Outstanding } from './Owed';
-import { useIso, useWidth } from './bits';
+import { Marker, useIso, useWidth } from './bits';
 import {
   Bodies,
   planOf,
@@ -410,15 +410,19 @@ function Drawing({
               ? t.gymOn(w.date(iso(on!)))
               : t.gymPack,
       n: said.gym,
-      lie: [from(gym), phone ? m.hero : top - m.hero],
+      lie: [gym ? from(gym) : m.start, phone ? m.hero : top - m.hero],
     },
-    {
-      k: 'fee',
-      label: t.fee,
-      n: said.fee,
-      /* Words wider than their piece make room for the line that leads to the next one. */
-      lie: [from(fee) - Math.max(0, 108 - (fee?.w ?? 108)), top - 66],
-    },
+    ...(all.paid
+      ? [
+          {
+            k: 'fee',
+            label: t.fee,
+            n: said.fee,
+            /* Words wider than their piece make room for the line that leads to the next one. */
+            lie: [from(fee) - Math.max(0, 108 - (fee?.w ?? 108)), top - 66],
+          },
+        ]
+      : []),
     ...(all.back
       ? [
           {
@@ -464,6 +468,7 @@ function Drawing({
             <Against {...{ w, month, net: all.net }} hide={cut !== 'whole'} />
           )}
           <div
+            hidden={!all.paid}
             className="mn-cuts"
             role="group"
             aria-label={t.cut}
@@ -650,7 +655,11 @@ function Drawing({
             ))}
           </dl>
         ) : (
-          <div className="mn-measures" aria-hidden={cut !== 'whole'}>
+          <div
+            className="mn-measures"
+            aria-hidden={cut !== 'whole'}
+            hidden={!all.paid}
+          >
             <p
               className="mn-measure"
               style={{
@@ -679,6 +688,21 @@ function Drawing({
             ) : null}
           </div>
         )}
+        {!all.paid && month.before ? (
+          /* Nothing came in: the last month's length is there as an outline, on its own scale. */
+          <p
+            className="mn-nothing"
+            style={{
+              insetInlineStart: m.start,
+              insetBlockStart: top,
+              blockSize: slab,
+              inlineSize: place.width,
+            }}
+          >
+            {t.whole30(monthName(month.before.month))}{' '}
+            <b dir="ltr">{whole(month.before.total)}</b>
+          </p>
+        ) : null}
         {/* Received, but in no total in pounds: it has no rate yet. */}
         {month.unrated.length && !phone ? (
           <p
@@ -773,31 +797,6 @@ function Drawing({
       <Outstanding w={w} money={money} size={size} open={owes} />
     </div>
   );
-}
-
-/** The lit ground under the chosen cut. It travels there, at the pace of the pieces. */
-function Marker({ at }: { at: string }) {
-  const ref = useRef<HTMLElement>(null);
-  useIso(() => {
-    const el = ref.current!;
-    const box = el.parentElement!;
-    const read = () => {
-      const b = box.querySelector<HTMLElement>('[aria-pressed="true"]');
-      if (!b) return;
-      el.style.transform = `translateX(${b.offsetLeft}px)`;
-      el.style.inlineSize = `${b.offsetWidth}px`;
-    };
-    read();
-    /* From now on it moves; the first place it only has. */
-    const x = requestAnimationFrame(() => (el.dataset.ready = ''));
-    const watch = new ResizeObserver(read);
-    watch.observe(box);
-    return () => {
-      cancelAnimationFrame(x);
-      watch.disconnect();
-    };
-  }, [at]);
-  return <i className="mn-marker" ref={ref} aria-hidden />;
 }
 
 /** How the month stands against the whole of the last one, in the words of the first page. The amounts are under the drawing. */
