@@ -712,6 +712,15 @@
     display: none;
   }
 }
+.sy-gym {
+  display: block;
+}
+@media (max-width: 360px) {
+  .sy[data-kind='other'] .sy-act bdi {
+    display: inline;
+  }
+}
+
 /* Sample page around a failed part (showcase only). */
 .sy-sample-part {
   padding: 32px;

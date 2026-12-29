@@ -157,16 +157,13 @@ export function StateView({
   const side = lay === 'a' ? (dir === 'rtl' ? 1 : -1) : 0.001;
   const deck = useDeckContext();
   const find = kind === 'lost' && client && deck ? deck.setCommand : null;
+  /* Outside the frame nobody is known, so no list is offered. */
+  const act = find ? w.find : kind === 'lost' && alone ? w.home : say.act;
   const other = find ? say.act : say.other;
   /* Which button asks again: the first one, or, where another gym is open, the second. */
   const second = kind === 'other';
   const asks = tries && !second;
-  const named =
-    second && stopped
-      ? times > 0
-        ? w.stillStoppedNamed(stopped)
-        : w.stopped(stopped)
-      : null;
+  const named = second && stopped;
   const Fwd = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const place = lay === 'c' && !alone;
 
@@ -203,15 +200,8 @@ export function StateView({
       <div className="sy-stage">
         <div className="sy-words">
           <h1 tabIndex={-1}>
-            {named ? (
-              <>
-                {named[0]}
-                <bdi>{named[1]}</bdi>
-                {named[2]}
-              </>
-            ) : (
-              title
-            )}
+            {named ? <bdi className="sy-gym">{stopped}</bdi> : null}
+            {named && !times ? w.stopped : title}
           </h1>
           <p>{say.body}</p>
           <div className="sy-acts">
@@ -232,7 +222,7 @@ export function StateView({
               <span className="sy-two" data-on={asks && busy ? 'b' : 'a'}>
                 <span>
                   <span>
-                    {find ? w.find : say.act}
+                    {act}
                     {name && kind === 'other' ? (
                       <>
                         {' '}
@@ -274,7 +264,7 @@ export function StateView({
             {busy
               ? doing
               : times > 0
-                ? `${named ? named.join('') : title} (${times})`
+                ? `${named ? `${stopped} ` : ''}${title} (${times})`
                 : ''}
           </span>
         </div>

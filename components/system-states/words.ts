@@ -11,8 +11,8 @@ export type StateWords = {
   /** One of the reader's own gyms is stopped, another is open. `stopped`: the title once the server has given its name. */
   other: Say;
   none: Say;
-  stopped: (name: string) => [string, string, string];
-  stillStoppedNamed: (name: string) => [string, string, string];
+  /** Under the stopped gym's own name. */
+  stopped: string;
   /** On a dead link to a client, inside a frame that has a search. */
   find: string;
   trying: string;
@@ -71,8 +71,7 @@ export const stateWords: Record<Locale, StateWords> = {
       act: 'شوف تاني',
       other: 'تسجيل الخروج',
     },
-    stopped: (name) => ['الدخول لجيم ', name, ' متوقف'],
-    stillStoppedNamed: (name) => ['جيم ', name, ' لسه متوقف'],
+    stopped: 'الدخول ليه متوقف',
     find: 'دوّر على العميل',
     trying: 'بنحاول…',
     still: 'لسه ماتحمّلتش',
@@ -129,8 +128,7 @@ export const stateWords: Record<Locale, StateWords> = {
       act: 'Check again',
       other: 'Sign out',
     },
-    stopped: (name) => ['Access to ', name, ' is stopped'],
-    stillStoppedNamed: (name) => ['', name, ' is still stopped'],
+    stopped: 'Access is stopped',
     find: 'Search for the client',
     trying: 'Trying…',
     still: 'It still didn’t load',
