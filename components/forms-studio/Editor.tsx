@@ -162,7 +162,10 @@ export function Editor({ form }: { form: StudioForm }) {
   ];
   return (
     <>
-      <header className="fr-head fr-ed-head" data-long={long || undefined}>
+      <header
+        className="fr-head fr-ed-head"
+        data-long={long || form.shut || undefined}
+      >
         <Pop
           open={staying}
           onOpenChange={(o) => {
@@ -243,13 +246,7 @@ export function Editor({ form }: { form: StudioForm }) {
               </button>
             ) : null}
           </p>
-          {form.shut ? (
-            <p className="fr-shut" role="status">
-              {ar
-                ? `العملاء مش قادرين يفتحوها${form.lost ? `، عشان ${questionsCount(form.lost, lang)} من غير قسم` : ''}. راجعها وانشرها تاني.`
-                : `Clients cannot open it${form.lost ? `: ${questionsCount(form.lost, lang)} had no section` : ''}. Check it and publish it again.`}
-            </p>
-          ) : null}
+          {form.shut ? <Shut form={form} /> : null}
         </div>
         {phone ? (
           <div className="fr-ed-head-end">
@@ -608,6 +605,25 @@ function Guide({
         <X size={16} />
       </Icon>
     </motion.div>
+  );
+}
+
+/** Clients meet a closed door: why, where the lost questions stand now, and what opens it again. */
+function Shut({ form }: { form: StudioForm }) {
+  const { ar, lang } = useStudio();
+  const last = form.draft.sections.at(-1)?.title;
+  const place = last?.[lang] || last?.ar || last?.en;
+  const lost = form.lost ?? 0;
+  return (
+    <p className="fr-shut" role="status">
+      {ar
+        ? lost
+          ? `العملاء مش قادرين يفتحوها: ${questionsCount(lost, lang)} من غير قسم. ${lost === 1 ? 'مكانه' : 'مكانهم'} دلوقتي آخر «${place}». انشرها تاني.`
+          : 'العملاء مش قادرين يفتحوها. راجعها وانشرها تاني.'
+        : lost
+          ? `Clients cannot open it: ${questionsCount(lost, lang)} had no section. Now at the end of “${place}”. Publish it again.`
+          : 'Clients cannot open it. Check it and publish it again.'}
+    </p>
   );
 }
 
