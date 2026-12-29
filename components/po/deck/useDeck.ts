@@ -23,6 +23,7 @@ import {
   type DeckBoot,
   type DeckPort,
 } from './port';
+import { beforeSignOut } from '../../../lib/device/here';
 import { useUnsaved } from './unsaved';
 
 const SEQUENCE_MS = 1600;
@@ -422,7 +423,7 @@ export function useDeck(
   const [signing, setSigning] = useState<'no' | 'busy' | 'failed'>('no');
   const signOut = useCallback(() => {
     if (signing === 'busy') return;
-    guard(() => {
+    const run = () => {
       setSigning('busy');
       port.signOut().then(
         (done) => {
@@ -433,8 +434,11 @@ export function useDeck(
         },
         () => setSigning('failed'),
       );
-    });
-  }, [signing, guard, port, userId, single, router]);
+    };
+    void beforeSignOut().then((standing) =>
+      standing ? setLeaving({ run, signOut: standing }) : run(),
+    );
+  }, [signing, setLeaving, port, userId, single, router]);
 
   /* -------------------------------------------------- keys */
 

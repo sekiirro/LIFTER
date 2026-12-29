@@ -39,6 +39,7 @@ import {
   type ThemePreference,
 } from '../../../lib/design/preferences';
 import { clearPendingClientNotes } from '../../auth/SignOutForm';
+import { useSignOutQuestion } from '../../auth/useSignOutQuestion';
 import { clearAllPaletteRecents } from '../../shell/wo/palette-recents';
 import { syncLocaleMetadata } from '../../../lib/i18n/client';
 import { spring } from '../core/motion';
@@ -459,8 +460,24 @@ function SignOutRow({
   const router = useContext(AppRouterContext);
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
+  const { ask, question } = useSignOutQuestion();
+  const go = () =>
+    start(async () => {
+      try {
+        if (!(await signOut())) {
+          setFailed(true);
+          return;
+        }
+        clearPendingClientNotes();
+        clearAllPaletteRecents();
+        router?.replace('/login');
+      } catch {
+        setFailed(true);
+      }
+    });
   return (
     <div className={styles.card}>
+      {question}
       <button
         type="button"
         className={`${styles.signOut} cp-press`}
@@ -469,19 +486,7 @@ function SignOutRow({
         onClick={() => {
           if (demo || pending) return;
           setFailed(false);
-          start(async () => {
-            try {
-              if (!(await signOut())) {
-                setFailed(true);
-                return;
-              }
-              clearPendingClientNotes();
-              clearAllPaletteRecents();
-              router?.replace('/login');
-            } catch {
-              setFailed(true);
-            }
-          });
+          ask(go);
         }}
       >
         <LogOut size={18} aria-hidden />

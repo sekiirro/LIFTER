@@ -147,6 +147,8 @@ export type State = {
   side: Side;
   review: boolean;
   save: SaveState;
+  /** False when what is not saved could not be kept on this device either. */
+  kept?: boolean;
   publishing: 'no' | 'busy' | 'done';
   settings: Settings;
   /** What the coach set for the panels. Remembered on this device, for the coach and not for the client. */

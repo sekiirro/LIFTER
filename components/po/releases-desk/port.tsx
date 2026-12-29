@@ -44,6 +44,8 @@ export type DeskPort = {
   hold: (id: string | null) => void;
   /** `leaving`: the page is closing. */
   save: (r: Row, leaving?: boolean) => Promise<Saved>;
+  /** Keeps the words on this device, for this person only. False when that is not possible. */
+  shelter: (r: Row) => boolean;
   /** `at` null: now. */
   send: (r: Row, at: string | null) => Promise<Sent>;
   check: (id: string) => Promise<Fate>;

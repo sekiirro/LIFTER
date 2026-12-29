@@ -30,6 +30,7 @@ export function makeSample(scene: Scene) {
   const port: Omit<DeskPort, 'rows' | 'tours' | 'load' | 'kept'> = {
     reload: () => window.location.reload(),
     hold: () => undefined,
+    shelter: () => false,
     async save(r) {
       await wait(300);
       if (state.line === 'down') return { ok: false, code: 'connection' };

@@ -2,6 +2,8 @@
 
 /* The lab on a template of the workspace. A template is saved as a version that never changes, and only when the coach says
    so. Until then every change waits on this device: a closed tab, a reload or a lost connection takes nothing away. */
+import { openShelf, type Shelf } from '../../lib/device/drafts';
+import { isSignOut, stillHere } from '../../lib/device/here';
 import { settled } from '../../lib/workout-lab/ops';
 import { speaksArabic } from '../../lib/workout-lab/spoken';
 import type { Program } from '../../lib/workout-lab/types';
@@ -20,12 +22,18 @@ export type TemplateInit = {
   userId: string;
   data: TemplateData;
 };
+export const templateShelfOf = (init: TemplateInit) =>
+  openShelf(init.userId, {
+    kind: 'workout_template',
+    workspace: init.workspaceId,
+  });
 type Kept = { version: number; name: string; document: string };
 const BLANK: Program = { note: '', days: [] };
 
 export function openTemplate(
   init: TemplateInit,
   locale: Locale,
+  shelf: Shelf,
 ): { lab: Lab; close: () => void } {
   const { workspaceId, userId, data } = init,
     ar = locale === 'ar';
@@ -40,26 +48,12 @@ export function openTemplate(
   /* ---- what waits on this device ---- */
   let id = data.open?.id ?? null,
     version = data.open?.version ?? 0;
-  const slot = (of: string | null) =>
-    `lifter.ec.template.${userId}.${workspaceId}.${of ?? 'new'}`;
   const read = (): Kept | null => {
-    try {
-      const k = JSON.parse(
-        localStorage.getItem(slot(id)) ?? 'null',
-      ) as Kept | null;
-      return k && typeof k.document === 'string' ? k : null;
-    } catch {
-      return null;
-    }
+    const k = shelf.read<Kept>(id ?? 'new');
+    return k && typeof k.document === 'string' ? k : null;
   };
-  const keep = (of: string | null, k: Kept | null) => {
-    try {
-      if (k) localStorage.setItem(slot(of), JSON.stringify(k));
-      else localStorage.removeItem(slot(of));
-    } catch {
-      /* private window */
-    }
-  };
+  const keep = (of: string | null, k: Kept | null) =>
+    k ? shelf.write(of ?? 'new', k) : shelf.drop(of ?? 'new');
 
   /* A template speaks one language in the lines the lab adds: the one it already speaks, or this coach's. */
   const said =
@@ -150,7 +144,13 @@ export function openTemplate(
         ? { version, name: s.name, document: write(settled(s.program), tongue) }
         : null,
     );
+    isKept();
   };
+  const isKept = () => {
+    const kept = shelf.standing() !== 'lost';
+    if (lab.get().kept !== kept) lab.set({ kept });
+  };
+  shelf.onChange(isKept);
   let last = lab.get();
   const off = lab.subscribe(() => {
     const s = lab.get();
@@ -173,6 +173,10 @@ export function openTemplate(
       if (own.dirty()) void own.flush();
     }
   };
+  const out = (e: Event) => {
+    if (isSignOut(e)) flush();
+  };
+  window.addEventListener('beforeunload', out);
   window.addEventListener('pagehide', flush);
   document.addEventListener('visibilitychange', hide);
 
@@ -204,6 +208,8 @@ export function openTemplate(
         });
     },
     async publish() {
+      /* Somebody else is signed in now: nothing of this page may be saved under their name. */
+      if (!stillHere()) return { why: 'permission' };
       const s = lab.get(),
         document = write(settled(s.program), tongue),
         title = s.name.trim(),
@@ -282,9 +288,11 @@ export function openTemplate(
       clearTimeout(idle);
       off();
       flush();
+      window.removeEventListener('beforeunload', out);
       window.removeEventListener('pagehide', flush);
       document.removeEventListener('visibilitychange', hide);
       own.close();
+      shelf.close();
     },
   };
 }

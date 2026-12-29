@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { signOut } from '../../../app/(app)/actions';
 import { clearPendingClientNotes } from '../../auth/SignOutForm';
+import { useSignOutQuestion } from '../../auth/useSignOutQuestion';
 import { clearAllPaletteRecents } from '../../shell/wo/palette-recents';
 import { NewsCount, NewsEntry } from '../../releases/whats-new/Entry';
 import { spring } from '../core/motion';
@@ -47,6 +48,7 @@ export function AccountMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  const { ask, question } = useSignOutQuestion();
   const [pending, startTransition] = useTransition();
   const router = useRouter();
   const id = useId();
@@ -75,6 +77,9 @@ export function AccountMenu({
   const doSignOut = () => {
     if (pending) return;
     setFailed(false);
+    ask(go);
+  };
+  const go = () =>
     startTransition(async () => {
       try {
         if (!(await signOut())) {
@@ -88,11 +93,11 @@ export function AccountMenu({
         setFailed(true);
       }
     });
-  };
 
   const close = () => setOpen(false);
   return (
     <div ref={root} className={styles.account}>
+      {question}
       <button
         ref={trigger}
         type="button"

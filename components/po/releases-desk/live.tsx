@@ -15,6 +15,9 @@ import {
   useState,
   useSyncExternalStore,
 } from 'react';
+import { openShelf } from '../../../lib/device/drafts';
+import { stillHere } from '../../../lib/device/here';
+import { usePerson } from '../../auth/Here';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type {
   StoredRelease,
@@ -52,7 +55,6 @@ type State = {
 export type Boot = { releases: StoredRelease[]; tours: StoredTour[] } | null;
 
 const TRIES = 'lifter:releases:tries';
-const KEPT = 'lifter:releases:kept';
 function read<T>(key: string): Record<string, T> {
   try {
     return (
@@ -126,7 +128,9 @@ const bare = (row: Row) => {
   return r;
 };
 
-function makePort(boot: Boot) {
+function makePort(boot: Boot, person: string) {
+  /** Words the server does not have, for this person only. Open as long as the tab is: the last save ends after the page. */
+  const shelf = openShelf(person, { kind: 'release' });
   const writer = crypto.randomUUID();
   let seq = 0;
   /** The version the words in this window were made from. */
@@ -182,28 +186,39 @@ function makePort(boot: Boot) {
   };
   if (boot && typeof window !== 'undefined') {
     adopt(boot.releases, boot.tours);
-    const kept = read<Row>(KEPT);
+  }
+  const bringBack = () => {
     const back: Record<string, Row> = {};
-    for (const [id, row] of Object.entries(kept)) {
+    let rows = state.rows;
+    for (const id of shelf.ids()) {
+      const row = shelf.read<Row>(id);
+      // Already being written in again: these words are newer.
+      if (!row || dirty.has(id)) continue;
       const there = state.rows.find((r) => r.id === id);
       // Sent, deleted or taken further since: those words belong to an older version.
       if (
         there &&
         (there.status !== 'draft' || there.revision !== row.revision)
       )
-        put(KEPT, id, null);
+        shelf.drop(id);
       else {
         back[id] = row;
         dirty.add(id);
-        if (!there) state.rows = [row, ...state.rows];
+        if (!there) rows = [row, ...rows];
       }
     }
-    state.kept = back;
-  }
+    if (Object.keys(back).length) set({ kept: back, rows });
+  };
+  if (boot && shelf.waits())
+    void shelf.ready(8_000).then((open) => open && bringBack());
 
+  const shelter = (r: Row) =>
+    shelf.write(r.id, { ...r, revision: base.get(r.id) ?? 0 });
   const save = async (r: Row, leaving = false): Promise<Saved> => {
     dirty.add(r.id);
-    if (leaving) put(KEPT, r.id, { ...r, revision: base.get(r.id) ?? 0 });
+    if (leaving) shelter(r);
+    // Somebody else is signed in now: nothing of this page may be saved under their name.
+    if (!stillHere()) return { ok: false, code: 'signed_out' };
     const h = hand(r.id);
     const a = await call(
       { do: 'save', release: bare(r), ...h },
@@ -214,7 +229,7 @@ function makePort(boot: Boot) {
       base.set(r.id, a.revision!);
       if (h.seq === seq || !dirty.has(r.id)) {
         dirty.delete(r.id);
-        put(KEPT, r.id, null);
+        shelf.drop(r.id);
       }
       born.add(r.id);
       patch({ ...r, revision: a.revision, updatedAt: String(a.updatedAt) });
@@ -223,7 +238,7 @@ function makePort(boot: Boot) {
     const code = why(a);
     // Only words that may still be put back are kept: another window's are never written over.
     if (code === 'connection' || code === 'signed_out') {
-      put(KEPT, r.id, { ...r, revision: base.get(r.id) ?? 0 });
+      shelter(r);
       if (!state.rows.some((x) => x.id === r.id)) patch(r);
     }
     return { ok: false, code };
@@ -242,6 +257,7 @@ function makePort(boot: Boot) {
     hold: (id) => {
       held = id;
     },
+    shelter,
     save,
     async send(r, at): Promise<Sent> {
       // It has to be there before it can go out. If that fails, it surely did not go out.
@@ -265,7 +281,7 @@ function makePort(boot: Boot) {
       if (a.status === 'ok') {
         base.set(r.id, a.revision!);
         dirty.delete(r.id);
-        put(KEPT, r.id, null);
+        shelf.drop(r.id);
         const row: Row = {
           ...r,
           attempt: null,
@@ -330,7 +346,7 @@ function makePort(boot: Boot) {
       }
       base.set(id, a.revision!);
       dirty.delete(id);
-      put(KEPT, id, null);
+      shelf.drop(id);
       put(TRIES, id, null);
       await load();
       return a.now === 'scheduled' && Date.parse(a.publishAt!) > Date.now()
@@ -377,14 +393,14 @@ function makePort(boot: Boot) {
           code: a?.status === 'must_archive' ? 'not_draft' : why(a),
         };
       dirty.delete(id);
-      put(KEPT, id, null);
+      shelf.drop(id);
       put(TRIES, id, null);
       set({ rows: state.rows.filter((r) => r.id !== id) });
       return { ok: true };
     },
     async take(id) {
       dirty.delete(id);
-      put(KEPT, id, null);
+      shelf.drop(id);
       const was = held;
       held = null;
       await load();
@@ -448,16 +464,18 @@ function makePort(boot: Boot) {
 export function LiveReleases({ boot }: { boot: Boot }) {
   const { locale } = useShellCopy();
   const theme = usePageTheme();
+  const person = usePerson();
   const [store, setStore] = useState<ReturnType<typeof makePort> | null>(null);
   const made = useRef<ReturnType<typeof makePort> | null>(null);
   useEffect(() => {
     // One for as long as the page is open: a page that is read again (another language) hands over what it read.
     if (made.current)
       return void (boot && made.current.adopt(boot.releases, boot.tours));
-    made.current = makePort(boot);
+    if (!person) return;
+    made.current = makePort(boot, person);
     // What is kept on this computer is only known here, never while the page is being put together on the server.
     setStore(made.current);
-  }, [boot]);
+  }, [boot, person]);
   useEffect(() => {
     if (!store) return;
     document.addEventListener('visibilitychange', store.back);
@@ -504,6 +522,7 @@ const never = async () => null as never;
 const IDLE: Omit<DeskPort, 'rows' | 'tours' | 'load' | 'kept'> = {
   reload: () => undefined,
   hold: () => undefined,
+  shelter: () => false,
   save: never,
   send: never,
   check: never,

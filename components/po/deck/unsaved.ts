@@ -16,9 +16,12 @@ const historyIndex = () =>
   (window as { navigation?: { currentEntry?: { index: number } | null } })
     .navigation?.currentEntry?.index ?? -1;
 
+/** `signOut`: what signing out would do to the work, instead of only leaving the page. */
+export type Leaving = { run: () => void; signOut?: 'kept' | 'lost' };
+
 /** Asks once before anything the shell does, and before browser Back and Forward, would drop unsaved work. */
 export function useUnsaved(path: string) {
-  const [leaving, setLeaving] = useState<{ run: () => void } | null>(null);
+  const [leaving, setLeaving] = useState<Leaving | null>(null);
   const guard = useCallback((run: () => void) => {
     if (hasUnsaved()) setLeaving({ run });
     else run();

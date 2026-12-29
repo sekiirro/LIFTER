@@ -136,7 +136,10 @@ export function SaveMark() {
   const lab = useLabStore();
   const template = useIsTemplate();
   const version = useLab((s) => s.revisions[0]?.number ?? 0);
-  const here = t('محفوظ على جهازك بس', 'Only on this device');
+  const kept = useLab((s) => s.kept);
+  const here = kept
+    ? t('محفوظ على جهازك بس', 'Only on this device')
+    : t('ما تقفلش الصفحة', 'Keep the page open');
   const text: Record<SaveState, string> = template
     ? {
         saved: version
@@ -155,10 +158,9 @@ export function SaveMark() {
         saved: t('محفوظة', 'Saved'),
         dirty: t('بتتحفظ…', 'Saving…'),
         saving: t('بتتحفظ…', 'Saving…'),
-        offline: t(
-          'مفيش نت. محفوظة على الجهاز',
-          'Offline. Kept on this device',
-        ),
+        offline: kept
+          ? t('مفيش نت. محفوظة على الجهاز', 'Offline. Kept on this device')
+          : t('مفيش نت. ما تقفلش الصفحة', 'Offline. Keep the page open'),
         failed: t('الحفظ اتأخر. بنجرب تاني', 'Saving is delayed. Trying again'),
         conflict: t(
           'فيه نسخة تانية محتاجة قرارك',

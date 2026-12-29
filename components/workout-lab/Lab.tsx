@@ -33,8 +33,12 @@ import { SCENES, sceneData, type Scene } from './client';
 import { Header, PlanName, undoStep } from './Header';
 import { foldPage, foldSide, guest, onKey, onPaste } from './keys';
 import { DayMarks } from './Marks';
-import { openLive, type LiveInit } from './real';
-import { openTemplate, type TemplateInit } from './real-template';
+import { openLive, shelfOf, type LiveInit } from './real';
+import {
+  openTemplate,
+  templateShelfOf,
+  type TemplateInit,
+} from './real-template';
 import { MineButton, MineWindow } from './Mine';
 import { capture, play } from './motion';
 import { Review } from './Review';
@@ -840,13 +844,26 @@ export function ExerciseLab({
     if (failed || scene === 'loading') return;
     if (first.current) {
       const init = first.current;
-      const { lab: made, close } =
-        'template' in init
-          ? openTemplate(init, locale)
-          : openLive(init, locale);
-      made.restore();
-      setLab(made);
-      return close;
+      const shelf = 'template' in init ? templateShelfOf(init) : shelfOf(init);
+      let close = shelf.close,
+        left = false;
+      const open = () => {
+        if (left) return;
+        const made =
+          'template' in init
+            ? openTemplate(init, locale, shelf)
+            : openLive(init, locale, shelf);
+        close = made.close;
+        made.lab.restore();
+        setLab(made.lab);
+      };
+      /* Unsaved work of before is locked, and its key takes a moment. Nothing else waits for that. */
+      if (shelf.waits()) void shelf.ready(5_000).then(open);
+      else open();
+      return () => {
+        left = true;
+        close();
+      };
     }
     const known =
       (SCENES as readonly string[]).includes(scene) && scene !== 'error'

@@ -4,9 +4,11 @@ import { useRouter } from 'next/navigation';
 import { useState, useTransition, type FormEvent } from 'react';
 import { LogOut } from 'lucide-react';
 import { signOut } from '../../app/(app)/actions';
+import { depart } from '../../lib/device/here';
 import { forgetKept } from '../../lib/device/kept';
 import { Alert } from '../ui/Alert';
 import { Button, type ButtonProps } from '../ui/Button';
+import { useSignOutQuestion } from './useSignOutQuestion';
 import { clearAllPaletteRecents } from '../shell/wo/palette-recents';
 
 const CLIENT_NOTES_PENDING_PREFIX = 'lifter-client-notes-pending-create:v1:';
@@ -24,6 +26,7 @@ export const clearPendingClientNotes = () => {
     // Signing out must continue even when browser storage is unavailable.
   }
   void forgetKept();
+  depart();
 };
 
 export function SignOutForm({
@@ -49,12 +52,16 @@ export function SignOutForm({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
+  const { ask, question } = useSignOutQuestion();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (preview) return;
     if (pending) return;
     setFailed(false);
+    ask(go);
+  };
+  const go = () =>
     startTransition(async () => {
       try {
         if (!(await signOut())) {
@@ -69,7 +76,6 @@ export function SignOutForm({
         setFailed(true);
       }
     });
-  };
 
   return (
     <form onSubmit={submit}>
@@ -93,6 +99,7 @@ export function SignOutForm({
           label
         )}
       </Button>
+      {question}
     </form>
   );
 }

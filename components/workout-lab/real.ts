@@ -2,6 +2,8 @@
 
 /* The lab on a client's real plans: what the server sent becomes what the lab edits, and every change goes back. */
 import { publishWorkoutPlanAction } from '../../app/(app)/plans/publish-actions';
+import { openShelf, type Shelf } from '../../lib/device/drafts';
+import { isSignOut, stillHere } from '../../lib/device/here';
 import { createOwnSync, type Own } from '../../lib/workout-lab/account';
 import type { IntakeFacts } from '../../lib/workout-lab/intake';
 import { copyDay, settled } from '../../lib/workout-lab/ops';
@@ -151,26 +153,13 @@ const versionsOf = (p: LivePlan): Version[] =>
   }));
 
 /* ---- a change that could not be sent waits on this device ---- */
-const KEPT = 'lifter.ec.kept';
 type Kept = { version: number; document: string; key: string };
-const slot = (user: string, plan: Id) => `${KEPT}.${user}.${plan}`;
-const kept = (user: string, plan: Id): Kept | null => {
-  try {
-    return JSON.parse(
-      localStorage.getItem(slot(user, plan)) ?? 'null',
-    ) as Kept | null;
-  } catch {
-    return null;
-  }
-};
-const keep = (user: string, plan: Id, k: Kept | null) => {
-  try {
-    if (k) localStorage.setItem(slot(user, plan), JSON.stringify(k));
-    else localStorage.removeItem(slot(user, plan));
-  } catch {
-    /* private window */
-  }
-};
+export const shelfOf = (init: LiveInit) =>
+  openShelf(init.userId, {
+    kind: 'workout_plan',
+    workspace: init.workspaceId,
+    client: init.clientId,
+  });
 
 /** Another plan or template: nothing of the one before is left. */
 export function prepare(library: LiveData['library'], workspaceId: string) {
@@ -223,10 +212,13 @@ export function bringIn(list: readonly BeyondPlan[]) {
 export function openLive(
   init: LiveInit,
   locale: Locale,
+  shelf: Shelf,
 ): { lab: Lab; close: () => void } {
   const { workspaceId, clientId, userId, data } = init,
     ar = locale === 'ar';
   prepare(data.library, workspaceId);
+  const keep = (plan: Id, k: Kept | null) =>
+    k ? shelf.write(plan, k) : shelf.drop(plan);
 
   /** Every plan speaks one language in the lines the lab adds: the one it already speaks, or this coach's. */
   const tongues = new Map<Id, boolean>();
@@ -249,7 +241,7 @@ export function openLive(
       if (said !== null) tongues.set(p.id, said);
       let program = opened(p.document, true);
       /* Written here while there was no connection, and nobody has changed the plan since: it goes on from there. */
-      const k = kept(userId, p.id);
+      const k = shelf.read<Kept>(p.id);
       if (k && k.version === p.version) {
         try {
           program = opened(JSON.parse(k.document) as WorkoutDocumentV1, true);
@@ -258,7 +250,7 @@ export function openLive(
           /* unreadable: the server's own stands */
         }
       }
-      if (k && !waiting.has(p.id)) keep(userId, p.id, null);
+      if (k && !waiting.has(p.id)) keep(p.id, null);
       return {
         id: p.id,
         name: p.name,
@@ -328,14 +320,22 @@ export function openLive(
     if (url.href !== window.location.href)
       window.history.replaceState(window.history.state, '', url);
   };
+  const isKept = () => {
+    const kept = shelf.standing() !== 'lost';
+    if (lab.get().kept !== kept) lab.set({ kept });
+  };
+  shelf.onChange(isKept);
   const sync = createSync(
     {
       async save({ planId, version, document, key }) {
-        keep(userId, planId, {
+        /* Somebody else is signed in now: nothing of this page may be saved under their name. */
+        if (!stillHere()) return { status: 'unavailable' };
+        keep(planId, {
           version,
           document: JSON.stringify(document),
           key,
         });
+        isKept();
         const r = await saveWorkoutLabDraft({
           planId,
           expectedDraftVersion: version,
@@ -343,14 +343,19 @@ export function openLive(
           operationKey: key,
           intent: 'autosave',
         });
-        if (r.status === 'ok') keep(userId, planId, null);
+        if (r.status === 'ok') keep(planId, null);
         return r.status === 'ok'
           ? { status: 'ok', version: r.receipt.draftVersion }
           : { status: r.status };
       },
-      label: (input) => setLabPlanLabel({ workspaceId, ...input }),
-      create: (input) =>
-        createWorkoutLabPlan({ workspaceId, clientId, ...input }),
+      label: async (input) =>
+        stillHere()
+          ? setLabPlanLabel({ workspaceId, ...input })
+          : { status: 'unavailable' },
+      create: async (input) =>
+        stillHere()
+          ? createWorkoutLabPlan({ workspaceId, clientId, ...input })
+          : { status: 'unavailable' },
     },
     {
       state: (save) => {
@@ -402,6 +407,14 @@ export function openLive(
     if (document.visibilityState === 'hidden') flush();
   };
   const leave = (e: BeforeUnloadEvent) => {
+    /* Signing out: what the server does not have yet is kept for this coach alone, and is still theirs afterwards. */
+    if (isSignOut(e)) {
+      const left = sync.unsent();
+      if (!left || !left.every(({ planId, ...k }) => shelf.write(planId, k)))
+        e.preventDefault();
+      if (left?.length) flush();
+      return;
+    }
     if (!sync.isDirty()) return;
     flush();
     /* The app's own shell asks this as well, before its links. The page stays then and what is written is on its way: only
@@ -476,7 +489,7 @@ export function openLive(
       const s = lab.get(),
         id = `p-${Date.now()}`;
       tongues.set(id, speaks(s.planId));
-      keep(userId, s.planId, null);
+      keep(s.planId, null);
       void createWorkoutLabPlan({
         workspaceId,
         clientId,
@@ -516,7 +529,7 @@ export function openLive(
         );
     },
     openNewest() {
-      keep(userId, lab.get().planId, null);
+      keep(lab.get().planId, null);
       window.removeEventListener('beforeunload', leave);
       window.location.reload();
     },
@@ -558,6 +571,8 @@ export function openLive(
       window.removeEventListener('beforeunload', leave);
       sync.close();
       own.close();
+      /* The last save is on its way: its copy goes when it arrives. */
+      void sync.flushed().finally(() => shelf.close());
     },
   };
 }

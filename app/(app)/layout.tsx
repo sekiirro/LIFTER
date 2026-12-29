@@ -32,6 +32,7 @@ import { getMessages } from '../../lib/i18n';
 import '../design/legacy-aliases.css';
 import styles from './staff-brand-scope.module.css';
 import { ReleaseHost } from '../../components/releases/ReleaseHost';
+import { Here } from '../../components/auth/Here';
 import { SignOutForm } from '../../components/auth/SignOutForm';
 
 export default async function StaffLayout({
@@ -40,6 +41,7 @@ export default async function StaffLayout({
   children: ReactNode;
 }) {
   const actor = await requireCachedActor();
+  children = <Here person={actor.userId}>{children}</Here>;
   const preferences = await cookies();
   const locale = parseLocale(preferences.get(LOCALE_COOKIE)?.value);
   const messages = getMessages(locale);
