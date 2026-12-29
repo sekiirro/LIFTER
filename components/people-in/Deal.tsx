@@ -111,7 +111,7 @@ export function Deal({
         timing,
       );
     } else
-      play(to, [{ opacity: 0 }, { opacity: 0, offset: 0.99 }, { opacity: 1 }], {
+      play(to, [{ opacity: 0 }, { opacity: 0, offset: 0.55 }, { opacity: 1 }], {
         duration: 440,
       });
     const home = el.getBoundingClientRect();
@@ -128,16 +128,31 @@ export function Deal({
     }
     el.append(old);
     if (!lit) {
-      /* On the way back the amount stays inside its own tile while that shrinks into the list. */
-      mine.style.transformOrigin = edge;
+      /* On the way back the light shrinks into its tile with nothing but the amount in it. Digits land on digits: the list
+         has no currency beside them. */
+      const light = old.querySelector<HTMLElement>(':scope > .pi-lit')!;
+      light.style.blockSize = `${home.height}px`;
+      light.style.alignContent = 'start';
+      for (const n of old.querySelectorAll<HTMLElement>('header, .pi-pay'))
+        n.style.visibility = 'hidden';
+      mine.querySelector('small')!.style.visibility = 'hidden';
+      const digits = document.createRange();
+      digits.selectNodeContents(mine.querySelector('bdi')!.firstChild!);
+      const size = b.width / digits.getBoundingClientRect().width;
+      mine.style.transformOrigin = '0 50%';
       mine.animate(
         [
           { transform: 'none' },
           {
-            transform: `translate(${-x}px, ${-y}px) scale(${b.height / a.height})`,
+            transform: `translate(${b.left - a.left}px, ${-y}px) scale(${size})`,
           },
         ],
         { ...timing, fill: 'forwards' },
+      );
+      /* The last of the light goes out over the same amount in the list. */
+      old.animate(
+        [{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }],
+        { duration: 440, fill: 'forwards' },
       );
     }
     /* A cut is measured in the box it is made in: the leaving one, which is shorter than the list. */
