@@ -1,11 +1,8 @@
-import { cookies } from 'next/headers';
-import { PortalTourSample } from '../../../../../components/po/showcase/PortalTourSample';
-import {
-  LOCALE_COOKIE,
-  parseLocale,
-} from '../../../../../lib/design/preferences';
+import { readList } from '../../../../../components/po/clients/showcase/read';
+import { TourList } from '../../../../../components/po/clients/showcase/TourList';
 
-export default async function WorkspaceOwnerClientsSample() {
-  const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
-  return <PortalTourSample portal="wo" page="clients" locale={locale} />;
+export default function WorkspaceOwnerClientsSample() {
+  return (
+    <TourList {...readList('plain', 'day', {}, new Set())} preferences={null} />
+  );
 }

@@ -35,10 +35,7 @@ import {
   fill,
   type ClientsTableCopy,
 } from '../../lib/client-directory/table-copy';
-import {
-  resetClientTablePreferencesAction,
-  saveClientTablePreferencesAction,
-} from '../../app/(app)/clients/actions';
+import { useListPort } from './port';
 
 const SAVE_DEBOUNCE_MS = 500;
 const KEY_STEP = 16;
@@ -64,6 +61,7 @@ export function useColumnLayout({
   /** What Reset goes back to, when it is not the table's own first layout. */
   plain?: ClientTablePreferencesShape | null;
 }) {
+  const port = useListPort();
   const rtl = dir === 'rtl';
   const [layout, setLayoutState] = useState<LayoutColumn[]>(() =>
     layoutFromPreferences(initialPreferences, includeWorkspace),
@@ -97,7 +95,7 @@ export function useColumnLayout({
       timer.current = setTimeout(async () => {
         setSaveState('saving');
         try {
-          const result = await saveClientTablePreferencesAction({
+          const result = await port.keepLayout({
             workspaceId,
             tableKey: 'clients',
             preferences: layoutToPreferences(next),
@@ -109,7 +107,7 @@ export function useColumnLayout({
         }
       }, SAVE_DEBOUNCE_MS);
     },
-    [preview, workspaceId],
+    [port, preview, workspaceId],
   );
 
   const commit = useCallback(
@@ -141,7 +139,7 @@ export function useColumnLayout({
     }
     setSaveState('saving');
     try {
-      const result = await resetClientTablePreferencesAction({
+      const result = await port.resetLayout({
         workspaceId,
         tableKey: 'clients',
       });
@@ -156,6 +154,7 @@ export function useColumnLayout({
     copy.toolbar.layoutResetDone,
     includeWorkspace,
     plain,
+    port,
     preview,
     setLayout,
     workspaceId,

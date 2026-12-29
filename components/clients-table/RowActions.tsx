@@ -6,7 +6,7 @@
  */
 import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, Ellipsis } from 'lucide-react';
 import type { Locale } from '../../lib/design/preferences';
 import type { ClientsActionsCopy } from '../../lib/client-directory/table-actions-copy';
 import type { ClientsTableCopy } from '../../lib/client-directory/table-copy';
@@ -78,7 +78,12 @@ export function RowActions({
       triggerClassName="ct-action"
       hideChevron
       triggerIcon={
-        <ChevronDown aria-hidden="true" className="ct-action-icon" />
+        <>
+          <ChevronDown aria-hidden="true" className="ct-action-icon" />
+          {look.po && (
+            <Ellipsis aria-hidden="true" className="ct-action-dots" />
+          )}
+        </>
       }
       backLabel={tableCopy.toolbar.back}
       emptyLabel={tableCopy.toolbar.nothingHere}

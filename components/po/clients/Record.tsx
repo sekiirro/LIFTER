@@ -22,7 +22,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { DropdownMenu } from 'radix-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clientsTableCopy } from '../../../lib/client-directory/table-copy';
-import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { coachOf, isOwed, type Client, type Life } from './model';
 import { Act, Ask, useFile, useSay, type File, type Say } from './kit';
 import { stepsOf, type Step, type Tab } from './steps';
@@ -33,6 +33,7 @@ import { Subscription } from './Subscription';
 import { GOAL, Overview } from './Overview';
 import { KeysSheet } from './Keys';
 import { airOf } from './Sky';
+import { backToList } from '../../../lib/client-directory/list-address';
 import { Face, useKeys } from './vis';
 import { arrive, travelBack } from './travel';
 import './cx.css';
@@ -158,7 +159,7 @@ export function Record({
   };
   const home = () => {
     sessionStorage.setItem('clients:last', c.id);
-    travelBack(() => router.push(listHref(list, c.ws)));
+    travelBack(() => router.push(backToList(list, c.ws, c.id)));
   };
   const step1 = useRef<(() => void) | undefined>(undefined);
   useKeys({
