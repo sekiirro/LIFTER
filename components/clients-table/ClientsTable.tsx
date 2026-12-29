@@ -1263,6 +1263,7 @@ export function ClientsTable({
   const top = useRef<HTMLDivElement>(null);
   /** Who gets the focus once the answer is there. */
   const land = useRef<'first' | 'last' | null>(null);
+  const landAt = useRef<number | null>(null);
   const [sort, setSort] = useState<Sort>(initialSort);
   const [chips, setChips] = useState<string[]>(start?.tokens ?? []);
   /* What is being typed counts as a word after a short rest. */
@@ -1634,6 +1635,13 @@ export function ClientsTable({
   }, []);
   const question = JSON.stringify(request(null));
   useEffect(() => {
+    const n = landAt.current;
+    if (n === null) return;
+    landAt.current = null;
+    const all = top.current?.querySelectorAll<HTMLElement>('.ct-body .ct-name');
+    all?.[Math.min(n, all.length - 1)]?.focus({ preventScroll: true });
+  }, [rows]);
+  useEffect(() => {
     if (land.current && phase === 'idle' && asked.current === question) step();
   }, [phase, question, rows, step]);
 
@@ -1680,11 +1688,7 @@ export function ClientsTable({
     );
     if (left) {
       setGone({ id: id!, name: displayName(was[n]!) });
-      requestAnimationFrame(() => {
-        const all =
-          top.current?.querySelectorAll<HTMLElement>('.ct-body .ct-name');
-        all?.[Math.min(n, all.length - 1)]?.focus({ preventScroll: true });
-      });
+      landAt.current = n;
     }
   }, [pageCursors, pageIndex, port, request]);
   useEffect(() => {

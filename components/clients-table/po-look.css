@@ -956,3 +956,14 @@
   border-radius: var(--radius-2xl);
   background: var(--bg-grouped-secondary);
 }
+/* A name is pressed all day: 24 px at least, on every pointer. */
+.ct-po .ct-body .ct-name {
+  min-block-size: 24px;
+  line-height: 24px;
+}
+:lang(ar) .ct-po .ct-body .ct-name {
+  line-height: 26px;
+}
+.ct-po .ct-body .ct-row[data-selected='true'] .ct-username {
+  color: color-mix(in srgb, var(--label) 78%, transparent);
+}
