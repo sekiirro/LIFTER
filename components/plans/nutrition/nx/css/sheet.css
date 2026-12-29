@@ -1597,6 +1597,14 @@ html[data-nx-dragging] .nx-quick {
     grid-row: 1;
     padding-inline-start: 5px;
   }
+  .nx-name > span:first-child:has(+ .nx-est) {
+    margin-inline-end: 28px;
+  }
+  .nx-name > .nx-est {
+    grid-column: n;
+    grid-row: 1;
+    justify-self: end;
+  }
   .nx-name > small,
   .nx-name > .nx-dots {
     position: static;

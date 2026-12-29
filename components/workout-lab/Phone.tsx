@@ -1715,23 +1715,25 @@ export function Phone({
         >
           <b dir="auto">{name || own.untitled}</b>
           <small data-s={save}>
-            {client.name[locale]}
-            {waits > 0 && versions > 0 && save === 'saved'
-              ? t('، لسه متحفظش', ', not saved yet')
-              : ''}
-            {save === 'offline'
-              ? t('، محفوظ على الموبايل', ', kept on this phone')
-              : save === 'saving'
-                ? t('، بيتحفظ', ', saving')
-                : save === 'failed'
-                  ? t('، لسه ما اتحفظش', ', not saved yet')
-                  : save === 'stale' && !behind
-                    ? template
-                      ? t('، اتعدل من مكان تاني', ', changed somewhere else')
-                      : t('، اتعدلت من مكان تاني', ', changed somewhere else')
-                    : save === 'refused'
-                      ? t('، مش مسموحلك تعدّل', ', you may not change it')
-                      : ''}
+            <bdi>{client.name[locale]}</bdi>
+            <span>
+              {waits > 0 && versions > 0 && save === 'saved'
+                ? t('، لسه متحفظش', ', not saved yet')
+                : ''}
+              {save === 'offline'
+                ? t('، محفوظ على الموبايل', ', kept on this phone')
+                : save === 'saving'
+                  ? t('، بيتحفظ', ', saving')
+                  : save === 'failed'
+                    ? t('، لسه ما اتحفظش', ', not saved yet')
+                    : save === 'stale' && !behind
+                      ? template
+                        ? t('، اتعدل من مكان تاني', ', changed somewhere else')
+                        : t('، اتعدلت من مكان تاني', ', changed somewhere else')
+                      : save === 'refused'
+                        ? t('، مش مسموحلك تعدّل', ', you may not change it')
+                        : ''}
+            </span>
           </small>
         </button>
         <Icon

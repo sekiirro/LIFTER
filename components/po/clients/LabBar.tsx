@@ -35,7 +35,10 @@ export function LabBar({
       </Link>
       <DropdownMenu.Root dir={rtl ? 'rtl' : 'ltr'} modal={false}>
         <DropdownMenu.Trigger className={styles.who}>
-          <b data-arabic={/[\u0600-\u06ff]/.test(name) || undefined}>
+          <b
+            data-arabic={/[\u0600-\u06ff]/.test(name) || undefined}
+            dir={/[\u0600-\u06ff]/.test(name) ? 'rtl' : 'ltr'}
+          >
             <bdi>{name}</bdi>
           </b>
           <span>

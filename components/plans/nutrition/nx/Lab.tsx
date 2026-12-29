@@ -204,6 +204,16 @@ function Desk({ waiting }: { waiting: boolean }) {
       data-focus={focus || undefined}
       data-waiting={waiting || undefined}
     >
+      {waiting && (
+        <div className="nx-first" aria-hidden>
+          <i style={{ blockSize: 32, inlineSize: 180 }} />
+          <i style={{ blockSize: 62, marginBlockStart: 12 }} />
+          <i style={{ blockSize: 38, marginBlockStart: 16 }} />
+          <i style={{ blockSize: 34, marginBlockStart: 18, inlineSize: 250 }} />
+          <i style={{ blockSize: 386, marginBlockStart: 14 }} />
+          <i style={{ blockSize: 386, marginBlockStart: 10 }} />
+        </div>
+      )}
       <Request />
       <Columns
         width={width}

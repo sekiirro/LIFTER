@@ -568,6 +568,11 @@
   flex: none;
   margin: 0 12px 10px;
 }
+.ec-ph > .ec-elsewhere > .ec-elsewhere-list {
+  /* The last line fades, so it is seen that there is more. */
+  padding-block-end: 22px;
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+}
 .ec-ph > .ec-elsewhere > div > button {
   flex: 1 1 auto;
   min-block-size: 44px;
@@ -2698,8 +2703,10 @@ html[data-ec-drag] * {
   flex: none;
   color: var(--soft);
 }
+/* An English note on an Arabic page stands under its exercise, not at the far edge. */
 .ec-rev-note {
   display: grid;
+  justify-items: start;
   font: var(--t-small);
 }
 .ec-rev-note del {
@@ -3304,6 +3311,14 @@ html[data-ec-focus] .dk-stage::before {
 html[data-ec-morph] .ec-pane[data-pane='page'] {
   view-transition-name: ec-sheet;
 }
+/* The app keeps a second picture of the content for a change of language. Here the old one would stand over the menu
+   until the very end, so there is only the page and the sheet. */
+html[data-ec-morph] .locale-transition-surface {
+  view-transition-name: none;
+}
+html[data-ec-morph]::view-transition-group(root) {
+  animation-duration: 0s;
+}
 ::view-transition-group(ec-sheet) {
   z-index: 1;
   overflow: clip;
@@ -3422,6 +3437,21 @@ html[data-ec-morph]::view-transition-new(root) {
 }
 .ec-ph-plan b {
   font: var(--t-pane);
+}
+/* A long name gives way at its own end, the state never does. */
+.ec-ph-plan small {
+  display: flex;
+}
+.ec-ph-plan small > bdi {
+  overflow: hidden;
+  flex: 0 9 auto;
+  min-inline-size: 4em;
+  text-overflow: ellipsis;
+}
+.ec-ph-plan small > span {
+  overflow: hidden;
+  flex: 0 1 auto;
+  text-overflow: ellipsis;
 }
 .ec-ph-plan small {
   color: var(--soft);
