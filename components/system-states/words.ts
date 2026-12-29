@@ -34,6 +34,7 @@ export type StateWords = {
   home: string;
   goBack: string;
   part: string;
+  kept: string;
   signedIn: string;
 };
 export const stateWords: Record<Locale, StateWords> = {
@@ -97,6 +98,7 @@ export const stateWords: Record<Locale, StateWords> = {
     home: 'الرئيسية',
     goBack: 'ارجع',
     part: 'الجزء ده ماتحمّلش',
+    kept: 'اللي اتسجّل محفوظ.',
     signedIn: 'داخل باسم',
   },
   en: {
@@ -159,6 +161,7 @@ export const stateWords: Record<Locale, StateWords> = {
     home: 'Home',
     goBack: 'Go back',
     part: 'This part didn’t load',
+    kept: 'What was saved is safe.',
     signedIn: 'Signed in as',
   },
 };

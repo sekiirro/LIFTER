@@ -396,9 +396,7 @@ export function PartFailed({
       <Sheet state={busy ? 'trying' : 'loose'} small />
       <p>
         {title ?? w.part}
-        <span key={times} className={times ? 'sy-new' : undefined}>
-          {times ? w.still : w.failed.body}
-        </span>
+        <Two on={times > 0 && !busy} a={w.kept} b={w.still} />
       </p>
       <button
         type="button"

@@ -604,7 +604,7 @@
   color: var(--label);
 }
 .sy-part p > span {
-  display: block;
+  display: grid;
   font: 400 15px/22px var(--font-sans);
   color: var(--label-2);
 }

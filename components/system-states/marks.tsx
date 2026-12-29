@@ -102,6 +102,7 @@ export function Lost({ lean = false }: { lean?: boolean }) {
   const apart = useMotionValue(0);
   const left = useRef<HTMLSpanElement>(null);
   const right = useRef<HTMLSpanElement>(null);
+  const [gone, setGone] = useState(false);
   useMotionValueEvent(apart, 'change', (v) => {
     if (left.current) left.current.style.transform = `translateX(${-v}px)`;
     if (right.current) right.current.style.transform = `translateX(${v}px)`;
@@ -158,39 +159,48 @@ export function Lost({ lean = false }: { lean?: boolean }) {
           4
         </span>
       </span>
-      <span className="sy-ghost-place">
-        <span className="sy-shade" />
-        <span className="sy-float">
-          <motion.span
-            className="sy-ghost"
-            style={{ y, rotate: turn }}
-            onPointerEnter={over}
-            onPointerLeave={out}
-            onPointerDown={tap}
-          >
-            {/* 161 x 200, shown at half: sharp on dense screens, and never enlarged. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/assets/ghost-404.png"
-              alt=""
-              width={161}
-              height={200}
-              draggable={false}
-            />
-            {/* Its own eyes, closed for a moment now and then. At rest nothing is added to the picture. */}
-            <svg className="sy-blink" viewBox="0 0 161 200">
-              <path
-                className="sy-b"
-                d="M61 38h13.5v24H61ZM83.5 38H97.5v24H83.5Z"
+      {/* No picture, no ghost: then the nought stands there itself. */}
+      {gone ? (
+        <span className="sy-digit">0</span>
+      ) : (
+        <span className="sy-ghost-place">
+          <span className="sy-shade" />
+          <span className="sy-float">
+            <motion.span
+              className="sy-ghost"
+              style={{ y, rotate: turn }}
+              onPointerEnter={over}
+              onPointerLeave={out}
+              onPointerDown={tap}
+            >
+              {/* 161 x 200, shown at half: sharp on dense screens, and never enlarged. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/assets/ghost-404.png"
+                alt=""
+                width={161}
+                height={200}
+                draggable={false}
+                ref={(e) => {
+                  if (e?.complete && !e.naturalWidth) setGone(true);
+                }}
+                onError={() => setGone(true)}
               />
-              <path
-                className="sy-l"
-                d="M62.5 52q5 4 10.5 0M85 51.5q5.5 4 11 0"
-              />
-            </svg>
-          </motion.span>
+              {/* Its own eyes, closed for a moment now and then. At rest nothing is added to the picture. */}
+              <svg className="sy-blink" viewBox="0 0 161 200">
+                <path
+                  className="sy-b"
+                  d="M61 38h13.5v24H61ZM83.5 38H97.5v24H83.5Z"
+                />
+                <path
+                  className="sy-l"
+                  d="M62.5 52q5 4 10.5 0M85 51.5q5.5 4 11 0"
+                />
+              </svg>
+            </motion.span>
+          </span>
         </span>
-      </span>
+      )}
       <span className="sy-in-right">
         <span ref={right} className="sy-digit">
           4
