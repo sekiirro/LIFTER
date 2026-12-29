@@ -453,7 +453,7 @@ function Person({
               receipt: o.receipt.day,
               decided: today,
               subscription:
-                o.receipt.subscription ?? first.subscription ?? 'new',
+                o.receipt.subscription ?? now.subscription ?? 'new',
               dues: null,
             }
           : { ...now, tab: 'rejected', decided: today };
