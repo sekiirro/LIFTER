@@ -81,7 +81,7 @@ export function LineUp() {
         <Head mark={TEAM_MARK} title={t.team} />
         <Empty title={t.noCoaches} why={t.noCoachesWhy}>
           {loose ? (
-            <Link className="gec-do" href={d.to('priority')}>
+            <Link prefetch={false} className="gec-do" href={d.to('priority')}>
               {t.loose(loose)}
             </Link>
           ) : null}
@@ -102,7 +102,7 @@ export function LineUp() {
         <span>{t.coaches(seats.length)}</span>
         <span>{total ? `${t.things(total)} ${t.withCoaches}` : t.calmAll}</span>
         {loose ? (
-          <Link className="gec-link" href={d.to('priority')}>
+          <Link prefetch={false} className="gec-link" href={d.to('priority')}>
             {t.loose(loose)}
           </Link>
         ) : null}
@@ -214,7 +214,7 @@ function Line({
       data-top={top || undefined}
       style={{ '--n': Math.min(n, 8) } as CSSProperties}
     >
-      <Link href={placeOf(d, i, kind)}>
+      <Link prefetch={false} href={placeOf(d, i, kind)}>
         <strong className="gec-num">{t.wait(d.hours(i))}</strong>
         <span>
           <bdi>{t.person(i.name)}</bdi>

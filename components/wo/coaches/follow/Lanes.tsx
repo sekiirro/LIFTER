@@ -266,6 +266,7 @@ export function Lanes() {
     <>
       {back ? (
         <Link
+          prefetch={false}
           className="gec-link gfo-back"
           href={d.to('team', { coach: from.coach, kind: from.kind })}
         >
@@ -322,6 +323,7 @@ export function Lanes() {
           </span>
           {asked!.where ? (
             <Link
+              prefetch={false}
               className="gec-link"
               href={d.to(`clients/${asked!.where.client}`, {
                 tab: 'checkins',
@@ -755,6 +757,7 @@ function Opened({ i, l, onNext }: { i: Item; l: string; onNext?: () => void }) {
       <p className="gla-sent">
         <span>{t.sent(dayText(i.at, l))}</span>
         <Link
+          prefetch={false}
           className="gec-link"
           href={to(`clients/${i.client}`, { tab: 'checkins', checkin: i.id })}
         >

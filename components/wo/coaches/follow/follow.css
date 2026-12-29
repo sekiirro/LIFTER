@@ -367,6 +367,10 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* Five beside each other are narrow: whichever is being read gets more room. */
+.gla[data-five] {
+  grid-template-columns: var(--cols);
+}
 /* More than five: rows of four lanes, and everybody's face stays above them. */
 .gla[data-many] {
   --stick: 126px;
