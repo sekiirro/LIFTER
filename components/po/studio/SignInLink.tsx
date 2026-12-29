@@ -3,15 +3,15 @@
 /** The workspace's own sign-in address, as its team and clients open it. It used to be in the theme studio only. */
 import { ExternalLink } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { signInAddressAction } from '../../../app/(app)/po-plan-books';
-import { useStudio } from './store';
+import { useDesk, useWords } from './desk';
 
 export function SignInLink() {
-  const { model, locale } = useStudio();
+  const { port } = useDesk();
+  const { locale } = useWords();
   const [at, setAt] = useState<string | null | undefined>();
   useEffect(() => {
     let on = true;
-    signInAddressAction(model.id).then(
+    (port.signIn?.() ?? Promise.resolve(null)).then(
       (v) => on && setAt(v),
       /* Without an answer there is simply no link. */
       () => on && setAt(null),
@@ -19,7 +19,7 @@ export function SignInLink() {
     return () => {
       on = false;
     };
-  }, [model.id]);
+  }, [port]);
   /* Its place is kept until the answer is here, so nothing under it moves. */
   return at === null ? null : (
     <a

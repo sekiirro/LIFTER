@@ -4,10 +4,11 @@ import {
   uploadLookPictureAction,
 } from '../../../app/(app)/po-look';
 import { readStudioAction } from '../../../app/(app)/po-workspace-studio';
-import type { LookPort } from './look-port';
+import { signInAddressAction } from '../../../app/(app)/po-plan-books';
+import type { StudioLookPort } from './look-port';
 
 /** The look on the real server. */
-export const liveLook = (id: string): LookPort => ({
+export const liveLook = (id: string): StudioLookPort => ({
   read: async () => {
     const got = await readStudioAction(id);
     return got === 'missing' ? null : got;
@@ -18,4 +19,5 @@ export const liveLook = (id: string): LookPort => ({
       ? 'put'
       : null,
   publish: (changes, seen) => publishLookPartsAction(id, changes, seen),
+  signIn: () => signInAddressAction(id),
 });

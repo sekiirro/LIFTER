@@ -37,12 +37,14 @@ type Shows = {
   wide: boolean;
   /** Pressing a picture on the screen opens its place in the editor. */
   onPick: (slot: Slot) => void;
+  /** Whether a part is this person's to change. A picture that isn't only shows. */
+  may?: (part: string) => boolean;
 };
 /** Only for a pointer: the same places are all in the panel beside it. */
-const spot = (slot: Slot, onPick: Shows['onPick']) => ({
-  'data-spot': '',
-  onClick: () => onPick(slot),
-});
+const spot = (slot: Slot, { onPick, may }: Pick<Shows, 'onPick' | 'may'>) =>
+  may && !may(`img:${slot.id}`)
+    ? null
+    : { 'data-spot': '', onClick: () => onPick(slot) };
 
 /** The name at the top of the client's app, chosen as the app chooses it. */
 function useName() {
@@ -68,7 +70,7 @@ export function Home({ wide }: Pick<Shows, 'wide'>) {
   );
   return (
     <>
-      <header className="st-app-top">
+      <header className="st-app-top" data-aim="name picture">
         <i>{[...name.trim()][0]}</i>
         <b>
           <bdi>{name}</bdi>
@@ -98,7 +100,7 @@ export function Home({ wide }: Pick<Shows, 'wide'>) {
           <img src="/client-portal/strength.webp" alt="" />
           <h5>{p.plan}</h5>
           <p>{p.days}</p>
-          <em>
+          <em data-aim="colour">
             {p.open}
             <ChevronRight size={18} className="dk-flip" />
           </em>
@@ -161,7 +163,7 @@ const Art = ({ mode }: { mode: 'light' | 'dark' }) => (
 export function Join({
   images,
   mode,
-  onPick,
+  ...press
 }: Shows & { mode: 'light' | 'dark' }) {
   const { locale } = useScreen();
   const name = useName();
@@ -170,9 +172,9 @@ export function Join({
   return (
     <div className="st-app-split">
       <div className="st-app-form">
-        <header>
+        <header data-aim="name">
           {logo ? (
-            <span className="st-app-logo" {...spot(LOGO, onPick)}>
+            <span className="st-app-logo" {...spot(LOGO, press)}>
               <Pic value={logo} slot={LOGO} fit="contain" />
             </span>
           ) : null}
@@ -186,13 +188,14 @@ export function Join({
           <p>{m.body}</p>
           <span>{m.name}</span>
           <span>{m.phone}</span>
-          <em>{m.go}</em>
+          <em data-aim="colour">{m.go}</em>
         </div>
       </div>
       <div
         className="st-app-art"
+        data-aim="picture"
         data-photo={banner ? '' : undefined}
-        {...spot(BANNER, onPick)}
+        {...spot(BANNER, press)}
       >
         {banner ? <Pic value={banner} slot={BANNER} /> : <Art mode={mode} />}
         <b>{m.aside}</b>
@@ -206,7 +209,7 @@ export function SignIn({
   images,
   own,
   mode,
-  onPick,
+  ...press
 }: Shows & { own: boolean; mode: 'light' | 'dark' }) {
   const { ws, w } = useScreen();
   const p = w.look.phone;
@@ -224,14 +227,14 @@ export function SignIn({
           <p>{p.signBody}</p>
           <span>{p.email}</span>
           <span>{p.password}</span>
-          <em>{p.signIn}</em>
+          <em data-aim="colour">{p.signIn}</em>
           <small>{p.forgot}</small>
         </div>
       </div>
       <div
         className="st-app-art"
         data-photo={coach ? '' : undefined}
-        {...spot(COACH, onPick)}
+        {...spot(COACH, press)}
       >
         {coach ? <Pic value={coach} slot={COACH} /> : <Art mode={mode} />}
         <b>{p.tag}</b>
@@ -242,7 +245,7 @@ export function SignIn({
 }
 
 /** Between signing up and the first plan: approval, then five days of the plan being made. */
-export function Wait({ images, at, onPick }: Shows & { at: string }) {
+export function Wait({ images, at, ...press }: Shows & { at: string }) {
   const { locale } = useScreen();
   const m = more(locale).look.wait;
   const slot = slotOf(at);
@@ -263,7 +266,7 @@ export function Wait({ images, at, onPick }: Shows & { at: string }) {
           </li>
         ))}
       </ol>
-      <div className="st-app-chef" {...spot(slot, onPick)}>
+      <div className="st-app-chef" {...spot(slot, press)}>
         {now ? <Pic value={now} slot={slot} fit="contain" /> : null}
       </div>
       <h4>
@@ -361,7 +364,7 @@ export function Team({ wide }: Pick<Shows, 'wide'>) {
         <div className="st-app-lead">
           <h4>{t.hi}</h4>
           <p>{t.lead}</p>
-          <em>{t.go}</em>
+          <em data-aim="colour">{t.go}</em>
         </div>
         <div className="st-app-people">
           <h5>{t.list}</h5>

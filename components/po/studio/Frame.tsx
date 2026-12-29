@@ -25,7 +25,7 @@ import {
   type Slot,
 } from './picture-file';
 import { css } from './parts';
-import { useStudio } from './store';
+import { useWords } from './desk';
 
 /** A picture as it will be cut, at any size it is shown. */
 export function Pic({
@@ -85,7 +85,7 @@ export function Frame({
   onChange: (v: Picture | null) => void;
   children?: ReactNode;
 }) {
-  const { locale } = useStudio();
+  const { locale } = useWords();
   const m = more(locale).look;
   const box = useRef<HTMLDivElement>(null);
   const file = useRef<HTMLInputElement>(null);
@@ -340,7 +340,7 @@ export function Tiles({
   saved: Readonly<Record<string, Picture>>;
   onPick: (slot: Slot, from: DOMRect) => void;
 }) {
-  const { locale } = useStudio();
+  const { locale } = useWords();
   const m = more(locale).look;
   return (
     <div className="st-tiles">

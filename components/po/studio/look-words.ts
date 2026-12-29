@@ -80,11 +80,34 @@ const arPart = (p: string) =>
 
 const en = {
   staff: 'Team',
+  /** The client app, where five screens stand beside each other on a phone. */
+  app: 'App',
+  /** The same two states where there is room for one word. */
+  short: { live: 'Live', mine: 'Draft' },
   modes: { images: 'Name, pictures', signin: 'Sign-in' },
   part: { name: 'Name', alt: 'Banner words' },
   partOf: enPart,
+  chip: {
+    colour: 'Colour',
+    corners: 'Corners',
+    tone: 'Background',
+    signin: 'Sign-in page',
+    nameEn: 'English name',
+    nameAr: 'Arabic name',
+    altEn: 'Banner words, English',
+    altAr: 'Banner words, Arabic',
+  } as Record<string, string>,
+  changes: 'Not published yet',
+  putBack: (part: string) => `Take back: ${part}`,
+  keptWhy: 'Draft saved, only you see it',
+  keptShort: 'Only you see it',
+  notOut: 'Not published. Your changes are still here.',
+  notKept: 'Draft not saved yet. Keep this page open.',
+  reset: 'Back to LIFTER’s look',
+  lifters:
+    'LIFTER sets the corners, the background, the sign-in page and the waiting pictures.',
   by: (who: string, when: string) => `Published by ${iso(who)}, ${when}`,
-  reach: reach('en', 'everything its team and clients see'),
+  reach: reach('en', 'its team and clients'),
   reachShort: reachShort('en', 'its team and clients'),
   /** After ours is out: what somebody else published meanwhile is still there. */
   kept: (who: string, parts: string[]) =>
@@ -126,11 +149,31 @@ const en = {
 type LookWords = typeof en;
 const ar: LookWords = {
   staff: 'الفريق',
+  app: 'التطبيق',
+  short: { live: 'منشور', mine: 'مسودة' },
   modes: { images: 'الاسم والصور', signin: 'الدخول' },
   part: { name: 'الاسم', alt: 'وصف البانر' },
   partOf: arPart,
+  chip: {
+    colour: 'اللون',
+    corners: 'الحواف',
+    tone: 'الخلفية',
+    signin: 'صفحة الدخول',
+    nameEn: 'الاسم الإنجليزي',
+    nameAr: 'الاسم العربي',
+    altEn: 'وصف البانر بالإنجليزي',
+    altAr: 'وصف البانر بالعربي',
+  },
+  changes: 'لسه ما اتنشرش',
+  putBack: (part) => `رجّع ${part} زي ما كان`,
+  keptWhy: 'مسودة محفوظة ليك بس',
+  keptShort: 'محدش شايفه غيرك',
+  notOut: 'ما اتنشرش. تغييراتك لسه موجودة.',
+  notKept: 'المسودة لسه ما اتحفظتش. سيب الصفحة مفتوحة.',
+  reset: 'رجوع لشكل LIFTER',
+  lifters: 'الحواف والخلفية وصفحة الدخول وصور الانتظار بتحددها LIFTER.',
   by: (who, when) => `آخر نشر: ${iso(who)}، ${when}`,
-  reach: reach('ar', 'كل اللي الفريق والعملاء بيشوفوه'),
+  reach: reach('ar', 'الفريق والعملاء'),
   reachShort: reachShort('ar', 'الفريق والعملاء'),
   kept: (who, parts) =>
     `اتنشر. ${iso(who)} كمان غيّر ${list('ar', parts.map(arPart))} والصفحة مفتوحة، والتغيير ده شغال برضه.`,

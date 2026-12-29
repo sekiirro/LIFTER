@@ -19,11 +19,8 @@ export type LookAnswer =
   | { status: 'clash'; parts: Other[] }
   | { status: 'failed' };
 
-/** Every part is written on its own, all of them together or none. Nobody's draft is ever read here. */
+/** Every part is written on its own, all of them together or none. Nobody else's draft is ever read here. */
 export type LookPort = {
-  read(): Promise<StudioModel | null>;
-  /** Only the look, to notice cheaply that somebody else published. */
-  peek(): Promise<Look | null>;
   /** The address of the stored picture, or null. */
   upload(
     slot: string,
@@ -36,4 +33,14 @@ export type LookPort = {
     changes: PartChange[],
     seen: Readonly<Record<string, number>>,
   ): Promise<LookAnswer>;
+  /** Keeps this person's changes for later, for their eyes only. An empty list forgets them. Left out: they last as long as the page. */
+  keep?(changes: PartChange[]): Promise<boolean>;
+  /** The published sign-in page, where there is a link to it. */
+  signIn?(): Promise<string | null>;
+};
+/** The studio reads the look as part of everything else it shows. */
+export type StudioLookPort = LookPort & {
+  read(): Promise<StudioModel | null>;
+  /** Only the look, to notice cheaply that somebody else published. */
+  peek(): Promise<Look | null>;
 };
