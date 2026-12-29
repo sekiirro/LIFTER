@@ -1,396 +1,379 @@
-/* When a page can't be shown. One weight, one light. Shared by every role: the gym's family where there is one, the
-   ordinary tint elsewhere. Type sizes are LIFTER v5 roles (display, bodyLarge, buttonSecondary). */
-.sy {
-  --hot: var(--gym-lit, var(--tint-fill));
-  --mid: var(--gym-mid, var(--tint-fill));
-  --deep: var(--gym-deep, var(--tint-fill));
-  --s-title: 750 36px/40px var(--font-sans);
-  --s-body: 400 17px/26px var(--font-sans);
-  --s-act: 600 15px/20px var(--font-sans);
-  --s-track: -0.4px;
+/* When a page can't be shown: one small drawing, one sentence, one act, in the middle of the place where the page would be.
+   Scale and colour approved by the owner (Direction v2, 2026-12-29). Shared by every role: the gym's colour where there is
+   one, the ordinary tint elsewhere. */
+.sy,
+.sy-part,
+.sy-leaving {
+  --k: 1;
   --out: cubic-bezier(0.23, 1, 0.32, 1);
-  --both: cubic-bezier(0.77, 0, 0.175, 1);
+  --c-mid: var(--gym-mid, var(--tint-fill));
+  --c-deep: var(--gym-deep, var(--tint-fill));
+  --c-lit: var(--gym-lit, var(--tint-fill));
+  /* On the white of the drawings: the same in light and dark. */
+  --tint-1: color-mix(in oklab, var(--c-mid) 88%, #fff);
+  --tint-2: color-mix(in oklab, var(--c-deep) 84%, #fff);
+}
+.sy {
+  /* On the page itself. */
+  --digit-1: color-mix(in oklab, var(--c-mid) 76%, var(--bg));
+  --digit-2: color-mix(in oklab, var(--c-deep) 82%, var(--bg));
+  --shade: color-mix(in oklab, var(--c-mid) 34%, transparent);
+  --s-title: 700 32px/40px var(--font-sans);
+  --s-body: 400 17px/26px var(--font-sans);
+  --s-act: 600 17px/24px var(--font-sans);
   display: grid;
+  place-items: center;
   min-block-size: calc(100svh - 56px);
+  box-sizing: border-box;
+  padding: 24px;
   color: var(--label);
   overflow: clip;
 }
-.sy:lang(ar) {
-  --s-title: 750 38px/50px var(--font-sans);
-  --s-body: 400 19px/32px var(--font-sans);
-  --s-act: 600 17px/26px var(--font-sans);
-  --s-track: 0;
+[data-theme='dark'] .sy {
+  --digit-1: color-mix(in oklab, var(--c-lit) 62%, var(--label));
+  --digit-2: color-mix(in oklab, var(--c-mid) 84%, var(--label));
+  --shade: color-mix(in oklab, var(--c-lit) 34%, transparent);
 }
-/* The gym that is stopped is not the one whose colour is on: its light has no colour here. */
-.sy[data-kind='other'] {
-  --hot: color-mix(in oklab, var(--label) 62%, var(--bg));
-  --mid: color-mix(in oklab, var(--label) 44%, var(--bg));
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme='light']) .sy {
+    --digit-1: color-mix(in oklab, var(--c-lit) 62%, var(--label));
+    --digit-2: color-mix(in oklab, var(--c-mid) 84%, var(--label));
+    --shade: color-mix(in oklab, var(--c-lit) 34%, transparent);
+  }
+}
+.sy:lang(ar) {
+  --s-title: 700 34px/48px var(--font-sans);
+  --s-body: 400 19px/32px var(--font-sans);
+  --s-act: 600 19px/28px var(--font-sans);
 }
 .sy[data-alone] {
   position: relative;
   min-block-size: 100svh;
 }
-.sy h1 {
+.sy-within {
+  min-block-size: 0;
+  padding-block: 48px;
+}
+
+.sy-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: 560px;
+  margin-block-end: 5vh;
+  text-align: center;
+}
+.sy-within .sy-stack {
+  margin-block-end: 0;
+}
+.sy-art {
+  margin-block-end: 28px;
+}
+.sy h1,
+.sy h2 {
   margin: 0;
   font: var(--s-title);
-  letter-spacing: var(--s-track);
+  letter-spacing: 0;
   text-wrap: balance;
   outline: none;
 }
+.sy h2 {
+  font-size: 24px;
+  line-height: 36px;
+}
+.sy h1 > span {
+  display: block;
+}
 .sy p {
-  margin: 12px 0 0;
-  max-inline-size: 26em;
+  margin: 6px 0 0;
+  max-inline-size: 27em;
   font: var(--s-body);
   color: var(--label-2);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 .sy-acts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
-  margin-block-start: 32px;
+  justify-content: center;
+  gap: 8px;
+  margin-block-start: 26px;
 }
-.sy-act {
-  max-inline-size: 100%;
-  block-size: auto;
-  min-block-size: 48px;
-  padding: 10px 24px;
-  white-space: normal;
-  font: var(--s-act);
-}
-.sy-act:active {
-  transform: scale(0.97);
-}
-.sy-act {
-  transition:
-    transform 160ms var(--out),
-    background-color 150ms;
-}
-.sy-two {
-  display: grid;
-}
-.sy-two svg {
-  flex: none;
-}
-.sy-two > span {
-  grid-area: 1/1;
+.sy-act,
+.sy-other {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-block-size: 48px;
+  padding: 10px 24px;
+  border-radius: 24px;
+  font: var(--s-act);
+  transition:
+    scale 160ms var(--out),
+    background-color 150ms;
+}
+.sy-act {
+  max-inline-size: 100%;
+  background: var(--c-mid);
+  color: var(--gym-ink, var(--on-tint));
+}
+.sy-act svg {
+  flex: none;
+}
+.sy-other {
+  padding-inline: 16px;
+  color: var(--label);
+}
+@media (hover: hover) {
+  .sy-act:hover {
+    background: color-mix(in oklab, var(--c-mid) 90%, var(--c-deep));
+  }
+  .sy-other:hover {
+    background: color-mix(in oklab, var(--label) 7%, transparent);
+  }
+}
+.sy-act:not([aria-disabled]):active,
+.sy-other:not([aria-disabled]):active {
+  scale: 0.96;
+}
+.sy-act:focus-visible,
+.sy-other:focus-visible,
+.sy-part-act:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+.sy-two {
+  display: grid;
+}
+.sy-two > span {
+  grid-area: 1/1;
   transition:
     opacity 160ms,
-    transform 220ms var(--out);
+    translate 220ms var(--out);
 }
-.sy-two[data-on='a'] > span:nth-child(2) {
+.sy-two[data-on='a'] > span:last-child {
   opacity: 0;
-  transform: translateY(8px);
+  translate: 0 8px;
 }
 .sy-two[data-on='b'] > span:first-child {
   opacity: 0;
-  transform: translateY(-8px);
+  translate: 0 -8px;
 }
-.sy-other {
-  padding: 12px;
-  border-radius: 12px;
-  font: var(--s-act);
-  color: var(--label);
-  transition: background-color 160ms;
+/* Its place is kept, so nothing moves under the finger when it comes. */
+.sy-when {
+  display: block;
+  block-size: 24px;
+  margin-block-start: 12px;
+  font: 400 14px/24px var(--font-sans);
+  color: var(--label-2);
 }
-@media (hover: hover) {
-  .sy-other:hover {
-    background: color-mix(in oklab, var(--label) 8%, transparent);
+.sy-new {
+  animation: sy-new 220ms var(--out) backwards;
+}
+.sy-when .sy-new {
+  display: inline-block;
+}
+@keyframes sy-new {
+  from {
+    opacity: 0;
+    translate: 0 4px;
   }
 }
 
-/* ---- the marks */
-.sy-trio {
+/* ---- the drawings */
+.sy-form {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  inline-size: max-content;
+  inline-size: calc(var(--w) * var(--k) * 1px);
+  block-size: calc(var(--h) * var(--k) * 1px);
 }
-.sy-four {
+.sy-form svg {
+  position: relative;
   display: block;
-  flex: none;
-  block-size: var(--n);
-  inline-size: auto;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
 }
-.sy-s-day {
-  stop-color: var(--mid);
+.sy-tint-a {
+  stop-color: var(--tint-1);
 }
-.sy-s-deep {
-  stop-color: var(--deep);
+.sy-tint-b {
+  stop-color: var(--tint-2);
+}
+.sy-b {
+  fill: #fff;
+}
+.sy-s {
+  fill: #e3e3e3;
+}
+.sy-inside {
+  fill: #c3c8c3;
+}
+.sy-ink {
+  fill: #484848;
+}
+:is(.sy-o, .sy-l, .sy-tube-i, .sy-tube-w, .sy-tube-c) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sy-o {
+  stroke: #484848;
+  stroke-width: 1.8;
+}
+.sy-o:not(.sy-b):not([fill]) {
+  fill: none;
+}
+.sy-l {
+  fill: none;
+  stroke: #484848;
+  stroke-width: 1.7;
+}
+.sy-thin {
+  stroke-width: 1.3;
+}
+.sy-on {
+  stroke: #fff;
+}
+.sy-tube-i,
+.sy-tube-w,
+.sy-tube-c {
+  fill: none;
+}
+.sy-tube-i {
+  stroke: #484848;
+  stroke-width: 7.4;
+}
+.sy-tube-w {
+  stroke: #fff;
+  stroke-width: 3.9;
+}
+.sy-tube-c {
+  stroke: var(--tint-1);
+  stroke-width: 3.9;
+}
+.sy-strip {
+  opacity: 0;
+}
+.sy-dash {
+  stroke-dasharray: 7 5;
+}
+.sy-dash[data-asking] {
+  animation: sy-march 600ms linear infinite;
+}
+@keyframes sy-march {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+/* A soft shadow in the gym's colour, only as wide as what stands on it. */
+.sy-shade {
+  position: absolute;
+  inset-inline: 16%;
+  inset-block-end: -13px;
+  block-size: 9px;
+  border-radius: 50%;
+  background: var(--shade);
+  filter: blur(4px);
+}
+[data-form='closed'] .sy-shade,
+[data-form='next-door'] .sy-shade,
+[data-form='drawers'] .sy-shade {
+  inset-inline: 4%;
+  inset-block-end: -8px;
+}
+[data-form='sheet-small'] {
+  --k: 0.36;
+  margin-inline-end: 4px;
+}
+
+/* ---- 4, ghost, 4 */
+.sy-404 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(16px * var(--k));
+  margin-block-end: 4px;
+  font: 700 96px/1 var(--font-sans);
+}
+.sy-digit {
+  display: block;
+  background: linear-gradient(165deg, var(--digit-1) 22%, var(--digit-2) 82%);
+  background-clip: text;
+  color: transparent;
 }
 .sy-ghost-place {
   position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: end center;
-  inline-size: calc(var(--g) * 0.805);
-  block-size: var(--g);
-  margin-inline: calc(var(--n) * 0.045);
+  inline-size: 80px;
 }
-.sy-halo {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  inline-size: calc(var(--g) * 2.6);
-  block-size: calc(var(--g) * 2.6);
-  translate: -50% -50%;
-  background: var(
-    --gym-halo,
-    radial-gradient(
-      closest-side,
-      color-mix(in oklab, var(--tint-fill) 26%, transparent),
-      transparent
-    )
-  );
-  pointer-events: none;
-  z-index: -1;
-}
-.sy-shadow {
-  position: absolute;
-  inset-block-end: calc(var(--g) * -0.07);
-  inline-size: 62%;
-  block-size: calc(var(--g) * 0.05);
-  border-radius: 50%;
-  background: var(--mid);
-  opacity: 0.5;
-  filter: blur(4px);
-  animation: sy-shadow 2s ease-in-out infinite alternate;
-}
-.sy-ghost {
+.sy-ghost,
+.sy-float {
   display: block;
-  transform-origin: 50% 40%;
 }
 .sy-ghost img {
   display: block;
-  inline-size: calc(var(--g) * 0.805);
-  block-size: var(--g);
-  max-inline-size: none;
+  inline-size: 100%;
+  block-size: auto;
   user-select: none;
+}
+/* The chosen component's own movement: it floats, and its shadow knows. */
+.sy-float {
   animation: sy-float 2s ease-in-out infinite alternate;
+}
+.sy-ghost-place > .sy-shade {
+  animation: sy-under 2s ease-in-out infinite alternate;
 }
 @keyframes sy-float {
   from {
-    transform: translateY(-5px);
+    translate: 0 -4px;
   }
   to {
-    transform: translateY(5px);
+    translate: 0 4px;
   }
 }
-@keyframes sy-shadow {
+@keyframes sy-under {
   from {
-    transform: scaleX(0.82);
-    opacity: 0.34;
+    scale: 0.84;
+    opacity: 0.66;
   }
-  to {
-    transform: scaleX(1);
-    opacity: 0.56;
+}
+/* And its entrance: the fours come from their sides, the ghost grows into its place. */
+.sy-in-left {
+  animation: sy-left 800ms cubic-bezier(0.43, 0.13, 0.23, 0.96) backwards;
+}
+.sy-in-right {
+  animation: sy-right 800ms cubic-bezier(0.43, 0.13, 0.23, 0.96) backwards;
+}
+.sy-ghost-place {
+  animation: sy-grow 600ms cubic-bezier(0.43, 0.13, 0.23, 0.96) 100ms backwards;
+}
+@keyframes sy-left {
+  from {
+    opacity: 0;
+    transform: translate(-40px, 15px) rotate(-5deg);
+  }
+}
+@keyframes sy-right {
+  from {
+    opacity: 0;
+    transform: translate(40px, 15px) rotate(5deg);
+  }
+}
+@keyframes sy-grow {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.8) rotate(-5deg);
   }
 }
 
-/* Heavy forms round one light. The slab is the page's own ink, thinned; the light is the gym's. */
-.sy-form {
-  position: relative;
-  block-size: var(--m);
-  --slab: color-mix(in oklab, var(--label) 88%, var(--bg));
-  /* On white, a glow this wide reads as a stain. */
-  --glow: 0.6;
-}
-[data-theme='dark'] .sy-form {
-  --slab: color-mix(in oklab, var(--label) 27%, var(--bg));
-  --glow: 1;
-}
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']) .sy-form {
-    --slab: color-mix(in oklab, var(--label) 27%, var(--bg));
-    --glow: 1;
-  }
-}
-.sy-shut {
-  inline-size: calc(var(--m) * 0.88);
-}
-.sy-shut svg {
-  display: block;
-  block-size: 100%;
-  inline-size: 100%;
-}
-.sy-s-hot {
-  stop-color: var(--hot);
-}
-.sy-s-mid {
-  stop-color: color-mix(in oklab, var(--mid) 62%, var(--slab));
-}
-.sy-s-slab {
-  stop-color: var(--slab);
-}
-.sy-behind {
-  fill: var(--hot);
-}
-
-.sy-ring {
-  inline-size: var(--m);
-  --thick: 35%;
-}
-.sy-ring-arc {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  overflow: clip;
-  mask:
-    conic-gradient(from 80deg, #000 280deg, transparent 0) intersect,
-    radial-gradient(
-      closest-side,
-      transparent calc(100% - var(--thick) - 0.5px),
-      #000 calc(100% - var(--thick)),
-      #000 calc(100% - 0.5px),
-      transparent
-    );
-}
-.sy-ring-light {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    var(--hot) 6deg,
-    var(--deep) 7deg,
-    var(--deep) 110deg,
-    var(--mid) 250deg,
-    var(--hot) 350deg
-  );
-}
-.sy-ring-head {
-  position: absolute;
-  inset-block-start: calc(var(--m) * -0.1225);
-  left: calc(50% - 0.5px);
-  inline-size: calc(var(--m) * 0.27);
-  block-size: calc(var(--m) * 0.42);
-  background: var(--hot);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  transition: opacity 180ms;
-}
-.sy-ring[data-state='trying'] .sy-ring-head {
-  opacity: 0.55;
-}
-
-.sy-bars {
-  display: flex;
-  justify-content: space-between;
-  inline-size: calc(var(--m) * 1.3);
-}
-.sy-bars > span {
-  position: relative;
-  inline-size: calc(var(--m) * 0.47);
-  border-radius: calc(var(--m) * 0.04);
-  background:
-    radial-gradient(
-      ellipse 88% 62% at var(--lx) 50%,
-      var(--hot),
-      color-mix(in oklab, var(--mid) 78%, transparent) 30%,
-      transparent
-    ),
-    var(--slab);
-  transition: translate 420ms var(--out);
-}
-.sy-bars > [data-side='left'] {
-  --lx: 112%;
-  --give: -1;
-}
-.sy-bars > [data-side='right'] {
-  --lx: -12%;
-  --give: 1;
-}
-/* Asked: they give a little and wait. Still stopped: they close again. Back: they go on from there (open.ts). */
-.sy-bars[data-state='asking'] > span {
-  translate: calc(var(--m) * 0.07 * var(--give));
-}
-.sy-between {
-  position: absolute;
-  opacity: var(--glow);
-  inset: -34% -12%;
-  background: radial-gradient(
-    ellipse 50% 50% at 50% 50%,
-    color-mix(in oklab, var(--hot) 58%, transparent),
-    color-mix(in oklab, var(--mid) 26%, transparent) 42%,
-    transparent
-  );
-}
-.sy-bars[data-state='asking'] .sy-between {
-  animation: sy-breath 1.1s ease-in-out infinite alternate;
-}
-@keyframes sy-breath {
-  to {
-    transform: scale(1.18, 1.08);
-    opacity: calc(var(--glow) * 0.55);
-  }
-}
-.sy-blank {
-  block-size: calc(var(--m) * 0.82);
-  inline-size: calc(var(--m) * 1.346);
-}
-[dir='rtl'] .sy-blank {
-  transform: scaleX(-1);
-}
-.sy-blank svg {
-  position: relative;
-  display: block;
-  inline-size: 100%;
-  block-size: 100%;
-  fill: var(--slab);
-}
-.sy-blank-behind {
-  position: absolute;
-  inset: 4px;
-  overflow: clip;
-  border-radius: calc(var(--m) * 0.11);
-  background: var(--bg);
-}
-.sy-blank-behind i {
-  position: absolute;
-  inset-block: -20%;
-  inset-inline-start: -60%;
-  inline-size: 60%;
-  background: linear-gradient(90deg, transparent, var(--hot) 60%, transparent);
-}
-.sy-blank[data-state='asking'] i {
-  animation: sy-pass 1.1s linear infinite;
-}
-@keyframes sy-pass {
-  to {
-    transform: translateX(270%);
-  }
-}
-/* Without a light in it, the form itself has to be seen. */
-[data-theme='dark'] :is(.sy-blank, .sy-ring[data-state='dark']) {
-  --slab: color-mix(in oklab, var(--label) 42%, var(--bg));
-}
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme='light']) :is(.sy-blank, .sy-ring[data-state='dark']) {
-    --slab: color-mix(in oklab, var(--label) 42%, var(--bg));
-  }
-}
-.sy-ring[data-state='dark'] .sy-ring-light,
-.sy-ring[data-state='dark'] .sy-ring-head {
-  background: var(--slab);
-}
-/* A copy of the mark on its way out, over the page that is already there. */
-.sy-leaving-frame {
+/* A copy of the drawing on its way out, over the page that is already there. */
+.sy-leaving {
   position: fixed;
   z-index: 28;
   inset-block-end: 0;
   overflow: clip;
   pointer-events: none;
-}
-.sy-leaving {
-  position: absolute;
-}
-.sy-bars[data-state='leaving'] .sy-between {
-  opacity: 0;
-  transition: opacity 260ms;
 }
 
 /* ---- alone on the window */
@@ -430,45 +413,36 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 4px 8px;
   inline-size: fit-content;
   max-inline-size: calc(100% - 32px);
   margin-inline: auto;
-  padding: 8px 8px 8px 20px;
-  border-radius: 24px;
+  padding-block: 6px;
+  padding-inline: 20px 8px;
+  border-radius: 28px;
   background: var(--bg-grouped-secondary);
+  color: var(--label);
   box-shadow: var(--shadow-popover, 0 8px 30px rgb(0 0 0 / 0.18));
   font: 400 15px/22px var(--font-sans);
   animation: sy-slow 320ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
 }
 .sy-slow:lang(ar) {
-  padding: 8px 20px 8px 8px;
   font: 400 17px/28px var(--font-sans);
 }
 @keyframes sy-slow {
   from {
     opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@media (max-width: 1023px) {
-  .sy-slow {
-    inset-block-end: calc(64px + 16px + env(safe-area-inset-bottom));
+    translate: 0 12px;
   }
 }
 
 /* ---- one part of a page */
 .sy-part {
-  --m: 40px;
-  --hot: var(--gym-lit, var(--tint-fill));
-  --mid: var(--gym-mid, var(--tint-fill));
-  --deep: var(--gym-deep, var(--tint-fill));
-  --out: cubic-bezier(0.23, 1, 0.32, 1);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 16px;
-  padding: 20px;
+  gap: 8px 14px;
+  padding: 16px 20px;
 }
 .sy-part p {
   flex: 1 1 8em;
@@ -476,11 +450,23 @@
   font: 650 17px/28px var(--font-sans);
   color: var(--label);
 }
+.sy-part p > span {
+  display: block;
+  font: 400 15px/22px var(--font-sans);
+  color: var(--label-2);
+}
 .sy-part-act {
-  padding: 8px 12px;
-  border-radius: 10px;
+  min-block-size: 44px;
+  padding: 8px 14px;
+  border-radius: 22px;
   font: 600 16px/25px var(--font-sans);
   color: var(--gym-text, var(--tint-text));
+  transition:
+    scale 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 150ms;
+}
+.sy-part-act:not([aria-disabled]):active {
+  scale: 0.96;
 }
 @media (hover: hover) {
   .sy-part-act:hover {
@@ -488,236 +474,87 @@
   }
 }
 
-/* ---- the entrance of the chosen component, kept: the fours come from their sides, the ghost grows into its place */
-@keyframes sy-from-left {
-  from {
-    opacity: 0;
-    transform: translate(-40px, 15px) rotate(-5deg);
-  }
-}
-@keyframes sy-from-right {
-  from {
-    opacity: 0;
-    transform: translate(40px, 15px) rotate(5deg);
-  }
-}
-@keyframes sy-grow {
-  from {
-    opacity: 0;
-    transform: translateY(15px) scale(0.8) rotate(-5deg);
-  }
-}
-.sy-four:first-child {
-  animation: sy-from-left 800ms cubic-bezier(0.43, 0.13, 0.23, 0.96) backwards;
-}
-.sy-four:last-child {
-  animation: sy-from-right 800ms cubic-bezier(0.43, 0.13, 0.23, 0.96) backwards;
-}
-.sy-ghost-place {
-  animation: sy-grow 600ms cubic-bezier(0.43, 0.13, 0.23, 0.96) 100ms backwards;
-}
-
-/* ---- A: the spread */
-.sy[data-lay='a'] {
-  --n: 300px;
-  --g: 240px;
-  --m: 340px;
-  align-content: center;
-  padding: 48px 64px 72px;
-}
-.sy[data-lay='a'] .sy-stage {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-  align-items: center;
-  gap: 64px;
-  inline-size: 100%;
-  max-inline-size: 1360px;
-  margin-inline: auto;
-}
-.sy[data-lay='a'] .sy-art {
-  display: grid;
-  justify-items: center;
-}
-
-/* ---- B: the horizon */
-.sy[data-lay='b'] {
-  --n: 560px;
-  --g: 248px;
-  --m: 600px;
-}
-.sy[data-lay='b'] .sy-stage {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  padding: 64px 64px 0;
-}
-.sy[data-lay='b'] .sy-art {
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: 340px;
-  display: grid;
-  justify-items: center;
-}
-
-/* ---- C: the place stays */
-.sy[data-lay='c'] {
-  --n: 92px;
-  --g: 84px;
-  --m: 104px;
-  align-content: start;
-  padding: 32px 32px 0;
-}
-.sy-place {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-block-end: 28px;
-  font: 700 30px/44px var(--font-sans);
-}
-.sy-place span {
-  display: grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  border-radius: 12px;
-  background: var(--label);
-  color: var(--bg);
-}
-.sy[data-lay='c'] .sy-art {
-  order: -1;
-}
-.sy[data-lay='c'] .sy-stage {
-  display: flex;
-  align-items: center;
-  gap: 48px;
-  padding: 40px;
-  border-radius: 24px;
-  background: var(--bg-grouped-secondary);
-}
-.sy-rows span {
-  display: grid;
-  grid-template-columns: 40px 240px 1fr;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 40px;
-}
-.sy-rows i {
-  block-size: 14px;
-  border-radius: 7px;
-  background: var(--fill-3);
-}
-.sy-rows i:first-child {
-  block-size: 40px;
-  border-radius: 50%;
-}
-.sy-rows i:last-child {
-  inline-size: 120px;
-  justify-self: end;
-}
-.sy-rows span:nth-child(2) {
-  opacity: 0.6;
-}
-.sy-rows span:nth-child(3) {
-  opacity: 0.3;
-}
-.sy-rows span:nth-child(4) {
-  opacity: 0.12;
-}
-
-/* ---- the phone: the mark stands at the reading edge and gives way first */
+/* ---- the phone has its own proportions */
 @media (max-width: 1023px) {
+  .sy,
+  .sy-leaving {
+    --k: 0.86;
+  }
   .sy {
-    --s-title: 750 32px/36px var(--font-sans);
-    --s-act: 600 16px/22px var(--font-sans);
+    --s-title: 700 25px/32px var(--font-sans);
+    --s-act: 600 17px/24px var(--font-sans);
     min-block-size: calc(100svh - 56px - 64px);
+    padding: 20px;
+  }
+  .sy:lang(ar) {
+    --s-title: 700 26px/38px var(--font-sans);
+    --s-body: 400 18px/28px var(--font-sans);
+    --s-act: 600 18px/28px var(--font-sans);
+  }
+  .sy h2 {
+    font-size: 22px;
+    line-height: 34px;
+  }
+  .sy-art {
+    margin-block-end: 24px;
+  }
+  .sy p {
+    margin-block-start: 4px;
+  }
+  .sy-stack {
+    max-inline-size: 350px;
+  }
+  .sy-acts {
+    margin-block-start: 22px;
+  }
+  .sy-act {
+    padding-inline: 20px;
+  }
+  .sy-404 {
+    font-size: 76px;
+  }
+  .sy-ghost-place {
+    inline-size: 66px;
   }
   .sy-top {
     padding: 16px 20px;
   }
-  .sy:lang(ar) {
-    --s-title: 750 34px/45px var(--font-sans);
-    --s-act: 600 18px/28px var(--font-sans);
-  }
-  .sy[data-lay='a'] {
-    --n: min(18svh, 36vw);
-    --g: min(14.4svh, 28.8vw);
-    --m: clamp(104px, 21svh, 184px);
-    padding: 24px 20px 28px;
-  }
-  .sy[data-lay='a'] .sy-stage {
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(24px, 5svh, 44px);
-  }
-  .sy[data-lay='a'] .sy-art {
-    order: -1;
-  }
-  .sy[data-lay='a'] .sy-art {
-    justify-items: start;
-  }
-  .sy[data-lay='b'] {
-    --n: 230px;
-    --g: 150px;
-    --m: 300px;
-  }
-  .sy[data-lay='b'] .sy-stage {
-    padding: 28px 20px 0;
-  }
-  .sy[data-lay='b'] .sy-art {
-    inset-block-start: 340px;
-  }
-  .sy[data-lay='c'] {
-    padding: 20px 16px 0;
-  }
-  .sy[data-lay='c'] .sy-stage {
-    flex-direction: column;
-    align-items: start;
-    gap: 24px;
-    padding: 24px;
-  }
-  .sy-rows span {
-    grid-template-columns: 40px 1fr 60px;
-    padding: 16px 24px;
+  .sy-slow {
+    inset-block-end: calc(64px + 16px + env(safe-area-inset-bottom));
   }
 }
-
-/* A very short phone: the mark and the air give way, never the words or the act. */
+/* A very short phone: the drawing and the air give way, never the words or the act. */
 @media (max-width: 1023px) and (max-height: 620px) {
-  .sy[data-lay='a'] {
-    --m: 84px;
-    padding-block: 16px;
+  .sy,
+  .sy-leaving {
+    --k: 0.62;
   }
-  .sy[data-lay='a'] .sy-stage {
-    gap: 20px;
+  .sy-404 {
+    font-size: 58px;
   }
-  .sy[data-lay='a'] .sy-acts {
-    margin-block-start: 20px;
+  .sy-ghost-place {
+    inline-size: 50px;
+  }
+  .sy-art {
+    margin-block-end: 16px;
+  }
+  .sy-acts {
+    margin-block-start: 14px;
+  }
+  .sy-when {
+    margin-block-start: 4px;
+  }
+  .sy-stack {
+    margin-block-end: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sy *,
-  .sy *::after {
-    translate: none !important;
+  .sy-part *,
+  .sy-slow {
     animation: none !important;
     transition-duration: 1ms !important;
-  }
-}
-
-/* The gym's own name stays in one piece on a phone. */
-.sy[data-kind='other'] .sy-act bdi {
-  display: inline-block;
-}
-@media (max-width: 1023px) {
-  .sy[data-kind='other'] .sy-fwd {
-    display: none;
-  }
-}
-.sy-gym {
-  display: block;
-}
-@media (max-width: 360px) {
-  .sy[data-kind='other'] .sy-act bdi {
-    display: inline;
   }
 }
 

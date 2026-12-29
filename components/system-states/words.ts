@@ -15,6 +15,10 @@ export type StateWords = {
   stopped: string;
   /** On a dead link to a client, inside a frame that has a search. */
   find: string;
+  /** Tried twice, and it still isn't there. */
+  later: string;
+  /** When it was last tried: the one new thing a fruitless try can tell. */
+  tried: string;
   trying: string;
   still: string;
   back: string;
@@ -73,6 +77,8 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     stopped: 'الدخول ليه متوقف',
     find: 'دوّر على العميل',
+    later: 'اللي اتسجّل محفوظ. سيبها شوية وجرّب، أو كمّل من الرئيسية.',
+    tried: 'آخر محاولة',
     trying: 'بنحاول…',
     still: 'لسه ماتحمّلتش',
     back: 'النت رجع',
@@ -130,6 +136,9 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     stopped: 'Access is stopped',
     find: 'Search for the client',
+    later:
+      'What you saved is safe. Give it a little while, or carry on from Home.',
+    tried: 'Last tried',
     trying: 'Trying…',
     still: 'It still didn’t load',
     back: 'Back online',

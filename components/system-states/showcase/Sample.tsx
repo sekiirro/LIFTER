@@ -22,7 +22,7 @@ export function SampleStates({
   const base = `/showcase/wo-states/${look}/${scene}/${kind}`;
   if (look !== 'was')
     return (
-      <Try look={look} scene={scene} kind={kind} base={base}>
+      <Try scene={scene} kind={kind} base={base}>
         {children}
       </Try>
     );

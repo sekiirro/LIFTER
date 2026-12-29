@@ -1,87 +1,89 @@
 import { cubicBezier } from 'framer-motion';
 
 /**
- * The page comes back through the mark. The state is already gone and the page is real and usable from its first frame;
- * this only uncovers it from where the light was: between the bars, out of the card.
+ * Access is back: the page comes through the drawing. The state is already gone and the page is real and usable from its
+ * first frame; this only uncovers it, through the rolled up door or out of the pass's own strip.
  */
-const MS = 620;
-const EASE = cubicBezier(0.77, 0, 0.175, 1);
+const MS = 760;
+const ROLL = cubicBezier(0.4, 0, 0.2, 1);
+const GROW = cubicBezier(0.7, 0, 0.15, 1);
 
-export type Way = 'bars' | 'card';
+export type Way = 'door' | 'strip';
 export type Opening = {
   way: Way;
-  box: DOMRect;
+  /** Where the page is first seen, on the screen. */
+  hole: DOMRect;
   art: HTMLElement;
   host: Element;
-  /** How far the bars stand apart right now. */
-  gap: number;
+};
+const HOLE: Record<Way, string> = {
+  door: '[data-inside]',
+  strip: '[data-strip]',
 };
 
-/** Taken while the mark still stands. `host` is what holds the page now and will hold the next one. */
-export function takeOpening(way: Way, form: HTMLElement): Opening | null {
-  const page = form.closest('[data-state-page]');
-  const host = page?.closest('#po-content') ?? document.body;
+/** Taken while the drawing still stands. `host` is what holds the page now and will hold the next one. */
+export function takeOpening(
+  way: Way,
+  form: HTMLElement,
+  inside = '',
+): Opening | null {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const hole = form.querySelector(`${inside} ${HOLE[way]}`.trim());
+  if (!hole) return null;
+  const host =
+    form.closest('[data-state-page]')?.closest('#po-content') ?? document.body;
   const box = form.getBoundingClientRect();
   const art = form.cloneNode(true) as HTMLElement;
-  /* The copy leaves the page's own scope, so it takes its sizes and colours along. */
-  const scope = document.createElement('div');
+  /* The copy leaves the page's own scope, so it takes its size and colours along. */
   const css = getComputedStyle(form);
-  for (const name of ['--m', '--hot', '--mid', '--deep', '--slab'])
-    scope.style.setProperty(name, css.getPropertyValue(name));
-  scope.className = 'sy-leaving';
-  scope.setAttribute('aria-hidden', 'true');
-  Object.assign(scope.style, {
+  for (const name of ['--k', '--tint-1', '--tint-2'])
+    art.style.setProperty(name, css.getPropertyValue(name));
+  art.querySelector('.sy-shade')?.remove();
+  const door = art.querySelector<SVGElement>(`${inside} ${HOLE[way]}`.trim());
+  if (door && way === 'door') door.style.opacity = '0';
+  Object.assign(art.style, {
+    position: 'absolute',
+    margin: '0',
     left: `${box.left}px`,
     top: `${box.top}px`,
-    width: `${box.width}px`,
-    height: `${box.height}px`,
   });
-  art.dataset.state = 'leaving';
-  scope.append(art);
-  const [one, two] = [...form.querySelectorAll('[data-side]')].map((x) =>
-    x.getBoundingClientRect(),
-  );
-  return {
-    way,
-    box,
-    art: scope,
-    host,
-    gap: one && two ? two.left - one.right : 0,
-  };
+  if (inside) art.dataset.through = inside;
+  return { way, hole: hole.getBoundingClientRect(), art, host };
 }
 
-export function open({ way, box, art, host, gap }: Opening) {
+export function open({ way, hole, art, host }: Opening) {
   const page = host as HTMLElement;
   const to = page.getBoundingClientRect();
   /* Outside the body, which may be what is being uncovered; inside the page's own edges, so no menu is crossed. */
   const frame = document.createElement('div');
   const top = Math.max(0, to.top);
-  frame.className = 'sy-leaving-frame';
+  frame.className = 'sy-leaving';
   frame.style.left = `${to.left}px`;
   frame.style.top = `${top}px`;
   frame.style.width = `${to.width}px`;
-  art.style.left = `${box.left - to.left}px`;
-  art.style.top = `${box.top - top}px`;
+  art.style.left = `${parseFloat(art.style.left) - to.left}px`;
+  art.style.top = `${parseFloat(art.style.top) - top}px`;
   frame.append(art);
   document.documentElement.append(frame);
 
-  const x = box.left + box.width / 2 - to.left;
-  const y = box.top + box.height / 2 - to.top;
-  const half = box.height / 2;
-  /* Where the copy's bars stand by themselves (states.css: 1.3 wide, two of 0.47). */
-  const rest = (box.width * 0.36) / 1.3;
+  const roll = art.querySelector<SVGGElement>(
+    `${art.dataset.through ?? ''} [data-roll]`.trim(),
+  );
+  const full = Number(roll?.dataset.roll ?? 0) + 4;
+  const from = -Number(
+    /translate\(0 (-?[\d.]+)/.exec(
+      roll?.getAttribute('transform') ?? '',
+    )?.[1] ?? 0,
+  );
   const mix = (a: number, b: number, p: number) => a + (b - a) * p;
-  const bars = art.querySelectorAll<HTMLElement>('[data-side]');
-  /* The edge of the page and the edge of the mark are one edge, so both are set in the same frame. */
-  const at = (p: number) => {
-    const w = way === 'bars' ? gap : box.width;
-    const start = mix(x - w / 2, 0, p);
-    const end = mix(to.width - x - w / 2, 0, p);
-    page.style.clipPath = `inset(${mix(y - half, 0, p)}px ${end}px ${mix(to.height - y - half, 0, p)}px ${start}px round ${way === 'card' ? 28 * (1 - p) : 0}px)`;
-    if (way === 'card') art.style.opacity = String(Math.max(0, 1 - p * 5));
-    for (const bar of bars)
-      bar.style.transform = `translateX(${bar.dataset.side === 'left' ? start - (x - rest / 2) : to.width - x - rest / 2 - end}px)`;
+  const part = (t: number, a: number, b: number) =>
+    Math.min(1, Math.max(0, (t - a) / (b - a)));
+  const at = (t: number) => {
+    const rolled = way === 'door' ? ROLL(part(t, 0, 0.44)) : 1;
+    const p = GROW(part(t, way === 'door' ? 0.3 : 0.12, 1));
+    roll?.setAttribute('transform', `translate(0 ${-mix(from, full, rolled)})`);
+    page.style.clipPath = `inset(${mix(hole.top - to.top, 0, p)}px ${mix(to.right - hole.right, 0, p)}px ${mix(to.bottom - hole.bottom, 0, p)}px ${mix(hole.left - to.left, 0, p)}px round ${way === 'strip' ? 6 * (1 - p) : 0}px)`;
+    art.style.opacity = String(1 - part(p, 0.02, 0.3));
   };
   at(0);
   /* Building the page takes the time it takes. The movement begins with the first frame after that. */
@@ -89,7 +91,7 @@ export function open({ way, box, art, host, gap }: Opening) {
   const step = (now: number) => {
     began ||= now;
     const t = Math.min(1, (now - began) / MS);
-    at(EASE(t));
+    at(t);
     if (t < 1 && page.isConnected) return void requestAnimationFrame(step);
     page.style.clipPath = '';
     frame.remove();

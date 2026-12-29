@@ -1,7 +1,7 @@
 'use client';
 
 /** One page for every moment a page can't be shown, for every role. The caller says which moment, and what the way on is. */
-import { ArrowLeft, ArrowRight, Search, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
 import {
   useCallback,
   useEffect,
@@ -11,23 +11,29 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { buttonVariants } from '../ds/Button';
-import { cn } from '../../lib/utils';
 import { useDeckContext } from '../po/deck/context';
 import { useShellCopy } from '../shell/wo/hooks';
-import { Bars, Blank, Ring, Shut, Trio } from './marks';
+import {
+  Closed,
+  Drawers,
+  Lost,
+  NextDoor,
+  Pass,
+  Peek,
+  Plug,
+  Sheet,
+} from './marks';
 import { open, takeOpening, type Opening, type Way } from './open';
 import { stateWords, type StateWords } from './words';
 import './states.css';
 
 export type Kind =
   'lost' | 'denied' | 'failed' | 'suspended' | 'other' | 'none';
-export type Lay = 'a' | 'b' | 'c';
-/** Where the page comes back through the mark. After "couldn't load" it is simply there. */
+/** Where the page comes back through the drawing. After "couldn't load" it is simply there. */
 const WAYS: Partial<Record<Kind, Way>> = {
-  suspended: 'bars',
-  none: 'card',
-  other: 'bars',
+  suspended: 'door',
+  other: 'door',
+  none: 'strip',
 };
 
 const online = (notify: () => void) => {
@@ -45,9 +51,18 @@ export const useOnline = () =>
     () => true,
   );
 
+/** Both words hold the place: the button keeps its width under the finger. */
+function Two({ on, a, b }: { on: boolean; a: ReactNode; b: string }) {
+  return (
+    <span className="sy-two" data-on={on ? 'b' : 'a'}>
+      <span>{a}</span>
+      <span aria-hidden={!on}>{b}</span>
+    </span>
+  );
+}
+
 export function StateView({
   kind,
-  lay = 'a',
   ask,
   onBack,
   onAct,
@@ -59,7 +74,6 @@ export function StateView({
   client,
 }: {
   kind: Kind;
-  lay?: Lay;
   /** True when the page, or the gym, is there again. */
   ask?: () => Promise<boolean>;
   onBack?: () => void;
@@ -80,7 +94,11 @@ export function StateView({
   const net = useOnline();
   const [busy, setBusy] = useState(false);
   const [times, setTimes] = useState(0);
-  const [lean, setLean] = useState(0);
+  const [when, setWhen] = useState('');
+  const [lean, setLean] = useState(false);
+  /* The net just came back and the page is being asked for: the two ends are together, nothing is said to be loaded yet. */
+  const [back, setJoined] = useState(false);
+  const joined = back && net;
   const run = useRef(0);
   const art = useRef<HTMLDivElement>(null);
   const opening = useRef<Opening | null>(null);
@@ -89,6 +107,13 @@ export function StateView({
   const cut = kind === 'failed' && !net;
   const say = cut ? w.offline : w[kind];
 
+  const leave = useCallback(
+    (through?: string) => {
+      const form = art.current?.querySelector<HTMLElement>('.sy-form');
+      if (way && form) opening.current = takeOpening(way, form, through);
+    },
+    [way],
+  );
   const go = useCallback(async () => {
     if (!tries) return;
     if (run.current < 0) return;
@@ -98,15 +123,23 @@ export function StateView({
     const ok = await (ask?.() ?? Promise.resolve(false)).catch(() => false);
     if (run.current !== -id) return;
     run.current = id;
+    setJoined(false);
     if (ok) {
-      const form = art.current?.querySelector<HTMLElement>('.sy-form');
-      if (way && form) opening.current = takeOpening(way, form);
+      leave(kind === 'other' ? '[data-shut]' : undefined);
       onBack?.();
       return;
     }
     setTimes((n) => n + 1);
+    setWhen(
+      new Date().toLocaleTimeString(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        numberingSystem: 'latn',
+      }),
+    );
     setBusy(false);
-  }, [ask, onBack, tries, way]);
+  }, [ask, onBack, tries, leave, kind, locale]);
 
   /* When this page leaves, the next one is already in its place and usable: only then is it uncovered. */
   useLayoutEffect(
@@ -126,24 +159,33 @@ export function StateView({
   /* The net is back: try once, by itself. */
   const was = useRef(net);
   useEffect(() => {
-    if (net && !was.current && kind === 'failed') void go();
+    if (net && !was.current && kind === 'failed') {
+      setJoined(true);
+      void go();
+    }
     was.current = net;
   }, [net, kind, go]);
 
-  const mark: ReactNode =
+  const asking = busy ? 'asking' : 'down';
+  const picture =
     kind === 'lost' ? (
-      <Trio lean={lean} drop={lay !== 'a' && lean ? -1 : 0} />
+      <Lost lean={lean} />
     ) : kind === 'denied' ? (
-      <Shut />
+      <Drawers lean={lean} />
+    ) : cut || joined ? (
+      <Plug state={joined ? 'joined' : busy ? 'trying' : 'off'} lean={lean} />
     ) : kind === 'failed' ? (
-      <Ring state={busy ? 'trying' : cut ? 'dark' : 'open'} />
+      <Sheet state={busy ? 'trying' : 'loose'} lean={lean} />
     ) : kind === 'none' ? (
-      <Blank state={busy ? 'asking' : 'still'} />
+      <Pass state={busy ? 'asking' : 'blank'} lean={lean} />
+    ) : kind === 'other' ? (
+      <NextDoor state={asking} lean={lean} />
     ) : (
-      <Bars state={busy ? 'asking' : 'still'} />
+      <Closed state={asking} lean={lean} />
     );
-  const title =
-    times > 0 && !cut
+  const title = joined
+    ? w.back
+    : times > 0 && !cut
       ? kind === 'failed'
         ? w.still
         : kind === 'suspended' || kind === 'other'
@@ -153,8 +195,6 @@ export function StateView({
             : say.title
       : say.title;
   const doing = kind === 'failed' ? w.trying : w.checking;
-  /* From the ghost, the act lies towards the words. */
-  const side = lay === 'a' ? (dir === 'rtl' ? 1 : -1) : 0.001;
   const deck = useDeckContext();
   const find = kind === 'lost' && client && deck ? deck.setCommand : null;
   /* Outside the frame nobody is known, so no list is offered. */
@@ -164,13 +204,22 @@ export function StateView({
   const second = kind === 'other';
   const asks = tries && !second;
   const named = second && stopped;
+  const heading = named && !times ? w.stopped : title;
+  const body =
+    kind === 'failed' && !cut && !joined && times > 1 ? w.later : say.body;
   const Fwd = dir === 'rtl' ? ArrowLeft : ArrowRight;
-  const place = lay === 'c' && !alone;
+  const near = {
+    onPointerEnter: (e: React.PointerEvent) =>
+      e.pointerType === 'mouse' && setLean(true),
+    onPointerLeave: () => setLean(false),
+    onFocus: (e: React.FocusEvent) =>
+      e.currentTarget.matches(':focus-visible') && setLean(true),
+    onBlur: () => setLean(false),
+  };
 
   return (
     <main
       className="sy"
-      data-lay={lay}
       data-kind={kind}
       data-alone={alone || undefined}
       data-state-page
@@ -189,109 +238,109 @@ export function StateView({
           ) : null}
         </header>
       ) : null}
-      {place ? (
-        <header className="sy-place">
-          <span>
-            <Users size={20} aria-hidden />
+      <div className="sy-stack">
+        <div className="sy-art" ref={art}>
+          {picture}
+        </div>
+        <h1 tabIndex={-1}>
+          {named ? (
+            <span className="sy-gym">
+              <bdi>{stopped}</bdi>
+            </span>
+          ) : null}
+          <span
+            key={heading}
+            className={times || joined ? 'sy-new' : undefined}
+          >
+            {heading}
           </span>
-          {locale === 'ar' ? 'العملاء' : 'Clients'}
-        </header>
-      ) : null}
-      <div className="sy-stage">
-        <div className="sy-words">
-          <h1 tabIndex={-1}>
-            {named ? (
-              <span className="sy-gym">
-                <bdi>{stopped}</bdi>
-              </span>
-            ) : null}
-            {named && !times ? w.stopped : title}
-          </h1>
-          <p>{say.body}</p>
-          <div className="sy-acts">
+        </h1>
+        <p>{joined ? w.trying : body}</p>
+        <div className="sy-acts">
+          <button
+            type="button"
+            aria-disabled={(asks && busy) || undefined}
+            onClick={() => {
+              if (asks) return void go();
+              if (find) return find(true);
+              if (second) leave('[data-door]');
+              onAct?.();
+            }}
+            className="sy-act"
+            {...near}
+          >
+            {asks ? (
+              <Two on={busy} a={act} b={doing} />
+            ) : (
+              <>
+                <span>
+                  {act}
+                  {name && second ? (
+                    <>
+                      {' '}
+                      <bdi>{name}</bdi>
+                    </>
+                  ) : null}
+                </span>
+                {find ? (
+                  <Search size={18} aria-hidden />
+                ) : (
+                  <Fwd size={18} aria-hidden className="sy-fwd" />
+                )}
+              </>
+            )}
+          </button>
+          {/* Without a net there is nowhere else to go. */}
+          {other && !cut && !joined ? (
             <button
               type="button"
-              aria-disabled={(asks && busy) || undefined}
-              onClick={() => (asks ? void go() : find ? find(true) : onAct?.())}
-              onPointerEnter={() => setLean(side)}
-              onPointerLeave={() => setLean(0)}
-              onFocus={() => setLean(side)}
-              onBlur={() => setLean(0)}
-              className={cn(
-                buttonVariants({ size: 'xl', shape: 'capsule' }),
-                'sy-act max-lg:min-h-11 max-lg:min-w-11',
-              )}
+              aria-disabled={(second && busy) || undefined}
+              onClick={() =>
+                second ? void go() : find ? onAct?.() : onOther?.()
+              }
+              className="sy-other"
             >
-              {/* Both words hold the place: the button keeps its width under the finger. */}
-              <span className="sy-two" data-on={asks && busy ? 'b' : 'a'}>
-                <span>
-                  <span>
-                    {act}
-                    {name && kind === 'other' ? (
-                      <>
-                        {' '}
-                        <bdi>{name}</bdi>
-                      </>
-                    ) : null}
-                  </span>
-                  {asks ? null : find ? (
-                    <Search size={18} aria-hidden />
-                  ) : (
-                    <Fwd size={18} aria-hidden className="sy-fwd" />
-                  )}
-                </span>
-                {asks ? <span aria-hidden={!busy}>{doing}</span> : null}
-              </span>
+              {second ? <Two on={busy} a={other} b={doing} /> : other}
             </button>
-            {/* Without a net there is nowhere else to go. */}
-            {other && !cut ? (
-              <button
-                type="button"
-                aria-disabled={(second && busy) || undefined}
-                onClick={() =>
-                  second ? void go() : find ? onAct?.() : onOther?.()
-                }
-                className="sy-other max-lg:min-h-11"
-              >
-                {second ? (
-                  <span className="sy-two" data-on={busy ? 'b' : 'a'}>
-                    <span>{say.other}</span>
-                    <span aria-hidden={!busy}>{doing}</span>
-                  </span>
-                ) : (
-                  other
-                )}
-              </button>
+          ) : null}
+        </div>
+        {tries ? (
+          <small className="sy-when">
+            {when && !cut && !joined ? (
+              <span key={times} className="sy-new">
+                {w.tried} <bdi>{when}</bdi>
+              </span>
             ) : null}
-          </div>
-          <span role="status" className="sr-only">
-            {busy
-              ? doing
-              : times > 0
-                ? `${named ? `${stopped} ` : ''}${title} (${times})`
-                : ''}
-          </span>
-        </div>
-        <div className="sy-art" ref={art}>
-          {mark}
-        </div>
+          </small>
+        ) : null}
+        <span role="status" className="sr-only">
+          {busy
+            ? doing
+            : times > 0
+              ? `${named ? `${stopped} ` : ''}${title} (${times})`
+              : ''}
+        </span>
       </div>
-      {place ? (
-        <div className="sy-rows" aria-hidden="true">
-          {[0, 1, 2, 3].map((i) => (
-            <span key={i}>
-              <i />
-              <i />
-              <i />
-            </span>
-          ))}
-        </div>
-      ) : null}
     </main>
   );
 }
 
-/** One part of a page that didn't come. The page around it goes on; the same ring, as small as the part. */
+/** Nothing here yet, and nothing wrong. Stands inside a page, so it has no act of its own. */
+export function NothingYet({ title, body }: { title: string; body: string }) {
+  return (
+    <section className="sy sy-within" role="status">
+      <div className="sy-stack">
+        <div className="sy-art">
+          <Peek />
+        </div>
+        <h2>{title}</h2>
+        <p>{body}</p>
+      </div>
+    </section>
+  );
+}
+
+/** One part of a page that didn't come. The page around it goes on; the same loose sheet, as small as the part. */
 export function PartFailed({
   title,
   ask,
@@ -307,12 +356,19 @@ export function PartFailed({
   const [times, setTimes] = useState(0);
   return (
     <div className="sy-part" role="alert">
-      <Ring state={busy ? 'trying' : 'open'} />
-      <p>{title ?? w.part}</p>
+      <Sheet state={busy ? 'trying' : 'loose'} small />
+      <p>
+        {title ?? w.part}
+        {times > 0 && !busy ? (
+          <span key={times} className="sy-new">
+            {w.still}
+          </span>
+        ) : null}
+      </p>
       <button
         type="button"
         aria-disabled={busy || undefined}
-        className="sy-part-act max-lg:min-h-11"
+        className="sy-part-act"
         onClick={async () => {
           if (busy) return;
           setBusy(true);
@@ -322,10 +378,7 @@ export function PartFailed({
           else setTimes((n) => n + 1);
         }}
       >
-        <span className="sy-two" data-on={busy ? 'b' : 'a'}>
-          <span>{w.failed.act}</span>
-          <span aria-hidden={!busy}>{w.trying}</span>
-        </span>
+        <Two on={busy} a={w.failed.act} b={w.trying} />
       </button>
       <span role="status" className="sr-only">
         {busy ? w.trying : times > 0 ? `${w.still} (${times})` : ''}
@@ -334,7 +387,7 @@ export function PartFailed({
   );
 }
 
-/** Under a page's own placeholder. Silent for as long as waiting is ordinary. */
+/** Under a page's own placeholder. Silent for as long as waiting is ordinary. No drawing: the page is on its way. */
 export function Slow({
   after = 8000,
   again,
@@ -353,7 +406,7 @@ export function Slow({
     <div role="status">
       {late ? (
         <div className="sy-slow">
-          {w.slow}
+          <span>{w.slow}</span>
           <button type="button" className="sy-part-act" onClick={again}>
             {w.failed.act}
           </button>

@@ -1,9 +1,9 @@
 'use client';
 
 /**
- * One weight. Every state is one mark as heavy as the fours of the 404, cut on the slope of the 4. What can still move
- * in it says what can still happen. The ghost is xubohuah's (21st.dev, demo 2119; see components/vendor/…/PROVENANCE.md):
- * same picture, same float, same sway.
+ * One idea per moment, drawn by one hand: the ghost's. Ink line, white body, one flat shade, short broken strokes, and one
+ * piece in the gym's colour. What moves shows what happens: it comes loose, comes apart, comes down, or answers a touch.
+ * The ghost is xubohuah's (21st.dev, demo 2119; see components/vendor/…/PROVENANCE.md): same picture, float and sway.
  */
 import {
   animate,
@@ -11,84 +11,112 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useSpring,
+  type MotionValue,
 } from 'framer-motion';
-import { useEffect, useRef, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { useReducedMotionPref } from '../shell/wo/hooks';
 
-const SPRING = { stiffness: 120, damping: 14, mass: 0.9 };
+/** Something heavy on one pin: it swings past its rest and comes back. */
+const SWING = {
+  type: 'spring',
+  stiffness: 70,
+  damping: 4.2,
+  mass: 0.9,
+} as const;
+/** Something pushed by a hand. */
+const PUSH = { type: 'spring', stiffness: 260, damping: 24 } as const;
+const OUT = [0.23, 1, 0.32, 1] as const;
 
-/** Drawn, not set: this page must look right before a font has come, and without a network. */
-function Four({ side }: { side: 'left' | 'right' }) {
-  const id = `sy-four-${side}`;
+/** Writes a value into an attribute, frame by frame, without a render. */
+function useAttr<E extends Element>(
+  value: MotionValue<number>,
+  name: string,
+  write: (v: number) => string,
+) {
+  const ref = useRef<E>(null);
+  useMotionValueEvent(value, 'change', (v) =>
+    ref.current?.setAttribute(name, write(v)),
+  );
+  return ref;
+}
+
+function Drawing({
+  width,
+  height,
+  name,
+  shade = true,
+  onTap,
+  children,
+}: {
+  width: number;
+  height: number;
+  name: string;
+  shade?: boolean;
+  onTap?: (side: -1 | 1) => void;
+  children: (tint: string) => ReactNode;
+}) {
+  const id = useId();
+  const tint = `${id}tint`;
   return (
-    <svg className="sy-four" viewBox="0 0 252 300">
-      <defs>
-        <radialGradient
-          id={id}
-          gradientUnits="userSpaceOnUse"
-          cx={side === 'left' ? 330 : -78}
-          cy="150"
-          r="340"
-        >
-          <stop offset="0.12" className="sy-s-hot" />
-          <stop offset="0.5" className="sy-s-day" />
-          <stop offset="1" className="sy-s-deep" />
-        </radialGradient>
-      </defs>
-      <path
-        d="M126 0h84v184h42v58h-42v58h-70v-58H0v-60Zm14 78L66 184h74Z"
-        fillRule="evenodd"
-        fill={`url(#${id})`}
-      />
-    </svg>
+    <div
+      className="sy-form"
+      data-form={name}
+      dir="ltr"
+      aria-hidden="true"
+      style={{ '--w': width, '--h': height } as React.CSSProperties}
+    >
+      {shade ? <span className="sy-shade" /> : null}
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        onPointerDown={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          onTap?.(e.clientX - r.left < r.width / 2 ? -1 : 1);
+        }}
+      >
+        <defs>
+          <linearGradient id={tint} x1="0" y1="0" x2="0.3" y2="1">
+            <stop offset="0" className="sy-tint-a" />
+            <stop offset="1" className="sy-tint-b" />
+          </linearGradient>
+        </defs>
+        {children(`url(#${tint})`)}
+      </svg>
+    </div>
   );
 }
 
-/** 4, ghost, 4. `lean`: where the way on is, seen from the ghost (-1 left, 1 right, 0 none). */
-export function Trio({ lean = 0, drop = 0 }: { lean?: number; drop?: number }) {
+/* ---- 404 */
+/** 4, ghost, 4. `lean`: a way on is under the pointer. */
+export function Lost({ lean = false }: { lean?: boolean }) {
   const still = useReducedMotionPref();
-  const box = useRef<HTMLDivElement>(null);
-  const x = useSpring(0, SPRING);
-  const y = useSpring(0, SPRING);
   const turn = useMotionValue(0);
-  const size = useSpring(1, SPRING);
-
-  /* The light is the ghost's: it moves on the fours exactly as far as the ghost does, and rests when it rests. */
-  const shine = () => {
-    for (const light of box.current?.querySelectorAll('radialGradient') ?? [])
-      light.setAttribute(
-        'gradientTransform',
-        `translate(${x.get() * 1.6} ${y.get() * 1.6})`,
-      );
-  };
-  useMotionValueEvent(x, 'change', shine);
-  useMotionValueEvent(y, 'change', shine);
-
-  /** Back to balance, leaning towards the way on. */
-  const settle = (velocity = turn.getVelocity()) =>
-    animate(turn, lean * 7, {
-      type: 'spring',
-      stiffness: 90,
-      damping: 7,
-      mass: 0.8,
-      velocity,
-    });
+  const y = useSpring(0, { stiffness: 120, damping: 14, mass: 0.9 });
+  const apart = useMotionValue(0);
+  const left = useRef<HTMLSpanElement>(null);
+  const right = useRef<HTMLSpanElement>(null);
+  useMotionValueEvent(apart, 'change', (v) => {
+    if (left.current) left.current.style.transform = `translateX(${-v}px)`;
+    if (right.current) right.current.style.transform = `translateX(${v}px)`;
+  });
   useEffect(() => {
     if (still) return;
-    x.set(lean * 22);
-    y.set(drop * 14);
-    const go = animate(turn, lean * 7, {
+    y.set(lean ? 5 : 0);
+    const go = animate(turn, lean ? 7 : 0, {
       type: 'spring',
       stiffness: 90,
-      damping: 9,
+      damping: 8,
     });
     return () => go.stop();
-  }, [lean, drop, still, x, y, turn]);
-
+  }, [lean, still, turn, y]);
   const over = (e: PointerEvent) => {
     if (still || e.pointerType !== 'mouse') return;
-    size.set(1.1);
-    y.set(-10);
+    y.set(-7);
     animate(turn, [0, -5, 5, -5, 0], {
       duration: 2,
       ease: 'linear',
@@ -98,150 +126,782 @@ export function Trio({ lean = 0, drop = 0 }: { lean?: number; drop?: number }) {
   };
   const out = (e: PointerEvent) => {
     if (still || e.pointerType !== 'mouse') return;
-    size.set(1);
-    y.set(drop * 14);
-    settle();
+    y.set(0);
+    animate(turn, 0, { type: 'spring', stiffness: 90, damping: 8 });
   };
-  /* A touch tips it away from the finger; it finds its balance by itself. */
+  /* Touched, it starts, and the fours make room for it. */
   const tap = (e: PointerEvent<HTMLElement>) => {
-    if (still || e.pointerType === 'mouse') return;
+    if (still) return;
     const r = e.currentTarget.getBoundingClientRect();
-    const from = (e.clientX - r.left) / r.width - 0.5;
-    settle(from < 0 ? 260 : -260);
+    const from = e.clientX - r.left < r.width / 2 ? 1 : -1;
+    animate(turn, 0, {
+      type: 'spring',
+      stiffness: 110,
+      damping: 7,
+      velocity: from * 240,
+    });
+    y.jump(-12);
+    y.set(0);
+    animate(apart, 0, {
+      type: 'spring',
+      stiffness: 220,
+      damping: 11,
+      velocity: 130,
+    });
   };
-
   return (
-    <div ref={box} className="sy-trio" dir="ltr" aria-hidden="true">
-      <Four side="left" />
-      <span className="sy-ghost-place">
-        <span className="sy-halo" />
-        <span className="sy-shadow" />
-        <motion.span
-          className="sy-ghost"
-          style={{ x, y, rotate: turn, scale: size }}
-          onPointerEnter={over}
-          onPointerLeave={out}
-          onPointerDown={tap}
-        >
-          {/* The picture is 161 x 200 and stays the picture it is. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/assets/ghost-404.png"
-            alt=""
-            width={161}
-            height={200}
-            draggable={false}
-          />
-        </motion.span>
+    <div className="sy-404" dir="ltr" aria-hidden="true">
+      <span className="sy-in-left">
+        <span ref={left} className="sy-digit">
+          4
+        </span>
       </span>
-      <Four side="right" />
-    </div>
-  );
-}
-
-/** One closed slab. The light is behind it: the page is real, and shut. Nothing here moves, because nothing can. */
-export function Shut() {
-  return (
-    <div className="sy-form sy-shut" aria-hidden="true">
-      <svg viewBox="0 0 264 300">
-        <defs>
-          <radialGradient
-            id="sy-key"
-            gradientUnits="userSpaceOnUse"
-            cx="132"
-            cy="146"
-            r="190"
+      <span className="sy-ghost-place">
+        <span className="sy-shade" />
+        <span className="sy-float">
+          <motion.span
+            className="sy-ghost"
+            style={{ y, rotate: turn }}
+            onPointerEnter={over}
+            onPointerLeave={out}
+            onPointerDown={tap}
           >
-            <stop offset="0.12" className="sy-s-hot" />
-            <stop offset="0.24" className="sy-s-mid" />
-            <stop offset="0.72" className="sy-s-slab" />
-          </radialGradient>
-        </defs>
-        <circle cx="132" cy="146" r="68" className="sy-behind" />
-        <path
-          d="M12 0h240a12 12 0 0 1 12 12v276a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V12A12 12 0 0 1 12 0Zm96 206h48l-9-52a34 34 0 1 0-30 0Z"
-          fillRule="evenodd"
-          fill="url(#sy-key)"
-        />
-      </svg>
+            {/* 161 x 200, shown at half: sharp on dense screens, and never enlarged. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/assets/ghost-404.png"
+              alt=""
+              width={161}
+              height={200}
+              draggable={false}
+            />
+          </motion.span>
+        </span>
+      </span>
+      <span className="sy-in-right">
+        <span ref={right} className="sy-digit">
+          4
+        </span>
+      </span>
     </div>
   );
 }
 
-/**
- * The return arrow with its break. The light rests at the break and moves only while the page is being asked for: from
- * where it is, round and round; failed again, on to the break and at rest. No net: no light.
- */
-export function Ring({ state }: { state: 'open' | 'trying' | 'dark' }) {
-  const light = useRef<HTMLSpanElement>(null);
-  const met = useRef(false);
-  /* On the compositor: the light goes on running while the page behind it is being built. */
+/* ---- couldn't load */
+const SHEET =
+  'M28 10h82a5 5 0 0 1 5 5v88a5 5 0 0 1-5 5H28a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5Z';
+const LOOSE = 17;
+/** A page that came off one of its two pins. Trying again lifts it to the pin; if it doesn't hold, it falls back. */
+export function Sheet({
+  state,
+  lean = false,
+  small = false,
+}: {
+  state: 'loose' | 'trying';
+  lean?: boolean;
+  small?: boolean;
+}) {
+  const still = useReducedMotionPref();
+  const turn = useMotionValue(LOOSE);
+  const ref = useAttr<SVGGElement>(
+    turn,
+    'transform',
+    (v) => `rotate(${v} 38 20)`,
+  );
+  const seen = useRef(false);
   useEffect(() => {
-    const el = light.current;
-    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const first = !met.current;
-    met.current = true;
-    const m = new DOMMatrix(getComputedStyle(el).transform);
-    const now = ((Math.atan2(m.b, m.a) * 180) / Math.PI + 360) % 360;
-    const at = (deg: number) => ({ transform: `rotate(${deg}deg)` });
+    if (still) return void turn.jump(LOOSE);
     if (state === 'trying') {
-      const run = el.animate([at(now), at(now + 360)], {
-        duration: 900,
-        iterations: Infinity,
+      seen.current = true;
+      const up = animate(turn, 1.5, { duration: 0.28, ease: OUT });
+      let hold: ReturnType<typeof animate> | undefined;
+      void up.then(() => {
+        hold = animate(turn, [1.5, 5, 1.5], {
+          duration: 0.62,
+          ease: 'easeInOut',
+          repeat: Infinity,
+        });
       });
       return () => {
-        /* Where it is now is where the next movement begins. */
-        if (el.isConnected) run.commitStyles();
-        run.cancel();
+        up.stop();
+        hold?.stop();
       };
     }
-    el.style.transform = '';
-    if (first || now < 1 || now > 359) return;
-    const rest = el.animate([at(now), at(360)], {
-      duration: 260 + (360 - now) * 1.7,
-      easing: 'cubic-bezier(0.23, 0.62, 0.32, 1)',
+    /* First seen: it hangs straight for a moment, then lets go. That is what happened. */
+    if (!seen.current) turn.jump(0);
+    const go = animate(turn, lean ? 11 : LOOSE, {
+      ...(lean ? PUSH : SWING),
+      delay: seen.current ? 0 : 0.32,
     });
-    return () => rest.cancel();
-  }, [state]);
+    const t = setTimeout(() => (seen.current = true), 330);
+    return () => {
+      go.stop();
+      clearTimeout(t);
+    };
+  }, [state, lean, still, turn]);
   return (
-    <div className="sy-form sy-ring" data-state={state} aria-hidden="true">
-      <span className="sy-ring-arc">
-        <span ref={light} className="sy-ring-light" />
-      </span>
-      <span className="sy-ring-head" />
-    </div>
-  );
-}
-
-/** Two bars with the light still on behind them. Access back: they part (open.ts). */
-export function Bars({ state }: { state: 'still' | 'asking' }) {
-  return (
-    <div
-      className="sy-form sy-bars"
-      dir="ltr"
-      data-state={state}
-      aria-hidden="true"
+    <Drawing
+      width={132}
+      height={128}
+      name={small ? 'sheet-small' : 'sheet'}
+      shade={!small}
+      onTap={(side) => {
+        if (!still && state === 'loose')
+          animate(turn, LOOSE, { ...SWING, velocity: side * 130 });
+      }}
     >
-      <i className="sy-between" />
-      <span data-side="left" />
-      <span data-side="right" />
-    </div>
+      {(tint) => (
+        <>
+          <circle cx="102" cy="20" r="4" className="sy-b sy-o" />
+          <g ref={ref} transform={`rotate(${LOOSE} 38 20)`}>
+            <path d={SHEET} className="sy-b" />
+            <path
+              className="sy-s"
+              d="M104 11h6a4 4 0 0 1 4 4v88a4 4 0 0 1-4 4H40c40-6 62-34 64-96Z"
+            />
+            <path d={SHEET} className="sy-o" />
+            <rect x="36" y="34" width="36" height="9" rx="4.5" fill={tint} />
+            <path
+              className="sy-l"
+              d="M36 56h50M92 56h6M36 67h38M36 88h8M50 88h40"
+            />
+            <circle cx="102" cy="20" r="3" className="sy-ink" />
+          </g>
+          <circle cx="38" cy="20" r="6.5" className="sy-o" fill={tint} />
+          <path className="sy-l" d="M35.5 18a4 4 0 0 1 2.4-1.6" />
+        </>
+      )}
+    </Drawing>
   );
 }
 
-/** The gym's card, punched and blank: the place for its mark and its two lines are open. A gym found fills it. */
-export function Blank({ state }: { state: 'still' | 'asking' }) {
+/* ---- no internet */
+const FAR = 'M4 62c22 0 22-34 48-34 18 0 14 14 28 14';
+const near = (d: number) => {
+  const tx = 181 - 37 * d;
+  const ty = 64 - 22 * d;
+  const sag = 1 - d * 0.75;
+  return `M252 40C228 40 238 ${ty + 24 * sag} ${tx + 32} ${ty + 20 * sag}S${tx + 14} ${ty} ${tx} ${ty}`;
+};
+/** Two ends that lost each other. They meet only when the net is really back; then the colour runs through. */
+export function Plug({
+  state,
+  lean = false,
+}: {
+  state: 'off' | 'trying' | 'joined';
+  lean?: boolean;
+}) {
+  const still = useReducedMotionPref();
+  const d = useMotionValue(state === 'joined' ? 1 : 0);
+  const run = useMotionValue(state === 'joined' ? 0 : 1);
+  const plug = useAttr<SVGGElement>(d, 'transform', (v) => place(v));
+  const cable = useRef<SVGGElement>(null);
+  const far = useAttr<SVGPathElement>(run, 'stroke-dashoffset', String);
+  useMotionValueEvent(d, 'change', (v) => {
+    for (const p of cable.current?.children ?? []) p.setAttribute('d', near(v));
+  });
+  const seen = useRef(false);
+  useEffect(() => {
+    const goal = state === 'joined' ? 1 : 0;
+    if (still) {
+      d.jump(goal);
+      run.jump(1 - goal);
+      return;
+    }
+    if (state === 'joined') {
+      seen.current = true;
+      const a = animate(d, 1, { type: 'spring', stiffness: 320, damping: 24 });
+      const b = animate(run, 0, { duration: 0.42, delay: 0.16, ease: OUT });
+      return () => {
+        a.stop();
+        b.stop();
+      };
+    }
+    run.jump(1);
+    if (state === 'trying') {
+      seen.current = true;
+      const a = animate(d, [d.get(), 0.6, 0.5, 0.6], {
+        duration: 0.7,
+        ease: 'easeInOut',
+      });
+      return () => a.stop();
+    }
+    if (!seen.current) d.jump(1);
+    const go = animate(d, lean ? 0.14 : 0, {
+      type: 'spring',
+      stiffness: 120,
+      damping: 13,
+      delay: seen.current ? 0 : 0.35,
+    });
+    const t = setTimeout(() => (seen.current = true), 360);
+    return () => {
+      go.stop();
+      clearTimeout(t);
+    };
+  }, [state, lean, still, d, run]);
   return (
-    <div className="sy-form sy-blank" data-state={state} aria-hidden="true">
-      <span className="sy-blank-behind">
-        <i />
-      </span>
-      <svg viewBox="0 0 440 268">
-        <path
-          d="M40 0h360a40 40 0 0 1 40 40v188a40 40 0 0 1-40 40H40a40 40 0 0 1-40-40V40A40 40 0 0 1 40 0Zm16 40a12 12 0 0 0-12 12v52a12 12 0 0 0 12 12h52a12 12 0 0 0 12-12V52a12 12 0 0 0-12-12Zm-4 122a8 8 0 0 0-8 8v14a8 8 0 0 0 8 8h180a8 8 0 0 0 8-8v-14a8 8 0 0 0-8-8Zm-1 46a7 7 0 0 0-7 7v4a7 7 0 0 0 7 7h94a7 7 0 0 0 7-7v-4a7 7 0 0 0-7-7Z"
-          fillRule="evenodd"
-        />
-      </svg>
-    </div>
+    <Drawing
+      width={256}
+      height={100}
+      name="plug"
+      shade={false}
+      onTap={() => {
+        if (!still && state === 'off')
+          animate(d, 0, {
+            type: 'spring',
+            stiffness: 120,
+            damping: 9,
+            velocity: 3.4,
+          });
+      }}
+    >
+      {(tint) => (
+        <>
+          <g ref={cable}>
+            <path className="sy-tube-i" d={near(0)} />
+            <path className="sy-tube-c" d={near(0)} />
+          </g>
+          <path className="sy-tube-i" d={FAR} />
+          <path className="sy-tube-w" d={FAR} />
+          <path
+            ref={far}
+            className="sy-tube-c"
+            d={FAR}
+            pathLength={1}
+            strokeDasharray="1 1"
+            strokeDashoffset={state === 'joined' ? 0 : 1}
+            style={{ strokeLinecap: 'butt' }}
+          />
+          <g ref={plug} transform={place(0)}>
+            {/* A net cable, not a mains plug: in Egypt that one says the power is out. */}
+            <path className="sy-b sy-o" d="M151 57h-12v14h12" />
+            <path
+              className="sy-l sy-thin"
+              d="M139 60.5h6M139 64h6M139 67.5h6"
+            />
+            <path className="sy-b sy-o" d="M168 51l-19-6-2 3 9 4Z" />
+            <path className="sy-b" d={HEAD} />
+            <path
+              className="sy-s"
+              d="M151 71h29v1a5 5 0 0 1-5 5h-20a4 4 0 0 1-4-4Z"
+            />
+            <path
+              fill={tint}
+              d="M169 50h6a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6h-6Z"
+            />
+            <path className="sy-o" d={HEAD} />
+            <path className="sy-o sy-thin" d="M169 50v28" />
+          </g>
+          <path className="sy-b" d={SOCKET} />
+          <path
+            className="sy-s"
+            d="M79 48h33v1a6 6 0 0 1-6 6H84a5 5 0 0 1-5-5Z"
+          />
+          <path className="sy-o" d={SOCKET} />
+          <path className="sy-ink" d="M101 34h12v16h-12Z" />
+          <path className="sy-l" d="M85 35h8" />
+        </>
+      )}
+    </Drawing>
   );
 }
+const HEAD =
+  'M155 50h20a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6h-20a5 5 0 0 1-5-5V55a5 5 0 0 1 5-5Z';
+const SOCKET =
+  'M84 28h22a7 7 0 0 1 7 7v14a7 7 0 0 1-7 7H84a6 6 0 0 1-6-6V34a6 6 0 0 1 6-6Z';
+const place = (v: number) =>
+  `translate(${-37 * v} ${-22 * v}) rotate(${12 * (1 - v)} 181 64)`;
+
+/* ---- access stopped */
+/** One roller shutter. `up` is how far it is rolled into its box. */
+function Shutter({
+  x = 0,
+  w,
+  h,
+  up,
+  slats,
+  sign,
+  inside,
+}: {
+  x?: number;
+  w: number;
+  h: number;
+  up: MotionValue<number>;
+  slats: number;
+  sign?: string;
+  inside: string;
+}) {
+  const id = useId();
+  const top = 21;
+  const H = h - top - 4;
+  const step = H / slats;
+  const roll = useAttr<SVGGElement>(
+    up,
+    'transform',
+    (v) => `translate(0 ${-v})`,
+  );
+  const first = up.get();
+  return (
+    <g transform={`translate(${x} 0)`}>
+      <rect x="6" y={top} width={w - 12} height={H} fill={inside} data-inside />
+      <clipPath id={id}>
+        <rect x="4" y={top} width={w - 8} height={H + 2} />
+      </clipPath>
+      <g clipPath={`url(#${id})`}>
+        <g ref={roll} transform={`translate(0 ${-first})`} data-roll={H}>
+          <rect x="6" y={top} width={w - 12} height={H} className="sy-b" />
+          {Array.from({ length: slats }, (_, k) => (
+            <g key={k}>
+              <rect
+                x="6"
+                y={top + k * step + step * 0.62}
+                width={w - 12}
+                height={step * 0.38}
+                className="sy-s"
+              />
+              <path
+                className="sy-l sy-thin"
+                d={`M6 ${top + (k + 1) * step}h${w - 12}`}
+              />
+            </g>
+          ))}
+          <path
+            d={`M6 ${top + H - 0.6}h${w - 12}`}
+            className="sy-o"
+            style={{ strokeWidth: 3.4 }}
+          />
+          <path className="sy-l" d={`M${w / 2 - 7} ${top + H - 6}h14`} />
+        </g>
+      </g>
+      <path
+        className="sy-o"
+        d={`M6 ${top}v${H + 4}M${w - 6} ${top}v${H + 4}`}
+      />
+      <rect x="1" y="2" width={w - 2} height="19" rx="4" className="sy-b" />
+      {sign ? (
+        <rect x="1" y="2" width={w - 2} height="19" rx="4" fill={sign} />
+      ) : (
+        <path
+          className="sy-s"
+          d={`M2 15h${w - 4}v2a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z`}
+        />
+      )}
+      <rect x="1" y="2" width={w - 2} height="19" rx="4" className="sy-o" />
+      <path
+        className={sign ? 'sy-l sy-on' : 'sy-l'}
+        d={`M10 9h${Math.round(w * 0.28)}M${16 + Math.round(w * 0.28)} 9h5`}
+      />
+    </g>
+  );
+}
+
+const thud = (up: MotionValue<number>) =>
+  animate(up, [up.get(), 0, 4, 0, 1.2, 0], {
+    duration: 0.62,
+    times: [0, 0.36, 0.56, 0.76, 0.88, 1],
+    ease: ['easeIn', 'easeOut', 'easeIn', 'easeOut', 'easeIn'],
+  });
+
+/** Closed for now, and everything behind it still there: asking lifts it a hand's breadth, no further unless it's open. */
+export function Closed({
+  state,
+  lean = false,
+}: {
+  state: 'down' | 'asking';
+  lean?: boolean;
+}) {
+  const still = useReducedMotionPref();
+  const up = useMotionValue(0);
+  const seen = useRef(false);
+  useEffect(() => {
+    if (still) return void up.jump(state === 'asking' ? 16 : 0);
+    if (state === 'asking') {
+      seen.current = true;
+      const a = animate(up, 16, { duration: 0.32, ease: OUT });
+      let b: ReturnType<typeof animate> | undefined;
+      void a.then(() => {
+        b = animate(up, [16, 19, 16], {
+          duration: 0.5,
+          ease: 'easeInOut',
+          repeat: Infinity,
+        });
+      });
+      return () => {
+        a.stop();
+        b?.stop();
+      };
+    }
+    if (lean) {
+      const go = animate(up, 6, { duration: 0.24, ease: OUT });
+      return () => go.stop();
+    }
+    if (!seen.current) up.jump(89);
+    const go = thud(up);
+    seen.current = true;
+    return () => go.stop();
+  }, [state, lean, still, up]);
+  return (
+    <Drawing
+      width={146}
+      height={117}
+      name="closed"
+      onTap={() => {
+        if (still || state !== 'down') return;
+        up.jump(4);
+        thud(up);
+      }}
+    >
+      {(tint) => (
+        <g transform="translate(3 0)">
+          <Shutter
+            w={140}
+            h={114}
+            up={up}
+            slats={7}
+            sign={tint}
+            inside={tint}
+          />
+          <path className="sy-o" d="M-1 114.5h142" />
+        </g>
+      )}
+    </Drawing>
+  );
+}
+
+/** Two of the reader's own doors: one is down, the next one is open. */
+export function NextDoor({
+  state,
+  lean = false,
+}: {
+  state: 'down' | 'asking';
+  lean?: boolean;
+}) {
+  const still = useReducedMotionPref();
+  const shut = useMotionValue(0);
+  const open = useMotionValue(54);
+  useEffect(() => {
+    if (still) return void shut.jump(state === 'asking' ? 14 : 0);
+    const go =
+      state === 'asking'
+        ? animate(shut, [shut.get(), 14, 11, 14, 11, 14], { duration: 1.4 })
+        : shut.get() > 0
+          ? thud(shut)
+          : null;
+    return () => go?.stop();
+  }, [state, still, shut]);
+  const seen = useRef(false);
+  useEffect(() => {
+    if (still) return void open.jump(54);
+    if (!seen.current) open.jump(0);
+    const go = animate(open, lean ? 77 : 54, {
+      type: 'spring',
+      stiffness: 150,
+      damping: 20,
+      delay: seen.current ? 0 : 0.25,
+    });
+    const t = setTimeout(() => (seen.current = true), 260);
+    return () => {
+      go.stop();
+      clearTimeout(t);
+    };
+  }, [lean, still, open]);
+  return (
+    <Drawing
+      width={226}
+      height={105}
+      name="next-door"
+      onTap={(side) => {
+        if (still || side > 0 || state !== 'down') return;
+        shut.jump(4);
+        thud(shut);
+      }}
+    >
+      {(tint) => (
+        <g transform="translate(3 0)">
+          <g data-shut>
+            <Shutter w={100} h={102} up={shut} slats={6} inside="#c3c8c3" />
+          </g>
+          <g data-door>
+            <Shutter
+              x={120}
+              w={100}
+              h={102}
+              up={open}
+              slats={6}
+              sign={tint}
+              inside={tint}
+            />
+          </g>
+          <path className="sy-o" d="M-1 102.5h222" />
+        </g>
+      )}
+    </Drawing>
+  );
+}
+
+/* ---- not open to this account */
+const front = (v: number, y: number) =>
+  `translate(58 ${y + 13.5 + v * 13}) scale(${1 + v * 0.07}) translate(-58 ${-(y + 13.5)})`;
+/** One drawer has a lock. The one below is the reader's, and it is already a little open. */
+export function Drawers({ lean = false }: { lean?: boolean }) {
+  const still = useReducedMotionPref();
+  const out = useMotionValue(0.55);
+  const shake = useMotionValue(0);
+  const drawer = useAttr<SVGGElement>(out, 'transform', (v) => front(v, 42.5));
+  const file = useAttr<SVGGElement>(
+    out,
+    'transform',
+    (v) => `translate(0 ${6 - v * 6})`,
+  );
+  const lock = useAttr<SVGGElement>(
+    shake,
+    'transform',
+    (v) => `translate(${v} 0)`,
+  );
+  const seen = useRef(false);
+  useEffect(() => {
+    if (still) return void out.jump(0.55);
+    if (!seen.current) out.jump(0);
+    const go = animate(out, lean ? 1 : 0.55, {
+      type: 'spring',
+      stiffness: 190,
+      damping: 20,
+      delay: seen.current ? 0 : 0.3,
+    });
+    const t = setTimeout(() => (seen.current = true), 310);
+    return () => {
+      go.stop();
+      clearTimeout(t);
+    };
+  }, [lean, still, out]);
+  return (
+    <Drawing
+      width={116}
+      height={116}
+      name="drawers"
+      onTap={() => {
+        if (!still) animate(shake, [0, 2, -2, 1.5, -1, 0], { duration: 0.32 });
+      }}
+    >
+      {(tint) => (
+        <>
+          <path
+            className="sy-b"
+            d="M12 3h92a5 5 0 0 1 5 5v100H7V8a5 5 0 0 1 5-5Z"
+          />
+          <path className="sy-s" d="M98 4h6a4 4 0 0 1 4 4v99H98Z" />
+          <path
+            className="sy-o"
+            d="M12 3h92a5 5 0 0 1 5 5v100H7V8a5 5 0 0 1 5-5ZM16 108v5M100 108v5"
+          />
+          <g ref={lock}>
+            <Front y={10} />
+            <circle cx="58" cy="21" r="4.2" className="sy-ink" />
+            <path className="sy-ink" d="M56.2 22h3.6l1.5 8h-6.6Z" />
+          </g>
+          <Front y={75} handle />
+          <rect
+            x="16"
+            y="42.5"
+            width="84"
+            height="27"
+            rx="2"
+            className="sy-inside"
+          />
+          <g ref={file} transform="translate(0 2.7)">
+            <path
+              className="sy-b sy-o"
+              d="M24 62V42.5a2 2 0 0 1 2-2h18l3 3h22V62Z"
+            />
+            <path
+              className="sy-o"
+              fill={tint}
+              d="M44 62V46a2 2 0 0 1 2-2h42a2 2 0 0 1 2 2v16Z"
+            />
+          </g>
+          <g ref={drawer} transform={front(0.55, 42.5)}>
+            <Front y={42.5} handle />
+          </g>
+        </>
+      )}
+    </Drawing>
+  );
+}
+function Front({ y, handle }: { y: number; handle?: boolean }) {
+  return (
+    <>
+      <rect x="16" y={y} width="84" height="27" rx="3" className="sy-b" />
+      <path
+        className="sy-s"
+        d={`M17 ${y + 20}h82v4a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2Z`}
+      />
+      <rect x="16" y={y} width="84" height="27" rx="3" className="sy-o" />
+      {handle ? (
+        <path
+          className="sy-o"
+          d={`M47 ${y + 9}v3a4 4 0 0 0 4 4h14a4 4 0 0 0 4-4v-3`}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/* ---- no gym yet */
+const CARD =
+  'M29 40h72a6 6 0 0 1 6 6v66a6 6 0 0 1-6 6H29a6 6 0 0 1-6-6V46a6 6 0 0 1 6-6Z';
+/** The reader's own pass. They are on it; the gym's place is still empty. */
+export function Pass({
+  state,
+  lean = false,
+}: {
+  state: 'blank' | 'asking';
+  lean?: boolean;
+}) {
+  const still = useReducedMotionPref();
+  const turn = useMotionValue(0);
+  const ref = useAttr<SVGGElement>(
+    turn,
+    'transform',
+    (v) => `rotate(${v} 65 0)`,
+  );
+  const seen = useRef(false);
+  useEffect(() => {
+    if (still) return void turn.jump(0);
+    if (!seen.current) turn.jump(-13);
+    seen.current = true;
+    const go = animate(
+      turn,
+      lean && state === 'blank' ? 3.5 : 0,
+      lean ? PUSH : SWING,
+    );
+    return () => go.stop();
+  }, [lean, state, still, turn]);
+  return (
+    <Drawing
+      width={130}
+      height={122}
+      name="pass"
+      onTap={(side) => {
+        if (!still) animate(turn, 0, { ...SWING, velocity: side * -110 });
+      }}
+    >
+      {(tint) => (
+        <g ref={ref}>
+          <path className="sy-tube-i" d="M36 3 62 34M94 3 68 34" />
+          <path className="sy-tube-c" d="M36 3 62 34M94 3 68 34" />
+          <path className="sy-b sy-o" d="M59 28h12v12H59Z" />
+          <path className="sy-b" d={CARD} />
+          <path
+            className="sy-s"
+            d="M98 41h3a5 5 0 0 1 5 5v66a5 5 0 0 1-5 5H40c40-6 60-30 58-76Z"
+          />
+          <path className="sy-o" d={CARD} />
+          <path className="sy-ink" d="M58 47h14v3H58Z" />
+          <circle cx="45" cy="68" r="10" className="sy-s" />
+          <circle cx="45" cy="65" r="3.4" className="sy-ink" />
+          <path className="sy-ink" d="M39 74a6 5 0 0 1 12 0Z" />
+          <circle cx="45" cy="68" r="10" className="sy-o" />
+          <path className="sy-l" d="M63 64h26M63 72h14M82 72h3" />
+          <rect x="33" y="88" width="64" height="18" rx="4" className="sy-b" />
+          <rect
+            x="33"
+            y="88"
+            width="64"
+            height="18"
+            rx="4"
+            fill={tint}
+            className="sy-strip"
+            data-strip
+          />
+          <rect
+            x="33"
+            y="88"
+            width="64"
+            height="18"
+            rx="4"
+            className="sy-o sy-dash"
+            data-asking={state === 'asking' || undefined}
+          />
+        </g>
+      )}
+    </Drawing>
+  );
+}
+
+/* ---- nothing here yet, and nothing wrong */
+/** The ghost again, without the fours: it looks over a check-in nobody has filled in yet. */
+export function Peek() {
+  const still = useReducedMotionPref();
+  const y = useMotionValue(0);
+  const ref = useAttr<SVGImageElement>(
+    y,
+    'transform',
+    (v) => `translate(0 ${v})`,
+  );
+  const id = useId();
+  useEffect(() => {
+    if (still) return void y.jump(0);
+    y.jump(44);
+    const go = animate(y, 0, {
+      type: 'spring',
+      stiffness: 130,
+      damping: 12,
+      delay: 0.3,
+    });
+    return () => go.stop();
+  }, [still, y]);
+  return (
+    <Drawing
+      width={130}
+      height={126}
+      name="peek"
+      onTap={() => {
+        if (!still)
+          animate(y, [y.get(), 40, 40, 0], {
+            duration: 1.1,
+            times: [0, 0.16, 0.6, 1],
+            ease: ['easeOut', 'linear', [0.34, 1.4, 0.64, 1]],
+          });
+      }}
+    >
+      {(tint) => (
+        <>
+          <clipPath id={id}>
+            <rect x="0" y="-20" width="130" height="130" />
+          </clipPath>
+          <g clipPath={`url(#${id})`}>
+            <image
+              ref={ref}
+              href="/assets/ghost-404.png"
+              x="29"
+              y="0"
+              width="72"
+              height="89.4"
+            />
+          </g>
+          <path className="sy-b" d={BOARD} />
+          <path
+            className="sy-s"
+            d="M98 51h1a4 4 0 0 1 4 4v64a4 4 0 0 1-4 4H42c34-8 56-28 56-72Z"
+          />
+          <path className="sy-o" d={BOARD} />
+          <path className="sy-o" fill={tint} d="M54 45h22v10H54Z" />
+          {[66, 84, 102].map((v) => (
+            <rect
+              key={v}
+              x="38"
+              y={v}
+              width="10"
+              height="10"
+              rx="2.5"
+              className="sy-b sy-o"
+            />
+          ))}
+          <path className="sy-l" d="M56 71h26M87 71h4M56 89h18M56 107h30" />
+        </>
+      )}
+    </Drawing>
+  );
+}
+const BOARD =
+  'M31 50h68a5 5 0 0 1 5 5v64a5 5 0 0 1-5 5H31a5 5 0 0 1-5-5V55a5 5 0 0 1 5-5Z';

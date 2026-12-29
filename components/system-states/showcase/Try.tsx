@@ -11,8 +11,14 @@ import { Waiting } from '../../home/light/Waiting';
 import { OwnerFixtures } from '../../po/deck-showcase/OwnerFixtures';
 import type { OwnerCase } from '../../po/deck-showcase/ownerCases';
 import { useShellCopy } from '../../shell/wo/hooks';
-import { PartFailed, Slow, StateView, type Kind, type Lay } from '../StateView';
-import type { Look, Scene } from './SampleStates';
+import {
+  NothingYet,
+  PartFailed,
+  Slow,
+  StateView,
+  type Kind,
+} from '../StateView';
+import type { Scene } from './SampleStates';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -48,13 +54,11 @@ const KIND: Partial<Record<Scene, Kind>> = {
 
 /** Invented answers: the first try fails, the second brings the page. */
 export function Try({
-  look,
   scene,
   kind,
   base,
   children,
 }: {
-  look: Look;
   scene: Scene;
   kind: OwnerCase;
   base: string;
@@ -66,7 +70,7 @@ export function Try({
   );
   const tries = useRef(0);
   const router = useRouter();
-  const alone = scene === 'root' || scene === 'suspended' || scene === 'none';
+  const alone = ['root', 'crash', 'suspended', 'none'].includes(scene);
   const state = KIND[scene] ?? 'failed';
   const framed = (what: ReactNode) => (
     <OwnerFixtures kind={kind} base={base}>
@@ -95,6 +99,20 @@ export function Try({
         </section>
       </main>,
     );
+  if (scene === 'empty')
+    return framed(
+      <main className="sy-sample-part">
+        <h1>{locale === 'ar' ? 'المتابعات' : 'Check-ins'}</h1>
+        <NothingYet
+          title={locale === 'ar' ? 'مفيش متابعات لسه' : 'No check-ins yet'}
+          body={
+            locale === 'ar'
+              ? 'أول متابعة هتظهر هنا.'
+              : 'The first check-in will show here.'
+          }
+        />
+      </main>,
+    );
   if (now === 'waiting')
     return framed(
       <Then
@@ -110,12 +128,13 @@ export function Try({
   const view = (
     <StateView
       kind={state}
-      lay={look as Lay}
       alone={alone}
       client={state === 'lost' && !alone}
       name="Nile Strength Club Heliopolis"
       stopped="Nile Strength Club Maadi"
-      who={scene === 'root' ? undefined : 'Hossam El-Masry'}
+      who={
+        scene === 'root' || scene === 'crash' ? undefined : 'Hossam El-Masry'
+      }
       ask={async () => {
         await wait(navigator.onLine ? 1400 : 250);
         return navigator.onLine && ++tries.current > 1;
@@ -124,7 +143,9 @@ export function Try({
       onAct={() => setNow('page')}
       /* Go back and Home bring the sample Home; signing out only opens the real sign-in page. */
       onOther={() =>
-        alone && scene !== 'root' ? router.push('/login') : setNow('page')
+        scene === 'suspended' || scene === 'none'
+          ? router.push('/login')
+          : setNow('page')
       }
     />
   );

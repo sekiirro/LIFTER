@@ -1,4 +1,4 @@
-export const LOOKS = ['was', 'a', 'b', 'c'] as const;
+export const LOOKS = ['was', 'v2'] as const;
 export type Look = (typeof LOOKS)[number];
 export const SCENES = [
   'lost',
@@ -12,6 +12,7 @@ export const SCENES = [
   'part',
   'empty',
   'root',
+  'crash',
 ] as const;
 export type Scene = (typeof SCENES)[number];
 export { SampleStates } from './Sample';
