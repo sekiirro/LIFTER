@@ -341,7 +341,7 @@ export function Out({ m }: { m: Month }) {
                   <b className="gec-num">{x.count}</b>
                   <span>
                     {t.outWhy[x.why]}
-                    <ChevronDown size={17} aria-hidden />
+                    <ChevronDown size={18} aria-hidden />
                   </span>
                 </button>
                 <AnimatePresence initial={false}>

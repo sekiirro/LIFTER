@@ -44,7 +44,11 @@ export function Answer({ i, onNext }: { i: Item; onNext?: () => void }) {
             .map((a, k) => (
               <div key={k} data-long={long(a) || undefined}>
                 <dt>{a.label}</dt>
-                <dd dir="auto">{a.value}</dd>
+                {/* A bare number has no direction of its own: it stands under its question like everything else. */}
+                <dd dir={/\p{L}/u.test(a.value) ? 'auto' : undefined}>
+                  {a.value}
+                  {a.unit ? <small> {a.unit}</small> : null}
+                </dd>
               </div>
             ))}
         </dl>
@@ -60,6 +64,12 @@ function Review({ i, onNext }: { i: Item; onNext?: () => void }) {
   const act = acts[i.id] ?? 'idle';
   const settle = useSettle();
   const by = done[i.id];
+  /* Their next week takes the place of this one, so the count can stay as it was: said, not left to be wondered at. */
+  const another = work.groups.some((g) =>
+    g.items.some(
+      (x) => x.client === i.client && x.kind === 'checkin' && x.id !== i.id,
+    ),
+  );
   const scene =
     act === 'checking' || act === 'lost'
       ? 'lost'
@@ -81,7 +91,10 @@ function Review({ i, onNext }: { i: Item; onNext?: () => void }) {
               <i>
                 <Check size={18} strokeWidth={2.6} aria-hidden />
               </i>
-              <b>{whoDid(t, by, momentText(by.at, work.asOf, l))}</b>
+              <b>
+                {whoDid(t, by, momentText(by.at, work.asOf, l))}
+                {another ? <small>{t.another}</small> : null}
+              </b>
               {onNext ? (
                 <button type="button" className="gec-do" onClick={onNext}>
                   {t.nextOne}
@@ -101,7 +114,7 @@ function Review({ i, onNext }: { i: Item; onNext?: () => void }) {
                 onClick={() => act === 'lost' && check(i)}
               >
                 <RotateCw
-                  size={17}
+                  size={18}
                   aria-hidden
                   data-spin={act === 'checking' || undefined}
                 />
@@ -130,7 +143,7 @@ function Review({ i, onNext }: { i: Item; onNext?: () => void }) {
                 onClick={() => act !== 'busy' && review(i)}
               >
                 {act === 'busy' ? (
-                  <RotateCw size={17} aria-hidden data-spin="" />
+                  <RotateCw size={18} aria-hidden data-spin="" />
                 ) : (
                   <Check size={18} strokeWidth={2.6} aria-hidden />
                 )}

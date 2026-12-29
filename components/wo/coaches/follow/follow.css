@@ -141,7 +141,7 @@
   gap: 8px;
   inline-size: 100%;
   min-block-size: 48px;
-  padding: 5px 12px;
+  padding: 4px 12px;
   border-radius: var(--radius-2xl);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -269,7 +269,7 @@
 .gla-past em {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin-inline-start: 6px;
   color: var(--sys-red-text);
   font-style: normal;
@@ -387,7 +387,7 @@
   margin-inline: -12px;
   padding: 8px 12px;
   overflow-x: auto;
-  background: color-mix(in srgb, var(--label) 4%, var(--bg-grouped));
+  background: var(--workspace-canvas);
   scrollbar-width: none;
 }
 .gla-heads[data-many] button {
@@ -395,9 +395,9 @@
   flex: 1 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   min-block-size: 52px;
-  padding-inline: 7px 11px;
+  padding-inline: 8px 12px;
   border-radius: var(--radius-capsule);
   font: var(--t-link);
 }
@@ -409,6 +409,32 @@
   .gla-heads[data-many] button:hover {
     background: var(--quiet);
   }
+}
+.gla-heads[data-many] {
+  --a: 0px;
+  --z: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--a),
+    #000 calc(100% - var(--z)),
+    transparent
+  );
+}
+.gla-heads[data-many]:dir(rtl) {
+  mask-image: linear-gradient(
+    to left,
+    transparent,
+    #000 var(--a),
+    #000 calc(100% - var(--z)),
+    transparent
+  );
+}
+.gla-heads[data-before] {
+  --a: 72px;
+}
+.gla-heads[data-after] {
+  --z: 72px;
 }
 .gla-heads button[data-late] > span {
   color: var(--gym-text);
@@ -461,7 +487,7 @@
     margin-inline: -16px;
     padding: 6px 12px;
     overflow-x: auto;
-    background: color-mix(in srgb, var(--label) 4%, var(--bg-grouped));
+    background: var(--workspace-canvas);
     scrollbar-width: none;
   }
   .gla-heads button {

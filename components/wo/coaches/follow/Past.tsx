@@ -59,7 +59,7 @@ export function Past({ g }: { g: Group }) {
             {t.notTaken(rejected)}
           </em>
         ) : null}
-        <ChevronDown size={17} aria-hidden />
+        <ChevronDown size={18} aria-hidden />
       </button>
       <AnimatePresence initial={false}>
         {open && (list || lost) ? (

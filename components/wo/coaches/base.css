@@ -286,6 +286,10 @@ a.gec-link,
   background: var(--gym-wash-strong);
   color: var(--gym-text);
 }
+.gec-receipt b > small {
+  display: block;
+  white-space: normal;
+}
 .gec-receipt .gec-do {
   margin-inline-start: auto;
 }

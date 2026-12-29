@@ -14,6 +14,7 @@ import { LOCALE_COOKIE, parseLocale } from '../design/preferences';
 import { getMessages } from '../i18n';
 import { getPackageInstallmentReport } from '../packages/reporting';
 import { readRegistrationApprovalQueue } from '../registration-approval/read';
+import { readStaffDisplayNames } from '../staff/display-names';
 import { cachedWorkspaceCheck } from '../route-gate/cached-reads';
 import { createSessionClient } from '../supabase/server';
 import { addCairoDays, cairoDateAt } from '../time/cairo-calendar';
@@ -254,4 +255,53 @@ export async function loadPriority(
       (source) => source === null,
     ),
   };
+}
+
+export async function loadTeam(workspace: string) {
+  const client = await createSessionClient();
+  if (!client) return null;
+  const today = cairoDateAt(new Date());
+  const [roster, checkins] = await Promise.all([
+    client.rpc('f3_workspace_owner_roster', { p_workspace_id: workspace }),
+    loadCheckins(workspace, today),
+  ]);
+  if (roster.error || !Array.isArray(roster.data)) return null;
+  const members = roster.data as { user_id: string; role: string }[];
+  const trainers = [
+    ...new Set(
+      members
+        .filter(({ role }) => role === 'trainer')
+        .map(({ user_id }) => user_id),
+    ),
+  ];
+  const names = await readStaffDisplayNames(client, trainers);
+  const workload = await Promise.all(
+    trainers.map(async (id) => {
+      const assignments = await client
+        .from('client_trainer_assignments')
+        .select('client_id', { count: 'exact', head: true })
+        .eq('workspace_id', workspace)
+        .eq('trainer_user_id', id)
+        .is('ended_at', null);
+      const open = checkins?.filter(
+        (row) =>
+          row.responsible_trainer_id === id && row.form_status === 'Submitted',
+      );
+      return {
+        id,
+        name: names[id] ?? null,
+        assignments: assignments.error ? null : assignments.count,
+        pending:
+          open?.filter((row) => row.followup_status === 'Pending').length ??
+          null,
+        overdue:
+          open?.filter((row) => row.followup_status === 'Late').length ?? null,
+      };
+    }),
+  );
+  return workload.sort(
+    (a, b) =>
+      (b.overdue ?? -1) - (a.overdue ?? -1) ||
+      (a.name ?? a.id).localeCompare(b.name ?? b.id),
+  );
 }

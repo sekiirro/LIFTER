@@ -10,6 +10,7 @@ import { pageKeyAllowed, tellPageKeys } from '../../po/deck/pageKeys';
 import { useDeckPage } from '../../po/deck/context';
 import { figureFor } from '../../po/people/figure';
 import { Peep } from '../../po/people/Peep';
+import { bringPeople } from './people';
 import { wordsFor } from './words';
 
 export const useWords = () => {
@@ -40,6 +41,7 @@ export function Head({
   children?: ReactNode;
   side?: ReactNode;
 }) {
+  bringPeople();
   return (
     <header className="gec-head">
       <span className="gec-mark" aria-hidden>
@@ -70,7 +72,7 @@ export function Again({
       aria-disabled={busy}
       onClick={() => busy || onAgain()}
     >
-      <RotateCw size={17} aria-hidden data-spin={busy || undefined} />
+      <RotateCw size={18} aria-hidden data-spin={busy || undefined} />
       {busy ? t.trying : t.again}
     </button>
   );

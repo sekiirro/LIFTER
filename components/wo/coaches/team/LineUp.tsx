@@ -352,7 +352,7 @@ function Oldest({
             {more.state === 'busy' ? (
               <RotateCw size={16} aria-hidden data-spin="" />
             ) : (
-              <ChevronDown size={17} aria-hidden />
+              <ChevronDown size={18} aria-hidden />
             )}
           </button>
         ) : null}

@@ -255,6 +255,25 @@ export function Lanes() {
         behavior: smooth(),
       });
   }, [view]);
+  /* More faces than fit: the side they go on to fades out. */
+  const [beyond, setBeyond] = useState<[boolean, boolean]>([false, false]);
+  const edges = useCallback(() => {
+    const el = strip.current;
+    if (!el) return;
+    const past = Math.abs(el.scrollLeft);
+    const before = past > 4;
+    const after = past + el.clientWidth < el.scrollWidth - 4;
+    setBeyond((b) => (b[0] === before && b[1] === after ? b : [before, after]));
+  }, []);
+  const faces = found.length;
+  useLayoutEffect(() => {
+    const el = strip.current;
+    if (!el) return;
+    edges();
+    const o = new ResizeObserver(edges);
+    o.observe(el);
+    return () => o.disconnect();
+  }, [edges, faces]);
   const jump = (id: string) => {
     setShown(id);
     note(id, null);
@@ -359,6 +378,9 @@ export function Lanes() {
             ref={strip}
             className="gla-heads"
             data-many={many || undefined}
+            data-before={beyond[0] || undefined}
+            data-after={beyond[1] || undefined}
+            onScroll={edges}
             aria-label={t.jump}
           >
             {found.map((id) => {
@@ -626,7 +648,7 @@ function Lane({
           {more.state === 'busy' ? (
             <RotateCw size={16} aria-hidden data-spin="" />
           ) : (
-            <ChevronDown size={17} aria-hidden />
+            <ChevronDown size={18} aria-hidden />
           )}
         </button>
       ) : null}

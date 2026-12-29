@@ -5,6 +5,7 @@ import { isMonth, monthFrom } from '../../lib/leaderboard/month';
 import { parseLook } from '../../lib/platform-owner/look';
 import { countOf, NONE, reviewedFrom, workFrom } from '../../lib/team/work';
 import peeps from '../../components/po/people/peeps.json';
+import { labelledAnswers } from '../../lib/workforce/checkin-answers';
 import { joined } from '../../components/wo/coaches/store';
 import { whoDid, wordsFor } from '../../components/wo/coaches/words';
 
@@ -129,6 +130,38 @@ describe('what waits with the coaches', () => {
       ],
     });
     expect(past![0]).toMatchObject({ state: 'rejected', reason: 'Short' });
+  });
+});
+
+describe('what a client wrote', () => {
+  it('keeps the form’s own unit beside an answer, and none beside a question without one', () => {
+    const questions = [
+      {
+        id: 'w',
+        label: { ar: 'الوزن', en: 'Weight' },
+        unit: { ar: 'كجم', en: 'kg' },
+      },
+      {
+        id: 'h',
+        label: { ar: 'الوسط', en: 'Waist' },
+        unit: { ar: 'سم', en: 'cm' },
+      },
+      { id: 'n', label: { ar: 'النوم', en: 'Sleep' } },
+    ];
+    expect(labelledAnswers({ w: 63.3, n: 7 }, { questions }, 'ar')).toEqual([
+      { label: 'الوزن', value: '63.3', unit: 'كجم' },
+      { label: 'الوسط', value: '' },
+      { label: 'النوم', value: '7' },
+    ]);
+    /* Whoever shows only label and value reads what they read before the unit was told. */
+    const plain = questions.map(({ id, label }) => ({ id, label }));
+    const old = labelledAnswers({ w: 63.3, n: 7 }, { questions: plain }, 'ar');
+    expect(
+      labelledAnswers({ w: 63.3, n: 7 }, { questions }, 'ar').map((x) => ({
+        label: x.label,
+        value: x.value,
+      })),
+    ).toEqual(old);
   });
 });
 

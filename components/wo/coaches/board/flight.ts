@@ -44,6 +44,9 @@ export function useFlight() {
         /* Over whoever stands between the two, never through them. */
         const lift = Math.sin(Math.PI * e) * 160;
         const foot = a.bottom + (b.bottom - a.bottom) * e - base.top - lift;
+        /* Round like the face in the row at that end, whole at the stage's; the cut edge is never seen in the air. */
+        const k = lit ? 1 - e : e;
+        el.style.clipPath = `inset(${-20 * (1 - k)}% ${-12 * (1 - k)}% ${26 * k}% round ${50 * k}%)`;
         el.style.transform = `translate(${x}px, ${foot}px) translateY(-100%) scale(${s})`;
         if (p < 1) frame = requestAnimationFrame(step);
         else stop();

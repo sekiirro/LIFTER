@@ -29,7 +29,7 @@ import { useDeckPage } from '../../po/deck/context';
 import { Failed } from './kit';
 import { wordsFor, type Words } from './words';
 
-export type Line = { label: string; value: string };
+export type Line = { label: string; value: string; unit?: string };
 export type WorkPort = {
   work: (q: { search?: string; item?: string }) => Promise<Work | null>;
   /** The next ones after the last that is here. */

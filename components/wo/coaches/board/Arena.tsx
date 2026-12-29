@@ -9,6 +9,7 @@ import { ArrowRight, ChevronRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Month, Row } from '../../../../lib/leaderboard/month';
+import { useParts } from '../../../po/people/Peep';
 import { smooth, useKeys, useSettle, useWords } from '../kit';
 import { useFlight } from './flight';
 import { Out, Rail, RULE_ICON, Top } from './parts';
@@ -345,6 +346,14 @@ function Floor({
     o.observe(el);
     return () => o.disconnect();
   }, []);
+  /* The blocks wait for the people who come up behind them, but not for long. */
+  const people = !!useParts();
+  const [late, setLate] = useState(false);
+  const here = people || late;
+  useEffect(() => {
+    const x = setTimeout(() => setLate(true), 900);
+    return () => clearTimeout(x);
+  }, []);
   const [fresh, setFresh] = useState(() => !seen.has(id) && at < 0);
   const [month, setMonth] = useState(id);
   const [won, setWon] = useState(!fresh);
@@ -362,6 +371,7 @@ function Floor({
   /** The other two are pleased for whoever came first, for a moment. */
   const [joy, setJoy] = useState(false);
   useEffect(() => {
+    if (!here) return;
     const first = !seen.has(id);
     seen.add(id);
     /* The first place has its own moment, once: they land last, and only then does the arm go up and the light open. */
@@ -375,7 +385,7 @@ function Floor({
       clearTimeout(rest);
       setJoy(false);
     };
-  }, [id]);
+  }, [here, id]);
   /* Equal results stand level for a moment, then what decided lifts one of them a step. Pressing again shows it again. */
   const tieBelow = at >= 0 && rows[at]!.how && rows[at]!.how !== 'score';
   const tieAbove = at > 0 && rows[at - 1]!.how && rows[at - 1]!.how !== 'score';
@@ -416,7 +426,7 @@ function Floor({
         <p className="gar-hint">{t.askHint}</p>
       ) : null}
       {children}
-      {size ? (
+      {size && here ? (
         <AnimatePresence initial={fresh}>
           {spots.map((s) => {
             const { row, part } = s;
