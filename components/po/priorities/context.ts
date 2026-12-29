@@ -57,7 +57,12 @@ export type Priorities = {
   /** Somebody goes to a record from here. The place is kept for the way back. */
   leave?: (item: Item, person: { id: string; name: string }) => void;
   /** Where the reader stood before a record took them away. */
-  back?: { key: string; id?: string } | null;
+  back?: {
+    key: string;
+    id?: string;
+    /** Who was settled there meanwhile, while others still wait in the same row. */
+    settled?: string;
+  } | null;
   /** Finds a person in everything that waits. Left out where there is nothing to find. */
   find?: { text: string; set: (text: string) => void; busy: boolean };
 };

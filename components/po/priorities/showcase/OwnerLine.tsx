@@ -47,6 +47,7 @@ function Board({
       ? {
           key: row.key,
           id: (same ?? list[Math.min(stood.at, list.length - 1)])?.id,
+          settled: stood && !same ? stood.name : undefined,
         }
       : null;
     return {
@@ -63,7 +64,8 @@ function Board({
     kept(ws).stood = null;
   }, [ws]);
   const [last, setLast] = useState<Priorities['last']>(() => {
-    const { gone } = sample;
+    /* The whole row is done: there is no card left to say it in. */
+    const gone = sample.back ? null : sample.gone;
     const item = gone && sample.was.find((i) => i.key === gone.key);
     return item
       ? { id: 1, item, n: 1, says: ownerWords(locale).settled(gone.name) }
@@ -151,8 +153,4 @@ function without(i: Item, done: ReadonlySet<string>): Item[] {
 }
 
 const peopleOf = (i: Item): readonly { id: string; name: string }[] =>
-  'rows' in i
-    ? i.rows
-    : 'people' in i && i.kind !== 'smaller'
-      ? i.people
-      : [];
+  'rows' in i ? i.rows : 'people' in i && i.kind !== 'smaller' ? i.people : [];

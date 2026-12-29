@@ -4,7 +4,7 @@
  * What opens for a workspace owner. Each kind answers the owner's question about it: who has waited, what is missing, what
  * was asked, when it ends. Nothing is settled here; every line opens its exact record.
  */
-import { ArrowRight, Check, Circle } from 'lucide-react';
+import { ArrowRight, Check, Circle, CircleCheck } from 'lucide-react';
 import Link from 'next/link';
 import {
   createContext,
@@ -72,8 +72,14 @@ function Line({
   const here = back?.key === item.key && back.id === p.id;
   useEffect(() => {
     if (!here) return;
-    link.current?.focus({ preventScroll: true });
-    link.current?.scrollIntoView({ block: 'nearest' });
+    const el = link.current;
+    const box = el?.closest<HTMLElement>('.ln-scroll');
+    if (!el || !box) return;
+    el.focus({ preventScroll: true });
+    /* Only the list may move. scrollIntoView would also push the sheet itself, which is still on its way up. */
+    const y = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    if (y < 0 || y > box.clientHeight - el.offsetHeight)
+      box.scrollTop += y - (box.clientHeight - el.offsetHeight) / 2;
   }, [here]);
   return (
     <li data-flip>
@@ -243,6 +249,7 @@ function Work({ item }: { item: Extract<Item, { people: Person[] }> }) {
   };
   return (
     <Frame foot={<Foot item={item} first={item.people[0]} />}>
+      <Settled item={item} />
       {item.kind === 'unsent' ? (
         <p className="ln-says" data-flip>
           {w.unsentWhy}
@@ -363,6 +370,7 @@ function Money({
         />
       }
     >
+      <Settled item={item} />
       <List of={rows} n={countOf(item)}>
         {(r) => (
           <Line
@@ -410,6 +418,7 @@ function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
   const n = day ? (item.days.find((d) => d.day === day)?.n ?? 0) : item.n;
   return (
     <Frame foot={<Foot item={item} first={people[0]} />}>
+      <Settled item={item} />
       {look === 'a' ? (
         <div
           className="ln-week"
@@ -499,6 +508,19 @@ function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
         )}
       </List>
     </Frame>
+  );
+}
+
+/** Somebody settled the one they came from: said where they stand now. */
+function Settled({ item }: { item: Item }) {
+  const { w } = useWords();
+  const { back } = usePriorities();
+  if (back?.key !== item.key || !back.settled) return null;
+  return (
+    <p className="ln-note ln-well" role="status">
+      <CircleCheck size={18} aria-hidden />
+      <bdi>{w.settled(back.settled)}</bdi>
+    </p>
   );
 }
 

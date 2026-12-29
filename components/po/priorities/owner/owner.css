@@ -357,3 +357,11 @@
   background: var(--sys-red-text);
   box-shadow: none;
 }
+
+.ln-note.ln-well {
+  background: color-mix(in srgb, var(--sys-green-text) 10%, transparent);
+  color: var(--label);
+}
+.ln-note.ln-well > svg {
+  color: var(--sys-green-text);
+}
