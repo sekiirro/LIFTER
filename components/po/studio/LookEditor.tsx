@@ -495,19 +495,25 @@ export function LookEditor() {
       const from = (
         over?.matches('.st-seg') ? over : pressed
       ).getBoundingClientRect();
-      const under =
-        from.top -
-        10 -
-        (getComputedStyle(stage).position === 'sticky'
-          ? stage.getBoundingClientRect().bottom
-          : 60);
+      const at = stage.getBoundingClientRect();
+      const held = getComputedStyle(stage);
+      const sticks = held.position === 'sticky';
+      const under = from.top - 10 - (sticks ? at.bottom : 60);
+      /* Until it sticks, the picture goes up together with what is below it. */
+      const free = sticks
+        ? Math.max(0, at.top - parseFloat(held.insetBlockStart))
+        : 0;
       const swatches = pressed.querySelector('.st-swatches') ?? pressed;
       const past =
         swatches.getBoundingClientRect().bottom +
         12 -
         dock.getBoundingClientRect().top;
       const by =
-        under < 0 ? under : past > 0 ? Math.min(past, Math.max(0, under)) : 0;
+        under < 0
+          ? under
+          : past > 0
+            ? Math.min(past, Math.max(0, under) + free)
+            : 0;
       if (by)
         window.scrollBy({
           top: by,
