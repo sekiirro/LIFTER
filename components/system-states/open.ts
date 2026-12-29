@@ -109,10 +109,18 @@ export function open({ way, box, art, host }: Opening) {
     [{ clipPath: from }, { clipPath: till }],
     { duration: MS, easing: EASE },
   );
-  /* One clock: the edge of the page and the edge of the mark are the same edge. */
-  const now = document.timeline.currentTime;
-  for (const a of [show, ...frame.getAnimations({ subtree: true })])
-    if (!(a instanceof CSSTransition)) a.startTime = now;
+  /* One clock, and it starts when the page has been painted once: building it takes the time it takes, and nothing of
+     the movement is lost to that. Until then the page is already in the opening. */
+  const all = [show, ...frame.getAnimations({ subtree: true })].filter(
+    (a) => !(a instanceof CSSTransition),
+  );
+  for (const a of all) a.pause();
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      const now = document.timeline.currentTime;
+      for (const a of all) a.startTime = now;
+    }),
+  );
   const end = () => frame.remove();
   show.finished.then(end, end);
 }
