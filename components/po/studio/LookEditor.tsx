@@ -482,47 +482,46 @@ export function LookEditor() {
       return;
     }
     if (!compact || !changing) return;
-    const t = window.setTimeout(() => {
-      const look = document.querySelector('.st-look');
-      const stage = look?.querySelector('.st-look-stage');
-      if (!look || !stage) return;
-      const pressed = document.activeElement?.closest(
-        '.st-look-side > :is(section, fieldset)',
-      );
-      const dock = look.querySelector('.st-dock');
-      if (!pressed || !dock) return;
-      const over = pressed.previousElementSibling;
-      const from = (
-        over?.matches('.st-seg') ? over : pressed
-      ).getBoundingClientRect();
-      const at = stage.getBoundingClientRect();
-      const held = getComputedStyle(stage);
-      const sticks = held.position === 'sticky';
-      const under = from.top - 10 - (sticks ? at.bottom : 60);
-      /* Until it sticks, the picture goes up together with what is below it. */
-      const free = sticks
-        ? Math.max(0, at.top - parseFloat(held.insetBlockStart))
-        : 0;
-      const swatches = pressed.querySelector('.st-swatches') ?? pressed;
-      const past =
-        swatches.getBoundingClientRect().bottom +
-        12 -
-        dock.getBoundingClientRect().top;
-      const by =
-        under < 0
-          ? under
-          : past > 0
-            ? Math.min(past, Math.max(0, under) + free)
-            : 0;
-      if (by)
-        window.scrollBy({
-          top: by,
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
-            ? 'auto'
-            : 'smooth',
-        });
-    }, 300);
-    return () => window.clearTimeout(t);
+    const look = document.querySelector('.st-look');
+    const stage = look?.querySelector('.st-look-stage');
+    const dock = look?.querySelector<HTMLElement>('.st-dock');
+    /* A finger does not leave the focus on a button in every browser: then it is the first part of the list. */
+    const parts = '.st-look-side > :is(section, fieldset)';
+    const pressed =
+      document.activeElement?.closest(parts) ?? look?.querySelector(parts);
+    if (!stage || !dock || !pressed) return;
+    const over = pressed.previousElementSibling;
+    const from = (
+      over?.matches('.st-seg') ? over : pressed
+    ).getBoundingClientRect();
+    const at = stage.getBoundingClientRect();
+    const held = getComputedStyle(stage);
+    const sticks = held.position === 'sticky';
+    const under = from.top - 10 - (sticks ? at.bottom : 60);
+    /* Until it sticks, the picture goes up together with what is below it. */
+    const free = sticks
+      ? Math.max(0, at.top - parseFloat(held.insetBlockStart))
+      : 0;
+    const swatches = pressed.querySelector('.st-swatches') ?? pressed;
+    /* Where the bar will stand, not where it is on its way up: the page moves together with it. */
+    const bar =
+      window.innerHeight -
+      parseFloat(getComputedStyle(dock).insetBlockEnd) -
+      dock.offsetHeight;
+    const past = swatches.getBoundingClientRect().bottom + 12 - bar;
+    const by =
+      under < 0
+        ? under
+        : past > 0
+          ? Math.min(past, Math.max(0, under) + free)
+          : 0;
+    if (by)
+      window.scrollBy({
+        top: by,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'auto'
+          : 'smooth',
+      });
   }, [compact, changing]);
   const asking = clash.length > 0;
   useEffect(() => {
