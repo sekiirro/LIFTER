@@ -3,19 +3,23 @@ import { cubicBezier } from 'framer-motion';
 /**
  * The page is there again. It stands ready and usable from its first frame; what was here before lies over it as a copy
  * and gives way. The door rolls up and there is light behind it (or the pass's empty place is filled); then one goes in:
- * the copy comes nearer, round the door, and is gone. The page itself is never moved, cut or shown in small.
+ * the copy comes nearer, round the door, and is gone. Only then does its ground clear, so no part of the drawing ever lies
+ * over the page. The page itself is never moved, cut or shown in small.
  */
 const ROLL = cubicBezier(0.4, 0, 0.2, 1);
 const NEAR = cubicBezier(0.5, 0, 0.3, 1);
 
 export type Way = 'door' | 'strip' | 'plain';
-const MS: Record<Way, number> = { door: 880, strip: 700, plain: 200 };
+const MS: Record<Way, number> = { door: 800, strip: 720, plain: 240 };
+/** Up to here the old state is still being looked at; from here on it is gone and its ground gives way to the page. */
+const GONE: Record<Way, number> = { door: 0.62, strip: 0.6, plain: 0.42 };
 const HOLE = { door: '[data-inside]', strip: '[data-strip]' } as const;
 export type Opening = {
   way: Way;
   copy: HTMLElement;
   box: DOMRect;
   hole: DOMRect | null;
+  ground: string;
 };
 
 const ground = (from: Element | null) => {
@@ -54,12 +58,16 @@ export function takeOpening(
   Object.assign(copy.style, {
     width: `${box.width}px`,
     height: `${box.height}px`,
-    background: ground(page),
+    background: 'none',
   });
-  return { way, copy, box, hole };
+  return { way, copy, box, hole, ground: ground(page) };
 }
 
-export function open({ way, copy, box, hole }: Opening) {
+/** `stay`: the page itself is being fetched anew. The old state leaves, and its ground stands until then. */
+export function open(
+  { way, copy, box, hole, ground: colour }: Opening,
+  stay = false,
+) {
   /* It comes nearer only inside its own place: the menu beside it is never covered. */
   const frame = document.createElement('div');
   frame.className = 'sy-leaving-frame';
@@ -69,8 +77,12 @@ export function open({ way, copy, box, hole }: Opening) {
     width: `${box.width}px`,
     height: `${box.height}px`,
   });
-  frame.append(copy);
+  const floor = document.createElement('i');
+  floor.style.background = colour;
+  frame.append(floor, copy);
   document.documentElement.append(frame);
+  /* Kept by the browser and shown again on Back: the page is itself then, without this over it. */
+  if (stay) addEventListener('pageshow', () => frame.remove(), { once: true });
   const roll = copy.querySelector<SVGGElement>(
     `${copy.dataset.through ?? ''} [data-roll]`.trim(),
   );
@@ -85,33 +97,34 @@ export function open({ way, copy, box, hole }: Opening) {
     Math.min(1, Math.max(0, (t - a) / (b - a)));
   if (hole)
     copy.style.transformOrigin = `${hole.left + hole.width / 2 - box.left}px ${hole.top + hole.height / 2 - box.top}px`;
-  const words = [
+  const beside = [
     ...copy.querySelectorAll<HTMLElement | SVGElement>(
       '.sy-stack > :not(.sy-art), .sy-top, [data-shut], [data-shut] ~ .sy-o',
     ),
   ];
   const strip =
     way === 'strip' ? copy.querySelector<SVGElement>(HOLE.strip) : null;
+  const gone = GONE[way];
   const at = (t: number) => {
-    if (!hole) return void (copy.style.opacity = String(1 - t));
-    const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.5))) : 0;
+    /* First everything that was here leaves, then the page shows. The two are never seen together. */
+    floor.style.opacity = String(1 - ROLL(part(t, gone, 1)));
+    if (!hole) return void (copy.style.opacity = String(1 - part(t, 0, gone)));
+    const rolled = way === 'door' ? mix(from, full, ROLL(part(t, 0, 0.44))) : 0;
     roll?.setAttribute('transform', `translate(0 ${-rolled})`);
-    if (strip) strip.style.opacity = String(ROLL(part(t, 0, 0.34)));
-    const said = String(1 - part(t, 0.18, 0.4));
-    for (const x of words) x.style.opacity = said;
-    const p = part(t, 0.36, 1);
-    copy.style.transform = `scale(${1 + 2.6 * NEAR(p)})`;
-    copy.style.opacity = String(1 - ROLL(part(p, 0.04, 0.7)));
+    if (strip) strip.style.opacity = String(ROLL(part(t, 0, 0.3)));
+    for (const x of beside) x.style.opacity = String(1 - part(t, 0.14, 0.36));
+    copy.style.transform = `scale(${1 + 1.5 * NEAR(part(t, 0.32, gone + 0.08))})`;
+    copy.style.opacity = String(1 - part(t, 0.42, gone));
   };
   at(0);
   /* Building the page takes the time it takes. The movement begins with the first frame after that. */
   let began = 0;
   const step = (now: number) => {
     began ||= now;
-    const t = Math.min(1, (now - began) / MS[way]);
+    const t = Math.min(stay ? gone : 1, (now - began) / MS[way]);
     at(t);
-    if (t < 1) return void requestAnimationFrame(step);
-    frame.remove();
+    if (t < (stay ? gone : 1)) return void requestAnimationFrame(step);
+    if (!stay) frame.remove();
   };
   requestAnimationFrame(() => requestAnimationFrame(step));
 }

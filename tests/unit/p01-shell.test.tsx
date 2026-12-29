@@ -38,7 +38,7 @@ import {
   GhostNotFound,
   PermissionDenied,
 } from '../../components/shell/wo/states';
-import { s91ShellAr } from '../../lib/i18n/messages/s91-shell.ar';
+import { stateWords } from '../../components/system-states/words';
 import { searchClientsForPaletteAction } from '../../app/(app)/shell-actions';
 
 const ws = 'f8fc82f2-1d99-44a9-a4a6-a75047018adb';
@@ -50,8 +50,8 @@ describe('P01 shell states (ERR-01, ERR-02)', () => {
     const error = renderToStaticMarkup(<FetchError retry={() => {}} />);
     expect(new Set([notFound, denied, error]).size).toBe(3);
     expect(notFound).toContain('ghost-404.png');
-    expect(denied).not.toContain(s91ShellAr.errorRetry);
-    expect(error).toContain(s91ShellAr.errorRetry);
+    expect(denied).not.toContain(stateWords.ar.failed.act);
+    expect(error).toContain(stateWords.ar.failed.act);
     expect(error).toContain('role="alert"');
   });
 });

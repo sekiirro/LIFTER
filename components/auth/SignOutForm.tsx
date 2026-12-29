@@ -29,6 +29,36 @@ export const clearPendingClientNotes = () => {
   depart();
 };
 
+/** The steps of signing out, one and the same for every button that does it. */
+export function useSignOut() {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const [failed, setFailed] = useState(false);
+  const { ask, question } = useSignOutQuestion();
+
+  const go = () =>
+    startTransition(async () => {
+      try {
+        if (!(await signOut())) {
+          setFailed(true);
+          return;
+        }
+        clearPendingClientNotes();
+        clearAllPaletteRecents();
+        router.replace('/login');
+      } catch {
+        // Keep the pending note recovery when sign-out cannot be confirmed.
+        setFailed(true);
+      }
+    });
+  const leave = () => {
+    if (pending) return;
+    setFailed(false);
+    ask(go);
+  };
+  return { leave, pending, failed, question };
+}
+
 export function SignOutForm({
   label,
   failureLabel,
@@ -49,33 +79,13 @@ export function SignOutForm({
   /** Render the real control in a sample without submitting or signing out. */
   preview?: boolean;
 }) {
-  const router = useRouter();
-  const [pending, startTransition] = useTransition();
-  const [failed, setFailed] = useState(false);
-  const { ask, question } = useSignOutQuestion();
+  const { leave, pending, failed, question } = useSignOut();
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (preview) return;
-    if (pending) return;
-    setFailed(false);
-    ask(go);
+    leave();
   };
-  const go = () =>
-    startTransition(async () => {
-      try {
-        if (!(await signOut())) {
-          setFailed(true);
-          return;
-        }
-        clearPendingClientNotes();
-        clearAllPaletteRecents();
-        router.replace('/login');
-      } catch {
-        // Keep the pending note recovery when sign-out cannot be confirmed.
-        setFailed(true);
-      }
-    });
 
   return (
     <form onSubmit={submit}>

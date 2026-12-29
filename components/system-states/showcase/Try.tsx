@@ -18,6 +18,7 @@ import {
   StateView,
   type Kind,
 } from '../StateView';
+import { stateWords } from '../words';
 import type { Scene } from './SampleStates';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -172,6 +173,11 @@ export function Try({
       kind={state}
       alone={alone}
       client={state === 'lost' && !alone}
+      said={
+        scene === 'root'
+          ? { act: stateWords[locale].home, other: null }
+          : undefined
+      }
       name="Nile Strength Club Heliopolis"
       stopped="Nile Strength Club Maadi"
       who={

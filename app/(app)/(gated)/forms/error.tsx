@@ -9,11 +9,5 @@ export default function FormsError(props: {
   reset?: () => void;
 }) {
   const { m } = useShellCopy();
-  return (
-    <RouteError
-      {...props}
-      title={m['s93.fm.loadFailedTitle']}
-      retryLabel={m['states.retry']}
-    />
-  );
+  return <RouteError {...props} title={m['s93.fm.loadFailedTitle']} />;
 }

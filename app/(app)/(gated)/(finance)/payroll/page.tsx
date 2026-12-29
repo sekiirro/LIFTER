@@ -5,23 +5,34 @@ import {
   LOCALE_COOKIE,
   parseLocale,
 } from '../../../../../lib/design/preferences';
-import { getMessages } from '../../../../../lib/i18n/index';
+import { stateWords } from '../../../../../components/system-states/words';
 
 /** Salaries are the platform owner's, and the layout draws them. Nobody else gets anything here, and nothing is read for them. */
 export default async function PayrollPage() {
   const actor = await requireActor();
   if (actor.role === 'platform_owner') return null;
   const locale = parseLocale((await cookies()).get(LOCALE_COOKIE)?.value);
+  const owner = actor.role === 'workspace_owner';
+  const { title, body, act, other } =
+    stateWords[locale][owner ? 'denied' : 'closed'];
   return (
-    <main
-      className="mx-auto grid w-full max-w-5xl gap-4 px-4 pt-6 sm:px-6"
+    <div
       lang={locale}
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
       data-testid="payroll-denied"
     >
       <PermissionDenied
-        title={getMessages(locale)['workforce.payroll.review.denied']}
+        title={title}
+        body={body}
+        links={
+          owner
+            ? [
+                { href: '/team', label: act },
+                { href: '/', label: other! },
+              ]
+            : undefined
+        }
       />
-    </main>
+    </div>
   );
 }

@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Page from '../../app/(app)/(gated)/clients/[clientId]/page';
 import ErrorPage from '../../app/(app)/(gated)/clients/[clientId]/error';
-import { getMessages } from '../../lib/i18n';
+import { stateWords } from '../../components/system-states/words';
 
 const mocks = vi.hoisted(() => ({
   actor: vi.fn(),
@@ -24,7 +24,12 @@ vi.mock('../../lib/supabase/server', () => ({
 vi.mock('../../lib/client-notes/service', () => ({
   readClientNotes: vi.fn(),
 }));
-vi.mock('next/navigation', () => ({ notFound: mocks.notFound }));
+vi.mock('next/navigation', () => ({
+  notFound: mocks.notFound,
+  usePathname: () => '/clients/x',
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 const clientId = '33333333-3333-4333-8333-333333333333';
 
@@ -61,16 +66,15 @@ describe('Client Details context availability', () => {
   });
 
   it('renders only the approved generic recovery copy for RPC failures', () => {
-    const messages = getMessages('ar');
     const html = renderToStaticMarkup(
       createElement(ErrorPage, {
         error: new Error('private database detail'),
         reset: vi.fn(),
       }),
     );
-    expect(html).toContain(messages['states.error.title']);
-    expect(html).toContain(messages['states.error.description']);
-    expect(html).toContain(messages['states.retry']);
+    expect(html).toContain(stateWords.ar.failed.title);
+    expect(html).toContain(stateWords.ar.failed.body);
+    expect(html).toContain(stateWords.ar.failed.act);
     expect(html).not.toContain('private database detail');
   });
 });

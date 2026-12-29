@@ -35,6 +35,12 @@
   color: var(--label);
   overflow: clip;
 }
+.sy a {
+  text-decoration: none;
+}
+.sy a.sy-contact {
+  text-decoration: underline;
+}
 /* Large white pieces are toned down in the dark; the ghost is a picture and small enough to stay as it is. */
 [data-theme='dark'] :is(.sy, .sy-part) {
   --paper: #bebec4;
@@ -546,6 +552,10 @@
   overflow: clip;
   pointer-events: none;
 }
+.sy-leaving-frame > i {
+  position: absolute;
+  inset: 0;
+}
 .sy.sy-leaving {
   position: absolute;
   inset: 0 auto auto 0;
@@ -577,8 +587,10 @@
 }
 .sy-top small {
   font: 400 15px/22px var(--font-sans);
+  min-inline-size: 0;
   color: var(--label);
   text-align: end;
+  overflow-wrap: anywhere;
 }
 
 /* ---- the page takes longer than it should */
@@ -784,5 +796,80 @@
   }
   .sy-sample-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- the same page after another fruitless try: nothing enters a second time */
+.sy[data-again] :is(.sy-art, .sy-art *) {
+  animation-delay: -10s;
+}
+
+/* ---- pressed without a net: the page stays where it is, only out of sight */
+:has(> .sy-nonet) > :not(.sy-nonet) {
+  display: none !important;
+}
+.sy-nonet {
+  display: contents;
+}
+
+/* ---- LIFTER's own number, once there is one: the quietest act on the page */
+.sy-contact {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  margin-block-start: 4px;
+  padding-inline: 12px;
+  border-radius: 22px;
+  font: 500 15px/24px var(--font-sans);
+  color: var(--label-2);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+}
+.sy-contact:lang(ar) {
+  font-size: 16px;
+}
+.sy-contact:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .sy-contact:hover {
+    color: var(--label);
+  }
+}
+.sy-nonet-over {
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: 100%;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  pointer-events: auto;
+}
+
+/* ---- no gym's own light here (a coach's frame, or nobody's): the same family, made from the one colour there is */
+@supports (color: oklch(from red l c h)) {
+  .sy,
+  .sy-part,
+  .sy-leaving {
+    --c-deep: var(
+      --gym-deep,
+      oklch(from var(--tint-fill) calc(l - 0.16) calc(c * 0.86) h)
+    );
+    --c-lit: var(
+      --gym-lit,
+      oklch(from var(--tint-fill) calc(l + 0.16) calc(c * 0.84) h)
+    );
+  }
+  .sy[data-alone] {
+    --c-deep: oklch(
+      from var(--tint-fill) calc(l - 0.16) calc(c * 0.86) calc(h + 11)
+    );
+    --c-lit: oklch(
+      from var(--tint-fill) calc(l + 0.16) calc(c * 0.84) calc(h - 17)
+    );
   }
 }

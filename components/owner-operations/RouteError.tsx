@@ -8,16 +8,7 @@ export default function RouteError(props: {
   retry?: () => void;
   reset?: () => void;
   title?: string;
-  body?: string;
-  retryLabel?: string;
 }) {
   const retry = props.retry ?? props.reset ?? (() => window.location.reload());
-  return (
-    <FetchError
-      retry={retry}
-      title={props.title}
-      body={props.body}
-      retryLabel={props.retryLabel}
-    />
-  );
+  return <FetchError retry={retry} title={props.title} />;
 }

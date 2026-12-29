@@ -2,6 +2,7 @@
 
 /** One page for every moment a page can't be shown, for every role. The caller says which moment, and what the way on is. */
 import { ArrowLeft, ArrowRight, Search } from 'lucide-react';
+import Link from 'next/link';
 import {
   useCallback,
   useEffect,
@@ -23,7 +24,7 @@ import {
   Plug,
   Sheet,
 } from './marks';
-import { open, takeOpening, type Opening, type Way } from './open';
+import { open, takeOpening, type Way } from './open';
 import { stateWords, type StateWords } from './words';
 import './states.css';
 
@@ -62,24 +63,79 @@ function Two({ on, a, b }: { on: boolean; a: ReactNode; b: string }) {
   );
 }
 
+/** One page's own sentence and ways on, where the general ones are not enough. */
+export type Said = {
+  title?: string;
+  body?: string;
+  act?: string;
+  other?: string | null;
+};
+/** What a try left behind when the page around it was built anew: how often, and whether the keyboard stood here. */
+export type Tried = { times: number; had: boolean };
+
+const at = (locale: 'ar' | 'en') =>
+  new Date().toLocaleTimeString(locale === 'ar' ? 'ar-EG' : 'en-GB', {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+    numberingSystem: 'latn',
+  });
+
+/** A real link where it leads somewhere, a button where it does something. Outside the app there is no router to rely on. */
+function To({
+  href,
+  plain,
+  ...rest
+}: { href?: string; plain?: boolean } & React.HTMLAttributes<HTMLElement> & {
+    'aria-disabled'?: true;
+  }) {
+  if (!href) return <button type="button" {...rest} />;
+  return plain ? <a href={href} {...rest} /> : <Link href={href} {...rest} />;
+}
+
 export function StateView({
   kind,
+  said,
   ask,
+  renew,
+  tried,
   onBack,
+  actHref,
   onAct,
+  otherHref,
   onOther,
+  onStay,
+  leaving,
+  note,
+  contact,
   name,
   stopped,
   who,
   alone,
+  plain,
   client,
 }: {
   kind: Kind;
-  /** True when the page, or the gym, is there again. */
-  ask?: () => Promise<boolean>;
+  said?: Said;
+  /** True when the page, or the gym, is there again; null when it could not be told. Only ever a read. */
+  ask?: () => Promise<boolean | null>;
+  /** Asks for the page anew. This view stands until the answer is there, and is then taken away from outside. */
+  renew?: (tried: Tried) => void;
+  /** This view follows a fruitless try. */
+  tried?: Tried;
   onBack?: () => void;
+  actHref?: string;
   onAct?: () => void;
+  otherHref?: string;
   onOther?: () => void;
+  /** Back to the page that is still there underneath. */
+  onStay?: () => void;
+  /** Signing out is on its way. */
+  leaving?: boolean;
+  /** Signing out did not work. */
+  note?: string;
+  /** Where LIFTER answers. Without it there is no such act at all. */
+  contact?: { whatsapp: string } | null;
   /** The gym the act opens. Always one of the reader's own. */
   name?: string;
   /** The stopped gym, when the server says it is one of the reader's own. Without it the page names nothing. */
@@ -87,6 +143,8 @@ export function StateView({
   /** The reader's own name, where no frame around it says so. */
   who?: string;
   alone?: boolean;
+  /** Its links fetch a whole page anew. */
+  plain?: boolean;
   /** The dead link was to a client: the frame's own search is the shortest way to them. */
   client?: boolean;
 }) {
@@ -94,8 +152,10 @@ export function StateView({
   const w: StateWords = stateWords[locale];
   const net = useOnline();
   const [busy, setBusy] = useState(false);
-  const [times, setTimes] = useState(0);
-  const [when, setWhen] = useState('');
+  const [times, setTimes] = useState(tried?.times ?? 0);
+  const [when, setWhen] = useState(() => (tried ? at(locale) : ''));
+  /* The last try could not even ask: that says nothing about the gym. */
+  const [unsure, setUnsure] = useState(false);
   const [lean, setLean] = useState(false);
   /* The net just came back and the page is being asked for: the two ends are together, nothing is said to be loaded yet. */
   const [back, setJoined] = useState(false);
@@ -108,28 +168,35 @@ export function StateView({
   const joined = back && net;
   const run = useRef(0);
   const art = useRef<HTMLDivElement>(null);
-  const opening = useRef<Opening | null>(null);
+  const button = useRef<HTMLDivElement>(null);
+  /* Taken as a copy only when it goes, so that it is exactly what was last seen. */
+  const going = useRef<{ through?: string } | null>(null);
   const here = useRef(false);
   const way = WAYS[kind];
   const tries = !!way;
   const cut = kind === 'failed' && !net;
   const say = cut ? w.offline : w[kind];
 
-  const leave = useCallback(
-    (through?: string) => {
-      const page = art.current?.closest<HTMLElement>('[data-state-page]');
-      if (way && page) opening.current = takeOpening(way, page, through);
-    },
-    [way],
-  );
+  const leave = useCallback((through?: string) => {
+    going.current = { through };
+  }, []);
   const go = useCallback(async () => {
     if (!tries) return;
     if (run.current < 0) return;
     const id = run.current + 1;
     run.current = -id;
     setBusy(true);
-    const ok = await (ask?.() ?? Promise.resolve(false)).catch(() => false);
+    let ok = await (ask?.() ?? Promise.resolve(false)).catch(() => null);
     if (run.current !== -id) return;
+    if (ok && renew) {
+      leave();
+      renew({ times: times + 1, had: here.current });
+      /* Normally this view is gone long before. */
+      await new Promise((done) => setTimeout(done, 20_000));
+      if (run.current !== -id) return;
+      going.current = null;
+      ok = false;
+    }
     run.current = id;
     setJoined(false);
     if (ok) {
@@ -137,23 +204,28 @@ export function StateView({
       onBack?.();
       return;
     }
+    setUnsure(ok === null);
     setTimes((n) => n + 1);
-    setWhen(
-      new Date().toLocaleTimeString(locale === 'ar' ? 'ar-EG' : 'en-GB', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-        numberingSystem: 'latn',
-      }),
-    );
+    setWhen(at(locale));
     setBusy(false);
-  }, [ask, onBack, tries, leave, kind, locale]);
+  }, [ask, renew, times, onBack, tries, leave, kind, locale]);
 
   /* When this page leaves, the next one is already in its place and usable: only then is it uncovered. */
-  useLayoutEffect(
-    () => () => {
-      const o = opening.current;
-      opening.current = null;
+  const place = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const page = place.current;
+    if (tried?.had) {
+      here.current = true;
+      button.current
+        ?.querySelector<HTMLElement>('.sy-act')
+        ?.focus({ preventScroll: true });
+    }
+    return () => {
+      const o =
+        going.current && way && page
+          ? takeOpening(way, page, going.current.through)
+          : null;
+      going.current = null;
       const had = here.current;
       queueMicrotask(() => {
         if (o) open(o);
@@ -165,9 +237,9 @@ export function StateView({
         to.style.outline = 'none';
         to.focus({ preventScroll: true });
       });
-    },
-    [],
-  );
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once in, once out: a page has one kind for as long as it stands
+  }, []);
   useEffect(
     () => () => {
       run.current = 1e9;
@@ -217,25 +289,40 @@ export function StateView({
      its own, whose place is kept. */
   const still = cut
     ? w.stillOff
-    : kind === 'failed'
-      ? w.still
-      : kind === 'none'
-        ? w.stillNone
-        : w.stillStopped;
+    : unsure && waits
+      ? w.unsure
+      : kind === 'failed'
+        ? w.still
+        : kind === 'none'
+          ? w.stillNone
+          : w.stillStopped;
   const doing = kind === 'failed' ? w.trying : w.checking;
   const deck = useDeckContext();
   const find = kind === 'lost' && client && deck ? deck.setCommand : null;
   /* Outside the frame nobody is known, so no list is offered. */
-  const act = find ? w.find : kind === 'lost' && alone ? w.home : say.act;
+  const act = find ? w.find : (said?.act ?? say.act);
   /* The browser has its own way back; a second one here would lead nowhere when the link opened a new window. */
-  const other = find ? say.act : kind === 'lost' && alone ? null : say.other;
+  const other = onStay
+    ? w.stay
+    : find
+      ? (said?.act ?? say.act)
+      : said?.other === undefined
+        ? say.other
+        : said.other;
   /* Which button asks again: the first one, or, where another gym is open, the second. */
   const second = kind === 'other';
   const asks = tries && !second;
   const named = second && stopped;
-  const heading = joined ? w.back : named ? w.stopped : say.title;
+  const heading = joined
+    ? w.back
+    : named
+      ? w.stopped
+      : ((cut ? null : said?.title) ?? say.title);
   /* Outside the product nothing is known about what was saved, so nothing is said about it. */
-  const body = kind === 'failed' && !cut && alone ? w.outside : say.body;
+  const body =
+    kind === 'failed' && !cut && alone
+      ? w.outside
+      : ((cut ? null : said?.body) ?? say.body);
   const Fwd = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const near = {
     onPointerEnter: (e: React.PointerEvent) =>
@@ -252,6 +339,8 @@ export function StateView({
       data-kind={kind}
       data-alone={alone || undefined}
       data-state-page
+      data-again={tried ? '' : undefined}
+      ref={place}
       onFocus={() => (here.current = true)}
       onBlur={(e) => {
         if (e.relatedTarget) here.current = false;
@@ -286,9 +375,10 @@ export function StateView({
           </span>
         </h1>
         <p>{joined ? w.moment : body}</p>
-        <div className="sy-acts">
-          <button
-            type="button"
+        <div className="sy-acts" ref={button}>
+          <To
+            href={asks || find ? undefined : actHref}
+            plain={alone || plain}
             aria-disabled={(asks && busy) || undefined}
             onClick={() => {
               if (asks) return void go();
@@ -319,27 +409,41 @@ export function StateView({
                 )}
               </>
             )}
-          </button>
-          {/* Without a net there is nowhere else to go. */}
-          {other && !cut && !joined ? (
-            <button
-              type="button"
-              aria-disabled={(second && busy) || undefined}
-              onClick={() =>
-                second ? void go() : find ? onAct?.() : onOther?.()
-              }
+          </To>
+          {/* Without a net there is nowhere else to go, except back to a page that never left. */}
+          {other && !joined && (!cut || onStay) ? (
+            <To
+              href={second || onStay ? undefined : find ? actHref : otherHref}
+              plain={alone || plain}
+              aria-disabled={(second && busy) || leaving || undefined}
+              onClick={() => {
+                if (onStay) return onStay();
+                if (second) return void go();
+                if (find) return onAct?.();
+                if (!leaving) onOther?.();
+              }}
               className="sy-other"
             >
-              {second ? <Two on={busy} a={other} b={doing} /> : other}
-            </button>
+              {second ? (
+                <Two on={busy} a={other} b={doing} />
+              ) : leaving !== undefined ? (
+                <Two on={leaving} a={other} b={w.leaving} />
+              ) : (
+                other
+              )}
+            </To>
           ) : null}
         </div>
         {tries ? (
           <small className="sy-when">
-            {when && !joined ? (
+            {note ? (
+              <strong role="alert" className="sy-new">
+                {note}
+              </strong>
+            ) : when && !joined ? (
               <strong key={times} className="sy-new">
                 {still}
-                {kind === 'failed' && !cut && times > 1 && !alone ? (
+                {kind === 'failed' && !cut && times > 1 && !alone && other ? (
                   w.later
                 ) : (
                   <>
@@ -351,6 +455,17 @@ export function StateView({
               w.itself
             ) : null}
           </small>
+        ) : null}
+        {contact && waits ? (
+          <a
+            className="sy-contact"
+            href={`https://wa.me/${contact.whatsapp}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {w.contact}
+            <span className="sr-only"> ({w.newTab})</span>
+          </a>
         ) : null}
         <span role="status" className="sr-only">
           {busy

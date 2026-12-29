@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
+vi.mock('../../app/(app)/actions', () => ({ signOut: vi.fn() }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ back: () => {}, push: () => {} }),
   usePathname: () => '/',
@@ -16,14 +17,13 @@ vi.mock('next/link', async () => {
   };
 });
 
+import { stateWords } from '../../components/system-states/words';
 import {
   FetchError,
   GhostNotFound,
   PermissionDenied,
 } from '../../components/shell/wo/states';
 import { WorkoutPrintView } from '../../components/workout-planner/WorkoutPrintView';
-import { s91ShellAr } from '../../lib/i18n/messages/s91-shell.ar';
-import { s91ShellEn } from '../../lib/i18n/messages/s91-shell.en';
 import type { WorkoutExportPayload } from '../../lib/workout-planner/export-payload';
 
 const css = (p: string) => readFileSync(resolve(process.cwd(), p), 'utf8');
@@ -91,35 +91,38 @@ describe('P20W print document structure', () => {
 });
 
 describe('P20W 404 / error pages', () => {
-  it('the Ghost 404 offers Back and Home in EN and AR copy', () => {
+  it('the Ghost 404 says it in both languages and always has a way on', () => {
     const out = renderToStaticMarkup(<GhostNotFound />);
     expect(out).toContain('ghost-404.png');
-    expect(out).toContain(s91ShellAr.notFoundBack);
-    expect(s91ShellEn.notFoundBack).toBe('Go back');
-    expect(out).toContain(s91ShellAr.notFoundHome);
-    expect(s91ShellAr.notFoundBack).toBeTruthy();
-    expect(s91ShellAr.notFoundBack).not.toMatch(/[A-Za-z]/);
+    expect(out).toContain(stateWords.ar.lost.title);
+    expect(out).toContain('href="/"');
+    expect(stateWords.ar.lost.title).not.toMatch(/[A-Za-z]/);
+    expect(stateWords.en.lost.title).toBeTruthy();
   });
-  it('global-error exists, renders its own html/body, and honours lifter_theme cookie (CRIT-06)', () => {
-    const p = resolve(process.cwd(), 'app/global-error.tsx');
-    expect(existsSync(p)).toBe(true);
-    const src = readFileSync(p, 'utf8');
+  it('global-error renders its own html/body and styles, and honours the cookies without asking anybody (CRIT-06)', () => {
+    const src = readFileSync(
+      resolve(process.cwd(), 'app/global-error.tsx'),
+      'utf8',
+    );
     expect(src).toContain('<html');
     expect(src).toContain('<body');
     expect(src).toContain('retry');
     expect(src).toContain('lifter_theme');
-    expect(src).toContain(':root[data-theme="dark"]');
-    expect(src).toContain(':root:not([data-theme])');
+    expect(src).toContain('lifter_locale');
+    expect(src).toContain('tokens.css');
+    expect(src).not.toMatch(/fetch\(|supabase|requireActor/);
   });
-  it('CRIT-04 & PDN-2: touch targets >=44px below 1024px and SidebarRail hidden below lg', () => {
+  it('CRIT-04 & PDN-2: touch targets >=44px and SidebarRail hidden below lg', () => {
+    const states = css('components/system-states/states.css');
+    expect(states).toMatch(
+      /\.sy-act,\s*\.sy-other\s*\{[^}]*min-block-size: 48px/,
+    );
     for (const out of [
       renderToStaticMarkup(<GhostNotFound />),
       renderToStaticMarkup(<PermissionDenied />),
       renderToStaticMarkup(<FetchError retry={() => {}} />),
-    ]) {
-      expect(out).toContain('max-lg:min-h-11');
-      expect(out).toContain('max-lg:min-w-11');
-    }
+    ])
+      expect(out).toContain('sy-act');
     const sidebarSrc = css('components/animate-ui/sidebar.tsx');
     expect(sidebarSrc).toMatch(/data-slot="sidebar-rail"[\s\S]*lg:flex/);
     expect(sidebarSrc).not.toMatch(/data-slot="sidebar-rail"[\s\S]*sm:flex/);

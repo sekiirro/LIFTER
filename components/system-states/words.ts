@@ -36,6 +36,16 @@ export type StateWords = {
   part: string;
   kept: string;
   signedIn: string;
+  /** The question itself didn't get through: nothing is claimed about the gym. */
+  unsure: string;
+  /** Pressed without a net: the page underneath is as it was left. */
+  stay: string;
+  leaving: string;
+  notOut: string;
+  contact: string;
+  newTab: string;
+  /** Any page that isn't open to this account; salaries have their own sentence above. */
+  closed: Say;
 };
 export const stateWords: Record<Locale, StateWords> = {
   ar: {
@@ -100,6 +110,17 @@ export const stateWords: Record<Locale, StateWords> = {
     part: 'الجزء ده ماظهرش',
     kept: 'باقي الصفحة شغّال.',
     signedIn: 'داخل باسم',
+    unsure: 'ماعرفناش نتأكد',
+    stay: 'ارجع للصفحة',
+    leaving: 'بنخرج…',
+    notOut: 'الخروج ماتمّش. جرّب تاني.',
+    contact: 'كلّم LIFTER على واتساب',
+    newTab: 'بيفتح في صفحة جديدة',
+    closed: {
+      title: 'الصفحة دي مش متاحة لحسابك',
+      body: 'باقي صفحاتك شغّالة من الرئيسية.',
+      act: 'الرئيسية',
+    },
   },
   en: {
     lost: {
@@ -163,5 +184,16 @@ export const stateWords: Record<Locale, StateWords> = {
     part: 'This part didn’t load',
     kept: 'The rest of the page works.',
     signedIn: 'Signed in as',
+    unsure: 'We couldn’t check',
+    stay: 'Back to the page',
+    leaving: 'Signing out…',
+    notOut: 'You’re still signed in. Try again.',
+    contact: 'Message LIFTER on WhatsApp',
+    newTab: 'opens in a new tab',
+    closed: {
+      title: 'This page isn’t open to your account',
+      body: 'Your other pages open from Home.',
+      act: 'Home',
+    },
   },
 };
