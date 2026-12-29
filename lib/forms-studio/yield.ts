@@ -16,6 +16,8 @@ export function latestAnswers(
     if (
       e.formId === formId &&
       e.answeredOn &&
+      // Only named so far: there is nothing of it to count.
+      !e.brief &&
       (last.get(e.clientId)?.sentOn ?? '') < e.sentOn
     )
       last.set(e.clientId, e);

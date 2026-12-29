@@ -37,6 +37,12 @@ export function friendly(day: Day, today: Day, lang: Lang): string {
   if (d === -1) return lang === 'ar' ? 'امبارح' : 'Yesterday';
   return `${dayName(day, lang)} ${dayMonth(day, lang)}`;
 }
+/** How long somebody has waited for an answer of ours. */
+export function waiting(since: Day, today: Day, lang: Lang): string {
+  const d = diffDays(since, today);
+  if (d <= 0) return lang === 'ar' ? 'وصل النهارده' : 'Came today';
+  return `${lang === 'ar' ? 'مستني من' : 'Waiting'} ${count(d, lang, ['day', 'days'], ['يوم', 'يومين', 'أيام', 'يوم'])}`;
+}
 export function ago(day: Day, today: Day, lang: Lang): string {
   const d = diffDays(day, today);
   if (d <= 1) return friendly(day, today, lang);

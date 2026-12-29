@@ -261,6 +261,8 @@ export function SampleStudio({
     moreUnread: () => {},
     replies: 'ready',
     retryReplies: () => {},
+    story: 'ready',
+    retryStory: () => {},
     askedIn: () => null,
     go,
     say,

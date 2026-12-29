@@ -70,13 +70,14 @@ export function useAnswers(form: StudioForm) {
             entries: sorted,
             last,
             state: standingOf(sorted),
-            loud: last.answeredOn
-              ? standouts(
-                  askedIn(last)?.questions ?? newest,
-                  last.answers,
-                  before?.answers ?? null,
-                ).length
-              : 0,
+            loud:
+              last.answeredOn && !last.brief
+                ? standouts(
+                    askedIn(last)?.questions ?? newest,
+                    last.answers,
+                    before?.answers ?? null,
+                  ).length
+                : 0,
           },
         ];
       })

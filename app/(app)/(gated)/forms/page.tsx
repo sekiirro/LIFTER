@@ -26,5 +26,5 @@ export default async function FormsStaffPage({
     redirect(suffix ? `/studio/forms?${suffix}` : '/studio/forms');
   }
   if (!actor.role) notFound();
-  return loadFormsStudio(actor, workspace, tab, view);
+  return loadFormsStudio(actor, workspace, tab);
 }

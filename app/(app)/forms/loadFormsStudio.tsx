@@ -13,7 +13,6 @@ import {
   readReplies,
   readStudio,
 } from '../../../lib/forms-studio/studio.server';
-import { pageOf } from '../../../lib/forms-studio/pages';
 import { createSessionClient } from '../../../lib/supabase/server';
 import { ensureRequestedWorkspace } from '../../../lib/workspaces/switcher';
 
@@ -26,7 +25,6 @@ export async function loadFormsStudio(
   actor: Actor,
   requested: string | string[] | undefined,
   tab?: string | string[],
-  view?: string | string[],
 ) {
   const role =
     actor.role === 'platform_owner'
@@ -72,10 +70,10 @@ export async function loadFormsStudio(
 
   const [facts, replies, brand] = await Promise.all([
     readStudio(client, workspace.id).catch(() => null),
-    // Only the first screen shows something of the answers. A form's own pages ask for theirs when they show them.
-    readReplies(client, workspace.id, null, {
-      answers: pageOf(view) === 'library',
-    }).catch(() => null),
+    // Who replied and since when. What they wrote is asked for when somebody opens it, and only that is logged.
+    readReplies(client, workspace.id, null, { answers: false }).catch(
+      () => null,
+    ),
     // Owners and trainers already work inside their workspace's colours.
     role === 'po' ? readWorkspaceBrand(client, workspace.id) : null,
   ]);

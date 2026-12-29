@@ -39,6 +39,47 @@ import { unitOf } from './saying';
 import { wordsOf } from './Strand';
 import { Btn, Face, Icon, Tip } from './ui';
 
+function NotOpened({ onRetry }: { onRetry: () => void }) {
+  const { ar } = useWords();
+  return (
+    <section className="fr-card fr-an-none" role="alert">
+      <h2>{ar ? 'الردود ما فتحتش' : 'The replies did not open'}</h2>
+      <p>
+        {ar
+          ? 'ردود عملائك في أمان. غالبًا النت فصل لحظة.'
+          : 'Your replies are safe. The connection probably dropped for a moment.'}
+      </p>
+      <Btn look="main" onClick={onRetry}>
+        {ar ? 'جرّب تاني' : 'Try again'}
+      </Btn>
+    </section>
+  );
+}
+function Opening() {
+  const { ar } = useWords();
+  return (
+    <section
+      className="fr-card fr-lb-list fr-lb-wait"
+      role="status"
+      aria-label={ar ? 'بيفتح الردود' : 'Opening the replies'}
+    >
+      {[7, 10, 8].map((n, r) => (
+        <div key={r} className="fr-lb-row">
+          <div className="fr-lb-name">
+            <i style={{ inlineSize: 150 - r * 14 }} />
+            <i style={{ inlineSize: 230 - r * 20 }} />
+          </div>
+          <div className="fr-st" aria-hidden>
+            {Array.from({ length: n }, (_, i) => (
+              <u key={i} style={{ animationDelay: `${(i + r * 3) * 60}ms` }} />
+            ))}
+          </div>
+        </div>
+      ))}
+    </section>
+  );
+}
+
 export function Answers({
   form,
   onPublish,
@@ -61,45 +102,8 @@ export function Answers({
         ? { ...before, ids: [...before.ids, ...ids], n: before.n + 1, at }
         : { ids, n: 1, who, at });
   };
-  if (replies === 'error')
-    return (
-      <section className="fr-card fr-an-none" role="alert">
-        <h2>{ar ? 'الردود ما فتحتش' : 'The replies did not open'}</h2>
-        <p>
-          {ar
-            ? 'ردود عملائك في أمان. غالبًا النت فصل لحظة.'
-            : 'Your replies are safe. The connection probably dropped for a moment.'}
-        </p>
-        <Btn look="main" onClick={retryReplies}>
-          {ar ? 'جرّب تاني' : 'Try again'}
-        </Btn>
-      </section>
-    );
-  if (replies === 'loading')
-    return (
-      <section
-        className="fr-card fr-lb-list fr-lb-wait"
-        role="status"
-        aria-label={ar ? 'بيفتح الردود' : 'Opening the replies'}
-      >
-        {[7, 10, 8].map((n, r) => (
-          <div key={r} className="fr-lb-row">
-            <div className="fr-lb-name">
-              <i style={{ inlineSize: 150 - r * 14 }} />
-              <i style={{ inlineSize: 230 - r * 20 }} />
-            </div>
-            <div className="fr-st" aria-hidden>
-              {Array.from({ length: n }, (_, i) => (
-                <u
-                  key={i}
-                  style={{ animationDelay: `${(i + r * 3) * 60}ms` }}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
-    );
+  if (replies === 'error') return <NotOpened onRetry={retryReplies} />;
+  if (replies === 'loading') return <Opening />;
   if (!a.queue.length)
     return (
       <section className="fr-card fr-an-none">
@@ -656,11 +660,13 @@ function Reader({
   now: Person;
   onRead: (ids: string[], who: string) => Run | null;
 }) {
-  const { ar, lang, today, say, markSeen } = useStudio();
+  const { ar, lang, today, say, markSeen, story, retryStory } = useStudio();
   const phone = usePhone();
   const { last } = now;
   const before = now.entries.slice(0, -1).findLast((e) => e.answeredOn);
   const base = last.answeredOn ? last : before;
+  /** Named so far, and not here yet: nobody has read what is not on the page. */
+  const closed = base?.brief === true;
   const shown = useMemo(
     () => (base ? applicable(a.asked, base.answers) : new Set<string>()),
     [a.asked, base],
@@ -700,7 +706,9 @@ function Reader({
     .filter((s) => s.items.length);
   const read = () => {
     const all =
-      now.state === 'new' ? onRead(unreadOf(now), now.client.id) : null;
+      now.state === 'new' && !closed
+        ? onRead(unreadOf(now), now.client.id)
+        : null;
     if (!all) return;
     const next = a.done(),
       { n } = all;
@@ -787,7 +795,7 @@ function Reader({
             {base?.age !== undefined
               ? ` · ${ar ? count(base.age, lang, ['', ''], ['سنة', 'سنتين', 'سنين', 'سنة']) : `${base.age} years old`}`
               : ''}
-            {past
+            {past && !closed
               ? ` · ${ar ? 'مقارنة بالرد اللي قبله' : 'compared with the one before'}`
               : ''}
           </p>
@@ -813,6 +821,7 @@ function Reader({
             <Btn
               look="main"
               icon={<Check size={17} strokeWidth={2.4} />}
+              disabled={closed}
               onClick={read}
             >
               {a.left > 1
@@ -826,7 +835,13 @@ function Reader({
           ) : null}
         </div>
       </header>
-      {base ? (
+      {closed ? (
+        story === 'error' ? (
+          <NotOpened onRetry={retryStory} />
+        ) : (
+          <Opening />
+        )
+      ) : base ? (
         <>
           {top.length ? (
             <section

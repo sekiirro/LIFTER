@@ -75,6 +75,9 @@ export type Studio = {
   /** Replies of the open form. The list needs only the new ones and never waits for these. */
   replies: Load;
   retryReplies: () => void;
+  /** What the opened client wrote, when it is still on its way. */
+  story: Load;
+  retryStory: () => void;
   askedIn: (entry: Entry) => Asked | null;
   go: (next: Partial<Place>, replace?: boolean) => void;
   say: (text: string, more?: Omit<Toast, 'id' | 'text'>) => void;
