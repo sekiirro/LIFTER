@@ -10,6 +10,7 @@
   margin-block-start: 2px;
 }
 .lb-months {
+  isolation: isolate;
   display: flex;
   gap: 2px;
   margin-inline-start: -12px;
@@ -33,6 +34,7 @@
   position: relative;
 }
 .lb-months i {
+  z-index: -1;
   position: absolute;
   inset: 0;
   border-radius: var(--radius-capsule);
@@ -445,7 +447,11 @@
     background: var(--quiet);
   }
 }
+.lb-rows {
+  isolation: isolate;
+}
 .lb-rows li button > i {
+  z-index: -1;
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -500,7 +506,7 @@
   color: var(--soft);
   font: var(--t-small);
 }
-/* What pressing gives. Shown by the line one is on; where nothing can hover, by all of them. */
+/* What pressing gives. Shown by the line one is on. Where nothing hovers the blocks above say it. */
 .lb-ask {
   color: var(--gym-text);
   font: var(--t-link);
@@ -512,12 +518,6 @@
 }
 .lb-rows button[aria-pressed='true'] .lb-ask.lb-ask {
   opacity: 0;
-}
-@media (hover: none) {
-  .lb-ask {
-    color: var(--soft);
-    opacity: 1;
-  }
 }
 /* Two lines with one result: said on the seam between them. */
 .lb-rows li > small {
@@ -716,6 +716,16 @@
 .ar-stage[data-low]:not([data-plates]) .ar-why {
   inset-block-start: 108px;
 }
+.ar-same {
+  margin-block-start: 12px;
+  font: var(--t-link);
+}
+/* A long name gets smaller letters before it gets a second line. */
+.ar-stage:not([data-phone]) .ar-block bdi[data-long] {
+  font-size: calc(24px * 15 / var(--len));
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
 .ar-hint {
   position: absolute;
   z-index: 3;
@@ -813,6 +823,10 @@
     inset-block-start: 14px;
     inset-inline-start: 18px;
     font: var(--t-meta);
+  }
+  .ar-same {
+    margin-block-start: 6px;
+    font: 600 12.5px/17px var(--font-sans);
   }
   .ar-ask {
     margin-block-start: 8px;

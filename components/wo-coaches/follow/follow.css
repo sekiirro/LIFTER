@@ -204,6 +204,19 @@
 .la-lane li[data-late] strong {
   color: var(--gym-text);
 }
+/* How much stands here, before any name: a lane that stops at nine must not look like one of nine. */
+.la-lane > header > strong {
+  margin-inline-start: auto;
+  color: var(--label);
+  font: 700 32px/40px var(--font-sans);
+}
+.la-heads[data-many] b {
+  display: grid;
+  line-height: 20px;
+}
+.la-heads[data-many] small {
+  font: 400 13px/16px var(--font-sans);
+}
 /* Whose names these are stays in sight, however deep the lane is. */
 .la-lane > header {
   position: sticky;

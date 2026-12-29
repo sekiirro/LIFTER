@@ -85,7 +85,7 @@ const AR = {
   orderT: 'باقي الترتيب',
   range: (a: number, b: number) => `من ${a} لـ ${b}`,
   hiddenN: (n: number) =>
-    `وكمان ${ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} مش ظاهرين هنا لأي سبب`,
+    `وكمان ${ar(n, 'عميل واحد', 'عميلين', 'عملاء', 'عميل')} مش ظاهرين هنا`,
   whose: (kind: Kind | 'all', who: string) =>
     ({
       all: `كل اللي مستني ${iso(who)}`,
@@ -203,6 +203,8 @@ const AR = {
   find: 'دوّر على عميل',
   notFound: 'مش عند المدرب ده',
   under24: 'لسه ماعدّاش 24 ساعة',
+  laneLate: (late: number) =>
+    late ? `${late} عدّت 24 ساعة` : 'كلها في ميعادها',
   lane: (n: number, late: number) =>
     late ? `${n} مستنية، ${late} عدّت 24 ساعة` : `${n} مستنية، كلها في ميعادها`,
   months: 'الشهور',
@@ -291,8 +293,7 @@ const EN: Words = {
   askHint: 'Press a place to see how it was decided',
   orderT: 'The rest',
   range: (a, b) => `${a} to ${b}`,
-  hiddenN: (n) =>
-    `And ${en(n, 'client', 'clients')} not shown here, for any reason`,
+  hiddenN: (n) => `And ${en(n, 'client', 'clients')} not shown here`,
   whose: (kind, who) =>
     ({
       all: `Everything waiting for ${iso(who)}`,
@@ -390,6 +391,7 @@ const EN: Words = {
   find: 'Find a client',
   notFound: 'Not with this coach',
   under24: 'Under 24 hours',
+  laneLate: (late) => (late ? `${late} over 24 hours` : 'All in time'),
   lane: (n, late) =>
     late ? `${n} waiting, ${late} over 24 hours` : `${n} waiting, all in time`,
   months: 'Months',

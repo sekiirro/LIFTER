@@ -418,6 +418,7 @@ function Floor({
       data-scene={at < 0 ? 'podium' : weight ? 'weight' : 'why'}
       data-plates={!drawn || undefined}
       data-won={won || undefined}
+      data-phone={phone || undefined}
       data-low={(!phone && h < 640) || undefined}
       aria-label={t.stage}
     >
@@ -471,7 +472,9 @@ function Floor({
                         : /* The first place comes back once the third has crossed the middle. */
                           part === 'podium' && row === rows[0]
                           ? 0.16
-                          : 0.05,
+                          : part === 'me'
+                            ? 0
+                            : 0.05,
                   },
                 }}
                 exit={{
@@ -529,6 +532,9 @@ function Floor({
                     ) : (
                       <em>{t.hiddenRow}</em>
                     )}
+                    {part === 'behind' && tieBelow && !weight ? (
+                      <span className="ar-same">{t.same}</span>
+                    ) : null}
                     {part === 'podium' ? (
                       <span className="ar-ask" aria-hidden>
                         {t.ask}

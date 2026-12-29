@@ -195,6 +195,11 @@ export function Lanes() {
               <Face f={c.figure} />
               <b>
                 <bdi>{firstOf(c.name)}</bdi>
+                {many ? (
+                  <small className="ec-num">
+                    {mine[0] ? t.wait(mine[0].hours) : t.count(0)}
+                  </small>
+                ) : null}
               </b>
               <span className="ec-num">{mine.length}</span>
             </button>
@@ -347,11 +352,14 @@ function Lane({
             <bdi>{c.name.replaceAll('-', '\u2011')}</bdi>
           </h2>
           <small className="ec-num">
-            {wait.length
-              ? t.lane(wait.length, wait.filter(isLate).length)
-              : t.free}
+            {wait.length ? t.laneLate(wait.filter(isLate).length) : t.free}
           </small>
         </div>
+        {wait.length ? (
+          <strong className="ec-num" aria-label={t.waitingReview(wait.length)}>
+            {wait.length}
+          </strong>
+        ) : null}
       </header>
       <ul>
         <AnimatePresence initial={false}>

@@ -1,7 +1,7 @@
 'use client';
 
 /** A client as a drawing. Pleased when somebody looks at them. Without one: a plate of the gym. */
-import { Fragment, memo } from 'react';
+import { Fragment, memo, type CSSProperties } from 'react';
 import { faceOf } from '../data';
 import type { Figure } from '../../po/people/figure';
 import { Peep } from '../../po/people/Peep';
@@ -10,7 +10,10 @@ import { Plate } from './Plate';
 
 /** A long name breaks after a dot, a dash or a line, never inside a word. */
 export const Handle = ({ name }: { name: string }) => (
-  <bdi>
+  <bdi
+    data-long={name.length > 15 || undefined}
+    style={{ '--len': name.length } as CSSProperties}
+  >
     {name.split(/(?<=[._-])/).map((x, i) => (
       <Fragment key={i}>
         {i ? <wbr /> : null}
