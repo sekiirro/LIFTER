@@ -46,8 +46,8 @@ export function useMonths() {
 /** Sizes that step down with the place and always fit the line, in % of the list's width. */
 export function stepsOf(
   rows: readonly Row[],
-  top = 11.8,
-  by = 1.75,
+  top = 10.2,
+  by = 1.3,
   room = 84,
 ): number[] {
   const five = rows.filter((r) => r.name).slice(0, 5);

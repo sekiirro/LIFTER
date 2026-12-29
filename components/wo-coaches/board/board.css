@@ -79,11 +79,11 @@
 }
 .l1-row {
   display: grid;
-  grid-template-columns: 56px minmax(0, max-content) auto;
+  grid-template-columns: 74px minmax(0, max-content) auto;
   align-items: center;
   justify-content: start;
-  min-block-size: 52px;
-  font: 600 26px/36px var(--font-sans);
+  min-block-size: 58px;
+  font: 650 34px/44px var(--font-sans);
 }
 .l1-gap + .l1-row {
   margin-block-start: 0;
@@ -331,28 +331,27 @@
     overflow-x: auto;
     scrollbar-width: none;
   }
+  /* Two months on a phone are two lists read across: one size, one row height, nothing between the rows. Why a place is a
+     place is one press away, in the month itself. */
   .l1[data-two] {
-    gap: 14px;
+    gap: 10px;
   }
-  .l1[data-two] .l1-row {
-    grid-template-columns: 26px minmax(0, 1fr) auto;
-    font: 600 16px/24px var(--font-sans);
+  .l1[data-two] :is(.l1-step, .l1-row) {
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-items: center;
+    min-block-size: 46px;
+    font: 600 14px/20px var(--font-sans);
+    letter-spacing: -0.025em;
   }
-  .l1[data-two] .l1-row :is(bdi, em) {
+  .l1[data-two] :is(.l1-step, .l1-row) bdi {
     justify-self: start;
-    font-size: 15px;
-    overflow-wrap: anywhere;
+    letter-spacing: inherit;
   }
-  .l1[data-two] .l1-row button {
-    margin: 0;
+  .l1[data-two] .l1-row em {
+    font: var(--t-meta);
   }
-  .l1[data-two] .l1-row button span,
-  .l1[data-two] .l1-order > h2 small {
+  .l1[data-two] :is(.l1-gap, .l1-row button, .l1-order > h2 small) {
     display: none;
-  }
-  .l1[data-two] .l1-gap p {
-    padding: 12px 14px;
-    font: var(--t-small);
   }
   .l1,
   .l3 {
@@ -364,7 +363,7 @@
   }
   .l1-row {
     grid-template-columns: 40px minmax(0, max-content) 1fr;
-    font-size: 21px;
+    font-size: 25px;
   }
   .l1-row button {
     justify-self: end;

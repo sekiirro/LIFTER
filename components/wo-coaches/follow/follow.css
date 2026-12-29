@@ -366,6 +366,9 @@
   display: block;
   font: var(--t-name);
 }
+.f4-first {
+  display: none;
+}
 .f4-coaches strong {
   font: var(--t-h);
 }
@@ -384,6 +387,7 @@
 }
 .f4-pile {
   position: relative;
+  scroll-margin-block-start: 76px;
   padding-block-start: calc(var(--n) * 46px);
 }
 .f4-edge {
@@ -500,32 +504,46 @@
   font: var(--t-name);
 }
 .f4-all ul {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 28px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  column-gap: 44px;
 }
 .f4-all li button {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-  min-block-size: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 14px;
+  inline-size: 100%;
+  min-block-size: 50px;
+  border-block-end: 1px solid var(--hair);
+  color: var(--soft);
+  font: var(--t-body);
 }
-.f4-all li small,
+.f4-all [data-late] button {
+  color: var(--label);
+  font: var(--t-name);
+}
+.f4-all li bdi {
+  justify-self: start;
+}
+.f4-all li bdi:not(:has(+ em)) {
+  grid-row: 1 / span 2;
+}
 .f4-all li em {
+  grid-row: 2;
+  justify-self: start;
   color: var(--soft);
   font: var(--t-meta);
+}
+.f4-all li small {
+  grid-area: 1 / 2 / span 2;
+  color: var(--soft);
+  font: var(--t-small);
   white-space: nowrap;
 }
-.f4-all [data-size='3'] {
-  font: 700 30px/44px var(--font-sans);
-}
-.f4-all [data-size='2'] {
-  font: 600 22px/44px var(--font-sans);
-}
-.f4-all [data-size='1'] {
-  color: var(--soft);
-  font: 400 19px/44px var(--font-sans);
+.f4-all [data-late] small {
+  color: var(--gym-text);
+  font: var(--t-link);
 }
 .f4-all button:hover,
 .f4-all button[aria-pressed='true'] {
@@ -550,29 +568,46 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
+  /* Everything first, then the coaches side by side, each with a face, a name and a count. */
   .f4-coaches {
-    grid-auto-columns: max-content;
-    grid-auto-flow: column;
-    margin-inline: -16px;
-    padding-inline: 16px;
+    grid-template-columns: repeat(var(--seats, 4), minmax(76px, 1fr));
+    margin-inline: -8px;
     overflow-x: auto;
     scrollbar-width: none;
   }
   .f4-coaches button {
-    min-block-size: 56px;
-    padding: 6px 14px;
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 2px;
+    min-block-size: 96px;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .f4-coaches button:first-child {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    gap: 14px;
+    min-block-size: 64px;
+    padding: 6px 16px;
+    text-align: start;
   }
   .f4-coaches em {
-    font-size: 32px;
-    line-height: 36px;
+    font-size: 36px;
+    line-height: 42px;
   }
   .f4-coaches b {
-    max-inline-size: 9.5em;
-    overflow: hidden;
     font: var(--t-link);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  }
+  .f4-coaches strong {
+    font: var(--t-name);
+  }
+  .f4-coaches button:not(:first-child) small,
+  .f4-coaches .f4-full {
+    display: none;
+  }
+  .f4-coaches .f4-first {
+    display: block;
   }
   .f4-mid {
     min-block-size: 0;
@@ -580,32 +615,39 @@
   .f4-done {
     grid-column: 1;
   }
-  /* Reading: the page is the answer, and the one act stays under the thumb, above the menu. */
+  /* Reading: the page is the answer. The act comes after its last word, never over it. */
   .f4[data-open] :is(.f4-edge, .f4-spread) {
     display: none;
   }
   .f4[data-open] .f4-pile {
     padding-block-start: 0;
   }
-  .f4-sheet[data-open] {
-    overflow: visible;
-  }
-  .f4-sheet .ec-act {
-    position: sticky;
-    z-index: 2;
-    inset-block-end: 88px;
-    margin: 0 -8px;
-    padding: 8px;
-    border-radius: 34px;
-    background: var(--raised);
-  }
   .f4-cover > i {
     inset-block-start: -230px;
     inline-size: 600px;
   }
-  .f4-spread {
+  .f4 {
+    position: relative;
+  }
+  .f4-mid {
     position: static;
-    margin-block-end: 14px;
+  }
+  .f4-spread {
+    inset-block-start: 12px;
+    inset-inline-end: 4px;
+  }
+  .f4-spread .f4-full,
+  .f4-edge[data-far] {
+    display: none;
+  }
+  .f4-spread .f4-first {
+    display: inline;
+  }
+  .f4-pile {
+    padding-block-start: calc(min(var(--n), 2) * 46px);
+  }
+  .f4-edge {
+    inset-block-start: calc(min(var(--n), 2) * 46px);
   }
   .f4-edge {
     inset-inline: calc(var(--k) * 12px);
@@ -635,17 +677,14 @@
     padding: 22px 22px 24px;
   }
   .f4-cover > strong {
-    font-size: 68px;
-    line-height: 84px;
+    font-size: 60px;
+    line-height: 74px;
   }
   .f4-cover .fo-who {
     padding-block: 12px 18px;
   }
   .f4-cover .ec-do {
     inline-size: 100%;
-  }
-  .f4-all [data-size='3'] {
-    font-size: 25px;
   }
   .f1,
   .f2,

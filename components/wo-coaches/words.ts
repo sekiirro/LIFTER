@@ -72,6 +72,8 @@ const AR = {
   carry: (n: number, h: number) =>
     `${ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة')}، أقدمها من ${AR.wait(h)}`,
   free: 'مخلّص كل اللي عنده',
+  count: (n: number) =>
+    n ? ar(n, 'حاجة واحدة', 'حاجتين', 'حاجات', 'حاجة') : 'مفيش',
   calmAll: 'مفيش حاجة مستنية عند المدربين.',
   open: {
     checkin: 'افتح المتابعة',
@@ -199,6 +201,7 @@ const EN: Words = {
   person: (name) => ([...name].length === 1 ? `Client ${name}` : name),
   carry: (n, h) => `${en(n, 'task', 'tasks')}, oldest ${EN.wait(h)}`,
   free: 'Nothing waiting',
+  count: (n) => (n ? en(n, 'task', 'tasks') : 'None'),
   calmAll: 'Nothing waits with your coaches.',
   open: {
     checkin: 'Open the check-in',

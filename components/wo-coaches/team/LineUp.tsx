@@ -14,7 +14,7 @@ import {
 import { AnimatePresence, motion } from 'motion/react';
 import type { CSSProperties } from 'react';
 import { KINDS, type Kind } from '../data';
-import { Head, useSettle } from '../kit';
+import { Head } from '../kit';
 import { firstOf } from '../words';
 import { Peep } from '../../po/people/Peep';
 import { useOpen, useSeats } from './pick';
@@ -31,7 +31,6 @@ export function LineUp() {
   const { d, seats, on, choose } = useSeats();
   const { t } = d;
   const open = useOpen();
-  const settle = useSettle();
   const top = on.oldest;
   const line = top
     ? t.waitsFor(top.kind, top.name, firstOf(on.c.name), top.hours)
@@ -95,13 +94,7 @@ export function LineUp() {
                   <i className="t1-light" />
                   <Peep f={s.c.figure} />
                 </span>
-                {lit ? (
-                  <motion.i
-                    layoutId="t1-ground"
-                    className="t1-ground"
-                    transition={settle}
-                  />
-                ) : null}
+                <i className="t1-ground" />
                 <span className="t1-name">
                   <b>
                     <bdi className="t1-full">
@@ -117,6 +110,7 @@ export function LineUp() {
                     </span>
                     <span>{s.oldest ? t.wait(s.oldest.hours) : '✓'}</span>
                   </strong>
+                  <em className="ec-num">{t.count(s.items.length)}</em>
                   <small className="ec-num">{t.clients(s.c.clients)}</small>
                 </span>
               </button>

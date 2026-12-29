@@ -56,7 +56,7 @@ export function Steps() {
               animate={{
                 opacity: 1,
                 x: 0,
-                transition: { ...settle, delay: 0.2 },
+                transition: { ...settle, delay: 0.09 },
               }}
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={settle}
@@ -120,7 +120,7 @@ function Order({ m, titled }: { m: Month; titled?: boolean }) {
   const [open, setOpen] = useState<string | null>(null);
   const sizes = stepsOf(rows);
   /* A phone gives the names all of its width. */
-  const near = stepsOf(rows, 19.5, 2.4);
+  const near = stepsOf(rows, 17.6, 2);
   return (
     <section className="l1-order" aria-label={t.results(monthName(m.month, l))}>
       {titled ? (

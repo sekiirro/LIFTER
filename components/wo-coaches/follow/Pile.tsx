@@ -7,8 +7,8 @@
  */
 import { Check, LayoutList, Undo2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useState, type CSSProperties } from 'react';
-import { daysOf, isLate, type Item } from '../data';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { isLate, type Item } from '../data';
 import { Answer, Face, useKeys, useSettle } from '../kit';
 import { firstOf } from '../words';
 import { Top, Who } from './parts';
@@ -28,11 +28,29 @@ export function Pile() {
     KeyL: [t.spread(waiting.length), () => setSpread((x) => !x)],
   });
   const away = d.ar ? -1 : 1;
+  /* On a phone the answer starts at the top of the screen, wherever the pile was. */
+  const pile = useRef<HTMLDivElement>(null);
+  const id = on?.id;
+  useEffect(() => {
+    if (!id || !matchMedia('(max-width: 767px)').matches) return;
+    pile.current?.scrollIntoView({
+      block: 'start',
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+    });
+  }, [id]);
   return (
     <>
       <Top q={q} />
       <div className="f4" data-open={on ? '' : undefined}>
-        <nav className="f4-coaches" aria-label={t.team}>
+        <nav
+          className="f4-coaches"
+          aria-label={t.team}
+          style={
+            { '--seats': Math.min(5, d.world.coaches.length) } as CSSProperties
+          }
+        >
           {[null, ...d.world.coaches].map((c) => {
             const list = total.filter((i) => !c || i.coach === c.id);
             const late = list.filter(isLate).length;
@@ -53,7 +71,12 @@ export function Pile() {
                 <span>
                   <b>
                     {c ? (
-                      <bdi>{c.name.replaceAll('-', '\u2011')}</bdi>
+                      <>
+                        <bdi className="f4-full">
+                          {c.name.replaceAll('-', '\u2011')}
+                        </bdi>
+                        <bdi className="f4-first">{firstOf(c.name)}</bdi>
+                      </>
                     ) : (
                       t.waitingReview(list.length).replace(/^\d+\s/, '')
                     )}
@@ -72,6 +95,7 @@ export function Pile() {
             <button
               type="button"
               className="ec-chip f4-spread"
+              aria-label={spread ? t.gather : t.spread(waiting.length)}
               aria-expanded={spread}
               onClick={() => setSpread(!spread)}
             >
@@ -80,7 +104,12 @@ export function Pile() {
               ) : (
                 <LayoutList size={17} aria-hidden />
               )}
-              {spread ? t.gather : t.spread(waiting.length)}
+              <span className="f4-full">
+                {spread ? t.gather : t.spread(waiting.length)}
+              </span>
+              <span className="f4-first">
+                {spread ? t.close : t.allCoaches}
+              </span>
             </button>
           ) : null}
           {spread ? (
@@ -94,6 +123,7 @@ export function Pile() {
             />
           ) : (
             <div
+              ref={pile}
               className="f4-pile"
               style={{ '--n': behind.length } as CSSProperties}
             >
@@ -102,6 +132,7 @@ export function Pile() {
                   key={i.id}
                   type="button"
                   className="f4-edge"
+                  data-far={k > 1 || undefined}
                   aria-label={t.openIt(i.name)}
                   initial={{ y: -(k + 2) * 46, opacity: 0 }}
                   animate={{ y: -(k + 1) * 46, opacity: 1 }}
@@ -221,7 +252,6 @@ export function Pile() {
   );
 }
 
-const sizeOf = (d: number) => (d >= 7 ? 3 : d >= 1 ? 2 : 1);
 function Everybody({
   list,
   pick,
@@ -256,7 +286,7 @@ function Everybody({
           ) : null}
           <ul>
             {mine.map((i) => (
-              <li key={i.id} data-size={sizeOf(daysOf(i))}>
+              <li key={i.id} data-late={isLate(i) || undefined}>
                 <button
                   type="button"
                   aria-pressed={i === on}

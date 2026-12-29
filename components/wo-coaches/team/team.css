@@ -44,7 +44,7 @@
   margin-inline: auto;
 }
 .t1-body .ptr-pk {
-  opacity: 0.62;
+  opacity: 0.74;
   transition: opacity 200ms var(--gym-ease);
 }
 .t1-body .ptr-pk-cut {
@@ -66,7 +66,7 @@
   border-radius: 45% 45% 0 0;
 }
 .t1-people button:hover .ptr-pk {
-  opacity: 0.85;
+  opacity: 0.9;
 }
 .t1-people button[aria-pressed='true'] .ptr-pk {
   opacity: 1;
@@ -84,8 +84,8 @@
 .t1-people button[aria-pressed='true'] .t1-light {
   opacity: 1;
 }
-/* The raised ground: the top of the work below, as wide as one person. */
-/* Under everybody's name: on its way it must not cover a neighbour. */
+/* The raised ground: a piece of the work below. It rises under whoever is chosen and sinks where it was, so it never passes
+   under anybody else. The panel stands in front of it and hides what is still down. */
 .t1-ground {
   position: absolute;
   z-index: -1;
@@ -94,6 +94,17 @@
   border-radius: var(--r) var(--r) 0 0;
   background: var(--card);
   box-shadow: inset 0 3px 0 var(--gym-data);
+  translate: 0 102%;
+  transition: translate 160ms var(--gym-ease);
+}
+.t1-people button[aria-pressed='true'] .t1-ground {
+  translate: 0 0;
+  transition: translate var(--gym-move) var(--gym-settle);
+}
+@media (prefers-reduced-motion: reduce) {
+  .t1-ground {
+    transition: none;
+  }
 }
 .t1-name {
   position: relative;
@@ -106,7 +117,7 @@
 .t1-name b {
   font: var(--t-name);
 }
-.t1-name .t1-first,
+.t1-name :is(.t1-first, em),
 .t1-name strong > span + span {
   display: none;
 }
@@ -120,6 +131,7 @@
 }
 .t1-work {
   position: relative;
+  z-index: 2;
   grid-column: 1 / -1;
   min-block-size: 220px;
   border-radius: var(--r);
@@ -433,24 +445,29 @@
     inline-size: 100%;
   }
   .t1-ground {
-    block-size: 64px;
+    block-size: 88px;
   }
   .t1-name {
-    block-size: 64px;
+    block-size: 88px;
     padding: 9px 2px 0;
   }
   .t1-name b {
     font: var(--t-link);
   }
-  .t1-name .t1-first,
+  .t1-name :is(.t1-first, em),
   .t1-name strong > span + span {
     display: block;
+  }
+  .t1-name em {
+    color: var(--soft);
+    font: var(--t-meta);
   }
   .t1-name :is(.t1-full, small),
   .t1-name strong > span:first-child {
     display: none;
   }
   .t1-say {
+    z-index: 2;
     min-block-size: 0;
     padding: 20px 18px 22px;
     background: var(--card);
