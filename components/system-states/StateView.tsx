@@ -214,7 +214,8 @@ export function StateView({
                 {way ? <span aria-hidden={!busy}>{doing}</span> : null}
               </span>
             </button>
-            {say.other ? (
+            {/* Without a net there is nowhere else to go. */}
+            {say.other && !cut ? (
               <button
                 type="button"
                 onClick={onOther}

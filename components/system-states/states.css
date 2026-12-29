@@ -54,6 +54,7 @@
 .sy-act {
   max-inline-size: 100%;
   block-size: auto;
+  min-block-size: 48px;
   padding: 10px 24px;
   white-space: normal;
   font: var(--s-act);
@@ -678,6 +679,20 @@
   .sy-rows span {
     grid-template-columns: 40px 1fr 60px;
     padding: 16px 24px;
+  }
+}
+
+/* A very short phone: the mark and the air give way, never the words or the act. */
+@media (max-width: 1023px) and (max-height: 620px) {
+  .sy[data-lay='a'] {
+    --m: 84px;
+    padding-block: 16px;
+  }
+  .sy[data-lay='a'] .sy-stage {
+    gap: 20px;
+  }
+  .sy[data-lay='a'] .sy-acts {
+    margin-block-start: 20px;
   }
 }
 
