@@ -1850,6 +1850,10 @@ html[data-nx-phone] {
   text-align: start;
   transition: background-color 120ms ease;
 }
+/* The card cuts at its edges, so the ring stands inside the row. */
+.nx .nxp-meal li > button:focus-visible {
+  outline-offset: -2px;
+}
 .nxp-meal li > button:active {
   background: var(--nx-press);
 }

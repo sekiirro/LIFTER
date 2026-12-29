@@ -15,6 +15,7 @@ import {
 import { looksLikeList } from '../../../../lib/nutrition-lab/search';
 import { Request } from './request/Request';
 import { ToastProvider } from '../../../ui/Toast';
+import { useWhereabouts } from '../../../workout-lab/whereabouts';
 import type { Submission } from './client-words';
 import { internalCopy, onKey, pasteFoods } from './commands';
 import { DayPanel, MealsRail } from './Day';
@@ -185,6 +186,7 @@ function Desk({ waiting }: { waiting: boolean }) {
   }, [lab, focus]);
 
   useKeyboard(lab);
+  useWhereabouts(focus);
   useAskBeforeLinks(lab);
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-nx-focus', focus);

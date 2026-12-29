@@ -69,6 +69,7 @@ import { showTab, Tools, ToolsRail } from './Tools';
 import { Icon, Tip, Tips } from './ui';
 import { days as daysOf } from './words';
 import { Board, Legend, modeAt, WeekPanel, type WeekMode } from './Week';
+import { useWhereabouts } from './whereabouts';
 
 const GAP = 12,
   RAIL = 56,
@@ -582,6 +583,7 @@ function Desk({ width, onLeave }: { width: number; onLeave?: () => void }) {
   const empty = useLab((s) => !s.program.days.length);
   const [live, setLive] = useState<Partial<Record<Pane, number>>>({});
   const [peek, setPeek] = useState<Pane | null>(null);
+  useWhereabouts(Boolean(focus));
   const folded = focus ? { week: true, muscles: !focus.guest } : kept;
   const s = share(width, sizes, folded, Boolean(side) && !review, wide);
   const week = live.week ?? s.week,

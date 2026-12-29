@@ -904,6 +904,19 @@ function NumberBar({
     e = exercise(item.ex);
   const scale = useMemo(() => scaleOf(field, timed), [field, timed]);
   useEffect(() => setTyping(null), [field, item.id]);
+  /* A phone can have a keyboard too. A sheet that is open over the bar closes first. */
+  useEffect(() => {
+    const out = (e: KeyboardEvent) => {
+      if (
+        e.key === 'Escape' &&
+        !e.defaultPrevented &&
+        !document.querySelector('.ec-sheet')
+      )
+        onClose();
+    };
+    document.addEventListener('keydown', out);
+    return () => document.removeEventListener('keydown', out);
+  }, [onClose]);
   const list = rirOf(real);
   const reps = real.seconds ?? real.reps;
   const one =
