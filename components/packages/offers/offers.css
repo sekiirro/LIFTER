@@ -247,6 +247,9 @@
   background: none;
 }
 .of-seal {
+  display: block;
+}
+.of-seal i {
   display: grid;
   place-items: center;
   inline-size: 52px;
@@ -254,6 +257,16 @@
   border-radius: 50%;
   background: var(--gym-ink);
   color: var(--gym-deep);
+}
+/* On its way it rides the upper edge, so it never passes over a name or an amount. */
+.of-pair[data-moved] .of-seal i {
+  animation: of-ride 460ms cubic-bezier(0.4, 0, 0.3, 1);
+}
+@keyframes of-ride {
+  12%,
+  58% {
+    translate: 0 -52px;
+  }
 }
 .of-cost {
   min-inline-size: 0;
@@ -395,9 +408,7 @@
   padding-inline: 24px;
   border-radius: var(--radius-capsule);
   font: var(--t-name);
-  transition:
-    scale var(--gym-quick) var(--gym-ease),
-    background-color var(--gym-quick) var(--gym-ease);
+  transition: scale var(--gym-quick) var(--gym-ease);
 }
 .of .of-place footer button:active {
   scale: 0.97;
@@ -571,6 +582,8 @@
 .of .of-cell[data-held='link'],
 .of .of-cell[data-held='link'] small {
   color: var(--on-tint);
+  /* Its ink changes when the mark gets here. */
+  transition: color 120ms 150ms linear;
 }
 .of-none {
   display: grid;
@@ -819,7 +832,7 @@
     line-height: 18px;
   }
   .of-socket,
-  .of-seal {
+  .of-seal i {
     inline-size: 40px;
     block-size: 40px;
   }
@@ -883,8 +896,19 @@
     position: absolute;
     inset: 0;
     min-block-size: 0;
-    background: none;
     font-size: 0;
+  }
+  /* It lies over the words, so the row answers behind them instead. */
+  .of .of-place footer .of-turn,
+  .of .of-place footer .of-turn:hover {
+    background: none;
+  }
+  .of-place:has(.of-turn:active)::before {
+    background: var(--gym-wash-strong);
+    box-shadow: none;
+    clip-path: none;
+    opacity: 1;
+    transition: none;
   }
   .of-place:not([data-hand]) .of-who p::after {
     content: '';
@@ -935,7 +959,7 @@
   .of :is(.of-place::before, .of-spot, .of-spot::before) {
     transition: none;
   }
-  .of :is(.of-gets, .of-cost, .of-secret) {
+  .of :is(.of-gets, .of-cost, .of-secret, .of-seal i) {
     animation: none;
   }
 }
@@ -1097,5 +1121,23 @@
   .of-prices[data-at='1']::before,
   :root[dir='ltr'] .of-prices[data-at='1']::before {
     translate: 0 100%;
+  }
+}
+/* The halves stand one above the other here: the chain moves along the outer edge. */
+@media (max-width: 799px) {
+  @keyframes of-ride {
+    12%,
+    58% {
+      translate: 30px 0;
+    }
+  }
+  :root[dir='ltr'] .of-pair[data-moved] .of-seal i {
+    animation-name: of-ride-ltr;
+  }
+  @keyframes of-ride-ltr {
+    12%,
+    58% {
+      translate: -30px 0;
+    }
   }
 }

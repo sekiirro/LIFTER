@@ -151,10 +151,18 @@ export function RegistrationLinks({ start: asked }: { start?: string }) {
       setStep(same || (!from && chosen) ? 'terms' : 'pack');
       setShowing(false);
       setOpen(true);
-      setComing(false);
     },
     [clear, another, hold, like, fresh, offers],
   );
+  /* The page behind appears once the dialog has fully come in, however long its first frame takes. */
+  useEffect(() => {
+    if (!coming || !open) return;
+    void Promise.allSettled(
+      (box.current?.getAnimations({ subtree: true }) ?? [])
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished),
+    ).then(() => setComing(false));
+  }, [coming, open]);
   const go = useCallback((to: Step, change?: () => void, back = false) => {
     morph(
       box.current,

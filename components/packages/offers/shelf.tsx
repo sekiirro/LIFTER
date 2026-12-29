@@ -135,6 +135,7 @@ export function useShelf(shelf: Shelf, kept: Kept = {}) {
     levels: LEVELS.filter((l) => offers.some((o) => o.level === l)),
     lengths: [...new Set(offers.map((o) => o.days))].sort((x, y) => x - y),
     pair,
+    moved: chosen,
     before,
     hand,
     a,

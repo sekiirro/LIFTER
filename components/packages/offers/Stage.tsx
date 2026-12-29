@@ -44,7 +44,9 @@ function Place({
               layoutId="of-seal"
               transition={calm ? { duration: 0 } : GO}
             >
-              <Link2 size={24} strokeWidth={2.4} />
+              <i>
+                <Link2 size={24} strokeWidth={2.4} />
+              </i>
             </motion.span>
           ) : (
             <Link2 size={22} />
@@ -114,7 +116,8 @@ function Place({
             type="button"
             className="of-go"
             aria-label={t.linkFor(level, length, money(o.minor, o.currency))}
-            onClick={() => onLink(o)}
+            /* The second press of a double one, which gave this package the link, isn't a wish to make it. */
+            onClick={(e) => e.detail < 2 && onLink(o)}
           >
             {t.link}
             <b dir="ltr">
@@ -153,7 +156,11 @@ export function Stage({
           ? spoken(diff, l, desk.shelf.levels)
           : alone(a, l, desk.shelf.levels)}
       </p>
-      <div className="of-pair" data-one={!b || undefined}>
+      <div
+        className="of-pair"
+        data-one={!b || undefined}
+        data-moved={desk.moved || undefined}
+      >
         <Place {...{ desk, l, onLink }} at={0} />
         <Place {...{ desk, l, onLink }} at={1} />
       </div>
