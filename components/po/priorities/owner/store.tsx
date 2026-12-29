@@ -381,11 +381,15 @@ export function OwnerBoard({
           fresh: Math.max(0, b.fresh - events.length),
           rows: b.rows.map((r) => (r.key === key ? readIn(r, off) : r)),
         };
-      void port.read(events).then((ok) => {
-        if (!ok) return;
-        setBoard(clear);
-        setView((v) => v && { ...v, board: clear(v.board)! });
-      });
+      /* Not saved, also when the connection dropped: they stay unopened. */
+      void port
+        .read(events)
+        .catch(() => false)
+        .then((ok) => {
+          if (!ok) return;
+          setBoard(clear);
+          setView((v) => v && { ...v, board: clear(v.board)! });
+        });
     },
     [shown, board, port],
   );

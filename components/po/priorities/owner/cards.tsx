@@ -20,10 +20,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
-import { moneyText } from '../../../../lib/revenue/format';
 import { isUrgent } from '../../../../lib/priorities/urgent';
 import { Urgent } from '../../../priorities/Urgent';
 import { initialsOf } from '../../../shell/wo/types';
+import { amountText } from '../../approvals/parts';
 import { Frame } from '../cards';
 import { usePriorities } from '../context';
 import {
@@ -535,7 +535,7 @@ function Money({
 }: {
   item: Extract<Item, { kind: 'registration' | 'overdue' }>;
 }) {
-  const { t, locale, now } = useWords();
+  const { t, now } = useWords();
   const people = usePeople(
     {
       ...item,
@@ -554,9 +554,7 @@ function Money({
           <h3>{t.owed}</h3>
           <p>
             {owed.map((x) => (
-              <bdi key={x.currency}>
-                {moneyText(x.minor, x.currency, locale)}
-              </bdi>
+              <bdi key={x.currency}>{amountText(x.minor, x.currency)}</bdi>
             ))}
           </p>
         </section>
@@ -572,7 +570,7 @@ function Money({
               end={
                 <>
                   {p.currency && p.minor ? (
-                    <bdi>{moneyText(p.minor, p.currency, locale)}</bdi>
+                    <bdi>{amountText(p.minor, p.currency)}</bdi>
                   ) : null}
                   <span
                     data-old={

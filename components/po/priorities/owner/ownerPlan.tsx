@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
+import { initialsOf } from '../../../shell/wo/types';
 import { useDeckPage } from '../../deck/context';
 import { Peep } from '../../people/Peep';
 import type { Figure } from '../../people/figure';
@@ -209,11 +210,6 @@ function Empty() {
 }
 
 function You({ size, name }: { size: number; name: string }) {
-  const letters = name
-    .trim()
-    .split(/\s+/)
-    .map((x) => [...x][0])
-    .filter(Boolean);
   return (
     <span
       className="ln-hand"
@@ -221,9 +217,7 @@ function You({ size, name }: { size: number; name: string }) {
       style={{ inlineSize: size, blockSize: size, fontSize: size * 0.38 }}
       aria-hidden
     >
-      <bdi>
-        {(letters.length > 1 ? [letters[0], letters.at(-1)] : letters).join('')}
-      </bdi>
+      <bdi>{initialsOf(name)}</bdi>
     </span>
   );
 }
