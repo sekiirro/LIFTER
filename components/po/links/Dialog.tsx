@@ -54,6 +54,17 @@ function useDialog(
       live = false;
     };
   }, [open, kept, ref]);
+  /* The keyboard of a phone takes half of the room: the field that is being filled in stays in sight. */
+  useEffect(() => {
+    if (!open) return;
+    const stay = () => {
+      const at = document.activeElement;
+      if (at instanceof HTMLInputElement && ref.current?.contains(at))
+        at.scrollIntoView({ block: 'nearest' });
+    };
+    window.addEventListener('resize', stay);
+    return () => window.removeEventListener('resize', stay);
+  }, [open, ref]);
   return open || kept;
 }
 

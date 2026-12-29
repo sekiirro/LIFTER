@@ -39,6 +39,7 @@ export const OFFERS: LinkOffer[] = ROWS_OF.map(
       tier: { ar: LEVEL[tierRank], en: LEVEL[tierRank] },
       tierRank,
       durationDays: months * 30,
+      durationMonths: months,
       priceMinor: String(price * 100),
       currency,
       commissionBp: 1000,
@@ -68,6 +69,7 @@ const links = (n: number): Link[] =>
       market: o.market,
       tier_rank: o.tierRank,
       duration_days: o.durationDays,
+      duration_months: o.durationMonths,
       price_minor: o.priceMinor,
       currency: o.currency,
       commission_rate_bp: 1000,
@@ -138,6 +140,7 @@ export function pageFor(scene: string, q: LinksQuery): LinksPage {
     },
     currencies: ['EGP', 'USD'],
     durations: [30, 90, 180, 360],
+    months: { 30: 1, 90: 3, 180: 6, 360: 12 },
     facets: {
       payment: count((l) =>
         l.installments.length ? 'installments' : 'single',

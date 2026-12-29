@@ -20,11 +20,17 @@ import { wordsFor, type Words } from './words';
 
 const SLIDE = { type: 'spring', visualDuration: 0.36, bounce: 0.08 } as const;
 
-/** Two rings that meet as far as the two texts do. */
-const Rings = ({ one }: { one: boolean }) => (
-  <span className="of-rings" data-one={one || undefined} aria-hidden>
-    <i />
-    <i />
+/** Two rings that meet, and what they share. */
+const Rings = () => (
+  <span className="of-rings" aria-hidden>
+    <svg viewBox="0 0 34 22" width="34" height="22">
+      <path
+        className="of-lens-fill"
+        d="M17 3.1a9.9 9.9 0 0 1 0 15.8a9.9 9.9 0 0 1 0-15.8"
+      />
+      <circle cx="11" cy="11" r="9.9" />
+      <circle cx="23" cy="11" r="9.9" />
+    </svg>
   </span>
 );
 
@@ -133,7 +139,7 @@ export function Gets({
     );
   const head = (
     <h2>
-      <Rings one={equal || !x || !y} />
+      <Rings />
       {t.gets}
     </h2>
   );
@@ -207,7 +213,9 @@ export function Gets({
         {y && form !== 'one' ? pan('q', q) : null}
         {equal ? (
           <div className="of-part" data-side="both" key="both">
-            <h3>{names}</h3>
+            <h3>
+              <span>{names}</span>
+            </h3>
             <Lines all={gx} lang={x.lang} t={t} />
           </div>
         ) : (

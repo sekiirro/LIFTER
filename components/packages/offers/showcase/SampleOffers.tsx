@@ -109,6 +109,23 @@ function Page({ look, kind }: { look: Look; kind: Case }) {
       {asked ? (
         <SampleLinks
           scene="full"
+          offers={desk.offers.map((o) => ({
+            versionId: o.id,
+            nameEn: o.name,
+            nameAr: o.name,
+            market: o.market,
+            tier: {
+              ar: shelf.levels[o.level],
+              en: shelf.levels[o.level],
+            },
+            tierRank: o.level,
+            durationDays: o.days,
+            durationMonths: o.months,
+            priceMinor: String(o.minor),
+            currency: o.currency,
+            commissionBp: o.bp,
+            lastDay: o.season?.last ?? null,
+          }))}
           start={asked}
           over={{
             done: () => setAsked(null),

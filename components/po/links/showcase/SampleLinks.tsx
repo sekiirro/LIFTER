@@ -4,7 +4,8 @@
 import { useState } from 'react';
 import { LiveLinks } from '../LiveLinks';
 import type { Over } from '../RegistrationLinks';
-import { firstFor, pageFor } from './samples';
+import { firstFor, OFFERS, pageFor } from './samples';
+import type { LinkOffer } from '../../../../lib/registration-links/list-model';
 import type { LinksQuery } from '../../../../lib/platform-owner/registration-links';
 
 function answer(scene: string) {
@@ -26,14 +27,22 @@ export function SampleLinks({
   scene,
   start,
   over,
+  offers,
 }: {
   scene: string;
   start?: string;
   over?: Over;
+  /** What is on sale on the page that asks. */
+  offers?: LinkOffer[];
 }) {
   const [first] = useState(() => {
-    if (typeof window !== 'undefined') answer(scene);
-    return Promise.resolve(firstFor(scene));
+    if (typeof window !== 'undefined') {
+      answer(scene);
+      /* The tests answer for the server, with the very package that was asked for. */
+      Object.assign(window, { sampleOffers: offers ?? OFFERS });
+    }
+    const first = firstFor(scene);
+    return Promise.resolve(first && offers ? { ...first, offers } : first);
   });
   return <LiveLinks ws="ws-nile" first={first} start={start} over={over} />;
 }

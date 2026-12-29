@@ -63,6 +63,7 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
       </div>
       <div
         className="of-grid"
+        data-wide={offers.some((o) => num(o.minor).length > 7) || undefined}
         style={
           {
             '--cols': lengths.length,
@@ -158,6 +159,9 @@ export function Chooser({ desk, l }: { desk: Desk; l: Locale }) {
                     take(told);
                   }}
                 >
+                  <span className="of-label">
+                    <bdi>{desk.shelf.levels[told.level]}</bdi> {t.length(told)}
+                  </span>
                   <b dir="ltr">{num(told.minor)}</b>
                   {told.season ? (
                     <small>

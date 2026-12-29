@@ -142,11 +142,15 @@ export function shelfFor(kind: Case): Shelf {
                 ...z,
               ])
             : RANGE;
+  const names =
+    kind === 'wide'
+      ? { ...NAMES, 2: 'Transformation Plus', 3: 'Elite Performance' }
+      : NAMES;
   const offers = rows.map(
     ([level, months, price, currency = 'EGP', season], i): Offer => ({
       id: `v-${kind === 'one' ? 1 : i}`,
       level,
-      name: season ? `${season} ${NAMES[level]}` : NAMES[level],
+      name: season ? `${season} ${names[level]}` : names[level],
       market: currency === 'EGP' ? 'Egypt' : 'International',
       currency,
       days: months * 30,
@@ -166,10 +170,7 @@ export function shelfFor(kind: Case): Shelf {
   );
   return {
     today: TODAY,
-    levels:
-      kind === 'wide'
-        ? { ...NAMES, 2: 'Transformation Plus', 3: 'Elite Performance' }
-        : NAMES,
+    levels: names,
     offers,
   };
 }

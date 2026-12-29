@@ -6,6 +6,7 @@
  */
 import { motion, useReducedMotion } from 'framer-motion';
 import { Link2, Tag } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { lengthOf, monthly, twinOf, type Locale, type Offer } from './model';
 import type { Desk } from './shelf';
 import { alone, Money, money, num, spoken, wordsFor } from './words';
@@ -182,6 +183,17 @@ export function Stage({
         className="of-pair"
         data-one={!b || undefined}
         data-moved={desk.moved || undefined}
+        data-wide={
+          desk.pair.some((o) => o && num(o.minor).length > 7) || undefined
+        }
+        style={
+          {
+            '--chars': Math.max(
+              5,
+              ...desk.pair.map((o) => (o ? num(o.minor).length : 0)),
+            ),
+          } as CSSProperties
+        }
       >
         <Place {...{ desk, l, onLink }} at={0} />
         <Place {...{ desk, l, onLink }} at={1} />

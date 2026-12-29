@@ -4,6 +4,7 @@ import { pageKeyAllowed, tellPageKeys } from '../deck/pageKeys';
 
 /** Registration Links: a list, one button, one dialog that goes from package to link, and the story of each link. */
 import {
+  Link2,
   ArrowLeft,
   Ban,
   ChevronDown,
@@ -117,6 +118,8 @@ export function RegistrationLinks({
   const stop = useBlock(open ? null : block);
 
   const issue = useIssue(() => {
+    /* Over another page the reason stands in the form: there is no notice behind it to read. */
+    if (over) return;
     /* The last seat went while this was being filled in. */
     setOpen(false);
     hold(false);
@@ -486,14 +489,19 @@ export function RegistrationLinks({
         label={t.detail}
         lead={
           story ? (
-            <Tile name={story.name_en} days={story.duration_days} data-fly />
+            <Tile
+              name={story.name_en}
+              days={story.duration_days}
+              months={story.duration_months}
+              data-fly
+            />
           ) : null
         }
         title={story ? <bdi>{nameOf(story)}</bdi> : ''}
         sub={
           story
             ? [
-                t.days(story.duration_days),
+                t.term(story.duration_days, story.duration_months),
                 story.market && (t.market[story.market] ?? story.market),
                 story.commission_rate_bp != null &&
                   c.commission(percent(story.commission_rate_bp)),
@@ -670,24 +678,62 @@ export function RegistrationLinks({
               {offers.length > 1 ? (
                 <span className="sr-only">{c.change} </span>
               ) : null}
-              <Tile name={offer.nameEn} days={offer.durationDays} />
-              <span className="rx-chosen-name">
-                <bdi>{offerName(offer)}</bdi>
-                <small>
-                  {t.days(offer.durationDays)}
-                  {offer.market
-                    ? `${comma} ${t.market[offer.market] ?? offer.market}`
-                    : ''}
-                </small>
-              </span>
-              <span className="rx-chosen-price">
-                <Price minor={offer.priceMinor} currency={offer.currency} />
-                {offer.commissionBp !== null ? (
-                  <small data-hint={c.commissionWhy}>
-                    {c.commission(percent(offer.commissionBp))}
-                  </small>
-                ) : null}
-              </span>
+              {over ? (
+                /* The same mark and the same words as on the page behind: this is the package that was chosen there. */
+                <>
+                  <span className="rx-seal" aria-hidden>
+                    <Link2 size={20} strokeWidth={2.4} />
+                  </span>
+                  <span className="rx-chosen-name">
+                    <span>
+                      <bdi>{offer.tier[locale] || offerName(offer)}</bdi>{' '}
+                      {t.term(offer.durationDays, offer.durationMonths)}
+                    </span>
+                    {offer.tier[locale] &&
+                    offer.tier[locale] !== offerName(offer) ? (
+                      <small>
+                        <bdi>{offerName(offer)}</bdi>
+                      </small>
+                    ) : null}
+                    {offer.lastDay ? (
+                      <small>{c.lastDay(offer.lastDay)}</small>
+                    ) : null}
+                  </span>
+                  <span className="rx-chosen-price">
+                    <Price minor={offer.priceMinor} currency={offer.currency} />
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Tile
+                    name={offer.nameEn}
+                    days={offer.durationDays}
+                    months={offer.durationMonths}
+                  />
+                  <span className="rx-chosen-name">
+                    <bdi>{offerName(offer)}</bdi>
+                    <small>
+                      {/* An offer with a name of its own still says which level it is. */}
+                      {offer.tier[locale] &&
+                      offer.tier[locale] !== offerName(offer)
+                        ? `${offer.tier[locale]} `
+                        : ''}
+                      {t.term(offer.durationDays, offer.durationMonths)}
+                      {offer.market
+                        ? `${comma} ${t.market[offer.market] ?? offer.market}`
+                        : ''}
+                    </small>
+                  </span>
+                  <span className="rx-chosen-price">
+                    <Price minor={offer.priceMinor} currency={offer.currency} />
+                    {offer.commissionBp !== null ? (
+                      <small data-hint={c.commissionWhy}>
+                        {c.commission(percent(offer.commissionBp))}
+                      </small>
+                    ) : null}
+                  </span>
+                </>
+              )}
               {offers.length > 1 ? (
                 <ChevronsUpDown size={17} aria-hidden />
               ) : null}
@@ -707,7 +753,7 @@ export function RegistrationLinks({
                 onChange={(e) => draft.setNote(e.target.value)}
               />
             </label>
-            {trouble && trouble.kind !== 'full' ? (
+            {trouble && (over || trouble.kind !== 'full') ? (
               <p className="rx-note-line" data-warn role="alert">
                 <TriangleAlert size={17} aria-hidden />
                 <span>{trouble.text}</span>
@@ -717,6 +763,9 @@ export function RegistrationLinks({
         ) : step === 'ready' && made && address ? (
           <Ready
             link={made}
+            level={
+              over ? offer?.tier[locale] || made[`name_${locale}`] : undefined
+            }
             address={address}
             hand={hand}
             m={m}

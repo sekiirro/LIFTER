@@ -33,7 +33,16 @@ export function Head({
       <div className="of-head-end">
         {children}
         {desk.lists.length > 1 ? (
-          <div className="of-lists" role="group" aria-label={t.lists}>
+          <div
+            className="of-lists"
+            role="group"
+            aria-label={t.lists}
+            /* On a phone the currency names a list, as long as no two share one. */
+            data-brief={
+              new Set(desk.lists.map((x) => x.currency)).size ===
+                desk.lists.length || undefined
+            }
+          >
             {desk.lists.map((x) => (
               <button
                 key={x.key}
@@ -41,7 +50,7 @@ export function Head({
                 aria-pressed={x.key === desk.key}
                 onClick={() => desk.show(x.key)}
               >
-                {t[x.market]} <small dir="ltr">{x.currency}</small>
+                <span>{t[x.market]}</span> <small dir="ltr">{x.currency}</small>
               </button>
             ))}
           </div>

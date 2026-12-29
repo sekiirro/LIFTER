@@ -1,4 +1,5 @@
 /** Every word on both prototypes. Arabic is written on its own, not translated from the English. */
+import { durationLabel } from '../../../lib/packages/pricing-model';
 import type { Locale } from '../../../lib/design/preferences';
 import type { LinkStatus } from '../../../lib/registration-links/list-model';
 
@@ -24,7 +25,11 @@ const en = {
     string
   >,
   days: (n: number) => enN(n, 'day', 'days'),
+  /** A package's own length: months only when it is sold by the month. */
+  term: (days: number, months?: number | null) =>
+    durationLabel({ key: '', days, months: months ?? null }, 'en'),
   dayWord: (n: number): string => (n === 1 ? 'day' : 'days'),
+  monthWord: (n: number): string => (n === 1 ? 'month' : 'months'),
   payments: (n: number) => (n < 2 ? 'One payment' : `${n} payments`),
   links: (n: number) => enN(n, 'link', 'links'),
   left: (h: number, m: number) =>
@@ -261,7 +266,10 @@ const ar: Words = {
     'الملاحظات، ومين سجّل، وحالة الموافقة، وعدد الأماكن، وميعاد الرابط الجاي محتاجين شغل في السيرفر الأول. افتح حالة “today” تشوف الصفحة من غيرهم.',
   market: { Egypt: 'مصر', International: 'دولي' },
   days: (n) => arN(n, 'يوم واحد', 'يومين', 'أيام', 'يوم'),
+  term: (days, months) =>
+    durationLabel({ key: '', days, months: months ?? null }, 'ar'),
   dayWord: (n) => (n % 100 >= 3 && n % 100 <= 10 ? 'أيام' : 'يوم'),
+  monthWord: (n) => (n > 2 && n <= 10 ? 'شهور' : 'شهر'),
   payments: (n) =>
     n < 2 ? 'دفعة واحدة' : arN(n, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة'),
   links: (n) => arN(n, 'رابط واحد', 'رابطين', 'روابط', 'رابط'),
