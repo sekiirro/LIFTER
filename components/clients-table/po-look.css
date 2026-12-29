@@ -1012,8 +1012,9 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .ct-po .ct-body .ct-username span[dir='ltr'] {
-    text-align: match-parent;
+  /* The username runs left to right, so its end is the Arabic page's start. */
+  [dir='rtl'] .ct-po .ct-body .ct-username span[dir='ltr'] {
+    text-align: end;
   }
 }
 /* Every tool on one height, in the words' own size. */
