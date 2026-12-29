@@ -665,7 +665,7 @@ html:has(main.ps) {
   translate: -20px;
 }
 /* A phone has no keys to press. */
-@media (hover: none) and (pointer: coarse) {
+@media (hover: none) and (pointer: coarse) and (max-width: 767px) {
   .ps-keys {
     display: none;
   }
