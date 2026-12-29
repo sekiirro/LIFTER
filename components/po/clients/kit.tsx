@@ -175,8 +175,8 @@ function build(lang: Lang) {
         'النت قطع ومفيش حاجة اتسجلت. تقدر تضغط تاني.',
       ],
       unsure: [
-        'The connection broke before the answer came, so it may be recorded already. Check before you press again.',
-        'النت قطع قبل ما الرد يوصل، فممكن يكون اتسجّل خلاص. اتأكد قبل ما تضغط تاني.',
+        'The connection broke before the answer came, so it may be recorded already. Don’t record it again until you have checked.',
+        'النت قطع قبل ما الرد يوصل، فممكن يكون اتسجّل خلاص. ما تسجّلوش تاني قبل ما تتأكد.',
       ],
     };
     return t(...words[w]) + (kept ? ` ${kept}` : '');

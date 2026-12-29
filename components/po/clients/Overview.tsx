@@ -11,6 +11,7 @@ import {
   Hourglass,
   Plus,
   Salad,
+  Snowflake,
   Sparkles,
   Target,
 } from 'lucide-react';
@@ -121,6 +122,10 @@ export function Overview({
             ) : first?.id === 'last' ? (
               <span className="sky-mark" aria-hidden>
                 <AlarmClock size={30} strokeWidth={2.25} />
+              </span>
+            ) : first?.id === 'ice' ? (
+              <span className="sky-mark" aria-hidden>
+                <Snowflake size={30} strokeWidth={2} />
               </span>
             ) : first?.id === 'ending' ? (
               <span className="sky-mark" aria-hidden>

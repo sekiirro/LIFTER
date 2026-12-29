@@ -58,7 +58,13 @@ export function Horizon({
   const [box, W] = useWide<HTMLDivElement>(1300),
     id = useId().replace(/\W/g, '');
   const small = W < 560,
-    H = small ? 208 : 268,
+    /* Nothing was measured in this term yet: only the weeks stand here, without an empty sheet above them. */
+    bare =
+      !!term.start &&
+      !c.metrics.some((k) =>
+        k.points.some((p) => p.on >= term.start! && p.on < term.end!),
+      ),
+    H = bare ? (small ? 132 : 158) : small ? 208 : 268,
     G = H - (small ? 58 : 66),
     L = small ? 14 : 22,
     R = W - L;
@@ -86,7 +92,7 @@ export function Horizon({
       pts.length ? pts.map((p) => p.value) : [0],
     ),
     top = small ? 34 : 40,
-    floor = G - (small ? 46 : 58);
+    floor = Math.max(top + 1, G - (small ? 46 : 58));
   const y = (v: number) =>
     hi === lo
       ? (top + floor) / 2
@@ -366,14 +372,15 @@ export function Horizon({
           <span className="hz-end" data-z style={{ right: L }} dir="auto">
             {date(add(end, -1))}
           </span>
-          {!over && here > 90 && here < W - 90 && (
+          {!over && here > 124 && here < W - 124 && (
             <span className="hz-end" data-now style={{ left: here }}>
               {t('Today', 'النهارده')}
             </span>
           )}
         </>
       )}
-      {left !== null && left > 0 && here < R - (small ? 86 : 150) && (
+      {/* With no measurement in the corner the days left stand there already. */}
+      {!bare && left !== null && left > 0 && here < R - (small ? 86 : 150) && (
         <span
           className="hz-left"
           style={{

@@ -71,6 +71,14 @@
   flex: none;
 }
 
+/* While nobody knows what was recorded, the choice stands still. */
+.cx-ask label:has(input:disabled) {
+  cursor: default;
+}
+.cx-ask .cd-pick label:has(input:disabled:not(:checked)) {
+  opacity: 0.45;
+}
+
 /* ---- what the last press came to */
 .told:not(:has(button)) {
   position: absolute;
@@ -184,18 +192,6 @@
   .cx .who .cx-twin {
     grid-column: 1 / -1;
     margin-block-start: 2px;
-  }
-  .cx .cx-twin > span,
-  .cx .cx-twin a {
-    display: flex;
-    min-inline-size: 0;
-    gap: 5px;
-    white-space: nowrap;
-  }
-  /* A Latin gym's name loses its own end, not its beginning, also in an Arabic line. */
-  .cx .cx-twin a bdi:last-of-type:not([dir]) {
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .cx .cx-tabs button[data-k] > span > svg {
     display: none;

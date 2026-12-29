@@ -3,6 +3,8 @@
    A state keeps its own colour and always has a word and a shape: ice is frozen, violet has not begun, grey is over, red is late. */
 .cx[data-one] {
   --aqua: var(--gym-wash);
+  /* --tint-text of an orange gym is 3.95:1 on the page's grey; the family's own word colour is 4.5:1 there. */
+  --tint-text: var(--gym-text);
   --sky: var(--gym-data);
   --sea: var(--gym-data);
   --deep: var(--gym-text);
@@ -228,7 +230,7 @@
 }
 .cx[data-one] .hv-low {
   --k: var(--gym-ramp-1);
-  background: linear-gradient(180deg, var(--gym-ramp-4), var(--gym-ramp-5));
+  background: var(--gym-ramp-5);
 }
 [data-theme='dark'] .cx[data-one] .hv-low {
   --k: var(--gym-ramp-5);
@@ -315,4 +317,12 @@
 }
 [data-theme='dark'] .cx[data-one] .sky :is(.hz-end, .rb-ends small)[data-now] {
   color: #1d1d1f !important;
+}
+/* On paper-light ground the fill under the line is a tint, not a shadow. */
+:root:not([data-theme='dark'])
+  .cx[data-one]
+  .sky[data-air='active']
+  .hz-draw
+  path[fill^='url'] {
+  opacity: 0.45;
 }
