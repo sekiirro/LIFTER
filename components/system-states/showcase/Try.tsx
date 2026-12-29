@@ -115,7 +115,7 @@ export function Try({
       client={state === 'lost' && !alone}
       name="Nile Strength Club Heliopolis"
       stopped="Nile Strength Club Maadi"
-      who="Hossam El-Masry"
+      who={scene === 'root' ? undefined : 'Hossam El-Masry'}
       ask={async () => {
         await wait(navigator.onLine ? 1400 : 250);
         return navigator.onLine && ++tries.current > 1;
