@@ -1,26 +1,161 @@
 import { notFound } from 'next/navigation';
 import type { Actor } from '../../../lib/auth/authorize';
 
-import { groupPackageVersions } from '../../../lib/client-directory/filter-options';
-import { readListAddress } from '../../../lib/client-directory/list-address';
+import {
+  groupPackageVersions,
+  packageOptions,
+  type PackageFilterGroup,
+} from '../../../lib/client-directory/filter-options';
+import {
+  readListAddress,
+  type ListAddress,
+} from '../../../lib/client-directory/list-address';
+import {
+  readListFacts,
+  readListPlace,
+} from '../../../lib/client-directory/owner-list.server';
 import { getClientTablePreferences } from '../../../lib/client-directory/preferences';
-import { loadPlatformClientDirectoryV2 } from '../../../lib/client-directory/service';
 import { CLIENTS_PAGE_SIZE } from '../../../lib/client-directory/table-columns';
 import { toRequestFilters } from '../../../lib/client-directory/table-filters';
-import {
-  readClientRows,
-  readPlace,
-} from '../../../lib/platform-owner/clients.server';
+import { loadClientTrainerFacets } from '../../../lib/client-directory/trainer-facets';
+import { isUuid } from '../../../lib/client-notes/validation';
 import { loadPlatformWorkforceRollup } from '../../../lib/platform-owner/platform-reads.server';
 import { readStaffDisplayNames } from '../../../lib/staff/display-names';
 import { ensureRequestedWorkspace } from '../../../lib/workspaces/switcher';
 import { Directory, type ListStart } from './Directory';
-import { goneFrom, pageFor } from './back';
+import { GymDirectory } from './GymDirectory';
+import { goneFrom } from './back';
 import type { createSessionClient } from '../../../lib/supabase/server';
 
 type Session = NonNullable<Awaited<ReturnType<typeof createSessionClient>>>;
 
 type Query = Record<string, string | string[] | undefined>;
+
+/** The part of the list the address asks for: one answer with the page in it, then what its rows draw. */
+async function openList(
+  client: Session,
+  actor: Actor,
+  gym: string | null,
+  ws: string | null,
+  address: ListAddress,
+  packages: PackageFilterGroup[],
+  stamp: number,
+): Promise<ListStart | null> {
+  const place = await readListPlace(
+    client,
+    actor,
+    gym,
+    {
+      searchTokens: address.tokens,
+      filters: {
+        ...toRequestFilters(
+          address.filters,
+          Object.fromEntries(packages.map((g) => [g.key, g.versionIds])),
+        ),
+        ...(ws && !gym ? { workspaceIds: [ws] } : {}),
+        ...(address.within ? { expiringHours: address.within } : {}),
+      },
+      sort: address.sort,
+    },
+    address.at ?? null,
+    address.page,
+  );
+  if (!place?.opened) return null;
+  const { rows, page } = place.opened,
+    cursors = [null, ...place.cursors];
+  return {
+    rows,
+    page,
+    total: place.total,
+    gone: goneFrom(address, place, ws),
+    cursors,
+    counts: cursors.map((_, i) =>
+      i < cursors.length - 1
+        ? CLIENTS_PAGE_SIZE
+        : Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
+    ),
+    facts: await readListFacts(
+      client,
+      actor,
+      gym,
+      rows.map((r) => r.clientId),
+    ),
+    stamp,
+  };
+}
+
+/** Clients for a Workspace Owner: one of their own gyms. The same list; only the door it asks through is theirs. */
+export async function GymListPage({
+  client,
+  actor,
+  query,
+  ws,
+  workspaces,
+}: {
+  client: Session;
+  actor: Actor;
+  query: Query;
+  ws: { id: string; name: string };
+  workspaces: { id: string; name: string }[];
+}) {
+  const asked = readListAddress(query),
+    stamp = new Date().getTime(),
+    /* Home counts the active clients of a package, whatever its versions are called; the list opens on exactly those. Never on
+       everybody: a package that can't be read says so, and one this gym doesn't have is a wrong link. */
+    wanted = query.package;
+  if (wanted !== undefined && (typeof wanted !== 'string' || !isUuid(wanted)))
+    notFound();
+  const versions = client
+      .from('package_versions')
+      .select('id,name_en,duration_days')
+      .eq('workspace_id', ws.id)
+      .then((r) => (r.error ? [] : groupPackageVersions(r.data ?? []))),
+    packs = wanted ? await packageOptions(client, ws.id, wanted) : [];
+  if (packs && wanted && !packs.length) notFound();
+  const address: ListAddress =
+      wanted && packs
+        ? {
+            ...asked,
+            filters: {
+              ...asked.filters,
+              packageIds: packs.map((p) => p.key),
+              status: asked.filters.status.length
+                ? asked.filters.status
+                : ['active', 'expiring'],
+            },
+          }
+        : asked,
+    /* Only a question about packages waits for them. */
+    start = !packs
+      ? null
+      : (address.filters.packageIds.length
+          ? versions
+          : Promise.resolve<PackageFilterGroup[]>([])
+        ).then((v) => openList(client, actor, ws.id, ws.id, address, v, stamp));
+  const [opened, packages, coaches, saved] = await Promise.all([
+    start,
+    versions,
+    loadClientTrainerFacets(client, actor, ws.id),
+    getClientTablePreferences({ workspaceId: ws.id, tableKey: 'clients' }),
+  ]);
+  return (
+    <GymDirectory
+      address={address}
+      start={opened}
+      options={{
+        workspaces: workspaces.map((w) => ({ id: w.id, name: w.name })),
+        packages,
+        trainers:
+          coaches.status === 'ok'
+            ? coaches.trainers.map((t) => ({ id: t.id, name: t.displayName }))
+            : [],
+        unassigned: coaches.status === 'ok' ? coaches.unassignedCount : 0,
+      }}
+      ws={ws}
+      preferences={saved.status === 'ok' ? saved.preferences : null}
+    />
+  );
+}
 
 /** Clients for the Platform Owner: everybody, or one gym. The address says which part of the list, and that part is what arrives. */
 export async function ListPage({
@@ -81,57 +216,17 @@ export async function ListPage({
       coaches.map((x) => x.id),
     );
 
-  const filters = {
-    ...toRequestFilters(
-      address.filters,
-      Object.fromEntries(packages.map((g) => [g.key, g.versionIds])),
-    ),
-    ...(ws ? { workspaceIds: [ws.id] } : {}),
-    ...(address.within ? { expiringHours: address.within } : {}),
-  };
-  const page = (cursor: string | null) =>
-    loadPlatformClientDirectoryV2(client, actor, {
-      searchTokens: address.tokens,
-      filters,
-      sort: address.sort,
-      page: { limit: CLIENTS_PAGE_SIZE, cursor },
-    });
-  const [place, opening] = listed.error
-    ? [null, null]
-    : await Promise.all([
-        readPlace(
-          {
-            search_tokens: address.tokens,
-            filters,
-            sort: address.sort,
-            page: { limit: CLIENTS_PAGE_SIZE, cursor: null },
-          },
-          address.at ?? null,
-        ),
-        address.page || address.at ? null : page(null),
-      ]);
-  let start: ListStart | null = null;
-  if (place) {
-    const cursors = [null, ...place.cursors],
-      at = pageFor(address, place, cursors.length),
-      read = at === 0 && opening ? opening : await page(cursors[at]!);
-    if (read.status === 'ok') {
-      start = {
-        rows: read.rows,
-        page: at,
-        total: place.total,
-        gone: goneFrom(address, place, ws?.id ?? null),
-        cursors,
-        counts: cursors.map((_, i) =>
-          i < cursors.length - 1
-            ? CLIENTS_PAGE_SIZE
-            : Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-        ),
-        facts: await readClientRows(read.rows.map((r) => r.clientId)),
+  const start = listed.error
+    ? null
+    : await openList(
+        client,
+        actor,
+        null,
+        ws?.id ?? null,
+        address,
+        packages,
         stamp,
-      };
-    }
-  }
+      );
   const called = await names,
     trainers = coaches
       .map((x) => ({ ...x, name: called[x.id]?.trim() || x.id }))

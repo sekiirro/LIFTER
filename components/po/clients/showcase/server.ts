@@ -5,7 +5,8 @@ import type {
   DirectorySort,
 } from '../../../../lib/client-directory/directory-v2';
 import { CLIENTS_PAGE_SIZE } from '../../../../lib/client-directory/table-columns';
-import type { PlaceInList } from '../../../../lib/platform-owner/clients.server';
+import type { ListAddress } from '../../../../lib/client-directory/list-address';
+import type { PlaceInList } from '../../../../lib/client-directory/owner-list.server';
 import { displayName } from '../../../../lib/client-directory/table-model';
 import { clientFrom, type Raw } from '../live';
 import { dayOf, type Client } from '../model';
@@ -129,6 +130,18 @@ export function pageOf(list: Person[], q: Asked) {
         : null,
   };
 }
+/** The page they stand on today. When the list got shorter since the address was written: its last page. */
+export const pageFor = (
+  a: Pick<ListAddress, 'at' | 'page'>,
+  place: PlaceInList,
+  pages: number,
+) =>
+  Math.min(
+    a.at && place.position
+      ? Math.floor((place.position - 1) / CLIENTS_PAGE_SIZE)
+      : a.page,
+    pages - 1,
+  );
 export function placeOf(
   list: Person[],
   field: DirectorySort,

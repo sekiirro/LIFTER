@@ -5,7 +5,7 @@
 import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { useShellCopy } from '../../../shell/wo/hooks';
-import type { PlaceInList } from '../../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../../lib/client-directory/owner-list.server';
 import { FileProvider, LangProvider, type File } from '../kit';
 import type { Client } from '../model';
 import type { Done, Port } from '../port';

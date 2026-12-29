@@ -3,7 +3,10 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Users, Plus } from 'lucide-react';
-import { ListPage } from '../../../../components/po/clients/ListPage';
+import {
+  GymListPage,
+  ListPage,
+} from '../../../../components/po/clients/ListPage';
 import { ClientsTable } from '../../../../components/clients-table/ClientsTable';
 import { ClientsEmptyState } from '../../../../components/clients-table/ClientsEmptyState';
 import { ClientsLoadError } from '../../../../components/clients-table/ClientsLoadError';
@@ -113,6 +116,17 @@ export default async function ClientDirectoryPage({
     !canReadDirectory(actor, workspaceId)
   )
     notFound();
+
+  if (actor.role === 'workspace_owner')
+    return (
+      <GymListPage
+        client={client}
+        actor={actor}
+        query={params}
+        ws={workspaces.find((w) => w.id === workspaceId)!}
+        workspaces={workspaces}
+      />
+    );
 
   // S91 P04 + TP-PO-1 R1: one directory for every coaching role — the WO table fed by the v2
   // projection. Trainers get its trainer mode (all workspace clients, Decision A; My clients

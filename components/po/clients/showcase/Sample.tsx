@@ -31,6 +31,13 @@ export const settle = (id: string) => {
   document.cookie = `${DONE}=${[...cookie(), id].join('.')}; path=/; max-age=3600`;
 };
 
+/** A gym's owner names the gym beside the question, the Platform Owner inside it. The sample answers both the same way. */
+const asked = (input: unknown): Asked => {
+  const q = input as Asked & { workspaceId?: string | null };
+  return q.workspaceId
+    ? { ...q, filters: { ...q.filters, workspaceIds: [q.workspaceId] } }
+    : q;
+};
 /** What was asked, for the checks. */
 const log: { what: string; at: number; q?: unknown }[] = [];
 export function samplePort(reader: Reader, scene: Scene): ListPort {
@@ -42,9 +49,13 @@ export function samplePort(reader: Reader, scene: Scene): ListPort {
     await wait(scene === 'slow' ? 2500 : 140);
   };
   return {
-    can: { reassign: reader === 'po', data: reader === 'po' },
+    can: {
+      gyms: reader === 'po',
+      reassign: reader === 'po',
+      data: reader === 'po',
+    },
     page: async (input) => {
-      const q = input as Asked;
+      const q = asked(input);
       await late('page', q);
       if (fails > 0) {
         fails -= 1;
@@ -52,16 +63,29 @@ export function samplePort(reader: Reader, scene: Scene): ListPort {
       }
       return pageOf(answer(gyms, q, cookie()), q);
     },
-    place: async (input) => {
-      const q = input as Asked;
-      await late('place');
-      const at = placeOf(
-        answer(gyms, q, cookie()),
-        q.sort.field,
-        null,
-        () => undefined,
-      );
-      return { total: at.total, cursors: at.cursors };
+    open: async (input, wanted) => {
+      const q = asked(input);
+      await late('open', q);
+      if (fails > 0) {
+        fails -= 1;
+        return { status: 'unavailable' };
+      }
+      const all = answer(gyms, q, cookie()),
+        { total, cursors } = placeOf(all, q.sort.field, null, () => undefined),
+        page = Math.min(wanted, cursors.length);
+      return {
+        status: 'ok',
+        total,
+        cursors,
+        page,
+        rows: pageOf(all, {
+          ...q,
+          page: {
+            limit: q.page?.limit ?? 15,
+            cursor: [null, ...cursors][page]!,
+          },
+        }).rows,
+      };
     },
     facts: async (ids) => {
       await late('facts', ids);

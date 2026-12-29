@@ -5,16 +5,16 @@
  */
 import { createContext, useContext } from 'react';
 import {
-  clientRowsAction,
   clientsCsvAction,
   countClientsAction,
-  placeClientsAction,
 } from '../../app/(app)/po-clients';
 import {
+  clientRowsAction,
   exportSelectedClientsAction,
   loadClientFilterOptionsAction,
   loadClientTrainerFacetsAction,
   loadClientsDirectoryAction,
+  openClientsAction,
   reassignClientTrainerAction,
   resetClientTablePreferencesAction,
   saveClientTablePreferencesAction,
@@ -23,6 +23,8 @@ import {
 export type ListPort = {
   /** What this reader may do here. A missing power is not drawn; the server refuses it as well. */
   can: {
+    /** Ask over more than one gym. Without it every question names the one gym it is about. */
+    gyms: boolean;
     /** Give a client another coach. */
     reassign: boolean;
     /** Take the clients' data out as a file. */
@@ -30,8 +32,8 @@ export type ListPort = {
   };
   /** One page of the list. */
   page: typeof loadClientsDirectoryAction;
-  /** How many the question finds, and where each page of the answer begins. */
-  place: typeof placeClientsAction;
+  /** A new question: how many it finds, where each page begins and one page of it, in one answer. */
+  open: typeof openClientsAction;
   /** What the rows on the screen draw. */
   facts: typeof clientRowsAction;
   packages: typeof loadClientFilterOptionsAction;
@@ -44,9 +46,9 @@ export type ListPort = {
   resetLayout: typeof resetClientTablePreferencesAction;
 };
 export const SERVER: ListPort = {
-  can: { reassign: true, data: true },
+  can: { gyms: true, reassign: true, data: true },
   page: loadClientsDirectoryAction,
-  place: placeClientsAction,
+  open: openClientsAction,
   facts: clientRowsAction,
   packages: loadClientFilterOptionsAction,
   coaches: loadClientTrainerFacetsAction,
@@ -56,6 +58,11 @@ export const SERVER: ListPort = {
   reassign: reassignClientTrainerAction,
   keepLayout: saveClientTablePreferencesAction,
   resetLayout: resetClientTablePreferencesAction,
+};
+/** A Workspace Owner: one gym, no change of coach and no data file. The server refuses both as well. */
+export const GYM: ListPort = {
+  ...SERVER,
+  can: { gyms: false, reassign: false, data: false },
 };
 export const ListPortContext = createContext<ListPort>(SERVER);
 export const useListPort = () => useContext(ListPortContext);

@@ -122,7 +122,7 @@ revoke all on function app_private.owns_client_list(uuid) from public, anon, aut
 
 create function public.wo_client_place(p_workspace_id uuid, p_query jsonb, p_client uuid default null, p_page integer default null) returns jsonb
 language plpgsql stable security definer set search_path = '' set jit = off as $$
-declare asked jsonb;
+declare asked jsonb; answer jsonb;
 begin
   if not app_private.owns_client_list(p_workspace_id) then raise exception 'not_permitted' using errcode = '42501'; end if;
   -- The gym is the one the door was opened for. A question that names a gym itself is refused, not corrected.
@@ -130,7 +130,12 @@ begin
     return jsonb_build_object('status', 'invalid_input');
   end if;
   asked := jsonb_set(p_query, '{filters,workspaceIds}', jsonb_build_array(p_workspace_id));
-  return app_private.client_list_place(asked, p_client, p_page, p_workspace_id, auth.uid());
+  answer := app_private.client_list_place(asked, p_client, p_page, p_workspace_id, auth.uid());
+  -- The client's own page shows the code; an owner of the gym may see it, as in their directory.
+  if jsonb_typeof(answer->'me') = 'object' then
+    answer := jsonb_set(answer, '{me,code}', coalesce((select to_jsonb(c.client_code) from public.clients c where c.id = p_client and c.workspace_id = p_workspace_id), 'null'::jsonb));
+  end if;
+  return answer;
 end $$;
 
 create function public.wo_client_rows(p_workspace_id uuid, p_ids uuid[]) returns jsonb

@@ -1,38 +1,38 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-/* What it says, not where the formatter breaks its lines. */
-const clientsPageSrc = readFileSync(
-  join(process.cwd(), 'app/(app)/(gated)/clients/page.tsx'),
-  'utf8',
-).replace(/\s+/g, ' ');
-const clientsTableSrc = readFileSync(
-  join(process.cwd(), 'components/clients-table/ClientsTable.tsx'),
-  'utf8',
-);
+vi.mock('server-only', () => ({}));
+vi.mock('../../app/(app)/clients/actions', () => ({}));
+vi.mock('../../app/(app)/po-clients', () => ({}));
 
-describe('WO /clients?status=expiring&within=168 filter persistence', () => {
-  it('passes initialStatus and expiringHours from clients/page.tsx into ClientsTable for owners', () => {
-    expect(clientsPageSrc).toContain('initialStatus={asked.status}');
-    expect(clientsPageSrc).toContain(
-      "status: initialStatusExpiring ? ['expiring']",
+import { GYM, SERVER } from '../../components/clients-table/port';
+import { readListAddress } from '../../lib/client-directory/list-address';
+
+const source = (path: string) =>
+  readFileSync(join(process.cwd(), path), 'utf8').replace(/\s+/g, ' ');
+
+describe('/clients?status=expiring&within=168 opens the people Home counted', () => {
+  it('reads the filter and its seven days from the address', () => {
+    const a = readListAddress({ status: 'expiring', within: '168' });
+    expect(a.filters.status).toEqual(['expiring']);
+    expect(a.within).toBe(168);
+    expect(source('components/po/clients/ListPage.tsx')).toContain(
+      '...(address.within ? { expiringHours: address.within } : {})',
     );
-    expect(clientsPageSrc).toContain('expiringHours={expiringHours}');
-    expect(clientsPageSrc).toContain(
-      "const initialStatusExpiring = !trainerView && params.status === 'expiring';",
+    expect(source('components/clients-table/ClientsTable.tsx')).toContain(
+      '...(expiringHours ? { expiringHours } : {}),',
     );
   });
 
-  it('keeps workspaceId on ClientsTable requests when expiringHours is set for WO (never routes WO to PO directory)', () => {
-    expect(clientsTableSrc).toContain(
-      "workspaceId: look === 'po' ? null : workspaceId,",
+  it("asks a gym owner's question about their one gym, never over every gym", () => {
+    expect(GYM.can).toEqual({ gyms: false, reassign: false, data: false });
+    expect(SERVER.can.gyms).toBe(true);
+    expect(source('components/clients-table/ClientsTable.tsx')).toContain(
+      "workspaceId: look === 'po' && port.can.gyms ? null : workspaceId,",
     );
-    expect(clientsTableSrc).not.toContain(
-      "workspaceId: expiringHours || look === 'po' ? null : workspaceId,",
-    );
-    expect(clientsTableSrc).toContain(
-      '...(expiringHours ? { expiringHours } : {}),',
+    expect(source('app/(app)/(gated)/clients/page.tsx')).toContain(
+      "if (actor.role === 'workspace_owner') return ( <GymListPage",
     );
   });
 });

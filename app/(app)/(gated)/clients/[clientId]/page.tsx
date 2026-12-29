@@ -1,4 +1,7 @@
 import '../../../../../components/ds/ds.css';
+import { FromList } from '../../../../../components/client-record/FromList';
+import { loadClientFilterOptions } from '../../../../../lib/client-directory/filter-options';
+import { backToList } from '../../../../../lib/client-directory/list-address';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { cookies } from 'next/headers';
@@ -34,6 +37,7 @@ import {
   loadCheckinForms,
   loadClientPlanSummaries,
   loadClientRecord,
+  loadOwnerRecord,
 } from '../../../../../lib/client-record/load';
 import {
   buildSeries,
@@ -351,11 +355,15 @@ export default async function ClientDetailsPage({
         : 'notes';
 
   const sortSpec = parseSortParam(query?.sort, query?.dir);
+  /* The owner's list travels with the client and comes back as it went (W02-B-list, CONTRACT.md). */
+  const list =
+    isOwner && typeof query?.list === 'string' ? query.list.slice(0, 4000) : '';
   const hrefOpts: RecordHrefOptions = {
     workspaceId,
     ...(sortSpec.explicit
       ? { sort: sortSpec.field, dir: sortSpec.direction }
       : {}),
+    ...(list ? { list } : {}),
   };
 
   const needsProgress =
@@ -364,10 +372,26 @@ export default async function ClientDetailsPage({
     (canCoach && tab === 'checkins');
 
   const [record, progress, checkins, goal, notes, plans] = await Promise.all([
-    loadClientRecord(session, actor, workspaceId, clientId, 12, {
-      field: sortSpec.field,
-      direction: sortSpec.direction,
-    }),
+    isOwner
+      ? loadOwnerRecord(
+          session,
+          actor,
+          workspaceId,
+          clientId,
+          list,
+          async () => {
+            const packs = await loadClientFilterOptions({ workspaceId });
+            return packs.status === 'ok'
+              ? Object.fromEntries(
+                  packs.packages.map((g) => [g.key, g.versionIds]),
+                )
+              : {};
+          },
+        )
+      : loadClientRecord(session, actor, workspaceId, clientId, 12, {
+          field: sortSpec.field,
+          direction: sortSpec.direction,
+        }),
     needsProgress
       ? readStaffClientProgress(clientContext)
       : Promise.resolve(null),
@@ -502,68 +526,73 @@ export default async function ClientDetailsPage({
 
   const inLab = tab === 'nutrition' || tab === 'workout';
   const header = (
-    <ClientHeader
-      key={`head-${clientId}`}
-      rtl={locale === 'ar'}
-      back={{
-        href: `/clients?workspace=${encodeURIComponent(workspaceId)}`,
-        label: m['s92.rec.back'],
-      }}
-      name={
-        [row?.firstName, row?.lastName].filter(Boolean).join(' ') ||
-        (name ?? m['staff.clientDetails.title'])
-      }
-      username={row?.platformUsername ?? null}
-      packageName={row?.packageName ?? null}
-      expiry={phrase}
-      status={
-        lifecycle && lifecycleStatusKey(lifecycle) ? (
-          <Pill status={lifecycleStatusKey(lifecycle)}>
-            {m[`s92.rec.status.${lifecycle}` as keyof Messages]}
-          </Pill>
-        ) : null
-      }
-      action={
-        isOwner && lifecycle === 'pending_approval' ? (
-          <Link
-            href={`/registration-approvals/${clientId}?workspace=${encodeURIComponent(workspaceId)}&from=client`}
-            className="inline-flex min-h-[var(--hit-min)] items-center rounded-lg bg-tint-fill px-4 text-subheadline font-semibold text-on-tint no-underline focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {m['registrationApproval.review']}
-          </Link>
-        ) : null
-      }
-      card={details}
-      cardLabel={m['s100.cl.details']}
-      prev={neighbour('prev')}
-      next={neighbour('next')}
-      position={posLabel}
-      orderLabel={m['s92.rec.navOrderDefault']}
-      compact={
-        inLab
-          ? {
-              active: tab,
-              tabsLabel: m['s92.rec.tabs'],
-              tabs: tabs.map((t) => ({
-                id: t.id,
-                label: t.label,
-                href: recordHref(clientId, t.id, hrefOpts),
-              })),
-            }
-          : undefined
-      }
-      tabs={
-        <RecordTabs
-          label={m['s92.rec.tabs']}
-          active={tab}
-          items={tabs.map((t) => ({
-            id: t.id,
-            label: t.label,
-            href: recordHref(clientId, t.id, hrefOpts),
-          }))}
-        />
-      }
-    />
+    <>
+      {isOwner && <FromList client={clientId} />}
+      <ClientHeader
+        key={`head-${clientId}`}
+        rtl={locale === 'ar'}
+        back={{
+          href: isOwner
+            ? backToList(list, workspaceId, clientId)
+            : `/clients?workspace=${encodeURIComponent(workspaceId)}`,
+          label: m['s92.rec.back'],
+        }}
+        name={
+          [row?.firstName, row?.lastName].filter(Boolean).join(' ') ||
+          (name ?? m['staff.clientDetails.title'])
+        }
+        username={row?.platformUsername ?? null}
+        packageName={row?.packageName ?? null}
+        expiry={phrase}
+        status={
+          lifecycle && lifecycleStatusKey(lifecycle) ? (
+            <Pill status={lifecycleStatusKey(lifecycle)}>
+              {m[`s92.rec.status.${lifecycle}` as keyof Messages]}
+            </Pill>
+          ) : null
+        }
+        action={
+          isOwner && lifecycle === 'pending_approval' ? (
+            <Link
+              href={`/registration-approvals/${clientId}?workspace=${encodeURIComponent(workspaceId)}&from=client`}
+              className="inline-flex min-h-[var(--hit-min)] items-center rounded-lg bg-tint-fill px-4 text-subheadline font-semibold text-on-tint no-underline focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {m['registrationApproval.review']}
+            </Link>
+          ) : null
+        }
+        card={details}
+        cardLabel={m['s100.cl.details']}
+        prev={neighbour('prev')}
+        next={neighbour('next')}
+        position={posLabel}
+        orderLabel={m['s92.rec.navOrderDefault']}
+        compact={
+          inLab
+            ? {
+                active: tab,
+                tabsLabel: m['s92.rec.tabs'],
+                tabs: tabs.map((t) => ({
+                  id: t.id,
+                  label: t.label,
+                  href: recordHref(clientId, t.id, hrefOpts),
+                })),
+              }
+            : undefined
+        }
+        tabs={
+          <RecordTabs
+            label={m['s92.rec.tabs']}
+            active={tab}
+            items={tabs.map((t) => ({
+              id: t.id,
+              label: t.label,
+              href: recordHref(clientId, t.id, hrefOpts),
+            }))}
+          />
+        }
+      />
+    </>
   );
 
   let body: React.ReactNode;

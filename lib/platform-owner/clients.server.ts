@@ -24,7 +24,11 @@ import {
   type Note,
   type Plan,
 } from '../../components/po/clients/model';
-import { rowsFrom, type RowFacts } from '../../components/po/clients/rows';
+import {
+  readListPlace,
+  type ListQuestion,
+  type PlaceInList,
+} from '../client-directory/owner-list.server';
 
 /** The signed-in Platform Owner's own database session, or null. The database checks again. */
 
@@ -358,66 +362,13 @@ export async function readClientAnswers(
   }
 }
 
-/** What a page of the list draws beside each name. A drawing that cannot be read is left out: the row still says everything. */
-export async function readClientRows(ids: string[]): Promise<RowFacts | null> {
-  if (!ids.length) return { today: '', now: 0, rows: {} };
-  try {
-    const owner = await clientsOwner();
-    if (!owner) return null;
-    const { data, error } = await owner.session.rpc('po_client_rows', {
-      p_ids: ids.slice(0, 100),
-    });
-    return error ? null : rowsFrom(data as Raw);
-  } catch {
-    return null;
-  }
-}
-
-export type Neighbour = { id: string; ws: string; name: string };
-export type PlaceInList = {
-  total: number;
-  position: number | null;
-  me: { name: string; life: string } | null;
-  prev: Neighbour | null;
-  next: Neighbour | null;
-  cursors: string[];
-};
-/** How many the list holds, where its pages begin, and who stands beside one client in it. */
+/** Who stands beside one client of the Platform Owner's list. */
 export async function readPlace(
-  query: Record<string, unknown>,
+  query: ListQuestion,
   client: string | null = null,
 ): Promise<PlaceInList | null> {
-  try {
-    const owner = await clientsOwner();
-    if (!owner) return null;
-    const { data, error } = await owner.session.rpc('po_client_place', {
-      p_query: query,
-      p_client: client,
-    });
-    const d = rec(data);
-    if (error || d.status !== 'ok') return null;
-    const who = (v: unknown): Neighbour | null => {
-      const o = rec(v);
-      return str(o.id) && str(o.ws)
-        ? { id: o.id as string, ws: o.ws as string, name: str(o.name) ?? '' }
-        : null;
-    };
-    return {
-      total: Number(d.total) || 0,
-      position: typeof d.position === 'number' ? d.position : null,
-      me: str(rec(d.me).name)
-        ? {
-            name: rec(d.me).name as string,
-            life: str(rec(d.me).life) ?? 'other',
-          }
-        : null,
-      prev: who(d.prev),
-      next: who(d.next),
-      cursors: Array.isArray(d.cursors)
-        ? d.cursors.filter((x): x is string => typeof x === 'string')
-        : [],
-    };
-  } catch {
-    return null;
-  }
+  const owner = await clientsOwner();
+  return owner
+    ? readListPlace(owner.session, owner.actor, null, query, client)
+    : null;
 }

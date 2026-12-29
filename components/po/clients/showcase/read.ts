@@ -6,7 +6,7 @@ import {
 import { CLIENTS_PAGE_SIZE } from '../../../../lib/client-directory/table-columns';
 import { toRequestFilters } from '../../../../lib/client-directory/table-filters';
 import type { ListOptions, ListStart } from '../Directory';
-import { goneFrom, pageFor } from '../back';
+import { goneFrom } from '../back';
 import { COACHES, GYMS, PACKS, type GymKey } from './people';
 import type { Reader, Scene } from './scenes';
 import {
@@ -14,6 +14,7 @@ import {
   factsOf,
   fileOf,
   findPerson,
+  pageFor,
   pageOf,
   placeOf,
   type Asked,

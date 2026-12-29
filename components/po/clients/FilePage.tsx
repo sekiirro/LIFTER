@@ -3,7 +3,6 @@ import { Suspense } from 'react';
 import { ClientPlans } from '../../../app/(app)/clients/[clientId]/ClientPlans';
 import { groupPackageVersions } from '../../../lib/client-directory/filter-options';
 import { readListAddress } from '../../../lib/client-directory/list-address';
-import { CLIENTS_PAGE_SIZE } from '../../../lib/client-directory/table-columns';
 import { toRequestFilters } from '../../../lib/client-directory/table-filters';
 import {
   readClientAnswers,
@@ -48,14 +47,13 @@ async function placeOf(session: Session, list: string, ws: string, id: string) {
   }
   return readPlace(
     {
-      search_tokens: a.tokens,
+      searchTokens: a.tokens,
       filters: {
         ...toRequestFilters(a.filters, groups),
         ...(gym && isUuid(gym) ? { workspaceIds: [gym] } : {}),
         ...(a.within ? { expiringHours: a.within } : {}),
       },
       sort: a.sort,
-      page: { limit: CLIENTS_PAGE_SIZE, cursor: null },
     },
     id,
   );

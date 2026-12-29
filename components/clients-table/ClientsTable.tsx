@@ -1439,20 +1439,29 @@ export function ClientsTable({
   const pageSeq = useRef(0);
   const request = useCallback(
     (cursorValue: string | null) => ({
-      /* Platform Owner uses the cross-workspace directory held to one workspace; owners stay on staff_client_directory_v2 with optional expiringHours. */
-      workspaceId: look === 'po' ? null : workspaceId,
+      /* The Platform Owner asks over every gym and may hold the question to one; everybody else asks about their own. */
+      workspaceId: look === 'po' && port.can.gyms ? null : workspaceId,
       searchTokens: tokens,
       filters: {
         ...toRequestFilters(filters, packageGroups),
         ...(expiringHours ? { expiringHours } : {}),
-        ...(look === 'po' && workspaceId
+        ...(look === 'po' && port.can.gyms && workspaceId
           ? { workspaceIds: [workspaceId] }
           : {}),
       },
       sort,
       page: { limit: CLIENTS_PAGE_SIZE, cursor: cursorValue },
     }),
-    [expiringHours, filters, look, packageGroups, sort, tokens, workspaceId],
+    [
+      expiringHours,
+      filters,
+      look,
+      packageGroups,
+      port,
+      sort,
+      tokens,
+      workspaceId,
+    ],
   );
 
   /* The question the rows answer. For a moment after a letter it is still the one before. */
@@ -1517,11 +1526,18 @@ export function ClientsTable({
     setHasMoreBeyond(false);
     try {
       const question = request(null);
-      /* The platform list is told once where all its pages begin; the others look ahead page by page. */
-      const [result, place] = await Promise.all([
-        port.page(question),
-        look === 'po' ? port.place(question).catch(() => null) : null,
-      ]);
+      /* The owners' list is told once where all its pages begin; the trainer's looks ahead page by page. */
+      const opened = look === 'po' ? await port.open(question, 0) : null,
+        place = opened?.status === 'ok' ? opened : null,
+        result = !opened
+          ? await port.page(question)
+          : opened.status === 'ok'
+            ? {
+                status: opened.status,
+                rows: opened.rows,
+                nextCursor: opened.cursors[0] ?? null,
+              }
+            : { status: opened.status };
       if (mine !== seq.current) return;
       setAnswered(JSON.stringify(question));
       if (result.status !== 'ok') {
@@ -1674,30 +1690,17 @@ export function ClientsTable({
     const mine = seq.current,
       pageMine = pageSeq.current,
       was = rowsRef.current;
-    const [answer, place] = await Promise.all([
-      port.page(request(pageCursors[pageIndex] ?? null)).catch(() => null),
-      port.place(request(null)).catch(() => null),
-    ]);
+    /* When the list got shorter than this page, its last one answers. */
+    const place = await port.open(request(null), pageIndex).catch(() => null);
     if (
       mine !== seq.current ||
       pageMine !== pageSeq.current ||
-      answer?.status !== 'ok' ||
-      !place
+      place?.status !== 'ok'
     )
       return;
-    const cursors = [null, ...place.cursors];
-    let fresh = answer.rows,
-      at = pageIndex;
-    if (!fresh.length && place.total) {
-      at = Math.min(pageIndex, cursors.length) - 1;
-      const back = await port
-        .page(request(cursors[Math.max(0, at)] ?? null))
-        .catch(() => null);
-      if (mine !== seq.current || pageMine !== pageSeq.current) return;
-      if (back?.status !== 'ok') return;
-      fresh = back.rows;
-      at = Math.max(0, at);
-    }
+    const cursors = [null, ...place.cursors],
+      fresh = place.rows,
+      at = place.page;
     const marked = document.querySelector<HTMLElement>('.ct-po [data-back]'),
       id = marked?.dataset.clientId,
       n = was.findIndex((x) => x.clientId === id);
@@ -1714,7 +1717,7 @@ export function ClientsTable({
       setGone({ id: id!, name: displayName(was[n]!) });
       landAt.current = n;
     }
-  }, [pageCursors, pageIndex, port, request]);
+  }, [pageIndex, port, request]);
   useEffect(() => {
     if (recheck) void again();
     // Once, on coming back.

@@ -22,7 +22,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { DropdownMenu } from 'radix-ui';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clientsTableCopy } from '../../../lib/client-directory/table-copy';
-import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { coachOf, isOwed, type Client, type Life } from './model';
 import { Act, Ask, useFile, useSay, type File, type Say } from './kit';
 import { stepsOf, type Step, type Tab } from './steps';

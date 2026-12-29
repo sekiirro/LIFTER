@@ -190,7 +190,7 @@ export function Directory({
       const want = ids.filter((id) => !known.current[id]);
       if (!want.length) return;
       void port
-        .facts(want)
+        .facts(want, port.can.gyms ? null : (ws?.id ?? null))
         .catch(() => null)
         .then((got) =>
           setMore((m) => ({
@@ -205,7 +205,7 @@ export function Directory({
           })),
         );
     },
-    [port],
+    [port, ws?.id],
   );
   const steps: Steps = useRef(null),
     onSteps = useCallback((turn: Steps['current']) => {
