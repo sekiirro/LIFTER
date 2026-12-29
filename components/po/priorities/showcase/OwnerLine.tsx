@@ -1,13 +1,11 @@
 'use client';
 
 /** The Line of a workspace owner as the product runs it, on invented data. */
-import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { useDeckPage } from '../../deck/context';
 import { PrioritiesContext, type Priorities } from '../context';
 import { planFor } from '../owner/ownerPlan';
 import { TheLine } from '../TheLine';
-import { TreatmentContext } from '../owner/cards';
 import { ownerWords } from '../owner/words';
 import { countOf, type Item } from '../model';
 import { sampleFor, type Scene } from './ownerSamples';
@@ -34,7 +32,6 @@ function Board({
   const [bad, setBad] = useState(scene === 'part');
   const [busy, setBusy] = useState(false);
   const { locale } = useDeckPage();
-  const treatment = useSearchParams().get('cards');
   const [sample] = useState(() => {
     const all = sampleFor(ws, scene, now, base);
     const { done, stood } = kept(ws);
@@ -108,13 +105,9 @@ function Board({
     hrefOf: (i) => `${base}/list?workspace=${ws}&kind=${i.kind}&who=${i.ws}`,
   };
   return (
-    <TreatmentContext
-      value={treatment === 'b' || treatment === 'c' ? treatment : 'a'}
-    >
-      <PrioritiesContext value={page}>
-        <TheLine />
-      </PrioritiesContext>
-    </TreatmentContext>
+    <PrioritiesContext value={page}>
+      <TheLine />
+    </PrioritiesContext>
   );
 }
 
@@ -138,20 +131,28 @@ function without(i: Item, done: ReadonlySet<string>): Item[] {
   if ('people' in i && i.kind !== 'smaller') {
     const people = cut(i.people);
     const n = i.n - (i.people.length - people.length);
-    const band = (p: { at: number | null }) => {
-      const d = (Date.now() - (p.at ?? 0)) / 86_400_000;
-      return d >= 7 ? 0 : d >= 3 ? 1 : d >= 1 ? 2 : 3;
-    };
-    const left = i.people.filter((p) => done.has(p.id)).map(band);
-    const ages =
-      'ages' in i && i.ages
-        ? { ages: i.ages.map((x, k) => x - left.filter((b) => b === k).length) }
+    const spread =
+      'spread' in i && i.spread
+        ? {
+            spread: i.spread.map(
+              (x, d) =>
+                x -
+                i.people.filter(
+                  (p) =>
+                    done.has(p.id) &&
+                    Math.min(
+                      30,
+                      Math.floor((Date.now() - (p.at ?? 0)) / 86_400_000),
+                    ) === d,
+                ).length,
+            ),
+          }
         : {};
     return n
       ? [
           {
             ...i,
-            ...ages,
+            ...spread,
             people,
             n,
             since: i.kind === 'ending' ? null : (people[0]?.at ?? i.since),

@@ -44,7 +44,7 @@ import { Mark } from './Mark';
 import { countOf, DAY, heldUp, type Item, type Kind } from './model';
 import { gather, type By, type Group } from './order';
 import { days, dayText, dueDay, timeText, useParts } from './parts';
-import type { Bead, LinePlan } from './plan';
+import type { Bead, LinePlan, Look } from './plan';
 import { Name, Tile } from './Place';
 import { Segments } from './Segments';
 import { Sheet } from './Sheet';
@@ -389,7 +389,9 @@ export function TheLine() {
                 data-hint={t.counted}
                 data-hint-tap
               >
-                {t.toDecide(sum(mine))}
+                <Told look={others ? 'cloth' : null}>
+                  {t.toDecide(sum(mine))}
+                </Told>
                 <Info size={15} aria-hidden />
               </button>
             ) : (
@@ -402,7 +404,7 @@ export function TheLine() {
                 data-hint={others.hint}
                 data-hint-tap
               >
-                {others.text}
+                <Told look="other">{others.text}</Told>
                 <Info size={15} aria-hidden />
               </button>
             ) : null}
@@ -654,6 +656,25 @@ export function TheLine() {
         </Sheet>
       ) : null}
     </main>
+  );
+}
+
+/** A number that has bars of its own on the board wears their colour, and stands out from its words. */
+function Told({ look, children }: { look: Look | null; children: string }) {
+  if (!look) return children;
+  const [, n, rest] = /^([\d,]+)(.*)$/.exec(children) ?? [];
+  return (
+    <span className="ln-told">
+      <i className="ln-skin" data-look={look} aria-hidden />
+      {n ? (
+        <>
+          <b>{n}</b>
+          {rest}
+        </>
+      ) : (
+        children
+      )}
+    </span>
   );
 }
 

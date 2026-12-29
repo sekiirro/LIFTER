@@ -91,13 +91,11 @@ export function sampleFor(
       ...more,
     };
   };
-  const ages = (d: readonly number[]) =>
-    [
-      d.filter((x) => x >= 7).length,
-      d.filter((x) => x >= 3 && x < 7).length,
-      d.filter((x) => x >= 1 && x < 3).length,
-      d.filter((x) => x < 1).length,
-    ] as const;
+  const spread = (days: readonly number[]) => {
+    const out = Array.from({ length: 31 }, () => 0);
+    for (const d of days) out[Math.min(30, Math.floor(d))]! += 1;
+    return out;
+  };
   const work = (
     kind: 'checkin' | 'plan' | 'swap' | 'unsent' | 'ended',
     who: string,
@@ -124,10 +122,10 @@ export function sampleFor(
           ...(i < 2 && who !== 'client' ? { fresh: true } : {}),
         }),
       ),
-      ...(kind === 'checkin' ? { ages: ages(waits) } : {}),
+      ...(kind === 'checkin' ? { spread: spread(waits) } : {}),
     };
   };
-  const spread = (n: number, oldest: number, bend = 1.8) =>
+  const pile = (n: number, oldest: number, bend = 1.8) =>
     Array.from({ length: n }, (_, i) => oldest * (1 - i / n) ** bend + 0.15);
   const rows = (
     kind: 'registration' | 'overdue',
@@ -214,13 +212,13 @@ export function sampleFor(
       rows('overdue', [8.4, 3.4, 1.4]),
       work('checkin', 'you', [2.2]),
       work('swap', 'you', [tied ? 13.2 : 0.8], swap),
-      work('checkin', 'c0', spread(40, 12)),
+      work('checkin', 'c0', pile(40, 12)),
       work('plan', 'c0', [6.1, 4.2, 2.6, 1.1, 0.5], half),
       work('swap', 'c0', [2.1, 0.7], swap),
-      work('checkin', 'c1', spread(5, 7.1)),
+      work('checkin', 'c1', pile(5, 7.1)),
       work('plan', 'c1', [7.6, 3.1, 2.2, 0.4], half),
       work('swap', 'c1', [1.6, 0.2], swap),
-      work('checkin', 'c2', spread(3, 3.2)),
+      work('checkin', 'c2', pile(3, 3.2)),
       work('plan', 'c2', [2.7], half),
       work('swap', 'c2', [3.4], swap),
       work('checkin', 'c3', [1.9]),

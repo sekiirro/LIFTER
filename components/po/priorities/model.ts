@@ -61,7 +61,12 @@ type Base = {
   fresh?: number;
 };
 /** `n` is how many there are; `rows` may hold fewer, or none when they could not be read. */
-type Many = { rows: Row[]; n?: number };
+type Many = {
+  rows: Row[];
+  n?: number;
+  /** What all of them come to, per currency, where the reader is told so without choosing. */
+  owed?: readonly { currency: string; minor: string }[];
+};
 export type Item = Base &
   (
     | ({ kind: 'registration' | 'overdue' } & Many)
@@ -98,8 +103,8 @@ export type Item = Base &
         kind: WorkKind;
         people: Person[];
         n: number;
-        /** Everybody by age: over a week, over three days, over a day, newer. */
-        ages?: readonly [number, number, number, number];
+        /** Everybody by full days waited: today first, the last place holds everything older. */
+        spread?: readonly number[];
       }
     | { kind: 'ending'; days: LastDay[]; people: Person[]; n: number }
   );

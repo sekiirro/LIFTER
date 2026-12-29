@@ -7,9 +7,7 @@
 import { ArrowRight, Check, Circle, CircleCheck } from 'lucide-react';
 import Link from 'next/link';
 import {
-  createContext,
   Fragment,
-  useContext,
   useEffect,
   useRef,
   useState,
@@ -22,13 +20,12 @@ import { Urgent } from '../../../priorities/Urgent';
 import { initialsOf } from '../../../shell/wo/types';
 import { Frame } from '../cards';
 import { usePriorities } from '../context';
-import { countOf, DAY, type Item, type Person } from '../model';
+import { countOf, DAY, type Item, type Person, type WorkKind } from '../model';
 import { cairoDay, dayText, tag } from '../parts';
 import { useLine } from '../use';
+import { Spread, zoneCount, zoneOf } from './Spread';
 import { ownerWords } from './words';
 
-/** Round 1 only: three treatments of what is inside the new cards. */
-export const TreatmentContext = createContext<'a' | 'b' | 'c'>('a');
 const SHOWN = 8;
 function useWords() {
   const { t, locale } = useLine();
@@ -53,17 +50,15 @@ function Line({
   face,
   under,
   end,
-  below,
-  track,
+  words,
 }: {
   item: Item;
   p: Pick<Person, 'id' | 'name' | 'handle' | 'href'> & { fresh?: boolean };
   face?: ReactNode;
   under?: ReactNode;
   end?: ReactNode;
-  below?: ReactNode;
-  /** Round 1, treatment b: this person's own stretch of the board's line. */
-  track?: ReactNode;
+  /** What they wrote, across the whole line. */
+  words?: ReactNode;
 }) {
   const { w } = useWords();
   const { leave, back } = usePriorities();
@@ -106,11 +101,10 @@ function Line({
             </span>
           ) : null}
           {under ? <span>{under}</span> : null}
-          {below}
         </span>
-        <span className="ln-end">{end}</span>
+        {end ? <span className="ln-end">{end}</span> : null}
         <ArrowRight size={16} className="dk-flip" aria-hidden />
-        {track}
+        {words}
       </Link>
     </li>
   );
@@ -202,147 +196,123 @@ function Foot({
   );
 }
 
-/**
- * Whether one person was forgotten or the whole pile is old: everybody, cut where the board's own dates are. It is what an
- * owner needs before calling a coach.
- */
-function Ages({ of }: { of: readonly number[] }) {
-  const { w } = useWords();
-  const all = of.reduce((a, b) => a + b, 0);
-  if (all < 5) return null;
-  return (
-    <ul className="ln-ages" data-flip>
-      {of.map((n, k) =>
-        n ? (
-          <li key={k} data-k={k} style={{ '--n': n } as CSSProperties}>
-            <b>{n.toLocaleString('en')}</b>
-            {/* The strip runs left to right like time; its words read as their language does. */}
-            <span dir="auto">{w.ages[k]}</span>
-          </li>
-        ) : null,
-      )}
-    </ul>
-  );
-}
+type Group = Extract<Item, { kind: WorkKind }>;
 
-function Half({ out, children }: { out: boolean; children: ReactNode }) {
+/** One half of a first plan, under its own heading. */
+function Half({ out, name }: { out: boolean; name: string }) {
   const { w } = useWords();
   return (
     <span className="ln-half" data-out={out || undefined}>
       {out ? (
-        <Check size={13} strokeWidth={3} aria-hidden />
+        <Check size={16} strokeWidth={3} aria-hidden />
       ) : (
-        <Circle size={11} strokeWidth={3} aria-hidden />
+        <Circle size={14} strokeWidth={2.5} aria-hidden />
       )}
-      {children}
-      <span className={out ? 'sr-only' : undefined}>{out ? w.out : w.not}</span>
+      <span className="sr-only">
+        {name}: {out ? w.out : w.not}
+      </span>
     </span>
   );
 }
 
-function Work({ item }: { item: Extract<Item, { people: Person[] }> }) {
-  const { w, locale, ago, now } = useWords();
-  const look = useContext(TreatmentContext);
-  const day = (at: number | null) => (at === null ? '' : dayText(at, locale));
-  const band = (p: Person) => {
-    const d = (now - (p.at ?? now)) / DAY;
-    return d >= 7 ? 0 : d >= 3 ? 1 : d >= 1 ? 2 : 3;
-  };
+/** Which half is missing is read down a column, not out of sentences. */
+function Plans({ item }: { item: Group }) {
+  const { w, ago } = useWords();
   return (
     <Frame foot={<Foot item={item} first={item.people[0]} />}>
+      <Settled item={item} />
+      <div className="ln-plan-head" aria-hidden data-flip>
+        <span>{w.halves.workout}</span>
+        <span>{w.halves.nutrition}</span>
+      </div>
+      <List of={item.people} n={item.n}>
+        {(p) => (
+          <Line
+            item={item}
+            p={p}
+            under={
+              <>
+                {w.since(ago(p.at))}
+                {item.hands === 'you' ? ` · ${w.noCoach}` : null}
+              </>
+            }
+            end={
+              <span className="ln-halves">
+                <Half out={p.missing === 'nutrition'} name={w.halves.workout} />
+                <Half out={p.missing === 'workout'} name={w.halves.nutrition} />
+              </span>
+            }
+          />
+        )}
+      </List>
+    </Frame>
+  );
+}
+
+/** The client's own words lead; everything else is who and since when. */
+function Swaps({ item }: { item: Group }) {
+  const { w, ago } = useWords();
+  return (
+    <Frame foot={<Foot item={item} first={item.people[0]} />}>
+      <Settled item={item} />
+      <List of={item.people} n={item.n}>
+        {(p) => (
+          <Line
+            item={item}
+            p={p}
+            under={item.hands === 'you' ? w.noCoach : null}
+            end={<bdi>{ago(p.at)}</bdi>}
+            words={
+              <q className="ln-quote">
+                {p.food ? <b>{w.insteadOf(p.food)}</b> : null}
+                <span dir="auto">{p.says}</span>
+              </q>
+            }
+          />
+        )}
+      </List>
+    </Frame>
+  );
+}
+
+function Work({ item }: { item: Group }) {
+  const { w, locale, ago, now } = useWords();
+  const day = (at: number | null) => (at === null ? '' : dayText(at, locale));
+  const [zone, setZone] = useState<number | null>(null);
+  const people =
+    zone === null
+      ? item.people
+      : item.people.filter((p) => zoneOf((now - (p.at ?? now)) / DAY) === zone);
+  const n = zone === null ? item.n : zoneCount(item.spread ?? [], zone);
+  return (
+    <Frame foot={<Foot item={item} first={people[0]} />}>
       <Settled item={item} />
       {item.kind === 'unsent' ? (
         <p className="ln-says" data-flip>
           {w.unsentWhy}
         </p>
       ) : null}
-      {look === 'a' && 'ages' in item && item.ages ? (
-        <Ages of={item.ages} />
+      {item.kind === 'checkin' && item.spread && item.n >= 5 ? (
+        <Spread of={item.spread} zone={zone} onZone={setZone} />
       ) : null}
-      <List
-        of={
-          look === 'c' && item.kind === 'plan'
-            ? [...item.people].sort((x, y) =>
-                (x.missing ?? '').localeCompare(y.missing ?? ''),
-              )
-            : item.people
-        }
-        n={item.n}
-        head={
-          look !== 'c'
-            ? undefined
-            : (p, before) => {
-                const by = (x: Person) =>
-                  item.kind === 'plan' ? x.missing : band(x);
-                if (before && by(before) === by(p)) return null;
-                const n =
-                  item.kind === 'checkin' && item.ages
-                    ? item.ages[band(p)]
-                    : item.people.filter((x) => by(x) === by(p)).length;
-                return (
-                  <li className="ln-day-of" data-flip>
-                    <span>
-                      {item.kind === 'plan'
-                        ? w.missing[p.missing ?? 'both']
-                        : w.ages[band(p)]}
-                    </span>
-                    <span>{n.toLocaleString('en')}</span>
-                  </li>
-                );
-              }
-        }
-      >
+      <List key={zone ?? 'all'} of={people} n={n}>
         {(p) => (
           <Line
             item={item}
             p={p}
             under={
-              item.kind === 'checkin' ? (
-                w.sent(day(p.at))
-              ) : item.kind === 'plan' ? (
-                <span className="ln-halves">
-                  <Half out={p.missing === 'nutrition'}>
-                    {w.halves.workout}
-                  </Half>
-                  <Half out={p.missing === 'workout'}>
-                    {w.halves.nutrition}
-                  </Half>
-                </span>
-              ) : item.kind === 'swap' ? (
-                (p.food ?? w.asked(day(p.at)))
-              ) : item.kind === 'unsent' ? (
-                (p.coach ?? w.noCoach)
-              ) : (
-                p.pack
-              )
-            }
-            track={
-              look === 'b' && p.at !== null ? (
-                <span className="ln-own" dir="ltr" aria-hidden>
-                  <i
-                    style={{
-                      inlineSize: `${Math.max(2, 100 * Math.sqrt(Math.min(30, (now - p.at) / DAY) / 30))}%`,
-                    }}
-                  />
-                </span>
-              ) : null
-            }
-            below={
-              item.kind === 'swap' && p.says ? (
-                <q className="ln-quote" dir="auto">
-                  {p.says}
-                </q>
-              ) : null
+              item.kind === 'checkin'
+                ? item.hands === 'you'
+                  ? `${w.sent(day(p.at))} · ${w.noCoach}`
+                  : w.sent(day(p.at))
+                : item.kind === 'unsent'
+                  ? (p.coach ?? w.noCoach)
+                  : p.pack
             }
             end={
               <>
                 <bdi>{item.kind === 'ended' ? day(p.at) : ago(p.at)}</bdi>
-                {item.hands === 'you' &&
-                (item.kind === 'checkin' ||
-                  item.kind === 'plan' ||
-                  item.kind === 'swap') ? (
-                  <span>{w.noCoach}</span>
-                ) : item.kind === 'unsent' && p.at !== null && p.at <= now ? (
+                {item.kind === 'unsent' && p.at !== null ? (
                   <span>{w.due(day(p.at))}</span>
                 ) : null}
               </>
@@ -362,6 +332,7 @@ function Money({
 }) {
   const { t, locale } = useWords();
   const rows = [...item.rows].sort((a, b) => b.days - a.days);
+  const owed = item.kind === 'overdue' && countOf(item) > 1 ? item.owed : null;
   return (
     <Frame
       foot={
@@ -372,6 +343,18 @@ function Money({
       }
     >
       <Settled item={item} />
+      {owed?.length ? (
+        <section className="ln-owed" data-flip>
+          <h3>{t.owed}</h3>
+          <p>
+            {owed.map((x) => (
+              <bdi key={x.currency}>
+                {moneyText(x.minor, x.currency, locale)}
+              </bdi>
+            ))}
+          </p>
+        </section>
+      ) : null}
       <List of={rows} n={countOf(item)}>
         {(r) => (
           <Line
@@ -405,7 +388,6 @@ function Money({
 function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
   const { w, locale, now, left } = useWords();
   const [day, setDay] = useState<string | null>(null);
-  const look = useContext(TreatmentContext);
   const hot = item.days.filter((d) => d.urgent);
   const soon = hot.reduce((n, d) => n + d.n, 0);
   const most = Math.max(1, ...item.days.map((d) => d.n));
@@ -420,53 +402,51 @@ function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
   return (
     <Frame foot={<Foot item={item} first={people[0]} />}>
       <Settled item={item} />
-      {look === 'a' ? (
-        <div
-          className="ln-week"
-          dir="ltr"
-          role="group"
-          aria-label={w.endsPick}
-          style={{ '--hot': hot.length } as CSSProperties}
-          data-flip
-        >
-          {hot.length ? (
-            <p data-none={!soon || undefined}>
-              <span dir={locale === 'ar' ? 'rtl' : 'ltr'}>
-                <Urgent>{w.hotN(soon)}</Urgent>
-              </span>
-            </p>
-          ) : null}
-          {item.days.map((d, k) => (
-            <button
-              key={d.day}
-              type="button"
-              aria-pressed={d.day === day}
-              aria-label={`${dayText(Date.parse(d.day), locale)}: ${d.n}`}
-              disabled={!d.n}
-              data-hot={d.urgent || undefined}
-              style={
-                {
-                  gridColumn: k + 1,
-                  '--d': Math.sqrt(d.n / most),
-                } as CSSProperties
-              }
-              onClick={() => setDay(d.day === day ? null : d.day)}
-            >
-              <b>{d.n || ''}</b>
-              <i />
-              <small dir="auto">
-                {d.left === 0 ? w.today : short.format(Date.parse(d.day))}
-              </small>
-            </button>
-          ))}
-        </div>
-      ) : null}
+      <div
+        className="ln-week"
+        dir="ltr"
+        role="group"
+        aria-label={w.endsPick}
+        style={{ '--hot': hot.length } as CSSProperties}
+        data-flip
+      >
+        {hot.length ? (
+          <p data-none={!soon || undefined}>
+            <span dir={locale === 'ar' ? 'rtl' : 'ltr'}>
+              <Urgent>{w.hotN(soon)}</Urgent>
+            </span>
+          </p>
+        ) : null}
+        {item.days.map((d, k) => (
+          <button
+            key={d.day}
+            type="button"
+            aria-pressed={d.day === day}
+            aria-label={`${dayText(Date.parse(d.day), locale)}: ${d.n}`}
+            disabled={!d.n}
+            data-hot={d.urgent || undefined}
+            style={
+              {
+                gridColumn: k + 1,
+                '--d': Math.sqrt(d.n / most),
+              } as CSSProperties
+            }
+            onClick={() => setDay(d.day === day ? null : d.day)}
+          >
+            <b>{d.n || ''}</b>
+            <i />
+            <small dir="auto">
+              {d.left === 0 ? w.today : short.format(Date.parse(d.day))}
+            </small>
+          </button>
+        ))}
+      </div>
       <List
         key={day ?? 'all'}
         of={people}
         n={n}
         head={(p, before) => {
-          if (p.at === null || look === 'b') return null;
+          if (p.at === null) return null;
           if (before?.at && cairoDay(before.at) === cairoDay(p.at)) return null;
           const to = w.left(left(p.at));
           return (
@@ -481,32 +461,7 @@ function Ending({ item }: { item: Extract<Item, { kind: 'ending' }> }) {
           );
         }}
       >
-        {(p) => (
-          <Line
-            item={item}
-            p={p}
-            under={<bdi>{p.pack}</bdi>}
-            end={
-              look === 'b' && p.at !== null ? (
-                <bdi>{w.left(left(p.at))}</bdi>
-              ) : null
-            }
-            track={
-              look === 'b' && p.at !== null ? (
-                <span className="ln-own" data-to dir="ltr" aria-hidden>
-                  <b
-                    data-hot={
-                      isUrgent(new Date(p.at).toISOString(), now) || undefined
-                    }
-                    style={{
-                      insetInlineStart: `${((left(p.at) + 0.5) / 7) * 100}%`,
-                    }}
-                  />
-                </span>
-              ) : null
-            }
-          />
-        )}
+        {(p) => <Line item={item} p={p} under={<bdi>{p.pack}</bdi>} />}
       </List>
     </Frame>
   );
@@ -529,13 +484,13 @@ export function WorkCard({ item }: { item: Item }) {
   if (item.kind === 'registration' || item.kind === 'overdue')
     return <Money item={item} />;
   if (item.kind === 'ending') return <Ending item={item} />;
+  if (item.kind === 'plan') return <Plans item={item as Group} />;
+  if (item.kind === 'swap') return <Swaps item={item as Group} />;
   if (
     item.kind === 'checkin' ||
-    item.kind === 'plan' ||
-    item.kind === 'swap' ||
     item.kind === 'unsent' ||
     item.kind === 'ended'
   )
-    return <Work item={item as Extract<Item, { people: Person[] }>} />;
+    return <Work item={item as Group} />;
   return null;
 }
