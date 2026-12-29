@@ -32,7 +32,19 @@ export const land = () => live.splice(0).forEach((end) => end());
 export function carry(from: Spot, to: HTMLElement | null, ms = 460) {
   const home = to?.closest<HTMLElement>('.ad');
   if (!to || !home || calm() || !said(to)) return;
+  /* Where it will stand once everything around it has finished moving. */
+  const held: [Animation, CSSNumberish | null][] = [];
+  for (let el = to.parentElement; el; el = el.parentElement) {
+    for (const a of el.getAnimations()) {
+      const end = a.effect?.getComputedTiming().endTime;
+      if (typeof end !== 'number' || !Number.isFinite(end)) continue;
+      held.push([a, a.currentTime]);
+      a.currentTime = Math.max(0, end - 0.01);
+    }
+    if (el === home) break;
+  }
   const at = spotOf(to);
+  for (const [a, time] of held) a.currentTime = time;
   if (Math.abs(at.x - from.x) + Math.abs(at.y - from.y) < 4) return;
   const rtl = rtlOf(home);
   const input = to instanceof HTMLInputElement;
@@ -43,24 +55,26 @@ export function carry(from: Spot, to: HTMLElement | null, ms = 460) {
   copy.removeAttribute('data-carry');
   copy.classList.add('ad-fly');
   copy.ariaHidden = 'true';
-  copy.dir = to.getAttribute('dir') ?? (rtl ? 'rtl' : 'ltr');
+  copy.dir = s.direction;
   Object.assign(copy.style, {
     font: s.font,
     color: s.color,
-    top: `${at.y}px`,
-    [rtl ? 'right' : 'left']:
-      `${rtl ? document.documentElement.clientWidth - at.x : at.x}px`,
+    top: '0',
+    left: '0',
     transformOrigin: rtl ? '100% 50%' : '0 50%',
   });
   const hide = input ? 'color' : 'opacity';
   to.style[hide] = input ? 'transparent' : '0';
   home.append(copy);
+  const r = copy.getBoundingClientRect();
+  const x = at.x - (rtl ? r.right : r.left),
+    y = at.y - r.top - r.height / 2;
   const run = copy.animate(
     [
       {
-        transform: `translate(${from.x - at.x}px, ${from.y - at.y}px) scale(${from.size / at.size})`,
+        transform: `translate(${x + from.x - at.x}px, ${y + from.y - at.y}px) scale(${from.size / at.size})`,
       },
-      { transform: 'none' },
+      { transform: `translate(${x}px, ${y}px)` },
     ],
     { duration: ms, easing: GLIDE, fill: 'both' },
   );

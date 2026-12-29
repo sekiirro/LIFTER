@@ -253,6 +253,16 @@ export function AddPeople({
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+  /* The first step is made while nobody is waiting, so the press only shows it. */
+  useEffect(() => {
+    const make = () => setSeen((s) => new Set(s).add('client'));
+    if (!('requestIdleCallback' in window)) {
+      const id = setTimeout(make, 1200);
+      return () => clearTimeout(id);
+    }
+    const id = requestIdleCallback(make, { timeout: 4000 });
+    return () => cancelIdleCallback(id);
+  }, []);
   /* Asked for by the address itself. */
   useEffect(() => {
     const to = new URLSearchParams(location.search).get('add') as Method | null;

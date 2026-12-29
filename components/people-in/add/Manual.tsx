@@ -367,7 +367,7 @@ export function Manual({
             : null}
         </span>
         <button type="button" className="ad-text" onClick={who.unland}>
-          <Undo2 size={16} aria-hidden />
+          <Undo2 size={18} aria-hidden />
           {t.undo}
         </button>
       </p>
@@ -613,7 +613,7 @@ export function Manual({
               <RefreshCw
                 key={who.password}
                 className="ad-turned"
-                size={17}
+                size={18}
                 aria-hidden
               />
             </button>

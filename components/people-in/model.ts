@@ -114,8 +114,6 @@ export function faultOf(p: Person, fact: Fact, code = '20'): Fault | null {
     }
   }
 }
-export const missingIn = (p: Person, code?: string) =>
-  FACTS.filter((f) => faultOf(p, f, code));
 
 /** «عبد الرحمن» is one first name. */
 export function firstName(name: string) {

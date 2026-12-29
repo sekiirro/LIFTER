@@ -237,7 +237,7 @@ export function Choose({
         }}
       >
         <span>{shown}</span>
-        <ChevronDown size={17} aria-hidden />
+        <ChevronDown size={18} aria-hidden />
       </button>
       <Pop
         at={at}
@@ -249,7 +249,7 @@ export function Choose({
         <div className="ad-options" onKeyDown={walk}>
           {search ? (
             <label className="ad-find">
-              <Search size={17} aria-hidden />
+              <Search size={18} aria-hidden />
               <input
                 data-start
                 value={term}
@@ -285,7 +285,7 @@ export function Choose({
                   {o.sub ? <small>{o.sub}</small> : null}
                 </span>
                 {o.end}
-                <Check size={17} strokeWidth={2.6} aria-hidden />
+                <Check size={18} strokeWidth={2.6} aria-hidden />
               </button>
             ))}
             {list.length ? null : <p>{search?.none}</p>}

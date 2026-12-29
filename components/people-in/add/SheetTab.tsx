@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import {
+  memo,
   useEffect,
   useMemo,
   useRef,
@@ -90,6 +91,66 @@ const closeUp = (home: HTMLElement | null, change: () => void) => {
       );
   }
 };
+
+/** A cell nobody has to touch. */
+function plainly(s: Sheet, j: Judged, c: Col, l: Locale): ReactNode {
+  const raw = cell(s, j.i, c);
+  if (c === 'package')
+    return j.offer ? (
+      <span>
+        <bdi>{j.offer.nameEn}</bdi>
+        {wordsFor(l).comma}
+        {lengthOf(j.offer, l)}
+        <small className="ad-cost">
+          <Money minor={j.offer.priceMinor} currency={j.offer.currency} />
+        </small>
+      </span>
+    ) : (
+      <bdi>{raw}</bdi>
+    );
+  if (c === 'phone')
+    return <bdi dir="ltr">{raw ? spoken('EG', raw, '20') : ''}</bdi>;
+  if (c === 'birth') return j.person.birth ? dayText(j.person.birth, l) : raw;
+  return <bdi dir={c === 'email' ? 'ltr' : 'auto'}>{raw}</bdi>;
+}
+/** A row on its way in. Hundreds of them stand there while a few at a time change. */
+const Going = memo(function Going({
+  s,
+  j,
+  l,
+  isIn,
+  asked,
+}: {
+  s: Sheet;
+  j: Judged;
+  l: Locale;
+  isIn: boolean;
+  asked: boolean;
+}) {
+  const t = wordsFor(l);
+  return (
+    <div
+      className="ad-row"
+      role="row"
+      data-row={j.i}
+      data-in={isIn || undefined}
+      data-ask={asked || undefined}
+    >
+      <span role="cell">
+        {isIn ? (
+          <Check size={18} strokeWidth={2.8} aria-label={t.inNow} />
+        ) : (
+          num(j.row)
+        )}
+      </span>
+      {COLS.map((c) => (
+        <span key={c} role="cell" data-col={c} data-label={t.col[c]}>
+          {plainly(s, j, c, l)}
+        </span>
+      ))}
+    </div>
+  );
+});
 
 export function SheetTab({
   offers,
@@ -339,17 +400,8 @@ export function SheetTab({
             )
           }
         />
-      ) : j.offer ? (
-        <span>
-          <bdi>{j.offer.nameEn}</bdi>
-          {t.comma}
-          {lengthOf(j.offer, l)}
-          <small className="ad-cost">
-            <Money minor={j.offer.priceMinor} currency={j.offer.currency} />
-          </small>
-        </span>
       ) : (
-        <bdi>{raw}</bdi>
+        plainly(sheet!, j, c, l)
       );
     if (bad && !started)
       return (
@@ -406,10 +458,7 @@ export function SheetTab({
           }}
         />
       );
-    if (c === 'phone')
-      return <bdi dir="ltr">{raw ? spoken('EG', raw, '20') : ''}</bdi>;
-    if (c === 'birth') return j.person.birth ? dayText(j.person.birth, l) : raw;
-    return <bdi dir={c === 'email' ? 'ltr' : 'auto'}>{raw}</bdi>;
+    return plainly(sheet!, j, c, l);
   };
 
   const n = all.length;
@@ -508,7 +557,6 @@ export function SheetTab({
     body = (
       <div className="ad-results">
         <strong role="status">{t.m.results(num(ins.size))}</strong>
-        <p>{t.m.resultsSub}</p>
         <Moments
           at={1}
           of={[
@@ -524,7 +572,7 @@ export function SheetTab({
               {refused.size ? `${t.comma}${t.m.refused(refused.size)}` : ''}
             </span>
             <button type="button" className="ad-text" onClick={rest}>
-              <Download size={16} aria-hidden />
+              <Download size={18} aria-hidden />
               {t.m.getThem}
             </button>
           </p>
@@ -579,7 +627,7 @@ export function SheetTab({
             aria-expanded={cols}
             onClick={() => setCols((v) => !v)}
           >
-            <Columns3 size={16} aria-hidden />
+            <Columns3 size={18} aria-hidden />
             {t.m.columns}
           </button>
           {started ? null : (
@@ -727,43 +775,43 @@ export function SheetTab({
             ))}
           </div>
           {rows.length ? (
-            rows.map((j) => (
-              <div
-                key={j.i}
-                className="ad-row"
-                role="row"
-                data-row={j.i}
-                data-in={ins.has(j.i) || undefined}
-                data-ask={run.unknown.includes(j.i) || undefined}
-              >
-                <span role="cell">
-                  {ins.has(j.i) ? (
-                    <Check size={16} strokeWidth={2.8} aria-label={t.inNow} />
-                  ) : (
-                    num(j.row)
-                  )}
-                </span>
-                {COLS.map((c) => {
-                  const bad = j.issues.find((x) => x.col === c);
-                  return (
-                    <span
-                      key={c}
-                      role="cell"
-                      data-col={c}
-                      data-label={t.col[c]}
-                      data-bad={bad ? true : undefined}
-                    >
-                      {box(j, c)}
-                      {bad ? (
-                        <small id={`ad-why-${j.i}-${c}`}>{wrong(bad)}</small>
-                      ) : c === 'name' && j.repeatOf !== null ? (
-                        <small>{t.repeatOf(num(j.repeatOf))}</small>
-                      ) : null}
-                    </span>
-                  );
-                })}
-              </div>
-            ))
+            started ? (
+              rows.map((j) => (
+                <Going
+                  key={j.i}
+                  s={sheet}
+                  j={j}
+                  l={l}
+                  isIn={ins.has(j.i)}
+                  asked={run.unknown.includes(j.i)}
+                />
+              ))
+            ) : (
+              rows.map((j) => (
+                <div key={j.i} className="ad-row" role="row" data-row={j.i}>
+                  <span role="cell">{num(j.row)}</span>
+                  {COLS.map((c) => {
+                    const bad = j.issues.find((x) => x.col === c);
+                    return (
+                      <span
+                        key={c}
+                        role="cell"
+                        data-col={c}
+                        data-label={t.col[c]}
+                        data-bad={bad ? true : undefined}
+                      >
+                        {box(j, c)}
+                        {bad ? (
+                          <small id={`ad-why-${j.i}-${c}`}>{wrong(bad)}</small>
+                        ) : c === 'name' && j.repeatOf !== null ? (
+                          <small>{t.repeatOf(num(j.repeatOf))}</small>
+                        ) : null}
+                      </span>
+                    );
+                  })}
+                </div>
+              ))
+            )
           ) : (
             <div className="ad-none" role="status">
               <Check size={22} strokeWidth={2.4} aria-hidden />
@@ -803,7 +851,7 @@ export function SheetTab({
         <p>
           {t.m.stayOut(out)}
           <button type="button" className="ad-text" onClick={rest}>
-            <Download size={16} aria-hidden />
+            <Download size={18} aria-hidden />
             {t.m.getThem}
           </button>
         </p>
@@ -886,7 +934,7 @@ export function SheetTab({
                 )
               }
             >
-              <Download size={16} aria-hidden />
+              <Download size={18} aria-hidden />
               {t.m.template}
             </button>
             {sample && !none ? (
