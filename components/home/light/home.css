@@ -686,12 +686,6 @@
   font: var(--t-go);
 }
 .hm-set .hd {
-  /* The gym's own words can be dark on its button, so the fill moves away from them. */
-  --full: color-mix(
-    in oklab,
-    var(--tint-fill) 77%,
-    oklch(from var(--on-tint) calc(1 - l) 0 0)
-  );
   inline-size: 100%;
   min-block-size: 52px;
 }
@@ -2363,11 +2357,6 @@ p.hm-got {
   display: grid;
 }
 .hm-many .hd {
-  --full: color-mix(
-    in oklab,
-    var(--tint-fill) 77%,
-    oklch(from var(--on-tint) calc(1 - l) 0 0)
-  );
   min-block-size: 52px;
 }
 .hm-many .hm-do {

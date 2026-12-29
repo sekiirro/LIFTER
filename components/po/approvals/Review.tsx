@@ -24,7 +24,7 @@ import { Panel } from '../deck/shared';
 import { reviewCopy } from '../approval-detail/copy';
 import { remember } from '../approval-detail/place';
 import { Mover, part } from '../priorities/glide';
-import { PACE } from './flow';
+import { PACE, useMedia } from './flow';
 import {
   Amount,
   amountText,
@@ -44,10 +44,19 @@ import {
   useWords,
   waitText,
   whenText,
+  About,
+  DueNow,
+  Name,
 } from './parts';
 import { Hold, HoldSays, type HoldHandle, type HoldNote } from './Hold';
 import { Journey } from './Journey';
-import { useReview, type Queue, type Review as State } from './store';
+import { Recheck, Unheard } from './Recheck';
+import {
+  useApprovals,
+  useReview,
+  type Queue,
+  type Review as State,
+} from './store';
 
 type Fold = { b: number; o: number };
 /** The rounded lower edge travels on its own piece, so the shadow and the corners are right all the way. */
@@ -83,8 +92,12 @@ export function Review({
 }) {
   const { t, locale } = useWords();
   const still = !!useReducedMotion();
+  /* Below this width the shell's bars lie over the page, also on a tablet or in a small window. */
+  const bars = useMedia('(max-width: 1023px)');
   const review = useReview(item, settle, draft, onDraft, still ? 200 : LINGER);
   const { detail, day, busy, asking, trouble, approve, won } = review;
+  const { unsure, checking, due } = review;
+  const { ways } = useApprovals().port;
   const go = usePlaces(item.id);
   const box = useRef<HTMLDivElement>(null);
   const cap = useRef<HTMLSpanElement>(null);
@@ -95,7 +108,8 @@ export function Review({
   const holdNo = useRef<HoldHandle>(null);
   const [note, setNote] = useState<HoldNote>(null);
   const [calendar, setCalendar] = useState(false);
-  const doubt = useDoubt(item, day, twin);
+  const second = useDoubt(item, day, twin);
+  const doubt = review.was ? <DueNow review={review} /> : second;
   useEffect(() => {
     onBusy(!!busy && !folding);
     return () => onBusy(false);
@@ -109,7 +123,7 @@ export function Review({
   useEffect(() => {
     calls.current = { onLeft, onGrow };
   });
-  const shape = `${folding}${review.open}${day}${asking}${trouble}${review.lost}${!!detail}${note}`;
+  const shape = `${folding}${review.open}${day}${asking}${trouble}${unsure}${review.lost}${!!detail}${note}`;
   useLayoutEffect(() => {
     const el = box.current!;
     const li = el.parentElement!;
@@ -117,6 +131,11 @@ export function Review({
     const line =
       li.querySelector<HTMLElement>(':scope > .ar-line')!.offsetHeight;
     const now = el.offsetHeight;
+    /* The record that takes the line's place may be taller. What was decided leaves from where it stood, not from there. */
+    const shift =
+      folding && won
+        ? (parseFloat(li.style.getPropertyValue('--line')) || line) - line
+        : 0;
     const was = tall.current;
     tall.current = now;
     if (mover.current && was === now && !folding && mover.current.target.b)
@@ -124,10 +143,11 @@ export function Review({
     if (was && was !== now && !folding) calls.current.onGrow();
     mover.current ??= new Mover<Fold>({ b: folding ? now : 0, o: 0 }, ['b']);
     const m = mover.current;
+    if (shift && !still) m.jump({ b: now + shift, o: 1 }, []);
     const to = folding ? { b: 0, o: 0 } : { b: now, o: 1 };
     const from = m.now();
     const whole = line + Math.max(now, from.b);
-    li.style.setProperty('--line', `${line}px`);
+    if (!shift) li.style.setProperty('--line', `${line}px`);
     li.style.setProperty(
       '--more',
       `${Math.max(0, whole - (folding ? line : line + now))}px`,
@@ -142,7 +162,8 @@ export function Review({
       {
         el,
         look: (s: Fold) => ({
-          clipPath: `inset(-80px 0px ${now - s.b}px 0px round 0px 0px ${CORNER}px ${CORNER}px)`,
+          clipPath: `inset(-80px 0px ${now + shift * s.o - s.b}px 0px round 0px 0px ${CORNER}px ${CORNER}px)`,
+          transform: `translateY(${shift * s.o}px)`,
         }),
       },
       {
@@ -164,7 +185,11 @@ export function Review({
       ].map((x) => ({
         el: x,
         look: (s: Fold) => ({
-          opacity: folding ? part(s.o, 0.08, 0.5) : part(s.o, 0.2, 0.8),
+          opacity: !folding
+            ? part(s.o, 0.2, 0.8)
+            : won
+              ? part(s.o, 0.55, 0.96)
+              : part(s.o, 0.08, 0.5),
         }),
       })),
     ];
@@ -175,6 +200,7 @@ export function Review({
         return calls.current.onLeft();
       }
       el.style.clipPath = '';
+      el.style.transform = '';
       /* Nothing left behind: from here the stylesheet decides who steps back. */
       for (const x of el.querySelectorAll<HTMLElement>(
         '[data-late], [data-fold]',
@@ -193,7 +219,7 @@ export function Review({
     void m.go(to, folding ? PACE * 0.86 : PACE, parts).then((there) => {
       if (there && mine === trip.current) rest();
     });
-  }, [shape, folding, still]);
+  }, [shape, folding, still, won]);
   useLayoutEffect(() => {
     const li = box.current!.parentElement!;
     return () => {
@@ -218,9 +244,9 @@ export function Review({
       top +
       el.offsetTop +
       el.offsetHeight +
-      (phone ? 132 : 24) -
+      (bars ? 132 : 24) -
       window.innerHeight;
-    const room = top - (phone ? 116 : 76);
+    const room = top - (bars ? 116 : 76);
     const by = over > 0 ? Math.min(over, room) : room < 0 ? room : 0;
     if (Math.abs(by) > 1)
       window.scrollBy({ top: by, behavior: still ? 'instant' : 'smooth' });
@@ -233,7 +259,7 @@ export function Review({
       const el = box.current?.querySelector(note ? '.hd-says' : '.ar-acts');
       if (!el) return;
       const over =
-        el.getBoundingClientRect().bottom + (phone ? 134 : 20) - innerHeight;
+        el.getBoundingClientRect().bottom + (bars ? 134 : 20) - innerHeight;
       if (over > 1)
         window.scrollBy({ top: over, behavior: still ? 'instant' : 'smooth' });
     };
@@ -278,7 +304,9 @@ export function Review({
       if (folding) return false;
       /* A Mac never says that Enter came up while Command is down, so there it only leads to the button. */
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-        if (ready)
+        if (unsure) {
+          if (!checking) void review.check();
+        } else if (ready)
           if (e.metaKey) hold.current?.focus();
           else hold.current?.hold('Enter');
         return true;
@@ -391,19 +419,28 @@ export function Review({
           </div>
         )}
 
-        {review.lost ? null : trouble ? (
+        {review.lost ? null : trouble && !unsure ? (
           <footer className="ar-foot" data-late data-fold data-whole>
             <TroubleNote review={review} item={item} />
           </footer>
         ) : !review.open ? null : (
           <footer className="ar-foot" data-late data-fold>
             <div className="ar-says" role="status">
-              {asking ? null : day && pay && detail ? (
+              {(unsure && !won) || asking ? null : day && pay && detail ? (
                 <p key={day} className="ar-said">
                   <Say
                     text={t.paidYou}
                     with={{
-                      name: <b>{item.name}</b>,
+                      amount: (
+                        <b>
+                          <Amount {...due} />
+                        </b>
+                      ),
+                      name: (
+                        <b>
+                          <Name>{item.name}</Name>
+                        </b>
+                      ),
                       when: <b>{whenText(day, locale, true)}</b>,
                     }}
                   />
@@ -438,14 +475,26 @@ export function Review({
                   </p>
                 </>
               )}
-              {asking ? null : doubt ? (
+              {unsure || asking ? null : doubt ? (
                 <p className="ar-doubt">
                   <AlertTriangle size={14} aria-hidden />
                   <span>{doubt}</span>
                 </p>
+              ) : !ways.correct ? (
+                <p className="ar-final">{t.final}</p>
               ) : null}
+              {unsure && !won ? <Unheard review={review} /> : null}
             </div>
-            {asking ? (
+            {unsure ? (
+              <div key="checking" className="ar-acts">
+                <Recheck review={review} className="ar-go" />
+                {unsure === 'approve' && item.tab === 'pending' ? (
+                  <button type="button" className="ap-quiet ar-no" disabled>
+                    {t.reject}
+                  </button>
+                ) : null}
+              </div>
+            ) : asking ? (
               /* The safe answer lands where the hand already is, so pressing twice changes nothing. */
               <div key="turning" className="ar-acts">
                 <Hold
@@ -494,7 +543,7 @@ export function Review({
                   tip={
                     ready && !note
                       ? say(t.approveAmount, {
-                          amount: amountText(pay!.minor, detail!.currency),
+                          amount: amountText(due.minor, due.currency),
                         })
                       : undefined
                   }
@@ -613,7 +662,10 @@ function Money({
   const GAP = phone ? 5 : 6;
   const n = Math.max(
     3,
-    Math.min(14, Math.floor((wide - PAD) / (phone ? 62 : 68))),
+    Math.min(
+      14,
+      Math.floor((wide - PAD) / (!phone ? 68 : locale === 'ar' ? 62 : 66)),
+    ),
   );
   const cell = (wide - PAD) / n - GAP;
   const days = useMemo(
@@ -648,7 +700,7 @@ function Money({
   const mover = useRef<Mover<Spot> | null>(null);
   const width = useRef(0);
   const level = useRef(0);
-  const minor = detail?.parts[0]!.minor ?? item.minor;
+  const { minor, currency } = review.due;
   const lay = (el: HTMLElement) => [
     {
       el,
@@ -808,6 +860,7 @@ function Money({
       inert={asking}
       data-off={asking || undefined}
       data-placed={!!placed || undefined}
+      data-frozen={!!review.unsure || undefined}
     >
       <h2 ref={ask} className="ar-ask" data-late>
         <span>{t.ask}</span>
@@ -827,9 +880,9 @@ function Money({
           open={calendar}
           onOpenChange={setCalendar}
           label={t.calendar}
-          side="top"
+          side="bottom"
           align="start"
-          className="ap-pop"
+          className="ap-pop ap-cal"
           trigger={
             <button
               type="button"
@@ -845,6 +898,7 @@ function Money({
             </button>
           }
         >
+          <About item={item} due={review.due} />
           <Month
             value={day}
             signup={signup}
@@ -910,7 +964,7 @@ function Money({
         <span className="ar-slim-says">{say(t.signedAgo, { n: wait })}</span>
         <span className="ar-slim-go">
           {detail && detail.parts.length > 1 ? (
-            <More detail={detail} text={t.schedule} />
+            <More detail={detail} text={t.scheduleShort} />
           ) : null}
           <Link
             href={go.review(queryFrom((k) => params.get(k)))}
@@ -925,7 +979,7 @@ function Money({
       <div className="ar-slot">
         <span className="ar-num">
           <span ref={slot}>
-            <Amount minor={minor} currency={item.currency} />
+            <Amount minor={minor} currency={currency} />
           </span>
         </span>
         <span
@@ -1003,7 +1057,7 @@ function Money({
           ) : null}
         </i>
         <span>
-          <Amount minor={minor} currency={item.currency} />
+          <Amount minor={minor} currency={currency} />
         </span>
       </div>
     </div>

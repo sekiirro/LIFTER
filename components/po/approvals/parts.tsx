@@ -25,18 +25,18 @@ import {
   useMemo,
   useRef,
   useState,
+  type ComponentProps,
   type KeyboardEvent as KeyEvent,
   type ReactNode,
   type RefObject,
 } from 'react';
 import { shiftDay, shiftMonth } from '../../approvals/inbox/format';
-import { translator } from '../../approvals/studio/model';
 import type { Locale } from '../../../lib/design/preferences';
 import { currencyExponent } from '../../../lib/packages/money';
-import { useDeckContext } from '../deck/context';
+import { useDeckPage, type DeckPage } from '../deck/context';
 import { hrefOf } from '../deck/core';
+import { useCompactViewport } from '../../shell/wo/hooks';
 import { DeckDialog, Kbd, Panel } from '../deck/shared';
-import type { Deck } from '../deck/useDeck';
 import { approvalsCopy, type Copy } from './copy';
 import { initialsOf } from '../../shell/wo/types';
 import type {
@@ -46,16 +46,17 @@ import type {
   Tab,
 } from '../../../lib/platform-owner/registration-approvals';
 import { reviewHref } from '../approval-detail/place';
+import { countOf, waited } from './waited';
 import { useApprovals, type Queue, type Review } from './store';
 import { useTwice } from './twice';
 
 export function useWords(): {
-  shell: Deck;
+  shell: DeckPage;
   locale: Locale;
   t: Copy;
   rtl: boolean;
 } {
-  const shell = useDeckContext()!;
+  const shell = useDeckPage();
   return {
     shell,
     locale: shell.locale,
@@ -101,6 +102,19 @@ export function Amount({
 }
 
 /** A whole sentence with things in it. Each thing keeps its own direction. */
+/** What somebody is called, or anything else a person typed. An Arabic one says it is Arabic, also between English words:
+    it is read out as Arabic then, and its joined letters keep their own spacing. */
+export function Name({
+  children,
+  ...rest
+}: { children: string } & Omit<ComponentProps<'bdi'>, 'children'>) {
+  return (
+    <bdi lang={/[\u0600-\u06FF]/.test(children) ? 'ar' : undefined} {...rest}>
+      {children}
+    </bdi>
+  );
+}
+
 export function Say({
   text,
   with: things,
@@ -114,7 +128,7 @@ export function Say({
       <Fragment key={i}>
         {k && k in things ? (
           typeof things[k] === 'string' ? (
-            <bdi>{things[k]}</bdi>
+            <Name>{things[k] as string}</Name>
           ) : (
             things[k]
           )
@@ -203,10 +217,10 @@ export const signedText = (at: string, l: Locale) =>
 export const twinText = (at: string, l: 'en' | 'ar') =>
   `${fullDay(signupIso(at), l, false)}${l === 'ar' ? '،' : ','} ${clockText(at, l)}`;
 export const waitText = (at: string, l: Locale) =>
-  translator(l).waited(Date.now() - Date.parse(at));
+  waited(Date.now() - Date.parse(at), l);
 export const waitedDays = (at: string) =>
   (Date.now() - Date.parse(at)) / 86_400_000;
-export const daysText = (n: number, l: Locale) => translator(l).pl(n, 'day');
+export const daysText = (n: number, l: Locale) => countOf(n, 'day', l);
 
 /** People nobody should mix up: the same name, however it was typed, anywhere in the workspace. Rows alone cannot tell. */
 export const useTwins = (queue: Queue) => {
@@ -776,7 +790,7 @@ function Filters({ queue }: { queue: Queue }) {
                 { key: '', text: t.all },
                 ...(list?.packages ?? []).map((p) => ({
                   key: p,
-                  text: <bdi>{p}</bdi>,
+                  text: <Name>{p}</Name>,
                 })),
               ],
               (pkg) => ask({ pkg }),
@@ -870,6 +884,37 @@ export function Pager({ queue, size }: { queue: Queue; size: number }) {
 
 /* ----------------------------------------------------------- calendar */
 
+/** The amount is another one than before, said until it is decided. */
+export function DueNow({ review }: { review: Review }) {
+  const { t } = useWords();
+  const { was, due } = review;
+  return was ? (
+    <Say
+      text={t.dueNow}
+      with={{ was: <Amount {...was} />, now: <Amount {...due} /> }}
+    />
+  ) : null;
+}
+
+/** Whose money the day is for. A calendar lies over the page, so it says it itself. */
+export function About({
+  item,
+  due,
+}: {
+  item: Item;
+  due: { minor: string; currency: string };
+}) {
+  return (
+    <p className="ap-about">
+      <Face id={item.id} name={item.name} />
+      <span>
+        <Name>{item.name}</Name>
+      </span>
+      <Amount {...due} />
+    </p>
+  );
+}
+
 /** One month. Later than today cannot be chosen; the day they signed up is marked. */
 export function Month({
   value,
@@ -891,6 +936,11 @@ export function Month({
   const [at, setAt] = useState(value ?? today);
   const grid = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  /* Opened by a key, the days are what the keys are for. The panel leaves a focus that is already inside where it is. */
+  useEffect(() => {
+    if (document.activeElement?.matches(':focus-visible'))
+      grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
+  }, []);
   const first = `${at.slice(0, 7)}-01`;
   /* Weeks start on Saturday, as they do in Egypt. */
   const lead = (noon(first).getUTCDay() + 1) % 7;
@@ -903,8 +953,11 @@ export function Month({
       grid.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
     moved.current = false;
   }, [at]);
+  /* Where the next month comes from. Under the keyboard it is simply there. */
+  const [way, setWay] = useState<'on' | 'back' | null>(null);
   const go = (to: string) => {
     moved.current = true;
+    setWay(null);
     setAt(to > today ? today : to);
   };
   const keys = (e: KeyEvent) => {
@@ -928,6 +981,7 @@ export function Month({
   const last = at.slice(0, 7) >= today.slice(0, 7);
   const step = (by: 1 | -1) => {
     const to = shiftMonth(at, by);
+    setWay(by > 0 ? 'on' : 'back');
     setAt(to > today ? today : to);
   };
   return (
@@ -965,8 +1019,10 @@ export function Month({
         ))}
       </div>
       <div
+        key={first}
         ref={grid}
         className="ap-days"
+        data-way={way ?? undefined}
         role="group"
         aria-label={t.calendar}
         onKeyDown={keys}
@@ -998,6 +1054,77 @@ export function Month({
   );
 }
 
+/** A page is got ready once. Opening a sheet afterwards is cheap for as long as the page lives. */
+const settled = 350;
+/**
+ * The first sheet on a page costs a slow phone more than twice what the next one does: everything behind it is worked
+ * out again, and the calendar is drawn for the first time. Both are done here once, while the page rests. Nothing of it
+ * is ever painted, and whoever has the focus keeps it.
+ */
+export function CalendarReady({ item }: { item: Item | undefined }) {
+  const phone = useCompactViewport();
+  const box = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState<'waits' | 'now' | 'done'>('waits');
+  const wanted = phone && !!item && step === 'waits';
+  useEffect(() => {
+    if (!wanted) return;
+    let idle = 0;
+    const later = window.setTimeout(() => {
+      const go = () => setStep('now');
+      if ('requestIdleCallback' in window)
+        idle = window.requestIdleCallback(go, { timeout: 3000 });
+      else go();
+    }, settled);
+    return () => {
+      window.clearTimeout(later);
+      if (idle) window.cancelIdleCallback(idle);
+    };
+  }, [wanted]);
+  useLayoutEffect(() => {
+    if (step !== 'now') return;
+    void box.current?.offsetHeight;
+    const free =
+      !document.activeElement || document.activeElement === document.body;
+    if (free && !document.querySelector('dialog[open]')) {
+      const sheet = document.createElement('dialog');
+      sheet.style.cssText = 'opacity: 0; animation: none; transition: none';
+      document.body.append(sheet);
+      try {
+        sheet.showModal();
+        sheet.close();
+      } finally {
+        sheet.remove();
+      }
+    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- gone again before anything is painted
+    setStep('done');
+  }, [step]);
+  if (step !== 'now' || !item) return null;
+  return (
+    <div
+      ref={box}
+      className="dk-dialog dk-sheet"
+      style={{
+        display: 'block',
+        position: 'fixed',
+        inset: 0,
+        visibility: 'hidden',
+        animation: 'none',
+        transition: 'none',
+      }}
+      inert
+      aria-hidden
+    >
+      <About item={item} due={item} />
+      <Month
+        value={null}
+        signup={signupIso(item.signup)}
+        onPick={() => undefined}
+      />
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------- places */
 
 export function usePlaces(id = '') {
@@ -1017,11 +1144,15 @@ export function usePlaces(id = '') {
 export function TroubleNote({ review, item }: { review: Review; item: Item }) {
   const { t } = useWords();
   const go = usePlaces(item.id);
+  const { ways } = useApprovals().port;
   const { trouble } = review;
   if (!trouble) return null;
-  const [title, body] = t.problems[trouble]!;
+  const [title, body] =
+    t.problems[
+      trouble === 'suspended' && !ways.resume ? 'suspendedAsk' : trouble
+    ]!;
   const fix = {
-    suspended: go.workspace,
+    suspended: ways.resume ? go.workspace : undefined,
     missing_intake: go.client,
     invalid_translation: go.forms,
   }[trouble as string];
@@ -1032,19 +1163,7 @@ export function TroubleNote({ review, item }: { review: Review; item: Item }) {
         <b>{title}</b>
         <span>{body}</span>
       </p>
-      {trouble === 'unavailable' || trouble === 'rejectUnavailable' ? (
-        <button
-          type="button"
-          className="ap-go"
-          onClick={() =>
-            void (trouble === 'unavailable'
-              ? review.approve()
-              : review.reject())
-          }
-        >
-          {t.retry}
-        </button>
-      ) : fix ? (
+      {fix ? (
         <Link href={fix} className="ap-quiet">
           {t.fix[trouble]}
         </Link>
