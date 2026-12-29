@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { TransactionSql } from 'postgres';
 import { afterAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
 
@@ -56,10 +57,8 @@ async function copies(tx: Tx, ws: string, many: number) {
 /** The refusal, without ending the transaction it happened in. */
 async function refused(tx: Tx, ask: (t: Tx) => Promise<unknown>) {
   let code = '';
-  await tx
-    .savepoint(async (s) => {
-      await ask(s as unknown as Tx);
-    })
+  await (tx as unknown as TransactionSql)
+    .savepoint((s) => ask(s as unknown as Tx))
     .catch((e: { code?: string }) => {
       code = e.code ?? 'other';
     });

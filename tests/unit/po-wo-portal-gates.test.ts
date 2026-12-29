@@ -11,10 +11,11 @@ const mocks = vi.hoisted(() => ({
   search: vi.fn(),
   workspaceLibrary: vi.fn(),
   loadClientDirectoryV2: vi.fn(),
-  loadPlatformClientDirectoryV2: vi.fn(),
+  readListPlace: vi.fn(),
   getClientTablePreferences: vi.fn(),
   loadClientFilterOptions: vi.fn(),
   packageOptions: vi.fn(),
+  groupPackageVersions: vi.fn(),
   loadClientTrainerFacets: vi.fn(),
 }));
 
@@ -44,16 +45,32 @@ vi.mock('../../lib/client-directory/service', async (importOriginal) => {
   return {
     ...actual,
     loadClientDirectoryV2: mocks.loadClientDirectoryV2,
-    loadPlatformClientDirectoryV2: mocks.loadPlatformClientDirectoryV2,
   };
 });
+vi.mock('../../lib/client-directory/owner-list.server', () => ({
+  readListPlace: mocks.readListPlace,
+  readListFacts: async () => null,
+}));
+vi.mock('../../components/po/clients/GymDirectory', () => ({
+  GymDirectory: ({
+    start,
+    ws,
+  }: {
+    start: unknown;
+    ws: { id: string } | null;
+  }) =>
+    createElement('div', {
+      'data-testid': start ? 'wo-clients-table' : 'clients-load-error',
+      'data-workspace-id': ws?.id,
+    }),
+}));
 vi.mock('../../lib/client-directory/preferences', () => ({
   getClientTablePreferences: mocks.getClientTablePreferences,
 }));
 vi.mock('../../lib/client-directory/filter-options', () => ({
   loadClientFilterOptions: mocks.loadClientFilterOptions,
   packageOptions: mocks.packageOptions,
-  groupPackageVersions: () => [],
+  groupPackageVersions: mocks.groupPackageVersions,
 }));
 vi.mock('../../lib/client-directory/trainer-facets', () => ({
   loadClientTrainerFacets: mocks.loadClientTrainerFacets,
@@ -110,6 +127,7 @@ beforeEach(() => {
   mocks.notFound.mockImplementation(() => {
     throw new Error('404');
   });
+  mocks.groupPackageVersions.mockReturnValue([]);
   mocks.search.mockResolvedValue({ status: 'ok', data: [] });
   mocks.workspaceLibrary.mockResolvedValue({ status: 'ok', data: [] });
   mocks.loadClientDirectoryV2.mockResolvedValue({
@@ -211,6 +229,7 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     mocks.session.mockResolvedValue({
       from: () => ({
         select: () => ({
+          eq: async () => ({ data: [], error: null }),
           order: async () => ({
             data: [{ id: CAIRO_ID, name: 'P9 Cairo Studio' }],
             error: null,
@@ -223,10 +242,8 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
       activeWorkspaceIds: [CAIRO_ID],
     });
     const open = (pack: string) =>
-      ClientsPage({
-        searchParams: Promise.resolve({ workspace: CAIRO_ID, package: pack }),
-      });
-    mocks.loadClientDirectoryV2.mockClear();
+      platformList({ workspace: CAIRO_ID, package: pack });
+    mocks.readListPlace.mockClear();
     /* Could not be read: said, with a way to try again. */
     mocks.packageOptions.mockResolvedValueOnce(null);
     expect(renderToStaticMarkup(await open(OTHER_ID))).toContain(
@@ -236,13 +253,16 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     mocks.packageOptions.mockResolvedValueOnce([]);
     await expect(open(OTHER_ID)).rejects.toThrow('404');
     await expect(open('abc')).rejects.toThrow('404');
-    expect(mocks.loadClientDirectoryV2).not.toHaveBeenCalled();
+    expect(mocks.readListPlace).not.toHaveBeenCalled();
     /* Its own: only that package’s versions, and nobody whose term is over or frozen. */
     mocks.packageOptions.mockResolvedValueOnce([
       { key: 'standard', versionIds: [VERSION] },
     ]);
+    mocks.groupPackageVersions.mockReturnValue([
+      { key: 'standard', versionIds: [VERSION] },
+    ]);
     await open(OTHER_ID);
-    expect(mocks.loadClientDirectoryV2.mock.calls[0]![2]).toMatchObject({
+    expect(mocks.readListPlace.mock.calls[0]![3]).toMatchObject({
       filters: {
         packageVersionIds: [VERSION],
         status: ['active', 'future', 'expiring'],
@@ -260,16 +280,12 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
       from: () => query,
       rpc: async () => ({ data: null, error: { code: 'XX000' } }),
     });
-    mocks.loadPlatformClientDirectoryV2.mockResolvedValue({
-      status: 'ok',
-      rows: [],
-      nextCursor: null,
-    });
+    mocks.readListPlace.mockResolvedValue(null);
     mocks.actor.mockResolvedValue(po);
     const asked = async (params: Record<string, string>) => {
-      mocks.loadPlatformClientDirectoryV2.mockClear();
+      mocks.readListPlace.mockClear();
       await platformList(params);
-      return mocks.loadPlatformClientDirectoryV2.mock.calls[0]![2].filters;
+      return mocks.readListPlace.mock.calls[0]![3].filters;
     };
     expect(await asked({})).toEqual({});
     expect(await asked({ coach: 'none' })).toEqual({

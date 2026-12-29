@@ -11,6 +11,8 @@ const mocks = vi.hoisted(() => ({
   directoryV2: vi.fn(),
   table: vi.fn(),
   facets: vi.fn(),
+  place: vi.fn(),
+  gym: vi.fn(),
 }));
 
 vi.mock('server-only', () => ({}));
@@ -21,6 +23,19 @@ vi.mock('../../../lib/supabase/server', () => ({
 vi.mock('../../../lib/client-directory/service', () => ({
   loadClientDirectory: mocks.directory,
   loadClientDirectoryV2: mocks.directoryV2,
+}));
+vi.mock('../../../lib/client-directory/owner-list.server', () => ({
+  readListPlace: mocks.place,
+  readListFacts: vi.fn(async () => null),
+}));
+vi.mock('../../../components/po/clients/Directory', () => ({
+  Directory: () => null,
+}));
+vi.mock('../../../components/po/clients/GymDirectory', () => ({
+  GymDirectory: (props: Record<string, unknown>) => {
+    mocks.gym(props);
+    return null;
+  },
 }));
 vi.mock('../../../lib/client-directory/preferences', () => ({
   getClientTablePreferences: vi.fn(async () => ({
@@ -34,6 +49,8 @@ vi.mock('../../../lib/client-directory/filter-options', () => ({
     packages: [],
     trainers: [],
   })),
+  groupPackageVersions: () => [],
+  packageOptions: vi.fn(async () => []),
 }));
 vi.mock('../../../lib/client-directory/trainer-facets', () => ({
   loadClientTrainerFacets: mocks.facets,
@@ -71,7 +88,8 @@ const someRow = { clientId: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee' };
 
 function queryResult(data: unknown, error: unknown = null) {
   const query: Record<string, unknown> = {};
-  for (const method of ['select', 'order']) query[method] = vi.fn(() => query);
+  for (const method of ['select', 'order', 'eq'])
+    query[method] = vi.fn(() => query);
   query.then = (resolve: (value: unknown) => unknown) =>
     Promise.resolve({ data, error }).then(resolve);
   return query;
@@ -164,19 +182,60 @@ describe('trainer clients route = shared WO table (TP-PO-1 R1)', () => {
     expect(mocks.directoryV2).not.toHaveBeenCalled();
   });
 
-  it('keeps the owner directory (no trainer mode, Add client, trainer facets)', async () => {
-    const doc = await render('workspace_owner');
-    expect(tableProps()).toMatchObject({ viewer: null, initialMine: false });
-    expect(mocks.facets).toHaveBeenCalled();
-    expect(
-      doc.querySelector(`a[href="/clients/add?workspace=${workspaceId}"]`),
-    ).not.toBeNull();
-  });
-
-  it('keeps the owner Team Overview ?trainer= deep link', async () => {
-    await render('workspace_owner', { trainer: OTHER_TRAINER });
-    expect(v2Filters(0)).toEqual({ trainerIds: [OTHER_TRAINER] });
-    expect(tableProps()).toMatchObject({ initialTrainerId: OTHER_TRAINER });
+  it('gives a gym owner the owners’ list of their own gym, and never the trainer’s', async () => {
+    mocks.place.mockResolvedValue({
+      total: 1,
+      position: null,
+      me: null,
+      prev: null,
+      next: null,
+      cursors: [],
+      opened: { page: 0, start: null, after: null, rows: [someRow] },
+    });
+    const owner = async (params: Record<string, string>) => {
+      const element = (await (async () => {
+        mocks.cookies.mockResolvedValue({ get: () => ({ value: 'en' }) });
+        mocks.actor.mockResolvedValue({
+          userId: SELF,
+          role: 'workspace_owner',
+          activeWorkspaceIds: [workspaceId],
+        });
+        mocks.session.mockResolvedValue({
+          from: vi.fn(() => queryResult([workspaceRow])),
+        });
+        mocks.facets.mockResolvedValue({
+          status: 'ok',
+          trainers: [{ id: OTHER_TRAINER, displayName: 'Other Coach' }],
+          unassignedCount: 2,
+        });
+        return Page({ searchParams: Promise.resolve(params) });
+      })()) as {
+        type: (p: unknown) => Promise<React.ReactElement>;
+        props: unknown;
+      };
+      renderToStaticMarkup(await element.type(element.props));
+      return mocks.gym.mock.calls.at(-1)![0] as Record<string, unknown>;
+    };
+    expect(await owner({})).toMatchObject({
+      ws: workspaceRow,
+      start: { total: 1, rows: [someRow] },
+      options: {
+        trainers: [{ id: OTHER_TRAINER, name: 'Other Coach' }],
+        unassigned: 2,
+      },
+    });
+    expect(mocks.directoryV2).not.toHaveBeenCalled();
+    expect(mocks.place.mock.calls[0]![2]).toBe(workspaceId);
+    /* Team's links keep their meaning. */
+    await owner({ trainer: OTHER_TRAINER });
+    expect(mocks.place.mock.calls[1]![3]).toMatchObject({
+      filters: { trainerIds: [OTHER_TRAINER] },
+    });
+    await owner({ coach: 'none' });
+    expect(mocks.place.mock.calls[2]![3]).toMatchObject({
+      filters: { includeUnassigned: true },
+    });
+    await expect(owner({ workspace: foreignId })).rejects.toThrow('notFound');
   });
 
   it('shows the empty directory state only when the whole workspace is empty', async () => {
