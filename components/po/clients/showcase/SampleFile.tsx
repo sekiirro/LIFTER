@@ -4,7 +4,7 @@
 /** The real client file on an invented client, for both owners. The page, its port and what follows a lost answer are the product's; only the records are made up. */
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef } from 'react';
-import type { PlaceInList } from '../../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../../lib/client-directory/owner-list.server';
 import { useShellCopy } from '../../../shell/wo/hooks';
 import { ClientFile } from '../ClientFile';
 import { LabHead } from '../LabHead';

@@ -3,7 +3,7 @@
 /** One client, wherever the records come from. Everything it changes is asked of the port, and the page shows it only after it was read again. */
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { useShellCopy } from '../../shell/wo/hooks';
 import type { Said } from './answers';
 import { FileProvider, LangProvider, sayIn, type File } from './kit';
@@ -88,6 +88,7 @@ export function ClientFile({
       }
       const was = now.current;
       setTold(null);
+      sessionStorage.setItem(`clients:pressed:${was.id}`, `${was.now}`);
       const done = await what().catch((): Done => ({
         ok: false,
         why: 'unsure',
@@ -124,6 +125,13 @@ export function ClientFile({
     },
     [again, LATE, FIRST],
   );
+  /* The browser's Back can bring the page as it was before something was pressed here. Then it is read again at once. Both times are the server's. */
+  useEffect(() => {
+    const pressed = Number(
+      sessionStorage.getItem(`clients:pressed:${first.id}`),
+    );
+    if (pressed && first.now <= pressed) void again();
+  }, [again, first.id, first.now]);
   const seen = useRef(0);
   /* Time goes on while the page is open: a review clock that stood still would lie. */
   useEffect(() => {

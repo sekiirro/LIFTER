@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { goneFrom, pageFor } from '../../../components/po/clients/back';
+import { goneFrom } from '../../../components/po/clients/back';
 import {
   answer,
+  pageFor,
   pageOf,
   placeOf,
   type Asked,

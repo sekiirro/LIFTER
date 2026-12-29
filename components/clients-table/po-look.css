@@ -848,13 +848,23 @@
     padding-block-start: 0 !important;
   }
   .ct-po .ct-body .tw-due .tw-two small {
+    max-inline-size: 100%;
     white-space: normal;
+  }
+  .ct-po .ct-body .tw-due .tw-two {
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 1fr);
   }
   .tw-who {
     display: inline;
   }
   .tw-who bdi {
+    display: inline-block;
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
     white-space: nowrap;
+    vertical-align: bottom;
   }
   /* The clock stands under the face, the words under the name. */
   .ct-po .ct-body .tw-due {
@@ -929,9 +939,6 @@
 }
 .ct-po .ct-state {
   border: 0;
-}
-.ct-bar-short {
-  display: none;
 }
 /* A row of the filter menu is a row, not one more toolbar button. */
 .ct-po .ct-toolbar-actions [role^='menuitem'][aria-haspopup='menu'] {
@@ -1015,6 +1022,10 @@
     white-space: normal;
     overflow-wrap: anywhere;
   }
+  /* The username runs left to right, so its end is the Arabic page's start. */
+  [dir='rtl'] .ct-po .ct-body .ct-username span[dir='ltr'] {
+    text-align: end;
+  }
 }
 /* Every tool on one height, in the words' own size. */
 .ct-po .ct-tool,
@@ -1048,12 +1059,261 @@
   }
   .ct-po .tw-term-cell .tw-two {
     flex: none;
-    inline-size: 136px;
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: 154px;
+  }
+  /* A name longer than its place ends in dots; the whole of it is in its title. */
+  .ct-po .ct-body [data-col='status'],
+  .ct-po .ct-body [data-col='expiry'] .tw-pack {
+    min-inline-size: 0;
+    max-inline-size: 100%;
   }
   .ct-po .tw-term {
     flex: 0 1 252px;
     min-inline-size: 0;
     block-size: auto;
+  }
+}
+/* A small laptop: the list measures itself, not the window, so a closed menu gives the room back. */
+.ct-po .ct-scroll {
+  container: clients / inline-size;
+}
+.ct-action-dots {
+  display: none;
+}
+@media (min-width: 768px) {
+  /* Wider columns or more of them scroll under the row's own actions. */
+  .ct-po .ct-cell-actions {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 2;
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    justify-content: flex-end;
+    background: linear-gradient(var(--ct-row-bg) 0 0) padding-box;
+  }
+  .ct-po .ct-head .ct-cell-actions {
+    background: var(--bg-grouped-secondary);
+  }
+  /* What goes under them fades out instead of being cut through a letter. */
+  .ct-po .ct-cell-actions::before {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 100%;
+    inline-size: 24px;
+    background: inherit;
+    mask-image: linear-gradient(to left, black, transparent);
+    pointer-events: none;
+    content: '';
+  }
+  [dir='rtl'] .ct-po .ct-cell-actions::before,
+  .ct-po[dir='rtl'] .ct-cell-actions::before,
+  .ct-po [dir='rtl'] .ct-cell-actions::before {
+    mask-image: linear-gradient(to right, black, transparent);
+  }
+}
+@media (min-width: 768px) {
+  /* A page with somebody awaiting activation gives those words their room; every other page keeps it for the drawing. */
+  .ct-po .ct-table[data-long] {
+    --fit-status: 154px;
+  }
+  .ct-po .ct-table[data-long][dir='rtl'] {
+    --fit-status: 130px;
+  }
+  /* On a laptop the words are enough: their sign makes way for the drawing beside them. */
+  @container clients (max-width: 1140px) {
+    .ct-po .ct-table[data-long] {
+      --fit-status: 136px;
+    }
+    .ct-po .ct-table[data-long][dir='rtl'] {
+      --fit-status: 112px;
+    }
+    .ct-po .ct-table[data-long] .ct-body [data-col='status'] svg {
+      display: none;
+    }
+  }
+  @container clients (max-width: 1180px) {
+    .ct-po .ct-table {
+      --fit-actions: 36px;
+      --fit-client: 254px;
+      --fit-trainer: 160px;
+      --fit-expiry: 260px;
+      --ct-gap: 10px !important;
+    }
+    .ct-po .ct-body .ct-action {
+      inline-size: 36px;
+      min-block-size: 36px;
+      justify-content: center;
+      padding: 0;
+    }
+    .ct-po .ct-body .ct-action > span {
+      position: absolute;
+      overflow: hidden;
+      inline-size: 1px;
+      block-size: 1px;
+      clip-path: inset(50%);
+    }
+    .ct-po .ct-action-icon,
+    .ct-po .ct-trainer-btn > svg {
+      display: none;
+    }
+    .ct-po .ct-action-dots {
+      display: block;
+      inline-size: 18px;
+      block-size: 18px;
+    }
+  }
+  @container clients (max-width: 1140px) {
+    .ct-po .ct-table[data-long] {
+      --fit-client: 234px;
+      --fit-expiry: 248px;
+    }
+  }
+  /* Smaller still: the words of the term stay whole and its drawing waits in the client's file, as on a phone. */
+  @container clients (max-width: 1050px) {
+    .ct-po .ct-table {
+      --fit-client: 246px;
+      --fit-urgency: 154px;
+      --fit-expiry: 154px;
+      --fit-trainer: 124px;
+    }
+    .ct-po .ct-table[data-long] {
+      --fit-client: 218px;
+      --fit-urgency: 154px;
+      --fit-expiry: 154px;
+      --fit-trainer: 120px;
+    }
+    .ct-po .ct-row {
+      padding-inline: 16px;
+    }
+    .ct-po :is(.tw-term, .ct-body [data-col='trainer'] .face) {
+      display: none;
+    }
+  }
+}
+/* A small phone has no room beside a name for a long state: it stands under the name, and says "not started" by itself. */
+@media (max-width: 374px) {
+  .ct-po .ct-body [data-life='awaiting_activation'] [data-col='status'] {
+    grid-area: 3 / 3 / auto / span 2 !important;
+    justify-self: start;
+    padding-block-start: 4px;
+  }
+  .ct-po .ct-body [data-life='awaiting_activation'] [data-col='expiry'] {
+    grid-area: 4 / 3 / auto / span 2 !important;
+  }
+  .ct-po
+    .ct-body
+    [data-life='awaiting_activation']
+    .tw-term-cell
+    b[data-quiet] {
+    display: none;
+  }
+}
+/* The exact last day, one press away on a phone. */
+.tw-lead {
+  display: contents;
+}
+.tw-when {
+  display: none;
+}
+@media (max-width: 767px) {
+  .tw-lead {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .tw-when {
+    display: grid;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+    inline-size: 18px;
+    block-size: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--label-2-solid);
+  }
+  /* The words and the arrow are one place for the thumb. */
+  .tw-when::after {
+    position: absolute;
+    inset: -13px -8px;
+    content: '';
+  }
+  .tw-when:focus-visible {
+    outline: none;
+  }
+  .tw-when:focus-visible::after {
+    border-radius: var(--radius-md);
+    outline: 2px solid var(--ring);
+  }
+  .tw-when svg {
+    transition: rotate 200ms var(--ease);
+  }
+  .tw-when[aria-expanded='true'] svg {
+    rotate: 180deg;
+  }
+  .ct-po .tw-term-cell [data-last][data-open] {
+    display: block;
+    order: 1;
+    inline-size: 100%;
+    animation: tw-last 200ms var(--ease) backwards;
+  }
+}
+/* A longer reason never runs into the state beside it. */
+@media (min-width: 768px) {
+  .ct-po .ct-body [data-col='urgency'] .tw-two {
+    overflow: hidden;
+  }
+  .ct-po .ct-body [data-col='urgency'] small {
+    overflow: hidden;
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+  }
+}
+/* No room beside the days: the day itself comes first, then the package. */
+@media (max-width: 379px) {
+  .ct-po .tw-term-cell [data-last][data-open] {
+    order: 0;
+  }
+}
+/* Between a phone and a laptop the bar stays inside the list, clear of the side menu. */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .ct-bar[data-wide] .ct-bar-short {
+    display: inline;
+  }
+  .ct-bar[data-wide] :is(.ct-bar-long, .ct-bar-clear-text) {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+}
+/* Beside the side menu: in the middle of the list, not of the window. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .dk-shell .ct-bar[data-wide] {
+    inset-inline-start: calc(50% + var(--side) / 2);
+  }
+  .dk-shell[data-rail] .ct-bar[data-wide] {
+    inset-inline-start: calc(50% + var(--rail) / 2);
+  }
+}
+@keyframes tw-last {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tw-when svg {
+    transition: none;
+  }
+  .ct-po .tw-term-cell [data-last][data-open] {
+    animation: none;
   }
 }
 /* Nobody yet, and nothing read: the same words and corners as a list that has people. */

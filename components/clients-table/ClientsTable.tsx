@@ -75,13 +75,18 @@ import {
   toggleSelected,
   type FilterCategory,
   type FilterState,
-  type StatusFilter,
 } from '../../lib/client-directory/table-filters';
+import {
+  countsFrom,
+  startsFrom,
+  type PageStarts,
+} from '../../lib/client-directory/page-starts';
 import {
   COLUMN_IDS,
   GRID_GAP,
   PINNED_COLUMN,
   fitColumns,
+  fitTemplate,
   gridTemplate,
   tableMinWidth,
   type ClientTablePreferencesShape,
@@ -132,7 +137,6 @@ import { Pager } from './Pager';
 import { SearchWords } from './SearchWords';
 import { PhoneTools } from './PhoneTools';
 import './clients-table.css';
-import './po-look.css';
 
 type Sort = { field: DirectorySort; direction: SortDirection };
 
@@ -141,8 +145,9 @@ export type ListShown = {
   address: ListAddress;
   rows: ClientDirectoryRow[];
   page: number;
-  cursors: (string | null)[];
-  counts: number[];
+  /** Where this page begins and the next one, to turn from here. */
+  start: string | null;
+  after: string | null;
   total: number;
   /** This question has no answer: nothing here is a result. */
   failed: boolean;
@@ -160,8 +165,9 @@ export type ClientsTableProps = {
   initialLook?: ClientTablePreferencesShape;
   /** The list as its address described it: search, filters and the page it was left on. `rows` is that page. */
   start?: Omit<ListAddress, 'sort'> & {
-    cursors: (string | null)[];
-    counts: number[];
+    total: number;
+    start: string | null;
+    after: string | null;
   };
   /** Tells who is on the screen now, so their drawings can be read together. */
   onRows?: (ids: string[]) => void;
@@ -177,12 +183,6 @@ export type ClientsTableProps = {
   onSteps?: (turn: ((d: 1 | -1) => boolean) | null) => void;
   /** Clients can be taken out as CSV. */
   canExport?: boolean;
-  /** Deep link (Team Overview): `rows` were already loaded with this trainer filter. */
-  initialTrainerId?: string | null;
-  /** The states a link asked for, already applied to `rows`. */
-  initialStatus?: StatusFilter[];
-  /** The Package options a link asked for, already applied to `rows`. */
-  initialPackageIds?: string[];
   /** Overview links count "ending soon" over 14 days; the list keeps that window while it is open. */
   expiringHours?: number;
   rows: ClientDirectoryRow[];
@@ -389,7 +389,11 @@ function ClientCell({
               <Flip
                 /* The username tells two people of one name apart: here it only turns when somebody asks it to. */
                 active={look.po ? flip.pinned : flip.active}
-                front={<span dir="ltr">{username}</span>}
+                front={
+                  <span dir="ltr">
+                    {look.po ? inParts(username) : username}
+                  </span>
+                }
                 back={
                   telegram ? (
                     <span dir="ltr">@{telegram.replace(/^@/, '')}</span>
@@ -457,6 +461,15 @@ function ClientCell({
     </div>
   );
 }
+
+/** On a narrow phone a username goes on in a second line after a dot or a dash, not in the middle of a word. */
+const inParts = (name: string) =>
+  name.split(/(?<=[._-])/).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
 
 function WorkspaceCell({
   row,
@@ -957,7 +970,9 @@ const Row = memo(function Row({
         row={row}
         locale={locale}
         active={hovered || focused || menuOpen || coarse}
-        action={rowAction ? rowAction(row, onMenuOpenChange) : null}
+        action={
+          rowAction && !showActionsCol ? rowAction(row, onMenuOpenChange) : null
+        }
         reduced={reduced}
         key="joined"
       />
@@ -1158,9 +1173,6 @@ export function ClientsTable({
   initialTrainerFacets = null,
   canAdd = false,
   canReassignTrainer = false,
-  initialTrainerId = null,
-  initialStatus,
-  initialPackageIds,
   expiringHours: askedHours,
   viewer = null,
   initialMine = false,
@@ -1253,11 +1265,11 @@ export function ClientsTable({
     rowsRef.current = rows;
   }, [rows]);
   const [pageIndex, setPageIndex] = useState(start?.page ?? 0);
-  const [pageCursors, setPageCursors] = useState<(string | null)[]>(() =>
-    start ? start.cursors : initialCursor ? [null, initialCursor] : [null],
+  const [pageCursors, setPageCursors] = useState<PageStarts>(() =>
+    start ? startsFrom(start) : initialCursor ? [null, initialCursor] : [null],
   );
-  const [pageCounts, setPageCounts] = useState<number[]>(
-    () => start?.counts ?? [initialRows.length],
+  const [pageCounts, setPageCounts] = useState<number[]>(() =>
+    start ? countsFrom(start.total) : [initialRows.length],
   );
   const [hasMoreBeyond, setHasMoreBeyond] = useState<boolean>(
     start ? false : Boolean(initialCursor),
@@ -1296,16 +1308,9 @@ export function ClientsTable({
   const [filters, setFilters] = useState<FilterState>(() =>
     start
       ? start.filters
-      : viewer
-        ? initialMine
-          ? { ...EMPTY_FILTERS, trainerIds: [viewer.userId] }
-          : EMPTY_FILTERS
-        : {
-            ...EMPTY_FILTERS,
-            trainerIds: initialTrainerId ? [initialTrainerId] : [],
-            status: initialStatus ?? [],
-            packageIds: initialPackageIds ?? [],
-          },
+      : viewer && initialMine
+        ? { ...EMPTY_FILTERS, trainerIds: [viewer.userId] }
+        : EMPTY_FILTERS,
   );
   /* The longer window belongs to the filter it came with. */
   const expiringHours =
@@ -1438,20 +1443,29 @@ export function ClientsTable({
   const pageSeq = useRef(0);
   const request = useCallback(
     (cursorValue: string | null) => ({
-      /* Platform Owner uses the cross-workspace directory held to one workspace; owners stay on staff_client_directory_v2 with optional expiringHours. */
-      workspaceId: look === 'po' ? null : workspaceId,
+      /* The Platform Owner asks over every gym and may hold the question to one; everybody else asks about their own. */
+      workspaceId: look === 'po' && port.can.gyms ? null : workspaceId,
       searchTokens: tokens,
       filters: {
         ...toRequestFilters(filters, packageGroups),
         ...(expiringHours ? { expiringHours } : {}),
-        ...(look === 'po' && workspaceId
+        ...(look === 'po' && port.can.gyms && workspaceId
           ? { workspaceIds: [workspaceId] }
           : {}),
       },
       sort,
       page: { limit: CLIENTS_PAGE_SIZE, cursor: cursorValue },
     }),
-    [expiringHours, filters, look, packageGroups, sort, tokens, workspaceId],
+    [
+      expiringHours,
+      filters,
+      look,
+      packageGroups,
+      port,
+      sort,
+      tokens,
+      workspaceId,
+    ],
   );
 
   /* The question the rows answer. For a moment after a letter it is still the one before. */
@@ -1516,30 +1530,31 @@ export function ClientsTable({
     setHasMoreBeyond(false);
     try {
       const question = request(null);
-      /* The platform list is told once where all its pages begin; the others look ahead page by page. */
-      const [result, place] = await Promise.all([
-        port.page(question),
-        look === 'po' ? port.place(question).catch(() => null) : null,
-      ]);
+      /* The owners' list knows at once how many pages there are; the trainer's looks ahead page by page. */
+      const opened = look === 'po' ? await port.open(question, 0) : null,
+        place = opened?.status === 'ok' ? opened : null,
+        result = !opened
+          ? await port.page(question)
+          : opened.status === 'ok'
+            ? {
+                status: opened.status,
+                rows: opened.rows,
+                nextCursor: opened.after,
+              }
+            : { status: opened.status };
       if (mine !== seq.current) return;
       setAnswered(JSON.stringify(question));
       if (result.status !== 'ok') {
         setPhase('error');
         return;
       }
-      const nextCursors = place
-        ? [null, ...place.cursors]
-        : result.nextCursor
-          ? [null, result.nextCursor]
-          : [null];
-      const nextCounts = place
-        ? nextCursors.map((_, i) =>
-            Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-          )
-        : [result.rows.length];
+      const nextCursors: (string | null)[] = result.nextCursor
+        ? [null, result.nextCursor]
+        : [null];
+      const nextCounts = place ? countsFrom(place.total) : [result.rows.length];
       setRows(result.rows);
       setPageIndex(0);
-      setPageCursors(nextCursors);
+      setPageCursors(place ? startsFrom(place) : nextCursors);
       setPageCounts(nextCounts);
       setHasMoreBeyond(!place && Boolean(result.nextCursor));
       setPhase('idle');
@@ -1586,7 +1601,7 @@ export function ClientsTable({
       if (preview) return;
       if (phase === 'loading' || targetIndex === pageIndex) return;
       if (targetIndex < 0 || targetIndex >= pageCursors.length) return;
-      const targetCursor = pageCursors[targetIndex] ?? null;
+      const targetCursor = pageCursors[targetIndex];
       const queryMine = seq.current;
       const pageMine = ++pageSeq.current;
       const lose = () => {
@@ -1599,6 +1614,21 @@ export function ClientsTable({
       setPhase('loading');
       setLostPage(null);
       try {
+        /* A page nobody stood beside yet is asked for by its number, and says where it begins. */
+        if (targetCursor === undefined) {
+          const far = await port.open(request(null), targetIndex);
+          if (queryMine !== seq.current || pageMine !== pageSeq.current) return;
+          if (far.status !== 'ok') {
+            lose();
+            return;
+          }
+          setRows(far.rows);
+          setPageIndex(far.page);
+          setPageCursors((prev) => startsFrom(far, prev));
+          setPageCounts(countsFrom(far.total));
+          setPhase('idle');
+          return;
+        }
         const result = await port.page(request(targetCursor));
         if (queryMine !== seq.current || pageMine !== pageSeq.current) return;
         if (result.status !== 'ok') {
@@ -1673,47 +1703,29 @@ export function ClientsTable({
     const mine = seq.current,
       pageMine = pageSeq.current,
       was = rowsRef.current;
-    const [answer, place] = await Promise.all([
-      port.page(request(pageCursors[pageIndex] ?? null)).catch(() => null),
-      port.place(request(null)).catch(() => null),
-    ]);
+    /* When the list got shorter than this page, its last one answers. */
+    const place = await port.open(request(null), pageIndex).catch(() => null);
     if (
       mine !== seq.current ||
       pageMine !== pageSeq.current ||
-      answer?.status !== 'ok' ||
-      !place
+      place?.status !== 'ok'
     )
       return;
-    const cursors = [null, ...place.cursors];
-    let fresh = answer.rows,
-      at = pageIndex;
-    if (!fresh.length && place.total) {
-      at = Math.min(pageIndex, cursors.length) - 1;
-      const back = await port
-        .page(request(cursors[Math.max(0, at)] ?? null))
-        .catch(() => null);
-      if (mine !== seq.current || pageMine !== pageSeq.current) return;
-      if (back?.status !== 'ok') return;
-      fresh = back.rows;
-      at = Math.max(0, at);
-    }
+    const fresh = place.rows,
+      at = place.page;
     const marked = document.querySelector<HTMLElement>('.ct-po [data-back]'),
       id = marked?.dataset.clientId,
       n = was.findIndex((x) => x.clientId === id);
     const left = n >= 0 && !fresh.some((x) => x.clientId === id);
     setRows(fresh);
     setPageIndex(at);
-    setPageCursors(cursors);
-    setPageCounts(
-      cursors.map((_, i) =>
-        Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-      ),
-    );
+    setPageCursors(startsFrom(place));
+    setPageCounts(countsFrom(place.total));
     if (left) {
       setGone({ id: id!, name: displayName(was[n]!) });
       landAt.current = n;
     }
-  }, [pageCursors, pageIndex, port, request]);
+  }, [pageIndex, port, request]);
   useEffect(() => {
     if (recheck) void again();
     // Once, on coming back.
@@ -1862,30 +1874,29 @@ export function ClientsTable({
     [look, preview],
   );
 
+  const fits = look === 'po' && !!initialLook;
   const renderedColumns = useMemo(() => {
     const columns =
       narrow && platformMode
         ? layout.columns.filter((column) => column.id !== 'workspace')
         : layout.columns;
-    return look === 'po' && initialLook
-      ? fitColumns(columns, initialLook)
-      : columns;
-  }, [initialLook, layout.columns, look, narrow, platformMode]);
+    return fits ? fitColumns(columns, initialLook!) : columns;
+  }, [fits, initialLook, layout.columns, narrow, platformMode]);
   const columnIds = useMemo(
     () => renderedColumns.map((column) => column.id),
     [renderedColumns],
   );
-  const showActionsCol = !columnIds.includes('joined');
-  const actionsWidth = look === 'po' ? 92 : 108;
+  /* The trainer's list opens a row's actions over the day somebody joined; the owners' keeps them in their own place at the end. */
+  const showActionsCol = look === 'po' || !columnIds.includes('joined');
   const template = useMemo(() => {
+    if (fits) return fitTemplate(renderedColumns, showActionsCol);
     const base = gridTemplate(renderedColumns);
-    return showActionsCol ? `${base} minmax(${actionsWidth}px, auto)` : base;
-  }, [actionsWidth, renderedColumns, showActionsCol]);
+    return showActionsCol ? `${base} minmax(108px, auto)` : base;
+  }, [fits, renderedColumns, showActionsCol]);
   const minWidth = useMemo(
     () =>
-      tableMinWidth(renderedColumns) +
-      (showActionsCol ? actionsWidth + GRID_GAP : 0),
-    [actionsWidth, renderedColumns, showActionsCol],
+      tableMinWidth(renderedColumns) + (showActionsCol ? 108 + GRID_GAP : 0),
+    [renderedColumns, showActionsCol],
   );
   const rowIds = useMemo(() => rows.map((row) => row.clientId), [rows]);
   const allState = selectAllState(selected, rowIds);
@@ -1940,8 +1951,8 @@ export function ClientsTable({
       address,
       rows,
       page: pageIndex,
-      cursors: pageCursors,
-      counts: pageCounts,
+      start: pageCursors[pageIndex] ?? null,
+      after: pageCursors[pageIndex + 1] ?? null,
       total: pageCounts.reduce((sum, n) => sum + (n ?? 0), 0),
       gone,
     });
@@ -2220,11 +2231,15 @@ export function ClientsTable({
               aria-rowcount={rows.length + 1}
               className="ct-table"
               data-loc={locale}
+              data-long={
+                rows.some((r) => r.lifecycleState === 'awaiting_activation') ||
+                undefined
+              }
               dir={dir}
               style={
                 {
                   '--ct-cols': template,
-                  '--ct-min': `${minWidth}px`,
+                  '--ct-min': fits ? 'min-content' : `${minWidth}px`,
                   '--ct-gap': `${GRID_GAP}px`,
                 } as CSSProperties
               }

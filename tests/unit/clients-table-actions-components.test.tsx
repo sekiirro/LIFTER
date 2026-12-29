@@ -28,6 +28,8 @@ vi.mock('next/link', () => ({
     createElement('a', props, children),
 }));
 vi.mock('../../app/(app)/clients/actions', () => ({
+  openClientsAction: vi.fn(),
+  clientRowsAction: vi.fn(),
   exportSelectedClientsAction: vi.fn(),
   previewClientCsvAction: vi.fn(),
   commitClientCsvAction: vi.fn(),

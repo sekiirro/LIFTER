@@ -2,7 +2,7 @@
 
 /** In a Lab the client's own header folds into the bar above it. Nothing of this page's styles reaches the Labs. */
 import { backToList } from '../../../lib/client-directory/list-address';
-import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import { CompactClientHeader } from '../../client-record/CompactClientHeader';
 import { StatusPill, type StatusKey } from '../../ds/StatusPill';
 import { useShellCopy } from '../../shell/wo/hooks';

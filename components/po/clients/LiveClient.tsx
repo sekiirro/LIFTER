@@ -25,7 +25,7 @@ import {
   setGoalAction,
   setIntakeAction,
 } from '../../../app/(app)/po-clients';
-import type { PlaceInList } from '../../../lib/platform-owner/clients.server';
+import type { PlaceInList } from '../../../lib/client-directory/owner-list.server';
 import type { Said } from './answers';
 import { ClientFile } from './ClientFile';
 import type { Client } from './model';
@@ -42,6 +42,8 @@ function uuid() {
 }
 const portFor = (ws: string, id: string) => {
   const keys = new Map<string, string>();
+  /* A renewal nobody answered for. Until there is an answer every press goes out as that one did: the server gives back the first receipt, or says it is stale. */
+  let held: { subscription: string; revision: number } | null = null;
   return (now: () => Client): Port => {
     const t = { ws, id };
     /* One key for one intent: the same press sent again can never do it twice. */
@@ -59,7 +61,9 @@ const portFor = (ws: string, id: string) => {
         ? freezeClientAction(t, what, {
             subscription: s.id,
             revision: s.freezeRev,
-            key: key(`${what}:${more.days ?? more.freeze}:${s.freezeRev}`),
+            key: key(
+              `${what}:${s.id}:${more.days ?? more.freeze}:${s.freezeRev}`,
+            ),
             ...more,
           })
         : Promise.resolve<Done>({ ok: false, why: 'refused' });
@@ -72,16 +76,22 @@ const portFor = (ws: string, id: string) => {
       freeze: (days) => freeze('apply', { days }),
       stopFreeze: (f) => freeze('stop', { freeze: f }),
       undoFreeze: (f) => freeze('remove', { freeze: f }),
-      renew: (offer) => {
+      renew: async (offer) => {
         const s = now().sub;
-        return s?.known
-          ? renewClientAction(t, {
-              subscription: s.id,
-              revision: s.renewRev,
-              key: key(`renew:${offer}:${s.renewRev}`),
-              offer,
-            })
-          : Promise.resolve<Done>({ ok: false, why: 'refused' });
+        if (!s?.known) return { ok: false, why: 'refused' };
+        const at =
+          held?.subscription === s.id
+            ? held
+            : { subscription: s.id, revision: s.renewRev };
+        held = at;
+        const done = await renewClientAction(t, {
+          ...at,
+          key: key(`renew:${s.id}:${offer}:${at.revision}`),
+          offer,
+        });
+        /* `failed` also stands for a database that did not answer, so it settles nothing. */
+        if (done.ok || !['unsure', 'failed'].includes(done.why)) held = null;
+        return done;
       },
       judges: true,
       abroad: true,
@@ -97,6 +107,7 @@ const portFor = (ws: string, id: string) => {
           if (!s?.known) return { ok: false, why: 'refused' };
           const intent = JSON.stringify([
               'smaller',
+              s.id,
               o.id,
               o.minor,
               s.renewRev,

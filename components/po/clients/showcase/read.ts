@@ -5,8 +5,9 @@ import {
 } from '../../../../lib/client-directory/list-address';
 import { CLIENTS_PAGE_SIZE } from '../../../../lib/client-directory/table-columns';
 import { toRequestFilters } from '../../../../lib/client-directory/table-filters';
+import type { ClientDirectoryRow } from '../../../../lib/client-directory/directory-v2';
 import type { ListOptions, ListStart } from '../Directory';
-import { goneFrom, pageFor } from '../back';
+import { goneFrom } from '../back';
 import { displayName } from '../../../../lib/client-directory/table-model';
 import { keptOf } from './file';
 import { COACHES, GYMS, PACKS, peopleOf, type GymKey } from './people';
@@ -15,11 +16,34 @@ import {
   answer,
   factsOf,
   findPerson,
+  pageFor,
   pageOf,
   placeOf,
   type Asked,
   type Settled,
 } from './server';
+
+/** The widest a row gets: every state in turn, the longest package and coach. */
+const STATES = [
+  'awaiting_activation',
+  'pending_approval',
+  'expiring',
+  'frozen',
+  'expired',
+] as const;
+const stretched = (row: ClientDirectoryRow, i: number): ClientDirectoryRow => ({
+  ...row,
+  lifecycleState: STATES[i % STATES.length]!,
+  packageName: [
+    'Strength and Fitness',
+    'Move Better Starter',
+    'Competition Preparation and Nutrition',
+  ][i % 3]!,
+  responsibleTrainerName: [
+    'Abdelrahman Mohamed El-Sharkawy',
+    'عبدالرحمن محمد عبدالفتاح الشرقاوي',
+  ][i % 2]!,
+});
 
 type Query = Record<string, string | string[] | undefined>;
 const gymsOf = (reader: Reader, scene: Scene): GymKey[] =>
@@ -74,14 +98,12 @@ export function readList(
         page: { limit: CLIENTS_PAGE_SIZE, cursor: cursors[at]! },
       });
     start = {
-      rows: page.rows,
+      rows: scene === 'long' ? page.rows.map(stretched) : page.rows,
       page: at,
       total: place.total,
       gone: goneFrom(address, place, ws?.id ?? null),
-      cursors,
-      counts: cursors.map((_, i) =>
-        Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),
-      ),
+      start: cursors[at] ?? null,
+      after: cursors[at + 1] ?? null,
       facts: factsOf(
         gyms,
         page.rows.map((r) => r.clientId),
