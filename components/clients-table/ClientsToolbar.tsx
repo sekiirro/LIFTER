@@ -58,6 +58,7 @@ export function ClientsToolbar({
   layout,
   actionsExtra,
   search,
+  soonDays,
   phone,
   words,
 }: {
@@ -81,10 +82,13 @@ export function ClientsToolbar({
   actionsExtra?: ReactNode;
   /** Another search field in the place of the usual one. */
   search?: ReactNode;
+  /** How many days "expiring" means here, when it isn't the list's own three. */
+  soonDays?: number;
   /** What stands in the place of the columns and the extra controls on a phone. */
   phone?: ReactNode;
   /** Names that say the same as this list's columns. */
   words?: {
+    column: Partial<ClientsTableCopy['columns']>;
     category: Partial<Record<FilterCategory, string>>;
     urgency: Record<(typeof URGENCY_FILTERS)[number], string>;
   };
@@ -222,8 +226,12 @@ export function ClientsToolbar({
         const ws = workspaces?.find((item) => item.id === value);
         return ws ? isolate(ws.name, locale) : value;
       }
-      case 'status':
-        return copy.status[value as keyof typeof copy.status];
+      case 'status': {
+        const name = copy.status[value as keyof typeof copy.status];
+        return value === 'expiring' && soonDays
+          ? `${name}${locale === 'ar' ? '، خلال ' : ', within '}${countUnit(soonDays, copy.units.day, locale)}`
+          : name;
+      }
       case 'packageIds': {
         const group = packages.find((item) => item.key === value);
         return group ? packageLabel(group) : value;
@@ -305,6 +313,7 @@ export function ClientsToolbar({
               resetDisabled={layout.isDefault}
               copy={copy}
               dir={dir}
+              columnLabels={words && { ...copy.columns, ...words.column }}
             />
             {actionsExtra}
           </span>

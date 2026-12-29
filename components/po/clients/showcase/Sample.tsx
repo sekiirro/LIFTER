@@ -9,7 +9,7 @@ import { finishOf, type DeckWorkspace } from '../../deck/core';
 import { DeckShell } from '../../deck/DeckView';
 import { OwnerDeck } from '../../deck/OwnerDeck';
 import { parsePrefs, type DeckBoot, type DeckPort } from '../../deck/port';
-import { COACHES, GYMS, PACKS, type GymKey } from './people';
+import { COACHES, GYMS, type GymKey } from './people';
 import { COLOUR, DONE, settledIn, type Reader, type Scene } from './scenes';
 import { answer, factsOf, pageOf, placeOf, type Asked } from './server';
 

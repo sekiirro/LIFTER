@@ -20,7 +20,6 @@ import {
   useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
-  type RefObject,
 } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Tooltip } from 'radix-ui';
@@ -129,7 +128,7 @@ import {
 import { DEFAULT_SORT } from '../../lib/client-directory/table-model';
 import { Pager } from './Pager';
 import { SearchWords } from './SearchWords';
-import { orderIn, PhoneTools } from './PhoneTools';
+import { PhoneTools } from './PhoneTools';
 import './clients-table.css';
 import './po-look.css';
 
@@ -171,7 +170,7 @@ export type ClientsTableProps = {
   /** The address belongs to an answer that is still coming: leave it alone. */
   hold?: boolean;
   /** Turns the page from outside; the first or the last client of the new one gets the focus. */
-  steps?: RefObject<((d: 1 | -1) => boolean) | null>;
+  onSteps?: (turn: ((d: 1 | -1) => boolean) | null) => void;
   /** Clients can be taken out as CSV. */
   canExport?: boolean;
   /** Deep link (Team Overview): `rows` were already loaded with this trainer filter. */
@@ -1159,7 +1158,7 @@ export function ClientsTable({
   initialTrainerId = null,
   initialStatus,
   initialPackageIds,
-  expiringHours,
+  expiringHours: askedHours,
   viewer = null,
   initialMine = false,
   preview = false,
@@ -1173,7 +1172,7 @@ export function ClientsTable({
   onShown,
   recheck = false,
   hold = false,
-  steps,
+  onSteps,
   canExport = false,
 }: ClientsTableProps) {
   const port = useListPort();
@@ -1297,6 +1296,11 @@ export function ClientsTable({
             packageIds: initialPackageIds ?? [],
           },
   );
+  /* The longer window belongs to the filter it came with. */
+  const expiringHours =
+    look !== 'po' || filters.status.includes('expiring')
+      ? askedHours
+      : undefined;
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => {
     if (
       look !== 'po' ||
@@ -1609,18 +1613,16 @@ export function ClientsTable({
     [goToPage],
   );
   useEffect(() => {
-    if (!steps) return;
-    steps.current = (d) => {
+    if (!onSteps) return;
+    onSteps((d) => {
       const to = pageIndex + d;
       if (phase !== 'idle' || to < 0 || to >= pageCursors.length) return false;
       land.current = d > 0 ? 'first' : 'last';
       void goToPage(to);
       return true;
-    };
-    return () => {
-      steps.current = null;
-    };
-  }, [goToPage, pageCursors.length, pageIndex, phase, steps]);
+    });
+    return () => onSteps(null);
+  }, [goToPage, onSteps, pageCursors.length, pageIndex, phase]);
   const step = useCallback(() => {
     const all = top.current?.querySelectorAll<HTMLElement>(
       '.ct-body .ct-row .ct-name',
@@ -2065,6 +2067,7 @@ export function ClientsTable({
                     />
                   ),
                   words: wordsIn(ar),
+                  soonDays: expiringHours && Math.round(expiringHours / 24),
                   phone: (
                     <PhoneTools
                       locale={locale}

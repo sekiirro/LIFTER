@@ -545,8 +545,7 @@
 }
 /* Chosen is the gym's colour, whatever state the person is in. */
 .ct-po .ct-body .ct-row[data-life][data-selected='true'] {
-  --wc: var(--tint-fill);
-  --cx-wash: 0%;
+  background-image: none;
   --ct-row-bg: color-mix(
     in srgb,
     var(--tint-fill) 13%,
@@ -739,7 +738,7 @@
     font: var(--t-meta);
   }
   .ct-po .ct-filter {
-    inline-size: 44px;
+    inline-size: 44px !important;
   }
   .ct-po .ct-filter > button {
     inline-size: 44px !important;
@@ -796,11 +795,13 @@
   }
   .ct-po .ct-toolbar-actions > * {
     inline-size: auto;
+    padding: 0;
   }
   .ct-po .ct-sign {
+    flex: none;
     justify-content: center;
-    inline-size: 44px;
-    padding: 0;
+    inline-size: 44px !important;
+    padding: 0 !important;
   }
   .ct-po .ct-sign svg {
     inline-size: 20px;
@@ -830,7 +831,7 @@
     gap: 6px 0 !important;
   }
   .ct-po .ct-body [data-col='urgency'] {
-    grid-area: 2 / 3 / auto / span 2 !important;
+    grid-area: 2 / 2 / auto / span 3 !important;
     padding-block-start: 0 !important;
   }
   .ct-po .ct-body [data-col='expiry'] {
@@ -846,11 +847,14 @@
   .tw-who bdi {
     white-space: nowrap;
   }
+  /* The clock stands under the face, the words under the name. */
   .ct-po .ct-body .tw-due {
-    gap: 9px;
+    gap: 0;
   }
   .ct-po .ct-body .tw-due > svg {
+    flex: none;
     inline-size: 26px;
+    margin-inline: 17px 21px;
   }
   .ct-find,
   .ct-find input {
@@ -919,4 +923,24 @@
 }
 .ct-bar-short {
   display: none;
+}
+/* A row of the filter menu is a row, not one more toolbar button. */
+.ct-po .ct-toolbar-actions [role^='menuitem'][aria-haspopup='menu'] {
+  background: none;
+  box-shadow: none;
+  border-radius: var(--radius-md);
+}
+.ct-po
+  .ct-toolbar-actions
+  [role^='menuitem'][aria-haspopup='menu']:is(
+    :hover,
+    [data-highlighted='true']
+  ) {
+  background: var(--fill-3);
+}
+/* The whole list could not be read. */
+.cx-list > .ct-state-page {
+  border: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--bg-grouped-secondary);
 }

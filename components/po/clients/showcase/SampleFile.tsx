@@ -1,4 +1,5 @@
 'use client';
+/* eslint-disable react-hooks/preserve-manual-memoization -- the compiler does not run here */
 
 /** The real client file on an invented client, so the list can be left and come back to. Only the review of a check-in is kept. */
 import { useSearchParams } from 'next/navigation';

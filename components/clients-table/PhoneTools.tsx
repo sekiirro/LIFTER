@@ -79,8 +79,9 @@ export function PhoneTools({
     dir = ar ? 'rtl' : 'ltr',
     more = useRef<HTMLButtonElement>(null);
   /* The dialog opens after the menu has given the focus back, or the two would fight over it. */
-  const after = (run?: (from: HTMLButtonElement | null) => void) => () =>
-    requestAnimationFrame(() => run?.(more.current));
+  const later = (run: (from: HTMLButtonElement | null) => void) => {
+    requestAnimationFrame(() => run(more.current));
+  };
   return (
     <>
       <DropdownMenu.Root dir={dir} modal={false}>
@@ -198,7 +199,7 @@ export function PhoneTools({
             {onImport ? (
               <DropdownMenu.Item
                 className="ct-menu-item ct-menu-action"
-                onSelect={after(onImport)}
+                onSelect={() => later(onImport)}
               >
                 <span className="ct-menu-check">
                   <Upload aria-hidden="true" />
@@ -211,7 +212,7 @@ export function PhoneTools({
             {onExport ? (
               <DropdownMenu.Item
                 className="ct-menu-item ct-menu-action"
-                onSelect={after(onExport)}
+                onSelect={() => later(onExport)}
               >
                 <span className="ct-menu-check">
                   <Download aria-hidden="true" />

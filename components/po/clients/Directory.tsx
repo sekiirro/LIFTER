@@ -205,7 +205,10 @@ export function Directory({
     },
     [port],
   );
-  const steps: Steps = useRef(null);
+  const steps: Steps = useRef(null),
+    onSteps = useCallback((turn: Steps['current']) => {
+      steps.current = turn;
+    }, []);
   const [shown, setShown] = useState<{
       total: number | null;
       narrowed: boolean;
@@ -359,23 +362,25 @@ export function Directory({
               )}
             </p>
           </div>
-          <ul
-            className="tw-key"
-            aria-label={t('How to read a row', 'إزاي تقرا الصف')}
-          >
-            <li data-k="top">
-              <i aria-hidden />
-              {t('check-in sent', 'متابعة اتبعتت')}
-            </li>
-            <li data-k="low">
-              <i aria-hidden />
-              {t('reviewed', 'اتراجعت')}
-            </li>
-            <li data-k="line" data-m="weight">
-              <i aria-hidden />
-              {t('weight', 'الوزن')}
-            </li>
-          </ul>
+          {total ? (
+            <ul
+              className="tw-key"
+              aria-label={t('How to read a row', 'إزاي تقرا الصف')}
+            >
+              <li data-k="top">
+                <i aria-hidden />
+                {t('check-in sent', 'متابعة اتبعتت')}
+              </li>
+              <li data-k="low">
+                <i aria-hidden />
+                {t('reviewed', 'اتراجعت')}
+              </li>
+              <li data-k="line" data-m="weight">
+                <i aria-hidden />
+                {t('weight', 'الوزن')}
+              </li>
+            </ul>
+          ) : null}
           {ws && (
             <Link
               className="cx-go cx-add"
@@ -420,7 +425,7 @@ export function Directory({
               leave={travel}
               onRows={onRows}
               onShown={onShown}
-              steps={steps}
+              onSteps={onSteps}
               hold={old}
               recheck={!!mine?.changed}
               initialLook={FIRST_LOOK}
