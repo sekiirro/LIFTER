@@ -391,10 +391,9 @@
   margin-inline: -8px;
 }
 .mn[data-room~='620'] .lo-steps button[data-row] {
-  grid-template: 'name sum go' 26px 'track track track' 18px / minmax(
-      0,
-      1fr
-    ) auto 15px;
+  grid-template:
+    'name sum go' 26px 'track track track' 18px / minmax(0, 1fr)
+    auto 15px;
   gap: 0 8px;
   min-block-size: 54px;
   padding: 6px 8px;

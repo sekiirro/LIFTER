@@ -39,8 +39,8 @@ export function DeskProvider({ children }: { children: ReactNode }) {
   const w = useWords();
   const { money } = useBook();
   const [params, put] = useAddress();
-  const { gym, today } = money;
-  const kept = useMemo(() => recall('money', gym), [gym]);
+  const { who: user = '', gym, today } = money;
+  const kept = useMemo(() => recall(`money:${user}`, gym), [user, gym]);
   const [days, setDays] = useState<Readonly<Record<string, string>>>({});
   const [sending, setSending] = useState<string | null>(null);
   /** Opened from here: closing goes back, so the browser's own Back never opens it twice. */

@@ -185,6 +185,7 @@ export function LiveMoney({
     (): Money | null =>
       got && month
         ? {
+            who,
             gym: ws,
             today: got.today,
             month: { ...month, scale },
@@ -197,7 +198,7 @@ export function LiveMoney({
             open: got.open,
           }
         : null,
-    [got, month, ws, now, totals, scale],
+    [got, month, who, ws, now, totals, scale],
   );
 
   const port = useMemo(

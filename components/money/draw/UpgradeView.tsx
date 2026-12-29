@@ -38,7 +38,11 @@ export function UpgradeView({
   /* The amount that was on the screen when the price moved: it stays beside the new one. */
   const [moved, setMoved] = useState<{ id: string; add: number } | null>(null);
   const said = useRef<HTMLParagraphElement>(null);
-  const [lost, setLost] = useState<'lost' | 'denied' | null>(null);
+  /* It went out before and nobody knows what became of it: that is asked first, also after the sheet was closed or the page left. */
+  const [sent, setSent] = useState(() => unheard(plan.sub));
+  const [lost, setLost] = useState<'lost' | 'denied' | null>(
+    sent ? 'lost' : null,
+  );
   /* On a phone the new amount and the button may stand below the edge. */
   useEffect(() => {
     if (moved && got) said.current?.scrollIntoView({ block: 'center' });
@@ -48,29 +52,48 @@ export function UpgradeView({
     (a, s) => a + s.minor - (s.back ?? 0),
     0,
   );
-  /* The same wish keeps its key: sent again after a lost answer, it can't count twice. */
-  const keys = useRef(new Map<string, string>());
   const o = got?.offers.find((x) => x.id === pick) ?? null;
   const top = Math.max(1, ...(got?.offers.map((x) => x.price) ?? []));
   const send = async () => {
-    if (!o) return;
+    /* Asked again, it is exactly what was sent: the same package, amount, version and key, whatever was read since. */
+    const what =
+      sent ??
+      (o && got
+        ? {
+            sub: plan.sub,
+            key: crypto.randomUUID(),
+            rev: got.rev,
+            to: o,
+            from: pack,
+            until: plan.until,
+            had: paid,
+            cur,
+          }
+        : null);
+    if (!what || busy) return;
+    keep(what);
+    setSent(what);
     setBusy(true);
-    setLost(null);
-    const wish = `${o.id}|${o.add}|${got!.rev}`;
-    const key = keys.current.get(wish) ?? crypto.randomUUID();
-    keys.current.set(wish, key);
     const a = await port
-      .upgrade(plan, o, got!.rev, key)
+      .upgrade(plan, what.to, what.rev, what.key)
       .catch(() => 'lost' as const);
     setBusy(false);
+    if (a !== 'done' && a !== 'already' && a !== 'changed' && a !== 'denied')
+      return setLost('lost');
+    /* An answer, whichever: the next wish is a new one. */
+    forget(plan.sub);
+    setSent(null);
+    setLost(null);
     if (a === 'done' || a === 'already') {
-      setDone({ from: pack, until: plan.until, had: paid, cur, to: o });
+      setDone(what);
       await new Promise((r) => setTimeout(r, 60));
     } else if (a === 'changed') {
-      setMoved({ id: o.id, add: o.add });
+      setMoved({ id: what.to.id, add: what.to.add });
       again();
-    } else setLost(a === 'denied' ? 'denied' : 'lost');
+    } else setLost('denied');
   };
+  /* The list may have been read again since, and no longer hold what was sent. */
+  const asks = lost === 'lost' && sent && !o ? sent : null;
   return (
     <div className="cl">
       <header className="cl-head">
@@ -108,6 +131,21 @@ export function UpgradeView({
       </div>
       {done ? (
         <Upgraded w={w} was={done} back={back} />
+      ) : asks ? (
+        <>
+          <dl className="up-sum">
+            <div>
+              <dt>
+                <bdi dir="ltr">{asks.to.name}</bdi>
+              </dt>
+              <dd dir="ltr">
+                +{whole(asks.to.add)}
+                <small> {asks.cur}</small>
+              </dd>
+            </div>
+          </dl>
+          <Unsure t={t} lost="lost" busy={busy} send={send} />
+        </>
       ) : got === undefined ? (
         <>
           <span className="cl-wait" data-k="row" />
@@ -145,7 +183,7 @@ export function UpgradeView({
         </div>
       ) : (
         <>
-          <fieldset className="up-list" disabled={busy}>
+          <fieldset className="up-list" disabled={busy || lost === 'lost'}>
             <legend>{t.upTitle}</legend>
             {got.offers.map((x) => (
               <label key={x.id} data-on={x.id === pick || undefined}>
@@ -221,22 +259,7 @@ export function UpgradeView({
             </p>
           ) : null}
           {lost ? (
-            <div className="mn-fail" role="alert">
-              <CircleAlert size={20} aria-hidden />
-              <p>
-                <b>{lost === 'lost' ? t.upLost : t.upDenied}</b>
-                {lost === 'lost' ? <span>{t.upLostSay}</span> : null}
-              </p>
-              {lost === 'lost' ? (
-                <button
-                  type="button"
-                  className="mn-do"
-                  onClick={() => void send()}
-                >
-                  {t.upCheck}
-                </button>
-              ) : null}
-            </div>
+            <Unsure t={t} lost={lost} busy={busy} send={send} />
           ) : (
             <div className="hm cl-settle">
               <div className="hm-set ap up-hold">
@@ -276,6 +299,75 @@ export function UpgradeView({
       )}
     </div>
   );
+}
+
+/** Nobody knows what became of it, or it isn't allowed. */
+function Unsure({
+  t,
+  lost,
+  busy,
+  send,
+}: {
+  t: Words['t'];
+  lost: 'lost' | 'denied';
+  busy: boolean;
+  send: () => Promise<void>;
+}) {
+  return (
+    <div className="mn-fail" role="alert">
+      <CircleAlert size={20} aria-hidden />
+      <p>
+        <b>{lost === 'lost' ? t.upLost : t.upDenied}</b>
+        {lost === 'lost' ? <span>{t.upLostSay}</span> : null}
+      </p>
+      {lost === 'lost' ? (
+        <button
+          type="button"
+          className="mn-do"
+          aria-disabled={busy}
+          onClick={() => void send()}
+        >
+          {t.upCheck}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+/*
+ * What was sent and never answered, one for each subscription. It outlives the sheet, the page and a reload: sent under a new key,
+ * an upgrade whose answer got lost could be made twice.
+ */
+type Sent = Moved & { sub: string; key: string; rev: number };
+const out = new Map<string, Sent>();
+const place = (sub: string) => `wo-upgrade:${sub}`;
+function unheard(sub: string): Sent | null {
+  const had = out.get(sub);
+  if (had) return had;
+  try {
+    const x = JSON.parse(
+      sessionStorage.getItem(place(sub)) ?? 'null',
+    ) as Sent | null;
+    return x?.sub === sub && x.key && x.to ? x : null;
+  } catch {
+    return null;
+  }
+}
+function keep(x: Sent) {
+  out.set(x.sub, x);
+  try {
+    sessionStorage.setItem(place(x.sub), JSON.stringify(x));
+  } catch {
+    /* Without a store it is remembered until the page is left. */
+  }
+}
+function forget(sub: string) {
+  out.delete(sub);
+  try {
+    sessionStorage.removeItem(place(sub));
+  } catch {
+    /* Nothing was stored. */
+  }
 }
 
 type Moved = {

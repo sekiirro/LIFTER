@@ -155,6 +155,8 @@ export type Month = {
   } | null;
 };
 export type Money = {
+  /** Whose page it is: what was sent and not answered is kept for one account. */
+  who?: string;
   gym: string;
   today: string;
   month: Month;
