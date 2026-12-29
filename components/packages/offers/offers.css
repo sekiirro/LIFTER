@@ -273,8 +273,8 @@
 }
 @keyframes of-land {
   from {
-    opacity: 0;
-    scale: 0.9;
+    opacity: 0.3;
+    transform: scale(0.94);
   }
 }
 /* Read from the first frame: it only comes to rest. */
@@ -624,13 +624,13 @@
   block-size: var(--cell);
   padding: 3px;
   transform: translate(calc(var(--x) * -100%), calc(var(--y) * 100%));
-  /* It stands where it was pressed. On its way it would lie on prices that nobody chose. */
-  animation: of-land 220ms cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 :root[dir='ltr'] .of-spot {
   transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
 }
 .of-spot::before {
+  /* It stands where it was pressed. On its way it would lie on prices that nobody chose. */
+  animation: of-land 200ms cubic-bezier(0.2, 0.8, 0.3, 1);
   display: block;
   block-size: 100%;
   border-radius: 14px;

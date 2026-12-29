@@ -30,6 +30,7 @@ const en = {
     durationLabel({ key: '', days, months: months ?? null }, 'en'),
   dayWord: (n: number): string => (n === 1 ? 'day' : 'days'),
   monthWord: (n: number): string => (n === 1 ? 'month' : 'months'),
+  monthShort: (n: number): string => (n === 1 ? 'mo' : 'mos'),
   payments: (n: number) => (n < 2 ? 'One payment' : `${n} payments`),
   links: (n: number) => enN(n, 'link', 'links'),
   left: (h: number, m: number) =>
@@ -270,6 +271,7 @@ const ar: Words = {
     durationLabel({ key: '', days, months: months ?? null }, 'ar'),
   dayWord: (n) => (n % 100 >= 3 && n % 100 <= 10 ? 'أيام' : 'يوم'),
   monthWord: (n) => (n > 2 && n <= 10 ? 'شهور' : 'شهر'),
+  monthShort: (n) => (n > 2 && n <= 10 ? 'شهور' : 'شهر'),
   payments: (n) =>
     n < 2 ? 'دفعة واحدة' : arN(n, 'دفعة واحدة', 'دفعتين', 'دفعات', 'دفعة'),
   links: (n) => arN(n, 'رابط واحد', 'رابطين', 'روابط', 'رابط'),
