@@ -842,6 +842,10 @@
   }
 }
 @media (max-width: 519px) {
+  /* The leaves behind the longest one lean out of their column. */
+  [data-kind='span'] {
+    padding-inline-end: 8px;
+  }
   /* The two with long words get a line each. */
   .rx-fgroup:nth-child(2),
   .rx-fgroup:nth-child(3) {
