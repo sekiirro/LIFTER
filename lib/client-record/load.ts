@@ -160,7 +160,7 @@ export async function loadClientCheckins(
 ): Promise<ClientCheckinsResult> {
   const from = dayKey(now - 89 * 86_400_000);
   const to = dayKey(now);
-  let returned: Record<string, unknown>[] = [];
+  const returned: Record<string, unknown>[] = [];
   let capped = false;
   // Trainers read the workspace check-in projection (gated by read_form_answers) and keep this client's rows.
   const PAGE = 100;
@@ -178,9 +178,7 @@ export async function loadClientCheckins(
     const batch = Array.isArray(result.data)
       ? (result.data as Record<string, unknown>[])
       : [];
-    returned.push(
-      ...batch.filter((row) => row.client_id === target.clientId),
-    );
+    returned.push(...batch.filter((row) => row.client_id === target.clientId));
     if (batch.length < PAGE) break;
     if (page === MAX_PAGES - 1) capped = true;
   }

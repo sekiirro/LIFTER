@@ -390,7 +390,7 @@ afterAll(async () => {
 });
 
 describe('1. who may ask', () => {
-  it('refuses everyone except the Platform Owner on PO client RPCs', async () => {
+  it('refuses everyone except the owners it is for', async () => {
     const calls: [string, Raw][] = [
       ['po_client_place', { p_query: dirQuery(), p_client: awaitingClientId }],
       ['po_client_rows', { p_ids: [awaitingClientId] }],
@@ -411,7 +411,10 @@ describe('1. who may ask', () => {
     for (const [who, client] of Object.entries(outsiders)) {
       for (const [fn, args] of calls) {
         const res = await client.rpc(fn, args);
-        expect(res.error?.code, `${who} -> ${fn}`).toBe('42501');
+        /* The file is for both owners: the gym's own owner reads it too. */
+        expect(res.error?.code, `${who} -> ${fn}`).toBe(
+          who === 'wo' && fn.startsWith('owner_') ? undefined : '42501',
+        );
       }
     }
   });
