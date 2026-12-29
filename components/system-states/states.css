@@ -313,12 +313,19 @@
       transparent
     ),
     var(--slab);
+  transition: translate 420ms var(--out);
 }
 .sy-bars > [data-side='left'] {
   --lx: 112%;
+  --give: -1;
 }
 .sy-bars > [data-side='right'] {
   --lx: -12%;
+  --give: 1;
+}
+/* Asked: they give a little and wait. Still stopped: they close again. Back: they go on from there (open.ts). */
+.sy-bars[data-state='asking'] > span {
+  translate: calc(var(--m) * 0.07 * var(--give));
 }
 .sy-between {
   position: absolute;
@@ -699,6 +706,7 @@
 @media (prefers-reduced-motion: reduce) {
   .sy *,
   .sy *::after {
+    translate: none !important;
     animation: none !important;
     transition-duration: 1ms !important;
   }

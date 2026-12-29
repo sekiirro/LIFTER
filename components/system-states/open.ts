@@ -13,6 +13,8 @@ export type Opening = {
   box: DOMRect;
   art: HTMLElement;
   host: Element;
+  /** How far the bars stand apart right now. */
+  gap: number;
 };
 
 /** Taken while the mark still stands. `host` is what holds the page now and will hold the next one. */
@@ -46,10 +48,19 @@ export function takeOpening(way: Way, form: HTMLElement): Opening | null {
     patch[0].style.transform = now;
     patch[1].style.transform = now;
   }
-  return { way, box, art: scope, host };
+  const [one, two] = [...form.querySelectorAll('[data-side]')].map((x) =>
+    x.getBoundingClientRect(),
+  );
+  return {
+    way,
+    box,
+    art: scope,
+    host,
+    gap: one && two ? two.left - one.right : 0,
+  };
 }
 
-export function open({ way, box, art, host }: Opening) {
+export function open({ way, box, art, host, gap }: Opening) {
   const page = host as HTMLElement;
   const to = page.getBoundingClientRect();
   /* Outside the body, which may be what is being uncovered; inside the page's own edges, so no menu is crossed. */
@@ -67,6 +78,8 @@ export function open({ way, box, art, host }: Opening) {
   const x = box.left + box.width / 2 - to.left;
   const y = box.top + box.height / 2 - to.top;
   const half = box.height / 2;
+  /* Where the copy's bars stand by themselves (states.css: 1.3 wide, two of 0.47). */
+  const rest = (box.width * 0.36) / 1.3;
   const mix = (a: number, b: number, p: number) => a + (b - a) * p;
   const bars = art.querySelectorAll<HTMLElement>('[data-side]');
   /* The edge of the page and the edge of the mark are one edge, so both are set in the same frame. */
@@ -80,16 +93,16 @@ export function open({ way, box, art, host }: Opening) {
       const now = mix(r, far, p);
       page.style.clipPath = `circle(${now}px at ${x}px ${y}px)`;
       art.style.transform = `scale(${now / r})`;
-      art.style.opacity = String(Math.min(1, (1 - p) * 2.2));
+      art.style.opacity = String(Math.max(0, 1 - p * 2.6));
       return;
     }
-    const w = way === 'bars' ? box.width * 0.28 : box.width;
+    const w = way === 'bars' ? gap : box.width;
     const start = mix(x - w / 2, 0, p);
     const end = mix(to.width - x - w / 2, 0, p);
     page.style.clipPath = `inset(${mix(y - half, 0, p)}px ${end}px ${mix(to.height - y - half, 0, p)}px ${start}px round ${way === 'card' ? 28 * (1 - p) : 0}px)`;
     if (way === 'card') art.style.opacity = String(Math.max(0, 1 - p * 5));
     for (const bar of bars)
-      bar.style.transform = `translateX(${bar.dataset.side === 'left' ? start - (x - w / 2) : to.width - x - w / 2 - end}px)`;
+      bar.style.transform = `translateX(${bar.dataset.side === 'left' ? start - (x - rest / 2) : to.width - x - rest / 2 - end}px)`;
   };
   at(0);
   /* Building the page takes the time it takes. The movement begins with the first frame after that. */

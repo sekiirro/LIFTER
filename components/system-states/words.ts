@@ -8,9 +8,11 @@ export type StateWords = {
   failed: Say;
   offline: Say;
   suspended: Say;
-  /** One of several is stopped. Its name isn't known here; the other one's is the reader's own. */
+  /** One of the reader's own gyms is stopped, another is open. `stopped`: the title once the server has given its name. */
   other: Say;
   none: Say;
+  stopped: (name: string) => [string, string, string];
+  stillStoppedNamed: (name: string) => [string, string, string];
   trying: string;
   still: string;
   back: string;
@@ -51,13 +53,13 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     suspended: {
       title: 'الدخول للجيم متوقف',
-      body: 'كل بياناتك محفوظة زي ما هي. إدارة LIFTER هي اللي بترجّع الدخول.',
+      body: 'الفريق والعملاء كمان مش هيعرفوا يدخلوا. كل البيانات محفوظة، وإدارة LIFTER هي اللي بترجّع الدخول.',
       act: 'شوف رجع ولا لسه',
       other: 'تسجيل الخروج',
     },
     other: {
       title: 'الدخول للجيم ده متوقف',
-      body: 'بياناته محفوظة زي ما هي. الجيم التاني شغّال عادي.',
+      body: 'بياناته محفوظة، وإدارة LIFTER هي اللي بترجّع الدخول.',
       act: 'افتح',
       other: 'شوف رجع ولا لسه',
     },
@@ -67,6 +69,8 @@ export const stateWords: Record<Locale, StateWords> = {
       act: 'شوف تاني',
       other: 'تسجيل الخروج',
     },
+    stopped: (name) => ['الدخول لجيم ', name, ' متوقف'],
+    stillStoppedNamed: (name) => ['جيم ', name, ' لسه متوقف'],
     trying: 'بنحاول…',
     still: 'لسه ماتحمّلتش',
     back: 'النت رجع',
@@ -106,13 +110,13 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     suspended: {
       title: 'Access to your gym is stopped',
-      body: 'All your data is kept as it is. LIFTER’s team can turn access back on.',
+      body: 'Coaches and clients can’t sign in either. All data is kept, and LIFTER’s team can turn access back on.',
       act: 'Check again',
       other: 'Sign out',
     },
     other: {
       title: 'Access to this gym is stopped',
-      body: 'Its data is kept as it is. Your other gym works as usual.',
+      body: 'Its data is kept, and LIFTER’s team can turn access back on.',
       act: 'Open',
       other: 'Check again',
     },
@@ -122,6 +126,8 @@ export const stateWords: Record<Locale, StateWords> = {
       act: 'Check again',
       other: 'Sign out',
     },
+    stopped: (name) => ['Access to ', name, ' is stopped'],
+    stillStoppedNamed: (name) => ['', name, ' is still stopped'],
     trying: 'Trying…',
     still: 'It still didn’t load',
     back: 'Back online',

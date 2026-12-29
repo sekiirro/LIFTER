@@ -26,6 +26,7 @@ const TRIES: Partial<Record<Kind, Way>> = {
   failed: 'ring',
   suspended: 'bars',
   none: 'card',
+  other: 'bars',
 };
 
 const online = (notify: () => void) => {
@@ -51,6 +52,7 @@ export function StateView({
   onAct,
   onOther,
   name,
+  stopped,
   who,
   alone,
 }: {
@@ -63,6 +65,8 @@ export function StateView({
   onOther?: () => void;
   /** The gym the act opens. Always one of the reader's own. */
   name?: string;
+  /** The stopped gym, when the server says it is one of the reader's own. Without it the page names nothing. */
+  stopped?: string;
   /** The reader's own name, where no frame around it says so. */
   who?: string;
   alone?: boolean;
@@ -81,7 +85,7 @@ export function StateView({
   const say = cut ? w.offline : w[kind];
 
   const go = useCallback(async () => {
-    if (!way) return onAct?.();
+    if (!way) return;
     if (run.current < 0) return;
     const id = run.current + 1;
     run.current = -id;
@@ -97,7 +101,7 @@ export function StateView({
     }
     setTimes((n) => n + 1);
     setBusy(false);
-  }, [ask, onAct, onBack, way]);
+  }, [ask, onBack, way]);
 
   /* When this page leaves, the next one is already in its place and usable: only then is it uncovered. */
   useLayoutEffect(
@@ -137,7 +141,7 @@ export function StateView({
     times > 0 && !cut
       ? kind === 'failed'
         ? w.still
-        : kind === 'suspended'
+        : kind === 'suspended' || kind === 'other'
           ? w.stillStopped
           : kind === 'none'
             ? w.stillNone
@@ -146,6 +150,15 @@ export function StateView({
   const doing = kind === 'failed' ? w.trying : w.checking;
   /* From the ghost, the act lies towards the words. */
   const side = lay === 'a' ? (dir === 'rtl' ? 1 : -1) : 0.001;
+  /* Which button asks again: the first one, or, where another gym is open, the second. */
+  const second = kind === 'other';
+  const asks = way && !second;
+  const named =
+    second && stopped
+      ? times > 0
+        ? w.stillStoppedNamed(stopped)
+        : w.stopped(stopped)
+      : null;
   const Fwd = dir === 'rtl' ? ArrowLeft : ArrowRight;
   const place = lay === 'c' && !alone;
 
@@ -181,13 +194,23 @@ export function StateView({
       ) : null}
       <div className="sy-stage">
         <div className="sy-words">
-          <h1 tabIndex={-1}>{title}</h1>
+          <h1 tabIndex={-1}>
+            {named ? (
+              <>
+                {named[0]}
+                <bdi>{named[1]}</bdi>
+                {named[2]}
+              </>
+            ) : (
+              title
+            )}
+          </h1>
           <p>{say.body}</p>
           <div className="sy-acts">
             <button
               type="button"
-              aria-disabled={busy || undefined}
-              onClick={() => void go()}
+              aria-disabled={(asks && busy) || undefined}
+              onClick={() => (asks ? void go() : onAct?.())}
               onPointerEnter={() => setLean(side)}
               onPointerLeave={() => setLean(0)}
               onFocus={() => setLean(side)}
@@ -198,7 +221,7 @@ export function StateView({
               )}
             >
               {/* Both words hold the place: the button keeps its width under the finger. */}
-              <span className="sy-two" data-on={busy ? 'b' : 'a'}>
+              <span className="sy-two" data-on={asks && busy ? 'b' : 'a'}>
                 <span>
                   <span>
                     {say.act}
@@ -209,24 +232,36 @@ export function StateView({
                       </>
                     ) : null}
                   </span>
-                  {way ? null : <Fwd size={18} aria-hidden />}
+                  {asks ? null : <Fwd size={18} aria-hidden />}
                 </span>
-                {way ? <span aria-hidden={!busy}>{doing}</span> : null}
+                {asks ? <span aria-hidden={!busy}>{doing}</span> : null}
               </span>
             </button>
             {/* Without a net there is nowhere else to go. */}
             {say.other && !cut ? (
               <button
                 type="button"
-                onClick={onOther}
+                aria-disabled={(second && busy) || undefined}
+                onClick={() => (second ? void go() : onOther?.())}
                 className="sy-other max-lg:min-h-11"
               >
-                {say.other}
+                {second ? (
+                  <span className="sy-two" data-on={busy ? 'b' : 'a'}>
+                    <span>{say.other}</span>
+                    <span aria-hidden={!busy}>{doing}</span>
+                  </span>
+                ) : (
+                  say.other
+                )}
               </button>
             ) : null}
           </div>
           <span role="status" className="sr-only">
-            {busy ? doing : times > 0 ? `${title} (${times})` : ''}
+            {busy
+              ? doing
+              : times > 0
+                ? `${named ? named.join('') : title} (${times})`
+                : ''}
           </span>
         </div>
         <div className="sy-art" ref={art}>

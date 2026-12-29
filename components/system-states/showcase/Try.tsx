@@ -1,6 +1,7 @@
 'use client';
 
 /** The states on a real page of the product: the owner's Home on invented people. */
+import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { deriveGymLight, gymPageCss } from '../../../lib/design/gym-light';
 import { GYMS, sample } from '../../home/day/samples';
@@ -64,6 +65,7 @@ export function Try({
     scene === 'journey' || scene === 'waiting' ? 'waiting' : 'state',
   );
   const tries = useRef(0);
+  const router = useRouter();
   const alone = scene === 'root' || scene === 'suspended' || scene === 'none';
   const state = KIND[scene] ?? 'failed';
   const framed = (what: ReactNode) => (
@@ -111,6 +113,7 @@ export function Try({
       lay={look as Lay}
       alone={alone}
       name="Nile Strength Club Heliopolis"
+      stopped="Nile Strength Club Maadi"
       who="Hossam El-Masry"
       ask={async () => {
         await wait(navigator.onLine ? 1400 : 250);
@@ -118,6 +121,10 @@ export function Try({
       }}
       onBack={() => setNow('page')}
       onAct={() => setNow('page')}
+      /* Go back and Home bring the sample Home; signing out only opens the real sign-in page. */
+      onOther={() =>
+        alone && scene !== 'root' ? router.push('/login') : setNow('page')
+      }
     />
   );
   return alone ? (
