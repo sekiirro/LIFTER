@@ -5,7 +5,7 @@ import { Check, Copy, Printer } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { byDay, byPack, sumsOf, type Money } from '../model';
 import { amount, whole, type Words } from '../words';
-import { Close } from './Client';
+import { Close } from './plan';
 
 export function Report({ w, money }: { w: Words; money: Money }) {
   const { t, monthName, date, shell } = w;

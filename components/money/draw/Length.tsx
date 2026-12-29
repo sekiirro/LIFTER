@@ -13,7 +13,7 @@ import { useBook } from '../book';
 import { byDay, byPack } from '../model';
 import { useWords } from '../words';
 import { Head, useAddress, useBelow, useRoom } from './bits';
-import { useDesk } from './Desk';
+import { useDesk } from './desk-context';
 import { Low } from './Low';
 import type { Cut } from './pieces';
 import { Stage } from './Stage';

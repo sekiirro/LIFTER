@@ -5,9 +5,7 @@
  * the page's end side, and what is open in it is in the address, so Back closes it and a link opens it again.
  */
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -15,7 +13,6 @@ import {
   type ReactNode,
 } from 'react';
 import { recall } from '../../home/day/memory';
-import type { Settling } from '../../home/light/Settle';
 import { PopoverHost } from '../../ds/Overlays';
 import { DeckDialog } from '../../po/deck/shared';
 import { useBook } from '../book';
@@ -23,17 +20,8 @@ import { useWords } from '../words';
 import { Client } from './Client';
 import { Report } from './Report';
 import { useAddress } from './bits';
+import { Ctx, type Desk, type Opened } from './desk-context';
 import '../css';
-
-type Opened = { who?: string; report?: true };
-type Desk = {
-  show: (x: Opened) => void;
-  close: () => void;
-  /** Days chosen, and what was sent without an answer: they outlive the sheet. */
-  hand: Omit<Settling, 'finish' | 'renew' | 'port'>;
-};
-const Ctx = createContext<Desk | null>(null);
-export const useDesk = () => useContext(Ctx)!;
 
 export function DeskProvider({ children }: { children: ReactNode }) {
   const w = useWords();

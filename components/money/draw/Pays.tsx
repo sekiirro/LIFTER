@@ -9,7 +9,7 @@ import { GYM_SETTLE } from '../../../lib/design/gym-light';
 import { recordsKey, useRead } from '../book';
 import type { Money, Pay } from '../model';
 import { sum, whole, type Words } from '../words';
-import { useDesk } from './Desk';
+import { useDesk } from './desk-context';
 
 const SHOWN = 6;
 export function Payments({

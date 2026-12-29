@@ -14,7 +14,7 @@ import {
 import { useWords, whole, type Words } from '../words';
 import { Besides, Entry, KINDS, Owing, Parts, sumsText } from './Owed';
 import { Row } from './Pays';
-import { useDesk } from './Desk';
+import { useDesk } from './desk-context';
 import { Mark, Marker, useAddress, useRoom } from './bits';
 import '../css';
 

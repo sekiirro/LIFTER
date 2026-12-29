@@ -60,6 +60,10 @@
   color: inherit;
   text-decoration: none;
 }
+/* The button that is held keeps the ink that belongs on its colour. */
+.mn .ap-go {
+  color: var(--on-tint);
+}
 .mn :where(button) {
   cursor: pointer;
 }

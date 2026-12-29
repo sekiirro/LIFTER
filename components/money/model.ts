@@ -157,6 +157,8 @@ export type Month = {
 export type Money = {
   /** Whose page it is: what was sent and not answered is kept for one account. */
   who?: string;
+  /** The platform owner is on the page: nobody is told to ask LIFTER. */
+  platform?: true;
   gym: string;
   today: string;
   month: Month;

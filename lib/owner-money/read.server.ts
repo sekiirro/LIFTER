@@ -20,6 +20,10 @@ export const mayRead = (actor: Actor, workspace: string) =>
   roleHasCapability(actor.role, 'record_payment') &&
   actor.activeWorkspaceIds.includes(workspace);
 
+/** A bigger package for one client: the gym's owner, and the platform owner in any gym. */
+export const mayUpgrade = (actor: Actor, workspace: string) =>
+  actor.role === 'platform_owner' || mayRead(actor, workspace);
+
 /** One bounded question in the reader's own session. null: no answer. */
 export async function askMoney(
   name: Name,

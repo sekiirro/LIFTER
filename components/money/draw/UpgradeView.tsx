@@ -11,8 +11,8 @@ import '../css';
 import { useBook, useRead } from '../book';
 import type { Offer, Plan } from '../model';
 import { whole, type Words } from '../words';
-import { Close, Length } from './Client';
-import { useDesk } from './Desk';
+import { Close, Length } from './plan';
+import { useDesk } from './desk-context';
 import { MonthNow } from './bits';
 
 export function UpgradeView({
@@ -24,7 +24,8 @@ export function UpgradeView({
   w: Words;
   plan: Plan;
   pack: string;
-  back: () => void;
+  /** To the plan it was opened from. Without one it stands alone. */
+  back?: () => void;
 }) {
   const { t, date } = w;
   const { port, money } = useBook();
@@ -102,7 +103,7 @@ export function UpgradeView({
           className="mn-shut"
           aria-label={t.back2}
           onClick={back}
-          hidden={!!done}
+          hidden={!!done || !back}
         >
           <ChevronRight
             size={20}
@@ -177,9 +178,11 @@ export function UpgradeView({
               <Length plan={plan} today={money.today} w={w} bare />
             </>
           ) : null}
-          <button type="button" className="mn-do" onClick={back}>
-            {got.why === 'owes' ? t.plan : t.back2}
-          </button>
+          {back ? (
+            <button type="button" className="mn-do" onClick={back}>
+              {got.why === 'owes' ? t.plan : t.back2}
+            </button>
+          ) : null}
         </div>
       ) : (
         <>
@@ -385,7 +388,8 @@ function Upgraded({
 }: {
   w: Words;
   was: Moved;
-  back: () => void;
+  /** To the plan it was opened from. Without one it stands alone. */
+  back?: () => void;
 }) {
   const { t, date } = w;
   const { money } = useBook();
@@ -450,11 +454,13 @@ function Upgraded({
         <button type="button" className="mn-do" onClick={close}>
           {t.done}
         </button>
-        <button type="button" className="mn-chip" onClick={back}>
-          {t.plan}
-        </button>
+        {back ? (
+          <button type="button" className="mn-chip" onClick={back}>
+            {t.plan}
+          </button>
+        ) : null}
       </div>
-      <p className="cl-mistake">{t.upMistake}</p>
+      {money.platform ? null : <p className="cl-mistake">{t.upMistake}</p>}
     </div>
   );
 }

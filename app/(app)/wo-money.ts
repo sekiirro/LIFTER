@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * A gym owner's Money and Payments ask and act here. Reads are bounded and one gym's; a payment goes through the service that
+ * A gym owner's Money and Payments ask and act here; one client's plan and upgrade also for the platform owner (UpgradeWindow). Reads are bounded and one gym's; a payment goes through the service that
  * already owns recording, an upgrade through the shared upgrade of both owners. Both are safe to send twice under the same key.
  */
 import type { Answer } from '../../components/home/day/model';
@@ -25,7 +25,11 @@ const page = (size: unknown) =>
   Math.min(50, Math.max(1, Math.trunc(Number(size)) || 20));
 
 /* What only a server has is brought in when it is needed, so a test of the page never meets it. */
-async function mine(who: string, ws: string) {
+async function mine(
+  who: string,
+  ws: string,
+  may: 'mayRead' | 'mayUpgrade' = 'mayRead',
+) {
   const [{ getActor }, read, shape] = await Promise.all([
     import('../../lib/auth/actor'),
     import('../../lib/owner-money/read.server'),
@@ -36,7 +40,7 @@ async function mine(who: string, ws: string) {
     !actor.deleted &&
     actor.userId === who &&
     id(ws) &&
-    read.mayRead(actor, ws)
+    read[may](actor, ws)
     ? { ...read, ...shape }
     : null;
 }
@@ -122,7 +126,7 @@ export async function readPlanAction(
   open: string,
 ): Promise<Plan | null> {
   if (!id(open)) return null;
-  const s = await mine(who, ws);
+  const s = await mine(who, ws, 'mayUpgrade');
   return s
     ? s.planFrom(
         await s.askMoney('wo_money_plan', { p_workspace: ws, p_id: open }),
@@ -136,7 +140,7 @@ export async function readUpgradesAction(
   sub: string,
 ): Promise<Upgrade | null> {
   if (!id(sub)) return null;
-  const s = await mine(who, ws);
+  const s = await mine(who, ws, 'mayUpgrade');
   return s
     ? s.upgradeFrom(
         await s.askMoney('staff_upgrade_options', {
@@ -200,7 +204,7 @@ export async function upgradeMoneyAction(
     !Number.isSafeInteger(rev)
   )
     return 'changed';
-  const s = await mine(who, ws);
+  const s = await mine(who, ws, 'mayUpgrade');
   if (!s) return 'denied';
   const { data, code, message } = await s.tellMoney('po_finance_upgrade', {
     p_upgrade: {
