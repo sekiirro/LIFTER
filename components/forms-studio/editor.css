@@ -1133,7 +1133,9 @@ html[data-fs-lifting] :is(body, button) {
   position: relative;
   block-size: 4px;
   border-radius: 2px;
-  background: var(--well);
+  /* As in the client's questionnaire (CpQuestionnaire.module.css): readable in every workspace's colour. */
+  background: var(--bg-grouped-secondary);
+  box-shadow: 0 0 0 1px var(--separator);
   overflow: hidden;
 }
 .fr-ph-body header i::after {
@@ -1141,7 +1143,7 @@ html[data-fs-lifting] :is(body, button) {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--phone);
+  background: var(--brand-ring, var(--tint));
   transform-origin: right;
   transform: scaleX(var(--part));
   transition: transform 380ms var(--out);

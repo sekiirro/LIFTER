@@ -61,7 +61,6 @@ export async function readReplies(
   if (error || answer?.status !== 'ok' || !Array.isArray(answer.replies))
     return null;
   return {
-    ...(at.answers === false ? { bare: true as const } : {}),
     replies: answer.replies,
     versions: answer.versions ?? [],
     people: answer.people ?? {},

@@ -86,13 +86,15 @@
   min-inline-size: 0;
 }
 
-/* Single slim animated progress track */
+/* Single slim animated progress track. A workspace's readable shade holds 3:1 against the card in both themes, so the
+   track is the card's own solid colour, drawn by its outline. The phone in Forms Studio (editor.css) wears the same. */
 .progressTrack {
   position: relative;
   inline-size: 100%;
   block-size: 3px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--separator) 55%, transparent);
+  background: var(--bg-grouped-secondary);
+  box-shadow: 0 0 0 1px var(--separator);
   overflow: hidden;
 }
 
@@ -100,7 +102,7 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: var(--cp-accent, var(--tint));
+  background: var(--brand-ring, var(--tint));
   transform-origin: left center;
   transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }

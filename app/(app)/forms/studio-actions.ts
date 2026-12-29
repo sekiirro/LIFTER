@@ -69,7 +69,12 @@ export async function studioReplies(
     return null;
   const client = await author(workspaceId);
   return client
-    ? readReplies(client, workspaceId, formId, { clientId, from, answers })
+    ? readReplies(client, workspaceId, formId, {
+        clientId,
+        from,
+        // Without a form nobody opened anything: names and days, never what was written.
+        answers: answers && formId !== null,
+      })
     : null;
 }
 

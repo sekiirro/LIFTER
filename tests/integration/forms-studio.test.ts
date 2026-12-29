@@ -876,6 +876,16 @@ describe('replies', () => {
       expect(
         await ask(f.trainerB.userId, [f.wsA.id, formId, null], false),
       ).toEqual({ status: 'not_found' });
+      // Forty newer replies of somebody else do not hide who has waited longest.
+      await tx`set local session_replication_role = replica`;
+      await tx`with a as (insert into public.form_assignments select (jsonb_populate_record(null::public.form_assignments, to_jsonb(x) || jsonb_build_object('id', gen_random_uuid(), 'client_id', ${clients[1]!}::uuid, 'occurrence_key', x.occurrence_key || ':' || n))).* from public.form_assignments x, generate_series(1, 45) n where x.id = (select s.assignment_id from app_private.form_submissions s join public.form_assignments y on y.id = s.assignment_id where y.form_id = ${formId} limit 1) returning id)
+        insert into app_private.form_submissions select (jsonb_populate_record(null::app_private.form_submissions, to_jsonb(s) || jsonb_build_object('assignment_id', a.id, 'submitted_at', clock_timestamp()))).* from a, (select * from app_private.form_submissions s join public.form_assignments y on y.id = s.assignment_id where y.form_id = ${formId} limit 1) s`;
+      await tx`update app_private.form_submissions set submitted_at = clock_timestamp() - interval '9 days' where assignment_id in (select id from public.form_assignments where client_id = ${clients[0]!} and form_id = ${formId})`;
+      await tx`set local session_replication_role = origin`;
+      const crowd = await ask(f.woA.userId, [f.wsA.id, null, null], false);
+      expect(crowd.replies.map((reply) => reply.clientId)).toContain(
+        clients[0],
+      );
     });
   });
 
