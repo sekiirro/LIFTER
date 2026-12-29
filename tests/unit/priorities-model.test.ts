@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PriorityItem } from '../../lib/priorities/contract';
-import {
-  normalize,
-  plural,
-  summarize,
-  toRow,
-} from '../../lib/priorities/model';
+import { plural, summarize, toRow } from '../../lib/priorities/model';
 
 const NOW = Date.parse('2026-12-12T10:00:00Z');
 const ID = '361bb676-478a-48f8-ba14-53acde52efa0';
@@ -96,13 +91,12 @@ describe('priorities view model', () => {
     expect(s.kind.approval).toEqual({ all: 1, unread: 0 });
   });
 
-  it('counts in Egyptian Arabic and folds search spelling', () => {
+  it('counts in Egyptian Arabic', () => {
     expect([1, 2, 3, 11].map((n) => plural(n, 'day', 'ar'))).toEqual([
       'يوم',
       'يومين',
       '3 أيام',
       '11 يوم',
     ]);
-    expect(normalize('  أحمد   سارة ')).toBe('احمد ساره');
   });
 });

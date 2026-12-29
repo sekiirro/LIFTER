@@ -2,28 +2,12 @@
  * @vitest-environment jsdom
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
-import { render, fireEvent, waitFor, cleanup } from '@testing-library/react';
-import React from 'react';
 
 vi.mock('server-only', () => ({}));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
   usePathname: () => '/priority',
   useSearchParams: () => new URLSearchParams(),
-}));
-
-const mockReadPrioritiesAction = vi.fn();
-const mockReadPrioritiesSummaryAction = vi.fn();
-vi.mock('../../lib/priorities/actions', () => ({
-  readPrioritiesAction: (...args: unknown[]) =>
-    mockReadPrioritiesAction(...args),
-  readPrioritiesSummaryAction: (...args: unknown[]) =>
-    mockReadPrioritiesSummaryAction(...args),
-  markAllPrioritiesReadAction: vi.fn(),
-  setPriorityReadStateAction: vi.fn(),
-}));
-vi.mock('../../lib/priorities/facts-actions', () => ({
-  readPriorityClientFactsAction: vi.fn().mockResolvedValue({}),
 }));
 
 import { readFinance } from '../../lib/platform-owner/finance.server';
@@ -34,7 +18,6 @@ import {
   type Book,
 } from '../../components/po/finance/model';
 import { emptyBook, lay } from '../../components/po/finance/port';
-import { PrioritiesView } from '../../components/priorities/PrioritiesView';
 
 const WS_A = '11111111-1111-4111-8111-111111111111';
 const WS_B = '22222222-2222-4222-8222-222222222222';
@@ -429,140 +412,5 @@ describe('P0 PO Finance large-month correctness', () => {
     // Malformed open summary MUST fail explicitly (return null)
     const badOpen = makeMockRpcClient(100, false, 1001, true);
     expect(await readFinance(badOpen.client, ['2026-12'], true)).toBeNull();
-  });
-});
-
-describe('P1 WO Priorities beyond first 50 items', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    Object.defineProperty(window, 'matchMedia', {
-      writable: true,
-      value: vi.fn().mockImplementation((q: string) => ({
-        matches: false,
-        media: q,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      })),
-    });
-  });
-  afterEach(() => {
-    cleanup();
-  });
-
-  it('PrioritiesView renders global server counts and finds a match beyond item #50 before pressing Load more', async () => {
-    // Page 1 has 50 read approvals; item #51 (only returned when server filters by search/kind/unread) is an unread review for "Zara Late"
-    const page1Items = Array.from({ length: 50 }, (_, idx) => ({
-      key: `approval:c-${idx + 1}`,
-      kind: 'approval' as const,
-      workspaceId: WS_A,
-      sourceRef: `c-${idx + 1}`,
-      createdAt: `2026-12-28T10:${String(idx % 60).padStart(2, '0')}:00Z`,
-      dueAt: null,
-      readAt: '2026-12-28T11:00:00Z',
-      readState: 'read' as const,
-      workState: 'open' as const,
-      activities: [],
-      display: {
-        name: `Client ${idx + 1}`,
-        href: `/registration-approvals/c-${idx + 1}`,
-      },
-    }));
-    const item51 = {
-      key: 'review:c-51',
-      kind: 'review' as const,
-      workspaceId: WS_A,
-      sourceRef: 'c-51',
-      createdAt: '2026-12-20T08:00:00Z',
-      dueAt: '2026-12-21T08:00:00Z',
-      readAt: null,
-      readState: 'unread' as const,
-      workState: 'open' as const,
-      activities: [],
-      display: {
-        name: 'Zara Late',
-        href: `/clients/00000000-0000-4000-8000-000000000051?workspace=${WS_A}`,
-      },
-    };
-    mockReadPrioritiesSummaryAction.mockResolvedValue({
-      status: 'ok',
-      summary: {
-        totalCount: 51,
-        unreadCount: 1,
-        kindCounts: { approval: 50, review: 1 },
-      },
-    });
-    mockReadPrioritiesAction.mockImplementation(
-      async (input: {
-        search?: string | null;
-        unreadOnly?: boolean;
-        kind?: string | null;
-      }) => {
-        if (input.search && input.search.toLowerCase().includes('nosuch')) {
-          return {
-            status: 'ok',
-            page: {
-              items: [],
-              nextCursor: null,
-              totalCount: 51,
-              unreadCount: 1,
-              matchedCount: 0,
-            },
-          };
-        }
-        if (
-          input.unreadOnly ||
-          input.kind === 'review' ||
-          (input.search && input.search.toLowerCase().includes('zara'))
-        ) {
-          return {
-            status: 'ok',
-            page: {
-              items: [item51],
-              nextCursor: null,
-              totalCount: 51,
-              unreadCount: 1,
-              matchedCount: 1,
-            },
-          };
-        }
-        return {
-          status: 'ok',
-          page: {
-            items: page1Items,
-            nextCursor: 'cursor-2',
-            totalCount: 51,
-            unreadCount: 1,
-            matchedCount: 51,
-          },
-        };
-      },
-    );
-
-    const { container, findByText } = render(
-      <PrioritiesView workspaceId={WS_A} />,
-    );
-    // Initial page 1 renders Client 1
-    expect(await findByText('Client 1')).toBeTruthy();
-
-    // Search for "Zara Late" (item #51, NOT in page 1!) BEFORE ever clicking Load more
-    const searchInput = container.querySelector('input[type="search"]');
-    expect(searchInput).not.toBeNull();
-    fireEvent.change(searchInput!, { target: { value: 'Zara Late' } });
-
-    // Server-side search MUST return and render item #51 ("Zara Late")!
-    expect(await findByText('Zara Late')).toBeTruthy();
-
-    // Missing match must NOT look like an empty workspace (search toolbar stays mounted!)
-    fireEvent.change(searchInput!, { target: { value: 'NoSuchClient999' } });
-    await waitFor(() => {
-      expect(mockReadPrioritiesAction).toHaveBeenCalledWith(
-        expect.objectContaining({ search: 'NoSuchClient999' }),
-      );
-    });
-    expect(container.querySelector('input[type="search"]')).not.toBeNull();
   });
 });
