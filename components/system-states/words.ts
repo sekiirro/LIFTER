@@ -32,8 +32,8 @@ export const stateWords: Record<Locale, StateWords> = {
       other: 'ارجع',
     },
     denied: {
-      title: 'المرتبات مش ضمن حسابك',
-      body: 'الصفحة دي لإدارة LIFTER. شغل المدربين هتلاقيه في الفريق.',
+      title: 'صفحة المرتبات مش مفتوحة لحسابك',
+      body: 'المرتبات عند إدارة LIFTER. شغل المدربين هتلاقيه في الفريق.',
       act: 'افتح الفريق',
       other: 'ارجع',
     },
@@ -45,7 +45,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     offline: {
       title: 'مفيش إنترنت',
-      body: 'الصفحة هتفتح لوحدها أول ما النت يرجع.',
+      body: 'هنحاول تاني لوحدنا أول ما النت يرجع.',
       act: 'حاول تاني',
       other: 'الرئيسية',
     },
@@ -87,8 +87,8 @@ export const stateWords: Record<Locale, StateWords> = {
       other: 'Go back',
     },
     denied: {
-      title: 'Salaries aren’t part of your account',
-      body: 'LIFTER’s own team handles this page. Your coaches’ work is in Team.',
+      title: 'Salaries aren’t open to your account',
+      body: 'LIFTER’s own team handles salaries. Your coaches’ work is in Team.',
       act: 'Open Team',
       other: 'Go back',
     },
@@ -100,7 +100,7 @@ export const stateWords: Record<Locale, StateWords> = {
     },
     offline: {
       title: 'You’re offline',
-      body: 'The page opens by itself when the connection returns.',
+      body: 'It tries again by itself when the connection returns.',
       act: 'Try again',
       other: 'Home',
     },
