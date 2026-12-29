@@ -31,5 +31,5 @@ export default async function Page({
     const file = readSampleFile(reader, scene, rest[1], query, done);
     return file ? <SampleFile key={rest[1]} {...file} /> : notFound();
   }
-  return <SampleList reader={reader} {...readList(reader, scene, query, done)} />;
+  return <SampleList {...readList(reader, scene, query, done)} />;
 }

@@ -21,6 +21,13 @@ import {
 } from '../../app/(app)/clients/actions';
 
 export type ListPort = {
+  /** What this reader may do here. A missing power is not drawn; the server refuses it as well. */
+  can: {
+    /** Give a client another coach. */
+    reassign: boolean;
+    /** Take the clients' data out as a file. */
+    data: boolean;
+  };
   /** One page of the list. */
   page: typeof loadClientsDirectoryAction;
   /** How many the question finds, and where each page of the answer begins. */
@@ -37,6 +44,7 @@ export type ListPort = {
   resetLayout: typeof resetClientTablePreferencesAction;
 };
 export const SERVER: ListPort = {
+  can: { reassign: true, data: true },
   page: loadClientsDirectoryAction,
   place: placeClientsAction,
   facts: clientRowsAction,

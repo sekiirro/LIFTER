@@ -26,6 +26,7 @@ export function SelectionBar({
   canSelectAll,
   plansLabel,
   selectingAll,
+  wide = false,
   onSelectAll,
   onClear,
   onExport,
@@ -40,6 +41,8 @@ export function SelectionBar({
   /** Says that this one exports plans, where a client file stands beside it. */
   plansLabel?: string;
   selectingAll: boolean;
+  /** One row over the whole width of a phone, above whatever the frame keeps at the bottom. */
+  wide?: boolean;
   onSelectAll: () => void;
   onClear: () => void;
   onExport: (kind: ExportKind, format: ExportFormat) => void;
@@ -73,6 +76,7 @@ export function SelectionBar({
             mass: 0.8,
           }}
           className="ct-bar"
+          data-wide={wide || undefined}
           dir={dir}
         >
           <div className="ct-bar-inner">
@@ -87,9 +91,20 @@ export function SelectionBar({
                   onClick={onSelectAll}
                   disabled={selectingAll}
                 >
-                  {selectingAll
-                    ? copy.bar.selectingAll
-                    : copy.bar.selectAllMatching}
+                  {selectingAll ? (
+                    copy.bar.selectingAll
+                  ) : wide ? (
+                    <>
+                      <span className="ct-bar-long">
+                        {copy.bar.selectAllMatching}
+                      </span>
+                      <span className="ct-bar-short" aria-hidden="true">
+                        {dir === 'rtl' ? 'اختار الكل' : 'Select all'}
+                      </span>
+                    </>
+                  ) : (
+                    copy.bar.selectAllMatching
+                  )}
                 </button>
               ) : null}
               <NestedMenu

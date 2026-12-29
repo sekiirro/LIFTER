@@ -12,7 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { Dialog } from 'radix-ui';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { useListPort } from './port';
 import type { Locale } from '../../lib/design/preferences';
 import { PO_EXPORT_MAX_ROWS } from '../../lib/po-export/manifest';
@@ -35,6 +35,9 @@ export function ExportClients({
   chips,
   tokens,
   scopeName,
+  open,
+  onOpenChange,
+  returnTo,
 }: {
   locale: Locale;
   request: unknown;
@@ -43,6 +46,10 @@ export function ExportClients({
   chips: readonly string[];
   tokens: readonly string[];
   scopeName: string | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** What opened it gets the focus back. */
+  returnTo: RefObject<HTMLElement | null>;
 }) {
   const port = useListPort();
   const ar = locale === 'ar',
@@ -57,8 +64,9 @@ export function ExportClients({
           ? 'عميلين'
           : `${n(v)} ${v % 100 >= 3 && v % 100 <= 10 ? 'عملاء' : 'عميل'}`
       : `${n(v)} ${v === 1 ? 'client' : 'clients'}`;
-  const [open, setOpen] = useState(false),
-    [scope, setScope] = useState<Scope>('results'),
+  const [scope, setScope] = useState<Scope>(
+      selectedIds.size ? 'chosen' : 'results',
+    ),
     [total, setTotal] = useState<number | null>(null);
   const [state, setState] = useState<State>({ at: 'ask' }),
     run = useRef(0),
@@ -157,20 +165,10 @@ export function ExportClients({
     <Dialog.Root
       open={open}
       onOpenChange={(o) => {
-        setOpen(o);
-        if (o) {
-          setScope(selectedIds.size ? 'chosen' : 'results');
-          setTotal(null);
-          setState({ at: 'ask' });
-        } else run.current++;
+        if (!o) run.current++;
+        onOpenChange(o);
       }}
     >
-      <Dialog.Trigger asChild>
-        <button type="button" className="ct-tool" data-export>
-          <Download size={16} aria-hidden />
-          {t('Export CSV', 'تصدير CSV')}
-        </button>
-      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="cd-veil" />
         <Dialog.Content
@@ -178,6 +176,10 @@ export function ExportClients({
           dir={ar ? 'rtl' : 'ltr'}
           lang={locale}
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            returnTo.current?.focus();
+          }}
         >
           <header>
             <Dialog.Title>

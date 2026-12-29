@@ -405,3 +405,518 @@
     display: none;
   }
 }
+
+/* ---- the row of controls, and what a phone makes of it */
+.ct-po .ct-wide {
+  display: contents;
+}
+.ct-po .ct-narrow {
+  display: none;
+}
+.ct-po .ct-toolbar {
+  scroll-margin-block-start: 72px;
+}
+.ct-po,
+.ct-po .ct-scroll {
+  scroll-margin-block-start: 72px;
+}
+/* ---- the search */
+.ct-find {
+  display: flex;
+  min-block-size: 40px;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 12px 4px;
+  border-radius: var(--radius-lg);
+  background: var(--fill-3);
+  cursor: text;
+}
+.ct-find > svg {
+  flex: none;
+  color: var(--label-2-solid);
+}
+.ct-find:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.ct-find input {
+  flex: 1 1 48px;
+  min-inline-size: 0;
+  min-block-size: 40px;
+  padding: 0 4px;
+  border: 0;
+  outline: 0 !important;
+  background: none;
+  color: var(--label);
+  font: var(--t-item);
+}
+.ct-find:dir(rtl) input:placeholder-shown {
+  text-align: right;
+}
+.ct-find input::placeholder {
+  color: var(--label-2-solid);
+  opacity: 1;
+}
+.ct-word {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--tint-fill) 16%, transparent);
+  padding-inline-start: 10px;
+  font: var(--t-item);
+  font-weight: 600;
+}
+.ct-word bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ct-word button,
+.ct-find-x {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 30px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--label-2-solid);
+  cursor: pointer;
+}
+:is(.ct-word button, .ct-find-x):hover {
+  color: var(--label);
+}
+:is(.ct-word button, .ct-find-x)::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+:is(.ct-word button, .ct-find-x):focus-visible {
+  outline: 2px solid var(--ring);
+}
+.ct-find button svg {
+  inline-size: 15px;
+}
+/* A week, a measurement, a package: data, so it wears the gym's colour. Without a gym colour it is LIFTER's blue. */
+.ct-po,
+.cx-title {
+  --disc-a: var(--gym-ramp-2, #59bfe3);
+  --disc-b: var(--gym-ramp-4, #1f62b4);
+  --disc-now: var(--gym-ramp-3, #59bfe3);
+}
+[data-theme='dark'] :is(.ct-po, .cx-title) {
+  --disc-a: var(--gym-ramp-5, #a9e3ee);
+  --disc-b: var(--gym-ramp-3, #3a86dc);
+  --disc-now: var(--gym-ramp-4, #59bfe3);
+}
+.ct-po [data-m='weight'],
+.cx-title [data-m='weight'] {
+  --m: var(--gym-data, #2475c4);
+}
+[data-theme='dark'] :is(.ct-po, .cx-title) [data-m='weight'] {
+  --m: var(--gym-data, #4793ea);
+}
+.ct-po .tw-lived {
+  fill: var(--gym-data, #3a8fd4);
+}
+.ct-po .tw-due:not([data-late], [data-soon]) {
+  --q: var(--gym-data, #3a8fd4);
+}
+.ct-po .tw-pack::before {
+  background: var(--gym-ramp-2, #86cfe6);
+}
+.ct-po .tw-pack[data-tier='2']::before {
+  background: var(--gym-ramp-3, #2f7fc9);
+}
+.ct-po .tw-pack[data-tier='3']::before {
+  background: var(--gym-ramp-5, #123f7c);
+}
+[data-theme='dark'] .ct-po .tw-pack[data-tier='3']::before {
+  background: var(--gym-ramp-5, #a07cf2);
+}
+.cx-title .tw-key [data-k='top'] i {
+  background: var(--disc-a);
+}
+.cx-title .tw-key [data-k='low'] i {
+  background: var(--disc-b);
+}
+/* Chosen is the gym's colour, whatever state the person is in. */
+.ct-po .ct-body .ct-row[data-life][data-selected='true'] {
+  --wc: var(--tint-fill);
+  --cx-wash: 0%;
+  --ct-row-bg: color-mix(
+    in srgb,
+    var(--tint-fill) 13%,
+    var(--bg-grouped-secondary)
+  );
+}
+.ct-po .ct-chip-x:hover {
+  background: color-mix(in srgb, var(--tint-fill) 18%, transparent);
+}
+
+.tw-who {
+  display: none;
+}
+
+/* ---- the pager */
+.ct-pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  font: var(--t-item);
+  font-variant-numeric: tabular-nums;
+}
+.ct-pager label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--label-2-solid);
+}
+.ct-page {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.ct-page select {
+  appearance: none;
+  min-block-size: 40px;
+  padding-inline: 14px 32px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--fill-3);
+  color: var(--label);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ct-page select:hover {
+  background: var(--fill-2);
+}
+.ct-page option {
+  background: var(--bg-grouped-secondary);
+  color: var(--label);
+}
+.ct-page svg {
+  position: absolute;
+  inset-inline-end: 10px;
+  inline-size: 14px;
+  color: var(--label-2-solid);
+  pointer-events: none;
+}
+.ct-step {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: var(--radius-capsule);
+  background: none;
+  color: var(--label);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease-out;
+}
+.ct-step:hover:not([aria-disabled]) {
+  background: var(--fill-3);
+}
+.ct-step:active:not([aria-disabled]) {
+  transform: scale(0.94);
+}
+.ct-step[aria-disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.ct-step svg {
+  inline-size: 20px;
+}
+.ct-step:dir(rtl) svg {
+  scale: -1 1;
+}
+:is(.ct-step, .ct-page select, .ct-lost button):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.ct-po .ct-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.ct-lost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sys-red-text);
+  font: var(--t-item);
+}
+.ct-lost button {
+  min-block-size: 36px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--fill-3);
+  color: var(--label);
+  font: var(--t-button);
+  cursor: pointer;
+}
+.ct-menu-way {
+  display: inline-flex;
+  color: var(--label-2-solid);
+}
+.ct-menu-way svg {
+  inline-size: 16px;
+}
+/* Who left the list. */
+.cx-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 6px 4px 16px;
+  padding-inline: 16px 6px;
+  border-radius: var(--radius-xl);
+  background: var(--fill-3);
+  font: var(--t-item);
+}
+.cx-left a {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cx-left button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  background: none;
+  color: var(--label-2-solid);
+  cursor: pointer;
+}
+.cx-order {
+  display: none;
+}
+.cx-title > span {
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--tint-fill) 82%, white),
+    var(--tint-fill)
+  );
+}
+.cx-title > span svg {
+  fill: var(--on-tint);
+}
+.ct-po > * {
+  min-inline-size: 0;
+}
+.cx-title .cx-add {
+  flex: none;
+  white-space: nowrap;
+}
+.cx-title > span {
+  flex: none;
+}
+.cx-title > div {
+  min-inline-size: 0;
+}
+
+@media (max-width: 767px) {
+  .ct-po .ct-wide {
+    display: none;
+  }
+  .cx-order {
+    display: block;
+  }
+  .cx-title p {
+    min-block-size: 2lh;
+    font: var(--t-meta);
+  }
+  .ct-po .ct-filter {
+    inline-size: 44px;
+  }
+  .ct-po .ct-filter > button {
+    inline-size: 44px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+  }
+  .ct-po .ct-filter > button > svg:first-child {
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--label);
+  }
+  /* The word stays for a screen reader. */
+  .ct-po .ct-filter > button > span:not(.ct-count) {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+  .ct-po .ct-filter .ct-count {
+    position: absolute;
+    inset-block-start: -5px;
+    inset-inline-end: -5px;
+    font-size: 12px;
+  }
+  .cx-title {
+    gap: 12px;
+  }
+  .cx-title > span {
+    display: none;
+  }
+  .cx-title .cx-add {
+    margin-inline-start: auto;
+  }
+  .ct-po .ct-toolbar {
+    gap: 8px;
+    padding-block-end: 0;
+  }
+  .ct-po .ct-toolbar-row {
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ct-po .ct-toolbar-search {
+    flex: 1 1 0;
+  }
+  .ct-po .ct-toolbar-actions,
+  .ct-po .ct-narrow {
+    display: flex;
+    flex-wrap: nowrap;
+    inline-size: auto;
+    gap: 6px;
+  }
+  .ct-po .ct-toolbar-actions > * {
+    inline-size: auto;
+  }
+  .ct-po .ct-sign {
+    justify-content: center;
+    inline-size: 44px;
+    padding: 0;
+  }
+  .ct-po .ct-sign svg {
+    inline-size: 20px;
+    block-size: 20px;
+    color: var(--label);
+  }
+  /* The chosen filters stay on one line and slide. */
+  .ct-po .ct-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .ct-po .ct-chips > * {
+    flex: none;
+  }
+  .ct-po .ct-head {
+    display: none;
+  }
+  .ct-po .ct-body {
+    padding-block-start: 6px;
+  }
+  .ct-po .ct-body .ct-row {
+    min-block-size: 0;
+    padding: 12px 10px !important;
+    gap: 6px 0 !important;
+  }
+  .ct-po .ct-body [data-col='urgency'] {
+    grid-area: 2 / 3 / auto / span 2 !important;
+    padding-block-start: 0 !important;
+  }
+  .ct-po .ct-body [data-col='expiry'] {
+    grid-area: 3 / 3 / auto / span 2 !important;
+    padding-block-start: 0 !important;
+  }
+  .ct-po .ct-body .tw-due .tw-two small {
+    white-space: normal;
+  }
+  .tw-who {
+    display: inline;
+  }
+  .tw-who bdi {
+    white-space: nowrap;
+  }
+  .ct-po .ct-body .tw-due {
+    gap: 9px;
+  }
+  .ct-po .ct-body .tw-due > svg {
+    inline-size: 26px;
+  }
+  .ct-find,
+  .ct-find input {
+    min-block-size: 44px;
+  }
+  .ct-find {
+    padding-inline-start: 11px;
+  }
+  .ct-word button {
+    inline-size: 30px;
+  }
+  /* The chosen ones, in one row the thumb reaches. */
+  .ct-bar[data-wide] {
+    inset-inline: 12px;
+    inset-block-end: calc(140px + env(safe-area-inset-bottom));
+    max-inline-size: none;
+    translate: none;
+  }
+  .dk-shell[data-phone='header'] .ct-bar[data-wide] {
+    inset-block-end: calc(76px + env(safe-area-inset-bottom));
+  }
+  .ct-bar[data-wide] .ct-bar-short {
+    display: inline;
+  }
+  .ct-bar[data-wide] .ct-bar-long {
+    position: absolute;
+    overflow: hidden;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+  .ct-bar[data-wide] .ct-bar-inner {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 6px 6px 6px 14px;
+    padding-inline: 14px 6px;
+  }
+  .ct-bar[data-wide] .ct-bar-actions {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .ct-bar[data-wide] .ct-bar-btn {
+    padding-inline: 10px;
+  }
+  .ct-po .tw-term-cell .tw-two {
+    gap: 0 12px;
+  }
+  .ct-po .tw-term-cell [data-last] {
+    display: none;
+  }
+  .ct-po .tw-term {
+    display: none;
+  }
+  .ct-po .ct-footer {
+    justify-content: center;
+  }
+  .ct-pager {
+    margin-inline: auto;
+  }
+  .ct-page select {
+    min-block-size: 44px;
+  }
+}
+.ct-po .ct-state {
+  border: 0;
+}
+.ct-bar-short {
+  display: none;
+}

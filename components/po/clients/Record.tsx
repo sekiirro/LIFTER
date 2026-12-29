@@ -33,6 +33,7 @@ import { Subscription } from './Subscription';
 import { GOAL, Overview } from './Overview';
 import { KeysSheet } from './Keys';
 import { airOf } from './Sky';
+import { backToList } from '../../../lib/client-directory/list-address';
 import { Face, useKeys } from './vis';
 import { arrive, travelBack } from './travel';
 import './cx.css';
@@ -158,7 +159,7 @@ export function Record({
   };
   const home = () => {
     sessionStorage.setItem('clients:last', c.id);
-    travelBack(() => router.push(listHref(list, c.ws)));
+    travelBack(() => router.push(backToList(list, c.ws, c.id)));
   };
   const step1 = useRef<(() => void) | undefined>(undefined);
   useKeys({

@@ -15,6 +15,7 @@ import { loadPlatformWorkforceRollup } from '../../../lib/platform-owner/platfor
 import { readStaffDisplayNames } from '../../../lib/staff/display-names';
 import { ensureRequestedWorkspace } from '../../../lib/workspaces/switcher';
 import { Directory, type ListStart } from './Directory';
+import { goneFrom, pageFor } from './back';
 import type { createSessionClient } from '../../../lib/supabase/server';
 
 type Session = NonNullable<Awaited<ReturnType<typeof createSessionClient>>>;
@@ -98,25 +99,28 @@ export async function ListPage({
   const [place, opening] = listed.error
     ? [null, null]
     : await Promise.all([
-        readPlace({
-          search_tokens: address.tokens,
-          filters,
-          sort: address.sort,
-          page: { limit: CLIENTS_PAGE_SIZE, cursor: null },
-        }),
-        address.page ? null : page(null),
+        readPlace(
+          {
+            search_tokens: address.tokens,
+            filters,
+            sort: address.sort,
+            page: { limit: CLIENTS_PAGE_SIZE, cursor: null },
+          },
+          address.at ?? null,
+        ),
+        address.page || address.at ? null : page(null),
       ]);
   let start: ListStart | null = null;
   if (place) {
     const cursors = [null, ...place.cursors],
-      /* The list got shorter since that address was written: its last page. */
-      at = Math.min(address.page, cursors.length - 1),
+      at = pageFor(address, place, cursors.length),
       read = at === 0 && opening ? opening : await page(cursors[at]!);
     if (read.status === 'ok') {
       start = {
         rows: read.rows,
         page: at,
         total: place.total,
+        gone: goneFrom(address, place, ws?.id ?? null),
         cursors,
         counts: cursors.map((_, i) =>
           i < cursors.length - 1

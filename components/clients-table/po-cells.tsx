@@ -263,7 +263,7 @@ export function PoTerm({
                     ? `فاضل ${span(left * DAY, locale)}`
                     : `${span(left * DAY, locale)} left`}
             </b>
-            <small>
+            <small data-last={back ? undefined : ''}>
               {back
                 ? ar
                   ? `يرجع ${date(back)}، آخر يوم ${date(last)}`
@@ -373,6 +373,15 @@ export function PoUrgency({
               : ar
                 ? 'متابعة للمراجعة'
                 : 'Check-in to review'}
+          {client ? null : (
+            <span className="tw-who">
+              {' · '}
+              <bdi>
+                {row.responsibleTrainerName ??
+                  (ar ? 'من غير مدرب' : 'No coach')}
+              </bdi>
+            </span>
+          )}
         </small>
       </span>
     </span>

@@ -57,6 +57,9 @@ export function ClientsToolbar({
   columnIds,
   layout,
   actionsExtra,
+  search,
+  phone,
+  words,
 }: {
   copy: ClientsTableCopy;
   locale: Locale;
@@ -76,8 +79,20 @@ export function ClientsToolbar({
   layout: ReturnType<typeof useColumnLayout>;
   /** P04c: extra toolbar control (CSV Import). */
   actionsExtra?: ReactNode;
+  /** Another search field in the place of the usual one. */
+  search?: ReactNode;
+  /** What stands in the place of the columns and the extra controls on a phone. */
+  phone?: ReactNode;
+  /** Names that say the same as this list's columns. */
+  words?: {
+    category: Partial<Record<FilterCategory, string>>;
+    urgency: Record<(typeof URGENCY_FILTERS)[number], string>;
+  };
 }) {
   const count = activeFilterCount(filters);
+  const categoryName = (category: FilterCategory) =>
+    words?.category[category] ?? copy.toolbar.filterCategory[category];
+  const urgencyName = words?.urgency ?? copy.urgencyLevel;
   const packageLabel = useMemo(
     () => (group: PackageFilterGroup) => {
       const duration = durationParts(group.durationDays);
@@ -166,16 +181,16 @@ export function ClientsToolbar({
       },
       {
         id: 'expiry',
-        label: copy.toolbar.filterCategory.expiry,
+        label: words?.category.expiry ?? copy.toolbar.filterCategory.expiry,
         items: EXPIRY_FILTERS.map((value) =>
           leaf('expiry', value, copy.toolbar.expiryOption[value]),
         ),
       },
       {
         id: 'urgency',
-        label: copy.toolbar.filterCategory.urgency,
+        label: words?.category.urgency ?? copy.toolbar.filterCategory.urgency,
         items: URGENCY_FILTERS.map((value) =>
-          leaf('urgency', value, copy.urgencyLevel[value]),
+          leaf('urgency', value, urgencyName[value]),
         ),
       },
     ];
@@ -196,6 +211,8 @@ export function ClientsToolbar({
     trainerStatus,
     trainerUnassignedCount,
     trainers,
+    urgencyName,
+    words,
     workspaces,
   ]);
 
@@ -221,7 +238,7 @@ export function ClientsToolbar({
           value as keyof typeof copy.toolbar.expiryOption
         ];
       case 'urgency':
-        return copy.urgencyLevel[value as keyof typeof copy.urgencyLevel];
+        return urgencyName[value as keyof typeof urgencyName];
     }
   };
 
@@ -238,12 +255,14 @@ export function ClientsToolbar({
     >
       <div className="ct-toolbar-row">
         <div className="ct-toolbar-search">
-          <SearchTokens
-            tokens={tokens}
-            onTokensChange={onTokensChange}
-            copy={copy}
-            dir={dir}
-          />
+          {search ?? (
+            <SearchTokens
+              tokens={tokens}
+              onTokensChange={onTokensChange}
+              copy={copy}
+              dir={dir}
+            />
+          )}
         </div>
         <div className="ct-toolbar-actions">
           <NestedMenu
@@ -264,6 +283,7 @@ export function ClientsToolbar({
             }
             align="start"
             dir={dir}
+            className="ct-filter"
             backLabel={copy.toolbar.back}
             emptyLabel={copy.toolbar.nothingHere}
             onSelect={(item) => {
@@ -273,16 +293,21 @@ export function ClientsToolbar({
                 onToggleFilter(category as FilterCategory, rest.join(':'));
             }}
           />
-          <ColumnsControl
-            columns={columnIds ?? COLUMN_IDS.filter((id) => id !== 'workspace')}
-            isVisible={layout.isVisible}
-            onToggle={layout.toggleVisible}
-            onReset={() => void layout.reset()}
-            resetDisabled={layout.isDefault}
-            copy={copy}
-            dir={dir}
-          />
-          {actionsExtra}
+          {phone ? <span className="ct-narrow">{phone}</span> : null}
+          <span className={phone ? 'ct-wide' : 'contents'}>
+            <ColumnsControl
+              columns={
+                columnIds ?? COLUMN_IDS.filter((id) => id !== 'workspace')
+              }
+              isVisible={layout.isVisible}
+              onToggle={layout.toggleVisible}
+              onReset={() => void layout.reset()}
+              resetDisabled={layout.isDefault}
+              copy={copy}
+              dir={dir}
+            />
+            {actionsExtra}
+          </span>
         </div>
       </div>
       {count > 0 ? (
@@ -300,7 +325,7 @@ export function ClientsToolbar({
                 data-category={chip.category}
               >
                 <span className="ct-chip-cat">
-                  {copy.toolbar.filterCategory[chip.category]}
+                  {categoryName(chip.category)}
                 </span>
                 <span className="ct-chip-value">{label}</span>
                 <button

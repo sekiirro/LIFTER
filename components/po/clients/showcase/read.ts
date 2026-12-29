@@ -6,6 +6,7 @@ import {
 import { CLIENTS_PAGE_SIZE } from '../../../../lib/client-directory/table-columns';
 import { toRequestFilters } from '../../../../lib/client-directory/table-filters';
 import type { ListOptions, ListStart } from '../Directory';
+import { goneFrom, pageFor } from '../back';
 import { COACHES, GYMS, PACKS, type GymKey } from './people';
 import type { Reader, Scene } from './scenes';
 import {
@@ -62,9 +63,11 @@ export function readList(
   let start: ListStart | null = null;
   if (scene !== 'failed') {
     const all = answer(gyms, q, done),
-      place = placeOf(all, q.sort.field, null, () => undefined),
+      place = placeOf(all, q.sort.field, address.at ?? null, () =>
+        address.at ? findPerson(gyms, address.at, done) : undefined,
+      ),
       cursors = [null, ...place.cursors],
-      at = Math.min(address.page, cursors.length - 1),
+      at = pageFor(address, place, cursors.length),
       page = pageOf(all, {
         ...q,
         page: { limit: CLIENTS_PAGE_SIZE, cursor: cursors[at]! },
@@ -73,6 +76,7 @@ export function readList(
       rows: page.rows,
       page: at,
       total: place.total,
+      gone: goneFrom(address, place, ws?.id ?? null),
       cursors,
       counts: cursors.map((_, i) =>
         Math.min(CLIENTS_PAGE_SIZE, place.total - i * CLIENTS_PAGE_SIZE),

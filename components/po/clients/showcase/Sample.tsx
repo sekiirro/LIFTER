@@ -42,6 +42,7 @@ export function samplePort(reader: Reader, scene: Scene): ListPort {
     await wait(scene === 'slow' ? 2500 : 140);
   };
   return {
+    can: { reassign: reader === 'po', data: reader === 'po' },
     page: async (input) => {
       const q = input as Asked;
       await late('page', q);
@@ -174,15 +175,15 @@ export function Sample({
     const a = (e.target as Element).closest?.('a'),
       href = a?.getAttribute('href');
     if (!href?.startsWith('/') || href.startsWith('/showcase')) return;
-    if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey)
-      return;
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    /* Next's own link would leave the sample; a link that does more than lead somewhere pushes for itself. */
     e.preventDefault();
-    router.push(href);
+    if (!a!.closest('.ct-po .ct-name, .cx-back')) router.push(href);
   };
   const Shell = reader === 'po' ? DeckShell : OwnerDeck;
   return (
     <AppRouterContext.Provider value={router}>
-      <div onClickCapture={undefined} onClick={inside} className="contents">
+      <div onClickCapture={inside} className="contents">
         <Shell boot={boot} port={port} base={base}>
           <ListPortContext value={asks}>
             <div className="contents" data-sample-path={path}>
