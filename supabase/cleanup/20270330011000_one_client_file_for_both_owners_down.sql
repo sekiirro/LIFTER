@@ -1,4 +1,4 @@
--- Undo of 20270330006000. The page must be the one before it.
+-- Undo of 20270330011000. The page must be the one before it.
 begin;
 drop function if exists public.owner_client_answers(uuid, uuid, uuid[]);
 drop function if exists public.owner_client_readings(uuid, uuid, date, date);
@@ -130,5 +130,5 @@ begin
 end $function$;
 drop function if exists app_private.client_terms_from(uuid, jsonb, integer, integer);
 drop function if exists app_private.client_term_facts(uuid, uuid, date, jsonb);
-delete from supabase_migrations.schema_migrations where version = '20270330006000';
+delete from supabase_migrations.schema_migrations where version = '20270330011000';
 commit;
