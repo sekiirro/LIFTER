@@ -451,6 +451,7 @@ export function openLive(
   const own = ownOf(userId, data.own, (v) => lab.showMine(v));
 
   let asked = false;
+  let mine: { from: unknown; text: string; key: string } | null = null;
   const live: Live = {
     who: userId,
     own,
@@ -509,9 +510,17 @@ export function openLive(
       };
     },
     keepMine() {
-      if (!stillHere()) return;
-      const s = lab.get(),
-        id = `p-${Date.now()}`;
+      const s = lab.get();
+      if (s.copying || !stillHere()) return;
+      const text = write(
+        { ...s.program, days: s.program.days.map((d) => copyDay(d)) },
+        speaks(s.planId),
+      );
+      /* An answer that was lost on the way: the same press again must not make a second plan. */
+      if (mine?.from !== s.program)
+        mine = { from: s.program, text, key: crypto.randomUUID() };
+      lab.set({ copying: true });
+      const id = `p-${Date.now()}`;
       tongues.set(id, speaks(s.planId));
       void createWorkoutLabPlan({
         workspaceId,
@@ -521,22 +530,11 @@ export function openLive(
             0,
             120,
           ),
-        document: JSON.parse(
-          write(
-            { ...s.program, days: s.program.days.map((d) => copyDay(d)) },
-            speaks(s.planId),
-          ),
-        ),
-        key: crypto.randomUUID(),
+        document: JSON.parse(mine.text),
+        key: mine.key,
       })
         .then((r) => {
-          if (r.status !== 'ok' || !r.planId)
-            return lab.say(
-              lab.t(
-                'النسخة ماتعملتش. جرّب تاني',
-                'The copy could not be made. Try again',
-              ),
-            );
+          if (r.status !== 'ok' || !r.planId) throw new Error(r.status);
           const url = new URL(window.location.href);
           url.searchParams.set('plan', r.planId);
           /* Only now: until there is a copy, what waits here is the only one. */
@@ -544,14 +542,15 @@ export function openLive(
           window.removeEventListener('beforeunload', leave);
           window.location.assign(url);
         })
-        .catch(() =>
+        .catch(() => {
+          lab.set({ copying: false });
           lab.say(
             lab.t(
               'النسخة ماتعملتش. جرّب تاني',
               'The copy could not be made. Try again',
             ),
-          ),
-        );
+          );
+        });
     },
     openNewest() {
       keep(lab.get().planId, null);

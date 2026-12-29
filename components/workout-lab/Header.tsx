@@ -35,6 +35,7 @@ import { changesOf, wholeChanges } from './changed';
 import type { Client } from './client';
 import { capture } from './motion';
 import { planEntries } from './plans';
+import { useBehind } from './Elsewhere';
 import { exercise, useLab, useLabStore, type Lab } from './store';
 import {
   saveTemplate,
@@ -260,6 +261,8 @@ function Publish({ short }: { short?: boolean }) {
     ) + wholeChanges(name, program, versions).length;
   const list = gates(lab);
   const hard = list.filter((g) => g.hard);
+  const late = useBehind();
+  const behind = late !== null && late === lab.get().planId;
   const live = versions[0]?.v;
   if (review) return null;
   if (!n && live)
@@ -287,7 +290,9 @@ function Publish({ short }: { short?: boolean }) {
         trigger={
           <button type="button" className="ec-publish" data-stopped="">
             {short
-              ? t('لسه ناقصة', 'Not ready')
+              ? behind
+                ? t('اختار الأول', 'Choose first')
+                : t('لسه ناقصة', 'Not ready')
               : hard.length === 1
                 ? hard[0]!.text
                 : t(

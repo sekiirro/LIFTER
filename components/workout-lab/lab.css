@@ -3496,7 +3496,8 @@ html[data-ec-morph]::view-transition-new(root) {
 }
 .ec-ph-name {
   display: grid;
-  grid-template-columns: 40px auto minmax(0, 1fr);
+  /* The space is a column of its own: a note in the other language would carry its padding to the far side. */
+  grid-template-columns: 40px auto 10px minmax(0, 1fr);
   align-items: baseline;
   inline-size: 100%;
   min-block-size: 30px;
@@ -3521,7 +3522,7 @@ html[data-ec-morph]::view-transition-new(root) {
 }
 .ec-ph-name span {
   overflow: hidden;
-  padding-inline-start: 10px;
+  grid-column: 4;
   color: var(--soft);
   font: var(--t-small);
   text-align: -webkit-match-parent;

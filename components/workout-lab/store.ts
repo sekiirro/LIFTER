@@ -152,6 +152,8 @@ export type State = {
   save: SaveState;
   /** False when what is not saved could not be kept on this device either. */
   kept?: boolean;
+  /** Work left behind is being made a plan of its own. */
+  copying?: boolean;
   publishing: 'no' | 'busy' | 'done';
   settings: Settings;
   /** What the coach set for the panels. Remembered on this device, for the coach and not for the client. */

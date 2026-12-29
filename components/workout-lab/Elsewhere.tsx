@@ -27,6 +27,7 @@ export function Elsewhere() {
   const here = useLab((s) => s.planId === id);
   const other = useLab((s) => s.shelf.find((p) => p.id === id)?.name ?? '');
   const kept = useLab((s) => s.kept !== false);
+  const copying = useLab((s) => Boolean(s.copying));
   const [sure, setSure] = useState(false);
   const own = whose(lab);
   useEffect(() => {
@@ -90,13 +91,15 @@ export function Elsewhere() {
           <button
             type="button"
             className="ec-go"
+            aria-disabled={copying || undefined}
             onClick={() => lab.live()?.keepMine()}
           >
-            {own.keep}
+            {copying ? t('بتتحفظ…', 'Keeping it…') : own.keep}
           </button>
           <button
             type="button"
             className="ec-text"
+            disabled={copying}
             data-sure={sure ? '' : undefined}
             onClick={() => (sure ? lab.live()?.openNewest() : setSure(true))}
           >

@@ -109,7 +109,7 @@ import {
   undoStep,
   usePlanEntries,
 } from './Header';
-import { Elsewhere } from './Elsewhere';
+import { Elsewhere, useBehind } from './Elsewhere';
 import { DayMarks, Marks } from './Marks';
 import { capture, MOVE, reduced } from './motion';
 import { WeekMarks } from './Muscles';
@@ -1551,6 +1551,7 @@ export function Phone({
     name = useLab((s) => s.name),
     versions = useLab((s) => s.versions.length),
     save = useLab((s) => s.save),
+    behind = useBehind(),
     ask = useLab((s) => s.ask),
     naming = useLab((s) => s.naming),
     waits = useLab((s) => (s.template ? unsaved(s) : 0));
@@ -1711,7 +1712,7 @@ export function Phone({
                 ? t('، بيتحفظ', ', saving')
                 : save === 'failed'
                   ? t('، لسه ما اتحفظش', ', not saved yet')
-                  : save === 'stale'
+                  : save === 'stale' && !behind
                     ? template
                       ? t('، اتعدل من مكان تاني', ', changed somewhere else')
                       : t('، اتعدلت من مكان تاني', ', changed somewhere else')
