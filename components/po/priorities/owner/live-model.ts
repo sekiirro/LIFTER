@@ -7,6 +7,7 @@ import { parseLook } from '../../../../lib/platform-owner/look';
 import type { Locale } from '../../../../lib/design/preferences';
 import {
   DAY,
+  rowOf,
   type Hands,
   type Item,
   type LastDay,
