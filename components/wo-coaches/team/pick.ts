@@ -22,19 +22,20 @@ export function useSeats() {
     () => KINDS.find((k) => k === d.q('kind')) ?? 'all',
   );
   /** Where the words come from: the side of the coach one went to, or from below for another kind of work. */
-  const [move, setMove] = useState<[x: number, y: number]>([0, 0]);
+  const [move, setMove] = useState<[x: number, y: number] | null>([0, 0]);
   const at = Math.max(
     0,
     seats.findIndex((s) => s.c.id === id),
   );
   const say = (c: string, k: Kind | 'all') =>
     d.go('team', { coach: c, kind: k === 'all' ? undefined : k }, true);
-  const choose = (c: string) => {
+  const choose = (c: string, letter?: boolean) => {
     const to = seats.findIndex((s) => s.c.id === c);
     if (to === at) return;
     /* The kind of work stays while the next coach has any of it; an empty answer is never what one asked for. */
     const k = seats[to]!.items.some((i) => i.kind === kind) ? kind : 'all';
-    setMove([Math.sign(to - at) * (d.ar ? -1 : 1), 0]);
+    /* By letter there is nothing to follow with the eye: it is just the next one. */
+    setMove(letter ? null : [Math.sign(to - at) * (d.ar ? -1 : 1), 0]);
     set(c);
     setKind(k);
     say(c, k);
@@ -48,13 +49,13 @@ export function useSeats() {
   useKeys(d.t.team, {
     KeyJ: [
       d.ar ? 'المدرب اللي بعده' : 'Next coach',
-      () => seats.length && choose(seats[(at + 1) % seats.length]!.c.id),
+      () => seats.length && choose(seats[(at + 1) % seats.length]!.c.id, true),
     ],
     KeyK: [
       d.ar ? 'المدرب اللي قبله' : 'Previous coach',
       () =>
         seats.length &&
-        choose(seats[(at + seats.length - 1) % seats.length]!.c.id),
+        choose(seats[(at + seats.length - 1) % seats.length]!.c.id, true),
     ],
   });
   return { d, seats, on: seats[at], choose, kind, filter, move };

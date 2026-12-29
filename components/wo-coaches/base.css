@@ -135,8 +135,10 @@
     background-color var(--gym-quick) var(--gym-ease),
     scale var(--gym-quick) var(--gym-ease);
 }
-.ec-do:hover {
-  background: var(--tint-fill-hover);
+@media (hover: hover) and (pointer: fine) {
+  .ec-do:hover {
+    background: var(--tint-fill-hover);
+  }
 }
 .ec :is(.ec-do, .ec-chip):active {
   scale: 0.97;
@@ -151,8 +153,10 @@
   color: var(--label);
   font: var(--t-link);
 }
-.ec-chip:hover {
-  background: color-mix(in srgb, var(--label) 11%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .ec-chip:hover {
+    background: color-mix(in srgb, var(--label) 11%, transparent);
+  }
 }
 .ec-link {
   position: relative;
@@ -165,9 +169,11 @@
   inset: -8px;
   content: '';
 }
-.ec-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@media (hover: hover) and (pointer: fine) {
+  .ec-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }
 .ec-face {
   display: block;
@@ -198,6 +204,28 @@
   }
 }
 
+.ec
+  :is(
+    .tl li button,
+    .tl-kinds button,
+    .la-lane li > div > button,
+    .la-heads button,
+    .lb-rows button,
+    .lo li button
+  ) {
+  transition: scale 140ms var(--gym-ease);
+}
+.ec
+  :is(
+    .tl li button,
+    .tl-kinds button,
+    .la-lane li > div > button,
+    .la-heads button,
+    .lb-rows button,
+    .lo li button
+  ):active {
+  scale: 0.985;
+}
 .ec-empty {
   display: grid;
   justify-items: start;

@@ -67,12 +67,13 @@ export function LineUp({ groups }: { groups?: boolean }) {
         data-groups={groups || undefined}
         data-calm={!on.items.length || undefined}
         data-enter={enter || undefined}
+        data-quick={!move || undefined}
         data-many={seats.length > 5 || undefined}
         style={
           {
             '--seats': seats.length,
-            '--dx': `${move[0] * 26}px`,
-            '--dy': `${move[1] * 12}px`,
+            '--dx': `${(move?.[0] ?? 0) * 26}px`,
+            '--dy': `${(move?.[1] ?? 0) * 12}px`,
           } as CSSProperties
         }
       >

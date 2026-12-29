@@ -83,7 +83,9 @@ export function Lanes() {
     const mine = lane(i.coach).filter((x) => x !== i && waits(x));
     return mine.find((x) => x.hours <= i.hours) ?? mine[0];
   };
-  const toggle = (i: Item, force?: boolean) => {
+  const [quick, setQuick] = useState(false);
+  const toggle = (i: Item, force?: boolean, letter?: boolean) => {
+    setQuick(!!letter);
     const shut = !force && read[i.coach] === i.id;
     setRead((r) => {
       const to = { ...r, [i.coach]: i.id };
@@ -97,7 +99,7 @@ export function Lanes() {
     const list = lane(shown).filter((i) => waits(i) && hit(i));
     const at = list.findIndex((i) => i.id === read[shown]);
     const to = list[Math.max(0, Math.min(list.length - 1, at + by))];
-    if (to) toggle(to, true);
+    if (to) toggle(to, true, true);
   };
   useKeys(t.follow, {
     KeyJ: [t.nextOne, () => step(1)],
@@ -244,6 +246,7 @@ export function Lanes() {
               read={read[id]}
               shown={view === id}
               last={!!on && on.id === read[id]}
+              quick={quick}
               press={press}
               after={after}
               next={nextOf}
@@ -289,6 +292,7 @@ function Lane({
   read,
   shown,
   last,
+  quick,
   press,
   after,
   next,
@@ -303,6 +307,7 @@ function Lane({
   read?: string;
   shown: boolean;
   last: boolean;
+  quick: boolean;
   press: (i: Item, force?: boolean) => void;
   after: (i: Item) => void;
   next: (i: Item) => Item | undefined;
@@ -310,6 +315,9 @@ function Lane({
   const d = useDesk();
   const { t, l } = d;
   const line = rows.find((i) => !isLate(i));
+  /* Once the open one is answered, the one after it is made ready: marked, not opened. */
+  const open = rows.find((i) => i.id === read);
+  const soon = open && d.acts[open.id] === 'done' ? next(open) : undefined;
   const el = useRef<HTMLElement>(null);
   /* What opened stays where one pressed; only if its end would be out of sight does the page move, once. */
   useEffect(() => {
@@ -357,6 +365,8 @@ function Lane({
                 l={l}
                 lit={lit}
                 last={lit && last}
+                soon={i === soon}
+                quick={lit && quick}
                 done={d.acts[i.id] === 'done'}
                 line={i === line && rows[0] !== line}
                 part={i.hours / max}
@@ -394,6 +404,8 @@ const Row = memo(function Row({
   l,
   lit,
   last,
+  soon,
+  quick,
   done,
   line,
   part,
@@ -406,6 +418,8 @@ const Row = memo(function Row({
   l: string;
   lit: boolean;
   last: boolean;
+  soon: boolean;
+  quick: boolean;
   done: boolean;
   line: boolean;
   part: number;
@@ -413,13 +427,15 @@ const Row = memo(function Row({
   press: (i: Item, force?: boolean) => void;
   after: (i: Item) => void;
 }) {
-  const settle = useSettle();
+  const calm = useSettle();
+  const settle = quick ? { duration: 0 } : calm;
   return (
     <motion.li
       data-item={i.id}
       data-lit={lit || undefined}
       data-last={last || undefined}
       data-late={isLate(i) || undefined}
+      data-soon={soon || undefined}
       initial={FOLD}
       animate={OPEN}
       exit={FOLD}

@@ -65,9 +65,11 @@
   aspect-ratio: auto;
   border-radius: 45% 45% 0 0;
 }
-.tl-people button:hover .ptr-pk {
-  scale: 0.96;
-  opacity: 0.86;
+@media (hover: hover) and (pointer: fine) {
+  .tl-people button:hover .ptr-pk {
+    scale: 0.96;
+    opacity: 0.86;
+  }
 }
 .tl-people button[aria-pressed='true'] .ptr-pk {
   scale: 1.04;
@@ -172,8 +174,10 @@
   border-radius: inherit;
   background: var(--gym-wash-strong);
 }
-.tl-kinds button:not([aria-pressed='true']):hover {
-  background: var(--quiet);
+@media (hover: hover) and (pointer: fine) {
+  .tl-kinds button:not([aria-pressed='true']):hover {
+    background: var(--quiet);
+  }
 }
 .tl-kinds small {
   display: block;
@@ -223,8 +227,10 @@
   padding: 6px 14px;
   border-radius: var(--radius-2xl);
 }
-.tl li button:hover {
-  background: var(--quiet);
+@media (hover: hover) and (pointer: fine) {
+  .tl li button:hover {
+    background: var(--quiet);
+  }
 }
 .tl li strong {
   color: var(--soft);
@@ -301,6 +307,11 @@
 }
 .tl-people button:active .ptr-pk {
   scale: 1.01;
+}
+/* Asked for by letter: there at once. */
+.tl[data-quick] :is(.tl-say *, li, li button)::before,
+.tl[data-quick] :is(.tl-say *, li) {
+  animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .tl *,

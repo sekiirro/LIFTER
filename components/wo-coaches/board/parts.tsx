@@ -16,6 +16,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 import type { Month, Rule } from '../data';
@@ -138,12 +139,14 @@ export function Rail({
   pick,
   hover,
   month,
+  way,
 }: {
   rows: Row[];
   on?: string;
   pick: (r: Row, el?: HTMLElement) => void;
   hover: (key: string | null) => void;
   month: string;
+  way: number;
 }) {
   const { t } = useDesk();
   const box = useRef<HTMLDivElement>(null);
@@ -202,6 +205,7 @@ export function Rail({
       <div
         ref={box}
         className="lb-scroll"
+        style={{ '--way': `${way * 22}px` } as CSSProperties}
         data-up={more[0] || undefined}
         data-down={more[1] || undefined}
         onScroll={read}

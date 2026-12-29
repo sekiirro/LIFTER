@@ -28,6 +28,8 @@ export function useMonths() {
   const d = useDesk();
   const { months } = d.world;
   const [id, setId] = useState(() => d.q('month') ?? months[0]!.month);
+  /** Older or newer than the month one came from: the order arrives from that side. */
+  const [way, setWay] = useState(0);
   const on = months.find((m) => m.month === id) ?? months[0]!;
   const rows = rowsOf(on);
   const [who, setWho] = useState<string | null>(() => {
@@ -53,7 +55,9 @@ export function useMonths() {
     /** Index in the whole order, -1: nobody, the podium stands. */
     at,
     concept: d.q('concept') === 'weight',
+    way,
     month: (m: string) => {
+      setWay(Math.sign(m.localeCompare(on.month)));
       setId(m);
       setWho(null);
       say(m);

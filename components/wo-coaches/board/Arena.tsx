@@ -36,14 +36,17 @@ export function Arena() {
   /** How often the person in the middle was pressed again: a tie is then shown once more. */
   const [turn, setTurn] = useState(0);
   const weight = concept && chapter === 'weight' && !!me?.name;
-  const step = (by: number) => {
+  /* Letters are pressed many times in a row: what they ask for is simply there. */
+  const [quick, setQuick] = useState(false);
+  const step = (by: number, letter?: boolean) => {
+    setQuick(!!letter);
     const to =
       rows[at < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, at + by))];
     if (to) pick(to);
   };
   useKeys(t.board, {
-    KeyJ: [t.upNext, () => step(1)],
-    KeyK: [t.before, () => step(-1)],
+    KeyJ: [t.upNext, () => step(1, true)],
+    KeyK: [t.before, () => step(-1, true)],
   });
   const back = useRef<string | null>(null);
   const left = useRef<HTMLDivElement>(null);
@@ -63,6 +66,7 @@ export function Arena() {
     left.current!.getBoundingClientRect().top > -60;
   const choose = (row: Row, el?: HTMLElement) => {
     stop();
+    setQuick(false);
     const face = el?.querySelector('.bp, .pl') ?? el?.querySelector('b');
     if (face && canFly() && !rows.slice(0, 3).includes(row))
       trip.current = { key: row.key, a: face.getBoundingClientRect() };
@@ -70,6 +74,7 @@ export function Arena() {
   };
   const home = () => {
     stop();
+    setQuick(false);
     back.current = me?.key ?? null;
     const body = me && at > 2 ? stageBody(room.current!, me.key) : null;
     if (body && canFly()) {
@@ -159,6 +164,7 @@ export function Arena() {
             weight={weight}
             glad={glad}
             turn={turn}
+            quick={quick}
             again={() => setTurn((x) => x + 1)}
             setGlad={setGlad}
             pick={choose}
@@ -254,6 +260,7 @@ export function Arena() {
             pick={choose}
             hover={setGlad}
             month={on.id}
+            way={s.way * (d.ar ? -1 : 1)}
           />
         ) : null}
       </div>
@@ -328,6 +335,7 @@ function Floor({
   weight,
   glad,
   turn,
+  quick,
   again,
   setGlad,
   pick,
@@ -339,13 +347,15 @@ function Floor({
   weight: boolean;
   glad: string | null;
   turn: number;
+  quick: boolean;
   again: () => void;
   setGlad: (k: string | null) => void;
   pick: (r: Row) => void;
   children: React.ReactNode;
 }) {
   const { t, ar, drawn } = useDesk();
-  const settle = useSettle();
+  const calm = useSettle();
+  const settle = quick ? { duration: 0 } : calm;
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<[number, number] | null>(null);
   useLayoutEffect(() => {
@@ -360,9 +370,10 @@ function Floor({
   const [month, setMonth] = useState(id);
   const [won, setWon] = useState(!fresh);
   if (id !== month) {
+    /* The ceremony belongs to coming in. Another month simply changes places with this one. */
     setMonth(id);
-    setFresh(!seen.has(id));
-    setWon(seen.has(id));
+    setFresh(false);
+    setWon(true);
   }
   /* The entrance is over the moment somebody is pressed. */
   if (fresh && at >= 0) {
@@ -453,14 +464,21 @@ function Floor({
                   /* Whoever leaves goes first, so nobody walks through anybody. */
                   transition: {
                     ...settle,
-                    delay: still ? 0 : fresh && at < 0 ? order : 0.05,
+                    delay: still
+                      ? 0
+                      : fresh && at < 0
+                        ? order
+                        : /* The first place comes back once the third has crossed the middle. */
+                          part === 'podium' && row === rows[0]
+                          ? 0.16
+                          : 0.05,
                   },
                 }}
                 exit={{
                   y: h + bw * 1.3,
                   transition: {
-                    duration: still ? 0 : 0.17,
-                    ease: [0.4, 0, 1, 1],
+                    duration: still ? 0 : 0.23,
+                    ease: [0.32, 0.72, 0, 1],
                   },
                 }}
               >

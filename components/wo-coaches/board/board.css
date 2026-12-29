@@ -131,11 +131,15 @@
 .ar-one[data-lit] .ar-block::before {
   background: var(--gym-lit);
 }
-.ar-one > button:hover .ar-block {
-  background: color-mix(in srgb, var(--label) 13%, var(--card));
+@media (hover: hover) and (pointer: fine) {
+  .ar-one > button:hover .ar-block {
+    background: color-mix(in srgb, var(--label) 13%, var(--card));
+  }
 }
-.ar-one[data-lit] > button:hover .ar-block {
-  background: var(--gym-mid);
+@media (hover: hover) and (pointer: fine) {
+  .ar-one[data-lit] > button:hover .ar-block {
+    background: var(--gym-mid);
+  }
 }
 .ar-block strong {
   min-block-size: 76px;
@@ -194,8 +198,10 @@
   background: color-mix(in srgb, var(--label) 10%, var(--card));
   font: var(--t-link);
 }
-.ar-bar button:hover {
-  background: color-mix(in srgb, var(--label) 16%, var(--card));
+@media (hover: hover) and (pointer: fine) {
+  .ar-bar button:hover {
+    background: color-mix(in srgb, var(--label) 16%, var(--card));
+  }
 }
 .ar-back {
   padding-inline: 12px 18px;
@@ -392,6 +398,21 @@
 }
 .lb-scroll[data-down] {
   --down: 64px;
+}
+@keyframes lb-month {
+  from {
+    opacity: 0.15;
+    transform: translateX(var(--way));
+  }
+}
+/* Another month comes from its own side of the line of months, as a whole: nobody is followed from one to the other. */
+.lb-rows {
+  animation: lb-month 260ms var(--gym-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lb-rows {
+    animation: none;
+  }
 }
 .lb-rows li {
   position: relative;

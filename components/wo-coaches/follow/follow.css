@@ -44,10 +44,13 @@
 .la-ratio > i > i {
   display: block;
   block-size: 100%;
-  inline-size: calc(var(--p) * 100%);
-  margin-inline-start: auto;
+  border-radius: 6px;
   background: var(--gym-data);
-  transition: inline-size var(--gym-move) var(--gym-settle);
+  transform: translateX(calc((1 - var(--p)) * 100%));
+  transition: transform var(--gym-move) var(--gym-settle);
+}
+.la-ratio > i:dir(rtl) > i {
+  transform: translateX(calc((var(--p) - 1) * 100%));
 }
 .la-ratio > span:last-child b {
   color: var(--gym-text);
@@ -92,7 +95,11 @@
 .la-lane li {
   scroll-margin-block: 90px 24px;
 }
+:root[data-theme='dark'] .la {
+  --open: color-mix(in srgb, var(--label) 8%, var(--card));
+}
 .la {
+  --open: color-mix(in srgb, var(--label) 4%, var(--card));
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   gap: 16px;
@@ -133,7 +140,7 @@
 }
 .la-lane li[data-lit] > div {
   border-radius: var(--radius-2xl);
-  background: color-mix(in srgb, var(--label) 8%, var(--card));
+  background: var(--open);
 }
 /* The one being worked on, when two are open. */
 .la-lane li[data-last] > div {
@@ -150,8 +157,10 @@
   padding: 5px 12px;
   border-radius: var(--radius-2xl);
 }
-.la-lane li:not([data-lit]) > div > button:hover {
-  background: var(--quiet);
+@media (hover: hover) and (pointer: fine) {
+  .la-lane li:not([data-lit]) > div > button:hover {
+    background: var(--quiet);
+  }
 }
 /* The wait as a length under its own age, on one scale for all the lanes: a backlog has a shape, and no name has anything
    behind it. */
@@ -166,11 +175,23 @@
 .la-lane li[data-late] strong > i {
   background: var(--gym-data);
 }
+.la-lane li > div > button {
+  background: transparent;
+}
+.la-lane li[data-soon] > div > button {
+  background: var(--gym-wash);
+  transition:
+    background-color 240ms var(--gym-ease) 180ms,
+    scale 140ms var(--gym-ease);
+}
 .la-lane li > div > button > span {
   display: grid;
   justify-items: start;
   min-inline-size: 0;
   font: var(--t-body);
+}
+.la-lane li[data-lit] > div > button {
+  padding-block: 12px 6px;
 }
 .la-lane li[data-lit] > div > button > span {
   font: var(--t-h);
@@ -305,7 +326,7 @@
     inset-inline-end: 0;
     inline-size: 64%;
     border-radius: var(--radius-2xl);
-    background: color-mix(in srgb, var(--label) 8%, var(--card));
+    background: var(--open);
   }
   .la[data-one] .la-past ul {
     min-block-size: 0;
@@ -355,8 +376,10 @@
   inline-size: 36px;
   block-size: 36px;
 }
-.la-heads[data-many] button:hover {
-  background: var(--quiet);
+@media (hover: hover) and (pointer: fine) {
+  .la-heads[data-many] button:hover {
+    background: var(--quiet);
+  }
 }
 .la-heads button[data-late] > span {
   color: var(--gym-text);
