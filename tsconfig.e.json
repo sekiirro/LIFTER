@@ -1,0 +1,1 @@
+{ "extends": "./tsconfig.json", "include": ["next-env.d.ts", "components/wo-coaches/**/*", "app/(dev)/showcase/wo-coaches/**/*", "types/**/*.d.ts", "*.d.ts"], "compilerOptions": { "noEmit": true, "incremental": false } }

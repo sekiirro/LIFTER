@@ -1,0 +1,257 @@
+/** Invented people and work for the three pages (W02-E-team). One set, so Team, Follow-ups and the ranking agree. */
+import { cast, figureFor, type Figure } from '../po/people/figure';
+
+export const CASES = [
+  'busy',
+  'equal',
+  'swapped',
+  'quiet',
+  'first',
+  'twin',
+] as const;
+export type Case = (typeof CASES)[number];
+export type Kind = 'checkin' | 'plan' | 'swap';
+export type Item = {
+  id: string;
+  coach: string;
+  name: string;
+  handle?: string;
+  kind: Kind;
+  /** Hours since it started to wait. */
+  hours: number;
+};
+export type Coach = {
+  id: string;
+  name: string;
+  figure: Figure;
+  clients: number;
+};
+/** Why a place is ahead of the next one. */
+export type Rule = 'score' | 'adherence' | 'date' | 'registration' | 'kept';
+/** `name` null: the place stays in the order, without a number and without a word about why. */
+export type Place = { key: string; name: string | null; rule?: Rule };
+export type Why = 'checkin' | 'weight' | 'goal' | 'days' | 'frozen' | 'overdue';
+export type Month = {
+  id: string;
+  /** YYYY-MM */
+  month: string;
+  places: Place[];
+  out: { why: Why; count: number }[];
+  /** Not shown here, whatever the reason. */
+  hidden: number;
+};
+export type World = {
+  coaches: Coach[];
+  items: Item[];
+  /** Sent to nobody yet: the client's turn, before the deadline. */
+  unsent: number;
+  months: Month[];
+};
+
+export const NOW = Date.parse('2026-12-29T10:20:00+02:00');
+export const daysOf = (i: { hours: number }) => Math.floor(i.hours / 24);
+export const isLate = (i: { hours: number }) => i.hours > 24;
+
+const DRAWN = cast(22, [], 0);
+const LOOK: Record<string, Figure> = {
+  'Karim Mahmoud': DRAWN[0]!,
+  'Yasmin Ali': DRAWN[1]!,
+  'Salma Ibrahim': DRAWN[4]!,
+  'Mohamed Abdelrahman El-Shenawy': DRAWN[11]!,
+};
+const coach = (id: string, name: string, clients: number, i: number): Coach => ({
+  id,
+  name,
+  clients,
+  figure: LOOK[name] ?? figureFor(`wo-${name}`, i),
+});
+
+const POOL =
+  'عبدالله محمود عبدالعزيز الجندي|Tarek Mansour|حبيبة طارق|Omar Samy|Nour Hassan|أحمد محمود السيد|Hana Refaat|نور أحمد عبد الله|سلمى عادل|Hassan Fathy|Dina Ashraf|شريف نبيل|مريم فؤاد|Laila Mostafa|فريدة كمال|Ziad Ashraf|يوسف حسن إبراهيم|Omar Khaled|منى سامي|Aya Mostafa|كريم مصطفى|Nada Sherif|أحمد فؤاد|Youssef Gamal|عبدالرحمن محمد عبدالفتاح الشرقاوي|Laila Mahmoud|ندى رمضان|Karim Adel|هدى عبد الحميد|Mona Lotfy|م|Farida Amin|عمر شوقي|Rana Tamer|مصطفى حسين|Seif El-Din Osama|بسمة علاء|Malak Sherif|محمود رضا|Jana Hany|إسلام فتحي|Heba Saad|رامي عزت|Nourhan Khaled|آية جمال|Sherif Wael|دينا مجدي|Ahmed Tamer|ياسر لطفي|Menna Emad|خالد منصور|Salma Hisham|هاجر أيمن|Adham Nasser|ليلى شاكر|Mazen Fouad|سارة ممدوح|Hussein Ali|ريم حاتم|Amr Diaa|شيماء عادل|Yara Samir|طارق زكي|Lina Farouk|حسام بدر'.split(
+    '|',
+  );
+/** `c` check-in, `p` plan, `s` food swap, then days, or hours with `h`. */
+function work(list: Record<string, string>): Item[] {
+  let n = 0;
+  const all = Object.entries(list).flatMap(([who, text]) =>
+    text.split(' ').map((x): Item => {
+      const k = x[0] as 'c' | 'p' | 's';
+      const hour = x.endsWith('h');
+      const v = Number(x.slice(1).replace('h', ''));
+      const i = n++;
+      return {
+        id: `w${i}`,
+        coach: who,
+        name: POOL[i % POOL.length]!,
+        kind: ({ c: 'checkin', p: 'plan', s: 'swap' } as const)[k],
+        hours: hour ? v : v * 24 + 3 + ((i * 7) % 17),
+      };
+    }),
+  );
+  /* Two people with one name: their user names tell them apart. */
+  const own = all.filter((x) => x.kind === 'checkin');
+  if (own.length > 12) {
+    Object.assign(own[5]!, { name: 'Mariam Adel', handle: '@mariam.elsayed_2027' });
+    Object.assign(own[own.length - 9]!, { name: 'Mariam Adel', handle: '@mariam_adel' });
+  }
+  return all;
+}
+
+const NAMES =
+  'mona.lifts|youssef_h|nour.k|mariam.elsayed_2027|tarek90|hana.m|karim.fit|laila.s|omar.hassan|farida_a|salma_runs|dina.w|ziad.ash|aya_m|seif.osama|malak.sh|rana.t|jana.h|heba_saad|adham.n|lina.f|amr.diaa|yara.s|mazen'.split(
+    '|',
+  );
+function month(
+  id: string,
+  order: readonly (number | null)[],
+  rules: Record<number, Rule>,
+  out: Month['out'],
+  hidden: number,
+): Month {
+  return {
+    id: `m${id}`,
+    month: id,
+    /* A key that belongs to this month only: it says nothing about the same person in another one. */
+    places: order.map((n, i) => ({
+      key: `${id}-${i}`,
+      name: n === null ? null : NAMES[n]!,
+      ...(i < order.length - 1 ? { rule: rules[i] ?? 'score' } : {}),
+    })),
+    out,
+    hidden,
+  };
+}
+const span = (a: number, b: number) =>
+  Array.from({ length: b - a }, (_, i) => a + i);
+const NOV = month(
+  '2026-11',
+  [0, 2, 1, 4, 3, 5, null, 6, 7, 8, 9],
+  { 3: 'date' },
+  [
+    { why: 'checkin', count: 3 },
+    { why: 'days', count: 2 },
+    { why: 'goal', count: 1 },
+  ],
+  2,
+);
+const HISTORY = [
+  NOV,
+  month(
+    '2026-10',
+    [1, 0, 6, 2, 10, 4, 11, 3, 5],
+    { 1: 'adherence' },
+    [
+      { why: 'checkin', count: 4 },
+      { why: 'weight', count: 2 },
+    ],
+    1,
+  ),
+  month(
+    '2026-09',
+    [10, 1, 4, 0, 11, 7, 2],
+    { 2: 'registration' },
+    [{ why: 'checkin', count: 5 }],
+    1,
+  ),
+  month('2026-07', [4, 10, 1, 7], {}, [{ why: 'days', count: 3 }], 0),
+];
+const TEAM = [
+  coach('karim', 'Karim Mahmoud', 374, 0),
+  coach('yasmin', 'Yasmin Ali', 318, 1),
+  coach('mohamed', 'Mohamed Abdelrahman El-Shenawy', 257, 2),
+  coach('salma', 'Salma Ibrahim', 246, 3),
+];
+
+export function worldOf(kind: Case, small = false): World {
+  if (small || kind === 'quiet')
+    return {
+      coaches: [
+        coach('karim', 'Karim Mahmoud', 20, 0),
+        coach('yasmin', 'Yasmin Ali', 17, 1),
+        coach('salma', 'Salma Ibrahim', 11, 3),
+      ],
+      items: kind === 'quiet' ? [] : work({ karim: 'c4 p1 c5h', yasmin: 'c1' }),
+      unsent: 6,
+      months: HISTORY.slice(1, 3),
+    };
+  if (kind === 'equal' || kind === 'swapped') {
+    const [a, b] =
+      kind === 'equal'
+        ? ['c2 c1 p1', 'c9 c1 s1']
+        : ['c9 c1 p1', 'c2 c1 s1'];
+    return {
+      coaches: [
+        coach('karim', 'Karim Mahmoud', 40, 0),
+        coach('salma', 'Salma Ibrahim', 5, 3),
+      ],
+      items: work({ karim: a!, salma: b! }),
+      unsent: 4,
+      months: HISTORY.slice(0, 2),
+    };
+  }
+  return {
+    coaches: TEAM,
+    items: work({
+      /* 24 check-ins, 5 plans, 2 swaps */
+      karim:
+        'c12 p11 c10 s10 c10 c9 c9 c8 c8 c7 p7 c7 c6 c6 c5 p5 c5 c4 c4 c4 s3 c3 c3 p3 c2 c2 c2 c1 p1 c20h c9h',
+      /* 15, 3, 1 */
+      yasmin:
+        'p7 c6 c5 s5 c5 c4 c4 c3 p3 c3 c3 c2 c2 c1 c1 p1 c21h c14h c6h',
+      /* 7, 2, 2 */
+      mohamed: 's3 c2 c2 p1 c1 c1 s1 c18h c11h p8h c4h',
+      /* 3, 1, 0 */
+      salma: 'c2 p1 c8h c3h',
+    }),
+    unsent: 112,
+    months:
+      kind === 'first'
+        ? [
+            month(
+              '2026-11',
+              [0, 2, 3],
+              { 1: 'kept' },
+              [
+                { why: 'days', count: 9 },
+                { why: 'checkin', count: 4 },
+              ],
+              1,
+            ),
+          ]
+        : [{ ...NOV, places: [...NOV.places, ...month('x', span(12, 24), {}, [], 0).places.map((p, i) => ({ ...p, key: `2026-11-x${i}`, rule: 'score' as Rule }))].map((p, i, all) => (i === all.length - 1 ? { ...p, rule: undefined } : { ...p, rule: p.rule ?? 'score' })) }, ...HISTORY.slice(1)],
+  };
+}
+
+export const KINDS: readonly Kind[] = ['checkin', 'plan', 'swap'];
+/** What one client wrote. Labels are the form's own words, so they are data and not interface text. */
+export function answersOf(i: Item, ar: boolean): { label: string; value: string }[] {
+  const n = [...i.id].reduce((a, c) => a * 31 + c.charCodeAt(0), 7);
+  const kg = (62 + (n % 41) + ((n >> 3) % 10) / 10).toFixed(1);
+  const pick = <T,>(list: readonly T[], k: number) => list[(n >> k) % list.length]!;
+  const notes = ar
+    ? [
+        'الأسبوع ده كان صعب في الشغل، فاتني تمرين الخميس وعوضته الجمعة. الركبة لسه بتوجعني شوية في السكوات، محتاج أعرف أكمل بنفس الوزن ولا أقلل.',
+        'ماشي على النظام، بس الجوع بيزيد بالليل. ممكن نحرك وجبة من الضهر؟',
+        'كله تمام، حاسس إن الوزن ثابت بقاله أسبوعين.',
+      ]
+    : [
+        'Work was heavy this week, so I missed Thursday and trained on Friday instead. My knee still hurts a little in squats. Should I keep the weight or go lower?',
+        'Following the plan, but I get hungry at night. Can we move a meal from noon?',
+        'All good. My weight has not moved for two weeks.',
+      ];
+  return ar
+    ? [
+        { label: 'الوزن', value: `${kg} كجم` },
+        { label: 'التزمت بالأكل قد إيه؟', value: pick(['كل الأيام', '5 أيام من 7', '4 أيام من 7'], 2) },
+        { label: 'اتمرنت كام مرة؟', value: pick(['4 مرات', '3 مرات', 'مرتين'], 4) },
+        { label: 'النوم', value: pick(['7 ساعات', '6 ساعات', '5 ساعات ونص'], 5) },
+        { label: 'فيه حاجة عايز تقولها للمدرب؟', value: pick(notes, 1) },
+      ]
+    : [
+        { label: 'Weight', value: `${kg} kg` },
+        { label: 'How well did you follow the food plan?', value: pick(['Every day', '5 days of 7', '4 days of 7'], 2) },
+        { label: 'How many workouts?', value: pick(['4 workouts', '3 workouts', '2 workouts'], 4) },
+        { label: 'Sleep', value: pick(['7 hours', '6 hours', '5 and a half hours'], 5) },
+        { label: 'Anything to tell your coach?', value: pick(notes, 1) },
+      ];
+}
