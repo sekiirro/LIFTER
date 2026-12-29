@@ -190,6 +190,7 @@ const f23Private = [
   'wo_priorities_feed',
   'wo_priorities_person',
   'wo_priorities_rows',
+  'unsent_checkins',
   'f23_subscription_expiry_cairo_hour_due',
   'f23_subscription_expiry_schedule_run',
   'f23_subscription_expiry_schedule_activate',

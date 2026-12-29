@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { TransactionSql } from 'postgres';
 import { afterAll, describe, expect, it } from 'vitest';
 import { sql } from './harness';
 
@@ -135,7 +136,9 @@ describe('Priorities of one gym as a board (20270330005000)', () => {
             at`select public.read_priorities_people(${gym}::uuid, 'registration:you') as v`,
         ])
           await expect(
-            tx.savepoint((inner) => ask(inner as unknown as Tx)),
+            (tx as unknown as TransactionSql).savepoint((inner) =>
+              ask(inner as unknown as Tx),
+            ),
           ).rejects.toMatchObject({ code: '42501', message: 'not_permitted' });
       });
     await inRollback(async (tx) => {
