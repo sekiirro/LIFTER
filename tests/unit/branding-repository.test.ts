@@ -2,12 +2,6 @@ import { describe, expect, it, vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createSupabaseBrandingRepository } from '../../lib/branding/repository';
 
-const fields = {
-  name: { ar: 'النخبة', en: 'Elite' },
-  bannerAlt: { ar: '', en: '' },
-  color: '#059669',
-};
-
 describe('Supabase branding repository publication result', () => {
   it('restores bilingual banner alt text and authenticated draft preview handles', async () => {
     const workspaceId = 'c671d83a-9870-41cb-82cd-1c93a0484d8d';
