@@ -37,8 +37,8 @@
 }
 /* Large white pieces are toned down in the dark; the ghost is a picture and small enough to stay as it is. */
 [data-theme='dark'] :is(.sy, .sy-part) {
-  --paper: #d3d3d7;
-  --paper-2: #b0b0b6;
+  --paper: #bebec4;
+  --paper-2: #9b9ba2;
 }
 [data-theme='dark'] .sy {
   --digit-1: color-mix(in oklab, var(--c-lit) 62%, var(--label));
@@ -47,8 +47,8 @@
 }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme='light']) :is(.sy, .sy-part) {
-    --paper: #d3d3d7;
-    --paper-2: #b0b0b6;
+    --paper: #bebec4;
+    --paper-2: #9b9ba2;
   }
   html:not([data-theme='light']) .sy {
     --digit-1: color-mix(in oklab, var(--c-lit) 62%, var(--label));

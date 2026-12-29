@@ -693,7 +693,7 @@ export function NextDoor({
 /* ---- not open to this account */
 const front = (v: number, y: number) =>
   `translate(58 ${y + 13.5 + v * 17}) scale(${1 + v * 0.08}) translate(-58 ${-(y + 13.5)})`;
-/** One drawer has a lock. The one below is the reader's, and it is already a little open. */
+/** One drawer has a lock: pulled, it comes as far as the bolt and goes back, twice. The one below is the reader's, and it is already a little open. */
 export function Drawers({ lean = false }: { lean?: boolean }) {
   const still = useReducedMotionPref();
   const out = useMotionValue(0.62);
@@ -704,11 +704,7 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
     'transform',
     (v) => `translate(0 ${3 - v * 5})`,
   );
-  const lock = useAttr<SVGGElement>(
-    shake,
-    'transform',
-    (v) => `translate(${v} 0)`,
-  );
+  const lock = useAttr<SVGGElement>(shake, 'transform', (v) => front(v, 10));
   useEffect(() => {
     if (still) return void out.jump(0.62);
     const go = animate(out, lean ? 1.15 : 0.62, {
@@ -724,7 +720,12 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
       height={116}
       name="drawers"
       onTap={() => {
-        if (!still) animate(shake, [0, 4, -4, 3, -2, 0], { duration: 0.36 });
+        if (!still)
+          animate(shake, [0, 0.36, 0, 0.26, 0], {
+            duration: 0.5,
+            times: [0, 0.2, 0.46, 0.66, 1],
+            ease: 'easeOut',
+          });
       }}
     >
       {(tint) => (

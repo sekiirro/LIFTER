@@ -86,7 +86,9 @@ export function open({ way, copy, box, hole }: Opening) {
   if (hole)
     copy.style.transformOrigin = `${hole.left + hole.width / 2 - box.left}px ${hole.top + hole.height / 2 - box.top}px`;
   const words = [
-    ...copy.querySelectorAll<HTMLElement>('.sy-stack > :not(.sy-art), .sy-top'),
+    ...copy.querySelectorAll<HTMLElement | SVGElement>(
+      '.sy-stack > :not(.sy-art), .sy-top, [data-shut], [data-shut] ~ .sy-o',
+    ),
   ];
   const strip =
     way === 'strip' ? copy.querySelector<SVGElement>(HOLE.strip) : null;
@@ -99,7 +101,7 @@ export function open({ way, copy, box, hole }: Opening) {
     for (const x of words) x.style.opacity = said;
     const p = part(t, 0.36, 1);
     copy.style.transform = `scale(${1 + 2.6 * NEAR(p)})`;
-    copy.style.opacity = String(1 - ROLL(part(p, 0.12, 0.86)));
+    copy.style.opacity = String(1 - ROLL(part(p, 0.04, 0.7)));
   };
   at(0);
   /* Building the page takes the time it takes. The movement begins with the first frame after that. */
