@@ -458,6 +458,9 @@ export function BellPanelView({
                             </span>
                             <span className="bl2">
                               <span className={`st ${row.status.tone}`}>
+                                {row.status.tone === 'urgent' ? (
+                                  <Icon n={row.status.icon} />
+                                ) : null}
                                 {row.status.label}
                               </span>
                               <span className="tx">{row.context}</span>

@@ -158,6 +158,8 @@ export type ClientsTableProps = {
   initialTrainerId?: string | null;
   /** The states a link asked for, already applied to `rows`. */
   initialStatus?: StatusFilter[];
+  /** The Package options a link asked for, already applied to `rows`. */
+  initialPackageIds?: string[];
   /** Overview links count "ending soon" over 14 days; the list keeps that window while it is open. */
   expiringHours?: number;
   rows: ClientDirectoryRow[];
@@ -1106,6 +1108,7 @@ export function ClientsTable({
   canReassignTrainer = false,
   initialTrainerId = null,
   initialStatus,
+  initialPackageIds,
   expiringHours,
   viewer = null,
   initialMine = false,
@@ -1203,6 +1206,7 @@ export function ClientsTable({
             ...EMPTY_FILTERS,
             trainerIds: initialTrainerId ? [initialTrainerId] : [],
             status: initialStatus ?? [],
+            packageIds: initialPackageIds ?? [],
           },
   );
   const [selected, setSelected] = useState<ReadonlySet<string>>(() => {

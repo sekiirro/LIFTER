@@ -13,7 +13,14 @@ export const workspaceOwner: PortalTours = {
       path: '/',
       preview: '/showcase/wo',
       name: n('Home', 'الرئيسية'),
-      keeps: ['wo-home-title', 'wo-home-insights', 'wo-home-payments'],
+      keeps: [
+        'wo-home-title',
+        'wo-home-payments',
+        'wo-home-insights',
+        'wo-home-coaches',
+        'wo-home-ending',
+        'wo-home-packages',
+      ],
     },
     {
       path: '/clients',
@@ -37,10 +44,23 @@ export const workspaceOwner: PortalTours = {
   places: {
     'wo-home-title': { name: n('The whole Home page', 'الصفحة الرئيسية كلها') },
     'wo-home-insights': {
-      name: n('Collections and packages', 'التحصيل والباقات'),
+      name: n('This month’s collections', 'تحصيلات الشهر'),
     },
     'wo-home-payments': {
-      name: n('Expiring and unpaid', 'اللي قرّب يخلص واللي عليه فلوس'),
+      name: n('What needs you', 'المطلوب منك'),
+      holdsActions: true,
+    },
+    'wo-home-coaches': {
+      name: n('With your coaches', 'عند المدربين'),
+      holdsActions: true,
+    },
+    'wo-home-ending': {
+      name: n('Ending soon', 'اشتراكات قربت تخلص'),
+      holdsActions: true,
+    },
+    'wo-home-packages': {
+      name: n('Clients by package', 'العملاء حسب الباقة'),
+      holdsActions: true,
     },
     'wo-clients-title': {
       name: n('The whole Clients page', 'صفحة العملاء كلها'),

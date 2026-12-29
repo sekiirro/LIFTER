@@ -38,7 +38,8 @@ describe('priorities view model', () => {
   });
 
   it('splits notices into ending soon and ended on the exclusive end date', () => {
-    const soon = row({ kind: 'notice', dueAt: '2026-12-13T10:00:00Z' });
+    /* Cairo's midnight: the first moment of the 14th is the end of the 13th. */
+    const soon = row({ kind: 'notice', dueAt: '2026-12-13T22:00:00Z' });
     const ended = row({ kind: 'notice', dueAt: '2026-12-12T00:00:00Z' });
     expect([soon.kind, soon.group, soon.status.label]).toEqual([
       'exp_soon',
@@ -48,6 +49,30 @@ describe('priorities view model', () => {
     expect([ended.kind, ended.status.label]).toEqual([
       'expired',
       'Ended today',
+    ]);
+  });
+
+  it('names the last day they still have, and marks the last 72 hours', () => {
+    const at = (dueAt: string) => {
+      const r = row({ kind: 'notice', dueAt });
+      return [r.status.label, r.status.tone, r.status.icon, r.group];
+    };
+    expect(at('2026-12-12T22:00:00Z')).toEqual([
+      'Ends today',
+      'urgent',
+      'alarm',
+      'subs',
+    ]);
+    expect(at('2026-12-14T22:00:00Z').slice(0, 2)).toEqual([
+      'Ends in 2 days',
+      'urgent',
+    ]);
+    /* 84 hours away: announced, not urgent yet. */
+    expect(at('2026-12-15T22:00:00Z')).toEqual([
+      'Ends in 3 days',
+      'soon',
+      'calc',
+      'subs',
     ]);
   });
 

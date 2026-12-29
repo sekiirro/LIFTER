@@ -48,6 +48,36 @@ export function groupPackageVersions(
   );
 }
 
+/**
+ * The list's own Package options that belong to one package, whatever its versions are called: what Home's "clients by
+ * package" opens. An empty list: this gym has no such package. null: could not be read.
+ */
+export async function packageOptions(
+  client: NonNullable<Awaited<ReturnType<typeof createSessionClient>>>,
+  workspaceId: string,
+  packageId: string,
+): Promise<PackageFilterGroup[] | null> {
+  const offers = await client
+    .from('package_offers')
+    .select('id')
+    .eq('workspace_id', workspaceId)
+    .eq('package_id', packageId);
+  if (offers.error || !offers.data) return null;
+  if (!offers.data.length) return [];
+  const versions = await client
+    .from('package_versions')
+    .select('id,name_en,duration_days,offer_id')
+    .eq('workspace_id', workspaceId);
+  if (versions.error || !versions.data) return null;
+  const mine = new Set(offers.data.map((o) => o.id));
+  const ids = new Set(
+    versions.data.filter((v) => mine.has(v.offer_id)).map((v) => v.id),
+  );
+  return groupPackageVersions(versions.data).filter((g) =>
+    g.versionIds.some((id) => ids.has(id)),
+  );
+}
+
 export async function loadClientFilterOptions(
   input: unknown,
 ): Promise<ClientFilterOptions> {

@@ -23,8 +23,6 @@ import { s100RevAr } from './s100-rev.ar';
 import { s93FoodAr } from './s93-food.ar';
 import { s93ExAr } from './s93-exercise.ar';
 import { s93LbAr } from './s93-lb.ar';
-import { s89KpiAr } from './s89-kpi.ar';
-import { s90DashAr } from './s90-dash.ar';
 import { s91AuthAr } from './s91-auth.ar';
 import { s91PackagesAr } from './s91-packages.ar';
 
@@ -1737,9 +1735,7 @@ export const ar = {
   'staff.clientDirectory.empty.description':
     'ضيف عميل بإيدك أو ابعت لينك التسجيل عشان تجيب أول عميل.',
   'builder.dragHandle': 'اسحب عشان ترتب التمرين {name}',
-  ...s89KpiAr,
   ...s91PackagesAr,
-  ...s90DashAr,
   ...s91AuthAr,
   ...s92RecordAr,
   ...s92LabAr,

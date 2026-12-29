@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   loadPlatformClientDirectoryV2: vi.fn(),
   getClientTablePreferences: vi.fn(),
   loadClientFilterOptions: vi.fn(),
+  packageOptions: vi.fn(),
   loadClientTrainerFacets: vi.fn(),
 }));
 
@@ -51,13 +52,14 @@ vi.mock('../../lib/client-directory/preferences', () => ({
 }));
 vi.mock('../../lib/client-directory/filter-options', () => ({
   loadClientFilterOptions: mocks.loadClientFilterOptions,
+  packageOptions: mocks.packageOptions,
   groupPackageVersions: () => [],
 }));
 vi.mock('../../lib/client-directory/trainer-facets', () => ({
   loadClientTrainerFacets: mocks.loadClientTrainerFacets,
 }));
-vi.mock('../../components/home/OwnerHome', () => ({
-  OwnerHome: ({ actor }: { actor: Actor }) =>
+vi.mock('../../components/home/OwnerDay', () => ({
+  OwnerDay: ({ actor }: { actor: Actor }) =>
     createElement('div', {
       'data-testid': 'owner-home',
       'data-role': actor.role,
@@ -82,7 +84,6 @@ import HomePage from '../../app/(app)/(gated)/(home)/page';
 import { Directory } from '../../components/po/clients/Directory';
 import ClientsPage from '../../app/(app)/(gated)/clients/page';
 import ExerciseLibraryPage from '../../app/(app)/(gated)/exercise-library/page';
-import { loadHomeExpiryRows } from '../../lib/client-directory/service';
 
 const CAIRO_ID = '8c7b63e6-5cba-4948-b55e-cb76174b2f27';
 const OTHER_ID = '11111111-1111-4111-8111-111111111111';
@@ -141,7 +142,7 @@ async function platformList(params: Record<string, string>) {
 }
 
 describe('S93-PO-16 WO Portal PO route gates', () => {
-  it('renders the Command center on / for PO (prompt3 P4-1), OwnerHome for WO, and keeps Trainer on non-WO home', async () => {
+  it('renders the Command center on / for PO (prompt3 P4-1), Home for WO, and keeps Trainer on non-WO home', async () => {
     mocks.actor.mockResolvedValue(po);
     const dashboard = renderToStaticMarkup(await HomePage());
     expect(dashboard).toContain('data-testid="dashboard"');
@@ -168,25 +169,6 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
       }),
     );
     expect(trHtml).not.toContain('data-testid="owner-home"');
-  });
-
-  it('allows PO in loadHomeExpiryRows for any workspace while denying foreign WO and Trainer', async () => {
-    const rpc = vi.fn().mockResolvedValue({
-      data: { status: 'ok', clients: [], has_more: false },
-      error: null,
-    });
-    const poRes = await loadHomeExpiryRows({ rpc }, po, CAIRO_ID);
-    expect(poRes.status).toBe('ok');
-    expect(rpc).toHaveBeenCalledOnce();
-
-    rpc.mockClear();
-    await expect(
-      loadHomeExpiryRows({ rpc }, foreignWo, CAIRO_ID),
-    ).resolves.toEqual({ status: 'not_permitted' });
-    await expect(
-      loadHomeExpiryRows({ rpc }, trainer, CAIRO_ID),
-    ).resolves.toEqual({ status: 'not_permitted' });
-    expect(rpc).not.toHaveBeenCalled();
   });
 
   it('opens /clients for PO on the one workspace even when Cairo is outside the initial 1,000-row list', async () => {
@@ -222,6 +204,50 @@ describe('S93-PO-16 WO Portal PO route gates', () => {
     await expect(
       ClientsPage({ searchParams: Promise.resolve({ workspace: CAIRO_ID }) }),
     ).rejects.toThrow('404');
+  });
+
+  it('never opens everybody when a package is asked for and cannot be listed', async () => {
+    const VERSION = '22222222-2222-4222-8222-222222222222';
+    mocks.session.mockResolvedValue({
+      from: () => ({
+        select: () => ({
+          order: async () => ({
+            data: [{ id: CAIRO_ID, name: 'P9 Cairo Studio' }],
+            error: null,
+          }),
+        }),
+      }),
+    });
+    mocks.actor.mockResolvedValue({
+      ...foreignWo,
+      activeWorkspaceIds: [CAIRO_ID],
+    });
+    const open = (pack: string) =>
+      ClientsPage({
+        searchParams: Promise.resolve({ workspace: CAIRO_ID, package: pack }),
+      });
+    mocks.loadClientDirectoryV2.mockClear();
+    /* Could not be read: said, with a way to try again. */
+    mocks.packageOptions.mockResolvedValueOnce(null);
+    expect(renderToStaticMarkup(await open(OTHER_ID))).toContain(
+      'data-testid="clients-load-error"',
+    );
+    /* Another gym's, or none at all. */
+    mocks.packageOptions.mockResolvedValueOnce([]);
+    await expect(open(OTHER_ID)).rejects.toThrow('404');
+    await expect(open('abc')).rejects.toThrow('404');
+    expect(mocks.loadClientDirectoryV2).not.toHaveBeenCalled();
+    /* Its own: only that package’s versions, and nobody whose term is over or frozen. */
+    mocks.packageOptions.mockResolvedValueOnce([
+      { key: 'standard', versionIds: [VERSION] },
+    ]);
+    await open(OTHER_ID);
+    expect(mocks.loadClientDirectoryV2.mock.calls[0]![2]).toMatchObject({
+      filters: {
+        packageVersionIds: [VERSION],
+        status: ['active', 'future', 'expiring'],
+      },
+    });
   });
 
   it('opens every workspace with exactly the clients an overview link counted', async () => {

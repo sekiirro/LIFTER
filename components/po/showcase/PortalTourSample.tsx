@@ -1,5 +1,5 @@
 import { Users } from 'lucide-react';
-import { HomeView } from '../../home/HomeView';
+import { TourDay } from '../../home/showcase/TourDay';
 import { SalesHomeView } from '../../sales/SalesHomeView';
 import { ClientsTable } from '../../clients-table/ClientsTable';
 import { PaymentsBoard } from '../../payments-wo/PaymentsBoard';
@@ -14,9 +14,6 @@ import {
   TOUR_PAYMENT_ROWS,
   TOUR_REGISTRATION_LINKS,
   TOUR_REGISTRATION_OFFERS,
-  TOUR_PAYMENT_ITEMS,
-  TOUR_TEAM,
-  tourExpiring,
 } from './portal-tour-fixtures';
 import type { Locale } from '../../../lib/design/preferences';
 import styles from '../../registration-links/links.module.css';
@@ -24,17 +21,6 @@ import styles from '../../registration-links/links.module.css';
 type Portal = 'wo' | 'sales';
 type PageKey =
   'home' | 'clients' | 'payments' | 'reports' | 'registration-links';
-
-const revenueYears = [
-  {
-    year: 2026,
-    pendingCount: 0,
-    months: Array.from({ length: 12 }, (_, index) => ({
-      month: `2026-${String(index + 1).padStart(2, '0')}`,
-      amountMinor: String((index + 5) * 125_000),
-    })),
-  },
-];
 
 export function PortalTourSample({
   portal,
@@ -52,40 +38,7 @@ export function PortalTourSample({
     return <SalesHomeView role="sales" messages={messages} preview />;
   }
   if (portal === 'wo' && page === 'home') {
-    return (
-      <HomeView
-        firstName={locale === 'ar' ? 'مريم' : 'Mariam'}
-        today="2026-12-15"
-        attention={{ approvalCount: 2, events: [], partial: false }}
-        locale={locale}
-        workspace={TOUR_WORKSPACE_ID}
-        activeClients={24}
-        monthly={{
-          amountMinor: '1250000',
-          pendingCount: 0,
-          hasCollections: true,
-        }}
-        revenueYears={revenueYears}
-        donut={{
-          available: true,
-          totalMinor: '4250000',
-          pendingCount: 0,
-          segments: [
-            {
-              id: 'demo-egypt',
-              value: 24,
-              label: 'Egypt · Year-round',
-              labelAr: 'مصر · سنوي',
-            },
-          ],
-        }}
-        team={TOUR_TEAM}
-        teamPeriod={{ start: '2026-12-01', end: '2026-12-31' }}
-        expiring={tourExpiring()}
-        paymentItems={TOUR_PAYMENT_ITEMS}
-        canApproveRegistrations={false}
-      />
-    );
+    return <TourDay workspace={TOUR_WORKSPACE_ID} />;
   }
   if (page === 'clients') {
     return (

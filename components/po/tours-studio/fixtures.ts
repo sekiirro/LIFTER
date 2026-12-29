@@ -256,8 +256,11 @@ const TOUR_REPORTS: Tour = {
       'o2',
       '/',
       'wo-home-insights',
-      L('The year so far', 'السنة لحد دلوقتي'),
-      L('Each bar is one month.', 'كل عمود بشهر.'),
+      L('The month so far', 'الشهر لحد دلوقتي'),
+      L(
+        'The line adds up what was collected, day by day.',
+        'الخط بيجمع التحصيلات يوم بيوم.',
+      ),
     ),
     s(
       'o3',

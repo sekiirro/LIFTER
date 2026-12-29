@@ -1,0 +1,2693 @@
+/* The first page of one gym. One lit area, everything around it quiet, and one shape for "this belongs to that": a sign that
+   grows out of its group, a row that opens into its work. Type is LIFTER v5 roles (RC2 candidates) as local properties; the
+   hero figure is the one Finance uses (700 60px). Colour, light and movement are Frame's gym family, F2.4; radii and spacing
+   are shipped tokens. */
+.hm {
+  --t-page: 700 30px/36px var(--font-sans);
+  --t-h: 650 20px/26px var(--font-sans);
+  --t-name: 650 16px/21px var(--font-sans);
+  --t-body: 400 15px/22px var(--font-sans);
+  --t-small: 400 14px/20px var(--font-sans);
+  --t-meta: 400 13px/18px var(--font-sans);
+  --t-go: 600 15px/20px var(--font-sans);
+  --t-link: 600 14px/19px var(--font-sans);
+  --t-fig: 700 46px/50px var(--font-sans);
+  --t-hero: 700 60px/64px var(--font-sans);
+  --track: -0.4px;
+  --card: var(--bg-grouped-secondary);
+  /* Quiet words are still words to be read: 6:1 or more on a card, and on the page. */
+  --soft: color-mix(in srgb, var(--label) 70%, var(--card));
+  --strong: color-mix(in srgb, var(--label) 84%, var(--card));
+  --quiet: color-mix(in srgb, var(--label) 6%, transparent);
+  --raised: color-mix(in srgb, var(--label) 5%, var(--card));
+  --hair: color-mix(in srgb, var(--label) 9%, transparent);
+  --was: color-mix(in srgb, var(--label) 62%, var(--bg-grouped));
+  /* The brightest end of a line: pale on black, deep on white, never as dark as the words. */
+  --tip: var(--gym-ramp-4);
+  --fill: 0.42;
+  --past: 0.78;
+  --r: var(--radius-3xl);
+  --lift:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 7%, transparent),
+    0 1px 2px color-mix(in srgb, var(--label) 4%, transparent),
+    0 18px 36px -22px color-mix(in srgb, var(--label) 18%, transparent);
+  container: hm / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+  inline-size: 100%;
+  max-inline-size: 1640px;
+  margin-inline: auto;
+  padding: 6px 32px 56px;
+  color: var(--label);
+  font: var(--t-body);
+}
+/* The shared approval parts bring their own quieter greys; on this page there is one scale. */
+.hm :is(.hm-set, .hm-many),
+.hm:is(.hm-many, .hm-cal) {
+  --soft: color-mix(in srgb, var(--label) 70%, var(--card));
+  --strong: color-mix(in srgb, var(--label) 84%, var(--card));
+}
+.hm:lang(ar) {
+  --t-page: 700 32px/44px var(--font-sans);
+  --t-h: 650 22px/32px var(--font-sans);
+  --t-name: 650 18px/27px var(--font-sans);
+  --t-body: 400 17px/28px var(--font-sans);
+  --t-small: 400 16px/24px var(--font-sans);
+  --t-meta: 400 14px/22px var(--font-sans);
+  --t-go: 600 17px/26px var(--font-sans);
+  --t-link: 600 16px/25px var(--font-sans);
+  --t-hero: 700 60px/72px var(--font-sans);
+  --track: 0;
+}
+:root[data-theme='dark'] .hm {
+  --tip: var(--gym-ramp-5);
+  --fill: 0.34;
+  --past: 0.7;
+  --lift:
+    inset 0 1px 0 color-mix(in srgb, var(--label) 7%, transparent),
+    inset 0 0 0 0.5px color-mix(in srgb, var(--label) 9%, transparent);
+}
+.hm :where(h1, h2, h3, p, ul, ol, dl, dd, dt, li) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: inherit;
+}
+.hm :where(a, button:not(.hd)) {
+  color: inherit;
+  text-decoration: none;
+}
+.hm :where(button) {
+  cursor: pointer;
+}
+.hm :where(button[aria-disabled='true']) {
+  cursor: default;
+}
+.hm :where(small) {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.hm :where(b, strong) {
+  font-weight: 650;
+}
+.hm :where(a, button, [tabindex='0']):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.hm h1:focus {
+  outline: none;
+}
+.hm:not(:lang(ar)) bdi {
+  font-family: 'SF Pro', var(--font-arabic);
+}
+.hm-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.hm-roll {
+  position: relative;
+  display: inline-block;
+}
+.hm number-flow-react {
+  --number-flow-mask-height: 0.02em;
+  line-height: 1;
+}
+.hm [data-spin] {
+  animation: hm-spin 900ms linear infinite;
+}
+.hm-icon[data-spin] {
+  animation: none;
+}
+.hm-icon[data-spin] svg {
+  animation: hm-spin 900ms linear infinite;
+}
+@keyframes hm-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* ---- things several parts use */
+.hm-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 4px;
+  min-block-size: 28px;
+  color: var(--gym-text);
+  font: var(--t-link);
+  text-align: start;
+}
+.hm-link::after {
+  position: absolute;
+  inset: -8px -6px;
+  content: '';
+}
+.hm-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.hm-do {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 8px 26px;
+  border-radius: var(--radius-capsule);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  font: var(--t-go);
+  transition: background-color var(--gym-quick) var(--gym-ease);
+}
+.hm-do:hover {
+  background: var(--tint-fill-hover);
+}
+.hm-chip,
+.hm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 32px;
+  padding-inline: 12px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
+  font: var(--t-link);
+}
+.hm-icon {
+  position: relative;
+  inline-size: 28px;
+  min-block-size: 28px;
+  padding: 0;
+  background: none;
+  color: var(--soft);
+}
+.hm-icon::after {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+.hm-icon:hover {
+  background: var(--quiet);
+}
+/* The sign of a group. */
+.hm-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: var(--t-h);
+}
+/* A sign is one line, whatever stands beside it. */
+.hm-sign {
+  white-space: nowrap;
+}
+.hm-sign > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-lg);
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.hm-sign > b {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.hm-face {
+  display: block;
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  overflow: clip;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 12%, var(--bg-grouped));
+}
+.hm-face .ptr-pk {
+  inline-size: 128%;
+  margin: 1px -14%;
+}
+.hm .ptr-pk-ground {
+  background: none;
+}
+:root[data-theme='dark'] .hm .ptr-pk {
+  --line: color-mix(in oklab, var(--label) 46%, transparent);
+  --halo: var(--sys-gray);
+}
+.hm-sum {
+  display: grid;
+  grid-template-columns: minmax(var(--digits, 58px), auto) 34px;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+.hm-sum b {
+  font: var(--t-name);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.hm-who {
+  display: grid;
+  min-inline-size: 0;
+}
+.hm-who > b {
+  font: var(--t-name);
+  text-wrap: pretty;
+}
+.hm-who > * > bdi {
+  text-align: start;
+}
+.hm-who small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+}
+.hm-who small > * {
+  white-space: nowrap;
+}
+/* A Latin name or handle on an Arabic page starts at the page's side. */
+.hm-who small > bdi {
+  flex-basis: 100%;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.hm-who [data-late] {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--sys-red-text);
+}
+.hm-new {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+  color: var(--strong);
+  font: 600 14px/1 var(--font-sans);
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    color var(--gym-quick) var(--gym-ease);
+}
+/* Whoever is being decided about is lit, in the row, in the window for several, and in the calendar over them. */
+:is(.hm-item[data-open], .hm-many li[data-on]) .hm-new {
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.hm-steps {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+}
+.hm-steps svg {
+  position: absolute;
+  inset: 0;
+  rotate: -90deg;
+}
+.hm-steps circle {
+  fill: none;
+  stroke: color-mix(in srgb, var(--label) 15%, transparent);
+  stroke-width: 3;
+}
+/* One piece is lit: the payment this row is about. */
+.hm-steps circle[data-is='paid'] {
+  stroke: color-mix(in srgb, var(--label) 46%, transparent);
+}
+.hm-steps circle[data-is='this'] {
+  stroke: var(--gym-data);
+}
+.hm-steps b {
+  font: 650 15px/1 var(--font-sans);
+}
+
+/* ---- the page's name and the two figures */
+.hm-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.hm-mark {
+  flex: none;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: var(--radius-2xl);
+  background: var(--label);
+  color: var(--bg-grouped-secondary);
+}
+.hm-mark svg {
+  display: block;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+}
+.hm-mark path {
+  stroke-dasharray: 1;
+  animation: hm-draw 700ms var(--gym-ease) backwards;
+}
+.hm-mark path + path {
+  stroke: var(--gym-data);
+  animation-delay: 380ms;
+}
+@keyframes hm-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.hm-name h1 {
+  font: var(--t-page);
+  letter-spacing: var(--track);
+}
+.hm-name p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.hm-figs {
+  display: flex;
+  gap: 12px;
+  margin-inline-start: auto;
+}
+.hm-fig {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 14px;
+  min-inline-size: 252px;
+  padding: 10px 18px 12px;
+  border-radius: var(--r);
+  background: var(--card);
+  box-shadow: var(--lift);
+  text-align: start;
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    scale var(--gym-quick) var(--gym-ease);
+}
+.hm-fig strong {
+  min-inline-size: 1ch;
+  font: var(--t-fig);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1px;
+}
+.hm-fig > span:not(.hm-face) {
+  display: grid;
+}
+.hm-fig > span > b {
+  font: var(--t-name);
+}
+.hm-fig[data-zero] strong {
+  color: var(--soft);
+}
+.hm-fig:not([aria-disabled='true']):hover {
+  background: var(--raised);
+}
+.hm-fig:not([aria-disabled='true']):active {
+  scale: 0.985;
+}
+.hm-fig > .hm-face {
+  inline-size: 44px;
+  block-size: 44px;
+}
+.hm-fig > span > small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.hm-fig > span > small > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.hm-fig svg {
+  flex: none;
+  color: var(--gym-text);
+}
+[data-called] {
+  animation: hm-called 1000ms ease-out;
+}
+@keyframes hm-called {
+  from {
+    filter: drop-shadow(
+      0 0 22px color-mix(in oklab, var(--gym-glow) 55%, transparent)
+    );
+  }
+}
+
+/* ---- two columns that never wait for each other: opening a row moves only what is under it. The source keeps the order a
+   phone reads, and what stands at the side floats there. */
+.hm-grid {
+  --side: 460px;
+  --col: 28px;
+  display: grid;
+  gap: 20px;
+}
+@container hm (max-width: 1280px) {
+  .hm-grid {
+    --side: 384px;
+    --col: 20px;
+  }
+}
+@container hm (min-width: 860px) {
+  .hm-grid {
+    display: flow-root;
+  }
+  .hm-grid > :is(.hm-queue, .hm-calm, .hm-week) {
+    float: inline-end;
+    clear: inline-end;
+    inline-size: var(--side);
+    margin-block-end: 20px;
+  }
+  .hm-grid > :is(.hm-mo, .hm-team, .hm-packs) {
+    margin-block-end: 20px;
+    margin-inline-end: calc(var(--side) + var(--col));
+  }
+  /* What needs the owner keeps the same side in both languages. */
+  .hm:dir(rtl) .hm-grid > :is(.hm-queue, .hm-calm, .hm-week) {
+    float: inline-start;
+    clear: inline-start;
+  }
+  .hm:dir(rtl) .hm-grid > :is(.hm-mo, .hm-team, .hm-packs) {
+    margin-inline: calc(var(--side) + var(--col)) 0;
+  }
+  .hm-grid > .hm-calm {
+    block-size: 486px;
+  }
+}
+
+/* ---- what needs the owner */
+.hm-queue {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-inline-size: 0;
+}
+.hm-group > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.hm-group > .hm-link {
+  margin: 6px 16px 0;
+}
+.hm-item {
+  position: relative;
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    border-radius var(--gym-move) var(--gym-ease),
+    margin var(--gym-move) var(--gym-ease);
+}
+.hm-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 72px;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 64px;
+  padding: 6px 12px 6px 14px;
+  border-radius: inherit;
+  text-align: start;
+}
+.hm-row:dir(rtl) {
+  padding: 6px 14px 6px 12px;
+}
+.hm-act {
+  display: grid;
+  place-items: center;
+  min-block-size: 36px;
+  border-radius: var(--radius-capsule);
+  color: var(--gym-text);
+  font: var(--t-link);
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    color var(--gym-quick) var(--gym-ease);
+}
+.hm-act[data-go] {
+  grid-column: -2;
+  justify-self: end;
+  background: none;
+  color: var(--soft);
+}
+.hm-item[data-lead] .hm-act {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+@media (hover: hover) {
+  .hm-item:not([data-open]) > .hm-row:hover {
+    background: color-mix(in srgb, var(--label) 4%, transparent);
+  }
+  .hm-item:not([data-lead], [data-open])
+    > .hm-row:hover
+    .hm-act:not([data-go]) {
+    background: var(--gym-wash-strong);
+  }
+}
+.hm-queue[aria-busy='true'] .hm-item:not([data-open]) > .hm-row {
+  opacity: 0.55;
+}
+.hm-all {
+  display: none;
+}
+/* The sign grows out of the first row it names. Every row is a surface of its own, and together they are one shape: round
+   where the group ends, nearly square where two rows meet. */
+.hm-group > ul {
+  display: grid;
+  gap: 3px;
+}
+:is(.hm-group, .hm-week, .hm-packs) > header > .hm-sign {
+  position: relative;
+  padding: 8px 18px 4px 14px;
+  border-radius: var(--r) var(--r) 0 0;
+  background: var(--card);
+}
+:is(.hm-group, .hm-week, .hm-packs) > header > .hm-sign:dir(rtl) {
+  padding: 8px 14px 4px 18px;
+}
+:is(.hm-group, .hm-week, .hm-packs) > header > .hm-sign::after {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 100%;
+  inline-size: 16px;
+  block-size: 16px;
+  background: radial-gradient(
+    circle at 100% 0,
+    transparent 15.5px,
+    var(--card) 16px
+  );
+  content: '';
+}
+:is(.hm-group, .hm-week, .hm-packs) > header > .hm-sign:dir(rtl)::after {
+  background: radial-gradient(
+    circle at 0 0,
+    transparent 15.5px,
+    var(--card) 16px
+  );
+}
+.hm-item {
+  --in: 7px;
+  scroll-margin-block: 76px 24px;
+  border-radius: var(--in);
+  background: var(--card);
+}
+.hm-item:first-child {
+  border-start-end-radius: var(--r);
+}
+.hm-item:last-child {
+  border-end-start-radius: var(--r);
+  border-end-end-radius: var(--r);
+}
+
+/* one of them, open. When it is the first, the sign lets go of it and stands on its own. */
+.hm-group > header > .hm-sign,
+.hm-group > header > .hm-sign::after {
+  transition:
+    border-radius var(--gym-move) var(--gym-ease),
+    opacity var(--gym-quick) var(--gym-ease);
+}
+.hm-group:has(.hm-item[data-open]:first-child) > header > .hm-sign {
+  padding-block: 6px;
+  border-radius: var(--r);
+}
+.hm-group:has(.hm-item[data-open]:first-child) > header > .hm-sign::after {
+  opacity: 0;
+}
+.hm-item[data-open] {
+  z-index: 1;
+  margin-block: 5px;
+  border-radius: var(--r);
+  background: var(--raised);
+  box-shadow:
+    inset 0 0 0 1px var(--gym-line),
+    0 18px 40px -24px color-mix(in oklab, var(--gym-glow) 60%, transparent);
+}
+.hm-item[data-open] .hm-sum b {
+  color: var(--label);
+}
+.hm-item[data-open] .hm-act {
+  justify-self: end;
+  inline-size: 40px;
+  min-block-size: 40px;
+  background: var(--quiet);
+  color: var(--label);
+}
+/* Cut off only while it opens or folds: open, the ring and the shadow need the room. */
+.hm-in {
+  overflow: clip;
+}
+.hm-item[data-open] > .hm-in:not([data-moving]) {
+  overflow: visible;
+}
+.hm-set {
+  /* The shared button asks this name how much room its words have. */
+  container: table / inline-size;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 6px 14px 14px;
+  background: none;
+}
+.hm-set[data-gone] {
+  opacity: 0;
+  transition: opacity 110ms linear;
+}
+.hm-set dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+.hm-set dt {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.hm-set dd {
+  font: var(--t-link);
+}
+.hm-set > .hm-ask {
+  margin-block-start: 2px;
+  font: var(--t-go);
+}
+.hm-set .hd {
+  /* The gym's own words can be dark on its button, so the fill moves away from them. */
+  --full: color-mix(
+    in oklab,
+    var(--tint-fill) 77%,
+    oklch(from var(--on-tint) calc(1 - l) 0 0)
+  );
+  inline-size: 100%;
+  min-block-size: 52px;
+}
+.hm-set .hd-says {
+  grid-column: 1;
+  padding: 0;
+}
+.hm-days {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.hm-days > button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-block-size: 58px;
+  padding: 6px 4px;
+  border-radius: var(--radius-xl);
+  background: var(--quiet);
+  text-align: center;
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    box-shadow var(--gym-quick) var(--gym-ease);
+}
+.hm-days > button b {
+  font: var(--t-link);
+}
+.hm-days > button small {
+  color: var(--strong);
+}
+.hm-days > button:hover {
+  background: color-mix(in srgb, var(--label) 11%, transparent);
+}
+.hm-days > button[aria-pressed='true'] {
+  background: var(--gym-wash-strong);
+  box-shadow: inset 0 0 0 1.5px var(--gym-text);
+}
+.hm-days > button[aria-pressed='true'] :is(b, small) {
+  color: var(--gym-text);
+}
+.hm-days[inert] > button:not([aria-pressed='true']) {
+  opacity: 0.4;
+}
+/* one key for one person */
+.hm-key {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-block-size: 44px;
+  border-radius: var(--radius-capsule);
+  transition: background-color var(--gym-quick) var(--gym-ease);
+}
+.hm-key > button:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 40px;
+  padding-inline: 14px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
+  color: var(--strong);
+  font: var(--t-link);
+  white-space: nowrap;
+}
+.hm-key > button:first-child:hover {
+  background: color-mix(in srgb, var(--label) 11%, transparent);
+}
+.hm-key small {
+  color: inherit;
+}
+.hm-key[data-set] {
+  background: var(--gym-wash-strong);
+  box-shadow: inset 0 0 0 1px var(--gym-line);
+}
+.hm-key[data-set] > button {
+  color: var(--gym-text);
+}
+.hm-key[data-set] > button:first-child {
+  padding-inline-end: 6px;
+  background: none;
+}
+.hm-key[data-set] > button:first-child > span {
+  animation: hm-turn 200ms ease-out;
+}
+.hm-key > .hm-icon {
+  margin-inline-end: 6px;
+}
+.hm-key[inert] {
+  opacity: 0.55;
+}
+.hm-tell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-xl);
+  background: var(--quiet);
+  font: var(--t-small);
+}
+.hm-tell svg,
+.hm-trouble svg {
+  flex: none;
+}
+.hm-trouble {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px 14px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--sys-red-text) 11%, transparent);
+}
+.hm-trouble p {
+  display: flex;
+  gap: 10px;
+  font: var(--t-small);
+}
+.hm-trouble p > svg {
+  margin-block-start: 2px;
+  color: var(--sys-red-text);
+}
+.hm-trouble p > span,
+.hm-trouble p small {
+  display: grid;
+}
+.hm-trouble p small {
+  color: var(--strong);
+}
+.hm-trouble .hm-do {
+  inline-size: 100%;
+}
+/* the calendar, in a popover beside its question or a sheet over it */
+.hm-pop.hm-pop {
+  padding: 0;
+  inline-size: auto;
+}
+.hm-cal.hm-cal {
+  container: none;
+  gap: 12px;
+  inline-size: 340px;
+  max-inline-size: 100%;
+  margin: 0;
+  padding: 16px;
+  background: none;
+}
+.hm-cal > header {
+  display: grid;
+  gap: 2px;
+}
+.hm-cal > header h3 {
+  font: var(--t-name);
+}
+/* Beside its question only whose day it is needs saying; as a sheet it covers the question. */
+@media (min-width: 768px) {
+  .hm-cal > header[data-said] h3 {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+}
+.hm-cal > header p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+@media (min-width: 768px) {
+  .hm-cal > header[data-said] p {
+    justify-content: space-between;
+    padding-inline: 6px;
+    color: var(--label);
+    font: var(--t-go);
+  }
+}
+.hm-cal .hm-days {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hm-cal .hm-days > button {
+  min-block-size: 50px;
+}
+.hm-cal .ap-month {
+  gap: 6px;
+  inline-size: 100%;
+  padding: 0;
+}
+.hm-cal .ap-month-head h2 {
+  padding-inline-start: 6px;
+  font: var(--t-go);
+}
+.hm-cal .ap-month-head button {
+  color: var(--strong);
+}
+.hm-cal .ap-week {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+.hm-cal .ap-days button {
+  position: relative;
+  border-radius: var(--radius-lg);
+  font: 500 15px/20px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--gym-quick) var(--gym-ease),
+    color var(--gym-quick) var(--gym-ease);
+}
+.hm-cal .ap-days button:not(:disabled, [aria-pressed='true']):hover {
+  background: var(--quiet);
+}
+.hm-cal .ap-days button:disabled {
+  color: color-mix(in srgb, var(--label) 38%, transparent);
+}
+.hm-cal .ap-days button[aria-current='date']:not([aria-pressed='true']) {
+  box-shadow: inset 0 0 0 1.5px var(--gym-line);
+  color: var(--gym-text);
+  font-weight: 650;
+}
+.hm-cal .ap-days button[aria-pressed='true'] {
+  background: var(--tint-fill);
+  box-shadow: 0 6px 16px -8px
+    color-mix(in oklab, var(--gym-glow) 80%, transparent);
+  color: var(--on-tint);
+  font-weight: 650;
+}
+.hm-cal .ap-month-foot {
+  padding: 8px 6px 0;
+  color: var(--soft);
+  font: var(--t-small);
+}
+/* the receipt, where the row stood */
+.hm-got {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 62px;
+  padding: 6px 10px;
+  animation: hm-got 420ms var(--gym-ease);
+}
+.hm-got > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--radius-capsule);
+  background: var(--tint-fill);
+  color: var(--on-tint);
+}
+.hm-got > span {
+  display: grid;
+}
+.hm-got b {
+  font: var(--t-go);
+}
+p.hm-got {
+  border-radius: var(--r);
+  background: var(--card);
+}
+@keyframes hm-got {
+  from {
+    background-color: var(--gym-wash-strong);
+  }
+}
+
+/* ---- the month */
+.hm-mo {
+  /* Quiet words here stand on light, so they need a little more. */
+  --soft: color-mix(in srgb, var(--label) 76%, var(--card));
+  position: relative;
+  isolation: isolate;
+  min-inline-size: 0;
+  overflow: clip;
+  container: mo / inline-size;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+/* The light comes up from under the month's last days, never from a filled wall. */
+.hm-mo::before {
+  position: absolute;
+  z-index: -1;
+  inset: 22% -22% -62% 18%;
+  background: var(--gym-halo);
+  content: '';
+}
+.hm-mo-in {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 20px 28px 16px;
+}
+/* The sum. Collected, less LIFTER's part, is what stays: in Arabic that is read from the right, in English the two parts are
+   read up to the whole. Where there is no room for one line the large figure stands above and the other two below it. */
+.hm-sums {
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  align-items: end;
+  gap: 10px 14px;
+}
+.hm-keep {
+  grid-column: 1 / -1;
+}
+.hm-keep h2 {
+  font: var(--t-h);
+}
+.hm-keep h2 small {
+  margin-inline-start: 6px;
+  color: var(--soft);
+  font: var(--t-small);
+  white-space: nowrap;
+}
+.hm-big {
+  font: var(--t-hero);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -1.2px;
+}
+.hm-big > [aria-hidden] {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.hm-big small {
+  color: var(--soft);
+  font: 600 22px/1 var(--font-sans);
+  letter-spacing: 0;
+}
+.hm-sums [data-op] {
+  color: var(--soft);
+  font: 500 24px/34px var(--font-sans);
+  font-style: normal;
+}
+.hm-sums [data-op='1'] {
+  display: none;
+}
+.hm-sums [data-op='2']::before {
+  content: '\2212';
+}
+.hm-got-in {
+  order: -1;
+}
+.hm-keep {
+  order: -3;
+}
+.hm-fee {
+  order: 1;
+}
+.hm-vs {
+  order: 2;
+  grid-column: 1 / -1;
+}
+:is(.hm-got-in, .hm-fee) h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+/* The key of the line, on the only amount it draws. */
+.hm-got-in h3 i {
+  flex: none;
+  inline-size: 14px;
+  block-size: 3px;
+  border-radius: var(--radius-capsule);
+  background: var(--gym-data);
+}
+:is(.hm-got-in, .hm-fee) > p {
+  font: 700 28px/34px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.4px;
+}
+.hm-fee > p {
+  color: var(--soft);
+}
+.hm-vs {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--soft);
+  font: var(--t-link);
+}
+.hm-vs[data-up] {
+  color: var(--gym-text);
+}
+.hm-vs svg {
+  flex: none;
+}
+.hm-host {
+  position: relative;
+  display: grid;
+  min-inline-size: 0;
+  min-block-size: 216px;
+}
+.hm-plot {
+  --x: 0px;
+  --y: 0px;
+  position: relative;
+  min-inline-size: 0;
+  direction: ltr;
+  border-radius: var(--radius-md);
+  touch-action: pan-y;
+  cursor: crosshair;
+  user-select: none;
+}
+.hm .hm-plot:focus-visible {
+  outline-offset: 6px;
+}
+.hm-plot > :is(svg, div:not(.hm-tag)) {
+  position: absolute;
+  inset: 0;
+}
+.hm-plot svg {
+  overflow: visible;
+}
+.hm-base {
+  stroke: color-mix(in srgb, var(--label) 20%, transparent);
+}
+.hm-was {
+  fill: none;
+  stroke: var(--was);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.hm-line {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hm-glow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.11;
+}
+:root:not([data-theme='dark']) .hm-glow {
+  opacity: 0.07;
+}
+/* What is behind the reading head stays lit, what comes after it steps back. */
+.hm-now {
+  clip-path: inset(-40px calc(100% - var(--x)) 0 -40px);
+}
+.hm-dim {
+  opacity: 0;
+  transition: opacity var(--gym-quick) var(--gym-ease);
+}
+.hm-plot[data-drawn] .hm-dim {
+  opacity: 0.3;
+}
+.hm-plot[data-drawn] :is(.hm-now, .hm-hair, .hm-dot, .hm-halo) {
+  transition:
+    clip-path 180ms var(--gym-ease),
+    translate 180ms var(--gym-ease);
+}
+.hm-over {
+  opacity: 0;
+  transition: opacity var(--gym-move) var(--gym-ease);
+}
+.hm-plot[data-passed] .hm-over {
+  opacity: 1;
+}
+.hm-plot[data-reading] .hm-over {
+  opacity: 0.4;
+}
+.hm-over line {
+  stroke: var(--was);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+:is(.hm-y, .hm-x, .hm-total, .hm-was-name) {
+  position: absolute;
+  color: var(--soft);
+  font: var(--t-meta);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Time runs left to right in both languages, so what stands on the chart is placed on the picture, not by the language. */
+.hm-y {
+  inset: auto auto auto 0;
+  translate: 0 -100%;
+  font-variant-numeric: tabular-nums;
+}
+.hm-was-name {
+  translate: 0 4px;
+}
+/* The end of last month's line, with its amount. */
+.hm-total {
+  inset: auto 0 auto auto;
+  display: grid;
+  justify-items: end;
+}
+.hm-total b {
+  color: var(--label);
+  font: var(--t-link);
+  font-variant-numeric: tabular-nums;
+}
+.hm-x {
+  top: calc(var(--floor) + 5px);
+  translate: -50% 0;
+}
+.hm-x[data-first] {
+  translate: 0 0;
+  margin-inline-start: -10px;
+}
+.hm-x[data-now] {
+  color: var(--label);
+  font-weight: 600;
+}
+.hm-leg b {
+  color: var(--label);
+  font: var(--t-link);
+  font-variant-numeric: tabular-nums;
+}
+:is(.hm-hair, .hm-dot, .hm-halo) {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+.hm-hair {
+  inline-size: 1px;
+  block-size: var(--floor);
+  margin-inline-start: -0.5px;
+  background: linear-gradient(
+    transparent,
+    color-mix(in srgb, var(--label) 34%, transparent) 40%
+  );
+  translate: var(--x) 0;
+}
+.hm-dot {
+  inline-size: 14px;
+  block-size: 14px;
+  margin: -7px 0 0 -7px;
+  border: 3px solid var(--card);
+  border-radius: var(--radius-capsule);
+  background: var(--tip);
+  translate: var(--x) var(--y);
+}
+.hm-dot > i {
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 2px var(--gym-lit);
+  animation: hm-ring 900ms var(--gym-ease) both;
+}
+@keyframes hm-ring {
+  from {
+    scale: 0.6;
+  }
+  to {
+    scale: 4.6;
+    opacity: 0;
+  }
+}
+.hm-halo {
+  inline-size: 220px;
+  block-size: 220px;
+  margin: -110px 0 0 -110px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--gym-glow) 38%, transparent),
+    transparent
+  );
+  translate: var(--x) var(--y);
+}
+/* Where this month went past last month's whole total: it stands over the point, clear of the head. */
+.hm-flag {
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
+  direction: ltr;
+  transition: opacity var(--gym-move) var(--gym-ease);
+  pointer-events: none;
+}
+.hm-host[data-passed] > .hm-flag,
+.hm-flag[data-up] {
+  opacity: 1;
+}
+.hm-flag::before {
+  position: absolute;
+  inset: auto auto 3px -0.75px;
+  inline-size: 1.5px;
+  block-size: 18px;
+  background: var(--gym-lit);
+  content: '';
+}
+.hm-flag button {
+  position: absolute;
+  inset: auto auto 14px -18px;
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  min-block-size: 0;
+  border-radius: var(--radius-capsule);
+  color: var(--gym-text);
+  pointer-events: auto;
+}
+.hm-flag button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 6px;
+  border-radius: inherit;
+  background: var(--card);
+  box-shadow: 0 0 0 1.5px var(--gym-lit);
+  transition: inset var(--gym-quick) var(--gym-ease);
+  content: '';
+}
+.hm-flag[data-note] button::before {
+  inset: 4px;
+}
+.hm-flag:not([data-said]) > span,
+.hm-tag {
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--bg) 82%, var(--card));
+  box-shadow:
+    0 0 0 0.5px color-mix(in srgb, var(--label) 16%, transparent),
+    0 12px 28px -12px color-mix(in srgb, var(--bg) 80%, var(--label));
+}
+.hm-flag > span {
+  position: absolute;
+  inset: auto 24px 14px auto;
+  inline-size: 236px;
+  padding: 10px 14px;
+  font: var(--t-small);
+  opacity: 0;
+  translate: 6px 6px;
+  transition:
+    opacity var(--gym-quick) var(--gym-ease),
+    translate var(--gym-quick) var(--gym-ease);
+}
+:root[dir='rtl'] .hm-flag > span,
+:root[dir='rtl'] .hm-tag {
+  direction: rtl;
+}
+/* With room it is simply said, on the line it is about. */
+.hm-flag[data-said]::before {
+  block-size: 12px;
+}
+.hm-flag[data-said] > span {
+  inset: auto -5px 14px auto;
+  inline-size: max-content;
+  padding: 0;
+  color: var(--strong);
+  font: var(--t-small);
+  opacity: 1;
+  translate: 0 0;
+}
+.hm-host > .hm-flag[data-away] {
+  opacity: 0;
+}
+.hm-flag[data-note] > span {
+  opacity: 1;
+  translate: 0 0;
+}
+.hm-tag {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  direction: ltr;
+  font: var(--t-meta);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--gym-quick) var(--gym-ease);
+}
+.hm-plot[data-narrow] .hm-tag {
+  align-content: center;
+  gap: 0;
+  block-size: calc(var(--room, 116px) - 20px);
+  padding: 4px 14px;
+}
+.hm-plot[data-reading] .hm-tag {
+  opacity: 1;
+}
+.hm-tag > span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--soft);
+}
+.hm-tag i,
+.hm-leg i {
+  flex: none;
+  inline-size: 14px;
+  block-size: 3px;
+  border-radius: var(--radius-capsule);
+  background: var(--was);
+}
+:is(.hm-tag, .hm-leg) i[data-now] {
+  background: var(--gym-data);
+}
+.hm-tag b {
+  margin-inline-start: auto;
+  color: var(--label);
+  font: var(--t-link);
+  font-variant-numeric: tabular-nums;
+}
+.hm-tag em {
+  color: var(--gym-text);
+  font-style: normal;
+}
+.hm-mo footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 20px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.hm-mo footer .hm-link {
+  margin-inline-start: auto;
+}
+.hm-leg {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 16px;
+}
+.hm-leg > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.hm-nodays {
+  color: var(--soft);
+}
+@container mo (max-width: 859px) {
+  /* The marker stands above the line, under the words. */
+  .hm-host {
+    margin-block-start: 24px;
+  }
+}
+/* With room the three stand in one line: the large one where the month is still low, the collected one over the end of its own
+   line. */
+@container mo (min-width: 860px) {
+  .hm-mo-in {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    block-size: 486px;
+  }
+  .hm-sums {
+    grid-template: auto 1fr / auto minmax(20px, 1fr) auto minmax(20px, 1fr) auto;
+    direction: ltr;
+    align-items: start;
+    gap: 0 12px;
+  }
+  .hm:dir(rtl) .hm-sums > * {
+    direction: rtl;
+  }
+  .hm-sums > * {
+    order: 0;
+    grid-row: 1;
+  }
+  .hm-keep {
+    grid-column: 1;
+    grid-row: 1 / 3;
+  }
+  .hm-sums [data-op] {
+    display: block;
+    align-self: start;
+    justify-self: center;
+    padding-block-start: 24px;
+  }
+  .hm-sums [data-op='1']::before {
+    content: '+';
+  }
+  .hm-sums [data-op='2']::before {
+    content: '=';
+  }
+  .hm:dir(rtl) .hm-sums [data-op='1']::before {
+    content: '=';
+  }
+  .hm:dir(rtl) .hm-sums [data-op='2']::before {
+    content: '\2212';
+  }
+  .hm-vs {
+    grid-column: 5;
+    grid-row: 2;
+    align-self: start;
+    justify-self: self-start;
+  }
+  .hm-leg {
+    display: none;
+  }
+}
+
+/* ---- before the answer: the surfaces are there, the words that are already true are said, the rest breathes slowly */
+.hm-wait-p i {
+  display: block;
+  max-inline-size: 100%;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+  animation: hm-breathe 1800ms ease-in-out infinite;
+}
+@keyframes hm-breathe {
+  50% {
+    opacity: 0.45;
+  }
+}
+.hm-wait-p.hm-mo-in {
+  align-content: start;
+}
+.hm-wait-p h2 {
+  font: var(--t-h);
+}
+.hm-wait-list {
+  display: grid;
+  gap: 3px;
+}
+.hm-wait-list > div {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 64px;
+  padding: 6px 14px;
+  border-radius: 7px;
+  background: var(--card);
+}
+.hm-wait-list > div:first-child {
+  border-start-start-radius: var(--r);
+  border-start-end-radius: var(--r);
+}
+.hm-wait-list > div:last-child {
+  border-end-start-radius: var(--r);
+  border-end-end-radius: var(--r);
+}
+.hm-wait-list > div > i:first-child {
+  border-radius: var(--radius-capsule);
+}
+.hm-wait-list span {
+  display: grid;
+  gap: 8px;
+}
+@media (max-width: 767px) {
+  .hm-wait-list ~ .hm-wait-list,
+  .hm-wait-list > div:nth-child(n + 2) {
+    display: none;
+  }
+  .hm-wait-p.hm-mo-in {
+    min-block-size: 430px;
+  }
+}
+
+/* ---- the team */
+.hm-team {
+  --gap: 26px;
+  display: grid;
+  gap: 6px var(--gap);
+  min-inline-size: 0;
+}
+.hm-team > header,
+:is(.hm-week, .hm-packs) > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.hm-team > header {
+  min-block-size: 40px;
+  padding-inline: 10px 12px;
+}
+.hm-team > header > span,
+:is(.hm-week, .hm-packs) > header > span {
+  color: var(--soft);
+  font: var(--t-meta);
+}
+/* The highlight travels behind every name, so nobody is covered on its way. */
+.hm-team > ul {
+  isolation: isolate;
+}
+.hm-coach {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px 190px minmax(0, 1fr) 62px;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 54px;
+  padding: 4px 12px 4px 10px;
+  border-radius: var(--radius-2xl);
+  text-align: start;
+}
+.hm-coach:dir(rtl) {
+  padding: 4px 10px 4px 12px;
+}
+.hm-join {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: var(--radius-2xl);
+  background: var(--card);
+}
+@media (hover: hover) {
+  .hm-coach:not([aria-pressed='true']):hover {
+    background: var(--quiet);
+  }
+}
+.hm-coach strong {
+  font: var(--t-name);
+  text-align: end;
+  white-space: nowrap;
+  transition: color var(--gym-quick) var(--gym-ease);
+}
+.hm-coach[aria-pressed='true'] strong {
+  color: var(--gym-text);
+}
+.hm-coach .hm-who > b {
+  font: var(--t-link);
+  line-height: 21px;
+}
+.hm-wait {
+  position: relative;
+  display: block;
+  block-size: 10px;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+}
+.hm-wait i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: max(10px, var(--w) * 100%);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--label) 34%, var(--bg-grouped));
+}
+.hm-wait[data-none] i {
+  display: none;
+}
+/* The charge: it starts where the bar starts and stops where the bar truly ends. Leaving, it only goes out. */
+.hm-wait i + i {
+  background: linear-gradient(90deg, var(--gym-ramp-2), var(--tip));
+  box-shadow: 0 0 20px -2px
+    color-mix(in oklab, var(--gym-glow) 62%, transparent);
+  clip-path: inset(-14px 100% -14px -14px round var(--radius-capsule));
+  opacity: 0;
+  transition:
+    opacity 200ms var(--gym-ease),
+    clip-path 0s 200ms;
+}
+.hm-wait:dir(rtl) i + i {
+  background: linear-gradient(-90deg, var(--gym-ramp-2), var(--tip));
+  clip-path: inset(-14px -14px -14px 100% round var(--radius-capsule));
+}
+.hm-team[data-seen] .hm-wait i[data-lit] {
+  clip-path: inset(-14px round var(--radius-capsule));
+  opacity: 1;
+  transition:
+    opacity 60ms linear,
+    clip-path 460ms var(--gym-ease);
+}
+.hm-work {
+  min-inline-size: 0;
+  padding: 14px 14px 12px;
+  border-radius: var(--r);
+  background: var(--card);
+}
+.hm-work {
+  display: grid;
+  align-items: start;
+}
+.hm-work > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+.hm-work header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 8px;
+}
+.hm-work header .hm-face {
+  inline-size: 52px;
+  block-size: 52px;
+}
+.hm-work h3 {
+  display: grid;
+  justify-items: start;
+  flex: 1;
+  min-inline-size: 0;
+  font: var(--t-name);
+}
+.hm-work h3 > bdi {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+.hm-more {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 36px;
+  padding-inline: 10px 4px;
+}
+:is(.hm-work, .hm-names) li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 62px 16px;
+  align-items: center;
+  gap: 12px;
+  min-block-size: 38px;
+  padding-inline: 10px;
+  border-radius: var(--radius-xl);
+}
+:is(.hm-work, .hm-names) li a > span {
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+:is(.hm-work, .hm-names) li a > b {
+  text-align: end;
+  white-space: nowrap;
+}
+:is(.hm-work, .hm-names) li a > svg {
+  color: var(--soft);
+}
+[data-turn] {
+  animation: hm-turn 220ms ease-out;
+}
+@keyframes hm-turn {
+  from {
+    opacity: 0;
+  }
+}
+/* The light that ran along the bar arrives at the thing it stands for. */
+.hm-work li[data-worst] a > b {
+  color: var(--gym-text);
+  animation: hm-arrive 420ms 260ms var(--gym-ease) backwards;
+}
+@keyframes hm-arrive {
+  from {
+    color: var(--label);
+  }
+}
+@media (hover: hover) {
+  :is(.hm-work, .hm-names) li a:hover {
+    background: var(--quiet);
+  }
+}
+.hm-clear {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.hm-clear b {
+  color: var(--label);
+}
+.hm-team > footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 24px;
+  padding-inline: 12px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+@container hm (min-width: 1320px) {
+  .hm-team {
+    grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .hm-work {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .hm-team > footer {
+    grid-column: 1 / -1;
+  }
+  .hm-team > ul {
+    padding-block-end: 16px;
+  }
+  /* The row reaches across to its work, with two hollow corners where they meet. */
+  .hm-join {
+    inset-inline-end: calc(-1 * var(--gap) - 1px);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .hm-join::before,
+  .hm-join::after {
+    position: absolute;
+    inset-inline-end: 0;
+    inline-size: var(--gap);
+    block-size: 16px;
+    content: '';
+  }
+  .hm-join::before {
+    inset-block-end: 100%;
+    background: radial-gradient(
+      var(--gap) 16px at 0 0,
+      transparent 98%,
+      var(--card)
+    );
+  }
+  .hm-join::after {
+    inset-block-start: 100%;
+    background: radial-gradient(
+      var(--gap) 16px at 0 100%,
+      transparent 98%,
+      var(--card)
+    );
+  }
+  .hm-join:dir(rtl)::before {
+    background: radial-gradient(
+      var(--gap) 16px at 100% 0,
+      transparent 98%,
+      var(--card)
+    );
+  }
+  .hm-join:dir(rtl)::after {
+    background: radial-gradient(
+      var(--gap) 16px at 100% 100%,
+      transparent 98%,
+      var(--card)
+    );
+  }
+}
+
+/* ---- who ends soon, who is on what */
+:is(.hm-week, .hm-packs) {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-inline-size: 0;
+}
+:is(.hm-week, .hm-packs) > header > span {
+  padding-inline-end: 6px;
+}
+.hm-week-in,
+.hm-packs > div,
+.hm-packs > ul {
+  background: var(--card);
+}
+.hm-week {
+  position: relative;
+}
+.hm-week-in {
+  display: grid;
+  gap: 14px;
+  padding: 14px 14px 48px;
+  border-radius: var(--r);
+  border-start-start-radius: 0;
+}
+.hm-week-in[data-none] {
+  padding: 10px 10px 14px;
+}
+.hm-week > .hm-link {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-start: 20px;
+}
+.hm-cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: 4px;
+}
+/* The last 72 hours: one place with its own words, and the days stand in it. */
+.hm-hot {
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  grid-column: 1 / span var(--hot);
+  grid-row: 1 / 3;
+  padding-block-start: 7px;
+  border-radius: var(--radius-2xl);
+  background: color-mix(in srgb, var(--label) 4%, transparent);
+  font: var(--t-meta);
+  pointer-events: none;
+}
+.hm-hot[data-some] {
+  background: color-mix(in srgb, var(--sys-red-text) 9%, transparent);
+}
+.hm-hot:not([data-some]) .urgent-mark {
+  color: var(--soft);
+}
+.hm-cols > button {
+  grid-row: 2;
+}
+.hm-cols:has(.hm-hot)::before {
+  grid-row: 1;
+  grid-column: 7;
+  block-size: 28px;
+  content: '';
+}
+.hm-cols > [data-hot] b {
+  color: var(--sys-red-text);
+}
+.hm-hot[data-some] ~ [data-hot] > span {
+  background: color-mix(in srgb, var(--sys-red-text) 14%, transparent);
+}
+.hm-cols button {
+  display: grid;
+  grid-template-rows: 28px minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 4px;
+  padding-block: 4px 6px;
+  border-radius: var(--radius-xl);
+}
+.hm-cols button:hover {
+  background: var(--quiet);
+}
+.hm-cols b {
+  font: var(--t-name);
+}
+.hm-cols button > span {
+  position: relative;
+  inline-size: 26px;
+  min-block-size: 104px;
+  overflow: clip;
+  border-radius: var(--radius-capsule);
+  background: color-mix(in srgb, var(--label) 7%, transparent);
+}
+.hm-cols i {
+  position: absolute;
+  inset: auto 0 0;
+  block-size: max(26px, var(--h) * 100%);
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--label) 30%, var(--bg-grouped));
+}
+/* On the tinted track the same grey would sink in. */
+.hm-hot[data-some] ~ [data-hot] i:first-child {
+  background: color-mix(in srgb, var(--label) 48%, var(--bg-grouped));
+}
+.hm-cols [data-none] i {
+  display: none;
+}
+.hm-cols i + i {
+  background: linear-gradient(0deg, var(--gym-ramp-2), var(--tip));
+  clip-path: inset(100% 0 0);
+  opacity: 0;
+  transition:
+    opacity 200ms var(--gym-ease),
+    clip-path 0s 200ms;
+}
+.hm-week[data-seen] .hm-cols i[data-lit] {
+  clip-path: inset(0);
+  opacity: 1;
+  transition:
+    opacity 60ms linear,
+    clip-path 420ms var(--gym-ease);
+}
+.hm-cols button[aria-pressed='true'] small {
+  color: var(--label);
+  font-weight: 600;
+}
+.hm-names h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 2px 10px 6px;
+  font: var(--t-name);
+}
+.hm-names li a {
+  grid-template-columns: minmax(0, 1fr) 16px;
+  padding-block: 4px;
+}
+.hm-names li a small {
+  display: block;
+  font-weight: 400;
+}
+.hm-packs {
+  grid-template-rows: auto auto 1fr auto;
+}
+.hm-packs > div {
+  display: flex;
+  gap: 3px;
+  padding: 20px 20px 10px;
+  border-radius: var(--r) var(--r) 0 0;
+  border-start-start-radius: 0;
+}
+.hm-band button {
+  block-size: 40px;
+  min-inline-size: 8px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--label) 20%, transparent);
+  transition: background-color var(--gym-quick) var(--gym-ease);
+}
+.hm-band button:nth-child(even) {
+  background: color-mix(in srgb, var(--label) 14%, transparent);
+}
+.hm-band button:hover {
+  background: color-mix(in srgb, var(--label) 30%, transparent);
+}
+.hm-band button[data-on] {
+  background: var(--gym-data);
+}
+.hm-packs > ul {
+  display: grid;
+  align-content: start;
+  padding: 0 10px;
+}
+@container hm (min-width: 1160px) {
+  .hm-packs > ul {
+    display: block;
+    columns: 2;
+    column-gap: 20px;
+  }
+  .hm-packs li {
+    break-inside: avoid;
+  }
+}
+.hm-packs li button {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 12px;
+  inline-size: 100%;
+  min-block-size: 38px;
+  padding-inline: 10px;
+  border-radius: var(--radius-xl);
+  text-align: start;
+}
+.hm-packs li button > i {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--gym-wash);
+}
+.hm-packs li button:not([aria-pressed='true']):hover {
+  background: var(--quiet);
+}
+.hm-packs li b {
+  font-variant-numeric: tabular-nums;
+}
+.hm-packs li small {
+  text-align: end;
+}
+.hm-packs > .hm-link {
+  justify-self: stretch;
+  padding: 8px 20px 14px;
+  border-radius: 0 0 var(--r) var(--r);
+  background: var(--card);
+}
+/* ---- quiet, first, broken */
+.hm-calm,
+.hm-hello {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 28px;
+  border-radius: var(--radius-sheet);
+  background: var(--card);
+  box-shadow: var(--lift);
+  text-align: center;
+}
+.hm-calm > i,
+.hm-hello > i {
+  display: grid;
+  place-items: center;
+  inline-size: 64px;
+  block-size: 64px;
+  margin-block-end: 8px;
+  border-radius: var(--radius-capsule);
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.hm-calm h2,
+.hm-hello :is(h1, h2) {
+  font: var(--t-h);
+}
+.hm-calm > p,
+.hm-hello > p {
+  max-inline-size: 46ch;
+  color: var(--soft);
+  text-wrap: balance;
+}
+.hm-calm > a {
+  display: grid;
+  gap: 2px;
+  inline-size: 100%;
+  margin-block-start: 20px;
+  padding: 14px;
+  border-radius: var(--radius-2xl);
+  background: var(--quiet);
+}
+.hm-calm > a b {
+  font: var(--t-name);
+}
+.hm-hello {
+  position: relative;
+  isolation: isolate;
+  min-block-size: 560px;
+  overflow: clip;
+}
+.hm-hello:not([data-bad])::before {
+  position: absolute;
+  z-index: -1;
+  inset: 40% 10% -60%;
+  background: var(--gym-halo);
+  content: '';
+}
+.hm-hello[data-bad] > i {
+  background: color-mix(in srgb, var(--sys-red-text) 14%, transparent);
+  color: var(--sys-red-text);
+}
+.hm-hello > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+  margin-block-start: 14px;
+}
+.hm-hello ol {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 36px;
+  margin-block-start: 36px;
+  color: var(--soft);
+  font: var(--t-small);
+}
+.hm-hello li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hm-hello li b {
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--radius-capsule);
+  background: var(--quiet);
+  color: var(--label);
+}
+.hm-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-radius: var(--r);
+  background: var(--card);
+  font: var(--t-small);
+}
+.hm-notice > svg {
+  flex: none;
+  color: var(--sys-red-text);
+}
+.hm-notice > span {
+  flex: 1;
+  min-inline-size: 200px;
+}
+
+/* ---- several at once: the same signs, surfaces and light as the page it stands over */
+@media (min-width: 1024px) {
+  .hm-dialog.dk-dialog {
+    inset: 0;
+    margin: auto;
+    inline-size: min(100% - 48px, 760px);
+    block-size: fit-content;
+    border-radius: var(--radius-sheet);
+    overflow: clip;
+  }
+}
+.hm-many {
+  position: relative;
+  isolation: isolate;
+  gap: 14px;
+  max-inline-size: none;
+  padding: 0;
+  overflow: clip;
+  background: none;
+}
+/* The light comes up under the sum once there is something to confirm. */
+.hm-many::before {
+  position: absolute;
+  z-index: -1;
+  inset: auto -20% -220px;
+  block-size: 440px;
+  background: var(--gym-halo);
+  opacity: 0;
+  transition: opacity var(--gym-move) var(--gym-ease);
+  content: '';
+  pointer-events: none;
+}
+.hm-many[data-ready]::before {
+  opacity: 1;
+}
+.hm-many > header {
+  display: flex;
+  gap: 14px;
+  padding: 22px 24px 0;
+}
+.hm-many > header > i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius-xl);
+  background: var(--gym-wash-strong);
+  color: var(--gym-text);
+}
+.hm-many > header > div {
+  flex: 1;
+  min-inline-size: 0;
+}
+.hm-many > header h2 {
+  font: var(--t-h);
+}
+.hm-many > header p {
+  color: var(--soft);
+  font: var(--t-small);
+}
+.hm-many > header .hm-icon {
+  flex: none;
+  inline-size: 40px;
+  block-size: 40px;
+  background: var(--quiet);
+  color: var(--label);
+}
+.hm-same {
+  display: grid;
+  grid-template-columns: auto minmax(0, 420px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+  margin-inline: 24px;
+}
+.hm-same > b {
+  font: var(--t-go);
+}
+/* Nobody is left to choose for: the question fades, then its place closes. */
+.hm-same {
+  max-block-size: var(--tall, 56px);
+}
+.hm-same[data-over] {
+  max-block-size: 0;
+  margin-block-end: -14px;
+  opacity: 0;
+  visibility: hidden;
+  overflow: clip;
+  transition:
+    opacity 120ms linear,
+    visibility 0s 120ms,
+    max-block-size 260ms 100ms var(--gym-ease),
+    margin-block-end 260ms 100ms var(--gym-ease);
+}
+.hm-many .hm-same .hm-days > button {
+  min-block-size: 52px;
+  padding: 4px;
+}
+.hm-many > ul {
+  display: grid;
+  gap: 3px;
+  max-block-size: min(46vh, 420px);
+  margin-inline: 24px;
+  overflow-y: auto;
+  border-radius: var(--r);
+  scrollbar-width: thin;
+}
+.hm-many li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto minmax(196px, auto);
+  align-items: center;
+  gap: 4px 14px;
+  min-block-size: 64px;
+  padding: 7px 14px;
+  border-radius: 7px;
+  background: var(--raised);
+  transition: background-color var(--gym-move) var(--gym-ease);
+}
+.hm-many li:first-child {
+  border-start-start-radius: var(--r);
+  border-start-end-radius: var(--r);
+}
+.hm-many li:last-child {
+  border-end-start-radius: var(--r);
+  border-end-end-radius: var(--r);
+}
+/* Everybody at once is lit from the top down, quickly enough that nobody waits for it. */
+.hm-many li,
+.hm-many li :is(.hm-new, .hm-key) {
+  transition-delay: calc(var(--k) * 28ms);
+}
+.hm-many li[data-on] {
+  background: color-mix(in srgb, var(--gym-wash) 26%, var(--raised));
+}
+.hm-many li > p {
+  display: grid;
+  justify-items: end;
+  color: var(--gym-text);
+  font: var(--t-go);
+  animation: hm-turn 260ms ease-out;
+}
+.hm-many li > p[data-bad] {
+  display: flex;
+  align-items: center;
+  grid-column: 2 / -1;
+  gap: 8px;
+  color: var(--sys-red-text);
+  font: var(--t-small);
+}
+.hm-many li > p[data-bad] svg {
+  flex: none;
+}
+/* On its way: a ring around the letters, where the answer will stand. */
+.hm-many li[data-state='busy'] .hm-new {
+  position: relative;
+}
+.hm-many li[data-state='busy'] .hm-new::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-block-start-color: var(--gym-data);
+  border-radius: inherit;
+  animation: hm-spin 900ms linear infinite;
+  content: '';
+}
+.hm-new[data-got],
+.hm-many li[data-on] .hm-new[data-got] {
+  background: var(--tint-fill);
+  color: var(--on-tint);
+  animation: hm-land 320ms cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+@keyframes hm-land {
+  from {
+    scale: 1.35;
+    opacity: 0;
+  }
+}
+.hm-many > footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 4px 24px 24px;
+}
+.hm-many > footer > p {
+  display: grid;
+  gap: 2px;
+}
+.hm-many > footer > p > small {
+  font: var(--t-small);
+}
+.hm-many > footer > p > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 18px;
+}
+.hm-many > footer > p > span:dir(ltr) {
+  justify-content: flex-start;
+}
+.hm:lang(ar).hm-many > footer > p > span {
+  justify-content: flex-end;
+}
+.hm-many > footer > p b {
+  font: 700 28px/34px var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.4px;
+}
+.hm-many > footer > p b small {
+  font: 600 15px/1 var(--font-sans);
+  letter-spacing: 0;
+}
+.hm-many > footer > p b[data-none] {
+  color: var(--soft);
+}
+.hm-many > footer > div {
+  display: grid;
+}
+.hm-many .hd {
+  --full: color-mix(
+    in oklab,
+    var(--tint-fill) 77%,
+    oklch(from var(--on-tint) calc(1 - l) 0 0)
+  );
+  min-block-size: 52px;
+}
+.hm-many .hm-do {
+  min-block-size: 52px;
+}
+.hm-many .hd-says {
+  grid-column: 1;
+}
+
+/* ---- phone */
+@media (max-width: 767px) {
+  .hm {
+    --t-page: 700 26px/32px var(--font-sans);
+    --t-hero: 700 44px/48px var(--font-sans);
+    --t-h: 650 18px/24px var(--font-sans);
+    --t-fig: 700 34px/38px var(--font-sans);
+    gap: 12px;
+    padding: 6px 16px 40px;
+  }
+  .hm:lang(ar) {
+    --t-page: 700 28px/40px var(--font-sans);
+    --t-hero: 700 44px/52px var(--font-sans);
+    --t-h: 650 20px/30px var(--font-sans);
+  }
+  .hm-head {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 10px 12px;
+  }
+  .hm-mark {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  .hm-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+  }
+  .hm-name p {
+    font: var(--t-meta);
+  }
+  .hm-figs {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .hm-fig {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 8px;
+    min-inline-size: 0;
+    padding: 4px 11px 7px;
+  }
+  .hm-fig > span:not(.hm-face) {
+    display: contents;
+  }
+  .hm-fig > span > small {
+    grid-column: 1 / -1;
+    gap: 0 7px;
+  }
+  .hm-fig > span > small > span {
+    gap: 3px;
+  }
+  .hm-fig svg {
+    inline-size: 13px;
+  }
+  .hm-flag[data-said] > span {
+    font: var(--t-meta);
+  }
+  .hm-fig > .hm-face,
+  .hm-week > header > span {
+    display: none;
+  }
+  /* The way to do several at once comes after the rows it is about. */
+  .hm-group {
+    display: grid;
+  }
+  .hm-group > header {
+    display: contents;
+  }
+  .hm-group > header > .hm-sign {
+    justify-self: start;
+  }
+  .hm-group .hm-link {
+    order: 1;
+    margin: 6px 14px 0;
+  }
+  .hm-queue:not([data-all]) .hm-item[data-first] {
+    border-end-start-radius: var(--r);
+    border-end-end-radius: var(--r);
+  }
+  .hm-packs li button {
+    font: var(--t-small);
+  }
+  .hm-queue:not([data-all]) .hm-group:not([data-lead]),
+  .hm-queue:not([data-all])
+    .hm-group
+    .hm-item:not([data-first], [data-got], [data-open]),
+  .hm-queue:not([data-all]) .hm-group .hm-link {
+    display: none;
+  }
+  .hm-queue:not([data-all]) .hm-all {
+    display: block;
+    min-block-size: 44px;
+    border-radius: var(--radius-2xl);
+    background: var(--quiet);
+    font: var(--t-link);
+  }
+  .hm-item {
+    scroll-margin-block: 72px 92px;
+  }
+  .hm-who small > bdi {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* The amount stands over its action. */
+  .hm-row {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 0 10px;
+    padding: 8px 10px;
+  }
+  .hm-row > :first-child {
+    grid-row: 1 / 3;
+  }
+  .hm-row > .hm-who {
+    grid-row: 1 / 3;
+  }
+  .hm-row > .hm-sum {
+    grid-column: 3;
+    grid-template-columns: auto auto;
+    justify-content: end;
+    align-self: end;
+  }
+  .hm-row > .hm-act {
+    grid-column: 3;
+    justify-self: end;
+    min-inline-size: 72px;
+    margin-block-start: 3px;
+  }
+  .hm-item[data-open] > .hm-row > .hm-act {
+    min-inline-size: 0;
+  }
+  .hm-set {
+    padding-inline: 12px;
+  }
+  .hm-set dl {
+    column-gap: 16px;
+  }
+  .hm-mo-in {
+    padding: 16px 16px 12px;
+  }
+  .hm-host {
+    min-block-size: 178px;
+  }
+  .hm-sums {
+    gap: 4px 4px;
+  }
+  .hm-got-in h3 i {
+    display: none;
+  }
+  /* The large figure is the answer of the two under it. */
+  .hm-sums [data-op='1'] {
+    display: block;
+    order: -2;
+  }
+  .hm-sums [data-op='1']::before {
+    content: '=';
+  }
+  .hm-sums {
+    grid-template-columns: auto auto auto auto minmax(0, 1fr);
+  }
+  .hm-keep h2 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 8px;
+    font-size: 17px;
+  }
+  .hm-keep h2 small {
+    margin: 0;
+    font: var(--t-meta);
+  }
+  :is(.hm-got-in, .hm-fee) h3 {
+    font: var(--t-meta);
+  }
+  :is(.hm-got-in, .hm-fee) > p {
+    font-size: 24px;
+    line-height: 28px;
+  }
+  .hm-coach {
+    grid-template-columns: 40px minmax(0, 1.2fr) minmax(0, 1fr) 56px;
+    gap: 10px;
+    padding-inline: 8px;
+  }
+  .hm-week-in {
+    padding-inline: 12px;
+  }
+  .hm-cols button > span {
+    min-block-size: 96px;
+  }
+  .hm-calm {
+    padding: 28px 20px;
+  }
+  .hm-hello {
+    min-block-size: 480px;
+    padding-inline: 20px;
+  }
+  .hm-hello ol {
+    display: grid;
+    justify-content: start;
+  }
+  .hm-many.hm-many {
+    gap: 12px;
+    padding: 0;
+    overflow: visible;
+  }
+  .hm-many::before {
+    content: none;
+  }
+  .hm-many > header {
+    padding: 4px 0 0;
+  }
+  .hm-many > header > i {
+    display: none;
+  }
+  .hm-same {
+    --tall: 96px;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+  .hm-same[data-over] {
+    margin-block-end: -12px;
+  }
+  .hm-many > ul {
+    max-block-size: none;
+    margin: 0;
+  }
+  /* The person has the whole width; the day and the amount stand on one line under them. */
+  .hm-many li {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 10px 12px;
+  }
+  .hm-many li > .hm-who {
+    grid-column: 2 / -1;
+  }
+  .hm-many li > :is(.hm-key, p:not([data-bad])) {
+    grid-row: 2;
+    grid-column: 2;
+    justify-content: flex-start;
+    justify-items: start;
+    justify-self: start;
+  }
+  .hm-many li .hm-key[data-set] > button:first-child > svg {
+    display: none;
+  }
+  .hm-many li .hm-key[data-set] > .hm-icon {
+    inline-size: 40px;
+    min-block-size: 40px;
+    margin-inline-end: 0;
+    background: none;
+  }
+  .hm-many li > .hm-sum {
+    grid-row: 2;
+    grid-column: 3;
+    grid-template-columns: auto auto;
+    justify-content: end;
+  }
+  /* What will be recorded and the button that records it stay in reach while the list moves behind them. */
+  .hm-many > footer {
+    position: sticky;
+    z-index: 1;
+    /* The sheet's own edge, padding included, so nothing shows below it. */
+    --edge: calc(16px + env(safe-area-inset-bottom));
+    inset-block-end: calc(-1 * var(--edge));
+    grid-template-columns: 1fr;
+    margin: 0 -16px calc(-1 * var(--edge));
+    padding: 12px 16px var(--edge);
+    background: var(--card);
+  }
+  /* The list goes under the foot, it isn't cut by it. */
+  .hm-many > footer::before {
+    position: absolute;
+    inset: -20px 0 auto;
+    block-size: 20px;
+    background: linear-gradient(transparent, var(--card));
+    content: '';
+    pointer-events: none;
+  }
+  .hm-many .hd {
+    inline-size: 100%;
+  }
+  .hm-cal.hm-cal {
+    inline-size: 100%;
+    padding: 4px 0 0;
+  }
+  .hm-cal .hm-days > button {
+    min-block-size: 52px;
+  }
+}
+/* The words may stand over the sign of the sum, which belongs to the figures. */
+@container mo (min-width: 350px) and (max-width: 440px) {
+  .hm-got-in h3 {
+    margin-inline-start: -18px;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm *,
+  .hm *::before,
+  .hm *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+  .hm [data-spin],
+  .hm [data-spin] svg {
+    animation-duration: 1600ms !important;
+  }
+}
