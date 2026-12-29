@@ -129,12 +129,13 @@ describe('Priorities of one gym as a board (20270330005000)', () => {
     ] as const)
       await inRollback(async (tx) => {
         await as(tx, who);
-        for (const ask of [
-          (at: Tx) => board(at, null, false, null, gym),
-          (at: Tx) => read(at, ['approval:x'], gym),
-          (at: Tx) =>
+        const asks: ((at: Tx) => Promise<unknown>)[] = [
+          (at) => board(at, null, false, null, gym),
+          (at) => read(at, ['approval:x'], gym),
+          async (at) =>
             at`select public.read_priorities_people(${gym}::uuid, 'registration:you') as v`,
-        ])
+        ];
+        for (const ask of asks)
           await expect(
             (tx as unknown as TransactionSql).savepoint((inner) =>
               ask(inner as unknown as Tx),
