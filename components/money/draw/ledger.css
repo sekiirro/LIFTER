@@ -292,7 +292,8 @@
   padding: 18px;
 }
 .mn[data-room~='760'] .le-two {
-  position: static;
+  position: relative;
+  inset: auto;
   margin: 0;
 }
 .mn[data-room~='760'] .le-two button {

@@ -212,6 +212,7 @@ export function Low({
         <AnimatePresence initial={false}>
           <motion.div
             className="lo-more"
+            data-come={by ? '' : undefined}
             style={{ '--by': by } as CSSProperties}
             key={`${cut}|${month.month}`}
             variants={SIDE}

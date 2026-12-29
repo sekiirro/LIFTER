@@ -12,6 +12,7 @@
 .ow .ow-total {
   font: 700 44px/50px var(--font-sans);
   letter-spacing: -0.5px;
+  white-space: nowrap;
 }
 .ow .ow-total small {
   font: 600 17px/1 var(--font-sans);

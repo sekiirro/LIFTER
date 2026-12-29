@@ -441,12 +441,12 @@
 }
 
 /* The payments follow the pieces: from the side the choice moved to, a little from above, one after another. */
-.lo-more .pa-list > li,
-.lo-more .pa-all {
+.lo-more[data-come] .pa-list > li,
+.lo-more[data-come] .pa-all {
   animation: lo-come 380ms calc(110ms + var(--n, 0) * 42ms) var(--ease)
     backwards;
 }
-.lo-more .pa-list[data-same] > li {
+.lo-more .pa-list[data-same][data-same] > li {
   animation: lo-same 150ms ease-out;
 }
 .lo-more .pa-list > :nth-child(2) {
@@ -488,8 +488,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lo-more .pa-list > li,
-  .lo-more .pa-all,
+  .lo-more[data-come] .pa-list > li,
+  .lo-more .pa-list[data-same][data-same] > li,
+  .lo-more[data-come] .pa-all,
   .lo-steps button[data-row] > :is(bdi, b),
   .lo-ends {
     animation: none;
