@@ -232,7 +232,7 @@ export function Arena() {
             </AnimatePresence>
           </Floor>
           {me && !weight ? (
-            <div className="ar-say">
+            <div className="ar-say" data-named={!!me.n || undefined}>
               <h2>{me.n ? t.whyPlace(me.n) : t.hiddenRow}</h2>
               {me.name && (above?.how || (me.how && below)) ? (
                 <ul className="ar-because">

@@ -185,6 +185,15 @@ export function useKeys(
   }, [title, names]);
 }
 
+/** What went wrong is brought into sight with its way out, wherever the page stood. */
+const intoSight = (el: HTMLElement | null) => {
+  el?.scrollIntoView({
+    block: 'nearest',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth',
+  });
+};
 /** The client's own words, then the one act. Reading changes nothing. */
 export function Answer({
   i,
@@ -206,7 +215,7 @@ export function Answer({
   );
   if (got !== 'yes')
     return (
-      <div className="ec-lost" role="alert">
+      <div ref={intoSight} className="ec-lost" role="alert">
         <p>
           <CircleAlert size={18} aria-hidden />
           {t.answerFailed}
@@ -276,7 +285,7 @@ export function Answer({
                 ) : null}
               </p>
             ) : act === 'lost' || act === 'checking' ? (
-              <div className="ec-lost" role="alert">
+              <div ref={intoSight} className="ec-lost" role="alert">
                 <p>
                   <CircleAlert size={18} aria-hidden />
                   {t.lost}

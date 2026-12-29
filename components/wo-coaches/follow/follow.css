@@ -248,6 +248,10 @@
   margin-block-start: 8px;
   border-block-start: 1px solid var(--hair);
 }
+.la-lane > ul:empty + .la-past {
+  margin: 0;
+  border: 0;
+}
 .la-past > button {
   display: flex;
   align-items: center;
@@ -630,7 +634,7 @@
   .la-lane {
     scroll-margin-block-start: 190px;
   }
-  .la-lane:not(:has(li)),
+  .la-lane:not(:has(li, .la-past)),
   .la-lane:not([data-shown]),
   .la-lane > header {
     display: none;

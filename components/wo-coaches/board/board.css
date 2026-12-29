@@ -900,7 +900,7 @@
   .ar-say:not(:has(p, ul)) {
     display: none;
   }
-  .ar-say:not(:has(p)) h2 {
+  .ar-say[data-named] h2 {
     display: none;
   }
   .ar-because {
