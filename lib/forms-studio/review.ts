@@ -32,12 +32,47 @@ export function duration(minutes: number, lang: Lang): string {
   return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m}`;
 }
 
+/**
+ * Older replies can hold an answer with a note beside it: { value: true, detail: "..." }. Both parts are the client's
+ * words, and one such reply must never take the page of all the others down.
+ */
+function noted(raw: unknown): { value?: FormAnswer; note: string } | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw))
+    return null;
+  const { value, ...rest } = raw as Record<string, unknown>;
+  const simple =
+    ['string', 'number', 'boolean'].includes(typeof value) ||
+    (Array.isArray(value) && value.every((v) => typeof v === 'string'));
+  return {
+    ...(simple ? { value: value as FormAnswer } : {}),
+    note: Object.values(rest)
+      .filter((v): v is string => typeof v === 'string' && v.trim() !== '')
+      .join(' · '),
+  };
+}
+/** The answer itself, without a note that was written beside it. */
+export const plainAnswer = (
+  raw: FormAnswer | undefined,
+): FormAnswer | undefined => {
+  if (raw === null) return undefined;
+  const it = noted(raw);
+  return it ? it.value : raw;
+};
+
 export function answerText(
   q: StaffFormQuestion,
   raw: FormAnswer | undefined,
   lang: Lang,
 ): string | null {
+  const it = noted(raw);
+  if (it)
+    return (
+      [answerText(q, it.value, lang), it.note]
+        .filter(Boolean)
+        .join(lang === 'ar' ? '، ' : ', ') || null
+    );
   if (
+    raw === null ||
     raw === undefined ||
     raw === '' ||
     (Array.isArray(raw) && raw.length === 0)

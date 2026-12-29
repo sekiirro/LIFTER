@@ -22,6 +22,7 @@ import {
   answerText,
   applicable,
   duration,
+  plainAnswer,
   type Entry,
   type Standout,
 } from '../../lib/forms-studio/review';
@@ -495,8 +496,12 @@ function Spread({
   }
   const by = new Map<string, Seat[]>();
   for (const s of got)
-    for (const v of [s.e.answers[q.id]].flat()) {
-      const t = answerText(q, v as string, lang) ?? '';
+    // People who gave the same answer stand together, whatever note they added.
+    for (const v of [plainAnswer(s.e.answers[q.id])].flat()) {
+      const t =
+        answerText(q, v as string, lang) ??
+        answerText(q, s.e.answers[q.id], lang) ??
+        '';
       by.set(t, [...(by.get(t) ?? []), s]);
     }
   return (
