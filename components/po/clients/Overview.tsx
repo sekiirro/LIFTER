@@ -38,6 +38,7 @@ import {
   weekState,
   type Client,
 } from './model';
+import { Disc } from './Disc';
 import { firstName, useFile, useSay } from './kit';
 import { airOf, Horizon, skyAt } from './Sky';
 import { calmOf, type Step, type Tab } from './steps';
@@ -258,35 +259,38 @@ export function Overview({
         </div>
         {term && c.approved && (
           <>
-            {has.length > 1 && (
-              <div
-                className="sky-pick"
-                role="group"
-                aria-label={t(
-                  'Measurement in the picture',
-                  'القياس اللي في الرسم',
-                )}
-              >
-                {has.map((k) => (
-                  <button
-                    key={k.key}
-                    type="button"
-                    data-m={k.hue}
-                    aria-pressed={k === m}
-                    onClick={() => setMetric(k.key)}
-                  >
-                    {k === m && (
-                      <motion.i
-                        layoutId="sky-pick"
-                        transition={SPRING}
-                        aria-hidden
-                      />
-                    )}
-                    <span>{k.name[lang]}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="sky-row">
+              {has.length > 1 && (
+                <div
+                  className="sky-pick"
+                  role="group"
+                  aria-label={t(
+                    'Measurement in the picture',
+                    'القياس اللي في الرسم',
+                  )}
+                >
+                  {has.map((k) => (
+                    <button
+                      key={k.key}
+                      type="button"
+                      data-m={k.hue}
+                      aria-pressed={k === m}
+                      onClick={() => setMetric(k.key)}
+                    >
+                      {k === m && (
+                        <motion.i
+                          layoutId="sky-pick"
+                          transition={SPRING}
+                          aria-hidden
+                        />
+                      )}
+                      <span>{k.name[lang]}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              {term.start && term.checkins.length > 0 && <Halved />}
+            </div>
             {term.start ? (
               <Horizon
                 c={c}
@@ -344,6 +348,16 @@ export function Overview({
       {c.terms.length > 0 && <Money c={c} open={open} />}
       <About c={c} setAsk={setAsk} />
     </div>
+  );
+}
+/** What the two halves of a week mean, where they stand. */
+export function Halved() {
+  const { t } = useSay();
+  return (
+    <p className="halved">
+      <Disc s="answered" size={16} />
+      {t('top: sent, bottom: reviewed', 'فوق: اتبعتت، تحت: اتراجعت')}
+    </p>
   );
 }
 /** Two plans stand between the client and the first day. Both have to be there before any week begins. */

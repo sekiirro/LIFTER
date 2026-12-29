@@ -36,7 +36,7 @@ import type { Done } from './port';
 import { corrected, measured } from './proof';
 import { Disc, stateOf } from './Disc';
 import { firstName, useFile, useSay } from './kit';
-import { Mark } from './Overview';
+import { Halved, Mark } from './Overview';
 import { useQuery } from './Record';
 import {
   curve,
@@ -788,7 +788,10 @@ const Weeks = memo(function Weeks({
   if (size < 7 || !cells.length) return null;
   return (
     <div className="wk" aria-hidden>
-      <span>{t('Check-ins', 'المتابعات')}</span>
+      <span>
+        {t('Check-ins', 'المتابعات')}
+        <Halved />
+      </span>
       <span dir="ltr">
         <svg width={W} height={34}>
           {cells.map((k) => (

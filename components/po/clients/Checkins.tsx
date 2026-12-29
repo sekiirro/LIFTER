@@ -903,6 +903,14 @@ function One({
             )}
           </p>
         )}
+        {!done && x.mark !== 'rejected' && by && by.id !== c.me && (
+          <p className="ck-whose">
+            {t(
+              `Waiting for ${firstName(by)}. Press only if you did it instead: it is recorded under your name.`,
+              `مستنية ${firstName(by)}. اضغط بس لو إنت اللي عملتها بداله: بتتسجل باسمك.`,
+            )}
+          </p>
+        )}
         {!done && x.mark !== 'rejected' ? (
           <button type="button" className="sky-go" onClick={ask}>
             <Check size={17} aria-hidden />

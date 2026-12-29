@@ -382,180 +382,175 @@ export function Subscription({ c }: { c: Client }) {
           </div>
         )}
         <div className="pass-acts">
-          <AnimatePresence mode="popLayout" initial={false}>
-            {cool !== null ? (
-              <motion.div
-                key="cool"
-                className="pass-cool"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 4, transition: { duration: 0.1 } }}
-                transition={SPRING}
+          {/* What was offered before is gone at once: two sets of buttons on one place can't be read. */}
+          {cool !== null ? (
+            <motion.div
+              key="cool"
+              className="pass-cool"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={SPRING}
+            >
+              <div className="cool-step">
+                <button
+                  type="button"
+                  aria-label={t('One day less', 'يوم أقل')}
+                  disabled={cool === 1 || !!failed?.again}
+                  onClick={() => setCool(cool - 1)}
+                >
+                  −
+                </button>
+                <output aria-live="polite">{unit(cool, 'day')}</output>
+                <button
+                  type="button"
+                  aria-label={t('One day more', 'يوم أكتر')}
+                  disabled={cool === 30 || !!failed?.again}
+                  onClick={() => setCool(cool + 1)}
+                >
+                  +
+                </button>
+              </div>
+              <button
+                type="button"
+                className="sky-go"
+                disabled={busy}
+                onClick={() => void freeze()}
               >
-                <div className="cool-step">
-                  <button
-                    type="button"
-                    aria-label={t('One day less', 'يوم أقل')}
-                    disabled={cool === 1 || !!failed?.again}
-                    onClick={() => setCool(cool - 1)}
-                  >
-                    −
-                  </button>
-                  <output aria-live="polite">{unit(cool, 'day')}</output>
-                  <button
-                    type="button"
-                    aria-label={t('One day more', 'يوم أكتر')}
-                    disabled={cool === 30 || !!failed?.again}
-                    onClick={() => setCool(cool + 1)}
-                  >
-                    +
-                  </button>
-                </div>
+                {!failed?.again && <Snowflake size={17} aria-hidden />}
+                {failed?.again
+                  ? busy
+                    ? t('Checking', 'بنتأكد')
+                    : t('Check what was recorded', 'اتأكد اتسجّل إيه')
+                  : busy
+                    ? t('Freezing', 'بنجمّد')
+                    : t(
+                        `Freeze ${unit(cool, 'day')}`,
+                        `جمّد ${unit(cool, 'day')}`,
+                      )}
+              </button>
+              <button
+                type="button"
+                className="sky-soft"
+                onClick={() => {
+                  setCool(null);
+                  setFailed(null);
+                  requestAnimationFrame(() => freezeBtn.current?.focus());
+                }}
+              >
+                {t('Cancel', 'إلغاء')}
+              </button>
+              <small role={failed ? 'alert' : undefined}>
+                {failed
+                  ? why(failed.why)
+                  : t(
+                      'Plans are closed while frozen, and no check-in is due.',
+                      'الخطط بتتقفل وقت التجميد، ومفيش متابعات مطلوبة.',
+                    )}
+              </small>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="acts"
+              className="pass-do"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              <span>
                 <button
                   type="button"
                   className="sky-go"
-                  disabled={busy}
-                  onClick={() => void freeze()}
+                  disabled={!!noRenew}
+                  aria-describedby="sb-r"
+                  onClick={() => setAsk('renew')}
                 >
-                  {!failed?.again && <Snowflake size={17} aria-hidden />}
-                  {failed?.again
-                    ? busy
-                      ? t('Checking', 'بنتأكد')
-                      : t('Check what was recorded', 'اتأكد اتسجّل إيه')
-                    : busy
-                      ? t('Freezing', 'بنجمّد')
-                      : t(
-                          `Freeze ${unit(cool, 'day')}`,
-                          `جمّد ${unit(cool, 'day')}`,
-                        )}
+                  {t('Record a renewal', 'سجّل تجديد')}
                 </button>
-                <button
-                  type="button"
-                  className="sky-soft"
-                  onClick={() => {
-                    setCool(null);
-                    setFailed(null);
-                    requestAnimationFrame(() => freezeBtn.current?.focus());
-                  }}
-                >
-                  {t('Cancel', 'إلغاء')}
-                </button>
-                <small role={failed ? 'alert' : undefined}>
-                  {failed
-                    ? why(failed.why)
-                    : t(
-                        'Plans are closed while frozen, and no check-in is due.',
-                        'الخطط بتتقفل وقت التجميد، ومفيش متابعات مطلوبة.',
-                      )}
-                </small>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="acts"
-                className="pass-do"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.08 } }}
-              >
+                {noRenew && !wait && <small id="sb-r">{noRenew}</small>}
+              </span>
+              {ice ? (
+                <>
+                  <span>
+                    <button
+                      type="button"
+                      className="sky-soft"
+                      onClick={() => setAsk('stop')}
+                    >
+                      {t('End the freeze today', 'وقّف التجميد النهارده')}
+                    </button>
+                  </span>
+                  <span>
+                    <button
+                      type="button"
+                      className="sky-soft"
+                      data-undo
+                      onClick={() => setAsk('undo')}
+                    >
+                      <Undo2 size={16} aria-hidden />
+                      {t('Undo the freeze', 'الغي التجميد')}
+                    </button>
+                  </span>
+                </>
+              ) : (
+                <span>
+                  <button
+                    ref={freezeBtn}
+                    type="button"
+                    className="sky-soft"
+                    disabled={!!noFreeze}
+                    aria-describedby="sb-f"
+                    onClick={() => setCool(7)}
+                  >
+                    <Snowflake size={16} aria-hidden />
+                    {t('Freeze', 'جمّد')}
+                  </button>
+                  {noFreeze && !wait && <small id="sb-f">{noFreeze}</small>}
+                </span>
+              )}
+              {port.upgrade && (
                 <span>
                   <button
                     type="button"
-                    className="sky-go"
-                    disabled={!!noRenew}
-                    aria-describedby="sb-r"
-                    onClick={() => setAsk('renew')}
+                    className="sky-soft"
+                    disabled={!!noUpgrade}
+                    aria-describedby="sb-u"
+                    onClick={port.upgrade}
                   >
-                    {t('Record a renewal', 'سجّل تجديد')}
+                    <ArrowUp size={16} aria-hidden />
+                    {t('Upgrade', 'رقّي الباقة')}
                   </button>
-                  {noRenew && !wait && <small id="sb-r">{noRenew}</small>}
+                  {noUpgrade && !wait && <small id="sb-u">{noUpgrade}</small>}
                 </span>
-                {ice ? (
-                  <>
+              )}
+              {!less ? (
+                planned && (
+                  <p className="pass-plan">
+                    <CalendarClock size={16} aria-hidden />
                     <span>
-                      <button
-                        type="button"
-                        className="sky-soft"
-                        onClick={() => setAsk('stop')}
-                      >
-                        {t('End the freeze today', 'وقّف التجميد النهارده')}
-                      </button>
+                      {agreedLine(planned, { t, date })}{' '}
+                      {t('LIFTER arranged it.', 'LIFTER هي اللي رتبتها.')}
                     </span>
-                    <span>
-                      <button
-                        type="button"
-                        className="sky-soft"
-                        data-undo
-                        onClick={() => setAsk('undo')}
-                      >
-                        <Undo2 size={16} aria-hidden />
-                        {t('Undo the freeze', 'الغي التجميد')}
-                      </button>
-                    </span>
-                  </>
-                ) : (
-                  <span>
-                    <button
-                      ref={freezeBtn}
-                      type="button"
-                      className="sky-soft"
-                      disabled={!!noFreeze}
-                      aria-describedby="sb-f"
-                      onClick={() => setCool(7)}
-                    >
-                      <Snowflake size={16} aria-hidden />
-                      {t('Freeze', 'جمّد')}
-                    </button>
-                    {noFreeze && !wait && <small id="sb-f">{noFreeze}</small>}
-                  </span>
-                )}
-                {port.upgrade && (
-                  <span>
-                    <button
-                      type="button"
-                      className="sky-soft"
-                      disabled={!!noUpgrade}
-                      aria-describedby="sb-u"
-                      onClick={port.upgrade}
-                    >
-                      <ArrowUp size={16} aria-hidden />
-                      {t('Upgrade', 'رقّي الباقة')}
-                    </button>
-                    {noUpgrade && !wait && <small id="sb-u">{noUpgrade}</small>}
-                  </span>
-                )}
-                {!less ? (
-                  planned && (
-                    <p className="pass-plan">
-                      <CalendarClock size={16} aria-hidden />
-                      <span>
-                        {agreedLine(planned, { t, date })}{' '}
-                        {t('LIFTER arranged it.', 'LIFTER هي اللي رتبتها.')}
-                      </span>
-                    </p>
-                  )
-                ) : (
-                  <span>
-                    <button
-                      type="button"
-                      className="sky-soft"
-                      disabled={!!noSmaller}
-                      aria-describedby="sb-s"
-                      onClick={() => setAsk('smaller')}
-                    >
-                      {t('Smaller package', 'باقة أصغر')}
-                    </button>
-                    {noSmaller ? (
-                      <small id="sb-s">{noSmaller}</small>
-                    ) : planned ? (
-                      <small id="sb-s">
-                        {agreedLine(planned, { t, date })}
-                      </small>
-                    ) : null}
-                  </span>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+                  </p>
+                )
+              ) : (
+                <span>
+                  <button
+                    type="button"
+                    className="sky-soft"
+                    disabled={!!noSmaller}
+                    aria-describedby="sb-s"
+                    onClick={() => setAsk('smaller')}
+                  >
+                    {t('Smaller package', 'باقة أصغر')}
+                  </button>
+                  {noSmaller ? (
+                    <small id="sb-s">{noSmaller}</small>
+                  ) : planned ? (
+                    <small id="sb-s">{agreedLine(planned, { t, date })}</small>
+                  ) : null}
+                </span>
+              )}
+            </motion.div>
+          )}
         </div>
       </section>
       {c.terms.length > 1 && (
