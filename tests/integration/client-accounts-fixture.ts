@@ -577,6 +577,16 @@ export async function pendingHttpAccess(
             // S93 reads and priorities (20270107100300, 20270108110000): status-envelope denial.
             'read_priorities',
             'mark_all_priorities_read',
+            // Older reads that check the reader first and answer only with the status.
+            'read_priorities_summary',
+            'read_priorities_filtered',
+            'read_priority_client_facts',
+            'wo_home_payments_page',
+            'workspace_payments_ledger_page',
+            'wo_home_summary',
+            'wo_home_turns',
+            'wo_home_month',
+            'wo_home_clients',
             'registration_approval_payment_context',
             // PB9 theme read is intentionally callable, with a not_permitted envelope for pending clients.
             'client_workspace_look_read',
