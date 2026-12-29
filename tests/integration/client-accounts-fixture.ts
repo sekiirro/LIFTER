@@ -601,6 +601,7 @@ export async function pendingHttpAccess(
             'select_intake_form',
             'submit_form_assignment',
             'read_forms_studio',
+            'read_forms_studio_clients',
             'read_form_replies',
             'save_form_sending',
             'use_form_for_new_clients',

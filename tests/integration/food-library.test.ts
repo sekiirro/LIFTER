@@ -106,6 +106,16 @@ const judge = async (tx: Tx, id: string, verdict: string) =>
       { r: { food: Entry } }[]
     >`select public.food_library_judge(${id}, ${verdict}, ${randomUUID()}) r`
   )[0]!.r;
+type Desk = {
+  team: { food: Entry; mine: boolean; by: string | null }[];
+  mine: string[];
+  ours: string[];
+  elsewhere: string[];
+};
+const deskOf = async (tx: Tx, workspaceId: string) =>
+  (
+    await tx<{ r: Desk }[]>`select public.food_library_desk(${workspaceId}) r`
+  )[0]!.r;
 const desk = async (tx: Tx) =>
   (
     await tx<
@@ -152,6 +162,43 @@ const importFood = async (tx: Tx, food: object) =>
     >`
       select app_private.nutrition_lab_import_food(${tx.json(food as never)}, ${staff.po.userId}) r`
   )[0]!.r;
+
+describe('one person, two gyms', () => {
+  it('keeps the unchecked foods of one gym off the page of the other', async () => {
+    await rolledBack(async (tx) => {
+      const { woA, trainerA, wsA, wsB, po } = staff;
+      await tx`insert into public.workspace_memberships (workspace_id, user_id, granted_by) values (${wsB.id}, ${woA.userId}, ${po.userId})`;
+      const [a, b] = await as(tx, woA.userId, async (t) => [
+        await save(t, { ws: wsA.id, request: request('طبق الجيم الأول') }),
+        await save(t, { ws: wsB.id, request: request('طبق الجيم التاني') }),
+      ]);
+      const inA = await as(tx, woA.userId, (t) => deskOf(t, wsA.id));
+      expect(inA.team.map((x) => x.food.id)).toContain(a!.food_id);
+      expect(inA.team.map((x) => x.food.id)).not.toContain(b!.food_id);
+      expect(inA.ours).toEqual(expect.arrayContaining([a!.food_id]));
+      expect(inA.mine).not.toContain(b!.food_id);
+      expect(inA.elsewhere).toContain(b!.food_id);
+      const inB = await as(tx, woA.userId, (t) => deskOf(t, wsB.id));
+      expect(inB.elsewhere).toContain(a!.food_id);
+      expect(inB.ours).toEqual([b!.food_id]);
+      // A coach of the first gym sees the owner's food as the gym's, not as their own, and cannot open the other gym.
+      const coach = await as(tx, trainerA.userId, (t) => deskOf(t, wsA.id));
+      expect(coach.ours).toContain(a!.food_id);
+      expect(coach.mine).not.toContain(a!.food_id);
+      expect(coach.team.every((x) => x.by === null)).toBe(true);
+      expect(
+        await as(tx, trainerA.userId, (t) =>
+          refused(t, (inner) => deskOf(inner, wsB.id)),
+        ),
+      ).toMatchObject({ code: '42501' });
+      // Checked, it belongs to everybody, and the gym still finds what it added.
+      await as(tx, po.userId, (t) => judge(t, a!.food_id, 'check'));
+      const after = await as(tx, woA.userId, (t) => deskOf(t, wsA.id));
+      expect(after.team.map((x) => x.food.id)).not.toContain(a!.food_id);
+      expect(after.ours).toContain(a!.food_id);
+    });
+  });
+});
 
 describe('food library', () => {
   it('a coach adds a food, sees it as unchecked, and cannot decide about it', () =>
