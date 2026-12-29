@@ -713,9 +713,10 @@
 .rv .rv-line {
   animation: rv-in 220ms ease-out backwards;
 }
+/* Faint, never blank: what is said is there from the first frame. */
 @keyframes rv-in {
   from {
-    opacity: 0;
+    opacity: 0.35;
   }
 }
 .rv .rv-sheet[data-fresh] .rv-line[data-mark='is'] dt i {
