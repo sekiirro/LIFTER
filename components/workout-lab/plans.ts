@@ -324,7 +324,7 @@ export function planEntries(
     near = shelf.filter((p) => !p.archived);
   if (lab.get().template) return templateEntries(lab, icons);
   return [
-    ...(saving === 'stale'
+    ...(saving === 'stale' && lab.live()?.behind(lab.get().planId)
       ? [
           {
             title: own.elsewhere,
@@ -333,11 +333,6 @@ export function planEntries(
             label: own.keep,
             icon: icons.add,
             run: () => lab.live()?.keepMine(),
-          } as Entry,
-          {
-            label: t('افتح الأحدث', 'Open the newest'),
-            icon: icons.plan,
-            run: () => lab.live()?.openNewest(),
           } as Entry,
           'line' as Entry,
         ]
@@ -450,11 +445,6 @@ function templateEntries(
             label: own.keep,
             icon: icons.add,
             run: () => lab.live()?.keepMine(),
-          } as Entry,
-          {
-            label: t('افتح الأحدث', 'Open the newest'),
-            icon: icons.plan,
-            run: () => lab.live()?.openNewest(),
           } as Entry,
           'line' as Entry,
         ]

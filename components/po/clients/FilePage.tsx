@@ -134,6 +134,7 @@ export async function FilePage({
               }
               locale={locale}
               clientName={name}
+              ended={at?.me?.life === 'expired'}
               carry={`${list ? `&list=${encodeURIComponent(list)}` : ''}${from ? `&from=${from}` : ''}`}
             />
           </Suspense>

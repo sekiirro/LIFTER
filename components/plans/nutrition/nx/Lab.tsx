@@ -305,11 +305,12 @@ function useKeyboard(lab: Lab) {
         lab.set({ dialog: { kind: 'paste', text, mealId: lab.get().mealId } });
       }
     };
-    window.addEventListener('keydown', key);
+    /* One step before the app's own keys: inside the lab H is the lab's list, whoever opened the page. */
+    document.addEventListener('keydown', key);
     window.addEventListener('keydown', help, true);
     window.addEventListener('paste', paste);
     return () => {
-      window.removeEventListener('keydown', key);
+      document.removeEventListener('keydown', key);
       window.removeEventListener('keydown', help, true);
       window.removeEventListener('paste', paste);
     };

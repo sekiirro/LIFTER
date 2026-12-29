@@ -70,6 +70,9 @@ export type Live = {
   /** Plans and habits from outside this client. Asked for when the lab is open, not before. */ more(): void;
   /** The plan was changed somewhere else: what is here goes on as a plan of its own, or the newer one is opened. */ keepMine(): void;
   openNewest(): void;
+  /** Whether it is this plan that was changed somewhere else, and when this coach left what is shown of it. */
+  behind(plan: Id): boolean;
+  leftAt(plan: Id): number | null;
   again(): void;
   print(revision: string): void;
   excel(

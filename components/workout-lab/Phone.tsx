@@ -80,6 +80,7 @@ import {
   givePreset,
   giveUsual,
   habitOf,
+  misread,
   dayName,
   doubleDay,
   dropDay,
@@ -108,6 +109,7 @@ import {
   undoStep,
   usePlanEntries,
 } from './Header';
+import { Elsewhere } from './Elsewhere';
 import { DayMarks, Marks } from './Marks';
 import { capture, MOVE, reduced } from './motion';
 import { WeekMarks } from './Muscles';
@@ -159,11 +161,18 @@ export function Sheet({
   const box = useRef<HTMLDivElement>(null);
   const from = useRef<{ y: number; t: number; dy: number } | null>(null);
   const t = useLabStore().t;
+  const opener = useRef<HTMLElement | null>(null);
+  /* A note is kept when its field is left. However the sheet goes, the field is left first. */
+  const shut = () => {
+    const at = document.activeElement;
+    if (at instanceof HTMLElement && box.current?.contains(at)) at.blur();
+    onClose();
+  };
   return (
     <Dialog.Root
       open={open}
       onOpenChange={(o) => {
-        if (!o) onClose();
+        if (!o) shut();
       }}
     >
       <Dialog.Portal>
@@ -178,9 +187,18 @@ export function Sheet({
           aria-describedby={undefined}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
+            const at = document.activeElement;
+            opener.current =
+              at instanceof HTMLElement && at !== document.body ? at : null;
             box.current?.focus({ preventScroll: true });
           }}
-          onCloseAutoFocus={(e) => e.preventDefault()}
+          /* Back to where it was opened from, unless the sheet has sent the hand somewhere else. */
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            const at = document.activeElement;
+            if (!at || at === document.body || !at.isConnected)
+              opener.current?.focus({ preventScroll: true });
+          }}
         >
           <header
             onPointerDown={(e) => {
@@ -202,7 +220,7 @@ export function Sheet({
               if (!f || !node) return;
               const speed = f.dy / Math.max(1, e.timeStamp - f.t);
               if (f.dy > node.offsetHeight * 0.32 || speed > 0.55)
-                return onClose();
+                return shut();
               node.style.transition = `transform 260ms ${MOVE}`;
               node.style.transform = '';
             }}
@@ -293,6 +311,7 @@ function Tap({
         clearTimeout(timer.current);
         if (!f || Math.hypot(e.clientX - f.x, e.clientY - f.y) > 10) return;
         done.current = e.timeStamp;
+        e.currentTarget.focus({ preventScroll: true });
         onTap();
       }}
       onClick={(e) => {
@@ -1028,8 +1047,12 @@ function NumberBar({
             if (ev.key === 'Enter' && type(typing)) setTyping(null);
             if (ev.key === 'Escape') setTyping(null);
           }}
+          aria-invalid={
+            (typing.trim() !== '' && !readCell(field, typing, timed)) ||
+            undefined
+          }
           onBlur={() => {
-            if (typing.trim()) type(typing);
+            if (typing.trim() && !type(typing)) misread(lab, typing);
             setTyping(null);
           }}
         />
@@ -1710,6 +1733,7 @@ export function Phone({
       {shown.days.length > 0 && (
         <Strip onHold={(d) => setOver({ kind: 'day', id: d.id })} />
       )}
+      <Elsewhere />
       <div
         className="ec-ph-sheet"
         ref={sheet}

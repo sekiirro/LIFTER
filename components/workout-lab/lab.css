@@ -482,6 +482,53 @@
 .ec-pane[data-pane='week'] {
   margin-inline-end: -12px;
 }
+.ec-pane[data-told] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 10px;
+}
+/* Changed somewhere else: on the desk above the sheet, where the next word would be written. */
+.ec-elsewhere {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--over-ink) 10%, var(--card));
+}
+.ec-elsewhere > p {
+  display: grid;
+  flex: 1 1 300px;
+  gap: 2px;
+}
+.ec-elsewhere > p > b {
+  font: var(--t-pane);
+}
+.ec-elsewhere > p > span {
+  color: color-mix(in srgb, var(--ink) 78%, var(--card));
+  font: var(--t-small);
+}
+.ec-elsewhere > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ec-elsewhere > div > button {
+  min-block-size: 40px;
+}
+.ec-elsewhere [data-sure] {
+  color: var(--over-ink);
+}
+.ec-ph > .ec-elsewhere {
+  flex: none;
+  margin: 0 12px 10px;
+}
+.ec-ph > .ec-elsewhere > div > button {
+  flex: 1 1 auto;
+  min-block-size: 44px;
+}
 .ec-divide {
   position: relative;
   z-index: 3;

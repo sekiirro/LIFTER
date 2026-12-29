@@ -216,9 +216,15 @@
   inline-size: 56px;
   block-size: 56px;
   border-radius: var(--radius-2xl);
-  background: linear-gradient(165deg in oklab, var(--blue), var(--deep));
-  color: white;
-  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--deep) 60%, transparent);
+  /* The page's sign is the gym's, like every other page's. Riptide belongs to the bodies. */
+  background: linear-gradient(
+    165deg in oklab,
+    color-mix(in oklab, var(--tint-fill) 86%, white),
+    var(--tint-fill)
+  );
+  color: var(--on-tint, white);
+  box-shadow: 0 6px 14px -6px
+    color-mix(in srgb, var(--tint-fill) 60%, transparent);
 }
 [dir='rtl'] .wd-sign svg {
   transform: scaleX(-1);

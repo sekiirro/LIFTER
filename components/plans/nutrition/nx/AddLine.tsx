@@ -30,7 +30,7 @@ import { showKcal } from '../../../../lib/nutrition-lab/totals';
 import type { LabFood } from '../../../../lib/nutrition-lab/types';
 import type { NutritionQuantity } from '../../../../lib/plans/nutrition/types';
 import { focusAmount, focusRow, toArabic } from './commands';
-import { Amount, FoodName, MacroLine, stateText } from './foods-ui';
+import { Amount, FoodName, MacroLine, NoFoods, stateText } from './foods-ui';
 import { nameOf, newId, useLab, useLabStore, useT, type State } from './store';
 import { Keys } from './ui';
 import { useLate } from '../../../../lib/nutrition-lab/use-late';
@@ -321,10 +321,7 @@ export function AddLine({
             ) : catalogue === 'loading' ? (
               t('بنجهز مكتبة الأكل…', 'Getting the food library ready…')
             ) : catalogue === 'failed' ? (
-              t(
-                'مكتبة الأكل مش متاحة دلوقتي. أعد فتح الصفحة.',
-                'The food library is unavailable. Reopen the page.',
-              )
+              <NoFoods />
             ) : numbers ? (
               t('أكلات بتدي الرقم ده', 'Foods that give this')
             ) : !text.trim() ? (

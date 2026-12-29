@@ -47,6 +47,13 @@ import { whose } from './whose';
 import { changes, exercises } from './words';
 
 export type Gate = { text: string; go?: () => void; hard: boolean };
+/** Another part of this client's file, with whatever the address already says about the way back. */
+const home = (lab: Lab, tab: string) => {
+  const url = new URL(window.location.href);
+  url.searchParams.set('tab', tab);
+  url.searchParams.delete('plan');
+  return url.pathname + url.search;
+};
 export function gates(lab: Lab): Gate[] {
   const { program, blocked, client, locale } = lab.get();
   const t = lab.t;
@@ -111,6 +118,9 @@ export function gates(lab: Lab): Gate[] {
             go: first(l.ids, 'rest'),
           };
   return [
+    ...(lab.get().save === 'stale' && lab.live()?.behind(lab.get().planId)
+      ? [{ hard: true, text: whose(lab).elsewhere }]
+      : []),
     ...(blocked.includes('intake')
       ? [
           {
@@ -141,6 +151,7 @@ export function gates(lab: Lab): Gate[] {
               `مفيش اشتراك شغال لـ ${client.first.ar}`,
               `${client.first.en} has no running subscription`,
             ),
+            go: () => lab.go(home(lab, 'subscription')),
           },
         ]
       : []),
@@ -187,43 +198,13 @@ export function SaveState() {
     own = whose(lab);
   /* A template has its own word for this: TemplateState. */
   if (template && (save === 'saved' || save === 'saving')) return null;
+  /* What to do about it stands over the sheet: Elsewhere. */
   if (save === 'stale')
     return (
-      <Pop
-        label={own.elsewhere}
-        trigger={
-          <button type="button" className="ec-save ec-save-ask" data-s={save}>
-            <CloudOff size={14} aria-hidden />
-            {own.changed}
-          </button>
-        }
-      >
-        <div className="ec-gates ec-stale">
-          <h3>{own.elsewhere}</h3>
-          <p>
-            {t(
-              'تعديلك الأخير لسه هنا بس، وما اتكتبش فوق التاني.',
-              'Your last changes are only here. They were not written over the other ones.',
-            )}
-          </p>
-          <p>
-            <button
-              type="button"
-              className="ec-go"
-              onClick={() => lab.live()?.keepMine()}
-            >
-              {own.keep}
-            </button>
-            <button
-              type="button"
-              className="ec-text"
-              onClick={() => lab.live()?.openNewest()}
-            >
-              {t('افتح الأحدث', 'Open the newest')}
-            </button>
-          </p>
-        </div>
-      </Pop>
+      <span className="ec-save" data-s={save}>
+        <CloudOff size={14} aria-hidden />
+        {own.changed}
+      </span>
     );
   return (
     <span className="ec-save" data-s={save} role="status">
@@ -276,6 +257,7 @@ function Publish({ short }: { short?: boolean }) {
     publishing = useLab((s) => s.publishing),
     name = useLab((s) => s.name);
   useLab((s) => s.blocked);
+  useLab((s) => s.save === 'stale');
   const [open, setOpen] = useState(false);
   const key = useKey('publish');
   const n =

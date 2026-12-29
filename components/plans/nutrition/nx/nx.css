@@ -49,6 +49,10 @@
   font-size: var(--t-btn);
   letter-spacing: 0;
 }
+/* The app gives headings a face of their own, which has no Arabic letters. */
+.nx :is(h1, h2, h3, h4) {
+  font-family: inherit;
+}
 :lang(ar) .nx,
 .nx:lang(ar),
 :lang(ar) .nx-tip,
@@ -1613,6 +1617,26 @@ html[data-nx-phone] {
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Whose plan it is, then whether it is safe. A long name gives way, the state never does. */
+.nxp-whose {
+  display: flex;
+  min-inline-size: 0;
+  align-items: baseline;
+  gap: 8px;
+}
+.nxp-whose > bdi {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  color: var(--nx-ink-2);
+  font-size: var(--t-small);
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nxp-whose > .nx-save {
+  flex: 0 0 auto;
 }
 .nxp-top .nx-btn {
   min-block-size: 38px;

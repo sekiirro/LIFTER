@@ -267,6 +267,8 @@ export function openTemplate(
       leaveBehind();
       window.location.reload();
     },
+    behind: () => lab.get().save === 'stale',
+    leftAt: () => null,
     again: () => undefined,
     print: () => undefined,
     excel: none,

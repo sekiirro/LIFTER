@@ -1201,6 +1201,12 @@ export function createLab(given: LabInit) {
     if (news?.status === 'new') await takeFoods(news.foods);
     else if (!old) set({ catalogue: 'failed' });
   }
+  /** Asked by hand, where the list did not come: nobody has to leave the plan for that. */
+  function foodsAgain() {
+    if (state.catalogue !== 'failed') return;
+    set({ catalogue: 'loading' });
+    void loadResources();
+  }
   function takeResources(
     loaded: NonNullable<Awaited<ReturnType<typeof loadLabResources>>>,
   ) {
@@ -1658,6 +1664,7 @@ export function createLab(given: LabInit) {
     leave,
     notify,
     learn,
+    foodsAgain,
     flush,
     saveTemplate,
     setFacts,

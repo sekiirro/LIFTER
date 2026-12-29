@@ -47,6 +47,7 @@ export type LiveInit = {
   clientName: string;
   userId: string;
   selected?: string;
+  /** The subscription has run out, so nothing can be published. The server decides that again. */ ended?: boolean;
   data: LiveData;
 };
 
@@ -153,7 +154,7 @@ const versionsOf = (p: LivePlan): Version[] =>
   }));
 
 /* ---- a change that could not be sent waits on this device ---- */
-type Kept = { version: number; document: string; key: string };
+type Kept = { version: number; document: string; key: string; at?: number };
 export const shelfOf = (init: LiveInit) =>
   openShelf(init.userId, {
     kind: 'workout_plan',
@@ -214,16 +215,18 @@ export function openLive(
   locale: Locale,
   shelf: Shelf,
 ): { lab: Lab; close: () => void } {
-  const { workspaceId, clientId, userId, data } = init,
+  const { workspaceId, clientId, userId, data, ended } = init,
     ar = locale === 'ar';
   prepare(data.library, workspaceId);
   const keep = (plan: Id, k: Kept | null) =>
-    k ? shelf.write(plan, k) : shelf.drop(plan);
+    k ? shelf.write(plan, { ...k, at: Date.now() }) : shelf.drop(plan);
 
   /** Every plan speaks one language in the lines the lab adds: the one it already speaks, or this coach's. */
   const tongues = new Map<Id, boolean>();
   const speaks = (id: Id) => tongues.get(id) ?? ar;
   const waiting = new Map<Id, Kept>();
+  /** The same, but the plan was changed somewhere else meanwhile: shown as it was left, and never written over the other. */
+  const behind = new Map<Id, Kept>();
   const plans = [...data.plans]
     .sort(
       (a, b) =>
@@ -240,17 +243,28 @@ export function openLive(
       );
       if (said !== null) tongues.set(p.id, said);
       let program = opened(p.document, true);
-      /* Written here while there was no connection, and nobody has changed the plan since: it goes on from there. */
+      /* Written here while there was no connection: it goes on from there. */
       const k = shelf.read<Kept>(p.id);
-      if (k && k.version === p.version) {
+      if (k) {
         try {
-          program = opened(JSON.parse(k.document) as WorkoutDocumentV1, true);
-          waiting.set(p.id, k);
+          const mine = opened(
+            JSON.parse(k.document) as WorkoutDocumentV1,
+            true,
+          );
+          /* The answer got lost, not the work: the server has the very same text. */
+          const there =
+            k.version !== p.version &&
+            write(settled(mine), speaks(p.id)) ===
+              write(settled(program), speaks(p.id));
+          if (!there) {
+            program = mine;
+            (k.version === p.version ? waiting : behind).set(p.id, k);
+          }
         } catch {
           /* unreadable: the server's own stands */
         }
       }
-      if (k && !waiting.has(p.id)) keep(p.id, null);
+      if (k && !waiting.has(p.id) && !behind.has(p.id)) keep(p.id, null);
       return {
         id: p.id,
         name: p.name,
@@ -271,7 +285,7 @@ export function openLive(
     name: first?.name ?? '',
     program: first?.program ?? { note: '', days: [] },
     versions: first?.versions ?? [],
-    blocked: [],
+    blocked: ended ? ['subscription'] : [],
     planId: first?.id ?? `p-${Date.now()}`,
     shelf: plans.filter((p) => p !== first).map((p) => p),
   };
@@ -363,6 +377,11 @@ export function openLive(
       },
       pages,
       online: () => navigator.onLine,
+      hold({ planId, ...k }) {
+        const kept = stillHere() && keep(planId, k) === true;
+        isKept();
+        return kept;
+      },
       created: (local, real) => {
         const s = lab.get();
         tongues.set(real, speaks(local));
@@ -380,15 +399,18 @@ export function openLive(
     sync.track(
       page({
         ...now,
-        program: waiting.has(p.id)
-          ? fromStored(p.document, tongueOf(false))
-          : now.program,
+        program:
+          waiting.has(p.id) || behind.has(p.id)
+            ? fromStored(p.document, tongueOf(false))
+            : now.program,
       }),
-      p.version,
+      behind.get(p.id)?.version ?? p.version,
       p.position,
-      waiting.get(p.id),
+      behind.get(p.id) ?? waiting.get(p.id),
+      behind.has(p.id),
     );
   }
+  if (behind.size) lab.set({ save: 'stale' });
 
   let last = lab.get().planId,
     stopped = false;
@@ -491,7 +513,6 @@ export function openLive(
       const s = lab.get(),
         id = `p-${Date.now()}`;
       tongues.set(id, speaks(s.planId));
-      keep(s.planId, null);
       void createWorkoutLabPlan({
         workspaceId,
         clientId,
@@ -518,6 +539,8 @@ export function openLive(
             );
           const url = new URL(window.location.href);
           url.searchParams.set('plan', r.planId);
+          /* Only now: until there is a copy, what waits here is the only one. */
+          keep(s.planId, null);
           window.removeEventListener('beforeunload', leave);
           window.location.assign(url);
         })
@@ -535,6 +558,8 @@ export function openLive(
       window.removeEventListener('beforeunload', leave);
       window.location.reload();
     },
+    behind: (plan) => sync.isStale(sync.realOf(plan)),
+    leftAt: (plan) => behind.get(plan)?.at ?? null,
     again: () => void sync.flush(),
     print: (revision) => {
       window.open(

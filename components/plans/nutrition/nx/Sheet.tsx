@@ -70,7 +70,7 @@ import {
 } from './commands';
 import { startDrag } from './drag';
 import { FoldButton } from './Panels';
-import { MACROS, SplitBar } from './foods-ui';
+import { MACROS, NoFoods, SplitBar } from './foods-ui';
 import { readyPicker } from './load';
 import {
   firstMeals,
@@ -167,6 +167,15 @@ export function SaveMark() {
           'Another version needs your decision',
         ),
       };
+  /* A copy or new amounts that nobody has said yes to: what is on the screen is not what is saved. */
+  const trying = useLab((s) => asks(s.proposal));
+  if (trying && save !== 'conflict')
+    return (
+      <span className="nx-save" data-state="unsaved" role="status">
+        <i aria-hidden />
+        {t('معروضة بس، مستنية «طبّق»', 'Only shown. Apply it to keep it')}
+      </span>
+    );
   return (
     <span
       className="nx-save"
@@ -274,6 +283,10 @@ function SheetBar() {
           }}
         />
         <p>
+          {/* With the whole screen the client's name above has gone. Whose plan it is has to stay. */}
+          {focus && !template && (
+            <bdi className="nx-whose">{lab.get().init.clientName}</bdi>
+          )}
           <SaveMark />
           {meals > 0 && (
             <span>
@@ -424,9 +437,16 @@ export function EditorRail() {
         <span className="sr-only">
           {save === 'saved'
             ? t('محفوظة', 'Saved')
-            : template && save === 'dirty'
-              ? t('لسه ما اتحفظش', 'Not saved yet')
-              : t('بتتحفظ', 'Saving')}
+            : save === 'conflict'
+              ? t(
+                  'فيه نسخة تانية محتاجة قرارك',
+                  'Another version needs your decision',
+                )
+              : save === 'offline' ||
+                  save === 'failed' ||
+                  (template && save === 'dirty')
+                ? t('لسه ما اتحفظش', 'Not saved yet')
+                : t('بتتحفظ', 'Saving')}
         </span>
       </span>
       {(
@@ -945,10 +965,7 @@ function Starter() {
       )}
       {catalogue === 'failed' && (
         <p className="nx-quiet" role="alert">
-          {t(
-            'مكتبة الأكل مش متاحة دلوقتي. أعد فتح الصفحة.',
-            'The food library is unavailable. Reopen the page.',
-          )}
+          <NoFoods />
         </p>
       )}
     </div>

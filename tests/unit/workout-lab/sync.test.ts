@@ -17,9 +17,11 @@ const page = (id: string, text: string, more: Partial<Page> = {}): Page => ({
 function world(pages: Page[]) {
   const states: SaveState[] = [],
     calls: [string, Record<string, unknown>][] = [],
+    held: Record<string, unknown>[] = [],
     answer: { next: (Reply | 'throw')[] } = { next: [] };
   let version = 1,
     now = pages,
+    room = true,
     online = true;
   const reply = (
     kind: string,
@@ -48,6 +50,10 @@ function world(pages: Page[]) {
       state: (s) => states.push(s),
       pages: () => now,
       online: () => online,
+      hold: (k) => {
+        held.push(k);
+        return room;
+      },
       created: (a, b) => {
         now = now.map((p) => (p.id === a ? { ...p, id: b } : p));
       },
@@ -58,6 +64,10 @@ function world(pages: Page[]) {
     sync,
     states,
     calls,
+    held,
+    room: (free: boolean) => {
+      room = free;
+    },
     answer,
     set: (p: Page[]) => {
       now = p;
@@ -123,6 +133,50 @@ describe('saving', () => {
     await w.sync.flush();
     expect(w.calls[0]![1]).toMatchObject({ key: 'old', version: 1 });
   });
+  describe('changed somewhere else', () => {
+    const mine = page('p', 'mine').document;
+    it('shows work from before without sending it, and keeps what is written after', async () => {
+      const w = world([page('p', 'mine')]);
+      w.sync.track(
+        page('p', 'theirs'),
+        3,
+        null,
+        { document: mine, key: 'old' },
+        true,
+      );
+      expect(w.sync.isStale('p')).toBe(true);
+      expect(await w.sync.flush()).toBe(false);
+      expect(w.calls).toEqual([]);
+      // What was brought back is already on the device: not written again, and nothing to ask about on leaving.
+      expect(w.held).toEqual([]);
+      expect(w.sync.isDirty()).toBe(false);
+      w.set([page('p', 'mine, and more')]);
+      await w.sync.flush();
+      expect(w.calls).toEqual([]);
+      expect(w.held).toHaveLength(1);
+      expect(w.held[0]).toMatchObject({
+        planId: 'p',
+        version: 3,
+        document: page('p', 'mine, and more').document,
+      });
+      expect(w.sync.unsent()).toEqual([
+        expect.objectContaining({ planId: 'p', version: 3 }),
+      ]);
+    });
+    it('keeps what the server refused, and asks on leaving when it could not', async () => {
+      const w = world([page('p', 'mine')]);
+      w.sync.track(page('p', 'x'), 1);
+      w.answer.next = [{ status: 'stale_version' }];
+      w.room(false);
+      await w.sync.flush();
+      expect(w.sync.isDirty()).toBe(true);
+      w.room(true);
+      await w.sync.flush();
+      expect(w.held.at(-1)).toMatchObject({ version: 1, document: mine });
+      expect(w.sync.isDirty()).toBe(false);
+      expect(w.calls).toHaveLength(1);
+    });
+  });
   it('says so when there is no connection', async () => {
     const w = world([page('p', 'y')]);
     w.sync.track(page('p', 'x'), 1);
@@ -133,6 +187,8 @@ describe('saving', () => {
   });
   it('never writes over a change made somewhere else', async () => {
     const w = world([page('p', 'y'), page('q', 'z')]);
+    // No room on the device: then there is something to lose by leaving.
+    w.room(false);
     w.sync.track(page('p', 'x'), 1);
     w.sync.track(page('q', 'q'), 5);
     w.answer.next = [{ status: 'stale_version' }];
