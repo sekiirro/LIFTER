@@ -136,12 +136,10 @@ export function useNewcomer({
     ...(draft.offer ? [] : (['package'] as const)),
   ];
 
-  /* A password exists as soon as there is somebody to give it to. */
-  const [password, setPassword] = useState('');
-  const again = useCallback(() => setPassword(newPassword()), []);
-  useEffect(() => {
-    if (mail && !password) again();
-  }, [mail, password, again]);
+  /* A password is ready from the start and shown as soon as there is somebody to give it to. */
+  const [made, setMade] = useState(newPassword);
+  const again = useCallback(() => setMade(newPassword()), []);
+  const password = mail ? made : '';
   const whole = useMemo<Person>(
     () => ({
       ...person,
@@ -219,7 +217,7 @@ export function useNewcomer({
     setPerson(NOBODY);
     setTaken({});
     setLeft(new Set());
-    setPassword('');
+    again();
     setLanded(null);
     asked.current = { ask: '', mail: '' };
     draft.fresh();

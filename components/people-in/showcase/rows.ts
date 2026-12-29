@@ -45,7 +45,6 @@ const PACK = [
   'اسنشيال شهر',
   'Plus 6 شهور',
 ];
-const two = (n: number) => String(n).padStart(2, '0');
 
 /** 300 people, 12 of them wrong, and three lines that repeat earlier ones. */
 export function sheetText(day: 'told' | 'never' = 'told') {
