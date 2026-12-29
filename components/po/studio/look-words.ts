@@ -74,6 +74,8 @@ const AR: Record<string, string> = {
   altEn: 'وصف البانر',
   altAr: 'وصف البانر',
 };
+/** The browser says how long ago in formal Arabic; the rest of the sentence is how people here speak. */
+const since = (when: string) => when.replace(/^قبل /, 'من ');
 const enPart = (p: string) =>
   p.startsWith('img:') ? (p === 'img:logo' ? 'logo' : 'picture') : EN[p]!;
 const arPart = (p: string) =>
@@ -179,7 +181,7 @@ const ar: LookWords = {
   nameAndPictures: 'الاسم والصور',
   reset: 'رجوع لشكل LIFTER',
   lifters: 'الحواف والخلفية وصفحة الدخول وصور الانتظار بتحددها LIFTER.',
-  by: (who, when) => `آخر نشر: ${iso(who)}، ${when}`,
+  by: (who, when) => `آخر نشر: ${iso(who)}، ${since(when)}`,
   reach: reach('ar', 'الفريق والعملاء'),
   reachShort: reachShort('ar', 'الفريق والعملاء'),
   kept: (who, parts) =>
@@ -209,7 +211,7 @@ const ar: LookWords = {
   clash: {
     first: 'اختار واحد الأول.',
     ask: (who, part, when) =>
-      `${iso(who)} نشر تغيير في ${part} ${when}. الناس تشوف أنهي واحد؟`,
+      `${iso(who)} نشر تغيير في ${part} ${since(when)}. الناس تشوف أنهي واحد؟`,
     live: 'شغال دلوقتي',
     mine: 'اختيارك، لسه ما اتنشرش',
     blank: 'من غير كلام',
