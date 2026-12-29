@@ -1,3 +1,4 @@
+/* The feed is one function since 20270329001000; the readers ask it. What is proven about the source is proven there. */
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import {
   call,
@@ -303,11 +304,11 @@ it('T003 reports a source failure instead of returning an empty feed', async () 
   try {
     await db.begin(async (tx) => {
       const [definition] =
-        await tx`select pg_get_functiondef('public.read_priorities(uuid,jsonb,integer)'::regprocedure) as body`;
+        await tx`select pg_get_functiondef('app_private.wo_priorities_feed(uuid,uuid,boolean)'::regprocedure) as body`;
       const original = definition!.body as string;
       const mutant = original.replace(
-        '-- Registration approvals remain open only while the authoritative state is pending.',
-        "raise exception 'priority_source_unavailable' using errcode='P0001';\n  -- Registration approvals remain open only while the authoritative state is pending.",
+        'return query',
+        "raise exception 'priority_source_unavailable' using errcode='P0001';\n  return query",
       );
       expect(mutant).not.toBe(original);
       await tx.unsafe(mutant);
@@ -354,8 +355,8 @@ it('T004 denies a workspace owner whose membership is revoked', async () => {
 });
 
 it.each([
-  ['recipient', 's.recipient_user_id=actor'],
-  ['workspace', 's.workspace_id=c.workspace_id'],
+  ['recipient', 's.recipient_user_id = p_actor'],
+  ['workspace', 's.workspace_id = p_workspace_id'],
 ])(
   'T004 executable %s predicate-removal mutant is detected',
   async (_label, needle) => {
@@ -363,7 +364,7 @@ it.each([
     try {
       await db.begin(async (tx) => {
         const [definition] =
-          await tx`select pg_get_functiondef('public.read_priorities(uuid,jsonb,integer)'::regprocedure) as body`;
+          await tx`select pg_get_functiondef('app_private.wo_priorities_feed(uuid,uuid,boolean)'::regprocedure) as body`;
         const original = definition!.body as string;
         const mutant = original.replace(needle, 'true');
         expect(mutant).not.toBe(original);
@@ -421,9 +422,9 @@ it('T006 bulk RPC is security-definer, WO/workspace scoped, and not default-exec
 
 it('T004 keeps read-state storage private and recipient-scoped', async () => {
   const [reader] = await db`
-    select pg_get_functiondef('public.read_priorities(uuid,jsonb,integer)'::regprocedure) as body`;
-  expect(reader!.body).toContain('s.recipient_user_id=actor');
-  expect(reader!.body).toContain('s.workspace_id=c.workspace_id');
+    select pg_get_functiondef('app_private.wo_priorities_feed(uuid,uuid,boolean)'::regprocedure) as body`;
+  expect(reader!.body).toContain('s.recipient_user_id = p_actor');
+  expect(reader!.body).toContain('s.workspace_id = p_workspace_id');
   const [state] = await db`
     select c.relrowsecurity as rls, c.relforcerowsecurity as forced
     from pg_class c where c.oid='app_private.priority_read_states'::regclass`;
