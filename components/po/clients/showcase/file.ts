@@ -742,6 +742,8 @@ export const db = {
       },
     ];
     if (k.raw.life !== 'frozen') nowLife(k);
+    /* As the server does: a renewal answers what was agreed for it. */
+    if (k.more.sub) k.more = { ...k.more, sub: { ...k.more.sub, next: null } };
     bump(k);
     return 'ok';
   },

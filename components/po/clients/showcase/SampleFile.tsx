@@ -215,7 +215,7 @@ function UpgradeStand({ ar }: { ar: boolean }) {
         padding: 28,
         border: 0,
         borderRadius: 24,
-        background: 'var(--surface)',
+        background: 'var(--bg-grouped-secondary)',
         color: 'var(--label)',
       }}
     >

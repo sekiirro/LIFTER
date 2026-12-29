@@ -231,7 +231,19 @@ export function Record({
     o.observe(head.current);
     return () => o.disconnect();
   }, []);
-  const steps = stepsOf(c, say, { coach: !!port.coach });
+  /* While a press is unknown the page may not say that nothing was recorded, nor offer it again. */
+  const steps = stepsOf(c, say, { coach: !!port.coach }).map((s) =>
+    doubt && s.act?.ask === 'renew'
+      ? {
+          ...s,
+          act: undefined,
+          why: t(
+            'First check what the last press recorded.',
+            'الأول اتأكد آخر ضغطة سجّلت إيه.',
+          ),
+        }
+      : s,
+  );
   const [ask, setAsk] = useState<null | 'goal' | 'coach'>(null);
   const act = (s: Step) => {
     if (!s.act) return;
