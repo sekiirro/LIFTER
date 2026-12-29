@@ -80,13 +80,13 @@ export function UpgradeView({
         </div>
         <Close w={w} />
       </header>
-      <div className="up-now">
+      <div className="up-now" hidden={done}>
         <b>
           <bdi dir="ltr">{pack}</bdi>
         </b>
         <small>{t.upNow(whole(paid))}</small>
       </div>
-      {moved ? (
+      {moved && !done ? (
         <p className="up-moved" role="alert">
           <CircleAlert size={17} aria-hidden />
           {t.upMoved}
@@ -132,6 +132,12 @@ export function UpgradeView({
           <p>
             <bdi dir="ltr">{o.name}</bdi>
           </p>
+          {o.add ? (
+            <p dir="ltr" className="cl-big">
+              +{whole(o.add)}
+              <small> EGP</small>
+            </p>
+          ) : null}
           <p>{t.upUntil(date(o.until))}</p>
           <button type="button" className="mn-do" onClick={close}>
             {t.done}

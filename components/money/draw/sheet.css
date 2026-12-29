@@ -74,6 +74,7 @@ button.pa-row:hover {
 }
 .pa-cut p {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   min-inline-size: 0;
 }

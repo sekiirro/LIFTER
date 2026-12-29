@@ -16,6 +16,7 @@ import {
 } from 'react';
 import { recall } from '../../home/day/memory';
 import type { Settling } from '../../home/light/Settle';
+import { PopoverHost } from '../../ds/Overlays';
 import { DeckDialog } from '../../po/deck/shared';
 import { useBook } from '../book';
 import { useWords } from '../words';
@@ -54,6 +55,7 @@ export function DeskProvider({ children }: { children: ReactNode }) {
     },
     [put],
   );
+  const [host, setHost] = useState<HTMLElement | null>(null);
   const out = useRef(sending);
   const close = useCallback(() => {
     if (out.current) return;
@@ -81,6 +83,23 @@ export function DeskProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!open) pushed.current = false;
   }, [open]);
+  /* What was pressed may be gone by now: the next client, the upgrade, a payment that isn't owed any more. */
+  const at = `${who}|${report}|${params.get('up')}`;
+  const been = useRef(false);
+  useEffect(() => {
+    if (!open && !been.current) return;
+    been.current = open;
+    const wait = setTimeout(() => {
+      const now = document.activeElement;
+      if (now && now !== document.body && now.tagName !== 'DIALOG') return;
+      document
+        .querySelector<HTMLElement>(
+          open ? 'dialog[open].mn-side h2' : '.ow-one > button, .mn h1',
+        )
+        ?.focus({ preventScroll: true });
+    }, 260);
+    return () => clearTimeout(wait);
+  }, [open, at]);
   const desk = useMemo(() => ({ show, close, hand }), [show, close, hand]);
   return (
     <Ctx.Provider value={desk}>
@@ -91,13 +110,15 @@ export function DeskProvider({ children }: { children: ReactNode }) {
         label={report ? w.t.reportOf(w.monthName(money.month.month)) : w.t.plan}
         className={`dk-sheet mn-side ${report ? 'mn-side-wide' : ''}`}
       >
-        <div className="mn mn-in-side" lang={w.locale}>
-          {report ? (
-            <Report w={w} money={money} />
-          ) : who ? (
-            <Client key={who} w={w} id={who} up={params.get('up') === '1'} />
-          ) : null}
-        </div>
+        <PopoverHost value={host}>
+          <div className="mn mn-in-side" lang={w.locale} ref={setHost}>
+            {report ? (
+              <Report w={w} money={money} />
+            ) : who ? (
+              <Client key={who} w={w} id={who} up={params.get('up') === '1'} />
+            ) : null}
+          </div>
+        </PopoverHost>
       </DeckDialog>
     </Ctx.Provider>
   );
