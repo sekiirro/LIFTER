@@ -51,6 +51,9 @@ dialog.ad {
     color-mix(in srgb, var(--tint-fill) 18%, var(--card))
   );
   --word: var(--gym-text, var(--tint-text));
+  /* Lines and marks that have to be seen on their own; the fill can be as dark or as pale as the gym likes. */
+  --line: var(--brand-ring, var(--tint));
+  --lip: inset 0 0 0 1px color-mix(in srgb, var(--on-tint) 14%, transparent);
   --bad: var(--sys-red-text);
   /* What the shared payment, message and link parts stand on. */
   --t-code: 500 17px/28px var(--font-mono);
@@ -128,7 +131,8 @@ dialog.ad[data-coming] {
 dialog.ad[data-moving] {
   overflow: clip;
 }
-dialog.ad[data-moving][style*='--hold'] > :is(.ad-head, .ad-body) {
+/* What it widens for is laid out once; the head and the way on follow its edge. */
+dialog.ad[data-moving][style*='--hold'] .ad-now:not(.lrs-ghost) {
   inline-size: var(--hold);
 }
 .ad-plate {
@@ -340,7 +344,7 @@ html:has(dialog.ad[open]) {
   inline-size: 7px;
   block-size: 7px;
   border-radius: 50%;
-  background: var(--tint-fill);
+  background: var(--line);
   animation: ad-pop 280ms var(--out);
 }
 @keyframes ad-pop {
@@ -418,7 +422,7 @@ html:has(dialog.ad[open]) {
   block-size: 2px;
   border-radius: 2px;
   background:
-    linear-gradient(var(--tint-fill), var(--tint-fill)) no-repeat 0 0 / 0% 100%,
+    linear-gradient(var(--line), var(--line)) no-repeat 0 0 / 0% 100%,
     var(--hair);
   transition: background-size 380ms var(--glide);
 }
@@ -485,7 +489,9 @@ html:has(dialog.ad[open]) {
   inset: -4px;
   border-radius: 50%;
   background: var(--lit);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--tint-fill) 46%, transparent);
+  box-shadow:
+    var(--lip),
+    0 0 22px color-mix(in srgb, var(--tint-fill) 46%, transparent);
   opacity: 0;
 }
 .ad-rail [data-on] .ad-dot {
@@ -517,7 +523,9 @@ html:has(dialog.ad[open]) {
   block-size: 36px;
   border-radius: 50%;
   background: var(--lit);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--tint-fill) 46%, transparent);
+  box-shadow:
+    var(--lip),
+    0 0 22px color-mix(in srgb, var(--tint-fill) 46%, transparent);
   opacity: 0;
   pointer-events: none;
 }
@@ -592,7 +600,7 @@ html:has(dialog.ad[open]) {
 .ad-choose.ad-in[aria-expanded='true'] {
   background: var(--card);
   box-shadow:
-    inset 0 0 0 1.5px var(--tint-fill),
+    inset 0 0 0 1.5px var(--line),
     0 0 0 4px color-mix(in srgb, var(--tint-fill) 20%, transparent);
 }
 .ad-field[data-bad] .ad-in:not(:focus-within) {
@@ -900,7 +908,7 @@ html:has(dialog.ad[open]) {
   inset: auto 0 -1px;
   block-size: 2px;
   border-radius: 2px;
-  background: var(--tint-fill);
+  background: var(--line);
   transform: scaleX(0);
   transition: transform 220ms var(--glide);
 }
@@ -974,7 +982,7 @@ html:has(dialog.ad[open]) {
   left: 0;
   border-radius: var(--radius-xl);
   background: color-mix(in srgb, var(--tint-fill) 13%, transparent);
-  box-shadow: inset 0 0 0 2px var(--tint-fill);
+  box-shadow: inset 0 0 0 2px var(--line);
   pointer-events: none;
   transition:
     transform 340ms var(--glide),
@@ -1080,7 +1088,12 @@ html:has(dialog.ad[open]) {
   text-align: right;
 }
 /* The one lit surface: what was agreed. */
+/* The shared payment control draws with the fill: here it takes the shade that can be seen. */
+.ad-pay {
+  --tint-fill: var(--line);
+}
 .ad-lit {
+  box-shadow: var(--lip);
   display: flex;
   flex-direction: column;
   padding: 16px 22px 20px;
@@ -1155,7 +1168,7 @@ html:has(dialog.ad[open]) {
   inset-inline: 24px 0;
   block-size: 2px;
   background:
-    linear-gradient(var(--tint-fill), var(--tint-fill)) no-repeat 0 0 / 0% 100%,
+    linear-gradient(var(--line), var(--line)) no-repeat 0 0 / 0% 100%,
     var(--hair);
   transition: background-size 560ms var(--glide) 120ms;
 }
@@ -1180,7 +1193,7 @@ html:has(dialog.ad[open]) {
     color 300ms ease 380ms;
 }
 .ad-moments[data-at='0'] li:first-child i {
-  box-shadow: inset 0 0 0 7px var(--tint-fill);
+  box-shadow: inset 0 0 0 7px var(--line);
 }
 .ad-moments[data-at='1'] li:first-child i {
   background: var(--wash-2);
@@ -1206,8 +1219,8 @@ html:has(dialog.ad[open]) {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-inline: calc(var(--pad) - 12px);
-  margin-block-end: 10px;
+  margin-inline: var(--pad);
+  margin-block-end: 12px;
   padding: 8px 14px;
   border-radius: var(--radius-xl);
   background: var(--ground-2);
@@ -1228,14 +1241,43 @@ html:has(dialog.ad[open]) {
 .ad-trouble[data-bad] > svg {
   color: var(--bad);
 }
+/* What is leaving goes behind it. */
+.ad > .lrs-ghost {
+  z-index: 0;
+}
 .ad-foot {
   grid-row: 4;
+  position: relative;
+  z-index: 1;
+  border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+  background: var(--card);
   display: flex;
   align-items: center;
   gap: 14px;
   min-block-size: 80px;
   padding: 14px var(--pad) 18px;
   border-block-start: 1px solid var(--hair);
+}
+/* More below: what goes under the edge fades instead of being cut. */
+.ad-method:not(:has(> .ad-trouble)) > .ad-foot::before {
+  content: '';
+  position: absolute;
+  inset: -23px 0 auto;
+  block-size: 22px;
+  background: linear-gradient(to top, var(--card), transparent);
+  pointer-events: none;
+}
+.ad-tells [data-bad] {
+  color: var(--bad);
+}
+.ad-row .ad-cost {
+  color: var(--soft);
+}
+.ad-row .ad-cost * {
+  display: inline;
+}
+.ad-empty .ad-soft {
+  color: var(--label);
 }
 .ad-tells {
   flex: 1;
@@ -1277,6 +1319,7 @@ html:has(dialog.ad[open]) {
 }
 .ad .ad-go {
   min-inline-size: 148px;
+  box-shadow: var(--lip);
   background: var(--tint-fill);
   color: var(--on-tint);
 }
@@ -1295,7 +1338,7 @@ html:has(dialog.ad[open]) {
 }
 @keyframes ad-said {
   from {
-    opacity: 0;
+    opacity: 0.3;
     transform: translateY(5px);
   }
 }
@@ -1321,7 +1364,7 @@ html:has(dialog.ad[open]) {
   border-block-start: 1px solid var(--hair);
 }
 .ad-last .rx-last {
-  margin-inline: calc(var(--pad) - 14px);
+  margin-inline: var(--pad);
 }
 .ad :is(.ad-made, .ad-last) .rx-btn {
   min-block-size: 48px;
@@ -1343,7 +1386,8 @@ html:has(dialog.ad[open]) {
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 26px 20px 18px;
+  overflow: hidden;
+  padding-block-end: 20px;
   border-radius: 20px;
   background: var(--ground);
   box-shadow: inset 0 0 0 1px var(--hair);
@@ -1353,7 +1397,7 @@ html:has(dialog.ad[open]) {
     box-shadow 200ms ease;
 }
 .ad-drop h3 {
-  margin-block-start: 16px;
+  margin-block-start: 10px;
   font: var(--t-name);
 }
 .ad-drop p {
@@ -1369,53 +1413,75 @@ html:has(dialog.ad[open]) {
 .ad-drop[data-no] h3 {
   color: var(--bad);
 }
-/* A sheet, drawn. It opens when a file is held over it. */
-.ad-paper {
+.ad-drop small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 18px;
+}
+/* The sheet that is expected: its headings, one person, and room for the rest. */
+.ad-shape {
   display: grid;
-  inline-size: 168px;
+  grid-template-columns: 1.35fr 1.15fr 1.4fr 0.95fr 1.1fr;
+  justify-self: stretch;
+  overflow: hidden;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  text-align: start;
+  -webkit-mask: linear-gradient(black 58%, transparent);
+  mask: linear-gradient(black 58%, transparent);
+}
+.ad-shape > span {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+  transition: translate 380ms var(--glide) calc(var(--i) * 14ms);
+}
+.ad-shape > span + span {
+  border-inline-start: 1px solid var(--hair);
+}
+.ad-shape :is(b, bdi) {
+  overflow: hidden;
   padding: 10px 12px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--label) 5%, var(--card));
-  box-shadow:
-    0 0 0 1px var(--hair),
-    0 14px 30px -14px color-mix(in srgb, black 50%, transparent);
-  transition: transform 340ms var(--glide);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.ad-paper i {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 0.8fr;
-  gap: 8px;
-  padding-block: 6px;
-  transition: translate 340ms var(--glide) calc(var(--i) * 18ms);
+.ad-shape b {
+  background: var(--wash);
+  color: var(--word);
+  font: var(--t-label);
 }
-.ad-paper i + i {
-  border-block-start: 1px solid var(--hair);
+.ad-shape bdi {
+  color: var(--soft);
+  font: 400 14px/22px var(--font-sans);
+  text-align: left;
 }
-.ad-paper u {
+.ad:lang(ar) .ad-shape bdi {
+  text-align: right;
+}
+.ad-shape u {
   block-size: 6px;
+  margin: 9px 12px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--label) 20%, transparent);
-  transition: background-color 200ms ease calc(var(--i) * 30ms);
+  background: color-mix(in srgb, var(--label) 12%, transparent);
+  transition: background-color 220ms ease calc(var(--i) * 34ms);
 }
-.ad-paper i:first-child u {
-  background: var(--tint-fill);
+.ad-shape u:last-child {
+  inline-size: 56%;
 }
+/* Held over it, the page lifts its first row and makes room. */
 .ad[data-over] .ad-drop {
   background: var(--wash);
-  box-shadow: inset 0 0 0 2px var(--tint-fill);
+  box-shadow: inset 0 0 0 2px var(--line);
 }
-.ad[data-over] .ad-paper {
-  transform: translateY(-4px) scale(1.06);
+.ad[data-over] .ad-shape > span {
+  translate: 0 4px;
 }
-.ad[data-over] .ad-paper i {
-  translate: 0 calc(var(--i) * 3px);
-}
-.ad[data-over] .ad-paper u,
-.ad-drop[data-reading] .ad-paper u {
+:is(.ad[data-over], .ad-drop[data-reading]) .ad-shape u {
   background: var(--tint-fill);
 }
 .ad[data-over]:not(:has(.ad-method:not([hidden]) .ad-drop)) .ad-body {
-  box-shadow: inset 0 0 0 2px var(--tint-fill);
+  box-shadow: inset 0 0 0 2px var(--line);
   border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
 }
 .ad-sheet {
@@ -1465,7 +1531,7 @@ html:has(dialog.ad[open]) {
   border-end-end-radius: 5px;
 }
 .ad-bar [data-part='ready'] {
-  background: color-mix(in srgb, var(--tint-fill) 42%, var(--card));
+  background: color-mix(in srgb, var(--line) 42%, var(--card));
 }
 .ad-bar [data-part='need'] {
   background: var(--sys-red);
@@ -1512,8 +1578,8 @@ html:has(dialog.ad[open]) {
 }
 .ad-counts .ad-ring {
   border-radius: 0;
-  background: linear-gradient(var(--tint-fill), var(--tint-fill)) no-repeat 0
-    100% / 100% 2px;
+  background: linear-gradient(var(--line), var(--line)) no-repeat 0 100% / 100%
+    2px;
   box-shadow: none;
 }
 .ad-quest {
@@ -1641,7 +1707,7 @@ html:has(dialog.ad[open]) {
 }
 .ad-cell-in:is(:focus, [aria-expanded='true']) {
   box-shadow:
-    inset 0 0 0 1.5px var(--tint-fill),
+    inset 0 0 0 1.5px var(--line),
     0 0 0 3px color-mix(in srgb, var(--tint-fill) 22%, transparent);
 }
 .ad-cell-in.ad-choose {
@@ -1804,6 +1870,29 @@ html:has(dialog.ad[open]) {
   .ad:lang(ar) .ad-in input#ad-password {
     padding: 0 10px 0 0;
   }
+  /* A finger brings a file from its list: name, mobile and package are enough to show the shape. */
+  .ad-shape {
+    grid-template-columns: 1.3fr 1.2fr 1.1fr;
+  }
+  .ad-shape > :is([data-col='email'], [data-col='birth']) {
+    display: none;
+  }
+  .ad-shape :is(b, bdi) {
+    padding-inline: 9px;
+  }
+  .ad-shape bdi {
+    font-size: 13px;
+  }
+  .ad-only-wide {
+    display: none;
+  }
+  .ad-drop h3 .ad-only-phone {
+    display: inline;
+  }
+  .ad-drop small .ad-only-phone {
+    display: block;
+    flex: 1 0 100%;
+  }
   .ad-tells .ad-only-phone {
     display: flex;
   }
@@ -1961,6 +2050,37 @@ html:has(dialog.ad[open]) {
   }
 }
 @media (max-width: 374px) {
+  .ad .ad-in input:is(#ad-password, #ad-username) {
+    padding: 0 0 0 10px;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+  .ad:lang(ar) .ad-in input:is(#ad-password, #ad-username) {
+    padding: 0 10px 0 0;
+  }
+  .ad .rx-parts,
+  .ad .rx-parts > li {
+    column-gap: 6px;
+  }
+  .ad .rx-parts[data-many] .lrs-amount {
+    padding-inline: 8px;
+  }
+  .ad .rx-due {
+    gap: 6px;
+  }
+  .ad-in .ad-tool {
+    inline-size: 38px;
+  }
+  .ad-label > small {
+    white-space: nowrap;
+  }
+  .ad:not(:lang(ar)) .ad-review dl > div {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .ad-drop > :is(p, small) {
+    padding-inline: 14px;
+  }
   .ad-tabs button svg {
     display: none;
   }
@@ -1976,5 +2096,13 @@ html:has(dialog.ad[open]) {
   }
   .ad-spin {
     animation-duration: 1.6s !important;
+  }
+}
+@media (max-width: 340px) {
+  .ad-field:has(:is(#ad-username, #ad-password)) {
+    grid-column: 1 / -1;
+  }
+  .ad .rx-parts[data-many] .lrs-amount small {
+    display: none;
   }
 }

@@ -13,6 +13,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ClipboardEvent,
@@ -178,6 +179,14 @@ function Rail({
   );
 }
 
+export type Draft = {
+  name: string | null;
+  back: (() => void) | null;
+  /** Saved, and the password is still to be taken along. */
+  signs?: boolean;
+  /** Finished: the next time starts with nobody. */
+  over?: boolean;
+};
 export function Manual({
   offers,
   countries,
@@ -196,12 +205,18 @@ export function Manual({
   home: RefObject<HTMLElement | null>;
   active: boolean;
   /** Tells the page behind who is half written, and how Back steps back. */
-  onDraft: (d: { name: string | null; back: (() => void) | null }) => void;
+  onDraft: (d: Draft) => void;
   onAgain: () => void;
 }) {
   const t = wordsFor(l);
-  const who = useNewcomer({ offers: offers ?? [], countries, port });
-  const shelf = useShelf(offers ?? [], who.draft);
+  /** Taken off sale while this was open: not offered twice. */
+  const [gone, setGone] = useState<readonly string[]>([]);
+  const onSale = useMemo(
+    () => (offers ?? []).filter((x) => !gone.includes(x.versionId)),
+    [offers, gone],
+  );
+  const who = useNewcomer({ offers: onSale, countries, port });
+  const shelf = useShelf(onSale, who.draft);
   const { person: p, draft, state } = who;
   const [step, setStep] = useState(0);
   const [asked, setAsked] = useState(false);
@@ -253,6 +268,7 @@ export function Manual({
     return null;
   };
   const save = async () => {
+    const chosen = draft.offer?.versionId;
     const got = await who.save();
     if (got === 'taken') {
       turn(home.current, () => setStep(0), { x: -1 });
@@ -261,17 +277,33 @@ export function Manual({
           ?.querySelector<HTMLElement>('.ad-now [aria-invalid="true"]')
           ?.focus(),
       );
-    } else if (got === 'gone') turn(home.current, () => setStep(1), { x: -1 });
+    } else if (got === 'gone')
+      turn(
+        home.current,
+        () => {
+          if (chosen) setGone((x) => [...x, chosen]);
+          setStep(1);
+        },
+        { x: -1 },
+      );
   };
   const back = useRef<() => void>(() => undefined);
   useEffect(() => {
     back.current = () => go(step - 1);
   });
-  const name = some ? first || '' : null;
+  const signs = saved && !who.copied && !who.blocked;
+  /** Said once before the password is let go. */
+  const [sure, setSure] = useState(false);
+  const name = some || signs ? first || '' : null;
   const canBack = step > 0 && !busy && !saved;
   useEffect(() => {
-    onDraft({ name, back: canBack ? () => back.current() : null });
-  }, [name, canBack, onDraft]);
+    onDraft({
+      name,
+      back: canBack ? () => back.current() : null,
+      signs,
+      over: saved && !signs,
+    });
+  }, [name, canBack, signs, saved, onDraft]);
 
   /* Enter goes to what is still missing, and on when nothing is. */
   const onward = (at: Fact | Extra) => (e: KeyboardEvent) => {
@@ -302,7 +334,7 @@ export function Manual({
       <p className="ad-trouble" role="status">
         <LoaderCircle className="ad-spin" size={18} aria-hidden />
         <span>
-          <b>{t.lost}</b> {t.lostSub}
+          <b>{t.lost}.</b> {t.lostSub}
         </span>
       </p>
     ) : state.name === 'failed' ? (
@@ -598,9 +630,10 @@ export function Manual({
           <span className="sr-only"> {t.m.client}</span>
         </button>
       </div>
-      {offers && !offers.length ? (
+      {offers && !onSale.length ? (
         <div className="ad-empty">
-          <p>{t.m.noPacks}</p>
+          <b>{t.m.noPacks}</b>
+          <p>{t.m.noPacksSub}</p>
           <button type="button" className="ad-soft" onClick={port.packages}>
             {t.openPackages}
           </button>
@@ -718,8 +751,12 @@ export function Manual({
       {trouble}
       <footer className="ad-foot">
         {saved ? (
-          <button type="button" className="ad-soft" onClick={onAgain}>
-            {t.addAnother}
+          <button
+            type="button"
+            className="ad-soft"
+            onClick={() => (signs && !sure ? setSure(true) : onAgain())}
+          >
+            {signs && sure ? t.m.without : t.addAnother}
           </button>
         ) : step ? (
           <button
@@ -733,12 +770,14 @@ export function Manual({
         ) : null}
         <div className="ad-tells">
           {saved ? (
-            <p aria-live="polite">
-              {who.blocked
-                ? t.m.blockedCopy
-                : who.copied
-                  ? t.copied
-                  : t.m.copyWhy}
+            <p aria-live="polite" data-bad={(signs && sure) || undefined}>
+              {signs && sure
+                ? t.m.notCopied
+                : who.blocked
+                  ? t.m.blockedCopy
+                  : who.copied
+                    ? t.copied
+                    : t.m.copyWhy}
             </p>
           ) : step === 1 ? (
             <Sum draft={draft} l={l} />
@@ -762,7 +801,7 @@ export function Manual({
               {t.copySign}
             </button>
           )
-        ) : (
+        ) : step === 1 && offers && !onSale.length ? null : (
           <button
             type="button"
             className="ad-go"
@@ -770,7 +809,7 @@ export function Manual({
             onKeyDown={(e) => e.repeat && e.preventDefault()}
             onClick={() => (step < 2 ? go(step + 1) : void save())}
           >
-            <span key={busy ? 'b' : step}>
+            <span key={busy ? 'b' : step < 2 ? 'n' : 's'}>
               {step < 2 ? t.m.next : busy ? t.adding(first) : t.add(first)}
             </span>
             {busy ? (

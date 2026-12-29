@@ -107,7 +107,12 @@ export function turn(
   const h0 = home.offsetHeight,
     w0 = home.offsetWidth,
     y0 = home.offsetTop;
-  const gone = ghostOf(old, home);
+  /* Between methods the steps go and come with what they lead through. */
+  const rail = () =>
+    y
+      ? home.querySelector<HTMLElement>('.ad-method:not([hidden]) > .ad-rail')
+      : null;
+  const gone = [ghostOf(old, home), ghostOf(rail(), home)];
   flushSync(change);
   const now = pane();
   if (now) now.closest('.ad-scroll')?.scrollTo(0, 0);
@@ -137,25 +142,33 @@ export function turn(
   }
   const away = `translate(${-x * rtl * 30}px, ${-y * 10}px)`,
     near = `translate(${x * rtl * 38}px, ${y * 14}px)`;
-  gone?.(
-    [
-      { opacity: 1, transform: 'none' },
-      { opacity: 0, transform: away },
-    ],
-    { duration: 130, easing: 'ease-out' },
-  );
+  for (const leave of gone)
+    leave?.(
+      [
+        { opacity: 1, transform: 'none' },
+        { opacity: 0, transform: away },
+      ],
+      { duration: 100, easing: 'ease-out' },
+    );
   /* What travels is not also seen leaving. */
   for (const x of home.querySelectorAll<HTMLElement>('.lrs-ghost [data-carry]'))
     if (next.has(x.dataset.carry!)) x.style.visibility = 'hidden';
-  if (now)
-    play(
-      now,
-      [
-        { opacity: 0, transform: near },
-        { opacity: 1, transform: 'none' },
-      ],
-      { duration: ms, easing: GLIDE },
-    );
+  /* Two pages of words are never read through each other: one is nearly gone before the other is seen. */
+  for (const part of [now, rail()])
+    if (part) {
+      play(part, [{ transform: near }, { transform: 'none' }], {
+        duration: ms,
+        easing: GLIDE,
+      });
+      play(
+        part,
+        [{ opacity: 0 }, { opacity: 0, offset: 0.36 }, { opacity: 1 }],
+        {
+          duration: 60 + ms * 0.5,
+          easing: 'ease-out',
+        },
+      );
+    }
 }
 
 /* ------------------------------------------------------------ in and out */
@@ -227,8 +240,10 @@ export function unfold(
     lit,
     into ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: 1 }],
     {
-      duration: ms * (into ? 0.8 : 0.6),
-      easing: into ? 'cubic-bezier(0.4, 0, 0.2, 1)' : 'ease-out',
+      /* The colour belongs to the button: it is gone before the surface is large, and back only when it is small again. */
+      duration: ms * (into ? 0.42 : 0.45),
+      delay: into ? 0 : 50 + ms * 0.3,
+      easing: into ? 'ease-out' : 'ease-in',
       fill: 'both',
     },
   );
@@ -240,7 +255,7 @@ export function unfold(
     play(
       part,
       into
-        ? [{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }]
+        ? [{ opacity: 0 }, { opacity: 0, offset: 0.52 }, { opacity: 1 }]
         : [{ opacity: 1 }, { opacity: 0 }],
       { duration: into ? ms : 70, fill: 'both', easing: 'ease-out' },
     );

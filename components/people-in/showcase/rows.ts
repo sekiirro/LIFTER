@@ -70,7 +70,7 @@ export function sheetText(day: 'told' | 'never' = 'told') {
   rows[88]![2] = '0100 234';
   rows[121]![2] = '01012';
   rows[34]![4] = '3/4/2031';
-  rows[96]![4] = '31/2/1999';
+  if (day === 'told') rows[96]![4] = '31/2/1999';
   rows[140]![4] = '12/8/2027';
   rows[72]![5] = 'VIP';
   rows[190]![5] = 'VIP';

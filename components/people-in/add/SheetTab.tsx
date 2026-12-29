@@ -44,6 +44,8 @@ import { Moments } from './Moments';
 import { GLIDE, turn } from './motion';
 import { Choose } from './Pop';
 
+/** What the modal knows of the sheet: whether it needs room, and whether the sign-ins are still to be taken along. */
+export type Many2 = Hold & { wide: boolean; signs?: boolean; over?: boolean };
 export type Many = {
   /** Saves a few at a time. A row without an answer is unknown, never failed. */
   save: (
@@ -56,6 +58,7 @@ export type Many = {
 };
 type Which = 'need' | 'ready' | 'same' | 'all';
 const GROUP = 12;
+const KEPT = { some: true, wide: false, ask: () => true, back: null };
 const give = (name: string, text: string) => {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
   Object.assign(document.createElement('a'), {
@@ -91,6 +94,7 @@ const closeUp = (home: HTMLElement | null, change: () => void) => {
 export function SheetTab({
   offers,
   many,
+  packages,
   l,
   home,
   active,
@@ -101,13 +105,15 @@ export function SheetTab({
 }: {
   offers: LinkOffer[] | null;
   many: Many;
+  /** Where packages are put on sale. */
+  packages: () => void;
   l: Locale;
   home: RefObject<HTMLElement | null>;
   active: boolean;
   /** What was dropped or pasted anywhere on the modal. */
   given: { file?: File; text?: string; n: number } | null;
   sample?: () => File;
-  onHold: (h: Hold & { wide: boolean }) => void;
+  onHold: (h: Many2) => void;
   onAgain: () => void;
 }) {
   const t = wordsFor(l);
@@ -122,6 +128,7 @@ export function SheetTab({
     unknown: number[];
   }>({ name: 'idle', unknown: [] });
   const [got, setGot] = useState(false);
+  const [sure, setSure] = useState(false);
   const [cols, setCols] = useState(false);
   const words = useRef(new Map<number, string>());
   const pick = useRef<HTMLInputElement>(null);
@@ -159,7 +166,7 @@ export function SheetTab({
     );
   };
   const take = async (f: File | undefined) => {
-    if (!f || started) return;
+    if (!f || started || offers?.length === 0) return;
     setNo(null);
     if (f.size > MAX_BYTES) return setNo('big');
     if (/\.(xlsx?|numbers|pdf|jpe?g|png|zip)$/i.test(f.name))
@@ -242,7 +249,15 @@ export function SheetTab({
       setRefused(new Set(out));
       follow(part[part.length - 1]!.i);
     }
-    turn(home.current, () => setRun({ name: 'done', unknown: [] }), { x: 1 });
+    /* What needed the room is over: it comes back to its size. */
+    turn(
+      home.current,
+      () => {
+        setRun({ name: 'done', unknown: [] });
+        onHold({ ...KEPT, signs: true });
+      },
+      { x: 1 },
+    );
     requestAnimationFrame(() =>
       home.current
         ?.querySelector<HTMLElement>('.ad-method:not([hidden]) .ad-go')
@@ -319,6 +334,9 @@ export function SheetTab({
           <bdi>{j.offer.nameEn}</bdi>
           {t.comma}
           {lengthOf(j.offer, l)}
+          <small className="ad-cost">
+            <Money minor={j.offer.priceMinor} currency={j.offer.currency} />
+          </small>
         </span>
       ) : (
         <bdi>{raw}</bdi>
@@ -397,23 +415,54 @@ export function SheetTab({
     );
 
   let body: ReactNode, tells: ReactNode, act: ReactNode;
-  if (!sheet) {
+  const none = offers?.length === 0 && !sheet;
+  if (none) {
+    body = (
+      <div className="ad-empty">
+        <b>{t.m.noPacks}</b>
+        <p>{t.m.noPacksSub}</p>
+        <button type="button" className="ad-soft" onClick={packages}>
+          {t.openPackages}
+        </button>
+      </div>
+    );
+  } else if (!sheet) {
     body = (
       <div
         className="ad-drop"
         data-no={no ?? undefined}
         data-reading={reading ? true : undefined}
       >
-        <span className="ad-paper" aria-hidden>
-          {Array.from({ length: 5 }, (_, i) => (
-            <i key={i} style={{ '--i': i } as React.CSSProperties}>
+        {/* What is expected, as it will stand once it is here: the headings go on to the table. */}
+        <div className="ad-shape" aria-hidden>
+          {COLS.map((c, i) => (
+            <span
+              key={c}
+              data-col={c}
+              style={{ '--i': i } as React.CSSProperties}
+            >
+              <b data-carry={`col-${c}`}>{t.col[c]}</b>
+              <bdi
+                dir={c === 'package' ? (l === 'ar' ? 'rtl' : 'ltr') : undefined}
+              >
+                {t.m.example[c]}
+              </bdi>
               <u />
               <u />
-              <u />
-            </i>
+            </span>
           ))}
-        </span>
-        <h3 data-carry="file">{reading ?? (no ? t.bad[no] : t.m.sheetLead)}</h3>
+        </div>
+        <h3 data-carry="file">
+          {reading ??
+            (no ? (
+              t.bad[no]
+            ) : (
+              <>
+                <span className="ad-only-wide">{t.m.sheetLead}</span>
+                <span className="ad-only-phone">{t.m.bring}</span>
+              </>
+            ))}
+        </h3>
         <p role={no ? 'alert' : undefined}>
           {reading ? t.m.reading : no ? t.m.limits : t.m.sheetOr}
         </p>
@@ -427,9 +476,10 @@ export function SheetTab({
         </button>
         {no ? null : (
           <small>
-            {t.m.needs}
-            <br />
-            {t.m.limits}
+            <span className="sr-only">{t.m.needs}. </span>
+            <span className="ad-only-phone">{t.m.needs}</span>
+            <span className="ad-only-wide">{t.m.anyOrder}</span>
+            <span>{t.m.limits}</span>
           </small>
         )}
       </div>
@@ -462,7 +512,11 @@ export function SheetTab({
         ) : null}
       </div>
     );
-    tells = <p>{got ? t.m.gotSigns : t.m.signsWhy}</p>;
+    tells = (
+      <p aria-live="polite" data-bad={(sure && !got) || undefined}>
+        {got ? t.m.gotSigns : sure ? t.m.notGot : t.m.signsWhy}
+      </p>
+    );
     act = got ? (
       <a className="ad-go" href={many.waiting}>
         {t.openWaiting}
@@ -483,6 +537,7 @@ export function SheetTab({
               .join('\r\n')}`,
           );
           setGot(true);
+          onHold({ ...KEPT, some: false, over: true });
         }}
       >
         <Download size={18} aria-hidden />
@@ -621,7 +676,7 @@ export function SheetTab({
                     wide={260}
                     shown={
                       <>
-                        {t.col[c]}
+                        <span data-carry={`col-${c}`}>{t.col[c]}</span>
                         {sheet.map[c] === null ? (
                           <small>{t.noColumn}</small>
                         ) : sheet.head[sheet.map[c]!] === t.col[c] ? null : (
@@ -777,8 +832,12 @@ export function SheetTab({
       <footer className="ad-foot">
         {sheet ? (
           run.name === 'done' ? (
-            <button type="button" className="ad-soft" onClick={onAgain}>
-              {t.m.other}
+            <button
+              type="button"
+              className="ad-soft"
+              onClick={() => (got || sure ? onAgain() : setSure(true))}
+            >
+              {sure && !got ? t.m.without : t.m.other}
             </button>
           ) : null
         ) : (
@@ -796,7 +855,7 @@ export function SheetTab({
               <Download size={16} aria-hidden />
               {t.m.template}
             </button>
-            {sample ? (
+            {sample && !none ? (
               <button
                 type="button"
                 className="ad-text"

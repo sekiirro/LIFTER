@@ -10,7 +10,7 @@ import {
 } from 'react';
 import type { Locale } from '../../../lib/design/preferences';
 import type { LinkOffer } from '../../../lib/registration-links/list-model';
-import { amountText, type Draft } from '../../po/links/logic';
+import { amountText, calm, type Draft } from '../../po/links/logic';
 import { morph } from '../../po/links/move';
 import { Payment } from '../../po/links/Payment';
 import { wordsFor } from '../words';
@@ -141,6 +141,23 @@ export function Agree({
   const price = (o: LinkOffer) => amountText(o.priceMinor, o.currency);
   const cur = (list[0] ?? shelf.of(shelf.names[0] ?? '')[0])?.currency ?? '';
   const change = (fn: () => void) => morph(home.current, fn);
+  /* More payments than there is room for: the page goes along to them. */
+  const paying = (fn: () => void) => {
+    const pay = home.current?.querySelector('.ad-method:not([hidden]) .ad-pay');
+    const count = () => pay?.querySelectorAll('.rx-parts > li').length ?? 0;
+    const was = count();
+    change(fn);
+    const box = pay?.closest('.ad-scroll');
+    if (!pay || !box || count() <= was) return;
+    const a = pay.getBoundingClientRect(),
+      b = box.getBoundingClientRect();
+    const under = a.bottom + 30 - b.bottom;
+    if (under > 0)
+      box.scrollBy({
+        top: Math.min(under, a.top - b.top - 10),
+        behavior: calm() ? 'auto' : 'smooth',
+      });
+  };
   return (
     <div className="ad-agree">
       <div className="ad-field" data-bad={bad === 'package' || undefined}>
@@ -297,7 +314,7 @@ export function Agree({
       )}
       {offer ? (
         <div className="ad-pay lrs" data-flip="pay">
-          <Payment draft={draft} change={change} />
+          <Payment draft={draft} change={paying} />
         </div>
       ) : null}
     </div>

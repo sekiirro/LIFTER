@@ -20,9 +20,9 @@ import type { Country, Port } from '../store';
 import { wordsFor } from '../words';
 import { AskContext, METHODS, type Ask, type Method } from './ask';
 import { LinkTab, type Hold } from './LinkTab';
-import { Manual } from './Manual';
+import { Manual, type Draft } from './Manual';
 import { turn, unfold } from './motion';
-import { SheetTab, type Many } from './SheetTab';
+import { SheetTab, type Many, type Many2 } from './SheetTab';
 import '../../po/links/base.css';
 import '../../po/links/links.css';
 import '../../po/links/dialog.css';
@@ -68,12 +68,9 @@ export function AddPeople({
   const [method, setMethod] = useState<Method>('client');
   const [seen, setSeen] = useState<ReadonlySet<Method>>(new Set());
   const [round, setRound] = useState({ client: 0, sheet: 0 });
-  const [person, setPerson] = useState<{
-    name: string | null;
-    back: (() => void) | null;
-  }>({ name: null, back: null });
+  const [person, setPerson] = useState<Draft>({ name: null, back: null });
   const [link, setLink] = useState<Hold>(FREE);
-  const [sheet, setSheet] = useState<Hold & { wide: boolean }>({
+  const [sheet, setSheet] = useState<Many2>({
     ...FREE,
     wide: false,
   });
@@ -147,36 +144,47 @@ export function AddPeople({
     [onOpen],
   );
   /** Away, without a word: what was begun is kept, and the button says so. */
-  const away = useCallback((popped = false) => {
-    const el = ref.current;
-    if (!el?.open || leaving.current) return;
-    leaving.current = true;
-    if (!popped) {
-      if (own.current) {
-        /* The step back asked for a moment ago is this one too. */
-      } else if (ours()) {
-        own.current++;
-        history.back();
-      } else
-        History.prototype.replaceState.call(
-          history,
-          history.state,
-          '',
-          address(null),
-        );
-    }
-    el.dataset.leaving = '';
-    const from = button.current;
-    unfold(el, from, 'out', byKey.current, () => {
-      if (!leaving.current) return;
-      leaving.current = false;
-      stands.current = false;
-      el.close();
-      el.removeAttribute('data-leaving');
-      setOpen(false);
-      from?.focus({ preventScroll: true });
-    });
-  }, []);
+  const away = useCallback(
+    (popped = false) => {
+      const el = ref.current;
+      if (!el?.open || leaving.current) return;
+      leaving.current = true;
+      if (!popped) {
+        if (own.current) {
+          /* The step back asked for a moment ago is this one too. */
+        } else if (ours()) {
+          own.current++;
+          history.back();
+        } else
+          History.prototype.replaceState.call(
+            history,
+            history.state,
+            '',
+            address(null),
+          );
+      }
+      el.dataset.leaving = '';
+      const from = button.current;
+      unfold(el, from, 'out', byKey.current, () => {
+        if (!leaving.current) return;
+        leaving.current = false;
+        stands.current = false;
+        el.close();
+        el.removeAttribute('data-leaving');
+        const { person: p, sheet: s } = now.current;
+        setOpen(false);
+        /* What is finished isn't there the next time. */
+        if (p.over) setRound((r) => ({ ...r, client: r.client + 1 }));
+        if (s.over) {
+          setGiven(null);
+          setSheet({ ...FREE, wide: false });
+          setRound((r) => ({ ...r, sheet: r.sheet + 1 }));
+        }
+        from?.focus({ preventScroll: true });
+      });
+    },
+    [setGiven, setRound, setSheet],
+  );
   const ask = useCallback(
     (popped = false) => {
       const { method: m, link: k, sheet: s } = now.current;
@@ -306,10 +314,14 @@ export function AddPeople({
     ? null
     : some.client
       ? person.name
-        ? t.m.resume(person.name)
+        ? person.signs
+          ? t.m.resumeSigns(person.name)
+          : t.m.resume(person.name)
         : t.m.resumeSome
       : some.sheet
-        ? t.m.resumeSheet
+        ? sheet.signs
+          ? t.m.resumeFile
+          : t.m.resumeSheet
         : null;
   const resumeTo: Method | null = some.client
     ? 'client'
@@ -468,6 +480,7 @@ export function AddPeople({
               key={`s${round.sheet}`}
               offers={offers}
               many={many}
+              packages={port.packages}
               l={l}
               home={ref}
               active={method === 'sheet'}

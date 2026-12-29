@@ -226,7 +226,20 @@ const en = {
     waitsYou: 'Waiting for you',
     waitsNoMoney: 'Waits for your approval. No money is recorded now.',
     columns: 'Columns',
-    copyWhy: 'The password isn’t shown again after you close',
+    copyWhy: 'Once you leave this page, the password isn’t shown again',
+    notCopied: 'You haven’t copied the password yet',
+    notGot: 'You haven’t downloaded the sign-ins yet',
+    without: 'Go on without it',
+    resumeSigns: (n: string) => `${n}’s sign-in`,
+    resumeFile: 'The sign-ins file',
+    anyOrder: 'Columns in any order',
+    example: {
+      name: 'Mariam Adel Elsayed',
+      phone: '0100 234 5678',
+      email: 'mariam@gmail.com',
+      birth: '3/4/1998',
+      package: 'Plus, 3 months',
+    },
     blockedCopy:
       'The browser didn’t allow copying. Copy the email and password by hand.',
     resume: (n: string) => `Finish ${n}`,
@@ -272,14 +285,16 @@ const en = {
       'They wait for your approval. No money is recorded and no message was sent.',
     getSigns: 'Download the sign-ins',
     signsWhy:
-      'The passwords aren’t shown again after you close. Keep the file safe.',
+      'Once you leave this page, the passwords aren’t shown again. Keep the file safe.',
     gotSigns: 'Downloaded',
     refused: (n: number) =>
       n === 1
         ? '1 wasn’t accepted by the server'
         : `${n} weren’t accepted by the server`,
     asking: 'Checking what was saved',
-    noPacks: 'No package is on sale in this gym, so nobody can be added yet.',
+    noPacks: 'No package is on sale in this gym',
+    noPacksSub: 'A client is always added on a package.',
+    bring: 'Bring the sheet',
   },
 };
 export type Words = typeof en;
@@ -519,7 +534,20 @@ const ar: Words = {
     waitsYou: 'مستني موافقتك',
     waitsNoMoney: 'هيستنى موافقتك، ومفيش فلوس بتتسجل دلوقتي.',
     columns: 'الأعمدة',
-    copyWhy: 'كلمة السر مش هتظهر تاني بعد ما تقفل',
+    copyWhy: 'لو سبت الصفحة، كلمة السر مش هتظهر تاني',
+    notCopied: 'لسه ما نسختش كلمة السر',
+    notGot: 'لسه ما نزّلتش بيانات الدخول',
+    without: 'كمّل من غيرها',
+    resumeSigns: (n: string) => `بيانات دخول ${n}`,
+    resumeFile: 'ملف بيانات الدخول',
+    anyOrder: 'الأعمدة بأي ترتيب',
+    example: {
+      name: 'مريم عادل السيد',
+      phone: '0100 234 5678',
+      email: 'mariam@gmail.com',
+      birth: '3/4/1998',
+      package: 'Plus، 3 شهور',
+    },
     blockedCopy: 'المتصفح ما سمحش بالنسخ. انسخ الإيميل وكلمة السر بإيدك.',
     resume: (n: string) => `كمّل ${n}`,
     resumeSheet: 'كمّل الشيت',
@@ -565,12 +593,15 @@ const ar: Words = {
     results: (n: string) => `${n} عميل اتحفظوا`,
     resultsSub: 'مستنيين موافقتك. مفيش فلوس اتسجلت، ومفيش رسالة اتبعتت.',
     getSigns: 'نزّل بيانات الدخول',
-    signsWhy: 'كلمات السر مش هتظهر تاني بعد ما تقفل. خلّي الملف في مكان أمان.',
+    signsWhy:
+      'لو سبت الصفحة، كلمات السر مش هتظهر تاني. خلّي الملف في مكان أمان.',
     gotSigns: 'اتنزّلت',
     refused: (n: number) =>
       n === 1 ? 'واحد ما اتقبلش من السيرفر' : `${n} ما اتقبلوش من السيرفر`,
     asking: 'بنتأكد مين اتحفظ',
-    noPacks: 'مفيش باقة بتتباع في الجيم ده دلوقتي، فمش هينفع حد يتضاف لسه.',
+    noPacks: 'مفيش باقة بتتباع في الجيم ده دلوقتي',
+    noPacksSub: 'العميل لازم يتضاف على باقة.',
+    bring: 'هات الشيت',
   },
 };
 export const wordsFor = (l: Locale) => (l === 'ar' ? ar : en);
