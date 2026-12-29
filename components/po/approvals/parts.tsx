@@ -1055,7 +1055,7 @@ export function Month({
 }
 
 /** A page is got ready once. Opening a sheet afterwards is cheap for as long as the page lives. */
-const settled = 900;
+const settled = 350;
 /**
  * The first sheet on a page costs a slow phone more than twice what the next one does: everything behind it is worked
  * out again, and the calendar is drawn for the first time. Both are done here once, while the page rests. Nothing of it
