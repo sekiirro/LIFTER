@@ -13,6 +13,7 @@ export const SCENES = [
   'empty',
   'root',
   'crash',
+  'left',
 ] as const;
 export type Scene = (typeof SCENES)[number];
 export { SampleStates } from './Sample';

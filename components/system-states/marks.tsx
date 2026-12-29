@@ -430,7 +430,7 @@ function Shutter({
 }) {
   const id = useId();
   const top = 21;
-  const H = h - top - 4;
+  const H = h - top - 1;
   const step = H / slats;
   const roll = useAttr<SVGGElement>(
     up,
@@ -444,11 +444,11 @@ function Shutter({
         x="6"
         y={top}
         width={w - 12}
-        height={H + 4}
+        height={H + 1}
         fill={inside}
         data-inside
       />
-      <rect x="6" y={top} width="9" height={H + 4} className="sy-deeper" />
+      <rect x="6" y={top} width="9" height={H + 1} className="sy-deeper" />
       <clipPath id={id}>
         <rect x="4" y={top} width={w - 8} height={H + 2} />
       </clipPath>
@@ -482,7 +482,7 @@ function Shutter({
       </g>
       <path
         className="sy-o"
-        d={`M6 ${top}v${H + 4}M${w - 6} ${top}v${H + 4}`}
+        d={`M6 ${top}v${H + 1}M${w - 6} ${top}v${H + 1}`}
       />
       <rect x="1" y="2" width={w - 2} height="19" rx="4" className="sy-b" />
       {sign ? (
@@ -699,15 +699,15 @@ export function Drawers({ lean = false }: { lean?: boolean }) {
             rx="2"
             className="sy-inside"
           />
-          <g className="sy-files">
+          <g>
             <g ref={file} transform="translate(0 5.4)">
               <path
                 className="sy-b sy-o"
-                d="M24 66V38a2 2 0 0 1 2-2h17l4 4h25V66Z"
+                d="M24 66V38a2 2 0 0 1 2-2h17l4 4h25V60Z"
               />
               <path
                 className="sy-b sy-o"
-                d="M36 68V47a2.5 2.5 0 0 1 2.5-2.5H60l4-4h24.500a2.500 2.500 0 0 1 2.500 2.500V68Z"
+                d="M36 68V47a2.5 2.5 0 0 1 2.5-2.5H60l4-4h24.500a2.500 2.500 0 0 1 2.500 2.500V62Z"
               />
             </g>
           </g>

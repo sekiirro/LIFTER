@@ -65,13 +65,14 @@ export function Try({
   children: ReactNode;
 }) {
   const { locale } = useShellCopy();
-  const [now, setNow] = useState<'waiting' | 'state' | 'page'>(
+  const [now, setNow] = useState<'waiting' | 'state' | 'page' | 'gone'>(
     scene === 'journey' || scene === 'waiting' ? 'waiting' : 'state',
   );
   const tries = useRef(0);
   const router = useRouter();
   const alone = ['root', 'crash', 'suspended', 'none'].includes(scene);
-  const state = KIND[scene] ?? 'failed';
+  /* A link from a chat to a client of a gym the reader has left: no net first, then the plain 404. */
+  const state = now === 'gone' ? 'lost' : (KIND[scene] ?? 'failed');
   const framed = (what: ReactNode) => (
     <OwnerFixtures kind={kind} base={base}>
       {what}
@@ -127,6 +128,7 @@ export function Try({
     );
   const view = (
     <StateView
+      key={state}
       kind={state}
       alone={alone}
       client={state === 'lost' && !alone}
@@ -137,9 +139,9 @@ export function Try({
       }
       ask={async () => {
         await wait(navigator.onLine ? 1400 : 250);
-        return navigator.onLine && ++tries.current > 1;
+        return navigator.onLine && (++tries.current > 1 || scene === 'left');
       }}
-      onBack={() => setNow('page')}
+      onBack={() => setNow(scene === 'left' ? 'gone' : 'page')}
       onAct={() => setNow('page')}
       /* Go back and Home bring the sample Home; signing out only opens the real sign-in page. */
       onOther={() =>
