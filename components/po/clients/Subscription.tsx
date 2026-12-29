@@ -783,6 +783,7 @@ function Ribbon({
         {cool !== null && (
           <span
             className="rb-pull"
+            data-edge={X(add(TODAY, cool)) > 88 || undefined}
             role="slider"
             tabIndex={0}
             ref={(e) => {
@@ -836,7 +837,9 @@ function Ribbon({
               pull.current = false;
             }}
           >
-            <b>{unit(cool, 'day')}</b>
+            <b>
+              <bdi dir={lang === 'ar' ? 'rtl' : 'ltr'}>{unit(cool, 'day')}</bdi>
+            </b>
             <i />
           </span>
         )}
